@@ -23,6 +23,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Install Capacitor dependencies
+        run: npm install
       - name: Type-check
         run: npm run typecheck
       - name: Lint
