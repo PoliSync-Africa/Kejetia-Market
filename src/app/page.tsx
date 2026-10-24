@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bike, ChevronDown,
   ChevronRight, Clock3, CreditCard, Headphones, Heart, Lamp, Laptop, Menu,
   PackageCheck, Search, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, X
 } from "lucide-react";
-import { categories, products } from "@/data/products";
+import { categories, products as previewProducts } from "@/data/products";
 
 const iconMap: Record<string, typeof Smartphone> = {
   smartphone: Smartphone,
@@ -25,6 +25,8 @@ const ghanaCedis = (value: number) =>
 
 export default function HomePage() {
   const [search, setSearch] = useState("");
+  const [catalogue, setCatalogue] = useState(previewProducts);
+  const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "preview" | "database" | "error">("loading");
   const [activeCategory, setActiveCategory] = useState("All");
   const [sort, setSort] = useState("featured");
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -34,7 +36,7 @@ export default function HomePage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const result = products.filter((p) => {
+    const result = catalogue.filter((p) => {
       const matchesSearch = !q || [p.name, p.category, p.seller].some((value) => value.toLowerCase().includes(q));
       const matchesCategory = activeCategory === "All" || p.category.toLowerCase() === activeCategory.toLowerCase();
       return matchesSearch && matchesCategory;
@@ -43,7 +45,36 @@ export default function HomePage() {
     if (sort === "price-high") result.sort((a, b) => b.price - a.price);
     if (sort === "rating") result.sort((a, b) => b.rating - a.rating);
     return result;
-  }, [search, activeCategory, sort]);
+  }, [catalogue, search, activeCategory, sort]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/products?limit=60", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Catalogue unavailable");
+        return response.json();
+      })
+      .then((payload: { items?: Array<{ _id: string; name: string; category?: string; price: number; currency?: string; rating?: number; reviews?: number; image?: string; sellerName?: string; seller?: string; badge?: string }>; source?: string }) => {
+        if (!active || !Array.isArray(payload.items)) return;
+        const validItems = payload.items.filter((item) => item && typeof item.name === "string" && typeof item.price === "number");
+        if (validItems.length) {
+          setCatalogue(validItems.map((item) => ({
+            id: item._id,
+            name: item.name,
+            category: item.category || "General",
+            price: item.price,
+            rating: item.rating || 0,
+            reviews: item.reviews || 0,
+            image: item.image || "/icons/icon-512.svg",
+            seller: item.sellerName || item.seller || "Marketplace seller",
+            badge: item.badge
+          })));
+        }
+        setCatalogueStatus(payload.source === "database" ? "database" : "preview");
+      })
+      .catch(() => { if (active) setCatalogueStatus("error"); });
+    return () => { active = false; };
+  }, []);
 
   const cartCount = Object.values(cart).reduce((sum, count) => sum + count, 0);
 
@@ -135,7 +166,7 @@ export default function HomePage() {
       </section>
 
       <section id="products" className="section container product-section">
-        <div className="section-head"><div><span className="section-kicker">CURATED FOR YOU</span><h2>Worth a closer look</h2><p>Discover interesting finds from marketplace sellers.</p></div><div className="product-controls"><span>{filtered.length} items</span><label htmlFor="sort-products">Sort by <select id="sort-products" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Featured</option><option value="rating">Top rated</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label></div></div>
+        <div className="section-head"><div><span className="section-kicker">CURATED FOR YOU</span><h2>Worth a closer look</h2><p>Discover interesting finds from marketplace sellers.</p>{catalogueStatus === "preview" && <small className="catalogue-note">Preview catalogue · connect MongoDB for live seller listings</small>}{catalogueStatus === "error" && <small className="catalogue-note">Catalogue service unavailable · showing available preview products</small>}</div><div className="product-controls"><span>{filtered.length} items</span><label htmlFor="sort-products">Sort by <select id="sort-products" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Featured</option><option value="rating">Top rated</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label></div></div>
         <div className="active-filters">{activeCategory !== "All" && <button onClick={() => setActiveCategory("All")}>{activeCategory} <X size={13} /></button>}{search && <button onClick={() => setSearch("")}>Search: {search} <X size={13} /></button>}</div>
         {filtered.length ? <div className="product-grid">
           {filtered.map((product) => <article key={product.id} className="product-card">
