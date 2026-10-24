@@ -1,0 +1,58 @@
+import type { Db, ClientSession, ObjectId } from "mongodb";
+
+export const ORDER_STATUSES = [
+  "pending_payment",
+  "paid",
+  "processing",
+  "packed",
+  "shipped",
+  "out_for_delivery",
+  "delivered",
+  "cancelled",
+  "refunded"
+] as const;
+
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export async function ensureMarketplaceIndexes(db: Db) {
+  await Promise.all([
+    db.collection("users").createIndex({ email: 1 }, { unique: true, sparse: true, name: "user_email_unique" }),
+    db.collection("users").createIndex({ phone: 1 }, { unique: true, sparse: true, name: "user_phone_unique" }),
+    db.collection("sessions").createIndex({ tokenHash: 1 }, { unique: true, name: "session_token_unique" }),
+    db.collection("sessions").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, name: "session_expiry" }),
+    db.collection("carts").createIndex({ userId: 1 }, { unique: true, name: "cart_user_unique" }),
+    db.collection("orders").createIndex({ buyerId: 1, createdAt: -1 }, { name: "orders_buyer_recent" }),
+    db.collection("orders").createIndex({ "items.sellerId": 1, createdAt: -1 }, { name: "orders_seller_recent" }),
+    db.collection("orders").createIndex({ status: 1, createdAt: -1 }, { name: "orders_status_recent" })
+  ]);
+}
+
+export function assertQuantity(value: unknown) {
+  const quantity = Number(value);
+  return Number.isInteger(quantity) && quantity >= 1 && quantity <= 999 ? quantity : null;
+}
+
+export function calculateOrderTotal(items: Array<{ quantity: number; unitPrice: number }>) {
+  return items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
+}
+
+export async function restoreOrderInventory(db: Db, orderId: ObjectId, session: ClientSession) {
+  const order = await db.collection("orders").findOne({ _id: orderId }, { session });
+  if (!order || order.inventoryRestored || !Array.isArray(order.items)) return false;
+
+  for (const item of order.items) {
+    const result = await db.collection("products").updateOne(
+      { _id: item.productId },
+      { $inc: { stock: item.quantity }, $set: { updatedAt: new Date() } },
+      { session }
+    );
+    if (result.matchedCount !== 1) throw new Error("Unable to restore product inventory.");
+  }
+
+  await db.collection("orders").updateOne(
+    { _id: orderId },
+    { $set: { inventoryRestored: true, updatedAt: new Date() } },
+    { session }
+  );
+  return true;
+}
