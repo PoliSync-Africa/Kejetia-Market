@@ -24,7 +24,9 @@ export async function POST(request: Request) {
   if (!email) return NextResponse.json({ error: "A customer email is required for Paystack checkout." }, { status: 400 });
 
   const reference = makeReference("KMPS", order._id);
-  const callbackUrl = new URL("/checkout/callback", process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).toString();
+  const callback = new URL("/checkout/callback", process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin);
+  callback.searchParams.set("orderId", order._id.toString());
+  const callbackUrl = callback.toString();
 
   const response = await fetch("https://api.paystack.co/transaction/initialize", {
     method: "POST",
