@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ items, source: "database", configured: true }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({
-      items: fallbackProducts.map(({ source: _source, ...product }) => ({ ...product, source: "catalogue-preview" })),
+      items: fallbackProducts.map((product) => ({ _id: product._id, name: product.name, category: product.category, price: product.price, currency: product.currency, image: product.image, sellerName: product.sellerName, source: "catalogue-preview" })),
       source: "preview",
       configured: true,
       warning: "Database catalogue unavailable; preview fallback returned."
