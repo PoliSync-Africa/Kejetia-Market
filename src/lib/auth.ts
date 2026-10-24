@@ -1,0 +1,125 @@
+import { cookies } from "next/headers";
+import { createHash, randomBytes, scrypt as nodeScrypt, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
+import { getDatabase } from "@/lib/mongodb";
+import type { ObjectId } from "mongodb";
+
+const scrypt = promisify(nodeScrypt);
+const SESSION_COOKIE = "kejetia_session";
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30;
+
+export type UserRole = "buyer" | "seller" | "staff" | "admin" | "super_admin";
+
+export type AuthUser = {
+  _id: ObjectId;
+  firstName: string;
+  surname: string;
+  email?: string;
+  phone?: string;
+  role: UserRole;
+  sellerStatus?: "not_seller" | "pending" | "approved" | "suspended";
+  verified: boolean;
+};
+
+function normalizeEmail(value: unknown) {
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
+function normalizePhone(value: unknown) {
+  return typeof value === "string" ? value.replace(/[\s()-]/g, "") : "";
+}
+
+export async function hashPassword(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  const derived = (await scrypt(password, salt, 64)) as Buffer;
+  return `scrypt:${salt}:${derived.toString("hex")}`;
+}
+
+export async function verifyPassword(password: string, encoded: string) {
+  const [scheme, salt, digest] = encoded.split(":");
+  if (scheme !== "scrypt" || !salt || !digest) return false;
+  const derived = (await scrypt(password, salt, 64)) as Buffer;
+  const expected = Buffer.from(digest, "hex");
+  return expected.length === derived.length && timingSafeEqual(expected, derived);
+}
+
+function hashSessionToken(token: string) {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+export async function createSession(userId: ObjectId) {
+  const token = randomBytes(32).toString("base64url");
+  const tokenHash = hashSessionToken(token);
+  const db = await getDatabase();
+  await db.collection("sessions").insertOne({
+    tokenHash,
+    userId,
+    createdAt: new Date(),
+    expiresAt: new Date(Date.now() + SESSION_TTL_MS)
+  });
+
+  const store = await cookies();
+  store.set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_TTL_MS / 1000
+  });
+}
+
+export async function destroySession() {
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+  if (token && process.env.MONGODB_URI) {
+    try {
+      const db = await getDatabase();
+      await db.collection("sessions").deleteOne({ tokenHash: hashSessionToken(token) });
+    } catch {
+      // Session cookie is still cleared even if the backing store is unavailable.
+    }
+  }
+  store.delete(SESSION_COOKIE);
+}
+
+export async function getCurrentUser(): Promise<AuthUser | null> {
+  if (!process.env.MONGODB_URI) return null;
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+
+  const db = await getDatabase();
+  const session = await db.collection("sessions").findOne({
+    tokenHash: hashSessionToken(token),
+    expiresAt: { $gt: new Date() }
+  });
+
+  if (!session) return null;
+
+  const user = await db.collection("users").findOne({ _id: session.userId });
+  if (!user || user.disabledAt) return null;
+
+  await db.collection("sessions").updateOne(
+    { _id: session._id },
+    { $set: { lastSeenAt: new Date() } }
+  );
+
+  return {
+    _id: user._id,
+    firstName: user.firstName,
+    surname: user.surname,
+    email: user.email,
+    phone: user.phone,
+    role: user.role,
+    sellerStatus: user.sellerStatus || "not_seller",
+    verified: Boolean(user.verified)
+  };
+}
+
+export function cleanEmail(value: unknown) {
+  return normalizeEmail(value);
+}
+
+export function cleanPhone(value: unknown) {
+  return normalizePhone(value);
+}
