@@ -1,0 +1,161 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Bike, ChevronDown,
+  ChevronRight, Clock3, CreditCard, Headphones, Heart, Lamp, Laptop, Menu,
+  PackageCheck, Search, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
+  Smartphone, Sparkles, Star, Store, Truck, UserRound, X
+} from "lucide-react";
+import { categories, products } from "@/data/products";
+
+const iconMap: Record<string, typeof Smartphone> = {
+  smartphone: Smartphone,
+  shirt: Shirt,
+  lamp: Lamp,
+  laptop: Laptop,
+  sparkles: Sparkles,
+  "shopping-basket": ShoppingBasket,
+  refrigerator: PackageCheck,
+  bike: Bike
+};
+
+const ghanaCedis = (value: number) =>
+  new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS", maximumFractionDigits: 2 }).format(value);
+
+export default function HomePage() {
+  const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [sort, setSort] = useState("featured");
+  const [cart, setCart] = useState<Record<string, number>>({});
+  const [wishlist, setWishlist] = useState<string[]>([]);
+  const [notice, setNotice] = useState("");
+  const [mobileMenu, setMobileMenu] = useState(false);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const result = products.filter((p) => {
+      const matchesSearch = !q || [p.name, p.category, p.seller].some((value) => value.toLowerCase().includes(q));
+      const matchesCategory = activeCategory === "All" || p.category.toLowerCase() === activeCategory.toLowerCase();
+      return matchesSearch && matchesCategory;
+    });
+    if (sort === "price-low") result.sort((a, b) => a.price - b.price);
+    if (sort === "price-high") result.sort((a, b) => b.price - a.price);
+    if (sort === "rating") result.sort((a, b) => b.rating - a.rating);
+    return result;
+  }, [search, activeCategory, sort]);
+
+  const cartCount = Object.values(cart).reduce((sum, count) => sum + count, 0);
+
+  function addToCart(id: string) {
+    setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
+    setNotice("Added to your shopping bag");
+    window.setTimeout(() => setNotice(""), 2400);
+  }
+
+  function toggleWishlist(id: string) {
+    setWishlist((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+  }
+
+  return (
+    <main>
+      <div className="top-strip">
+        <div className="container strip-inner">
+          <span><Truck size={14} /> Shopping across Ghana, made easier</span>
+          <div className="strip-links"><a href="#sell">Sell on Kejetia</a><span>·</span><a href="#help">Help centre</a><span>·</span><a href="#orders">Track an order</a></div>
+        </div>
+      </div>
+
+      <header className="header">
+        <div className="container header-main">
+          <button className="icon-button mobile-only" aria-label="Open navigation" onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X /> : <Menu />}</button>
+          <a className="brand" href="#" aria-label="Kejetia Market home">
+            <span className="brand-symbol"><ShoppingBag size={23} strokeWidth={2.5} /></span>
+            <span className="brand-name">kejetia<span>market</span><small>YOUR MARKETPLACE</small></span>
+          </a>
+          <form className="search-bar" onSubmit={(event) => { event.preventDefault(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>
+            <Search size={19} />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products, brands and more..." aria-label="Search products" />
+            {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => setSearch("")}><X size={16} /></button>}
+            <button type="submit">Search</button>
+          </form>
+          <div className="header-actions">
+            <button className="header-action" onClick={() => setNotice("Account sign-in will be available when authentication is connected.")}><UserRound /><span>Account</span></button>
+            <button className="header-action wishlist-head" onClick={() => { setNotice(wishlist.length ? `You have ${wishlist.length} saved item(s).` : "Your saved items will appear here."); }}><Heart /><span>Saved</span>{wishlist.length > 0 && <i>{wishlist.length}</i>}</button>
+            <button className="header-action bag-action" onClick={() => setNotice(cartCount ? `Your bag has ${cartCount} item(s). Checkout will be enabled when orders and payments are connected.` : "Your shopping bag is empty.")}><span className="bag-icon"><ShoppingBag />{cartCount > 0 && <i>{cartCount}</i>}</span><span>Bag</span></button>
+          </div>
+        </div>
+        <div className={`nav-wrap ${mobileMenu ? "nav-open" : ""}`}>
+          <nav className="container category-nav" aria-label="Main navigation">
+            <a className="nav-catalog" href="#categories"><Menu size={17} /> Shop by category <ChevronDown size={14} /></a>
+            <a href="#products">Today's finds</a><a href="#deals">Deals & offers</a><a href="#sellers">Local sellers</a><a href="#new">New arrivals</a>
+            <a href="#sell" className="sell-nav"><Store size={15} /> Start selling <ArrowUpRight size={14} /></a>
+          </nav>
+        </div>
+      </header>
+
+      <section className="hero container">
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="eyebrow-dot" /> YOUR MARKETPLACE, REIMAGINED</div>
+          <h1>Good finds.<br /><em>Great prices.</em><br />Right here.</h1>
+          <p>Discover everyday essentials, new favourites and local brands — all in one place.</p>
+          <div className="hero-buttons"><a className="button button-primary" href="#products">Explore the marketplace <ArrowRight size={17} /></a><a className="text-link" href="#sell">Have something to sell? <ArrowUpRight size={15} /></a></div>
+          <div className="hero-proof"><span><ShieldCheck size={17} /> Shop with confidence</span><span><CreditCard size={17} /> Convenient checkout</span></div>
+        </div>
+        <div className="hero-art">
+          <div className="hero-stamp">MADE FOR<br /><b>EVERYDAY</b><br />DISCOVERY <Sparkles size={15} /></div>
+          <div className="hero-photo hero-photo-main"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=90" alt="Bright modern retail shop" /></div>
+          <div className="hero-photo hero-photo-small"><img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=85" alt="Fresh market produce" /></div>
+          <div className="hero-note"><span className="note-check"><BadgeCheck size={18} /></span><span><b>More choice, one place</b><small>From sellers near you</small></span></div>
+          <div className="hero-sparkle sparkle-one">✳</div><div className="hero-sparkle sparkle-two">✳</div>
+        </div>
+      </section>
+
+      <section className="benefit-row container" aria-label="Marketplace benefits">
+        <div><span className="benefit-icon"><ShieldCheck /></span><span><b>A better way to shop</b><small>Seller and product transparency</small></span></div>
+        <div><span className="benefit-icon"><Truck /></span><span><b>Delivery options</b><small>Details at checkout</small></span></div>
+        <div><span className="benefit-icon"><CreditCard /></span><span><b>Flexible payments</b><small>Payment options as available</small></span></div>
+        <div><span className="benefit-icon"><Headphones /></span><span><b>Here to help</b><small>Support when you need it</small></span></div>
+      </section>
+
+      <section id="categories" className="section container">
+        <div className="section-head"><div><span className="section-kicker">FIND YOUR NEXT FAVOURITE</span><h2>Shop by category</h2><p>A little bit of everything, all in one market.</p></div><a className="section-link" href="#products">Browse all products <ArrowRight size={16} /></a></div>
+        <div className="category-grid">
+          {categories.map((category) => {
+            const Icon = iconMap[category.icon] || ShoppingBag;
+            return <button key={category.name} className={`category-tile ${category.color} ${activeCategory === category.name ? "selected" : ""}`} onClick={() => { setActiveCategory(activeCategory === category.name ? "All" : category.name); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+              <span className="category-icon"><Icon size={25} strokeWidth={1.7} /></span><span>{category.name}</span><ChevronRight size={16} className="category-chevron" />
+            </button>;
+          })}
+        </div>
+      </section>
+
+      <section id="deals" className="deal-banner">
+        <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> THE EVERYDAY EDIT</span><h2>Little upgrades.<br /><em>Lovely prices.</em></h2><p>Find something useful, beautiful or just a little unexpected.</p><a href="#products" className="button button-light">Shop the edit <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">GOOD<br />THINGS</span><img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=90" alt="Minimal watch product" /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
+      </section>
+
+      <section id="products" className="section container product-section">
+        <div className="section-head"><div><span className="section-kicker">CURATED FOR YOU</span><h2>Worth a closer look</h2><p>Discover interesting finds from marketplace sellers.</p></div><div className="product-controls"><span>{filtered.length} items</span><label htmlFor="sort-products">Sort by <select id="sort-products" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Featured</option><option value="rating">Top rated</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label></div></div>
+        <div className="active-filters">{activeCategory !== "All" && <button onClick={() => setActiveCategory("All")}>{activeCategory} <X size={13} /></button>}{search && <button onClick={() => setSearch("")}>Search: {search} <X size={13} /></button>}</div>
+        {filtered.length ? <div className="product-grid">
+          {filtered.map((product) => <article key={product.id} className="product-card">
+            <div className="product-image"><img src={product.image} alt={product.name} loading="lazy" />{product.badge && <span className="product-badge">{product.badge}</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? "Remove from saved items" : "Save product"} onClick={() => toggleWishlist(product.id)}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button><button className="quick-add" onClick={() => addToCart(product.id)}><ShoppingBag size={15} /> Add to bag</button></div>
+            <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3><div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div><div className="product-price"><b>{ghanaCedis(product.price)}</b>{product.previousPrice && <del>{ghanaCedis(product.previousPrice)}</del>}</div><small className="seller-name"><Store size={12} /> {product.seller}</small></div>
+          </article>)}
+        </div> : <div className="empty-state"><Search size={30} /><h3>No matches just yet</h3><p>Try another search or explore all categories.</p><button className="button button-primary" onClick={() => { setSearch(""); setActiveCategory("All"); }}>Show all products</button></div>}
+      </section>
+
+      <section id="sell" className="seller-cta container">
+        <div className="seller-illustration"><div className="seller-circle"><Store size={60} strokeWidth={1.3} /></div><span className="seller-star">✳</span><span className="seller-square" /></div>
+        <div className="seller-copy"><span className="section-kicker">YOUR SHOP STARTS HERE</span><h2>Got good things<br />to share with the world?</h2><p>Bring your products to Kejetia Market. Build your storefront, reach more customers and grow your business.</p><button className="button button-dark" onClick={() => setNotice("Seller registration will open when secure account onboarding is implemented.")}>Start selling on Kejetia <ArrowUpRight size={17} /></button><small>No demo seller accounts. Seller onboarding will be connected to real verification.</small></div>
+      </section>
+
+      <section className="trust-strip"><div className="container trust-inner"><div><PackageCheck /><span><b>Clear product details</b><small>Know what you're buying</small></span></div><div><BadgeCheck /><span><b>Seller transparency</b><small>Shop with more context</small></span></div><div><ShieldCheck /><span><b>Safety by design</b><small>Trust and security matter</small></span></div></div></section>
+
+      <footer id="help" className="footer"><div className="container footer-main"><div className="footer-brand"><a className="brand brand-footer" href="#"><span className="brand-symbol"><ShoppingBag size={21} /></span><span className="brand-name">kejetia<span>market</span><small>YOUR MARKETPLACE</small></span></a><p>Good finds, great prices and new discoveries — all in one marketplace.</p><div className="footer-region">Designed in Ghana <span>✳</span> Ready to grow</div></div><div className="footer-column"><b>Explore</b><a href="#categories">Categories</a><a href="#products">Popular finds</a><a href="#deals">Deals & offers</a><a href="#sellers">Local sellers</a></div><div className="footer-column"><b>Sell with us</b><a href="#sell">Open a seller shop</a><a href="#sell">Seller guide</a><a href="#sell">Seller policies</a><a href="#sell">Promote products</a></div><div className="footer-column"><b>Customer care</b><a href="#help">Help centre</a><a href="#orders">Track an order</a><a href="#help">Returns & refunds</a><a href="#help">Contact support</a></div><div className="footer-column"><b>Legal</b><a href="#privacy">Privacy notice</a><a href="#terms">Terms of use</a><a href="#cookies">Cookie preferences</a><a href="#seller-terms">Seller agreement</a></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kejetia Market. All rights reserved.</span><span>Built for discovery. Designed for trust.</span></div></footer>
+
+      {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice("")}><X size={16} /></button></div>}
+      <div className="mobile-bottom-nav"><a href="#"><ShoppingBag /><span>Home</span></a><a href="#categories"><Menu /><span>Categories</span></a><button onClick={() => setNotice(cartCount ? `Your bag has ${cartCount} item(s).` : "Your shopping bag is empty.")}><ShoppingBag /><span>Bag {cartCount > 0 ? `(${cartCount})` : ""}</span></button><button onClick={() => setNotice("Sign-in will be available when authentication is connected.")}><UserRound /><span>Account</span></button></div>
+    </main>
+  );
+}
