@@ -1,0 +1,98 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, LogIn, LogOut, ShoppingBag, Store, UserRound } from "lucide-react";
+
+type User = { firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; sellerStatus?: string };
+
+export default function AccountPage() {
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [accountType, setAccountType] = useState<"buyer" | "seller">("buyer");
+  const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "" });
+  const [user, setUser] = useState<User | null>(null);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" }).then(async (r) => r.ok ? (await r.json()).user : null).then(setUser).catch(() => {});
+  }, []);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true); setMessage("");
+    const endpoint = mode === "signin" ? "/api/auth/signin" : "/api/auth/signup";
+    const payload = mode === "signin"
+      ? { identifier: form.identifier, password: form.password }
+      : { firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, accountType };
+
+    const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const data = await response.json().catch(() => ({}));
+    setBusy(false);
+    if (!response.ok) { setMessage(data.error || "Unable to complete the request."); return; }
+    setUser(data.user); setMessage(data.message || "Welcome to Kejetia Market.");
+  }
+
+  async function signOut() {
+    await fetch("/api/auth/signout", { method: "POST" });
+    setUser(null); setMessage("You have been signed out.");
+  }
+
+  return <main className="app-page">
+    <div className="app-shell">
+      <Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market</Link>
+      <div className="account-layout">
+        <section className="account-intro">
+          <span className="section-kicker">YOUR MARKETPLACE ACCOUNT</span>
+          <h1>Shop, sell and keep everything in one place.</h1>
+          <p>One secure account for shopping, orders, saved items and seller tools across the Kejetia Market web and mobile experience.</p>
+          <div className="account-benefits">
+            <span><ShoppingBag size={18} /> Persistent cart and orders</span>
+            <span><Store size={18} /> Seller onboarding and inventory</span>
+            <span><UserRound size={18} /> Protected account sessions</span>
+          </div>
+        </section>
+
+        <section className="account-card">
+          {user ? <>
+            <div className="signed-in-badge">Signed in</div>
+            <h2>Hello, {user.firstName}</h2>
+            <p className="muted">Role: {user.role}{user.sellerStatus && user.sellerStatus !== "not_seller" ? ` · Seller: ${user.sellerStatus}` : ""}</p>
+            <div className="account-actions">
+              <Link className="button button-primary" href="/cart">Open my bag</Link>
+              <Link className="button button-soft" href="/orders">My orders</Link>
+              {(user.role === "seller" || user.role === "admin" || user.role === "super_admin") && <Link className="button button-soft" href="/seller">Seller centre</Link>}
+              <button className="button button-dark" onClick={signOut}><LogOut size={16} /> Sign out</button>
+            </div>
+          </> : <>
+            <div className="auth-switch">
+              <button className={mode === "signin" ? "active" : ""} onClick={() => setMode("signin")}>Sign in</button>
+              <button className={mode === "signup" ? "active" : ""} onClick={() => setMode("signup")}>Create account</button>
+            </div>
+            <h2>{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
+            <p className="muted">{mode === "signin" ? "Use your email or phone and password." : "Start shopping or apply to become a seller."}</p>
+
+            <form className="form-stack" onSubmit={submit}>
+              {mode === "signup" && <div className="form-grid">
+                <label>First name<input value={form.firstName} onChange={e => setForm({...form, firstName:e.target.value})} autoComplete="given-name" required /></label>
+                <label>Surname<input value={form.surname} onChange={e => setForm({...form, surname:e.target.value})} autoComplete="family-name" required /></label>
+              </div>}
+              {mode === "signin" ? <label>Email or phone<input value={form.identifier} onChange={e => setForm({...form, identifier:e.target.value})} autoComplete="username" required /></label> : <div className="form-grid">
+                <label>Email<input value={form.email} onChange={e => setForm({...form, email:e.target.value})} type="email" autoComplete="email" /></label>
+                <label>Phone<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} autoComplete="tel" /></label>
+              </div>}
+              <label>Password<input value={form.password} onChange={e => setForm({...form, password:e.target.value})} type="password" minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} required /></label>
+              {mode === "signup" && <div className="account-type">
+                <span>Account type</span>
+                <button type="button" className={accountType === "buyer" ? "selected" : ""} onClick={() => setAccountType("buyer")}><ShoppingBag size={15} /> Buyer</button>
+                <button type="button" className={accountType === "seller" ? "selected" : ""} onClick={() => setAccountType("seller")}><Store size={15} /> Seller</button>
+              </div>}
+              <button className="button button-primary full" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : "Create account"}</button>
+              {message && <div className="form-message" role="status">{message}</div>}
+            </form>
+          </>}
+        </section>
+      </div>
+    </div>
+  </main>;
+}
