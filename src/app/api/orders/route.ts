@@ -25,7 +25,6 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const shipping = body?.shipping;
   if (!shipping || typeof shipping !== "object") return NextResponse.json({ error: "Complete shipping details are required." }, { status: 400 });
-
   const required = ["fullName", "phone", "addressLine1", "city", "country"] as const;
   if (required.some((key) => !cleanText(shipping[key], key === "phone" ? 40 : 160))) {
     return NextResponse.json({ error: "Complete shipping details are required." }, { status: 400 });
@@ -37,7 +36,6 @@ export async function POST(request: Request) {
 
   try {
     let createdOrder: Record<string, unknown> | null = null;
-
     await session.withTransaction(async () => {
       const cart = await db.collection("carts").findOne({ userId: user._id }, { session });
       const cartItems = Array.isArray(cart?.items) ? cart.items : [];
