@@ -18,24 +18,15 @@ export async function GET() {
   if (!user || !["seller", "admin", "super_admin", "staff"].includes(user.role)) {
     return NextResponse.json({ error: "Seller access required." }, { status: 403 });
   }
-
   const products = await (await getDatabase()).collection("products")
-    .find({ sellerId: user._id.toString() })
-    .sort({ updatedAt: -1 })
-    .limit(200)
-    .toArray();
-
+    .find({ sellerId: user._id.toString() }).sort({ updatedAt: -1 }).limit(200).toArray();
   return NextResponse.json({ items: products }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user || !["seller", "admin", "super_admin"].includes(user.role)) {
-    return NextResponse.json({ error: "Seller access required." }, { status: 403 });
-  }
-  if (user.role === "seller" && user.sellerStatus !== "approved") {
-    return NextResponse.json({ error: "Seller approval is required before publishing inventory." }, { status: 403 });
-  }
+  if (!user || !["seller", "admin", "super_admin"].includes(user.role)) return NextResponse.json({ error: "Seller access required." }, { status: 403 });
+  if (user.role === "seller" && user.sellerStatus !== "approved") return NextResponse.json({ error: "Seller approval is required before publishing inventory." }, { status: 403 });
 
   const body = await request.json().catch(() => null);
   const name = typeof body?.name === "string" ? body.name.trim().slice(0, 160) : "";
@@ -53,31 +44,16 @@ export async function POST(request: Request) {
   const baseSlug = slugify(name) || `product-${Date.now()}`;
   let slug = baseSlug;
   for (let suffix = 2; suffix < 50; suffix++) {
-    const exists = await db.collection("products").findOne({ slug });
-    if (!exists) break;
+    if (!(await db.collection("products").findOne({ slug }))) break;
     slug = `${baseSlug}-${suffix}`;
   }
 
   const now = new Date();
   const result = await db.collection("products").insertOne({
-    name,
-    slug,
-    description,
-    category,
-    price: Math.round(price * 100) / 100,
-    currency: "GHS",
-    images,
-    image: images[0] || "",
-    stock,
-    status: "active",
-    sellerId: user._id.toString(),
-    sellerName: [user.firstName, user.surname].filter(Boolean).join(" "),
-    featured: false,
-    rating: 0,
-    reviews: 0,
-    createdAt: now,
-    updatedAt: now
+    name, slug, description, category, price: Math.round(price * 100) / 100, currency: "GHS",
+    images, image: images[0] || "", stock, status: "active", sellerId: user._id.toString(),
+    sellerName: [user.firstName, user.surname].filter(Boolean).join(" "), featured: false,
+    rating: 0, reviews: 0, createdAt: now, updatedAt: now
   });
-
   return NextResponse.json({ id: result.insertedId.toString() }, { status: 201 });
 }
