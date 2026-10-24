@@ -1,0 +1,39 @@
+import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
+import { getCurrentUser } from "@/lib/auth";
+import { amountToSubunit, markOrderPaid } from "@/lib/payments";
+import { getMongoClient } from "@/lib/mongodb";
+
+export const dynamic = "force-dynamic";
+
+export async function POST(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (!process.env.PAYSTACK_SECRET_KEY) return NextResponse.json({ error: "Paystack is not configured." }, { status: 503 });
+
+  const body = await request.json().catch(() => null);
+  const reference = typeof body?.reference === "string" ? body.reference.trim() : "";
+  const orderId = typeof body?.orderId === "string" ? body.orderId : "";
+  if (!reference || !ObjectId.isValid(orderId)) return NextResponse.json({ error: "reference and orderId are required." }, { status: 400 });
+
+  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId), buyerId: user._id });
+  if (!order || order.payment?.reference !== reference) return NextResponse.json({ error: "Payment reference does not match the order." }, { status: 409 });
+
+  const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+    headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
+    cache: "no-store"
+  });
+  const payload = await response.json().catch(() => null);
+  const data = payload?.data;
+  if (!response.ok || !payload?.status || data?.status !== "success") {
+    return NextResponse.json({ paid: false, status: data?.status || "unverified" }, { status: 409 });
+  }
+
+  if (Number(data.amount) !== amountToSubunit(Number(order.total)) || String(data.currency).toUpperCase() !== String(order.currency).toUpperCase()) {
+    return NextResponse.json({ error: "Payment details do not match the order." }, { status: 409 });
+  }
+
+  await markOrderPaid(db, order._id, "paystack", reference, String(data.id), Number(order.total), String(order.currency));
+  return NextResponse.json({ paid: true, orderId: order._id.toString(), status: "paid" });
+}
