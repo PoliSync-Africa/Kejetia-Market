@@ -1,0 +1,96 @@
+# Kejetia Market
+
+**A modern multi-vendor marketplace built for Ghana and designed to scale globally.**
+
+Kejetia Market brings customers, individual sellers, retailers, wholesalers and brands together in one shopping experience.
+
+## Project status
+
+This repository starts with the product foundation and implementation plan. Payment processing, identity verification, shipping-provider connections and production authentication must be completed and configured before a public launch. Never use demo payment success as evidence of a real payment.
+
+## Product scope
+
+### Customer marketplace
+- Responsive storefront and category navigation
+- Product search, filters, sorting and product detail pages
+- Product image galleries, variant/stock display, seller profiles and ratings
+- Wishlist, shopping cart, checkout, order history and saved addresses
+- Promotions, coupons, featured products and recently viewed items
+- Customer notifications, support and verified-purchase reviews
+
+### Multi-vendor selling
+- Customer-to-seller onboarding and business verification workflows
+- Seller storefront branding and contact details
+- Product CRUD, variants, bulk import, inventory and price management
+- Order fulfilment, shipment tracking, returns and refunds
+- Sales reporting, commission statements and settlement history
+- Promoted listings and seller plans (configurable)
+
+### Operations and super administration
+- Separate role-based permissions for super admins, staff, sellers and buyers
+- Vendor/listing approval, reports, moderation and dispute handling
+- Orders, refunds, commissions, fees, payouts and promotion management
+- Configurable home page, categories, banners, policies and regional settings
+- Audit trail for privileged actions, security events and operational reporting
+
+### Payments, logistics and trust
+- Payment-provider adapter layer for Paystack/Flutterwave integration
+- Signed webhook validation, idempotency and payment reconciliation
+- Shipping zones, rates, delivery status and provider integration points
+- Refund lifecycle and auditable seller-settlement accounting
+- Email/SMS verification, account recovery, session controls and optional MFA
+- Privacy, terms, seller agreement, returns policy and consent disclosures
+
+## Proposed stack
+
+- Next.js + TypeScript for storefront, account areas and admin UI
+- MongoDB for users, catalogue, carts, orders and marketplace configuration
+- Object storage/CDN for product media (do not store large binaries in MongoDB)
+- Provider-backed payments, email/SMS delivery and shipping integrations
+- GitHub Actions for lint, type-check, tests and production build
+- Render as a possible deployment target; provision production secrets through the host dashboard
+
+## Development
+
+Requirements: a current Node.js LTS release and npm.
+
+When the app scaffold is added:
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Only place placeholder values in local configuration. Never commit secrets, provider keys, database connection strings, signing keys or real customer information.
+
+## Initial delivery milestones
+
+1. Brand system, responsive shell, navigation, reusable components and mock-free catalogue structure.
+2. Authentication and account/profile flows with server-side authorization.
+3. Product catalogue, search, seller onboarding and inventory.
+4. Cart, checkout and order lifecycle.
+5. Real payment webhooks, refunds, shipping and reconciliation.
+6. Seller console and protected super-admin operations.
+7. Security, accessibility, automated tests, monitoring, backup/restore drills and launch readiness.
+
+## Security expectations
+
+- Enforce permissions on the server for every protected operation; hiding UI controls is not authorization.
+- Validate input on the server and escape user-controlled output.
+- Rate-limit authentication, OTP, search, uploads and checkout endpoints.
+- Store passwords with a modern password hashing function; never store plaintext passwords or OTPs.
+- Validate product-image type, size and content; use restricted upload policies.
+- Verify payment signatures server-side and make webhook processing idempotent.
+- Never trust client-supplied prices, user roles, payment status, commissions or balances.
+- Use secure cookies, CSRF protections as applicable, CSP/security headers and least-privilege secrets.
+- Maintain audit logs without recording passwords, access tokens or payment credentials.
+- Implement privacy/deletion retention policies appropriate to applicable jurisdictions.
+
+## Legal and launch note
+
+This codebase is not a declaration of legal compliance or production readiness. Before launch, review applicable Ghanaian and target-market laws, consumer protection, privacy/data protection, tax, marketplace seller obligations, payment-provider rules and dispute/returns processes with qualified professionals.
+
+## License
+
+All rights reserved unless a license is added by the project owner.
