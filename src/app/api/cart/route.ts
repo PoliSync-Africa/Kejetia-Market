@@ -13,23 +13,17 @@ export async function GET() {
   const db = await getDatabase();
   const cart = await db.collection("carts").findOne({ userId: user._id });
   const rawItems = Array.isArray(cart?.items) ? cart.items : [];
-  const ids = rawItems.filter((item: { productId?: ObjectId }) => item.productId instanceof ObjectId).map((item: { productId: ObjectId }) => item.productId);
+  const ids = rawItems.map((item: { productId?: ObjectId }) => item.productId).filter((id): id is ObjectId => id instanceof ObjectId);
   const products = await db.collection("products").find({ _id: { $in: ids }, status: "active" }).toArray();
   const byId = new Map(products.map((product) => [product._id.toString(), product]));
+
   const items = rawItems.map((item: { productId: ObjectId; quantity: number }) => {
     const product = byId.get(item.productId.toString());
-    if (!product) return null;
+    if (!product || product.stock < 1) return null;
     const quantity = Math.min(item.quantity, product.stock);
-    return {
-      productId: product._id,
-      name: product.name,
-      image: product.image || product.images?.[0] || "",
-      sellerName: product.sellerName,
-      price: product.price,
-      currency: product.currency,
-      quantity,
-      lineTotal: Math.round(product.price * quantity * 100) / 100
-    };
+    return { productId: product._id.toString(), name: product.name, image: product.image || product.images?.[0] || "",
+      sellerName: product.sellerName, price: product.price, currency: product.currency, quantity,
+      lineTotal: Math.round(product.price * quantity * 100) / 100 };
   }).filter(Boolean);
 
   const total = items.reduce((sum, item) => sum + (item?.lineTotal || 0), 0);
@@ -51,31 +45,25 @@ export async function POST(request: Request) {
   if (product.stock < quantity) return NextResponse.json({ error: "Not enough stock available." }, { status: 409 });
 
   await db.collection("carts").updateOne(
-    { userId: user._id },
-    {
-      $setOnInsert: { createdAt: new Date() },
-      $set: { updatedAt: new Date() },
-      $addToSet: { items: { productId: product._id, quantity } }
-    },
-    { upsert: true }
-  );
-  // Convert duplicate add-to-set entries into an authoritative quantity.
-  await db.collection("carts").updateOne(
     { userId: user._id, "items.productId": product._id },
     { $set: { "items.$.quantity": quantity, updatedAt: new Date() } }
   );
-
+  const check = await db.collection("carts").findOne({ userId: user._id, "items.productId": product._id });
+  if (!check) {
+    await db.collection("carts").updateOne(
+      { userId: user._id },
+      { $setOnInsert: { userId: user._id, createdAt: new Date() }, $set: { updatedAt: new Date() }, $push: { items: { productId: product._id, quantity } } },
+      { upsert: true }
+    );
+  }
   return NextResponse.json({ ok: true });
 }
 
 export async function DELETE(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-
-  const { searchParams } = new URL(request.url);
-  const productId = searchParams.get("productId") || "";
+  const productId = new URL(request.url).searchParams.get("productId") || "";
   if (!ObjectId.isValid(productId)) return NextResponse.json({ error: "Valid productId is required." }, { status: 400 });
-
   const db = await getDatabase();
   await db.collection("carts").updateOne(
     { userId: user._id },
