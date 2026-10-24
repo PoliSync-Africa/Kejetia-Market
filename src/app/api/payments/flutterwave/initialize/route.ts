@@ -24,7 +24,9 @@ export async function POST(request: Request) {
   if (!email) return NextResponse.json({ error: "A customer email is required for Flutterwave checkout." }, { status: 400 });
 
   const reference = makeReference("KMFLW", order._id);
-  const redirectUrl = new URL("/checkout/callback", process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).toString();
+  const redirectUrlObject = new URL("/checkout/callback", process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin);
+  redirectUrlObject.searchParams.set("orderId", order._id.toString());
+  const redirectUrl = redirectUrlObject.toString();
   const response = await fetch("https://api.flutterwave.com/v3/payments", {
     method: "POST",
     headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
