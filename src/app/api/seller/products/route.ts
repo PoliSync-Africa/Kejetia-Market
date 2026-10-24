@@ -1,15 +1,83 @@
 import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { getDatabase } from "@/lib/mongodb";
 
-export async function GET() {
-  return NextResponse.json(
-    { error: "Seller inventory requires a verified seller session." },
-    { status: 401, headers: { "Cache-Control": "no-store" } }
-  );
+export const dynamic = "force-dynamic";
+
+function slugify(value: string) {
+  return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 80);
 }
 
-export async function POST() {
-  return NextResponse.json(
-    { error: "Product creation is disabled until seller authentication, ownership checks, input validation and image storage are enabled." },
-    { status: 501, headers: { "Cache-Control": "no-store" } }
-  );
+function normalizeImages(value: unknown) {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string" && /^https?:\/\//i.test(item)).slice(0, 8);
+}
+
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user || !["seller", "admin", "super_admin", "staff"].includes(user.role)) {
+    return NextResponse.json({ error: "Seller access required." }, { status: 403 });
+  }
+
+  const products = await (await getDatabase()).collection("products")
+    .find({ sellerId: user._id.toString() })
+    .sort({ updatedAt: -1 })
+    .limit(200)
+    .toArray();
+
+  return NextResponse.json({ items: products }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function POST(request: Request) {
+  const user = await getCurrentUser();
+  if (!user || !["seller", "admin", "super_admin"].includes(user.role)) {
+    return NextResponse.json({ error: "Seller access required." }, { status: 403 });
+  }
+  if (user.role === "seller" && user.sellerStatus !== "approved") {
+    return NextResponse.json({ error: "Seller approval is required before publishing inventory." }, { status: 403 });
+  }
+
+  const body = await request.json().catch(() => null);
+  const name = typeof body?.name === "string" ? body.name.trim().slice(0, 160) : "";
+  const description = typeof body?.description === "string" ? body.description.trim().slice(0, 4000) : "";
+  const category = typeof body?.category === "string" ? body.category.trim().slice(0, 100) : "";
+  const price = Number(body?.price);
+  const stock = Number(body?.stock);
+  const images = normalizeImages(body?.images);
+
+  if (!name || !description || !category || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0) {
+    return NextResponse.json({ error: "Name, description, category, positive price and non-negative stock are required." }, { status: 400 });
+  }
+
+  const db = await getDatabase();
+  const baseSlug = slugify(name) || `product-${Date.now()}`;
+  let slug = baseSlug;
+  for (let suffix = 2; suffix < 50; suffix++) {
+    const exists = await db.collection("products").findOne({ slug });
+    if (!exists) break;
+    slug = `${baseSlug}-${suffix}`;
+  }
+
+  const now = new Date();
+  const result = await db.collection("products").insertOne({
+    name,
+    slug,
+    description,
+    category,
+    price: Math.round(price * 100) / 100,
+    currency: "GHS",
+    images,
+    image: images[0] || "",
+    stock,
+    status: "active",
+    sellerId: user._id.toString(),
+    sellerName: [user.firstName, user.surname].filter(Boolean).join(" "),
+    featured: false,
+    rating: 0,
+    reviews: 0,
+    createdAt: now,
+    updatedAt: now
+  });
+
+  return NextResponse.json({ id: result.insertedId.toString() }, { status: 201 });
 }
