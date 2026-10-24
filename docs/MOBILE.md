@@ -1,6 +1,6 @@
 # Kejetia Market mobile delivery
 
-Kejetia Market is designed as a responsive web application first, with PWA support and a Capacitor-native delivery path for Android and iOS. Capacitor supports native Android, iOS and web targets from a shared web application. cite?
+Kejetia Market is designed as a responsive web application first, with PWA support and a Capacitor-native delivery path for Android and iOS. Capacitor supports native Android, iOS and web targets from a shared web application.
 
 ## Supported form factors
 
