@@ -1,15 +1,113 @@
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
+import { getCurrentUser } from "@/lib/auth";
+import { calculateOrderTotal } from "@/lib/marketplace";
+import { getMongoClient } from "@/lib/mongodb";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return NextResponse.json(
-    { error: "Order history is available after a customer account is authenticated." },
-    { status: 401, headers: { "Cache-Control": "no-store" } }
-  );
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+
+  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const orders = await db.collection("orders").find({ buyerId: user._id }).sort({ createdAt: -1 }).limit(100).toArray();
+  return NextResponse.json({ items: orders }, { headers: { "Cache-Control": "no-store" } });
 }
 
-export async function POST() {
-  return NextResponse.json(
-    { error: "Checkout is not yet enabled. Orders require authentication, authoritative stock and price validation, and verified payment integration." },
-    { status: 501, headers: { "Cache-Control": "no-store" } }
-  );
+export async function POST(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+
+  const body = await request.json().catch(() => null);
+  const shipping = body?.shipping;
+  if (!shipping || typeof shipping !== "object" || typeof shipping.fullName !== "string" || typeof shipping.phone !== "string" || typeof shipping.addressLine1 !== "string" || typeof shipping.city !== "string" || typeof shipping.country !== "string") {
+    return NextResponse.json({ error: "Complete shipping details are required." }, { status: 400 });
+  }
+
+  const client = await getMongoClient();
+  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const session = client.startSession();
+
+  try {
+    let createdOrder: Record<string, unknown> | null = null;
+
+    await session.withTransaction(async () => {
+      const cart = await db.collection("carts").findOne({ userId: user._id }, { session });
+      const cartItems = Array.isArray(cart?.items) ? cart.items : [];
+      if (!cartItems.length) throw new Error("CART_EMPTY");
+
+      const productIds = cartItems.map((item: { productId: ObjectId }) => item.productId);
+      const products = await db.collection("products").find({ _id: { $in: productIds }, status: "active" }, { session }).toArray();
+      const byId = new Map(products.map((product) => [product._id.toString(), product]));
+
+      const items = cartItems.map((cartItem: { productId: ObjectId; quantity: number }) => {
+        const product = byId.get(cartItem.productId.toString());
+        if (!product) throw new Error("PRODUCT_UNAVAILABLE");
+        if (!Number.isInteger(cartItem.quantity) || cartItem.quantity < 1 || cartItem.quantity > product.stock) throw new Error("INSUFFICIENT_STOCK");
+        return {
+          productId: product._id,
+          sellerId: product.sellerId,
+          sellerName: product.sellerName,
+          name: product.name,
+          image: product.image || product.images?.[0] || "",
+          unitPrice: product.price,
+          currency: product.currency || "GHS",
+          quantity: cartItem.quantity
+        };
+      });
+
+      for (const item of items) {
+        const update = await db.collection("products").updateOne(
+          { _id: item.productId, status: "active", stock: { $gte: item.quantity } },
+          { $inc: { stock: -item.quantity }, $set: { updatedAt: new Date() } },
+          { session }
+        );
+        if (update.modifiedCount !== 1) throw new Error("INSUFFICIENT_STOCK");
+      }
+
+      const total = calculateOrderTotal(items);
+      const order = {
+        buyerId: user._id,
+        items,
+        subtotal: total,
+        deliveryFee: 0,
+        total,
+        currency: "GHS",
+        status: "pending_payment",
+        payment: { status: "unpaid", provider: null, reference: null },
+        shipping: {
+          fullName: shipping.fullName.trim().slice(0, 120),
+          phone: shipping.phone.trim().slice(0, 40),
+          addressLine1: shipping.addressLine1.trim().slice(0, 200),
+          addressLine2: typeof shipping.addressLine2 === "string" ? shipping.addressLine2.trim().slice(0, 200) : "",
+          city: shipping.city.trim().slice(0, 80),
+          region: typeof shipping.region === "string" ? shipping.region.trim().slice(0, 80) : "",
+          country: shipping.country.trim().slice(0, 80)
+        },
+        inventoryRestored: false,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+
+      const result = await db.collection("orders").insertOne(order, { session });
+      await db.collection("carts").updateOne({ userId: user._id }, { $set: { items: [], updatedAt: new Date() } }, { session });
+      createdOrder = { ...order, _id: result.insertedId };
+    });
+
+    return NextResponse.json({
+      order: createdOrder,
+      checkout: { required: true, status: "payment_pending", message: "Order reserved. A verified payment provider must confirm payment before fulfilment." }
+    }, { status: 201 });
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "ORDER_FAILED";
+    const messages: Record<string, string> = {
+      CART_EMPTY: "Your cart is empty.",
+      PRODUCT_UNAVAILABLE: "One of the products is no longer available.",
+      INSUFFICIENT_STOCK: "One or more products no longer have enough stock."
+    };
+    return NextResponse.json({ error: messages[code] || "Unable to create the order." }, { status: code === "INSUFFICIENT_STOCK" ? 409 : 400 });
+  } finally {
+    await session.endSession();
+  }
 }
