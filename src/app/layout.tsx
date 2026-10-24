@@ -1,0 +1,31 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: {
+    default: "Kejetia Market | Discover more. Shop with confidence.",
+    template: "%s | Kejetia Market"
+  },
+  description: "Discover products from independent sellers, local stores and trusted brands on Kejetia Market.",
+  applicationName: "Kejetia Market",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  openGraph: {
+    title: "Kejetia Market",
+    description: "Your marketplace. More choice, more discovery.",
+    type: "website"
+  }
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#fbf8f2"
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
