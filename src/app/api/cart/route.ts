@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ObjectId } from "mongodb";
+import { ObjectId, type Document, type UpdateFilter } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { assertQuantity } from "@/lib/marketplace";
 import { getDatabase } from "@/lib/mongodb";
@@ -44,17 +44,19 @@ export async function POST(request: Request) {
   if (!product) return NextResponse.json({ error: "Product not found." }, { status: 404 });
   if (product.stock < quantity) return NextResponse.json({ error: "Not enough stock available." }, { status: 409 });
 
-  await db.collection("carts").updateOne(
+  const carts = db.collection<Document>("carts");
+  await carts.updateOne(
     { userId: user._id, "items.productId": product._id },
     { $set: { "items.$.quantity": quantity, updatedAt: new Date() } }
   );
   const check = await db.collection("carts").findOne({ userId: user._id, "items.productId": product._id });
   if (!check) {
-    await db.collection("carts").updateOne(
-      { userId: user._id },
-      { $setOnInsert: { userId: user._id, createdAt: new Date() }, $set: { updatedAt: new Date() }, $push: { items: { productId: product._id, quantity } } },
-      { upsert: true }
-    );
+    const pushUpdate = {
+      $setOnInsert: { userId: user._id, createdAt: new Date() },
+      $set: { updatedAt: new Date() },
+      $push: { items: { productId: product._id, quantity } }
+    } as UpdateFilter<Document>;
+    await carts.updateOne({ userId: user._id }, pushUpdate, { upsert: true });
   }
   return NextResponse.json({ ok: true });
 }
@@ -65,9 +67,10 @@ export async function DELETE(request: Request) {
   const productId = new URL(request.url).searchParams.get("productId") || "";
   if (!ObjectId.isValid(productId)) return NextResponse.json({ error: "Valid productId is required." }, { status: 400 });
   const db = await getDatabase();
-  await db.collection("carts").updateOne(
-    { userId: user._id },
-    { $pull: { items: { productId: new ObjectId(productId) } }, $set: { updatedAt: new Date() } }
-  );
+  const pullUpdate = {
+    $pull: { items: { productId: new ObjectId(productId) } },
+    $set: { updatedAt: new Date() }
+  } as UpdateFilter<Document>;
+  await db.collection<Document>("carts").updateOne({ userId: user._id }, pullUpdate);
   return NextResponse.json({ ok: true });
 }
