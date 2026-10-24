@@ -1,34 +1,55 @@
 import { NextResponse } from "next/server";
-import { ObjectId } from "mongodb";
 import { getMongoClient } from "@/lib/mongodb";
-import { markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
+import { amountToSubunit, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 
 export async function POST(request: Request) {
   const rawBody = await request.text();
-  const signature = request.headers.get("x-paystack-signature");
-  if (!verifyPaystackSignature(rawBody, signature)) return new NextResponse("Unauthorized", { status: 401 });
+  if (!verifyPaystackSignature(rawBody, request.headers.get("x-paystack-signature"))) {
+    return new NextResponse("Unauthorized", { status: 401 });
+  }
 
-  const payload = JSON.parse(rawBody) as { event?: string; data?: { reference?: string; amount?: number; currency?: string; id?: number } };
-  if (payload.event !== "charge.success" || !payload.data?.reference) return NextResponse.json({ ok: true });
+  const payload = JSON.parse(rawBody) as {
+    event?: string;
+    data?: { reference?: string; id?: number };
+  };
+  const reference = payload.data?.reference;
+  if (payload.event !== "charge.success" || !reference) return NextResponse.json({ ok: true });
 
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
-  const reference = payload.data.reference;
   const order = await db.collection("orders").findOne({ "payment.reference": reference });
   if (!order) return NextResponse.json({ ok: true });
 
+  const secret = process.env.PAYSTACK_SECRET_KEY;
+  if (!secret) return new NextResponse("Payment service not configured", { status: 503 });
+
+  const verifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+    headers: { Authorization: `Bearer ${secret}` },
+    cache: "no-store"
+  });
+  const verifyPayload = await verifyResponse.json().catch(() => null);
+  const data = verifyPayload?.data;
+
+  if (!verifyResponse.ok || !verifyPayload?.status || data?.status !== "success") {
+    return NextResponse.json({ ok: true });
+  }
+  if (
+    Number(data.amount) !== amountToSubunit(Number(order.total)) ||
+    String(data.currency).toUpperCase() !== String(order.currency).toUpperCase()
+  ) {
+    return NextResponse.json({ ok: true });
+  }
+
   try {
     await db.collection("payment_events").insertOne({
-      key: `paystack:${reference}:charge.success`,
+      key: `paystack:${reference}:${payload.event}`,
       provider: "paystack",
       reference,
-      receivedAt: new Date(),
-      payload: { event: payload.event, reference }
+      receivedAt: new Date()
     });
   } catch {
     return NextResponse.json({ ok: true });
   }
 
-  const amount = Number(payload.data.amount) / 100;
-  await markOrderPaid(db, order._id, "paystack", reference, payload.data.id ? String(payload.data.id) : null, amount, String(payload.data.currency || order.currency));
+  await markOrderPaid(db, order._id, "paystack", reference, data.id ? String(data.id) : null, Number(order.total), String(order.currency));
   return NextResponse.json({ ok: true });
 }
