@@ -41,6 +41,18 @@ This repository starts with the product foundation and implementation plan. Paym
 - Email/SMS verification, account recovery, session controls and optional MFA
 - Privacy, terms, seller agreement, returns policy and consent disclosures
 
+## Multi-device support
+
+The web UI is responsive across mobile phones, tablets and desktops. A PWA manifest and application-shell service worker are included for compatible browsers. Capacitor configuration and mobile delivery instructions provide the starting point for Android/iOS packaging. Native projects still require local Android Studio/Xcode builds, signing keys, physical-device QA and store submission; those releases have not yet been produced.
+
+## Current API foundation
+
+- `GET /api/health` reports service status and whether database/payment environment values are configured.
+- `GET /api/products` reads active catalogue records from MongoDB when configured; without a database it explicitly identifies its small fallback dataset as a preview.
+- `GET /api/products/:id` returns a persisted product record by MongoDB ObjectId.
+
+The product API is read-only at this stage. Product management, secure login, carts/orders, verified checkout, vendor payouts and super-admin operations remain further implementation milestones.
+
 ## Proposed stack
 
 - Next.js + TypeScript for storefront, account areas and admin UI
