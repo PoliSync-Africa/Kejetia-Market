@@ -138,7 +138,7 @@ export default function HomePage() {
         <div className={`nav-wrap ${mobileMenu ? "nav-open" : ""}`}>
           <nav className="container category-nav" aria-label="Main navigation">
             <a className="nav-catalog" href="#categories"><Menu size={17} /> Shop by category <ChevronDown size={14} /></a>
-            <a href="#products">Today's finds</a><a href="#deals">Deals & offers</a><a href="#sellers">Local sellers</a><a href="#new">New arrivals</a>
+            <a href="#products">Today&apos;s finds</a><a href="#deals">Deals & offers</a><a href="#sellers">Local sellers</a><a href="#new">New arrivals</a>
             <Link href="/seller" className="sell-nav"><Store size={15} /> Start selling <ArrowUpRight size={14} /></Link>
           </nav>
         </div>
