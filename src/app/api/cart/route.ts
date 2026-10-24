@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       $setOnInsert: { userId: user._id, createdAt: new Date() },
       $set: { updatedAt: new Date() },
       $push: { items: { productId: product._id, quantity } }
-    } as UpdateFilter<Document>;
+    } as unknown as UpdateFilter<Document>;
     await carts.updateOne({ userId: user._id }, pushUpdate, { upsert: true });
   }
   return NextResponse.json({ ok: true });
@@ -70,7 +70,7 @@ export async function DELETE(request: Request) {
   const pullUpdate = {
     $pull: { items: { productId: new ObjectId(productId) } },
     $set: { updatedAt: new Date() }
-  } as UpdateFilter<Document>;
+  } as unknown as UpdateFilter<Document>;
   await db.collection<Document>("carts").updateOne({ userId: user._id }, pullUpdate);
   return NextResponse.json({ ok: true });
 }
