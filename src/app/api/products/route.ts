@@ -27,12 +27,15 @@ export async function GET(request: NextRequest) {
     const db = await getDatabase();
     const filter: Record<string, unknown> = { status: "active" };
     if (category) filter.category = category;
-    if (query) {
-      filter.$text = { $search: query };
-    }
+    if (query) filter.$text = { $search: query };
     const items = await db.collection("products").find(filter).sort({ featured: -1, createdAt: -1 }).limit(limit).toArray();
     return NextResponse.json({ items, source: "database", configured: true }, { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return NextResponse.json({ error: "The product catalogue is temporarily unavailable." }, { status: 503 });
+    return NextResponse.json({
+      items: fallbackProducts.map(({ source: _source, ...product }) => ({ ...product, source: "catalogue-preview" })),
+      source: "preview",
+      configured: true,
+      warning: "Database catalogue unavailable; preview fallback returned."
+    }, { headers: { "Cache-Control": "no-store" } });
   }
 }
