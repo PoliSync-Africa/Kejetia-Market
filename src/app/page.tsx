@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bike, ChevronDown,
   ChevronRight, Clock3, CreditCard, Headphones, Heart, Lamp, Laptop, Menu,
@@ -78,10 +79,28 @@ export default function HomePage() {
 
   const cartCount = Object.values(cart).reduce((sum, count) => sum + count, 0);
 
-  function addToCart(id: string) {
-    setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
-    setNotice("Added to your shopping bag");
-    window.setTimeout(() => setNotice(""), 2400);
+  async function addToCart(id: string) {
+    try {
+      const response = await fetch("/api/cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: id, quantity: (cart[id] || 0) + 1 })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        setNotice("Sign in to keep a persistent shopping bag.");
+        return;
+      }
+      if (!response.ok) {
+        setNotice(payload.error || "Unable to add this product to your bag.");
+        return;
+      }
+      setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
+      setNotice("Added to your persistent shopping bag");
+      window.setTimeout(() => setNotice(""), 2400);
+    } catch {
+      setNotice("The shopping service is temporarily unavailable.");
+    }
   }
 
   function toggleWishlist(id: string) {
@@ -111,16 +130,16 @@ export default function HomePage() {
             <button type="submit">Search</button>
           </form>
           <div className="header-actions">
-            <button className="header-action" onClick={() => setNotice("Account sign-in will be available when authentication is connected.")}><UserRound /><span>Account</span></button>
+            <Link className="header-action" href="/account"><UserRound /><span>Account</span></Link>
             <button className="header-action wishlist-head" onClick={() => { setNotice(wishlist.length ? `You have ${wishlist.length} saved item(s).` : "Your saved items will appear here."); }}><Heart /><span>Saved</span>{wishlist.length > 0 && <i>{wishlist.length}</i>}</button>
-            <button className="header-action bag-action" onClick={() => setNotice(cartCount ? `Your bag has ${cartCount} item(s). Checkout will be enabled when orders and payments are connected.` : "Your shopping bag is empty.")}><span className="bag-icon"><ShoppingBag />{cartCount > 0 && <i>{cartCount}</i>}</span><span>Bag</span></button>
+            <Link className="header-action bag-action" href="/cart"><span className="bag-icon"><ShoppingBag />{cartCount > 0 && <i>{cartCount}</i>}</span><span>Bag</span></Link>
           </div>
         </div>
         <div className={`nav-wrap ${mobileMenu ? "nav-open" : ""}`}>
           <nav className="container category-nav" aria-label="Main navigation">
             <a className="nav-catalog" href="#categories"><Menu size={17} /> Shop by category <ChevronDown size={14} /></a>
             <a href="#products">Today's finds</a><a href="#deals">Deals & offers</a><a href="#sellers">Local sellers</a><a href="#new">New arrivals</a>
-            <a href="#sell" className="sell-nav"><Store size={15} /> Start selling <ArrowUpRight size={14} /></a>
+            <Link href="/seller" className="sell-nav"><Store size={15} /> Start selling <ArrowUpRight size={14} /></Link>
           </nav>
         </div>
       </header>
@@ -178,7 +197,7 @@ export default function HomePage() {
 
       <section id="sell" className="seller-cta container">
         <div className="seller-illustration"><div className="seller-circle"><Store size={60} strokeWidth={1.3} /></div><span className="seller-star">✳</span><span className="seller-square" /></div>
-        <div className="seller-copy"><span className="section-kicker">YOUR SHOP STARTS HERE</span><h2>Got good things<br />to share with the world?</h2><p>Bring your products to Kejetia Market. Build your storefront, reach more customers and grow your business.</p><button className="button button-dark" onClick={() => setNotice("Seller registration will open when secure account onboarding is implemented.")}>Start selling on Kejetia <ArrowUpRight size={17} /></button><small>No demo seller accounts. Seller onboarding will be connected to real verification.</small></div>
+        <div className="seller-copy"><span className="section-kicker">YOUR SHOP STARTS HERE</span><h2>Got good things<br />to share with the world?</h2><p>Bring your products to Kejetia Market. Build your storefront, reach more customers and grow your business.</p><Link className="button button-dark" href="/seller">Start selling on Kejetia <ArrowUpRight size={17} /></Link><small>Seller applications are reviewed before inventory can be published.</small></div>
       </section>
 
       <section className="trust-strip"><div className="container trust-inner"><div><PackageCheck /><span><b>Clear product details</b><small>Know what you&apos;re buying</small></span></div><div><BadgeCheck /><span><b>Seller transparency</b><small>Shop with more context</small></span></div><div><ShieldCheck /><span><b>Safety by design</b><small>Trust and security matter</small></span></div></div></section>
@@ -186,7 +205,7 @@ export default function HomePage() {
       <footer id="help" className="footer"><div className="container footer-main"><div className="footer-brand"><a className="brand brand-footer" href="#"><span className="brand-symbol"><ShoppingBag size={21} /></span><span className="brand-name">kejetia<span>market</span><small>YOUR MARKETPLACE</small></span></a><p>Good finds, great prices and new discoveries — all in one marketplace.</p><div className="footer-region">Designed in Ghana <span>✳</span> Ready to grow</div></div><div className="footer-column"><b>Explore</b><a href="#categories">Categories</a><a href="#products">Popular finds</a><a href="#deals">Deals & offers</a><a href="#sellers">Local sellers</a></div><div className="footer-column"><b>Sell with us</b><a href="#sell">Open a seller shop</a><a href="#sell">Seller guide</a><a href="#sell">Seller policies</a><a href="#sell">Promote products</a></div><div className="footer-column"><b>Customer care</b><a href="#help">Help centre</a><a href="#orders">Track an order</a><a href="#help">Returns & refunds</a><a href="#help">Contact support</a></div><div className="footer-column"><b>Legal</b><a href="#privacy">Privacy notice</a><a href="#terms">Terms of use</a><a href="#cookies">Cookie preferences</a><a href="#seller-terms">Seller agreement</a></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kejetia Market. All rights reserved.</span><span>Built for discovery. Designed for trust.</span></div></footer>
 
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice("")}><X size={16} /></button></div>}
-      <div className="mobile-bottom-nav"><a href="#"><ShoppingBag /><span>Home</span></a><a href="#categories"><Menu /><span>Categories</span></a><button onClick={() => setNotice(cartCount ? `Your bag has ${cartCount} item(s).` : "Your shopping bag is empty.")}><ShoppingBag /><span>Bag {cartCount > 0 ? `(${cartCount})` : ""}</span></button><button onClick={() => setNotice("Sign-in will be available when authentication is connected.")}><UserRound /><span>Account</span></button></div>
+      <div className="mobile-bottom-nav"><a href="#"><ShoppingBag /><span>Home</span></a><a href="#categories"><Menu /><span>Categories</span></a><Link href="/cart"><ShoppingBag /><span>Bag {cartCount > 0 ? `(${cartCount})` : ""}</span></Link><Link href="/account"><UserRound /><span>Account</span></Link></div>
     </main>
   );
 }
