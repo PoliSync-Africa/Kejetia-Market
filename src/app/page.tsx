@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
-  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Bike, ChevronDown,
+  ArrowRight, ArrowUpRight, BadgeCheck, Bike, ChevronDown,
   ChevronRight, Clock3, CreditCard, Headphones, Heart, Lamp, Laptop, Menu,
   PackageCheck, Search, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, X
@@ -150,7 +150,7 @@ export default function HomePage() {
         <div className="seller-copy"><span className="section-kicker">YOUR SHOP STARTS HERE</span><h2>Got good things<br />to share with the world?</h2><p>Bring your products to Kejetia Market. Build your storefront, reach more customers and grow your business.</p><button className="button button-dark" onClick={() => setNotice("Seller registration will open when secure account onboarding is implemented.")}>Start selling on Kejetia <ArrowUpRight size={17} /></button><small>No demo seller accounts. Seller onboarding will be connected to real verification.</small></div>
       </section>
 
-      <section className="trust-strip"><div className="container trust-inner"><div><PackageCheck /><span><b>Clear product details</b><small>Know what you're buying</small></span></div><div><BadgeCheck /><span><b>Seller transparency</b><small>Shop with more context</small></span></div><div><ShieldCheck /><span><b>Safety by design</b><small>Trust and security matter</small></span></div></div></section>
+      <section className="trust-strip"><div className="container trust-inner"><div><PackageCheck /><span><b>Clear product details</b><small>Know what you&apos;re buying</small></span></div><div><BadgeCheck /><span><b>Seller transparency</b><small>Shop with more context</small></span></div><div><ShieldCheck /><span><b>Safety by design</b><small>Trust and security matter</small></span></div></div></section>
 
       <footer id="help" className="footer"><div className="container footer-main"><div className="footer-brand"><a className="brand brand-footer" href="#"><span className="brand-symbol"><ShoppingBag size={21} /></span><span className="brand-name">kejetia<span>market</span><small>YOUR MARKETPLACE</small></span></a><p>Good finds, great prices and new discoveries — all in one marketplace.</p><div className="footer-region">Designed in Ghana <span>✳</span> Ready to grow</div></div><div className="footer-column"><b>Explore</b><a href="#categories">Categories</a><a href="#products">Popular finds</a><a href="#deals">Deals & offers</a><a href="#sellers">Local sellers</a></div><div className="footer-column"><b>Sell with us</b><a href="#sell">Open a seller shop</a><a href="#sell">Seller guide</a><a href="#sell">Seller policies</a><a href="#sell">Promote products</a></div><div className="footer-column"><b>Customer care</b><a href="#help">Help centre</a><a href="#orders">Track an order</a><a href="#help">Returns & refunds</a><a href="#help">Contact support</a></div><div className="footer-column"><b>Legal</b><a href="#privacy">Privacy notice</a><a href="#terms">Terms of use</a><a href="#cookies">Cookie preferences</a><a href="#seller-terms">Seller agreement</a></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kejetia Market. All rights reserved.</span><span>Built for discovery. Designed for trust.</span></div></footer>
 
