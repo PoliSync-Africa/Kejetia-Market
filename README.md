@@ -45,13 +45,18 @@ This repository starts with the product foundation and implementation plan. Paym
 
 The web UI is responsive across mobile phones, tablets and desktops. A PWA manifest and application-shell service worker are included for compatible browsers. Capacitor configuration and mobile delivery instructions provide the starting point for Android/iOS packaging. Native projects still require local Android Studio/Xcode builds, signing keys, physical-device QA and store submission; those releases have not yet been produced.
 
-## Current API foundation
+## Current implementation
 
-- `GET /api/health` reports service status and whether database/payment environment values are configured.
-- `GET /api/products` reads active catalogue records from MongoDB when configured; without a database it explicitly identifies its small fallback dataset as a preview.
-- `GET /api/products/:id` returns a persisted product record by MongoDB ObjectId.
+- Persistent MongoDB-backed buyer/seller accounts with secure server-side sessions and scrypt password hashing.
+- Responsive account, seller centre, persistent cart, order history and checkout screens.
+- Seller onboarding plus server-side product creation and inventory listing.
+- Inventory-safe order creation with MongoDB transaction semantics and cancellation/inventory restoration.
+- Paystack and Flutterwave checkout initialization/verification endpoints.
+- Signed payment webhook validation, provider re-verification and idempotent payment-event records.
+- Financial ledger records and an administrative finance overview.
+- PWA manifest/service worker plus Capacitor configuration for Android/iOS packaging.
 
-The product API is read-only at this stage. Product management, secure login, carts/orders, verified checkout, vendor payouts and super-admin operations remain further implementation milestones.
+Production launch still requires real provider credentials, database deployment, seller verification operations, shipment integrations, device QA, native signing/builds and legal/operational review.
 
 ## Proposed stack
 
