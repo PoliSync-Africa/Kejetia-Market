@@ -8,13 +8,18 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "mobile:add": "npx cap add android && npx cap add ios",
+    "mobile:sync": "npx cap sync",
+    "mobile:open:android": "npx cap open android",
+    "mobile:open:ios": "npx cap open ios"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
     "next": "^15.1.6",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "mongodb": "^6.12.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
@@ -22,6 +27,10 @@
     "@types/react-dom": "^19.0.3",
     "eslint": "^9.17.0",
     "eslint-config-next": "^15.1.6",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/ios": "^7.0.0"
   }
 }
