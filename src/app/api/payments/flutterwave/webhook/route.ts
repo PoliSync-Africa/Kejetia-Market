@@ -9,23 +9,42 @@ export async function POST(request: Request) {
 
   const payload = JSON.parse(rawBody) as {
     event?: string;
-    data?: { id?: number; tx_ref?: string; status?: string; amount?: number; currency?: string };
+    data?: { id?: number; tx_ref?: string; status?: string };
   };
   const reference = payload.data?.tx_ref;
-  if (!reference || payload.data?.status !== "successful") return NextResponse.json({ ok: true });
+  if (!reference || payload.data?.status !== "successful" || !payload.data?.id) return NextResponse.json({ ok: true });
+
+  const secret = process.env.FLW_SECRET_KEY || process.env.FLUTTERWAVE_SECRET_KEY;
+  if (!secret) return new NextResponse("Payment service not configured", { status: 503 });
 
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
   const order = await db.collection("orders").findOne({ "payment.reference": reference });
   if (!order) return NextResponse.json({ ok: true });
 
-  const key = `flutterwave:${payload.data?.id || reference}:${payload.event || "charge.completed"}`;
+  const verifyResponse = await fetch(`https://api.flutterwave.com/v3/transactions/${encodeURIComponent(String(payload.data.id))}/verify`, {
+    headers: { Authorization: `Bearer ${secret}` },
+    cache: "no-store"
+  });
+  const verifyPayload = await verifyResponse.json().catch(() => null);
+  const data = verifyPayload?.data;
+  if (!verifyResponse.ok || verifyPayload?.status !== "success" || data?.status !== "successful") return NextResponse.json({ ok: true });
+  if (
+    String(data.tx_ref) !== reference ||
+    String(data.currency).toUpperCase() !== String(order.currency).toUpperCase() ||
+    Number(data.amount) < Number(order.total)
+  ) return NextResponse.json({ ok: true });
+
   try {
-    await db.collection("payment_events").insertOne({ key, provider: "flutterwave", reference, receivedAt: new Date() });
+    await db.collection("payment_events").insertOne({
+      key: `flutterwave:${payload.data.id}:${payload.event || "charge.completed"}`,
+      provider: "flutterwave",
+      reference,
+      receivedAt: new Date()
+    });
   } catch {
     return NextResponse.json({ ok: true });
   }
 
-  if (payload.data?.amount == null || !payload.data.currency) return NextResponse.json({ ok: true });
-  await markOrderPaid(db, order._id, "flutterwave", reference, payload.data.id ? String(payload.data.id) : null, Number(order.total), String(payload.data.currency));
+  await markOrderPaid(db, order._id, "flutterwave", reference, String(data.id), Number(order.total), String(order.currency));
   return NextResponse.json({ ok: true });
 }
