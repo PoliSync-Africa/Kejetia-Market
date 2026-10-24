@@ -128,6 +128,7 @@ h1,h2,h3,p{margin-top:0}
 .active-filters{display:flex;gap:8px;margin-top:-12px;margin-bottom:18px}
 .active-filters:empty{display:none}
 .active-filters button{display:flex;gap:7px;align-items:center;background:#e8efde;border:0;border-radius:50px;padding:6px 10px;font-size:10px;color:var(--green);cursor:pointer}
+.catalogue-note{display:block;margin-top:9px;font-size:10px;color:#8b806d;line-height:1.5}
 .empty-state{padding:60px 15px;text-align:center;border:1px dashed #d9d8cb;border-radius:14px;color:#6e776b}
 .empty-state>svg{color:var(--green);margin-bottom:10px}
 .empty-state h3{font:700 20px Manrope,sans-serif;margin-bottom:8px}
