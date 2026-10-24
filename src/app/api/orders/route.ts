@@ -6,10 +6,13 @@ import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
+function cleanText(value: unknown, max: number) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
   const orders = await db.collection("orders").find({ buyerId: user._id }).sort({ createdAt: -1 }).limit(100).toArray();
   return NextResponse.json({ items: orders }, { headers: { "Cache-Control": "no-store" } });
@@ -21,7 +24,10 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null);
   const shipping = body?.shipping;
-  if (!shipping || typeof shipping !== "object" || typeof shipping.fullName !== "string" || typeof shipping.phone !== "string" || typeof shipping.addressLine1 !== "string" || typeof shipping.city !== "string" || typeof shipping.country !== "string") {
+  if (!shipping || typeof shipping !== "object") return NextResponse.json({ error: "Complete shipping details are required." }, { status: 400 });
+
+  const required = ["fullName", "phone", "addressLine1", "city", "country"] as const;
+  if (required.some((key) => !cleanText(shipping[key], key === "phone" ? 40 : 160))) {
     return NextResponse.json({ error: "Complete shipping details are required." }, { status: 400 });
   }
 
@@ -66,24 +72,24 @@ export async function POST(request: Request) {
         if (update.modifiedCount !== 1) throw new Error("INSUFFICIENT_STOCK");
       }
 
-      const total = calculateOrderTotal(items);
+      const subtotal = calculateOrderTotal(items);
       const order = {
         buyerId: user._id,
         items,
-        subtotal: total,
+        subtotal,
         deliveryFee: 0,
-        total,
+        total: subtotal,
         currency: "GHS",
         status: "pending_payment",
         payment: { status: "unpaid", provider: null, reference: null },
         shipping: {
-          fullName: shipping.fullName.trim().slice(0, 120),
-          phone: shipping.phone.trim().slice(0, 40),
-          addressLine1: shipping.addressLine1.trim().slice(0, 200),
-          addressLine2: typeof shipping.addressLine2 === "string" ? shipping.addressLine2.trim().slice(0, 200) : "",
-          city: shipping.city.trim().slice(0, 80),
-          region: typeof shipping.region === "string" ? shipping.region.trim().slice(0, 80) : "",
-          country: shipping.country.trim().slice(0, 80)
+          fullName: cleanText(shipping.fullName, 120),
+          phone: cleanText(shipping.phone, 40),
+          addressLine1: cleanText(shipping.addressLine1, 200),
+          addressLine2: cleanText(shipping.addressLine2, 200),
+          city: cleanText(shipping.city, 80),
+          region: cleanText(shipping.region, 80),
+          country: cleanText(shipping.country, 80)
         },
         inventoryRestored: false,
         createdAt: new Date(),
@@ -97,7 +103,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       order: createdOrder,
-      checkout: { required: true, status: "payment_pending", message: "Order reserved. A verified payment provider must confirm payment before fulfilment." }
+      checkout: { required: true, status: "payment_pending", message: "The order is reserved. A verified payment provider must confirm payment before fulfilment." }
     }, { status: 201 });
   } catch (error) {
     const code = error instanceof Error ? error.message : "ORDER_FAILED";
