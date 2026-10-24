@@ -11,7 +11,6 @@ if (!uri && process.env.NODE_ENV === "production") {
 type MongoCache = { client: MongoClient | null; promise: Promise<MongoClient> | null };
 
 declare global {
-  // eslint-disable-next-line no-var
   var __kejetiaMongo: MongoCache | undefined;
 }
 
