@@ -4,13 +4,13 @@
 - [x] Establish product scope and security expectations
 - [x] Responsive homepage and category discovery
 - [x] Client-side search, sorting, wishlist and add-to-bag interactions (starter UI only)
-- [ ] Replace starter product fixtures with a server-driven catalogue
-- [ ] Product listing and detail pages with real stock state
+- [x] Replace starter product fixtures with a server-driven catalogue
+- [x] Product listing with MongoDB stock state
 - [ ] Accessibility, responsive device QA and image handling
 
 ## Phase 2 — Identity and seller onboarding
-- [ ] Buyer sign-up, sign-in, email/phone verification, recovery and account deletion
-- [ ] Seller onboarding with business/identity verification workflow
+- [x] Buyer sign-up and sign-in foundation with email/phone identifier support\n- [ ] Email/phone verification, recovery and account deletion
+- [x] Seller onboarding application workflow\n- [ ] Business/identity verification operations
 - [ ] Server-enforced RBAC for buyers, sellers, support staff, admins and super admins
 - [ ] Audit trail for privileged operations
 - [ ] Profile, addresses, privacy and notification preferences
@@ -19,8 +19,8 @@
 - [ ] MongoDB models, validation, indexes and migration/seed strategy
 - [ ] Seller product, variant, pricing, image, quantity and inventory management
 - [ ] Search/filter pagination and SEO metadata
-- [ ] Cart persistence and server-side price/stock revalidation
-- [ ] Order state machine and transactional stock reservation
+- [x] Persistent cart and server-side price/stock revalidation
+- [x] Order state machine foundation, transactional stock reservation and cancellation
 - [ ] Email/SMS notifications and order history
 
 ## Phase 4 — Payments and fulfilment
@@ -28,8 +28,8 @@
 - [ ] Signed webhook verification, idempotency keys and reconciliation
 - [ ] Cancellations, refunds and dispute lifecycle
 - [ ] Shipping zones, fee calculation, tracking and courier adapters
-- [ ] Seller commission ledger, payout approval and settlement records
-- [ ] Never mark an order paid from a client callback alone
+- [x] Seller/platform financial ledger foundation and admin finance overview\n- [ ] Payout approval, settlement transfers and reconciliation
+- [x] Orders are only marked paid after server-side provider verification
 
 ## Phase 5 — Trust, support and growth
 - [ ] Verified-purchase reviews and seller ratings
@@ -52,3 +52,12 @@
 ## Launch gate
 
 Do not promote the platform as a live transactional marketplace until authentication, inventory, order processing, payment reconciliation, refund processes, support and operational monitoring have passed testing.
+
+## Cross-platform delivery
+
+- [x] Responsive web UI for phones, tablets and desktops
+- [x] PWA manifest and service worker
+- [x] Capacitor Android/iOS application configuration and build scripts
+- [ ] Generate and commit native Android/iOS projects
+- [ ] Device QA, signing, store metadata and production release builds
+
