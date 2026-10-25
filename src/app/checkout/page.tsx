@@ -1,15 +1,51 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CreditCard, ExternalLink, ShieldCheck } from "lucide-react";
+
+type OrderSummary = {
+  subtotal: number;
+  platformFee: number;
+  feeRatePercent: number;
+  deliveryFee: number;
+  total: number;
+  currency: string;
+  status: string;
+  paid: boolean;
+};
 
 function CheckoutContent() {
   const params = useSearchParams();
   const orderId = params.get("orderId") || "";
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [summary, setSummary] = useState<OrderSummary | null>(null);
+  const [summaryLoading, setSummaryLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    if (!orderId) {
+      setMessage("Order reference is missing.");
+      setSummaryLoading(false);
+      return;
+    }
+    fetch(`/api/orders/${encodeURIComponent(orderId)}/summary`, { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || "Unable to load order summary.");
+        if (active) setSummary(payload as OrderSummary);
+      })
+      .catch((error: unknown) => {
+        if (active) setMessage(error instanceof Error ? error.message : "Unable to load order summary.");
+      })
+      .finally(() => { if (active) setSummaryLoading(false); });
+    return () => { active = false; };
+  }, [orderId]);
+
+  const money = (value: number) =>
+    new Intl.NumberFormat("en-GH", { style: "currency", currency: summary?.currency || "GHS" }).format(value || 0);
 
   async function start(provider: "paystack" | "flutterwave") {
     setBusy(provider);
@@ -44,12 +80,23 @@ function CheckoutContent() {
         <ShieldCheck size={40} />
         <span className="section-kicker">SECURE CHECKOUT</span>
         <h1>Choose how you want to pay.</h1>
-        <p>Payment is initiated on the Kejetia server and verified again before the order becomes payable or fulfilment begins.</p>
+        <p>Review the complete amount before payment. Kejetia Market adds a platform fee equal to 3.7% of the merchandise subtotal on every successful purchase.</p>
+
+        {summaryLoading ? <div className="loading-card">Loading your order total…</div> : summary ? (
+          <section className="dashboard-card checkout-fee-summary" aria-label="Order total breakdown">
+            <h2>Order summary</h2>
+            <div className="finance-row"><span>Merchandise subtotal</span><strong>{money(summary.subtotal)}</strong></div>
+            <div className="finance-row"><span>Platform fee (3.7%)</span><strong>{money(summary.platformFee)}</strong></div>
+            {summary.deliveryFee > 0 && <div className="finance-row"><span>Delivery</span><strong>{money(summary.deliveryFee)}</strong></div>}
+            <div className="finance-row finance-total"><span>Total to pay</span><strong>{money(summary.total)}</strong></div>
+            <small className="checkout-note">The platform fee is shown separately and included in the amount sent to the payment provider.</small>
+          </section>
+        ) : null}
 
         <div className="provider-buttons">
           <button
             className="payment-provider paystack"
-            disabled={!orderId || Boolean(busy)}
+            disabled={!orderId || Boolean(busy) || summaryLoading || !summary || summary.paid}
             onClick={() => start("paystack")}
           >
             <CreditCard size={19} />
@@ -62,7 +109,7 @@ function CheckoutContent() {
 
           <button
             className="payment-provider"
-            disabled={!orderId || Boolean(busy)}
+            disabled={!orderId || Boolean(busy) || summaryLoading || !summary || summary.paid}
             onClick={() => start("flutterwave")}
           >
             <CreditCard size={19} />
@@ -74,6 +121,7 @@ function CheckoutContent() {
           </button>
         </div>
 
+        {summary?.paid && <div className="form-message" role="status">This order is already paid.</div>}
         {message && <div className="form-message" role="alert">{message}</div>}
         <small className="checkout-note">Never share your card PIN, OTP or payment credentials with Kejetia Market support staff.</small>
       </div>
