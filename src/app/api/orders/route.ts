@@ -50,29 +50,30 @@ export async function POST(request: Request) {
         const product = byId.get(cartItem.productId.toString());
         if (!product) throw new Error("PRODUCT_UNAVAILABLE");
         if (!Number.isInteger(cartItem.quantity) || cartItem.quantity < 1 || cartItem.quantity > product.stock) throw new Error("INSUFFICIENT_STOCK");
+        const promotion = product.promotion;
+        const now = Date.now();
+        const promotionActive = promotion?.status === "active" &&
+          (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
+          (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now) &&
+          Number(promotion.discountPrice) > 0 &&
+          Number(promotion.discountPrice) < Number(product.price);
         return {
           productId: product._id,
           sellerId: product.sellerId,
           sellerName: product.sellerName,
           name: product.name,
           image: product.image || product.images?.[0] || "",
-          unitPrice: Number(product.promotion?.status === "active" && product.promotion?.discountPrice > 0
-            ? product.promotion.discountPrice : product.price),
+          unitPrice: promotionActive ? Number(promotion.discountPrice) : Number(product.price),
           listPrice: Number(product.price),
           promotion: (() => {
-            const promotion = product.promotion;
-            const now = Date.now();
-            const active = promotion?.status === "active" &&
-              (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
-              (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now);
-            return active ? {
+            return promotionActive ? {
               label: typeof promotion.label === "string" ? promotion.label.slice(0, 60) : "Promotion",
               status: "active",
               startsAt: promotion.startsAt || null,
               endsAt: promotion.endsAt || null
             } : null;
           })(),
-          platformFeeBps: product.promotion?.status === "active" && Number(product.promotion?.discountPrice) > 0 ? 500 : DEFAULT_PLATFORM_FEE_BPS,
+          platformFeeBps: promotionActive ? 500 : DEFAULT_PLATFORM_FEE_BPS,
           currency: product.currency || "GHS",
           quantity: cartItem.quantity
         };
