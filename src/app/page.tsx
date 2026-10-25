@@ -78,6 +78,7 @@ export default function HomePage() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [sort, setSort] = useState("featured");
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [cartReady, setCartReady] = useState(false);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<((typeof previewProducts)[number] & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string }) | null>(null);
@@ -148,6 +149,22 @@ export default function HomePage() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("kejetia-market-cart");
+      if (saved) {
+        const parsed = JSON.parse(saved) as Record<string, number>;
+        if (parsed && typeof parsed === "object") setCart(Object.fromEntries(Object.entries(parsed).filter(([, quantity]) => Number.isInteger(quantity) && quantity > 0)));
+      }
+    } catch { /* Ignore unavailable or invalid local cart data. */ }
+    setCartReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!cartReady) return;
+    try { window.localStorage.setItem("kejetia-market-cart", JSON.stringify(cart)); } catch { /* Cart remains available for this session. */ }
+  }, [cart, cartReady]);
+
   const cartCount = Object.values(cart).reduce((sum, count) => sum + count, 0);
 
   const promoProducts = useMemo(() => {
@@ -192,7 +209,9 @@ export default function HomePage() {
       });
       const payload = await response.json().catch(() => ({}));
       if (response.status === 401) {
-        setNotice("Sign in to keep your cart saved across devices.");
+        setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
+        setNotice("Added to your cart on this device. Sign in to sync across devices.");
+        window.setTimeout(() => setNotice(""), 3000);
         return;
       }
       if (!response.ok) {
@@ -318,7 +337,7 @@ export default function HomePage() {
           <div className="spotlight-track">
             {[...catalogue.slice(0,8), ...catalogue.slice(0,8)].map((product,index) => <button className="spotlight-card" key={product.id+"-spotlight-"+index} onClick={()=>{setSelectedProduct(product as typeof product & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string});setActivePhoto(0);setSelectedSize("");setSelectedColor("");}} aria-label={`View ${product.name}`}>
               <span className="spotlight-image"><img src={product.image} alt="" loading="lazy"/>{product.badge && <i>{product.badge}</i>}</span>
-              <span className="spotlight-card-info"><b>{product.name}</b><span className="spotlight-rating"><Star size={13} fill="currentColor"/> {(product.rating||0).toFixed(1)} <small>({product.reviews||0})</small></span><strong>{ghanaCedis(product.price)}</strong><span className="spotlight-view">View product <ArrowRight size={13}/></span></span>
+              <span className="spotlight-card-info"><b>{product.name}</b><span className="spotlight-rating"><Star size={13} fill="currentColor"/> {(product.rating||0).toFixed(1)} <small>({product.reviews||0})</small></span><strong>{ghanaCedis(product.price)}</strong><span className="spotlight-view">View product <ArrowRight size={13}/></span><span role="button" tabIndex={0} className="spotlight-add" onClick={(event)=>{event.stopPropagation();void addToCart(product.id);}} onKeyDown={(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();event.stopPropagation();void addToCart(product.id);}}}><ShoppingCart size={13}/> Add</span></span>
             </button>)}
           </div>
         </div>
@@ -355,7 +374,7 @@ export default function HomePage() {
           const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
           
           return <article key={product.id} className="product-card" role="button" tabIndex={0} aria-label={`View details for ${product.name}`} onClick={() => { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} onKeyDown={(event) => { if(event.key === "Enter" || event.key === " "){ event.preventDefault(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } }}>
-            <div className="product-image"><img src={product.image} alt={product.name} loading="lazy" />{product.badge && <span className="product-badge">{product.badge}</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? "Remove from saved items" : "Save product"} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button><button className="quick-add" onClick={(event) => { event.stopPropagation(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}><ShoppingCart size={15} /> View product</button></div>
+            <div className="product-image"><img src={product.image} alt={product.name} loading="lazy" />{product.badge && <span className="product-badge">{product.badge}</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? "Remove from saved items" : "Save product"} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button><button className="quick-add" onClick={(event) => { event.stopPropagation(); const hasVariants = Boolean((productRecord.sizes?.length || productRecord.options?.size?.length || productRecord.colors?.length || productRecord.options?.color?.length)); if (hasVariants) { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } else { void addToCart(product.id); } }}><ShoppingCart size={15} /> Add to cart</button></div>
             <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3><div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div><div className="product-price"><b>{ghanaCedis(product.price)}</b>{product.previousPrice && <del>{ghanaCedis(product.previousPrice)}</del>}</div><small className="seller-name"><Store size={12} /> {product.seller}</small></div>
           </article>;
         })}
