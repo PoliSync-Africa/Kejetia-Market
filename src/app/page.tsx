@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, BadgeCheck, Bike, ChevronDown,
+  ArrowRight, ArrowUpRight, BadgeCheck, Bike, ChevronDown, ChevronLeft,
   ChevronRight, Clock3, CreditCard, Headphones, Heart, Lamp, Laptop, Menu,
   PackageCheck, Search, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
-  Smartphone, Sparkles, Star, Store, Truck, UserRound, X
+  Smartphone, Sparkles, Star, Store, Truck, UserRound, X, ShoppingCart
 } from "lucide-react";
 import { categories, products as previewProducts } from "@/data/products";
 
@@ -27,7 +27,7 @@ type Language = (typeof languageOptions)[number]["value"];
 
 const translations: Record<Language, Record<string, string>> = {
   en: {
-    searchPlaceholder:"Search products, brands and more...", search:"Search", account:"Account", saved:"Saved", bag:"Bag", language:"Language",
+    searchPlaceholder:"Search products, brands and more...", search:"Search", account:"Account", saved:"Saved", bag:"Cart", language:"Language",
     shopByCategory:"Shop by category", todaysFinds:"Today's finds", deals:"Deals & offers", localSellers:"Local sellers", newArrivals:"New arrivals", advertise:"Advertise", startSelling:"Start selling",
     heroEyebrow:"YOUR MARKETPLACE, REIMAGINED", heroLine1:"Good finds.", heroLine2:"Great prices.", heroLine3:"Right here.",
     heroDescription:"Discover everyday essentials, new favourites and local brands — all in one place.", explore:"Explore the marketplace", sellPrompt:"Have something to sell?",
@@ -80,6 +80,13 @@ export default function HomePage() {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
+  const [selectedProduct, setSelectedProduct] = useState<(typeof previewProducts)[number] | null>(null);
+  const [activePhoto, setActivePhoto] = useState(0);
+  const [selectedSize, setSelectedSize] = useState("");
+  const [selectedColor, setSelectedColor] = useState("");
+  const [reviewText, setReviewText] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewsByProduct, setReviewsByProduct] = useState<Record<string, Array<{rating:number;text:string;date:string}>>>({});
   const [mobileMenu, setMobileMenu] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
   const t = (key: string) => translations[language][key] || translations.en[key] || key;
@@ -138,15 +145,15 @@ export default function HomePage() {
       });
       const payload = await response.json().catch(() => ({}));
       if (response.status === 401) {
-        setNotice("Sign in to keep a persistent shopping bag.");
+        setNotice("Sign in to keep your cart saved across devices.");
         return;
       }
       if (!response.ok) {
-        setNotice(payload.error || "Unable to add this product to your bag.");
+        setNotice(payload.error || "Unable to add this product to your cart.");
         return;
       }
       setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
-      setNotice("Added to your persistent shopping bag");
+      setNotice("Added to your cart");
       window.setTimeout(() => setNotice(""), 2400);
     } catch {
       setNotice("The shopping service is temporarily unavailable.");
@@ -188,7 +195,7 @@ export default function HomePage() {
           <div className="header-actions">
             <Link className="header-action" href="/account"><UserRound /><span>{t("account")}</span></Link>
             <button className="header-action wishlist-head" onClick={() => { setNotice(wishlist.length ? `You have ${wishlist.length} saved item(s).` : "Your saved items will appear here."); }}><Heart /><span>{t("saved")}</span>{wishlist.length > 0 && <i>{wishlist.length}</i>}</button>
-            <Link className="header-action bag-action" href="/cart"><span className="bag-icon"><ShoppingBag />{cartCount > 0 && <i>{cartCount}</i>}</span><span>{t("bag")}</span></Link>
+            <Link className="header-action bag-action" href="/cart"><span className="bag-icon"><ShoppingCart />{cartCount > 0 && <i>{cartCount}</i>}</span><span>{t("bag")}</span></Link>
           </div>
         </div>
         <div className={`nav-wrap ${mobileMenu ? "nav-open" : ""}`}>
@@ -244,13 +251,54 @@ export default function HomePage() {
         <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{t("productHeading")}</h2><p>{t("productDescription")}</p>{catalogueStatus === "preview" && <small className="catalogue-note">Preview catalogue · connect MongoDB for live seller listings</small>}{catalogueStatus === "error" && <small className="catalogue-note">Catalogue service unavailable · showing available preview products</small>}</div><div className="product-controls"><span>{filtered.length} {t("items")}</span><label htmlFor="sort-products">{t("sortBy")} <select id="sort-products" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">{t("featured")}</option><option value="rating">{t("topRated")}</option><option value="price-low">{t("priceLow")}</option><option value="price-high">{t("priceHigh")}</option></select></label></div></div>
         <div className="active-filters">{activeCategory !== "All" && <button onClick={() => setActiveCategory("All")}>{activeCategory} <X size={13} /></button>}{search && <button onClick={() => setSearch("")}>Search: {search} <X size={13} /></button>}</div>
         {filtered.length ? <div className="product-grid">
-          {filtered.map((product) => <article key={product.id} className="product-card">
-            <div className="product-image"><img src={product.image} alt={product.name} loading="lazy" />{product.badge && <span className="product-badge">{product.badge}</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? "Remove from saved items" : "Save product"} onClick={() => toggleWishlist(product.id)}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button><button className="quick-add" onClick={() => addToCart(product.id)}><ShoppingBag size={15} /> Add to bag</button></div>
+          {filtered.map((product) => {
+          const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
+          const photos = (productRecord.images?.length ? productRecord.images : [product.image]).filter(Boolean).slice(0,5);
+          return <article key={product.id} className="product-card" role="button" tabIndex={0} aria-label={`View details for ${product.name}`} onClick={() => { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} onKeyDown={(event) => { if(event.key === "Enter" || event.key === " "){ event.preventDefault(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } }}>
+            <div className="product-image"><img src={product.image} alt={product.name} loading="lazy" />{product.badge && <span className="product-badge">{product.badge}</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? "Remove from saved items" : "Save product"} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button><button className="quick-add" onClick={(event) => { event.stopPropagation(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}><ShoppingCart size={15} /> View product</button></div>
             <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3><div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div><div className="product-price"><b>{ghanaCedis(product.price)}</b>{product.previousPrice && <del>{ghanaCedis(product.previousPrice)}</del>}</div><small className="seller-name"><Store size={12} /> {product.seller}</small></div>
-          </article>)}
+          </article>;
+        })}
         </div> : <div className="empty-state"><Search size={30} /><h3>{t("noMatches")}</h3><p>{t("tryAnother")}</p><button className="button button-primary" onClick={() => { setSearch(""); setActiveCategory("All"); }}>{t("showAll")}</button></div>}
       </section>
 
+      {selectedProduct && (() => {
+        const detail = selectedProduct as typeof selectedProduct & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
+        const photos = (detail.images?.length ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
+        const reviewItems = reviewsByProduct[detail.id] || [];
+        const displayReviews = [...reviewItems, ...Array.from({length: Math.min(detail.reviews || 0, 3)}, (_, index) => ({ rating: detail.rating || 0, text: index===0 ? "Product rating from marketplace customers." : "Customer rating recorded for this listing.", date: "Verified marketplace summary" }))];
+        const sizes = detail.sizes || detail.options?.size || [];
+        const colors = detail.colors || detail.options?.color || [];
+        return <div className="product-modal-backdrop" role="presentation" onClick={() => setSelectedProduct(null)}>
+          <section className="product-modal" role="dialog" aria-modal="true" aria-label={detail.name} onClick={(event) => event.stopPropagation()}>
+            <button className="product-modal-close" onClick={() => setSelectedProduct(null)} aria-label="Close product details"><X /></button>
+            <div className="detail-grid">
+              <div className="detail-gallery"><div className="detail-main-image"><img src={photos[Math.min(activePhoto, photos.length-1)] || detail.image} alt={detail.name} /></div>
+                {photos.length>1 && <div className="detail-thumbnails">{photos.map((photo,index)=><button className={activePhoto===index?"active":""} key={photo+index} onClick={()=>setActivePhoto(index)} aria-label={`View product photo ${index+1}`}><img src={photo} alt={`${detail.name} photo ${index+1}`}/></button>)}</div>}
+                <p className="detail-photo-caption">Photo {Math.min(activePhoto+1,photos.length)} of {photos.length} · Up to 5 product photos</p>
+              </div>
+              <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2><p className="detail-seller"><Store size={15}/> Sold by {detail.seller}</p>
+                <div className="detail-rating"><Star size={18} fill="currentColor"/><b>{(detail.rating||0).toFixed(1)}/5</b><span>{detail.reviews||0} ratings/reviews</span><a href="#detail-reviews">Read reviews</a></div>
+                <div className="detail-price">{ghanaCedis(detail.price)} {detail.previousPrice && <del>{ghanaCedis(detail.previousPrice)}</del>}</div>
+                {detail.badge && <span className="detail-badge">{detail.badge}</span>}
+                <p className="detail-description">{detail.description || "Product description has not been provided by the seller yet. Contact the seller for more product specifications before ordering."}</p>
+                {sizes.length>0 && <fieldset className="variant-field"><legend>Choose size</legend><div className="variant-options">{sizes.map((size:string)=><button type="button" className={selectedSize===size?"selected":""} key={size} onClick={()=>setSelectedSize(size)}>{size}</button>)}</div></fieldset>}
+                {colors.length>0 && <fieldset className="variant-field"><legend>Choose colour</legend><div className="variant-options">{colors.map((color:string)=><button type="button" className={selectedColor===color?"selected":""} key={color} onClick={()=>setSelectedColor(color)}>{color}</button>)}</div></fieldset>}
+                <div className="detail-facts"><span><b>Availability</b>{typeof detail.stock==="number"?(detail.stock>0?`${detail.stock} in stock`:"Currently out of stock"):"Check availability with seller"}</span><span><b>Condition</b>{detail.condition||"Seller specified"}</span><span><b>SKU</b>{detail.sku||"Not provided"}</span><span><b>Warranty</b>{detail.warranty||"As stated by seller"}</span><span><b>Delivery</b>{detail.shippingInfo||"Options and fees shown at checkout"}</span></div>
+                <button className="button button-primary detail-add" disabled={typeof detail.stock==="number" && detail.stock<1} onClick={()=>{ if(sizes.length&&!selectedSize){setNotice("Choose a size first.");return;} if(colors.length&&!selectedColor){setNotice("Choose a colour first.");return;} void addToCart(detail.id); }}>{typeof detail.stock==="number"&&detail.stock<1?"Out of stock":"Add to cart"} <ShoppingCart size={17}/></button>
+                <button className="detail-save" onClick={()=>toggleWishlist(detail.id)}><Heart size={16} fill={wishlist.includes(detail.id)?"currentColor":"none"}/>{wishlist.includes(detail.id)?"Saved to wishlist":"Save to wishlist"}</button>
+              </div>
+            </div>
+            <div id="detail-reviews" className="detail-reviews"><div className="section-head"><div><span className="section-kicker">CUSTOMER FEEDBACK</span><h3>Ratings & reviews</h3><p>{(detail.rating||0).toFixed(1)} out of 5 · {detail.reviews||0} existing ratings/reviews</p></div></div>
+              {reviewItems.length===0 && <p className="review-note">No written reviews are available in this session yet. Product ratings shown above reflect the catalogue record.</p>}
+              {reviewItems.map((review,index)=><article className="review-entry" key={detail.id+"review"+index}><div><span className="review-stars">{"★".repeat(review.rating)}{"☆".repeat(5-review.rating)}</span><small>{review.date}</small></div><p>{review.text}</p></article>)}
+              <form className="review-form" onSubmit={(event)=>{event.preventDefault();if(!reviewText.trim())return;setReviewsByProduct(current=>({...current,[detail.id]:[{rating:reviewRating,text:reviewText.trim(),date:new Date().toLocaleDateString()},...(current[detail.id]||[])]}));setReviewText("");setReviewRating(5);}}>
+                <b>Share your feedback</b><label>Rating <select value={reviewRating} onChange={(event)=>setReviewRating(Number(event.target.value))}>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} star{n>1?"s":""}</option>)}</select></label><textarea rows={3} maxLength={1500} value={reviewText} onChange={(event)=>setReviewText(event.target.value)} placeholder="What should other shoppers know about this product?"/><button className="button button-primary" type="submit">Add review</button><small>Reviews added here are a local preview and are not yet saved to a customer account.</small>
+              </form>
+            </div>
+          </section>
+        </div>;
+      })()}
       <section id="sell" className="seller-cta container">
         <div className="seller-illustration"><div className="seller-circle"><Store size={60} strokeWidth={1.3} /></div><span className="seller-star">✳</span><span className="seller-square" /></div>
         <div className="seller-copy"><span className="section-kicker">YOUR SHOP STARTS HERE</span><h2>Got good things<br />to share with the world?</h2><p>Bring your products to Kejetia Market. Build your storefront, reach more customers and grow your business.</p><Link className="button button-dark" href="/seller">Start selling on Kejetia <ArrowUpRight size={17} /></Link><small>Seller applications are reviewed before inventory can be published.</small></div>
