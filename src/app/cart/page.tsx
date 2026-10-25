@@ -15,18 +15,59 @@ export default function CartPage(){
  const [placing,setPlacing]=useState(false);
 
  async function load(){
-  setLoading(true);
-  const r=await fetch("/api/cart",{cache:"no-store"});
-  const d=await r.json().catch(()=>({}));
+  setLoading(true); setMessage("");
+  let localCart:Record<string,number>={};
+  try {
+    const raw=window.localStorage.getItem("kejetia-market-cart");
+    const parsed:unknown=raw?JSON.parse(raw):{};
+    if(parsed && typeof parsed==="object" && !Array.isArray(parsed)) localCart=Object.fromEntries(Object.entries(parsed).filter(([,q])=>Number.isInteger(q)&&Number(q)>0)) as Record<string,number>;
+  } catch { localCart={}; }
+  let remoteItems:CartItem[]=[];
+  try {
+    const r=await fetch("/api/cart",{cache:"no-store"});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok && Array.isArray(d.items)) remoteItems=d.items;
+  } catch { /* Continue with the locally saved cart. */ }
+  let products:Array<{_id:string;name:string;price:number;image?:string;images?:string[];sellerName?:string;seller?:string;status?:string}>=[];
+  if(Object.keys(localCart).length) {
+    try { const r=await fetch("/api/products?limit=100",{cache:"no-store"}); const d=await r.json().catch(()=>({})); if(r.ok&&Array.isArray(d.items)) products=d.items; } catch { /* Keep remote cart items visible. */ }
+  }
+  const byId=new Map(products.map(product=>[product._id,product]));
+  const combined=new Map<string,CartItem>();
+  for(const item of remoteItems) combined.set(item.productId,item);
+  for(const [productId,quantity] of Object.entries(localCart)) {
+    const product=byId.get(productId);
+    if(product && !combined.has(productId)) combined.set(productId,{productId,name:product.name,image:product.image||product.images?.[0]||"",sellerName:product.sellerName||product.seller||"Marketplace seller",price:Number(product.price)||0,quantity,lineTotal:Math.round((Number(product.price)||0)*quantity*100)/100});
+    else if(combined.has(productId)) {
+      const item=combined.get(productId)!;
+      const mergedQuantity=Math.max(item.quantity,quantity);
+      combined.set(productId,{...item,quantity:mergedQuantity,lineTotal:Math.round(item.price*mergedQuantity*100)/100});
+    }
+  }
+  const nextItems=Array.from(combined.values());
+  setItems(nextItems);setTotal(Math.round(nextItems.reduce((sum,item)=>sum+item.lineTotal,0)*100)/100);
   setLoading(false);
-  if(!r.ok){setMessage(d.error||"Please sign in to use your persistent cart.");return;}
-  setItems(d.items||[]);setTotal(d.total||0);
  }
- useEffect(()=>{load()},[]);
+ useEffect(()=>{void load()},[]);
 
  async function change(item:CartItem,quantity:number){
+  const localOnly=!/^[a-f\\d]{24}$/i.test(item.productId);
+  if(localOnly) {
+    try {
+      const raw=window.localStorage.getItem("kejetia-market-cart");
+      const parsed=raw?JSON.parse(raw):{};
+      const next={...(parsed&&typeof parsed==="object"?parsed:{} )} as Record<string,number>;
+      if(quantity<1) delete next[item.productId]; else next[item.productId]=quantity;
+      window.localStorage.setItem("kejetia-market-cart",JSON.stringify(next));
+    } catch { setMessage("Could not update the cart on this device."); }
+    await load(); return;
+  }
   if(quantity<1){await fetch(`/api/cart?productId=${item.productId}`,{method:"DELETE"});}
   else {await fetch("/api/cart",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId:item.productId,quantity})});}
+  try {
+    const raw=window.localStorage.getItem("kejetia-market-cart"); const parsed=raw?JSON.parse(raw):{};
+    if(parsed&&typeof parsed==="object"&&parsed[item.productId]!==undefined){if(quantity<1)delete parsed[item.productId];else parsed[item.productId]=quantity;window.localStorage.setItem("kejetia-market-cart",JSON.stringify(parsed));}
+  } catch { /* Server cart remains authoritative for database products. */ }
   await load();
  }
  async function placeOrder(){
