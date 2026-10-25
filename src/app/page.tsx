@@ -176,9 +176,8 @@ export default function HomePage() {
       <header className="header">
         <div className="container header-main">
           <button className="icon-button mobile-only" aria-label="Open navigation" onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X /> : <Menu />}</button>
-          <a className="brand" href="#" aria-label="Kejetia Market home">
-            <span className="brand-symbol"><ShoppingBag size={23} strokeWidth={2.5} /></span>
-            <span className="brand-name"><span className="brand-kejetia">Kejetia</span> <span className="brand-market">Market</span><small>Online Shopping Mall</small></span>
+          <a className="brand brand-logo-link" href="#" aria-label="Kejetia Market home">
+            <img className="brand-logo" src="/kejetia-market-logo.svg" alt="Kejetia Market — Online Shopping Mall" width="600" height="150" />
           </a>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>
             <Search size={19} />
