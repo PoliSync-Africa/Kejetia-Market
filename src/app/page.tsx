@@ -89,6 +89,8 @@ export default function HomePage() {
   const [reviewsByProduct, setReviewsByProduct] = useState<Record<string, Array<{rating:number;text:string;date:string}>>>({});
   const [mobileMenu, setMobileMenu] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
+  const [promoIndex, setPromoIndex] = useState(0);
+  const [promoOrder, setPromoOrder] = useState<string[]>([]);
   const t = (key: string) => translations[language][key] || translations.en[key] || key;
   const categoryName = (name: string) => categoryTranslations[language][name] || name;
 
@@ -112,7 +114,7 @@ export default function HomePage() {
         if (!response.ok) throw new Error("Catalogue unavailable");
         return response.json();
       })
-      .then((payload: { items?: Array<{ _id: string; name: string; category?: string; price: number; currency?: string; rating?: number; reviews?: number; image?: string; sellerName?: string; seller?: string; badge?: string }>; source?: string }) => {
+      .then((payload: { items?: Array<{ _id: string; name: string; category?: string; price: number; previousPrice?: number; currency?: string; rating?: number; reviews?: number; image?: string; images?: string[]; sellerName?: string; seller?: string; badge?: string; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string }>; source?: string }) => {
         if (!active || !Array.isArray(payload.items)) return;
         const validItems = payload.items.filter((item) => item && typeof item.name === "string" && typeof item.price === "number");
         if (validItems.length) {
@@ -125,7 +127,19 @@ export default function HomePage() {
             reviews: item.reviews || 0,
             image: item.image || "/icons/icon-512.svg",
             seller: item.sellerName || item.seller || "Marketplace seller",
-            badge: item.badge
+            badge: item.badge,
+            previousPrice: item.previousPrice,
+            images: Array.isArray(item.images) ? item.images.slice(0, 5) : undefined,
+            description: item.description,
+            sizes: Array.isArray(item.sizes) ? item.sizes : undefined,
+            colors: Array.isArray(item.colors) ? item.colors : undefined,
+            options: item.options,
+            stock: item.stock,
+            sku: item.sku,
+            brand: item.brand,
+            warranty: item.warranty,
+            shippingInfo: item.shippingInfo,
+            condition: item.condition
           })));
         }
         setCatalogueStatus(payload.source === "database" ? "database" : "preview");
@@ -135,6 +149,39 @@ export default function HomePage() {
   }, []);
 
   const cartCount = Object.values(cart).reduce((sum, count) => sum + count, 0);
+
+  const promoProducts = useMemo(() => {
+    const unique = new Map(catalogue.map((product) => [product.id, product]));
+    return Array.from(unique.values()).filter((product) => product.image).slice(0, 8);
+  }, [catalogue]);
+
+  useEffect(() => {
+    if (!promoProducts.length) {
+      setPromoOrder([]);
+      setPromoIndex(0);
+      return;
+    }
+    const ids = promoProducts.map((product) => product.id);
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    setPromoOrder(ids);
+    setPromoIndex(0);
+  }, [promoProducts]);
+
+  useEffect(() => {
+    if (promoOrder.length < 2) return;
+    const timer = window.setInterval(() => {
+      setPromoIndex((current) => (current + 1) % promoOrder.length);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [promoOrder]);
+
+  const activePromo = promoProducts.find((product) => product.id === promoOrder[promoIndex]) || promoProducts[0];
+  const activePromoDiscount = activePromo?.previousPrice && activePromo.previousPrice > activePromo.price
+    ? Math.round((1 - activePromo.price / activePromo.previousPrice) * 100)
+    : 0;
 
   async function addToCart(id: string) {
     try {
@@ -206,19 +253,43 @@ export default function HomePage() {
         </div>
       </header>
 
-      <section className="market-ad-banner" aria-label="Kejetia Market promotions">
-        <div className="market-ad-label"><Sparkles size={15} /><span>KEJETIA SPOTLIGHT</span></div>
-        <div className="market-ad-window">
-          <div className="market-ad-marquee">
-            <span>Discover standout finds from marketplace sellers</span><i>✳</i>
-            <span>Fresh picks. Great value. One trusted marketplace.</span><i>✳</i>
-            <span>Promote your products to shoppers on Kejetia Market</span><i>✳</i>
-            <span>Discover standout finds from marketplace sellers</span><i>✳</i>
-            <span>Fresh picks. Great value. One trusted marketplace.</span><i>✳</i>
-            <span>Promote your products to shoppers on Kejetia Market</span><i>✳</i>
-          </div>
+      <section className="promo-ad-panel" aria-label="Kejetia Market promotional advertising" aria-live="polite">
+        <div className="promo-ad-topline">
+          <span><Sparkles size={13} /> KEJETIA MARKET PROMOTIONS</span>
+          <Link href="/advertise">Advertise your product <ArrowUpRight size={13} /></Link>
         </div>
-        <Link href="/advertise" className="market-ad-cta">Promote a product <ArrowUpRight size={14}/></Link>
+        <div className="promo-ad-stage">
+          {activePromo ? (
+            <button
+              className="promo-ad-slide"
+              onClick={() => { setSelectedProduct(activePromo as typeof activePromo & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string}); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}
+              aria-label={`View promoted product: ${activePromo.name}`}
+            >
+              <span className="promo-ad-copy">
+                <small>FEATURED PRODUCT · ${activePromo.seller}</small>
+                <strong>{activePromoDiscount ? `Save ${activePromoDiscount}%` : "Featured on Kejetia"}</strong>
+                <b>{activePromo.name}</b>
+                <span>{activePromoDiscount ? "Limited-time marketplace offer" : "Discover this product from a Kejetia seller"}</span>
+                <em>{ghanaCedis(activePromo.price)} {activePromo.previousPrice ? <del>{ghanaCedis(activePromo.previousPrice)}</del> : null}</em>
+                <i>Shop now <ArrowRight size={15} /></i>
+              </span>
+              <span className="promo-ad-product-image">
+                <img src={activePromo.image} alt={activePromo.name} />
+                {activePromoDiscount > 0 && <mark>-{activePromoDiscount}%</mark>}
+              </span>
+            </button>
+          ) : (
+            <div className="promo-ad-slide promo-ad-fallback">
+              <span className="promo-ad-copy"><small>KEJETIA MARKET</small><strong>Discover great deals</strong><b>Good finds. Great prices.</b><span>Promoted products from trusted marketplace sellers.</span><i>Explore marketplace <ArrowRight size={15} /></i></span>
+              <span className="promo-ad-product-image"><img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1000&q=85" alt="Kejetia Market shopping promotion" /></span>
+            </div>
+          )}
+        </div>
+        <div className="promo-ad-dots" aria-label="Promotion slides">
+          {(promoOrder.length ? promoOrder : ["fallback"]).map((id, index) => (
+            <button key={id} className={index === promoIndex ? "active" : ""} aria-label={`Show promotion ${index + 1}`} onClick={() => setPromoIndex(index)} />
+          ))}
+        </div>
       </section>
 
       <section className="hero container">
