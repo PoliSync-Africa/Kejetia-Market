@@ -34,7 +34,14 @@ export async function POST(request: Request) {
   const category = typeof body?.category === "string" ? body.category.trim().slice(0, 100) : "";
   const price = Number(body?.price);
   const stock = Number(body?.stock);
-  const images = normalizeImages(body?.images);\n  const sizes = Array.isArray(body?.sizes) ? body.sizes.filter((v: unknown): v is string => typeof v === "string").map((v: string) => v.trim()).filter(Boolean).slice(0, 40) : [];\n  const colors = Array.isArray(body?.colors) ? body.colors.filter((v: unknown): v is string => typeof v === "string").map((v: string) => v.trim()).filter(Boolean).slice(0, 40) : [];\n  const brand = typeof body?.brand === "string" ? body.brand.trim().slice(0, 100) : "";\n  const sku = typeof body?.sku === "string" ? body.sku.trim().slice(0, 100) : "";\n  const condition = typeof body?.condition === "string" ? body.condition.trim().slice(0, 40) : "New";\n  const warranty = typeof body?.warranty === "string" ? body.warranty.trim().slice(0, 300) : "";\n  const shippingInfo = typeof body?.shippingInfo === "string" ? body.shippingInfo.trim().slice(0, 300) : "";
+  const images = normalizeImages(body?.images);
+  const sizes = Array.isArray(body?.sizes) ? body.sizes.filter((v: unknown): v is string => typeof v === "string").map((v: string) => v.trim()).filter(Boolean).slice(0, 40) : [];
+  const colors = Array.isArray(body?.colors) ? body.colors.filter((v: unknown): v is string => typeof v === "string").map((v: string) => v.trim()).filter(Boolean).slice(0, 40) : [];
+  const brand = typeof body?.brand === "string" ? body.brand.trim().slice(0, 100) : "";
+  const sku = typeof body?.sku === "string" ? body.sku.trim().slice(0, 100) : "";
+  const condition = typeof body?.condition === "string" ? body.condition.trim().slice(0, 40) : "New";
+  const warranty = typeof body?.warranty === "string" ? body.warranty.trim().slice(0, 300) : "";
+  const shippingInfo = typeof body?.shippingInfo === "string" ? body.shippingInfo.trim().slice(0, 300) : "";
 
   if (!name || !description || !category || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0) {
     return NextResponse.json({ error: "Name, description, category, positive price and non-negative stock are required." }, { status: 400 });
