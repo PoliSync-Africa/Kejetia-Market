@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getMongoClient } from "@/lib/mongodb";
-import { amountToSubunit, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
+import { amountToSubunit, calculatePlatformFee, DEFAULT_PLATFORM_FEE_BPS, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 
 export async function POST(request: Request) {
   const rawBody = await request.text();
@@ -32,8 +32,13 @@ export async function POST(request: Request) {
   if (!verifyResponse.ok || !verifyPayload?.status || data?.status !== "success") {
     return NextResponse.json({ ok: true });
   }
+  const subtotal = Number(order.subtotal);
+  const expectedFee = calculatePlatformFee(subtotal, DEFAULT_PLATFORM_FEE_BPS);
+  const expectedTotal = Math.round((subtotal + expectedFee + Number(order.deliveryFee || 0)) * 100) / 100;
   if (
-    Number(data.amount) !== amountToSubunit(Number(order.total)) ||
+    Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
+    Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
+    Number(data.amount) !== amountToSubunit(expectedTotal) ||
     String(data.currency).toUpperCase() !== String(order.currency).toUpperCase()
   ) {
     return NextResponse.json({ ok: true });
