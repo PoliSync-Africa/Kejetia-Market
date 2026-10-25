@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import PwaRegister from "@/components/PwaRegister";
+import SupportButton from "@/components/SupportButton";
 
 export const metadata: Metadata = {
   title: {
@@ -27,7 +28,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body><PwaRegister />{children}</body>
+      <body><PwaRegister />{children}<SupportButton /></body>
     </html>
   );
 }
