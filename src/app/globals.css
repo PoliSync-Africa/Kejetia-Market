@@ -462,3 +462,18 @@ h1,h2,h3,p{margin-top:0}
  .brand-name{font-size:14px}
  .brand-name small{font-size:6px}
 }
+
+
+/* Persistent support shortcut */
+.support-float{position:fixed;z-index:60;right:18px;bottom:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:62px;min-height:68px;padding:8px 4px 7px;border:1px solid rgba(255,255,255,.75);border-radius:18px;background:#ee7623;color:#fff;box-shadow:0 7px 24px rgba(106,54,16,.25);text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.support-float:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(106,54,16,.31);background:#d96117}
+.support-float:focus-visible{outline:3px solid #171717;outline-offset:3px}
+.support-float-icon{position:relative;display:grid;place-items:center;width:34px;height:34px}
+.support-headset{position:absolute;right:-3px;bottom:0;background:#ee7623;border-radius:50%;padding:1px}
+.support-float-label{font-family:'DM Sans',sans-serif;font-size:9px;font-weight:700;line-height:1.1;letter-spacing:.1px;white-space:nowrap}
+@media(max-width:760px){
+ .support-float{right:12px;bottom:calc(72px + env(safe-area-inset-bottom));width:55px;min-height:60px;border-radius:16px;gap:3px;padding:6px 3px}
+ .support-float-icon{width:30px;height:30px}
+ .support-float-icon>svg:first-child{width:21px;height:21px}
+ .support-float-label{font-size:8px}
+}
