@@ -54,13 +54,15 @@ export async function markOrderPaid(
   // The platform fee is charged to the buyer as a visible line item at checkout.
   // The platform revenue is that separate fee; sellers receive their merchandise subtotal.
   const platformFeeBps = DEFAULT_PLATFORM_FEE_BPS;
-  const total = Number(order.total);
-  const subtotal = Number(order.subtotal ?? (total / (1 + platformFeeBps / 10000)));
+  const total = Math.round(Number(order.total) * 100) / 100;
+  const subtotal = Math.round(Number(order.subtotal) * 100) / 100;
   const platformFee = calculatePlatformFee(subtotal, platformFeeBps);
-  if (Math.round((subtotal + platformFee) * 100) / 100 !== Math.round(total * 100) / 100) {
+  const expectedTotal = Math.round((subtotal + platformFee + Number(order.deliveryFee || 0)) * 100) / 100;
+  if (!Number.isFinite(subtotal) || subtotal < 0 || expectedTotal !== total ||
+      Math.round(Number(order.platformFee) * 100) / 100 !== platformFee) {
     throw new Error("PAYMENT_MISMATCH");
   }
-  const sellerNet = Math.round(subtotal * 100) / 100;
+  const sellerNet = subtotal;
 
   const result = await db.collection("orders").updateOne(
     { _id: orderId, "payment.status": { $ne: "paid" } },
