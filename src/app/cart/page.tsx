@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { products as previewProducts } from "@/data/products";
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 
 type CartItem={productId:string;name:string;image:string;sellerName:string;price:number;quantity:number;lineTotal:number};
@@ -32,7 +33,11 @@ export default function CartPage(){
   if(Object.keys(localCart).length) {
     try { const r=await fetch("/api/products?limit=100",{cache:"no-store"}); const d=await r.json().catch(()=>({})); if(r.ok&&Array.isArray(d.items)) products=d.items; } catch { /* Keep remote cart items visible. */ }
   }
-  const byId=new Map(products.map(product=>[product._id,product]));
+  const byId=new Map<string,{_id:string;name:string;price:number;image?:string;images?:string[];sellerName?:string;seller?:string}>(products.map(product=>[product._id,product]));
+  // Preview catalogue products use IDs such as p1/p2 and are not returned by the database API.
+  for (const product of previewProducts) {
+    if (!byId.has(product.id)) byId.set(product.id,{_id:product.id,name:product.name,price:product.price,image:product.image,seller:product.seller});
+  }
   const combined=new Map<string,CartItem>();
   for(const item of remoteItems) combined.set(item.productId,item);
   for(const [productId,quantity] of Object.entries(localCart)) {
