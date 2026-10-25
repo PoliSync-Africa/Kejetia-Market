@@ -51,51 +51,60 @@ export async function markOrderPaid(
     throw new Error("PAYMENT_MISMATCH");
   }
 
-  // The platform fee is charged to the buyer as a visible line item at checkout.
-  // The platform revenue is that separate fee; sellers receive their merchandise subtotal.
   const platformFeeBps = DEFAULT_PLATFORM_FEE_BPS;
-  const total = Math.round(Number(order.total) * 100) / 100;
   const subtotal = Math.round(Number(order.subtotal) * 100) / 100;
   const platformFee = calculatePlatformFee(subtotal, platformFeeBps);
-  const expectedTotal = Math.round((subtotal + platformFee + Number(order.deliveryFee || 0)) * 100) / 100;
-  if (!Number.isFinite(subtotal) || subtotal < 0 || expectedTotal !== total ||
-      Math.round(Number(order.platformFee) * 100) / 100 !== platformFee) {
-    throw new Error("PAYMENT_MISMATCH");
+  const deliveryFee = Math.round(Number(order.deliveryFee || 0) * 100) / 100;
+  const total = Math.round((subtotal + deliveryFee) * 100) / 100;
+  if (!Number.isFinite(subtotal) || subtotal < 0 || Math.round(Number(order.total) * 100) / 100 !== total ||
+      Math.round(Number(order.platformFee) * 100) / 100 !== platformFee) throw new Error("PAYMENT_MISMATCH");
+
+  const sellerTotals = new Map<string, { sellerId: string; sellerName: string; gross: number }>();
+  for (const item of (Array.isArray(order.items) ? order.items : [])) {
+    const sellerId = String(item.sellerId || "unknown");
+    const existing = sellerTotals.get(sellerId) || { sellerId, sellerName: String(item.sellerName || "Seller"), gross: 0 };
+    existing.gross += Number(item.unitPrice || 0) * Number(item.quantity || 0);
+    sellerTotals.set(sellerId, existing);
   }
-  const sellerNet = subtotal;
+  const sellerSplits = Array.from(sellerTotals.values()).map((seller) => {
+    const gross = Math.round(seller.gross * 100) / 100;
+    const fee = calculatePlatformFee(gross, platformFeeBps);
+    return { ...seller, gross, platformFee: fee, sellerNet: Math.round((gross - fee) * 100) / 100 };
+  });
+  const splitFee = Math.round(sellerSplits.reduce((sum, seller) => sum + seller.platformFee, 0) * 100) / 100;
+  const sellerNet = Math.round(sellerSplits.reduce((sum, seller) => sum + seller.sellerNet, 0) * 100) / 100;
 
   const result = await db.collection("orders").updateOne(
     { _id: orderId, "payment.status": { $ne: "paid" } },
-    {
-      $set: {
-        status: "paid",
-        "payment.status": "paid",
-        "payment.provider": provider,
-        "payment.reference": reference,
-        "payment.transactionId": providerTransactionId,
-        "payment.paidAt": new Date(),
-        "financial.platformFee": platformFee,
-        "financial.platformFeeBps": platformFeeBps,
-        "financial.sellerNet": sellerNet,
-        updatedAt: new Date()
-      }
-    }
+    { $set: {
+      status: "paid",
+      "payment.status": "paid",
+      "payment.provider": provider,
+      "payment.reference": reference,
+      "payment.transactionId": providerTransactionId,
+      "payment.paidAt": new Date(),
+      "financial.platformFee": splitFee,
+      "financial.platformFeeBps": platformFeeBps,
+      "financial.sellerNet": sellerNet,
+      "financial.sellerSplits": sellerSplits,
+      updatedAt: new Date()
+    } }
   );
 
   if (result.modifiedCount === 1) {
     await db.collection("financial_ledger").insertOne({
-      orderId,
-      type: "sale",
-      provider,
-      reference,
-      gross: total,
-      platformFee,
-      platformFeeBps,
-      platformFeeRate: platformFeeBps / 100,
-      sellerNet,
-      currency: order.currency,
-      createdAt: new Date()
+      orderId, type: "sale", provider, reference, gross: total, merchandiseSubtotal: subtotal,
+      deliveryFee, platformFee: splitFee, platformFeeBps, platformFeeRate: platformFeeBps / 100,
+      sellerNet, sellerSplits, currency: order.currency, createdAt: new Date()
     });
+    // Remove only items included in this paid order, preserving any items added afterward.
+    const productIds = (Array.isArray(order.items) ? order.items : []).map((item) => item.productId).filter(Boolean);
+    if (productIds.length && order.buyerId) {
+      await db.collection("carts").updateOne(
+        { userId: order.buyerId },
+        { $pull: { items: { productId: { $in: productIds } } }, $set: { updatedAt: new Date() } }
+      );
+    }
   }
-  return { alreadyPaid: result.modifiedCount === 0 };
+  return { alreadyPaid: result.modifiedCount === 0, platformFee: splitFee, sellerNet, sellerSplits };
 }
