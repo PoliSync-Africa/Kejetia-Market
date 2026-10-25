@@ -22,7 +22,7 @@ export async function POST(request: Request) {
 
   const subtotal = Number(order.subtotal);
   const platformFee = calculatePlatformFee(subtotal, DEFAULT_PLATFORM_FEE_BPS);
-  const expectedTotal = Math.round((subtotal + platformFee + Number(order.deliveryFee || 0)) * 100) / 100;
+  const expectedTotal = Math.round((subtotal + Number(order.deliveryFee || 0)) * 100) / 100;
   if (!Number.isFinite(subtotal) || subtotal < 0 ||
       Math.round(Number(order.platformFee) * 100) / 100 !== platformFee ||
       Math.round(Number(order.total) * 100) / 100 !== expectedTotal) {
