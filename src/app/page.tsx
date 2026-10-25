@@ -214,11 +214,20 @@ export default function HomePage() {
     : 0;
 
   async function addToCart(id: string) {
+    const quantity = (cart[id] || 0) + 1;
+    // Preview/sample products do not have MongoDB ObjectIds and should remain usable
+    // in the device cart without being sent to the authenticated database API.
+    if (!/^[a-f\\d]{24}$/i.test(id)) {
+      setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
+      setNotice("Added to your cart on this device.");
+      window.setTimeout(() => setNotice(""), 3000);
+      return;
+    }
     try {
       const response = await fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId: id, quantity: (cart[id] || 0) + 1 })
+        body: JSON.stringify({ productId: id, quantity })
       });
       const payload = await response.json().catch(() => ({}));
       if (response.status === 401) {
