@@ -23,11 +23,7 @@ export async function GET() {
     currency: "GHS",
     orders: { paid, pendingPayment: pending, cancelled },
     ledger: totals,
-    commissionBps: process.env.PLATFORM_COMMISSION_BPS?.trim() && Number.isFinite(Number(process.env.PLATFORM_COMMISSION_BPS))
-      ? Math.max(0, Math.min(10000, Math.round(Number(process.env.PLATFORM_COMMISSION_BPS))))
-      : 370,
-    commissionRatePercent: (process.env.PLATFORM_COMMISSION_BPS?.trim() && Number.isFinite(Number(process.env.PLATFORM_COMMISSION_BPS))
-      ? Math.max(0, Math.min(10000, Math.round(Number(process.env.PLATFORM_COMMISSION_BPS))))
-      : 370) / 100
+    commissionBps: 370,
+    commissionRatePercent: 3.7
   }, { headers: { "Cache-Control": "no-store" } });
 }
