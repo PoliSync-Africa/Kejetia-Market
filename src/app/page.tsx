@@ -80,6 +80,7 @@ export default function HomePage() {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [cartReady, setCartReady] = useState(false);
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [wishlistReady, setWishlistReady] = useState(false);
   const [notice, setNotice] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<((typeof previewProducts)[number] & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string }) | null>(null);
   const [activePhoto, setActivePhoto] = useState(0);
@@ -165,6 +166,17 @@ export default function HomePage() {
     try { window.localStorage.setItem("kejetia-market-cart", JSON.stringify(cart)); } catch { /* Cart remains available for this session. */ }
   }, [cart, cartReady]);
 
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("kejetia-market-saved-products");
+      if (saved) { const parsed: unknown = JSON.parse(saved); if (Array.isArray(parsed)) setWishlist(parsed.filter((id): id is string => typeof id === "string")); }
+    } catch { /* Ignore invalid saved-product data. */ }
+    setWishlistReady(true);
+  }, []);
+  useEffect(() => {
+    if (!wishlistReady) return;
+    try { window.localStorage.setItem("kejetia-market-saved-products", JSON.stringify(wishlist)); } catch { /* Saved items remain in this session. */ }
+  }, [wishlist, wishlistReady]);
   const cartCount = Object.values(cart).reduce((sum, count) => sum + count, 0);
   const cartTotal = catalogue.reduce((sum, product) => sum + product.price * (cart[product.id] || 0), 0);
 
@@ -305,6 +317,10 @@ export default function HomePage() {
             </div>
           )}
         </div>
+        {activePromo && <div className="promo-ad-actions">
+          <button type="button" className={wishlist.includes(activePromo.id) ? "is-saved" : ""} onClick={() => toggleWishlist(activePromo.id)} aria-label={wishlist.includes(activePromo.id) ? "Remove promoted product from saved items" : "Save promoted product"}><Heart size={16} fill={wishlist.includes(activePromo.id) ? "currentColor" : "none"}/>{wishlist.includes(activePromo.id) ? "Saved" : "Save product"}</button>
+          <button type="button" onClick={() => void addToCart(activePromo.id)}><ShoppingCart size={16}/>{cart[activePromo.id] ? "Add another (" + cart[activePromo.id] + ")" : "Add to cart"}</button>
+        </div>}
         <div className="promo-ad-dots" aria-label="Promotion slides">
           {(promoOrder.length ? promoOrder : ["fallback"]).map((id, index) => (
             <button key={id} className={index === promoIndex ? "active" : ""} aria-label={`Show promotion ${index + 1}`} onClick={() => setPromoIndex(index)} />
