@@ -77,7 +77,7 @@ export async function markOrderPaid(
   }
   const sellerSplits = Array.from(sellerTotals.values()).map((seller) => {
     const gross = Math.round(seller.gross * 100) / 100;
-    const sellerItems = (Array.isArray(order.items) ? order.items : []).filter((item) => String(item.sellerId || "unknown") === sellerId);
+    const sellerItems = (Array.isArray(order.items) ? order.items : []).filter((item) => String(item.sellerId || "unknown") === seller.sellerId);
     const fee = calculateOrderPlatformFee(sellerItems);
     return { ...seller, gross, platformFee: fee, sellerNet: Math.round((gross - fee) * 100) / 100 };
   });
