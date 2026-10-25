@@ -10,7 +10,7 @@ function slugify(value: string) {
 
 function normalizeImages(value: unknown) {
   if (!Array.isArray(value)) return [];
-  return value.filter((item): item is string => typeof item === "string" && /^https?:\/\//i.test(item)).slice(0, 8);
+  return value.filter((item): item is string => typeof item === "string" && /^https?:\/\//i.test(item)).slice(0, 5);
 }
 
 export async function GET() {
