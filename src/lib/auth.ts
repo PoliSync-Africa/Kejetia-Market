@@ -19,6 +19,7 @@ export type AuthUser = {
   role: UserRole;
   sellerStatus?: "not_seller" | "pending" | "approved" | "suspended";
   verified: boolean;
+  profilePhotoUrl?: string | null;
 };
 
 function normalizeEmail(value: unknown) {
@@ -112,7 +113,8 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     phone: user.phone,
     role: user.role,
     sellerStatus: user.sellerStatus || "not_seller",
-    verified: Boolean(user.verified)
+    verified: Boolean(user.verified),
+    profilePhotoUrl: typeof user.profilePhotoUrl === "string" ? user.profilePhotoUrl : null
   };
 }
 
