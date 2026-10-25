@@ -1,10 +1,10 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, LogIn, LogOut, ShoppingBag, Store, UserRound } from "lucide-react";
+import { ArrowLeft, Camera, LogIn, LogOut, ShoppingBag, Store, UserRound } from "lucide-react";
 
-type User = { firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; sellerStatus?: string };
+type User = { firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; sellerStatus?: string; profilePhotoUrl?: string | null };
 
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -13,6 +13,8 @@ export default function AccountPage() {
   const [user, setUser] = useState<User | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     fetch("/api/auth/me", { cache: "no-store" }).then(async (r) => r.ok ? (await r.json()).user : null).then(setUser).catch(() => {});
@@ -33,6 +35,28 @@ export default function AccountPage() {
     setUser(data.user); setMessage(data.message || "Welcome to Kejetia Market.");
   }
 
+  async function saveProfilePhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]; event.target.value = "";
+    if (!file || !user) return;
+    if (!file.type.startsWith("image/")) { setMessage("Choose an image file."); return; }
+    if (file.size > 8 * 1024 * 1024) { setMessage("Choose an image smaller than 8 MB."); return; }
+    setPhotoBusy(true); setMessage("");
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const url = URL.createObjectURL(file); const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); const canvas = document.createElement("canvas");
+          const scale = Math.min(1, 640 / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d"); if (!ctx) { reject(new Error("Image processing is unavailable.")); return; }
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL("image/jpeg", 0.82)); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read this image.")); }; img.src = url;
+      });
+      const response = await fetch("/api/account/profile-photo", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profilePhoto: dataUrl }) });
+      const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || "Could not save profile photo.");
+      setUser(data.user); setMessage("Profile photo saved to your account.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save profile photo."); }
+    finally { setPhotoBusy(false); }
+  }
   async function signOut() {
     await fetch("/api/auth/signout", { method: "POST" });
     setUser(null); setMessage("You have been signed out.");
@@ -56,7 +80,7 @@ export default function AccountPage() {
         <section className="account-card">
           {user ? <>
             <div className="signed-in-badge">Signed in</div>
-            <h2>Hello, {user.firstName}</h2>
+            <div className="profile-photo-editor"><div className="profile-photo-preview">{user.profilePhotoUrl ? <img src={user.profilePhotoUrl} alt="Profile photo" /> : <UserRound size={34} />}</div><div className="profile-photo-copy"><h2>Hello, {user.firstName}</h2><p className="muted">Your photo is saved to your account and remains after you sign in again.</p><input ref={photoInput} className="profile-photo-input" type="file" accept="image/*" onChange={saveProfilePhoto} /><button type="button" className="button button-soft" disabled={photoBusy} onClick={() => photoInput.current?.click()}><Camera size={16}/>{photoBusy ? "Saving photo…" : user.profilePhotoUrl ? "Change profile photo" : "Add profile photo"}</button></div></div>
             <p className="muted">Role: {user.role}{user.sellerStatus && user.sellerStatus !== "not_seller" ? ` · Seller: ${user.sellerStatus}` : ""}</p>
             <div className="account-actions">
               <Link className="button button-primary" href="/cart">Open my bag</Link>
