@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getMongoClient } from "@/lib/mongodb";
-import { calculateOrderPlatformFee, DEFAULT_PLATFORM_FEE_BPS, markOrderPaid } from "@/lib/payments";
+import { calculateOrderPlatformFee, markOrderPaid } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
