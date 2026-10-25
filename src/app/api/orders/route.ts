@@ -15,6 +15,10 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  if (["seller", "admin", "super_admin"].includes(String(user.role))) {
+    const sellerOrders = await db.collection("orders").find({ "items.sellerId": user._id }).sort({ createdAt: -1 }).limit(100).toArray();
+    return NextResponse.json({ items: sellerOrders }, { headers: { "Cache-Control": "no-store" } });
+  }
   const orders = await db.collection("orders").find({ buyerId: user._id }).sort({ createdAt: -1 }).limit(100).toArray();
   return NextResponse.json({ items: orders }, { headers: { "Cache-Control": "no-store" } });
 }
@@ -24,6 +28,36 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
   const body = await request.json().catch(() => null);
+
+  // Sellers use the same protected endpoint to record final delivery details.
+  if (body?.action === "update_tracking") {
+    if (!user.role || !["seller", "admin", "super_admin"].includes(String(user.role))) {
+      return NextResponse.json({ error: "Seller access required." }, { status: 403 });
+    }
+    const orderId = typeof body.orderId === "string" ? body.orderId : "";
+    if (!ObjectId.isValid(orderId)) return NextResponse.json({ error: "Valid orderId is required." }, { status: 400 });
+    const senderName = cleanText(body.senderName, 120);
+    const phoneNumber = cleanText(body.phoneNumber, 40);
+    const carNumber = cleanText(body.carNumber, 40);
+    const deliveryTime = cleanText(body.time, 80);
+    if (!senderName || !phoneNumber || !carNumber || !deliveryTime) {
+      return NextResponse.json({ error: "Sender name, phone number, car number and delivery time are required." }, { status: 400 });
+    }
+    const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+    const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId) });
+    if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
+    const sellerId = String(user._id);
+    const ownsOrder = Array.isArray(order.items) && order.items.some((item: { sellerId?: unknown }) => String(item.sellerId || "") === sellerId);
+    if (!ownsOrder && !["admin", "super_admin"].includes(String(user.role))) return NextResponse.json({ error: "You cannot update this order." }, { status: 403 });
+    if (order.payment?.status !== "paid") return NextResponse.json({ error: "Tracking can only be completed after payment is confirmed." }, { status: 409 });
+    const tracking = { senderName, phoneNumber, carNumber, time: deliveryTime, updatedAt: new Date() };
+    await db.collection("orders").updateOne(
+      { _id: order._id },
+      { $set: { deliveryStatus: "delivered", tracking, deliveryNotification: { type: "delivered", message: "Your order has been delivered.", createdAt: new Date(), read: false }, updatedAt: new Date() } }
+    );
+    return NextResponse.json({ ok: true, deliveryStatus: "delivered", tracking });
+  }
+
   const shipping = body?.shipping;
   if (!shipping || typeof shipping !== "object") return NextResponse.json({ error: "Complete shipping details are required." }, { status: 400 });
   const required = ["fullName", "phone", "addressLine1", "city", "country"] as const;
