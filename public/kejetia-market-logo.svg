@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+<title id="title">Kejetia Market</title><desc id="desc">Premium orange and charcoal shopping cart logo for Kejetia Market, Online Shopping Mall.</desc>
+<defs><linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9d16"/><stop offset=".52" stop-color="#f47716"/><stop offset="1" stop-color="#e94c0b"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd54b"/><stop offset="1" stop-color="#f99b00"/></linearGradient></defs>
+<g transform="translate(18 18)">
+<path d="M38 105H12M36 142H5M38 179H12" fill="none" stroke="url(#gold)" stroke-width="13" stroke-linecap="round"/>
+<path d="M54 48h35l24 126h107l36-90H101" fill="none" stroke="#252a2e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M104 86h151l-32 85H120z" fill="url(#orange)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+<path d="M132 93l39 40 57-58" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="143" cy="203" r="15" fill="#24282d"/><circle cx="216" cy="203" r="15" fill="#24282d"/>
+<circle cx="143" cy="203" r="7" fill="url(#gold)"/><circle cx="216" cy="203" r="7" fill="url(#gold)"/>
+<path d="M152 47c-2-29 29-38 48-18-5 24-25 36-48 18z" fill="#178747"/><path d="M160 45l29-20" stroke="#d5f1b3" stroke-width="3" stroke-linecap="round"/>
+<path d="M115 78l-8-16m25 15l-2-19" stroke="#ffae1b" stroke-width="6" stroke-linecap="round"/>
+</g>
+<text x="300" y="155" font-family="Manrope,Arial,sans-serif" font-size="100" font-weight="800" letter-spacing="-4"><tspan fill="#f47716">Kejetia</tspan><tspan dx="16" fill="#202428">Market</tspan></text>
+<path d="M306 196h90m558 0h92" stroke="#f47716" stroke-width="4" stroke-linecap="round"/>
+<text x="414" y="213" font-family="Arial,sans-serif" font-size="29" letter-spacing="5" fill="#44484b">Online Shopping Mall</text>
+</svg>
