@@ -206,6 +206,21 @@ export default function HomePage() {
         </div>
       </header>
 
+      <section className="market-ad-banner" aria-label="Kejetia Market promotions">
+        <div className="market-ad-label"><Sparkles size={15} /><span>KEJETIA SPOTLIGHT</span></div>
+        <div className="market-ad-window">
+          <div className="market-ad-marquee">
+            <span>Discover standout finds from marketplace sellers</span><i>✳</i>
+            <span>Fresh picks. Great value. One trusted marketplace.</span><i>✳</i>
+            <span>Promote your products to shoppers on Kejetia Market</span><i>✳</i>
+            <span>Discover standout finds from marketplace sellers</span><i>✳</i>
+            <span>Fresh picks. Great value. One trusted marketplace.</span><i>✳</i>
+            <span>Promote your products to shoppers on Kejetia Market</span><i>✳</i>
+          </div>
+        </div>
+        <Link href="/advertise" className="market-ad-cta">Promote a product <ArrowUpRight size={14}/></Link>
+      </section>
+
       <section className="hero container">
         <div className="hero-copy">
           <div className="eyebrow"><span className="eyebrow-dot" /> YOUR MARKETPLACE, REIMAGINED</div>
@@ -222,6 +237,21 @@ export default function HomePage() {
           <div className="hero-sparkle sparkle-one">✳</div><div className="hero-sparkle sparkle-two">✳</div>
         </div>
       </section>
+
+      {catalogue.length > 0 && <section className="spotlight-section container" aria-label="Marketplace product spotlight">
+        <div className="spotlight-heading">
+          <div><span className="section-kicker"><Sparkles size={13}/> KEJETIA SPOTLIGHT</span><h2>Worth a closer look</h2><p>Discover products available from marketplace sellers.</p></div>
+          <a href="#products" className="section-link">Explore all <ArrowRight size={16}/></a>
+        </div>
+        <div className="spotlight-viewport">
+          <div className="spotlight-track">
+            {[...catalogue.slice(0,8), ...catalogue.slice(0,8)].map((product,index) => <button className="spotlight-card" key={product.id+"-spotlight-"+index} onClick={()=>{setSelectedProduct(product as typeof product & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string});setActivePhoto(0);setSelectedSize("");setSelectedColor("");}} aria-label={`View ${product.name}`}>
+              <span className="spotlight-image"><img src={product.image} alt="" loading="lazy"/>{product.badge && <i>{product.badge}</i>}</span>
+              <span className="spotlight-card-info"><b>{product.name}</b><span className="spotlight-rating"><Star size={13} fill="currentColor"/> {(product.rating||0).toFixed(1)} <small>({product.reviews||0})</small></span><strong>{ghanaCedis(product.price)}</strong><span className="spotlight-view">View product <ArrowRight size={13}/></span></span>
+            </button>)}
+          </div>
+        </div>
+      </section>}
 
       <section className="benefit-row container" aria-label="Marketplace benefits">
         <div><span className="benefit-icon"><ShieldCheck /></span><span><b>A better way to shop</b><small>Seller and product transparency</small></span></div>
