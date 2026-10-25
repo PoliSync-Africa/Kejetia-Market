@@ -566,3 +566,9 @@ h1,h2,h3,p{margin-top:0}
  .photo-url-row{align-items:stretch;flex-direction:column}
  .photo-remove{align-self:flex-start}
 }
+
+/* Official Kejetia Market pro-shot wordmark */
+.brand-logo-link{display:flex;align-items:center;flex-shrink:0;width:clamp(245px,32vw,430px);gap:0}
+.brand-logo{display:block;width:100%;height:auto;max-height:78px;object-fit:contain;object-position:left center}
+@media(max-width:760px){.brand-logo-link{width:clamp(185px,52vw,270px)}.brand-logo{max-height:55px}}
+@media(max-width:380px){.brand-logo-link{width:clamp(160px,49vw,200px)}.brand-logo{max-height:47px}}
