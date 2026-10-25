@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { calculateOrderTotal } from "@/lib/marketplace";
-import { calculatePlatformFee, DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
+import { calculateOrderPlatformFee, DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
 import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -56,7 +56,23 @@ export async function POST(request: Request) {
           sellerName: product.sellerName,
           name: product.name,
           image: product.image || product.images?.[0] || "",
-          unitPrice: product.price,
+          unitPrice: Number(product.promotion?.status === "active" && product.promotion?.discountPrice > 0
+            ? product.promotion.discountPrice : product.price),
+          listPrice: Number(product.price),
+          promotion: (() => {
+            const promotion = product.promotion;
+            const now = Date.now();
+            const active = promotion?.status === "active" &&
+              (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
+              (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now);
+            return active ? {
+              label: typeof promotion.label === "string" ? promotion.label.slice(0, 60) : "Promotion",
+              status: "active",
+              startsAt: promotion.startsAt || null,
+              endsAt: promotion.endsAt || null
+            } : null;
+          })(),
+          platformFeeBps: product.promotion?.status === "active" && Number(product.promotion?.discountPrice) > 0 ? 500 : DEFAULT_PLATFORM_FEE_BPS,
           currency: product.currency || "GHS",
           quantity: cartItem.quantity
         };
@@ -72,8 +88,8 @@ export async function POST(request: Request) {
       }
 
       const subtotal = calculateOrderTotal(items);
-      const platformFeeBps = DEFAULT_PLATFORM_FEE_BPS;
-      const platformFee = calculatePlatformFee(subtotal, platformFeeBps);
+      const platformFee = calculateOrderPlatformFee(items);
+      const platformFeeBps = items.some((item: { platformFeeBps: number }) => item.platformFeeBps === 500) ? 500 : DEFAULT_PLATFORM_FEE_BPS;
       // The 3.7% platform commission is deducted from seller proceeds, not added to the buyer's bill.
       const total = Math.round(subtotal * 100) / 100;
       const order = {
