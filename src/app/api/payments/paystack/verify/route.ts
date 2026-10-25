@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { amountToSubunit, markOrderPaid } from "@/lib/payments";
+import { amountToSubunit, calculatePlatformFee, DEFAULT_PLATFORM_FEE_BPS, markOrderPaid } from "@/lib/payments";
 import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ paid: false, status: data?.status || "unverified" }, { status: 409 });
   }
 
-  if (Number(data.amount) !== amountToSubunit(Number(order.total)) || String(data.currency).toUpperCase() !== String(order.currency).toUpperCase()) {
+  const subtotal = Number(order.subtotal);
+  const expectedFee = calculatePlatformFee(subtotal, DEFAULT_PLATFORM_FEE_BPS);
+  const expectedTotal = Math.round((subtotal + expectedFee + Number(order.deliveryFee || 0)) * 100) / 100;
+  if (
+    Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
+    Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
+    Number(data.amount) !== amountToSubunit(expectedTotal) ||
+    String(data.currency).toUpperCase() !== String(order.currency).toUpperCase()
+  ) {
     return NextResponse.json({ error: "Payment details do not match the order." }, { status: 409 });
   }
 
