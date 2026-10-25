@@ -93,6 +93,8 @@ export async function markOrderPaid(
       "payment.reference": reference,
       "payment.transactionId": providerTransactionId,
       "payment.paidAt": new Date(),
+      deliveryStatus: "preparing_delivery",
+      deliveryNotification: { type: "payment_confirmed", message: "Payment received. Your items are about to be delivered.", createdAt: new Date(), read: false },
       "financial.platformFee": splitFee,
       "financial.platformFeeBps": platformFeeBps,
       "financial.sellerNet": sellerNet,
