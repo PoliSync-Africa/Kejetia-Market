@@ -259,3 +259,48 @@ h1,h2,h3,p{margin-top:0}
 .callback-card h1{font:800 32px Manrope,sans-serif;margin:15px 0 8px}.callback-card p{color:#777f76;line-height:1.8;font-size:12px}
 @media(max-width:860px){.account-layout,.cart-layout,.seller-dashboard{grid-template-columns:1fr}.checkout-card{position:static}.metric-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.app-page{padding-top:16px;padding-bottom:85px}.page-title{align-items:flex-start;flex-direction:column}.page-title h1{font-size:39px}.account-intro,.account-card,.dashboard-card,.secure-panel,.callback-card{padding:24px}.auth-switch{margin:-24px -24px 23px}.form-grid{grid-template-columns:1fr}.cart-item{grid-template-columns:70px 1fr}.cart-item>img{width:70px;height:70px}.cart-item>strong{grid-column:2}.order-card{grid-template-columns:1fr auto}.order-card .button-danger{grid-column:1/-1;justify-self:start}.metric-grid{grid-template-columns:1fr 1fr}.metric-card{padding:15px}.metric-card strong{font-size:17px}.inventory-row{grid-template-columns:1fr auto}.inventory-row>span:last-child{grid-column:2}.checkout-landing{margin:25px auto}.secure-panel h1{font-size:34px}.callback-card{margin:35px auto}.account-actions{display:grid}.account-actions .button{width:100%}}
+
+
+/* Business advertising portal */
+.advertise-hero-grid{display:grid;grid-template-columns:1fr .8fr;gap:35px;align-items:center;padding:12px}
+.advertise-hero-grid h2{font:800 34px/1.12 Manrope,sans-serif;letter-spacing:-1.4px;margin:13px 0}
+.advertise-hero-grid p{color:var(--muted);line-height:1.75;max-width:560px}
+.advertise-points{display:flex;gap:15px;flex-wrap:wrap;margin-top:20px}
+.advertise-points span{display:flex;gap:7px;align-items:center;color:var(--green);font-size:11px;font-weight:700}
+.advertise-mini-cards{display:grid;gap:10px}
+.advertise-mini-cards>div{display:grid;grid-template-columns:30px 1fr;column-gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;background:#fff;padding:15px}
+.advertise-mini-cards svg{grid-row:span 2;color:var(--green);width:21px;height:21px}
+.advertise-mini-cards b{font-size:12px}
+.advertise-mini-cards small{color:var(--muted);font-size:10px;margin-top:4px}
+.advertise-consent{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:11px;line-height:1.55}
+.advertise-consent input{margin-top:2px;accent-color:var(--green)}
+.advertise-status-list{display:grid;gap:10px;margin-bottom:18px}
+.advertise-status-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--line);background:#fff;border-radius:10px;padding:13px}
+.advertise-status-row>span:first-child{flex:1;min-width:160px}
+.advertise-status-row b,.advertise-status-row small{display:block}
+.advertise-status-row small{font-size:10px;color:var(--muted);margin-top:5px}
+.status-pill{border-radius:50px;background:#eee;color:#646b62;padding:6px 9px;font-size:9px;font-weight:800;text-transform:capitalize;letter-spacing:.3px}
+.status-pending,.status-pending_review{background:#fff0d6;color:#895718}
+.status-approved{background:#e6f2df;color:#285944}
+.status-rejected{background:#f9e4e0;color:#9a3b31}
+.advertise-review-item{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-bottom:1px solid var(--line);padding:16px 0}
+.advertise-review-item:last-child{border-bottom:0}
+.advertise-review-item>div:first-child{min-width:0;flex:1}
+.advertise-review-item b{font-size:13px}
+.advertise-review-item p{font-size:11px;color:var(--muted);margin:7px 0}
+.advertise-review-item small{display:block;color:var(--muted);font-size:10px;line-height:1.5}
+.advertise-review-actions{display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0}
+.advertise-review-actions .button{min-height:38px;padding-inline:12px}
+.field-label{display:flex;gap:7px;flex-direction:column;font-size:10px;color:var(--muted);font-weight:700}
+.muted-copy{color:var(--muted);font-size:10px;line-height:1.6}
+.form-error{border-color:#efc1b9;background:#fff1ef;color:#9a3b31}
+@media(max-width:760px){
+ .advertise-hero-grid{grid-template-columns:1fr;gap:18px;padding:0}
+ .advertise-hero-grid h2{font-size:29px}
+ .advertise-points{gap:10px}
+ .advertise-mini-cards{grid-template-columns:1fr}
+ .advertise-review-item{flex-direction:column}
+ .advertise-review-actions{width:100%}
+ .advertise-review-actions .button{flex:1}
+ .advertise-status-row{align-items:flex-start}
+}
