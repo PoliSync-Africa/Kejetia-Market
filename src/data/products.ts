@@ -19,7 +19,17 @@ export const categories = [
   { name: "Beauty", icon: "sparkles", color: "peach" },
   { name: "Groceries", icon: "shopping-basket", color: "mint" },
   { name: "Appliances", icon: "refrigerator", color: "sky" },
-  { name: "Sports & outdoors", icon: "bike", color: "sand" }
+  { name: "Sports & outdoors", icon: "bike", color: "sand" },
+  { name: "Baby & kids", icon: "baby", color: "rose" },
+  { name: "Automotive", icon: "car", color: "sky" },
+  { name: "Books & stationery", icon: "book", color: "sand" },
+  { name: "Health & wellness", icon: "health-beauty", color: "mint" },
+  { name: "Pet supplies", icon: "pet-supplies", color: "peach" },
+  { name: "Office supplies", icon: "office-supplies", color: "lavender" },
+  { name: "Jewelry & watches", icon: "jewelry-watches", color: "rose" },
+  { name: "Furniture", icon: "furniture", color: "sand" },
+  { name: "Garden & outdoors", icon: "garden-outdoors", color: "mint" },
+  { name: "Food & drinks", icon: "food-drinks", color: "peach" }
 ];
 
 export const products: Product[] = [
