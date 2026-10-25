@@ -45,7 +45,12 @@ export async function markOrderPaid(
     throw new Error("PAYMENT_MISMATCH");
   }
 
-  const platformFeeBps = Number(process.env.PLATFORM_COMMISSION_BPS || 0);
+  // The marketplace fee defaults to 3.7% (370 basis points). A valid deployment
+  // override may tune it, but an absent/invalid setting must not silently set fees to zero.
+  const configuredBps = Number(process.env.PLATFORM_COMMISSION_BPS);
+  const platformFeeBps = process.env.PLATFORM_COMMISSION_BPS?.trim() && Number.isFinite(configuredBps)
+    ? Math.max(0, Math.min(10000, Math.round(configuredBps)))
+    : 370;
   const feeMultiplier = Math.max(0, Math.min(10000, Number.isFinite(platformFeeBps) ? platformFeeBps : 0)) / 10000;
   const total = Number(order.total);
   const platformFee = Math.round(total * feeMultiplier * 100) / 100;
@@ -62,6 +67,7 @@ export async function markOrderPaid(
         "payment.transactionId": providerTransactionId,
         "payment.paidAt": new Date(),
         "financial.platformFee": platformFee,
+        "financial.platformFeeBps": platformFeeBps,
         "financial.sellerNet": sellerNet,
         updatedAt: new Date()
       }
@@ -76,6 +82,8 @@ export async function markOrderPaid(
       reference,
       gross: total,
       platformFee,
+      platformFeeBps,
+      platformFeeRate: platformFeeBps / 100,
       sellerNet,
       currency: order.currency,
       createdAt: new Date()
