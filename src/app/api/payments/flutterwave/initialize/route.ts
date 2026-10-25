@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { makeReference } from "@/lib/payments";
+import { calculatePlatformFee, DEFAULT_PLATFORM_FEE_BPS, makeReference } from "@/lib/payments";
 import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +19,15 @@ export async function POST(request: Request) {
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
   const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId), buyerId: user._id });
   if (!order || order.status !== "pending_payment") return NextResponse.json({ error: "Order is not awaiting payment." }, { status: 409 });
+
+  const subtotal = Number(order.subtotal);
+  const platformFee = calculatePlatformFee(subtotal, DEFAULT_PLATFORM_FEE_BPS);
+  const expectedTotal = Math.round((subtotal + platformFee + Number(order.deliveryFee || 0)) * 100) / 100;
+  if (!Number.isFinite(subtotal) || subtotal < 0 ||
+      Math.round(Number(order.platformFee) * 100) / 100 !== platformFee ||
+      Math.round(Number(order.total) * 100) / 100 !== expectedTotal) {
+    return NextResponse.json({ error: "Order totals are inconsistent. Please recreate your order." }, { status: 409 });
+  }
 
   const email = user.email || (typeof body?.email === "string" ? body.email.trim().toLowerCase() : "");
   if (!email) return NextResponse.json({ error: "A customer email is required for Flutterwave checkout." }, { status: 400 });
