@@ -24,7 +24,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const platformFeeBps = DEFAULT_PLATFORM_FEE_BPS;
   const platformFee = calculatePlatformFee(subtotal, platformFeeBps);
   const deliveryFee = Math.round(Number(order.deliveryFee || 0) * 100) / 100;
-  const total = Math.round((subtotal + platformFee + deliveryFee) * 100) / 100;
+  const sellerNet = Math.round((subtotal - platformFee) * 100) / 100;
+  const total = Math.round((subtotal + deliveryFee) * 100) / 100;
   if (Math.round(Number(order.platformFee || 0) * 100) / 100 !== platformFee ||
       Math.round(Number(order.total || 0) * 100) / 100 !== total) {
     return NextResponse.json({ error: "Order totals need to be refreshed. Please recreate the order from your cart." }, { status: 409 });
@@ -32,7 +33,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
   return NextResponse.json({
     orderId: order._id.toString(),
-    subtotal, platformFee, platformFeeBps, feeRatePercent: 3.7,
+    subtotal, platformFee, platformFeeBps, feeRatePercent: 3.7, sellerNet,
     deliveryFee, total, currency: order.currency || "GHS",
     status: order.status, paid: order.payment?.status === "paid"
   }, { headers: { "Cache-Control": "no-store" } });
