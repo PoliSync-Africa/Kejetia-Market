@@ -477,3 +477,19 @@ h1,h2,h3,p{margin-top:0}
  .support-float-icon>svg:first-child{width:21px;height:21px}
  .support-float-label{font-size:8px}
 }
+
+
+/* Language picker and word-level brand colors */
+.brand-name{display:inline-block;color:#171717;white-space:nowrap}
+.brand-name .brand-kejetia{display:inline;color:#ee7623}
+.brand-name .brand-market{display:inline;color:inherit}
+.brand-footer .brand-name .brand-market{color:#fff}
+.language-picker{display:flex;align-items:center;gap:6px;margin-left:auto;padding:0 10px;color:var(--muted);font-size:10px;font-weight:700;white-space:nowrap}
+.language-picker select{max-width:125px;border:1px solid var(--line);border-radius:8px;padding:8px 9px;background:#fff;color:var(--ink);font:600 11px 'DM Sans',sans-serif;cursor:pointer}
+.language-picker select:focus-visible{outline:2px solid #ee7623;outline-offset:2px}
+@media(max-width:760px){
+ .header-main{flex-wrap:wrap}
+ .language-picker{order:4;margin-left:auto;margin-right:2px;padding:0 4px 8px;font-size:9px}
+ .language-picker select{max-width:112px;padding:7px 6px}
+ .header-actions{margin-left:auto}
+}
