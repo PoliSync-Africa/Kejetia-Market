@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const shipping = body?.shipping;
   if (!shipping || typeof shipping !== "object") return NextResponse.json({ error: "Complete shipping details are required." }, { status: 400 });
-  const required = ["fullName", "phone", "addressLine1", "city", "country"] as const;
+  const required = ["firstName", "lastName", "phone", "addressLine1", "town", "region", "country"] as const;
   if (required.some((key) => !cleanText(shipping[key], key === "phone" ? 40 : 160))) {
     return NextResponse.json({ error: "Complete shipping details are required." }, { status: 400 });
   }
@@ -105,11 +105,14 @@ export async function POST(request: Request) {
         status: "pending_payment",
         payment: { status: "unpaid", provider: null, reference: null },
         shipping: {
-          fullName: cleanText(shipping.fullName, 120),
+          firstName: cleanText(shipping.firstName, 60),
+          lastName: cleanText(shipping.lastName, 60),
+          fullName: `${cleanText(shipping.firstName, 60)} ${cleanText(shipping.lastName, 60)}`.trim(),
           phone: cleanText(shipping.phone, 40),
           addressLine1: cleanText(shipping.addressLine1, 200),
           addressLine2: cleanText(shipping.addressLine2, 200),
-          city: cleanText(shipping.city, 80),
+          city: cleanText(shipping.town, 80),
+          town: cleanText(shipping.town, 80),
           region: cleanText(shipping.region, 80),
           country: cleanText(shipping.country, 80)
         },
