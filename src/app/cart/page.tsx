@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 
 type CartItem={productId:string;name:string;image:string;sellerName:string;price:number;quantity:number;lineTotal:number};
 
@@ -19,7 +19,7 @@ export default function CartPage(){
   const r=await fetch("/api/cart",{cache:"no-store"});
   const d=await r.json().catch(()=>({}));
   setLoading(false);
-  if(!r.ok){setMessage(d.error||"Please sign in to use a persistent bag.");return;}
+  if(!r.ok){setMessage(d.error||"Please sign in to use your persistent cart.");return;}
   setItems(d.items||[]);setTotal(d.total||0);
  }
  useEffect(()=>{load()},[]);
@@ -41,8 +41,8 @@ export default function CartPage(){
 
  return <main className="app-page"><div className="app-shell">
   <Link className="back-link" href="/"><ArrowLeft size={16}/> Continue shopping</Link>
-  <div className="page-title"><div><span className="section-kicker">YOUR SHOPPING BAG</span><h1>Ready when you are.</h1><p>Persistent cart, authoritative pricing and stock checks at checkout.</p></div><Link href="/orders" className="button button-soft">View orders</Link></div>
-  {loading?<div className="loading-card">Loading your bag…</div>:items.length===0?<div className="empty-large"><ShoppingBag size={42}/><h2>Your bag is empty</h2><p>Add products from the marketplace to start a checkout.</p><Link className="button button-primary" href="/">Explore products <ArrowRight size={16}/></Link></div>:
+  <div className="page-title"><div><span className="section-kicker">YOUR SHOPPING CART</span><h1>Your cart, ready when you are.</h1><p>Persistent cart, authoritative pricing and stock checks at checkout.</p></div><Link href="/orders" className="button button-soft">View orders</Link></div>
+  {loading?<div className="loading-card">Loading your cart…</div>:items.length===0?<div className="empty-large"><ShoppingCart size={42}/><h2>Your cart is empty</h2><p>Add products from the marketplace to start checkout.</p><Link className="button button-primary" href="/">Explore products <ArrowRight size={16}/></Link></div>:
   <div className="cart-layout"><section className="cart-items">{items.map(item=><article className="cart-item" key={item.productId}>
     <img src={item.image||"/icons/icon-192.svg"} alt="" /><div className="cart-item-main"><span className="product-category">{item.sellerName}</span><h3>{item.name}</h3><b>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.price)}</b>
       <div className="qty"><button onClick={()=>change(item,item.quantity-1)}><Minus size={14}/></button><span>{item.quantity}</span><button onClick={()=>change(item,item.quantity+1)}><Plus size={14}/></button><button className="delete-link" onClick={()=>change(item,0)}><Trash2 size={14}/> Remove</button></div>
