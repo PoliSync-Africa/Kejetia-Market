@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { calculateOrderTotal } from "@/lib/marketplace";
+import { calculatePlatformFee, DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
 import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -71,12 +72,17 @@ export async function POST(request: Request) {
       }
 
       const subtotal = calculateOrderTotal(items);
+      const platformFeeBps = DEFAULT_PLATFORM_FEE_BPS;
+      const platformFee = calculatePlatformFee(subtotal, platformFeeBps);
+      const total = Math.round((subtotal + platformFee) * 100) / 100;
       const order = {
         buyerId: user._id,
         items,
         subtotal,
         deliveryFee: 0,
-        total: subtotal,
+        platformFee,
+        platformFeeBps,
+        total,
         currency: "GHS",
         status: "pending_payment",
         payment: { status: "unpaid", provider: null, reference: null },
