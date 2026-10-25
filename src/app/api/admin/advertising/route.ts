@@ -1,0 +1,52 @@
+import { ObjectId } from "mongodb";
+import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { getDatabase } from "@/lib/mongodb";
+
+export const dynamic = "force-dynamic";
+
+async function requireAdmin() {
+  const user = await getCurrentUser();
+  if (!user || !["admin", "super_admin", "staff"].includes(user.role)) return null;
+  return user;
+}
+
+export async function GET() {
+  const admin = await requireAdmin();
+  if (!admin) return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
+
+  const db = await getDatabase();
+  const [applications, campaigns] = await Promise.all([
+    db.collection("advertiser_applications").find({ status: "pending" }).sort({ createdAt: 1 }).limit(100).toArray(),
+    db.collection("advertising_campaigns").find({ status: "pending_review" }).sort({ createdAt: 1 }).limit(100).toArray()
+  ]);
+  return NextResponse.json({ applications, campaigns }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function PATCH(request: Request) {
+  const admin = await requireAdmin();
+  if (!admin) return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
+
+  const body = await request.json().catch(() => null);
+  const kind = body?.kind === "campaign" ? "campaign" : body?.kind === "application" ? "application" : null;
+  const id = typeof body?.id === "string" ? body.id : "";
+  const decision = body?.decision === "approve" ? "approve" : body?.decision === "reject" ? "reject" : null;
+  const note = typeof body?.note === "string" ? body.note.trim().slice(0, 1000) : "";
+  if (!kind || !ObjectId.isValid(id) || !decision) return NextResponse.json({ error: "Valid item type, id and decision are required." }, { status: 400 });
+
+  const db = await getDatabase();
+  const collection = kind === "application" ? db.collection("advertiser_applications") : db.collection("advertising_campaigns");
+  const pendingStatus = kind === "application" ? "pending" : "pending_review";
+  const nextStatus = decision === "approve" ? "approved" : "rejected";
+  const result = await collection.updateOne(
+    { _id: new ObjectId(id), status: pendingStatus },
+    { $set: { status: nextStatus, reviewNote: note, reviewedBy: admin._id, reviewedAt: new Date(), updatedAt: new Date() } }
+  );
+  if (!result.matchedCount) return NextResponse.json({ error: "Pending item not found; it may already have been reviewed." }, { status: 404 });
+
+  await db.collection("admin_audit_log").insertOne({
+    actorId: admin._id, action: `advertising_${kind}_${nextStatus}`,
+    targetId: new ObjectId(id), note, createdAt: new Date()
+  });
+  return NextResponse.json({ ok: true, status: nextStatus });
+}
