@@ -27,7 +27,7 @@ function PaymentCallbackContent() {
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error || "Payment could not be verified.");
-        setState("Payment verified. Your order is now paid and ready for fulfilment.");
+        setState("Payment verified. Your items are about to be delivered. You can follow delivery updates in Item Tracking.");
       })
       .catch((error: unknown) => {
         setState(error instanceof Error ? error.message : "Payment verification failed.");
