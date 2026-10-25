@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { amountToSubunit, calculatePlatformFee, DEFAULT_PLATFORM_FEE_BPS, markOrderPaid } from "@/lib/payments";
+import { amountToSubunit, calculateOrderPlatformFee, DEFAULT_PLATFORM_FEE_BPS, markOrderPaid } from "@/lib/payments";
 import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   }
 
   const subtotal = Number(order.subtotal);
-  const expectedFee = calculatePlatformFee(subtotal, DEFAULT_PLATFORM_FEE_BPS);
+  const expectedFee = calculateOrderPlatformFee(Array.isArray(order.items) ? order.items : []);
   const expectedTotal = Math.round((subtotal + Number(order.deliveryFee || 0)) * 100) / 100;
   if (
     Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
