@@ -5,6 +5,12 @@ export function makeReference(prefix: string, id: ObjectId) {
   return `${prefix}-${id.toString()}-${randomBytes(5).toString("hex")}`;
 }
 
+export const DEFAULT_PLATFORM_FEE_BPS = 370;
+
+export function calculatePlatformFee(subtotal: number, feeBps = DEFAULT_PLATFORM_FEE_BPS) {
+  return Math.round(Math.max(0, subtotal) * Math.max(0, Math.min(10000, Math.round(feeBps))) / 10000 * 100) / 100;
+}
+
 export function amountToSubunit(amount: number) {
   return Math.round(amount * 100);
 }
@@ -45,16 +51,16 @@ export async function markOrderPaid(
     throw new Error("PAYMENT_MISMATCH");
   }
 
-  // The marketplace fee defaults to 3.7% (370 basis points). A valid deployment
-  // override may tune it, but an absent/invalid setting must not silently set fees to zero.
-  const configuredBps = Number(process.env.PLATFORM_COMMISSION_BPS);
-  const platformFeeBps = process.env.PLATFORM_COMMISSION_BPS?.trim() && Number.isFinite(configuredBps)
-    ? Math.max(0, Math.min(10000, Math.round(configuredBps)))
-    : 370;
-  const feeMultiplier = Math.max(0, Math.min(10000, Number.isFinite(platformFeeBps) ? platformFeeBps : 0)) / 10000;
+  // The platform fee is charged to the buyer as a visible line item at checkout.
+  // The platform revenue is that separate fee; sellers receive their merchandise subtotal.
+  const platformFeeBps = DEFAULT_PLATFORM_FEE_BPS;
   const total = Number(order.total);
-  const platformFee = Math.round(total * feeMultiplier * 100) / 100;
-  const sellerNet = Math.round((total - platformFee) * 100) / 100;
+  const subtotal = Number(order.subtotal ?? (total / (1 + platformFeeBps / 10000)));
+  const platformFee = calculatePlatformFee(subtotal, platformFeeBps);
+  if (Math.round((subtotal + platformFee) * 100) / 100 !== Math.round(total * 100) / 100) {
+    throw new Error("PAYMENT_MISMATCH");
+  }
+  const sellerNet = Math.round(subtotal * 100) / 100;
 
   const result = await db.collection("orders").updateOne(
     { _id: orderId, "payment.status": { $ne: "paid" } },
