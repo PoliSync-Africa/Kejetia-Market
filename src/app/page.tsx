@@ -11,14 +11,61 @@ import {
 import { categories, products as previewProducts } from "@/data/products";
 
 const iconMap: Record<string, typeof Smartphone> = {
-  smartphone: Smartphone,
-  shirt: Shirt,
-  lamp: Lamp,
-  laptop: Laptop,
-  sparkles: Sparkles,
-  "shopping-basket": ShoppingBasket,
-  refrigerator: PackageCheck,
-  bike: Bike
+  smartphone: Smartphone, shirt: Shirt, lamp: Lamp, laptop: Laptop, sparkles: Sparkles,
+  "shopping-basket": ShoppingBasket, refrigerator: PackageCheck, bike: Bike,
+  baby: Heart, car: Truck, book: PackageCheck, "health-beauty": Sparkles,
+  "pet-supplies": Heart, "office-supplies": Laptop, "jewelry-watches": Clock3,
+  "garden-outdoors": Bike, furniture: Lamp, "food-drinks": ShoppingBasket
+};
+
+const languageOptions = [
+  { value: "en", label: "English" },
+  { value: "tw", label: "Asante Twi" },
+  { value: "fr", label: "Français" }
+] as const;
+type Language = (typeof languageOptions)[number]["value"];
+
+const translations: Record<Language, Record<string, string>> = {
+  en: {
+    searchPlaceholder:"Search products, brands and more...", search:"Search", account:"Account", saved:"Saved", bag:"Bag", language:"Language",
+    shopByCategory:"Shop by category", todaysFinds:"Today's finds", deals:"Deals & offers", localSellers:"Local sellers", newArrivals:"New arrivals", advertise:"Advertise", startSelling:"Start selling",
+    heroEyebrow:"{t("heroEyebrow")}", heroLine1:"Good finds.", heroLine2:"Great prices.", heroLine3:"Right here.",
+    heroDescription:"{t("heroDescription")}", explore:"Explore the marketplace", sellPrompt:"Have something to sell?",
+    shopConfidence:"Shop with confidence", convenientCheckout:"Convenient checkout",
+    categoryEyebrow:"FIND YOUR NEXT FAVOURITE", shopCategory:"Shop by category", categoryDescription:"A little bit of everything, all in one market.", browseAll:"Browse all products",
+    productEyebrow:"CURATED FOR YOU", productHeading:"Worth a closer look", productDescription:"Discover interesting finds from marketplace sellers.", items:"items", sortBy:"Sort by", featured:"Featured", topRated:"Top rated", priceLow:"Price: low to high", priceHigh:"Price: high to low",
+    noMatches:"No matches just yet", tryAnother:"Try another search or explore all categories.", showAll:"Show all products"
+  },
+  tw: {
+    searchPlaceholder:"Hwe nneɛma, brand ne afoforo...", search:"Hwe", account:"Akontaabu", saved:"Nneɛma a wɔakora so", bag:"Kɛntɛn", language:"Kasa",
+    shopByCategory:"Tɔ nneɛma sɛnea wɔakuw wɔn", todaysFinds:"Nneɛma a ɛwɔ hɔ nnɛ", deals:"Apɔwmuden ne mfaso", localSellers:"Mpɔtam hɔ adetɔnfo", newArrivals:"Nneɛma foforo", advertise:"Bɔ dawuru", startSelling:"Fi ase tɔn",
+    heroEyebrow:"WO GUADIBEA, WƆASIESIE NO FOFORO", heroLine1:"Nneɛma pa.", heroLine2:"Boɔ pa.", heroLine3:"Ɛha ara.",
+    heroDescription:"Hwe nneɛma a wode di da biara, nneɛma foforo ne mpɔtam hɔ brand wɔ beae baako.", explore:"Hwe guadibea no", sellPrompt:"Wowɔ biribi a wobɛtɔn?",
+    shopConfidence:"Tɔ nneɛma wɔ ahotoso mu", convenientCheckout:"Tua ka wɔ ɔkwan a ɛyɛ mmerɛw so",
+    categoryEyebrow:"HWE BIRIBI FOFORO A WOPƐ", shopCategory:"Tɔ nneɛma sɛnea wɔakuw wɔn", categoryDescription:"Nneɛma ahorow pii wɔ guadibea baako.", browseAll:"Hwe nneɛma nyinaa",
+    productEyebrow:"WƆAPAW AMA WO", productHeading:"Hwe yiye", productDescription:"Hwe nneɛma a adetɔnfo wɔ wɔ guadibea yi so.", items:"nneɛma", sortBy:"Fa nhyehyɛe yi so", featured:"Wɔapaw", topRated:"Nneɛma a wɔkamfo kyerɛ", priceLow:"Boɔ: ketewa kɔ kɛse", priceHigh:"Boɔ: kɛse kɔ ketewa",
+    noMatches:"Yɛnhuu nea wohwehwɛ no", tryAnother:"Sesa wo nhwehwɛmu anaa hwe akuw no nyinaa.", showAll:"Kyerɛ nneɛma nyinaa"
+  },
+  fr: {
+    searchPlaceholder:"Rechercher des produits, marques et plus...", search:"Rechercher", account:"Compte", saved:"Favoris", bag:"Panier", language:"Langue",
+    shopByCategory:"Acheter par catégorie", todaysFinds:"Les trouvailles du jour", deals:"Offres et promotions", localSellers:"Vendeurs locaux", newArrivals:"Nouveautés", advertise:"Publicité", startSelling:"Commencer à vendre",
+    heroEyebrow:"VOTRE MARCHÉ, RÉINVENTÉ", heroLine1:"De belles trouvailles.", heroLine2:"De bons prix.", heroLine3:"Juste ici.",
+    heroDescription:"Découvrez des essentiels du quotidien, de nouveaux coups de cœur et des marques locales au même endroit.", explore:"Explorer la marketplace", sellPrompt:"Quelque chose à vendre ?",
+    shopConfidence:"Achetez en confiance", convenientCheckout:"Paiement pratique",
+    categoryEyebrow:"TROUVEZ VOTRE PROCHAIN COUP DE CŒUR", shopCategory:"Acheter par catégorie", categoryDescription:"Un peu de tout, dans un seul marché.", browseAll:"Voir tous les produits",
+    productEyebrow:"SÉLECTIONNÉ POUR VOUS", productHeading:"À découvrir de plus près", productDescription:"Découvrez les trouvailles des vendeurs de la marketplace.", items:"articles", sortBy:"Trier par", featured:"À la une", topRated:"Les mieux notés", priceLow:"Prix : croissant", priceHigh:"Prix : décroissant",
+    noMatches:"Aucun résultat pour le moment", tryAnother:"Essayez une autre recherche ou explorez toutes les catégories.", showAll:"Afficher tous les produits"
+  }
+};
+
+const categoryTranslations: Record<Language, Record<string, string>> = {
+  en: {},
+  tw: {
+    "Phones & tablets":"Telefon ne tablyɛt", Fashion:"Ntade ne ahosiesie", "Home & living":"Fie nneɛma", Computing:"Kɔmputa", Beauty:"Ahosiesie", Groceries:"Nnuan ne nneɛma a wɔtɔ daa", Appliances:"Fie mfiri", "Sports & outdoors":"Agodie ne abɔnten", "Baby & kids":"Mmɔfra ne nkokoaa", Automotive:"Kar ne akwantuo", "Books & stationery":"Nwoma ne kyerɛwdeɛ", "Health & wellness":"Apɔwmuden", "Pet supplies":"Mmoa a wɔyɛ fie", "Office supplies":"Adwumayɛbea nneɛma", "Jewelry & watches":"Ahosiesie ne dɔn", Furniture:"Fie dan nneɛma", "Garden & outdoors":"Turo ne abɔnten", "Food & drinks":"Nnuan ne anonne"
+  },
+  fr: {
+    "Phones & tablets":"Téléphones et tablettes", Fashion:"Mode", "Home & living":"Maison et décoration", Computing:"Informatique", Beauty:"Beauté", Groceries:"Épicerie", Appliances:"Électroménager", "Sports & outdoors":"Sport et plein air", "Baby & kids":"Bébés et enfants", Automotive:"Automobile", "Books & stationery":"Livres et papeterie", "Health & wellness":"Santé et bien-être", "Pet supplies":"Articles pour animaux", "Office supplies":"Fournitures de bureau", "Jewelry & watches":"Bijoux et montres", Furniture:"Mobilier", "Garden & outdoors":"Jardin et plein air", "Food & drinks":"Aliments et boissons"
+  }
 };
 
 const ghanaCedis = (value: number) =>
@@ -34,6 +81,9 @@ export default function HomePage() {
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [language, setLanguage] = useState<Language>("en");
+  const t = (key: string) => translations[language][key] || translations.en[key] || key;
+  const categoryName = (name: string) => categoryTranslations[language][name] || name;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -121,25 +171,31 @@ export default function HomePage() {
           <button className="icon-button mobile-only" aria-label="Open navigation" onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X /> : <Menu />}</button>
           <a className="brand" href="#" aria-label="Kejetia Market home">
             <span className="brand-symbol"><ShoppingBag size={23} strokeWidth={2.5} /></span>
-            <span className="brand-name">Kejetia Market<small>Online Shopping Mall</small></span>
+            <span className="brand-name"><span className="brand-kejetia">Kejetia</span> <span className="brand-market">Market</span><small>Online Shopping Mall</small></span>
           </a>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>
             <Search size={19} />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products, brands and more..." aria-label="Search products" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
             {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => setSearch("")}><X size={16} /></button>}
-            <button type="submit">Search</button>
+            <button type="submit">{t("search")}</button>
           </form>
+          <div className="language-picker">
+            <label htmlFor="language-select">{t("language")}</label>
+            <select id="language-select" value={language} onChange={(event) => setLanguage(event.target.value as Language)} aria-label={t("language")}>
+              {languageOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+          </div>
           <div className="header-actions">
-            <Link className="header-action" href="/account"><UserRound /><span>Account</span></Link>
-            <button className="header-action wishlist-head" onClick={() => { setNotice(wishlist.length ? `You have ${wishlist.length} saved item(s).` : "Your saved items will appear here."); }}><Heart /><span>Saved</span>{wishlist.length > 0 && <i>{wishlist.length}</i>}</button>
-            <Link className="header-action bag-action" href="/cart"><span className="bag-icon"><ShoppingBag />{cartCount > 0 && <i>{cartCount}</i>}</span><span>Bag</span></Link>
+            <Link className="header-action" href="/account"><UserRound /><span>{t("account")}</span></Link>
+            <button className="header-action wishlist-head" onClick={() => { setNotice(wishlist.length ? `You have ${wishlist.length} saved item(s).` : "Your saved items will appear here."); }}><Heart /><span>{t("saved")}</span>{wishlist.length > 0 && <i>{wishlist.length}</i>}</button>
+            <Link className="header-action bag-action" href="/cart"><span className="bag-icon"><ShoppingBag />{cartCount > 0 && <i>{cartCount}</i>}</span><span>{t("bag")}</span></Link>
           </div>
         </div>
         <div className={`nav-wrap ${mobileMenu ? "nav-open" : ""}`}>
           <nav className="container category-nav" aria-label="Main navigation">
-            <a className="nav-catalog" href="#categories"><Menu size={17} /> Shop by category <ChevronDown size={14} /></a>
-            <a href="#products">Today&apos;s finds</a><a href="#deals">Deals & offers</a><a href="#sellers">Local sellers</a><a href="#new">New arrivals</a>
-            <Link href="/advertise" className="sell-nav"><Sparkles size={15} /> Advertise <ArrowUpRight size={14} /></Link><Link href="/seller" className="sell-nav"><Store size={15} /> Start selling <ArrowUpRight size={14} /></Link>
+            <a className="nav-catalog" href="#categories"><Menu size={17} /> {t("shopByCategory")} <ChevronDown size={14} /></a>
+            <a href="#products">{t("todaysFinds")}</a><a href="#deals">{t("deals")}</a><a href="#sellers">{t("localSellers")}</a><a href="#new">{t("newArrivals")}</a>
+            <Link href="/advertise" className="sell-nav"><Sparkles size={15} /> {t("advertise")} <ArrowUpRight size={14} /></Link><Link href="/seller" className="sell-nav"><Store size={15} /> {t("startSelling")} <ArrowUpRight size={14} /></Link>
           </nav>
         </div>
       </header>
@@ -147,9 +203,9 @@ export default function HomePage() {
       <section className="hero container">
         <div className="hero-copy">
           <div className="eyebrow"><span className="eyebrow-dot" /> YOUR MARKETPLACE, REIMAGINED</div>
-          <h1>Good finds.<br /><em>Great prices.</em><br />Right here.</h1>
+          <h1>{t("heroLine1")}<br /><em>{t("heroLine2")}</em><br />{t("heroLine3")}</h1>
           <p>Discover everyday essentials, new favourites and local brands — all in one place.</p>
-          <div className="hero-buttons"><a className="button button-primary" href="#products">Explore the marketplace <ArrowRight size={17} /></a><a className="text-link" href="#sell">Have something to sell? <ArrowUpRight size={15} /></a></div>
+          <div className="hero-buttons"><a className="button button-primary" href="#products">{t("explore")} <ArrowRight size={17} /></a><a className="text-link" href="#sell">{t("sellPrompt")} <ArrowUpRight size={15} /></a></div>
           <div className="hero-proof"><span><ShieldCheck size={17} /> Shop with confidence</span><span><CreditCard size={17} /> Convenient checkout</span></div>
         </div>
         <div className="hero-art">
@@ -169,12 +225,12 @@ export default function HomePage() {
       </section>
 
       <section id="categories" className="section container">
-        <div className="section-head"><div><span className="section-kicker">FIND YOUR NEXT FAVOURITE</span><h2>Shop by category</h2><p>A little bit of everything, all in one market.</p></div><a className="section-link" href="#products">Browse all products <ArrowRight size={16} /></a></div>
+        <div className="section-head"><div><span className="section-kicker">{t("categoryEyebrow")}</span><h2>{t("shopCategory")}</h2><p>{t("categoryDescription")}</p></div><a className="section-link" href="#products">{t("browseAll")} <ArrowRight size={16} /></a></div>
         <div className="category-grid">
           {categories.map((category) => {
             const Icon = iconMap[category.icon] || ShoppingBag;
             return <button key={category.name} className={`category-tile ${category.color} ${activeCategory === category.name ? "selected" : ""}`} onClick={() => { setActiveCategory(activeCategory === category.name ? "All" : category.name); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-              <span className="category-icon"><Icon size={25} strokeWidth={1.7} /></span><span>{category.name}</span><ChevronRight size={16} className="category-chevron" />
+              <span className="category-icon"><Icon size={25} strokeWidth={1.7} /></span><span>{categoryName(category.name)}</span><ChevronRight size={16} className="category-chevron" />
             </button>;
           })}
         </div>
@@ -185,14 +241,14 @@ export default function HomePage() {
       </section>
 
       <section id="products" className="section container product-section">
-        <div className="section-head"><div><span className="section-kicker">CURATED FOR YOU</span><h2>Worth a closer look</h2><p>Discover interesting finds from marketplace sellers.</p>{catalogueStatus === "preview" && <small className="catalogue-note">Preview catalogue · connect MongoDB for live seller listings</small>}{catalogueStatus === "error" && <small className="catalogue-note">Catalogue service unavailable · showing available preview products</small>}</div><div className="product-controls"><span>{filtered.length} items</span><label htmlFor="sort-products">Sort by <select id="sort-products" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Featured</option><option value="rating">Top rated</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label></div></div>
+        <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{t("productHeading")}</h2><p>{t("productDescription")}</p>{catalogueStatus === "preview" && <small className="catalogue-note">Preview catalogue · connect MongoDB for live seller listings</small>}{catalogueStatus === "error" && <small className="catalogue-note">Catalogue service unavailable · showing available preview products</small>}</div><div className="product-controls"><span>{filtered.length} {t("items")}</span><label htmlFor="sort-products">{t("sortBy")} <select id="sort-products" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">{t("featured")}</option><option value="rating">{t("topRated")}</option><option value="price-low">{t("priceLow")}</option><option value="price-high">{t("priceHigh")}</option></select></label></div></div>
         <div className="active-filters">{activeCategory !== "All" && <button onClick={() => setActiveCategory("All")}>{activeCategory} <X size={13} /></button>}{search && <button onClick={() => setSearch("")}>Search: {search} <X size={13} /></button>}</div>
         {filtered.length ? <div className="product-grid">
           {filtered.map((product) => <article key={product.id} className="product-card">
             <div className="product-image"><img src={product.image} alt={product.name} loading="lazy" />{product.badge && <span className="product-badge">{product.badge}</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? "Remove from saved items" : "Save product"} onClick={() => toggleWishlist(product.id)}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button><button className="quick-add" onClick={() => addToCart(product.id)}><ShoppingBag size={15} /> Add to bag</button></div>
             <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3><div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div><div className="product-price"><b>{ghanaCedis(product.price)}</b>{product.previousPrice && <del>{ghanaCedis(product.previousPrice)}</del>}</div><small className="seller-name"><Store size={12} /> {product.seller}</small></div>
           </article>)}
-        </div> : <div className="empty-state"><Search size={30} /><h3>No matches just yet</h3><p>Try another search or explore all categories.</p><button className="button button-primary" onClick={() => { setSearch(""); setActiveCategory("All"); }}>Show all products</button></div>}
+        </div> : <div className="empty-state"><Search size={30} /><h3>{t("noMatches")}</h3><p>{t("tryAnother")}</p><button className="button button-primary" onClick={() => { setSearch(""); setActiveCategory("All"); }}>{t("showAll")}</button></div>}
       </section>
 
       <section id="sell" className="seller-cta container">
