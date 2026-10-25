@@ -33,6 +33,11 @@ This repository contains the current marketplace application and its deployment 
 - Configurable home page, categories, banners, policies and regional settings
 - Audit trail for privileged actions, security events and operational reporting
 
+### Company advertising and seasonal campaigns
+- Advertiser onboarding and verification requirements, campaign formats, moderation, reporting, pricing safeguards and privacy standards are specified in [Advertising & Kejetia Big Market Festival](docs/ADVERTISING_AND_KEJETIA_BIG_MARKET_FESTIVAL.md).
+- Recommended signature shopping event: **Kejetia Big Market Festival** — “Big Deals. Local Pride. One Big Market.”
+- The advertising specification is a product/implementation plan, not a claim that self-service advertising is already live.
+
 ### Payments, logistics and trust
 - Payment-provider adapter layer for Paystack/Flutterwave integration
 - Signed webhook validation, idempotency and payment reconciliation
