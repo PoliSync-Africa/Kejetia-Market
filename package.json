@@ -14,7 +14,8 @@
     "mobile:open:android": "npx cap open android",
     "mobile:open:ios": "npx cap open ios",
     "mobile:build": "npm run build && npx cap sync",
-    "prepare:lockfile": "npm install --package-lock-only --ignore-scripts"
+    "prepare:lockfile": "npm install --package-lock-only --ignore-scripts",
+    "postinstall": "npm install --package-lock-only --ignore-scripts"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
