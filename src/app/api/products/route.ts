@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
     );
     // Keep the shared preview catalogue available for QA even when MongoDB is connected.
     // Preview IDs (p1–p8) intentionally remain local-only and cannot enter real checkout.
-    const combined = [...items, ...demoItems].slice(0, limit);
+    const combined = [...demoItems, ...items].slice(0, limit);
     return NextResponse.json({ items: combined, source: items.length ? "database-with-demo" : "preview", configured: true, demoCount: demoItems.length }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({
