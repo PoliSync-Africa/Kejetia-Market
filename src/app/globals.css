@@ -493,3 +493,76 @@ h1,h2,h3,p{margin-top:0}
  .language-picker select{max-width:112px;padding:7px 6px}
  .header-actions{margin-left:auto}
 }
+
+
+/* Kejetia product experience: marketplace discovery and details, with brand identity retained */
+.brand-symbol{transform:none;border-radius:13px}
+.brand-symbol svg{transform:none}
+.product-card[role=button]{cursor:pointer}
+.product-card[role=button]:focus-visible{outline:3px solid #ee7623;outline-offset:3px}
+.product-modal-backdrop{position:fixed;inset:0;z-index:120;background:rgba(20,20,20,.58);display:flex;align-items:flex-start;justify-content:center;padding:22px;overflow-y:auto}
+.product-modal{position:relative;width:min(1060px,100%);margin:auto;background:#fff;border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.25);padding:28px;max-height:none;color:#202020}
+.product-modal-close{position:absolute;top:12px;right:12px;width:42px;height:42px;border:0;border-radius:50%;background:#f4f2ef;display:grid;place-items:center;cursor:pointer;z-index:2}
+.detail-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;padding-top:6px}
+.detail-main-image{height:clamp(260px,38vw,480px);display:grid;place-items:center;background:#f8f7f5;border-radius:14px;overflow:hidden}
+.detail-main-image img{width:100%;height:100%;object-fit:contain}
+.detail-thumbnails{display:flex;gap:10px;margin-top:12px;overflow:auto;padding:2px}
+.detail-thumbnails button{flex:0 0 68px;width:68px;height:68px;border:1px solid #e7e2dc;border-radius:9px;background:#fff;overflow:hidden;padding:3px;cursor:pointer}
+.detail-thumbnails button.active{border:2px solid #ee7623}
+.detail-thumbnails img{width:100%;height:100%;object-fit:contain}
+.detail-photo-caption{font-size:11px;color:#817b73;margin:9px 0}
+.detail-summary{padding:6px 0}
+.detail-summary h2{font:800 clamp(24px,3vw,34px)/1.18 Manrope,sans-serif;letter-spacing:-.8px;margin:14px 34px 10px 0}
+.detail-seller{display:flex;align-items:center;gap:7px;color:#6e6a64;font-size:12px}
+.detail-rating{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#d88124;font-size:12px;margin:17px 0}
+.detail-rating span,.detail-rating a{color:#73736e}
+.detail-rating a{text-decoration:underline;margin-left:4px}
+.detail-price{font:800 28px Manrope,sans-serif;color:#d85d15;margin:13px 0}
+.detail-price del{font:500 14px 'DM Sans',sans-serif;color:#8d8880;margin-left:8px}
+.detail-badge{display:inline-flex;background:#fff0e3;color:#bd4e14;border-radius:5px;padding:7px 10px;font-size:11px;font-weight:800}
+.detail-description{font-size:13px;line-height:1.75;color:#64645e;margin:15px 0}
+.variant-field{padding:0;border:0;margin:18px 0}
+.variant-field legend{font-weight:800;font-size:12px;margin-bottom:9px}
+.variant-options{display:flex;gap:8px;flex-wrap:wrap}
+.variant-options button{min-height:37px;padding:0 13px;background:#fff;border:1px solid #ddd5ca;border-radius:7px;cursor:pointer}
+.variant-options button.selected{border:2px solid #ee7623;background:#fff4ea;color:#a5480f}
+.detail-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;background:#faf8f5;border:1px solid #eee8e0;border-radius:12px;padding:14px;margin:18px 0}
+.detail-facts span{display:grid;gap:4px;font-size:11px;color:#666}
+.detail-facts b{font-size:10px;text-transform:uppercase;letter-spacing:.45px;color:#252525}
+.detail-add{width:100%;font-size:13px}
+.detail-add:disabled{opacity:.5;cursor:not-allowed}
+.detail-save{display:flex;gap:7px;align-items:center;justify-content:center;width:100%;border:1px solid #e4ded5;background:white;border-radius:8px;min-height:42px;margin-top:9px;cursor:pointer}
+.detail-reviews{border-top:1px solid #eee7df;margin-top:30px;padding-top:24px}
+.detail-reviews h3{font:800 24px Manrope,sans-serif;margin:5px 0}
+.review-note{font-size:12px;color:#77756f;background:#faf8f5;padding:13px;border-radius:9px}
+.review-entry{border-bottom:1px solid #eee9e2;padding:13px 0}
+.review-entry>div{display:flex;justify-content:space-between;gap:14px;align-items:center}
+.review-stars{color:#ed8b20;letter-spacing:2px}
+.review-entry small,.review-form small{color:#888;font-size:10px}
+.review-entry p{margin:8px 0 0;font-size:12px;line-height:1.7;color:#555}
+.review-form{display:grid;gap:10px;margin-top:20px;background:#fbf8f4;border-radius:12px;padding:16px}
+.review-form>label{display:flex;align-items:center;gap:10px;font-size:11px}
+.review-form select,.review-form textarea{border:1px solid #ddd5ca;border-radius:7px;padding:10px;background:white}
+.review-form textarea{width:100%;resize:vertical}
+.review-form .button{justify-self:start}
+.detail-form-note{display:grid;gap:5px;padding:12px;background:#fff3e7;border:1px solid #f3d8c2;border-radius:9px;color:#a34e18}
+.detail-form-note small{font-size:11px;line-height:1.5}
+.photo-url-list{display:grid;gap:10px}
+.photo-url-row{display:flex;align-items:end;gap:9px}
+.photo-url-row label{flex:1;min-width:0;display:grid;gap:6px;color:#686d65;font-size:10px;font-weight:700}
+.photo-url-row input{width:100%;min-width:0;padding:11px;border:1px solid #e5ded4;border-radius:8px;background:#fff}
+.photo-remove{min-height:39px;padding:0 10px}
+@media(max-width:700px){
+ .product-modal-backdrop{padding:0;align-items:flex-end}
+ .product-modal{width:100%;border-radius:19px 19px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:94dvh;overflow-y:auto}
+ .product-modal-close{top:8px;right:8px;width:36px;height:36px}
+ .detail-grid{grid-template-columns:1fr;gap:14px}
+ .detail-main-image{height:min(66vw,360px)}
+ .detail-thumbnails button{flex-basis:58px;width:58px;height:58px}
+ .detail-summary h2{font-size:23px;margin-top:8px}
+ .detail-price{font-size:24px}
+ .detail-facts{padding:11px;gap:10px}
+ .detail-reviews{margin-top:22px;padding-top:18px}
+ .photo-url-row{align-items:stretch;flex-direction:column}
+ .photo-remove{align-self:flex-start}
+}
