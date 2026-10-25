@@ -1,0 +1,75 @@
+import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { getDatabase } from "@/lib/mongodb";
+
+export const dynamic = "force-dynamic";
+
+const valueText = (value: unknown, max: number) =>
+  typeof value === "string" ? value.trim().slice(0, max) : "";
+
+function validDate(value: unknown): Date | null {
+  if (typeof value !== "string" || !value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export async function POST(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Sign in to create a campaign." }, { status: 401 });
+
+  const db = await getDatabase();
+  const application = await db.collection("advertiser_applications").findOne({ userId: user._id, status: "approved" });
+  if (!application) return NextResponse.json({ error: "An approved advertiser application is required before campaigns can be submitted." }, { status: 403 });
+
+  const body = await request.json().catch(() => null);
+  const name = valueText(body?.name, 120);
+  const placement = valueText(body?.placement, 50);
+  const objective = valueText(body?.objective, 80);
+  const creativeUrl = valueText(body?.creativeUrl, 1000);
+  const destinationUrl = valueText(body?.destinationUrl, 1000);
+  const startAt = validDate(body?.startAt);
+  const endAt = validDate(body?.endAt);
+  const budget = Number(body?.budget);
+
+  const placements = ["homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
+  if (!name || !placements.includes(placement) || !objective || !startAt || !endAt || endAt <= startAt) {
+    return NextResponse.json({ error: "Provide a campaign name, valid placement, objective and valid start/end dates." }, { status: 400 });
+  }
+  if (startAt.getTime() < Date.now() - 60_000) return NextResponse.json({ error: "Campaign start time cannot be in the past." }, { status: 400 });
+  if (destinationUrl && !/^https?:\/\//i.test(destinationUrl)) return NextResponse.json({ error: "Destination URL must start with https:// or http://." }, { status: 400 });
+  if (creativeUrl && !/^https?:\/\//i.test(creativeUrl)) return NextResponse.json({ error: "Creative URL must start with https:// or http://." }, { status: 400 });
+  if (Number.isFinite(budget) && budget < 0) return NextResponse.json({ error: "Budget must not be negative." }, { status: 400 });
+
+  const now = new Date();
+  const result = await db.collection("advertising_campaigns").insertOne({
+    advertiserApplicationId: application._id,
+    advertiserUserId: user._id,
+    businessName: application.businessName,
+    name, placement, objective, creativeUrl, destinationUrl,
+    startAt, endAt,
+    budget: Number.isFinite(budget) ? Math.round(budget * 100) / 100 : null,
+    currency: "GHS",
+    billingStatus: "not_configured",
+    status: "pending_review",
+    createdAt: now, updatedAt: now
+  });
+
+  return NextResponse.json({
+    ok: true,
+    id: result.insertedId.toString(),
+    status: "pending_review",
+    billingStatus: "not_configured",
+    message: "Campaign submitted for review. It will not run until approved and billing is configured."
+  }, { status: 201, headers: { "Cache-Control": "no-store" } });
+}
+
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Sign in to view campaigns." }, { status: 401 });
+  const db = await getDatabase();
+  const items = await db.collection("advertising_campaigns")
+    .find({ advertiserUserId: user._id })
+    .project({ name: 1, placement: 1, objective: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
+    .sort({ updatedAt: -1 }).limit(50).toArray();
+  return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
+}
