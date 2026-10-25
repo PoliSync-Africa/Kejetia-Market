@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import type { Db, ObjectId } from "mongodb";
+import type { Db, Document, ObjectId, UpdateFilter } from "mongodb";
 
 export function makeReference(prefix: string, id: ObjectId) {
   return `${prefix}-${id.toString()}-${randomBytes(5).toString("hex")}`;
@@ -100,10 +100,11 @@ export async function markOrderPaid(
     // Remove only items included in this paid order, preserving any items added afterward.
     const productIds = (Array.isArray(order.items) ? order.items : []).map((item) => item.productId).filter(Boolean);
     if (productIds.length && order.buyerId) {
-      await db.collection("carts").updateOne(
-        { userId: order.buyerId },
-        { $pull: { items: { productId: { $in: productIds } } }, $set: { updatedAt: new Date() } }
-      );
+      const clearPurchasedItems = {
+        $pull: { items: { productId: { $in: productIds } } },
+        $set: { updatedAt: new Date() }
+      } as unknown as UpdateFilter<Document>;
+      await db.collection<Document>("carts").updateOne({ userId: order.buyerId }, clearPurchasedItems);
     }
   }
   return { alreadyPaid: result.modifiedCount === 0, platformFee: splitFee, sellerNet, sellerSplits };
