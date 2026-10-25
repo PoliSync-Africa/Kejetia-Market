@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { calculateOrderTotal } from "@/lib/marketplace";
-import { calculatePlatformFee, DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
+import { calculateOrderPlatformFee, DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
 import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -50,13 +50,30 @@ export async function POST(request: Request) {
         const product = byId.get(cartItem.productId.toString());
         if (!product) throw new Error("PRODUCT_UNAVAILABLE");
         if (!Number.isInteger(cartItem.quantity) || cartItem.quantity < 1 || cartItem.quantity > product.stock) throw new Error("INSUFFICIENT_STOCK");
+        const promotion = product.promotion;
+        const now = Date.now();
+        const promotionActive = promotion?.status === "active" &&
+          (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
+          (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now) &&
+          Number(promotion.discountPrice) > 0 &&
+          Number(promotion.discountPrice) < Number(product.price);
         return {
           productId: product._id,
           sellerId: product.sellerId,
           sellerName: product.sellerName,
           name: product.name,
           image: product.image || product.images?.[0] || "",
-          unitPrice: product.price,
+          unitPrice: promotionActive ? Number(promotion.discountPrice) : Number(product.price),
+          listPrice: Number(product.price),
+          promotion: (() => {
+            return promotionActive ? {
+              label: typeof promotion.label === "string" ? promotion.label.slice(0, 60) : "Promotion",
+              status: "active",
+              startsAt: promotion.startsAt || null,
+              endsAt: promotion.endsAt || null
+            } : null;
+          })(),
+          platformFeeBps: promotionActive ? 500 : DEFAULT_PLATFORM_FEE_BPS,
           currency: product.currency || "GHS",
           quantity: cartItem.quantity
         };
@@ -72,8 +89,8 @@ export async function POST(request: Request) {
       }
 
       const subtotal = calculateOrderTotal(items);
-      const platformFeeBps = DEFAULT_PLATFORM_FEE_BPS;
-      const platformFee = calculatePlatformFee(subtotal, platformFeeBps);
+      const platformFee = calculateOrderPlatformFee(items);
+      const platformFeeBps = items.some((item: { platformFeeBps: number }) => item.platformFeeBps === 500) ? 500 : DEFAULT_PLATFORM_FEE_BPS;
       // The 3.7% platform commission is deducted from seller proceeds, not added to the buyer's bill.
       const total = Math.round(subtotal * 100) / 100;
       const order = {

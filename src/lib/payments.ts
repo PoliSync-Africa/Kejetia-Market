@@ -11,6 +11,14 @@ export function calculatePlatformFee(subtotal: number, feeBps = DEFAULT_PLATFORM
   return Math.round(Math.max(0, subtotal) * Math.max(0, Math.min(10000, Math.round(feeBps))) / 10000 * 100) / 100;
 }
 
+type CommissionItem = { unitPrice: number; quantity: number; platformFeeBps?: number };
+export function calculateOrderPlatformFee(items: CommissionItem[]) {
+  return Math.round(items.reduce((sum, item) => sum + calculatePlatformFee(
+    Math.max(0, Number(item.unitPrice) || 0) * Math.max(0, Number(item.quantity) || 0),
+    Number.isFinite(Number(item.platformFeeBps)) ? Number(item.platformFeeBps) : DEFAULT_PLATFORM_FEE_BPS
+  ), 0) * 100) / 100;
+}
+
 export function amountToSubunit(amount: number) {
   return Math.round(amount * 100);
 }
@@ -51,9 +59,10 @@ export async function markOrderPaid(
     throw new Error("PAYMENT_MISMATCH");
   }
 
-  const platformFeeBps = DEFAULT_PLATFORM_FEE_BPS;
   const subtotal = Math.round(Number(order.subtotal) * 100) / 100;
-  const platformFee = calculatePlatformFee(subtotal, platformFeeBps);
+  const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
+  const platformFee = calculateOrderPlatformFee(orderItems);
+  const platformFeeBps = orderItems.some((item) => Number(item.platformFeeBps) === 500) ? 500 : DEFAULT_PLATFORM_FEE_BPS;
   const deliveryFee = Math.round(Number(order.deliveryFee || 0) * 100) / 100;
   const total = Math.round((subtotal + deliveryFee) * 100) / 100;
   if (!Number.isFinite(subtotal) || subtotal < 0 || Math.round(Number(order.total) * 100) / 100 !== total ||
@@ -68,7 +77,8 @@ export async function markOrderPaid(
   }
   const sellerSplits = Array.from(sellerTotals.values()).map((seller) => {
     const gross = Math.round(seller.gross * 100) / 100;
-    const fee = calculatePlatformFee(gross, platformFeeBps);
+    const sellerItems = (Array.isArray(order.items) ? order.items : []).filter((item) => String(item.sellerId || "unknown") === sellerId);
+    const fee = calculateOrderPlatformFee(sellerItems);
     return { ...seller, gross, platformFee: fee, sellerNet: Math.round((gross - fee) * 100) / 100 };
   });
   const splitFee = Math.round(sellerSplits.reduce((sum, seller) => sum + seller.platformFee, 0) * 100) / 100;
