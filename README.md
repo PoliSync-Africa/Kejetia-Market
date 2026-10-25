@@ -120,3 +120,19 @@ This codebase is not a declaration of legal compliance or production readiness. 
 ## License
 
 All rights reserved unless a license is added by the project owner.
+
+
+## Cloudflare R2 product media
+
+Kejetia Market stores seller-uploaded product images in the `kejetia-market-media` R2 bucket. Product image uploads go through the authenticated `POST /api/uploads` endpoint; R2 S3 credentials remain server-side and are never sent to the browser.
+
+Render environment variables:
+- `R2_ACCOUNT_ID`: Cloudflare account ID.
+- `R2_BUCKET_NAME`: `kejetia-market-media`.
+- `R2_ENDPOINT`: `https://<account-id>.r2.cloudflarestorage.com`.
+- `R2_PUBLIC_URL`: the bucket's public/custom domain base URL.
+- `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`: secrets from an R2 API token scoped to this bucket with Object Read & Write permissions.
+
+To finish credential setup, open Cloudflare Dashboard → R2 Object Storage → Manage R2 API Tokens and create a token with Object Read & Write limited to `kejetia-market-media`. In Render → `kejetia-market` → Environment, add the access key ID and secret access key as secret environment variables. Never commit those keys to source control or share them in chat. After saving them, allow Render to redeploy and verify an image upload from Seller Centre.
+
+The managed `r2.dev` domain is enabled for initial testing. For production traffic, attach a custom domain to the bucket and update `R2_PUBLIC_URL` accordingly. Upload endpoint accepts JPEG, PNG, WebP, AVIF and GIF images up to 10 MB each; uploads require an approved seller or authorized staff role.
