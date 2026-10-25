@@ -21,8 +21,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
-        run: npm install
+      - name: Regenerate a reproducible npm lockfile
+        run: npm run prepare:lockfile
+      - name: Install dependencies from the generated lockfile
+        run: npm ci
       - name: Type-check
         run: npm run typecheck
       - name: Lint
