@@ -15,6 +15,9 @@ type Order = {
   status: string;
   createdAt: string;
   items: Array<{ name: string; quantity: number }>;
+  deliveryStatus?: string;
+  deliveryNotification?: { message?: string; createdAt?: string; read?: boolean };
+  tracking?: { senderName?: string; phoneNumber?: string; carNumber?: string; time?: string };
 };
 
 export default function OrdersPage() {
@@ -47,8 +50,8 @@ export default function OrdersPage() {
     <div className="page-title"><div><span className="section-kicker">ORDER CENTRE</span><h1>My orders</h1><p>Track every marketplace order from payment through delivery.</p></div><button className="button button-soft" onClick={load}><RefreshCcw size={15}/> Refresh</button></div>
     {loading ? <div className="loading-card">Loading orders…</div> : orders.length === 0 ? <div className="empty-large"><PackageCheck size={42}/><h2>No orders yet</h2><p>Once you check out, your order history will appear here.</p><Link href="/" className="button button-primary">Start shopping</Link></div> :
       <div className="order-list">{orders.map(order => <article key={order._id} className="order-card">
-        <div><span className="order-status">{order.status.replaceAll("_"," ")}</span><h3>Order {order._id.slice(-8).toUpperCase()}</h3><p>{new Date(order.createdAt).toLocaleString()} · {order.items.reduce((n,i)=>n+i.quantity,0)} item(s)</p></div>
-        <div className="order-money-breakdown">
+        <div><span className="order-status">{order.deliveryStatus === "delivered" ? "delivered" : order.deliveryStatus === "preparing_delivery" ? "about to be delivered" : order.status.replaceAll("_"," ")}</span><h3>Order {order._id.slice(-8).toUpperCase()}</h3><p>{new Date(order.createdAt).toLocaleString()} · {order.items.reduce((n,i)=>n+i.quantity,0)} item(s)</p></div>
+        <div className="order-money-breakdown">\n          {order.deliveryNotification?.message && <div className="form-message">{order.deliveryNotification.message}</div>}\n          {order.tracking && <div className="tracking-card"><b>Item tracking</b><small>Sender: {order.tracking.senderName}</small><small>Phone: {order.tracking.phoneNumber}</small><small>Car number: {order.tracking.carNumber}</small><small>Time: {order.tracking.time}</small></div>}
           {typeof order.subtotal === "number" && <small>Subtotal: {money(order.subtotal, order.currency)}</small>}
           {typeof order.platformFee === "number" && <small>Platform fee (3.7%): {money(order.platformFee, order.currency)}</small>}
           <strong>{money(order.total, order.currency)}</strong>
