@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
     String(data.tx_ref) !== reference ||
     String(data.currency).toUpperCase() !== String(order.currency).toUpperCase() ||
-    Number(data.amount) < expectedTotal
+    Math.round(Number(data.amount) * 100) / 100 !== expectedTotal
   ) {
     return NextResponse.json({ error: "Payment details do not match the order." }, { status: 409 });
   }
