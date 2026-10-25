@@ -9,6 +9,7 @@ type OrderSummary = {
   subtotal: number;
   platformFee: number;
   feeRatePercent: number;
+  sellerNet: number;
   deliveryFee: number;
   total: number;
   currency: string;
@@ -80,16 +81,17 @@ function CheckoutContent() {
         <ShieldCheck size={40} />
         <span className="section-kicker">SECURE CHECKOUT</span>
         <h1>Choose how you want to pay.</h1>
-        <p>Review the complete amount before payment. Kejetia Market adds a platform fee equal to 3.7% of the merchandise subtotal on every successful purchase.</p>
+        <p>Review your order before payment. The buyer pays the merchandise subtotal plus delivery; Kejetia Market deducts its 3.7% commission from seller proceeds after successful payment.</p>
 
         {summaryLoading ? <div className="loading-card">Loading your order total…</div> : summary ? (
           <section className="dashboard-card checkout-fee-summary" aria-label="Order total breakdown">
             <h2>Order summary</h2>
             <div className="finance-row"><span>Merchandise subtotal</span><strong>{money(summary.subtotal)}</strong></div>
-            <div className="finance-row"><span>Platform fee (3.7%)</span><strong>{money(summary.platformFee)}</strong></div>
+            <div className="finance-row"><span>Platform commission (deducted from seller)</span><strong>{money(summary.platformFee)}</strong></div>
+            <div className="finance-row"><span>Seller proceeds after commission</span><strong>{money(summary.sellerNet)}</strong></div>
             {summary.deliveryFee > 0 && <div className="finance-row"><span>Delivery</span><strong>{money(summary.deliveryFee)}</strong></div>}
             <div className="finance-row finance-total"><span>Total to pay</span><strong>{money(summary.total)}</strong></div>
-            <small className="checkout-note">The platform fee is shown separately and included in the amount sent to the payment provider.</small>
+            <small className="checkout-note">The commission is not added to your bill. It is recorded as platform revenue and deducted from seller proceeds. Actual seller payouts require a configured payout process.</small>
           </section>
         ) : null}
 
