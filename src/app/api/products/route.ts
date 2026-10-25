@@ -1,12 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
+import { products as previewProducts } from "@/data/products";
 
 export const dynamic = "force-dynamic";
 
-const fallbackProducts = [
-  { _id: "sample-1", name: "Wireless headphones with deep bass", category: "Electronics", price: 349, currency: "GHS", image: "https://images.unsplash.com/photo-1508636571-6e6c0a8a5f5a?auto=format&fit=crop&w=800&q=85", sellerName: "SoundHouse", source: "catalogue-preview" },
-  { _id: "sample-2", name: "Everyday classic sneakers", category: "Fashion", price: 285, currency: "GHS", image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=85", sellerName: "Accra Streetwear", source: "catalogue-preview" }
-];
+const fallbackProducts = previewProducts.map((product) => ({
+  _id: product.id,
+  name: product.name,
+  category: product.category,
+  price: product.price,
+  previousPrice: product.previousPrice,
+  rating: product.rating,
+  reviews: product.reviews,
+  badge: product.badge,
+  currency: "GHS",
+  image: product.image,
+  sellerName: product.seller,
+  source: "catalogue-preview"
+}));
 
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q")?.trim().slice(0, 100) || "";
@@ -29,10 +40,17 @@ export async function GET(request: NextRequest) {
     if (category) filter.category = category;
     if (query) filter.$text = { $search: query };
     const items = await db.collection("products").find(filter).sort({ featured: -1, createdAt: -1 }).limit(limit).toArray();
-    return NextResponse.json({ items, source: "database", configured: true }, { headers: { "Cache-Control": "no-store" } });
+    const demoItems = fallbackProducts.filter((product) =>
+      (!query || product.name.toLowerCase().includes(query.toLowerCase())) &&
+      (!category || product.category.toLowerCase() === category.toLowerCase())
+    );
+    // Keep the shared preview catalogue available for QA even when MongoDB is connected.
+    // Preview IDs (p1–p8) intentionally remain local-only and cannot enter real checkout.
+    const combined = [...demoItems, ...items].slice(0, limit);
+    return NextResponse.json({ items: combined, source: items.length ? "database-with-demo" : "preview", configured: true, demoCount: demoItems.length }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({
-      items: fallbackProducts.map((product) => ({ _id: product._id, name: product.name, category: product.category, price: product.price, currency: product.currency, image: product.image, sellerName: product.sellerName, source: "catalogue-preview" })),
+      items: fallbackProducts.filter((product) => (!query || product.name.toLowerCase().includes(query.toLowerCase())) && (!category || product.category.toLowerCase() === category.toLowerCase())).slice(0, limit),
       source: "preview",
       configured: true,
       warning: "Database catalogue unavailable; preview fallback returned."
