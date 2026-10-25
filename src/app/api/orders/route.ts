@@ -74,7 +74,8 @@ export async function POST(request: Request) {
       const subtotal = calculateOrderTotal(items);
       const platformFeeBps = DEFAULT_PLATFORM_FEE_BPS;
       const platformFee = calculatePlatformFee(subtotal, platformFeeBps);
-      const total = Math.round((subtotal + platformFee) * 100) / 100;
+      // The 3.7% platform commission is deducted from seller proceeds, not added to the buyer's bill.
+      const total = Math.round(subtotal * 100) / 100;
       const order = {
         buyerId: user._id,
         items,
@@ -101,7 +102,7 @@ export async function POST(request: Request) {
       };
 
       const result = await db.collection("orders").insertOne(order, { session });
-      await db.collection("carts").updateOne({ userId: user._id }, { $set: { items: [], updatedAt: new Date() } }, { session });
+
       createdOrder = { ...order, _id: result.insertedId };
     });
 
