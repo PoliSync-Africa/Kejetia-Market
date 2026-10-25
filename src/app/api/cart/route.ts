@@ -19,11 +19,11 @@ export async function GET() {
 
   const items = rawItems.map((item: { productId: ObjectId; quantity: number }) => {
     const product = byId.get(item.productId.toString());
-    if (!product || product.stock < 1) return null;
-    const quantity = Math.min(item.quantity, product.stock);
+    if (!product) return null;
+    const quantity = item.quantity;
     return { productId: product._id.toString(), name: product.name, image: product.image || product.images?.[0] || "",
       sellerName: product.sellerName, price: product.price, currency: product.currency, quantity,
-      lineTotal: Math.round(product.price * quantity * 100) / 100 };
+      lineTotal: Math.round(product.price * quantity * 100) / 100, availableStock: product.stock };
   }).filter(Boolean);
 
   const total = items.reduce((sum, item) => sum + (item?.lineTotal || 0), 0);
