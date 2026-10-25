@@ -1,0 +1,106 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, BarChart3, Building2, CalendarDays, CheckCircle2, Megaphone, ShieldCheck, Sparkles } from "lucide-react";
+
+type Application = { _id: string; businessName: string; country: string; category: string; status: string; createdAt: string; reviewNote?: string };
+type Campaign = { _id: string; name: string; placement: string; objective: string; status: string; billingStatus: string; startAt: string; endAt: string; budget?: number | null; reviewNote?: string };
+
+const placementNames: Record<string,string> = {
+  homepage_spotlight: "Homepage Spotlight", sponsored_search: "Sponsored Search",
+  sponsored_product: "Sponsored Product", category_feature: "Category Feature",
+  brand_store: "Brand Store Spotlight", festival_takeover: "Festival Takeover",
+  deals_coupon: "Deals & Coupons", wholesale_spotlight: "Wholesale Spotlight"
+};
+const money = (value?: number | null) => value == null ? "Not set" : new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(value);
+
+export default function AdvertisePage() {
+  const [form,setForm] = useState({businessName:"",contactName:"",email:"",phone:"",country:"Ghana",category:"Retail / Consumer brand",website:"",registrationNumber:"",objective:"Reach and brand awareness"});
+  const [campaign,setCampaign] = useState({name:"",placement:"homepage_spotlight",objective:"Reach and brand awareness",creativeUrl:"",destinationUrl:"",startAt:"",endAt:"",budget:""});
+  const [applications,setApplications] = useState<Application[]>([]);
+  const [campaigns,setCampaigns] = useState<Campaign[]>([]);
+  const [user,setUser] = useState<{firstName:string;role:string}|null>(null);
+  const [busy,setBusy] = useState(false);
+  const [message,setMessage] = useState("");
+  const [error,setError] = useState("");
+
+  async function load() {
+    try {
+      const [me,apps,camps] = await Promise.all([
+        fetch("/api/auth/me",{cache:"no-store"}),
+        fetch("/api/advertising/applications",{cache:"no-store"}),
+        fetch("/api/advertising/campaigns",{cache:"no-store"})
+      ]);
+      if (me.ok) { const payload=await me.json(); setUser(payload.user); }
+      if (apps.ok) { const payload=await apps.json(); setApplications(payload.items||[]); }
+      if (camps.ok) { const payload=await camps.json(); setCampaigns(payload.items||[]); }
+    } catch { setError("Unable to connect. Please try again."); }
+  }
+  useEffect(()=>{void load()},[]);
+
+  async function submitApplication(e:FormEvent) {
+    e.preventDefault();setBusy(true);setMessage("");setError("");
+    const response=await fetch("/api/advertising/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
+    const payload=await response.json().catch(()=>({}));
+    setBusy(false);
+    if(!response.ok){setError(payload.error||"Application could not be submitted.");return;}
+    setMessage(payload.message||"Application submitted.");await load();
+  }
+
+  async function submitCampaign(e:FormEvent) {
+    e.preventDefault();setBusy(true);setMessage("");setError("");
+    const response=await fetch("/api/advertising/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...campaign,budget:campaign.budget===""?null:Number(campaign.budget)})});
+    const payload=await response.json().catch(()=>({}));
+    setBusy(false);
+    if(!response.ok){setError(payload.error||"Campaign could not be submitted.");return;}
+    setMessage(payload.message||"Campaign submitted.");setCampaign({name:"",placement:"homepage_spotlight",objective:"Reach and brand awareness",creativeUrl:"",destinationUrl:"",startAt:"",endAt:"",budget:""});await load();
+  }
+
+  const approved=applications.some(app=>app.status==="approved");
+
+  return <main className="app-page"><div className="app-shell">
+    <Link href="/" className="back-link"><ArrowLeft size={16}/> Kejetia Market</Link>
+    <div className="page-title"><div><span className="section-kicker">KEJETIA MARKET FOR BUSINESS</span><h1>Put your brand in the market.</h1><p>Reach shoppers with clear, measurable advertising — backed by review and transparent campaign status.</p></div><span className="account-role"><Megaphone size={15}/> Advertiser portal</span></div>
+    <section className="dashboard-card" style={{marginBottom:22}}>
+      <div className="advertise-hero-grid"><div><span className="section-kicker">GROW WITH KEJETIA</span><h2>More discovery.<br/>More opportunity.</h2><p>Apply as a company, submit campaigns and keep your advertising work in one place. Every campaign is reviewed before it can be shown.</p><div className="advertise-points"><span><ShieldCheck size={17}/> Verified businesses</span><span><BarChart3 size={17}/> Campaign reporting</span><span><Sparkles size={17}/> Festival sponsorships</span></div></div><div className="advertise-mini-cards"><div><Building2/><b>Business advertising</b><small>Company and brand campaigns</small></div><div><CalendarDays/><b>Kejetia Big Market Festival</b><small>Signature event sponsorship</small></div><div><CheckCircle2/><b>Reviewed placements</b><small>Clear approval and status</small></div></div></div>
+    </section>
+
+    {error&&<div className="form-message form-error" role="alert">{error}</div>}{message&&<div className="form-message" role="status">{message}</div>}
+    {!user&&<div className="form-message">Please <Link href="/account" className="text-link">sign in or create an account</Link> before submitting a company application.</div>}
+
+    <div className="seller-dashboard">
+      <section className="dashboard-card"><div className="card-heading"><Building2/><div><h2>Company application</h2><p>Tell us who you represent. Applications are reviewed by Kejetia Market.</p></div></div>
+      {applications.length>0&&<div className="advertise-status-list">{applications.map(app=><div className="advertise-status-row" key={app._id}><span><b>{app.businessName}</b><small>{app.category} · {app.country}</small></span><span className={`status-pill status-${app.status}`}>{app.status.replaceAll("_"," ")}</span>{app.reviewNote&&<small>{app.reviewNote}</small>}</div>)}</div>}
+      <form className="form-stack" onSubmit={submitApplication}>
+        <input placeholder="Legal business / brand name" value={form.businessName} onChange={e=>setForm({...form,businessName:e.target.value})} required maxLength={160}/>
+        <input placeholder="Contact person" value={form.contactName} onChange={e=>setForm({...form,contactName:e.target.value})} required maxLength={120}/>
+        <div className="form-grid"><input placeholder="Business email" type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/><input placeholder="Business phone" type="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></div>
+        <div className="form-grid"><input placeholder="Country" value={form.country} onChange={e=>setForm({...form,country:e.target.value})} required/><select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}><option>Retail / Consumer brand</option><option>Manufacturer / Wholesaler</option><option>Technology / Electronics</option><option>Finance / Telecom / Delivery</option><option>Professional services</option><option>Agency representing a client</option><option>Other</option></select></div>
+        <input placeholder="Business website (optional)" type="url" value={form.website} onChange={e=>setForm({...form,website:e.target.value})}/>
+        <input placeholder="Business registration number (if applicable)" value={form.registrationNumber} onChange={e=>setForm({...form,registrationNumber:e.target.value})}/>
+        <select value={form.objective} onChange={e=>setForm({...form,objective:e.target.value})}><option>Reach and brand awareness</option><option>Product discovery</option><option>Website traffic</option><option>Sales and promotions</option><option>Festival sponsorship</option><option>Wholesale enquiries</option></select>
+        <label className="advertise-consent"><input type="checkbox" required/> I confirm that I am authorised to represent this business and agree to advertising review and platform policies.</label>
+        <button className="button button-primary" disabled={busy||!user}>{busy?"Submitting…":"Submit company application"}</button>
+      </form>
+    </section>
+
+    <section className="dashboard-card"><div className="card-heading"><Megaphone/><div><h2>Campaign planner</h2><p>Submit a campaign after business verification. Billing is not enabled yet.</p></div></div>
+      {!approved&&<div className="form-message">Your company application must be approved before you can submit a campaign.</div>}
+      <form className="form-stack" onSubmit={submitCampaign}>
+        <input placeholder="Campaign name" value={campaign.name} onChange={e=>setCampaign({...campaign,name:e.target.value})} required maxLength={120} disabled={!approved}/>
+        <div className="form-grid"><select value={campaign.placement} onChange={e=>setCampaign({...campaign,placement:e.target.value})} disabled={!approved}>{Object.entries(placementNames).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select><select value={campaign.objective} onChange={e=>setCampaign({...campaign,objective:e.target.value})} disabled={!approved}><option>Reach and brand awareness</option><option>Product discovery</option><option>Website traffic</option><option>Sales and promotions</option><option>Festival sponsorship</option><option>Wholesale enquiries</option></select></div>
+        <div className="form-grid"><label className="field-label">Start date and time<input type="datetime-local" value={campaign.startAt} onChange={e=>setCampaign({...campaign,startAt:e.target.value})} required disabled={!approved}/></label><label className="field-label">End date and time<input type="datetime-local" value={campaign.endAt} onChange={e=>setCampaign({...campaign,endAt:e.target.value})} required disabled={!approved}/></label></div>
+        <div className="form-grid"><input placeholder="Budget (GHS, optional)" type="number" min="0" step="0.01" value={campaign.budget} onChange={e=>setCampaign({...campaign,budget:e.target.value})} disabled={!approved}/><input placeholder="Creative image URL (optional)" type="url" value={campaign.creativeUrl} onChange={e=>setCampaign({...campaign,creativeUrl:e.target.value})} disabled={!approved}/></div>
+        <input placeholder="Destination URL (optional)" type="url" value={campaign.destinationUrl} onChange={e=>setCampaign({...campaign,destinationUrl:e.target.value})} disabled={!approved}/>
+        <button className="button button-primary" disabled={busy||!approved}>{busy?"Submitting…":"Submit campaign for review"}</button>
+        <small className="muted-copy">Submitting a campaign does not purchase placement. It must be approved and billing must be configured before delivery.</small>
+      </form>
+    </section>
+    </div>
+
+    <section className="dashboard-card inventory-card"><div className="card-heading"><BarChart3/><div><h2>Your campaigns</h2><p>Real campaign records only — no sample impressions, clicks or conversions.</p></div></div>
+      {campaigns.length===0?<div className="loading-card">No campaigns submitted yet.</div>:<div className="advertise-status-list">{campaigns.map(c=><div className="advertise-status-row" key={c._id}><span><b>{c.name}</b><small>{placementNames[c.placement]||c.placement} · {new Date(c.startAt).toLocaleString()}</small></span><span className={`status-pill status-${c.status}`}>{c.status.replaceAll("_"," ")}</span><span>{money(c.budget)}</span><small>Billing: {c.billingStatus}</small>{c.reviewNote&&<small>{c.reviewNote}</small>}</div>)}</div>}
+    </section>
+  </div></main>;
+}
