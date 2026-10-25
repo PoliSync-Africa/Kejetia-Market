@@ -724,3 +724,12 @@ h1,h2,h3,p{margin-top:0}
   .header-action .bag-icon i{right:-8px;top:-8px}
 }
 @media(max-width:380px){.product-image{height:175px}.spotlight-image{height:140px;flex-basis:140px}}
+
+
+/* Persistent floating cart summary: quantity badge and live total */
+.floating-cart-summary{position:fixed;right:22px;bottom:24px;z-index:110;display:flex;align-items:center;gap:11px;padding:8px 16px 8px 9px;border:2px solid rgba(255,255,255,.38);border-radius:999px;background:#168c43;color:#fff;text-decoration:none;box-shadow:0 8px 28px rgba(10,55,28,.32);min-height:58px;transition:transform .18s,box-shadow .18s,opacity .18s;opacity:0;pointer-events:none}
+.floating-cart-summary.has-items{opacity:1;pointer-events:auto}.floating-cart-summary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(10,55,28,.38)}
+.floating-cart-icon{position:relative;width:40px;height:40px;display:grid;place-items:center;flex:0 0 40px}.floating-cart-icon i{position:absolute;right:-8px;top:-8px;min-width:25px;height:25px;padding:0 6px;border:2px solid #fff;border-radius:999px;display:grid;place-items:center;background:#fff;color:#282c35;font:800 12px/1 Manrope,sans-serif;font-style:normal;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.floating-cart-total{font:900 21px/1 Manrope,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}.floating-cart-label{font-size:10px;font-weight:800;white-space:nowrap;opacity:.9;border-left:1px solid rgba(255,255,255,.35);padding-left:10px}
+@media(max-width:760px){.floating-cart-summary{right:12px;bottom:calc(78px + env(safe-area-inset-bottom));min-height:52px;padding:6px 12px 6px 7px;gap:8px}.floating-cart-icon{width:36px;height:36px;flex-basis:36px}.floating-cart-total{font-size:18px}.floating-cart-label{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.floating-cart-summary{transition:none}}
