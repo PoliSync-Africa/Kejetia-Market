@@ -80,7 +80,7 @@ export default function HomePage() {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
-  const [selectedProduct, setSelectedProduct] = useState<(typeof previewProducts)[number] | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<((typeof previewProducts)[number] & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string }) | null>(null);
   const [activePhoto, setActivePhoto] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
@@ -263,7 +263,7 @@ export default function HomePage() {
       </section>
 
       {selectedProduct && (() => {
-        const detail = selectedProduct as typeof selectedProduct & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
+        const detail = selectedProduct;
         const photos = (detail.images?.length ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
         const reviewItems = reviewsByProduct[detail.id] || [];
         const displayReviews = [...reviewItems, ...Array.from({length: Math.min(detail.reviews || 0, 3)}, (_, index) => ({ rating: detail.rating || 0, text: index===0 ? "Product rating from marketplace customers." : "Customer rating recorded for this listing.", date: "Verified marketplace summary" }))];
