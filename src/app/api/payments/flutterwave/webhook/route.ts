@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   if (!verifyResponse.ok || verifyPayload?.status !== "success" || data?.status !== "successful") return NextResponse.json({ ok: true });
   const subtotal = Number(order.subtotal);
   const expectedFee = calculatePlatformFee(subtotal, DEFAULT_PLATFORM_FEE_BPS);
-  const expectedTotal = Math.round((subtotal + expectedFee + Number(order.deliveryFee || 0)) * 100) / 100;
+  const expectedTotal = Math.round((subtotal + Number(order.deliveryFee || 0)) * 100) / 100;
   if (
     Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
     Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
