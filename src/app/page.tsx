@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, BadgeCheck, Bike, ChevronDown, ChevronLeft,
+  ArrowRight, ArrowUpRight, BadgeCheck, Bike, ChevronDown,
   ChevronRight, Clock3, CreditCard, Headphones, Heart, Lamp, Laptop, Menu,
   PackageCheck, Search, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, X, ShoppingCart
@@ -253,7 +253,7 @@ export default function HomePage() {
         {filtered.length ? <div className="product-grid">
           {filtered.map((product) => {
           const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
-          const photos = (productRecord.images?.length ? productRecord.images : [product.image]).filter(Boolean).slice(0,5);
+          
           return <article key={product.id} className="product-card" role="button" tabIndex={0} aria-label={`View details for ${product.name}`} onClick={() => { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} onKeyDown={(event) => { if(event.key === "Enter" || event.key === " "){ event.preventDefault(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } }}>
             <div className="product-image"><img src={product.image} alt={product.name} loading="lazy" />{product.badge && <span className="product-badge">{product.badge}</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? "Remove from saved items" : "Save product"} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button><button className="quick-add" onClick={(event) => { event.stopPropagation(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}><ShoppingCart size={15} /> View product</button></div>
             <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3><div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div><div className="product-price"><b>{ghanaCedis(product.price)}</b>{product.previousPrice && <del>{ghanaCedis(product.previousPrice)}</del>}</div><small className="seller-name"><Store size={12} /> {product.seller}</small></div>
@@ -266,7 +266,6 @@ export default function HomePage() {
         const detail = selectedProduct;
         const photos = (detail.images?.length ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
         const reviewItems = reviewsByProduct[detail.id] || [];
-        const displayReviews = [...reviewItems, ...Array.from({length: Math.min(detail.reviews || 0, 3)}, (_, index) => ({ rating: detail.rating || 0, text: index===0 ? "Product rating from marketplace customers." : "Customer rating recorded for this listing.", date: "Verified marketplace summary" }))];
         const sizes = detail.sizes || detail.options?.size || [];
         const colors = detail.colors || detail.options?.color || [];
         return <div className="product-modal-backdrop" role="presentation" onClick={() => setSelectedProduct(null)}>
@@ -309,7 +308,7 @@ export default function HomePage() {
       <footer id="help" className="footer"><div className="container footer-main"><div className="footer-brand"><a className="brand brand-footer" href="#"><span className="brand-symbol"><ShoppingBag size={21} /></span><span className="brand-name">Kejetia Market<small>Online Shopping Mall</small></span></a><p>Good finds, great prices and new discoveries — all in one marketplace.</p><div className="footer-region">Designed in Ghana <span>✳</span> Ready to grow</div></div><div className="footer-column"><b>Explore</b><a href="#categories">Categories</a><a href="#products">Popular finds</a><a href="#deals">Deals & offers</a><a href="#sellers">Local sellers</a></div><div className="footer-column"><b>Sell with us</b><a href="/advertise">Company advertising</a><a href="/advertise">Kejetia Big Market Festival</a><a href="/seller">Open a seller shop</a><a href="#sell">Seller guide</a><a href="#sell">Seller policies</a><a href="#sell">Promote products</a></div><div className="footer-column"><b>Customer care</b><a href="#help">Help centre</a><a href="#orders">Track an order</a><a href="#help">Returns & refunds</a><a href="#help">Contact support</a></div><div className="footer-column"><b>Legal</b><a href="#privacy">Privacy notice</a><a href="#terms">Terms of use</a><a href="#cookies">Cookie preferences</a><a href="#seller-terms">Seller agreement</a></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kejetia Market. All rights reserved.</span><span>Built for discovery. Designed for trust.</span></div></footer>
 
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice("")}><X size={16} /></button></div>}
-      <div className="mobile-bottom-nav"><a href="#"><ShoppingBag /><span>Home</span></a><a href="#categories"><Menu /><span>Categories</span></a><Link href="/cart"><ShoppingBag /><span>Bag {cartCount > 0 ? `(${cartCount})` : ""}</span></Link><Link href="/account"><UserRound /><span>Account</span></Link></div>
+      <div className="mobile-bottom-nav"><a href="#"><ShoppingBag /><span>Home</span></a><a href="#categories"><Menu /><span>Categories</span></a><Link href="/cart"><ShoppingCart /><span>Cart {cartCount > 0 ? `(${cartCount})` : ""}</span></Link><Link href="/account"><UserRound /><span>Account</span></Link></div>
     </main>
   );
 }
