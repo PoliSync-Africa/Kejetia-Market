@@ -6,7 +6,7 @@ Kejetia Market brings customers, individual sellers, retailers, wholesalers and 
 
 ## Project status
 
-This repository starts with the product foundation and implementation plan. Payment processing, identity verification, shipping-provider connections and production authentication must be completed and configured before a public launch. Never use demo payment success as evidence of a real payment.
+This repository contains the current marketplace application and its deployment notes. Production functionality depends on configured database/payment providers and tested operational workflows. Never use demo payment success as evidence of a real payment.
 
 ## Product scope
 
@@ -65,7 +65,7 @@ Production launch still requires real provider credentials, database deployment,
 - Object storage/CDN for product media (do not store large binaries in MongoDB)
 - Provider-backed payments, email/SMS delivery and shipping integrations
 - GitHub Actions for lint, type-check, tests and production build
-- Render as a possible deployment target; provision production secrets through the host dashboard
+- Render deployment with production secrets provisioned through the host dashboard
 
 ## Development
 
