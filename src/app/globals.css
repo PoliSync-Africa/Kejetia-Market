@@ -572,3 +572,20 @@ h1,h2,h3,p{margin-top:0}
 .brand-logo{display:block;width:100%;height:auto;max-height:78px;object-fit:contain;object-position:left center}
 @media(max-width:760px){.brand-logo-link{width:clamp(185px,52vw,270px)}.brand-logo{max-height:55px}}
 @media(max-width:380px){.brand-logo-link{width:clamp(160px,49vw,200px)}.brand-logo{max-height:47px}}
+
+
+/* Shared compact Kejetia Market identity on account and dashboard screens */
+.back-link::before{
+  content:"";
+  display:inline-block;
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  border-radius:9px;
+  background:url("/kejetia-market-icon.svg") center/contain no-repeat;
+  filter:drop-shadow(0 2px 3px rgba(190,58,0,.16));
+}
+.back-link{gap:9px}
+@media(max-width:520px){
+  .back-link::before{flex-basis:27px;width:27px;height:27px;border-radius:8px}
+}
