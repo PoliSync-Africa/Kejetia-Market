@@ -975,3 +975,43 @@ button[data-action="add-to-cart"]:hover{
   .promo-ad-stage{scroll-behavior:auto}
   .promo-ad-slide{animation:none}
 }
+
+
+/* Compact, consistent Jumia-inspired promotion cards across desktop and mobile */
+.promo-ad-panel{width:min(1160px,calc(100% - 40px))}
+.promo-ad-stage{min-height:280px;gap:14px;padding:0 10px;scroll-padding-inline:10px}
+.promo-ad-stage::before,.promo-ad-stage::after{flex-basis:calc(12% - 7px)}
+.promo-ad-slide{flex:0 0 76%;width:76%;height:280px;min-height:280px;border-radius:14px}
+.promo-ad-copy{padding:22px;gap:8px}
+.promo-ad-copy strong{font-size:clamp(24px,3.4vw,42px)}
+.promo-ad-copy>b{font-size:clamp(16px,2vw,25px)}
+.promo-ad-product-image{min-height:0;height:100%;padding:12px}
+.promo-ad-product-image img{width:100%;height:100%;max-height:100%;object-fit:contain}
+.promo-product-card{height:100%;min-height:0}
+.promo-product-open{height:100%}
+.promo-product-image{height:clamp(105px,12vw,145px);flex:0 0 clamp(105px,12vw,145px)}
+.promo-product-copy{flex:1;min-height:92px}
+@media(max-width:760px){
+ .promo-ad-panel{width:calc(100% - 28px)}
+ .promo-ad-stage{min-height:220px;gap:10px;padding:0 5px;scroll-padding-inline:5px}
+ .promo-ad-stage::before,.promo-ad-stage::after{flex-basis:calc(12% - 5px)}
+ .promo-ad-slide{flex-basis:76%;width:76%;height:220px;min-height:220px;border-radius:13px}
+ .promo-ad-copy{padding:12px 6px 12px 12px;gap:5px}
+ .promo-ad-copy small{font-size:7px}
+ .promo-ad-copy strong{font-size:clamp(19px,5.4vw,28px)}
+ .promo-ad-copy>b{font-size:clamp(12px,3.4vw,17px)}
+ .promo-ad-copy>span{font-size:8px}
+ .promo-ad-copy em{font-size:14px;gap:5px}
+ .promo-ad-copy em del{font-size:9px}
+ .promo-ad-copy i{font-size:8px;padding:6px 7px}
+ .promo-ad-product-image{padding:5px}
+ .promo-product-image{height:clamp(90px,27vw,120px);flex-basis:clamp(90px,27vw,120px)}
+ .promo-product-copy{min-height:82px}
+}
+@media(max-width:390px){
+ .promo-ad-slide{flex-basis:78%;width:78%;height:205px;min-height:205px}
+ .promo-ad-stage{min-height:205px}
+ .promo-ad-copy{padding:10px 4px 10px 9px}
+ .promo-ad-copy strong{font-size:18px}
+ .promo-ad-copy>b{font-size:11px}
+}
