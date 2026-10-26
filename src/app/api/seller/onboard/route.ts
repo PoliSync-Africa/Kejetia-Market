@@ -15,6 +15,8 @@ export async function POST(request: Request) {
   const ghanaCardNumber = typeof body?.ghanaCardNumber === "string" ? body.ghanaCardNumber.trim().toUpperCase() : "";
   const phone = typeof body?.phone === "string" ? body.phone.trim().slice(0, 40) : "";
   const ghanaPostGpsAddress = typeof body?.ghanaPostGpsAddress === "string" ? body.ghanaPostGpsAddress.trim().toUpperCase().slice(0, 30) : "";
+  const shopLocation = typeof body?.shopLocation === "string" ? body.shopLocation.trim().slice(0, 200) : "";
+  const townCity = typeof body?.townCity === "string" ? body.townCity.trim().slice(0, 100) : "";
   const storeName = typeof body?.storeName === "string" ? body.storeName.trim().slice(0, 100) : "";
   const description = typeof body?.description === "string" ? body.description.trim().slice(0, 1000) : "";
   const country = typeof body?.country === "string" ? body.country.trim().slice(0, 80) : "";
@@ -22,7 +24,7 @@ export async function POST(request: Request) {
   const businessCertificateNumber = typeof body?.businessCertificateNumber === "string" ? body.businessCertificateNumber.trim().slice(0, 100) : "";
   const consent = body?.consent === true;
 
-  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !storeName || !country) {
+  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !townCity || !shopLocation || !storeName || !country) {
     return NextResponse.json({ error: "Complete all required identity, contact and store fields." }, { status: 400 });
   }
   if (!/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) {
@@ -41,7 +43,7 @@ export async function POST(request: Request) {
   await db.collection("seller_profiles").updateOne(
     { userId: user._id },
     {
-      $set: { userId: user._id, legalFirstName, legalSurname, dateOfBirth, ghanaCardNumber, phone, ghanaPostGpsAddress, businessCertificateNumber, storeName, description, country, region, consentGivenAt: new Date(), status: "pending", updatedAt: new Date() },
+      $set: { userId: user._id, legalFirstName, legalSurname, dateOfBirth, ghanaCardNumber, phone, ghanaPostGpsAddress, townCity, shopLocation, businessCertificateNumber, storeName, description, country, region, consentGivenAt: new Date(), status: "pending", updatedAt: new Date() },
       $setOnInsert: { createdAt: new Date() }
     },
     { upsert: true }
