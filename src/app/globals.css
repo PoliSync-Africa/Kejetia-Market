@@ -1068,3 +1068,11 @@ button[data-action="add-to-cart"]:hover{
 .commercial-ad-cta{align-self:flex-start;margin-top:12px;padding:7px 10px;border-radius:30px;background:rgba(255,255,255,.19);font-size:8px;font-weight:800}
 .commercial-demo-note{font-size:9px;line-height:1.5;color:#7e827a;margin:10px 0 0}
 @media(max-width:760px){.commercial-demo{padding-top:15px;padding-bottom:15px}.commercial-demo-heading h2{font-size:19px}.commercial-demo-heading p{max-width:235px;line-height:1.5}.commercial-demo-heading>a{font-size:9px}.commercial-demo-track{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 1px 8px}.commercial-demo-track::-webkit-scrollbar{display:none}.commercial-ad{flex:0 0 82%;min-height:185px;scroll-snap-align:start;padding:15px}.commercial-ad-copy h3{font-size:21px}.commercial-ad-copy p{font-size:10px}.commercial-demo-note{font-size:8px}}
+
+/* Previous footer identity: lime shopping bag with white wordmark */
+.footer-legacy-brand{display:flex;align-items:center;gap:14px;text-decoration:none;max-width:100%}
+.footer-legacy-symbol{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;border-radius:24px;background:#d7ef8c;color:#203c2b}
+.footer-legacy-wordmark{display:flex;flex-direction:column;gap:3px;min-width:0}
+.footer-legacy-wordmark strong{font-size:clamp(22px,3vw,34px);line-height:1.08;letter-spacing:-1px;color:#fff;font-weight:750;white-space:nowrap}
+.footer-legacy-wordmark small{font-size:clamp(12px,1.5vw,17px);letter-spacing:.3px;color:#e3e0d8;white-space:nowrap}
+@media(max-width:480px){.footer-legacy-brand{gap:10px}.footer-legacy-symbol{width:58px;height:58px;flex-basis:58px;border-radius:18px}.footer-legacy-symbol svg{width:32px;height:32px}.footer-legacy-wordmark strong{font-size:23px}.footer-legacy-wordmark small{font-size:11px}}
