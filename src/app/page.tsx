@@ -116,10 +116,10 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    if (stripAds.length < 2) return;
-    const timer = window.setInterval(() => setStripAdIndex(index => (index + 1) % stripAds.length), 4500);
+    if (visibleStripAds.length < 2) return;
+    const timer = window.setInterval(() => setStripAdIndex(index => (index + 1) % visibleStripAds.length), 4200);
     return () => window.clearInterval(timer);
-  }, [stripAds.length]);
+  }, [visibleStripAds.length]);
   const categoryName = (name: string) => categoryTranslations[language][name] || name;
 
   const filtered = useMemo(() => {
@@ -331,8 +331,8 @@ export default function HomePage() {
         <div className="container strip-inner">
           <span className="strip-tagline"><Truck size={16} /> Shopping across Ghana, made easier</span>
           <div className="strip-ad-carousel" aria-live="polite" aria-label="Sponsored company advertisements">
-            {stripAds.length > 0 ? <a className="strip-ad-slide" href={stripAds[stripAdIndex]?.destinationUrl || "/advertise"} target={stripAds[stripAdIndex]?.destinationUrl?.startsWith("http") ? "_blank" : undefined} rel="noreferrer"><span className="strip-ad-label">SPONSORED</span><span>{stripAds[stripAdIndex]?.name}</span><small>{stripAds[stripAdIndex]?.businessName}</small></a> : <Link className="strip-ad-placeholder" href="/advertise"><Sparkles size={14} /> Advertise your company here <ArrowUpRight size={13}/></Link>}
-            {stripAds.length > 1 && <div className="strip-ad-dots">{stripAds.map((ad,index)=><button key={ad.name+index} type="button" aria-label={"Show advertisement "+(index+1)} aria-current={stripAdIndex===index ? "true" : undefined} onClick={()=>setStripAdIndex(index)} />)}</div>}
+            <Link className="strip-ad-slide" href={visibleStripAds[stripAdIndex]?.destinationUrl || "/advertise"}><span className="strip-ad-label">{stripAds.length ? "SPONSORED" : "DEMO AD"}</span><span className="strip-ad-brand">{visibleStripAds[stripAdIndex]?.name}</span><small>{visibleStripAds[stripAdIndex]?.businessName}</small></Link>
+            <div className="strip-ad-dots">{visibleStripAds.map((ad,index)=><button key={ad.name+index} type="button" aria-label={"Show advertisement "+(index+1)} aria-current={stripAdIndex===index ? "true" : undefined} onClick={()=>setStripAdIndex(index)} />)}</div>
           </div>
         </div>
       </div>
