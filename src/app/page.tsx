@@ -330,7 +330,7 @@ export default function HomePage() {
         </div>
         <div className="promo-ad-dots" aria-label="Promotion slides">
           {(promoOrder.length ? promoOrder : ["fallback"]).map((id, index) => (
-            <button key={id} className={index === promoIndex ? "active" : ""} aria-label={`Show promotion ${index + 1}`} onClick={() => setPromoIndex(index)} />
+            <button type="button" key={`${id}-dot-${index}`} className={index === promoIndex ? "active" : ""} aria-label={`Show promotion ${index + 1}`} aria-current={index === promoIndex ? "true" : undefined} onClick={() => setPromoIndex(index)} />
           ))}
         </div>
       </section>
