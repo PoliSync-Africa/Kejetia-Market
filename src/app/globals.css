@@ -814,3 +814,30 @@ h1,h2,h3,p{margin-top:0}
 @media(max-width:380px){
  .product-card-add{font-size:9px;gap:4px;padding-inline:3px}
 }
+
+
+/* One consistent Kejetia orange Add control across promoted and regular product cards */
+.product-card-add,
+.promo-product-actions button:last-child,
+.product-card .quick-add,
+.quick-add,
+button.add-to-cart,
+button[data-action="add-to-cart"]{
+  background:#f47721!important;
+  color:#21180f!important;
+  border:1px solid #f47721!important;
+  border-radius:8px!important;
+  font-weight:800!important;
+  box-shadow:0 3px 8px rgba(244,119,33,.16)!important;
+}
+.product-card-add:hover,
+.promo-product-actions button:last-child:hover,
+.product-card .quick-add:hover,
+.quick-add:hover,
+button.add-to-cart:hover,
+button[data-action="add-to-cart"]:hover{
+  background:#e96616!important;
+  border-color:#e96616!important;
+}
+.promo-product-actions button:last-child{min-height:35px}
+.promo-product-actions button:last-child svg{color:#21180f}
