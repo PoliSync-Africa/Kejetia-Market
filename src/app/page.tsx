@@ -95,11 +95,25 @@ export default function HomePage() {
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewsByProduct, setReviewsByProduct] = useState<Record<string, Array<{rating:number;text:string;date:string}>>>({});
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [stripAds, setStripAds] = useState<Array<{name:string;businessName:string;creativeUrl:string;destinationUrl:string}>>([]);
+  const [stripAdIndex, setStripAdIndex] = useState(0);
   const [language, setLanguage] = useState<Language>("en");
   const [promoIndex, setPromoIndex] = useState(0);
   const [promoOrder, setPromoOrder] = useState<string[]>([]);
   const promoTouchStartX = useRef<number | null>(null);
   const t = (key: string) => translations[language][key] || translations.en[key] || key;
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/advertising/strip", { cache: "no-store" }).then(response => response.ok ? response.json() : { items: [] }).then(payload => { if (active && Array.isArray(payload.items)) setStripAds(payload.items); }).catch(() => { if (active) setStripAds([]); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (stripAds.length < 2) return;
+    const timer = window.setInterval(() => setStripAdIndex(index => (index + 1) % stripAds.length), 4500);
+    return () => window.clearInterval(timer);
+  }, [stripAds.length]);
   const categoryName = (name: string) => categoryTranslations[language][name] || name;
 
   const filtered = useMemo(() => {
@@ -309,8 +323,11 @@ export default function HomePage() {
     <main>
       <div className="top-strip">
         <div className="container strip-inner">
-          <span><Truck size={14} /> Shopping across Ghana, made easier</span>
-          <div className="strip-links"><a href="/advertise">Advertise with us</a><span>·</span><a href="#sell">Sell on Kejetia</a><span>·</span><a href="#help">Help centre</a><span>·</span><a href="/orders">Track an order</a></div>
+          <span className="strip-tagline"><Truck size={16} /> Shopping across Ghana, made easier</span>
+          <div className="strip-ad-carousel" aria-live="polite" aria-label="Sponsored company advertisements">
+            {stripAds.length > 0 ? <a className="strip-ad-slide" href={stripAds[stripAdIndex]?.destinationUrl || "/advertise"} target={stripAds[stripAdIndex]?.destinationUrl?.startsWith("http") ? "_blank" : undefined} rel="noreferrer"><span className="strip-ad-label">SPONSORED</span><span>{stripAds[stripAdIndex]?.name}</span><small>{stripAds[stripAdIndex]?.businessName}</small></a> : <Link className="strip-ad-placeholder" href="/advertise"><Sparkles size={14} /> Advertise your company here <ArrowUpRight size={13}/></Link>}
+            {stripAds.length > 1 && <div className="strip-ad-dots">{stripAds.map((ad,index)=><button key={ad.name+index} type="button" aria-label={"Show advertisement "+(index+1)} aria-current={stripAdIndex===index ? "true" : undefined} onClick={()=>setStripAdIndex(index)} />)}</div>}
+          </div>
         </div>
       </div>
 
@@ -353,10 +370,12 @@ export default function HomePage() {
           <Link href="/settings" onClick={() => setMobileMenu(false)}><ShieldCheck size={17}/> Settings & security</Link>
           <Link href="/orders" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Track my orders</Link>
           <Link href="/seller" onClick={() => setMobileMenu(false)}><Store size={17}/> Seller workspace</Link>
+          <Link href="/advertise" onClick={() => setMobileMenu(false)}><Sparkles size={17}/> Advertise with us</Link>
+          <Link href="/seller" onClick={() => setMobileMenu(false)}><Store size={17}/> Sell on Kejetia</Link>
           <Link href="/privacy" onClick={() => setMobileMenu(false)}><ShieldCheck size={17}/> Privacy policy</Link>
           <Link href="/terms" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Terms & conditions</Link>
           <Link href="/terms" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Legal terms & conditions</Link>
-          <Link href="/help" onClick={() => setMobileMenu(false)}><Headphones size={17}/> Help & support</Link>
+          <Link href="/help" onClick={() => setMobileMenu(false)}><Headphones size={17}/> Help centre & support</Link>
         </div>}
       </header>
 
