@@ -55,8 +55,8 @@ export async function POST(request: Request) {
     email: email || undefined,
     phone: phone || undefined,
     passwordHash,
-    role: wantsSeller ? "seller" : "buyer",
-    sellerStatus: wantsSeller ? "pending" : "not_seller",
+    role: "buyer",
+    sellerStatus: "not_seller",
     verified: false,
     createdAt: now,
     updatedAt: now
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
 
   await createSession(result.insertedId);
   return NextResponse.json({
-    user: { firstName, surname, email: email || null, phone: phone || null, role: wantsSeller ? "seller" : "buyer", sellerStatus: wantsSeller ? "pending" : "not_seller" },
-    message: wantsSeller ? "Account created. Seller verification is pending." : "Account created."
+    user: { firstName, surname, email: email || null, phone: phone || null, role: "buyer", sellerStatus: "not_seller" },
+    message: wantsSeller ? "Account created securely. Continue to the Seller Centre to complete your full seller application." : "Account created."
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
