@@ -1517,3 +1517,30 @@ button[data-action="add-to-cart"]:hover{
 .strip-ad-slide:hover .strip-ad-brand{color:#ffb071}
 @media(max-width:760px){.strip-inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;padding-block:5px}.strip-tagline{font-size:9px;gap:5px}.strip-tagline svg{width:13px;height:13px}.strip-ad-carousel{gap:6px}.strip-ad-slide{column-gap:5px}.strip-ad-label{font-size:7px;padding:3px 4px}.strip-ad-brand{font-size:9px;letter-spacing:.02em}.strip-ad-slide small{font-size:7px;max-width:145px;overflow:hidden;text-overflow:ellipsis}.strip-ad-dots{gap:3px}.strip-ad-dots button{width:4px;height:4px}.strip-ad-dots button[aria-current="true"]{width:10px}}
 @media(max-width:380px){.strip-inner{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:5px}.strip-tagline{font-size:8px}.strip-ad-brand{font-size:8px}.strip-ad-label{font-size:6px}.strip-ad-slide small{font-size:6px}}
+
+
+/* Media-first creative treatment for the top announcement advertising carousel. */
+.strip-ad-slide{display:flex;align-items:center;gap:8px;min-width:0;text-align:left}
+.strip-ad-media{display:block;width:76px;height:34px;object-fit:cover;border-radius:5px;background:#242424;flex-shrink:0}
+.strip-ad-copy{display:grid;gap:2px;min-width:0}
+.strip-ad-art{width:76px;height:34px;border-radius:5px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;flex-shrink:0;overflow:hidden;color:#fff;font-size:8px;font-weight:900;letter-spacing:.04em;background:linear-gradient(135deg,#f47721,#bd351d)}
+.strip-ad-art>span{font-size:7px;line-height:1.1;white-space:nowrap}
+.strip-ad-art b{font-size:9px;line-height:1.1;letter-spacing:.1em}
+.strip-ad-art-1{background:linear-gradient(135deg,#d71920,#292929)}
+.strip-ad-art-2{background:linear-gradient(135deg,#e60000,#9d0000)}
+.strip-ad-art-3{background:linear-gradient(135deg,#156b43,#f47721)}
+.strip-ad-brand{font-size:11px;line-height:1.15}
+.strip-ad-slide small{max-width:175px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){
+ .strip-ad-slide{gap:5px}
+ .strip-ad-media,.strip-ad-art{width:49px;height:27px;border-radius:4px}
+ .strip-ad-art>span{font-size:5px}
+ .strip-ad-art b{font-size:7px}
+ .strip-ad-brand{font-size:8px}
+ .strip-ad-slide small{font-size:6px;max-width:90px}
+}
+@media(max-width:380px){
+ .strip-ad-media,.strip-ad-art{width:39px;height:24px}
+ .strip-ad-label{display:none}
+ .strip-ad-copy small{display:none}
+}
