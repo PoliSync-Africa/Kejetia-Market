@@ -1135,3 +1135,16 @@ button[data-action="add-to-cart"]:hover{
 .support-float-icon .whatsapp-logo{display:block;animation:whatsapp-logo-pop 1.8s ease-in-out infinite}
 @keyframes whatsapp-logo-pop{0%,100%{transform:scale(1) rotate(0)}45%{transform:scale(1.13) rotate(-5deg)}65%{transform:scale(1.05) rotate(4deg)}}
 @media(prefers-reduced-motion:reduce){.support-float-icon .whatsapp-logo{animation:none!important}}
+
+/* Print-friendly order receipts */
+.receipt-actions{margin-top:10px}
+@media print{
+  body{background:#fff!important;color:#111!important}
+  body *{visibility:hidden!important}
+  .orders-print-area,.orders-print-area *{visibility:visible!important}
+  .orders-print-area{position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important}
+  .orders-print-area .back-link,.orders-print-area .page-title>button,.orders-print-area .receipt-actions,.orders-print-area .button-danger,.orders-print-area .form-message{display:none!important}
+  .orders-print-area .order-card{break-inside:avoid;border:1px solid #bbb!important;box-shadow:none!important;background:#fff!important;margin:0 0 18px!important}
+  .orders-print-area .order-list{display:block!important}
+  @page{size:auto;margin:14mm}
+}
