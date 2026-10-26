@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getMongoClient } from "@/lib/mongodb";
-import { amountToSubunit, calculateOrderPlatformFee, DEFAULT_PLATFORM_FEE_BPS, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
+import { amountToSubunit, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 
 export async function POST(request: Request) {
   const rawBody = await request.text();
