@@ -346,6 +346,9 @@ export default function SellerPage() {
             </form>
           </section>
 
+          </div>}
+
+          {sellerStatus === "approved" && <div className="seller-dashboard">
           <section className="dashboard-card">
             <div className="card-heading">
               <PackagePlus />
@@ -568,9 +571,10 @@ export default function SellerPage() {
               </button>
             </form>
           </section>
+          </div>}
         </div>
 
-        <section className="dashboard-card inventory-card">
+        {sellerStatus === "approved" && <section className="dashboard-card inventory-card">
           <div className="card-heading">
             <Store />
             <div>
@@ -602,7 +606,7 @@ export default function SellerPage() {
               ))}
             </div>
           )}
-        </section>
+        </section>}
 
         {message && <div className="form-message">{message}</div>}
       </div>
