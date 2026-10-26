@@ -16,6 +16,9 @@ export async function GET() {
   const ids = rawItems.map((item: { productId?: ObjectId }) => item.productId).filter((id): id is ObjectId => id instanceof ObjectId);
   const products = await db.collection("products").find({ _id: { $in: ids }, status: "active" }).toArray();
   const byId = new Map(products.map((product) => [product._id.toString(), product]));
+  if (products.some((product) => typeof product.currency === "string" && product.currency.trim().toUpperCase() !== "GHS")) {
+    return NextResponse.json({ error: "Kejetia Market accepts Ghanaian cedis (GHS) only. A product in your cart has an unsupported currency; contact the seller to correct its price." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  }
   const now = Date.now();
 
   const items = rawItems.map((item: { productId: ObjectId; quantity: number }) => {
@@ -37,7 +40,7 @@ export async function GET() {
       image: product.image || product.images?.[0] || "",
       sellerName: product.sellerName,
       price,
-      currency: product.currency,
+      currency: "GHS",
       quantity,
       lineTotal: Math.round(price * quantity * 100) / 100,
       availableStock: product.stock
@@ -60,6 +63,9 @@ export async function POST(request: Request) {
   const db = await getDatabase();
   const product = await db.collection("products").findOne({ _id: new ObjectId(productId), status: "active" });
   if (!product) return NextResponse.json({ error: "Product not found." }, { status: 404 });
+  if (typeof product.currency === "string" && product.currency.trim().toUpperCase() !== "GHS") {
+    return NextResponse.json({ error: "Kejetia Market accepts Ghanaian cedis (GHS) only. This product has an unsupported currency; contact the seller to correct its price." }, { status: 409 });
+  }
   if (product.stock < quantity) return NextResponse.json({ error: "Not enough stock available." }, { status: 409 });
 
   const carts = db.collection<Document>("carts");
