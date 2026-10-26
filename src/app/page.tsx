@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bike, ChevronDown,
@@ -202,6 +202,13 @@ export default function HomePage() {
     setPromoIndex(0);
   }, [promoProducts]);
 
+  const orderedPromoProducts = useMemo(() => {
+    const ids = promoOrder.length ? promoOrder : promoProducts.map((product) => product.id);
+    return ids
+      .map((id) => promoProducts.find((product) => product.id === id))
+      .filter((product): product is (typeof promoProducts)[number] => Boolean(product));
+  }, [promoProducts, promoOrder]);
+
   useEffect(() => {
     if (orderedPromoProducts.length < 2) return;
     const timer = window.setInterval(() => {
@@ -218,13 +225,6 @@ export default function HomePage() {
     }, 5200);
     return () => window.clearInterval(timer);
   }, [orderedPromoProducts, promoIndex]);
-
-  const orderedPromoProducts = useMemo(() => {
-    const ids = promoOrder.length ? promoOrder : promoProducts.map((product) => product.id);
-    return ids
-      .map((id) => promoProducts.find((product) => product.id === id))
-      .filter((product): product is (typeof promoProducts)[number] => Boolean(product));
-  }, [promoProducts, promoOrder]);
 
   useEffect(() => {
     const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
