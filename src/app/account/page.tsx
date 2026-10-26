@@ -2,7 +2,7 @@
 
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Camera, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound } from "lucide-react";
+import { ArrowLeft, Camera, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, PauseCircle, Trash2 } from "lucide-react";
 
 type User = { firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; sellerStatus?: string; profilePhotoUrl?: string | null };
 
@@ -13,7 +13,7 @@ export default function AccountPage() {
   const [user, setUser] = useState<User | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);\n  const [accountAction, setAccountAction] = useState<"deactivate" | "delete" | null>(null);\n  const [accountPassword, setAccountPassword] = useState("");\n  const [accountActionBusy, setAccountActionBusy] = useState(false);
   const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
 
