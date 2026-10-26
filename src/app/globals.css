@@ -1045,3 +1045,26 @@ button[data-action="add-to-cart"]:hover{
 
 /* Official Kejetia Market orange-and-black brand asset */
 .footer-brand-logo{width:clamp(220px,28vw,330px);max-width:100%;height:auto;max-height:none;object-fit:contain;object-position:left center}
+
+/* Sample commercial ad placements — visual QA, not live campaigns */
+.commercial-demo{padding-top:22px;padding-bottom:20px}
+.commercial-demo-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
+.commercial-demo-heading>div>span{font-size:9px;letter-spacing:1.7px;font-weight:800;color:#e76516}
+.commercial-demo-heading h2{font-size:22px;letter-spacing:-.7px;margin:6px 0}
+.commercial-demo-heading p{font-size:11px;color:#7a8078;margin:0}
+.commercial-demo-heading>a{display:flex;align-items:center;gap:5px;color:#e76516;font-size:10px;font-weight:800;white-space:nowrap}
+.commercial-demo-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.commercial-ad{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:195px;padding:16px;border-radius:17px;color:#fff;isolation:isolate}
+.commercial-ad:after{content:"";position:absolute;z-index:-1;width:190px;height:190px;border:24px solid rgba(255,255,255,.11);border-radius:50%;right:-65px;bottom:-100px}
+.commercial-ad-mtn{background:linear-gradient(135deg,#ffcc00,#f5a900 60%,#dc7800);color:#202020}
+.commercial-ad-nasco{background:linear-gradient(135deg,#174b85,#087eb4 62%,#18a6c6)}
+.commercial-ad-kabfam{background:linear-gradient(135deg,#202b26,#495a48 58%,#e76516)}
+.commercial-ad-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.commercial-ad-brand{font-size:19px;font-weight:950;letter-spacing:-.8px}
+.commercial-ad-label{font-size:7px;font-weight:800;letter-spacing:.8px;padding:5px 7px;border:1px solid currentColor;border-radius:30px;opacity:.8}
+.commercial-ad-copy small{font-size:7px;letter-spacing:1.3px;font-weight:850;opacity:.85}
+.commercial-ad-copy h3{font-size:19px;line-height:1.1;letter-spacing:-.5px;margin:7px 0}
+.commercial-ad-copy p{max-width:260px;font-size:9px;line-height:1.5;opacity:.9;margin:0}
+.commercial-ad-cta{align-self:flex-start;margin-top:12px;padding:7px 10px;border-radius:30px;background:rgba(255,255,255,.19);font-size:8px;font-weight:800}
+.commercial-demo-note{font-size:9px;line-height:1.5;color:#7e827a;margin:10px 0 0}
+@media(max-width:760px){.commercial-demo{padding-top:15px;padding-bottom:15px}.commercial-demo-heading h2{font-size:19px}.commercial-demo-heading p{max-width:235px;line-height:1.5}.commercial-demo-heading>a{font-size:9px}.commercial-demo-track{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 1px 8px}.commercial-demo-track::-webkit-scrollbar{display:none}.commercial-ad{flex:0 0 82%;min-height:185px;scroll-snap-align:start;padding:15px}.commercial-ad-copy h3{font-size:21px}.commercial-ad-copy p{font-size:10px}.commercial-demo-note{font-size:8px}}
