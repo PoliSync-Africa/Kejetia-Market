@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 
   const anonymizedEmail = `deleted+${user._id.toString()}@account.invalid`;
   await db.collection("users").updateOne({ _id: user._id }, { $set: {
-    firstName: "Deleted", surname: "Account", email: anonymizedEmail, phone: undefined,
+    firstName: "Deleted", surname: "Account", email: anonymizedEmail,
     profilePhotoUrl: null, passwordHash: `deleted:${randomBytes(32).toString("hex")}`,
     disabledAt: now, deletedAt: now, updatedAt: now, role: "buyer", sellerStatus: "not_seller"
   }, $unset: { phone: "", dateOfBirth: "", ghanaCardNumber: "" } });
