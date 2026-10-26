@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getMongoClient } from "@/lib/mongodb";
-import { calculatePlatformFee, DEFAULT_PLATFORM_FEE_BPS, markOrderPaid, verifyFlutterwaveSignature } from "@/lib/payments";
+import { calculateOrderPlatformFee, DEFAULT_PLATFORM_FEE_BPS, markOrderPaid, verifyFlutterwaveSignature } from "@/lib/payments";
 
 export async function POST(request: Request) {
   const rawBody = await request.text();
@@ -29,7 +29,8 @@ export async function POST(request: Request) {
   const data = verifyPayload?.data;
   if (!verifyResponse.ok || verifyPayload?.status !== "success" || data?.status !== "successful") return NextResponse.json({ ok: true });
   const subtotal = Number(order.subtotal);
-  const expectedFee = calculatePlatformFee(subtotal, DEFAULT_PLATFORM_FEE_BPS);
+  const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
+  const expectedFee = calculateOrderPlatformFee(orderItems);
   const expectedTotal = Math.round((subtotal + Number(order.deliveryFee || 0)) * 100) / 100;
   if (
     Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
