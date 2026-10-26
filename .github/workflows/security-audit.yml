@@ -29,7 +29,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Install locked dependencies
+      - name: Generate lockfile (repository currently generates it in CI)
+        run: npm run prepare:lockfile
+      - name: Install dependencies
         run: npm ci
       - name: Fail on high or critical known vulnerabilities
         run: npm audit --audit-level=high
