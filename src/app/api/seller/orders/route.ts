@@ -25,7 +25,7 @@ export async function GET() {
   const orders = await db.collection("orders")
     .find({
       "items.sellerId": sellerId,
-      status: { $in: ["processing", "paid", "shipped", "partially_fulfilled", "delivered"] }
+      status: { $in: ["processing", "paid", "packed", "shipped", "out_for_delivery", "partially_fulfilled", "delivered"] }
     })
     .sort({ updatedAt: -1 })
     .limit(100)
