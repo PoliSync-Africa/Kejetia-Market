@@ -184,7 +184,7 @@ export default function HomePage() {
 
   const promoProducts = useMemo(() => {
     const unique = new Map(catalogue.map((product) => [product.id, product]));
-    return Array.from(unique.values()).filter((product) => product.image).slice(0, 8);
+    return Array.from(unique.values()).filter((product) => product.image);
   }, [catalogue]);
 
   useEffect(() => {
@@ -208,6 +208,16 @@ export default function HomePage() {
       .map((id) => promoProducts.find((product) => product.id === id))
       .filter((product): product is (typeof promoProducts)[number] => Boolean(product));
   }, [promoProducts, promoOrder]);
+
+  const promoDotTargets = Array.from(
+    { length: Math.min(5, orderedPromoProducts.length) },
+    (_, index, targets) => targets.length <= 1
+      ? 0
+      : Math.round(index * (orderedPromoProducts.length - 1) / (targets.length - 1))
+  );
+  const activePromoDotIndex = orderedPromoProducts.length <= 5
+    ? promoIndex
+    : Math.round(promoIndex * (promoDotTargets.length - 1) / Math.max(1, orderedPromoProducts.length - 1));
 
   useEffect(() => {
     if (orderedPromoProducts.length < 2) return;
@@ -375,17 +385,19 @@ export default function HomePage() {
           }) : <div className="promo-grid-empty">Discover promoted products from Kejetia sellers as they become available.</div>}
         </div>
         <div className="promo-ad-dots" aria-label="Promotion slides">
-          {orderedPromoProducts.map((product, index) => (
-            <button type="button" key={`${product.id}-dot`} className={index === promoIndex ? "active" : ""} aria-label={`Show promotion ${index + 1}: ${product.name}`} aria-current={index === promoIndex ? "true" : undefined} onClick={() => {
+          {promoDotTargets.map((targetIndex, dotIndex) => {
+            const product = orderedPromoProducts[targetIndex];
+            if (!product) return null;
+            return <button type="button" key={`${product.id}-dot`} className={dotIndex === activePromoDotIndex ? "active" : ""} aria-label={`Show promotion ${targetIndex + 1}: ${product.name}`} aria-current={dotIndex === activePromoDotIndex ? "true" : undefined} onClick={() => {
               const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
-              const slide = stage?.querySelector<HTMLElement>(`[data-promo-index="${index}"]`);
+              const slide = stage?.querySelector<HTMLElement>(`[data-promo-index="${targetIndex}"]`);
               if (stage && slide) stage.scrollTo({
                 left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2,
                 behavior: "smooth"
               });
-              setPromoIndex(index);
-            }} />
-          ))}
+              setPromoIndex(targetIndex);
+            }} />;
+          })}
         </div>
       </section>
 
