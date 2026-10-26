@@ -385,7 +385,7 @@ export default function SellerPage() {
             <small>Our team may review the certificate before awarding a verified business badge. You can add or update this information later.</small>
             <button className="button button-primary" disabled={certificateBusy}>{certificateBusy ? "Saving…" : "Save certificate & request free verification"}</button>
           </form>
-        </section>
+        </section>}
 
         {sellerStatus === "approved" && <div className="seller-dashboard">
           <section className="dashboard-card">
