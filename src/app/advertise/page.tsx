@@ -73,7 +73,8 @@ export default function AdvertisePage() {
       if (!existingApplication) {
         const appResponse = await fetch("/api/advertising/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
         const appPayload = await appResponse.json().catch(()=>({}));
-        if (!appResponse.ok) { setError(appPayload.error||"Company application could not be submitted.");return; }
+        const existingPendingApplication = appResponse.status === 409 && ["pending","approved"].includes(appPayload.status);
+        if (!appResponse.ok && !existingPendingApplication) { setError(appPayload.error||"Company application could not be submitted.");return; }
       }
       const campaignResponse = await fetch("/api/advertising/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...campaign,budget:campaign.budget===""?null:Number(campaign.budget)})});
       const campaignPayload = await campaignResponse.json().catch(()=>({}));
