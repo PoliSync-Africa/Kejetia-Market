@@ -1114,3 +1114,18 @@ button[data-action="add-to-cart"]:hover{
 @media(min-width:761px){.commercial-ad{flex-basis:190px;min-height:116px;height:116px}}
 @media(max-width:760px){.commercial-demo-track{gap:8px}.commercial-ad{flex:0 0 158px;min-height:104px;height:104px;padding:8px 9px}.commercial-ad-copy h3{font-size:11px}.commercial-ad-cta{font-size:6px}}
 @media(prefers-reduced-motion:reduce){.commercial-demo-track{scroll-behavior:auto}}
+
+/* Kejetia orange footer and high-contrast footer wordmark */
+.footer{background:#F58220;color:#fff}
+.footer-main{color:#fff}
+.footer-legacy-wordmark strong{display:flex;align-items:baseline;gap:.22em;color:#fff}
+.footer-legacy-wordmark .footer-kejetia{color:#7a2e00}
+.footer-legacy-wordmark .footer-market{color:#fff}
+.footer-legacy-wordmark small{color:#fff}
+.footer-brand>p{color:rgba(255,255,255,.96)}
+.footer-region{color:#fff}
+.footer-region span{color:#fff}
+.footer-column>b{color:#fff}
+.footer-column>a{color:rgba(255,255,255,.96)}
+.footer-column>a:hover{color:#663000;text-decoration:underline}
+.footer-bottom{border-top-color:rgba(255,255,255,.48);color:#fff}
