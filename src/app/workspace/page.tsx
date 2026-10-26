@@ -53,6 +53,7 @@ export default function WorkspacePage() {
  }, [query]);
  const role = user?.role ? user.role.split(/[_-]/).map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(" ") : "Guest workspace";
  const signedIn = Boolean(user);
+ const isApprovedSeller = sellerStatus === "approved";
  return <main className="workspace-page"><div className="workspace-shell">
   <header className="workspace-topbar"><Link href="/" className="workspace-back"><ArrowLeft size={16}/> Kejetia Market</Link><nav><Link href="/help" aria-label="Help centre"><CircleHelp size={18}/></Link><Link href="/settings" aria-label="Settings"><Settings2 size={18}/></Link><Link href="/account" className="workspace-account-link"><UserRound size={16}/> Account</Link></nav></header>
   <section className="workspace-hero"><div><span className="workspace-eyebrow"><LayoutDashboard size={14}/> WORKSPACE OVERVIEW</span><h1>{user?.firstName ? "Welcome back, " + user.firstName : "Your Kejetia workspace"}</h1><p>A consistent home for shopping, orders, delivery tracking and account management.</p><div className="workspace-actions"><Link href="/account" className="workspace-primary">{signedIn ? "Manage account" : "Sign in to your account"} <ArrowRight size={16}/></Link><Link href="/orders" className="workspace-secondary">View orders</Link></div></div>
