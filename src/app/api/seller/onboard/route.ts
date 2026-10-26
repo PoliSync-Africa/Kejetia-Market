@@ -6,8 +6,8 @@ export async function GET() {
  const user=await getCurrentUser();
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
  const db=await getDatabase();
- const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,storeName:1,updatedAt:1}});
- return NextResponse.json({status:user.sellerStatus||profile?.status||"not_applied",storeName:profile?.storeName||"",role:user.role},{headers:{"Cache-Control":"no-store"}});
+ const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,storeName:1,businessCertificateNumber:1,updatedAt:1}});
+ return NextResponse.json({status:user.sellerStatus||profile?.status||"not_applied",storeName:profile?.storeName||"",businessCertificateNumber:profile?.businessCertificateNumber||"",role:user.role},{headers:{"Cache-Control":"no-store"}});
 }
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -59,4 +59,28 @@ export async function POST(request: Request) {
   );
 
   return NextResponse.json({ ok: true, status: "pending", message: "Seller application submitted for review." });
+}
+export async function PATCH(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body.businessCertificateNumber !== "string") {
+    return NextResponse.json({ error: "Enter a valid business registration certificate number, or leave it blank." }, { status: 400 });
+  }
+  const businessCertificateNumber = body.businessCertificateNumber.trim().slice(0, 100);
+  const db = await getDatabase();
+  const result = await db.collection("seller_profiles").updateOne(
+    { userId: user._id },
+    { $set: { businessCertificateNumber, certificateVerificationStatus: businessCertificateNumber ? "pending" : "not_provided", updatedAt: new Date() } }
+  );
+  if (!result.matchedCount) {
+    return NextResponse.json({ error: "Submit your seller application first before updating the certificate." }, { status: 404 });
+  }
+  return NextResponse.json({
+    ok: true,
+    certificateVerificationStatus: businessCertificateNumber ? "pending" : "not_provided",
+    message: businessCertificateNumber
+      ? "Business certificate saved. Your request for free verification is pending review."
+      : "Business certificate cleared. This field is optional and your existing seller application remains unchanged."
+  });
 }
