@@ -31,7 +31,8 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const name = typeof body?.name === "string" ? body.name.trim().slice(0, 160) : "";
   const description = typeof body?.description === "string" ? body.description.trim().slice(0, 4000) : "";
-  const category = typeof body?.category === "string" ? body.category.trim().slice(0, 100) : "";
+  const allowedCategories = ["Electronics","Phones & Tablets","Computing","Fashion","Home & Living","Beauty & Personal Care","Health","Groceries","Baby & Kids","Sports & Outdoors","Automotive","Books & Stationery","Toys & Games","Jewellery & Accessories","Tools & Hardware","Other"];
+  const category = typeof body?.category === "string" ? body.category.trim() : "";
   const price = Number(body?.price);
   const stock = Number(body?.stock);
   const images = normalizeImages(body?.images);
@@ -43,8 +44,8 @@ export async function POST(request: Request) {
   const warranty = typeof body?.warranty === "string" ? body.warranty.trim().slice(0, 300) : "";
   const shippingInfo = typeof body?.shippingInfo === "string" ? body.shippingInfo.trim().slice(0, 300) : "";
 
-  if (!name || !description || !category || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0) {
-    return NextResponse.json({ error: "Name, description, category, positive price and non-negative stock are required." }, { status: 400 });
+  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0) {
+    return NextResponse.json({ error: "Name, description, a valid system category, positive price and non-negative stock are required." }, { status: 400 });
   }
 
   const db = await getDatabase();
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
   const now = new Date();
   const result = await db.collection("products").insertOne({
     name, slug, description, category, price: Math.round(price * 100) / 100, currency: "GHS",
-    images, image: images[0] || "", sizes, colors, brand, sku, condition, warranty, shippingInfo, stock, status: "active", sellerId: user._id.toString(),
+    images, image: images[0] || "", sizes, colors, brand, sku, condition, warranty, shippingInfo, stock, lowStockThreshold: 5, status: "active", sellerId: user._id.toString(),
     sellerName: [user.firstName, user.surname].filter(Boolean).join(" "), featured: false,
     rating: 0, reviews: 0, createdAt: now, updatedAt: now
   });
