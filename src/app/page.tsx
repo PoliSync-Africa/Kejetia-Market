@@ -203,12 +203,21 @@ export default function HomePage() {
   }, [promoProducts]);
 
   useEffect(() => {
-    if (promoOrder.length < 2) return;
+    if (orderedPromoProducts.length < 2) return;
     const timer = window.setInterval(() => {
-      setPromoIndex((current) => (current + 1) % promoOrder.length);
+      const nextIndex = (promoIndex + 1) % orderedPromoProducts.length;
+      const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
+      const slide = stage?.querySelector<HTMLElement>(`[data-promo-index="${nextIndex}"]`);
+      if (stage && slide) {
+        stage.scrollTo({
+          left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2,
+          behavior: "smooth"
+        });
+      }
+      setPromoIndex(nextIndex);
     }, 5200);
     return () => window.clearInterval(timer);
-  }, [promoOrder]);
+  }, [orderedPromoProducts, promoIndex]);
 
   const orderedPromoProducts = useMemo(() => {
     const ids = promoOrder.length ? promoOrder : promoProducts.map((product) => product.id);
@@ -308,9 +317,17 @@ export default function HomePage() {
           aria-label="Featured product promotions. Swipe horizontally to browse."
           onScroll={(event) => {
             const stage = event.currentTarget;
-            const step = Math.max(1, stage.clientWidth - 30);
-            const nextIndex = Math.max(0, Math.min(orderedPromoProducts.length - 1, Math.round(stage.scrollLeft / step)));
-            setPromoIndex((current) => current === nextIndex ? current : nextIndex);
+            const stageCenter = stage.scrollLeft + stage.clientWidth / 2;
+            let nearestIndex = 0;
+            let nearestDistance = Number.POSITIVE_INFINITY;
+            stage.querySelectorAll<HTMLElement>("[data-promo-index]").forEach((slide) => {
+              const distance = Math.abs(slide.offsetLeft + slide.clientWidth / 2 - stageCenter);
+              if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearestIndex = Number(slide.dataset.promoIndex || 0);
+              }
+            });
+            setPromoIndex((current) => current === nearestIndex ? current : nearestIndex);
           }}
         >
           {orderedPromoProducts.length ? orderedPromoProducts.map((product, index) => {
@@ -351,7 +368,10 @@ export default function HomePage() {
             <button type="button" key={`${product.id}-dot`} className={index === promoIndex ? "active" : ""} aria-label={`Show promotion ${index + 1}: ${product.name}`} aria-current={index === promoIndex ? "true" : undefined} onClick={() => {
               const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
               const slide = stage?.querySelector<HTMLElement>(`[data-promo-index="${index}"]`);
-              if (stage && slide) stage.scrollTo({ left: slide.offsetLeft - stage.offsetLeft, behavior: "smooth" });
+              if (stage && slide) stage.scrollTo({
+                left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2,
+                behavior: "smooth"
+              });
               setPromoIndex(index);
             }} />
           ))}
