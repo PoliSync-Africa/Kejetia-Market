@@ -863,3 +863,37 @@ button[data-action="add-to-cart"]:hover{
 .promo-ad-dots button{position:relative;z-index:6;display:block;flex:0 0 10px;width:10px;height:10px;min-width:10px;min-height:10px;padding:0;border:0;border-radius:999px;background:#b9afa5;cursor:pointer;pointer-events:auto;touch-action:manipulation}
 .promo-ad-dots button.active{flex-basis:24px;width:24px;height:10px;background:#f47721}
 .promo-ad-dots button:focus-visible{outline:3px solid #24201d;outline-offset:3px}
+
+
+/* Jumia-inspired top featured banner: one wide slide with adjacent-slide peek */
+.promo-ad-panel{border-radius:22px}
+.promo-ad-stage{min-height:clamp(220px,28vw,360px)}
+.promo-ad-slide{min-height:clamp(220px,28vw,360px);grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);padding:0;overflow:hidden}
+.promo-ad-copy{padding:clamp(20px,4vw,48px);gap:10px}
+.promo-ad-copy small{font-size:clamp(9px,1vw,12px)}
+.promo-ad-copy strong{font-size:clamp(28px,4.4vw,56px);line-height:1.02}
+.promo-ad-copy>b{font-size:clamp(18px,2.5vw,32px);line-height:1.12}
+.promo-ad-copy>span{font-size:clamp(11px,1.2vw,15px)}
+.promo-ad-copy em{font-size:clamp(19px,2.2vw,28px)}
+.promo-ad-copy i{padding:11px 16px;border-radius:10px;font-size:13px}
+.promo-ad-product-image{min-height:clamp(220px,28vw,360px);display:flex;align-items:center;justify-content:center;padding:18px;background:#191513}
+.promo-ad-product-image img{width:100%;height:100%;max-height:clamp(220px,28vw,360px);object-fit:contain}
+.promo-ad-product-image:after{pointer-events:none}
+@media(max-width:600px){
+ .promo-ad-panel{width:calc(100% - 28px);margin-top:12px;border-radius:20px}
+ .promo-ad-topline{min-height:42px;padding:9px 12px}
+ .promo-ad-topline span{font-size:9px;letter-spacing:.08em}
+ .promo-ad-topline a{font-size:10px}
+ .promo-ad-stage,.promo-ad-slide{min-height:clamp(220px,61vw,300px)}
+ .promo-ad-slide{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+ .promo-ad-copy{padding:16px 8px 16px 16px;gap:7px}
+ .promo-ad-copy small{font-size:8px;white-space:normal}
+ .promo-ad-copy strong{font-size:clamp(25px,7vw,36px)}
+ .promo-ad-copy>b{font-size:clamp(16px,4.4vw,22px)}
+ .promo-ad-copy>span{font-size:10px}
+ .promo-ad-copy em{font-size:17px;flex-wrap:wrap}
+ .promo-ad-copy em del{font-size:10px}
+ .promo-ad-copy i{font-size:10px;padding:8px 10px}
+ .promo-ad-product-image{min-height:clamp(220px,61vw,300px);padding:7px}
+ .promo-ad-product-image img{max-height:clamp(220px,61vw,300px)}
+}
