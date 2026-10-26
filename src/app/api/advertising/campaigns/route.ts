@@ -18,8 +18,11 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Sign in to create a campaign." }, { status: 401 });
 
   const db = await getDatabase();
-  const application = await db.collection("advertiser_applications").findOne({ userId: user._id, status: "approved" });
-  if (!application) return NextResponse.json({ error: "An approved advertiser application is required before campaigns can be submitted." }, { status: 403 });
+  const application = await db.collection("advertiser_applications").findOne(
+    { userId: user._id, status: { $in: ["pending", "approved"] } },
+    { sort: { status: 1, createdAt: -1 } }
+  );
+  if (!application) return NextResponse.json({ error: "Submit a company application before submitting a campaign." }, { status: 403 });
 
   const body = await request.json().catch(() => null);
   const name = valueText(body?.name, 120);
@@ -29,7 +32,7 @@ export async function POST(request: Request) {
   const destinationUrl = valueText(body?.destinationUrl, 1000);
   const startAt = validDate(body?.startAt);
   const endAt = validDate(body?.endAt);
-  const budget = Number(body?.budget);
+  const budget = body?.budget === null || body?.budget === undefined || body?.budget === "" ? null : Number(body.budget);
 
   const placements = ["homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
   if (!name || !placements.includes(placement) || !objective || !startAt || !endAt || endAt <= startAt) {
@@ -38,7 +41,7 @@ export async function POST(request: Request) {
   if (startAt.getTime() < Date.now() - 60_000) return NextResponse.json({ error: "Campaign start time cannot be in the past." }, { status: 400 });
   if (destinationUrl && !/^https?:\/\//i.test(destinationUrl)) return NextResponse.json({ error: "Destination URL must start with https:// or http://." }, { status: 400 });
   if (creativeUrl && !/^https?:\/\//i.test(creativeUrl)) return NextResponse.json({ error: "Creative URL must start with https:// or http://." }, { status: 400 });
-  if (Number.isFinite(budget) && budget < 0) return NextResponse.json({ error: "Budget must not be negative." }, { status: 400 });
+  if (budget !== null && (!Number.isFinite(budget) || budget < 0)) return NextResponse.json({ error: "Budget must be a valid non-negative amount." }, { status: 400 });
 
   const now = new Date();
   const result = await db.collection("advertising_campaigns").insertOne({
@@ -47,7 +50,7 @@ export async function POST(request: Request) {
     businessName: application.businessName,
     name, placement, objective, creativeUrl, destinationUrl,
     startAt, endAt,
-    budget: Number.isFinite(budget) ? Math.round(budget * 100) / 100 : null,
+    budget: budget === null ? null : Math.round(budget * 100) / 100,
     currency: "GHS",
     billingStatus: "not_configured",
     status: "pending_review",
