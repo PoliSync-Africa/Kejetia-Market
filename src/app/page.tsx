@@ -350,7 +350,7 @@ export default function HomePage() {
           <Link href="/seller" onClick={() => setMobileMenu(false)}><Store size={17}/> Seller workspace</Link>
           <Link href="/privacy" onClick={() => setMobileMenu(false)}><ShieldCheck size={17}/> Privacy policy</Link>
           <Link href="/terms" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Terms & conditions</Link>
-          <Link href="/legal" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Legal documentation</Link>
+          <Link href="/terms" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Legal terms & conditions</Link>
           <Link href="/help" onClick={() => setMobileMenu(false)}><Headphones size={17}/> Help & support</Link>
         </div>}
       </header>
