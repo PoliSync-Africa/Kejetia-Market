@@ -96,15 +96,14 @@ export default function HomePage() {
   const [reviewsByProduct, setReviewsByProduct] = useState<Record<string, Array<{rating:number;text:string;date:string}>>>({});
   const [mobileMenu, setMobileMenu] = useState(false);
   const demoStripAds = useMemo(() => {
-    // Public sample footage is used only to demonstrate the video-ad format.
-    // These are mock-ups, not official ads or endorsements from the named brands.
-    const demoVideo = "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4";
-    const demoLabel = "Human-focused sample video · unofficial demo only";
+    // Clearly labelled public sample footage demonstrates the top-panel video-ad workflow.
+    // These are not real advertiser campaigns, AI-generated assets, or brand endorsements.
+    const demoLabel = "Sample video · demo campaign";
     return [
-      { name: "TECNO MOBILE", businessName: demoLabel, creativeUrl: demoVideo, destinationUrl: "/advertise" },
-      { name: "TOYOTA", businessName: demoLabel, creativeUrl: demoVideo, destinationUrl: "/advertise" },
-      { name: "VODAFONE", businessName: demoLabel, creativeUrl: demoVideo, destinationUrl: "/advertise" },
-      { name: "NESTLÉ GHANA", businessName: demoLabel, creativeUrl: demoVideo, destinationUrl: "/advertise" },
+      { name: "Kejetia Everyday Finds", businessName: demoLabel, creativeUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4", destinationUrl: "/advertise" },
+      { name: "Home & Living Showcase", businessName: demoLabel, creativeUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4", destinationUrl: "/advertise" },
+      { name: "Tech & Mobile Spotlight", businessName: demoLabel, creativeUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4", destinationUrl: "/advertise" },
+      { name: "New Season Picks", businessName: demoLabel, creativeUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4", destinationUrl: "/advertise" },
     ];
   }, []);
   const [stripAds, setStripAds] = useState<Array<{name:string;businessName:string;creativeUrl:string;destinationUrl:string}>>([]);
@@ -124,7 +123,10 @@ export default function HomePage() {
 
   useEffect(() => {
     if (visibleStripAds.length < 2) return;
-    const timer = window.setInterval(() => setStripAdIndex(index => (index + 1) % visibleStripAds.length), 4200);
+    // Every creative gets at most 30 seconds in the top panel before the next ad.
+    const timer = window.setInterval(() => {
+      setStripAdIndex(index => (index + 1) % visibleStripAds.length);
+    }, 30_000);
     return () => window.clearInterval(timer);
   }, [visibleStripAds.length]);
   const categoryName = (name: string) => categoryTranslations[language][name] || name;
@@ -339,9 +341,9 @@ export default function HomePage() {
           <span className="strip-tagline"><Truck size={16} /> Shopping across Ghana, made easier</span>
           <div className="strip-ad-carousel" aria-live="polite" aria-label="Sponsored company advertisements">
             <Link className="strip-ad-slide" href={visibleStripAds[stripAdIndex]?.destinationUrl || "/advertise"} aria-label={`Open ${visibleStripAds[stripAdIndex]?.name || "advertisement"}`}>
-              <span className="strip-ad-label">{stripAds.length ? "SPONSORED" : "DEMO AD"}</span>
+              <span className="strip-ad-label">{stripAds.length ? "SPONSORED VIDEO" : "VIDEO AD DEMO"}</span>
               {visibleStripAds[stripAdIndex]?.creativeUrl && /\.(mp4|webm|ogg)(\?.*)?$/i.test(visibleStripAds[stripAdIndex].creativeUrl) ? (
-                <video className="strip-ad-media" src={visibleStripAds[stripAdIndex].creativeUrl} autoPlay muted loop playsInline aria-label={`${visibleStripAds[stripAdIndex].name} advertisement`} />
+                <video className="strip-ad-media" src={visibleStripAds[stripAdIndex].creativeUrl} autoPlay muted loop playsInline preload="metadata" onLoadedMetadata={(event) => { if (Number.isFinite(event.currentTarget.duration) && event.currentTarget.duration > 30) event.currentTarget.currentTime = 0; }} aria-label={`${visibleStripAds[stripAdIndex].name} video advertisement`} />
               ) : visibleStripAds[stripAdIndex]?.creativeUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img className="strip-ad-media" src={visibleStripAds[stripAdIndex].creativeUrl} alt={`${visibleStripAds[stripAdIndex].name} advertisement`} />
