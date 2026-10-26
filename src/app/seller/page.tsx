@@ -88,12 +88,16 @@ export default function SellerPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState<number | null>(null);
+  const [certificateBusy, setCertificateBusy] = useState(false);
 
   async function load() {
     try {
       const statusResponse = await fetch("/api/seller/onboard", { cache: "no-store" });
       const statusData = await statusResponse.json().catch(() => ({}));
-      if (statusResponse.ok) setSellerStatus(statusData.status || "not_applied");
+      if (statusResponse.ok) {
+        setSellerStatus(statusData.status || "not_applied");
+        setProfile((current) => ({ ...current, businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber }));
+      }
       const response = await fetch("/api/seller/products", {
         cache: "no-store",
       });
@@ -168,6 +172,25 @@ export default function SellerPage() {
       setMessage("Unable to submit seller application. Please try again.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function updateBusinessCertificate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setCertificateBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/seller/onboard", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ businessCertificateNumber: profile.businessCertificateNumber }),
+      });
+      const data = await response.json().catch(() => ({}));
+      setMessage(data.message || data.error || "Business certificate update submitted.");
+    } catch {
+      setMessage("Unable to update your business certificate. Please try again.");
+    } finally {
+      setCertificateBusy(false);
     }
   }
 
@@ -346,6 +369,23 @@ export default function SellerPage() {
             </form>
           </section>
         )}
+
+        <section className="dashboard-card certificate-verification-card">
+          <div className="card-heading">
+            <Store />
+            <div>
+              <h2>Get free business verification</h2>
+              <p>Add your business registration certificate number to request free verification for your shop. This is optional and does not replace any existing seller application requirements.</p>
+            </div>
+          </div>
+          <form className="form-stack" onSubmit={updateBusinessCertificate}>
+            <label className="field-label">Business registration certificate number (optional)
+              <input value={profile.businessCertificateNumber} onChange={(event) => setProfile({ ...profile, businessCertificateNumber: event.target.value })} maxLength={100} placeholder="Enter your registered business certificate number" />
+            </label>
+            <small>Our team may review the certificate before awarding a verified business badge. You can add or update this information later.</small>
+            <button className="button button-primary" disabled={certificateBusy}>{certificateBusy ? "Saving…" : "Save certificate & request free verification"}</button>
+          </form>
+        </section>
 
         {sellerStatus === "approved" && <div className="seller-dashboard">
           <section className="dashboard-card">
