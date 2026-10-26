@@ -1232,3 +1232,8 @@ button[data-action="add-to-cart"]:hover{
  .header-main>.language-picker{order:4}
  .header-main>.header-actions{order:5}
 }
+
+/* Keep the workspace dropdown on the left, beneath the hamburger instead of the far right */
+@media(min-width:761px){
+ .workspace-menu-panel{left:max(16px,calc((100vw - 1240px)/2 + 180px))!important;right:auto!important}
+}
