@@ -26,10 +26,13 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const shipping = body?.shipping;
   if (!shipping || typeof shipping !== "object") return NextResponse.json({ error: "Complete shipping details are required." }, { status: 400 });
-  const required = ["fullName", "phone", "addressLine1", "city", "country"] as const;
+  const required = ["fullName", "phone", "addressLine1", "city", "region", "country"] as const;
   if (required.some((key) => !cleanText(shipping[key], key === "phone" ? 40 : 160))) {
     return NextResponse.json({ error: "Complete shipping details are required." }, { status: 400 });
   }
+
+  const ghanaRegions = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"];
+  if (cleanText(shipping.country, 80) === "Ghana" && !ghanaRegions.includes(cleanText(shipping.region, 80))) return NextResponse.json({ error: "Select one of Ghana’s 16 regions." }, { status: 400 });
 
   const client = await getMongoClient();
   const db = client.db(process.env.MONGODB_DB || "kejetia_market");
