@@ -370,7 +370,7 @@ export default function SellerPage() {
           </section>
         )}
 
-        <section className="dashboard-card certificate-verification-card">
+        {sellerStatus === "approved" && <section className="dashboard-card certificate-verification-card">
           <div className="card-heading">
             <Store />
             <div>
