@@ -1267,3 +1267,13 @@ button[data-action="add-to-cart"]:hover{
   .header-main>.search-bar{order:7!important}
   .workspace-menu-panel{left:16px!important;right:16px!important}
 }
+
+/* Desktop: keep the workspace hamburger at its current left position and place search alongside it */
+@media(min-width:761px){
+  .header-main{display:flex;flex-wrap:wrap;align-items:center}
+  .header-main>.brand{order:1}
+  .header-main>.workspace-menu-row{order:2!important;flex:0 0 auto!important;width:auto!important;padding:0!important;margin:0!important}
+  .header-main>.search-bar{order:3!important;flex:1 1 420px!important;width:auto!important;max-width:none!important;min-width:280px}
+  .header-main>.language-picker{order:4}
+  .header-main>.header-actions{order:5}
+}
