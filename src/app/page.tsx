@@ -469,18 +469,6 @@ export default function HomePage() {
         <div><span className="benefit-icon"><Headphones /></span><span><b>Here to help</b><small>Support when you need it</small></span></div>
       </section>
 
-      <section id="categories" className="section container">
-        <div className="section-head"><div><span className="section-kicker">{t("categoryEyebrow")}</span><h2>{t("shopCategory")}</h2><p>{t("categoryDescription")}</p></div><a className="section-link" href="#products">{t("browseAll")} <ArrowRight size={16} /></a></div>
-        <div className="category-grid">
-          {categories.map((category) => {
-            const Icon = iconMap[category.icon] || ShoppingBag;
-            return <button key={category.name} className={`category-tile ${category.color} ${activeCategory === category.name ? "selected" : ""}`} onClick={() => { setActiveCategory(activeCategory === category.name ? "All" : category.name); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-              <span className="category-icon"><Icon size={25} strokeWidth={1.7} /></span><span>{categoryName(category.name)}</span><ChevronRight size={16} className="category-chevron" />
-            </button>;
-          })}
-        </div>
-      </section>
-
       <section id="deals" className="deal-banner">
         <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> THE EVERYDAY EDIT</span><h2>Little upgrades.<br /><em>Lovely prices.</em></h2><p>Find something useful, beautiful or just a little unexpected.</p><a href="#products" className="button button-light">Shop the edit <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">GOOD<br />THINGS</span><img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=90" alt="Minimal watch product" /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
       </section>
