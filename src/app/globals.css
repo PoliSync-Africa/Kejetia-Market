@@ -1093,3 +1093,10 @@ button[data-action="add-to-cart"]:hover{
 .commercial-ad-cta{margin-top:7px;padding:5px 8px;font-size:7px}
 @media(min-width:761px){.commercial-demo-track{display:flex}.commercial-ad{flex-basis:250px;min-height:145px}}
 @media(max-width:760px){.commercial-demo{padding-top:10px;padding-bottom:8px}.commercial-demo-heading h2{font-size:16px}.commercial-demo-heading>a{font-size:9px}.commercial-ad{flex:0 0 205px;min-height:132px;padding:11px 12px}.commercial-ad-copy h3{font-size:14px}.commercial-ad-copy p{display:none}}
+
+
+/* Give the main marketplace search more horizontal room on desktop and tablet */
+@media(min-width:761px){
+  .search-bar{flex:1 1 720px;max-width:820px;min-width:280px;width:100%}
+  .header-main{gap:clamp(16px,2vw,28px)}
+}
