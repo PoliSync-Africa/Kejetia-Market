@@ -418,14 +418,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="commercial-demo container" aria-label="Commercial advertising demo">
-        <div className="commercial-demo-heading"><div><span>ADVERTISEMENT DEMO</span><h2>Brands on Kejetia Market</h2><p>Preview how commercial campaigns can appear to shoppers.</p></div><Link href="/advertise">Advertise with us <ArrowUpRight size={14}/></Link></div>
+      <section className="commercial-demo container" aria-label="Commercial advertising carousel">
+        <div className="commercial-demo-heading"><div><span>SPONSORED</span><h2>Brands you may love</h2></div><Link href="/advertise">Advertise with us <ArrowUpRight size={14}/></Link></div>
         <div className="commercial-demo-track">
-          <article className="commercial-ad commercial-ad-mtn"><div className="commercial-ad-top"><span className="commercial-ad-brand">MTN</span><span className="commercial-ad-label">DEMO AD</span></div><div className="commercial-ad-copy"><small>STAY CONNECTED</small><h3>More connection.<br/>More possibilities.</h3><p>Imagine your next campaign reaching marketplace shoppers.</p></div><span className="commercial-ad-cta">Explore campaign ↗</span></article>
-          <article className="commercial-ad commercial-ad-nasco"><div className="commercial-ad-top"><span className="commercial-ad-brand">NASCO</span><span className="commercial-ad-label">DEMO AD</span></div><div className="commercial-ad-copy"><small>MADE FOR YOUR HOME</small><h3>Everyday living,<br/>made better.</h3><p>Showcase home appliances and electronics to shoppers.</p></div><span className="commercial-ad-cta">Discover more ↗</span></article>
-          <article className="commercial-ad commercial-ad-kabfam"><div className="commercial-ad-top"><span className="commercial-ad-brand">KABFAM</span><span className="commercial-ad-label">DEMO AD</span></div><div className="commercial-ad-copy"><small>YOUR BRAND. YOUR MOMENT.</small><h3>Bring your next<br/>big idea to market.</h3><p>Preview a sponsored brand campaign placement.</p></div><span className="commercial-ad-cta">View campaign ↗</span></article>
+          <article className="commercial-ad commercial-ad-mtn"><div className="commercial-ad-top"><span className="commercial-ad-brand">MTN</span><span className="commercial-ad-label">SPONSORED</span></div><div className="commercial-ad-copy"><small>STAY CONNECTED</small><h3>More connection.<br/>More possibilities.</h3></div><span className="commercial-ad-cta">Explore campaign ↗</span></article>
+          <article className="commercial-ad commercial-ad-nasco"><div className="commercial-ad-top"><span className="commercial-ad-brand">NASCO</span><span className="commercial-ad-label">SPONSORED</span></div><div className="commercial-ad-copy"><small>MADE FOR YOUR HOME</small><h3>Everyday living,<br/>made better.</h3></div><span className="commercial-ad-cta">Discover more ↗</span></article>
+          <article className="commercial-ad commercial-ad-kabfam"><div className="commercial-ad-top"><span className="commercial-ad-brand">KABFAM</span><span className="commercial-ad-label">SPONSORED</span></div><div className="commercial-ad-copy"><small>YOUR BRAND. YOUR MOMENT.</small><h3>Bring your next<br/>big idea to market.</h3></div><span className="commercial-ad-cta">View campaign ↗</span></article>
         </div>
-        <p className="commercial-demo-note">These are sample creatives for layout testing only. They are not live or paid campaigns and do not imply endorsement by these brands.</p>
       </section>
 
       <section className="category-rail" aria-label="Quick shop by category">
