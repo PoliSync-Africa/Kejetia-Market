@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bike, ChevronDown,
-  ChevronRight, Clock3, CreditCard, Headphones, Heart, Lamp, Laptop, Menu,
+  Clock3, CreditCard, Headphones, Heart, Lamp, Laptop, Menu,
   PackageCheck, Search, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, X, ShoppingCart
 } from "lucide-react";
