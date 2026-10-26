@@ -102,7 +102,8 @@ export default function HomePage() {
     { name: "NESTLÉ GHANA", businessName: "Demo creative · not an official campaign", creativeUrl: "", destinationUrl: "/advertise" },
   ], []);
   const [stripAds, setStripAds] = useState<Array<{name:string;businessName:string;creativeUrl:string;destinationUrl:string}>>([]);
-  const [stripAdIndex, setStripAdIndex] = useState(0);\n  const visibleStripAds = stripAds.length ? stripAds : demoStripAds;
+  const [stripAdIndex, setStripAdIndex] = useState(0);
+  const visibleStripAds = stripAds.length ? stripAds : demoStripAds;
   const [language, setLanguage] = useState<Language>("en");
   const [promoIndex, setPromoIndex] = useState(0);
   const [promoOrder, setPromoOrder] = useState<string[]>([]);
