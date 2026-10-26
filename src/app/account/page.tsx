@@ -14,9 +14,6 @@ export default function AccountPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
-  const [accountAction, setAccountAction] = useState<"deactivate" | "delete" | null>(null);
-  const [accountPassword, setAccountPassword] = useState("");
-  const [accountActionBusy, setAccountActionBusy] = useState(false);
   const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
 
