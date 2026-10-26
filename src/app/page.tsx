@@ -310,23 +310,22 @@ export default function HomePage() {
           <span><Sparkles size={13} /> KEJETIA MARKET PROMOTIONS</span>
           <Link href="/advertise">Advertise your product <ArrowUpRight size={13} /></Link>
         </div>
-        <div className="promo-ad-stage promo-ad-grid">
-          {rotatingPromoProducts.length ? rotatingPromoProducts.map((product, cardIndex) => {
-            const discount = product.previousPrice && product.previousPrice > product.price
-              ? Math.round((1 - product.price / product.previousPrice) * 100) : 0;
-            return (
-              <article className="promo-product-card" key={product.id} style={{ animationDelay: (cardIndex * 90) + "ms" }}>
-                <button type="button" className="promo-product-open" onClick={() => { setSelectedProduct(product as typeof product & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string}); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} aria-label={`View promoted product: ${product.name}`}>
-                  <span className="promo-product-image"><img src={product.image} alt={product.name} loading="lazy" />{discount > 0 && <mark>-{discount}%</mark>}</span>
-                  <span className="promo-product-copy"><small>{product.seller}</small><b>{product.name}</b><strong>{ghanaCedis(product.price)}</strong>{product.previousPrice && product.previousPrice > product.price ? <del>{ghanaCedis(product.previousPrice)}</del> : null}</span>
-                </button>
-                <div className="promo-product-actions">
-                  <button type="button" className={wishlist.includes(product.id) ? "is-saved" : ""} onClick={() => toggleWishlist(product.id)} aria-label={wishlist.includes(product.id) ? "Remove from saved products" : "Save product"}><Heart size={14} fill={wishlist.includes(product.id) ? "currentColor" : "none"}/></button>
-                  <button type="button" onClick={() => void addToCart(product.id)} aria-label={`Add ${product.name} to cart`}><ShoppingCart size={14}/><span>Add</span></button>
-                </div>
-              </article>
-            );
-          }) : <div className="promo-grid-empty">Discover promoted products from Kejetia sellers as they become available.</div>}
+        <div className="promo-ad-stage">
+          {activePromo ? (
+            <button type="button" className="promo-ad-slide" key={activePromo.id} onClick={() => { setSelectedProduct(activePromo as typeof activePromo & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string}); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} aria-label={`View promoted product: ${activePromo.name}`}>
+              <span className="promo-ad-copy">
+                <small>FEATURED ON KEJETIA MARKET</small>
+                <strong>{activePromoDiscount ? `Save ${activePromoDiscount}%` : "Featured find"}</strong>
+                <b>{activePromo.name}</b>
+                <span>Limited-time marketplace offer</span>
+                <em>{ghanaCedis(activePromo.price)} {activePromo.previousPrice && activePromo.previousPrice > activePromo.price ? <del>{ghanaCedis(activePromo.previousPrice)}</del> : null}</em>
+                <i>Shop now <ArrowRight size={15}/></i>
+              </span>
+              <span className="promo-ad-product-image">
+                <img src={activePromo.image} alt={activePromo.name} />
+              </span>
+            </button>
+          ) : <div className="promo-grid-empty">Discover promoted products from Kejetia sellers as they become available.</div>}
         </div>
         <div className="promo-ad-dots" aria-label="Promotion slides">
           {(promoOrder.length ? promoOrder : ["fallback"]).map((id, index) => (
