@@ -56,24 +56,45 @@ export default function CartPage(){
  useEffect(()=>{void load()},[]);
 
  async function change(item:CartItem,quantity:number){
+  if(loading) return;
+  setMessage("");
+  const previousItems=items;
+  const nextItems=quantity<1
+    ? items.filter(current=>current.productId!==item.productId)
+    : items.map(current=>current.productId===item.productId
+      ? {...current,quantity,lineTotal:Math.round(current.price*quantity*100)/100}
+      : current);
+  // Update the interface immediately; don't reload the whole cart for each tap.
+  setItems(nextItems);
+  setTotal(Math.round(nextItems.reduce((sum,current)=>sum+current.lineTotal,0)*100)/100);
   const localOnly=!/^[a-f\\d]{24}$/i.test(item.productId);
-  if(localOnly) {
+  try {
+    if(localOnly) {
+      const raw=window.localStorage.getItem("kejetia-market-cart");
+      const parsed=raw?JSON.parse(raw):{};
+      const next={...(parsed&&typeof parsed==="object"&&!Array.isArray(parsed)?parsed:{})} as Record<string,number>;
+      if(quantity<1) delete next[item.productId]; else next[item.productId]=quantity;
+      window.localStorage.setItem("kejetia-market-cart",JSON.stringify(next));
+      return;
+    }
+    const response=quantity<1
+      ? await fetch(`/api/cart?productId=${encodeURIComponent(item.productId)}`,{method:"DELETE"})
+      : await fetch("/api/cart",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId:item.productId,quantity})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error||"Could not update this item.");
     try {
       const raw=window.localStorage.getItem("kejetia-market-cart");
       const parsed=raw?JSON.parse(raw):{};
-      const next={...(parsed&&typeof parsed==="object"?parsed:{} )} as Record<string,number>;
-      if(quantity<1) delete next[item.productId]; else next[item.productId]=quantity;
-      window.localStorage.setItem("kejetia-market-cart",JSON.stringify(next));
-    } catch { setMessage("Could not update the cart on this device."); }
-    await load(); return;
+      if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed)&&parsed[item.productId]!==undefined){
+        if(quantity<1) delete parsed[item.productId]; else parsed[item.productId]=quantity;
+        window.localStorage.setItem("kejetia-market-cart",JSON.stringify(parsed));
+      }
+    } catch { /* The server cart update has succeeded. */ }
+  } catch(error) {
+    setItems(previousItems);
+    setTotal(Math.round(previousItems.reduce((sum,current)=>sum+current.lineTotal,0)*100)/100);
+    setMessage(error instanceof Error?error.message:"Could not update your cart. Please try again.");
   }
-  if(quantity<1){await fetch(`/api/cart?productId=${item.productId}`,{method:"DELETE"});}
-  else {await fetch("/api/cart",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId:item.productId,quantity})});}
-  try {
-    const raw=window.localStorage.getItem("kejetia-market-cart"); const parsed=raw?JSON.parse(raw):{};
-    if(parsed&&typeof parsed==="object"&&parsed[item.productId]!==undefined){if(quantity<1)delete parsed[item.productId];else parsed[item.productId]=quantity;window.localStorage.setItem("kejetia-market-cart",JSON.stringify(parsed));}
-  } catch { /* Server cart remains authoritative for database products. */ }
-  await load();
  }
  async function placeOrder(){
   setPlacing(true);setMessage("");
