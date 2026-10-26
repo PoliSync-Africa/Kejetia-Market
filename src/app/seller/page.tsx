@@ -370,7 +370,8 @@ export default function SellerPage() {
           </section>
         )}
 
-        {sellerStatus === "approved" && <section className="dashboard-card certificate-verification-card">
+        {sellerStatus === "approved" && (
+          <section className="dashboard-card certificate-verification-card">
           <div className="card-heading">
             <Store />
             <div>
@@ -385,9 +386,11 @@ export default function SellerPage() {
             <small>Our team may review the certificate before awarding a verified business badge. You can add or update this information later.</small>
             <button className="button button-primary" disabled={certificateBusy}>{certificateBusy ? "Saving…" : "Save certificate & request free verification"}</button>
           </form>
-        </section>}
+          </section>
+        )}
 
-        {sellerStatus === "approved" && <div className="seller-dashboard">
+        {sellerStatus === "approved" && (
+          <div className="seller-dashboard">
           <section className="dashboard-card">
             <div className="card-heading">
               <PackagePlus />
@@ -610,9 +613,11 @@ export default function SellerPage() {
               </button>
             </form>
           </section>
-          </div>}
+          </div>
+        )}
 
-        {sellerStatus === "approved" && <section className="dashboard-card inventory-card">
+        {sellerStatus === "approved" && (
+          <section className="dashboard-card inventory-card">
           <div className="card-heading">
             <Store />
             <div>
@@ -644,7 +649,8 @@ export default function SellerPage() {
               ))}
             </div>
           )}
-        </section>}
+          </section>
+        )}
 
         {message && <div className="form-message">{message}</div>}
       </div>
