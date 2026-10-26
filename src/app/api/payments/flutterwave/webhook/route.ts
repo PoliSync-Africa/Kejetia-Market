@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       receivedAt: new Date()
     });
   } catch {
-    return NextResponse.json({ ok: true });
+    // Event logging must not block a verified payment from being processed on retry.
   }
 
   await markOrderPaid(db, order._id, "flutterwave", reference, String(data.id), Number(order.total), String(order.currency));
