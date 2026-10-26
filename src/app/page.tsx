@@ -350,7 +350,7 @@ export default function HomePage() {
           <div className="workspace-menu-heading"><span className="section-kicker">KEJETIA WORKSPACE</span><button type="button" className="icon-button" aria-label="Close menu" onClick={() => setMobileMenu(false)}><X size={18}/></button></div>
           <Link href="/account" onClick={() => setMobileMenu(false)}><UserRound size={17}/> Profile & account management</Link>
           <Link href="/settings" onClick={() => setMobileMenu(false)}><ShieldCheck size={17}/> Settings & security</Link>
-          <Link href="/orders" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Buyer dashboard & orders</Link>
+          <Link href="/orders" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Track my orders</Link>
           <Link href="/seller" onClick={() => setMobileMenu(false)}><Store size={17}/> Seller workspace</Link>
           <Link href="/privacy" onClick={() => setMobileMenu(false)}><ShieldCheck size={17}/> Privacy policy</Link>
           <Link href="/terms" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Terms & conditions</Link>
