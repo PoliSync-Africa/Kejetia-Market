@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bike, ChevronDown,
@@ -95,6 +95,8 @@ export default function HomePage() {
   const [language, setLanguage] = useState<Language>("en");
   const [promoIndex, setPromoIndex] = useState(0);
   const [promoOrder, setPromoOrder] = useState<string[]>([]);
+  const promoPointerStart = useRef<{ x: number; y: number } | null>(null);
+  const suppressPromoClickUntil = useRef(0);
   const t = (key: string) => translations[language][key] || translations.en[key] || key;
   const categoryName = (name: string) => categoryTranslations[language][name] || name;
 
@@ -310,9 +312,31 @@ export default function HomePage() {
           <span><Sparkles size={13} /> KEJETIA MARKET PROMOTIONS</span>
           <Link href="/advertise">Advertise your product <ArrowUpRight size={13} /></Link>
         </div>
-        <div className="promo-ad-stage">
+        <div
+          className="promo-ad-stage"
+          onPointerDown={(event) => {
+            if (event.pointerType === "touch") {
+              promoPointerStart.current = { x: event.clientX, y: event.clientY };
+            }
+          }}
+          onPointerUp={(event) => {
+            const start = promoPointerStart.current;
+            promoPointerStart.current = null;
+            if (!start || event.pointerType !== "touch") return;
+            const deltaX = event.clientX - start.x;
+            const deltaY = event.clientY - start.y;
+            const slideCount = promoOrder.length || promoProducts.length;
+            if (slideCount < 2 || Math.abs(deltaX) < 48 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+            suppressPromoClickUntil.current = Date.now() + 700;
+            window.setTimeout(() => {
+              if (Date.now() >= suppressPromoClickUntil.current) suppressPromoClickUntil.current = 0;
+            }, 720);
+            setPromoIndex((current) => (current + (deltaX < 0 ? 1 : -1) + slideCount) % slideCount);
+          }}
+          onPointerCancel={() => { promoPointerStart.current = null; }}
+        >
           {activePromo ? (
-            <button type="button" className="promo-ad-slide" key={activePromo.id} onClick={() => { setSelectedProduct(activePromo as typeof activePromo & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string}); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} aria-label={`View promoted product: ${activePromo.name}`}>
+            <button type="button" className="promo-ad-slide" key={activePromo.id} onClick={(event) => { if (suppressPromoClickUntil.current > Date.now()) { event.preventDefault(); event.stopPropagation(); suppressPromoClickUntil.current = 0; return; } setSelectedProduct(activePromo as typeof activePromo & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string}); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} aria-label={`View promoted product: ${activePromo.name}`}>
               <span className="promo-ad-copy">
                 <small>FEATURED ON KEJETIA MARKET</small>
                 <strong>{activePromoDiscount ? `Save ${activePromoDiscount}%` : "Featured find"}</strong>
