@@ -313,7 +313,6 @@ export default function HomePage() {
 
       <header className="header">
         <div className="container header-main">
-          <button className="icon-button mobile-only workspace-menu-toggle" aria-label={mobileMenu ? "Close dashboard and workspace menu" : "Open dashboard and workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X /> : <Menu />}</button>
           <a className="brand brand-logo-link" href="#" aria-label="Kejetia Market home">
             <img className="brand-logo" src="/assets/kejetia-market-logo.svg" alt="Kejetia Market — Online Shopping Mall" width="600" height="150" />
           </a>
@@ -335,9 +334,11 @@ export default function HomePage() {
             <Link className="header-action bag-action" href="/cart"><span className="bag-icon"><ShoppingCart />{cartCount > 0 && <i>{cartCount}</i>}</span><span>{t("bag")}</span></Link>
           </div>
         </div>
+        <div className="container workspace-menu-row">
+          <button className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close dashboard and workspace menu" : "Open dashboard and workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X size={23} /> : <Menu size={25} strokeWidth={2.3} />}</button>
+        </div>
         <div className={`nav-wrap ${mobileMenu ? "nav-open" : ""}`}>
           <nav className="container category-nav" aria-label="Main navigation">
-            <a className="nav-catalog" href="#categories"><Menu size={17} /> {t("shopByCategory")} <ChevronDown size={14} /></a>
             <a href="#products">{t("todaysFinds")}</a><a href="#deals">{t("deals")}</a><a href="#sellers">{t("localSellers")}</a><a href="#new">{t("newArrivals")}</a>
             <Link href="/advertise" className="sell-nav"><Sparkles size={15} /> {t("advertise")} <ArrowUpRight size={14} /></Link><Link href="/seller" className="sell-nav"><Store size={15} /> {t("startSelling")} <ArrowUpRight size={14} /></Link>
           </nav>
