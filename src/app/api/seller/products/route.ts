@@ -18,6 +18,9 @@ export async function GET() {
   if (!user || !["seller", "admin", "super_admin", "staff"].includes(user.role)) {
     return NextResponse.json({ error: "Seller access required." }, { status: 403 });
   }
+  if (user.role === "seller" && user.sellerStatus !== "approved") {
+    return NextResponse.json({ error: "Seller approval is required to access the seller workspace." }, { status: 403 });
+  }
   const products = await (await getDatabase()).collection("products")
     .find({ sellerId: user._id.toString() }).sort({ updatedAt: -1 }).limit(200).toArray();
   return NextResponse.json({ items: products }, { headers: { "Cache-Control": "no-store" } });
