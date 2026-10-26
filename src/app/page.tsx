@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, BadgeCheck, Bike,
+  ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike,
   Clock3, CreditCard, Headphones, Heart, Lamp, Laptop, Menu,
   PackageCheck, Search, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, X, ShoppingCart
@@ -74,7 +74,9 @@ const ghanaCedis = (value: number) =>
 export default function HomePage() {
   const [search, setSearch] = useState("");
   const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
-  useEffect(() => { fetch("/api/auth/me", { cache: "no-store" }).then(async r => r.ok ? r.json() : null).then(data => setProfilePhotoUrl(data?.user?.profilePhotoUrl || null)).catch(() => {}); }, []);
+  const [firstName, setFirstName] = useState("");
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  useEffect(() => { fetch("/api/auth/me", { cache: "no-store" }).then(async r => r.ok ? r.json() : null).then(data => { setProfilePhotoUrl(data?.user?.profilePhotoUrl || null); setFirstName(data?.user?.firstName || data?.user?.legalFirstName || ""); }).catch(() => {}); }, []);
   const [catalogue, setCatalogue] = useState(previewProducts);
   const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "preview" | "database" | "error">("loading");
   const [activeCategory, setActiveCategory] = useState("All");
@@ -332,7 +334,8 @@ export default function HomePage() {
             </select>
           </div>
           <div className="header-actions">
-            <Link className="header-action" href="/account">{profilePhotoUrl ? <img className="header-profile-photo" src={profilePhotoUrl} alt="Your profile" /> : <UserRound />}<span>{t("account")}</span></Link>
+            <Link className="header-action account-header-action" href="/account">{profilePhotoUrl ? <img className="header-profile-photo" src={profilePhotoUrl} alt="Your profile" /> : <UserRound />}<span>{firstName || t("account")}</span></Link>
+            <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(v => !v)}><Bell /><span>Notifications</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label="Notifications"><div className="notification-panel-heading"><strong>Notifications</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div><div className="notification-item"><span className="notification-dot"/><div><strong>Welcome to Kejetia Market</strong><p>Explore products, save your favourites, and track your orders from your account.</p><Link href="/account" onClick={() => setNotificationsOpen(false)}>View account</Link></div></div><div className="notification-item"><span className="notification-dot"/><div><strong>Order updates</strong><p>Payment confirmations and delivery updates for your purchases are available in My Orders.</p><Link href="/orders" onClick={() => setNotificationsOpen(false)}>View my orders</Link></div></div><div className="notification-panel-footer">New account and order alerts will appear here.</div></div>}</div>
             <button className="header-action wishlist-head" onClick={() => { setNotice(wishlist.length ? `You have ${wishlist.length} saved item(s).` : "Your saved items will appear here."); }}><Heart /><span>{t("saved")}</span>{wishlist.length > 0 && <i>{wishlist.length}</i>}</button>
             <Link className="header-action bag-action" href="/cart"><span className="bag-icon"><ShoppingCart />{cartCount > 0 && <i>{cartCount}</i>}</span><span>{t("bag")}</span></Link>
           </div>
