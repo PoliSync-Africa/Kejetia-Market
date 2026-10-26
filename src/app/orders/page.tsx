@@ -15,7 +15,7 @@ type Order = {
   status: string;
   createdAt: string;
   items: Array<{ name: string; quantity: number }>;
-  deliveryTracking?: { status?: string; senderName?: string; senderPhone?: string; vehicle?: string; deliveryTime?: string; note?: string; updatedAt?: string };
+  payment?: { status?: string; provider?: string | null; reference?: string | null };\n  shipping?: { fullName?: string; phone?: string; addressLine1?: string; city?: string; region?: string; country?: string };\n  deliveryHistory?: Array<{ status?: string; senderName?: string; senderPhone?: string; vehicle?: string; deliveryTime?: string; note?: string; createdAt?: string | Date }>;\n  deliveryTracking?: { status?: string; senderName?: string; senderPhone?: string; vehicle?: string; deliveryTime?: string; note?: string; updatedAt?: string };
 };
 
 export default function OrdersPage() {
@@ -55,7 +55,12 @@ export default function OrdersPage() {
           <strong>{money(order.total, order.currency)}</strong>
           <small>Total paid / payable</small>
         </div>
-        {order.deliveryTracking && <div className="detail-form-note"><b>Delivery tracking · {String(order.deliveryTracking.status || order.status).replaceAll("_"," ")}</b><small>Sender: {order.deliveryTracking.senderName || "Not assigned"} · Phone: {order.deliveryTracking.senderPhone || "Not provided"} · Vehicle: {order.deliveryTracking.vehicle || "Not provided"} · Expected / updated time: {order.deliveryTracking.deliveryTime || "Pending"}{order.deliveryTracking.note ? ` · ${order.deliveryTracking.note}` : ""}</small></div>}\n        {["pending_payment","processing"].includes(order.status) && <button className="button button-danger" onClick={() => cancel(order._id)}><XCircle size={15}/> Cancel</button>}
+        <div className="detail-form-note"><b>Payment · {String(order.payment?.status || (order.status === "pending_payment" ? "unpaid" : "pending")).replaceAll("_"," ")}</b><small>{order.payment?.reference ? `Payment reference: ${order.payment.reference}` : "Payment is only confirmed when the payment provider verifies it."}</small></div>
+        <div className="detail-form-note"><b>Delivery status · {String(order.deliveryTracking?.status || "pending_delivery").replaceAll("_"," ")}</b><small>{order.deliveryTracking?.status === "delivered" ? "Order marked delivered." : order.deliveryTracking?.status === "handed_to_driver" ? "Order handed to the driver and in transit." : "Seller has not handed this order to a driver yet."}</small>
+        {order.deliveryTracking?.status !== "pending_delivery" && order.deliveryTracking && <small>Driver: {order.deliveryTracking.senderName || "Not assigned"} · Phone: {order.deliveryTracking.senderPhone || "Not provided"} · Vehicle registration: {order.deliveryTracking.vehicle || "Not provided"} · Delivery time: {order.deliveryTracking.deliveryTime || "Not provided"}</small>}
+        {order.deliveryTracking?.note && <small>Update: {order.deliveryTracking.note}</small>}
+        {Boolean(order.deliveryHistory?.length) && <ol className="delivery-history">{order.deliveryHistory?.slice().reverse().map((event,index)=><li key={`${order._id}-delivery-${index}`}><b>{String(event.status || "update").replaceAll("_"," ")}</b><small>{event.createdAt ? new Date(event.createdAt).toLocaleString() : "Time not recorded"}{event.note ? ` · ${event.note}` : ""}</small></li>)}</ol>}
+        </div>\n        {["pending_payment","processing"].includes(order.status) && <button className="button button-danger" onClick={() => cancel(order._id)}><XCircle size={15}/> Cancel</button>}
       </article>)}</div>}
     {message && <div className="form-message">{message}</div>}
   </div></main>;
