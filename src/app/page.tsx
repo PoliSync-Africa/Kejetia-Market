@@ -123,12 +123,12 @@ export default function HomePage() {
 
   useEffect(() => {
     if (visibleStripAds.length < 2) return;
-    // Every creative gets at most 30 seconds in the top panel before the next ad.
-    const timer = window.setInterval(() => {
+    // Reset the 30-second viewing window whenever a different ad is selected.
+    const timer = window.setTimeout(() => {
       setStripAdIndex(index => (index + 1) % visibleStripAds.length);
     }, 30_000);
-    return () => window.clearInterval(timer);
-  }, [visibleStripAds.length]);
+    return () => window.clearTimeout(timer);
+  }, [visibleStripAds.length, stripAdIndex]);
   const categoryName = (name: string) => categoryTranslations[language][name] || name;
 
   const filtered = useMemo(() => {
