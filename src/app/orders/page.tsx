@@ -60,7 +60,7 @@ export default function OrdersPage() {
   const money = (value: number, currency: string) =>
     new Intl.NumberFormat("en-GH", { style: "currency", currency: currency || "GHS" }).format(value || 0);
 
-  return <main className="app-page"><div className="app-shell">
+  return <main className="app-page"><div className="app-shell orders-print-area">
     <Link className="back-link" href="/"><ArrowLeft size={16}/> Kejetia Market</Link>
     <div className="page-title"><div><span className="section-kicker">ORDER CENTRE</span><h1>My orders</h1><p>Track every marketplace order from payment through delivery.</p></div><button className="button button-soft" onClick={load}><RefreshCcw size={15}/> Refresh</button></div>
     {loading ? <div className="loading-card">Loading orders…</div> : orders.length === 0 ? <div className="empty-large"><PackageCheck size={42}/><h2>No orders yet</h2><p>Once you check out, your order history will appear here.</p><Link href="/" className="button button-primary">Start shopping</Link></div> :
@@ -70,6 +70,7 @@ export default function OrdersPage() {
           {typeof order.subtotal === "number" && <small>Subtotal: {money(order.subtotal, order.currency)}</small>}
           {typeof order.platformFee === "number" && <small>Platform fee (3.7%): {money(order.platformFee, order.currency)}</small>}
           <strong>{money(order.total, order.currency)}</strong>
+          <div className="receipt-actions"><button type="button" className="button button-soft" onClick={() => window.print()}>Print / Save receipt</button></div>
           <small>Total paid / payable</small>
         </div>
         <div className="detail-form-note"><b>Payment · {String(order.payment?.status || (order.status === "pending_payment" ? "unpaid" : "pending")).replaceAll("_"," ")}</b><small>{order.payment?.reference ? `Payment reference: ${order.payment.reference}` : "Payment is only confirmed when the payment provider verifies it."}</small></div>
