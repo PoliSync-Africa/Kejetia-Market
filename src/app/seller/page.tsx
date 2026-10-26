@@ -17,10 +17,18 @@ type Product = {
 };
 
 type SellerProfile = {
+  legalFirstName: string;
+  legalSurname: string;
+  dateOfBirth: string;
+  ghanaCardNumber: string;
+  phone: string;
+  ghanaPostGpsAddress: string;
   storeName: string;
   description: string;
   country: string;
   region: string;
+  businessCertificateNumber: string;
+  consent: boolean;
 };
 
 type ProductForm = {
@@ -58,10 +66,18 @@ const initialProduct: ProductForm = {
 export default function SellerPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [profile, setProfile] = useState<SellerProfile>({
+    legalFirstName: "",
+    legalSurname: "",
+    dateOfBirth: "",
+    ghanaCardNumber: "",
+    phone: "",
+    ghanaPostGpsAddress: "",
     storeName: "",
     description: "",
     country: "Ghana",
     region: "",
+    businessCertificateNumber: "",
+    consent: false,
   });
   const [product, setProduct] = useState<ProductForm>({ ...initialProduct });
   const [message, setMessage] = useState("");
