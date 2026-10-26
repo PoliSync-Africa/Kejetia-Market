@@ -77,10 +77,14 @@ export async function POST(request: Request) {
             } : null;
           })(),
           platformFeeBps: promotionActive ? 500 : DEFAULT_PLATFORM_FEE_BPS,
-          currency: product.currency || "GHS",
+          currency: typeof product.currency === "string" && product.currency.trim() ? product.currency.trim().toUpperCase() : "GHS",
           quantity: cartItem.quantity
         };
       });
+
+      const currencies = [...new Set(items.map((item) => item.currency))];
+      if (currencies.length !== 1) throw new Error("MIXED_CURRENCIES");
+      const currency = currencies[0];
 
       for (const item of items) {
         const update = await db.collection("products").updateOne(
@@ -94,7 +98,6 @@ export async function POST(request: Request) {
       const subtotal = calculateOrderTotal(items);
       const platformFee = calculateOrderPlatformFee(items);
       const platformFeeBps = items.some((item: { platformFeeBps: number }) => item.platformFeeBps === 500) ? 500 : DEFAULT_PLATFORM_FEE_BPS;
-      // The 3.7% platform commission is deducted from seller proceeds, not added to the buyer's bill.
       const total = Math.round(subtotal * 100) / 100;
       const order = {
         buyerId: user._id,
@@ -104,7 +107,7 @@ export async function POST(request: Request) {
         platformFee,
         platformFeeBps,
         total,
-        currency: "GHS",
+        currency,
         status: "pending_payment",
         payment: { status: "unpaid", provider: null, reference: null },
         shipping: {
@@ -122,7 +125,6 @@ export async function POST(request: Request) {
       };
 
       const result = await db.collection("orders").insertOne(order, { session });
-
       createdOrder = { ...order, _id: result.insertedId };
     });
 
@@ -135,9 +137,10 @@ export async function POST(request: Request) {
     const messages: Record<string, string> = {
       CART_EMPTY: "Your cart is empty.",
       PRODUCT_UNAVAILABLE: "One of the products is no longer available.",
-      INSUFFICIENT_STOCK: "One or more products no longer have enough stock."
+      INSUFFICIENT_STOCK: "One or more products no longer have enough stock.",
+      MIXED_CURRENCIES: "Your cart contains products in different currencies. Please check out items in one currency at a time."
     };
-    return NextResponse.json({ error: messages[code] || "Unable to create the order." }, { status: code === "INSUFFICIENT_STOCK" ? 409 : 400 });
+    return NextResponse.json({ error: messages[code] || "Unable to create the order." }, { status: code === "INSUFFICIENT_STOCK" || code === "MIXED_CURRENCIES" ? 409 : 400 });
   } finally {
     await session.endSession();
   }
