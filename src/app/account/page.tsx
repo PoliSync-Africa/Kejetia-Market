@@ -20,7 +20,7 @@ export default function AccountPage() {
     fetch("/api/auth/me", { cache: "no-store" }).then(async (r) => r.ok ? (await r.json()).user : null).then(setUser).catch(() => {});
   }, []);
 
-  async function submit(event: FormEvent) {
+  async function syncGuestCart() {\n    try {\n      const raw = window.localStorage.getItem("kejetia-market-cart");\n      const parsed: unknown = raw ? JSON.parse(raw) : {};\n      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;\n      for (const [productId, quantity] of Object.entries(parsed as Record<string, unknown>)) {\n        if (!/^[a-f\\d]{24}$/i.test(productId) || !Number.isInteger(quantity) || Number(quantity) < 1) continue;\n        await fetch("/api/cart", {\n          method: "POST",\n          headers: { "Content-Type": "application/json" },\n          body: JSON.stringify({ productId, quantity }),\n        });\n      }\n    } catch { /* Keep the local cart intact if syncing is unavailable. */ }\n  }\n\n  async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true); setMessage("");
     const endpoint = mode === "signin" ? "/api/auth/signin" : "/api/auth/signup";
@@ -32,7 +32,7 @@ export default function AccountPage() {
     const data = await response.json().catch(() => ({}));
     setBusy(false);
     if (!response.ok) { setMessage(data.error || "Unable to complete the request."); return; }
-    setUser(data.user); setMessage(data.message || "Welcome to Kejetia Market.");
+    setUser(data.user);\n    await syncGuestCart();\n    setMessage(data.message || "Welcome to Kejetia Market.");
   }
 
   async function saveProfilePhoto(event: ChangeEvent<HTMLInputElement>) {
@@ -83,7 +83,7 @@ export default function AccountPage() {
             <div className="profile-photo-editor"><div className="profile-photo-preview">{user.profilePhotoUrl ? <img src={user.profilePhotoUrl} alt="Profile photo" /> : <UserRound size={34} />}</div><div className="profile-photo-copy"><h2>Hello, {user.firstName}</h2><p className="muted">Your photo is saved to your account and remains after you sign in again.</p><input ref={photoInput} className="profile-photo-input" type="file" accept="image/*" onChange={saveProfilePhoto} /><button type="button" className="button button-soft" disabled={photoBusy} onClick={() => photoInput.current?.click()}><Camera size={16}/>{photoBusy ? "Saving photo…" : user.profilePhotoUrl ? "Change profile photo" : "Add profile photo"}</button></div></div>
             <p className="muted">Role: {user.role}{user.sellerStatus && user.sellerStatus !== "not_seller" ? ` · Seller: ${user.sellerStatus}` : ""}</p>
             <div className="account-actions">
-              <Link className="button button-primary" href="/cart">Open my bag</Link>
+              <Link className="button button-primary" href="/cart">Open my cart</Link>
               <Link className="button button-soft" href="/orders">My orders</Link>
               {(user.role === "seller" || user.role === "admin" || user.role === "super_admin") && <Link className="button button-soft" href="/seller">Seller centre</Link>}
               <button className="button button-dark" onClick={signOut}><LogOut size={16} /> Sign out</button>
