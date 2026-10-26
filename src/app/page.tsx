@@ -316,6 +316,9 @@ export default function HomePage() {
           <a className="brand brand-logo-link" href="#" aria-label="Kejetia Market home">
             <img className="brand-logo" src="/assets/kejetia-market-logo.svg" alt="Kejetia Market — Online Shopping Mall" width="600" height="150" />
           </a>
+          <div className="workspace-menu-row">
+            <button className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close dashboard and workspace menu" : "Open dashboard and workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X size={23} /> : <Menu size={25} strokeWidth={2.3} />}</button>
+          </div>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>
             <Search size={19} />
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
@@ -333,9 +336,6 @@ export default function HomePage() {
             <button className="header-action wishlist-head" onClick={() => { setNotice(wishlist.length ? `You have ${wishlist.length} saved item(s).` : "Your saved items will appear here."); }}><Heart /><span>{t("saved")}</span>{wishlist.length > 0 && <i>{wishlist.length}</i>}</button>
             <Link className="header-action bag-action" href="/cart"><span className="bag-icon"><ShoppingCart />{cartCount > 0 && <i>{cartCount}</i>}</span><span>{t("bag")}</span></Link>
           </div>
-        </div>
-        <div className="container workspace-menu-row">
-          <button className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close dashboard and workspace menu" : "Open dashboard and workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X size={23} /> : <Menu size={25} strokeWidth={2.3} />}</button>
         </div>
         <div className={`nav-wrap ${mobileMenu ? "nav-open" : ""}`}>
           <nav className="container category-nav" aria-label="Main navigation">
