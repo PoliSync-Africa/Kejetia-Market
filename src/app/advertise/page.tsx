@@ -49,17 +49,6 @@ export default function AdvertisePage() {
     setMessage(payload.message||"Application submitted.");await load();
   }
 
-  async function submitCampaign(e:FormEvent) {
-    e.preventDefault();setBusy(true);setMessage("");setError("");
-    try {
-      const response=await fetch("/api/advertising/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...campaign,budget:campaign.budget===""?null:Number(campaign.budget)})});
-      const payload=await response.json().catch(()=>({}));
-      if(!response.ok){setError(payload.error||"Campaign could not be submitted.");return;}
-      setMessage(payload.message||"Campaign submitted.");setCampaign({name:"",placement:"homepage_spotlight",objective:"Reach and brand awareness",creativeUrl:"",destinationUrl:"",startAt:"",endAt:"",budget:""});await load();
-    } catch { setError("Unable to connect. Please try again."); }
-    finally { setBusy(false); }
-  }
-
   async function submitApplicationAndCampaign(e:FormEvent) {
     e.preventDefault();setBusy(true);setMessage("");setError("");
     try {
