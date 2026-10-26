@@ -24,6 +24,7 @@ export default function AdvertisePage() {
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState("");
   const [error,setError] = useState("");
+  const [applicationConsent,setApplicationConsent] = useState(false);
 
   async function load() {
     try {
@@ -50,14 +51,46 @@ export default function AdvertisePage() {
 
   async function submitCampaign(e:FormEvent) {
     e.preventDefault();setBusy(true);setMessage("");setError("");
-    const response=await fetch("/api/advertising/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...campaign,budget:campaign.budget===""?null:Number(campaign.budget)})});
-    const payload=await response.json().catch(()=>({}));
-    setBusy(false);
-    if(!response.ok){setError(payload.error||"Campaign could not be submitted.");return;}
-    setMessage(payload.message||"Campaign submitted.");setCampaign({name:"",placement:"homepage_spotlight",objective:"Reach and brand awareness",creativeUrl:"",destinationUrl:"",startAt:"",endAt:"",budget:""});await load();
+    try {
+      const response=await fetch("/api/advertising/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...campaign,budget:campaign.budget===""?null:Number(campaign.budget)})});
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok){setError(payload.error||"Campaign could not be submitted.");return;}
+      setMessage(payload.message||"Campaign submitted.");setCampaign({name:"",placement:"homepage_spotlight",objective:"Reach and brand awareness",creativeUrl:"",destinationUrl:"",startAt:"",endAt:"",budget:""});await load();
+    } catch { setError("Unable to connect. Please try again."); }
+    finally { setBusy(false); }
+  }
+
+  async function submitApplicationAndCampaign(e:FormEvent) {
+    e.preventDefault();setBusy(true);setMessage("");setError("");
+    try {
+      const existingApplication = applications.find(app=>app.status==="pending"||app.status==="approved");
+      if (!existingApplication && (!form.businessName.trim() || !form.contactName.trim() || !form.country.trim() || !form.category.trim() || (!form.email.trim() && !form.phone.trim()))) {
+        setError("Complete the required company application fields first.");return;
+      }
+      if (!existingApplication && !applicationConsent) { setError("Confirm that you are authorised to represent this business.");return; }
+      if (!campaign.name.trim() || !campaign.startAt || !campaign.endAt) { setError("Enter a campaign name, start date and end date.");return; }
+      if (new Date(campaign.endAt) <= new Date(campaign.startAt)) { setError("The campaign end date must be after its start date.");return; }
+      if (!existingApplication) {
+        const appResponse = await fetch("/api/advertising/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
+        const appPayload = await appResponse.json().catch(()=>({}));
+        if (!appResponse.ok) { setError(appPayload.error||"Company application could not be submitted.");return; }
+      }
+      const campaignResponse = await fetch("/api/advertising/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...campaign,budget:campaign.budget===""?null:Number(campaign.budget)})});
+      const campaignPayload = await campaignResponse.json().catch(()=>({}));
+      if (!campaignResponse.ok) {
+        setError("Your company application is saved, but the campaign was not submitted: "+(campaignPayload.error||"please review the campaign details."));
+        await load();return;
+      }
+      setMessage("Company application and campaign have both been submitted for review. The campaign will not run unless it is approved and billing is configured.");
+      setCampaign({name:"",placement:"homepage_spotlight",objective:"Reach and brand awareness",creativeUrl:"",destinationUrl:"",startAt:"",endAt:"",budget:""});
+      await load();
+    } catch { setError("Unable to connect. Please try again."); }
+    finally { setBusy(false); }
   }
 
   const approved=applications.some(app=>app.status==="approved");
+  const existingApplication=applications.some(app=>app.status==="pending"||app.status==="approved");
+  const canPlanCampaign=Boolean(user) && (approved || existingApplication || Boolean(form.businessName.trim()));
 
   return <main className="app-page"><div className="app-shell">
     <Link href="/" className="back-link"><ArrowLeft size={16}/> Kejetia Market</Link>
@@ -80,21 +113,21 @@ export default function AdvertisePage() {
         <input placeholder="Business website (optional)" type="url" value={form.website} onChange={e=>setForm({...form,website:e.target.value})}/>
         <input placeholder="Business registration number (if applicable)" value={form.registrationNumber} onChange={e=>setForm({...form,registrationNumber:e.target.value})}/>
         <select value={form.objective} onChange={e=>setForm({...form,objective:e.target.value})}><option>Reach and brand awareness</option><option>Product discovery</option><option>Website traffic</option><option>Sales and promotions</option><option>Festival sponsorship</option><option>Wholesale enquiries</option></select>
-        <label className="advertise-consent"><input type="checkbox" required/> I confirm that I am authorised to represent this business and agree to advertising review and platform policies.</label>
+        <label className="advertise-consent"><input type="checkbox" required checked={applicationConsent} onChange={e=>setApplicationConsent(e.target.checked)}/> I confirm that I am authorised to represent this business and agree to advertising review and platform policies.</label>
         <button className="button button-primary" disabled={busy||!user}>{busy?"Submitting…":"Submit company application"}</button>
       </form>
     </section>
 
-    <section className="dashboard-card"><div className="card-heading"><Megaphone/><div><h2>Campaign planner</h2><p>Submit a campaign after business verification. Billing is not enabled yet.</p></div></div>
-      {!approved&&<div className="form-message">Your company application must be approved before you can submit a campaign.</div>}
-      <form className="form-stack" onSubmit={submitCampaign}>
-        <input placeholder="Campaign name" value={campaign.name} onChange={e=>setCampaign({...campaign,name:e.target.value})} required maxLength={120} disabled={!approved}/>
-        <div className="form-grid"><select value={campaign.placement} onChange={e=>setCampaign({...campaign,placement:e.target.value})} disabled={!approved}>{Object.entries(placementNames).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select><select value={campaign.objective} onChange={e=>setCampaign({...campaign,objective:e.target.value})} disabled={!approved}><option>Reach and brand awareness</option><option>Product discovery</option><option>Website traffic</option><option>Sales and promotions</option><option>Festival sponsorship</option><option>Wholesale enquiries</option></select></div>
-        <div className="form-grid"><label className="field-label">Start date and time<input type="datetime-local" value={campaign.startAt} onChange={e=>setCampaign({...campaign,startAt:e.target.value})} required disabled={!approved}/></label><label className="field-label">End date and time<input type="datetime-local" value={campaign.endAt} onChange={e=>setCampaign({...campaign,endAt:e.target.value})} required disabled={!approved}/></label></div>
-        <div className="form-grid"><input placeholder="Budget (GHS, optional)" type="number" min="0" step="0.01" value={campaign.budget} onChange={e=>setCampaign({...campaign,budget:e.target.value})} disabled={!approved}/><input placeholder="Creative image URL (optional)" type="url" value={campaign.creativeUrl} onChange={e=>setCampaign({...campaign,creativeUrl:e.target.value})} disabled={!approved}/></div>
-        <input placeholder="Destination URL (optional)" type="url" value={campaign.destinationUrl} onChange={e=>setCampaign({...campaign,destinationUrl:e.target.value})} disabled={!approved}/>
-        <button className="button button-primary" disabled={busy||!approved}>{busy?"Submitting…":"Submit campaign for review"}</button>
-        <small className="muted-copy">Submitting a campaign does not purchase placement. It must be approved and billing must be configured before delivery.</small>
+    <section className="dashboard-card campaign-planner-card"><div className="card-heading"><Megaphone/><div><h2>Campaign planner</h2><p>Prepare your company application and campaign together for one review workflow. Billing is not enabled yet.</p></div></div>
+      {!approved&&<div className="form-message">You can submit a company application and campaign together. Both will wait for review; campaign delivery remains disabled until approval and billing setup.</div>}
+      <form className="form-stack campaign-planner-form" onSubmit={submitApplicationAndCampaign}>
+        <input placeholder="Campaign name" value={campaign.name} onChange={e=>setCampaign({...campaign,name:e.target.value})} required maxLength={120} disabled={!canPlanCampaign}/>
+        <div className="form-grid"><select value={campaign.placement} onChange={e=>setCampaign({...campaign,placement:e.target.value})} disabled={!canPlanCampaign}>{Object.entries(placementNames).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select><select value={campaign.objective} onChange={e=>setCampaign({...campaign,objective:e.target.value})} disabled={!canPlanCampaign}><option>Reach and brand awareness</option><option>Product discovery</option><option>Website traffic</option><option>Sales and promotions</option><option>Festival sponsorship</option><option>Wholesale enquiries</option></select></div>
+        <div className="form-grid"><label className="field-label">Start date and time<input type="datetime-local" value={campaign.startAt} onChange={e=>setCampaign({...campaign,startAt:e.target.value})} required disabled={!canPlanCampaign}/></label><label className="field-label">End date and time<input type="datetime-local" value={campaign.endAt} onChange={e=>setCampaign({...campaign,endAt:e.target.value})} required disabled={!canPlanCampaign}/></label></div>
+        <div className="form-grid"><input placeholder="Budget (GHS, optional)" type="number" min="0" step="0.01" value={campaign.budget} onChange={e=>setCampaign({...campaign,budget:e.target.value})} disabled={!canPlanCampaign}/><input placeholder="Creative image URL (optional)" type="url" value={campaign.creativeUrl} onChange={e=>setCampaign({...campaign,creativeUrl:e.target.value})} disabled={!canPlanCampaign}/></div>
+        <input placeholder="Destination URL (optional)" type="url" value={campaign.destinationUrl} onChange={e=>setCampaign({...campaign,destinationUrl:e.target.value})} disabled={!canPlanCampaign}/>
+        <button className="button button-primary campaign-submit-button" disabled={busy||!user}>{busy?"Submitting for review…":"Submit company + campaign for review"}</button>
+        <small className="muted-copy">Submitting does not purchase placement. The company and campaign are reviewed separately, and the campaign cannot run until approved and billing is configured.</small>
       </form>
     </section>
     </div>
