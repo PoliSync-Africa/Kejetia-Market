@@ -800,3 +800,17 @@ h1,h2,h3,p{margin-top:0}
  .promo-product-image{height:125px}
  .promo-product-copy b{font-size:11px;min-height:30px}
 }
+
+
+/* Keep Add to cart visible on every catalogue card, including touch screens */
+.product-card-add{position:static;display:flex;width:100%;min-height:38px;flex:0 0 auto;align-items:center;justify-content:center;gap:7px;margin:12px 0 0;padding:8px 10px;border:0;border-radius:8px;background:var(--market-orange,#ee7623);color:#fff;font-size:12px;font-weight:800;line-height:1.2;white-space:normal;cursor:pointer;box-shadow:0 3px 9px rgba(238,118,35,.16);transition:background .18s ease,transform .18s ease}
+.product-card-add:hover{background:#d96117;transform:translateY(-1px)}
+.product-card-add:focus-visible{outline:3px solid rgba(238,118,35,.35);outline-offset:2px}
+.product-card-add:disabled{background:#b8b5b1;color:#fff;cursor:not-allowed;box-shadow:none;transform:none}
+@media(max-width:760px){
+ .product-card-add{min-height:35px;margin-top:10px;padding:7px 5px;gap:5px;border-radius:7px;font-size:10px}
+ .product-card-add svg{width:14px;height:14px;flex:0 0 14px}
+}
+@media(max-width:380px){
+ .product-card-add{font-size:9px;gap:4px;padding-inline:3px}
+}
