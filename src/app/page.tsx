@@ -289,6 +289,19 @@ export default function HomePage() {
     setWishlist((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   }
 
+  useEffect(() => {
+    const track = document.querySelector<HTMLElement>(".commercial-demo-track");
+    if (!track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      const firstCard = track.querySelector<HTMLElement>(".commercial-ad");
+      if (!firstCard) return;
+      const step = firstCard.getBoundingClientRect().width + 8;
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+      track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + step, behavior: "smooth" });
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, []);
+
   return (
     <main>
       <div className="top-strip">
