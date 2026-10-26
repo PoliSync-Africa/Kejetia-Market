@@ -1181,3 +1181,18 @@ button[data-action="add-to-cart"]:hover{
 .seller-consent input{margin-top:3px;accent-color:#285944;flex-shrink:0}
 .seller-security-note{display:flex;align-items:flex-start;gap:8px;padding:10px;border-radius:8px;background:#edf2e5!important;color:#355440!important}
 .seller-security-note svg{flex-shrink:0;margin-top:2px;color:#285944}
+
+
+/* Account deactivation and deletion controls */
+.account-lifecycle{margin-top:24px;padding-top:22px;border-top:1px solid #eee5da;display:grid;gap:12px}
+.account-lifecycle h3{margin:0;color:#26372c;font-size:18px}
+.account-lifecycle>p{margin:0;line-height:1.65}
+.account-lifecycle-actions{display:flex;flex-wrap:wrap;gap:10px}
+.button-danger{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff1ef!important;color:#a42b21!important;border:1px solid #efc5bf!important;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer}
+.button-danger:disabled{opacity:.55;cursor:not-allowed}
+.account-lifecycle-panel{display:grid;gap:12px;margin-top:4px;padding:16px;border:1px solid #efc5bf;border-radius:12px;background:#fffaf9}
+.account-lifecycle-panel h4{margin:0;color:#922b23;font-size:16px}
+.account-lifecycle-panel p{margin:0;color:#655653;font-size:13px;line-height:1.65}
+.account-lifecycle-panel label{display:grid;gap:7px;font-size:13px;font-weight:700}
+.account-lifecycle-panel input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #ded8d2;border-radius:8px;background:#fff;color:#222}
+@media(max-width:560px){.account-lifecycle-actions{flex-direction:column}.account-lifecycle-actions .button{width:100%}}
