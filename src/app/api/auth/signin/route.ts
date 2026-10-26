@@ -17,11 +17,19 @@ export async function POST(request: Request) {
   const db = await getDatabase();
   const user = await db.collection("users").findOne({ $or: [{ email }, { phone }] });
 
-  if (!user || user.disabledAt || typeof user.passwordHash !== "string" || !(await verifyPassword(password, user.passwordHash))) {
+  const deletionPending = Boolean(user?.deletionRequestedAt && user?.scheduledDeletionAt && new Date(user.scheduledDeletionAt).getTime() > Date.now());
+  if (!user || (user.disabledAt && !deletionPending) || typeof user.passwordHash !== "string" || !(await verifyPassword(password, user.passwordHash))) {
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
   }
 
-  if (user.deactivatedAt) await db.collection("users").updateOne({ _id: user._id }, { $unset: { deactivatedAt: "" }, $set: { updatedAt: new Date() } });
+  if (user.deactivatedAt || deletionPending) {
+    const now = new Date();
+    await db.collection("users").updateOne(
+      { _id: user._id },
+      { $unset: { deactivatedAt: "", deletionRequestedAt: "", scheduledDeletionAt: "", disabledAt: "" }, $set: { updatedAt: now } }
+    );
+    if (deletionPending) await db.collection("account_lifecycle_events").insertOne({ userId: user._id, action: "deletion_cancelled_by_signin", createdAt: now });
+  }
   await createSession(user._id);
   return NextResponse.json({
     user: {

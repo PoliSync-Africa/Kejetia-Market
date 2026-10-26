@@ -8,7 +8,7 @@ type Application = { _id: string; businessName: string; country: string; categor
 type Campaign = { _id: string; name: string; placement: string; objective: string; status: string; billingStatus: string; startAt: string; endAt: string; budget?: number | null; reviewNote?: string };
 
 const placementNames: Record<string,string> = {
-  top_strip: "Top announcement bar", homepage_spotlight: "Homepage Spotlight", sponsored_search: "Sponsored Search",
+  top_strip: "Top media carousel", homepage_spotlight: "Homepage Spotlight", sponsored_search: "Sponsored Search",
   sponsored_product: "Sponsored Product", category_feature: "Category Feature",
   brand_store: "Brand Store Spotlight", festival_takeover: "Festival Takeover",
   deals_coupon: "Deals & Coupons", wholesale_spotlight: "Wholesale Spotlight"
@@ -42,11 +42,13 @@ export default function AdvertisePage() {
 
   async function submitApplication(e:FormEvent) {
     e.preventDefault();setBusy(true);setMessage("");setError("");
-    const response=await fetch("/api/advertising/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
-    const payload=await response.json().catch(()=>({}));
-    setBusy(false);
-    if(!response.ok){setError(payload.error||"Application could not be submitted.");return;}
-    setMessage(payload.message||"Application submitted.");await load();
+    try {
+      const response=await fetch("/api/advertising/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok){setError(payload.error||"Application could not be submitted.");return;}
+      setMessage(payload.message||"Application submitted.");await load();
+    } catch { setError("Unable to connect. Please try again."); }
+    finally { setBusy(false); }
   }
 
   async function submitApplicationAndCampaign(e:FormEvent) {
@@ -112,10 +114,12 @@ export default function AdvertisePage() {
       {!approved&&<div className="form-message">You can submit a company application and campaign together. Both will wait for review; campaign delivery remains disabled until approval and billing setup.</div>}
       <form className="form-stack campaign-planner-form" onSubmit={submitApplicationAndCampaign}>
         <input placeholder="Campaign name" value={campaign.name} onChange={e=>setCampaign({...campaign,name:e.target.value})} required maxLength={120} disabled={!canPlanCampaign}/>
-        <label className="field-label">Where would you like your advertisement to appear?<select value={campaign.placement} onChange={e=>setCampaign({...campaign,placement:e.target.value})} disabled={!canPlanCampaign}>{Object.entries(placementNames).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select><small className="muted-copy">Choose a placement such as the top media carousel, homepage spotlight, sponsored search, product or category features, or festival promotion.</small></label><label className="field-label">Campaign objective<select value={campaign.objective} onChange={e=>setCampaign({...campaign,objective:e.target.value})} disabled={!canPlanCampaign}><option>Reach and brand awareness</option><option>Product discovery</option><option>Website traffic</option><option>Sales and promotions</option><option>Festival sponsorship</option><option>Wholesale enquiries</option></select></label></div>
+        <label className="field-label">Where would you like your advertisement to appear?<select value={campaign.placement} onChange={e=>setCampaign({...campaign,placement:e.target.value})} disabled={!canPlanCampaign}>{Object.entries(placementNames).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select><small className="muted-copy">Choose a placement such as the top media carousel, homepage spotlight, sponsored search, product or category features, or festival promotion.</small></label>
+        <label className="field-label">Campaign objective<select value={campaign.objective} onChange={e=>setCampaign({...campaign,objective:e.target.value})} disabled={!canPlanCampaign}><option>Reach and brand awareness</option><option>Product discovery</option><option>Website traffic</option><option>Sales and promotions</option><option>Festival sponsorship</option><option>Wholesale enquiries</option></select></label>
         <div className="form-grid"><label className="field-label">Start date and time<input type="datetime-local" value={campaign.startAt} onChange={e=>setCampaign({...campaign,startAt:e.target.value})} required disabled={!canPlanCampaign}/></label><label className="field-label">End date and time<input type="datetime-local" value={campaign.endAt} onChange={e=>setCampaign({...campaign,endAt:e.target.value})} required disabled={!canPlanCampaign}/></label></div>
-        <div className="form-grid"><input placeholder="Budget (GHS, optional)" type="number" min="0" step="0.01" value={campaign.budget} onChange={e=>setCampaign({...campaign,budget:e.target.value})} disabled={!canPlanCampaign}/><input placeholder="Creative image URL (optional)" type="url" value={campaign.creativeUrl} onChange={e=>setCampaign({...campaign,creativeUrl:e.target.value})} disabled={!canPlanCampaign}/></div>
+        <div className="form-grid"><input placeholder="Budget (GHS, optional)" type="number" min="0" step="0.01" value={campaign.budget} onChange={e=>setCampaign({...campaign,budget:e.target.value})} disabled={!canPlanCampaign}/><input placeholder="Creative image or video URL (MP4/WebM, optional)" type="url" value={campaign.creativeUrl} onChange={e=>setCampaign({...campaign,creativeUrl:e.target.value})} disabled={!canPlanCampaign}/></div>
         <input placeholder="Destination URL (optional)" type="url" value={campaign.destinationUrl} onChange={e=>setCampaign({...campaign,destinationUrl:e.target.value})} disabled={!canPlanCampaign}/>
+        <small className="muted-copy">Use a direct HTTPS video file URL (MP4/WebM) for a motion ad, or an image URL for a static creative. Use only brand assets you are authorised to advertise.</small>
         <button className="button button-primary campaign-submit-button" disabled={busy||!user}>{busy?"Submitting for review…":"Submit company + campaign for review"}</button>
         <small className="muted-copy">Submitting does not purchase placement. The company and campaign are reviewed separately, and the campaign cannot run until approved and billing is configured.</small>
       </form>
