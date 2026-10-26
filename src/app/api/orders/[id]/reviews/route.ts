@@ -24,6 +24,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (type === "platform" && !reviews.seller) return NextResponse.json({ error: "Please rate the seller first." }, { status: 409 });
   if (reviews[type]) return NextResponse.json({ error: `You have already rated the ${type} for this order.` }, { status: 409 });
   const review = { rating, comment: typeof body?.comment === "string" ? body.comment.trim().slice(0, 500) : "", createdAt: new Date(), buyerId: user._id };
-  await db.collection("orders").updateOne({ _id: orderId, buyerId: user._id, [`reviews.${type}`]: { $exists: false } }, { $set: { [`reviews.${type}`]: review, updatedAt: new Date() } });
+  const saved = await db.collection("orders").updateOne({ _id: orderId, buyerId: user._id, status: "delivered", "deliveryTracking.status": "delivered", [`reviews.${type}`]: { $exists: false } }, { $set: { [`reviews.${type}`]: review, updatedAt: new Date() } });
+  if (saved.modifiedCount !== 1) {
+    return NextResponse.json({ error: `The ${type} rating was already submitted or the order is no longer eligible for review.` }, { status: 409 });
+  }
   return NextResponse.json({ ok: true, type, rating });
 }
