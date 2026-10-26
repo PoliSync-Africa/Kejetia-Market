@@ -1148,3 +1148,14 @@ button[data-action="add-to-cart"]:hover{
   .orders-print-area .order-list{display:block!important}
   @page{size:auto;margin:14mm}
 }
+
+/* Clearly visible, continuously animated WhatsApp support control */
+.support-float{overflow:visible;animation:kejetia-wa-float 1.8s ease-in-out infinite!important;transform-origin:center;will-change:transform}
+.support-float::before{content:"";position:absolute;inset:-6px;border:3px solid #25D366;border-radius:inherit;pointer-events:none;z-index:-1;animation:kejetia-wa-ripple 1.8s ease-out infinite!important}
+.support-float-icon .whatsapp-logo{width:27px!important;height:27px!important;animation:kejetia-wa-logo 1.25s ease-in-out infinite!important;transform-origin:center}
+.support-float-label{animation:kejetia-wa-label 2.5s ease-in-out infinite}
+@keyframes kejetia-wa-float{0%,100%{translate:0 0;scale:1}50%{translate:0 -7px;scale:1.04}}
+@keyframes kejetia-wa-ripple{0%{transform:scale(.92);opacity:.95}75%,100%{transform:scale(1.32);opacity:0}}
+@keyframes kejetia-wa-logo{0%,100%{transform:scale(1) rotate(0)}35%{transform:scale(1.16) rotate(-8deg)}65%{transform:scale(1.08) rotate(7deg)}}
+@keyframes kejetia-wa-label{0%,100%{opacity:1}50%{opacity:.68}}
+@media(prefers-reduced-motion:reduce){.support-float,.support-float::before,.support-float-icon .whatsapp-logo,.support-float-label{animation:none!important;translate:none!important;scale:1!important;will-change:auto}}
