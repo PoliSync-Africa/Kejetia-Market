@@ -856,3 +856,10 @@ button[data-action="add-to-cart"]:hover{
  .promo-product-card{animation:none}
  .promo-ad-dots button{transition:none}
 }
+
+
+/* Make carousel dots reliably tappable above surrounding card decoration */
+.promo-ad-dots{position:relative;z-index:5;display:flex;justify-content:center;align-items:center;gap:9px;padding:10px 12px;pointer-events:auto}
+.promo-ad-dots button{position:relative;z-index:6;display:block;flex:0 0 10px;width:10px;height:10px;min-width:10px;min-height:10px;padding:0;border:0;border-radius:999px;background:#b9afa5;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+.promo-ad-dots button.active{flex-basis:24px;width:24px;height:10px;background:#f47721}
+.promo-ad-dots button:focus-visible{outline:3px solid #24201d;outline-offset:3px}
