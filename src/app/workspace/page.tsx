@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./workspace.css";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ChartNoAxesCombined, CircleHelp, FileText, LayoutDashboard, LockKeyhole, Megaphone, PackageCheck, Settings2, ShieldCheck, ShoppingBag, ShoppingCart, Store, Truck, UserRound, Workflow } from "lucide-react";
+import { ArrowLeft, ArrowRight, BarChart3, CircleHelp, FileText, LayoutDashboard, LockKeyhole, Megaphone, PackageCheck, Settings2, ShieldCheck, ShoppingBag, ShoppingCart, Store, Truck, UserRound, Workflow } from "lucide-react";
 
 type Account = { firstName?: string; email?: string; role?: string; sellerStatus?: string; profilePhotoUrl?: string | null };
 const groups = [
@@ -13,7 +13,7 @@ const groups = [
  ]},
  { title: "Business & growth", subtitle: "Tools for sellers and companies on Kejetia Market.", links: [
   { title: "Campaign planner", description: "Plan advertising goals, media and placements.", href: "/advertise", icon: Megaphone },
-  { title: "Seller operations", description: "Review your shop, application and catalogue workflow.", href: "/seller", icon: ChartNoAxesCombined },
+  { title: "Seller operations", description: "Review your shop, application and catalogue workflow.", href: "/seller", icon: BarChart3 },
   { title: "Seller guide", description: "Review marketplace requirements and seller guidance.", href: "/seller#agreement", icon: FileText }
  ]},
  { title: "Account, preferences & trust", subtitle: "Keep profile, privacy and security settings current.", links: [
