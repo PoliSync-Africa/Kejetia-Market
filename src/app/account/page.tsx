@@ -2,14 +2,14 @@
 
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Camera, LogIn, LogOut, ShoppingBag, Store, UserRound } from "lucide-react";
+import { ArrowLeft, Camera, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound } from "lucide-react";
 
 type User = { firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; sellerStatus?: string; profilePhotoUrl?: string | null };
 
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [accountType, setAccountType] = useState<"buyer" | "seller">("buyer");
-  const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "" });
+  const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", sellerConsent: false });
   const [user, setUser] = useState<User | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,7 +48,7 @@ export default function AccountPage() {
     const endpoint = mode === "signin" ? "/api/auth/signin" : "/api/auth/signup";
     const payload = mode === "signin"
       ? { identifier: form.identifier, password: form.password }
-      : { firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, accountType };
+      : { firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, accountType, dateOfBirth: accountType === "seller" ? form.dateOfBirth : undefined, ghanaCardNumber: accountType === "seller" ? form.ghanaCardNumber : undefined, sellerConsent: accountType === "seller" ? form.sellerConsent : undefined };
 
     const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     const data = await response.json().catch(() => ({}));
@@ -149,6 +149,14 @@ export default function AccountPage() {
                 <button type="button" className={accountType === "buyer" ? "selected" : ""} onClick={() => setAccountType("buyer")}><ShoppingBag size={15} /> Buyer</button>
                 <button type="button" className={accountType === "seller" ? "selected" : ""} onClick={() => setAccountType("seller")}><Store size={15} /> Seller</button>
               </div>}
+              {mode === "signup" && accountType === "seller" && <section className="seller-signup-verification">
+                <h3>Seller identity verification</h3>
+                <p>Seller accounts require a legal date of birth and Ghana Card number for identity checks. Selling remains locked until your full seller profile is reviewed.</p>
+                <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} max={new Date().toISOString().slice(0,10)} required /></label>
+                <label>Ghana Card number<input value={form.ghanaCardNumber} onChange={e => setForm({...form, ghanaCardNumber:e.target.value.toUpperCase()})} placeholder="GHA-XXXXXXXXX-X" pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" required /></label>
+                <label className="seller-consent"><input type="checkbox" checked={form.sellerConsent} onChange={e => setForm({...form, sellerConsent:e.target.checked})} required /><span>I confirm these details are accurate and consent to their use for seller identity verification and fraud prevention.</span></label>
+                <p className="seller-security-note"><ShieldCheck size={15}/> Security: use a unique password of at least 8 characters. Never share your password or one-time codes. Do not upload Ghana Card images as public product photos.</p>
+              </section>}
               <button className="button button-primary full" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : "Create account"}</button>
               {message && <div className="form-message" role="status">{message}</div>}
             </form>
