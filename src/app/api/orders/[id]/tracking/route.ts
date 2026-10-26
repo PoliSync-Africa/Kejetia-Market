@@ -9,7 +9,7 @@ type OrderRecord = {
   items?: OrderItem[];
   status?: string;
   payment?: { status?: string; reference?: string | null };
-  deliveryTracking?: { status?: string };
+  deliveryTracking?: { status?: string; from?: string; to?: string };
 };
 
 export const dynamic = "force-dynamic";
@@ -36,8 +36,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const senderPhone = typeof body?.senderPhone === "string" ? body.senderPhone.trim().slice(0, 40) : "";
   const vehicle = typeof body?.vehicle === "string" ? body.vehicle.trim().slice(0, 40) : "";
   const deliveryTime = typeof body?.deliveryTime === "string" ? body.deliveryTime.trim().slice(0, 80) : "";
-  if (status !== "pending_delivery" && (!senderName || !senderPhone || !vehicle || !deliveryTime)) {
-    return NextResponse.json({ error: "Driver name, driver phone, vehicle registration and delivery time are required before handover or delivery." }, { status: 400 });
+  const from = typeof body?.from === "string" ? body.from.trim().slice(0, 160) : "";
+  const to = typeof body?.to === "string" ? body.to.trim().slice(0, 160) : "";
+  if (status !== "pending_delivery" && (!senderName || !senderPhone || !vehicle || !deliveryTime || !from || !to)) {
+    return NextResponse.json({ error: "From, destination, driver/rider name, telephone, vehicle registration and delivery time are required before handover or delivery." }, { status: 400 });
   }
 
   const db = await getDatabase();
@@ -65,6 +67,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     senderPhone: status === "pending_delivery" ? "" : senderPhone,
     vehicle: status === "pending_delivery" ? "" : vehicle,
     deliveryTime: status === "pending_delivery" ? "" : deliveryTime,
+    from: status === "pending_delivery" ? "" : from,
+    to: status === "pending_delivery" ? "" : to,
     note: typeof body?.note === "string" ? body.note.trim().slice(0, 300) : "",
     updatedAt: now,
     updatedBy: sellerId
