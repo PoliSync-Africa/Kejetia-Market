@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
+type OrderItem = { sellerId?: string };
+type OrderRecord = { items?: OrderItem[]; status?: string };
 export const dynamic="force-dynamic";
 export async function POST(request:Request,{params}:{params:Promise<{id:string}>}){
  const user=await getCurrentUser();
@@ -19,10 +21,10 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
  const deliveryTime=typeof body?.deliveryTime==="string"?body.deliveryTime.trim().slice(0,80):"";
  if(status!=="processing"&&(!senderName||!senderPhone||!vehicle||!deliveryTime)) return NextResponse.json({error:"Sender name, phone, vehicle number and delivery time are required for dispatch updates."},{status:400});
  const db=await getDatabase();
- const order=await db.collection("orders").findOne({_id:new ObjectId(id)});
+ const order=await db.collection("orders").findOne({_id:new ObjectId(id)}) as (OrderRecord & { _id: ObjectId }) | null;
  if(!order) return NextResponse.json({error:"Order not found."},{status:404});
  const sellerId=user._id.toString();
- if(!(order.items||[]).some((item:any)=>item.sellerId===sellerId)) return NextResponse.json({error:"This order does not contain your products."},{status:403});
+ if(!(order.items||[]).some((item)=>item.sellerId===sellerId)) return NextResponse.json({error:"This order does not contain your products."},{status:403});
  const trackingUpdate={status,senderName,senderPhone,vehicle,deliveryTime,note:typeof body?.note==="string"?body.note.trim().slice(0,300):"",updatedAt:new Date(),updatedBy:sellerId};
  await db.collection("orders").updateOne({_id:new ObjectId(id)},{$set:{deliveryTracking:trackingUpdate,updatedAt:new Date(),status:status==="delivered"?"delivered":status==="shipped"?"shipped":order.status}});
  return NextResponse.json({ok:true,tracking:trackingUpdate});
