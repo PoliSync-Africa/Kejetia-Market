@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
-
 export const dynamic = "force-dynamic";
-
+export async function GET() {
+ const user=await getCurrentUser();
+ if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
+ const db=await getDatabase();
+ const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,storeName:1,updatedAt:1}});
+ return NextResponse.json({status:user.sellerStatus||profile?.status||"not_applied",storeName:profile?.storeName||"",role:user.role},{headers:{"Cache-Control":"no-store"}});
+}
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
