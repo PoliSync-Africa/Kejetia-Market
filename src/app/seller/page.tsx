@@ -281,6 +281,16 @@ export default function SellerPage() {
               <label className="field-label">Passport-size photo
                 <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(event) => setMessage(event.target.files?.[0] ? "Passport photo selected. Secure document upload must be configured before submitting." : "")} />
               </label>
+              <h3>Shop location</h3>
+              <p>Tell customers where your shop is located. Provide a town or city and a clear shop address or landmark.</p>
+              <div className="form-grid">
+                <label className="field-label">Town / city
+                  <input placeholder="e.g. Techiman" value={profile.townCity} onChange={(event) => setProfile({ ...profile, townCity: event.target.value })} autoComplete="address-level2" required />
+                </label>
+                <label className="field-label">Shop location / street address
+                  <input placeholder="Street, market, shop number or landmark" value={profile.shopLocation} onChange={(event) => setProfile({ ...profile, shopLocation: event.target.value })} autoComplete="street-address" required />
+                </label>
+              </div>
               <h3>Store details</h3>
               <input
                 placeholder="Store name"
