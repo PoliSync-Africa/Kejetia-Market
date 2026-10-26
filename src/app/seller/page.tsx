@@ -67,6 +67,7 @@ const initialProduct: ProductForm = {
 
 export default function SellerPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [sellerStatus, setSellerStatus] = useState("loading");
   const [profile, setProfile] = useState<SellerProfile>({
     legalFirstName: "",
     legalSurname: "",
@@ -90,6 +91,9 @@ export default function SellerPage() {
 
   async function load() {
     try {
+      const statusResponse = await fetch("/api/seller/onboard", { cache: "no-store" });
+      const statusData = await statusResponse.json().catch(() => ({}));
+      if (statusResponse.ok) setSellerStatus(statusData.status || "not_applied");
       const response = await fetch("/api/seller/products", {
         cache: "no-store",
       });
@@ -239,7 +243,7 @@ export default function SellerPage() {
           </Link>
         </div>
 
-        <div className="seller-dashboard">
+        {sellerStatus !== "approved" ? <section className="dashboard-card"><div className="card-heading"><Store /><div><h2>{sellerStatus === "pending" || sellerStatus === "loading" ? "Seller application status" : "Apply to become a seller"}</h2><p>{sellerStatus === "pending" ? "Your application is under review. Product listing will unlock after approval." : sellerStatus === "loading" ? "Checking your seller approval…" : sellerStatus === "rejected" ? "Your application was not approved. Contact support for next steps." : "Complete and submit your application. Product listing becomes available only after approval."}</p></div></div>{sellerStatus !== "pending" && sellerStatus !== "loading" && <div className="seller-dashboard">
           <section className="dashboard-card">
             <div className="card-heading">
               <Store />
