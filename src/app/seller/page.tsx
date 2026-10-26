@@ -230,6 +230,42 @@ export default function SellerPage() {
             </div>
 
             <form className="form-stack" onSubmit={onboard}>
+              <h3>Identity verification</h3>
+              <p>Enter your legal details exactly as shown on your Ghana Card. Your details are used for seller verification.</p>
+              <div className="form-grid">
+                <label className="field-label">Legal first name
+                  <input value={profile.legalFirstName} onChange={(event) => setProfile({ ...profile, legalFirstName: event.target.value })} autoComplete="given-name" required />
+                </label>
+                <label className="field-label">Legal surname
+                  <input value={profile.legalSurname} onChange={(event) => setProfile({ ...profile, legalSurname: event.target.value })} autoComplete="family-name" required />
+                </label>
+                <label className="field-label">Date of birth
+                  <input type="date" value={profile.dateOfBirth} onChange={(event) => setProfile({ ...profile, dateOfBirth: event.target.value })} required />
+                </label>
+                <label className="field-label">Ghana Card number
+                  <input placeholder="GHA-XXXXXXXXX-X" value={profile.ghanaCardNumber} onChange={(event) => setProfile({ ...profile, ghanaCardNumber: event.target.value.toUpperCase() })} pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" required />
+                </label>
+                <label className="field-label">Phone number
+                  <input type="tel" placeholder="+233..." value={profile.phone} onChange={(event) => setProfile({ ...profile, phone: event.target.value })} autoComplete="tel" required />
+                </label>
+                <label className="field-label">GhanaPostGPS digital address
+                  <input placeholder="e.g. GA-123-4567" value={profile.ghanaPostGpsAddress} onChange={(event) => setProfile({ ...profile, ghanaPostGpsAddress: event.target.value.toUpperCase() })} required />
+                </label>
+              </div>
+              <div className="detail-form-note">
+                <b>Required identity documents</b>
+                <small>Upload the front and back of your Ghana Card and a passport-size photo. Do not upload these documents as public product images.</small>
+              </div>
+              <label className="field-label">Ghana Card front image
+                <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(event) => setMessage(event.target.files?.[0] ? "Front-card image selected. Secure document upload must be configured before submitting." : "")} />
+              </label>
+              <label className="field-label">Ghana Card back image
+                <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(event) => setMessage(event.target.files?.[0] ? "Back-card image selected. Secure document upload must be configured before submitting." : "")} />
+              </label>
+              <label className="field-label">Passport-size photo
+                <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(event) => setMessage(event.target.files?.[0] ? "Passport photo selected. Secure document upload must be configured before submitting." : "")} />
+              </label>
+              <h3>Store details</h3>
               <input
                 placeholder="Store name"
                 value={profile.storeName}
@@ -263,6 +299,13 @@ export default function SellerPage() {
                   }
                 />
               </div>
+              <label className="field-label">Business registration certificate number (optional)
+                <input value={profile.businessCertificateNumber} onChange={(event) => setProfile({ ...profile, businessCertificateNumber: event.target.value })} />
+              </label>
+              <label className="field-label">
+                <input type="checkbox" checked={profile.consent} onChange={(event) => setProfile({ ...profile, consent: event.target.checked })} required />
+                I consent to Kejetia Market using my identity and contact information for seller verification, and understand that my application will be reviewed before selling is enabled.
+              </label>
               <button className="button button-primary" disabled={busy}>
                 Submit seller application
               </button>
