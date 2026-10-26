@@ -243,13 +243,13 @@ export default function SellerPage() {
           </Link>
         </div>
 
-        {sellerStatus !== "approved" ? <section className="dashboard-card"><div className="card-heading"><Store /><div><h2>{sellerStatus === "pending" || sellerStatus === "loading" ? "Seller application status" : "Apply to become a seller"}</h2><p>{sellerStatus === "pending" ? "Your application is under review. Product listing will unlock after approval." : sellerStatus === "loading" ? "Checking your seller approval…" : sellerStatus === "rejected" ? "Your application was not approved. Contact support for next steps." : "Complete and submit your application. Product listing becomes available only after approval."}</p></div></div>{sellerStatus !== "pending" && sellerStatus !== "loading" && <div className="seller-dashboard">
+        {sellerStatus !== "approved" && (
           <section className="dashboard-card">
             <div className="card-heading">
               <Store />
               <div>
-                <h2>Seller application</h2>
-                <p>Submit your store information for verification.</p>
+                <h2>{sellerStatus === "pending" || sellerStatus === "loading" ? "Seller application status" : sellerStatus === "rejected" ? "Seller application" : "Apply to become a seller"}</h2>
+                <p>{sellerStatus === "pending" ? "Your application is under review. Product listing will unlock after approval." : sellerStatus === "loading" ? "Checking your seller approval…" : sellerStatus === "rejected" ? "Your application was not approved. Contact support for next steps." : "Complete and submit your application. Product listing becomes available only after approval."}</p>
               </div>
             </div>
 
@@ -345,10 +345,9 @@ export default function SellerPage() {
               </button>
             </form>
           </section>
+        )}
 
-          </div>}
-
-          {sellerStatus === "approved" && <div className="seller-dashboard">
+        {sellerStatus === "approved" && <div className="seller-dashboard">
           <section className="dashboard-card">
             <div className="card-heading">
               <PackagePlus />
