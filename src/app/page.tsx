@@ -332,7 +332,18 @@ export default function HomePage() {
         <div className="container strip-inner">
           <span className="strip-tagline"><Truck size={16} /> Shopping across Ghana, made easier</span>
           <div className="strip-ad-carousel" aria-live="polite" aria-label="Sponsored company advertisements">
-            <Link className="strip-ad-slide" href={visibleStripAds[stripAdIndex]?.destinationUrl || "/advertise"}><span className="strip-ad-label">{stripAds.length ? "SPONSORED" : "DEMO AD"}</span><span className="strip-ad-brand">{visibleStripAds[stripAdIndex]?.name}</span><small>{visibleStripAds[stripAdIndex]?.businessName}</small></Link>
+            <Link className="strip-ad-slide" href={visibleStripAds[stripAdIndex]?.destinationUrl || "/advertise"} aria-label={`Open ${visibleStripAds[stripAdIndex]?.name || "advertisement"}`}>
+              <span className="strip-ad-label">{stripAds.length ? "SPONSORED" : "DEMO AD"}</span>
+              {visibleStripAds[stripAdIndex]?.creativeUrl && /\.(mp4|webm|ogg)(\?.*)?$/i.test(visibleStripAds[stripAdIndex].creativeUrl) ? (
+                <video className="strip-ad-media" src={visibleStripAds[stripAdIndex].creativeUrl} autoPlay muted loop playsInline aria-label={`${visibleStripAds[stripAdIndex].name} advertisement`} />
+              ) : visibleStripAds[stripAdIndex]?.creativeUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="strip-ad-media" src={visibleStripAds[stripAdIndex].creativeUrl} alt={`${visibleStripAds[stripAdIndex].name} advertisement`} />
+              ) : (
+                <span className={`strip-ad-art strip-ad-art-${stripAdIndex % 4}`} aria-hidden="true"><span>{visibleStripAds[stripAdIndex]?.name}</span><b>{["TECH","DRIVE","CONNECT","GOODNESS"][stripAdIndex % 4]}</b></span>
+              )}
+              <span className="strip-ad-copy"><span className="strip-ad-brand">{visibleStripAds[stripAdIndex]?.name}</span><small>{visibleStripAds[stripAdIndex]?.businessName}</small></span>
+            </Link>
             <div className="strip-ad-dots">{visibleStripAds.map((ad,index)=><button key={ad.name+index} type="button" aria-label={"Show advertisement "+(index+1)} aria-current={stripAdIndex===index ? "true" : undefined} onClick={()=>setStripAdIndex(index)} />)}</div>
           </div>
         </div>
