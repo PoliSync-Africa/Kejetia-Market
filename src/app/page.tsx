@@ -315,6 +315,8 @@ export default function HomePage() {
         <div
           className="promo-ad-stage"
           onPointerDown={(event) => {
+            // A fresh gesture clears any leftover suppression if the browser did not emit a click after a swipe.
+            suppressPromoClickUntil.current = 0;
             if (event.pointerType === "touch") {
               promoPointerStart.current = { x: event.clientX, y: event.clientY };
             }
