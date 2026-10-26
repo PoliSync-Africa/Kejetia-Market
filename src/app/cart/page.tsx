@@ -97,16 +97,19 @@ export default function CartPage(){
   }
  }
  async function placeOrder(){
+  if(placing) return;
   setPlacing(true);setMessage("");
   try {
-   // A guest cart lives in localStorage. Make sure database-backed items are
-   // present in the signed-in user's server cart before creating the order.
-   const raw=window.localStorage.getItem("kejetia-market-cart");
-   const parsed:unknown=raw?JSON.parse(raw):{};
-   const localCart:Record<string,unknown>=parsed&&typeof parsed==="object"&&!Array.isArray(parsed)?parsed as Record<string,unknown>:{};
-   const databaseItems=Object.entries(localCart).filter(([productId,quantity])=>/^[a-f\\d]{24}$/i.test(productId)&&Number.isInteger(quantity)&&Number(quantity)>0);
-   for(const [productId,quantity] of databaseItems){
-    const sync=await fetch("/api/cart",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId,quantity})});
+   // Use the cart currently shown to the shopper as the source of quantities.
+   // This avoids losing products when the server cart and guest localStorage differ.
+   const validItems=items.filter(item=>/^[a-f\\d]{24}$/i.test(item.productId)&&Number.isInteger(item.quantity)&&item.quantity>0);
+   if(!validItems.length){
+    setMessage("These preview items cannot be checked out yet. Please choose an available live seller listing.");
+    setPlacing(false);
+    return;
+   }
+   for(const item of validItems){
+    const sync=await fetch("/api/cart",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId:item.productId,quantity:item.quantity})});
     const syncData=await sync.json().catch(()=>({}));
     if(!sync.ok){
      setMessage(syncData.error||"We couldn't sync your cart. Your items are still saved; please try again.");
@@ -114,10 +117,16 @@ export default function CartPage(){
      return;
     }
    }
-   const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shipping})});
+   const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shipping,items:validItems.map(item=>({productId:item.productId,quantity:item.quantity}))})});
    const d=await r.json().catch(()=>({}));
    if(!r.ok){setMessage(d.error||"Unable to create order.");setPlacing(false);return;}
-   window.location.href=`/checkout?orderId=${d.order?._id || ""}`;
+   const createdOrderId=d.order?._id;
+   if(typeof createdOrderId!=="string"||!createdOrderId){
+    setMessage("Your order reference was not returned. Your cart is still saved; please try again.");
+    setPlacing(false);
+    return;
+   }
+   window.location.href=`/checkout?orderId=${encodeURIComponent(createdOrderId)}`;
   } catch {
    setMessage("Unable to prepare your cart for checkout. Your saved items have not been removed; please try again.");
    setPlacing(false);
