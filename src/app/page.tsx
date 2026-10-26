@@ -210,6 +210,15 @@ export default function HomePage() {
     return () => window.clearInterval(timer);
   }, [promoOrder]);
 
+  const rotatingPromoProducts = useMemo(() => {
+    if (!promoProducts.length) return [];
+    const ordered = promoOrder.length
+      ? promoOrder.map((id) => promoProducts.find((product) => product.id === id)).filter((product): product is (typeof promoProducts)[number] => Boolean(product))
+      : promoProducts;
+    const start = promoIndex % ordered.length;
+    return Array.from({ length: Math.min(3, ordered.length) }, (_, offset) => ordered[(start + offset) % ordered.length]);
+  }, [promoProducts, promoOrder, promoIndex]);
+
   const activePromo = promoProducts.find((product) => product.id === promoOrder[promoIndex]) || promoProducts[0];
   const activePromoDiscount = activePromo?.previousPrice && activePromo.previousPrice > activePromo.price
     ? Math.round((1 - activePromo.price / activePromo.previousPrice) * 100)
@@ -302,11 +311,11 @@ export default function HomePage() {
           <Link href="/advertise">Advertise your product <ArrowUpRight size={13} /></Link>
         </div>
         <div className="promo-ad-stage promo-ad-grid">
-          {promoProducts.length ? promoProducts.map((product) => {
+          {rotatingPromoProducts.length ? rotatingPromoProducts.map((product, cardIndex) => {
             const discount = product.previousPrice && product.previousPrice > product.price
               ? Math.round((1 - product.price / product.previousPrice) * 100) : 0;
             return (
-              <article className="promo-product-card" key={product.id}>
+              <article className="promo-product-card" key={product.id} style={{ animationDelay: (cardIndex * 90) + "ms" }}>
                 <button type="button" className="promo-product-open" onClick={() => { setSelectedProduct(product as typeof product & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string}); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} aria-label={`View promoted product: ${product.name}`}>
                   <span className="promo-product-image"><img src={product.image} alt={product.name} loading="lazy" />{discount > 0 && <mark>-{discount}%</mark>}</span>
                   <span className="promo-product-copy"><small>{product.seller}</small><b>{product.name}</b><strong>{ghanaCedis(product.price)}</strong>{product.previousPrice && product.previousPrice > product.price ? <del>{ghanaCedis(product.previousPrice)}</del> : null}</span>
