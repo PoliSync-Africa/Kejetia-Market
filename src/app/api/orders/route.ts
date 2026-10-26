@@ -52,6 +52,7 @@ export async function POST(request: Request) {
       const items = cartItems.map((cartItem: { productId: ObjectId; quantity: number }) => {
         const product = byId.get(cartItem.productId.toString());
         if (!product) throw new Error("PRODUCT_UNAVAILABLE");
+        if (typeof product.currency === "string" && product.currency.trim().toUpperCase() !== "GHS") throw new Error("UNSUPPORTED_CURRENCY");
         if (!Number.isInteger(cartItem.quantity) || cartItem.quantity < 1 || cartItem.quantity > product.stock) throw new Error("INSUFFICIENT_STOCK");
         const promotion = product.promotion;
         const now = Date.now();
@@ -77,7 +78,7 @@ export async function POST(request: Request) {
             } : null;
           })(),
           platformFeeBps: promotionActive ? 500 : DEFAULT_PLATFORM_FEE_BPS,
-          currency: typeof product.currency === "string" && product.currency.trim() ? product.currency.trim().toUpperCase() : "GHS",
+          currency: "GHS",
           quantity: cartItem.quantity
         };
       });
@@ -138,7 +139,8 @@ export async function POST(request: Request) {
       CART_EMPTY: "Your cart is empty.",
       PRODUCT_UNAVAILABLE: "One of the products is no longer available.",
       INSUFFICIENT_STOCK: "One or more products no longer have enough stock.",
-      MIXED_CURRENCIES: "Your cart contains products in different currencies. Please check out items in one currency at a time."
+      MIXED_CURRENCIES: "Kejetia Market accepts Ghanaian cedis (GHS) only.",
+      UNSUPPORTED_CURRENCY: "Kejetia Market accepts Ghanaian cedis (GHS) only. A product in your cart has an unsupported currency; contact the seller to correct its price."
     };
     return NextResponse.json({ error: messages[code] || "Unable to create the order." }, { status: code === "INSUFFICIENT_STOCK" || code === "MIXED_CURRENCIES" ? 409 : 400 });
   } finally {
