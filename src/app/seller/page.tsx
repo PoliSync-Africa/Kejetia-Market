@@ -23,6 +23,8 @@ type SellerProfile = {
   ghanaCardNumber: string;
   phone: string;
   ghanaPostGpsAddress: string;
+  shopLocation: string;
+  townCity: string;
   storeName: string;
   description: string;
   country: string;
@@ -72,6 +74,8 @@ export default function SellerPage() {
     ghanaCardNumber: "",
     phone: "",
     ghanaPostGpsAddress: "",
+    shopLocation: "",
+    townCity: "",
     storeName: "",
     description: "",
     country: "Ghana",
