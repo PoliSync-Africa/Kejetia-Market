@@ -9,12 +9,30 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
   const body = await request.json().catch(() => null);
+  const legalFirstName = typeof body?.legalFirstName === "string" ? body.legalFirstName.trim().slice(0, 100) : "";
+  const legalSurname = typeof body?.legalSurname === "string" ? body.legalSurname.trim().slice(0, 100) : "";
+  const dateOfBirth = typeof body?.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
+  const ghanaCardNumber = typeof body?.ghanaCardNumber === "string" ? body.ghanaCardNumber.trim().toUpperCase() : "";
+  const phone = typeof body?.phone === "string" ? body.phone.trim().slice(0, 40) : "";
+  const ghanaPostGpsAddress = typeof body?.ghanaPostGpsAddress === "string" ? body.ghanaPostGpsAddress.trim().toUpperCase().slice(0, 30) : "";
   const storeName = typeof body?.storeName === "string" ? body.storeName.trim().slice(0, 100) : "";
   const description = typeof body?.description === "string" ? body.description.trim().slice(0, 1000) : "";
   const country = typeof body?.country === "string" ? body.country.trim().slice(0, 80) : "";
   const region = typeof body?.region === "string" ? body.region.trim().slice(0, 80) : "";
+  const businessCertificateNumber = typeof body?.businessCertificateNumber === "string" ? body.businessCertificateNumber.trim().slice(0, 100) : "";
+  const consent = body?.consent === true;
 
-  if (!storeName || !country) return NextResponse.json({ error: "Store name and country are required." }, { status: 400 });
+  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !storeName || !country) {
+    return NextResponse.json({ error: "Complete all required identity, contact and store fields." }, { status: 400 });
+  }
+  if (!/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) {
+    return NextResponse.json({ error: "Enter a valid Ghana Card number in the format GHA-XXXXXXXXX-X." }, { status: 400 });
+  }
+  const birthDate = new Date(dateOfBirth);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || Number.isNaN(birthDate.getTime()) || birthDate >= new Date()) {
+    return NextResponse.json({ error: "Enter a valid date of birth in the past." }, { status: 400 });
+  }
+  if (!consent) return NextResponse.json({ error: "Consent to seller identity verification is required." }, { status: 400 });
   if (["super_admin", "admin", "staff"].includes(user.role)) {
     return NextResponse.json({ error: "This account type does not need seller onboarding." }, { status: 400 });
   }
@@ -23,7 +41,7 @@ export async function POST(request: Request) {
   await db.collection("seller_profiles").updateOne(
     { userId: user._id },
     {
-      $set: { userId: user._id, storeName, description, country, region, status: "pending", updatedAt: new Date() },
+      $set: { userId: user._id, legalFirstName, legalSurname, dateOfBirth, ghanaCardNumber, phone, ghanaPostGpsAddress, businessCertificateNumber, storeName, description, country, region, consentGivenAt: new Date(), status: "pending", updatedAt: new Date() },
       $setOnInsert: { createdAt: new Date() }
     },
     { upsert: true }
