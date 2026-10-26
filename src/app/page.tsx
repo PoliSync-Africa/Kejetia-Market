@@ -226,6 +226,17 @@ export default function HomePage() {
       .filter((product): product is (typeof promoProducts)[number] => Boolean(product));
   }, [promoProducts, promoOrder]);
 
+  useEffect(() => {
+    const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
+    const firstSlide = stage?.querySelector<HTMLElement>('[data-promo-index="0"]');
+    if (stage && firstSlide) {
+      stage.scrollTo({
+        left: firstSlide.offsetLeft - (stage.clientWidth - firstSlide.clientWidth) / 2,
+        behavior: "auto"
+      });
+    }
+  }, [orderedPromoProducts]);
+
   async function addToCart(id: string) {
     const quantity = (cart[id] || 0) + 1;
     // Preview/sample products do not have MongoDB ObjectIds and should remain usable
