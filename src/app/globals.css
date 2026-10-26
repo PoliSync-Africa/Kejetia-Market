@@ -1501,3 +1501,19 @@ button[data-action="add-to-cart"]:hover{
   .header-main>.search-bar input::placeholder{font-size:12px!important}
   .header-main>.search-bar>button[type=submit]{padding-inline:10px!important}
 }
+
+/* Compact, accessible rotating company demo ads in the top announcement strip. */
+.strip-inner{display:grid;grid-template-columns:minmax(220px,1fr) minmax(300px,1.25fr);gap:20px;padding-block:4px}
+.strip-tagline{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600;line-height:1.3}
+.strip-tagline svg{flex-shrink:0}
+.strip-ad-carousel{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0}
+.strip-ad-slide{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:10px;row-gap:2px;min-width:0;text-align:right}
+.strip-ad-label{grid-row:1 / span 2;border:1px solid rgba(255,255,255,.28);border-radius:5px;padding:4px 6px;font-size:8px;font-weight:800;letter-spacing:.08em;color:#ffd3a7;white-space:nowrap}
+.strip-ad-brand{font-size:12px;font-weight:800;letter-spacing:.07em;white-space:nowrap}
+.strip-ad-slide small{font-size:9px;color:#d1d1d1;line-height:1.2;white-space:nowrap}
+.strip-ad-dots{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.strip-ad-dots button{width:5px;height:5px;padding:0;border:0;border-radius:50%;background:#777;cursor:pointer}
+.strip-ad-dots button[aria-current="true"]{width:15px;border-radius:4px;background:#f47721}
+.strip-ad-slide:hover .strip-ad-brand{color:#ffb071}
+@media(max-width:760px){.strip-inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;padding-block:5px}.strip-tagline{font-size:9px;gap:5px}.strip-tagline svg{width:13px;height:13px}.strip-ad-carousel{gap:6px}.strip-ad-slide{column-gap:5px}.strip-ad-label{font-size:7px;padding:3px 4px}.strip-ad-brand{font-size:9px;letter-spacing:.02em}.strip-ad-slide small{font-size:7px;max-width:145px;overflow:hidden;text-overflow:ellipsis}.strip-ad-dots{gap:3px}.strip-ad-dots button{width:4px;height:4px}.strip-ad-dots button[aria-current="true"]{width:10px}}
+@media(max-width:380px){.strip-inner{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:5px}.strip-tagline{font-size:8px}.strip-ad-brand{font-size:8px}.strip-ad-label{font-size:6px}.strip-ad-slide small{font-size:6px}}
