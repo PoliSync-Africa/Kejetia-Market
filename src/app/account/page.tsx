@@ -14,6 +14,7 @@ export default function AccountPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -58,7 +59,7 @@ export default function AccountPage() {
     setMessage((current) => current || data.message || "Welcome to Kejetia Market.");
   }
 
-  async function saveProfilePhoto(event: ChangeEvent<HTMLInputElement>) {
+  async function selectProfilePhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]; event.target.value = "";
     if (!file || !user) return;
     if (!file.type.startsWith("image/")) { setMessage("Choose an image file."); return; }
@@ -74,11 +75,24 @@ export default function AccountPage() {
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL("image/jpeg", 0.82)); };
         img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read this image.")); }; img.src = url;
       });
-      const response = await fetch("/api/account/profile-photo", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profilePhoto: dataUrl }) });
+      setPendingPhoto(dataUrl);
+      setMessage("Photo preview ready. Save to apply it, or cancel to keep your current photo.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not preview this photo."); }
+    finally { setPhotoBusy(false); }
+  }
+  async function saveProfilePhoto() {
+    if (!pendingPhoto || !user) return;
+    setPhotoBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/account/profile-photo", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profilePhoto: pendingPhoto }) });
       const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || "Could not save profile photo.");
-      setUser(data.user); setMessage("Profile photo saved to your account.");
+      setUser(data.user); setPendingPhoto(null); setMessage("Profile photo saved to your account.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save profile photo."); }
     finally { setPhotoBusy(false); }
+  }
+  function cancelProfilePhoto() {
+    setPendingPhoto(null);
+    setMessage("Photo change cancelled. Your saved profile photo is unchanged.");
   }
   async function signOut() {
     await fetch("/api/auth/signout", { method: "POST" });
@@ -103,7 +117,7 @@ export default function AccountPage() {
         <section className="account-card">
           {user ? <>
             <div className="signed-in-badge">Signed in</div>
-            <div className="profile-photo-editor"><div className="profile-photo-preview">{user.profilePhotoUrl ? <img src={user.profilePhotoUrl} alt="Profile photo" /> : <UserRound size={34} />}</div><div className="profile-photo-copy"><h2>Hello, {user.firstName}</h2><p className="muted">Your photo is saved to your account and remains after you sign in again.</p><input ref={photoInput} className="profile-photo-input" type="file" accept="image/*" onChange={saveProfilePhoto} /><button type="button" className="button button-soft" disabled={photoBusy} onClick={() => photoInput.current?.click()}><Camera size={16}/>{photoBusy ? "Saving photo…" : user.profilePhotoUrl ? "Change profile photo" : "Add profile photo"}</button></div></div>
+            <div className="profile-photo-editor"><div className="profile-photo-preview">{(pendingPhoto || user.profilePhotoUrl) ? <img src={pendingPhoto || user.profilePhotoUrl || ""} alt={pendingPhoto ? "Selected profile photo preview" : "Profile photo"} /> : <UserRound size={34} />}</div><div className="profile-photo-copy"><h2>Hello, {user.firstName}</h2><p className="muted">{pendingPhoto ? "Previewing a new photo. Your current photo stays active until you save." : "Your saved photo stays on your account until you choose and save a replacement."}</p><input ref={photoInput} className="profile-photo-input" type="file" accept="image/*" onChange={selectProfilePhoto} /><button type="button" className="button button-soft" disabled={photoBusy} onClick={() => photoInput.current?.click()}><Camera size={16}/>{photoBusy ? "Preparing preview…" : pendingPhoto ? "Choose a different photo" : user.profilePhotoUrl ? "Change profile photo" : "Add profile photo"}</button>{pendingPhoto && <div className="profile-photo-actions"><button type="button" className="button button-primary" disabled={photoBusy} onClick={saveProfilePhoto}>{photoBusy ? "Saving…" : "Save photo"}</button><button type="button" className="button button-soft" disabled={photoBusy} onClick={cancelProfilePhoto}>Cancel</button></div>}</div></div>
             <p className="muted">Role: {user.role}{user.sellerStatus && user.sellerStatus !== "not_seller" ? ` · Seller: ${user.sellerStatus}` : ""}</p>
             <div className="account-actions">
               <Link className="button button-primary" href="/cart">Open my cart</Link>
