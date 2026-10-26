@@ -8,7 +8,7 @@ type Application = { _id: string; businessName: string; country: string; categor
 type Campaign = { _id: string; name: string; placement: string; objective: string; status: string; billingStatus: string; startAt: string; endAt: string; budget?: number | null; reviewNote?: string };
 
 const placementNames: Record<string,string> = {
-  homepage_spotlight: "Homepage Spotlight", sponsored_search: "Sponsored Search",
+  top_strip: "Top announcement bar", homepage_spotlight: "Homepage Spotlight", sponsored_search: "Sponsored Search",
   sponsored_product: "Sponsored Product", category_feature: "Category Feature",
   brand_store: "Brand Store Spotlight", festival_takeover: "Festival Takeover",
   deals_coupon: "Deals & Coupons", wholesale_spotlight: "Wholesale Spotlight"
