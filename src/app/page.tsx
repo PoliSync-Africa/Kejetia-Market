@@ -73,6 +73,8 @@ const ghanaCedis = (value: number) =>
 
 export default function HomePage() {
   const [search, setSearch] = useState("");
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
+  useEffect(() => { fetch("/api/auth/me", { cache: "no-store" }).then(async r => r.ok ? r.json() : null).then(data => setProfilePhotoUrl(data?.user?.profilePhotoUrl || null)).catch(() => {}); }, []);
   const [catalogue, setCatalogue] = useState(previewProducts);
   const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "preview" | "database" | "error">("loading");
   const [activeCategory, setActiveCategory] = useState("All");
@@ -280,7 +282,7 @@ export default function HomePage() {
             </select>
           </div>
           <div className="header-actions">
-            <Link className="header-action" href="/account"><UserRound /><span>{t("account")}</span></Link>
+            <Link className="header-action" href="/account">{profilePhotoUrl ? <img className="header-profile-photo" src={profilePhotoUrl} alt="Your profile" /> : <UserRound />}<span>{t("account")}</span></Link>
             <button className="header-action wishlist-head" onClick={() => { setNotice(wishlist.length ? `You have ${wishlist.length} saved item(s).` : "Your saved items will appear here."); }}><Heart /><span>{t("saved")}</span>{wishlist.length > 0 && <i>{wishlist.length}</i>}</button>
             <Link className="header-action bag-action" href="/cart"><span className="bag-icon"><ShoppingCart />{cartCount > 0 && <i>{cartCount}</i>}</span><span>{t("bag")}</span></Link>
           </div>
