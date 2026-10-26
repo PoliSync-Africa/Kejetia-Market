@@ -313,7 +313,7 @@ export default function HomePage() {
 
       <header className="header">
         <div className="container header-main">
-          <button className="icon-button mobile-only" aria-label="Open navigation" onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X /> : <Menu />}</button>
+          <button className="icon-button mobile-only workspace-menu-toggle" aria-label={mobileMenu ? "Close dashboard and workspace menu" : "Open dashboard and workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X /> : <Menu />}</button>
           <a className="brand brand-logo-link" href="#" aria-label="Kejetia Market home">
             <img className="brand-logo" src="/assets/kejetia-market-logo.svg" alt="Kejetia Market — Online Shopping Mall" width="600" height="150" />
           </a>
@@ -342,6 +342,17 @@ export default function HomePage() {
             <Link href="/advertise" className="sell-nav"><Sparkles size={15} /> {t("advertise")} <ArrowUpRight size={14} /></Link><Link href="/seller" className="sell-nav"><Store size={15} /> {t("startSelling")} <ArrowUpRight size={14} /></Link>
           </nav>
         </div>
+        {mobileMenu && <div className="workspace-menu-panel" role="dialog" aria-label="Dashboard and workspace menu">
+          <div className="workspace-menu-heading"><span className="section-kicker">KEJETIA WORKSPACE</span><button type="button" className="icon-button" aria-label="Close menu" onClick={() => setMobileMenu(false)}><X size={18}/></button></div>
+          <Link href="/account" onClick={() => setMobileMenu(false)}><UserRound size={17}/> Profile & account management</Link>
+          <Link href="/settings" onClick={() => setMobileMenu(false)}><ShieldCheck size={17}/> Settings & security</Link>
+          <Link href="/orders" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Buyer dashboard & orders</Link>
+          <Link href="/seller" onClick={() => setMobileMenu(false)}><Store size={17}/> Seller workspace</Link>
+          <Link href="/privacy" onClick={() => setMobileMenu(false)}><ShieldCheck size={17}/> Privacy policy</Link>
+          <Link href="/terms" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Terms & conditions</Link>
+          <Link href="/legal" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Legal documentation</Link>
+          <Link href="/help" onClick={() => setMobileMenu(false)}><Headphones size={17}/> Help & support</Link>
+        </div>}
       </header>
 
       <section className="promo-ad-panel" aria-label="Kejetia Market promotional advertising" aria-live="polite">
