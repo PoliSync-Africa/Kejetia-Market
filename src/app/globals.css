@@ -1350,3 +1350,31 @@ button[data-action="add-to-cart"]:hover{
 .notification-section-title{padding-top:13px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#81877f}
 .system-dot{background:#287f4c}
 @media(max-width:760px){.saved-panel{position:fixed;top:100px;left:12px;right:12px;width:auto;max-height:calc(100dvh - 124px);padding:14px}.saved-product-main img{width:56px;height:56px;flex-basis:56px}.notification-panel{left:12px;right:12px;width:auto;max-width:none;box-sizing:border-box;max-height:calc(100dvh - 124px);padding:14px}.notification-item{min-width:0}.notification-item>div{min-width:0;overflow-wrap:anywhere}}
+
+
+/* Advertiser campaign planner: robust responsive controls and readable date fields */
+.campaign-planner-card{min-width:0;overflow:hidden}
+.campaign-planner-form{width:100%;min-width:0}
+.campaign-planner-form .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;min-width:0}
+.campaign-planner-form input,
+.campaign-planner-form select,
+.campaign-planner-form textarea,
+.campaign-planner-form .field-label{box-sizing:border-box;min-width:0;max-width:100%;width:100%}
+.campaign-planner-form input,
+.campaign-planner-form select{min-height:48px;padding:12px 14px;border:1px solid #deded4;border-radius:10px;background:#fff;color:#243229;font:inherit;font-size:15px}
+.campaign-planner-form input[type="datetime-local"]{display:block;min-width:0;width:100%;padding:10px;font-size:14px;color-scheme:light}
+.campaign-planner-form .field-label{display:grid;gap:8px;font-size:13px;font-weight:700;line-height:1.4;color:#4d594e}
+.campaign-planner-form input:focus,
+.campaign-planner-form select:focus{outline:2px solid rgba(244,119,24,.28);border-color:#f47718}
+.campaign-planner-form input:disabled,
+.campaign-planner-form select:disabled{background:#f4f2ed;color:#858980;opacity:1;cursor:not-allowed}
+.campaign-planner-form .campaign-submit-button{width:100%;white-space:normal;line-height:1.4;min-height:48px}
+@media(max-width:640px){
+ .campaign-planner-form .form-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .campaign-planner-form input,
+ .campaign-planner-form select{font-size:16px;min-height:48px}
+ .campaign-planner-form input[type="datetime-local"]{font-size:14px;padding:10px 8px}
+ .campaign-planner-card .card-heading{align-items:flex-start;gap:12px}
+ .campaign-planner-card .card-heading>div{min-width:0}
+ .campaign-planner-card .card-heading h2{overflow-wrap:anywhere}
+}
