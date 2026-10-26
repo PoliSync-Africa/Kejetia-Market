@@ -1,0 +1,56 @@
+import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { getDatabase } from "@/lib/mongodb";
+
+export const dynamic = "force-dynamic";
+
+const DEFAULT_PRICING = {
+  currency: "GHS",
+  version: 1,
+  launchDiscountPercent: 20,
+  maxStandardDiscountPercent: 20,
+  productPromotions: {
+    durationPackages: [{ id: "starter", label: "Starter", days: 7, priceGHS: 20 }, { id: "growth", label: "Growth", days: 14, priceGHS: 35 }, { id: "premium", label: "Premium", days: 30, priceGHS: 65 }],
+    addOns: [{ id: "homepage", label: "Homepage Feature", days: 7, priceGHS: 30 }, { id: "category", label: "Category Feature", days: 7, priceGHS: 15 }],
+    bundle: { productCount: 5, days: 7, priceGHS: 75 },
+    performance: { enabled: false, cpmPer1000GHS: 10, cpcGHS: 0.2, minimumBudgetGHS: 50 }
+  },
+  entityAdvertising: {
+    fixedPackages: [{ id: "category_banner", label: "Category Banner", days: 7, priceGHS: 150 }, { id: "homepage_banner", label: "Homepage Banner", days: 7, priceGHS: 300 }, { id: "featured_campaign", label: "Featured Campaign", days: 7, priceGHS: 500 }, { id: "multi_placement", label: "Multi-placement Campaign", days: 7, priceGHS: 1200 }, { id: "monthly_brand", label: "Monthly Brand Campaign", days: 30, priceGHS: 1500 }],
+    performance: { enabled: false, cpmMinGHS: 10, cpmMaxGHS: 30, cpcMinGHS: 0.2, cpcMaxGHS: 0.6, minimumBudgetGHS: 100 },
+    enterpriseQuotesEnabled: true
+  },
+  updatedAt: null
+};
+
+export async function GET() {
+  const db = await getDatabase();
+  const saved = await db.collection("pricing_configs").findOne({ key: "marketplace-default" });
+  return NextResponse.json({ pricing: saved?.pricing ?? DEFAULT_PRICING }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function PUT(request: Request) {
+  const user = await getCurrentUser();
+  if (!user || !["super_admin", "admin"].includes(user.role)) return NextResponse.json({ error: "Super-admin or admin access required." }, { status: 403 });
+  const body = await request.json().catch(() => null);
+  const pricing = body?.pricing;
+  if (!pricing || pricing.currency !== "GHS" || !Array.isArray(pricing.productPromotions?.durationPackages) || !Array.isArray(pricing.entityAdvertising?.fixedPackages)) {
+    return NextResponse.json({ error: "Invalid pricing configuration." }, { status: 400 });
+  }
+  const numbers = [
+    ...pricing.productPromotions.durationPackages.map((item: {priceGHS?: number}) => item.priceGHS),
+    ...pricing.entityAdvertising.fixedPackages.map((item: {priceGHS?: number}) => item.priceGHS)
+  ];
+  if (numbers.some((value: unknown) => typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 10000000)) {
+    return NextResponse.json({ error: "Prices must be valid non-negative GHS amounts." }, { status: 400 });
+  }
+  const db = await getDatabase();
+  const nextPricing = { ...pricing, version: Number(pricing.version || 1) + 1, updatedAt: new Date(), updatedBy: user._id };
+  await db.collection("pricing_configs").updateOne(
+    { key: "marketplace-default" },
+    { $set: { key: "marketplace-default", pricing: nextPricing, updatedAt: new Date(), updatedBy: user._id }, $setOnInsert: { createdAt: new Date() } },
+    { upsert: true }
+  );
+  await db.collection("admin_audit_log").insertOne({ action: "marketplace_pricing_updated", actorId: user._id, createdAt: new Date(), pricingVersion: nextPricing.version });
+  return NextResponse.json({ pricing: nextPricing });
+}
