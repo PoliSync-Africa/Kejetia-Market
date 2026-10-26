@@ -1015,3 +1015,18 @@ button[data-action="add-to-cart"]:hover{
  .promo-ad-copy strong{font-size:18px}
  .promo-ad-copy>b{font-size:11px}
 }
+
+
+/* Keep each promotion fully inside its own slide instead of showing clipped neighbor cards */
+.promo-ad-stage{gap:16px;padding:0 12px;scroll-padding-inline:12px}
+.promo-ad-stage::before,.promo-ad-stage::after{display:none;content:none}
+.promo-ad-slide{flex:0 0 100%;width:100%;max-width:100%;margin:0;scroll-snap-align:start;border:1px solid rgba(255,255,255,.08);border-radius:14px}
+@media(max-width:760px){
+ .promo-ad-stage{gap:12px;padding:0 8px;scroll-padding-inline:8px}
+ .promo-ad-stage::before,.promo-ad-stage::after{display:none;content:none}
+ .promo-ad-slide{flex:0 0 100%;width:100%;max-width:100%;height:220px;min-height:220px;scroll-snap-align:start;border-radius:12px}
+}
+@media(max-width:390px){
+ .promo-ad-stage{min-height:205px}
+ .promo-ad-slide{height:205px;min-height:205px}
+}
