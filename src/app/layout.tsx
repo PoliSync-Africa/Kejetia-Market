@@ -10,6 +10,11 @@ export const metadata: Metadata = {
   },
   description: "Discover products from independent sellers, local stores and trusted brands on Kejetia Market.",
   applicationName: "Kejetia Market",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/icon.svg"],
+    apple: [{ url: "/icon.svg", type: "image/svg+xml" }]
+  },
   manifest: "/manifest.webmanifest",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
   openGraph: {
