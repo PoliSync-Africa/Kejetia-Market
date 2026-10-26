@@ -903,3 +903,71 @@ button[data-action="add-to-cart"]:hover{
 /* Enable horizontal finger swipes on the featured promotion while preserving vertical page scrolling */
 .promo-ad-stage{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .promo-ad-slide{touch-action:pan-y}
+
+/* Each promotion is its own Jumia-style swipeable banner card */
+.promo-ad-stage{
+  display:flex;
+  align-items:stretch;
+  gap:14px;
+  width:100%;
+  min-height:clamp(220px,28vw,360px);
+  padding:0 8px;
+  box-sizing:border-box;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  scroll-snap-type:x mandatory;
+  scroll-padding-inline:8px;
+  scroll-behavior:smooth;
+  touch-action:pan-x pan-y;
+}
+.promo-ad-stage::-webkit-scrollbar{display:none}
+.promo-ad-slide{
+  box-sizing:border-box;
+  flex:0 0 84%;
+  width:84%;
+  min-width:0;
+  height:clamp(220px,28vw,360px);
+  min-height:clamp(220px,28vw,360px);
+  border-radius:18px;
+  overflow:hidden;
+  scroll-snap-align:center;
+  scroll-snap-stop:always;
+  background:linear-gradient(110deg,#11100f,#201714 58%,#2c1b14);
+  box-shadow:0 5px 16px rgba(0,0,0,.12);
+}
+.promo-ad-slide .promo-ad-copy{min-width:0}
+.promo-ad-slide .promo-ad-product-image{height:100%;min-height:0}
+.promo-ad-slide .promo-ad-product-image img{object-fit:contain}
+.promo-ad-slide .promo-ad-product-image:after{pointer-events:none}
+.promo-ad-slide:focus-visible{outline:3px solid #f47721;outline-offset:-4px}
+.promo-ad-dots{height:auto;min-height:34px;padding:10px 12px 12px;background:#f8f7f3}
+.promo-ad-dots button{background:#bdb4ab}
+.promo-ad-dots button.active{background:#f47721}
+@media(max-width:760px){
+  .promo-ad-panel{overflow:hidden}
+  .promo-ad-stage{min-height:clamp(220px,61vw,300px);gap:12px;padding:0 6px;scroll-padding-inline:6px}
+  .promo-ad-slide{flex-basis:88%;width:88%;height:clamp(220px,61vw,300px);min-height:clamp(220px,61vw,300px);border-radius:16px}
+  .promo-ad-copy{padding:16px 8px 16px 16px;gap:7px}
+  .promo-ad-copy small{font-size:8px;white-space:normal}
+  .promo-ad-copy strong{font-size:clamp(25px,7vw,36px)}
+  .promo-ad-copy>b{font-size:clamp(16px,4.4vw,22px)}
+  .promo-ad-copy>span{font-size:10px}
+  .promo-ad-copy em{font-size:17px;flex-wrap:wrap}
+  .promo-ad-copy em del{font-size:10px}
+  .promo-ad-copy i{font-size:10px;padding:8px 10px}
+  .promo-ad-product-image{min-height:0;padding:7px}
+  .promo-ad-product-image img{max-height:100%;object-fit:contain}
+}
+@media(max-width:390px){
+  .promo-ad-copy{padding:12px 5px 12px 11px}
+  .promo-ad-copy strong{font-size:19px}
+  .promo-ad-copy>b{font-size:12px}
+  .promo-ad-copy>span{display:none}
+  .promo-ad-copy i{padding:5px 7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .promo-ad-stage{scroll-behavior:auto}
+  .promo-ad-slide{animation:none}
+}
