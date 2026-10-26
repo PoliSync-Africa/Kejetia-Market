@@ -108,6 +108,7 @@ export default function AccountPage() {
             <div className="account-actions">
               <Link className="button button-primary" href="/cart">Open my cart</Link>
               <Link className="button button-soft" href="/orders">My orders</Link>
+              <Link className="button button-soft" href="/settings">Settings</Link>
               {(user.role === "seller" || user.role === "admin" || user.role === "super_admin") && <Link className="button button-soft" href="/seller">Seller centre</Link>}
               <button className="button button-dark" onClick={signOut}><LogOut size={16} /> Sign out</button>
             </div>
