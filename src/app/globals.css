@@ -1196,3 +1196,20 @@ button[data-action="add-to-cart"]:hover{
 .account-lifecycle-panel label{display:grid;gap:7px;font-size:13px;font-weight:700}
 .account-lifecycle-panel input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #ded8d2;border-radius:8px;background:#fff;color:#222}
 @media(max-width:560px){.account-lifecycle-actions{flex-direction:column}.account-lifecycle-actions .button{width:100%}}
+
+
+/* Keep the primary three-line workspace menu directly below the logo on every viewport */
+.workspace-menu-row{position:relative;z-index:52;width:calc(100% - 48px);max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:flex-start;padding:0 0 10px}
+.workspace-menu-toggle{margin:0!important;width:48px;height:42px;display:grid;place-items:center;flex:0 0 auto;border:1px solid #e4ded1;border-radius:13px;background:linear-gradient(180deg,#fff 0%,#fbf8f2 100%);color:#285944;box-shadow:0 2px 8px rgba(35,48,37,.06);cursor:pointer;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+.workspace-menu-toggle:hover{background:#f0f5e8;border-color:#c8d9b4;box-shadow:0 4px 12px rgba(35,48,37,.1)}
+.workspace-menu-toggle:active{transform:scale(.97)}
+.workspace-menu-toggle:focus-visible{outline:3px solid rgba(245,130,32,.4);outline-offset:2px}
+.category-nav .nav-catalog{display:none!important}
+.workspace-menu-panel{z-index:90}
+@media(max-width:760px){
+ .workspace-menu-row{width:calc(100% - 32px);padding-bottom:8px}
+ .workspace-menu-toggle{width:43px;height:38px;border-radius:11px}
+ .workspace-menu-panel{top:calc(100% + 6px);left:16px;right:16px;width:auto;max-height:calc(100dvh - 150px)}
+ .nav-wrap{display:none}
+ .nav-wrap.nav-open{display:block}
+}
