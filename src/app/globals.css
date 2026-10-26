@@ -923,6 +923,9 @@ button[data-action="add-to-cart"]:hover{
   touch-action:pan-x pan-y;
 }
 .promo-ad-stage::-webkit-scrollbar{display:none}
+.promo-ad-stage::before,
+.promo-ad-stage::after{content:"";flex:0 0 calc(8% - 7px)}
+
 .promo-ad-slide{
   box-sizing:border-box;
   flex:0 0 84%;
@@ -948,6 +951,7 @@ button[data-action="add-to-cart"]:hover{
 @media(max-width:760px){
   .promo-ad-panel{overflow:hidden}
   .promo-ad-stage{min-height:clamp(220px,61vw,300px);gap:12px;padding:0 6px;scroll-padding-inline:6px}
+  .promo-ad-stage::before,.promo-ad-stage::after{flex-basis:calc(6% - 6px)}
   .promo-ad-slide{flex-basis:88%;width:88%;height:clamp(220px,61vw,300px);min-height:clamp(220px,61vw,300px);border-radius:16px}
   .promo-ad-copy{padding:16px 8px 16px 16px;gap:7px}
   .promo-ad-copy small{font-size:8px;white-space:normal}
