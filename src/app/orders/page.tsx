@@ -15,6 +15,7 @@ type Order = {
   status: string;
   createdAt: string;
   items: Array<{ name: string; quantity: number }>;
+  deliveryTracking?: { status?: string; senderName?: string; senderPhone?: string; vehicle?: string; deliveryTime?: string; note?: string; updatedAt?: string };
 };
 
 export default function OrdersPage() {
@@ -54,7 +55,7 @@ export default function OrdersPage() {
           <strong>{money(order.total, order.currency)}</strong>
           <small>Total paid / payable</small>
         </div>
-        {["pending_payment","processing"].includes(order.status) && <button className="button button-danger" onClick={() => cancel(order._id)}><XCircle size={15}/> Cancel</button>}
+        {order.deliveryTracking && <div className="detail-form-note"><b>Delivery tracking · {String(order.deliveryTracking.status || order.status).replaceAll("_"," ")}</b><small>Sender: {order.deliveryTracking.senderName || "Not assigned"} · Phone: {order.deliveryTracking.senderPhone || "Not provided"} · Vehicle: {order.deliveryTracking.vehicle || "Not provided"} · Expected / updated time: {order.deliveryTracking.deliveryTime || "Pending"}{order.deliveryTracking.note ? ` · ${order.deliveryTracking.note}` : ""}</small></div>}\n        {["pending_payment","processing"].includes(order.status) && <button className="button button-danger" onClick={() => cancel(order._id)}><XCircle size={15}/> Cancel</button>}
       </article>)}</div>}
     {message && <div className="form-message">{message}</div>}
   </div></main>;
