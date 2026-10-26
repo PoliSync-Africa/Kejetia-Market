@@ -16,14 +16,32 @@ export async function GET() {
   const ids = rawItems.map((item: { productId?: ObjectId }) => item.productId).filter((id): id is ObjectId => id instanceof ObjectId);
   const products = await db.collection("products").find({ _id: { $in: ids }, status: "active" }).toArray();
   const byId = new Map(products.map((product) => [product._id.toString(), product]));
+  const now = Date.now();
 
   const items = rawItems.map((item: { productId: ObjectId; quantity: number }) => {
     const product = byId.get(item.productId.toString());
     if (!product) return null;
+
     const quantity = item.quantity;
-    return { productId: product._id.toString(), name: product.name, image: product.image || product.images?.[0] || "",
-      sellerName: product.sellerName, price: product.price, currency: product.currency, quantity,
-      lineTotal: Math.round(product.price * quantity * 100) / 100, availableStock: product.stock };
+    const promotion = product.promotion;
+    const promotionActive = promotion?.status === "active" &&
+      (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
+      (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now) &&
+      Number(promotion.discountPrice) > 0 &&
+      Number(promotion.discountPrice) < Number(product.price);
+    const price = promotionActive ? Number(promotion.discountPrice) : Number(product.price);
+
+    return {
+      productId: product._id.toString(),
+      name: product.name,
+      image: product.image || product.images?.[0] || "",
+      sellerName: product.sellerName,
+      price,
+      currency: product.currency,
+      quantity,
+      lineTotal: Math.round(price * quantity * 100) / 100,
+      availableStock: product.stock
+    };
   }).filter(Boolean);
 
   const total = items.reduce((sum, item) => sum + (item?.lineTotal || 0), 0);
