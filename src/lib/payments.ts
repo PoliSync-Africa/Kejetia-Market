@@ -101,12 +101,21 @@ export async function markOrderPaid(
     } }
   );
 
-  if (result.modifiedCount === 1) {
-    await db.collection("financial_ledger").insertOne({
+  // Keep one sale ledger row per order. Upsert on every verified payment call so a
+  // retry can repair a ledger write that failed after the order was marked paid.
+  const ledger = db.collection("financial_ledger");
+  await ledger.createIndex({ orderId: 1, type: 1 }, { unique: true, name: "uniq_order_type_ledger" });
+  await ledger.updateOne(
+    { orderId, type: "sale" },
+    { $setOnInsert: {
       orderId, type: "sale", provider, reference, gross: total, merchandiseSubtotal: subtotal,
       deliveryFee, platformFee: splitFee, platformFeeBps, platformFeeRate: platformFeeBps / 100,
       sellerNet, sellerSplits, currency: order.currency, createdAt: new Date()
-    });
+    } },
+    { upsert: true }
+  );
+
+  if (result.modifiedCount === 1) {
     // Remove only items included in this paid order, preserving any items added afterward.
     const productIds = (Array.isArray(order.items) ? order.items : []).map((item) => item.productId).filter(Boolean);
     if (productIds.length && order.buyerId) {
