@@ -418,6 +418,18 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="category-rail" aria-label="Quick shop by category">
+        <div className="category-rail-inner">
+          <span className="category-rail-title">Shop by category</span>
+          <button type="button" className="category-rail-arrow" aria-label="Scroll categories backward" onClick={() => document.getElementById("category-rail-track")?.scrollBy({left:-240,behavior:"smooth"})}>‹</button>
+          <div id="category-rail-track" className="category-rail-track">
+            <button className={activeCategory === "All" ? "category-rail-card active" : "category-rail-card"} onClick={() => {setActiveCategory("All");document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}>All products</button>
+            {categories.map((category) => { const Icon = iconMap[category.icon] || ShoppingBag; return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {setActiveCategory(activeCategory === category.name ? "All" : category.name);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><Icon size={17}/><span>{categoryName(category.name)}</span></button>; })}
+          </div>
+          <button type="button" className="category-rail-arrow" aria-label="Scroll categories forward" onClick={() => document.getElementById("category-rail-track")?.scrollBy({left:240,behavior:"smooth"})}>›</button>
+        </div>
+      </section>
+
       <section className="hero container">
         <div className="hero-copy">
           <div className="eyebrow"><span className="eyebrow-dot" /> YOUR MARKETPLACE, REIMAGINED</div>
