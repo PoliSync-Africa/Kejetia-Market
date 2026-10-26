@@ -59,7 +59,7 @@ export async function POST(request: Request) {
   const now = new Date();
   const result = await db.collection("products").insertOne({
     name, slug, description, category, price: Math.round(price * 100) / 100, currency: "GHS",
-    images, image: images[0] || "", sizes, colors, brand, sku, condition, warranty, shippingInfo, stock, lowStockThreshold: 5, status: "active", sellerId: user._id.toString(),
+    images, image: images[0] || "", sizes, colors, brand, sku, condition, warranty, shippingInfo, stock, lowStockThreshold: 20, status: "active", sellerId: user._id.toString(),
     sellerName: [user.firstName, user.surname].filter(Boolean).join(" "), featured: false,
     rating: 0, reviews: 0, createdAt: now, updatedAt: now
   });
