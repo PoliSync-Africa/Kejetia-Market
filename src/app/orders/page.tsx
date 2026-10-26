@@ -15,7 +15,11 @@ type Order = {
   status: string;
   createdAt: string;
   items: Array<{ name: string; quantity: number }>;
-  payment?: { status?: string; provider?: string | null; reference?: string | null };\n  shipping?: { fullName?: string; phone?: string; addressLine1?: string; city?: string; region?: string; country?: string };\n  deliveryHistory?: Array<{ status?: string; senderName?: string; senderPhone?: string; vehicle?: string; deliveryTime?: string; from?: string; to?: string; note?: string; createdAt?: string | Date }>;\n  reviews?: { seller?: boolean; platform?: boolean };
+  reviews?: { seller?: boolean; platform?: boolean };
+  payment?: { status?: string; provider?: string | null; reference?: string | null };
+  shipping?: { fullName?: string; phone?: string; addressLine1?: string; city?: string; region?: string; country?: string };
+  deliveryHistory?: Array<{ status?: string; senderName?: string; senderPhone?: string; vehicle?: string; deliveryTime?: string; from?: string; to?: string; note?: string; createdAt?: string | Date }>;
+  reviews?: { seller?: boolean; platform?: boolean };
   deliveryTracking?: { status?: string; senderName?: string; senderPhone?: string; vehicle?: string; deliveryTime?: string; from?: string; to?: string; note?: string; updatedAt?: string };
 };
 
@@ -75,7 +79,8 @@ export default function OrdersPage() {
         {order.deliveryTracking?.note && <small>Update: {order.deliveryTracking.note}</small>}
         {order.deliveryTracking?.status === "delivered" && <div className="detail-form-note"><b>Rate your experience</b><p>Step 1 of 2 · Rate the seller</p><div className="rating-actions">{[1,2,3,4,5].map(n=><button type="button" key={`seller-${n}`} className="button button-soft" aria-pressed={ratings[order._id]?.seller===n} onClick={()=>setRatings(old=>({...old,[order._id]:{...old[order._id],seller:n}}))}>{n}★</button>)}</div><button className="button button-primary" onClick={()=>submitRating(order._id,"seller")}>Submit seller rating</button><p>Step 2 of 2 · Rate Kejetia Market</p><div className="rating-actions">{[1,2,3,4,5].map(n=><button type="button" key={`platform-${n}`} className="button button-soft" aria-pressed={ratings[order._id]?.platform===n} disabled={!order.reviews?.seller} onClick={()=>setRatings(old=>({...old,[order._id]:{...old[order._id],platform:n}}))}>{n}★</button>)}</div><button className="button button-primary" disabled={!order.reviews?.seller} onClick={()=>submitRating(order._id,"platform")}>Submit platform rating</button></div>}
         {Boolean(order.deliveryHistory?.length) && <ol className="delivery-history">{order.deliveryHistory?.slice().reverse().map((event,index)=><li key={`${order._id}-delivery-${index}`}><b>{String(event.status || "update").replaceAll("_"," ")}</b><small>{event.createdAt ? new Date(event.createdAt).toLocaleString() : "Time not recorded"}{event.note ? ` · ${event.note}` : ""}</small></li>)}</ol>}
-        </div>\n        {["pending_payment","processing"].includes(order.status) && <button className="button button-danger" onClick={() => cancel(order._id)}><XCircle size={15}/> Cancel</button>}
+        </div>
+        {["pending_payment","processing"].includes(order.status) && <button className="button button-danger" onClick={() => cancel(order._id)}><XCircle size={15}/> Cancel</button>}
       </article>)}</div>}
     {message && <div className="form-message">{message}</div>}
   </div></main>;
