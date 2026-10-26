@@ -1544,3 +1544,13 @@ button[data-action="add-to-cart"]:hover{
  .strip-ad-label{display:none}
  .strip-ad-copy small{display:none}
 }
+
+/* Video-first promotional panel: motion creative occupies up to 70% of the hero panel. */
+.promo-ad-slide{grid-template-columns:minmax(0,3fr) minmax(0,7fr)}
+.promo-ad-product-image{min-height:clamp(190px,24vw,320px)}
+.promo-ad-product-image img,.promo-ad-product-image video{animation:kejetiaMotionCreative 8s ease-in-out infinite alternate;transform-origin:center}
+.promo-ad-product-image:after{background:linear-gradient(90deg,rgba(15,12,10,.18),transparent 22%),linear-gradient(0deg,rgba(0,0,0,.25),transparent 42%)}
+@keyframes kejetiaMotionCreative{0%{transform:scale(1) translateX(0)}100%{transform:scale(1.055) translateX(-.6%)}}
+@media(max-width:760px){.promo-ad-slide{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.promo-ad-product-image{min-height:180px}.promo-ad-copy{padding:12px 8px 12px 12px}.promo-ad-copy strong{font-size:clamp(17px,5vw,24px)}}
+@media(prefers-reduced-motion:reduce){.promo-ad-product-image img,.promo-ad-product-image video{animation:none}}
+
