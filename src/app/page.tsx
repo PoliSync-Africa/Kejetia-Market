@@ -95,8 +95,6 @@ export default function HomePage() {
   const [language, setLanguage] = useState<Language>("en");
   const [promoIndex, setPromoIndex] = useState(0);
   const [promoOrder, setPromoOrder] = useState<string[]>([]);
-  const promoPointerStart = useRef<{ x: number; y: number } | null>(null);
-  const suppressPromoClickUntil = useRef(0);
   const t = (key: string) => translations[language][key] || translations.en[key] || key;
   const categoryName = (name: string) => categoryTranslations[language][name] || name;
 
@@ -212,19 +210,12 @@ export default function HomePage() {
     return () => window.clearInterval(timer);
   }, [promoOrder]);
 
-  const rotatingPromoProducts = useMemo(() => {
-    if (!promoProducts.length) return [];
-    const ordered = promoOrder.length
-      ? promoOrder.map((id) => promoProducts.find((product) => product.id === id)).filter((product): product is (typeof promoProducts)[number] => Boolean(product))
-      : promoProducts;
-    const start = promoIndex % ordered.length;
-    return Array.from({ length: Math.min(3, ordered.length) }, (_, offset) => ordered[(start + offset) % ordered.length]);
-  }, [promoProducts, promoOrder, promoIndex]);
-
-  const activePromo = promoProducts.find((product) => product.id === promoOrder[promoIndex]) || promoProducts[0];
-  const activePromoDiscount = activePromo?.previousPrice && activePromo.previousPrice > activePromo.price
-    ? Math.round((1 - activePromo.price / activePromo.previousPrice) * 100)
-    : 0;
+  const orderedPromoProducts = useMemo(() => {
+    const ids = promoOrder.length ? promoOrder : promoProducts.map((product) => product.id);
+    return ids
+      .map((id) => promoProducts.find((product) => product.id === id))
+      .filter((product): product is (typeof promoProducts)[number] => Boolean(product));
+  }, [promoProducts, promoOrder]);
 
   async function addToCart(id: string) {
     const quantity = (cart[id] || 0) + 1;
@@ -314,48 +305,55 @@ export default function HomePage() {
         </div>
         <div
           className="promo-ad-stage"
-          onPointerDown={(event) => {
-            // A fresh gesture clears any leftover suppression if the browser did not emit a click after a swipe.
-            suppressPromoClickUntil.current = 0;
-            if (event.pointerType === "touch") {
-              promoPointerStart.current = { x: event.clientX, y: event.clientY };
-            }
+          aria-label="Featured product promotions. Swipe horizontally to browse."
+          onScroll={(event) => {
+            const stage = event.currentTarget;
+            const step = Math.max(1, stage.clientWidth - 30);
+            const nextIndex = Math.max(0, Math.min(orderedPromoProducts.length - 1, Math.round(stage.scrollLeft / step)));
+            setPromoIndex((current) => current === nextIndex ? current : nextIndex);
           }}
-          onPointerUp={(event) => {
-            const start = promoPointerStart.current;
-            promoPointerStart.current = null;
-            if (!start || event.pointerType !== "touch") return;
-            const deltaX = event.clientX - start.x;
-            const deltaY = event.clientY - start.y;
-            const slideCount = promoOrder.length || promoProducts.length;
-            if (slideCount < 2 || Math.abs(deltaX) < 48 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
-            suppressPromoClickUntil.current = Date.now() + 700;
-            window.setTimeout(() => {
-              if (Date.now() >= suppressPromoClickUntil.current) suppressPromoClickUntil.current = 0;
-            }, 720);
-            setPromoIndex((current) => (current + (deltaX < 0 ? 1 : -1) + slideCount) % slideCount);
-          }}
-          onPointerCancel={() => { promoPointerStart.current = null; }}
         >
-          {activePromo ? (
-            <button type="button" className="promo-ad-slide" key={activePromo.id} onClick={(event) => { if (suppressPromoClickUntil.current > Date.now()) { event.preventDefault(); event.stopPropagation(); suppressPromoClickUntil.current = 0; return; } setSelectedProduct(activePromo as typeof activePromo & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string}); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} aria-label={`View promoted product: ${activePromo.name}`}>
-              <span className="promo-ad-copy">
-                <small>FEATURED ON KEJETIA MARKET</small>
-                <strong>{activePromoDiscount ? `Save ${activePromoDiscount}%` : "Featured find"}</strong>
-                <b>{activePromo.name}</b>
-                <span>Limited-time marketplace offer</span>
-                <em>{ghanaCedis(activePromo.price)} {activePromo.previousPrice && activePromo.previousPrice > activePromo.price ? <del>{ghanaCedis(activePromo.previousPrice)}</del> : null}</em>
-                <i>Shop now <ArrowRight size={15}/></i>
-              </span>
-              <span className="promo-ad-product-image">
-                <img src={activePromo.image} alt={activePromo.name} />
-              </span>
-            </button>
-          ) : <div className="promo-grid-empty">Discover promoted products from Kejetia sellers as they become available.</div>}
+          {orderedPromoProducts.length ? orderedPromoProducts.map((product, index) => {
+            const discount = product.previousPrice && product.previousPrice > product.price
+              ? Math.round((1 - product.price / product.previousPrice) * 100)
+              : 0;
+            return (
+              <button
+                type="button"
+                className={`promo-ad-slide${index === promoIndex ? " is-active" : ""}`}
+                key={product.id}
+                data-promo-index={index}
+                onClick={() => {
+                  setSelectedProduct(product as typeof product & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string});
+                  setActivePhoto(0);
+                  setSelectedSize("");
+                  setSelectedColor("");
+                }}
+                aria-label={`View promoted product: ${product.name}`}
+              >
+                <span className="promo-ad-copy">
+                  <small>FEATURED ON KEJETIA MARKET</small>
+                  <strong>{discount ? `Save ${discount}%` : "Featured find"}</strong>
+                  <b>{product.name}</b>
+                  <span>Limited-time marketplace offer</span>
+                  <em>{ghanaCedis(product.price)} {product.previousPrice && product.previousPrice > product.price ? <del>{ghanaCedis(product.previousPrice)}</del> : null}</em>
+                  <i>Shop now <ArrowRight size={15}/></i>
+                </span>
+                <span className="promo-ad-product-image">
+                  <img src={product.image} alt={product.name} />
+                </span>
+              </button>
+            );
+          }) : <div className="promo-grid-empty">Discover promoted products from Kejetia sellers as they become available.</div>}
         </div>
         <div className="promo-ad-dots" aria-label="Promotion slides">
-          {(promoOrder.length ? promoOrder : ["fallback"]).map((id, index) => (
-            <button type="button" key={`${id}-dot-${index}`} className={index === promoIndex ? "active" : ""} aria-label={`Show promotion ${index + 1}`} aria-current={index === promoIndex ? "true" : undefined} onClick={() => setPromoIndex(index)} />
+          {orderedPromoProducts.map((product, index) => (
+            <button type="button" key={`${product.id}-dot`} className={index === promoIndex ? "active" : ""} aria-label={`Show promotion ${index + 1}: ${product.name}`} aria-current={index === promoIndex ? "true" : undefined} onClick={() => {
+              const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
+              const slide = stage?.querySelector<HTMLElement>(`[data-promo-index="${index}"]`);
+              if (stage && slide) stage.scrollTo({ left: slide.offsetLeft - stage.offsetLeft, behavior: "smooth" });
+              setPromoIndex(index);
+            }} />
           ))}
         </div>
       </section>
