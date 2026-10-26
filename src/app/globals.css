@@ -1253,3 +1253,17 @@ button[data-action="add-to-cart"]:hover{
 .notification-item a{font-size:13px;font-weight:700;color:#c6530c;text-decoration:none}
 .notification-panel-footer{padding-top:12px;color:#81877f;font-size:12px}
 @media(max-width:760px){.notification-panel{position:fixed;top:100px;right:12px;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 130px);overflow:auto}.account-header-action>span{max-width:95px}}
+
+/* Keep the workspace menu at the far left, on its own row directly below the logo/header row */
+@media(min-width:761px){
+  .header-main{position:relative;flex-wrap:wrap}
+  .header-main>.workspace-menu-row{order:6!important;flex:0 0 100%!important;width:100%!important;max-width:none!important;margin:0!important;padding:0 0 10px!important;justify-content:flex-start!important;display:flex!important}
+  .header-main>.workspace-menu-row .workspace-menu-toggle{width:48px;height:42px}
+  .header-main>.search-bar{order:7}
+}
+@media(max-width:760px){
+  .header-main>.workspace-menu-row{order:6!important;flex:0 0 100%!important;width:100%!important;justify-content:flex-start!important;margin:0!important;padding:0 0 8px!important}
+  .header-main>.workspace-menu-row .workspace-menu-toggle{width:43px;height:38px}
+  .header-main>.search-bar{order:7!important}
+  .workspace-menu-panel{left:16px!important;right:16px!important}
+}
