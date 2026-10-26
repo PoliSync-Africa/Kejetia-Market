@@ -1076,3 +1076,20 @@ button[data-action="add-to-cart"]:hover{
 .footer-legacy-wordmark strong{font-size:clamp(22px,3vw,34px);line-height:1.08;letter-spacing:-1px;color:#fff;font-weight:750;white-space:nowrap}
 .footer-legacy-wordmark small{font-size:clamp(12px,1.5vw,17px);letter-spacing:.3px;color:#e3e0d8;white-space:nowrap}
 @media(max-width:480px){.footer-legacy-brand{gap:10px}.footer-legacy-symbol{width:58px;height:58px;flex-basis:58px;border-radius:18px}.footer-legacy-symbol svg{width:32px;height:32px}.footer-legacy-wordmark strong{font-size:23px}.footer-legacy-wordmark small{font-size:11px}}
+
+/* Compact paid commercial carousel, inspired by small sponsored brand cards */
+.commercial-demo{padding-top:14px;padding-bottom:12px}
+.commercial-demo-heading{align-items:center;margin-bottom:9px}
+.commercial-demo-heading>div>span{font-size:8px;letter-spacing:1.5px}
+.commercial-demo-heading h2{font-size:17px;letter-spacing:-.35px;margin:3px 0}
+.commercial-demo-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 1px 7px}
+.commercial-demo-track::-webkit-scrollbar{display:none}
+.commercial-ad{flex:0 0 235px;min-height:142px;padding:12px 13px;border-radius:13px;scroll-snap-align:start;cursor:default;box-shadow:0 3px 12px rgba(26,35,25,.09)}
+.commercial-ad:after{width:120px;height:120px;border-width:15px;right:-46px;bottom:-66px}
+.commercial-ad-brand{font-size:16px}
+.commercial-ad-label{font-size:6px;padding:4px 6px}
+.commercial-ad-copy small{font-size:6px;letter-spacing:1px}
+.commercial-ad-copy h3{font-size:15px;line-height:1.12;margin:5px 0}
+.commercial-ad-cta{margin-top:7px;padding:5px 8px;font-size:7px}
+@media(min-width:761px){.commercial-demo-track{display:flex}.commercial-ad{flex-basis:250px;min-height:145px}}
+@media(max-width:760px){.commercial-demo{padding-top:10px;padding-bottom:8px}.commercial-demo-heading h2{font-size:16px}.commercial-demo-heading>a{font-size:9px}.commercial-ad{flex:0 0 205px;min-height:132px;padding:11px 12px}.commercial-ad-copy h3{font-size:14px}.commercial-ad-copy p{display:none}}
