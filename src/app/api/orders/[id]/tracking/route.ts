@@ -4,12 +4,27 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 
 type OrderItem = { sellerId?: string };
+type DeliveryEvent = {
+  status: string;
+  senderName: string;
+  senderPhone: string;
+  vehicle: string;
+  deliveryTime: string;
+  from: string;
+  to: string;
+  note: string;
+  updatedAt: Date;
+  updatedBy: string;
+  event: string;
+  createdAt: Date;
+};
 type OrderRecord = {
   _id: ObjectId;
   items?: OrderItem[];
   status?: string;
   payment?: { status?: string; reference?: string | null };
   deliveryTracking?: { status?: string; from?: string; to?: string };
+  deliveryHistory?: DeliveryEvent[];
 };
 
 export const dynamic = "force-dynamic";
@@ -44,7 +59,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const db = await getDatabase();
   const orderId = new ObjectId(id);
-  const order = await db.collection("orders").findOne({ _id: orderId }) as OrderRecord | null;
+  const orders = db.collection<OrderRecord>("orders");
+  const order = await orders.findOne({ _id: orderId });
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
 
   const sellerId = user._id.toString();
@@ -75,7 +91,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   };
   const event = { ...trackingUpdate, event: status, createdAt: now };
   const orderStatus = status === "delivered" ? "delivered" : status === "handed_to_driver" ? "shipped" : "processing";
-  await db.collection("orders").updateOne(
+  await orders.updateOne(
     { _id: orderId },
     { $set: { deliveryTracking: trackingUpdate, updatedAt: now, status: orderStatus }, $push: { deliveryHistory: event } }
   );
