@@ -77,11 +77,30 @@ export default function CartPage(){
  }
  async function placeOrder(){
   setPlacing(true);setMessage("");
-  const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shipping})});
-  const d=await r.json().catch(()=>({}));
-  setPlacing(false);
-  if(!r.ok){setMessage(d.error||"Unable to create order.");return;}
-  window.location.href=`/checkout?orderId=${d.order?._id || ""}`;
+  try {
+   // A guest cart lives in localStorage. Make sure database-backed items are
+   // present in the signed-in user's server cart before creating the order.
+   const raw=window.localStorage.getItem("kejetia-market-cart");
+   const parsed:unknown=raw?JSON.parse(raw):{};
+   const localCart:Record<string,unknown>=parsed&&typeof parsed==="object"&&!Array.isArray(parsed)?parsed as Record<string,unknown>:{};
+   const databaseItems=Object.entries(localCart).filter(([productId,quantity])=>/^[a-f\\d]{24}$/i.test(productId)&&Number.isInteger(quantity)&&Number(quantity)>0);
+   for(const [productId,quantity] of databaseItems){
+    const sync=await fetch("/api/cart",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId,quantity})});
+    const syncData=await sync.json().catch(()=>({}));
+    if(!sync.ok){
+     setMessage(syncData.error||"We couldn't sync your cart. Your items are still saved; please try again.");
+     setPlacing(false);
+     return;
+    }
+   }
+   const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shipping})});
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok){setMessage(d.error||"Unable to create order.");setPlacing(false);return;}
+   window.location.href=`/checkout?orderId=${d.order?._id || ""}`;
+  } catch {
+   setMessage("Unable to prepare your cart for checkout. Your saved items have not been removed; please try again.");
+   setPlacing(false);
+  }
  }
  const money=new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(total);
 
