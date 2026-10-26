@@ -95,12 +95,18 @@ export default function HomePage() {
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewsByProduct, setReviewsByProduct] = useState<Record<string, Array<{rating:number;text:string;date:string}>>>({});
   const [mobileMenu, setMobileMenu] = useState(false);
-  const demoStripAds = useMemo(() => [
-    { name: "TECNO MOBILE", businessName: "Demo creative · not an official campaign", creativeUrl: "", destinationUrl: "/advertise" },
-    { name: "TOYOTA", businessName: "Demo creative · not an official campaign", creativeUrl: "", destinationUrl: "/advertise" },
-    { name: "VODAFONE", businessName: "Demo creative · not an official campaign", creativeUrl: "", destinationUrl: "/advertise" },
-    { name: "NESTLÉ GHANA", businessName: "Demo creative · not an official campaign", creativeUrl: "", destinationUrl: "/advertise" },
-  ], []);
+  const demoStripAds = useMemo(() => {
+    // Public sample footage is used only to demonstrate the video-ad format.
+    // These are mock-ups, not official ads or endorsements from the named brands.
+    const demoVideo = "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4";
+    const demoLabel = "Human-focused sample video · unofficial demo only";
+    return [
+      { name: "TECNO MOBILE", businessName: demoLabel, creativeUrl: demoVideo, destinationUrl: "/advertise" },
+      { name: "TOYOTA", businessName: demoLabel, creativeUrl: demoVideo, destinationUrl: "/advertise" },
+      { name: "VODAFONE", businessName: demoLabel, creativeUrl: demoVideo, destinationUrl: "/advertise" },
+      { name: "NESTLÉ GHANA", businessName: demoLabel, creativeUrl: demoVideo, destinationUrl: "/advertise" },
+    ];
+  }, []);
   const [stripAds, setStripAds] = useState<Array<{name:string;businessName:string;creativeUrl:string;destinationUrl:string}>>([]);
   const [stripAdIndex, setStripAdIndex] = useState(0);
   const visibleStripAds = stripAds.length ? stripAds : demoStripAds;
