@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+<title id="title">Kejetia Market</title><desc id="desc">Orange shopping bag icon and Kejetia Market wordmark, Online Shopping Mall.</desc>
+<defs><linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9d16"/><stop offset=".55" stop-color="#f47716"/><stop offset="1" stop-color="#e94c0b"/></linearGradient><linearGradient id="shine" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#b9470a" flood-opacity=".2"/></filter></defs>
+<g transform="translate(24 20)" filter="url(#shadow)">
+<rect x="8" y="8" width="264" height="264" rx="58" fill="url(#orange)"/>
+<rect x="14" y="14" width="252" height="252" rx="53" fill="none" stroke="#fff" stroke-opacity=".48" stroke-width="3"/>
+<path d="M39 30Q82 12 121 25Q145 36 119 57L49 96Q20 82 39 30Z" fill="url(#shine)"/>
+<g fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+<path d="M83 109V91Q83 63 140 63Q197 63 197 91V109"/>
+<path d="M61 105H219L210 216Q209 230 194 230H86Q71 230 70 216Z"/>
+<path d="M116 147Q140 180 164 147"/>
+</g>
+</g>
+<text x="330" y="139" font-family="Arial,Helvetica,sans-serif" font-size="100" font-weight="800" letter-spacing="-3"><tspan fill="#f47716">Kejetia</tspan><tspan dx="15" fill="#17191b">Market</tspan></text>
+<text x="334" y="204" font-family="Arial,Helvetica,sans-serif" font-size="36" letter-spacing="4" fill="#62666a">Online Shopping Mall</text>
+</svg>
