@@ -1277,3 +1277,26 @@ button[data-action="add-to-cart"]:hover{
   .header-main>.language-picker{order:4}
   .header-main>.header-actions{order:5}
 }
+
+
+/* Mobile header mirrors the desktop hierarchy: brand, account shortcuts, workspace, then search */
+@media(max-width:760px){
+  .header-main{display:flex!important;flex-wrap:wrap!important;align-items:center!important;column-gap:10px!important;row-gap:12px!important;padding-top:14px!important;padding-bottom:14px!important}
+  .header-main>.brand{order:1!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important}
+  .header-main>.header-actions{order:2!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:center!important;justify-content:stretch!important;gap:4px!important;margin:0!important}
+  .header-main>.header-actions>.header-action,
+  .header-main>.header-actions>.notification-wrap{min-width:0!important;width:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;text-align:center!important;padding:5px 2px!important;font-size:11px!important}
+  .header-main>.header-actions .header-action svg{width:23px!important;height:23px!important}
+  .header-main>.header-actions .account-header-action .header-profile-photo{width:39px!important;height:39px!important;object-fit:cover!important;border-radius:50%!important}
+  .header-main>.header-actions .account-header-action>span{display:block!important;max-width:100%!important;font-size:11px!important;line-height:1.2!important}
+  .header-main>.header-actions .notification-trigger{border:0!important;background:transparent!important;font-size:11px!important}
+  .header-main>.header-actions .notification-trigger span{display:block!important;white-space:normal!important;line-height:1.2!important}
+  .header-main>.header-actions .bag-icon{position:relative;display:grid;place-items:center}
+  .header-main>.language-picker{order:3!important;flex:0 0 100%!important;width:100%!important;justify-content:flex-end!important;margin:0!important}
+  .header-main>.workspace-menu-row{order:4!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;justify-content:flex-start!important;margin:0!important;padding:0!important}
+  .header-main>.workspace-menu-row .workspace-menu-toggle{width:43px!important;height:38px!important}
+  .header-main>.search-bar{order:5!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important}
+  .header-main>.search-bar input{min-width:0!important;font-size:15px!important}
+  .workspace-menu-panel{position:fixed!important;top:12px!important;left:12px!important;right:12px!important;width:auto!important;max-height:calc(100dvh - 24px)!important}
+  .notification-panel{top:calc(100% + 8px)!important;right:0!important}
+}
