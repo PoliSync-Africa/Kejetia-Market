@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   const endAt = validDate(body?.endAt);
   const budget = body?.budget === null || body?.budget === undefined || body?.budget === "" ? null : Number(body.budget);
 
-  const placements = ["homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
+  const placements = ["top_strip", "homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
   if (!name || !placements.includes(placement) || !objective || !startAt || !endAt || endAt <= startAt) {
     return NextResponse.json({ error: "Provide a campaign name, valid placement, objective and valid start/end dates." }, { status: 400 });
   }
