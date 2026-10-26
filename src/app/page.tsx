@@ -209,11 +209,12 @@ export default function HomePage() {
       .filter((product): product is (typeof promoProducts)[number] => Boolean(product));
   }, [promoProducts, promoOrder]);
 
+  const promoDotCount = Math.min(5, orderedPromoProducts.length);
   const promoDotTargets = Array.from(
-    { length: Math.min(5, orderedPromoProducts.length) },
-    (_, index, targets) => targets.length <= 1
+    { length: promoDotCount },
+    (_, index) => promoDotCount <= 1
       ? 0
-      : Math.round(index * (orderedPromoProducts.length - 1) / (targets.length - 1))
+      : Math.round(index * (orderedPromoProducts.length - 1) / (promoDotCount - 1))
   );
   const activePromoDotIndex = orderedPromoProducts.length <= 5
     ? promoIndex
