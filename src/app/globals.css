@@ -703,6 +703,8 @@ h1,h2,h3,p{margin-top:0}
 .spotlight-card-info>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
 .spotlight-card-info>strong{margin-top:auto}
 .spotlight-add{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;width:100%;padding:7px 10px;border:1px solid #dce4d5;border-radius:7px;background:#f1f5ec;color:var(--green);font-size:10px;font-weight:700;cursor:pointer}
+.spotlight-add{background:#f47721;border:1px solid #f47721;color:#fff}
+.spotlight-add:hover,.spotlight-add:focus-visible{background:#d95f0d;border-color:#d95f0d;color:#fff}
 .spotlight-view{display:none}
 .promo-ad-slide{min-height:300px;height:clamp(300px,34vw,430px)}
 .promo-ad-product-image{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
