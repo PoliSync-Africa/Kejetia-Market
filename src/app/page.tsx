@@ -119,7 +119,7 @@ export default function HomePage() {
         if (!response.ok) throw new Error("Catalogue unavailable");
         return response.json();
       })
-      .then((payload: { items?: Array<{ _id: string; name: string; category?: string; price: number; previousPrice?: number; currency?: string; rating?: number; reviews?: number; image?: string; images?: string[]; sellerName?: string; seller?: string; badge?: string; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string }>; source?: string }) => {
+      .then((payload: { items?: Array<{ _id: string; name: string; category?: string; price: number; previousPrice?: number; currency?: string; rating?: number; reviews?: number; image?: string; images?: string[]; sellerName?: string; seller?: string; badge?: string; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; videoUrl?: string; promoVideoUrl?: string }>; source?: string }) => {
         if (!active || !Array.isArray(payload.items)) return;
         const validItems = payload.items.filter((item) => item && typeof item.name === "string" && typeof item.price === "number");
         if (validItems.length) {
@@ -144,7 +144,8 @@ export default function HomePage() {
             brand: item.brand,
             warranty: item.warranty,
             shippingInfo: item.shippingInfo,
-            condition: item.condition
+            condition: item.condition,
+            promoVideoUrl: item.promoVideoUrl || item.videoUrl
           })));
         }
         setCatalogueStatus(payload.source === "database" ? "database" : "preview");
@@ -394,7 +395,7 @@ export default function HomePage() {
                   <i>Shop now <ArrowRight size={15}/></i>
                 </span>
                 <span className="promo-ad-product-image">
-                  <img src={product.image} alt={product.name} />
+                  {(product as typeof product & { promoVideoUrl?: string }).promoVideoUrl ? <video src={(product as typeof product & { promoVideoUrl?: string }).promoVideoUrl} aria-label={`${product.name} promotional video, muted, maximum 15 seconds`} autoPlay muted playsInline preload="metadata" onLoadedMetadata={(event) => { const video = event.currentTarget; if (video.duration > 15) video.currentTime = 0; }} onTimeUpdate={(event) => { const video = event.currentTarget; if (video.currentTime >= 15) { video.pause(); video.currentTime = 0; } }} /> : <img src={product.image} alt={product.name} />}
                 </span>
               </button>
             );
