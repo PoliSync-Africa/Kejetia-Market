@@ -21,7 +21,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
   }
 
-  if (user.deactivatedAt) await db.collection("users").updateOne({ _id: user._id }, { $unset: { deactivatedAt: "" }, $set: { updatedAt: new Date() } });\n  await createSession(user._id);
+  if (user.deactivatedAt) await db.collection("users").updateOne({ _id: user._id }, { $unset: { deactivatedAt: "" }, $set: { updatedAt: new Date() } });
+  await createSession(user._id);
   return NextResponse.json({
     user: {
       firstName: user.firstName,
