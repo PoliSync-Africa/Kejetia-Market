@@ -15,11 +15,10 @@ type Order = {
   status: string;
   createdAt: string;
   items: Array<{ name: string; quantity: number }>;
-  reviews?: { seller?: boolean; platform?: boolean };
   payment?: { status?: string; provider?: string | null; reference?: string | null };
   shipping?: { fullName?: string; phone?: string; addressLine1?: string; city?: string; region?: string; country?: string };
   deliveryHistory?: Array<{ status?: string; senderName?: string; senderPhone?: string; vehicle?: string; deliveryTime?: string; from?: string; to?: string; note?: string; createdAt?: string | Date }>;
-  reviews?: { seller?: boolean; platform?: boolean };
+  reviews?: { seller?: unknown; platform?: unknown };
   deliveryTracking?: { status?: string; senderName?: string; senderPhone?: string; vehicle?: string; deliveryTime?: string; from?: string; to?: string; note?: string; updatedAt?: string };
 };
 
