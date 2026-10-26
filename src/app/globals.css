@@ -1129,3 +1129,9 @@ button[data-action="add-to-cart"]:hover{
 .footer-column>a{color:#bac3b7}
 .footer-column>a:hover{color:#d7ef8c}
 .footer-bottom{border-top-color:rgba(255,255,255,.13);color:#aeb9ac}
+/* Footer bag icon should use Kejetia orange */
+.footer-legacy-symbol{background:#F58220;color:#fff}
+/* Make WhatsApp logo animation visibly distinct */
+.support-float-icon .whatsapp-logo{display:block;animation:whatsapp-logo-pop 1.8s ease-in-out infinite}
+@keyframes whatsapp-logo-pop{0%,100%{transform:scale(1) rotate(0)}45%{transform:scale(1.13) rotate(-5deg)}65%{transform:scale(1.05) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.support-float-icon .whatsapp-logo{animation:none!important}}
