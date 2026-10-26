@@ -15,13 +15,16 @@ type Order = {
   status: string;
   createdAt: string;
   items: Array<{ name: string; quantity: number }>;
-  payment?: { status?: string; provider?: string | null; reference?: string | null };\n  shipping?: { fullName?: string; phone?: string; addressLine1?: string; city?: string; region?: string; country?: string };\n  deliveryHistory?: Array<{ status?: string; senderName?: string; senderPhone?: string; vehicle?: string; deliveryTime?: string; note?: string; createdAt?: string | Date }>;\n  deliveryTracking?: { status?: string; senderName?: string; senderPhone?: string; vehicle?: string; deliveryTime?: string; note?: string; updatedAt?: string };
+  payment?: { status?: string; provider?: string | null; reference?: string | null };\n  shipping?: { fullName?: string; phone?: string; addressLine1?: string; city?: string; region?: string; country?: string };\n  deliveryHistory?: Array<{ status?: string; senderName?: string; senderPhone?: string; vehicle?: string; deliveryTime?: string; from?: string; to?: string; note?: string; createdAt?: string | Date }>;\n  reviews?: { seller?: boolean; platform?: boolean };
+  deliveryTracking?: { status?: string; senderName?: string; senderPhone?: string; vehicle?: string; deliveryTime?: string; from?: string; to?: string; note?: string; updatedAt?: string };
 };
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  const [ratings, setRatings] = useState<Record<string, { seller?: number; platform?: number }>>({});
+  const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
 
   async function load() {
     const r = await fetch("/api/orders", { cache: "no-store" });
@@ -31,6 +34,17 @@ export default function OrdersPage() {
     setOrders(d.items || []);
   }
   useEffect(() => { void load(); }, []);
+
+  async function submitRating(orderId: string, type: "seller" | "platform") {
+    setMessage("");
+    const rating = ratings[orderId]?.[type];
+    if (!rating) { setMessage(`Choose a ${type} rating first.`); return; }
+    const r = await fetch(`/api/orders/${orderId}/reviews`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type, rating, comment: reviewNotes[orderId] || "" }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { setMessage(d.error || "Unable to submit rating."); return; }
+    setMessage(type === "seller" ? "Seller rating saved. You can now rate Kejetia Market." : "Thank you. Your platform rating has been saved.");
+    await load();
+  }
 
   async function cancel(id: string) {
     setMessage("");
@@ -57,8 +71,9 @@ export default function OrdersPage() {
         </div>
         <div className="detail-form-note"><b>Payment · {String(order.payment?.status || (order.status === "pending_payment" ? "unpaid" : "pending")).replaceAll("_"," ")}</b><small>{order.payment?.reference ? `Payment reference: ${order.payment.reference}` : "Payment is only confirmed when the payment provider verifies it."}</small></div>
         <div className="detail-form-note"><b>Delivery status · {String(order.deliveryTracking?.status || "pending_delivery").replaceAll("_"," ")}</b><small>{order.deliveryTracking?.status === "delivered" ? "Order marked delivered." : order.deliveryTracking?.status === "handed_to_driver" ? "Order handed to the driver and in transit." : "Seller has not handed this order to a driver yet."}</small>
-        {order.deliveryTracking?.status !== "pending_delivery" && order.deliveryTracking && <small>Driver: {order.deliveryTracking.senderName || "Not assigned"} · Phone: {order.deliveryTracking.senderPhone || "Not provided"} · Vehicle registration: {order.deliveryTracking.vehicle || "Not provided"} · Delivery time: {order.deliveryTracking.deliveryTime || "Not provided"}</small>}
+        {order.deliveryTracking?.status !== "pending_delivery" && order.deliveryTracking && <small>Driver: {order.deliveryTracking.senderName || "Not assigned"} · Phone: {order.deliveryTracking.senderPhone || "Not provided"} · Vehicle registration: {order.deliveryTracking.vehicle || "Not provided"} · Delivery time: {order.deliveryTracking.deliveryTime || "Not provided"} · From: {order.deliveryTracking.from || "Not provided"} · To: {order.deliveryTracking.to || "Not provided"}</small>}
         {order.deliveryTracking?.note && <small>Update: {order.deliveryTracking.note}</small>}
+        {order.deliveryTracking?.status === "delivered" && <div className="detail-form-note"><b>Rate your experience</b><p>Step 1 of 2 · Rate the seller</p><div className="rating-actions">{[1,2,3,4,5].map(n=><button type="button" key={`seller-${n}`} className="button button-soft" aria-pressed={ratings[order._id]?.seller===n} onClick={()=>setRatings(old=>({...old,[order._id]:{...old[order._id],seller:n}}))}>{n}★</button>)}</div><button className="button button-primary" onClick={()=>submitRating(order._id,"seller")}>Submit seller rating</button><p>Step 2 of 2 · Rate Kejetia Market</p><div className="rating-actions">{[1,2,3,4,5].map(n=><button type="button" key={`platform-${n}`} className="button button-soft" aria-pressed={ratings[order._id]?.platform===n} disabled={!order.reviews?.seller} onClick={()=>setRatings(old=>({...old,[order._id]:{...old[order._id],platform:n}}))}>{n}★</button>)}</div><button className="button button-primary" disabled={!order.reviews?.seller} onClick={()=>submitRating(order._id,"platform")}>Submit platform rating</button></div>}
         {Boolean(order.deliveryHistory?.length) && <ol className="delivery-history">{order.deliveryHistory?.slice().reverse().map((event,index)=><li key={`${order._id}-delivery-${index}`}><b>{String(event.status || "update").replaceAll("_"," ")}</b><small>{event.createdAt ? new Date(event.createdAt).toLocaleString() : "Time not recorded"}{event.note ? ` · ${event.note}` : ""}</small></li>)}</ol>}
         </div>\n        {["pending_payment","processing"].includes(order.status) && <button className="button button-danger" onClick={() => cancel(order._id)}><XCircle size={15}/> Cancel</button>}
       </article>)}</div>}
