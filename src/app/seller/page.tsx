@@ -571,7 +571,6 @@ export default function SellerPage() {
             </form>
           </section>
           </div>}
-        </div>
 
         {sellerStatus === "approved" && <section className="dashboard-card inventory-card">
           <div className="card-heading">
