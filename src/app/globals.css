@@ -897,3 +897,7 @@ button[data-action="add-to-cart"]:hover{
  .promo-ad-product-image{min-height:clamp(220px,61vw,300px);padding:7px}
  .promo-ad-product-image img{max-height:clamp(220px,61vw,300px)}
 }
+
+/* Enable horizontal finger swipes on the featured promotion while preserving vertical page scrolling */
+.promo-ad-stage{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.promo-ad-slide{touch-action:pan-y}
