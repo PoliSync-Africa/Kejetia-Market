@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { calculatePlatformFee, DEFAULT_PLATFORM_FEE_BPS, makeReference } from "@/lib/payments";
+import { calculateOrderPlatformFee, DEFAULT_PLATFORM_FEE_BPS, makeReference } from "@/lib/payments";
 import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,8 @@ export async function POST(request: Request) {
   if (!order || order.status !== "pending_payment") return NextResponse.json({ error: "Order is not awaiting payment." }, { status: 409 });
 
   const subtotal = Number(order.subtotal);
-  const platformFee = calculatePlatformFee(subtotal, DEFAULT_PLATFORM_FEE_BPS);
+  const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
+  const platformFee = calculateOrderPlatformFee(orderItems);
   const expectedTotal = Math.round((subtotal + Number(order.deliveryFee || 0)) * 100) / 100;
   if (!Number.isFinite(subtotal) || subtotal < 0 ||
       Math.round(Number(order.platformFee) * 100) / 100 !== platformFee ||
