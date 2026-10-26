@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bike, ChevronDown,
@@ -95,6 +95,7 @@ export default function HomePage() {
   const [language, setLanguage] = useState<Language>("en");
   const [promoIndex, setPromoIndex] = useState(0);
   const [promoOrder, setPromoOrder] = useState<string[]>([]);
+  const promoTouchStartX = useRef<number | null>(null);
   const t = (key: string) => translations[language][key] || translations.en[key] || key;
   const categoryName = (name: string) => categoryTranslations[language][name] || name;
 
@@ -337,6 +338,20 @@ export default function HomePage() {
         <div
           className="promo-ad-stage"
           aria-label="Featured product promotions. Swipe horizontally to browse."
+          onTouchStart={(event) => { promoTouchStartX.current = event.touches[0]?.clientX ?? null; }}
+          onTouchEnd={(event) => {
+            const startX = promoTouchStartX.current;
+            const endX = event.changedTouches[0]?.clientX;
+            promoTouchStartX.current = null;
+            if (startX === null || endX === undefined || Math.abs(endX - startX) < 35 || !orderedPromoProducts.length) return;
+            const nextIndex = endX < startX
+              ? Math.min(orderedPromoProducts.length - 1, promoIndex + 1)
+              : Math.max(0, promoIndex - 1);
+            const stage = event.currentTarget;
+            const slide = stage.querySelector<HTMLElement>(`[data-promo-index="${nextIndex}"]`);
+            if (slide) stage.scrollTo({ left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2, behavior: "smooth" });
+            setPromoIndex(nextIndex);
+          }}
           onScroll={(event) => {
             const stage = event.currentTarget;
             const stageCenter = stage.scrollLeft + stage.clientWidth / 2;
