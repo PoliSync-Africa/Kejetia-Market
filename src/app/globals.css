@@ -1596,3 +1596,16 @@ button[data-action="add-to-cart"]:hover{
 .strip-ad-commercial{height:100%;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;line-height:normal}
 .strip-commercial-image{display:block;width:100%;height:100%;max-height:none;object-fit:contain;object-position:center;background:#fff7ed;margin:0 auto}
 @media(max-width:760px){.top-strip{height:64px;min-height:64px}.strip-inner{height:100%;min-height:0!important;padding:0!important}.strip-commercial-image{width:100%;height:100%;max-height:none;object-fit:contain}}
+
+
+/* Restore the compact black announcement carousel; no static commercial banner in the top panel. */
+.top-strip{height:38px;min-height:38px;background:#080808!important;color:#fff!important;overflow:hidden;border-bottom:1px solid #292929}
+.strip-inner.strip-carousel-screen{height:38px;min-height:38px!important;display:flex!important;align-items:center;justify-content:center;gap:12px;padding:0!important;width:min(1240px,calc(100% - 32px));margin-inline:auto}
+.strip-screen-indicator{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#f47721;box-shadow:0 0 0 3px rgba(244,119,33,.18)}
+.strip-screen-message{display:block;max-width:calc(100% - 70px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.04em;text-align:center;animation:strip-screen-fade .35s ease}
+.strip-screen-dots{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.strip-screen-dots button{width:5px;height:5px;padding:0;border:0;border-radius:50%;background:#555;cursor:pointer}
+.strip-screen-dots button[aria-current=true]{width:15px;border-radius:4px;background:#f47721}
+@keyframes strip-screen-fade{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.top-strip{height:34px;min-height:34px}.strip-inner.strip-carousel-screen{height:34px;min-height:34px!important;gap:9px}.strip-screen-message{font-size:9px;letter-spacing:0}.strip-screen-dots{gap:3px}}
+@media(prefers-reduced-motion:reduce){.strip-screen-message{animation:none}}
