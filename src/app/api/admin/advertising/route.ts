@@ -1,13 +1,13 @@
 import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, hasPermission } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
 async function requireAdmin() {
   const user = await getCurrentUser();
-  if (!user || !["admin", "super_admin", "staff"].includes(user.role)) return null;
+  if (!hasPermission(user, "advertising:review")) return null;
   return user;
 }
 
