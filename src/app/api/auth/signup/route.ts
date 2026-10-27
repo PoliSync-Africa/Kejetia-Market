@@ -31,6 +31,7 @@ export async function POST(request: Request) {
   if (!firstName || !surname) return jsonError("First name and surname are required.");
   if (!legalConsent || legalVersion !== "2026-10-27") return jsonError("You must review and agree to the current Terms and Conditions and applicable platform policies before creating an account.");
   if (!email && !phone) return jsonError("Provide an email address or phone number.");
+  if (phone && !/^\\+233[0-9]{9}$/.test(phone)) return jsonError("Enter a Ghana phone number in the format +23324xxxxxxx.");
   if (password.length < 8 || password.length > 128) return jsonError("Password must be 8–128 characters.");
   if (wantsSeller) {
     if (!allowedBusinessTypes.includes(businessType as (typeof allowedBusinessTypes)[number])) return jsonError("Choose a valid business type: Retail, Wholesale, Suppliers or Manufacturers.");

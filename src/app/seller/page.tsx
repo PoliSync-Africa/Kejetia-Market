@@ -320,7 +320,7 @@ export default function SellerPage() {
                   <input placeholder="GHA-XXXXXXXXX-X" value={profile.ghanaCardNumber} onChange={(event) => setProfile({ ...profile, ghanaCardNumber: event.target.value.toUpperCase() })} pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" required />
                 </label>
                 <label className="field-label">Phone number
-                  <input type="tel" placeholder="+233..." value={profile.phone} onChange={(event) => setProfile({ ...profile, phone: event.target.value })} autoComplete="tel" required />
+                  <input type="tel" inputMode="tel" placeholder="+23324xxxxxxx" value={profile.phone} onChange={(event) => setProfile({ ...profile, phone: event.target.value })} autoComplete="tel" pattern="\\+233[0-9]{9}" title="Enter a Ghana phone number in the format +23324xxxxxxx." required />
                 </label>
                 <label className="field-label">GhanaPostGPS digital address
                   <input placeholder="e.g. GA-123-4567" value={profile.ghanaPostGpsAddress} onChange={(event) => setProfile({ ...profile, ghanaPostGpsAddress: event.target.value.toUpperCase() })} required />

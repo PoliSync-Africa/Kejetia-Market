@@ -142,7 +142,7 @@ export default function AccountPage() {
               </div>}
               {mode === "signin" ? <label>Email or phone<input value={form.identifier} onChange={e => setForm({...form, identifier:e.target.value})} autoComplete="username" required /></label> : <div className="form-grid">
                 <label>Email<input value={form.email} onChange={e => setForm({...form, email:e.target.value})} type="email" autoComplete="email" /></label>
-                <label>Phone<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} autoComplete="tel" /></label>
+                <label>Phone<input type="tel" inputMode="tel" placeholder="+23324xxxxxxx" value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} autoComplete="tel" pattern="\\+233[0-9]{9}" title="Enter a Ghana phone number in international format, e.g. +23324xxxxxxx." /></label>
               </div>}
               <label>Password<input value={form.password} onChange={e => setForm({...form, password:e.target.value})} type="password" minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} required /></label>
               {mode === "signup" && <div className="account-type">
