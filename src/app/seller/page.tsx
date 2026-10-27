@@ -30,6 +30,7 @@ type SellerProfile = {
   country: string;
   region: string;
   businessCertificateNumber: string;
+  businessType: "retail" | "wholesale" | "suppliers" | "manufacturers";
   consent: boolean;
 };
 
@@ -82,6 +83,7 @@ export default function SellerPage() {
     country: "Ghana",
     region: "",
     businessCertificateNumber: "",
+    businessType: "retail",
     consent: false,
   });
   const [product, setProduct] = useState<ProductForm>({ ...initialProduct });
@@ -96,7 +98,7 @@ export default function SellerPage() {
       const statusData = await statusResponse.json().catch(() => ({}));
       if (statusResponse.ok) {
         setSellerStatus(statusData.status || "not_applied");
-        setProfile((current) => ({ ...current, businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber }));
+        setProfile((current) => ({ ...current, businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber, businessType: statusData.businessType || current.businessType }));
       }
       const response = await fetch("/api/seller/products", {
         cache: "no-store",
@@ -323,6 +325,14 @@ export default function SellerPage() {
                 </label>
               </div>
               <h3>Store details</h3>
+              <label className="field-label">Business type
+                <select value={profile.businessType} onChange={(event) => setProfile({ ...profile, businessType: event.target.value as SellerProfile["businessType"] })} required>
+                  <option value="retail">Retail</option>
+                  <option value="wholesale">Wholesale</option>
+                  <option value="suppliers">Suppliers</option>
+                  <option value="manufacturers">Manufacturers</option>
+                </select>
+              </label>
               <input
                 placeholder="Store name"
                 value={profile.storeName}

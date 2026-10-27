@@ -6,8 +6,8 @@ export async function GET() {
  const user=await getCurrentUser();
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
  const db=await getDatabase();
- const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,storeName:1,businessCertificateNumber:1,updatedAt:1}});
- return NextResponse.json({status:user.sellerStatus||profile?.status||"not_applied",storeName:profile?.storeName||"",businessCertificateNumber:profile?.businessCertificateNumber||"",role:user.role},{headers:{"Cache-Control":"no-store"}});
+ const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,storeName:1,businessCertificateNumber:1,businessType:1,updatedAt:1}});
+ return NextResponse.json({status:user.sellerStatus||profile?.status||"not_applied",storeName:profile?.storeName||"",businessCertificateNumber:profile?.businessCertificateNumber||"",businessType:profile?.businessType||user.businessType||"",role:user.role},{headers:{"Cache-Control":"no-store"}});
 }
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -27,9 +27,11 @@ export async function POST(request: Request) {
   const country = typeof body?.country === "string" ? body.country.trim().slice(0, 80) : "";
   const region = typeof body?.region === "string" ? body.region.trim().slice(0, 80) : "";
   const businessCertificateNumber = typeof body?.businessCertificateNumber === "string" ? body.businessCertificateNumber.trim().slice(0, 100) : "";
+  const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
+  const businessType = typeof body?.businessType === "string" ? body.businessType.trim().toLowerCase() : "";
   const consent = body?.consent === true;
 
-  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !townCity || !shopLocation || !storeName || !country) {
+  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !townCity || !shopLocation || !storeName || !country || !allowedBusinessTypes.includes(businessType)) {
     return NextResponse.json({ error: "Complete all required identity, contact and store fields." }, { status: 400 });
   }
   if (!/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) {
@@ -48,14 +50,14 @@ export async function POST(request: Request) {
   await db.collection("seller_profiles").updateOne(
     { userId: user._id },
     {
-      $set: { userId: user._id, legalFirstName, legalSurname, dateOfBirth, ghanaCardNumber, phone, ghanaPostGpsAddress, townCity, shopLocation, businessCertificateNumber, storeName, description, country, region, consentGivenAt: new Date(), status: "pending", updatedAt: new Date() },
+      $set: { userId: user._id, legalFirstName, legalSurname, dateOfBirth, ghanaCardNumber, phone, ghanaPostGpsAddress, townCity, shopLocation, businessCertificateNumber, storeName, description, country, region, businessType, consentGivenAt: new Date(), status: "pending", updatedAt: new Date() },
       $setOnInsert: { createdAt: new Date() }
     },
     { upsert: true }
   );
   await db.collection("users").updateOne(
     { _id: user._id },
-    { $set: { role: "seller", sellerStatus: "pending", updatedAt: new Date() } }
+    { $set: { role: "seller", sellerStatus: "pending", businessType, updatedAt: new Date() } }
   );
 
   return NextResponse.json({ ok: true, status: "pending", message: "Seller application submitted for review." });

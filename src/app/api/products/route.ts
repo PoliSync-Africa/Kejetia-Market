@@ -22,12 +22,15 @@ const fallbackProducts = previewProducts.map((product) => ({
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q")?.trim().slice(0, 100) || "";
   const category = request.nextUrl.searchParams.get("category")?.trim().slice(0, 80) || "";
+  const requestedBusinessType = request.nextUrl.searchParams.get("businessType")?.trim().toLowerCase() || "";
+  const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
+  const businessType = allowedBusinessTypes.includes(requestedBusinessType) ? requestedBusinessType : "";
   const rawLimit = Number(request.nextUrl.searchParams.get("limit") || 24);
   const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(60, Math.floor(rawLimit))) : 24;
 
   if (!process.env.MONGODB_URI) {
     return NextResponse.json({
-      items: fallbackProducts.filter((product) => (!query || product.name.toLowerCase().includes(query.toLowerCase())) && (!category || product.category.toLowerCase() === category.toLowerCase())),
+      items: fallbackProducts.filter((product) => !businessType && (!query || product.name.toLowerCase().includes(query.toLowerCase())) && (!category || product.category.toLowerCase() === category.toLowerCase())),
       source: "preview",
       configured: false,
       message: "Catalogue preview only. Connect MongoDB to enable persistent products."
@@ -39,18 +42,30 @@ export async function GET(request: NextRequest) {
     const filter: Record<string, unknown> = { status: "active" };
     if (category) filter.category = category;
     if (query) filter.$text = { $search: query };
+    let sellerBusinessTypes = new Map<string, string>();
+    if (businessType) {
+      const profiles = await db.collection("seller_profiles").find({ businessType }, { projection: { userId: 1, businessType: 1 } }).toArray();
+      const sellerIds = profiles.map((profile) => String(profile.userId));
+      if (!sellerIds.length) return NextResponse.json({ items: [], source: "database", configured: true, demoCount: 0 }, { headers: { "Cache-Control": "no-store" } });
+      filter.sellerId = { $in: sellerIds };
+      sellerBusinessTypes = new Map(profiles.map((profile) => [String(profile.userId), String(profile.businessType)]));
+    } else {
+      const profiles = await db.collection("seller_profiles").find({ businessType: { $in: allowedBusinessTypes } }, { projection: { userId: 1, businessType: 1 } }).toArray();
+      sellerBusinessTypes = new Map(profiles.map((profile) => [String(profile.userId), String(profile.businessType)]));
+    }
     const items = await db.collection("products").find(filter).sort({ featured: -1, createdAt: -1 }).limit(limit).toArray();
+    const enrichedItems = items.map((item) => ({ ...item, sellerBusinessType: sellerBusinessTypes.get(String(item.sellerId)) || "" }));
     const demoItems = fallbackProducts.filter((product) =>
-      (!query || product.name.toLowerCase().includes(query.toLowerCase())) &&
+      !businessType && (!query || product.name.toLowerCase().includes(query.toLowerCase())) &&
       (!category || product.category.toLowerCase() === category.toLowerCase())
     );
     // Keep the shared preview catalogue available for QA even when MongoDB is connected.
     // Preview IDs (p1–p8) intentionally remain local-only and cannot enter real checkout.
-    const combined = [...demoItems, ...items].slice(0, limit);
+    const combined = [...demoItems, ...enrichedItems].slice(0, limit);
     return NextResponse.json({ items: combined, source: items.length ? "database-with-demo" : "preview", configured: true, demoCount: demoItems.length }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({
-      items: fallbackProducts.filter((product) => (!query || product.name.toLowerCase().includes(query.toLowerCase())) && (!category || product.category.toLowerCase() === category.toLowerCase())).slice(0, limit),
+      items: fallbackProducts.filter((product) => !businessType && (!query || product.name.toLowerCase().includes(query.toLowerCase())) && (!category || product.category.toLowerCase() === category.toLowerCase())).slice(0, limit),
       source: "preview",
       configured: true,
       warning: "Database catalogue unavailable; preview fallback returned."
