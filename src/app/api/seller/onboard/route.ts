@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
+import { canAccessSellerOnboarding, canStartSellerOnboarding } from "@/lib/role-permissions.mjs";
 export const dynamic = "force-dynamic";
 export async function GET() {
  const user=await getCurrentUser();
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
+ if(!canAccessSellerOnboarding(user.role)) return NextResponse.json({error:"Seller onboarding is available to buyer and seller accounts only."},{status:403,headers:{"Cache-Control":"no-store"}});
  const db=await getDatabase();
  const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,storeName:1,businessCertificateNumber:1,businessType:1,updatedAt:1}});
  return NextResponse.json({status:user.sellerStatus||profile?.status||"not_applied",storeName:profile?.storeName||"",businessCertificateNumber:profile?.businessCertificateNumber||"",businessType:profile?.businessType||user.businessType||"",role:user.role},{headers:{"Cache-Control":"no-store"}});
@@ -12,6 +14,9 @@ export async function GET() {
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (!canAccessSellerOnboarding(user.role)) return NextResponse.json({ error: "Seller onboarding is available to buyer and seller accounts only." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (user.role === "seller" && user.sellerStatus === "approved") return NextResponse.json({ error: "Your seller account is already approved. Use the Seller Centre to manage your store; this endpoint cannot restart or downgrade your approval." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  if (user.role === "seller" && user.sellerStatus === "suspended") return NextResponse.json({ error: "Your seller account is suspended. Contact support for review instead of submitting a new application." }, { status: 403, headers: { "Cache-Control": "no-store" } });
 
   const body = await request.json().catch(() => null);
   const legalFirstName = typeof body?.legalFirstName === "string" ? body.legalFirstName.trim().slice(0, 100) : "";
@@ -42,9 +47,13 @@ export async function POST(request: Request) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || Number.isNaN(birthDate.getTime()) || birthDate >= new Date()) {
     return NextResponse.json({ error: "Enter a valid date of birth in the past." }, { status: 400 });
   }
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  if (today.getMonth() < birthDate.getMonth() || (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate())) age--;
+  if (age < 18) return NextResponse.json({ error: "Seller accounts are available to adults aged 18 or older." }, { status: 403 });
   if (!consent) return NextResponse.json({ error: "Consent to seller identity verification is required." }, { status: 400 });
-  if (user.role === "super_admin" || user.role === "staff") {
-    return NextResponse.json({ error: "This account type does not need seller onboarding." }, { status: 400 });
+  if (!canStartSellerOnboarding(user.role, user.sellerStatus)) {
+    return NextResponse.json({ error: "This account is not eligible to start seller onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   const db = await getDatabase();
@@ -66,6 +75,7 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (!canAccessSellerOnboarding(user.role)) return NextResponse.json({ error: "Seller onboarding is available to buyer and seller accounts only." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const body = await request.json().catch(() => null);
   if (!body || typeof body.businessCertificateNumber !== "string") {
     return NextResponse.json({ error: "Enter a valid business registration certificate number, or leave it blank." }, { status: 400 });

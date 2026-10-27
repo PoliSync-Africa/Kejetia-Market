@@ -72,6 +72,7 @@ export async function POST(request: Request) {
       email: user.email || null,
       phone: user.phone || null,
       role: user.role,
+      staffPermissions: Array.isArray(user.staffPermissions) ? user.staffPermissions.filter((permission: unknown) => permission === "advertising:review") : [],
       sellerStatus: user.sellerStatus || "not_seller"
     }
   }, { headers: { "Cache-Control": "no-store" } });
