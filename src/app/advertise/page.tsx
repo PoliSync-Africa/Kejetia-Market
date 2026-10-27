@@ -88,6 +88,21 @@ export default function AdvertisePage() {
     <Link href="/" className="back-link"><ArrowLeft size={16}/> Kejetia Market</Link>
     <div className="page-title"><div><span className="section-kicker">KEJETIA MARKET FOR BUSINESS</span><h1>Put your brand in the market.</h1><p>Reach shoppers with clear, measurable advertising — backed by review and transparent campaign status.</p></div><span className="account-role"><Megaphone size={15}/> Advertiser portal</span></div>
     <section className="dashboard-card" style={{marginBottom:22}}>
+      <div className="card-heading"><Megaphone/><div><h2>Transparent advertising rates</h2><p>Choose a placement and duration before submitting your campaign. Eligible launch packages receive an 8% discount; campaign billing is not enabled until checkout is configured.</p></div></div>
+      <div className="advertise-mini-cards">
+        {[
+          {name:"Product promotion · 7 days",price:50},
+          {name:"Product promotion · 14 days",price:90},
+          {name:"Product promotion · 30 days",price:170},
+          {name:"Category banner · 7 days",price:250},
+          {name:"Homepage media carousel · 7 days",price:500},
+          {name:"Business campaign · 7 days",price:1000},
+          {name:"Multi-placement · 30 days",price:3000}
+        ].map(pkg=><div key={pkg.name}><b>{pkg.name}</b><small><s>{money(pkg.price)}</s> <strong>{money(Math.round(pkg.price*0.92*100)/100)}</strong> with eligible 8% launch discount</small></div>)}
+      </div>
+      <p className="muted-copy">Advertising fees are separate from the 2% marketplace commission. Payment processing, applicable taxes and any other fees must be disclosed before payment. Campaign submission is not a purchase or guarantee of impressions, clicks or sales.</p>
+    </section>
+    <section className="dashboard-card" style={{marginBottom:22}}>
       <div className="advertise-hero-grid"><div><span className="section-kicker">GROW WITH KEJETIA</span><h2>More discovery.<br/>More opportunity.</h2><p>Apply as a company, submit campaigns and keep your advertising work in one place. Every campaign is reviewed before it can be shown.</p><div className="advertise-points"><span><ShieldCheck size={17}/> Verified businesses</span><span><BarChart3 size={17}/> Campaign reporting</span><span><Sparkles size={17}/> Festival sponsorships</span></div></div><div className="advertise-mini-cards"><div><Building2/><b>Business advertising</b><small>Company and brand campaigns</small></div><div><CalendarDays/><b>Kejetia Big Market Festival</b><small>Signature event sponsorship</small></div><div><CheckCircle2/><b>Reviewed placements</b><small>Clear approval and status</small></div></div></div>
     </section>
 
