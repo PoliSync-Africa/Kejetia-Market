@@ -21,7 +21,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Generate complete lockfile including optional platform packages
         run: npm install --package-lock-only --include=optional --ignore-scripts
       - name: Verify Next.js SWC entries exist in lockfile
