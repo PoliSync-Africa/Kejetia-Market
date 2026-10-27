@@ -4,12 +4,13 @@ import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Camera, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound } from "lucide-react";
 
-type User = { firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; sellerStatus?: string; profilePhotoUrl?: string | null };
+type BusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
+type User = { firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; sellerStatus?: string; businessType?: BusinessType | null; profilePhotoUrl?: string | null };
 
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [accountType, setAccountType] = useState<"buyer" | "seller">("buyer");
-  const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", sellerConsent: false });
+  const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", businessType: "retail" as BusinessType, sellerConsent: false });
   const [user, setUser] = useState<User | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,7 +49,7 @@ export default function AccountPage() {
     const endpoint = mode === "signin" ? "/api/auth/signin" : "/api/auth/signup";
     const payload = mode === "signin"
       ? { identifier: form.identifier, password: form.password }
-      : { firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, accountType, dateOfBirth: accountType === "seller" ? form.dateOfBirth : undefined, ghanaCardNumber: accountType === "seller" ? form.ghanaCardNumber : undefined, sellerConsent: accountType === "seller" ? form.sellerConsent : undefined };
+      : { firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, accountType, businessType: accountType === "seller" ? form.businessType : undefined, dateOfBirth: accountType === "seller" ? form.dateOfBirth : undefined, ghanaCardNumber: accountType === "seller" ? form.ghanaCardNumber : undefined, sellerConsent: accountType === "seller" ? form.sellerConsent : undefined };
 
     const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     const data = await response.json().catch(() => ({}));
@@ -118,7 +119,7 @@ export default function AccountPage() {
           {user ? <>
             <div className="signed-in-badge">Signed in</div>
             <div className="profile-photo-editor"><div className="profile-photo-preview">{(pendingPhoto || user.profilePhotoUrl) ? <img src={pendingPhoto || user.profilePhotoUrl || ""} alt={pendingPhoto ? "Selected profile photo preview" : "Profile photo"} /> : <UserRound size={34} />}</div><div className="profile-photo-copy"><h2>Hello, {user.firstName}</h2><p className="muted">{pendingPhoto ? "Previewing a new photo. Your current photo stays active until you save." : "Your saved photo stays on your account until you choose and save a replacement."}</p><input ref={photoInput} className="profile-photo-input" type="file" accept="image/*" onChange={selectProfilePhoto} /><button type="button" className="button button-soft" disabled={photoBusy} onClick={() => photoInput.current?.click()}><Camera size={16}/>{photoBusy ? "Preparing preview…" : pendingPhoto ? "Choose a different photo" : user.profilePhotoUrl ? "Change profile photo" : "Add profile photo"}</button>{pendingPhoto && <div className="profile-photo-actions"><button type="button" className="button button-primary" disabled={photoBusy} onClick={saveProfilePhoto}>{photoBusy ? "Saving…" : "Save photo"}</button><button type="button" className="button button-soft" disabled={photoBusy} onClick={cancelProfilePhoto}>Cancel</button></div>}</div></div>
-            <p className="muted">Role: {user.role}{user.sellerStatus && user.sellerStatus !== "not_seller" ? ` · Seller: ${user.sellerStatus}` : ""}</p>
+            <p className="muted">Role: {user.role}{user.sellerStatus && user.sellerStatus !== "not_seller" ? ` · Seller: ${user.sellerStatus}` : ""}{user.businessType ? ` · Business: ${user.businessType}` : ""}</p>
             <div className="account-actions">
               <Link className="button button-primary" href="/cart">Open my cart</Link>
               <Link className="button button-soft" href="/orders">My orders</Link>
@@ -150,7 +151,8 @@ export default function AccountPage() {
                 <button type="button" className={accountType === "seller" ? "selected" : ""} onClick={() => setAccountType("seller")}><Store size={15} /> Seller</button>
               </div>}
               {mode === "signup" && accountType === "seller" && <section className="seller-signup-verification">
-                <h3>Seller identity verification</h3>
+                <h3>Seller business and identity verification</h3>
+                <label>Business type<select value={form.businessType} onChange={e => setForm({...form, businessType: e.target.value as BusinessType})} required><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
                 <p>Seller accounts require a legal date of birth and Ghana Card number for identity checks. Selling remains locked until your full seller profile is reviewed.</p>
                 <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} max={new Date().toISOString().slice(0,10)} required /></label>
                 <label>Ghana Card number<input value={form.ghanaCardNumber} onChange={e => setForm({...form, ghanaCardNumber:e.target.value.toUpperCase()})} placeholder="GHA-XXXXXXXXX-X" pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" required /></label>
