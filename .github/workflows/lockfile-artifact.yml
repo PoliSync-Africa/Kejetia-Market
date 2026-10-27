@@ -1,0 +1,36 @@
+name: Generate npm lockfile artifact
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "package.json"
+      - ".github/workflows/lockfile-artifact.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Generate complete lockfile including optional platform packages
+        run: npm install --package-lock-only --include=optional --ignore-scripts
+      - name: Verify Next.js SWC entries exist in lockfile
+        run: |
+          node -e "const l=require('./package-lock.json'); const p=l.packages||{}; const names=Object.keys(p).filter(n=>n.includes('@next/swc-')); console.log('SWC entries:', names); if (!names.some(n=>n.includes('linux-x64-gnu'))) process.exit(1)"
+      - name: Upload generated lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-package-lock
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 3
