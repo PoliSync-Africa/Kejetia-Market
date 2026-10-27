@@ -1,8 +1,28 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
 import { cleanEmail, cleanPhone, createSession, verifyPassword } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
+
+const SIGNIN_WINDOW_MS = 15 * 60 * 1000;
+
+async function consumeSigninAttempt(db: Awaited<ReturnType<typeof getDatabase>>, key: string, limit: number, now: Date) {
+  const cutoff = new Date(now.getTime() - SIGNIN_WINDOW_MS);
+  await db.collection("auth_rate_limits").updateOne(
+    { _id: key },
+    [{
+      $set: {
+        windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
+        count: { $cond: [{ $gt: ["$windowStart", cutoff] }, { $add: [{ $ifNull: ["$count", 0] }, 1] }, 1] },
+        expiresAt: new Date(now.getTime() + SIGNIN_WINDOW_MS)
+      }
+    }],
+    { upsert: true }
+  );
+  const record = await db.collection("auth_rate_limits").findOne({ _id: key }, { projection: { count: 1 } });
+  return Number(record?.count || 0) <= limit;
+}
 
 export async function POST(request: Request) {
   if (!process.env.MONGODB_URI) return NextResponse.json({ error: "Account service is not configured." }, { status: 503 });
@@ -15,6 +35,15 @@ export async function POST(request: Request) {
   const email = cleanEmail(identifier);
   const phone = cleanPhone(identifier);
   const db = await getDatabase();
+  const now = new Date();
+  const identifierKey = createHash("sha256").update(`identifier:${email || phone}`).digest("hex");
+  const forwardedIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const ipKey = forwardedIp ? createHash("sha256").update(`ip:${forwardedIp}`).digest("hex") : "";
+  const identifierAllowed = await consumeSigninAttempt(db, identifierKey, 10, now);
+  const ipAllowed = ipKey ? await consumeSigninAttempt(db, ipKey, 30, now) : true;
+  if (!identifierAllowed || !ipAllowed) {
+    return NextResponse.json({ error: "Too many sign-in attempts. Please wait 15 minutes before trying again." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "900" } });
+  }
   const user = await db.collection("users").findOne({ $or: [{ email }, { phone }] });
 
   const deletionPending = Boolean(user?.deletionRequestedAt && user?.scheduledDeletionAt && new Date(user.scheduledDeletionAt).getTime() > Date.now());
