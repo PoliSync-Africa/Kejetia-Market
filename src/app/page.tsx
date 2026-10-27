@@ -366,8 +366,8 @@ export default function HomePage() {
 
       <header className="header">
         <div className="container header-main">
-          <a className="brand brand-logo-link" href="#" aria-label="Kejetia Market home">
-            <img className="brand-logo" src="/assets/kejetia-market-logo.svg" alt="Kejetia Market — Online Shopping Mall" width="600" height="150" />
+          <a className="brand brand-logo-link" href="#" aria-label="Kejetia Market Online Shopping Mall home">
+            <img className="brand-logo" src="/assets/kejetia-market-logo.svg" alt="Kejetia Market Online Shopping Mall" width="600" height="150" />
           </a>
           <div className="workspace-menu-row">
             <button className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close dashboard and workspace menu" : "Open dashboard and workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X size={23} /> : <Menu size={25} strokeWidth={2.3} />}</button>
@@ -413,9 +413,9 @@ export default function HomePage() {
         </div>}
       </header>
 
-      <section className="promo-ad-panel" aria-label="Kejetia Market promotional advertising" aria-live="polite">
+      <section className="promo-ad-panel" aria-label="Kejetia Market Online Shopping Mall promotional advertising" aria-live="polite">
         <div className="promo-ad-topline">
-          <span><Sparkles size={13} /> KEJETIA MARKET PROMOTIONS</span>
+          <span><Sparkles size={13} /> KEJETIA MARKET ONLINE SHOPPING MALL PROMOTIONS</span>
           <Link href="/advertise">Advertise your product <ArrowUpRight size={13} /></Link>
         </div>
         <div
@@ -469,7 +469,7 @@ export default function HomePage() {
                 aria-label={`View promoted product: ${product.name}`}
               >
                 <span className="promo-ad-copy">
-                  <small>FEATURED ON KEJETIA MARKET</small>
+                  <small>FEATURED ON KEJETIA MARKET ONLINE SHOPPING MALL</small>
                   <strong>{discount ? `Save ${discount}%` : "Featured find"}</strong>
                   <b>{product.name}</b>
                   <span>Limited-time marketplace offer</span>
@@ -617,12 +617,12 @@ export default function HomePage() {
       })()}
       <section id="sell" className="seller-cta container">
         <div className="seller-illustration"><div className="seller-circle"><Store size={60} strokeWidth={1.3} /></div><span className="seller-star">✳</span><span className="seller-square" /></div>
-        <div className="seller-copy"><span className="section-kicker">YOUR SHOP STARTS HERE</span><h2>Got good things<br />to share with the world?</h2><p>Bring your products to Kejetia Market. Build your storefront, reach more customers and grow your business.</p><Link className="button button-dark" href="/seller">Start selling on Kejetia <ArrowUpRight size={17} /></Link><small>Seller applications are reviewed before inventory can be published.</small></div>
+        <div className="seller-copy"><span className="section-kicker">YOUR SHOP STARTS HERE</span><h2>Got good things<br />to share with the world?</h2><p>Bring your products to Kejetia Market Online Shopping Mall. Build your storefront, reach more customers and grow your business.</p><Link className="button button-dark" href="/seller">Start selling on Kejetia Market Online Shopping Mall <ArrowUpRight size={17} /></Link><small>Seller applications are reviewed before inventory can be published.</small></div>
       </section>
 
       <section className="trust-strip"><div className="container trust-inner"><div><PackageCheck /><span><b>Clear product details</b><small>Know what you&apos;re buying</small></span></div><div><BadgeCheck /><span><b>Seller transparency</b><small>Shop with more context</small></span></div><div><ShieldCheck /><span><b>Safety by design</b><small>Trust and security matter</small></span></div></div></section>
 
-      <footer id="help" className="footer"><div className="container footer-main"><div className="footer-brand"><Link className="brand brand-footer footer-legacy-brand" href="/" aria-label="Kejetia Market home"><img className="footer-brand-logo" src="/assets/kejetia-market-logo-footer.svg" alt="Kejetia Market — Online Shopping Mall" width="600" height="150" /></Link><p>Good finds, great prices and new discoveries — all in one marketplace.</p><div className="footer-region">Designed in Ghana <span>✳</span> Ready to grow</div></div><div className="footer-column"><b>Explore</b><a href="#categories">Categories</a><a href="#products">Popular finds</a><a href="#deals">Deals &amp; offers</a><a href="#sellers">Local sellers</a></div><div className="footer-column"><b>Sell with us</b><a href="/advertise">Company advertising</a><a href="/seller">Open a seller shop</a><a href="#sell">Seller guide</a><a href="#sell">Seller policies</a></div><div className="footer-column"><b>Customer care</b><a href="/help">Help centre</a><a href="/orders">Track my orders</a><a href="/help#returns">Returns &amp; refunds</a><a href="mailto:support@kejetiaonlinemall.com">Contact support</a><a className="footer-email" href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a></div><div className="footer-column"><b>Legal</b><a href="/privacy">Privacy notice</a><a href="/terms">Terms of use</a><a href="/settings#cookies">Cookie preferences</a><a href="/seller#agreement">Seller agreement</a></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kejetia Market. All rights reserved.</span><span>Built for discovery. Designed for trust.</span></div></footer>
+      <footer id="help" className="footer"><div className="container footer-main"><div className="footer-brand"><Link className="brand brand-footer footer-legacy-brand" href="/" aria-label="Kejetia Market Online Shopping Mall home"><img className="footer-brand-logo" src="/assets/kejetia-market-logo-footer.svg" alt="Kejetia Market Online Shopping Mall" width="600" height="150" /></Link><p>Good finds, great prices and new discoveries — all in one marketplace.</p><div className="footer-region">Designed in Ghana <span>✳</span> Ready to grow</div></div><div className="footer-column"><b>Explore</b><a href="#categories">Categories</a><a href="#products">Popular finds</a><a href="#deals">Deals &amp; offers</a><a href="#sellers">Local sellers</a></div><div className="footer-column"><b>Sell with us</b><a href="/advertise">Company advertising</a><a href="/seller">Open a seller shop</a><a href="#sell">Seller guide</a><a href="#sell">Seller policies</a></div><div className="footer-column"><b>Customer care</b><a href="/help">Help centre</a><a href="/orders">Track my orders</a><a href="/help#returns">Returns &amp; refunds</a><a href="mailto:support@kejetiaonlinemall.com">Contact support</a><a className="footer-email" href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a></div><div className="footer-column"><b>Legal</b><a href="/privacy">Privacy notice</a><a href="/terms">Terms of use</a><a href="/settings#cookies">Cookie preferences</a><a href="/seller#agreement">Seller agreement</a></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kejetia Market Online Shopping Mall. All rights reserved.</span><span>Built for discovery. Designed for trust.</span></div></footer>
 
       <Link href="/cart" className={`floating-cart-summary ${cartCount > 0 ? "has-items" : ""}`} aria-label={`Open cart: ${cartCount} items, total ${ghanaCedis(cartTotal)}`}><span className="floating-cart-icon"><ShoppingCart size={22}/><i>{cartCount}</i></span><span className="floating-cart-total">{ghanaCedis(cartTotal)}</span><span className="floating-cart-label">View cart</span></Link>
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice("")}><X size={16} /></button></div>}
