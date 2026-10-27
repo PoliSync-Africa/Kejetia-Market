@@ -12,7 +12,7 @@ export type UserRole = "buyer" | "seller" | "staff" | "super_admin";
 export const STAFF_PERMISSIONS = ["advertising:review"] as const;
 export type StaffPermission = (typeof STAFF_PERMISSIONS)[number];
 
-export function hasPermission(user: Pick<AuthUser, "role" | "staffPermissions"> | null, permission: StaffPermission) {
+export function hasPermission(user: { role: UserRole; staffPermissions?: StaffPermission[] } | null, permission: StaffPermission) {
   if (!user) return false;
   if (user.role === "super_admin") return true;
   return user.role === "staff" && Array.isArray(user.staffPermissions) && user.staffPermissions.includes(permission);
