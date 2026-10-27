@@ -341,7 +341,7 @@ export default function HomePage() {
 
       <header className="header">
         <div className="container header-main">
-          <a className="brand brand-logo-link" href="#" aria-label="Kejetia Market home">
+          <a className="brand brand-logo-link brand-lockup-motion" href="#" aria-label="Kejetia Market Online Shopping Mall home">
             <img className="brand-logo" src="/assets/kejetia-market-logo.svg" alt="Kejetia Market — Online Shopping Mall" width="600" height="150" />
           </a>
           <div className="workspace-menu-row">
