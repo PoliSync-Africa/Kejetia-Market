@@ -100,10 +100,8 @@ export default function HomePage() {
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewsByProduct, setReviewsByProduct] = useState<Record<string, Array<{rating:number;text:string;date:string}>>>({});
   const [mobileMenu, setMobileMenu] = useState(false);
-  const commercialBanner = "/assets/kejetia-commercial-banner.svg"
-  const demoStripAds = useMemo(() => [{ name: "Kejetia Market Online Shopping Mall", businessName: "Everything you need, all in one place", creativeUrl: commercialBanner, destinationUrl: "/shop" }], []);
-  const [stripAdIndex, setStripAdIndex] = useState(0);
-  const visibleStripAds = demoStripAds;
+  const stripMessages = ["Discover great finds across the marketplace", "Shop new arrivals and special offers", "Find trusted sellers on Kejetia Market"];
+  const [stripMessageIndex, setStripMessageIndex] = useState(0);
   const [language, setLanguage] = useState<Language>("en");
   const [promoIndex, setPromoIndex] = useState(0);
   const [promoOrder, setPromoOrder] = useState<string[]>([]);
@@ -112,13 +110,9 @@ export default function HomePage() {
 
 
   useEffect(() => {
-    if (visibleStripAds.length < 2) return;
-    // Reset the 30-second viewing window whenever a different ad is selected.
-    const timer = window.setTimeout(() => {
-      setStripAdIndex(index => (index + 1) % visibleStripAds.length);
-    }, 30_000);
-    return () => window.clearTimeout(timer);
-  }, [visibleStripAds.length, stripAdIndex]);
+    const timer = window.setInterval(() => setStripMessageIndex(index => (index + 1) % stripMessages.length), 5000);
+    return () => window.clearInterval(timer);
+  }, [stripMessages.length]);
   const categoryName = (name: string) => categoryTranslations[language][name] || name;
 
   const filtered = useMemo(() => {
@@ -328,12 +322,14 @@ export default function HomePage() {
 
   return (
     <main>
-      <div className="top-strip">
-        <div className="container strip-inner">
-          <Link className="strip-ad-carousel strip-ad-commercial" href="/shop" aria-label="Shop Kejetia Market Online Shopping Mall">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="strip-commercial-image" src={commercialBanner} alt="Kejetia Market Online Shopping Mall commercial: everything you need, all in one place" />
-          </Link>        </div>
+      <div className="top-strip" aria-label="Marketplace announcements">
+        <div className="container strip-inner strip-carousel-screen" aria-live="polite">
+          <span className="strip-screen-indicator" aria-hidden="true" />
+          <span key={stripMessageIndex} className="strip-screen-message">{stripMessages[stripMessageIndex]}</span>
+          <div className="strip-screen-dots" aria-label={`Announcement ${stripMessageIndex + 1} of ${stripMessages.length}`}>
+            {stripMessages.map((message, index) => <button key={message} type="button" aria-label={`Show announcement ${index + 1}`} aria-current={index === stripMessageIndex ? "true" : undefined} onClick={() => setStripMessageIndex(index)} />)}
+          </div>
+        </div>
       </div>
 
       <header className="header">
