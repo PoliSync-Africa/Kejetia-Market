@@ -1,8 +1,8 @@
-# Kejetia Market
+# Kejetia Market Online Shopping Mall
 
 **A modern multi-vendor marketplace built for Ghana and designed to scale globally.**
 
-Kejetia Market brings customers, individual sellers, retailers, wholesalers and brands together in one shopping experience.
+Kejetia Market Online Shopping Mall brings customers, individual sellers, retailers, wholesalers and brands together in one shopping experience.
 
 ## Project status
 
@@ -39,7 +39,7 @@ This repository contains the current marketplace application and its deployment 
 - The advertising specification is a product/implementation plan, not a claim that self-service advertising is already live.
 
 ### Platform fee
-- Kejetia Market adds a fixed **3.7% platform fee** based on the merchandise subtotal to each order. The fee is shown separately to buyers at checkout and is included in the amount sent to the payment provider.
+- Kejetia Market Online Shopping Mall adds a fixed **3.7% platform fee** based on the merchandise subtotal to each order. The fee is shown separately to buyers at checkout and is included in the amount sent to the payment provider.
 - Fee accounting is recorded after provider-verified successful payment, once per order, with gross amount, platform fee and seller merchandise proceeds separated in the financial ledger.
 
 ### Payments, logistics and trust
