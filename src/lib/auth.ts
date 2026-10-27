@@ -18,6 +18,7 @@ export type AuthUser = {
   phone?: string;
   role: UserRole;
   sellerStatus?: "not_seller" | "pending" | "approved" | "suspended";
+  businessType?: "retail" | "wholesale" | "suppliers" | "manufacturers" | null;
   verified: boolean;
   profilePhotoUrl?: string | null;
 };
@@ -113,6 +114,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     phone: user.phone,
     role: user.role,
     sellerStatus: user.sellerStatus || "not_seller",
+    businessType: ["retail", "wholesale", "suppliers", "manufacturers"].includes(user.businessType) ? user.businessType : null,
     verified: Boolean(user.verified),
     profilePhotoUrl: typeof user.profilePhotoUrl === "string" ? user.profilePhotoUrl : null
   };
