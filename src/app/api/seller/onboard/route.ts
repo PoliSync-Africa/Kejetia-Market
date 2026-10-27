@@ -42,6 +42,10 @@ export async function POST(request: Request) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || Number.isNaN(birthDate.getTime()) || birthDate >= new Date()) {
     return NextResponse.json({ error: "Enter a valid date of birth in the past." }, { status: 400 });
   }
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  if (today.getMonth() < birthDate.getMonth() || (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate())) age--;
+  if (age < 18) return NextResponse.json({ error: "Seller accounts are available to adults aged 18 or older." }, { status: 403 });
   if (!consent) return NextResponse.json({ error: "Consent to seller identity verification is required." }, { status: 400 });
   if (user.role === "super_admin" || user.role === "staff") {
     return NextResponse.json({ error: "This account type does not need seller onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
