@@ -1588,3 +1588,11 @@ button[data-action="add-to-cart"]:hover{
 .strip-ad-commercial{display:block;width:100%;min-width:0;line-height:0;overflow:hidden}
 .strip-commercial-image{display:block;width:100%;height:auto;max-height:clamp(100px,24vw,300px);object-fit:contain;object-position:center;background:#fff7ed;margin-inline:auto}
 @media(max-width:760px){.strip-commercial-image{width:100%;height:auto;max-height:none;object-fit:contain}}
+
+
+/* Keep the commercial in the normal compact top panel; scale artwork within the panel. */
+.top-strip{height:76px;min-height:76px;overflow:hidden}
+.strip-inner{height:100%;min-height:0!important;padding:0!important;display:block!important;width:100%}
+.strip-ad-commercial{height:100%;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;line-height:normal}
+.strip-commercial-image{display:block;width:100%;height:100%;max-height:none;object-fit:contain;object-position:center;background:#fff7ed;margin:0 auto}
+@media(max-width:760px){.top-strip{height:64px;min-height:64px}.strip-inner{height:100%;min-height:0!important;padding:0!important}.strip-commercial-image{width:100%;height:100%;max-height:none;object-fit:contain}}
