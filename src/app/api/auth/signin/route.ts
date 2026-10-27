@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
   }
 
-  if (user.deactivatedAt || deletionPending) {
+  if (!["buyer", "seller", "staff", "super_admin"].includes(user.role)) {\n    return NextResponse.json({ error: "This account requires administrator review before access can be restored." }, { status: 403, headers: { "Cache-Control": "no-store" } });\n  }\n\n  if (user.deactivatedAt || deletionPending) {
     const now = new Date();
     await db.collection("users").updateOne(
       { _id: user._id },
