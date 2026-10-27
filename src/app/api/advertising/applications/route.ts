@@ -65,6 +65,8 @@ export async function POST(request: Request) {
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to view advertiser applications." }, { status: 401 });
+  if (user.role !== "buyer" && user.role !== "seller") return NextResponse.json({ error: "Advertiser self-service is available to customer and seller accounts only." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (user.role === "seller" && user.sellerStatus === "suspended") return NextResponse.json({ error: "Suspended seller accounts cannot access advertiser self-service." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const db = await getDatabase();
   const items = await db.collection("advertiser_applications")
     .find({ userId: user._id })
