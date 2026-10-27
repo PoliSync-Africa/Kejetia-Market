@@ -8,7 +8,15 @@ const scrypt = promisify(nodeScrypt);
 const SESSION_COOKIE = "kejetia_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 
-export type UserRole = "buyer" | "seller" | "staff" | "admin" | "super_admin";
+export type UserRole = "buyer" | "seller" | "staff" | "super_admin";
+export const STAFF_PERMISSIONS = ["advertising:review"] as const;
+export type StaffPermission = (typeof STAFF_PERMISSIONS)[number];
+
+export function hasPermission(user: { role: UserRole; staffPermissions?: StaffPermission[] } | null, permission: StaffPermission) {
+  if (!user) return false;
+  if (user.role === "super_admin") return true;
+  return user.role === "staff" && Array.isArray(user.staffPermissions) && user.staffPermissions.includes(permission);
+}
 
 export type AuthUser = {
   _id: ObjectId;
@@ -17,6 +25,7 @@ export type AuthUser = {
   email?: string;
   phone?: string;
   role: UserRole;
+  staffPermissions?: StaffPermission[];
   sellerStatus?: "not_seller" | "pending" | "approved" | "suspended";
   businessType?: "retail" | "wholesale" | "suppliers" | "manufacturers" | null;
   verified: boolean;
@@ -99,7 +108,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   if (!session) return null;
 
   const user = await db.collection("users").findOne({ _id: session.userId });
-  if (!user || user.disabledAt) return null;
+  if (!user || user.disabledAt || !["buyer", "seller", "staff", "super_admin"].includes(user.role)) return null;
 
   await db.collection("sessions").updateOne(
     { _id: session._id },
@@ -112,7 +121,8 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     surname: user.surname,
     email: user.email,
     phone: user.phone,
-    role: user.role,
+    role: user.role as UserRole,
+    staffPermissions: Array.isArray(user.staffPermissions) ? user.staffPermissions.filter((permission: unknown): permission is StaffPermission => STAFF_PERMISSIONS.includes(permission as StaffPermission)) : [],
     sellerStatus: user.sellerStatus || "not_seller",
     businessType: ["retail", "wholesale", "suppliers", "manufacturers"].includes(user.businessType) ? user.businessType : null,
     verified: Boolean(user.verified),

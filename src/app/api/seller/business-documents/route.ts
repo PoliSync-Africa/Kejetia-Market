@@ -16,7 +16,7 @@ const ALLOWED_TYPES: Record<string, string> = {
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user || !["buyer", "seller", "admin", "super_admin", "staff"].includes(user.role)) {
+  if (!user || !["buyer", "seller"].includes(user.role)) {
     return NextResponse.json({ error: "Sign in to upload business documents." }, { status: 403 });
   }
 

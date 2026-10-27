@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Enter a valid date of birth in the past." }, { status: 400 });
   }
   if (!consent) return NextResponse.json({ error: "Consent to seller identity verification is required." }, { status: 400 });
-  if (["super_admin", "admin", "staff"].includes(user.role)) {
+  if (user.role === "super_admin" || user.role === "staff") {
     return NextResponse.json({ error: "This account type does not need seller onboarding." }, { status: 400 });
   }
 
