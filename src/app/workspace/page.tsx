@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import MarketplaceImage from "@/components/MarketplaceImage";
 import "./workspace.css";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BarChart3, CircleHelp, FileText, LayoutDashboard, LockKeyhole, Megaphone, PackageCheck, Settings2, ShieldCheck, ShoppingBag, ShoppingCart, Store, Truck, UserRound, Workflow } from "lucide-react";
@@ -68,7 +69,7 @@ export default function WorkspacePage() {
  return <main className="workspace-page"><div className="workspace-shell">
   <header className="workspace-topbar"><Link href="/" className="workspace-back"><ArrowLeft size={16}/> Kejetia Market Online Shopping Mall</Link><nav><Link href="/help" aria-label="Help centre"><CircleHelp size={18}/></Link><Link href="/settings" aria-label="Settings"><Settings2 size={18}/></Link><Link href="/account" className="workspace-account-link"><UserRound size={16}/> Account</Link></nav></header>
   <section className="workspace-hero"><div><span className="workspace-eyebrow"><LayoutDashboard size={14}/> WORKSPACE OVERVIEW</span><h1>{user?.firstName ? "Welcome back, " + user.firstName : "Your Kejetia workspace"}</h1><p>A central workspace for customer care, shopping, seller operations, advertising, legal documents and preferences. Each feature opens separately.</p><div className="workspace-actions"><Link href="/account" className="workspace-primary">{signedIn ? "Manage account" : "Sign in to your account"} <ArrowRight size={16}/></Link><Link href="/orders" className="workspace-secondary">View orders</Link></div></div>
-   <div className="workspace-profile"><div className="workspace-avatar">{user?.profilePhotoUrl ? <img src={user.profilePhotoUrl} alt="Profile"/> : <UserRound size={26}/>}</div><div><small>ACCOUNT STATUS</small><strong>{loading ? "Checking account…" : role}</strong><span>{loading ? "Loading profile" : signedIn ? (user?.email || "Account connected") : "Sign in for personalized tools"}</span></div><i className={signedIn ? "connected" : ""}/></div></section>
+   <div className="workspace-profile"><div className="workspace-avatar">{user?.profilePhotoUrl ? <MarketplaceImage src={user.profilePhotoUrl} alt="Profile" fallbackSrc="/icons/icon-192.svg"/>  : <UserRound size={26}/>}</div><div><small>ACCOUNT STATUS</small><strong>{loading ? "Checking account…" : role}</strong><span>{loading ? "Loading profile" : signedIn ? (user?.email || "Account connected") : "Sign in for personalized tools"}</span></div><i className={signedIn ? "connected" : ""}/></div></section>
   {message && <p className="workspace-message" role="status">{message}</p>}
   {!loading && !signedIn && <section className="workspace-signin"><LockKeyhole size={20}/><div><strong>Sign in to personalize your workspace</strong><p>Some account, order and seller actions require authentication or seller approval.</p></div><Link href="/account">Sign in <ArrowRight size={15}/></Link></section>}
   <section className="workspace-quick" aria-label="Quick actions">
