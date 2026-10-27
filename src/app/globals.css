@@ -1609,3 +1609,12 @@ button[data-action="add-to-cart"]:hover{
 @keyframes strip-screen-fade{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.top-strip{height:34px;min-height:34px}.strip-inner.strip-carousel-screen{height:34px;min-height:34px!important;gap:9px}.strip-screen-message{font-size:9px;letter-spacing:0}.strip-screen-dots{gap:3px}}
 @media(prefers-reduced-motion:reduce){.strip-screen-message{animation:none}}
+
+
+/* Slow, premium brand motion. Keep the original logo artwork and typography unchanged. */
+.brand-lockup-motion{transform-origin:left center;animation:kejetiaBrandFloat 9s cubic-bezier(.45,0,.25,1) infinite;will-change:transform;transition:filter .6s ease}
+.brand-lockup-motion .brand-logo{transform-origin:left center;animation:kejetiaLogoGlow 9s ease-in-out infinite}
+.brand-lockup-motion:hover{filter:drop-shadow(0 5px 12px rgba(238,118,35,.12))}
+@keyframes kejetiaBrandFloat{0%,100%{transform:translate3d(0,0,0)}35%{transform:translate3d(0,-1.5px,0)}65%{transform:translate3d(0,.5px,0)}}
+@keyframes kejetiaLogoGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(238,118,35,0))}50%{filter:drop-shadow(0 2px 5px rgba(238,118,35,.13))}}
+@media(prefers-reduced-motion:reduce){.brand-lockup-motion,.brand-lockup-motion .brand-logo{animation:none;will-change:auto}}
