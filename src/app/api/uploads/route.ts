@@ -17,8 +17,8 @@ const ALLOWED_TYPES: Record<string, string> = {
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user || !["seller", "admin", "super_admin", "staff"].includes(user.role)) {
-    return NextResponse.json({ error: "Sign in with an approved seller or staff account to upload images." }, { status: 403 });
+  if (!user || user.role !== "seller") {
+    return NextResponse.json({ error: "Sign in with a seller account to upload product images." }, { status: 403 });
   }
   if (user.role === "seller" && user.sellerStatus !== "approved") {
     return NextResponse.json({ error: "Seller approval is required before uploading product images." }, { status: 403 });
