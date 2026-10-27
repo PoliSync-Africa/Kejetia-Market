@@ -57,7 +57,7 @@ export default function AccountPage() {
     if (!response.ok) { setMessage(data.error || "Unable to complete the request."); return; }
     setUser(data.user);
     await syncGuestCart();
-    setMessage((current) => current || data.message || "Welcome to Kejetia Market.");
+    setMessage((current) => current || data.message || "Welcome to Kejetia Market Online Shopping Mall.");
   }
 
   async function selectProfilePhoto(event: ChangeEvent<HTMLInputElement>) {
@@ -107,7 +107,7 @@ export default function AccountPage() {
         <section className="account-intro">
           <span className="section-kicker">YOUR MARKETPLACE ACCOUNT</span>
           <h1>Shop, sell and keep everything in one place.</h1>
-          <p>One secure account for shopping, orders, saved items and seller tools across the Kejetia Market web and mobile experience.</p>
+          <p>One secure account for shopping, orders, saved items and seller tools across Kejetia Market Online Shopping Mall web and mobile experiences.</p>
           <div className="account-benefits">
             <span><ShoppingBag size={18} /> Persistent cart and orders</span>
             <span><Store size={18} /> Seller onboarding and inventory</span>
@@ -163,7 +163,7 @@ export default function AccountPage() {
                 <h3 id="legal-consent-heading">Platform agreements — required</h3>
                 <p>Read the full documents before creating your account. The links below open the complete legal information; the key terms are not hidden behind this checkbox.</p>
                 <ul className="legal-document-links">
-                  <li><Link href="/legal#terms">Read Terms and Conditions</Link> — rules for using Kejetia Market Online Mall.</li>
+                  <li><Link href="/legal#terms">Read Terms and Conditions</Link> — rules for using Kejetia Market Online Shopping Mall.</li>
                   <li><Link href="/legal#buyer-agreement">Buyer Agreement</Link> — orders, payments, delivery, cancellations and returns.</li>
                   <li><Link href="/legal#seller-agreement">Seller Agreement</Link> — listings, fees, fulfilment, prohibited items and seller responsibilities.</li>
                   <li><Link href="/legal#refunds">Refunds, Returns and Cancellations Policy</Link>.</li>
