@@ -161,9 +161,10 @@ export default function AccountPage() {
               </section>}
               {mode === "signup" && <section className="legal-consent-panel" aria-labelledby="legal-consent-heading">
                 <h3 id="legal-consent-heading">Platform agreements — required</h3>
-                <p>Read the full documents before creating your account. The links below open the complete legal information; the key terms are not hidden behind this checkbox.</p>
+                <p>Read the full legal documents for Kejetia Market Online Shopping Mall before creating your account. Open the Terms and Conditions first, then review the other policies that apply to you.</p>
+                <p className="legal-primary-link"><Link href="/legal#terms">Read the full Terms and Conditions for Kejetia Market Online Shopping Mall</Link></p>
                 <ul className="legal-document-links">
-                  <li><Link href="/legal#terms">Read Terms and Conditions</Link> — rules for using Kejetia Market Online Mall.</li>
+                  <li><Link href="/legal#terms">Read Terms and Conditions</Link> — rules for using Kejetia Market Online Shopping Mall.</li>
                   <li><Link href="/legal#buyer-agreement">Buyer Agreement</Link> — orders, payments, delivery, cancellations and returns.</li>
                   <li><Link href="/legal#seller-agreement">Seller Agreement</Link> — listings, fees, fulfilment, prohibited items and seller responsibilities.</li>
                   <li><Link href="/legal#refunds">Refunds, Returns and Cancellations Policy</Link>.</li>
