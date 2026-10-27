@@ -1,0 +1,113 @@
+# Kejetia Market Role Hierarchy and Super Admin Security Policy
+
+**Status:** Governance and implementation requirements  
+**Applies to:** Kejetia Market web, mobile, APIs, administration tools, background jobs, and connected services  
+**Policy owner:** Kejetia Market platform ownership  
+**Review:** Reassess whenever roles, permissions, financial workflows, or authentication mechanisms change.
+
+This document defines the required authority boundaries for Kejetia Market. A policy statement is not proof that a feature is implemented; implementation status must be verified in code and tested before it is represented as operational.
+
+## 1. Role hierarchy
+
+The supported role hierarchy is:
+
+1. **Super Admin** — highest platform authority.
+2. **Staff** — limited operational access through explicitly assigned permissions.
+3. **Seller** — access to the seller's own approved marketplace operations.
+4. **Buyer** — customer shopping and personal account operations.
+
+No role may grant itself a higher role or broader permissions. Unknown, invalid, legacy, or missing roles must be denied privileged access by default.
+
+## 2. Super Admin authority
+
+Subject to applicable law, internal controls, and audit requirements, Super Admin is responsible for:
+
+- Creating, suspending, restoring, and managing staff accounts.
+- Assigning and revoking approved staff permissions.
+- Reviewing role changes and legacy administrator accounts.
+- Governing platform-wide marketplace settings, categories, policies, listings, promotions, and enforcement.
+- Overseeing platform fees, financial reporting, payment reconciliation, refunds, and payout controls.
+- Reviewing security events and audit trails, revoking sessions, and coordinating incident response.
+- Managing approved operational settings and compliance processes.
+- Initiating secure account recovery and continuity procedures.
+
+These are intended policy privileges. Each action must be implemented in backend authorization and independently tested before being treated as available.
+
+## 3. Staff restrictions
+
+- Staff accounts must be deliberately created or authorized by Super Admin.
+- Staff receive only the minimum permissions necessary for assigned duties.
+- Staff must not create other staff accounts, grant roles, alter their own permissions, or promote themselves.
+- Staff must not access platform-wide financial information, payment credentials, payout execution, fee configuration, or unrestricted buyer/seller records unless a separate, explicitly approved permission and control is implemented.
+- Super Admin must be able to revoke permissions and suspend staff access.
+- Suspension, role reassignment, and other security-sensitive changes must revoke affected active sessions.
+
+The current implemented staff permission list includes `advertising:review`. Do not assume other staff permissions exist until added and tested.
+
+## 4. Buyer and Seller boundaries
+
+### Buyer
+A buyer may access their own profile, cart, orders, addresses, reviews, and other customer features permitted by the product. A buyer must not access staff tools, another customer's private information, seller administration, or platform configuration.
+
+### Seller
+A seller may manage only their own permitted seller profile, products, inventory, orders, and related seller services. Seller privileges must require the appropriate seller status. Sellers must not modify other sellers' accounts or records, approve their own verification, or access platform-wide financial controls.
+
+### Legacy administrator accounts
+A legacy `admin` role is not equivalent to Super Admin. It must not be automatically elevated. Access must remain restricted until Super Admin explicitly reviews the account and reassigns it to a narrowly permissioned staff role or otherwise resolves it.
+
+## 5. Mandatory security controls
+
+1. **Server-side authorization:** Every privileged API, server action, and background task must independently verify the current authenticated role and required permission. Hiding UI controls is not an access control.
+2. **Deny by default:** Invalid roles and unknown permissions receive no privileged access.
+3. **No self-promotion:** Profile updates, public registration, request payloads, and client-side state must never permit role escalation.
+4. **Protected Super Admin:** Ordinary staff cannot suspend, delete, demote, or impersonate Super Admin.
+5. **Strong authentication:** Require multi-factor authentication for Super Admin, secure recovery, rate-limited login, and reauthentication for high-risk operations. If a control is not implemented, document it as outstanding rather than claiming coverage.
+6. **Session revocation:** Role changes, account suspension, and security-sensitive changes must invalidate affected sessions.
+7. **Auditing:** Record the actor, action, target, timestamp, and relevant change metadata for privileged actions. Restrict audit-log alteration and protect sensitive values from being logged.
+8. **Financial separation:** Access to financial reporting must be separated from executing refunds, changing fees, and releasing payouts where feasible. Use approval and reconciliation controls for high-risk financial actions.
+9. **Data minimization:** Staff views must expose only the data necessary for their assigned tasks.
+10. **Rate limiting and abuse resistance:** Authentication and sensitive administrative endpoints must apply suitable limits and return safe errors.
+11. **Account lifecycle:** Deactivation, suspension, deletion requests, session revocation, and recovery must have explicit rules and auditability.
+12. **Emergency recovery:** Maintain a documented, restricted process to recover Super Admin access. Never expose an unauthenticated public endpoint that lets a caller claim the Super Admin role.
+
+## 6. First Super Admin bootstrap
+
+Because the platform may start without any Super Admin account, initial provisioning must use a controlled one-time process:
+
+- Verify the production database and target environment before making changes.
+- Use a deployment secret or another restricted server-side authorization mechanism; never hard-code a secret in the repository or ask the user to share it in chat.
+- Validate identity/contact details, prevent duplicate accounts, and store passwords using the application's approved password hashing implementation.
+- Create only the intended first Super Admin account and write a security audit event without logging credentials or secret values.
+- Disable or consume the bootstrap mechanism atomically after success and ensure it cannot be reused.
+- Verify sign-in, role enforcement, and session creation before removing the bootstrap configuration.
+- Do not delete existing accounts as part of bootstrap. Any separate deletion requires a reviewed scope, dependency/retention assessment, and explicit approval.
+
+## 7. Account deletion and records retention
+
+Deleting a user account must not automatically erase orders, payment/reconciliation records, seller settlement history, disputes, legally required records, or security audit trails. Apply the platform's approved retention schedule and relevant legal requirements. Prefer disabling or anonymizing an account where appropriate and lawful. Before irreversible deletion, assess foreign-key/reference relationships, ownership of listings, active orders, outstanding payouts, sessions, and recovery options.
+
+## 8. Required verification before declaring compliance
+
+Security verification must include automated tests and, where authorized, controlled live tests for:
+
+- Unauthenticated requests to privileged endpoints.
+- Buyer and seller attempts to access Super Admin functions.
+- Staff attempts to grant roles or access unassigned permissions.
+- Legacy administrator access denial and explicit reassignment.
+- Session invalidation after suspension or role changes.
+- Super Admin account bootstrap being one-time and unavailable after successful use.
+- Login rate limiting and safe error handling.
+- Audit logging for privileged actions.
+- Financial endpoint permissions and separation of duties.
+
+Report precisely which checks were run and their results. Source review or a successful build alone does not establish production security.
+
+## 9. Current implementation notes
+
+At the time this policy was added, the application code supports the role values `buyer`, `seller`, `staff`, and `super_admin`; public registration assigns the buyer role; the staff-management API requires a Super Admin session; and the currently implemented staff permission is `advertising:review`. The first Super Admin account still requires a secure provisioning path if none exists in the production database.
+
+Known follow-up hardening items include Super Admin multi-factor authentication, an enforced initial-password-change workflow if required by the chosen onboarding model, and a MongoDB TTL index or equivalent cleanup process for authentication rate-limit records. Confirm each item against the current production implementation before marking it complete.
+
+---
+
+**Change control:** This document defines policy and required controls. It does not authorize production data deletion, environment-variable changes, database mutations, or deployment configuration changes by itself.
