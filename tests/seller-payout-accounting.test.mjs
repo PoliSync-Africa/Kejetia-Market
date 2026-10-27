@@ -30,7 +30,7 @@ function makeFakeDb() {
           let doc = rows.find((item) => matches(item, filter));
           if (!doc && options.upsert) {
             doc = { ...filter };
-            if (update.$setOnInsert) Object.assign(doc, structuredClone(update.$setOnInsert));
+            if (update.$setOnInsert) Object.assign(doc, update.$setOnInsert);
             rows.push(doc);
             return { upsertedCount: 1, modifiedCount: 0 };
           }
@@ -112,7 +112,7 @@ test("reconciliation detects a mismatch against an existing entitlement", async 
   const orderId = new ObjectId();
   await ensureSellerPayoutAccounting(db, orderId, [split], "GHS");
   await assert.rejects(
-    ensureSellerPayoutAccounting(db, orderId, [{ ...split, sellerNet: 95 }], "GHS"),
+    ensureSellerPayoutAccounting(db, orderId, [{ ...split, gross: 110, platformFee: 4.07, sellerNet: 105.93 }], "GHS"),
     /INVALID_SELLER_PAYOUT_SPLIT/
   );
 });
