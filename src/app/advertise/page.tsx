@@ -82,7 +82,7 @@ export default function AdvertisePage() {
         await load();return;
       }
       setMessage("Company application and campaign have both been submitted for review. The campaign will not run unless it is approved and billing is configured.");
-      setCampaign({name:"",placement:"homepage_spotlight",objective:"Reach and brand awareness",creativeUrl:"",destinationUrl:"",startAt:"",endAt:"",budget:""});
+      setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",objective:"Reach and brand awareness",creativeUrl:"",destinationUrl:"",startAt:"",endAt:"",budget:"500"});
       await load();
     } catch { setError("Unable to connect. Please try again."); }
     finally { setBusy(false); }
