@@ -44,7 +44,13 @@ export async function POST(request: Request) {
   }
   if (!consent) return NextResponse.json({ error: "Consent to seller identity verification is required." }, { status: 400 });
   if (user.role === "super_admin" || user.role === "staff") {
-    return NextResponse.json({ error: "This account type does not need seller onboarding." }, { status: 400 });
+    return NextResponse.json({ error: "This account type does not need seller onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
+  if (user.role === "seller" && user.sellerStatus === "approved") {
+    return NextResponse.json({ error: "Your seller account is already approved. Use the Seller Centre to manage your store; this endpoint cannot restart or downgrade your approval." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  }
+  if (user.role === "seller" && user.sellerStatus === "suspended") {
+    return NextResponse.json({ error: "Your seller account is suspended. Contact support for review instead of submitting a new application." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   const db = await getDatabase();
