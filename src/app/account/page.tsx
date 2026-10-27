@@ -152,7 +152,8 @@ export default function AccountPage() {
             <div className="account-actions">
               <Link className="button button-primary" href="/cart">Open my cart</Link>
               <Link className="button button-soft" href="/orders">My orders</Link>
-              <Link className="button button-soft" href="/settings">Settings</Link>\n              {user.role === "super_admin" && <Link className="button button-soft" href="/admin/staff"><ShieldCheck size={16} /> Staff access</Link>}
+              <Link className="button button-soft" href="/settings">Settings</Link>
+              {user.role === "super_admin" && <Link className="button button-soft" href="/admin/staff"><ShieldCheck size={16} /> Staff access</Link>}
               {(user.role === "seller" || user.role === "super_admin") ? <Link className="button button-soft" href="/seller">Seller centre</Link> : <Link className="button button-soft" href="/seller"><Store size={16} /> Apply to become a seller</Link>}
               <button className="button button-dark" onClick={signOut}><LogOut size={16} /> Sign out</button>
             </div>
