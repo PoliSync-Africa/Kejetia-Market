@@ -1,17 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, UserPlus, UserX, UserCheck } from "lucide-react";
 
-type Permission = "customers:support" | "advertising:review" | "orders:manage" | "products:manage";
+type Permission = "advertising:review";
 type Staff = { id: string; firstName: string; surname: string; email: string | null; phone: string | null; staffPermissions: Permission[]; suspended: boolean; createdAt?: string | null; lastSeenAt?: string | null };
 
 const permissionLabels: Record<Permission, string> = {
-  "customers:support": "Customer support",
-  "advertising:review": "Advertising review",
-  "orders:manage": "Order operations",
-  "products:manage": "Product operations"
+  "advertising:review": "Advertising review"
 };
 
 export default function StaffManagementPage() {
@@ -32,7 +29,7 @@ export default function StaffManagementPage() {
   }
   useEffect(() => { void load(); }, []);
 
-  async function createStaff(event: React.FormEvent) {
+  async function createStaff(event: FormEvent) {
     event.preventDefault(); setBusy(true); setMessage("");
     try {
       const response = await fetch("/api/super-admin/staff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, permissions: selected }) });
@@ -58,7 +55,7 @@ export default function StaffManagementPage() {
   }
 
   async function savePermissions(person: Staff) {
-    const raw = window.prompt("Enter comma-separated permissions: customers:support, advertising:review, orders:manage, products:manage", person.staffPermissions.join(", "));
+    const raw = window.prompt("Enter the approved permission: advertising:review", person.staffPermissions.join(", "));
     if (raw === null) return;
     const chosen = raw.split(",").map(value => value.trim()).filter(Boolean) as Permission[];
     if (!chosen.length || chosen.some(value => !permissions.includes(value))) { setMessage("Choose one or more permissions from the approved list."); return; }
