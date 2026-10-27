@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   const callbackUrl = callback.toString();
 
   let response: Response;
-  let payload: any;
+  let payload: { status?: boolean; data?: { authorization_url?: string; access_code?: string } } | null;
   try {
     response = await fetch("https://api.paystack.co/transaction/initialize", {
       method: "POST",
