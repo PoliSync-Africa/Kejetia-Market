@@ -9,7 +9,8 @@ const SIGNIN_WINDOW_MS = 15 * 60 * 1000;
 
 async function consumeSigninAttempt(db: Awaited<ReturnType<typeof getDatabase>>, key: string, limit: number, now: Date) {
   const cutoff = new Date(now.getTime() - SIGNIN_WINDOW_MS);
-  await db.collection("auth_rate_limits").updateOne(
+  const limits = db.collection<{ _id: string; count: number; windowStart: Date; expiresAt: Date }>("auth_rate_limits");
+  await limits.updateOne(
     { _id: key },
     [{
       $set: {
@@ -20,7 +21,7 @@ async function consumeSigninAttempt(db: Awaited<ReturnType<typeof getDatabase>>,
     }],
     { upsert: true }
   );
-  const record = await db.collection("auth_rate_limits").findOne({ _id: key }, { projection: { count: 1 } });
+  const record = await limits.findOne({ _id: key }, { projection: { count: 1 } });
   return Number(record?.count || 0) <= limit;
 }
 
