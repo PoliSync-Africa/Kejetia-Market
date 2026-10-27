@@ -3,10 +3,10 @@
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import Link from "next/link";
-import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound } from "lucide-react";
+import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, Megaphone } from "lucide-react";
 
 type BusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
-type User = { _id?: string; id?: string; firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; sellerStatus?: string; businessType?: BusinessType | null; profilePhotoUrl?: string | null };
+type User = { _id?: string; id?: string; firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; staffPermissions?: string[]; sellerStatus?: string; businessType?: BusinessType | null; profilePhotoUrl?: string | null };
 
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -153,8 +153,10 @@ export default function AccountPage() {
               <Link className="button button-primary" href="/cart">Open my cart</Link>
               <Link className="button button-soft" href="/orders">My orders</Link>
               <Link className="button button-soft" href="/settings">Settings</Link>
-              {user.role === "super_admin" && <Link className="button button-soft" href="/admin/staff"><ShieldCheck size={16} /> Staff access</Link>}
-              {user.role === "seller" && <Link className="button button-soft" href="/seller">Seller centre</Link>}{user.role === "buyer" && <Link className="button button-soft" href="/seller"><Store size={16} /> Apply to become a seller</Link>}
+              {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/advertise"><Megaphone size={16} /> Company &amp; advertising portal</Link>}
+              {user.role === "super_admin" && <><Link className="button button-soft" href="/admin/staff"><ShieldCheck size={16} /> Staff access</Link><Link className="button button-soft" href="/admin/advertising"><Megaphone size={16} /> Advertising review</Link></>}
+              {user.role === "staff" && Array.isArray(user.staffPermissions) && user.staffPermissions.includes("advertising:review") && <Link className="button button-soft" href="/admin/advertising"><ShieldCheck size={16} /> Advertising review</Link>}
+              {user.role === "seller" && <Link className="button button-soft" href="/seller"><Store size={16} /> Seller Centre</Link>}{user.role === "buyer" && <Link className="button button-soft" href="/seller"><Store size={16} /> Apply to become a seller</Link>}
               <button className="button button-dark" onClick={signOut}><LogOut size={16} /> Sign out</button>
             </div>
           </> : <>
