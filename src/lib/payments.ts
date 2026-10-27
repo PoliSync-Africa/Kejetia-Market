@@ -62,7 +62,8 @@ export async function markOrderPaid(
   const subtotal = Math.round(Number(order.subtotal) * 100) / 100;
   const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
   const platformFee = calculateOrderPlatformFee(orderItems);
-  const platformFeeBps = orderItems.some((item) => Number(item.platformFeeBps) === 500) ? 500 : DEFAULT_PLATFORM_FEE_BPS;
+  const feeRates = [...new Set(orderItems.map((item) => Number.isFinite(Number(item.platformFeeBps)) ? Number(item.platformFeeBps) : DEFAULT_PLATFORM_FEE_BPS))];
+  const platformFeeBps = feeRates.length === 1 ? feeRates[0] : DEFAULT_PLATFORM_FEE_BPS;
   const deliveryFee = Math.round(Number(order.deliveryFee || 0) * 100) / 100;
   const total = Math.round((subtotal + deliveryFee) * 100) / 100;
   if (!Number.isFinite(subtotal) || subtotal < 0 || Math.round(Number(order.total) * 100) / 100 !== total ||
