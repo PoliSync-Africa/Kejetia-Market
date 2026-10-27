@@ -15,7 +15,7 @@ function normalizeImages(value: unknown) {
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user || !["seller", "admin", "super_admin", "staff"].includes(user.role)) {
+  if (!user || user.role !== "seller") {
     return NextResponse.json({ error: "Seller access required." }, { status: 403 });
   }
   if (user.role === "seller" && user.sellerStatus !== "approved") {
@@ -28,7 +28,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user || !["seller", "admin", "super_admin"].includes(user.role)) return NextResponse.json({ error: "Seller access required." }, { status: 403 });
+  if (!user || user.role !== "seller") return NextResponse.json({ error: "Seller access required." }, { status: 403 });
   if (user.role === "seller" && user.sellerStatus !== "approved") return NextResponse.json({ error: "Seller approval is required before publishing inventory." }, { status: 403 });
 
   const body = await request.json().catch(() => null);
