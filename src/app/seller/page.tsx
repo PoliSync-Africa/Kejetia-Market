@@ -30,6 +30,7 @@ type SellerProfile = {
   country: string;
   region: string;
   businessCertificateNumber: string;
+  businessDocumentKeys: string[];
   businessType: "retail" | "wholesale" | "suppliers" | "manufacturers";
   consent: boolean;
 };
@@ -83,6 +84,7 @@ export default function SellerPage() {
     country: "Ghana",
     region: "",
     businessCertificateNumber: "",
+    businessDocumentKeys: [],
     businessType: "retail",
     consent: false,
   });
@@ -91,6 +93,7 @@ export default function SellerPage() {
   const [busy, setBusy] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState<number | null>(null);
   const [certificateBusy, setCertificateBusy] = useState(false);
+  const [businessDocumentBusy, setBusinessDocumentBusy] = useState(false);
 
   async function load() {
     try {
@@ -174,6 +177,28 @@ export default function SellerPage() {
       setMessage("Unable to submit seller application. Please try again.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function uploadBusinessDocuments(files: File[]) {
+    if (!files.length) return;
+    setBusinessDocumentBusy(true); setMessage("");
+    try {
+      const keys: string[] = [];
+      for (const file of files) {
+        const body = new FormData();
+        body.append("file", file);
+        const response = await fetch("/api/seller/business-documents", { method: "POST", body });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || ("Could not upload " + file.name + "."));
+        keys.push(String(data.key));
+      }
+      setProfile((current) => ({ ...current, businessDocumentKeys: [...current.businessDocumentKeys, ...keys] }));
+      setMessage(keys.length + " optional business document(s) uploaded.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to upload business documents.");
+    } finally {
+      setBusinessDocumentBusy(false);
     }
   }
 
@@ -358,17 +383,25 @@ export default function SellerPage() {
                   }
                   required
                 />
-                <input
-                  placeholder="Region / state"
-                  value={profile.region}
-                  onChange={(event) =>
-                    setProfile({ ...profile, region: event.target.value })
-                  }
-                />
+                <label className="field-label">Region
+                  <select value={profile.region} onChange={(event) => setProfile({ ...profile, region: event.target.value })} required>
+                    <option value="">Select a region</option>
+                    {["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"].map((region) => <option key={region} value={region}>{region}</option>)}
+                  </select>
+                </label>
               </div>
               <label className="field-label">Business registration certificate number (optional)
                 <input value={profile.businessCertificateNumber} onChange={(event) => setProfile({ ...profile, businessCertificateNumber: event.target.value })} />
               </label>
+              <section className="detail-form-note">
+                <b>Optional business documents</b>
+                <small>Upload a business registration certificate, tax document, business licence or other supporting document for verification. This is optional and does not prevent you from submitting your application. Documents are intended for private verification, not public product listings.</small>
+                <label className="field-label">Choose supporting business documents (optional)
+                  <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" multiple onChange={(event) => { void uploadBusinessDocuments(Array.from(event.target.files || [])); event.target.value = ""; }} disabled={businessDocumentBusy} />
+                </label>
+                {businessDocumentBusy && <small>Uploading documents securely…</small>}
+                {profile.businessDocumentKeys.length > 0 && <small>{profile.businessDocumentKeys.length} optional document(s) uploaded and attached to your application.</small>}
+              </section>
               <label className="field-label">
                 <input type="checkbox" checked={profile.consent} onChange={(event) => setProfile({ ...profile, consent: event.target.checked })} required />
                 I consent to Kejetia Market using my identity and contact information for seller verification, and understand that my application will be reviewed before selling is enabled.

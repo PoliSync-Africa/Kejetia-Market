@@ -10,7 +10,7 @@ type User = { firstName: string; surname: string; email?: string | null; phone?:
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [accountType, setAccountType] = useState<"buyer" | "seller">("buyer");
-  const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", businessType: "retail" as BusinessType, sellerConsent: false });
+  const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", businessType: "retail" as BusinessType, sellerConsent: false, legalConsent: false });
   const [user, setUser] = useState<User | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -49,7 +49,7 @@ export default function AccountPage() {
     const endpoint = mode === "signin" ? "/api/auth/signin" : "/api/auth/signup";
     const payload = mode === "signin"
       ? { identifier: form.identifier, password: form.password }
-      : { firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, accountType, businessType: accountType === "seller" ? form.businessType : undefined, dateOfBirth: accountType === "seller" ? form.dateOfBirth : undefined, ghanaCardNumber: accountType === "seller" ? form.ghanaCardNumber : undefined, sellerConsent: accountType === "seller" ? form.sellerConsent : undefined };
+      : { firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, accountType, businessType: accountType === "seller" ? form.businessType : undefined, dateOfBirth: accountType === "seller" ? form.dateOfBirth : undefined, ghanaCardNumber: accountType === "seller" ? form.ghanaCardNumber : undefined, sellerConsent: accountType === "seller" ? form.sellerConsent : undefined, legalConsent: form.legalConsent, legalVersion: "2026-10-27" };
 
     const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     const data = await response.json().catch(() => ({}));
@@ -159,7 +159,25 @@ export default function AccountPage() {
                 <label className="seller-consent"><input type="checkbox" checked={form.sellerConsent} onChange={e => setForm({...form, sellerConsent:e.target.checked})} required /><span>I confirm these details are accurate and consent to their use for seller identity verification and fraud prevention.</span></label>
                 <p className="seller-security-note"><ShieldCheck size={15}/> Security: use a unique password of at least 8 characters. Never share your password or one-time codes. Do not upload Ghana Card images as public product photos.</p>
               </section>}
-              <button className="button button-primary full" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : "Create account"}</button>
+              {mode === "signup" && <section className="legal-consent-panel" aria-labelledby="legal-consent-heading">
+                <h3 id="legal-consent-heading">Platform agreements — required</h3>
+                <p>Read the full documents before creating your account. The links below open the complete legal information; the key terms are not hidden behind this checkbox.</p>
+                <ul className="legal-document-links">
+                  <li><Link href="/legal#terms">Terms and Conditions</Link> — rules for using Kejetia Market.</li>
+                  <li><Link href="/legal#buyer-agreement">Buyer Agreement</Link> — orders, payments, delivery, cancellations and returns.</li>
+                  <li><Link href="/legal#seller-agreement">Seller Agreement</Link> — listings, fees, fulfilment, prohibited items and seller responsibilities.</li>
+                  <li><Link href="/legal#refunds">Refunds, Returns and Cancellations Policy</Link>.</li>
+                  <li><Link href="/legal#privacy">Privacy and Personal Data Policy</Link> — what data is collected and why.</li>
+                  <li><Link href="/legal#security">Account and Platform Security Policy</Link>.</li>
+                  <li><Link href="/legal#delivery">Delivery and Order Tracking Policy</Link>.</li>
+                  <li><Link href="/legal#advertising">Advertising and Promotions Policy</Link>.</li>
+                </ul>
+                <label className="legal-consent">
+                  <input type="checkbox" checked={form.legalConsent} onChange={e => setForm({...form, legalConsent:e.target.checked})} required />
+                  <span>I confirm that I have read and agree to the Terms and Conditions and the agreements and policies applicable to my account type. I understand that my acceptance will be recorded with the policy version and time.</span>
+                </label>
+              </section>}
+              <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : "Create account"}</button>
               {message && <div className="form-message" role="status">{message}</div>}
             </form>
           </>}
