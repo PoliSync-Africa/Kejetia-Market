@@ -163,7 +163,7 @@ export default function AccountPage() {
                 <h3 id="legal-consent-heading">Platform agreements — required</h3>
                 <p>Read the full documents before creating your account. The links below open the complete legal information; the key terms are not hidden behind this checkbox.</p>
                 <ul className="legal-document-links">
-                  <li><Link href="/legal#terms">Terms and Conditions</Link> — rules for using Kejetia Market.</li>
+                  <li><Link href="/legal#terms">Read Terms and Conditions</Link> — rules for using Kejetia Market Online Mall.</li>
                   <li><Link href="/legal#buyer-agreement">Buyer Agreement</Link> — orders, payments, delivery, cancellations and returns.</li>
                   <li><Link href="/legal#seller-agreement">Seller Agreement</Link> — listings, fees, fulfilment, prohibited items and seller responsibilities.</li>
                   <li><Link href="/legal#refunds">Refunds, Returns and Cancellations Policy</Link>.</li>
@@ -174,7 +174,7 @@ export default function AccountPage() {
                 </ul>
                 <label className="legal-consent">
                   <input type="checkbox" checked={form.legalConsent} onChange={e => setForm({...form, legalConsent:e.target.checked})} required />
-                  <span>I confirm that I have read and agree to the Terms and Conditions and the agreements and policies applicable to my account type. I understand that my acceptance will be recorded with the policy version and time.</span>
+                  <span>I confirm that I have read the Terms and Conditions and agree to them and the agreements and policies applicable to my account type. I understand that my acceptance will be recorded with the policy version and time.</span>
                 </label>
               </section>}
               <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : "Create account"}</button>
