@@ -1554,3 +1554,29 @@ button[data-action="add-to-cart"]:hover{
 @media(max-width:760px){.promo-ad-slide{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.promo-ad-product-image{min-height:180px}.promo-ad-copy{padding:12px 8px 12px 12px}.promo-ad-copy strong{font-size:clamp(17px,5vw,24px)}}
 @media(prefers-reduced-motion:reduce){.promo-ad-product-image img,.promo-ad-product-image video{animation:none}}
 
+
+
+/* Compact, responsive footer for Kejetia Market Online Shopping Mall */
+.footer-modern{grid-template-columns:minmax(220px,1.55fr) repeat(3,minmax(0,1fr));align-items:start;gap:clamp(22px,3vw,44px);padding-top:48px;padding-bottom:38px}
+.footer-modern .footer-brand{min-width:0}
+.footer-modern .footer-brand>p{max-width:260px;font-size:12px;line-height:1.75}
+.footer-modern .footer-column{display:flex;flex-direction:column;align-items:flex-start;gap:13px;min-width:0}
+.footer-modern .footer-column>b{font-size:12px;letter-spacing:.01em;color:#f7f6ef;margin-bottom:3px}
+.footer-modern .footer-column>a{font-size:11px;line-height:1.5;color:#c2cbc0;text-decoration:none;transition:color .18s ease}
+.footer-modern .footer-column>a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.footer-bottom-links{display:flex;align-items:center;gap:20px}
+.footer-bottom-links a{color:inherit;text-decoration:none}
+.footer-bottom-links a:hover{color:#fff}
+@media(max-width:760px){
+ .footer-modern{grid-template-columns:repeat(2,minmax(0,1fr));gap:27px 22px;padding-top:34px;padding-bottom:30px}
+ .footer-modern .footer-brand{grid-column:1/-1}
+ .footer-modern .footer-brand>p{font-size:11px;max-width:320px}
+ .footer-modern .footer-column{gap:11px}
+ .footer-modern .footer-column>b{font-size:11px}
+ .footer-modern .footer-column>a{font-size:10px;overflow-wrap:anywhere}
+ .footer-bottom-links{gap:15px;flex-wrap:wrap}
+}
+@media(min-width:761px) and (max-width:1050px){
+ .footer-modern{grid-template-columns:1.3fr repeat(3,minmax(0,1fr));gap:18px}
+ .footer-modern .footer-column>a{font-size:10px}
+}
