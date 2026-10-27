@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 const DEFAULT_PRICING = {
   currency: "GHS",
-  version: 1,
+  version: 2,
   launchDiscountPercent: 8,
   maxStandardDiscountPercent: 8,
   productPromotions: {
@@ -26,7 +26,10 @@ const DEFAULT_PRICING = {
 export async function GET() {
   const db = await getDatabase();
   const saved = await db.collection("pricing_configs").findOne({ key: "marketplace-default" });
-  return NextResponse.json({ pricing: saved?.pricing ?? DEFAULT_PRICING }, { headers: { "Cache-Control": "no-store" } });
+  const savedVersion = Number(saved?.pricing?.version || 0);
+  // Migrate pre-v2 pricing to the current published schedule; preserve newer admin-managed schedules.
+  const pricing = savedVersion >= 2 ? saved!.pricing : DEFAULT_PRICING;
+  return NextResponse.json({ pricing }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PUT(request: Request) {
