@@ -96,7 +96,29 @@ export default function AccountPage() {
     setPendingPhoto(null);
     setMessage("Photo change cancelled. Your saved profile photo is unchanged.");
   }
-  function getProfileLink() {\n    const id = user?._id || user?.id;\n    return id ? `${window.location.origin}/profile/${encodeURIComponent(id)}` : "";\n  }\n  async function copyProfileLink() {\n    const link = getProfileLink();\n    if (!link) { setProfileLinkMessage("Your profile link is still loading. Refresh your account and try again."); return; }\n    try {\n      await navigator.clipboard.writeText(link);\n      setProfileLinkMessage("Profile link copied. You can paste it anywhere.");\n    } catch {\n      setProfileLinkMessage(link);\n    }\n  }\n  async function shareProfileLink() {\n    const link = getProfileLink();\n    if (!link) { setProfileLinkMessage("Your profile link is still loading. Refresh your account and try again."); return; }\n    if (navigator.share) {\n      try { await navigator.share({ title: "My Kejetia Market profile", text: `Connect with me on Kejetia Market Online Shopping Mall.`, url: link }); setProfileLinkMessage("Share sheet opened."); }\n      catch (error) { if (error instanceof Error && error.name !== "AbortError") setProfileLinkMessage("Sharing was unavailable. Copy your link instead."); }\n    } else { await copyProfileLink(); }\n  }\n  async function signOut() {
+  function getProfileLink() {
+    const id = user?._id || user?.id;
+    return id ? `${window.location.origin}/profile/${encodeURIComponent(id)}` : "";
+  }
+  async function copyProfileLink() {
+    const link = getProfileLink();
+    if (!link) { setProfileLinkMessage("Your profile link is still loading. Refresh your account and try again."); return; }
+    try {
+      await navigator.clipboard.writeText(link);
+      setProfileLinkMessage("Profile link copied. You can paste it anywhere.");
+    } catch {
+      setProfileLinkMessage(link);
+    }
+  }
+  async function shareProfileLink() {
+    const link = getProfileLink();
+    if (!link) { setProfileLinkMessage("Your profile link is still loading. Refresh your account and try again."); return; }
+    if (navigator.share) {
+      try { await navigator.share({ title: "My Kejetia Market profile", text: `Connect with me on Kejetia Market Online Shopping Mall.`, url: link }); setProfileLinkMessage("Share sheet opened."); }
+      catch (error) { if (error instanceof Error && error.name !== "AbortError") setProfileLinkMessage("Sharing was unavailable. Copy your link instead."); }
+    } else { await copyProfileLink(); }
+  }
+  async function signOut() {
     await fetch("/api/auth/signout", { method: "POST" });
     setUser(null); setMessage("You have been signed out.");
   }
