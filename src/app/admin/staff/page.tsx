@@ -14,7 +14,7 @@ const permissionLabels: Record<Permission, string> = {
 export default function StaffManagementPage() {
   const [staff, setStaff] = useState<Staff[]>([]);
   const [permissions, setPermissions] = useState<Permission[]>([]);
-  const [selected, setSelected] = useState<Permission[]>(["customers:support"]);
+  const [selected, setSelected] = useState<Permission[]>(["advertising:review"]);
   const [form, setForm] = useState({ firstName: "", surname: "", email: "", phone: "", password: "" });
   const [message, setMessage] = useState("Loading staff accounts…");
   const [busy, setBusy] = useState(false);
@@ -36,7 +36,7 @@ export default function StaffManagementPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Staff account could not be created.");
       setForm({ firstName: "", surname: "", email: "", phone: "", password: "" });
-      setSelected(["customers:support"]); setMessage("Staff account created. Share the initial password securely and do not send it in an ordinary message.");
+      setSelected(["advertising:review"]); setMessage("Staff account created. Share the initial password securely and do not send it in an ordinary message.");
       await load();
     } catch (error) { setMessage(error instanceof Error ? error.message : "Staff account could not be created."); }
     finally { setBusy(false); }
