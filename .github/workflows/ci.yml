@@ -25,6 +25,8 @@ jobs:
         run: npm run prepare:lockfile
       - name: Install dependencies from the generated lockfile
         run: npm ci
+      - name: Role permission tests
+        run: npm test
       - name: Type-check
         run: npm run typecheck
       - name: Lint
