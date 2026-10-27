@@ -27,6 +27,8 @@ jobs:
         run: npm ci
       - name: Type-check
         run: npm run typecheck
+      - name: Seller payout accounting tests
+        run: npm run test:payout-accounting
       - name: Lint
         run: npm run lint
       - name: Production build
