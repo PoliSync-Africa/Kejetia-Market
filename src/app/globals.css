@@ -1580,3 +1580,11 @@ button[data-action="add-to-cart"]:hover{
  .footer-modern{grid-template-columns:1.3fr repeat(3,minmax(0,1fr));gap:18px}
  .footer-modern .footer-column>a{font-size:10px}
 }
+
+
+/* Full-width responsive commercial banner: preserve artwork proportions on every screen. */
+.top-strip{background:#fff7ed;color:var(--ink)}
+.strip-inner{display:block;width:100%;padding:0}
+.strip-ad-commercial{display:block;width:100%;min-width:0;line-height:0;overflow:hidden}
+.strip-commercial-image{display:block;width:100%;height:auto;max-height:clamp(100px,24vw,300px);object-fit:contain;object-position:center;background:#fff7ed;margin-inline:auto}
+@media(max-width:760px){.strip-commercial-image{width:100%;height:auto;max-height:none;object-fit:contain}}
