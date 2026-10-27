@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ImgHTMLAttributes } from "react";
+import { useState, type ImgHTMLAttributes } from "react";
 
 type MarketplaceImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "onError"> & {
   src?: string | null;
@@ -18,11 +18,8 @@ export default function MarketplaceImage({
   ...props
 }: MarketplaceImageProps) {
   const preferredSrc = typeof src === "string" && src.trim() ? src.trim() : fallbackSrc;
-  const [currentSrc, setCurrentSrc] = useState(preferredSrc);
-
-  useEffect(() => {
-    setCurrentSrc(preferredSrc);
-  }, [preferredSrc]);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const currentSrc = failedSrc === preferredSrc ? fallbackSrc : preferredSrc;
 
   return (
     <img
@@ -30,7 +27,7 @@ export default function MarketplaceImage({
       src={currentSrc}
       alt={alt || ""}
       onError={() => {
-        if (currentSrc !== fallbackSrc) setCurrentSrc(fallbackSrc);
+        if (currentSrc !== fallbackSrc) setFailedSrc(preferredSrc);
       }}
     />
   );
