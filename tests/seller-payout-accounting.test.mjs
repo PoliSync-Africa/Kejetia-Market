@@ -113,6 +113,6 @@ test("reconciliation detects a mismatch against an existing entitlement", async 
   await ensureSellerPayoutAccounting(db, orderId, [split], "GHS");
   await assert.rejects(
     ensureSellerPayoutAccounting(db, orderId, [{ ...split, gross: 110, platformFee: 4.07, sellerNet: 105.93 }], "GHS"),
-    /INVALID_SELLER_PAYOUT_SPLIT/
+    /SELLER_PAYOUT_RECONCILIATION_MISMATCH/
   );
 });
