@@ -1,7 +1,7 @@
 {
-  "name": "Kejetia Market",
-  "short_name": "Kejetia",
-  "description": "Discover products from local sellers and trusted brands.",
+  "name": "Kejetia Market Online Shopping Mall",
+  "short_name": "Kejetia Market",
+  "description": "Kejetia Market Online Shopping Mall: discover products, retailers, wholesalers, suppliers and manufacturers.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
