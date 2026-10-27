@@ -29,6 +29,11 @@ jobs:
         run: npm run typecheck
       - name: Seller payout accounting tests
         run: npm run test:payout-accounting
+      - name: Isolated MongoDB payout accounting integration tests
+        run: npm run test:payout-accounting:integration
+        env:
+          PAYOUT_TEST_MONGODB_URI: ${{ secrets.PAYOUT_TEST_MONGODB_URI }}
+          PAYOUT_TEST_MONGODB_DB: ${{ vars.PAYOUT_TEST_MONGODB_DB }}
       - name: Lint
         run: npm run lint
       - name: Production build
