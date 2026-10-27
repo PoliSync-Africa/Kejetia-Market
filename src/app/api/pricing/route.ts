@@ -7,16 +7,16 @@ export const dynamic = "force-dynamic";
 const DEFAULT_PRICING = {
   currency: "GHS",
   version: 1,
-  launchDiscountPercent: 20,
-  maxStandardDiscountPercent: 20,
+  launchDiscountPercent: 8,
+  maxStandardDiscountPercent: 8,
   productPromotions: {
-    durationPackages: [{ id: "starter", label: "Starter", days: 7, priceGHS: 20 }, { id: "growth", label: "Growth", days: 14, priceGHS: 35 }, { id: "premium", label: "Premium", days: 30, priceGHS: 65 }],
-    addOns: [{ id: "homepage", label: "Homepage Feature", days: 7, priceGHS: 30 }, { id: "category", label: "Category Feature", days: 7, priceGHS: 15 }],
-    bundle: { productCount: 5, days: 7, priceGHS: 75 },
+    durationPackages: [{ id: "starter", label: "Starter", days: 7, priceGHS: 50 }, { id: "growth", label: "Growth", days: 14, priceGHS: 90 }, { id: "premium", label: "Premium", days: 30, priceGHS: 170 }],
+    addOns: [{ id: "homepage", label: "Homepage Feature", days: 7, priceGHS: 500 }, { id: "category", label: "Category Feature", days: 7, priceGHS: 250 }],
+    bundle: { productCount: 5, days: 7, priceGHS: 200 },
     performance: { enabled: false, cpmPer1000GHS: 10, cpcGHS: 0.2, minimumBudgetGHS: 50 }
   },
   entityAdvertising: {
-    fixedPackages: [{ id: "category_banner", label: "Category Banner", days: 7, priceGHS: 150 }, { id: "homepage_banner", label: "Homepage Banner", days: 7, priceGHS: 300 }, { id: "featured_campaign", label: "Featured Campaign", days: 7, priceGHS: 500 }, { id: "multi_placement", label: "Multi-placement Campaign", days: 7, priceGHS: 1200 }, { id: "monthly_brand", label: "Monthly Brand Campaign", days: 30, priceGHS: 1500 }],
+    fixedPackages: [{ id: "category_banner", label: "Category Banner", days: 7, priceGHS: 250 }, { id: "homepage_banner", label: "Homepage Media Carousel", days: 7, priceGHS: 500 }, { id: "featured_campaign", label: "Business Campaign", days: 7, priceGHS: 1000 }, { id: "multi_placement", label: "Multi-placement Campaign", days: 30, priceGHS: 3000 }, { id: "monthly_brand", label: "Monthly Brand Campaign", days: 30, priceGHS: 1500 }],
     performance: { enabled: false, cpmMinGHS: 10, cpmMaxGHS: 30, cpcMinGHS: 0.2, cpcMaxGHS: 0.6, minimumBudgetGHS: 100 },
     enterpriseQuotesEnabled: true
   },
