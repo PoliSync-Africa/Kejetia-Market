@@ -14,7 +14,8 @@ export default function AccountPage() {
   const [user, setUser] = useState<User | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [photoBusy, setPhotoBusy] = useState(false);\n  const [profileLinkMessage, setProfileLinkMessage] = useState("");
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [profileLinkMessage, setProfileLinkMessage] = useState("");
   const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
 
