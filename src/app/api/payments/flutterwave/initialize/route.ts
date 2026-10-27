@@ -48,7 +48,7 @@ export async function POST(request: Request) {
   const redirectUrl = redirectUrlObject.toString();
 
   let response: Response;
-  let payload: any;
+  let payload: { status?: string; data?: { link?: string } } | null;
   try {
     response = await fetch("https://api.flutterwave.com/v3/payments", {
       method: "POST",
