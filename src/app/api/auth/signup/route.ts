@@ -25,8 +25,11 @@ export async function POST(request: Request) {
   const dateOfBirth = typeof body.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
   const ghanaCardNumber = typeof body.ghanaCardNumber === "string" ? body.ghanaCardNumber.trim().toUpperCase() : "";
   const sellerConsent = body.sellerConsent === true;
+  const legalConsent = body.legalConsent === true;
+  const legalVersion = typeof body.legalVersion === "string" ? body.legalVersion.trim() : "";
 
   if (!firstName || !surname) return jsonError("First name and surname are required.");
+  if (!legalConsent || legalVersion !== "2026-10-27") return jsonError("You must review and agree to the current Terms and Conditions and applicable platform policies before creating an account.");
   if (!email && !phone) return jsonError("Provide an email address or phone number.");
   if (password.length < 8 || password.length > 128) return jsonError("Password must be 8–128 characters.");
   if (wantsSeller) {
@@ -62,6 +65,7 @@ export async function POST(request: Request) {
     sellerStatus: "not_seller",
     ...(wantsSeller ? { businessType } : {}),
     verified: false,
+    legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: wantsSeller ? "seller" : "buyer" },
     createdAt: now,
     updatedAt: now
   });
