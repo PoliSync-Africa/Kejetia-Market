@@ -101,12 +101,10 @@ export default function HomePage() {
   const [reviewsByProduct, setReviewsByProduct] = useState<Record<string, Array<{rating:number;text:string;date:string}>>>({});
   const [mobileMenu, setMobileMenu] = useState(false);
   const stripMessages = [
-    "Enjoy a simpler shopping experience across Ghana with Kejetia Market Online Shopping Mall.",
-    "Discover trusted retailers, wholesalers, suppliers and manufacturers on Kejetia Market.",
-    "Shop with greater confidence on a platform designed with security and trust in mind.",
-    "Compare products and prices from multiple marketplace sellers—all in one convenient place.",
-    "Explore great deals, the latest arrivals and exclusive offers.",
-    "Are you a retailer, wholesaler or manufacturer? Grow your business by selling on Kejetia Market."
+    "Promote your products and services on Kejetia Market Online Shopping Mall.",
+    "Track your orders easily, from purchase to delivery.",
+    "Rate your seller and share feedback on your shopping experience.",
+    "Make selling simple with Kejetia Market Online Shopping Mall."
   ];
   const [stripMessageIndex, setStripMessageIndex] = useState(0);
   const [language, setLanguage] = useState<Language>("en");
@@ -332,7 +330,7 @@ export default function HomePage() {
       <div className="top-strip" aria-label="Marketplace announcements">
         <div className="container strip-inner strip-carousel-screen" aria-live="polite">
           <span className="strip-screen-indicator" aria-hidden="true" />
-          <span className="strip-screen-icon" aria-hidden="true">{stripMessageIndex === 0 ? <Truck size={15} strokeWidth={1.8} /> : stripMessageIndex === 1 ? <Store size={15} strokeWidth={1.8} /> : stripMessageIndex === 2 ? <ShieldCheck size={15} strokeWidth={1.8} /> : stripMessageIndex === 3 ? <Search size={15} strokeWidth={1.8} /> : stripMessageIndex === 4 ? <Sparkles size={15} strokeWidth={1.8} /> : <ShoppingBag size={15} strokeWidth={1.8} />}</span>
+          <span className="strip-screen-icon" aria-hidden="true">{stripMessageIndex === 0 ? <Store size={15} strokeWidth={1.8} /> : stripMessageIndex === 1 ? <PackageCheck size={15} strokeWidth={1.8} /> : stripMessageIndex === 2 ? <Star size={15} strokeWidth={1.8} /> : <ShoppingBag size={15} strokeWidth={1.8} />}</span>
           <span key={stripMessageIndex} className="strip-screen-message">{stripMessages[stripMessageIndex]}</span>
           <div className="strip-screen-dots" aria-label={`Announcement ${stripMessageIndex + 1} of ${stripMessages.length}`}>
             {stripMessages.map((message, index) => <button key={message} type="button" aria-label={`Show announcement ${index + 1}`} aria-current={index === stripMessageIndex ? "true" : undefined} onClick={() => setStripMessageIndex(index)} />)}
