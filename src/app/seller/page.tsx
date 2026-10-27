@@ -149,7 +149,7 @@ export default function SellerPage() {
           imageIndex === index ? String(data.url || url) : url,
         ),
       }));
-      setMessage("Image uploaded to Kejetia Market storage.");
+      setMessage("Image uploaded to Kejetia Market Online Shopping Mall storage.");
     } catch {
       setMessage("Image upload service is unavailable. Please try again.");
     } finally {
@@ -404,7 +404,7 @@ export default function SellerPage() {
               </section>
               <label className="field-label">
                 <input type="checkbox" checked={profile.consent} onChange={(event) => setProfile({ ...profile, consent: event.target.checked })} required />
-                I consent to Kejetia Market using my identity and contact information for seller verification, and understand that my application will be reviewed before selling is enabled.
+                I consent to Kejetia Market Online Shopping Mall using my identity and contact information for seller verification, and understand that my application will be reviewed before selling is enabled.
               </label>
               <button className="button button-primary" disabled={busy}>
                 Submit seller application
