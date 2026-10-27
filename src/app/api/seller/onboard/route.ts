@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
+import { canStartSellerOnboarding } from "@/lib/role-permissions.mjs";
 export const dynamic = "force-dynamic";
 export async function GET() {
  const user=await getCurrentUser();
@@ -55,6 +56,9 @@ export async function POST(request: Request) {
   }
   if (user.role === "seller" && user.sellerStatus === "suspended") {
     return NextResponse.json({ error: "Your seller account is suspended. Contact support for review instead of submitting a new application." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
+  if (!canStartSellerOnboarding(user.role, user.sellerStatus)) {
+    return NextResponse.json({ error: "This account is not eligible to start seller onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   const db = await getDatabase();
