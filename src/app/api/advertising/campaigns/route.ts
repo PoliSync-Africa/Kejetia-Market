@@ -16,6 +16,12 @@ function validDate(value: unknown): Date | null {
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to create a campaign." }, { status: 401 });
+  if (user.role !== "buyer" && user.role !== "seller") {
+    return NextResponse.json({ error: "Only customer or seller accounts may manage advertiser campaigns. Staff and Super Admin accounts must use their assigned administrative tools." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
+  if (user.role === "seller" && user.sellerStatus === "suspended") {
+    return NextResponse.json({ error: "Suspended seller accounts cannot submit advertising campaigns. Contact support for review." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
 
   const db = await getDatabase();
   const application = await db.collection("advertiser_applications").findOne(
