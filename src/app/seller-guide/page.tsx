@@ -1,0 +1,21 @@
+import Link from "next/link";
+import { ArrowLeft, Store } from "lucide-react";
+
+export default function SellerGuidePage() {
+  return <main className="app-page"><div className="app-shell legal-page">
+    <Link className="back-link" href="/"><ArrowLeft size={16}/> Back to shopping</Link>
+    <header className="legal-header"><span className="section-kicker"><Store size={15}/> SELLER CENTRE</span><h1>Seller Guide</h1><p>A practical start-to-finish guide for selling on Kejetia Market Online Shopping Mall.</p></header>
+    <article className="legal-document">
+      <section><h2>1. Create your seller account</h2><p>Choose <Link href="/seller">Open a seller shop</Link> and complete the required account and seller details. Use a working email address and phone number, provide accurate business information and complete verification when requested. Keep your account credentials private.</p></section>
+      <section><h2>2. Prepare your storefront</h2><p>Use a clear shop name, accurate contact and fulfilment details, and a professional description of what you sell. Add only information you are authorised to publish. Keep your profile and payout details current.</p></section>
+      <section><h2>3. Create quality product listings</h2><ol><li>Choose the closest matching category.</li><li>Write a clear title and factual description.</li><li>Upload clear, genuine photos that represent the actual item.</li><li>Enter condition, specifications, available stock and any relevant size or variation.</li><li>Set the correct price and currency and disclose any applicable delivery charges or restrictions.</li><li>Review the listing on mobile and desktop before publishing.</li></ol></section>
+      <section><h2>4. Manage orders</h2><p>Check new orders frequently and confirm that the item is available. Pack the correct item securely, dispatch within the promised timeframe and use a reliable delivery provider. Enter genuine tracking details, including sender or carrier information when requested by the platform. Update tracking only when the status is accurate.</p></section>
+      <section><h2>5. Communicate with buyers</h2><p>Reply politely and promptly to questions, explain delays early and keep order-related communication in the platform where possible. Never request a buyer's password or one-time verification code. Do not mark an order delivered before it reaches the buyer.</p></section>
+      <section><h2>6. Returns and customer service</h2><p>Make return conditions clear before checkout. Respond to issues with the order reference and relevant evidence, and cooperate with the resolution process. Review the <Link href="/returns">Returns and Refunds Policy</Link> and <Link href="/seller-policies">Seller Policies</Link> before accepting orders.</p></section>
+      <section><h2>7. Understand fees and payouts</h2><p>Before taking paid orders or buying advertising, review the current fees and payment terms displayed in the platform. Keep records of sales, fees, refunds, expenses and tax obligations. Do not rely on an estimate where the seller dashboard displays the final fee or payout amount.</p></section>
+      <section><h2>8. Promote your products</h2><p>Use the platform's advertising tools only after reviewing placement, media format, campaign dates, duration, price and cancellation terms. Sponsored content must be accurate and must not mislead customers.</p></section>
+      <section><h2>9. Keep your shop in good standing</h2><p>Keep listings and stock accurate, fulfil orders, protect customer data, use lawful product images, and avoid prohibited goods, counterfeit products, fake reviews or deceptive practices. Repeated or serious violations may lead to listing removal or selling restrictions.</p></section>
+      <section><h2>10. Need help?</h2><p>Visit the <Link href="/help">Help Centre</Link> or email <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a>. Include the listing or order reference and never include passwords or verification codes.</p></section>
+    </article><footer className="legal-footer"><Link className="button button-primary" href="/seller">Open a seller shop</Link><Link href="/seller-policies">Read Seller Policies</Link></footer>
+  </div></main>;
+}
