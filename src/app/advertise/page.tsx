@@ -28,7 +28,7 @@ export default function AdvertisePage() {
   const [campaign,setCampaign] = useState({name:"",packageId:"homepage_banner",placement:"top_strip",objective:"Reach and brand awareness",creativeUrl:"",destinationUrl:"",startAt:"",endAt:"",budget:"500"});
   const [applications,setApplications] = useState<Application[]>([]);
   const [campaigns,setCampaigns] = useState<Campaign[]>([]);
-  const [user,setUser] = useState<{firstName:string;role:string}|null>(null);
+  const [user,setUser] = useState<{firstName:string;role:string;sellerStatus?:string}|null>(null);
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState("");
   const [error,setError] = useState("");
@@ -49,7 +49,9 @@ export default function AdvertisePage() {
   useEffect(()=>{void load()},[]);
 
   async function submitApplication(e:FormEvent) {
-    e.preventDefault();setBusy(true);setMessage("");setError("");
+    e.preventDefault();
+    if (!canUseAdvertiserPortal) { setError("The advertiser portal is available to buyer and seller accounts only. Staff and Super Admin must use their assigned administrative tools."); return; }
+    setBusy(true);setMessage("");setError("");
     try {
       const response=await fetch("/api/advertising/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
       const payload=await response.json().catch(()=>({}));
@@ -60,7 +62,9 @@ export default function AdvertisePage() {
   }
 
   async function submitApplicationAndCampaign(e:FormEvent) {
-    e.preventDefault();setBusy(true);setMessage("");setError("");
+    e.preventDefault();
+    if (!canUseAdvertiserPortal) { setError("The advertiser portal is available to buyer and seller accounts only. Staff and Super Admin must use their assigned administrative tools."); return; }
+    setBusy(true);setMessage("");setError("");
     try {
       const existingApplication = applications.find(app=>app.status==="pending"||app.status==="approved");
       if (!existingApplication && (!form.businessName.trim() || !form.contactName.trim() || !form.country.trim() || !form.category.trim() || (!form.email.trim() && !form.phone.trim()))) {
@@ -90,7 +94,8 @@ export default function AdvertisePage() {
 
   const approved=applications.some(app=>app.status==="approved");
   const existingApplication=applications.some(app=>app.status==="pending"||app.status==="approved");
-  const canPlanCampaign=Boolean(user) && (approved || existingApplication || Boolean(form.businessName.trim()));
+  const canUseAdvertiserPortal=Boolean(user && (user.role === "buyer" || user.role === "seller") && !(user.role === "seller" && user.sellerStatus === "suspended"));
+  const canPlanCampaign=canUseAdvertiserPortal && (approved || existingApplication || Boolean(form.businessName.trim()));
 
   return <main className="app-page"><div className="app-shell">
     <Link href="/" className="back-link"><ArrowLeft size={16}/> Kejetia Market</Link>
@@ -117,6 +122,7 @@ export default function AdvertisePage() {
 
     {error&&<div className="form-message form-error" role="alert">{error}</div>}{message&&<div className="form-message" role="status">{message}</div>}
     {!user&&<div className="form-message">Please <Link href="/account" className="text-link">sign in or create an account</Link> before submitting a company application.</div>}
+    {user && !canUseAdvertiserPortal && <div className="form-message form-error" role="alert">This portal is for buyer and seller accounts. Staff and Super Admin accounts must use their assigned review and administration tools. Suspended seller accounts must contact support for review.</div>}
 
     <div className="seller-dashboard">
       <section className="dashboard-card"><div className="card-heading"><Building2/><div><h2>Company application</h2><p>Tell us who you represent. Applications are reviewed by Kejetia Market.</p></div></div>
@@ -130,7 +136,7 @@ export default function AdvertisePage() {
         <input placeholder="Business registration number (if applicable)" value={form.registrationNumber} onChange={e=>setForm({...form,registrationNumber:e.target.value})}/>
         <select value={form.objective} onChange={e=>setForm({...form,objective:e.target.value})}><option>Reach and brand awareness</option><option>Product discovery</option><option>Website traffic</option><option>Sales and promotions</option><option>Festival sponsorship</option><option>Wholesale enquiries</option></select>
         <label className="advertise-consent"><input type="checkbox" required checked={applicationConsent} onChange={e=>setApplicationConsent(e.target.checked)}/> I confirm that I am authorised to represent this business and agree to advertising review and platform policies.</label>
-        <button className="button button-primary" disabled={busy||!user}>{busy?"Submitting…":"Submit company application"}</button>
+        <button className="button button-primary" disabled={busy||!canUseAdvertiserPortal}>{busy?"Submitting…":"Submit company application"}</button>
       </form>
     </section>
 
@@ -145,7 +151,7 @@ export default function AdvertisePage() {
         <div className="form-grid"><label className="field-label">Estimated package budget (GHS)<input placeholder="Estimated package budget" type="number" min="0" step="0.01" value={campaign.budget} onChange={e=>setCampaign({...campaign,budget:e.target.value})} disabled={!canPlanCampaign}/><small className="muted-copy">You may adjust this estimate for review. The approved quote and checkout amount, when available, will be confirmed separately.</small></label><input placeholder="Creative image or video URL (MP4/WebM, optional)" type="url" value={campaign.creativeUrl} onChange={e=>setCampaign({...campaign,creativeUrl:e.target.value})} disabled={!canPlanCampaign}/></div>
         <input placeholder="Destination URL (optional)" type="url" value={campaign.destinationUrl} onChange={e=>setCampaign({...campaign,destinationUrl:e.target.value})} disabled={!canPlanCampaign}/>
         <small className="muted-copy">Use a direct HTTPS video file URL (MP4/WebM) for a motion ad, or an image URL for a static creative. Use only brand assets you are authorised to advertise.</small>
-        <button className="button button-primary campaign-submit-button" disabled={busy||!user}>{busy?"Submitting for review…":"Submit company + campaign for review"}</button>
+        <button className="button button-primary campaign-submit-button" disabled={busy||!canPlanCampaign}>{busy?"Submitting for review…":"Submit company + campaign for review"}</button>
         <small className="muted-copy">Policy summary: campaigns must use lawful, accurate creative and assets you are authorised to use; sponsored content must be clearly labelled; prohibited, misleading or unsafe ads may be rejected or removed. Submission does not reserve inventory or purchase placement. The company and campaign are reviewed separately. Campaign delivery starts only after approval, availability confirmation and activation of a secure billing workflow. Any final price, discount, payment processing fee and applicable tax will be shown before payment.</small>
       </form>
     </section>
