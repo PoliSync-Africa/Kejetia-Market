@@ -40,7 +40,7 @@ export function calculateOrderTotal(items: Array<{ quantity: number; unitPrice: 
 
 export async function restoreOrderInventory(db: Db, orderId: ObjectId, session: ClientSession) {
   const order = await db.collection("orders").findOne({ _id: orderId }, { session });
-  if (!order || order.inventoryRestored || !Array.isArray(order.items)) return false;
+  if (!order || order.inventoryRestored === true || !Array.isArray(order.items)) return false;
 
   for (const item of order.items) {
     const result = await db.collection("products").updateOne(
@@ -51,10 +51,11 @@ export async function restoreOrderInventory(db: Db, orderId: ObjectId, session: 
     if (result.matchedCount !== 1) throw new Error("Unable to restore product inventory.");
   }
 
-  await db.collection("orders").updateOne(
-    { _id: orderId },
+  const claim = await db.collection("orders").updateOne(
+    { _id: orderId, inventoryRestored: { $ne: true } },
     { $set: { inventoryRestored: true, updatedAt: new Date() } },
     { session }
   );
+  if (claim.modifiedCount !== 1) throw new Error("Inventory restoration already claimed.");
   return true;
 }
