@@ -101,12 +101,12 @@ export default function HomePage() {
   const [reviewsByProduct, setReviewsByProduct] = useState<Record<string, Array<{rating:number;text:string;date:string}>>>({});
   const [mobileMenu, setMobileMenu] = useState(false);
   const stripMessages = [
-    "🚚 Shopping made easier across Ghana on Kejetia Market Online Shopping Mall",
-    "Find retailers, wholesalers, suppliers and manufacturers on Kejetia Market",
-    "Trusted and secure platform for shopping across Ghana",
-    "Compare products and prices from marketplace sellers in one place",
-    "Discover great deals, new arrivals and special offers",
-    "Are you a retailer, wholesaler or manufacturer? Start selling on Kejetia Market"
+    "🚚 Enjoy a simpler shopping experience across Ghana with Kejetia Market Online Shopping Mall.",
+    "Discover trusted retailers, wholesalers, suppliers and manufacturers on Kejetia Market.",
+    "Shop with greater confidence on a platform designed with security and trust in mind.",
+    "Compare products and prices from multiple marketplace sellers—all in one convenient place.",
+    "Explore great deals, the latest arrivals and exclusive offers.",
+    "Are you a retailer, wholesaler or manufacturer? Grow your business by selling on Kejetia Market."
   ];
   const [stripMessageIndex, setStripMessageIndex] = useState(0);
   const [language, setLanguage] = useState<Language>("en");
