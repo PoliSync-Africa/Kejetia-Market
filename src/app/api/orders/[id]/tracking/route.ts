@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { getDatabase } from "@/lib/mongodb";
+import { getMongoClient } from "@/lib/mongodb";
 
-type OrderItem = { sellerId?: string };
-type DeliveryEvent = {
+type DeliveryTracking = {
   status: string;
   senderName: string;
   senderPhone: string;
@@ -15,15 +14,21 @@ type DeliveryEvent = {
   note: string;
   updatedAt: Date;
   updatedBy: string;
+};
+type OrderItem = { sellerId?: string };
+type DeliveryEvent = DeliveryTracking & {
   event: string;
   createdAt: Date;
+  sellerId?: string;
+  sellerName?: string;
 };
 type OrderRecord = {
   _id: ObjectId;
   items?: OrderItem[];
   status?: string;
   payment?: { status?: string; reference?: string | null };
-  deliveryTracking?: { status?: string; from?: string; to?: string };
+  deliveryTracking?: DeliveryTracking;
+  sellerDeliveryTracking?: Record<string, DeliveryTracking>;
   deliveryHistory?: DeliveryEvent[];
 };
 
@@ -57,44 +62,102 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "From, destination, driver/rider name, telephone, vehicle registration and delivery time are required before handover or delivery." }, { status: 400 });
   }
 
-  const db = await getDatabase();
+  const client = await getMongoClient();
+  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const session = client.startSession();
   const orderId = new ObjectId(id);
   const orders = db.collection<OrderRecord>("orders");
-  const order = await orders.findOne({ _id: orderId });
-  if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
-
   const sellerId = user._id.toString();
-  if (!(order.items || []).some((item) => item.sellerId === sellerId)) {
-    return NextResponse.json({ error: "This order does not contain your products." }, { status: 403 });
-  }
+  const sellerName = [user.firstName, user.surname].filter(Boolean).join(" ").slice(0, 160);
+  let responseTracking: DeliveryTracking | null = null;
+  let overallStatus = "";
 
-  // Never allow dispatch until the payment provider has confirmed payment.
-  if (order.payment?.status !== "paid" && order.status !== "paid" && order.status !== "processing" && order.status !== "shipped") {
-    return NextResponse.json({ error: "Delivery updates are locked until verified payment is confirmed." }, { status: 409 });
-  }
-  if (order.deliveryTracking?.status === "delivered" && status !== "delivered") {
-    return NextResponse.json({ error: "A delivered order cannot be moved back to an earlier delivery state." }, { status: 409 });
-  }
+  try {
+    await session.withTransaction(async () => {
+      const order = await orders.findOne({ _id: orderId }, { session });
+      if (!order) throw new Error("NOT_FOUND");
+      if (!(order.items || []).some((item) => item.sellerId === sellerId)) throw new Error("NOT_SELLER_ORDER");
 
-  const now = new Date();
-  const trackingUpdate = {
-    status,
-    senderName: status === "pending_delivery" ? "" : senderName,
-    senderPhone: status === "pending_delivery" ? "" : senderPhone,
-    vehicle: status === "pending_delivery" ? "" : vehicle,
-    deliveryTime: status === "pending_delivery" ? "" : deliveryTime,
-    from: status === "pending_delivery" ? "" : from,
-    to: status === "pending_delivery" ? "" : to,
-    note: typeof body?.note === "string" ? body.note.trim().slice(0, 300) : "",
-    updatedAt: now,
-    updatedBy: sellerId
-  };
-  const event = { ...trackingUpdate, event: status, createdAt: now };
-  const orderStatus = status === "delivered" ? "delivered" : status === "handed_to_driver" ? "shipped" : "processing";
-  await orders.updateOne(
-    { _id: orderId },
-    { $set: { deliveryTracking: trackingUpdate, updatedAt: now, status: orderStatus }, $push: { deliveryHistory: event } }
-  );
+      // Never allow dispatch until the payment provider has confirmed payment.
+      if (order.payment?.status !== "paid" && order.status !== "paid" && order.status !== "processing" && order.status !== "shipped" && order.status !== "partially_fulfilled") {
+        throw new Error("PAYMENT_NOT_CONFIRMED");
+      }
 
-  return NextResponse.json({ ok: true, tracking: trackingUpdate }, { headers: { "Cache-Control": "no-store" } });
+      const existingSellerTracking = order.sellerDeliveryTracking?.[sellerId];
+      if (existingSellerTracking?.status === "delivered" && status !== "delivered") {
+        throw new Error("ALREADY_DELIVERED");
+      }
+
+      const now = new Date();
+      const trackingUpdate: DeliveryTracking = {
+        status,
+        senderName: status === "pending_delivery" ? "" : senderName,
+        senderPhone: status === "pending_delivery" ? "" : senderPhone,
+        vehicle: status === "pending_delivery" ? "" : vehicle,
+        deliveryTime: status === "pending_delivery" ? "" : deliveryTime,
+        from: status === "pending_delivery" ? "" : from,
+        to: status === "pending_delivery" ? "" : to,
+        note: typeof body?.note === "string" ? body.note.trim().slice(0, 300) : "",
+        updatedAt: now,
+        updatedBy: sellerId
+      };
+
+      const sellerIds = [...new Set((order.items || []).map((item) => item.sellerId).filter((value): value is string => typeof value === "string" && value.length > 0))];
+      const sellerTrackings: Record<string, DeliveryTracking> = { ...(order.sellerDeliveryTracking || {}), [sellerId]: trackingUpdate };
+      const allSellersDelivered = sellerIds.length > 0 && sellerIds.every((id) => sellerTrackings[id]?.status === "delivered");
+      const anySellerInTransitOrDelivered = sellerIds.some((id) => sellerTrackings[id]?.status === "handed_to_driver" || sellerTrackings[id]?.status === "delivered");
+
+      overallStatus = allSellersDelivered
+        ? "delivered"
+        : anySellerInTransitOrDelivered
+          ? "partially_fulfilled"
+          : "processing";
+
+      const overallTracking: DeliveryTracking = allSellersDelivered
+        ? trackingUpdate
+        : {
+            ...trackingUpdate,
+            status: anySellerInTransitOrDelivered ? "partially_fulfilled" : "pending_delivery"
+          };
+      const event: DeliveryEvent = {
+        ...trackingUpdate,
+        event: status,
+        createdAt: now,
+        sellerId,
+        sellerName
+      };
+
+      await orders.updateOne(
+        { _id: orderId },
+        {
+          $set: {
+            [`sellerDeliveryTracking.${sellerId}`]: trackingUpdate,
+            deliveryTracking: overallTracking,
+            status: overallStatus,
+            updatedAt: now
+          },
+          $push: { deliveryHistory: event }
+        },
+        { session }
+      );
+      responseTracking = trackingUpdate;
+    });
+
+    return NextResponse.json(
+      { ok: true, tracking: responseTracking, orderStatus: overallStatus },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "TRACKING_UPDATE_FAILED";
+    const messages: Record<string, string> = {
+      NOT_FOUND: "Order not found.",
+      NOT_SELLER_ORDER: "This order does not contain your products.",
+      PAYMENT_NOT_CONFIRMED: "Delivery updates are locked until verified payment is confirmed.",
+      ALREADY_DELIVERED: "Your items are already marked delivered and cannot be moved back to an earlier delivery state."
+    };
+    const statusCode = code === "NOT_FOUND" ? 404 : code === "NOT_SELLER_ORDER" ? 403 : code === "PAYMENT_NOT_CONFIRMED" || code === "ALREADY_DELIVERED" ? 409 : 500;
+    return NextResponse.json({ error: messages[code] || "Unable to update delivery tracking." }, { status: statusCode });
+  } finally {
+    await session.endSession();
+  }
 }
