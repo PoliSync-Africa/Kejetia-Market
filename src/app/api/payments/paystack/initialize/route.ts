@@ -19,6 +19,7 @@ export async function POST(request: Request) {
   const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId), buyerId: user._id });
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
   if (order.status !== "pending_payment" || order.payment?.status === "paid") return NextResponse.json({ error: "This order is not awaiting payment." }, { status: 409 });
+  if (order.payment?.reference) return NextResponse.json({ error: "A payment session has already been initialized for this order. Do not start another payment session." }, { status: 409 });
 
   const subtotal = Number(order.subtotal);
   const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
@@ -34,32 +35,49 @@ export async function POST(request: Request) {
   if (!email) return NextResponse.json({ error: "A customer email is required for Paystack checkout." }, { status: 400 });
 
   const reference = makeReference("KMPS", order._id);
+  const claim = await db.collection("orders").updateOne(
+    { _id: order._id, buyerId: user._id, status: "pending_payment", "payment.status": { $ne: "paid" },
+      $or: [{ "payment.reference": { $exists: false } }, { "payment.reference": null }, { "payment.reference": "" }] },
+    { $set: { "payment.provider": "paystack", "payment.reference": reference, "payment.initializationStartedAt": new Date(), updatedAt: new Date() } }
+  );
+  if (claim.modifiedCount !== 1) return NextResponse.json({ error: "Payment initialization is already in progress or a payment session already exists. Please refresh the order before trying again." }, { status: 409 });
+
   const callback = new URL("/checkout/callback", process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin);
   callback.searchParams.set("orderId", order._id.toString());
   const callbackUrl = callback.toString();
 
-  const response = await fetch("https://api.paystack.co/transaction/initialize", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      email,
-      amount: String(amountToSubunit(Number(order.total))),
-      currency: order.currency || "GHS",
-      reference,
-      callback_url: callbackUrl,
-      metadata: { orderId: order._id.toString() }
-    }),
-    cache: "no-store"
-  });
-  const payload = await response.json().catch(() => null);
-  if (!response.ok || !payload?.status || !payload?.data?.authorization_url) {
-    return NextResponse.json({ error: "Unable to initialize Paystack checkout." }, { status: 502 });
+  let response: Response;
+  let payload: any;
+  try {
+    response = await fetch("https://api.paystack.co/transaction/initialize", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email,
+        amount: String(amountToSubunit(Number(order.total))),
+        currency: order.currency || "GHS",
+        reference,
+        callback_url: callbackUrl,
+        metadata: { orderId: order._id.toString() }
+      }),
+      cache: "no-store"
+    });
+    payload = await response.json().catch(() => null);
+  } catch {
+    await db.collection("orders").updateOne(
+      { _id: order._id, buyerId: user._id, status: "pending_payment", "payment.reference": reference },
+      { $unset: { "payment.provider": "", "payment.reference": "", "payment.initializationStartedAt": "" }, $set: { updatedAt: new Date() } }
+    );
+    return NextResponse.json({ error: "Unable to initialize Paystack checkout. Please try again." }, { status: 502 });
   }
 
-  await db.collection("orders").updateOne(
-    { _id: order._id, buyerId: user._id, status: "pending_payment" },
-    { $set: { "payment.provider": "paystack", "payment.reference": reference, updatedAt: new Date() } }
-  );
+  if (!response.ok || !payload?.status || !payload?.data?.authorization_url) {
+    await db.collection("orders").updateOne(
+      { _id: order._id, buyerId: user._id, status: "pending_payment", "payment.reference": reference },
+      { $unset: { "payment.provider": "", "payment.reference": "", "payment.initializationStartedAt": "" }, $set: { updatedAt: new Date() } }
+    );
+    return NextResponse.json({ error: "Unable to initialize Paystack checkout." }, { status: 502 });
+  }
 
   return NextResponse.json({ provider: "paystack", reference, authorizationUrl: payload.data.authorization_url, accessCode: payload.data.access_code });
 }
