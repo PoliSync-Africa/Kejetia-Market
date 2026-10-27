@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Db, ObjectId } from "mongodb";
+import { ensureSellerPayoutAccounting } from "@/lib/seller-payout-accounting";
 
 export function makeReference(prefix: string, id: ObjectId) {
   return `${prefix}-${id.toString()}-${randomBytes(5).toString("hex")}`;
@@ -113,6 +114,16 @@ export async function markOrderPaid(
       sellerNet, sellerSplits, currency: order.currency, createdAt: new Date()
     } },
     { upsert: true }
+  );
+
+  // Record each seller's net entitlement as held accounting state. This is
+  // intentionally not a transfer instruction and never marks funds as paid.
+  // Re-running the verified payment handler repairs partial writes safely.
+  await ensureSellerPayoutAccounting(
+    db,
+    orderId,
+    sellerSplits,
+    String(order.currency || currency).toUpperCase()
   );
 
   if (result.modifiedCount === 1) {
