@@ -43,7 +43,7 @@ export const viewport: Viewport = {
   themeColor: "#fbf8f2"
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode> }) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
       <body><PwaRegister />{children}<SupportButton /></body>
