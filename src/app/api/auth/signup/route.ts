@@ -59,7 +59,7 @@ export async function POST(request: Request) {
     phone: phone || undefined,
     passwordHash,
     role: "buyer",
-    sellerStatus: wantsSeller ? "pending" : "not_seller",
+    sellerStatus: "not_seller",
     ...(wantsSeller ? { businessType } : {}),
     verified: false,
     createdAt: now,
@@ -78,7 +78,6 @@ export async function POST(request: Request) {
           phone: phone || "",
           businessType,
           consentGivenAt: now,
-          status: "pending",
           createdAt: now,
           updatedAt: now
         } },
@@ -88,7 +87,7 @@ export async function POST(request: Request) {
 
   await createSession(result.insertedId);
   return NextResponse.json({
-    user: { firstName, surname, email: email || null, phone: phone || null, role: "buyer", sellerStatus: wantsSeller ? "pending" : "not_seller", businessType: wantsSeller ? businessType : null },
+    user: { firstName, surname, email: email || null, phone: phone || null, role: "buyer", sellerStatus: "not_seller", businessType: wantsSeller ? businessType : null },
     message: wantsSeller ? "Account created securely. Continue to the Seller Centre to complete your full seller application." : "Account created."
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
