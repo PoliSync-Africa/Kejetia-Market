@@ -3,6 +3,10 @@ export function canUseAdvertiserSelfService(role, sellerStatus) {
     !(role === "seller" && sellerStatus === "suspended");
 }
 
+export function canAccessSellerOnboarding(role) {
+  return role === "buyer" || role === "seller";
+}
+
 export function canStartSellerOnboarding(role, sellerStatus) {
   return (role === "buyer" || role === "seller") &&
     !(role === "seller" && (sellerStatus === "approved" || sellerStatus === "suspended"));
