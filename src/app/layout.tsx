@@ -13,16 +13,24 @@ export const metadata: Metadata = {
   description: "Discover products from independent sellers, local stores and trusted brands on Kejetia Market.",
   applicationName: "Kejetia Market Online Shopping Mall",
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    shortcut: ["/icon.svg"],
-    apple: [{ url: "/icon.svg", type: "image/svg+xml" }]
+    icon: [{ url: "/kejetia-market-icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/kejetia-market-icon.svg"],
+    apple: [{ url: "/kejetia-market-icon.svg", type: "image/svg+xml" }]
   },
   manifest: "/manifest.webmanifest",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://kejetiaonlinemall.com"),
   openGraph: {
     title: "Kejetia Market Online Shopping Mall",
     description: "Kejetia Market Online Shopping Mall — shop products and discover retailers, wholesalers, suppliers and manufacturers.",
-    type: "website"
+    type: "website",
+    url: "https://kejetiaonlinemall.com",
+    images: [{ url: "/kejetia-market-logo.svg", alt: "Kejetia Market Online Shopping Mall official logo", width: 1200, height: 300 }]
+  },
+  twitter: {
+    card: "summary",
+    title: "Kejetia Market Online Shopping Mall",
+    description: "Discover products from independent sellers, local stores and trusted brands.",
+    images: ["/kejetia-market-icon.svg"]
   }
 };
 
