@@ -2,10 +2,10 @@
 
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Camera, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound } from "lucide-react";
+import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound } from "lucide-react";
 
 type BusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
-type User = { firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; sellerStatus?: string; businessType?: BusinessType | null; profilePhotoUrl?: string | null };
+type User = { _id?: string; id?: string; firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; sellerStatus?: string; businessType?: BusinessType | null; profilePhotoUrl?: string | null };
 
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -14,7 +14,7 @@ export default function AccountPage() {
   const [user, setUser] = useState<User | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);\n  const [profileLinkMessage, setProfileLinkMessage] = useState("");
   const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
 
@@ -95,7 +95,7 @@ export default function AccountPage() {
     setPendingPhoto(null);
     setMessage("Photo change cancelled. Your saved profile photo is unchanged.");
   }
-  async function signOut() {
+  function getProfileLink() {\n    const id = user?._id || user?.id;\n    return id ? `${window.location.origin}/profile/${encodeURIComponent(id)}` : "";\n  }\n  async function copyProfileLink() {\n    const link = getProfileLink();\n    if (!link) { setProfileLinkMessage("Your profile link is still loading. Refresh your account and try again."); return; }\n    try {\n      await navigator.clipboard.writeText(link);\n      setProfileLinkMessage("Profile link copied. You can paste it anywhere.");\n    } catch {\n      setProfileLinkMessage(link);\n    }\n  }\n  async function shareProfileLink() {\n    const link = getProfileLink();\n    if (!link) { setProfileLinkMessage("Your profile link is still loading. Refresh your account and try again."); return; }\n    if (navigator.share) {\n      try { await navigator.share({ title: "My Kejetia Market profile", text: `Connect with me on Kejetia Market Online Shopping Mall.`, url: link }); setProfileLinkMessage("Share sheet opened."); }\n      catch (error) { if (error instanceof Error && error.name !== "AbortError") setProfileLinkMessage("Sharing was unavailable. Copy your link instead."); }\n    } else { await copyProfileLink(); }\n  }\n  async function signOut() {
     await fetch("/api/auth/signout", { method: "POST" });
     setUser(null); setMessage("You have been signed out.");
   }
