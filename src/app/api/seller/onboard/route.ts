@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !townCity || !shopLocation || !storeName || !country || !allowedGhanaRegions.includes(region) || !allowedBusinessTypes.includes(businessType)) {
     return NextResponse.json({ error: "Complete all required identity, contact and store fields, and choose one of Ghana’s 16 regions." }, { status: 400 });
   }
-  if (!/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) {
+  if (!/^\\+233(?:20|23|24|25|26|27|28|29|50|53|54|55|56|57|59)[0-9]{7}$/.test(phone)) {\n    return NextResponse.json({ error: "Enter a valid Ghana mobile number in international format, for example +233241234567. Do not use spaces or dashes." }, { status: 400 });\n  }\n  if (!/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) {
     return NextResponse.json({ error: "Enter a valid Ghana Card number in the format GHA-XXXXXXXXX-X." }, { status: 400 });
   }
   const birthDate = new Date(dateOfBirth);
