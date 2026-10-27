@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
+import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -10,11 +11,8 @@ const textField = (value: unknown, max: number) =>
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to apply to advertise." }, { status: 401 });
-  if (user.role !== "buyer" && user.role !== "seller") {
+  if (!canUseAdvertiserSelfService(user.role, user.sellerStatus)) {
     return NextResponse.json({ error: "Only customer or seller accounts may apply to advertise. Staff and Super Admin accounts cannot use advertiser self-service." }, { status: 403, headers: { "Cache-Control": "no-store" } });
-  }
-  if (user.role === "seller" && user.sellerStatus === "suspended") {
-    return NextResponse.json({ error: "Suspended seller accounts cannot submit advertiser applications. Contact support for review." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   const body = await request.json().catch(() => null);
@@ -65,8 +63,7 @@ export async function POST(request: Request) {
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to view advertiser applications." }, { status: 401 });
-  if (user.role !== "buyer" && user.role !== "seller") return NextResponse.json({ error: "Advertiser self-service is available to customer and seller accounts only." }, { status: 403, headers: { "Cache-Control": "no-store" } });
-  if (user.role === "seller" && user.sellerStatus === "suspended") return NextResponse.json({ error: "Suspended seller accounts cannot access advertiser self-service." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!canUseAdvertiserSelfService(user.role, user.sellerStatus)) return NextResponse.json({ error: "Advertiser self-service is available to customer and eligible seller accounts only." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const db = await getDatabase();
   const items = await db.collection("advertiser_applications")
     .find({ userId: user._id })
