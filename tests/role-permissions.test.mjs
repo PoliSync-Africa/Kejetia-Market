@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   canUseAdvertiserSelfService,
   canStartSellerOnboarding,
+  canAccessSellerOnboarding,
   canReviewAdvertising,
   canManageStaff
 } from "../src/lib/role-permissions.mjs";
@@ -40,4 +41,12 @@ test("only Super Admin may manage staff", () => {
   for (const role of ["staff", "buyer", "seller", "legacy_admin"]) {
     assert.equal(canManageStaff(role), false, role);
   }
+});
+
+test("seller onboarding status and certificate routes exclude staff and Super Admin", () => {
+  assert.equal(canAccessSellerOnboarding("buyer"), true);
+  assert.equal(canAccessSellerOnboarding("seller"), true);
+  assert.equal(canAccessSellerOnboarding("staff"), false);
+  assert.equal(canAccessSellerOnboarding("super_admin"), false);
+  assert.equal(canAccessSellerOnboarding("legacy_admin"), false);
 });
