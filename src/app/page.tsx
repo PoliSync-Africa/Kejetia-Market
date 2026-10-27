@@ -104,6 +104,7 @@ export default function HomePage() {
     "Promote your products and services on Kejetia Market Online Shopping Mall.",
     "Track your orders easily, from purchase to delivery.",
     "Rate your seller and share feedback on your shopping experience.",
+    "Report suspected fraud at any time for 24/7 support.",
     "Make selling simple with Kejetia Market Online Shopping Mall."
   ];
   const [stripMessageIndex, setStripMessageIndex] = useState(0);
@@ -330,7 +331,7 @@ export default function HomePage() {
       <div className="top-strip" aria-label="Marketplace announcements">
         <div className="container strip-inner strip-carousel-screen" aria-live="polite">
           <span className="strip-screen-indicator" aria-hidden="true" />
-          <span className="strip-screen-icon" aria-hidden="true">{stripMessageIndex === 0 ? <Store size={15} strokeWidth={1.8} /> : stripMessageIndex === 1 ? <PackageCheck size={15} strokeWidth={1.8} /> : stripMessageIndex === 2 ? <Star size={15} strokeWidth={1.8} /> : <ShoppingBag size={15} strokeWidth={1.8} />}</span>
+          <span className="strip-screen-icon" aria-hidden="true">{stripMessageIndex === 0 ? <Store size={15} strokeWidth={1.8} /> : stripMessageIndex === 1 ? <PackageCheck size={15} strokeWidth={1.8} /> : stripMessageIndex === 2 ? <Star size={15} strokeWidth={1.8} /> : stripMessageIndex === 3 ? <ShieldCheck size={15} strokeWidth={1.8} /> : <ShoppingBag size={15} strokeWidth={1.8} />}</span>
           <span key={stripMessageIndex} className="strip-screen-message">{stripMessages[stripMessageIndex]}</span>
           <div className="strip-screen-dots" aria-label={`Announcement ${stripMessageIndex + 1} of ${stripMessages.length}`}>
             {stripMessages.map((message, index) => <button key={message} type="button" aria-label={`Show announcement ${index + 1}`} aria-current={index === stripMessageIndex ? "true" : undefined} onClick={() => setStripMessageIndex(index)} />)}
