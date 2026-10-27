@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   generate-lockfile:
@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
@@ -26,6 +28,20 @@ jobs:
       - name: Verify Next.js SWC entries exist in lockfile
         run: |
           node -e "const l=require('./package-lock.json'); const p=l.packages||{}; const names=Object.keys(p).filter(n=>n.includes('@next/swc-')); console.log('SWC entries:', names); if (!names.some(n=>n.includes('linux-x64-gnu'))) process.exit(1)"
+      - name: Commit generated lockfile to this fix branch
+        if: github.event_name == 'pull_request'
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfile is already current"
+          else
+            git commit -m "Add generated npm lockfile with optional SWC packages"
+            git push origin "HEAD:${BRANCH_NAME}"
+          fi
       - name: Upload generated lockfile
         uses: actions/upload-artifact@v4
         with:
