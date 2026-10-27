@@ -77,7 +77,7 @@ export async function POST(request: Request) {
               endsAt: promotion.endsAt || null
             } : null;
           })(),
-          platformFeeBps: promotionActive ? 500 : DEFAULT_PLATFORM_FEE_BPS,
+          platformFeeBps: DEFAULT_PLATFORM_FEE_BPS,
           currency: "GHS",
           quantity: cartItem.quantity
         };
@@ -98,7 +98,7 @@ export async function POST(request: Request) {
 
       const subtotal = calculateOrderTotal(items);
       const platformFee = calculateOrderPlatformFee(items);
-      const platformFeeBps = items.some((item: { platformFeeBps: number }) => item.platformFeeBps === 500) ? 500 : DEFAULT_PLATFORM_FEE_BPS;
+      const platformFeeBps = DEFAULT_PLATFORM_FEE_BPS;
       const total = Math.round(subtotal * 100) / 100;
       const order = {
         buyerId: user._id,
