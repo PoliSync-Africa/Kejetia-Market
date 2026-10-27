@@ -122,6 +122,33 @@ test("reconciliation detects a mismatch against an existing entitlement", async 
   );
 });
 
+test("rejects duplicate seller IDs before writing payout or event records", async () => {
+  const { db, stores } = makeFakeDb();
+  const orderId = new ObjectId();
+  const duplicateSplit = { ...split, gross: 50, platformFee: 1.85, sellerNet: 48.15 };
+
+  await assert.rejects(
+    ensureSellerPayoutAccounting(db, orderId, [split, duplicateSplit], "GHS"),
+    /DUPLICATE_SELLER_ID_IN_PAYOUT_SPLITS/
+  );
+  assert.equal((stores.get("seller_payouts") || []).length, 0);
+  assert.equal((stores.get("seller_payout_events") || []).length, 0);
+});
+
+test("rejects multiple missing seller identities before they can collide as unknown", async () => {
+  const { db, stores } = makeFakeDb();
+  const orderId = new ObjectId();
+  const missingOne = { ...split, sellerId: "", sellerName: "Unknown seller A" };
+  const missingTwo = { ...split, sellerId: "   ", sellerName: "Unknown seller B" };
+
+  await assert.rejects(
+    ensureSellerPayoutAccounting(db, orderId, [missingOne, missingTwo], "GHS"),
+    /DUPLICATE_SELLER_ID_IN_PAYOUT_SPLITS/
+  );
+  assert.equal((stores.get("seller_payouts") || []).length, 0);
+  assert.equal((stores.get("seller_payout_events") || []).length, 0);
+});
+
 test("retry repairs an event write failure without duplicating payout accounting", async () => {
   const { db, stores } = makeFakeDb({ failFirstEventWrite: true });
   const orderId = new ObjectId();
