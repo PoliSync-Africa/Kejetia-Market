@@ -7,8 +7,9 @@ import {
   sellerPayoutEventKey
 } from "../src/lib/seller-payout-accounting.ts";
 
-function makeFakeDb() {
+function makeFakeDb({ failFirstEventWrite = false } = {}) {
   const stores = new Map();
+  let eventWriteFailuresRemaining = failFirstEventWrite ? 1 : 0;
   const indexes = [];
   const getStore = (name) => {
     if (!stores.has(name)) stores.set(name, []);
@@ -27,6 +28,10 @@ function makeFakeDb() {
           return options?.name || "index";
         },
         async updateOne(filter, update, options = {}) {
+          if (name === "seller_payout_events" && eventWriteFailuresRemaining > 0) {
+            eventWriteFailuresRemaining -= 1;
+            throw new Error("SIMULATED_EVENT_WRITE_FAILURE");
+          }
           let doc = rows.find((item) => matches(item, filter));
           if (!doc && options.upsert) {
             doc = { ...filter };
@@ -115,4 +120,22 @@ test("reconciliation detects a mismatch against an existing entitlement", async 
     ensureSellerPayoutAccounting(db, orderId, [{ ...split, gross: 110, platformFee: 4.07, sellerNet: 105.93 }], "GHS"),
     /SELLER_PAYOUT_RECONCILIATION_MISMATCH/
   );
+});
+
+test("retry repairs an event write failure without duplicating payout accounting", async () => {
+  const { db, stores } = makeFakeDb({ failFirstEventWrite: true });
+  const orderId = new ObjectId();
+
+  await assert.rejects(
+    ensureSellerPayoutAccounting(db, orderId, [split], "GHS"),
+    /SIMULATED_EVENT_WRITE_FAILURE/
+  );
+  assert.equal(stores.get("seller_payouts").length, 1);
+  assert.equal(stores.get("seller_payout_events").length, 0);
+
+  const retry = await ensureSellerPayoutAccounting(db, orderId, [split], "GHS");
+  assert.deepEqual(retry, { records: 1, reconciled: true });
+  assert.equal(stores.get("seller_payouts").length, 1);
+  assert.equal(stores.get("seller_payout_events").length, 1);
+  assert.equal(stores.get("seller_payouts")[0].status, "held");
 });
