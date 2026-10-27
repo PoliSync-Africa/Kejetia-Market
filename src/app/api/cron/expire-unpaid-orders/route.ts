@@ -29,6 +29,7 @@ async function checkPaymentProvider(order: Record<string, unknown>): Promise<Pay
     let response: Response;
     let payload: {
       status?: boolean | string;
+      message?: string;
       data?: { status?: string; reference?: string; tx_ref?: string; amount?: number | string; currency?: string };
     } | null;
 
@@ -42,6 +43,8 @@ async function checkPaymentProvider(order: Record<string, unknown>): Promise<Pay
       });
       payload = await response.json().catch(() => null);
       const data = payload?.data;
+      if ((!response.ok || payload?.status !== true || !data) &&
+          (response.status === 404 || /transaction reference not found|no transaction found/i.test(payload?.message || ""))) return "terminal_failure";
       if (!response.ok || payload?.status !== true || !data ||
           data.reference !== reference ||
           Number(data.amount) !== amountToSubunit(Number(order.total)) ||
@@ -62,6 +65,8 @@ async function checkPaymentProvider(order: Record<string, unknown>): Promise<Pay
       });
       payload = await response.json().catch(() => null);
       const data = payload?.data;
+      if ((!response.ok || payload?.status !== "success" || !data) &&
+          (response.status === 404 || /no transaction (was )?found|transaction not found/i.test(payload?.message || ""))) return "terminal_failure";
       if (!response.ok || payload?.status !== "success" || !data ||
           data.tx_ref !== reference ||
           Math.round(Number(data.amount) * 100) !== Math.round(Number(order.total) * 100) ||
