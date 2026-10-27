@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ShieldCheck, UserPlus, UserX, UserCheck } from "lucide-react";
 
 type Permission = "advertising:review";
-type Staff = { id: string; firstName: string; surname: string; email: string | null; phone: string | null; staffPermissions: Permission[]; suspended: boolean; createdAt?: string | null; lastSeenAt?: string | null };
+type Staff = { id: string; firstName: string; surname: string; email: string | null; phone: string | null; staffPermissions: Permission[]; suspended: boolean; legacyAdmin?: boolean; createdAt?: string | null; lastSeenAt?: string | null };
 
 const permissionLabels: Record<Permission, string> = {
   "advertising:review": "Advertising review"
@@ -54,6 +54,23 @@ export default function StaffManagementPage() {
     finally { setBusy(false); }
   }
 
+  async function reassignLegacyAdmin(person: Staff) {
+    const confirmed = window.confirm(`Reassign legacy admin account for ${person.firstName} ${person.surname} to a limited staff account? This will revoke existing sessions and will not grant super-admin access.`);
+    if (!confirmed) return;
+    const raw = window.prompt("Assign the approved permission: advertising:review", "advertising:review");
+    if (raw === null) return;
+    const chosen = raw.split(",").map(value => value.trim()).filter(Boolean) as Permission[];
+    if (!chosen.length || chosen.some(value => !permissions.includes(value))) { setMessage("Choose only the approved permission."); return; }
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/super-admin/staff", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: person.id, action: "reassign_legacy_admin", permissions: chosen }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Legacy account reassignment failed.");
+      setMessage("Legacy admin account reassigned to limited staff access; existing sessions were revoked."); await load();
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Legacy account reassignment failed."); }
+    finally { setBusy(false); }
+  }
+
   async function savePermissions(person: Staff) {
     const raw = window.prompt("Enter the approved permission: advertising:review", person.staffPermissions.join(", "));
     if (raw === null) return;
@@ -84,7 +101,7 @@ export default function StaffManagementPage() {
       </form>
     </section>
     <section className="dashboard-card"><div className="card-heading"><ShieldCheck /><div><h2>Staff accounts</h2><p>{staff.length} accounts · maximum 200 shown</p></div></div>
-      {staff.length === 0 ? <div className="loading-card">No staff accounts found.</div> : <div className="advertise-status-list">{staff.map(person => <div className="advertise-review-item" key={person.id}><div><b>{person.firstName} {person.surname}</b><p>{person.email || person.phone || "No contact details"}</p><small>Permissions: {person.staffPermissions.map(p => permissionLabels[p] || p).join(", ") || "None"} · {person.suspended ? "Suspended" : "Active"}</small></div><div className="advertise-review-actions"><button type="button" className="button button-soft" disabled={busy || person.suspended} onClick={() => savePermissions(person)}>Edit permissions</button>{person.suspended ? <button type="button" className="button button-primary" disabled={busy} onClick={() => act(person, "restore")}><UserCheck size={16} /> Restore</button> : <button type="button" className="button button-soft" disabled={busy} onClick={() => act(person, "suspend")}><UserX size={16} /> Suspend</button>}</div></div>)}</div>}
+      {staff.length === 0 ? <div className="loading-card">No staff accounts found.</div> : <div className="advertise-status-list">{staff.map(person => <div className="advertise-review-item" key={person.id}><div><b>{person.firstName} {person.surname}</b><p>{person.email || person.phone || "No contact details"}</p><small>{person.legacyAdmin ? "Legacy admin · blocked pending review" : `Permissions: ${person.staffPermissions.map(p => permissionLabels[p] || p).join(", ") || "None"}`} · {person.suspended ? "Suspended" : "Active"}</small></div><div className="advertise-review-actions">{person.legacyAdmin ? <button type="button" className="button button-primary" disabled={busy} onClick={() => reassignLegacyAdmin(person)}>Reassign as staff</button> : <><button type="button" className="button button-soft" disabled={busy || person.suspended} onClick={() => savePermissions(person)}>Edit permissions</button>{person.suspended ? <button type="button" className="button button-primary" disabled={busy} onClick={() => act(person, "restore")}><UserCheck size={16} /> Restore</button> : <button type="button" className="button button-soft" disabled={busy} onClick={() => act(person, "suspend")}><UserX size={16} /> Suspend</button>}</>}</div></div>)}</div>}
     </section>
   </div></main>;
 }
