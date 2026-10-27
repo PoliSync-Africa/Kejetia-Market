@@ -55,7 +55,7 @@ export function buildSellerPayoutRecord(
   currency: string,
   now = new Date()
 ): SellerPayoutRecord {
-  const sellerId = String(split.sellerId || "unknown");
+  const sellerId = String(split.sellerId || "").trim() || "unknown";
   const gross = money(Number(split.gross));
   const platformFee = money(Number(split.platformFee));
   const sellerNet = money(Number(split.sellerNet));
@@ -100,6 +100,21 @@ export async function ensureSellerPayoutAccounting(
   const payouts = db.collection<SellerPayoutRecord>("seller_payouts");
   const events = db.collection<SellerPayoutEvent>("seller_payout_events");
 
+  // Validate every split before the first write. The database key is one
+  // payout per seller per order, so duplicate seller IDs must be rejected
+  // rather than silently collapsed. A single missing identity is retained as
+  // a blocked "unknown" record; multiple missing identities are ambiguous.
+  const expectedSplits = sellerSplits.map((split) =>
+    buildSellerPayoutRecord(orderId, split, currency, now)
+  );
+  const seenSellerIds = new Set<string>();
+  for (const expected of expectedSplits) {
+    if (seenSellerIds.has(expected.sellerId)) {
+      throw new Error("DUPLICATE_SELLER_ID_IN_PAYOUT_SPLITS");
+    }
+    seenSellerIds.add(expected.sellerId);
+  }
+
   await Promise.all([
     payouts.createIndex({ orderId: 1, sellerId: 1 }, {
       unique: true,
@@ -114,8 +129,7 @@ export async function ensureSellerPayoutAccounting(
     })
   ]);
 
-  for (const split of sellerSplits) {
-    const expected = buildSellerPayoutRecord(orderId, split, currency, now);
+  for (const expected of expectedSplits) {
     await payouts.updateOne(
       { orderId, sellerId: expected.sellerId },
       { $setOnInsert: expected },
@@ -151,13 +165,13 @@ export async function ensureSellerPayoutAccounting(
   }
 
   const records = await payouts.find({ orderId }).toArray();
-  const expectedBySeller = new Map(sellerSplits.map((split) => [
-    String(split.sellerId || "unknown"),
+  const expectedBySeller = new Map(expectedSplits.map((expected) => [
+    expected.sellerId,
     {
-      gross: money(Number(split.gross)),
-      platformFee: money(Number(split.platformFee)),
-      sellerNet: money(Number(split.sellerNet)),
-      currency: String(currency || "GHS").toUpperCase()
+      gross: expected.gross,
+      platformFee: expected.platformFee,
+      sellerNet: expected.sellerNet,
+      currency: expected.currency
     }
   ]));
 
