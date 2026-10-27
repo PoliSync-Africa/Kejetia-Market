@@ -19,7 +19,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const orderId = new ObjectId(id);
   const order = await db.collection("orders").findOne({ _id: orderId, buyerId: user._id });
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
-  if (order.status !== "delivered" || order.deliveryTracking?.status !== "delivered") return NextResponse.json({ error: "Ratings are available after delivery is confirmed." }, { status: 409 });
+  const sellerIds = [...new Set((Array.isArray(order.items) ? order.items : []).map((item: { sellerId?: unknown }) => item?.sellerId).filter((sellerId: unknown): sellerId is string => typeof sellerId === "string" && sellerId.length > 0))];
+  const sellerDeliveryTracking = order.sellerDeliveryTracking && typeof order.sellerDeliveryTracking === "object"
+    ? order.sellerDeliveryTracking as Record<string, { status?: string }>
+    : {};
+  const allSellerDeliveriesConfirmed = sellerIds.length <= 1 || sellerIds.every((sellerId) => sellerDeliveryTracking[sellerId]?.status === "delivered");
+  if (order.status !== "delivered" || order.deliveryTracking?.status !== "delivered" || !allSellerDeliveriesConfirmed) return NextResponse.json({ error: "Ratings are available after all sellers have confirmed delivery." }, { status: 409 });
   const reviews = order.reviews && typeof order.reviews === "object" ? order.reviews as Record<string, unknown> : {};
   if (type === "platform" && !reviews.seller) return NextResponse.json({ error: "Please rate the seller first." }, { status: 409 });
   if (reviews[type]) return NextResponse.json({ error: `You have already rated the ${type} for this order.` }, { status: 409 });
