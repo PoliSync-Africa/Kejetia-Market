@@ -25,6 +25,7 @@ export type AuthUser = {
   email?: string;
   phone?: string;
   role: UserRole;
+  staffPermissions?: StaffPermission[];
   sellerStatus?: "not_seller" | "pending" | "approved" | "suspended";
   businessType?: "retail" | "wholesale" | "suppliers" | "manufacturers" | null;
   verified: boolean;
@@ -120,7 +121,8 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     surname: user.surname,
     email: user.email,
     phone: user.phone,
-    role: user.role,
+    role: user.role as UserRole,
+    staffPermissions: Array.isArray(user.staffPermissions) ? user.staffPermissions.filter((permission: unknown): permission is StaffPermission => STAFF_PERMISSIONS.includes(permission as StaffPermission)) : [],
     sellerStatus: user.sellerStatus || "not_seller",
     businessType: ["retail", "wholesale", "suppliers", "manufacturers"].includes(user.businessType) ? user.businessType : null,
     verified: Boolean(user.verified),
