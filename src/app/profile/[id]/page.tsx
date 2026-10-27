@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import MarketplaceImage from "@/components/MarketplaceImage";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, CalendarDays, ShieldCheck, Store, UserRound } from "lucide-react";
@@ -49,7 +50,7 @@ export default function PublicProfilePage() {
           <Link className="button button-primary" href="/">Explore Kejetia Market</Link>
         </> : profile ? <>
           <div className="profile-photo-preview" style={{ width: 112, height: 112, margin: "0 auto 18px", borderRadius: "50%", overflow: "hidden" }}>
-            {profile.profilePhotoUrl ? <img src={profile.profilePhotoUrl} alt={profile.displayName} style={{ width: "100%", height: "100%", objectFit: "cover" }}/> : <UserRound size={42}/>}
+            {profile.profilePhotoUrl ? <MarketplaceImage src={profile.profilePhotoUrl} alt={profile.displayName} fallbackSrc="/icons/icon-192.svg" style={{ width: "100%", height: "100%", objectFit: "cover" }}/> : <UserRound size={42}/>}
           </div>
           <span className="section-kicker">KEJETIA MARKET MEMBER</span>
           <h1 style={{ margin: "10px 0" }}>{profile.displayName}</h1>
