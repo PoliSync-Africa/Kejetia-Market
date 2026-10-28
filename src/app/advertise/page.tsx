@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BarChart3, Building2, CalendarDays, CheckCircle2, Megaphone, ShieldCheck, Sparkles, Search, Eye, WalletCards, Target, Clock3 } from "lucide-react";
 
@@ -63,6 +63,18 @@ export default function AdvertisePage() {
   }
   useEffect(()=>{void load()},[]);
 
+  async function handleCreativeImageChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
+    if (!allowedTypes.includes(file.type)) { setError("Upload an image in JPG, PNG, WebP, GIF or AVIF format."); e.target.value = ""; return; }
+    if (file.size > 4 * 1024 * 1024) { setError("Image must be 4 MB or smaller."); e.target.value = ""; return; }
+    const reader = new FileReader();
+    reader.onload = () => { if (typeof reader.result === "string") { setCampaign(current => ({ ...current, creativeUrl: reader.result as string })); setError(""); } };
+    reader.onerror = () => setError("Unable to read this image. Please choose another file.");
+    reader.readAsDataURL(file);
+  }
+
   async function submitApplicationAndCampaign(e:FormEvent) {
     e.preventDefault();
     if (!canUseAdvertiserPortal) { setError("The advertiser portal is available to buyer and seller accounts only. Staff and Super Admin must use their assigned administrative tools."); return; }
@@ -86,6 +98,7 @@ export default function AdvertisePage() {
         }
       }
       if (!campaign.name.trim() || !campaign.startAt || !campaign.endAt) { setError("Enter a campaign name, start date and end date.");return; }
+      if (!campaign.creativeUrl.startsWith("data:image/")) { setError("Upload a campaign image before submitting."); return; }
       if (new Date(campaign.endAt) <= new Date(campaign.startAt)) { setError("The campaign end date must be after its start date.");return; }
       const campaignResponse = await fetch(editingCampaignId ? `/api/advertising/campaigns/${editingCampaignId}` : "/api/advertising/campaigns",{method:editingCampaignId?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...campaign,budget:campaign.budget===""?null:Number(campaign.budget)})});
       const campaignPayload = await campaignResponse.json().catch(()=>({}));
@@ -162,26 +175,12 @@ export default function AdvertisePage() {
         </div>
         <label className="field-label">Campaign objective<select value={campaign.objective} onChange={e=>setCampaign({...campaign,objective:e.target.value})} disabled={!canPlanCampaign}><option>Reach and brand awareness</option><option>Product discovery</option><option>Website traffic</option><option>Sales and promotions</option><option>Festival sponsorship</option><option>Wholesale enquiries</option></select></label>
         <div className="form-grid"><label className="field-label">Start date and time<input type="datetime-local" value={campaign.startAt} onChange={e=>setCampaign({...campaign,startAt:e.target.value})} required disabled={!canPlanCampaign}/></label><label className="field-label">End date and time<input type="datetime-local" value={campaign.endAt} onChange={e=>setCampaign({...campaign,endAt:e.target.value})} required disabled={!canPlanCampaign}/></label></div>
-        <div className="form-grid"><label className="field-label">Estimated package budget (GHS)<input placeholder="Estimated package budget" type="number" min="0" step="0.01" value={campaign.budget} onChange={e=>setCampaign({...campaign,budget:e.target.value})} disabled={!canPlanCampaign}/><small className="muted-copy">You may adjust this estimate for review. The approved quote and checkout amount, when available, will be confirmed separately.</small></label><input placeholder="Creative image or video URL (MP4/WebM, optional)" type="url" value={campaign.creativeUrl} onChange={e=>setCampaign({...campaign,creativeUrl:e.target.value})} disabled={!canPlanCampaign}/></div>
-        <input placeholder="Destination URL (optional)" type="url" value={campaign.destinationUrl} onChange={e=>setCampaign({...campaign,destinationUrl:e.target.value})} disabled={!canPlanCampaign}/>
+        <div className="form-grid"><label className="field-label">Estimated package budget (GHS)<input placeholder="Estimated package budget" type="number" min="0" step="0.01" value={campaign.budget} onChange={e=>setCampaign({...campaign,budget:e.target.value})} disabled={!canPlanCampaign}/><small className="muted-copy">You may adjust this estimate for review. The approved quote and checkout amount, when available, will be confirmed separately.</small></label><label className="field-label">Campaign image (required)<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif" onChange={handleCreativeImageChange} disabled={!canPlanCampaign || busy}/><small className="muted-copy">Image only: JPG, PNG, WebP, GIF or AVIF. Maximum 4 MB. Video and URL submissions are not accepted.</small></label></div>
         <small className="muted-copy">Use a direct HTTPS video file URL (MP4/WebM) for a motion ad, or an image URL for a static creative. Use only brand assets you are authorised to advertise.</small>
         <div className="dashboard-card" style={{padding:16}}>
           <div className="card-heading"><Eye/><div><h3 style={{margin:0}}>Campaign setup preview</h3><p>Review the placement, objective and creative destination before submission.</p></div></div>
-          {campaign.creativeUrl.trim() && /^https:\/\//i.test(campaign.creativeUrl.trim()) && <div className="advertise-creative-preview">
-            {/\.(mp4|webm)(?:[?#].*)?$/i.test(campaign.creativeUrl.trim())
-              ? <video controls playsInline preload="metadata" aria-label="Campaign video creative preview"><source src={campaign.creativeUrl.trim()} /></video>
-              : <img src={campaign.creativeUrl.trim()} alt="Campaign advertising creative preview" loading="lazy" />}
-            <div><strong>Creative preview</strong><small>Check the artwork on mobile and desktop before submitting. Your ad remains subject to review.</small></div>
-          </div>}
-
-          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:12}}>
-            <div><small className="muted-copy">Placement</small><strong style={{display:"block"}}>{placementNames[campaign.placement]||campaign.placement}</strong></div>
-            <div><small className="muted-copy">Objective</small><strong style={{display:"block"}}>{campaign.objective}</strong></div>
-            <div><small className="muted-copy">Estimated package budget</small><strong style={{display:"block"}}>{money(campaign.budget===""?null:Number(campaign.budget))}</strong></div>
-          </div>
-          {campaign.creativeUrl && <p className="muted-copy" style={{overflowWrap:"anywhere",marginTop:10}}>Creative URL: {campaign.creativeUrl}</p>}
-          {campaign.destinationUrl && <p className="muted-copy" style={{overflowWrap:"anywhere"}}>Destination: {campaign.destinationUrl}</p>}
-          <small className="muted-copy">This is a setup summary, not a live ad rendering or a guarantee that the selected inventory is available.</small>
+          {campaign.creativeUrl.startsWith("data:image/") && <div className="advertise-creative-preview"><img src={campaign.creativeUrl} alt="Campaign image preview" loading="lazy" /></div>}
+          {campaign.creativeUrl.startsWith("data:image/") && <button type="button" className="button" onClick={()=>setCampaign({...campaign,creativeUrl:""})} disabled={busy}>Remove selected image</button>}
         </div>
         <div className="form-grid"><button className="button button-primary campaign-submit-button" disabled={busy||!canPlanCampaign}>{busy?(editingCampaignId?"Saving changes…":"Submitting for review…"):(editingCampaignId?"Save campaign changes":"Submit campaign for review")}</button>{editingCampaignId&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(null);setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",objective:"Reach and brand awareness",creativeUrl:"",destinationUrl:"",startAt:"",endAt:"",budget:"500"});setError("");setMessage("Campaign editing cancelled.");}}>Cancel editing</button>}</div>
         <small className="muted-copy">Policy summary: campaigns must use lawful, accurate creative and assets you are authorised to use; sponsored content must be clearly labelled; prohibited, misleading or unsafe ads may be rejected or removed. Submission does not reserve inventory or purchase placement. Campaign delivery starts only after approval, availability confirmation and activation of a secure billing workflow. Any final price, discount, payment processing fee and applicable tax will be shown before payment.</small>
