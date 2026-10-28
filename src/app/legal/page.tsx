@@ -27,6 +27,7 @@ export default function LegalPage() {
           <li><a href="#advertising">Advertising and Promotions</a></li>
           <li><a href="#complaints">Complaints, enforcement and contact</a></li>
           <li><Link href="/legal/support-policy">Legal Contracts and Customer Support Policy</Link></li>
+          <li><Link href="/legal/seller-guide">Official Seller Guide &amp; Public Safety Standards</Link></li>
         </ol>
       </nav>
 
