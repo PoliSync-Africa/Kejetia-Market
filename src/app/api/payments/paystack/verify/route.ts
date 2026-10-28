@@ -36,6 +36,7 @@ export async function POST(request: Request) {
   if (
     Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
     Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
+    String(data.reference) !== reference ||
     Number(data.amount) !== amountToSubunit(expectedTotal) ||
     String(data.currency).toUpperCase() !== String(order.currency).toUpperCase()
   ) {

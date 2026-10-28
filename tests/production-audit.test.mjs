@@ -1,0 +1,68 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const paystackVerify = read("../src/app/api/payments/paystack/verify/route.ts");
+const paystackWebhook = read("../src/app/api/payments/paystack/webhook/route.ts");
+const flutterwaveVerify = read("../src/app/api/payments/flutterwave/verify/route.ts");
+const flutterwaveWebhook = read("../src/app/api/payments/flutterwave/webhook/route.ts");
+const orders = read("../src/app/api/orders/route.ts");
+const cart = read("../src/app/api/cart/route.ts");
+const tracking = read("../src/app/api/orders/[id]/tracking/route.ts");
+const expiry = read("../src/app/api/cron/expire-unpaid-orders/route.ts");
+const expiryWorkflow = read("../.github/workflows/expire-unpaid-orders.yml");
+const payments = read("../src/lib/payments.ts");
+const marketplace = read("../src/lib/marketplace.ts");
+
+test("Paystack verification and webhook require the exact provider reference", () => {
+  assert.match(paystackVerify, /String\(data\.reference\)\s*!==\s*reference/);
+  assert.match(paystackWebhook, /String\(data\.reference\)\s*!==\s*reference/);
+  assert.match(paystackVerify, /Number\(data\.amount\)\s*!==\s*amountToSubunit\(expectedTotal\)/);
+  assert.match(paystackWebhook, /Number\(data\.amount\)\s*!==\s*amountToSubunit\(expectedTotal\)/);
+  assert.match(paystackVerify, /String\(data\.currency\)\.toUpperCase\(\)/);
+  assert.match(paystackWebhook, /String\(data\.currency\)\.toUpperCase\(\)/);
+});
+
+test("Flutterwave verification and webhook validate reference, amount, and currency", () => {
+  assert.match(flutterwaveVerify, /String\(data\.tx_ref\)\s*!==\s*reference/);
+  assert.match(flutterwaveWebhook, /String\(data\.tx_ref\)\s*!==\s*reference/);
+  assert.match(flutterwaveVerify, /Math\.round\(Number\(data\.amount\)\s*\*\s*100\)/);
+  assert.match(flutterwaveWebhook, /Math\.round\(Number\(data\.amount\)\s*\*\s*100\)/);
+  assert.match(flutterwaveVerify, /String\(data\.currency\)\.toUpperCase\(\)/);
+  assert.match(flutterwaveWebhook, /String\(data\.currency\)\.toUpperCase\(\)/);
+});
+
+test("webhooks authenticate provider signatures and payment marking is idempotent", () => {
+  assert.match(paystackWebhook, /verifyPaystackSignature\(rawBody/);
+  assert.match(flutterwaveWebhook, /verifyFlutterwaveSignature\(rawBody/);
+  assert.match(payments, /"payment\.status":\s*\{\s*\$ne:\s*"paid"\s*\}/);
+  assert.match(payments, /createIndex\(\{ orderId: 1, type: 1 \}, \{ unique: true/);
+});
+
+test("checkout uses a database transaction and conditional stock decrement", () => {
+  assert.match(orders, /session\.withTransaction/);
+  assert.match(orders, /stock:\s*\{\s*\$gte:\s*item\.quantity\s*\}/);
+  assert.match(orders, /\$inc:\s*\{ stock: -item\.quantity \}/);
+  assert.match(orders, /promotionActive/);
+  assert.match(cart, /Authentication required/);
+  assert.match(cart, /Not enough stock available/);
+});
+
+test("delivery tracking is seller-scoped and requires verified payment", () => {
+  assert.match(tracking, /user\.role !== "seller"/);
+  assert.match(tracking, /order\.items \|\| \[\]\)\.some\(\(item\) => item\.sellerId === sellerId\)/);
+  assert.match(tracking, /order\.payment\?\.status !== "paid"/);
+  assert.match(tracking, /DELIVERY_STATE_REGRESSION/);
+});
+
+test("unpaid expiry is scheduled and restores inventory transactionally", () => {
+  assert.match(expiryWorkflow, /cron:\s*"\*\/15 \* \* \* \*"/);
+  assert.match(expiryWorkflow, /secrets\.CRON_SECRET/);
+  assert.match(expiryWorkflow, /Authorization: Bearer \$CRON_SECRET/);
+  assert.match(expiry, /if \(!authorized\(request\)\)/);
+  assert.match(expiry, /providerStatus !== "terminal_failure"/);
+  assert.match(expiry, /session\.withTransaction/);
+  assert.match(expiry, /restoreOrderInventory\(db, current\._id, session\)/);
+  assert.match(marketplace, /inventoryRestored:\s*\{\s*\$ne:\s*true\s*\}/);
+});
