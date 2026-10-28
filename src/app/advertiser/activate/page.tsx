@@ -1,13 +1,11 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 export default function ActivateAdvertiserPage() {
-  const params = useSearchParams();
   const router = useRouter();
-  const token = params.get("token") || "";
   const [firstName,setFirstName] = useState("");
   const [surname,setSurname] = useState("");
   const [password,setPassword] = useState("");
@@ -16,6 +14,7 @@ export default function ActivateAdvertiserPage() {
   const [error,setError] = useState("");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError("");
+    const token = new URLSearchParams(window.location.search).get("token") || "";
     if (!token) { setError("Invitation token is missing. Use the full invitation link sent by Kejetia Market."); return; }
     if (password !== confirm) { setError("Passwords do not match."); return; }
     setBusy(true);
