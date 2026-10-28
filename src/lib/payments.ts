@@ -5,7 +5,7 @@ export function makeReference(prefix: string, id: ObjectId) {
   return `${prefix}-${id.toString()}-${randomBytes(5).toString("hex")}`;
 }
 
-export const DEFAULT_PLATFORM_FEE_BPS = 200; // Standard platform fee: 2% of merchandise subtotal. Seller-specific discounts may be stored per order item.
+export const DEFAULT_PLATFORM_FEE_BPS = 370; // Marketplace platform fee: 3.7% of merchandise subtotal.
 
 export function calculatePlatformFee(subtotal: number, feeBps = DEFAULT_PLATFORM_FEE_BPS) {
   return Math.round(Math.max(0, subtotal) * Math.max(0, Math.min(10000, Math.round(feeBps))) / 10000 * 100) / 100;
