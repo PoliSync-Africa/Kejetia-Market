@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     if (!creativeText) return NextResponse.json({ error: "Enter the text to display in the homepage top carousel." }, { status: 400 });
     if (creativeUrl) return NextResponse.json({ error: "The homepage top carousel supports text only." }, { status: 400 });
   } else {
-    if (!/^data:image\\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(creativeUrl)) return NextResponse.json({ error: "Upload an image in JPG, PNG, WebP, GIF or AVIF format. External media URLs are not accepted." }, { status: 400 });
+    if (!/^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(creativeUrl)) return NextResponse.json({ error: "Upload an image in JPG, PNG, WebP, GIF or AVIF format. External media URLs are not accepted." }, { status: 400 });
     if (creativeUrl.length > 5_600_000) return NextResponse.json({ error: "Campaign image must be 4 MB or smaller." }, { status: 413 });
   }
   const startAt = validDate(body?.startAt);
