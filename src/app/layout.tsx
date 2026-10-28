@@ -5,7 +5,8 @@ import "./ad-strip.css";
 import PwaRegister from "@/components/PwaRegister";
 import SupportButton from "@/components/SupportButton";
 
-const officialLogo = "/brand/kejetia-market-original.png";
+// Keep this path in sync with the exact, user-supplied original logo in /public.
+const officialLogo = "/kejetia-market-original-logo.PNG";
 
 export const metadata: Metadata = {
   title: {
