@@ -61,25 +61,28 @@ export default function AdvertisePage() {
   }
   useEffect(()=>{void load()},[]);
 
-  async function submitApplication(e:FormEvent) {
-    e.preventDefault();
-    if (!canUseAdvertiserPortal) { setError("The advertiser portal is available to buyer and seller accounts only. Staff and Super Admin must use their assigned administrative tools."); return; }
-    setBusy(true);setMessage("");setError("");
-    try {
-      const response=await fetch("/api/advertising/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
-      const payload=await response.json().catch(()=>({}));
-      if(!response.ok){setError(payload.error||"Application could not be submitted.");return;}
-      setMessage(payload.message||"Application submitted.");await load();
-    } catch { setError("Unable to connect. Please try again."); }
-    finally { setBusy(false); }
-  }
-
   async function submitApplicationAndCampaign(e:FormEvent) {
     e.preventDefault();
     if (!canUseAdvertiserPortal) { setError("The advertiser portal is available to buyer and seller accounts only. Staff and Super Admin must use their assigned administrative tools."); return; }
     setBusy(true);setMessage("");setError("");
     try {
-      if (!existingApplication) { setError("Please ensure your company application has been submitted before creating a campaign.");return; }
+      if (!existingApplication) {
+        if (!form.businessName.trim() || !form.contactName.trim() || !form.country.trim() || !form.category.trim() || (!form.email.trim() && !form.phone.trim())) {
+          setError("Complete the company details and provide an email address or phone number.");
+          return;
+        }
+        const applicationResponse = await fetch("/api/advertising/applications", {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify(form)
+        });
+        const applicationPayload = await applicationResponse.json().catch(()=>({}));
+        if (!applicationResponse.ok) {
+          setError(applicationPayload.error || "Your company and campaign application could not be submitted. Please check the details and try again.");
+          await load();
+          return;
+        }
+      }
       if (!campaign.name.trim() || !campaign.startAt || !campaign.endAt) { setError("Enter a campaign name, start date and end date.");return; }
       if (new Date(campaign.endAt) <= new Date(campaign.startAt)) { setError("The campaign end date must be after its start date.");return; }
       const campaignResponse = await fetch("/api/advertising/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...campaign,budget:campaign.budget===""?null:Number(campaign.budget)})});
@@ -88,7 +91,7 @@ export default function AdvertisePage() {
         setError(campaignPayload.error||"Your campaign could not be submitted. Please review the details and try again.");
         await load();return;
       }
-      setMessage("Your campaign application has been submitted successfully for review. Please allow our team time to assess it. We will contact you with a response. Your campaign will not run until it is approved and billing is configured.");
+      setMessage("Your campaign application has been submitted successfully and is now under review. Please allow our team time to review it. We will contact you with an update.");
       setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",objective:"Reach and brand awareness",creativeUrl:"",destinationUrl:"",startAt:"",endAt:"",budget:"500"});
       await load();
     } catch { setError("Unable to connect. Please try again."); }
@@ -106,11 +109,11 @@ export default function AdvertisePage() {
     <Link href="/" className="back-link"><ArrowLeft size={16}/> Kejetia Market</Link>
     <div className="page-title"><div><span className="section-kicker">KEJETIA MARKET FOR BUSINESS</span><h1>Put your brand in the market.</h1><p>Reach shoppers with clear, measurable advertising — backed by review and transparent campaign status.</p></div><span className="account-role"><Megaphone size={15}/> Advertiser portal</span></div>
     <section className="dashboard-card" style={{marginBottom:22}}>
-      <div className="advertise-hero-grid"><div><span className="section-kicker">GROW WITH KEJETIA</span><h2>More discovery.<br/>More opportunity.</h2><p>Apply as a company, submit campaigns and keep your advertising work in one place. Every campaign is reviewed before it can be shown.</p><div className="advertise-points"><span><ShieldCheck size={17}/> Verified businesses</span><span><BarChart3 size={17}/> Campaign reporting</span><span><Sparkles size={17}/> Festival sponsorships</span></div></div><div className="advertise-mini-cards"><div><Building2/><b>Business advertising</b><small>Company and brand campaigns</small></div><div><CalendarDays/><b>Kejetia Big Market Festival</b><small>Signature event sponsorship</small></div><div><CheckCircle2/><b>Reviewed placements</b><small>Clear approval and status</small></div></div></div>
+      <div className="advertise-hero-grid"><div><span className="section-kicker">GROW WITH KEJETIA</span><h2>More discovery.<br/>More opportunity.</h2><p>Submit your company details and advertising campaign together in one application. Every campaign is reviewed before it can be shown.</p><div className="advertise-points"><span><ShieldCheck size={17}/> Verified businesses</span><span><BarChart3 size={17}/> Campaign reporting</span><span><Sparkles size={17}/> Festival sponsorships</span></div></div><div className="advertise-mini-cards"><div><Building2/><b>Business advertising</b><small>Company and brand campaigns</small></div><div><CalendarDays/><b>Kejetia Big Market Festival</b><small>Signature event sponsorship</small></div><div><CheckCircle2/><b>Reviewed placements</b><small>Clear approval and status</small></div></div></div>
     </section>
 
     {error&&<div className="form-message form-error" role="alert">{error}</div>}{message&&<div className="form-message" role="status">{message}</div>}
-    {!user&&<div className="form-message">Please <Link href="/account" className="text-link">sign in or create an account</Link> before submitting a company application.</div>}
+    {!user&&<div className="form-message">Please <Link href="/account" className="text-link">sign in or create an account</Link> before submitting your campaign application.</div>}
     {user && !canUseAdvertiserPortal && <div className="form-message form-error" role="alert">This portal is for buyer and seller accounts. Staff and Super Admin accounts must use their assigned review and administration tools. Suspended seller accounts must contact support for review.</div>}
 
     <section className="dashboard-card" style={{marginBottom:22}}>
@@ -130,8 +133,23 @@ export default function AdvertisePage() {
 
     <div className="seller-dashboard">
       <section className="dashboard-card campaign-planner-card"><div className="card-heading"><Megaphone/><div><h2>Campaign planner</h2><p>Choose a package, select where your creative should appear, set campaign dates and submit it for review. No payment is taken through this form.</p></div></div>
-      {!approved&&<div className="form-message">Submit your campaign for review. Campaign delivery remains disabled until approval and billing setup are complete.</div>}
+      {!approved&&<div className="form-message">Your company details and campaign will be submitted together. Campaign delivery remains disabled until approval and billing setup are complete.</div>}
       <form className="form-stack campaign-planner-form" onSubmit={submitApplicationAndCampaign}>
+        {!existingApplication && <div className="dashboard-card" style={{padding:16,marginBottom:8}}>
+          <div className="card-heading"><Building2/><div><h3 style={{margin:0}}>Company details</h3><p>Complete these details once; they will be submitted together with your campaign for review.</p></div></div>
+          <input placeholder="Company or brand name" value={form.businessName} onChange={e=>setForm({...form,businessName:e.target.value})} required maxLength={160} disabled={busy}/>
+          <input placeholder="Contact person's full name" value={form.contactName} onChange={e=>setForm({...form,contactName:e.target.value})} required maxLength={120} disabled={busy}/>
+          <div className="form-grid">
+            <input type="email" placeholder="Business email address" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} maxLength={254} disabled={busy}/>
+            <input type="tel" placeholder="Business phone number (email or phone required)" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} maxLength={40} disabled={busy}/>
+          </div>
+          <div className="form-grid">
+            <label className="field-label">Country<select value={form.country} onChange={e=>setForm({...form,country:e.target.value})} required disabled={busy}>{["Ghana","Nigeria","Kenya","South Africa","Uganda","United States","United Kingdom","Other"].map(country=><option key={country} value={country}>{country}</option>)}</select></label>
+            <label className="field-label">Business category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})} required disabled={busy}>{["Retail / Consumer brand","Food and beverages","Fashion and beauty","Technology","Financial services","Wholesale / Distribution","Travel and hospitality","Education","Health and wellness","Other"].map(category=><option key={category} value={category}>{category}</option>)}</select></label>
+          </div>
+          <input type="url" placeholder="Company website (optional, include https://)" value={form.website} onChange={e=>setForm({...form,website:e.target.value})} maxLength={500} disabled={busy}/>
+          <input placeholder="Business registration number (optional)" value={form.registrationNumber} onChange={e=>setForm({...form,registrationNumber:e.target.value})} maxLength={120} disabled={busy}/>
+        </div>}
         <input placeholder="Campaign name" value={campaign.name} onChange={e=>setCampaign({...campaign,name:e.target.value})} required maxLength={120} disabled={!canPlanCampaign}/>
         <label className="field-label">Advertising package<select value={campaign.packageId} onChange={e=>{const selected=campaignPackages.find(pkg=>pkg.id===e.target.value)||campaignPackages[1];setCampaign({...campaign,packageId:selected.id,placement:selected.placement,budget:String(Math.round(selected.price*0.92*100)/100)});}} disabled={!canPlanCampaign}>{campaignPackages.map(pkg=><option value={pkg.id} key={pkg.id}>{pkg.name} · {pkg.days} days</option>)}</select><small className="muted-copy">{campaignPackages.find(pkg=>pkg.id===campaign.packageId)?.description||"Select a package to see its placement details."}</small></label>
         <label className="field-label">Where would you like your advertisement to appear?<select value={campaign.placement} onChange={e=>setCampaign({...campaign,placement:e.target.value})} disabled={!canPlanCampaign}>{Object.entries(placementNames).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select><small className="muted-copy">The rate below updates for the placement you select. Final availability and price are confirmed during review.</small></label>
