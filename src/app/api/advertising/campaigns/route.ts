@@ -77,7 +77,7 @@ export async function GET() {
   const db = await getDatabase();
   const items = await db.collection("advertising_campaigns")
     .find({ advertiserUserId: user._id })
-    .project({ name: 1, placement: 1, objective: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
+    .project({ name: 1, placement: 1, objective: 1, creativeUrl: 1, destinationUrl: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
     .sort({ updatedAt: -1 }).limit(50).toArray();
   return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
 }
