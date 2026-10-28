@@ -71,7 +71,7 @@ const categoryTranslations: Record<Language, Record<string, string>> = {
 
 type SellerBusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
 const businessTypeLabels: Record<SellerBusinessType, string> = { retail: "Retail", wholesale: "Wholesale", suppliers: "Suppliers", manufacturers: "Manufacturers" };
-type MarketplaceProduct = (typeof previewProducts)[number] & { businessType?: string };
+type MarketplaceProduct = (typeof previewProducts)[number] & { businessType?: string; stock?: number };
 
 const ghanaCedis = (value: number) =>
   new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS", maximumFractionDigits: 2 }).format(value);
