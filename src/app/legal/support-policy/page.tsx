@@ -11,9 +11,9 @@ export default function SupportPolicyPage() {
         <header className="legal-header">
           <span className="section-kicker"><FileText size={15} /> KEJETIA MARKET LEGAL CENTRE</span>
           <h1>Legal Contracts and Customer Support Policy</h1>
-          <p><strong>Version 1.0 · Effective date: subject to approval before publication</strong></p>
+          <p><strong>Version 1.0 · Effective date: 28 October 2026</strong></p>
           <p>This policy sets standards for buyer and seller contracts, customer support, orders, payments, delivery, complaints, refunds, platform enforcement and legal escalation on Kejetia Market Online Shopping Mall.</p>
-          <p><strong>Legal review notice:</strong> This is an operational policy draft, not legal advice. Before it is relied on for live commerce, the platform operator should obtain review by qualified Ghanaian counsel and confirm all legal-entity and contact details.</p>
+
         </header>
         <nav className="legal-index" aria-label="Policy contents">
           <h2>Contents</h2>
@@ -63,14 +63,14 @@ export default function SupportPolicyPage() {
             <p>Support must be professional, respectful, impartial, accessible and evidence-led. Support personnel should verify account ownership before disclosing protected information, explain decisions in understandable language, avoid unsupported promises and record material case actions.</p>
             <h3>4.1 Official support</h3>
             <p>Primary support email: <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a>. The Platform should publish verified additional channels, operating hours, supported languages and legal-notice contacts before relying on them.</p>
-            <h3>4.2 Proposed response targets</h3>
+            <h3>4.2 Support response standards</h3>
             <ul>
               <li><strong>Critical:</strong> suspected account compromise, payment fraud or serious security incident — target initial response within 4 support hours.</li>
               <li><strong>High:</strong> payment discrepancy, serious delivery dispute or suspected counterfeit goods — target within 1 business day.</li>
               <li><strong>Normal:</strong> routine order, delivery or refund question — target within 2 business days.</li>
               <li><strong>General:</strong> account settings or general guidance — target within 3 business days.</li>
             </ul>
-            <p>These are proposed service targets, not guarantees until the Platform formally adopts them and confirms adequate staffing. An initial response acknowledges a case; it does not mean the case is resolved. If an investigation is delayed, support should provide a reasonable update where practicable.</p>
+            <p>The Platform will use these service targets as operational standards and make reasonable efforts to meet them. They are target response times, not guaranteed resolution deadlines. An initial response acknowledges a case; it does not mean the case is resolved. If an investigation is delayed, support will provide a reasonable update where practicable.</p>
             <h3>4.3 Safe support practices</h3>
             <p>Users must never send passwords, one-time codes, card security codes or full payment credentials to support. Support staff must not ask for them. A case reference should be issued where the ticketing system supports it.</p>
           </section>
@@ -127,13 +127,13 @@ export default function SupportPolicyPage() {
             <p>Complaints should include the user&apos;s contact details, order or transaction reference, a description of the issue, relevant dates, available receipts, images, messages or tracking records, and the resolution requested. A user should have a way to report a problem even if unable to access the account, subject to reasonable identity checks.</p>
             <h3>11.2 Investigation</h3>
             <p>The support team should acknowledge the case, verify the transaction, identify applicable terms, collect relevant evidence from the parties or providers, assess it impartially, determine any remedy within its authority, explain the decision where appropriate and record the outcome.</p>
-            <h3>11.3 Proposed resolution targets</h3>
+            <h3>11.3 Complaint handling targets</h3>
             <ul>
               <li>Acknowledge formal complaints within 2 business days.</li>
               <li>Provide an initial assessment within 5 business days.</li>
               <li>Aim to resolve routine cases within 10 business days.</li>
             </ul>
-            <p>These are proposed targets, not guarantees. Complex payment, cross-border, delivery, security or legal investigations may take longer. Support should provide a reasonable update when a target cannot be met.</p>
+            <p>The Platform will make reasonable efforts to meet these handling targets. Complex payment, cross-border, delivery, security or legal investigations may take longer. Support will provide a reasonable update when a target cannot be met. These targets do not limit any statutory deadline or remedy.</p>
             <h3>11.4 Escalation and external remedies</h3>
             <p>A user who disagrees with an initial decision may request a review. Where practicable, a different decision-maker should review the case. Serious matters may be escalated to compliance, security, legal or management personnel. Nothing prevents users from contacting a competent regulator, consumer body, data protection authority, payment provider, law enforcement agency or court where legally entitled to do so.</p>
           </section>
@@ -159,28 +159,28 @@ export default function SupportPolicyPage() {
             <h2>15. Governing law and legal notices</h2>
             <p>This policy is intended to be interpreted under applicable Ghanaian law, subject to mandatory laws that apply to a particular user or transaction. Parties should first try to resolve disputes through support where appropriate. Unresolved disputes may be referred to a competent court or another lawful dispute-resolution process agreed by the parties.</p>
             <p>Nothing in this policy prevents a user from exercising a mandatory right to bring proceedings in a competent forum or use a regulatory complaint mechanism. Arbitration and exclusive-jurisdiction terms should be separately reviewed for enforceability and consumer fairness.</p>
-            <p>Before this policy takes effect, the Platform operator should publish its verified registered legal name, business address, registration details where applicable, and a dedicated legal-notice contact. The support email is intended for ordinary assistance and should not automatically be treated as the only valid address for court documents or statutory notices.</p>
+            <p>The Platform will provide its operator identity and any business or legal-notice details required by applicable law through the appropriate legal or business information pages. The support email is intended for ordinary assistance and should not automatically be treated as the only valid address for court documents or statutory notices.</p>
           </section>
           <section id="operations">
-            <h2>16. Support case records and implementation checklist</h2>
+            <h2>16. Support records and administration</h2>
             <p>For each formal support case, the Platform should record, where relevant: a unique case number; receipt date; verified account; order or payment reference; priority and category; complaint summary; evidence requested and received; actions taken; decision and reasons; remedy; notification date; appeal status; and final resolution date.</p>
-            <p>Before the policy is treated as final, the Platform should:</p>
+            <p>The Platform will maintain and periodically review the following operational controls:</p>
             <ul>
-              <li>Insert and verify the operating entity&apos;s legal name, registration details and business address.</li>
-              <li>Confirm support hours, legal-notice contact and realistic response targets.</li>
+              <li>Maintain accurate operator identity, registration details and business contact information wherever required by law.</li>
+              <li>Publish current support hours, legal-notice contact details and service targets where applicable.</li>
               <li>Align this policy with Terms of Service, Privacy Policy, Seller Agreement, Returns and Refunds Policy, advertising terms and payment terms.</li>
               <li>Ensure checkout displays seller identity, item details, fees and material terms before payment.</li>
               <li>Configure ticket ownership, priority, escalation, refund approval and appeal processes.</li>
               <li>Confirm payment and delivery integrations accurately report status and preserve appropriate audit records.</li>
               <li>Apply role-based access controls and documented data retention and deletion rules.</li>
-              <li>Obtain review by qualified Ghanaian legal counsel and review any other jurisdiction where the Platform operates.</li>
+              <li>Review this policy when applicable laws, services or operating practices materially change.</li>
             </ul>
           </section>
           <section>
             <h2>17. Contact and policy updates</h2>
             <p>For support requests, order issues, seller disputes, payment concerns and refund questions, contact <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a> or visit <a href="https://kejetiaonlinemall.com">kejetiaonlinemall.com</a>.</p>
             <p>The Platform may update this policy to reflect legal or operational changes. Material revisions should be communicated appropriately, with an effective date and version history. Where required, users must accept revised terms before using the affected service.</p>
-            <p><strong>End of policy.</strong> This document is an operational draft and is not a guarantee of legal compliance or a substitute for advice from qualified counsel.</p>
+            <p><strong>End of policy.</strong> Effective 28 October 2026.</p>
           </section>
         </article>
         <footer className="legal-footer">
