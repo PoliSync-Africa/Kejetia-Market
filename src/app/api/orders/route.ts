@@ -16,7 +16,12 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
   const orders = await db.collection("orders").find({ buyerId: user._id }).sort({ createdAt: -1 }).limit(100).toArray();
-  return NextResponse.json({ items: orders }, { headers: { "Cache-Control": "no-store" } });
+  // Seller payout splits are internal financial data; expose only buyer-relevant order fields.
+  const items = orders.map((order) => {
+    const { financial: _financial, ...buyerOrder } = order;
+    return buyerOrder;
+  });
+  return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
