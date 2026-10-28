@@ -33,9 +33,15 @@ export async function POST(request: Request) {
   const placement = valueText(body?.placement, 50);
   const objective = valueText(body?.objective, 80);
   const creativeUrl = valueText(body?.creativeUrl, 5_600_000);
+  const creativeText = valueText(body?.creativeText, 180);
   const destinationUrl = "";
-  if (!/^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(creativeUrl)) return NextResponse.json({ error: "Upload an image in JPG, PNG, WebP, GIF or AVIF format. External media URLs are not accepted." }, { status: 400 });
-  if (creativeUrl.length > 5_600_000) return NextResponse.json({ error: "Campaign image must be 4 MB or smaller." }, { status: 413 });
+  if (placement === "top_strip") {
+    if (!creativeText) return NextResponse.json({ error: "Enter the text to display in the homepage top carousel." }, { status: 400 });
+    if (creativeUrl) return NextResponse.json({ error: "The homepage top carousel supports text only." }, { status: 400 });
+  } else {
+    if (!/^data:image\\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(creativeUrl)) return NextResponse.json({ error: "Upload an image in JPG, PNG, WebP, GIF or AVIF format. External media URLs are not accepted." }, { status: 400 });
+    if (creativeUrl.length > 5_600_000) return NextResponse.json({ error: "Campaign image must be 4 MB or smaller." }, { status: 413 });
+  }
   const startAt = validDate(body?.startAt);
   const endAt = validDate(body?.endAt);
   const budget = body?.budget === null || body?.budget === undefined || body?.budget === "" ? null : Number(body.budget);
@@ -52,7 +58,7 @@ export async function POST(request: Request) {
     advertiserApplicationId: application._id,
     advertiserUserId: user._id,
     businessName: application.businessName,
-    name, placement, objective, creativeUrl, destinationUrl,
+    name, placement, objective, creativeUrl, creativeText, destinationUrl,
     startAt, endAt,
     budget: budget === null ? null : Math.round(budget * 100) / 100,
     currency: "GHS",
