@@ -1645,3 +1645,14 @@ button[data-action="add-to-cart"]:hover{
     margin:0!important;
   }
 }
+
+
+/* Desktop, laptop and tablet workspace menu: place the three-line control directly after the account/profile action. */
+.workspace-menu-toggle-desktop{display:none}
+@media(min-width:761px){
+  .header-main>.workspace-menu-row{display:none!important}
+  .header-main>.header-actions{display:flex;align-items:center;flex-wrap:nowrap;min-width:0}
+  .header-actions .workspace-menu-toggle-desktop{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;margin:0 0 0 2px!important;border:1px solid var(--line);border-radius:11px;background:transparent;color:var(--ink);cursor:pointer}
+  .header-actions .workspace-menu-toggle-desktop:hover{background:rgba(227,128,60,.10);border-color:var(--orange)}
+  .workspace-menu-panel{position:absolute;top:calc(100% + 8px);left:auto!important;right:max(16px,calc((100vw - 1240px)/2))!important;width:min(340px,calc(100vw - 32px))!important;max-height:calc(100vh - 130px);overflow-y:auto}
+}
