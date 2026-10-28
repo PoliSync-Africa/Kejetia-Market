@@ -1,0 +1,17 @@
+{
+  "name": "Kejetia Market Online Shopping Mall",
+  "short_name": "Kejetia Market",
+  "description": "Discover products from independent sellers, local stores and trusted brands.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ff6500",
+  "icons": [
+    {
+      "src": "/brand/kejetia-market-original.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
