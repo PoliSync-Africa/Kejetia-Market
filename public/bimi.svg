@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" viewBox="0 0 512 512">
+<title>Kejetia Market</title>
+<desc>Kejetia Market official brand symbol with a shopping cart and green leaf.</desc>
+<rect width="512" height="512" fill="#ffffff"/>
+<path d="M74 88 C74 73 87 62 103 62 L151 62 C181 62 201 82 211 112 L267 282 C272 299 285 309 304 309 L431 309 C447 309 458 321 452 336 C449 345 441 350 429 350 L300 350 C266 350 242 329 231 298 L176 132 C171 117 162 109 147 109 L103 109 C86 109 74 101 74 88Z" fill="#101416"/>
+<path d="M119 165 H212 L226 190 H127 C115 190 110 179 119 165Z" fill="#ff8a00"/>
+<path d="M141 207 H226 L239 232 H149 C137 232 132 221 141 207Z" fill="#ff8a00"/>
+<path d="M163 249 H241 L254 274 H171 C159 274 154 263 163 249Z" fill="#ff8a00"/>
+<path d="M218 107 H302 L275 180 H244 Z" fill="#ff8a00"/>
+<path d="M244 180 H275 L299 232 H260 C251 232 247 226 244 217 L230 188Z" fill="#f45b0b"/>
+<path d="M270 110 C285 57 333 26 406 24 C389 75 352 102 270 110Z" fill="#35b90b"/>
+<path d="M278 104 C310 72 344 48 392 31 C357 60 322 86 278 104Z" fill="#128c19"/>
+<circle cx="218" cy="403" r="40" fill="#101416"/><circle cx="218" cy="403" r="18" fill="#ff7800"/>
+<circle cx="351" cy="403" r="40" fill="#101416"/><circle cx="351" cy="403" r="18" fill="#ff7800"/>
+</svg>
