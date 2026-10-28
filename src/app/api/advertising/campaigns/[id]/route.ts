@@ -32,6 +32,7 @@ export async function PATCH(request: Request) {
   const placement = valueText(body.placement, 50);
   const objective = valueText(body.objective, 80);
   const creativeUrl = valueText(body.creativeUrl, 5_600_000);
+  const creativeText = valueText(body.creativeText, 180);
   const destinationUrl = "";
   const startAt = validDate(body.startAt);
   const endAt = validDate(body.endAt);
@@ -42,8 +43,13 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Provide a campaign name, valid placement, objective and valid start/end dates." }, { status: 400 });
   }
   if (startAt.getTime() < Date.now() - 60_000) return NextResponse.json({ error: "Campaign start time cannot be in the past." }, { status: 400 });
-  if (!/^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(creativeUrl)) return NextResponse.json({ error: "Upload an image in JPG, PNG, WebP, GIF or AVIF format. External media URLs are not accepted." }, { status: 400 });
-  if (creativeUrl.length > 5_600_000) return NextResponse.json({ error: "Campaign image must be 4 MB or smaller." }, { status: 413 });
+  if (placement === "top_strip") {
+    if (!creativeText) return NextResponse.json({ error: "Enter the text to display in the homepage top carousel." }, { status: 400 });
+    if (creativeUrl) return NextResponse.json({ error: "The homepage top carousel supports text only." }, { status: 400 });
+  } else {
+    if (!/^data:image\\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(creativeUrl)) return NextResponse.json({ error: "Upload an image in JPG, PNG, WebP, GIF or AVIF format. External media URLs are not accepted." }, { status: 400 });
+    if (creativeUrl.length > 5_600_000) return NextResponse.json({ error: "Campaign image must be 4 MB or smaller." }, { status: 413 });
+  }
   if (budget !== null && (!Number.isFinite(budget) || budget < 0)) return NextResponse.json({ error: "Budget must be a valid non-negative amount." }, { status: 400 });
 
   const db = await getDatabase();
@@ -59,7 +65,7 @@ export async function PATCH(request: Request) {
     { _id: campaign._id, advertiserUserId: user._id, status: { $in: ["pending_review", "rejected"] } },
     {
       $set: {
-        name, placement, objective, creativeUrl, destinationUrl, startAt, endAt,
+        name, placement, objective, creativeUrl, creativeText, destinationUrl, startAt, endAt,
         budget: budget === null ? null : Math.round(budget * 100) / 100,
         status: "pending_review",
         updatedAt: now
