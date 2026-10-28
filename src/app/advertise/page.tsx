@@ -95,10 +95,10 @@ export default function AdvertisePage() {
       const campaignResponse = await fetch("/api/advertising/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...campaign,budget:campaign.budget===""?null:Number(campaign.budget)})});
       const campaignPayload = await campaignResponse.json().catch(()=>({}));
       if (!campaignResponse.ok) {
-        setError("Your company application is saved, but the campaign was not submitted: "+(campaignPayload.error||"please review the campaign details."));
+        setError("Your campaign could not be submitted: "+(campaignPayload.error||"please review the campaign details."));
         await load();return;
       }
-      setMessage("Company application and campaign have both been submitted for review. The campaign will not run unless it is approved and billing is configured.");
+      setMessage("Your campaign application has been submitted successfully for review. Please allow our team time to assess it. We will contact you with a response. Your campaign will not run until it is approved and billing is configured.");
       setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",objective:"Reach and brand awareness",creativeUrl:"",destinationUrl:"",startAt:"",endAt:"",budget:"500"});
       await load();
     } catch { setError("Unable to connect. Please try again."); }
@@ -139,23 +139,8 @@ export default function AdvertisePage() {
     </section>
 
     <div className="seller-dashboard">
-      <section className="dashboard-card"><div className="card-heading"><Building2/><div><h2>Company application</h2><p>Tell us who you represent. Applications are reviewed by Kejetia Market.</p></div></div>
-      {applications.length>0&&<div className="advertise-status-list">{applications.map(app=><div className="advertise-status-row" key={app._id}><span><b>{app.businessName}</b><small>{app.category} · {app.country}</small></span><span className={`status-pill status-${app.status}`}>{app.status.replaceAll("_"," ")}</span>{app.reviewNote&&<small>{app.reviewNote}</small>}</div>)}</div>}
-      <form className="form-stack" onSubmit={submitApplication}>
-        <input placeholder="Legal business / brand name" value={form.businessName} onChange={e=>setForm({...form,businessName:e.target.value})} required maxLength={160}/>
-        <input placeholder="Contact person" value={form.contactName} onChange={e=>setForm({...form,contactName:e.target.value})} required maxLength={120}/>
-        <div className="form-grid"><input placeholder="Business email" type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/><input placeholder="Business phone" type="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></div>
-        <div className="form-grid"><input placeholder="Country" value={form.country} onChange={e=>setForm({...form,country:e.target.value})} required/><select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}><option>Retail / Consumer brand</option><option>Manufacturer / Wholesaler</option><option>Technology / Electronics</option><option>Finance / Telecom / Delivery</option><option>Professional services</option><option>Agency representing a client</option><option>Other</option></select></div>
-        <input placeholder="Business website (optional)" type="url" value={form.website} onChange={e=>setForm({...form,website:e.target.value})}/>
-        <input placeholder="Business registration number (if applicable)" value={form.registrationNumber} onChange={e=>setForm({...form,registrationNumber:e.target.value})}/>
-        <select value={form.objective} onChange={e=>setForm({...form,objective:e.target.value})}><option>Reach and brand awareness</option><option>Product discovery</option><option>Website traffic</option><option>Sales and promotions</option><option>Festival sponsorship</option><option>Wholesale enquiries</option></select>
-        <label className="advertise-consent"><input type="checkbox" required checked={applicationConsent} onChange={e=>setApplicationConsent(e.target.checked)}/> I confirm that I am authorised to represent this business and agree to advertising review and platform policies.</label>
-        <button className="button button-primary" disabled={busy||!canUseAdvertiserPortal}>{busy?"Submitting…":"Submit company application"}</button>
-      </form>
-    </section>
-
-    <section className="dashboard-card campaign-planner-card"><div className="card-heading"><Megaphone/><div><h2>Campaign planner</h2><p>Choose a package, select where your creative should appear, set campaign dates and submit it for review. No payment is taken through this form.</p></div></div>
-      {!approved&&<div className="form-message">You can submit a company application and campaign together. Both will wait for review; campaign delivery remains disabled until approval and billing setup.</div>}
+      <section className="dashboard-card campaign-planner-card"><div className="card-heading"><Megaphone/><div><h2>Campaign planner</h2><p>Choose a package, select where your creative should appear, set campaign dates and submit it for review. No payment is taken through this form.</p></div></div>
+      {!approved&&<div className="form-message">Submit your campaign for review. Campaign delivery remains disabled until approval and billing setup are complete.</div>}
       <form className="form-stack campaign-planner-form" onSubmit={submitApplicationAndCampaign}>
         <input placeholder="Campaign name" value={campaign.name} onChange={e=>setCampaign({...campaign,name:e.target.value})} required maxLength={120} disabled={!canPlanCampaign}/>
         <label className="field-label">Advertising package<select value={campaign.packageId} onChange={e=>{const selected=campaignPackages.find(pkg=>pkg.id===e.target.value)||campaignPackages[1];setCampaign({...campaign,packageId:selected.id,placement:selected.placement,budget:String(Math.round(selected.price*0.92*100)/100)});}} disabled={!canPlanCampaign}>{campaignPackages.map(pkg=><option value={pkg.id} key={pkg.id}>{pkg.name} · {pkg.days} days</option>)}</select><small className="muted-copy">{campaignPackages.find(pkg=>pkg.id===campaign.packageId)?.description||"Select a package to see its placement details."}</small></label>
@@ -187,8 +172,8 @@ export default function AdvertisePage() {
           {campaign.destinationUrl && <p className="muted-copy" style={{overflowWrap:"anywhere"}}>Destination: {campaign.destinationUrl}</p>}
           <small className="muted-copy">This is a setup summary, not a live ad rendering or a guarantee that the selected inventory is available.</small>
         </div>
-        <button className="button button-primary campaign-submit-button" disabled={busy||!canPlanCampaign}>{busy?"Submitting for review…":"Submit company + campaign for review"}</button>
-        <small className="muted-copy">Policy summary: campaigns must use lawful, accurate creative and assets you are authorised to use; sponsored content must be clearly labelled; prohibited, misleading or unsafe ads may be rejected or removed. Submission does not reserve inventory or purchase placement. The company and campaign are reviewed separately. Campaign delivery starts only after approval, availability confirmation and activation of a secure billing workflow. Any final price, discount, payment processing fee and applicable tax will be shown before payment.</small>
+        <button className="button button-primary campaign-submit-button" disabled={busy||!canPlanCampaign}>{busy?"Submitting for review…":"Submit campaign for review"}</button>
+        <small className="muted-copy">Policy summary: campaigns must use lawful, accurate creative and assets you are authorised to use; sponsored content must be clearly labelled; prohibited, misleading or unsafe ads may be rejected or removed. Submission does not reserve inventory or purchase placement. Campaign delivery starts only after approval, availability confirmation and activation of a secure billing workflow. Any final price, discount, payment processing fee and applicable tax will be shown before payment.</small>
       </form>
     </section>
     </div>
