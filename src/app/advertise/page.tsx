@@ -79,23 +79,13 @@ export default function AdvertisePage() {
     if (!canUseAdvertiserPortal) { setError("The advertiser portal is available to buyer and seller accounts only. Staff and Super Admin must use their assigned administrative tools."); return; }
     setBusy(true);setMessage("");setError("");
     try {
-      const existingApplication = applications.find(app=>app.status==="pending"||app.status==="approved");
-      if (!existingApplication && (!form.businessName.trim() || !form.contactName.trim() || !form.country.trim() || !form.category.trim() || (!form.email.trim() && !form.phone.trim()))) {
-        setError("Complete the required company application fields first.");return;
-      }
-      if (!existingApplication && !applicationConsent) { setError("Confirm that you are authorised to represent this business.");return; }
+      if (!existingApplication) { setError("Please ensure your company application has been submitted before creating a campaign.");return; }
       if (!campaign.name.trim() || !campaign.startAt || !campaign.endAt) { setError("Enter a campaign name, start date and end date.");return; }
       if (new Date(campaign.endAt) <= new Date(campaign.startAt)) { setError("The campaign end date must be after its start date.");return; }
-      if (!existingApplication) {
-        const appResponse = await fetch("/api/advertising/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
-        const appPayload = await appResponse.json().catch(()=>({}));
-        const existingPendingApplication = appResponse.status === 409 && ["pending","approved"].includes(appPayload.status);
-        if (!appResponse.ok && !existingPendingApplication) { setError(appPayload.error||"Company application could not be submitted.");return; }
-      }
       const campaignResponse = await fetch("/api/advertising/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...campaign,budget:campaign.budget===""?null:Number(campaign.budget)})});
       const campaignPayload = await campaignResponse.json().catch(()=>({}));
       if (!campaignResponse.ok) {
-        setError("Your campaign could not be submitted: "+(campaignPayload.error||"please review the campaign details."));
+        setError(campaignPayload.error||"Your campaign could not be submitted. Please review the details and try again.");
         await load();return;
       }
       setMessage("Your campaign application has been submitted successfully for review. Please allow our team time to assess it. We will contact you with a response. Your campaign will not run until it is approved and billing is configured.");
