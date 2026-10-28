@@ -16,9 +16,9 @@ export const metadata: Metadata = {
   description: "Discover products from independent sellers, local stores and trusted brands on Kejetia Market.",
   applicationName: "Kejetia Market Online Shopping Mall",
   icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
-    shortcut: [{ url: "/favicon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/favicon.svg", type: "image/svg+xml" }]
+    icon: [{ url: officialLogo, type: "image/png" }],
+    shortcut: [{ url: officialLogo, type: "image/png" }],
+    apple: [{ url: officialLogo, type: "image/png" }]
   },
   manifest: "/manifest.webmanifest",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://kejetiaonlinemall.com"),
