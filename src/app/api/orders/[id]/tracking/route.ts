@@ -87,6 +87,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       if (existingSellerTracking?.status === "delivered" && status !== "delivered") {
         throw new Error("ALREADY_DELIVERED");
       }
+      if (existingSellerTracking?.status === "handed_to_driver" && status === "pending_delivery") {
+        throw new Error("DELIVERY_STATE_REGRESSION");
+      }
+      if (status === "delivered" && existingSellerTracking?.status !== "handed_to_driver" && existingSellerTracking?.status !== "delivered") {
+        throw new Error("HANDOVER_REQUIRED");
+      }
 
       const now = new Date();
       const trackingUpdate: DeliveryTracking = {
@@ -153,7 +159,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       NOT_FOUND: "Order not found.",
       NOT_SELLER_ORDER: "This order does not contain your products.",
       PAYMENT_NOT_CONFIRMED: "Delivery updates are locked until verified payment is confirmed.",
-      ALREADY_DELIVERED: "Your items are already marked delivered and cannot be moved back to an earlier delivery state."
+      ALREADY_DELIVERED: "Your items are already marked delivered and cannot be moved back to an earlier delivery state.",
+      DELIVERY_STATE_REGRESSION: "Delivery progress cannot move backward from handed to driver to pending delivery.",
+      HANDOVER_REQUIRED: "Mark the order as handed to the driver and provide the delivery details before marking it delivered."
     };
     const statusCode = code === "NOT_FOUND" ? 404 : code === "NOT_SELLER_ORDER" ? 403 : code === "PAYMENT_NOT_CONFIRMED" || code === "ALREADY_DELIVERED" ? 409 : 500;
     return NextResponse.json({ error: messages[code] || "Unable to update delivery tracking." }, { status: statusCode });
