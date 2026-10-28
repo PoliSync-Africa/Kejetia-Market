@@ -1624,3 +1624,24 @@ button[data-action="add-to-cart"]:hover{
 .brand-logo,.footer-brand-logo{display:block;background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0;padding:0;box-sizing:border-box;object-fit:contain;box-shadow:none!important;filter:none}
 .detail-market-brand{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:12px;opacity:.8}
 .detail-market-brand img{width:28px;height:28px;border-radius:6px;object-fit:contain}
+
+
+/* Desktop header layout: place the workspace hamburger immediately after profile/account at the far right. */
+@media (min-width:761px){
+  .header-main>.header-actions{order:5!important;flex:0 0 auto!important;margin-left:auto!important}
+  .header-main>.workspace-menu-row{
+    order:6!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    max-width:none!important;
+    margin:0 0 0 2px!important;
+    padding:0!important;
+    justify-content:center!important;
+    display:flex!important;
+  }
+  .header-main>.workspace-menu-row .workspace-menu-toggle{
+    width:42px!important;
+    height:42px!important;
+    margin:0!important;
+  }
+}
