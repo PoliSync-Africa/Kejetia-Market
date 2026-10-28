@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   }
   await db.collection("advertiser_applications").updateOne(
     { _id: application._id, status: "approved" },
-    { $set: { advertiserUserId: userResult.insertedId, accountActivatedAt: now, updatedAt: now } }
+    { $set: { userId: userResult.insertedId, advertiserUserId: userResult.insertedId, accountActivatedAt: now, updatedAt: now } }
   );
   await db.collection("advertising_campaigns").updateMany(
     { advertiserApplicationId: application._id },
