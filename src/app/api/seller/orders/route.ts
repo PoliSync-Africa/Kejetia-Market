@@ -33,10 +33,11 @@ export async function GET() {
 
   const items = orders.map((order) => {
     const { financial: _financial, buyerId: _buyerId, payment: orderPayment, ...sellerOrder } = order;
+    const paymentStatus = (orderPayment as { status?: string } | undefined)?.status;
     return {
       ...sellerOrder,
       // Do not expose other sellers' payout splits or provider transaction references.
-      payment: orderPayment && typeof orderPayment === "object" ? { status: orderPayment.status } : undefined,
+      payment: paymentStatus ? { status: paymentStatus } : undefined,
       items: (order.items ?? []).filter((item) => item.sellerId === sellerId)
     };
   });
