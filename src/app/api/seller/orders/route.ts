@@ -31,10 +31,15 @@ export async function GET() {
     .limit(100)
     .toArray() as SellerOrder[];
 
-  const items = orders.map((order) => ({
-    ...order,
-    items: (order.items ?? []).filter((item) => item.sellerId === sellerId)
-  }));
+  const items = orders.map((order) => {
+    const { financial: _financial, buyerId: _buyerId, payment: orderPayment, ...sellerOrder } = order;
+    return {
+      ...sellerOrder,
+      // Do not expose other sellers' payout splits or provider transaction references.
+      payment: orderPayment && typeof orderPayment === "object" ? { status: orderPayment.status } : undefined,
+      items: (order.items ?? []).filter((item) => item.sellerId === sellerId)
+    };
+  });
 
   return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
 }
