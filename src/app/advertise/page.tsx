@@ -4,7 +4,7 @@ import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BarChart3, Building2, CalendarDays, CheckCircle2, Megaphone, ShieldCheck, Sparkles, Search, Eye, WalletCards, Target, Clock3 } from "lucide-react";
 
-type Application = { _id: string; businessName: string; country: string; category: string; status: string; createdAt: string; reviewNote?: string };
+type Application = { _id: string; businessName: string; contactName?: string; email?: string; phone?: string; country: string; category: string; website?: string; registrationNumber?: string; objective?: string; status: string; createdAt: string; reviewNote?: string };
 type Campaign = { _id: string; name: string; placement: string; objective: string; status: string; billingStatus: string; startAt: string; endAt: string; budget?: number | null; creativeUrl?: string; creativeText?: string; reviewNote?: string };
 
 const campaignPackages = [
@@ -57,7 +57,7 @@ export default function AdvertisePage() {
         fetch("/api/advertising/campaigns",{cache:"no-store"})
       ]);
       if (me.ok) { const payload=await me.json(); setUser(payload.user); }
-      if (apps.ok) { const payload=await apps.json(); setApplications(payload.items||[]); }
+      if (apps.ok) { const payload=await apps.json(); const items:Application[]=payload.items||[]; setApplications(items); const current=items.find(app=>app.status==="pending"||app.status==="approved"); if(current){setForm({businessName:current.businessName||"",contactName:current.contactName||"",email:current.email||"",phone:current.phone||"",country:current.country||"Ghana",category:current.category||"Retail / Consumer brand",website:current.website||"",registrationNumber:current.registrationNumber||"",objective:current.objective||"Reach and brand awareness"});} }
       if (camps.ok) { const payload=await camps.json(); setCampaigns(payload.items||[]); }
     } catch { setError("Unable to connect. Please try again."); }
   }
@@ -80,11 +80,24 @@ export default function AdvertisePage() {
     if (!canUseAdvertiserPortal) { setError("The advertiser portal is available to buyer and seller accounts only. Staff and Super Admin must use their assigned administrative tools."); return; }
     setBusy(true);setMessage("");setError("");
     try {
-      if (!existingApplication) {
-        if (!form.businessName.trim() || !form.contactName.trim() || !form.country.trim() || !form.category.trim() || (!form.email.trim() && !form.phone.trim())) {
-          setError("Complete the company details and provide an email address or phone number.");
+      if (!form.businessName.trim() || !form.contactName.trim() || !form.country.trim() || !form.category.trim() || (!form.email.trim() && !form.phone.trim())) {
+        setError("Complete the company details and provide an email address or phone number.");
+        return;
+      }
+      const currentApplication = applications.find(app=>app.status==="pending"||app.status==="approved");
+      if (currentApplication?.status === "pending") {
+        const applicationResponse = await fetch("/api/advertising/applications", {
+          method:"PATCH",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify(form)
+        });
+        const applicationPayload = await applicationResponse.json().catch(()=>({}));
+        if (!applicationResponse.ok) {
+          setError(applicationPayload.error || "Your company details could not be updated. Please check the details and try again.");
+          await load();
           return;
         }
+      } else if (!currentApplication) {
         const applicationResponse = await fetch("/api/advertising/applications", {
           method:"POST",
           headers:{"Content-Type":"application/json"},
@@ -151,7 +164,7 @@ export default function AdvertisePage() {
       <section className="dashboard-card campaign-planner-card"><div className="card-heading"><Megaphone/><div><h2>Campaign planner</h2><p>Choose a package, select where your creative should appear, set campaign dates and submit it for review. No payment is taken through this form.</p></div></div>
       {!approved&&<div className="form-message">Your company details and campaign will be submitted together. Campaign delivery remains disabled until approval and billing setup are complete.</div>}
       <form className="form-stack campaign-planner-form" onSubmit={submitApplicationAndCampaign}>
-        {!existingApplication && <div className="dashboard-card" style={{padding:16,marginBottom:8}}>
+        <div className="dashboard-card" style={{padding:16,marginBottom:8}}>\n          <p className="muted-copy">{applications.some(app=>app.status==="pending")?"Your company application is pending review. You can update these details and edit your campaign before the review is complete.":applications.some(app=>app.status==="approved")?"Your company is approved. Confirm the company details below and submit or edit campaigns as needed.":"Complete these details together with your campaign in one submission."}</p>
           <div className="card-heading"><Building2/><div><h3 style={{margin:0}}>Company details</h3><p>Complete these details once; they will be submitted together with your campaign for review.</p></div></div>
           <input placeholder="Company or brand name" value={form.businessName} onChange={e=>setForm({...form,businessName:e.target.value})} required maxLength={160} disabled={busy}/>
           <input placeholder="Contact person's full name" value={form.contactName} onChange={e=>setForm({...form,contactName:e.target.value})} required maxLength={120} disabled={busy}/>
