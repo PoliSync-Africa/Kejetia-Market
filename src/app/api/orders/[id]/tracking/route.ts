@@ -87,6 +87,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       if (existingSellerTracking?.status === "delivered" && status !== "delivered") {
         throw new Error("ALREADY_DELIVERED");
       }
+      if (existingSellerTracking?.status === "handed_to_driver" && status === "pending_delivery") {
+        throw new Error("DELIVERY_STATE_REGRESSION");
+      }
 
       const now = new Date();
       const trackingUpdate: DeliveryTracking = {
