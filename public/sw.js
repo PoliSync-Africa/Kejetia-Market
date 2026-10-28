@@ -1,5 +1,5 @@
-const CACHE_NAME = "kejetia-shell-v1";
-const APP_SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.svg", "/icons/icon-512.svg"];
+const CACHE_NAME = "kejetia-shell-v2";
+const APP_SHELL = ["/", "/manifest.webmanifest", "/brand/kejetia-market-original.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
