@@ -32,7 +32,9 @@ export default function AdvertisePage() {
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState("");
   const [error,setError] = useState("");
-  const [applicationConsent,setApplicationConsent] = useState(false);\n  const [campaignSearch,setCampaignSearch] = useState("");\n  const [campaignStatusFilter,setCampaignStatusFilter] = useState("all");
+  const [applicationConsent,setApplicationConsent] = useState(false);
+  const [campaignSearch,setCampaignSearch] = useState("");
+  const [campaignStatusFilter,setCampaignStatusFilter] = useState("all");
 
   async function load() {
     try {
@@ -95,7 +97,9 @@ export default function AdvertisePage() {
   const approved=applications.some(app=>app.status==="approved");
   const existingApplication=applications.some(app=>app.status==="pending"||app.status==="approved");
   const canUseAdvertiserPortal=Boolean(user && (user.role === "buyer" || user.role === "seller") && !(user.role === "seller" && user.sellerStatus === "suspended"));
-  const canPlanCampaign=canUseAdvertiserPortal && (approved || existingApplication || Boolean(form.businessName.trim()));\n  const filteredCampaigns=campaigns.filter(item => (campaignStatusFilter === "all" || item.status === campaignStatusFilter) && `${item.name} ${item.placement} ${item.objective}`.toLowerCase().includes(campaignSearch.toLowerCase()));\n  const campaignCounts={all:campaigns.length,pending_review:campaigns.filter(item=>item.status==="pending_review").length,active:campaigns.filter(item=>item.status==="active").length,ended:campaigns.filter(item=>item.status==="ended").length};
+  const canPlanCampaign=canUseAdvertiserPortal && (approved || existingApplication || Boolean(form.businessName.trim()));
+  const filteredCampaigns=campaigns.filter(item => (campaignStatusFilter === "all" || item.status === campaignStatusFilter) && `${item.name} ${item.placement} ${item.objective}`.toLowerCase().includes(campaignSearch.toLowerCase()));
+  const campaignCounts={all:campaigns.length,pending_review:campaigns.filter(item=>item.status==="pending_review").length,active:campaigns.filter(item=>item.status==="active").length,ended:campaigns.filter(item=>item.status==="ended").length};
 
   return <main className="app-page"><div className="app-shell">
     <Link href="/" className="back-link"><ArrowLeft size={16}/> Kejetia Market</Link>
@@ -168,6 +172,13 @@ export default function AdvertisePage() {
         <small className="muted-copy">Use a direct HTTPS video file URL (MP4/WebM) for a motion ad, or an image URL for a static creative. Use only brand assets you are authorised to advertise.</small>
         <div className="dashboard-card" style={{padding:16}}>
           <div className="card-heading"><Eye/><div><h3 style={{margin:0}}>Campaign setup preview</h3><p>Review the placement, objective and creative destination before submission.</p></div></div>
+          {campaign.creativeUrl.trim() && /^https:\/\//i.test(campaign.creativeUrl.trim()) && <div className="advertise-creative-preview">
+            {/\.(mp4|webm)(?:[?#].*)?$/i.test(campaign.creativeUrl.trim())
+              ? <video controls playsInline preload="metadata" aria-label="Campaign video creative preview"><source src={campaign.creativeUrl.trim()} /></video>
+              : <img src={campaign.creativeUrl.trim()} alt="Campaign advertising creative preview" loading="lazy" />}
+            <div><strong>Creative preview</strong><small>Check the artwork on mobile and desktop before submitting. Your ad remains subject to review.</small></div>
+          </div>}
+
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:12}}>
             <div><small className="muted-copy">Placement</small><strong style={{display:"block"}}>{placementNames[campaign.placement]||campaign.placement}</strong></div>
             <div><small className="muted-copy">Objective</small><strong style={{display:"block"}}>{campaign.objective}</strong></div>
