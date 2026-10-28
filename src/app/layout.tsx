@@ -5,9 +5,11 @@ import "./ad-strip.css";
 import PwaRegister from "@/components/PwaRegister";
 import SupportButton from "@/components/SupportButton";
 
-// Keep this path in sync with the exact, user-supplied original logo in /public.
-const officialLogo = "/kejetia-market-original-logo.PNG";
-const favicon = "/favicon.svg";
+// Brand files in /public are trimmed, centred and resized copies of the exact
+// original artwork in /public/kejetia-market-original-logo.PNG. The original
+// file is never edited, recoloured or redrawn.
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://kejetiaonlinemall.com";
+const shareImage = "/og-image.png";
 
 export const metadata: Metadata = {
   title: {
@@ -17,24 +19,45 @@ export const metadata: Metadata = {
   description: "Discover products from independent sellers, local stores and trusted brands on Kejetia Market.",
   applicationName: "Kejetia Market Online Shopping Mall",
   icons: {
-    icon: [{ url: favicon, type: "image/svg+xml" }],
-    shortcut: [{ url: favicon, type: "image/svg+xml" }],
-    apple: [{ url: officialLogo, type: "image/png" }]
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" }
+    ],
+    shortcut: [{ url: "/favicon.ico", type: "image/x-icon" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }]
   },
   manifest: "/manifest.webmanifest",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://kejetiaonlinemall.com"),
+  metadataBase: new URL(siteUrl),
   openGraph: {
     title: "Kejetia Market Online Shopping Mall",
     description: "Kejetia Market Online Shopping Mall — shop products and discover retailers, wholesalers, suppliers and manufacturers.",
     type: "website",
-    url: "https://kejetiaonlinemall.com",
-    images: [{ url: officialLogo, alt: "Kejetia Market Online Shopping Mall official logo" }]
+    url: siteUrl,
+    siteName: "Kejetia Market Online Shopping Mall",
+    images: [
+      {
+        url: shareImage,
+        width: 1200,
+        height: 630,
+        alt: "Kejetia Market Online Shopping Mall official logo"
+      }
+    ]
   },
   twitter: {
     card: "summary_large_image",
     title: "Kejetia Market Online Shopping Mall",
     description: "Discover products from independent sellers, local stores and trusted brands.",
-    images: [officialLogo]
+    images: [
+      {
+        url: shareImage,
+        width: 1200,
+        height: 630,
+        alt: "Kejetia Market Online Shopping Mall official logo"
+      }
+    ]
   }
 };
 
