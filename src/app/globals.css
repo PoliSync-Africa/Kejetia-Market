@@ -1777,3 +1777,11 @@ button[data-action="add-to-cart"]:hover{
   .advertise-mini-cards>button.dashboard-card{transition:none}
   .advertise-mini-cards>button.dashboard-card:hover{transform:none}
 }
+
+
+/* Sold-out product badge and image treatment */
+.product-image-sold-out { position: relative; }
+.product-image-sold-out img { filter: grayscale(0.55); }
+.sold-out-overlay { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; background: rgba(17, 24, 39, 0.42); color: #fff; font-size: 1rem; font-weight: 800; letter-spacing: 0.12em; text-shadow: 0 1px 3px rgba(0,0,0,.35); pointer-events: none; }
+.sold-out-badge { background: #b91c1c !important; color: #fff !important; font-style: normal; font-weight: 800; letter-spacing: .04em; }
+.product-card-add:disabled { cursor: not-allowed; opacity: .72; }
