@@ -16,11 +16,12 @@ export async function GET() {
   if (!admin) return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
 
   const db = await getDatabase();
-  const [applications, campaigns] = await Promise.all([
+  const [applications, approvedApplications, campaigns] = await Promise.all([
     db.collection("advertiser_applications").find({ status: "pending" }).sort({ createdAt: 1 }).limit(100).toArray(),
+    db.collection("advertiser_applications").find({ status: "approved" }).sort({ updatedAt: -1 }).limit(100).toArray(),
     db.collection("advertising_campaigns").find({ status: "pending_review" }).sort({ createdAt: 1 }).limit(100).toArray()
   ]);
-  return NextResponse.json({ applications, campaigns }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ applications, approvedApplications, campaigns }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PATCH(request: Request) {
