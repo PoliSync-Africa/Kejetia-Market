@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BarChart3, Building2, CalendarDays, CheckCircle2, Megaphone, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, BarChart3, Building2, CalendarDays, CheckCircle2, Megaphone, ShieldCheck, Sparkles, Search, Eye, WalletCards, Target, Clock3 } from "lucide-react";
 
 type Application = { _id: string; businessName: string; country: string; category: string; status: string; createdAt: string; reviewNote?: string };
 type Campaign = { _id: string; name: string; placement: string; objective: string; status: string; billingStatus: string; startAt: string; endAt: string; budget?: number | null; reviewNote?: string };
@@ -32,7 +32,7 @@ export default function AdvertisePage() {
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState("");
   const [error,setError] = useState("");
-  const [applicationConsent,setApplicationConsent] = useState(false);
+  const [applicationConsent,setApplicationConsent] = useState(false);\n  const [campaignSearch,setCampaignSearch] = useState("");\n  const [campaignStatusFilter,setCampaignStatusFilter] = useState("all");
 
   async function load() {
     try {
@@ -95,7 +95,7 @@ export default function AdvertisePage() {
   const approved=applications.some(app=>app.status==="approved");
   const existingApplication=applications.some(app=>app.status==="pending"||app.status==="approved");
   const canUseAdvertiserPortal=Boolean(user && (user.role === "buyer" || user.role === "seller") && !(user.role === "seller" && user.sellerStatus === "suspended"));
-  const canPlanCampaign=canUseAdvertiserPortal && (approved || existingApplication || Boolean(form.businessName.trim()));
+  const canPlanCampaign=canUseAdvertiserPortal && (approved || existingApplication || Boolean(form.businessName.trim()));\n  const filteredCampaigns=campaigns.filter(item => (campaignStatusFilter === "all" || item.status === campaignStatusFilter) && `${item.name} ${item.placement} ${item.objective}`.toLowerCase().includes(campaignSearch.toLowerCase()));\n  const campaignCounts={all:campaigns.length,pending_review:campaigns.filter(item=>item.status==="pending_review").length,active:campaigns.filter(item=>item.status==="active").length,ended:campaigns.filter(item=>item.status==="ended").length};
 
   return <main className="app-page"><div className="app-shell">
     <Link href="/" className="back-link"><ArrowLeft size={16}/> Kejetia Market</Link>
@@ -124,6 +124,21 @@ export default function AdvertisePage() {
     {!user&&<div className="form-message">Please <Link href="/account" className="text-link">sign in or create an account</Link> before submitting a company application.</div>}
     {user && !canUseAdvertiserPortal && <div className="form-message form-error" role="alert">This portal is for buyer and seller accounts. Staff and Super Admin accounts must use their assigned review and administration tools. Suspended seller accounts must contact support for review.</div>}
 
+    <section className="dashboard-card" style={{marginBottom:22}}>
+      <div className="card-heading"><Target/><div><h2>Choose the right advertising placement</h2><p>Plan for your audience and campaign objective. Final availability and price are confirmed during review.</p></div></div>
+      <div className="advertise-mini-cards">
+        {[
+          {icon:<Eye size={20}/>,name:"Homepage media carousel",detail:"High-visibility image or video creative",placement:"top_strip"},
+          {icon:<Search size={20}/>,name:"Sponsored search",detail:"Reach shoppers exploring relevant terms",placement:"sponsored_search"},
+          {icon:<Building2 size={20}/>,name:"Category feature",detail:"Showcase a brand in a relevant category",placement:"category_feature"},
+          {icon:<CalendarDays size={20}/>,name:"Festival takeover",detail:"Time-bound seasonal brand campaign",placement:"festival_takeover"},
+          {icon:<WalletCards size={20}/>,name:"Deals and coupons",detail:"Promote an offer with a clear call to action",placement:"deals_coupon"},
+          {icon:<BarChart3 size={20}/>,name:"Wholesale spotlight",detail:"Reach business and bulk-buying customers",placement:"wholesale_spotlight"}
+        ].map(item=><button type="button" key={item.placement} className="dashboard-card" style={{textAlign:"left",cursor:"pointer",minWidth:0}} onClick={()=>setCampaign({...campaign,placement:item.placement})}><span style={{display:"inline-flex",marginBottom:8}}>{item.icon}</span><b style={{display:"block"}}>{item.name}</b><small>{item.detail}</small><small style={{display:"block",marginTop:8,color:"var(--color-primary,#e87518)"}}>Select placement</small></button>)}
+      </div>
+      <div className="advertise-points"><span><ShieldCheck size={16}/> Creative and destination reviewed</span><span><Clock3 size={16}/> Schedule and status tracking</span><span><BarChart3 size={16}/> Reporting only when measured data exists</span></div>
+    </section>
+
     <div className="seller-dashboard">
       <section className="dashboard-card"><div className="card-heading"><Building2/><div><h2>Company application</h2><p>Tell us who you represent. Applications are reviewed by Kejetia Market.</p></div></div>
       {applications.length>0&&<div className="advertise-status-list">{applications.map(app=><div className="advertise-status-row" key={app._id}><span><b>{app.businessName}</b><small>{app.category} · {app.country}</small></span><span className={`status-pill status-${app.status}`}>{app.status.replaceAll("_"," ")}</span>{app.reviewNote&&<small>{app.reviewNote}</small>}</div>)}</div>}
@@ -151,14 +166,32 @@ export default function AdvertisePage() {
         <div className="form-grid"><label className="field-label">Estimated package budget (GHS)<input placeholder="Estimated package budget" type="number" min="0" step="0.01" value={campaign.budget} onChange={e=>setCampaign({...campaign,budget:e.target.value})} disabled={!canPlanCampaign}/><small className="muted-copy">You may adjust this estimate for review. The approved quote and checkout amount, when available, will be confirmed separately.</small></label><input placeholder="Creative image or video URL (MP4/WebM, optional)" type="url" value={campaign.creativeUrl} onChange={e=>setCampaign({...campaign,creativeUrl:e.target.value})} disabled={!canPlanCampaign}/></div>
         <input placeholder="Destination URL (optional)" type="url" value={campaign.destinationUrl} onChange={e=>setCampaign({...campaign,destinationUrl:e.target.value})} disabled={!canPlanCampaign}/>
         <small className="muted-copy">Use a direct HTTPS video file URL (MP4/WebM) for a motion ad, or an image URL for a static creative. Use only brand assets you are authorised to advertise.</small>
+        <div className="dashboard-card" style={{padding:16}}>
+          <div className="card-heading"><Eye/><div><h3 style={{margin:0}}>Campaign setup preview</h3><p>Review the placement, objective and creative destination before submission.</p></div></div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:12}}>
+            <div><small className="muted-copy">Placement</small><strong style={{display:"block"}}>{placementNames[campaign.placement]||campaign.placement}</strong></div>
+            <div><small className="muted-copy">Objective</small><strong style={{display:"block"}}>{campaign.objective}</strong></div>
+            <div><small className="muted-copy">Estimated package budget</small><strong style={{display:"block"}}>{money(campaign.budget===""?null:Number(campaign.budget))}</strong></div>
+          </div>
+          {campaign.creativeUrl && <p className="muted-copy" style={{overflowWrap:"anywhere",marginTop:10}}>Creative URL: {campaign.creativeUrl}</p>}
+          {campaign.destinationUrl && <p className="muted-copy" style={{overflowWrap:"anywhere"}}>Destination: {campaign.destinationUrl}</p>}
+          <small className="muted-copy">This is a setup summary, not a live ad rendering or a guarantee that the selected inventory is available.</small>
+        </div>
         <button className="button button-primary campaign-submit-button" disabled={busy||!canPlanCampaign}>{busy?"Submitting for review…":"Submit company + campaign for review"}</button>
         <small className="muted-copy">Policy summary: campaigns must use lawful, accurate creative and assets you are authorised to use; sponsored content must be clearly labelled; prohibited, misleading or unsafe ads may be rejected or removed. Submission does not reserve inventory or purchase placement. The company and campaign are reviewed separately. Campaign delivery starts only after approval, availability confirmation and activation of a secure billing workflow. Any final price, discount, payment processing fee and applicable tax will be shown before payment.</small>
       </form>
     </section>
     </div>
 
-    <section className="dashboard-card inventory-card"><div className="card-heading"><BarChart3/><div><h2>Your campaigns</h2><p>Real campaign records only — no sample impressions, clicks or conversions.</p></div></div>
-      {campaigns.length===0?<div className="loading-card">No campaigns submitted yet.</div>:<div className="advertise-status-list">{campaigns.map(c=><div className="advertise-status-row" key={c._id}><span><b>{c.name}</b><small>{placementNames[c.placement]||c.placement} · {new Date(c.startAt).toLocaleString()}</small></span><span className={`status-pill status-${c.status}`}>{c.status.replaceAll("_"," ")}</span><span>{money(c.budget)}</span><small>Billing: {c.billingStatus}</small>{c.reviewNote&&<small>{c.reviewNote}</small>}</div>)}</div>}
+    <section className="dashboard-card inventory-card"><div className="card-heading"><BarChart3/><div><h2>Campaign management</h2><p>Track real submissions, approval status and billing readiness. Performance metrics appear only when reliable measurement is available.</p></div></div>
+      <div className="advertise-mini-cards">
+        {[{label:"All campaigns",value:campaignCounts.all,status:"all"},{label:"Awaiting review",value:campaignCounts.pending_review,status:"pending_review"},{label:"Active",value:campaignCounts.active,status:"active"},{label:"Ended",value:campaignCounts.ended,status:"ended"}].map(item=><button type="button" key={item.status} onClick={()=>setCampaignStatusFilter(item.status)} className="dashboard-card" style={{textAlign:"left",cursor:"pointer",border:campaignStatusFilter===item.status?"2px solid var(--color-primary,#e87518)":undefined}}><small>{item.label}</small><strong style={{display:"block",fontSize:24}}>{item.value}</strong></button>)}
+      </div>
+      <div className="form-grid" style={{margin:"16px 0"}}>
+        <label className="field-label">Search campaigns<input value={campaignSearch} onChange={e=>setCampaignSearch(e.target.value)} placeholder="Search by name, placement or objective"/></label>
+        <label className="field-label">Filter status<select value={campaignStatusFilter} onChange={e=>setCampaignStatusFilter(e.target.value)}><option value="all">All statuses</option><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="active">Active</option><option value="paused">Paused</option><option value="ended">Ended</option><option value="rejected">Rejected</option></select></label>
+      </div>
+      {campaigns.length===0?<div className="loading-card">No campaigns submitted yet.</div>:filteredCampaigns.length===0?<div className="loading-card">No campaigns match this search or status filter.</div>:<div className="advertise-status-list">{filteredCampaigns.map(c=><div className="advertise-status-row" key={c._id}><span><b>{c.name}</b><small>{placementNames[c.placement]||c.placement} · {new Date(c.startAt).toLocaleString()}</small></span><span className={`status-pill status-${c.status}`}>{c.status.replaceAll("_"," ")}</span><span>{money(c.budget)}</span><small>Billing: {c.billingStatus}</small>{c.reviewNote&&<small>{c.reviewNote}</small>}</div>)}</div>}
     </section>
   </div></main>;
 }
