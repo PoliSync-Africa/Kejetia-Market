@@ -568,10 +568,10 @@ h1,h2,h3,p{margin-top:0}
 }
 
 /* Official Kejetia Market pro-shot wordmark */
-.brand-logo-link{display:flex;align-items:center;flex-shrink:0;width:clamp(245px,32vw,430px);gap:0}
-.brand-logo{display:block;width:100%;height:auto;max-height:78px;object-fit:contain;object-position:left center}
-@media(max-width:760px){.brand-logo-link{width:clamp(185px,52vw,270px)}.brand-logo{max-height:55px}}
-@media(max-width:380px){.brand-logo-link{width:clamp(160px,49vw,200px)}.brand-logo{max-height:47px}}
+.brand-logo-link{display:flex;align-items:center;flex-shrink:0;width:clamp(135px,15vw,170px);gap:0}
+.brand-logo{display:block;width:100%;height:auto;max-height:58px;object-fit:contain;object-position:left center}
+@media(max-width:760px){.brand-logo-link{width:clamp(115px,34vw,140px)}.brand-logo{max-height:48px}}
+@media(max-width:380px){.brand-logo-link{width:clamp(105px,31vw,120px)}.brand-logo{max-height:42px}}
 
 
 /* Shared compact Kejetia Market identity on account and dashboard screens */
@@ -1044,7 +1044,7 @@ button[data-action="add-to-cart"]:hover{
 @media(max-width:760px){.category-rail-inner{width:calc(100% - 18px);min-height:60px;gap:6px}.category-rail-title{display:none}.category-rail-track{gap:7px;padding:7px 1px}.category-rail-card{min-height:39px;padding:0 12px;border-radius:11px;font-size:10px}.category-rail-card svg{width:15px;height:15px}.category-rail-arrow{width:25px;height:25px;flex-basis:25px;font-size:20px}}
 
 /* Official Kejetia Market orange-and-black brand asset */
-.footer-brand-logo{width:clamp(220px,28vw,330px);max-width:100%;height:auto;max-height:none;object-fit:contain;object-position:left center}
+.footer-brand-logo{width:clamp(130px,14vw,160px);max-width:100%;height:auto;max-height:54px;object-fit:contain;object-position:left center}
 
 /* Sample commercial ad placements — visual QA, not live campaigns */
 .commercial-demo{padding-top:22px;padding-bottom:20px}
