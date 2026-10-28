@@ -156,9 +156,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       NOT_FOUND: "Order not found.",
       NOT_SELLER_ORDER: "This order does not contain your products.",
       PAYMENT_NOT_CONFIRMED: "Delivery updates are locked until verified payment is confirmed.",
-      ALREADY_DELIVERED: "Your items are already marked delivered and cannot be moved back to an earlier delivery state."
+      ALREADY_DELIVERED: "Your items are already marked delivered and cannot be moved back to an earlier delivery state.",
+      DELIVERY_STATE_REGRESSION: "Delivery status cannot move backwards from handed to driver to pending delivery."
     };
-    const statusCode = code === "NOT_FOUND" ? 404 : code === "NOT_SELLER_ORDER" ? 403 : code === "PAYMENT_NOT_CONFIRMED" || code === "ALREADY_DELIVERED" ? 409 : 500;
+    const statusCode = code === "NOT_FOUND" ? 404 : code === "NOT_SELLER_ORDER" ? 403 : code === "PAYMENT_NOT_CONFIRMED" || code === "ALREADY_DELIVERED" || code === "DELIVERY_STATE_REGRESSION" ? 409 : 500;
     return NextResponse.json({ error: messages[code] || "Unable to update delivery tracking." }, { status: statusCode });
   } finally {
     await session.endSession();
