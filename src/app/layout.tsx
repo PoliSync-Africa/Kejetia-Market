@@ -7,6 +7,7 @@ import SupportButton from "@/components/SupportButton";
 
 // Keep this path in sync with the exact, user-supplied original logo in /public.
 const officialLogo = "/kejetia-market-original-logo.PNG";
+const favicon = "/favicon.svg";
 
 export const metadata: Metadata = {
   title: {
@@ -16,8 +17,8 @@ export const metadata: Metadata = {
   description: "Discover products from independent sellers, local stores and trusted brands on Kejetia Market.",
   applicationName: "Kejetia Market Online Shopping Mall",
   icons: {
-    icon: [{ url: officialLogo, type: "image/png" }],
-    shortcut: [{ url: officialLogo, type: "image/png" }],
+    icon: [{ url: favicon, type: "image/svg+xml" }],
+    shortcut: [{ url: favicon, type: "image/svg+xml" }],
     apple: [{ url: officialLogo, type: "image/png" }]
   },
   manifest: "/manifest.webmanifest",
