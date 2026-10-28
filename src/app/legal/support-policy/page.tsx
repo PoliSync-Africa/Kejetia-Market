@@ -51,12 +51,12 @@ export default function SupportPolicyPage() {
             <h3>2.3 Changes</h3>
             <p>Material changes will be communicated through appropriate channels, such as account notices or email. Where required, users must accept revised terms before using the affected service. Changes do not retroactively remove accrued rights or override mandatory legal protections.</p>
             <h3>2.4 Document precedence</h3>
-            <p>A transaction-specific agreement may take precedence over a general policy for that service, provided that it does not override mandatory law or another binding requirement. Any inconsistency should be referred for legal review rather than interpreted to remove a user's statutory rights.</p>
+            <p>A transaction-specific agreement may take precedence over a general policy for that service, provided that it does not override mandatory law or another binding requirement. Any inconsistency should be referred for legal review rather than interpreted to remove a user&apos;s statutory rights.</p>
           </section>
           <section id="role">
             <h2>3. Role of the marketplace</h2>
             <p>Kejetia Market provides digital marketplace services that help buyers discover goods and interact with sellers. Unless a listing or checkout expressly identifies the Platform as the seller, third-party sellers remain responsible for their own products, descriptions, pricing, legality, quality, authenticity, warranties and fulfillment.</p>
-            <p>The Platform may provide search, listing, account verification, payment-provider integration, advertising, order records, tracking and support tools. A seller verification check does not guarantee the seller's future conduct, financial standing or product quality. The Platform remains responsible for obligations that applicable law or its own contractual promises place on it.</p>
+            <p>The Platform may provide search, listing, account verification, payment-provider integration, advertising, order records, tracking and support tools. A seller verification check does not guarantee the seller&apos;s future conduct, financial standing or product quality. The Platform remains responsible for obligations that applicable law or its own contractual promises place on it.</p>
           </section>
           <section id="support">
             <h2>4. Customer support standards</h2>
@@ -110,7 +110,7 @@ export default function SupportPolicyPage() {
           <section id="delivery">
             <h2>9. Delivery and order tracking</h2>
             <p>Depending on available data, order status may include order placed, payment confirmed, processing, preparing for dispatch, dispatched, in transit, delivery attempted, delivered, delivery issue, cancelled, refund processing or refunded. Not every status is available for every order.</p>
-            <p>Where appropriate and lawful, tracking may show a delivery partner's name, business contact number, vehicle or rider identification, dispatch time, estimated delivery time and delivery notes. Only information reasonably needed for delivery should be exposed.</p>
+            <p>Where appropriate and lawful, tracking may show a delivery partner&apos;s name, business contact number, vehicle or rider identification, dispatch time, estimated delivery time and delivery notes. Only information reasonably needed for delivery should be exposed.</p>
             <p>The system should distinguish seller-reported updates from courier updates and verified system events. The Platform must not describe tracking as live GPS unless an authorized live-location service is actually operating.</p>
             <p>For a non-delivery, wrong-address, missing-parcel or inaccurate-delivery complaint, support should review order history, delivery records, seller communications, available proof of delivery and proportionate additional evidence. A bare status entry should not automatically defeat a credible complaint.</p>
           </section>
@@ -124,7 +124,7 @@ export default function SupportPolicyPage() {
           <section id="complaints">
             <h2>11. Complaints and dispute resolution</h2>
             <h3>11.1 Information to provide</h3>
-            <p>Complaints should include the user's contact details, order or transaction reference, a description of the issue, relevant dates, available receipts, images, messages or tracking records, and the resolution requested. A user should have a way to report a problem even if unable to access the account, subject to reasonable identity checks.</p>
+            <p>Complaints should include the user&apos;s contact details, order or transaction reference, a description of the issue, relevant dates, available receipts, images, messages or tracking records, and the resolution requested. A user should have a way to report a problem even if unable to access the account, subject to reasonable identity checks.</p>
             <h3>11.2 Investigation</h3>
             <p>The support team should acknowledge the case, verify the transaction, identify applicable terms, collect relevant evidence from the parties or providers, assess it impartially, determine any remedy within its authority, explain the decision where appropriate and record the outcome.</p>
             <h3>11.3 Proposed resolution targets</h3>
@@ -145,14 +145,14 @@ export default function SupportPolicyPage() {
           </section>
           <section id="privacy">
             <h2>13. Privacy, confidentiality and records</h2>
-            <p>Personal information will be handled under the Platform's Privacy Policy and applicable data protection law, including applicable Ghanaian requirements. Support personnel should access only information needed for the case. Information may be shared with authorized service providers, payment providers, delivery partners, professional advisers or authorities where necessary and legally permitted.</p>
+            <p>Personal information will be handled under the Platform&apos;s Privacy Policy and applicable data protection law, including applicable Ghanaian requirements. Support personnel should access only information needed for the case. Information may be shared with authorized service providers, payment providers, delivery partners, professional advisers or authorities where necessary and legally permitted.</p>
             <p>The Platform should maintain documented retention periods for contracts, orders, payments, support tickets, verification records and security logs. Records should be retained only as long as reasonably necessary for operational, contractual, accounting, legal or dispute-resolution purposes, then securely deleted or anonymized where appropriate. Legal holds and regulatory requirements may require longer retention.</p>
             <p>Suspected unauthorized access or exposure of personal or payment information must be escalated promptly. The Platform will assess its legal notification and remediation duties.</p>
           </section>
           <section id="liability">
             <h2>14. Intellectual property, liability and interruptions</h2>
             <p>Users must own or have permission to use the images, text, logos, documents and advertisements they upload. The Platform may remove content following a credible infringement report, legal requirement or policy breach, with a suitable review process for disputed removals.</p>
-            <p>To the extent permitted by law, the Platform may limit liability for indirect or consequential losses caused by events outside its reasonable control. No term excludes liability where exclusion is prohibited by law, including non-excludable statutory consumer rights. Responsibility for third-party sellers, couriers, banks or payment providers depends on the applicable contract, each party's conduct and relevant law.</p>
+            <p>To the extent permitted by law, the Platform may limit liability for indirect or consequential losses caused by events outside its reasonable control. No term excludes liability where exclusion is prohibited by law, including non-excludable statutory consumer rights. Responsibility for third-party sellers, couriers, banks or payment providers depends on the applicable contract, each party&apos;s conduct and relevant law.</p>
             <p>Extraordinary events such as natural disasters, major network failures, government restrictions or payment-provider outages may interrupt services. The Platform will take reasonable steps to mitigate material disruption, but this clause does not excuse obligations that law does not permit it to exclude.</p>
           </section>
           <section id="law">
@@ -166,7 +166,7 @@ export default function SupportPolicyPage() {
             <p>For each formal support case, the Platform should record, where relevant: a unique case number; receipt date; verified account; order or payment reference; priority and category; complaint summary; evidence requested and received; actions taken; decision and reasons; remedy; notification date; appeal status; and final resolution date.</p>
             <p>Before the policy is treated as final, the Platform should:</p>
             <ul>
-              <li>Insert and verify the operating entity's legal name, registration details and business address.</li>
+              <li>Insert and verify the operating entity&apos;s legal name, registration details and business address.</li>
               <li>Confirm support hours, legal-notice contact and realistic response targets.</li>
               <li>Align this policy with Terms of Service, Privacy Policy, Seller Agreement, Returns and Refunds Policy, advertising terms and payment terms.</li>
               <li>Ensure checkout displays seller identity, item details, fees and material terms before payment.</li>
