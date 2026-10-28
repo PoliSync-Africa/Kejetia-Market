@@ -32,8 +32,10 @@ export async function POST(request: Request) {
   const name = valueText(body?.name, 120);
   const placement = valueText(body?.placement, 50);
   const objective = valueText(body?.objective, 80);
-  const creativeUrl = valueText(body?.creativeUrl, 1000);
-  const destinationUrl = valueText(body?.destinationUrl, 1000);
+  const creativeUrl = valueText(body?.creativeUrl, 5_600_000);
+  const destinationUrl = "";
+  if (!/^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(creativeUrl)) return NextResponse.json({ error: "Upload an image in JPG, PNG, WebP, GIF or AVIF format. External media URLs are not accepted." }, { status: 400 });
+  if (creativeUrl.length > 5_600_000) return NextResponse.json({ error: "Campaign image must be 4 MB or smaller." }, { status: 413 });
   const startAt = validDate(body?.startAt);
   const endAt = validDate(body?.endAt);
   const budget = body?.budget === null || body?.budget === undefined || body?.budget === "" ? null : Number(body.budget);
@@ -43,8 +45,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Provide a campaign name, valid placement, objective and valid start/end dates." }, { status: 400 });
   }
   if (startAt.getTime() < Date.now() - 60_000) return NextResponse.json({ error: "Campaign start time cannot be in the past." }, { status: 400 });
-  if (destinationUrl && !/^https?:\/\//i.test(destinationUrl)) return NextResponse.json({ error: "Destination URL must start with https:// or http://." }, { status: 400 });
-  if (creativeUrl && !/^https?:\/\//i.test(creativeUrl)) return NextResponse.json({ error: "Creative URL must start with https:// or http://." }, { status: 400 });
   if (budget !== null && (!Number.isFinite(budget) || budget < 0)) return NextResponse.json({ error: "Budget must be a valid non-negative amount." }, { status: 400 });
 
   const now = new Date();
