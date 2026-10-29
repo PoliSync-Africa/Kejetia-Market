@@ -11,30 +11,32 @@ function PaymentCallbackContent() {
 
   useEffect(() => {
     const orderId = params.get("orderId") || "";
+    const campaignId = params.get("campaignId") || "";
     const reference = params.get("reference") || params.get("trxref") || params.get("tx_ref") || "";
-    const provider = reference.startsWith("KMFLW") ? "flutterwave" : "paystack";
+    const provider = reference.startsWith("KMADFLW") || reference.startsWith("KMFLW") ? "flutterwave" : "paystack";
 
     if (!reference) {
       setState("No payment reference was received.");
       return;
     }
 
-    fetch(`/api/payments/${provider}/verify`, {
+    const verifyUrl = campaignId ? "/api/advertising/payments/verify" : `/api/payments/${provider}/verify`;
+    fetch(verifyUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orderId, reference })
+      body: JSON.stringify(campaignId ? { campaignId, reference } : { orderId, reference })
     })
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error || "Payment could not be verified.");
-        setState("Payment verified. Your order is now paid and ready for fulfilment.");
+        setState(campaignId ? (payload.message || "Payment verified. Your campaign payment is confirmed.") : "Payment verified. Your order is now paid and ready for fulfilment.");
       })
       .catch((error: unknown) => {
         setState(error instanceof Error ? error.message : "Payment verification failed.");
       });
   }, [params]);
 
-  const success = state.startsWith("Payment verified");
+  const success = state.startsWith("Payment verified") || state.startsWith("Payment verified.");
 
   return (
     <div className="app-shell">
@@ -43,7 +45,7 @@ function PaymentCallbackContent() {
         <h1>{success ? "Payment confirmed" : "Payment verification"}</h1>
         <p>{state}</p>
         <div className="account-actions">
-          <Link href="/orders" className="button button-primary">View my orders</Link>
+          <Link href={params.get("campaignId") ? "/advertise" : "/orders"} className="button button-primary">{params.get("campaignId") ? "Open advertiser dashboard" : "View my orders"}</Link>
           <Link href="/" className="button button-soft">Continue shopping</Link>
         </div>
       </div>
