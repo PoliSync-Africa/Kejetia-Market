@@ -119,10 +119,24 @@ export default function AdvertiserSignupPage() {
               <label className="field-label">Password *<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} type={showPassword ? "text" : "password"} value={form.password} onChange={e => update("password", e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required disabled={busy} aria-describedby="advertiser-password-help" /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(value => !value)} disabled={busy}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div><small id="advertiser-password-help" className="muted-copy">Use 8–128 characters. Choose a unique password you do not use on other websites.</small></label>
               <label className="field-label">Confirm password *<input type={showPassword ? "text" : "password"} value={form.confirmPassword} onChange={e => update("confirmPassword", e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required disabled={busy} /></label></>}
 
-              <label style={{ display: "flex", gap: 10, alignItems: "flex-start", lineHeight: 1.5 }}>
-                <input type="checkbox" checked={form.legalConsent} onChange={e => update("legalConsent", e.target.checked)} required disabled={busy} style={{ marginTop: 5, flexShrink: 0 }} />
-                <span>I confirm I am authorised to register this company and agree to the <Link href="/advertiser-legal#terms" target="_blank" rel="noopener noreferrer">Company Advertising Terms</Link>, <Link href="/advertiser-legal#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>, <Link href="/advertiser-legal#agreement" target="_blank" rel="noopener noreferrer">Advertiser Agreement</Link>, <Link href="/advertiser-legal#advertising" target="_blank" rel="noopener noreferrer">Advertising Policy</Link>, <Link href="/advertiser-legal#refunds" target="_blank" rel="noopener noreferrer">Refunds and Billing</Link>, <Link href="/advertiser-legal#security" target="_blank" rel="noopener noreferrer">Security Policy</Link>, <Link href="/advertiser-legal#delivery" target="_blank" rel="noopener noreferrer">Delivery and Reporting</Link>, <Link href="/advertiser-legal#cookies" target="_blank" rel="noopener noreferrer">Cookie Policy</Link>, and <Link href="/advertiser-legal#complaints" target="_blank" rel="noopener noreferrer">Support and Complaints</Link> (version 29 October 2026). These apply to advertising only; they do not make me a marketplace seller. *</span>
-              </label>
+              <div className="advertiser-legal-consent">
+                <label className="advertiser-consent-check">
+                  <input type="checkbox" checked={form.legalConsent} onChange={e => update("legalConsent", e.target.checked)} required disabled={busy} />
+                  <span>I confirm that I am authorised to register this company and agree to the advertising policies below. *</span>
+                </label>
+                <div className="advertiser-policy-links" aria-label="Advertising policies">
+                  <Link href="/advertiser-legal#terms" target="_blank" rel="noopener noreferrer">Company Advertising Terms</Link>
+                  <Link href="/advertiser-legal#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>
+                  <Link href="/advertiser-legal#agreement" target="_blank" rel="noopener noreferrer">Advertiser Agreement</Link>
+                  <Link href="/advertiser-legal#advertising" target="_blank" rel="noopener noreferrer">Advertising Policy</Link>
+                  <Link href="/advertiser-legal#refunds" target="_blank" rel="noopener noreferrer">Refunds and Billing</Link>
+                  <Link href="/advertiser-legal#security" target="_blank" rel="noopener noreferrer">Security Policy</Link>
+                  <Link href="/advertiser-legal#delivery" target="_blank" rel="noopener noreferrer">Delivery and Reporting</Link>
+                  <Link href="/advertiser-legal#cookies" target="_blank" rel="noopener noreferrer">Cookie Policy</Link>
+                  <Link href="/advertiser-legal#complaints" target="_blank" rel="noopener noreferrer">Support and Complaints</Link>
+                </div>
+                <p className="advertiser-consent-note">Version 29 October 2026. These policies apply to advertising only and do not make this company a marketplace seller.</p>
+              </div>
               <button className="button button-primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "Creating secure account…" : "Create company account"}</button>
               <p className="muted-copy" style={{ textAlign: "center" }}>Already registered? <Link href="/account">Sign in to your account</Link> and return here to attach your business profile.</p>
               <p className="muted-copy">Creating an account does not itself verify the company. Campaign payment may be completed while review is pending. Once the payment provider confirms the exact amount and currency and automated checks pass, the campaign launches immediately if its start time has arrived or is scheduled for that time. This avoids an additional manual activation delay, but does not prevent later moderation, legal restrictions, or a pause/removal if the company or campaign fails applicable checks.</p>
@@ -131,10 +145,17 @@ export default function AdvertiserSignupPage() {
         </div>
       </div>
       <style jsx>{`
-        .advertiser-signup-layout{width:100%}
-        .advertiser-signup-card{width:100%;box-sizing:border-box}
+        .advertiser-signup-layout{width:100%;min-width:0}
+        .advertiser-signup-card{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden}
         .advertiser-signup-card a{text-underline-offset:2px}
-        @media(max-width:640px){.advertiser-signup-card{padding:20px 16px!important}.advertiser-signup-card h2{font-size:24px;line-height:1.2}.advertiser-signup-card .form-grid{grid-template-columns:minmax(0,1fr)}.advertiser-signup-card .form-stack{gap:14px}}
+        .advertiser-legal-consent{width:100%;max-width:100%;min-width:0;box-sizing:border-box;border:1px solid #e7e2d8;border-radius:14px;background:#fbfaf7;padding:16px;margin:4px 0;overflow-wrap:anywhere}
+        .advertiser-consent-check{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5;color:#273128}
+        .advertiser-consent-check input{margin:3px 0 0;flex:0 0 17px;width:17px;height:17px;accent-color:#ed7b20}
+        .advertiser-policy-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:14px 0 0 27px}
+        .advertiser-policy-links a{display:block;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid #e8e1d7;background:#fff;border-radius:9px;padding:9px 10px;color:#a8490c;font-size:13px;font-weight:600;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
+        .advertiser-policy-links a:hover,.advertiser-policy-links a:focus-visible{border-color:#ed7b20;background:#fff4e9;text-decoration:underline;outline:none}
+        .advertiser-consent-note{font-size:12px;line-height:1.5;color:#70766f;margin:12px 0 0 27px}
+        @media(max-width:640px){.advertiser-signup-card{padding:20px 16px!important}.advertiser-signup-card h2{font-size:24px;line-height:1.2}.advertiser-signup-card .form-grid{grid-template-columns:minmax(0,1fr)}.advertiser-signup-card .form-stack{gap:14px}.advertiser-policy-links{grid-template-columns:minmax(0,1fr);margin-left:0}.advertiser-consent-note{margin-left:0}.advertiser-legal-consent{padding:12px}}
       `}</style>
     </main>
   );
