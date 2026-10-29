@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ObjectId } from "mongodb";
+import { ObjectId, type Document } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const db = await getDatabase();
   const visibilityFilter = { disabledAt: { $ne: true }, deactivatedAt: { $exists: false }, "settings.profileVisibility": { $ne: false } };
   const projection = { firstName: 1, surname: 1, legalFirstName: 1, legalSurname: 1, lastName: 1, username: 1, profilePhotoUrl: 1, role: 1, sellerStatus: 1, businessType: 1, createdAt: 1 };
-  let user: any = null;
+  let user: Document | null = null;
 
   if (ObjectId.isValid(id)) {
     user = await db.collection("users").findOne({ _id: new ObjectId(id), ...visibilityFilter }, { projection });
