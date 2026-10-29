@@ -37,7 +37,6 @@ export async function POST(request: Request) {
   if (!Number.isFinite(amount) || amount <= 0) return NextResponse.json({ error: "The approved campaign price is not available yet. Contact advertising support for a quote." }, { status: 409 });
   const email = user.email || campaign.email;
   if (!email) return NextResponse.json({ error: "Add a valid account email before checkout." }, { status: 400 });
-  if (campaign.payment?.reference) return NextResponse.json({ error: "A payment session already exists for this campaign. Complete it or contact support before retrying." }, { status: 409 });
 
   const reference = `KMAD${provider === "paystack" ? "PS" : "FLW"}_${campaign._id.toString()}_${Date.now()}`;
   const claim = await campaigns.updateOne(
