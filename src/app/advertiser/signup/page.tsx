@@ -68,10 +68,10 @@ export default function AdvertiserSignupPage() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setError(data.error || "We could not create your company account. Please review your details and try again.");
+        setError(data.error || "We could not create your business account. Please review your details and try again.");
         return;
       }
-      setMessage(data.message || "Company account created. Opening your advertising dashboard…");
+      setMessage(data.message || "Business account created. Opening your advertising dashboard…");
       router.replace(data.redirectTo || "/advertise");
       router.refresh();
     } catch {
@@ -88,7 +88,7 @@ export default function AdvertiserSignupPage() {
         <div className="account-layout advertiser-signup-layout" style={{ display: "block", maxWidth: 760, margin: "0 auto" }}>
           <section className="account-card advertiser-signup-card" style={{ minWidth: 0 }}>
             <div className="signed-in-badge"><CheckCircle2 size={15} /> BUSINESS ACCOUNT</div>
-            <h2 style={{ marginTop: 12 }}>Create your company account</h2>
+            <h2 style={{ marginTop: 12 }}>Create your business account</h2>
             <p className="muted-copy">Fields marked * are required. {signedInUser ? "Your business profile will be linked to your existing Kejetia Market login." : "Your business email and password will be your login credentials."}</p>
             {signedInUser && <div className="form-message" role="status">Signed in as {signedInUser.email || [signedInUser.firstName, signedInUser.surname].filter(Boolean).join(" ")}. Your existing login will manage this business profile; you do not need to create another password.</div>}
             {error && <div className="form-message form-error" role="alert">{error}</div>}
@@ -100,7 +100,7 @@ export default function AdvertiserSignupPage() {
                 <label className="field-label">Surname *<input value={form.surname} onChange={e => update("surname", e.target.value)} autoComplete="family-name" maxLength={60} required disabled={busy} /></label>
               </div>
 
-              <h3 className="form-section-title">Company details</h3>
+              <h3 className="form-section-title">Business details</h3>
               <label className="field-label">Registered or trading business name *<input value={form.businessName} onChange={e => update("businessName", e.target.value)} autoComplete="organization" maxLength={160} required disabled={busy} /></label>
               <div className="form-grid">
                 <label className="field-label">{signedInUser ? "Business email *" : "Business email / login username *"}<input type="email" value={form.email} onChange={e => update("email", e.target.value)} autoComplete="email" maxLength={254} required disabled={busy} /></label>
@@ -125,7 +125,7 @@ export default function AdvertiserSignupPage() {
                   <span>I confirm that I am authorised to register this company and agree to the advertising policies below. *</span>
                 </label>
                 <div className="advertiser-policy-links" aria-label="Advertising policies">
-                  <Link href="/advertiser-legal#terms" target="_blank" rel="noopener noreferrer">Company Advertising Terms</Link>
+                  <Link href="/advertiser-legal#terms" target="_blank" rel="noopener noreferrer">Business Advertising Terms</Link>
                   <Link href="/advertiser-legal#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>
                   <Link href="/advertiser-legal#agreement" target="_blank" rel="noopener noreferrer">Advertiser Agreement</Link>
                   <Link href="/advertiser-legal#advertising" target="_blank" rel="noopener noreferrer">Advertising Policy</Link>
@@ -137,7 +137,7 @@ export default function AdvertiserSignupPage() {
                 </div>
                 <p className="advertiser-consent-note">Version 29 October 2026. These policies apply to advertising only and do not make this company a marketplace seller.</p>
               </div>
-              <button className="button button-primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "Creating secure account…" : "Create company account"}</button>
+              <button className="button button-primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "Creating secure account…" : "Create business account"}</button>
               <p className="muted-copy" style={{ textAlign: "center" }}>Already registered? <Link href="/account">Sign in to your account</Link> and return here to attach your business profile.</p>
               <p className="muted-copy">Creating an account does not itself verify the company. Campaign payment may be completed while review is pending. Once the payment provider confirms the exact amount and currency and automated checks pass, the campaign launches immediately if its start time has arrived or is scheduled for that time. This avoids an additional manual activation delay, but does not prevent later moderation, legal restrictions, or a pause/removal if the company or campaign fails applicable checks.</p>
             </form>
