@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     const userResult = await db.collection("users").insertOne({
       firstName, surname, email, phone, passwordHash: await hashPassword(password),
       role: "buyer", sellerStatus: "not_seller", verified: false,
-      accountProfiles: [{ type: "personal", key: "personal", label: "Personal profile", createdAt: now }],
+      accountProfiles: [{ type: "personal", key: "personal", label: "Personal profile" }],
       advertiserAccount: true,
       legalAcceptance: { accepted: true, policyVersion: LEGAL_VERSION, acceptedAt: now, accountType: "advertiser" },
       createdAt: now, updatedAt: now
