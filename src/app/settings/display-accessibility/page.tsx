@@ -29,7 +29,22 @@ export default function DisplayAccessibilityPage() {
   useEffect(() => {
     let active = true;
     fetch("/api/auth/me", { cache: "no-store" }).then(async response => {
-      if (!response.ok) return;
+      if (!response.ok) {
+        try {
+          const stored = localStorage.getItem("km-display-accessibility");
+          if (stored && active) {
+            const saved = JSON.parse(stored);
+            const next: DisplayPrefs = {
+              displayMode: ["light", "dark", "system"].includes(saved.displayMode) ? saved.displayMode : defaults.displayMode,
+              textScale: typeof saved.textScale === "number" ? Math.min(150, Math.max(80, saved.textScale)) : defaults.textScale,
+              reducedMotion: Boolean(saved.reducedMotion), highContrast: Boolean(saved.highContrast), screenReader: Boolean(saved.screenReader), largeTargets: Boolean(saved.largeTargets), pauseAutoplay: Boolean(saved.pauseAutoplay),
+            };
+            setPrefs(next);
+            applyPreferences(next);
+          }
+        } catch {}
+        return;
+      }
       const data = await response.json();
       if (!active) return;
       setSignedIn(true);
