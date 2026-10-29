@@ -27,6 +27,18 @@ export async function POST(request: Request) {
   const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: { $in: ["pending", "approved"] } });
   if (!application) return NextResponse.json({ error: "A valid company application is required before campaign payment can be accepted." }, { status: 409 });
   if (campaign.billingStatus === "paid") return NextResponse.json({ error: "This campaign has already been paid." }, { status: 409 });
+  const startAt = new Date(campaign.startAt);
+  const endAt = new Date(campaign.endAt);
+  if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime()) || endAt <= startAt || endAt <= new Date()) {
+    return NextResponse.json({ error: "Campaign dates are invalid or have already ended. Update the campaign before paying." }, { status: 409 });
+  }
+  if (campaign.placement === "top_strip") {
+    if (typeof campaign.creativeText !== "string" || !campaign.creativeText.trim() || campaign.creativeText.length > 180 || (typeof campaign.creativeUrl === "string" && campaign.creativeUrl)) {
+      return NextResponse.json({ error: "The top-carousel text must be present and no longer than 180 characters before payment." }, { status: 409 });
+    }
+  } else if (typeof campaign.creativeUrl !== "string" || !/^data:image\\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) || campaign.creativeUrl.length > 5_600_000) {
+    return NextResponse.json({ error: "Upload a valid JPG, PNG, WebP, GIF or AVIF campaign image of 4 MB or less before payment." }, { status: 409 });
+  }
   if (campaign.payment?.reference) {
     if (campaign.payment.provider === provider && typeof campaign.payment.checkoutUrl === "string" && campaign.payment.checkoutUrl) {
       return NextResponse.json({ provider, reference: campaign.payment.reference, checkoutUrl: campaign.payment.checkoutUrl });
