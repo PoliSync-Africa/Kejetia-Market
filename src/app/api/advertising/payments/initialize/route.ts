@@ -27,6 +27,12 @@ export async function POST(request: Request) {
   const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: "approved" });
   if (!application) return NextResponse.json({ error: "Your business account must be approved before campaign payment can be accepted." }, { status: 409 });
   if (campaign.billingStatus === "paid") return NextResponse.json({ error: "This campaign has already been paid." }, { status: 409 });
+  if (campaign.payment?.reference) {
+    if (campaign.payment.provider === provider && typeof campaign.payment.checkoutUrl === "string" && campaign.payment.checkoutUrl) {
+      return NextResponse.json({ provider, reference: campaign.payment.reference, checkoutUrl: campaign.payment.checkoutUrl });
+    }
+    return NextResponse.json({ error: "A payment session is already in progress. Resume the original provider checkout or contact support if the session expired." }, { status: 409 });
+  }
   const amount = Number(campaign.budget);
   if (!Number.isFinite(amount) || amount <= 0) return NextResponse.json({ error: "The approved campaign price is not available yet. Contact advertising support for a quote." }, { status: 409 });
   const email = user.email || campaign.email;
@@ -54,6 +60,7 @@ export async function POST(request: Request) {
       });
       payload = await response.json().catch(() => null);
       if (!response.ok || !payload?.status || !payload?.data?.authorization_url) throw new Error("Unable to initialize Paystack checkout.");
+      await campaigns.updateOne({ _id: campaign._id, advertiserUserId: user._id, "payment.reference": reference }, { $set: { "payment.checkoutUrl": payload.data.authorization_url, updatedAt: new Date() } });
       return NextResponse.json({ provider, reference, checkoutUrl: payload.data.authorization_url });
     }
     response = await fetch("https://api.flutterwave.com/v3/payments", {
@@ -64,6 +71,7 @@ export async function POST(request: Request) {
     });
     payload = await response.json().catch(() => null);
     if (!response.ok || payload?.status !== "success" || !payload?.data?.link) throw new Error("Unable to initialize Flutterwave checkout.");
+    await campaigns.updateOne({ _id: campaign._id, advertiserUserId: user._id, "payment.reference": reference }, { $set: { "payment.checkoutUrl": payload.data.link, updatedAt: new Date() } });
     return NextResponse.json({ provider, reference, checkoutUrl: payload.data.link });
   } catch (error) {
     await campaigns.updateOne({ _id: campaign._id, advertiserUserId: user._id, "payment.reference": reference, billingStatus: "payment_pending" }, { $unset: { payment: "" }, $set: { billingStatus: "unpaid", updatedAt: new Date() } });
