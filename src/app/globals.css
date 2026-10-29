@@ -1949,3 +1949,12 @@ button[data-action="add-to-cart"]:hover{
  .lifecycle-delete{padding:13px}
  .settings-footer .button{flex:1;justify-content:center}
 }
+
+
+/* Account switcher: distinct role choices while preserving the existing responsive dropdown. */
+.account-switcher-section-label{padding:9px 11px 5px;color:#656d76;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.account-switcher-menu>a .account-switcher-option-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.account-switcher-menu>a .account-switcher-option-copy strong{font-size:13px;font-weight:700;color:#24292f}
+.account-switcher-menu>a .account-switcher-option-copy small{font-size:11px;line-height:1.35;color:#656d76;white-space:normal}
+.account-switcher-menu>a:has(.account-switcher-option-copy){min-height:57px;align-items:center}
+.account-switcher-divider{height:1px;background:#d8dee4;margin:7px 3px}
