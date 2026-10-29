@@ -2583,3 +2583,32 @@ button[data-action="add-to-cart"]:hover{
   .header-main>.workspace-menu-row .workspace-menu-toggle{width:38px!important;flex-basis:38px!important}
   .header-main>.brand{margin-left:44px!important;max-width:calc(100% - 96px)!important}
 }
+
+
+/* Broad marketplace discovery filters */
+.search-bar{position:relative!important}
+.platform-filter-toggle{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+  flex:0 0 auto!important;border:1px solid #e8e1d5!important;border-radius:12px!important;
+  padding:0 14px!important;min-height:42px!important;background:#fff!important;color:#202a24!important;
+  font-weight:700!important;white-space:nowrap!important;cursor:pointer!important
+}
+.platform-filter-toggle.is-active{border-color:#f07818!important;background:#fff4e9!important;color:#c75b08!important}
+.platform-filter-panel{
+  position:absolute!important;top:calc(100% + 10px)!important;right:0!important;left:0!important;z-index:120!important;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;
+  padding:20px!important;background:#fff!important;border:1px solid #e8e1d5!important;border-radius:18px!important;
+  box-shadow:0 18px 50px rgba(28,35,30,.18)!important;color:#202a24!important;text-align:left!important
+}
+.platform-filter-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.platform-filter-heading strong{font-size:16px}
+.platform-filter-reset{border:0;background:transparent;color:#d9660b;font-weight:700;cursor:pointer}
+.platform-filter-panel>label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:#59625a;min-width:0}
+.platform-filter-panel select{width:100%;min-width:0;height:44px;border:1px solid #ddd8cd;border-radius:10px;padding:0 10px;background:#fff;color:#202a24;font-size:14px}
+.platform-filter-apply{grid-column:1/-1;justify-self:stretch;min-height:44px}
+@media(max-width:760px){
+  .platform-filter-toggle{padding:0 9px!important;gap:4px!important;min-height:38px!important;font-size:12px!important}
+  .platform-filter-toggle svg{width:15px;height:15px}
+  .platform-filter-panel{position:absolute!important;top:calc(100% + 8px)!important;left:0!important;right:0!important;grid-template-columns:minmax(0,1fr)!important;padding:15px!important;gap:12px!important;max-height:70vh;overflow:auto}
+  .platform-filter-heading strong{font-size:15px}
+}
