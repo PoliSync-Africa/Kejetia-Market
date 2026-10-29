@@ -1827,3 +1827,9 @@ button[data-action="add-to-cart"]:hover{
         .policies-help a{color:#b9500b;font-weight:700}
         @media(max-width:600px){.policies-page{padding:15px 15px 85px}.policies-topline{font-size:10px}.policies-hero{padding-top:29px}.policies-hero>p:last-child{font-size:12px}.policies-group h2{font-size:14px}.policy-item{padding:13px 12px}.policy-copy strong{font-size:12px}.policy-copy small{font-size:10px}}
 
+
+
+/* Keep the signed-in profile switcher available on every route. */
+.global-account-profile{position:fixed;top:8px;right:12px;z-index:1000;display:flex;justify-content:flex-end;pointer-events:none}
+.global-account-profile .account-profile-switcher{pointer-events:auto}
+@media(max-width:600px){.global-account-profile{top:6px;right:8px}}
