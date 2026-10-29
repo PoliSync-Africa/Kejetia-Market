@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   const callback = new URL("/checkout/callback", process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin);
   callback.searchParams.set("campaignId", campaign._id.toString());
   let response: Response;
-  let payload: any;
+  let payload: { status?: boolean | string; data?: { authorization_url?: string; access_code?: string; link?: string } } | null;
   try {
     if (provider === "paystack") {
       response = await fetch("https://api.paystack.co/transaction/initialize", {
