@@ -53,7 +53,7 @@ export async function PATCH(request: Request) {
     if (!(key in body)) continue;
     const value = body[key];
     if (["language", "currency"].includes(key)) {
-      const permitted = key === "language" ? ["en", "tw", "fr"] : ["GHS", "USD", "NGN", "KES", "ZAR"];
+      const permitted = key === "language" ? ["en", "tw", "fr"] : ["GHS"];
       if (typeof value !== "string" || !permitted.includes(value)) return NextResponse.json({ error: "Invalid preference value." }, { status: 400 });
     } else if (typeof value !== "boolean") return NextResponse.json({ error: "Settings switches must be true or false." }, { status: 400 });
     updates[key] = value;
