@@ -400,7 +400,7 @@ export default function HomePage() {
                 <Link href="/settings" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Settings size={17}/> Settings &amp; privacy</Link>
                 <Link href="/help" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><CircleHelp size={17}/> Help and support</Link>
                 <Link href="/help" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Flag size={17}/> Report a problem</Link>
-                <Link href="/settings" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Accessibility size={17}/> Display &amp; Accessibility</Link>
+                <Link href="/settings/display-accessibility" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Accessibility size={17}/> Display &amp; Accessibility</Link>
                 <button type="button" role="menuitem" onClick={async () => { try { await fetch("/api/auth/signout", { method: "POST" }); } finally { window.location.assign("/account"); } }}><LogOut size={17}/> Log out</button>
                 <div className="account-switcher-divider" />
                 <nav className="account-menu-footer-links" aria-label="Legal and information links">
