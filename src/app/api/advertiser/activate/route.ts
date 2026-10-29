@@ -9,6 +9,22 @@ function fail(error: string, status = 400) {
   return NextResponse.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
+
+export async function GET(request: Request) {
+  if (!process.env.MONGODB_URI) return fail("Account service is not configured.", 503);
+  const token = new URL(request.url).searchParams.get("token") || "";
+  if (!token || token.length > 200) return fail("Invitation token is missing or invalid.");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const db = await getDatabase();
+  const invite = await db.collection("advertiser_invites").findOne({
+    tokenHash, usedAt: { $exists: false }, revokedAt: { $exists: false }, expiresAt: { $gt: new Date() }
+  });
+  if (!invite) return fail("This invitation is invalid, expired or already used. Ask Kejetia Market for a new invitation.", 410);
+  const application = await db.collection("advertiser_applications").findOne({ _id: invite.applicationId, status: "approved" });
+  if (!application) return fail("The business application is not approved.", 403);
+  return NextResponse.json({ email: cleanEmail(invite.email), expiresAt: invite.expiresAt }, { headers: { "Cache-Control": "no-store" } });
+}
+
 export async function POST(request: Request) {
   if (!process.env.MONGODB_URI) return fail("Account service is not configured.", 503);
   const body = await request.json().catch(() => null);
