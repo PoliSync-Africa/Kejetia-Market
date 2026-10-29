@@ -1958,3 +1958,58 @@ button[data-action="add-to-cart"]:hover{
 .account-switcher-menu>a .account-switcher-option-copy small{font-size:11px;line-height:1.35;color:#656d76;white-space:normal}
 .account-switcher-menu>a:has(.account-switcher-option-copy){min-height:57px;align-items:center}
 .account-switcher-divider{height:1px;background:#d8dee4;margin:7px 3px}
+
+
+/* Compact avatar-only account control with a full account menu. */
+.account-header-action.account-avatar-only{
+  width:44px!important;
+  height:44px!important;
+  min-width:44px!important;
+  padding:3px!important;
+  border:1px solid #e2ded5!important;
+  border-radius:50%!important;
+  background:#fff!important;
+  display:grid!important;
+  place-items:center!important;
+  gap:0!important;
+  overflow:hidden;
+}
+.account-header-action.account-avatar-only:hover,
+.account-header-action.account-avatar-only[aria-expanded="true"]{
+  border-color:var(--orange)!important;
+  box-shadow:0 0 0 3px rgba(227,128,60,.12)!important;
+}
+.account-switcher-wrap .account-header-action.account-avatar-only .header-profile-photo{
+  display:block!important;
+  width:38px!important;
+  height:38px!important;
+  border-radius:50%!important;
+}
+.account-avatar-fallback{
+  width:38px;height:38px;border-radius:50%;
+  display:grid;place-items:center;
+  background:#f2eee6;color:var(--green);
+}
+.account-avatar-menu{flex:0 0 38px}
+.account-menu-expanded{width:min(340px,calc(100vw - 24px))!important;padding:8px!important}
+.account-menu-expanded .account-switcher-current{padding:13px 11px!important}
+.account-menu-expanded .account-switcher-divider{margin:8px 3px!important}
+.account-menu-expanded>a,.account-menu-expanded>button{
+  min-height:42px!important;
+}
+.account-menu-footer-links{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:7px 0;padding:5px 4px 7px;
+}
+.account-menu-footer-links a{
+  color:#656d76!important;font-size:11px!important;line-height:1.5;
+  padding:2px 8px!important;white-space:nowrap;
+}
+.account-menu-footer-links a+a{border-left:1px solid #d8dee4}
+.account-menu-footer-links a:hover{color:#c6530c!important;text-decoration:underline}
+@media(max-width:760px){
+  .account-header-action.account-avatar-only{width:40px!important;height:40px!important;min-width:40px!important}
+  .account-switcher-wrap .account-header-action.account-avatar-only .header-profile-photo,
+  .account-avatar-fallback{width:34px;height:34px}
+  .account-menu-expanded{position:fixed!important;top:calc(72px + env(safe-area-inset-top))!important;right:12px!important;max-height:calc(100dvh - 100px)!important;overflow-y:auto!important}
+}
