@@ -55,15 +55,15 @@ export default function AccountProfileSwitcher() {
       {open && <div className="account-profile-menu" role="menu" aria-label="Switch account profile">
         <p className="account-profile-menu-title">Switch to</p>
         <Link role="menuitem" href="/" onClick={() => setOpen(false)} className={!onCompanyArea && !onSellerArea ? "is-active" : ""}>
-          <CircleUserRound size={19} /><span className="profile-option"><strong>Personal Account</strong><small>Shop, orders and saved items</small></span>
+          <CircleUserRound size={15} /><span className="profile-option"><strong>Personal Account</strong><small>Shop, orders and saved items</small></span>
           {!onCompanyArea && !onSellerArea && <span className="profile-selected">Current</span>}
         </Link>
         <Link role="menuitem" href={companies.length > 0 ? "/advertise" : "/advertiser/signup"} onClick={() => setOpen(false)} className={onCompanyArea ? "is-active" : ""}>
-          <Building2 size={19} /><span className="profile-option"><strong>Company Account</strong><small>Campaigns, billing and reports</small></span>
+          <Building2 size={15} /><span className="profile-option"><strong>Company Account</strong><small>Campaigns, billing and reports</small></span>
           {onCompanyArea && <span className="profile-selected">Current</span>}
         </Link>
         <Link role="menuitem" href="/seller" onClick={() => setOpen(false)} className={onSellerArea ? "is-active" : ""}>
-          <Store size={19} /><span className="profile-option"><strong>Seller Account</strong><small>Store, listings and sales</small></span>
+          <Store size={15} /><span className="profile-option"><strong>Seller Account</strong><small>Store, listings and sales</small></span>
           {onSellerArea && <span className="profile-selected">Current</span>}
         </Link>
       </div>}
@@ -75,12 +75,12 @@ export default function AccountProfileSwitcher() {
         .account-profile-trigger:hover,.account-profile-trigger:focus-visible{background:#fff3e8;border-color:#f4d4b9;outline:none}
         .account-display-name{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
         .account-profile-menu{position:absolute;right:0;left:auto;top:calc(100% + 8px);width:min(300px,calc(100vw - 24px));box-sizing:border-box;background:#fff;border:1px solid #e6e1d8;border-radius:16px;box-shadow:0 14px 34px #14201420;padding:8px;color:#202820;overflow:hidden}
-        .account-profile-menu-title{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:#737373;padding:8px 10px;margin:0}
-        .account-profile-menu a{display:flex;gap:10px;align-items:center;min-width:0;padding:11px 10px;border-radius:10px;color:inherit;text-decoration:none;transition:background .15s}
+        .account-profile-menu-title{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#737373;padding:7px 10px;margin:0}
+        .account-profile-menu a{display:flex;gap:8px;align-items:flex-start;min-width:0;padding:10px 10px;border-radius:9px;color:inherit;text-decoration:none;transition:background .15s}
         .account-profile-menu a:hover,.account-profile-menu a.is-active{background:#fff3e8}
-        .profile-option{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
-        .account-profile-menu a strong{font-size:13px;font-weight:650;line-height:1.3}
-        .account-profile-menu a small{font-size:11px;color:#73766f;font-weight:400;line-height:1.35;white-space:normal}
+        .profile-option{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+        .account-profile-menu a strong{font-size:12px;font-weight:650;line-height:1.3}
+        .account-profile-menu a small{font-size:10px;color:#73766f;font-weight:400;line-height:1.35;white-space:normal}
         .profile-selected{font-size:10px;font-weight:600;color:#b9500b;background:#ffead8;border-radius:999px;padding:4px 7px;white-space:nowrap}
         @media(max-width:600px){.account-profile-trigger{gap:6px;padding:4px 5px}.profile-avatar{width:30px;height:30px;flex-basis:30px}.account-display-name{font-size:12px;max-width:95px}.account-profile-menu{width:min(290px,calc(100vw - 24px));max-height:70vh;overflow:auto}}
       `}</style>
