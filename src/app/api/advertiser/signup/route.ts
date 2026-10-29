@@ -14,6 +14,7 @@ export async function POST(request: Request) {
   if (!process.env.MONGODB_URI) return fail("Account service is not configured.", 503);
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return fail("Invalid request.");
+  const currentUser = await getCurrentUser();
 
   const firstName = typeof body.firstName === "string" ? body.firstName.trim().slice(0, 60) : "";
   const surname = typeof body.surname === "string" ? body.surname.trim().slice(0, 60) : "";
@@ -30,11 +31,10 @@ export async function POST(request: Request) {
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid business email address. It will be your login username.");
   if (!phone || phone.length < 7 || phone.length > 20) return fail("Enter a valid contact phone number, including the country code.");
   if (website && !/^https?:\/\//i.test(website)) return fail("Website must start with https:// or http://.");
-  if (password.length < 8 || password.length > 128) return fail("Password must be 8–128 characters.");
+  if (!currentUser && (password.length < 8 || password.length > 128)) return fail("Password must be 8–128 characters.");
   if (!legalConsent || body.legalVersion !== LEGAL_VERSION) return fail("Review and accept the current Terms, Privacy Policy and advertising policies to create your account.");
 
   const db = await getDatabase();
-  const currentUser = await getCurrentUser();
   if (currentUser && !canUseAdvertiserSelfService(currentUser.role, currentUser.sellerStatus)) {
     return fail("This signed-in account cannot create an advertiser profile. Please use an eligible customer or seller account.", 403);
   }
