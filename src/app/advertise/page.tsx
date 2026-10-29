@@ -102,7 +102,7 @@ export default function AdvertisePage() {
     setBusy(true);setMessage("");setError("");
     try {
       if (!form.businessName.trim() || !form.contactName.trim() || !form.country.trim() || !form.category.trim() || (!form.email.trim() && !form.phone.trim())) {
-        setError("Complete the company details and provide an email address or phone number.");
+        setError("Complete the business details and provide an email address or phone number.");
         return;
       }
       const currentApplication = applications.find(app=>app.status==="pending"||app.status==="approved");
@@ -114,7 +114,7 @@ export default function AdvertisePage() {
         });
         const applicationPayload = await applicationResponse.json().catch(()=>({}));
         if (!applicationResponse.ok) {
-          setError(applicationPayload.error || "Your company details could not be updated. Please check the details and try again.");
+          setError(applicationPayload.error || "Your business details could not be updated. Please check the details and try again.");
           await load();
           return;
         }
@@ -159,7 +159,7 @@ export default function AdvertisePage() {
     <Link href="/" className="back-link"><ArrowLeft size={16}/> Kejetia Market Online Shopping Mall</Link>
     <div className="page-title"><div><span className="section-kicker">KEJETIA MARKET ONLINE SHOPPING MALL · BUSINESS</span><h1>Put your brand in the market.</h1><p>Reach shoppers with clear campaign status. Pay while review is pending; verified payment and automated eligibility checks trigger immediate launch or scheduling.</p></div><span className="account-role"><Megaphone size={15}/> Advertiser portal</span></div>
     <section className="dashboard-card" style={{marginBottom:22}}>
-      <div className="advertise-hero-grid"><div><span className="section-kicker">GROW WITH KEJETIA MARKET ONLINE SHOPPING MALL</span><h2>More discovery.<br/>More opportunity.</h2><p>Submit company details and campaign creative together. You may pay while review is pending; after payment verification and automated eligibility checks, the campaign launches immediately or is scheduled for its selected start time. Ongoing moderation can pause policy-breaking content.</p><div className="advertise-points"><span><ShieldCheck size={17}/> Verified businesses</span><span><BarChart3 size={17}/> Campaign reporting</span><span><Sparkles size={17}/> Festival sponsorships</span></div></div><div className="advertise-mini-cards"><div><Building2/><b>Business advertising</b><small>Company and brand campaigns</small></div><div><CalendarDays/><b>Kejetia Big Market Festival</b><small>Signature event sponsorship</small></div><div><CheckCircle2/><b>Reviewed placements</b><small>Clear approval and status</small></div></div></div>
+      <div className="advertise-hero-grid"><div><span className="section-kicker">GROW WITH KEJETIA MARKET ONLINE SHOPPING MALL</span><h2>More discovery.<br/>More opportunity.</h2><p>Submit business details and campaign creative together. You may pay while review is pending; after payment verification and automated eligibility checks, the campaign launches immediately or is scheduled for its selected start time. Ongoing moderation can pause policy-breaking content.</p><div className="advertise-points"><span><ShieldCheck size={17}/> Verified businesses</span><span><BarChart3 size={17}/> Campaign reporting</span><span><Sparkles size={17}/> Festival sponsorships</span></div></div><div className="advertise-mini-cards"><div><Building2/><b>Business advertising</b><small>Business and brand campaigns</small></div><div><CalendarDays/><b>Kejetia Big Market Festival</b><small>Signature event sponsorship</small></div><div><CheckCircle2/><b>Reviewed placements</b><small>Clear approval and status</small></div></div></div>
     </section>
 
     {error&&<div className="form-message form-error" role="alert">{error}</div>}{message&&<div className="form-message" role="status">{message}</div>}
@@ -186,9 +186,9 @@ export default function AdvertisePage() {
       {!approved&&<div className="form-message">You can pay for a campaign while review is pending. Once payment is verified and automated checks pass, it launches immediately or is scheduled for your selected start time. Campaigns can still be paused if a later safety or policy check finds a violation.</div>}
       <form className="form-stack campaign-planner-form" onSubmit={submitApplicationAndCampaign}>
         <div className="dashboard-card" style={{padding:16,marginBottom:8}}>
-          <p className="muted-copy">{applications.some(app=>app.status==="pending")?"Your company application is pending review. You can update these details and edit your campaign before the review is complete.":applications.some(app=>app.status==="approved")?"Your company is approved. Confirm the company details below and submit or edit campaigns as needed.":"Complete these details together with your campaign in one submission."}</p>
-          <div className="card-heading"><Building2/><div><h3 style={{margin:0}}>Company details</h3><p>Complete these details once; they will be submitted together with your campaign for review.</p></div></div>
-          <input placeholder="Company or brand name" value={form.businessName} onChange={e=>setForm({...form,businessName:e.target.value})} required maxLength={160} disabled={busy}/>
+          <p className="muted-copy">{applications.some(app=>app.status==="pending")?"Your business application is pending review. You can update these details and edit your campaign before the review is complete.":applications.some(app=>app.status==="approved")?"Your business is approved. Confirm the business details below and submit or edit campaigns as needed.":"Complete these details together with your campaign in one submission."}</p>
+          <div className="card-heading"><Building2/><div><h3 style={{margin:0}}>Business details</h3><p>Complete these details once; they will be submitted together with your campaign for review.</p></div></div>
+          <input placeholder="Business or brand name" value={form.businessName} onChange={e=>setForm({...form,businessName:e.target.value})} required maxLength={160} disabled={busy}/>
           <input placeholder="Contact person's full name" value={form.contactName} onChange={e=>setForm({...form,contactName:e.target.value})} required maxLength={120} disabled={busy}/>
           <div className="form-grid">
             <input type="email" placeholder="Business email address" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} maxLength={254} disabled={busy}/>
@@ -198,7 +198,7 @@ export default function AdvertisePage() {
             <label className="field-label">Country<select value={form.country} onChange={e=>setForm({...form,country:e.target.value})} required disabled={busy}>{["Ghana","Nigeria","Kenya","South Africa","Uganda","United States","United Kingdom","Other"].map(country=><option key={country} value={country}>{country}</option>)}</select></label>
             <label className="field-label">Business category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})} required disabled={busy}>{["Retail / Consumer brand","Food and beverages","Fashion and beauty","Technology","Financial services","Wholesale / Distribution","Travel and hospitality","Education","Health and wellness","Other"].map(category=><option key={category} value={category}>{category}</option>)}</select></label>
           </div>
-          <input type="url" placeholder="Company website (optional, include https://)" value={form.website} onChange={e=>setForm({...form,website:e.target.value})} maxLength={500} disabled={busy}/>
+          <input type="url" placeholder="Business website (optional, include https://)" value={form.website} onChange={e=>setForm({...form,website:e.target.value})} maxLength={500} disabled={busy}/>
           <input placeholder="Business registration number (optional)" value={form.registrationNumber} onChange={e=>setForm({...form,registrationNumber:e.target.value})} maxLength={120} disabled={busy}/>
         </div>
         <input placeholder="Campaign name" value={campaign.name} onChange={e=>setCampaign({...campaign,name:e.target.value})} required maxLength={120} disabled={!canPlanCampaign}/>
