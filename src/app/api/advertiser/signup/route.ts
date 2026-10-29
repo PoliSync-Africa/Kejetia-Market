@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { cleanEmail, cleanPhone, createSession, hashPassword } from "@/lib/auth";
+import { cleanEmail, cleanPhone, createSession, getCurrentUser, hashPassword } from "@/lib/auth";
+import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -33,39 +34,68 @@ export async function POST(request: Request) {
   if (!legalConsent || body.legalVersion !== LEGAL_VERSION) return fail("Review and accept the current Terms, Privacy Policy and advertising policies to create your account.");
 
   const db = await getDatabase();
-  const duplicate = await db.collection("users").findOne({ $or: [{ email }, { phone }] });
-  if (duplicate) return fail("An account already exists with this email or phone. Sign in instead, or use account recovery.", 409);
-  const existingApplication = await db.collection("advertiser_applications").findOne({ email, status: { $in: ["pending", "approved"] } });
-  if (existingApplication) return fail("A company application already exists for this email. Sign in or contact support to recover access.", 409);
+  const currentUser = await getCurrentUser();
+  if (currentUser && !canUseAdvertiserSelfService(currentUser.role, currentUser.sellerStatus)) {
+    return fail("This signed-in account cannot create an advertiser profile. Please use an eligible customer or seller account.", 403);
+  }
+
+  const existingApplication = await db.collection("advertiser_applications").findOne({
+    $or: [
+      ...(currentUser ? [{ userId: currentUser._id }] : []),
+      { email, status: { $in: ["pending", "approved"] } }
+    ],
+    status: { $in: ["pending", "approved"] }
+  });
+  if (existingApplication) {
+    if (currentUser && String(existingApplication.userId) === String(currentUser._id)) {
+      return fail("This login already has a pending or approved business account. Open your advertiser dashboard.", 409);
+    }
+    return fail("A business application already exists for this email. Sign in with the account that owns it or contact support.", 409);
+  }
 
   const now = new Date();
-  const userResult = await db.collection("users").insertOne({
-    firstName, surname, email, phone, passwordHash: await hashPassword(password),
-    role: "buyer", sellerStatus: "not_seller", verified: false,
-    advertiserAccount: true,
-    legalAcceptance: { accepted: true, policyVersion: LEGAL_VERSION, acceptedAt: now, accountType: "advertiser" },
-    createdAt: now, updatedAt: now
-  });
+  let accountId = currentUser?._id;
+  let createdAccount = false;
+  if (!currentUser) {
+    const duplicate = await db.collection("users").findOne({ $or: [{ email }, { phone }] });
+    if (duplicate) return fail("An account already exists with this email or phone. Sign in first, then create your business profile using that login.", 409);
+    const userResult = await db.collection("users").insertOne({
+      firstName, surname, email, phone, passwordHash: await hashPassword(password),
+      role: "buyer", sellerStatus: "not_seller", verified: false,
+      advertiserAccount: true,
+      legalAcceptance: { accepted: true, policyVersion: LEGAL_VERSION, acceptedAt: now, accountType: "advertiser" },
+      createdAt: now, updatedAt: now
+    });
+    accountId = userResult.insertedId;
+    createdAccount = true;
+  } else {
+    await db.collection("users").updateOne(
+      { _id: currentUser._id },
+      { $set: { advertiserAccount: true, updatedAt: now, "legalAcceptance.advertiser": { accepted: true, policyVersion: LEGAL_VERSION, acceptedAt: now } } }
+    );
+  }
 
   try {
     await db.collection("advertiser_applications").insertOne({
-      userId: userResult.insertedId,
-      advertiserUserId: userResult.insertedId,
+      userId: accountId,
+      advertiserUserId: accountId,
       businessName, contactName: `${firstName} ${surname}`, email, phone,
       country, category, website, registrationNumber,
       status: "pending", createdAt: now, updatedAt: now
     });
-    await createSession(userResult.insertedId);
+    if (createdAccount && accountId) await createSession(accountId);
   } catch {
-    await db.collection("advertiser_applications").deleteOne({ userId: userResult.insertedId, status: "pending" });
-    await db.collection("users").deleteOne({ _id: userResult.insertedId });
+    await db.collection("advertiser_applications").deleteOne({ userId: accountId, status: "pending" });
+    if (createdAccount && accountId) await db.collection("users").deleteOne({ _id: accountId });
     return fail("We could not finish setting up your company account. Please try again.", 500);
   }
 
   return NextResponse.json({
     ok: true,
-    user: { firstName, surname, email, phone, role: "buyer", sellerStatus: "not_seller", advertiserAccount: true },
+    user: { firstName, surname, email, phone, role: currentUser?.role || "buyer", sellerStatus: currentUser?.sellerStatus || "not_seller", advertiserAccount: true },
     redirectTo: "/advertise",
-    message: "Your company account is created. Your company application is pending review. You can now prepare campaigns, but they will not run until approved and billing is configured."
+    message: currentUser
+      ? "Your business profile has been linked to your existing login. Your company application is pending review."
+      : "Your company account is created. Sign in with your business email and password to manage campaigns."
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
