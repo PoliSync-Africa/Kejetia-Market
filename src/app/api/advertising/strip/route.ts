@@ -15,7 +15,7 @@ export async function GET() {
         startAt: { $lte: now },
         endAt: { $gt: now }
       })
-      .project({ name: 1, businessName: 1, creativeUrl: 1, destinationUrl: 1, startAt: 1, endAt: 1 })
+      .project({ name: 1, businessName: 1, creativeUrl: 1, creativeText: 1, destinationUrl: 1, startAt: 1, endAt: 1 })
       .sort({ updatedAt: -1 })
       .limit(12)
       .toArray();
@@ -23,6 +23,7 @@ export async function GET() {
       name: item.name,
       businessName: item.businessName || "Verified advertiser",
       creativeUrl: item.creativeUrl || "",
+      creativeText: item.creativeText || "",
       destinationUrl: item.destinationUrl || "/advertise"
     })) }, { headers: { "Cache-Control": "no-store" } });
   } catch {
