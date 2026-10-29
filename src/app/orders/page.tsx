@@ -137,7 +137,7 @@ export default function OrdersPage() {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) { setMessage(data.error || "Unable to submit rating."); return; }
-    setMessage(type === "seller" ? "Seller rating saved. You can now rate Kejetia Market." : "Thank you. Your platform rating has been saved.");
+    setMessage(type === "seller" ? "Seller rating saved. You can now rate Kejetia Market Online Shopping Mall." : "Thank you. Your platform rating has been saved.");
     await load(true);
   }
 
@@ -167,7 +167,7 @@ export default function OrdersPage() {
   return (
     <main className="app-page orders-tracking-page">
       <div className="app-shell orders-print-area">
-        <Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market</Link>
+        <Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market Online Shopping Mall</Link>
 
         <section className="tracking-hero">
           <div className="tracking-hero-copy">
@@ -299,7 +299,7 @@ export default function OrdersPage() {
                   </footer>
 
                   {delivery?.status === "delivered" && <div className="tracking-review">
-                    <div><strong>How was your experience?</strong><p>Rate the seller first, then share your experience with Kejetia Market.</p></div>
+                    <div><strong>How was your experience?</strong><p>Rate the seller first, then share your experience with Kejetia Market Online Shopping Mall.</p></div>
                     <label>Optional review<textarea value={reviewNotes[order._id] || ""} onChange={(event) => setReviewNotes((old) => ({ ...old, [order._id]: event.target.value.slice(0, 500) }))} maxLength={500} rows={2} placeholder="Share a brief note about your order." /></label>
                     <div className="tracking-rating-group"><span>Seller</span>{[1, 2, 3, 4, 5].map((number) => <button type="button" key={`seller-${number}`} aria-pressed={ratings[order._id]?.seller === number} className={ratings[order._id]?.seller === number ? "tracking-star selected" : "tracking-star"} onClick={() => setRatings((old) => ({ ...old, [order._id]: { ...old[order._id], seller: number } }))}>{number}★</button>)}<button className="button button-primary" type="button" onClick={() => void submitRating(order._id, "seller")}>Submit</button></div>
                     <div className="tracking-rating-group"><span>Platform</span>{[1, 2, 3, 4, 5].map((number) => <button type="button" key={`platform-${number}`} disabled={!order.reviews?.seller} aria-pressed={ratings[order._id]?.platform === number} className={ratings[order._id]?.platform === number ? "tracking-star selected" : "tracking-star"} onClick={() => setRatings((old) => ({ ...old, [order._id]: { ...old[order._id], platform: number } }))}>{number}★</button>)}<button className="button button-primary" type="button" disabled={!order.reviews?.seller} onClick={() => void submitRating(order._id, "platform")}>Submit</button></div>
