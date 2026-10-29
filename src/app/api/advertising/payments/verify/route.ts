@@ -25,6 +25,22 @@ export async function POST(request: Request) {
   const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: { $in: ["pending", "approved"] } });
   if (!application) return NextResponse.json({ error: "A valid company application is required for campaign payment confirmation." }, { status: 409 });
 
+  // Fast, deterministic eligibility checks before activating a paid campaign.
+  // Payment can be collected while manual review is pending; failed checks must not auto-launch.
+  const startAt = new Date(campaign.startAt);
+  const endAt = new Date(campaign.endAt);
+  const allowedPlacements = ["top_strip", "homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
+  if (!allowedPlacements.includes(String(campaign.placement)) || Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime()) || endAt <= startAt || endAt <= new Date()) {
+    return NextResponse.json({ error: "Payment is recorded by the provider, but this campaign failed automated placement or date checks. It has not launched; contact advertising support with the payment reference." }, { status: 409 });
+  }
+  if (campaign.placement === "top_strip") {
+    if (typeof campaign.creativeText !== "string" || !campaign.creativeText.trim() || campaign.creativeText.length > 180 || (typeof campaign.creativeUrl === "string" && campaign.creativeUrl)) {
+      return NextResponse.json({ error: "This campaign failed the top-carousel creative checks. It has not launched; contact advertising support with the payment reference." }, { status: 409 });
+    }
+  } else if (typeof campaign.creativeUrl !== "string" || !/^data:image\\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) || campaign.creativeUrl.length > 5_600_000) {
+    return NextResponse.json({ error: "This campaign failed the image creative checks. It has not launched; contact advertising support with the payment reference." }, { status: 409 });
+  }
+
   const provider = campaign.payment?.provider;
   let response: Response;
   let payload: { status?: boolean | string; data?: { status?: string; reference?: string; tx_ref?: string; amount?: number | string; currency?: string; id?: string | number } } | null;
@@ -53,7 +69,7 @@ export async function POST(request: Request) {
   }
 
   const now = new Date();
-  const nextStatus = new Date(campaign.startAt).getTime() <= now.getTime() ? "active" : "scheduled";
+  const nextStatus = startAt.getTime() <= now.getTime() ? "active" : "scheduled";
   const update = await campaigns.updateOne(
     { _id: campaign._id, advertiserUserId: user._id, status: { $in: ["pending_review", "approved"] }, billingStatus: "payment_pending", "payment.reference": reference },
     { $set: { billingStatus: "paid", status: nextStatus, "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(payload?.data?.id || ""), updatedAt: now } }
@@ -62,5 +78,5 @@ export async function POST(request: Request) {
     const current = await campaigns.findOne({ _id: campaign._id, advertiserUserId: user._id });
     if (current?.billingStatus !== "paid") return NextResponse.json({ error: "Payment was verified but the campaign status could not be updated. Contact support with your payment reference." }, { status: 409 });
   }
-  return NextResponse.json({ paid: true, campaignId: campaign._id.toString(), status: nextStatus, message: nextStatus === "active" ? "Payment verified and automated checks passed. Your campaign is paid and active." : "Payment verified and automated checks passed. Your campaign is paid and scheduled for its selected start time." });
+  return NextResponse.json({ paid: true, campaignId: campaign._id.toString(), status: nextStatus, message: nextStatus === "active" ? "Payment verified and automated eligibility checks passed. Your campaign is paid and active; no further manual activation wait is required." : "Payment verified and automated eligibility checks passed. Your campaign is paid and scheduled for its selected start time." });
 }
