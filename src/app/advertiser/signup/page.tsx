@@ -89,7 +89,7 @@ export default function AdvertiserSignupPage() {
           <section className="account-intro" style={{ position: "sticky", top: 24 }}>
             <span className="section-kicker">KEJETIA MARKET · BUSINESS ADVERTISING</span>
             <h1>Grow your business with the right audience.</h1>
-            <p>Create a business profile for your company, pay for approved campaigns and manage campaign status and performance from one professional dashboard.</p>
+            <p>Create a business profile for your company, pay for campaigns before or during review and manage campaign status and performance from one professional dashboard.</p>
             <div className="account-benefits">
               <span><Building2 size={18} /> One account for your company</span>
               <span><Megaphone size={18} /> Build and submit one campaign at a time</span>
@@ -100,8 +100,8 @@ export default function AdvertiserSignupPage() {
               <h3 style={{ marginTop: 0 }}>What happens next?</h3>
               <p className="muted-copy">1. Create your account and company profile.</p>
               <p className="muted-copy">2. Submit campaign details and creative.</p>
-              <p className="muted-copy">3. Pay the approved campaign price using the available secure checkout.</p>
-              <p className="muted-copy">4. The campaign can launch in its approved placement after payment and final checks.</p>
+              <p className="muted-copy">3. Pay the displayed campaign price using secure checkout, even while review is pending.</p>
+              <p className="muted-copy">4. After the payment provider confirms payment and automated eligibility checks pass, the campaign launches immediately or is scheduled for its chosen start time. Later moderation may pause or remove policy-breaking ads.</p>
             </div>
           </section>
 
@@ -140,11 +140,11 @@ export default function AdvertiserSignupPage() {
 
               <label style={{ display: "flex", gap: 10, alignItems: "flex-start", lineHeight: 1.5 }}>
                 <input type="checkbox" checked={form.legalConsent} onChange={e => update("legalConsent", e.target.checked)} required disabled={busy} style={{ marginTop: 5, flexShrink: 0 }} />
-                <span>I confirm that I am authorised to register this business and have read and agree to the <Link href="/legal#terms" target="_blank" rel="noopener noreferrer">Terms and Conditions</Link>, <Link href="/legal#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>, <Link href="/legal#advertiser-agreement" target="_blank" rel="noopener noreferrer">Company Advertiser Agreement</Link> and <Link href="/legal#advertising" target="_blank" rel="noopener noreferrer">Advertising and Promotions Policy</Link>, <Link href="/legal#refunds" target="_blank" rel="noopener noreferrer">Refunds and Cancellations Policy</Link>, <Link href="/legal#security" target="_blank" rel="noopener noreferrer">Security Policy</Link>, <Link href="/legal/support-policy" target="_blank" rel="noopener noreferrer">Customer Support and Complaints Policy</Link> and <Link href="/legal/seller-guide" target="_blank" rel="noopener noreferrer">Platform Rules and Seller Guide</Link>. I understand that payment may be collected before campaign review, and verified payment plus automated checks may launch or schedule the campaign immediately. *</span>
+                <span>I confirm that I am authorised to register this business and have read and agree to the <Link href="/legal#terms" target="_blank" rel="noopener noreferrer">Terms and Conditions</Link>, <Link href="/legal#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>, <Link href="/legal#advertiser-agreement" target="_blank" rel="noopener noreferrer">Company Advertiser Agreement</Link> and <Link href="/legal#advertising" target="_blank" rel="noopener noreferrer">Advertising and Promotions Policy</Link>, <Link href="/legal#refunds" target="_blank" rel="noopener noreferrer">Refunds and Cancellations Policy</Link>, <Link href="/legal#security" target="_blank" rel="noopener noreferrer">Security Policy</Link>, <Link href="/legal/support-policy" target="_blank" rel="noopener noreferrer">Customer Support and Complaints Policy</Link> and <Link href="/legal/seller-guide" target="_blank" rel="noopener noreferrer">Platform Rules and Seller Guide</Link>. I understand that payment may be collected before campaign review, and that verified payment plus automated eligibility checks can launch or schedule the campaign without an extra manual activation delay. *</span>
               </label>
               <button className="button button-primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "Creating secure account…" : "Create company account"}</button>
               <p className="muted-copy" style={{ textAlign: "center" }}>Already registered? <Link href="/account">Sign in to your account</Link> and return here to attach your business profile.</p>
-              <p className="muted-copy">Creating an account does not automatically approve a company or publish an advertisement. Payment may be completed before campaign review. After payment verification and automated eligibility checks, the campaign launches immediately or is scheduled for its selected start time; policy violations may still result in a pause or removal.</p>
+              <p className="muted-copy">Creating an account does not itself verify the company. Campaign payment may be completed while review is pending. Once the payment provider confirms the exact amount and currency and automated checks pass, the campaign launches immediately if its start time has arrived or is scheduled for that time. This avoids an additional manual activation delay, but does not prevent later moderation, legal restrictions, or a pause/removal if the company or campaign fails applicable checks.</p>
             </form>
           </section>
         </div>
