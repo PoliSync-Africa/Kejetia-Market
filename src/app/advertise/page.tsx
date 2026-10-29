@@ -50,6 +50,7 @@ export default function AdvertisePage() {
   const [applicationConsent,setApplicationConsent] = useState(false);
   const [campaignSearch,setCampaignSearch] = useState("");
   const [campaignStatusFilter,setCampaignStatusFilter] = useState("all");
+  const [paymentBusyId,setPaymentBusyId] = useState<string|null>(null);
 
   async function load() {
     try {
@@ -66,6 +67,22 @@ export default function AdvertisePage() {
     } catch { setError("Unable to connect. Please try again."); }
   }
   useEffect(()=>{void load()},[]);
+
+  async function startCampaignPayment(campaignId: string, provider: "paystack" | "flutterwave") {
+    setPaymentBusyId(campaignId); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/advertising/payments/initialize", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ campaignId, provider })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload.checkoutUrl) throw new Error(payload.error || "Unable to start secure campaign checkout.");
+      window.location.assign(payload.checkoutUrl);
+    } catch (paymentError) {
+      setError(paymentError instanceof Error ? paymentError.message : "Unable to start secure campaign checkout.");
+      setPaymentBusyId(null);
+    }
+  }
 
   async function handleCreativeImageChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -200,7 +217,7 @@ export default function AdvertisePage() {
           {campaign.placement !== "top_strip" && campaign.creativeUrl.startsWith("data:image/") && <div className="advertise-creative-preview"><img src={campaign.creativeUrl} alt="Campaign image preview" loading="lazy" /></div>}
           {campaign.placement !== "top_strip" && campaign.creativeUrl.startsWith("data:image/") && <button type="button" className="button" onClick={()=>setCampaign({...campaign,creativeUrl:""})} disabled={busy}>Remove selected image</button>}
         </div>
-        <div className="form-grid"><button className="button button-primary campaign-submit-button" disabled={busy||!canPlanCampaign}>{busy?(editingCampaignId?"Saving changes…":"Submitting for review…"):(editingCampaignId?"Save campaign changes":"Submit campaign for review")}</button>{editingCampaignId&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(null);setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",startAt:"",endAt:"",budget:"500"});setError("");setMessage("Campaign editing cancelled.");}}>Cancel editing</button>}</div>
+        <div className="form-grid"><button className="button button-primary campaign-submit-button" disabled={busy||!canPlanCampaign}>{busy?(editingCampaignId?"Saving changes…":"Submitting for review…"):(editingCampaignId?"Save campaign changes":"Submit campaign for review")}</button>{editingCampaignId&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(null);setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",startAt:"",endAt:"",budget:"285"});setError("");setMessage("Campaign editing cancelled.");}}>Cancel editing</button>}</div>
         <small className="muted-copy">Policy summary: campaigns must use lawful, accurate creative and assets you are authorised to use; sponsored content must be clearly labelled; prohibited, misleading or unsafe ads may be rejected or removed. Submission does not reserve inventory or purchase placement. Campaign delivery starts only after approval, availability confirmation and activation of a secure billing workflow. Any final price, discount, payment processing fee and applicable tax will be shown before payment.</small>
       </form>
     </section>
@@ -212,9 +229,9 @@ export default function AdvertisePage() {
       </div>
       <div className="form-grid" style={{margin:"16px 0"}}>
         <label className="field-label">Search campaigns<input value={campaignSearch} onChange={e=>setCampaignSearch(e.target.value)} placeholder="Search by name, placement or objective"/></label>
-        <label className="field-label">Filter status<select value={campaignStatusFilter} onChange={e=>setCampaignStatusFilter(e.target.value)}><option value="all">All statuses</option><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="active">Active</option><option value="paused">Paused</option><option value="ended">Ended</option><option value="rejected">Rejected</option></select></label>
+        <label className="field-label">Filter status<select value={campaignStatusFilter} onChange={e=>setCampaignStatusFilter(e.target.value)}><option value="all">All statuses</option><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="active">Active</option><option value="scheduled">Scheduled</option><option value="paused">Paused</option><option value="ended">Ended</option><option value="rejected">Rejected</option></select></label>
       </div>
-      {campaigns.length===0?<div className="loading-card">No campaigns submitted yet.</div>:filteredCampaigns.length===0?<div className="loading-card">No campaigns match this search or status filter.</div>:<div className="advertise-status-list">{filteredCampaigns.map(c=><div className="advertise-status-row" key={c._id}><span><b>{c.name}</b><small>{placementNames[c.placement]||c.placement} · {new Date(c.startAt).toLocaleString()}</small></span><span className={`status-pill status-${c.status}`}>{c.status.replaceAll("_"," ")}</span><span>{money(c.budget)}</span><small>Billing: {c.billingStatus}</small>{c.reviewNote&&<small>{c.reviewNote}</small>}{(["pending_review","rejected"].includes(c.status))&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(c._id);setCampaign({name:c.name,packageId:"homepage_banner",placement:c.placement,objective:c.objective,creativeUrl:c.creativeUrl||"",creativeText:c.creativeText||"",startAt:toLocalDateTimeInput(c.startAt),endAt:toLocalDateTimeInput(c.endAt),budget:c.budget==null?"":String(c.budget)});setError("");setMessage(`Editing “${c.name}”. Save your changes to resubmit it for review.`);window.scrollTo({top:0,behavior:"smooth"});}}>Edit campaign</button>}</div>)}</div>}
+      {campaigns.length===0?<div className="loading-card">No campaigns submitted yet.</div>:filteredCampaigns.length===0?<div className="loading-card">No campaigns match this search or status filter.</div>:<div className="advertise-status-list">{filteredCampaigns.map(c=><div className="advertise-status-row" key={c._id}><span><b>{c.name}</b><small>{placementNames[c.placement]||c.placement} · {new Date(c.startAt).toLocaleString()}</small></span><span className={`status-pill status-${c.status}`}>{c.status.replaceAll("_"," ")}</span><span>{money(c.budget)}</span><small>Billing: {c.billingStatus}</small>{c.reviewNote&&<small>{c.reviewNote}</small>}{c.status==="approved"&&c.billingStatus!=="paid"&&<div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button type="button" className="button button-primary" disabled={paymentBusyId===c._id} onClick={()=>void startCampaignPayment(c._id,"paystack")}>{paymentBusyId===c._id?"Opening checkout…":"Pay with Paystack"}</button><button type="button" className="button" disabled={paymentBusyId===c._id} onClick={()=>void startCampaignPayment(c._id,"flutterwave")}>Pay with Flutterwave</button></div>}{c.billingStatus==="paid"&&<small>Payment confirmed. Campaign status: {c.status.replaceAll("_"," ")}.</small>}{(["pending_review","rejected"].includes(c.status))&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(c._id);setCampaign({name:c.name,packageId:"homepage_banner",placement:c.placement,objective:c.objective,creativeUrl:c.creativeUrl||"",creativeText:c.creativeText||"",startAt:toLocalDateTimeInput(c.startAt),endAt:toLocalDateTimeInput(c.endAt),budget:c.budget==null?"":String(c.budget)});setError("");setMessage(`Editing “${c.name}”. Save your changes to resubmit it for review.`);window.scrollTo({top:0,behavior:"smooth"});}}>Edit campaign</button>}</div>)}</div>}
     </section>
   </div></main>;
 }
