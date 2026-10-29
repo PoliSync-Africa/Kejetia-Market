@@ -346,7 +346,7 @@ export default function HomePage() {
             <img className="brand-logo" src="/kejetia-market-full-logo.png" alt="Kejetia Market Online Shopping Mall" width="1920" height="640" />
           </a>
           <div className="workspace-menu-row">
-            <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close dashboard and workspace menu" : "Open dashboard and workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X size={21} /> : <Menu size={22} strokeWidth={2.2} />}</button>
+            <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close dashboard and workspace menu" : "Open dashboard and workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}><Menu size={22} strokeWidth={2.2} /></button>
             <span className="workspace-menu-label">Workspace</span>
           </div>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>
