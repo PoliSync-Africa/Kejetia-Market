@@ -1036,7 +1036,7 @@ button[data-action="add-to-cart"]:hover{
 .category-rail{position:sticky;top:0;z-index:45;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid rgba(32,42,36,.06);border-bottom:1px solid #e9e4da;box-shadow:0 5px 18px rgba(35,43,34,.06)}
 .category-rail-inner{max-width:1240px;width:calc(100% - 48px);margin:0 auto;min-height:72px;display:flex;align-items:center;gap:10px}
 .category-rail-title{flex:0 0 auto;font-size:12px;font-weight:800;color:#202a24;white-space:nowrap;margin-right:4px}
-.category-rail-track{display:flex;align-items:center;gap:9px;min-width:0;flex:1;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:9px 2px}
+.category-rail-track{display:flex;align-items:center;gap:9px;min-width:0;flex:1;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;scroll-behavior:smooth;scrollbar-gutter:stable;padding:9px 2px;cursor:grab;user-select:none;-webkit-user-select:none}.category-rail-track:active{cursor:grabbing}.category-rail-track>*{touch-action:pan-x}
 .category-rail-track::-webkit-scrollbar{display:none}
 .category-rail-card{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:43px;padding:0 15px;border:1px solid #e8e6dc;border-radius:13px;background:#fbf8f2;color:#354238;font-size:11px;font-weight:700;white-space:nowrap;scroll-snap-align:start;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
 .category-rail-card:hover,.category-rail-card.active{background:#e8f4d0;border-color:#b7d66e;color:#24462f}
