@@ -7,7 +7,7 @@ import { canReviewAdvertising, canManageStaff } from "@/lib/role-permissions.mjs
 import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, Megaphone } from "lucide-react";
 
 type BusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
-type User = { _id?: string; id?: string; firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; staffPermissions?: string[]; sellerStatus?: string; businessType?: BusinessType | null; profilePhotoUrl?: string | null };
+type User = { _id?: string; id?: string; firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; staffPermissions?: string[]; sellerStatus?: string; advertiserAccount?: boolean; businessType?: BusinessType | null; profilePhotoUrl?: string | null };
 
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -60,6 +60,7 @@ export default function AccountPage() {
     if (!response.ok) { setMessage(data.error || "Unable to complete the request."); return; }
     setUser(data.user);
     await syncGuestCart();
+    if (mode === "signin" && data.user?.advertiserAccount) { window.location.assign("/advertise"); return; }
     setMessage((current) => current || data.message || "Welcome to Kejetia Market.");
   }
 
