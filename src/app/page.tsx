@@ -6,7 +6,7 @@ import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2,
   Clock3, CreditCard, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu,
   PackageCheck, Search, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
-  Smartphone, Sparkles, Star, Store, Truck, UserRound, X, ShoppingCart
+  Smartphone, Sparkles, Star, Store, Truck, UserRound, X, ShoppingCart, Settings, CircleHelp, Flag, Accessibility, LogOut, Megaphone, Cookie, MoreHorizontal
 } from "lucide-react";
 import { categories, products as previewProducts } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
@@ -369,19 +369,30 @@ export default function HomePage() {
             <div className="saved-wrap"><button type="button" className="header-action wishlist-head" aria-label="Saved items" aria-expanded={savedOpen} onClick={() => setSavedOpen(v => !v)}><Heart /><span>{t("saved")}</span>{wishlist.length > 0 && <i>{wishlist.length}</i>}</button>{savedOpen && <div className="saved-panel" role="dialog" aria-label="Saved items"><div className="saved-panel-heading"><strong>Saved items ({wishlist.length})</strong><button type="button" aria-label="Close saved items" onClick={() => setSavedOpen(false)}><X size={17}/></button></div>{wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>No saved items yet</strong><p>Tap the heart on a product to keep it here.</p><button type="button" onClick={() => {setSavedOpen(false);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}>Explore products</button></div> : <div className="saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setSavedOpen(false);}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(product.price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={16}/></button></div>;})}</div>}<div className="saved-panel-footer"><Link href="/account" onClick={()=>setSavedOpen(false)}>Manage your account</Link></div></div>}</div>
             <Link className="header-action bag-action" href="/cart" aria-label="Shopping cart"><span className="bag-icon"><ShoppingCart />{cartCount > 0 && <i>{cartCount}</i>}</span><span>{t("bag")}</span></Link>
             <div className="account-switcher-wrap">
-              <button type="button" className="header-action account-header-action" aria-label="Open account switcher" aria-expanded={accountSwitcherOpen} onClick={() => { setAccountSwitcherOpen(open => !open); setNotificationsOpen(false); setSavedOpen(false); }}>
-                {profilePhotoUrl ? <img className="header-profile-photo" src={profilePhotoUrl} alt="" /> : <UserRound size={24} strokeWidth={2} />}
-                <span>{fullName || "Account"}</span><ChevronDown size={15} className="account-switcher-chevron" />
+              <button type="button" className="header-action account-header-action account-avatar-only" aria-label="Open account menu" title={fullName || "Account"} aria-expanded={accountSwitcherOpen} onClick={() => { setAccountSwitcherOpen(open => !open); setNotificationsOpen(false); setSavedOpen(false); }}>
+                {profilePhotoUrl ? <img className="header-profile-photo" src={profilePhotoUrl} alt="" /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
               </button>
-              {accountSwitcherOpen && <div className="account-switcher-menu" role="menu" aria-label="Account switcher">
-                <div className="account-switcher-current">{profilePhotoUrl ? <img src={profilePhotoUrl} alt="" /> : <UserRound size={24} />}<span><strong>{fullName || "Your account"}</strong><small>Kejetia Market Online Shopping Mall</small></span></div>
-                <div className="account-switcher-section-label">Switch To</div>
-                <Link href="/" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><ShoppingBag size={17}/><span className="account-switcher-option-copy"><strong>Buyer</strong><small>Shop and manage your orders</small></span></Link>
-                <Link href="/seller" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Store size={17}/><span className="account-switcher-option-copy"><strong>Seller</strong><small>{accountRole === "seller" || Boolean(sellerStatus) ? (sellerStatus === "approved" ? "Open seller workspace" : sellerStatus ? `Seller status: ${sellerStatus}` : "Open seller workspace") : "Create a seller account"}</small></span></Link>
-                <Link href={hasCompanyAccount ? "/advertise" : "/advertiser/signup"} role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Building2 size={17}/><span className="account-switcher-option-copy"><strong>Company</strong><small>{hasCompanyAccount ? "Open company workspace" : "Create a company account"}</small></span></Link>
+              {accountSwitcherOpen && <div className="account-switcher-menu account-menu-expanded" role="menu" aria-label="Account menu">
+                <div className="account-switcher-current">{profilePhotoUrl ? <img src={profilePhotoUrl} alt="" /> : <span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span>}<span><strong>{fullName || "Your account"}</strong><small>Kejetia Market Online Shopping Mall</small></span></div>
+                <div className="account-switcher-section-label">Switch Account</div>
+                <Link href="/" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><ShoppingBag size={17}/><span className="account-switcher-option-copy"><strong>Buyer Account</strong><small>Shop and manage your orders</small></span></Link>
+                <Link href="/seller" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Store size={17}/><span className="account-switcher-option-copy"><strong>Seller Account</strong><small>{accountRole === "seller" || Boolean(sellerStatus) ? (sellerStatus === "approved" ? "Open seller workspace" : sellerStatus ? `Seller status: ${sellerStatus}` : "Open seller workspace") : "Create a seller account"}</small></span></Link>
+                <Link href={hasCompanyAccount ? "/advertise" : "/advertiser/signup"} role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Building2 size={17}/><span className="account-switcher-option-copy"><strong>Business Account</strong><small>{hasCompanyAccount ? "Open business workspace" : "Create a business account"}</small></span></Link>
                 <div className="account-switcher-divider" />
-                <Link href="/account" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><UserRound size={17}/> Profile & account settings</Link>
-                <button type="button" role="menuitem" onClick={async () => { try { await fetch("/api/auth/signout", { method: "POST" }); } finally { window.location.assign("/account"); } }}><ArrowRight size={17}/> Sign out</button>
+                <Link href="/settings" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Settings size={17}/> Settings &amp; privacy</Link>
+                <Link href="/help" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><CircleHelp size={17}/> Help and support</Link>
+                <Link href="/help" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Flag size={17}/> Report a problem</Link>
+                <Link href="/settings" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Accessibility size={17}/> Display &amp; Accessibility</Link>
+                <button type="button" role="menuitem" onClick={async () => { try { await fetch("/api/auth/signout", { method: "POST" }); } finally { window.location.assign("/account"); } }}><LogOut size={17}/> Log out</button>
+                <div className="account-switcher-divider" />
+                <nav className="account-menu-footer-links" aria-label="Legal and information links">
+                  <Link href="/privacy" onClick={() => setAccountSwitcherOpen(false)}>Privacy</Link>
+                  <Link href="/terms" onClick={() => setAccountSwitcherOpen(false)}>Term</Link>
+                  <Link href="/advertiser/signup" onClick={() => setAccountSwitcherOpen(false)}>Advertising</Link>
+                  <Link href="/advertiser-legal" onClick={() => setAccountSwitcherOpen(false)}>Ad Choices</Link>
+                  <Link href="/cookies" onClick={() => setAccountSwitcherOpen(false)}>Cookies</Link>
+                  <Link href="/help" onClick={() => setAccountSwitcherOpen(false)}>More</Link>
+                </nav>
               </div>}
             </div>
           </div>
