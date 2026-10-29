@@ -19,6 +19,7 @@ export async function POST(request: Request) {
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
   const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId), buyerId: user._id });
   if (!order || order.status !== "pending_payment") return NextResponse.json({ error: "Order is not awaiting payment." }, { status: 409 });
+  if (String(order.currency || "GHS").toUpperCase() !== "GHS") return NextResponse.json({ error: "Only GHS orders are supported. Please recreate this order in Ghana cedis." }, { status: 409 });
   if (order.payment?.status === "paid") return NextResponse.json({ error: "This order has already been paid." }, { status: 409 });
   if (order.payment?.reference) return NextResponse.json({ error: "A payment session has already been initialized for this order. Do not start another payment session." }, { status: 409 });
 
@@ -56,7 +57,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         tx_ref: reference,
         amount: Number(order.total),
-        currency: order.currency || "GHS",
+        currency: "GHS",
         redirect_url: redirectUrl,
         customer: { email, name: [user.firstName, user.surname].filter(Boolean).join(" "), phonenumber: user.phone || undefined },
         customizations: { title: "Kejetia Market" },
