@@ -2,6 +2,7 @@
 
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, BarChart3, Building2, CalendarDays, CheckCircle2, Megaphone, ShieldCheck, Sparkles, Search, Eye, WalletCards, Target, Clock3 } from "lucide-react";
 
 type Application = { _id: string; businessName: string; contactName?: string; email?: string; phone?: string; country: string; category: string; website?: string; registrationNumber?: string; objective?: string; status: string; createdAt: string; reviewNote?: string };
@@ -36,6 +37,7 @@ const placementRates: Record<string,{price:number;days:number;note?:string}> = {
 };
 
 export default function AdvertisePage() {
+  const router = useRouter();
   const [form,setForm] = useState({businessName:"",contactName:"",email:"",phone:"",country:"Ghana",category:"Retail / Consumer brand",website:"",registrationNumber:"",objective:"Reach and brand awareness"});
   const [campaign,setCampaign] = useState({name:"",packageId:"homepage_banner",placement:"top_strip",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",startAt:"",endAt:"",budget:"285"});
   const [applications,setApplications] = useState<Application[]>([]);
@@ -56,7 +58,9 @@ export default function AdvertisePage() {
         fetch("/api/advertising/applications",{cache:"no-store"}),
         fetch("/api/advertising/campaigns",{cache:"no-store"})
       ]);
-      if (me.ok) { const payload=await me.json(); setUser(payload.user); }
+      if (!me.ok) { router.replace("/advertiser/signup"); return; }
+      const mePayload = await me.json();
+      setUser(mePayload.user);
       if (apps.ok) { const payload=await apps.json(); const items:Application[]=payload.items||[]; setApplications(items); const current=items.find(app=>app.status==="pending"||app.status==="approved"); if(current){setForm({businessName:current.businessName||"",contactName:current.contactName||"",email:current.email||"",phone:current.phone||"",country:current.country||"Ghana",category:current.category||"Retail / Consumer brand",website:current.website||"",registrationNumber:current.registrationNumber||"",objective:current.objective||"Reach and brand awareness"});} }
       if (camps.ok) { const payload=await camps.json(); setCampaigns(payload.items||[]); }
     } catch { setError("Unable to connect. Please try again."); }
