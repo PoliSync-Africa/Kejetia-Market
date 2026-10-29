@@ -22,6 +22,8 @@ export async function POST(request: Request) {
   if (!campaign || campaign.payment?.reference !== reference) return NextResponse.json({ error: "Payment reference does not match this campaign." }, { status: 409 });
   if (campaign.billingStatus === "paid") return NextResponse.json({ paid: true, status: campaign.status, message: "This campaign is already paid." });
   if (campaign.status !== "approved") return NextResponse.json({ error: "Campaign approval is required before payment can be confirmed." }, { status: 409 });
+  const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: "approved" });
+  if (!application) return NextResponse.json({ error: "The business account must remain approved for campaign payment confirmation." }, { status: 409 });
 
   const provider = campaign.payment?.provider;
   let response: Response;
