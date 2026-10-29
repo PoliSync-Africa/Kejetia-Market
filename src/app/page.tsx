@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike,
+  ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2,
   Clock3, CreditCard, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu,
   PackageCheck, Search, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, X, ShoppingCart
@@ -80,10 +80,13 @@ export default function HomePage() {
   const [search, setSearch] = useState("");
   const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
   const [firstName, setFirstName] = useState("");
+  const [accountRole, setAccountRole] = useState("");
+  const [sellerStatus, setSellerStatus] = useState("");
+  const [hasCompanyAccount, setHasCompanyAccount] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
-  useEffect(() => { fetch("/api/auth/me", { cache: "no-store" }).then(async r => r.ok ? r.json() : null).then(data => { setProfilePhotoUrl(data?.user?.profilePhotoUrl || null); setFirstName(data?.user?.firstName || data?.user?.legalFirstName || ""); }).catch(() => {}); }, []);
+  useEffect(() => { fetch("/api/auth/me", { cache: "no-store" }).then(async r => r.ok ? r.json() : null).then(data => { const user = data?.user; setProfilePhotoUrl(user?.profilePhotoUrl || null); setFirstName(user?.firstName || user?.legalFirstName || ""); setAccountRole(String(user?.role || "").toLowerCase()); setSellerStatus(String(user?.sellerStatus || "").toLowerCase()); setHasCompanyAccount(Boolean(user?.advertiserAccount)); }).catch(() => {}); }, []);
   const [catalogue, setCatalogue] = useState<MarketplaceProduct[]>(previewProducts);
   const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "preview" | "database" | "error">("loading");
   const [activeCategory, setActiveCategory] = useState("All");
@@ -368,10 +371,13 @@ export default function HomePage() {
                 <span>{firstName || "Account"}</span><ChevronDown size={15} className="account-switcher-chevron" />
               </button>
               {accountSwitcherOpen && <div className="account-switcher-menu" role="menu" aria-label="Account switcher">
-                <div className="account-switcher-current">{profilePhotoUrl ? <img src={profilePhotoUrl} alt="" /> : <UserRound size={24} />}<span><strong>{firstName || "Your account"}</strong><small>Kejetia Market account</small></span></div>
+                <div className="account-switcher-current">{profilePhotoUrl ? <img src={profilePhotoUrl} alt="" /> : <UserRound size={24} />}<span><strong>{firstName || "Your account"}</strong><small>Kejetia Market Online Shopping Mall</small></span></div>
+                <div className="account-switcher-section-label">Switch To</div>
+                <Link href="/" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><ShoppingBag size={17}/><span className="account-switcher-option-copy"><strong>Buyer</strong><small>Shop and manage your orders</small></span></Link>
+                <Link href="/seller" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Store size={17}/><span className="account-switcher-option-copy"><strong>Seller</strong><small>{accountRole === "seller" || Boolean(sellerStatus) ? (sellerStatus === "approved" ? "Open seller workspace" : sellerStatus ? `Seller status: ${sellerStatus}` : "Open seller workspace") : "Create a seller account"}</small></span></Link>
+                <Link href={hasCompanyAccount ? "/advertise" : "/advertiser/signup"} role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Building2 size={17}/><span className="account-switcher-option-copy"><strong>Company</strong><small>{hasCompanyAccount ? "Open company workspace" : "Create a company account"}</small></span></Link>
+                <div className="account-switcher-divider" />
                 <Link href="/account" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><UserRound size={17}/> Profile & account settings</Link>
-                <Link href="/account?mode=switch" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><ChevronDown size={17}/> Switch or add account</Link>
-                <Link href="/seller" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Store size={17}/> Seller workspace</Link>
                 <button type="button" role="menuitem" onClick={async () => { try { await fetch("/api/auth/signout", { method: "POST" }); } finally { window.location.assign("/account"); } }}><ArrowRight size={17}/> Sign out</button>
               </div>}
             </div>
