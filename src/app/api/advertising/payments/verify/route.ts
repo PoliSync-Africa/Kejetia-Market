@@ -25,7 +25,7 @@ export async function POST(request: Request) {
 
   const provider = campaign.payment?.provider;
   let response: Response;
-  let payload: any;
+  let payload: { status?: boolean | string; data?: { status?: string; reference?: string; tx_ref?: string; amount?: number | string; currency?: string; id?: string | number } } | null;
   if (provider === "paystack") {
     const secret = process.env.PAYSTACK_SECRET_KEY;
     if (!secret) return NextResponse.json({ error: "Paystack is not configured." }, { status: 503 });
