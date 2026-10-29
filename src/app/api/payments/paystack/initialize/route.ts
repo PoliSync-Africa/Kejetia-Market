@@ -19,6 +19,7 @@ export async function POST(request: Request) {
   const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId), buyerId: user._id });
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
   if (order.status !== "pending_payment" || order.payment?.status === "paid") return NextResponse.json({ error: "This order is not awaiting payment." }, { status: 409 });
+  if (String(order.currency || "GHS").toUpperCase() !== "GHS") return NextResponse.json({ error: "Only GHS orders are supported. Please recreate this order in Ghana cedis." }, { status: 409 });
   if (order.payment?.reference) return NextResponse.json({ error: "A payment session has already been initialized for this order. Do not start another payment session." }, { status: 409 });
 
   const subtotal = Number(order.subtotal);
@@ -55,7 +56,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         email,
         amount: String(amountToSubunit(Number(order.total))),
-        currency: order.currency || "GHS",
+        currency: "GHS",
         reference,
         callback_url: callbackUrl,
         metadata: { orderId: order._id.toString() }
