@@ -2661,15 +2661,20 @@ button[data-action="add-to-cart"]:hover{
     width:29px;height:29px;flex:0 0 29px;
   }
   .header-main>.header-actions .account-header-action .account-dropdown-indicator{
-    position:absolute;
-    top:0;
-    right:1px;
-    width:12px;
-    height:12px;
-    display:grid;
-    place-items:center;
-    border-radius:50%;
-    background:var(--paper);
+    position:absolute!important;
+    top:auto!important;
+    right:calc(50% - 17px)!important;
+    bottom:15px!important;
+    width:14px!important;
+    height:14px!important;
+    display:grid!important;
+    place-items:center!important;
+    border:1px solid #ded8ce!important;
+    border-radius:50%!important;
+    color:#202a24!important;
+    background:#fff!important;
+    box-shadow:0 1px 3px rgba(0,0,0,.14)!important;
+    z-index:2;
   }
   .header-main>.header-actions .account-header-action .account-profile-label{
     display:block;
