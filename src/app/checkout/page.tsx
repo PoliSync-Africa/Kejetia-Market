@@ -81,7 +81,7 @@ function CheckoutContent() {
         <ShieldCheck size={40} />
         <span className="section-kicker">SECURE CHECKOUT</span>
         <h1>Choose how you want to pay.</h1>
-        <p>Review your order before payment. The buyer pays the merchandise subtotal plus delivery; Kejetia Market deducts its 3.7% commission from seller proceeds after successful payment.</p>
+        <p>Review your order before payment. The buyer pays the merchandise subtotal plus delivery; Kejetia Market Online Shopping Mall deducts its 3.7% commission from seller proceeds after successful payment.</p>
 
         {summaryLoading ? <div className="loading-card">Loading your order total…</div> : summary ? (
           <section className="dashboard-card checkout-fee-summary" aria-label="Order total breakdown">
@@ -125,7 +125,7 @@ function CheckoutContent() {
 
         {summary?.paid && <div className="form-message" role="status">This order is already paid.</div>}
         {message && <div className="form-message" role="alert">{message}</div>}
-        <small className="checkout-note">Never share your card PIN, OTP or payment credentials with Kejetia Market support staff.</small>
+        <small className="checkout-note">Never share your card PIN, OTP or payment credentials with Kejetia Market Online Shopping Mall support staff.</small>
       </div>
     </div>
   );
