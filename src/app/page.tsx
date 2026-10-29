@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike,
-  Clock3, CreditCard, Headphones, Heart, Lamp, Laptop, Menu,
+  Clock3, CreditCard, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu,
   PackageCheck, Search, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, X, ShoppingCart
 } from "lucide-react";
@@ -81,6 +81,7 @@ export default function HomePage() {
   const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
   const [firstName, setFirstName] = useState("");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
   useEffect(() => { fetch("/api/auth/me", { cache: "no-store" }).then(async r => r.ok ? r.json() : null).then(data => { setProfilePhotoUrl(data?.user?.profilePhotoUrl || null); setFirstName(data?.user?.firstName || data?.user?.legalFirstName || ""); }).catch(() => {}); }, []);
   const [catalogue, setCatalogue] = useState<MarketplaceProduct[]>(previewProducts);
@@ -342,13 +343,12 @@ export default function HomePage() {
 
       <header className="header">
         <div className="container header-main">
+          <div className="workspace-menu-row">
+            <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
+          </div>
           <a className="brand brand-logo-link brand-lockup-motion" href="#" aria-label="Kejetia Market Online Shopping Mall home">
             <img className="brand-logo" src="/kejetia-market-full-logo.png" alt="Kejetia Market Online Shopping Mall" width="1920" height="640" />
           </a>
-          <div className="workspace-menu-row">
-            <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close dashboard and workspace menu" : "Open dashboard and workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}><Menu size={22} strokeWidth={2.2} /></button>
-            <span className="workspace-menu-label">Workspace</span>
-          </div>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>
             <Search size={19} />
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
@@ -362,10 +362,19 @@ export default function HomePage() {
             </select>
           </div>
           <div className="header-actions">
-            <Link className="header-action account-header-action" href="/account" aria-label="Profile and account management">
-              {profilePhotoUrl ? <img className="header-profile-photo" src={profilePhotoUrl} alt="" /> : <UserRound size={22} strokeWidth={2} />}
-              <span>{firstName || "Account"}</span>
-            </Link>
+            <div className="account-switcher-wrap">
+              <button type="button" className="header-action account-header-action" aria-label="Open account switcher" aria-expanded={accountSwitcherOpen} onClick={() => { setAccountSwitcherOpen(open => !open); setNotificationsOpen(false); setSavedOpen(false); }}>
+                {profilePhotoUrl ? <img className="header-profile-photo" src={profilePhotoUrl} alt="" /> : <UserRound size={24} strokeWidth={2} />}
+                <span>{firstName || "Account"}</span><ChevronDown size={15} className="account-switcher-chevron" />
+              </button>
+              {accountSwitcherOpen && <div className="account-switcher-menu" role="menu" aria-label="Account switcher">
+                <div className="account-switcher-current">{profilePhotoUrl ? <img src={profilePhotoUrl} alt="" /> : <UserRound size={24} />}<span><strong>{firstName || "Your account"}</strong><small>Kejetia Market account</small></span></div>
+                <Link href="/account" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><UserRound size={17}/> Profile & account settings</Link>
+                <Link href="/account?mode=switch" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><ChevronDown size={17}/> Switch or add account</Link>
+                <Link href="/seller" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Store size={17}/> Seller workspace</Link>
+                <button type="button" role="menuitem" onClick={async () => { try { await fetch("/api/auth/signout", { method: "POST" }); } finally { window.location.assign("/account"); } }}><ArrowRight size={17}/> Sign out</button>
+              </div>}
+            </div>
             <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(v => !v)}><Bell /><span>Notifications</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label="Notifications"><div className="notification-panel-heading"><strong>Notifications</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div><div className="notification-section-title">Messages</div><div className="notification-item"><span className="notification-dot"/><div><strong>Messages from Kejetia</strong><p>Seller and customer-service messages will appear here when available.</p><Link href="/help" onClick={() => setNotificationsOpen(false)}>Open help centre</Link></div></div><div className="notification-section-title">Order updates</div><div className="notification-item"><span className="notification-dot"/><div><strong>Payments and deliveries</strong><p>Order confirmations, payment status, dispatch details and delivery updates will appear here.</p><Link href="/orders" onClick={() => setNotificationsOpen(false)}>Track my orders</Link></div></div><div className="notification-section-title">System notifications</div><div className="notification-item"><span className="notification-dot system-dot"/><div><strong>Account and platform alerts</strong><p>Important account security notices, service announcements and platform updates will appear here.</p><Link href="/account" onClick={() => setNotificationsOpen(false)}>View account</Link></div></div><div className="notification-panel-footer">You will see updates here when notifications are available.</div></div>}</div>
             <div className="saved-wrap"><button type="button" className="header-action wishlist-head" aria-label="Saved items" aria-expanded={savedOpen} onClick={() => setSavedOpen(v => !v)}><Heart /><span>{t("saved")}</span>{wishlist.length > 0 && <i>{wishlist.length}</i>}</button>{savedOpen && <div className="saved-panel" role="dialog" aria-label="Saved items"><div className="saved-panel-heading"><strong>Saved items ({wishlist.length})</strong><button type="button" aria-label="Close saved items" onClick={() => setSavedOpen(false)}><X size={17}/></button></div>{wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>No saved items yet</strong><p>Tap the heart on a product to keep it here.</p><button type="button" onClick={() => {setSavedOpen(false);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}>Explore products</button></div> : <div className="saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setSavedOpen(false);}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(product.price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={16}/></button></div>;})}</div>}<div className="saved-panel-footer"><Link href="/account" onClick={()=>setSavedOpen(false)}>Manage your account</Link></div></div>}</div>
             <Link className="header-action bag-action" href="/cart" aria-label="Shopping cart"><span className="bag-icon"><ShoppingCart />{cartCount > 0 && <i>{cartCount}</i>}</span><span>{t("bag")}</span></Link>
