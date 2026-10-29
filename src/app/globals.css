@@ -1844,3 +1844,21 @@ button[data-action="add-to-cart"]:hover{
  .global-workspace-toggle{width:42px;height:42px;padding:0}
  .global-workspace-panel{width:min(300px,calc(100vw - 24px));max-height:65vh}
 }
+
+
+/* Visibility fix: keep the workspace hamburger and account profile available on every viewport */
+.workspace-menu-label{display:none!important}
+.header-main>.workspace-menu-row{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:60!important;align-items:center!important;flex:0 0 auto!important;width:auto!important;min-width:44px!important}
+.header-main>.workspace-menu-row .workspace-menu-toggle{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:center!important;flex:0 0 44px!important;width:44px!important;height:42px!important;padding:0!important;background:#fff!important;color:#202a24!important;border:1px solid #dedbd1!important;border-radius:10px!important;cursor:pointer!important}
+.header-main>.workspace-menu-row .workspace-menu-toggle svg{display:block!important;visibility:visible!important;opacity:1!important;width:23px!important;height:23px!important;stroke:currentColor!important}
+.header-main>.header-actions .account-header-action{display:flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:center!important;gap:7px!important;text-decoration:none!important;color:inherit!important}
+.header-main>.header-actions .account-header-action>svg{display:block!important;flex:0 0 auto!important;width:23px!important;height:23px!important}
+.header-main>.header-actions .account-header-action>span{display:block!important}
+@media(max-width:760px){
+ .header-main>.workspace-menu-row{order:4!important;grid-column:1!important;width:100%!important;min-width:0!important;justify-content:flex-start!important;margin:0!important;padding:0!important}
+ .header-main>.workspace-menu-row .workspace-menu-toggle{flex-basis:43px!important;width:43px!important;height:40px!important}
+ .header-main>.header-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .header-main>.header-actions>.account-header-action{min-width:0!important;width:100%!important;flex-direction:column!important;padding:5px 2px!important;gap:5px!important;font-size:11px!important}
+ .header-main>.header-actions .account-header-action>span{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:11px!important}
+ .header-main>.header-actions .account-header-action .header-profile-photo{width:27px!important;height:27px!important;flex:0 0 27px!important}
+}
