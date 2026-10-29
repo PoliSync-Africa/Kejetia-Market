@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     default: "Kejetia Market Online Shopping Mall | Discover more. Shop with confidence.",
     template: "%s | Kejetia Market Online Shopping Mall"
   },
-  description: "Discover products from independent sellers, local stores and trusted brands on Kejetia Market.",
+  description: "Discover products from independent sellers, local stores and trusted brands on Kejetia Market Online Shopping Mall.",
   applicationName: "Kejetia Market Online Shopping Mall",
   icons: {
     icon: [
