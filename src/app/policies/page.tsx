@@ -23,7 +23,7 @@ const policyGroups = [
   {
     title: "Company advertising policies",
     items: [
-      { title: "Company Advertiser Agreement", description: "Terms for businesses using the advertising service.", href: "/advertiser-legal#advertiser-agreement" },
+      { title: "Company Advertiser Agreement", description: "Terms for businesses using the advertising service.", href: "/advertiser-legal#agreement" },
       { title: "Advertising and Promotions Policy", description: "Creative rules, campaign review and publication standards.", href: "/advertiser-legal#advertising" },
       { title: "Advertising Billing, Refunds and Cancellations", description: "Advertising charges, billing disputes and cancellation rules.", href: "/advertiser-legal#refunds" },
       { title: "Advertiser Account and Campaign Security", description: "Security requirements for advertiser accounts and campaigns.", href: "/advertiser-legal#security" },
