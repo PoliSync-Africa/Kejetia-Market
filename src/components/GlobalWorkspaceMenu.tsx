@@ -5,14 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Menu, X, UserRound, ShoppingBag, ShieldCheck, PackageCheck,
-  Store, Sparkles, Headphones
+  Store, Sparkles, Headphones, Building2
 } from "lucide-react";
 
 export default function GlobalWorkspaceMenu() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  // The storefront already includes this control inside its responsive header.
+  // The storefront has its own hamburger in the header; use this one on internal routes.
   if (pathname === "/") return null;
 
   const close = () => setOpen(false);
@@ -26,8 +26,7 @@ export default function GlobalWorkspaceMenu() {
         aria-controls="global-workspace-panel"
         onClick={() => setOpen(value => !value)}
       >
-        {open ? <X size={21} /> : <Menu size={22} strokeWidth={2.2} />}
-        <span>Workspace</span>
+        <Menu size={24} strokeWidth={2.2} />
       </button>
       {open && (
         <nav id="global-workspace-panel" className="global-workspace-panel" aria-label="Kejetia workspace">
@@ -35,7 +34,9 @@ export default function GlobalWorkspaceMenu() {
             <span>KEJETIA WORKSPACE</span>
             <button type="button" aria-label="Close workspace menu" onClick={close}><X size={17} /></button>
           </div>
-          <Link href="/account" onClick={close}><UserRound size={17} /> Profile &amp; account management</Link>
+          <Link href="/account" onClick={close}><UserRound size={17} /> Personal account &amp; profile</Link>
+          <Link href="/advertise" onClick={close}><Building2 size={17} /> Company account</Link>
+          <Link href="/seller" onClick={close}><Store size={17} /> Seller account</Link>
           <Link href="/workspace" onClick={close}><ShoppingBag size={17} /> Workspace overview</Link>
           <Link href="/settings" onClick={close}><ShieldCheck size={17} /> Settings &amp; security</Link>
           <Link href="/orders" onClick={close}><PackageCheck size={17} /> Track my orders</Link>
