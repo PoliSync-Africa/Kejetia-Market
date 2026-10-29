@@ -23,9 +23,9 @@ export async function POST(request: Request) {
   const campaigns = db.collection("advertising_campaigns");
   const campaign = await campaigns.findOne({ _id: new ObjectId(campaignId), advertiserUserId: user._id });
   if (!campaign) return NextResponse.json({ error: "Campaign not found for this business account." }, { status: 404 });
-  if (campaign.status !== "approved") return NextResponse.json({ error: "The campaign must be approved before payment." }, { status: 409 });
-  const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: "approved" });
-  if (!application) return NextResponse.json({ error: "Your business account must be approved before campaign payment can be accepted." }, { status: 409 });
+  if (!["pending_review", "approved"].includes(campaign.status)) return NextResponse.json({ error: "Only a campaign awaiting review or approved for launch can be paid." }, { status: 409 });
+  const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: { $in: ["pending", "approved"] } });
+  if (!application) return NextResponse.json({ error: "A valid company application is required before campaign payment can be accepted." }, { status: 409 });
   if (campaign.billingStatus === "paid") return NextResponse.json({ error: "This campaign has already been paid." }, { status: 409 });
   if (campaign.payment?.reference) {
     if (campaign.payment.provider === provider && typeof campaign.payment.checkoutUrl === "string" && campaign.payment.checkoutUrl) {
