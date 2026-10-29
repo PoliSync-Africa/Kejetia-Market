@@ -46,7 +46,7 @@ function CheckoutContent() {
   }, [orderId]);
 
   const money = (value: number) =>
-    new Intl.NumberFormat("en-GH", { style: "currency", currency: summary?.currency || "GHS" }).format(value || 0);
+    new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS" }).format(value || 0);
 
   async function start(provider: "paystack" | "flutterwave") {
     setBusy(provider);
