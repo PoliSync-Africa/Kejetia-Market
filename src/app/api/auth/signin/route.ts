@@ -73,7 +73,8 @@ export async function POST(request: Request) {
       phone: user.phone || null,
       role: user.role,
       staffPermissions: Array.isArray(user.staffPermissions) ? user.staffPermissions.filter((permission: unknown) => permission === "advertising:review") : [],
-      sellerStatus: user.sellerStatus || "not_seller"
+      sellerStatus: user.sellerStatus || "not_seller",
+      advertiserAccount: Boolean(user.advertiserAccount)
     }
   }, { headers: { "Cache-Control": "no-store" } });
 }
