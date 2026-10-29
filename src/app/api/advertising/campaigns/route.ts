@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     id: result.insertedId.toString(),
     status: "pending_review",
     billingStatus: "not_configured",
-    message: "Campaign submitted for review. It will not run until approved and billing is configured."
+    message: "Campaign submitted. You may pay while review is pending; once payment is verified and automated eligibility checks pass, it launches immediately or is scheduled for the selected start time."
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
 
