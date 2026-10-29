@@ -1961,7 +1961,22 @@ button[data-action="add-to-cart"]:hover{
 
 
 /* Compact avatar-only account control with a full account menu. */
-.account-header-action.account-avatar-only{
+.account-header-action.account-dropdown-indicator{
+  position:absolute;
+  right:-3px;
+  bottom:-2px;
+  width:19px;
+  height:19px;
+  display:grid;
+  place-items:center;
+  color:#222;
+  background:#fff;
+  border:1px solid #ded8ce;
+  border-radius:50%;
+  box-shadow:0 1px 3px rgba(0,0,0,.12);
+  pointer-events:none;
+}
+.account-avatar-only{
   width:44px!important;
   height:44px!important;
   min-width:44px!important;
@@ -1972,7 +1987,8 @@ button[data-action="add-to-cart"]:hover{
   display:grid!important;
   place-items:center!important;
   gap:0!important;
-  overflow:hidden;
+  overflow:visible!important;
+  position:relative!important;
 }
 .account-header-action.account-avatar-only:hover,
 .account-header-action.account-avatar-only[aria-expanded="true"]{
