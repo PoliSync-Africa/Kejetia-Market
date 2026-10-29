@@ -1,0 +1,135 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Building2, CheckCircle2, Eye, EyeOff, LockKeyhole, Megaphone, ShieldCheck } from "lucide-react";
+
+const categories = [
+  "Retail / Consumer brand", "Wholesale", "Manufacturing", "Food & beverage",
+  "Fashion & beauty", "Electronics & technology", "Home & lifestyle",
+  "Financial services", "Education", "Healthcare", "Travel & hospitality",
+  "Professional services", "Other"
+];
+
+export default function AdvertiserSignupPage() {
+  const router = useRouter();
+  const [form, setForm] = useState({
+    firstName: "", surname: "", businessName: "", email: "", phone: "",
+    country: "Ghana", category: "Retail / Consumer brand", website: "",
+    registrationNumber: "", password: "", confirmPassword: "", legalConsent: false
+  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
+    setForm(current => ({ ...current, [key]: value }));
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    if (form.password !== form.confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/advertiser/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName: form.firstName, surname: form.surname, businessName: form.businessName,
+          email: form.email, phone: form.phone, country: form.country, category: form.category,
+          website: form.website, registrationNumber: form.registrationNumber,
+          password: form.password, legalConsent: form.legalConsent, legalVersion: "2026-10-27"
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(data.error || "We could not create your company account. Please review your details and try again.");
+        return;
+      }
+      setMessage(data.message || "Company account created. Opening your advertising dashboard…");
+      router.replace(data.redirectTo || "/advertise");
+      router.refresh();
+    } catch {
+      setError("Connection failed. Check your internet connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="app-page">
+      <div className="app-shell" style={{ maxWidth: 1120 }}>
+        <Link className="back-link" href="/"><ArrowLeft size={16} /> Back to Kejetia Market</Link>
+        <div className="account-layout" style={{ alignItems: "start", gap: 28 }}>
+          <section className="account-intro" style={{ position: "sticky", top: 24 }}>
+            <span className="section-kicker">KEJETIA MARKET · BUSINESS ADVERTISING</span>
+            <h1>Grow your business with the right audience.</h1>
+            <p>Create a company account to plan advertising campaigns, submit creatives for review and manage campaign status from one professional dashboard.</p>
+            <div className="account-benefits">
+              <span><Building2 size={18} /> One account for your company</span>
+              <span><Megaphone size={18} /> Create and manage multiple campaigns</span>
+              <span><ShieldCheck size={18} /> Review and publication controls</span>
+              <span><LockKeyhole size={18} /> Secure sign-in and password protection</span>
+            </div>
+            <div className="dashboard-card" style={{ marginTop: 24, padding: 20 }}>
+              <h3 style={{ marginTop: 0 }}>What happens next?</h3>
+              <p className="muted-copy">1. Create your account and company profile.</p>
+              <p className="muted-copy">2. Submit campaign details and creative.</p>
+              <p className="muted-copy">3. Our team reviews your company and campaign.</p>
+              <p className="muted-copy">4. Approved campaigns can go live after required billing is configured.</p>
+            </div>
+          </section>
+
+          <section className="account-card" style={{ minWidth: 0 }}>
+            <div className="signed-in-badge"><CheckCircle2 size={15} /> BUSINESS ACCOUNT</div>
+            <h2 style={{ marginTop: 12 }}>Create your company account</h2>
+            <p className="muted-copy">Fields marked * are required. Your business email will be your login username.</p>
+            {error && <div className="form-message form-error" role="alert">{error}</div>}
+            {message && <div className="form-message" role="status">{message}</div>}
+            <form className="form-stack" onSubmit={submit}>
+              <h3 className="form-section-title">Contact person</h3>
+              <div className="form-grid">
+                <label className="field-label">First name *<input value={form.firstName} onChange={e => update("firstName", e.target.value)} autoComplete="given-name" maxLength={60} required disabled={busy} /></label>
+                <label className="field-label">Surname *<input value={form.surname} onChange={e => update("surname", e.target.value)} autoComplete="family-name" maxLength={60} required disabled={busy} /></label>
+              </div>
+
+              <h3 className="form-section-title">Company details</h3>
+              <label className="field-label">Registered or trading business name *<input value={form.businessName} onChange={e => update("businessName", e.target.value)} autoComplete="organization" maxLength={160} required disabled={busy} /></label>
+              <div className="form-grid">
+                <label className="field-label">Business email / login username *<input type="email" value={form.email} onChange={e => update("email", e.target.value)} autoComplete="email" maxLength={254} required disabled={busy} /></label>
+                <label className="field-label">Contact phone *<input type="tel" value={form.phone} onChange={e => update("phone", e.target.value)} autoComplete="tel" placeholder="+233 24 000 0000" maxLength={30} required disabled={busy} /></label>
+              </div>
+              <div className="form-grid">
+                <label className="field-label">Country *<select value={form.country} onChange={e => update("country", e.target.value)} required disabled={busy}><option>Ghana</option><option>Nigeria</option><option>Kenya</option><option>South Africa</option><option>Uganda</option><option>Tanzania</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>India</option><option>Other</option></select></label>
+                <label className="field-label">Business category *<select value={form.category} onChange={e => update("category", e.target.value)} required disabled={busy}>{categories.map(category => <option key={category}>{category}</option>)}</select></label>
+              </div>
+              <div className="form-grid">
+                <label className="field-label">Business website <span className="muted-copy">(optional)</span><input type="url" value={form.website} onChange={e => update("website", e.target.value)} placeholder="https://example.com" autoComplete="url" maxLength={500} disabled={busy} /></label>
+                <label className="field-label">Business registration number <span className="muted-copy">(optional)</span><input value={form.registrationNumber} onChange={e => update("registrationNumber", e.target.value)} maxLength={120} disabled={busy} /></label>
+              </div>
+
+              <h3 className="form-section-title">Secure your account</h3>
+              <label className="field-label">Password *<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} type={showPassword ? "text" : "password"} value={form.password} onChange={e => update("password", e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required disabled={busy} aria-describedby="advertiser-password-help" /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(value => !value)} disabled={busy}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div><small id="advertiser-password-help" className="muted-copy">Use 8–128 characters. Choose a unique password you do not use on other websites.</small></label>
+              <label className="field-label">Confirm password *<input type={showPassword ? "text" : "password"} value={form.confirmPassword} onChange={e => update("confirmPassword", e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required disabled={busy} /></label>
+
+              <label style={{ display: "flex", gap: 10, alignItems: "flex-start", lineHeight: 1.5 }}>
+                <input type="checkbox" checked={form.legalConsent} onChange={e => update("legalConsent", e.target.checked)} required disabled={busy} style={{ marginTop: 5, flexShrink: 0 }} />
+                <span>I confirm that I am authorised to register this business and agree to the <Link href="/legal/terms" target="_blank">Terms of Service</Link>, <Link href="/legal/privacy" target="_blank">Privacy Policy</Link> and applicable <Link href="/legal/seller-guide" target="_blank">platform advertising rules</Link>. *</span>
+              </label>
+              <button className="button button-primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "Creating secure account…" : "Create company account"}</button>
+              <p className="muted-copy" style={{ textAlign: "center" }}>Already registered? <Link href="/account">Sign in to your account</Link>.</p>
+              <p className="muted-copy">Creating an account does not automatically approve a company or publish an advertisement. Campaigns remain under review until the required approvals and billing steps are complete.</p>
+            </form>
+          </section>
+        </div>
+      </div>
+    </main>
+  );
+}
