@@ -30,10 +30,15 @@ export default function AdvertiserSignupPage() {
       if (!response.ok) return null;
       const payload = await response.json();
       return payload.user || null;
-    }).then(user => {
+    }).then(async user => {
       if (!user) return;
       setSignedInUser(user);
       setForm(current => ({ ...current, firstName: user.firstName || current.firstName, surname: user.surname || current.surname, email: user.email || current.email, phone: user.phone || current.phone }));
+      const applicationsResponse = await fetch("/api/advertising/applications", { cache: "no-store" }).catch(() => null);
+      if (applicationsResponse?.ok) {
+        const payload = await applicationsResponse.json().catch(() => ({}));
+        if (Array.isArray(payload.items) && payload.items.some((item: {status?:string}) => item.status === "pending" || item.status === "approved")) router.replace("/advertise");
+      }
     }).catch(() => {});
   }, []);
 
