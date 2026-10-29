@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     if (typeof campaign.creativeText !== "string" || !campaign.creativeText.trim() || campaign.creativeText.length > 180 || (typeof campaign.creativeUrl === "string" && campaign.creativeUrl)) {
       return NextResponse.json({ error: "The top-carousel text must be present and no longer than 180 characters before payment." }, { status: 409 });
     }
-  } else if (typeof campaign.creativeUrl !== "string" || !/^data:image\\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) || campaign.creativeUrl.length > 5_600_000) {
+  } else if (typeof campaign.creativeUrl !== "string" || !/^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) || campaign.creativeUrl.length > 5_600_000) {
     return NextResponse.json({ error: "Upload a valid JPG, PNG, WebP, GIF or AVIF campaign image of 4 MB or less before payment." }, { status: 409 });
   }
   if (campaign.payment?.reference) {
