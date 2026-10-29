@@ -92,6 +92,8 @@ export default function HomePage() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeBusinessType, setActiveBusinessType] = useState("");
   const [activeBrand, setActiveBrand] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [sort, setSort] = useState("featured");
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -135,13 +137,15 @@ export default function HomePage() {
       const matchesCategory = activeCategory === "All" || p.category.toLowerCase() === activeCategory.toLowerCase();
       const matchesBusinessType = !activeBusinessType || (p.businessType || "").toLowerCase() === activeBusinessType;
       const matchesBrand = !activeBrand || ((p as MarketplaceProduct & { brand?: string }).brand || "").toLowerCase() === activeBrand.toLowerCase();
-      return matchesSearch && matchesCategory && matchesBusinessType && matchesBrand;
+      const matchesMinPrice = minPrice === "" || p.price >= Number(minPrice);
+      const matchesMaxPrice = maxPrice === "" || p.price <= Number(maxPrice);
+      return matchesSearch && matchesCategory && matchesBusinessType && matchesBrand && matchesMinPrice && matchesMaxPrice;
     });
     if (sort === "price-low") result.sort((a, b) => a.price - b.price);
     if (sort === "price-high") result.sort((a, b) => b.price - a.price);
     if (sort === "rating") result.sort((a, b) => b.rating - a.rating);
     return result;
-  }, [catalogue, search, activeCategory, activeBusinessType, activeBrand, sort]);
+  }, [catalogue, search, activeCategory, activeBusinessType, activeBrand, minPrice, maxPrice, sort]);
 
   useEffect(() => {
     let active = true;
@@ -362,10 +366,11 @@ export default function HomePage() {
             <button type="submit">{t("search")}</button>
             <button type="button" className={`platform-filter-toggle ${filtersOpen ? "is-active" : ""}`} aria-expanded={filtersOpen} aria-controls="platform-filter-panel" onClick={() => setFiltersOpen(open => !open)}><SlidersHorizontal size={17}/><span>Filter</span></button>
             {filtersOpen && <div className="platform-filter-panel" id="platform-filter-panel" role="region" aria-label="Platform filters">
-              <div className="platform-filter-heading"><strong>Explore the marketplace</strong><button type="button" onClick={() => {setSearch("");setActiveCategory("All");setActiveBusinessType("");setActiveBrand("");setSort("featured");}} className="platform-filter-reset">Clear all</button></div>
+              <div className="platform-filter-heading"><strong>Explore the marketplace</strong><button type="button" onClick={() => {setSearch("");setActiveCategory("All");setActiveBusinessType("");setActiveBrand("");setMinPrice("");setMaxPrice("");setSort("featured");}} className="platform-filter-reset">Clear all</button></div>
               <label>Find by <select value={activeCategory} onChange={event => {setActiveCategory(event.target.value);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}><option value="All">All products and categories</option>{categories.map(category => <option key={category.name} value={category.name}>{categoryName(category.name)}</option>)}</select></label>
               <label>Brand <select value={activeBrand} onChange={event => setActiveBrand(event.target.value)}><option value="">All brands</option>{Array.from(new Set(catalogue.map(product => (product as MarketplaceProduct & {brand?:string}).brand?.trim()).filter((brand): brand is string => Boolean(brand)))).sort((a,b)=>a.localeCompare(b)).map(brand => <option key={brand} value={brand}>{brand}</option>)}</select></label>
               <label>Business type <select value={activeBusinessType} onChange={event => setActiveBusinessType(event.target.value)}><option value="">All business types</option><option value="retail">Retail shops</option><option value="wholesale">Wholesalers</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
+              <fieldset className="platform-price-filter"><legend>Price range (GH₵)</legend><label>From (GH₵)<input type="number" inputMode="decimal" min="0" step="0.01" placeholder="0.00" value={minPrice} onChange={event => setMinPrice(event.target.value)} /></label><label>To (GH₵)<input type="number" inputMode="decimal" min="0" step="0.01" placeholder="No maximum" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} /></label>{minPrice !== "" && maxPrice !== "" && Number(minPrice) > Number(maxPrice) && <small role="alert">Minimum price cannot exceed maximum price.</small>}</fieldset>
               <label>Sort results <select value={sort} onChange={event => setSort(event.target.value)}><option value="featured">Featured</option><option value="rating">Top rated</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
               <button type="button" className="button button-primary platform-filter-apply" onClick={() => {setFiltersOpen(false);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>Show {filtered.length} results</button>
             </div>}
@@ -585,7 +590,7 @@ export default function HomePage() {
 
       <section id="products" className="section container product-section">
         <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{t("productHeading")}</h2><p>{t("productDescription")}</p>{catalogueStatus === "preview" && <small className="catalogue-note">Preview catalogue · connect MongoDB for live seller listings</small>}{catalogueStatus === "error" && <small className="catalogue-note">Catalogue service unavailable · showing available preview products</small>}</div><div className="product-controls"><span>{filtered.length} {t("items")}</span><label htmlFor="filter-business-type">Seller type <select id="filter-business-type" value={activeBusinessType} onChange={(event) => setActiveBusinessType(event.target.value)}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label><label htmlFor="sort-products">{t("sortBy")} <select id="sort-products" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">{t("featured")}</option><option value="rating">{t("topRated")}</option><option value="price-low">{t("priceLow")}</option><option value="price-high">{t("priceHigh")}</option></select></label></div></div>
-        <div className="active-filters">{activeCategory !== "All" && <button onClick={() => setActiveCategory("All")}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => setActiveBusinessType("")}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{activeBrand && <button onClick={() => setActiveBrand("")}>Brand: {activeBrand} <X size={13} /></button>}{search && <button onClick={() => setSearch("")}>Search: {search} <X size={13} /></button>}</div>
+        <div className="active-filters">{activeCategory !== "All" && <button onClick={() => setActiveCategory("All")}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => setActiveBusinessType("")}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{activeBrand && <button onClick={() => setActiveBrand("")}>Brand: {activeBrand} <X size={13} /></button>}{minPrice !== "" && <button onClick={() => setMinPrice("")}>From GH₵{minPrice} <X size={13} /></button>}{maxPrice !== "" && <button onClick={() => setMaxPrice("")}>To GH₵{maxPrice} <X size={13} /></button>}{search && <button onClick={() => setSearch("")}>Search: {search} <X size={13} /></button>}</div>
         {filtered.length ? <div className="product-grid">
           {filtered.map((product) => {
           const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
