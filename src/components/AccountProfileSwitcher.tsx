@@ -53,22 +53,19 @@ export default function AccountProfileSwitcher() {
         <ChevronDown size={16} />
       </button>
       {open && <div className="account-profile-menu" role="menu" aria-label="Switch account profile">
-        <p className="account-profile-menu-title">Switch profile</p>
+        <p className="account-profile-menu-title">Switch to</p>
         <Link role="menuitem" href="/" onClick={() => setOpen(false)} className={!onCompanyArea && !onSellerArea ? "is-active" : ""}>
-          <CircleUserRound size={18} /><span><strong>Personal profile</strong><small>Shop, saved items and your orders</small></span>
+          <CircleUserRound size={19} /><strong>Personal Account</strong>
+          {!onCompanyArea && !onSellerArea && <span className="profile-selected">Current</span>}
         </Link>
-        {(user.role === "seller" || user.sellerStatus === "pending" || user.sellerStatus === "approved") && <Link role="menuitem" href="/seller" onClick={() => setOpen(false)} className={onSellerArea ? "is-active" : ""}>
-          <Store size={18} /><span><strong>Seller profile</strong><small>{user.sellerStatus === "approved" ? "Manage your store and products" : "Seller application and status"}</small></span>
-        </Link>}
-        {companies.map((company, index) => <Link key={company._id || company.businessName || index} role="menuitem" href="/advertise" onClick={() => setOpen(false)} className={onCompanyArea ? "is-active" : ""}>
-          <Building2 size={18} /><span><strong>{company.businessName || "Company profile"}</strong><small>Campaigns, billing and performance · {company.status || "pending"}</small></span>
-        </Link>)}
-        {companies.length === 0 && <Link role="menuitem" href="/advertiser/signup" onClick={() => setOpen(false)}>
-          <Building2 size={18} /><span><strong>Add company profile</strong><small>Create a business advertising profile</small></span>
-        </Link>}
-        {user.role !== "seller" && user.sellerStatus !== "approved" && <Link role="menuitem" href="/seller" onClick={() => setOpen(false)}>
-          <Store size={18} /><span><strong>Become a seller</strong><small>Apply to open your marketplace store</small></span>
-        </Link>}
+        <Link role="menuitem" href={companies.length > 0 ? "/advertise" : "/advertiser/signup"} onClick={() => setOpen(false)} className={onCompanyArea ? "is-active" : ""}>
+          <Building2 size={19} /><strong>Company Account</strong>
+          {onCompanyArea && <span className="profile-selected">Current</span>}
+        </Link>
+        <Link role="menuitem" href="/seller" onClick={() => setOpen(false)} className={onSellerArea ? "is-active" : ""}>
+          <Store size={19} /><strong>Seller Account</strong>
+          {onSellerArea && <span className="profile-selected">Current</span>}
+        </Link>
       </div>}
       <style jsx>{`
         .account-profile-switcher{position:relative;z-index:70;display:inline-flex;vertical-align:middle;font-family:inherit}.profile-avatar{width:32px;height:32px;object-fit:cover;border-radius:50%;border:1px solid #e6e1d8}
@@ -77,13 +74,13 @@ export default function AccountProfileSwitcher() {
         .account-profile-trigger span,.account-profile-menu a span{display:flex;flex-direction:column;text-align:left;gap:2px}
         .account-profile-trigger small,.account-profile-menu small{font-size:11px;color:#737373;font-weight:400}
         .account-profile-trigger strong{font-size:13px;font-weight:700;white-space:nowrap}
-        .account-profile-menu{position:absolute;right:0;top:calc(100% + 8px);width:min(340px,calc(100vw - 24px));background:#fff;border:1px solid #e6e1d8;border-radius:18px;box-shadow:0 16px 40px #14201420;padding:8px;color:#202820}
-        .account-profile-menu-title{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:#737373;padding:9px 11px;margin:0}
-        .account-profile-menu a{display:flex;gap:11px;align-items:center;padding:12px 11px;border-radius:12px;color:inherit;text-decoration:none;transition:background .15s}
+        .account-profile-menu{position:absolute;left:0;right:auto;top:calc(100% + 8px);width:min(270px,calc(100vw - 24px));box-sizing:border-box;background:#fff;border:1px solid #e6e1d8;border-radius:16px;box-shadow:0 14px 34px #14201420;padding:8px;color:#202820;overflow:hidden}
+        .account-profile-menu-title{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:#737373;padding:9px 10px;margin:0}
+        .account-profile-menu a{display:flex;gap:10px;align-items:center;min-width:0;padding:12px 10px;border-radius:10px;color:inherit;text-decoration:none;transition:background .15s}
         .account-profile-menu a:hover,.account-profile-menu a.is-active{background:#fff3e8}
-        .account-profile-menu a strong{font-size:13px;font-weight:650}
-        .account-profile-menu a small{font-size:11px;line-height:1.45}
-        @media(max-width:600px){.account-profile-trigger{padding:5px 6px;gap:6px}.account-profile-trigger small{display:none}.account-profile-trigger strong{font-size:11px}.account-profile-menu{max-height:70vh;overflow:auto}}
+        .account-profile-menu a strong{font-size:13px;font-weight:650;flex:1;min-width:0}.profile-selected{font-size:10px;font-weight:600;color:#b9500b;background:#ffead8;border-radius:999px;padding:4px 7px;white-space:nowrap}
+        
+        @media(max-width:600px){.account-profile-trigger{padding:5px 6px;gap:6px}.account-profile-trigger small{display:none}.account-profile-trigger strong{font-size:11px}.account-profile-menu{max-height:70vh;overflow:auto;left:0;right:auto;width:min(260px,calc(100vw - 24px))}}
       `}</style>
     </div>
   );
