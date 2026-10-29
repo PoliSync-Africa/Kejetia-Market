@@ -39,7 +39,7 @@ export async function generateMetadata(
   const description = profile
     ? `View ${profile.displayName}'s ${profile.accountType === "seller" ? "seller" : "buyer"} profile on ${brand}.${profile.accountType === "seller" && profile.businessType ? ` Business type: ${profile.businessType}.` : ""}`
     : `Discover members and businesses on ${brand}.`;
-  const imageUrl = profile?.profilePhotoUrl || `${siteUrl}/og-image.png`;
+  const imageUrl = profile?.profilePhotoUrl || `${siteUrl}/images/kejetia-logo.png`;
   const image = { url: imageUrl, alt: profile ? `${profile.displayName} profile photo` : `${brand} official preview` };
 
   return {
@@ -52,7 +52,7 @@ export async function generateMetadata(
       siteName: brand,
       title,
       description,
-      images: [{ ...image, width: 1200, height: 630 }]
+      images: [{ ...image }]
     },
     twitter: {
       card: "summary_large_image",
