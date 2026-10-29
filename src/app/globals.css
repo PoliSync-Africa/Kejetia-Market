@@ -1803,3 +1803,27 @@ button[data-action="add-to-cart"]:hover{
   .header-main>.header-actions{order:6!important;margin-left:0!important}
   .workspace-menu-label{display:none}
 }
+
+/* Legal policies directory */
+
+        .policies-page{max-width:1000px;margin:0 auto;padding:22px 22px 70px;color:#202d24}
+        .policies-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0 22px;border-bottom:1px solid #e8e5dc;font-size:12px;color:#72776f}
+        .policies-topline a{color:#b9500b;text-decoration:none;font-weight:650}
+        .policies-hero{padding:38px 0 24px;max-width:720px}
+        .policies-eyebrow{font-size:10px;letter-spacing:.14em;font-weight:750;color:#c75b12;margin:0 0 10px}
+        .policies-hero h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.045em;line-height:1.05;margin:0 0 12px}
+        .policies-hero>p:last-child{font-size:14px;line-height:1.7;color:#70766d;margin:0}
+        .policies-groups{display:grid;gap:25px}
+        .policies-group h2{font-size:16px;margin:0 0 10px}
+        .policies-list{border:1px solid #e8e4da;border-radius:14px;background:#fff;overflow:hidden}
+        .policy-item{display:flex;align-items:center;gap:15px;justify-content:space-between;padding:15px 17px;text-decoration:none;color:inherit;border-bottom:1px solid #eeece5;transition:background .15s}
+        .policy-item:last-child{border-bottom:0}
+        .policy-item:hover,.policy-item:focus-visible{background:#fff5eb;outline:none}
+        .policy-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+        .policy-copy strong{font-size:13px;font-weight:700}
+        .policy-copy small{font-size:11px;line-height:1.5;color:#747970}
+        .policy-arrow{font-size:17px;color:#bd570f;flex:0 0 auto}
+        .policies-help{margin-top:26px;font-size:12px;color:#73776f}
+        .policies-help a{color:#b9500b;font-weight:700}
+        @media(max-width:600px){.policies-page{padding:15px 15px 85px}.policies-topline{font-size:10px}.policies-hero{padding-top:29px}.policies-hero>p:last-child{font-size:12px}.policies-group h2{font-size:14px}.policy-item{padding:13px 12px}.policy-copy strong{font-size:12px}.policy-copy small{font-size:10px}}
+
