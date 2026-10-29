@@ -79,14 +79,14 @@ const ghanaCedis = (value: number) =>
 export default function HomePage() {
   const [search, setSearch] = useState("");
   const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
-  const [firstName, setFirstName] = useState("");
+  const [fullName, setFullName] = useState("");
   const [accountRole, setAccountRole] = useState("");
   const [sellerStatus, setSellerStatus] = useState("");
   const [hasCompanyAccount, setHasCompanyAccount] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
-  useEffect(() => { fetch("/api/auth/me", { cache: "no-store" }).then(async r => r.ok ? r.json() : null).then(data => { const user = data?.user; setProfilePhotoUrl(user?.profilePhotoUrl || null); setFirstName(user?.firstName || user?.legalFirstName || ""); setAccountRole(String(user?.role || "").toLowerCase()); setSellerStatus(String(user?.sellerStatus || "").toLowerCase()); setHasCompanyAccount(Boolean(user?.advertiserAccount)); }).catch(() => {}); }, []);
+  useEffect(() => { fetch("/api/auth/me", { cache: "no-store" }).then(async r => r.ok ? r.json() : null).then(data => { const user = data?.user; setProfilePhotoUrl(user?.profilePhotoUrl || null); setFullName([user?.firstName || user?.legalFirstName, user?.surname || user?.lastName || user?.legalSurname].filter((part): part is string => typeof part === "string" && part.trim().length > 0).map(part => part.trim()).join(" ")); setAccountRole(String(user?.role || "").toLowerCase()); setSellerStatus(String(user?.sellerStatus || "").toLowerCase()); setHasCompanyAccount(Boolean(user?.advertiserAccount)); }).catch(() => {}); }, []);
   const [catalogue, setCatalogue] = useState<MarketplaceProduct[]>(previewProducts);
   const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "preview" | "database" | "error">("loading");
   const [activeCategory, setActiveCategory] = useState("All");
@@ -368,10 +368,10 @@ export default function HomePage() {
             <div className="account-switcher-wrap">
               <button type="button" className="header-action account-header-action" aria-label="Open account switcher" aria-expanded={accountSwitcherOpen} onClick={() => { setAccountSwitcherOpen(open => !open); setNotificationsOpen(false); setSavedOpen(false); }}>
                 {profilePhotoUrl ? <img className="header-profile-photo" src={profilePhotoUrl} alt="" /> : <UserRound size={24} strokeWidth={2} />}
-                <span>{firstName || "Account"}</span><ChevronDown size={15} className="account-switcher-chevron" />
+                <span>{fullName || "Account"}</span><ChevronDown size={15} className="account-switcher-chevron" />
               </button>
               {accountSwitcherOpen && <div className="account-switcher-menu" role="menu" aria-label="Account switcher">
-                <div className="account-switcher-current">{profilePhotoUrl ? <img src={profilePhotoUrl} alt="" /> : <UserRound size={24} />}<span><strong>{firstName || "Your account"}</strong><small>Kejetia Market Online Shopping Mall</small></span></div>
+                <div className="account-switcher-current">{profilePhotoUrl ? <img src={profilePhotoUrl} alt="" /> : <UserRound size={24} />}<span><strong>{fullName || "Your account"}</strong><small>Kejetia Market Online Shopping Mall</small></span></div>
                 <div className="account-switcher-section-label">Switch To</div>
                 <Link href="/" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><ShoppingBag size={17}/><span className="account-switcher-option-copy"><strong>Buyer</strong><small>Shop and manage your orders</small></span></Link>
                 <Link href="/seller" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Store size={17}/><span className="account-switcher-option-copy"><strong>Seller</strong><small>{accountRole === "seller" || Boolean(sellerStatus) ? (sellerStatus === "approved" ? "Open seller workspace" : sellerStatus ? `Seller status: ${sellerStatus}` : "Open seller workspace") : "Create a seller account"}</small></span></Link>
