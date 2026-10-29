@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import { categories, products as previewProducts } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
-import AccountProfileSwitcher from "@/components/AccountProfileSwitcher";
 
 const iconMap: Record<string, typeof Smartphone> = {
   smartphone: Smartphone, shirt: Shirt, lamp: Lamp, laptop: Laptop, sparkles: Sparkles,
@@ -346,7 +345,6 @@ export default function HomePage() {
           <a className="brand brand-logo-link brand-lockup-motion" href="#" aria-label="Kejetia Market Online Shopping Mall home">
             <img className="brand-logo" src="/kejetia-market-full-logo.png" alt="Kejetia Market Online Shopping Mall" width="1920" height="640" />
           </a>
-          <div className="header-action account-header-action account-profile-top"><AccountProfileSwitcher /></div>
           <div className="workspace-menu-row">
             <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close dashboard and workspace menu" : "Open dashboard and workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X size={21} /> : <Menu size={22} strokeWidth={2.2} />}</button>
             <span className="workspace-menu-label">Workspace</span>
