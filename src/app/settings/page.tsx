@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bell, Eye, Globe2, LockKeyhole, ShieldCheck, SlidersHorizontal, UserRound, AlertTriangle, Trash2, PauseCircle } from "lucide-react";
+import { ArrowLeft, Bell, Eye, Globe2, LockKeyhole, ShieldCheck, SlidersHorizontal, UserRound, AlertTriangle, Trash2, PauseCircle, Copy, Share2, Link2 } from "lucide-react";
 
 type Preferences = {
   orderUpdates: boolean; promotions: boolean; sellerUpdates: boolean; wishlistAlerts: boolean;
@@ -14,6 +14,8 @@ const defaults: Preferences = { orderUpdates: true, promotions: false, sellerUpd
 export default function SettingsPage() {
   const [prefs, setPrefs] = useState<Preferences>(defaults);
   const [photo, setPhoto] = useState<string | null>(null);
+  const [profileId, setProfileId] = useState("");
+  const [profileLinkMessage, setProfileLinkMessage] = useState("");
   const [signedIn, setSignedIn] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -24,7 +26,7 @@ export default function SettingsPage() {
   useEffect(() => {
     fetch("/api/auth/me", { cache: "no-store" }).then(async r => {
       if (!r.ok) return null;
-      const data = await r.json(); setSignedIn(true); setPhoto(data.user?.profilePhotoUrl || null);
+      const data = await r.json(); setSignedIn(true); setPhoto(data.user?.profilePhotoUrl || null); setProfileId(String(data.user?._id || data.user?.id || ""));
       if (data.user?.settings) setPrefs(p => ({ ...p, ...Object.fromEntries(Object.entries(data.user.settings).filter(([k]) => k in defaults && k !== "currency")), currency: "GHS" }));
       return data;
     }).catch(() => {}).finally(() => setLoading(false));
@@ -41,6 +43,33 @@ export default function SettingsPage() {
     } finally { setSaving(false); }
   }
   function toggle(key: keyof Preferences, value: boolean) { void save({ [key]: value } as Partial<Preferences>); }
+  function getProfileLink() {
+    return profileId ? `${window.location.origin}/profile/${encodeURIComponent(profileId)}` : "";
+  }
+  async function copyProfileLink() {
+    const link = getProfileLink();
+    if (!link) { setProfileLinkMessage("Your profile link is not available yet. Refresh and try again."); return; }
+    try {
+      await navigator.clipboard.writeText(link);
+      setProfileLinkMessage("Profile link copied. You can paste it into a message or post.");
+    } catch {
+      setProfileLinkMessage(link);
+    }
+  }
+  async function shareProfileLink() {
+    const link = getProfileLink();
+    if (!link) { setProfileLinkMessage("Your profile link is not available yet. Refresh and try again."); return; }
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "My Kejetia Market Online Shopping Mall profile", text: "Connect with me on Kejetia Market Online Shopping Mall.", url: link });
+        setProfileLinkMessage("Profile sharing opened.");
+      } catch (error) {
+        if (error instanceof Error && error.name !== "AbortError") setProfileLinkMessage("Sharing is unavailable here. Copy your profile link instead.");
+      }
+    } else {
+      await copyProfileLink();
+    }
+  }
   async function accountAction(action: "deactivate" | "delete") {
     if (!lifecyclePassword) { setMessage("Enter your current password to confirm this action."); return; }
     if (action === "delete" && deleteConfirmation !== "DELETE MY ACCOUNT") { setMessage("Type DELETE MY ACCOUNT exactly to confirm deletion."); return; }
@@ -63,6 +92,7 @@ export default function SettingsPage() {
     {!loading && !signedIn && <div className="settings-card"><h2>Sign in to manage your settings</h2><p>Your preferences are saved securely to your account.</p><Link className="button button-primary" href="/account">Sign in or create account</Link></div>}
     <div className="settings-grid">
       <section className="settings-card"><h2><UserRound size={18}/> Profile & account</h2><p>Keep your account details and profile photo up to date.</p><div className="setting-row"><span className="settings-avatar">{photo ? <img src={photo} alt="Your profile photo"/> : <UserRound size={24}/>}</span><span style={{flex:1}}><strong>Profile photo</strong><small>{photo ? "Your updated photo is active on your account." : "Add a photo to personalize your account."}</small></span><Link href="/account" className="button button-soft">Edit</Link></div><div className="settings-footer"><Link className="button button-soft" href="/account">Account details</Link><Link className="button button-soft" href="/orders">Order history</Link></div></section>
+      <section className="settings-card"><h2><Link2 size={18}/> Share your profile</h2><p>Make it easy for people to find your Kejetia Market Online Shopping Mall profile. Share your link only with people you trust.</p><div className="profile-share-preview"><span className="profile-share-icon"><UserRound size={22}/></span><span className="profile-share-copy"><strong>Your profile link</strong><small>{profileId ? `${typeof window !== "undefined" ? window.location.origin : "kejetiaonlinemall.com"}/profile/${profileId}` : "Available when your account has loaded"}</small></span></div><div className="settings-footer"><button type="button" className="button button-soft" onClick={() => void copyProfileLink()} disabled={!signedIn || !profileId}><Copy size={16}/> Copy profile link</button><button type="button" className="button button-primary" onClick={() => void shareProfileLink()} disabled={!signedIn || !profileId}><Share2 size={16}/> Share profile</button></div>{profileLinkMessage && <p className="settings-status" role="status">{profileLinkMessage}</p>}<small>Your public profile page controls what visitors can see. Private account details and order information should never be included in the shared link.</small></section>
       <section className="settings-card"><h2><Bell size={18}/> Notifications</h2><p>Choose which updates you want to receive.</p>{row("Order and delivery updates","Important payment, dispatch, and delivery status changes.","orderUpdates")}{row("Seller and shop updates","Updates about your shop and seller activity.","sellerUpdates")}{row("Wishlist alerts","Availability and price changes for saved items.","wishlistAlerts")}{row("Promotions and offers","Marketing messages and promotional offers.","promotions")}</section>
       <section className="settings-card"><h2><Eye size={18}/> Privacy & discovery</h2><p>Control personalization and account discoverability.</p>{row("Discoverable profile","Allow your public seller/shop profile to be discovered.","profileVisibility")}{row("Personalized recommendations","Use marketplace activity to tailor product recommendations.","personalizedRecommendations")}<small>Private account details and order records are not made public by these settings.</small></section>
       <section className="settings-card"><h2><Globe2 size={18}/> Region & language</h2><p>Kejetia Market Online Shopping Mall uses Ghana cedis (GHS) for all platform prices and payments.</p><label className="setting-row"><span><strong>Language</strong><small>Marketplace display language</small></span><select value={prefs.language} disabled={saving || loading || !signedIn} onChange={e => void save({ language: e.target.value as Preferences["language"] })}><option value="en">English</option><option value="tw">Asante Twi</option><option value="fr">Français</option></select></label><div className="setting-row"><span><strong>Platform currency</strong><small>Fixed currency for all listings, orders, fees, and payments</small></span><strong>GHS — Ghana cedi (₵)</strong></div></section>
