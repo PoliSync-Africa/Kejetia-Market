@@ -24,6 +24,8 @@ export async function POST(request: Request) {
   const campaign = await campaigns.findOne({ _id: new ObjectId(campaignId), advertiserUserId: user._id });
   if (!campaign) return NextResponse.json({ error: "Campaign not found for this business account." }, { status: 404 });
   if (campaign.status !== "approved") return NextResponse.json({ error: "The campaign must be approved before payment." }, { status: 409 });
+  const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: "approved" });
+  if (!application) return NextResponse.json({ error: "Your business account must be approved before campaign payment can be accepted." }, { status: 409 });
   if (campaign.billingStatus === "paid") return NextResponse.json({ error: "This campaign has already been paid." }, { status: 409 });
   const amount = Number(campaign.budget);
   if (!Number.isFinite(amount) || amount <= 0) return NextResponse.json({ error: "The approved campaign price is not available yet. Contact advertising support for a quote." }, { status: 409 });
