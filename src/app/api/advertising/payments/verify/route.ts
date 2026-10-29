@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     if (typeof campaign.creativeText !== "string" || !campaign.creativeText.trim() || campaign.creativeText.length > 180 || (typeof campaign.creativeUrl === "string" && campaign.creativeUrl)) {
       return NextResponse.json({ error: "This campaign failed the top-carousel creative checks. It has not launched; contact advertising support with the payment reference." }, { status: 409 });
     }
-  } else if (typeof campaign.creativeUrl !== "string" || !/^data:image\\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) || campaign.creativeUrl.length > 5_600_000) {
+  } else if (typeof campaign.creativeUrl !== "string" || !/^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) || campaign.creativeUrl.length > 5_600_000) {
     return NextResponse.json({ error: "This campaign failed the image creative checks. It has not launched; contact advertising support with the payment reference." }, { status: 409 });
   }
 
