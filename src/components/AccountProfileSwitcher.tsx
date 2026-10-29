@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Building2, ChevronDown, CircleUserRound, Store } from "lucide-react";
 
-type User = { firstName?: string; role?: string; sellerStatus?: string };
+type User = { role?: string; sellerStatus?: string };
 type Company = { _id?: string; businessName?: string; status?: string };
 
 export default function AccountProfileSwitcher() {
@@ -71,18 +71,19 @@ export default function AccountProfileSwitcher() {
         </Link>}
       </div>}
       <style jsx>{`
-        .account-profile-switcher{position:fixed;z-index:70;right:14px;top:14px;font-family:inherit}
-        .account-profile-trigger{display:flex;align-items:center;gap:9px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;color:#171717;padding:9px 12px;box-shadow:0 4px 18px #0000000d;cursor:pointer}
+        .account-profile-switcher{position:relative;z-index:70;display:flex;justify-content:flex-end;width:100%;box-sizing:border-box;padding:10px clamp(12px,4vw,32px);background:#f8f7f3;font-family:inherit}
+        .account-profile-trigger{display:flex;align-items:center;gap:10px;border:1px solid #e6e1d8;border-radius:999px;background:#fff;color:#202820;padding:10px 15px;box-shadow:0 2px 8px #18251a0a;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+        .account-profile-trigger:hover,.account-profile-trigger:focus-visible{border-color:#ed7b20;box-shadow:0 0 0 3px #ed7b201a;outline:none}
         .account-profile-trigger span,.account-profile-menu a span{display:flex;flex-direction:column;text-align:left;gap:2px}
         .account-profile-trigger small,.account-profile-menu small{font-size:11px;color:#737373;font-weight:400}
-        .account-profile-trigger strong{font-size:12px;font-weight:700}
-        .account-profile-menu{position:absolute;right:0;top:calc(100% + 8px);width:min(330px,calc(100vw - 28px));background:#fff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 16px 40px #0000001a;padding:8px;color:#171717}
-        .account-profile-menu-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#737373;padding:7px 10px;margin:0}
-        .account-profile-menu a{display:flex;gap:10px;align-items:center;padding:11px 10px;border-radius:10px;color:inherit;text-decoration:none}
-        .account-profile-menu a:hover,.account-profile-menu a.is-active{background:#fff3eb}
+        .account-profile-trigger strong{font-size:13px;font-weight:700;white-space:nowrap}
+        .account-profile-menu{position:absolute;right:clamp(12px,4vw,32px);top:calc(100% - 2px);width:min(340px,calc(100vw - 24px));background:#fff;border:1px solid #e6e1d8;border-radius:18px;box-shadow:0 16px 40px #14201420;padding:8px;color:#202820}
+        .account-profile-menu-title{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:#737373;padding:9px 11px;margin:0}
+        .account-profile-menu a{display:flex;gap:11px;align-items:center;padding:12px 11px;border-radius:12px;color:inherit;text-decoration:none;transition:background .15s}
+        .account-profile-menu a:hover,.account-profile-menu a.is-active{background:#fff3e8}
         .account-profile-menu a strong{font-size:13px;font-weight:650}
-        .account-profile-menu a small{font-size:11px;line-height:1.4}
-        @media(max-width:600px){.account-profile-switcher{top:8px;right:8px}.account-profile-trigger{padding:8px 9px;gap:6px}.account-profile-trigger small{display:none}.account-profile-trigger strong{font-size:11px}.account-profile-menu{max-height:70vh;overflow:auto}}
+        .account-profile-menu a small{font-size:11px;line-height:1.45}
+        @media(max-width:600px){.account-profile-switcher{padding:8px 12px}.account-profile-trigger{padding:9px 13px;gap:8px}.account-profile-trigger strong{font-size:12px}.account-profile-menu{max-height:70vh;overflow:auto}}
       `}</style>
     </div>
   );
