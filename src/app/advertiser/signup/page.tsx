@@ -85,27 +85,8 @@ export default function AdvertiserSignupPage() {
     <main className="app-page">
       <div className="app-shell" style={{ maxWidth: 1120 }}>
         <Link className="back-link" href="/"><ArrowLeft size={16} /> Back to Kejetia Market Online Shopping Mall</Link>
-        <div className="account-layout" style={{ alignItems: "start", gap: 28 }}>
-          <section className="account-intro" style={{ position: "sticky", top: 24 }}>
-            <span className="section-kicker">KEJETIA MARKET ONLINE SHOPPING MALL · BUSINESS ADVERTISING</span>
-            <h1>Grow your business with the right audience.</h1>
-            <p>Create a business profile for your company, pay for campaigns before or during review and manage campaign status and performance from one professional dashboard.</p>
-            <div className="account-benefits">
-              <span><Building2 size={18} /> One account for your company</span>
-              <span><Megaphone size={18} /> Build and submit one campaign at a time</span>
-              <span><ShieldCheck size={18} /> Review and publication controls</span>
-              <span><LockKeyhole size={18} /> Secure sign-in and password protection</span>
-            </div>
-            <div className="dashboard-card" style={{ marginTop: 24, padding: 20 }}>
-              <h3 style={{ marginTop: 0 }}>What happens next?</h3>
-              <p className="muted-copy">1. Create your account and company profile.</p>
-              <p className="muted-copy">2. Submit campaign details and creative.</p>
-              <p className="muted-copy">3. Pay the displayed campaign price using secure checkout, even while review is pending.</p>
-              <p className="muted-copy">4. After the payment provider confirms payment and automated eligibility checks pass, the campaign launches immediately or is scheduled for its chosen start time. Later moderation may pause or remove policy-breaking ads.</p>
-            </div>
-          </section>
-
-          <section className="account-card" style={{ minWidth: 0 }}>
+        <div className="account-layout advertiser-signup-layout" style={{ display: "block", maxWidth: 760, margin: "0 auto" }}>
+          <section className="account-card advertiser-signup-card" style={{ minWidth: 0 }}>
             <div className="signed-in-badge"><CheckCircle2 size={15} /> BUSINESS ACCOUNT</div>
             <h2 style={{ marginTop: 12 }}>Create your company account</h2>
             <p className="muted-copy">Fields marked * are required. {signedInUser ? "Your business profile will be linked to your existing Kejetia Market login." : "Your business email and password will be your login credentials."}</p>
@@ -140,7 +121,7 @@ export default function AdvertiserSignupPage() {
 
               <label style={{ display: "flex", gap: 10, alignItems: "flex-start", lineHeight: 1.5 }}>
                 <input type="checkbox" checked={form.legalConsent} onChange={e => update("legalConsent", e.target.checked)} required disabled={busy} style={{ marginTop: 5, flexShrink: 0 }} />
-                <span>I confirm that I am authorised to register this company and have read and agree to the advertising-related documents for Kejetia Market Online Shopping Mall (policy version 29 October 2026): <Link href="/advertiser-legal#terms" target="_blank" rel="noopener noreferrer">Company Advertising Terms and Conditions</Link>, <Link href="/advertiser-legal#privacy" target="_blank" rel="noopener noreferrer">Advertiser Privacy Policy</Link>, <Link href="/advertiser-legal#agreement" target="_blank" rel="noopener noreferrer">Company Advertiser Agreement</Link>, <Link href="/advertiser-legal#advertising" target="_blank" rel="noopener noreferrer">Advertising and Promotions Policy</Link>, <Link href="/advertiser-legal#refunds" target="_blank" rel="noopener noreferrer">Advertising Refunds, Cancellations and Billing Disputes</Link>, <Link href="/advertiser-legal#security" target="_blank" rel="noopener noreferrer">Advertiser Account and Campaign Security Policy</Link>, <Link href="/advertiser-legal#delivery" target="_blank" rel="noopener noreferrer">Advertising Delivery, Placement and Reporting Policy</Link>, <Link href="/advertiser-legal#cookies" target="_blank" rel="noopener noreferrer">Cookie Policy and Preferences</Link>, and <Link href="/advertiser-legal#complaints" target="_blank" rel="noopener noreferrer">Advertiser Support, Complaints and Enforcement Policy</Link>. These documents apply to company advertising and do not make me a marketplace seller. I understand that payment may be collected before campaign review, and verified payment plus automated eligibility checks can launch or schedule the campaign without an extra manual activation delay. *</span>
+                <span>I confirm I am authorised to register this company and agree to the <Link href="/advertiser-legal#terms" target="_blank" rel="noopener noreferrer">Company Advertising Terms</Link>, <Link href="/advertiser-legal#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>, <Link href="/advertiser-legal#agreement" target="_blank" rel="noopener noreferrer">Advertiser Agreement</Link>, <Link href="/advertiser-legal#advertising" target="_blank" rel="noopener noreferrer">Advertising Policy</Link>, <Link href="/advertiser-legal#refunds" target="_blank" rel="noopener noreferrer">Refunds and Billing</Link>, <Link href="/advertiser-legal#security" target="_blank" rel="noopener noreferrer">Security Policy</Link>, <Link href="/advertiser-legal#delivery" target="_blank" rel="noopener noreferrer">Delivery and Reporting</Link>, <Link href="/advertiser-legal#cookies" target="_blank" rel="noopener noreferrer">Cookie Policy</Link>, and <Link href="/advertiser-legal#complaints" target="_blank" rel="noopener noreferrer">Support and Complaints</Link> (version 29 October 2026). These apply to advertising only; they do not make me a marketplace seller. *</span>
               </label>
               <button className="button button-primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "Creating secure account…" : "Create company account"}</button>
               <p className="muted-copy" style={{ textAlign: "center" }}>Already registered? <Link href="/account">Sign in to your account</Link> and return here to attach your business profile.</p>
@@ -149,6 +130,12 @@ export default function AdvertiserSignupPage() {
           </section>
         </div>
       </div>
+      <style jsx>{`
+        .advertiser-signup-layout{width:100%}
+        .advertiser-signup-card{width:100%;box-sizing:border-box}
+        .advertiser-signup-card a{text-underline-offset:2px}
+        @media(max-width:640px){.advertiser-signup-card{padding:20px 16px!important}.advertiser-signup-card h2{font-size:24px;line-height:1.2}.advertiser-signup-card .form-grid{grid-template-columns:minmax(0,1fr)}.advertiser-signup-card .form-stack{gap:14px}}
+      `}</style>
     </main>
   );
 }
