@@ -89,7 +89,7 @@ export default function AdvertiserSignupPage() {
           <section className="account-card advertiser-signup-card" style={{ minWidth: 0 }}>
             <div className="signed-in-badge"><CheckCircle2 size={15} /> BUSINESS ACCOUNT</div>
             <h2 style={{ marginTop: 12 }}>Create your business account</h2>
-            <p className="muted-copy">Fields marked * are required. {signedInUser ? "Your business profile will be linked to your existing Kejetia Market login." : "Your business email and password will be your login credentials."}</p>
+            <p className="muted-copy">Fields marked * are required. {signedInUser ? "Your business profile will be linked to your existing Kejetia Market Online Shopping Mall login." : "Your business email and password will be your login credentials."}</p>
             {signedInUser && <div className="form-message" role="status">Signed in as {signedInUser.email || [signedInUser.firstName, signedInUser.surname].filter(Boolean).join(" ")}. Your existing login will manage this business profile; you do not need to create another password.</div>}
             {error && <div className="form-message form-error" role="alert">{error}</div>}
             {message && <div className="form-message" role="status">{message}</div>}
