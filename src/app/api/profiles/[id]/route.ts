@@ -14,7 +14,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   if (ObjectId.isValid(id)) {
     user = await db.collection("users").findOne({ _id: new ObjectId(id), ...visibilityFilter }, { projection });
   } else {
-    const slugify = (value: unknown) => String(value || "").normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const slugify = (value: unknown) => String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     const candidates = await db.collection("users").find(visibilityFilter, { projection }).limit(5000).toArray();
     const matches = candidates.filter(candidate => {
       const name = [candidate.firstName || candidate.legalFirstName, candidate.surname || candidate.legalSurname || candidate.lastName].filter(Boolean).join(" ");
