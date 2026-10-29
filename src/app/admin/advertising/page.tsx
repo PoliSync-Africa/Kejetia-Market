@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BadgeCheck, Building2, Megaphone, ShieldCheck, XCircle } from "lucide-react";
 
-type ReviewItem = {_id:string;businessName?:string;contactName?:string;email?:string;phone?:string;country?:string;category?:string;website?:string;registrationNumber?:string;objective?:string;name?:string;placement?:string;destinationUrl?:string;startAt?:string;endAt?:string;status:string;createdAt?:string};
+type ReviewItem = {_id:string;advertiserUserId?:string;userId?:string;businessName?:string;contactName?:string;email?:string;phone?:string;country?:string;category?:string;website?:string;registrationNumber?:string;objective?:string;name?:string;placement?:string;destinationUrl?:string;startAt?:string;endAt?:string;status:string;createdAt?:string};
 
 const placementNames:Record<string,string>={homepage_spotlight:"Homepage Spotlight",sponsored_search:"Sponsored Search",sponsored_product:"Sponsored Product",category_feature:"Category Feature",brand_store:"Brand Store Spotlight",festival_takeover:"Festival Takeover",deals_coupon:"Deals & Coupons",wholesale_spotlight:"Wholesale Spotlight"};
 
