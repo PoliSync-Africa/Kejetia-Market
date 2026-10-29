@@ -122,7 +122,7 @@ export default function AdvertiserSignupPage() {
               <h3 className="form-section-title">Company details</h3>
               <label className="field-label">Registered or trading business name *<input value={form.businessName} onChange={e => update("businessName", e.target.value)} autoComplete="organization" maxLength={160} required disabled={busy} /></label>
               <div className="form-grid">
-                <label className="field-label">Business email / login username *<input type="email" value={form.email} onChange={e => update("email", e.target.value)} autoComplete="email" maxLength={254} required disabled={busy} /></label>
+                <label className="field-label">{signedInUser ? "Business email *" : "Business email / login username *"}<input type="email" value={form.email} onChange={e => update("email", e.target.value)} autoComplete="email" maxLength={254} required disabled={busy} /></label>
                 <label className="field-label">Contact phone *<input type="tel" value={form.phone} onChange={e => update("phone", e.target.value)} autoComplete="tel" placeholder="+233 24 000 0000" maxLength={30} required disabled={busy} /></label>
               </div>
               <div className="form-grid">
