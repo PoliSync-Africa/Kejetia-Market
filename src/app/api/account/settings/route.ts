@@ -48,7 +48,7 @@ export async function PATCH(request: Request) {
   if (raw.length > 8192) return NextResponse.json({ error: "Request too large." }, { status: 413, headers: NO_STORE });
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid settings payload." }, { status: 400, headers: NO_STORE });
-  const updates: Record<string, boolean | string> = {};
+  const updates: Record<string, boolean | string | number> = {};
   for (const key of allowed) {
     if (!(key in body)) continue;
     const value = body[key];
