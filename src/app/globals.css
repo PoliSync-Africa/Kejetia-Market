@@ -2625,3 +2625,52 @@ button[data-action="add-to-cart"]:hover{
   .header-main>.header-actions .account-header-action .account-dropdown-indicator{right:-5px!important;bottom:15px!important;width:15px!important;height:15px!important}
   .header-main>.header-actions .account-header-action .account-profile-label{display:block!important;max-width:none!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;overflow:visible!important}
 }
+
+
+/* Compact header actions: place every utility label below its icon on desktop
+   so the logo and search area retain more horizontal room. */
+@media (min-width:761px){
+  .header-main>.header-actions{gap:14px}
+  .header-main>.header-actions>.header-action,
+  .header-main>.header-actions>.notification-wrap>.header-action{
+    min-width:48px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    font-size:10px;
+    line-height:1.15;
+    text-align:center;
+  }
+  .header-main>.header-actions .header-action>svg,
+  .header-main>.header-actions .bag-icon>svg{width:21px;height:21px}
+  .header-main>.header-actions .account-header-action{
+    position:relative;
+    padding-top:1px;
+  }
+  .header-main>.header-actions .account-header-action .header-profile-photo,
+  .header-main>.header-actions .account-header-action .account-avatar-fallback{
+    width:29px;height:29px;flex:0 0 29px;
+  }
+  .header-main>.header-actions .account-header-action .account-dropdown-indicator{
+    position:absolute;
+    top:0;
+    right:1px;
+    width:12px;
+    height:12px;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    background:var(--paper);
+  }
+  .header-main>.header-actions .account-header-action .account-profile-label{
+    display:block;
+    max-width:64px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-size:10px;
+    line-height:1.15;
+  }
+}
