@@ -21,9 +21,9 @@ export async function POST(request: Request) {
   const campaign = await campaigns.findOne({ _id: new ObjectId(campaignId), advertiserUserId: user._id });
   if (!campaign || campaign.payment?.reference !== reference) return NextResponse.json({ error: "Payment reference does not match this campaign." }, { status: 409 });
   if (campaign.billingStatus === "paid") return NextResponse.json({ paid: true, status: campaign.status, message: "This campaign is already paid." });
-  if (campaign.status !== "approved") return NextResponse.json({ error: "Campaign approval is required before payment can be confirmed." }, { status: 409 });
-  const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: "approved" });
-  if (!application) return NextResponse.json({ error: "The business account must remain approved for campaign payment confirmation." }, { status: 409 });
+  if (!["pending_review", "approved"].includes(campaign.status)) return NextResponse.json({ error: "This campaign is not eligible for payment verification." }, { status: 409 });
+  const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: { $in: ["pending", "approved"] } });
+  if (!application) return NextResponse.json({ error: "A valid company application is required for campaign payment confirmation." }, { status: 409 });
 
   const provider = campaign.payment?.provider;
   let response: Response;
@@ -55,12 +55,12 @@ export async function POST(request: Request) {
   const now = new Date();
   const nextStatus = new Date(campaign.startAt).getTime() <= now.getTime() ? "active" : "scheduled";
   const update = await campaigns.updateOne(
-    { _id: campaign._id, advertiserUserId: user._id, status: "approved", billingStatus: "payment_pending", "payment.reference": reference },
+    { _id: campaign._id, advertiserUserId: user._id, status: { $in: ["pending_review", "approved"] }, billingStatus: "payment_pending", "payment.reference": reference },
     { $set: { billingStatus: "paid", status: nextStatus, "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(payload?.data?.id || ""), updatedAt: now } }
   );
   if (update.modifiedCount !== 1) {
     const current = await campaigns.findOne({ _id: campaign._id, advertiserUserId: user._id });
     if (current?.billingStatus !== "paid") return NextResponse.json({ error: "Payment was verified but the campaign status could not be updated. Contact support with your payment reference." }, { status: 409 });
   }
-  return NextResponse.json({ paid: true, campaignId: campaign._id.toString(), status: nextStatus, message: nextStatus === "active" ? "Payment verified. Your campaign is paid and active." : "Payment verified. Your campaign is paid and scheduled for its selected start time." });
+  return NextResponse.json({ paid: true, campaignId: campaign._id.toString(), status: nextStatus, message: nextStatus === "active" ? "Payment verified and automated checks passed. Your campaign is paid and active." : "Payment verified and automated checks passed. Your campaign is paid and scheduled for its selected start time." });
 }
