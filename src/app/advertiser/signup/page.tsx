@@ -68,10 +68,10 @@ export default function AdvertiserSignupPage() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setError(data.error || "We could not create your business account. Please review your details and try again.");
+        setError(data.error || "We could not create your Business Account. Please review your details and try again.");
         return;
       }
-      setMessage(data.message || "Business account created. Opening your advertising dashboard…");
+      setMessage(data.message || "Business Account created. Opening your advertising dashboard…");
       router.replace(data.redirectTo || "/advertise");
       router.refresh();
     } catch {
@@ -87,8 +87,8 @@ export default function AdvertiserSignupPage() {
         <Link className="back-link" href="/"><ArrowLeft size={16} /> Back to Kejetia Market Online Shopping Mall</Link>
         <div className="account-layout advertiser-signup-layout" style={{ display: "block", maxWidth: 760, margin: "0 auto" }}>
           <section className="account-card advertiser-signup-card" style={{ minWidth: 0 }}>
-            <div className="signed-in-badge"><CheckCircle2 size={15} /> BUSINESS ACCOUNT</div>
-            <h2 style={{ marginTop: 12 }}>Create your business account</h2>
+            <div className="signed-in-badge"><CheckCircle2 size={15} /> Business Account</div>
+            <h2 style={{ marginTop: 12 }}>Create your Business Account</h2>
             <p className="muted-copy">Fields marked * are required. {signedInUser ? "Your business profile will be linked to your existing Kejetia Market Online Shopping Mall login." : "Your business email and password will be your login credentials."}</p>
             {signedInUser && <div className="form-message" role="status">Signed in as {signedInUser.email || [signedInUser.firstName, signedInUser.surname].filter(Boolean).join(" ")}. Your existing login will manage this business profile; you do not need to create another password.</div>}
             {error && <div className="form-message form-error" role="alert">{error}</div>}
@@ -137,7 +137,7 @@ export default function AdvertiserSignupPage() {
                 </div>
                 <p className="advertiser-consent-note">Version 29 October 2026. These policies apply to advertising only and do not make this company a marketplace seller.</p>
               </div>
-              <button className="button button-primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "Creating secure account…" : "Create business account"}</button>
+              <button className="button button-primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "Creating secure account…" : "Create Business Account"}</button>
               <p className="muted-copy" style={{ textAlign: "center" }}>Already registered? <Link href="/account">Sign in to your account</Link> and return here to attach your business profile.</p>
               <p className="muted-copy">Creating an account does not itself verify the company. Campaign payment may be completed while review is pending. Once the payment provider confirms the exact amount and currency and automated checks pass, the campaign launches immediately if its start time has arrived or is scheduled for that time. This avoids an additional manual activation delay, but does not prevent later moderation, legal restrictions, or a pause/removal if the company or campaign fails applicable checks.</p>
             </form>
