@@ -1833,3 +1833,19 @@ button[data-action="add-to-cart"]:hover{
 .global-account-profile{position:fixed;top:8px;right:12px;z-index:1000;display:flex;justify-content:flex-end;pointer-events:none}
 .global-account-profile .account-profile-switcher{pointer-events:auto}
 @media(max-width:600px){.global-account-profile{top:6px;right:8px}}
+
+
+/* Global workspace control: top-left on internal screens, below the logo on mobile. */
+.global-workspace{position:fixed;top:10px;left:12px;z-index:1100;font-family:inherit}
+.global-workspace-toggle{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:7px 11px;border:1px solid #e4dfd5;border-radius:10px;background:rgba(255,255,255,.96);color:#285944;box-shadow:0 4px 14px rgba(32,42,36,.09);font-size:12px;font-weight:700;cursor:pointer}
+.global-workspace-toggle:hover,.global-workspace-toggle:focus-visible{background:#fff3e8;border-color:#efc9a9;outline:2px solid transparent}
+.global-workspace-panel{position:absolute;top:calc(100% + 8px);left:0;width:min(310px,calc(100vw - 24px));max-height:min(72vh,560px);overflow:auto;padding:8px;background:#fff;border:1px solid #e6e1d8;border-radius:14px;box-shadow:0 16px 40px rgba(20,32,22,.18);color:#202a24}
+.global-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 10px;color:#70766f;font-size:10px;font-weight:800;letter-spacing:.1em}
+.global-workspace-heading button{display:grid;place-items:center;border:0;background:transparent;color:#626b61;padding:4px;cursor:pointer}
+.global-workspace-panel>a{display:flex;align-items:center;gap:10px;padding:11px 10px;border-radius:8px;color:#26352b;text-decoration:none;font-size:12px;font-weight:600}
+.global-workspace-panel>a:hover,.global-workspace-panel>a:focus-visible{background:#f1f5eb;color:#285944;outline:none}
+@media(max-width:760px){
+ .global-workspace{top:86px;left:12px}
+ .global-workspace-toggle{min-height:34px;padding:5px 9px;font-size:11px}
+ .global-workspace-panel{width:min(300px,calc(100vw - 24px));max-height:65vh}
+}
