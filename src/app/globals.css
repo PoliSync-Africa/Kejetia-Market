@@ -1900,3 +1900,52 @@ button[data-action="add-to-cart"]:hover{
  .header-main>.search-bar{order:5!important;flex:0 0 100%!important;width:100%!important;min-width:0!important;max-width:none!important}
  .account-switcher-menu{position:fixed!important;top:64px!important;right:12px!important;width:min(310px,calc(100vw - 24px))!important}
 }
+
+
+/* Account settings polish — preserves existing routes, components and responsive grid */
+.settings-page{max-width:1080px;padding:30px 22px 88px;color:var(--ink,#211f1b)}
+.settings-heading{padding:26px 28px;margin:20px 0 22px;border:1px solid #eee8df;border-radius:20px;background:linear-gradient(135deg,#fff 0%,#fffaf4 100%)}
+.settings-heading .section-kicker{display:inline-flex;align-items:center;gap:7px;color:#a84b0d;font-size:11px;font-weight:800;letter-spacing:.11em}
+.settings-heading h1{font-size:clamp(30px,4vw,42px);line-height:1.12;letter-spacing:-.035em;margin:10px 0 8px}
+.settings-heading p{font-size:14px;line-height:1.65;margin:0;color:#6d675f}
+.settings-grid{gap:18px;align-items:stretch}
+.settings-card{min-width:0;border-color:#e9e4dc;border-radius:18px;padding:22px;background:#fff;box-shadow:0 5px 18px rgba(39,29,18,.035);transition:border-color .18s ease,box-shadow .18s ease}
+.settings-card:hover{border-color:#e7c7a8;box-shadow:0 8px 24px rgba(39,29,18,.055)}
+.settings-card h2{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:800;letter-spacing:-.01em;margin:0 0 7px}
+.settings-card h2 svg{color:#e87516;flex:0 0 auto}
+.settings-card>p{font-size:12px;line-height:1.6;color:#746e66;margin:0 0 17px}
+.setting-row{gap:18px;padding:15px 0;border-top-color:#f0ede8}
+.setting-row strong{font-size:13px;line-height:1.45;color:#29251f}
+.setting-row small{font-size:11px;line-height:1.55;color:#777168;max-width:390px}
+.setting-row input[type=checkbox]{width:20px;height:20px;accent-color:#ed781d;cursor:pointer}
+.setting-row input[type=checkbox]:disabled,.setting-row select:disabled{cursor:not-allowed;opacity:.55}
+.settings-card select,.settings-card input[type=text],.settings-card input[type=password]{max-width:220px;min-height:42px;border-color:#e3ddd4;border-radius:10px;font-size:13px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+.settings-card select:focus,.settings-card input[type=text]:focus,.settings-card input[type=password]:focus{border-color:#e87516;box-shadow:0 0 0 3px rgba(232,117,22,.12)}
+.settings-avatar{width:58px;height:58px;border:1px solid #eee5da;background:#fff7ed;color:#a84b0d;overflow:hidden;flex:0 0 auto}
+.settings-avatar img{display:block;object-fit:cover}
+.settings-card .button{white-space:nowrap}
+.settings-footer{gap:10px}
+.settings-status{border:1px solid #d8e9d5;background:#f5fbf3;color:#28662a;border-radius:12px;padding:12px 14px;line-height:1.5}
+.settings-danger-zone{border-color:#f0d9d5;background:linear-gradient(180deg,#fff 0%,#fffafa 100%)}
+.settings-danger-zone h2 svg{color:#c53e32}
+.settings-danger-zone .button-danger{margin-top:10px}
+.lifecycle-delete{margin-top:16px;padding:16px;border:1px solid #f0d9d5;border-radius:13px;background:#fff}
+.lifecycle-delete h3{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 8px;color:#a72f28}
+.lifecycle-delete p{font-size:12px;line-height:1.65;color:#756b67}
+.lifecycle-delete label{display:flex;flex-direction:column;gap:7px;font-size:12px}
+.lifecycle-delete label input{max-width:none!important}
+@media(max-width:650px){
+ .settings-page{padding:16px 12px 88px}
+ .settings-heading{padding:20px 17px;margin:15px 0 16px;border-radius:16px}
+ .settings-heading h1{font-size:30px}
+ .settings-heading p{font-size:13px}
+ .settings-grid{gap:12px}
+ .settings-card{padding:17px 15px;border-radius:15px}
+ .setting-row{align-items:flex-start;gap:12px;padding:14px 0}
+ .setting-row>span:first-child{min-width:0;flex:1}
+ .setting-row small{font-size:11px}
+ .settings-card select,.settings-card input[type=text],.settings-card input[type=password]{max-width:48%;min-width:0}
+ .settings-avatar{width:48px;height:48px}
+ .lifecycle-delete{padding:13px}
+ .settings-footer .button{flex:1;justify-content:center}
+}
