@@ -383,7 +383,7 @@ export default function HomePage() {
             <div className="account-switcher-wrap">
               <button type="button" className="header-action account-header-action account-avatar-only" aria-label="Open account menu" title={fullName || "Account"} aria-expanded={accountSwitcherOpen} onClick={() => { setAccountSwitcherOpen(open => !open); setNotificationsOpen(false); setSavedOpen(false); }}>
                 {profilePhotoUrl ? <img className="header-profile-photo" src={profilePhotoUrl} alt="" /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
-                <span className="account-dropdown-indicator" aria-hidden="true"><ChevronDown size={13} strokeWidth={2.5} /></span>
+                <span className="account-dropdown-indicator" aria-hidden="true"><ChevronDown size={13} strokeWidth={2.5} /></span><span className="account-profile-label">Profile</span>
               </button>
               {accountSwitcherOpen && <div className="account-switcher-menu account-menu-expanded" role="menu" aria-label="Account menu">
                 <div className="account-switcher-current">{profilePhotoUrl ? <img src={profilePhotoUrl} alt="" /> : <span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span>}<span><strong>{fullName || "Your account"}</strong><small>Kejetia Market Online Shopping Mall</small></span></div>
