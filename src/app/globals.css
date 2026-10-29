@@ -2182,3 +2182,104 @@ button[data-action="add-to-cart"]:hover{
   .header-main>.header-actions>.saved-wrap .wishlist-head svg,
   .header-main>.header-actions>.bag-action .bag-icon>svg{width:20px!important;height:20px!important}
 }
+
+
+/* Correct mobile layout: search bar and three shopping actions must share one flex row. */
+@media(max-width:760px){
+  .header-main{
+    display:flex!important;
+    flex-wrap:wrap!important;
+    align-items:center!important;
+    column-gap:6px!important;
+    row-gap:10px!important;
+  }
+  .header-main>.brand{
+    order:1!important;
+    flex:1 1 auto!important;
+    width:auto!important;
+    min-width:0!important;
+  }
+  .header-main>.workspace-menu-row{
+    order:2!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+  }
+  .header-main>.language-picker{
+    order:3!important;
+    flex:0 0 100%!important;
+    width:100%!important;
+  }
+  .header-main>.search-bar{
+    order:4!important;
+    flex:1 1 0!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin:0!important;
+  }
+  .header-main>.header-actions{
+    display:contents!important;
+  }
+  .header-main>.header-actions>.account-switcher-wrap{
+    display:flex!important;
+    position:absolute!important;
+    top:12px!important;
+    right:16px!important;
+    z-index:80!important;
+  }
+  .header-main>.header-actions>.notification-wrap,
+  .header-main>.header-actions>.saved-wrap,
+  .header-main>.header-actions>.bag-action{
+    display:flex!important;
+    flex:0 0 26px!important;
+    width:26px!important;
+    min-width:26px!important;
+    max-width:26px!important;
+    position:relative!important;
+    order:5!important;
+    margin:0!important;
+    padding:0!important;
+    align-items:center!important;
+    justify-content:center!important;
+  }
+  .header-main>.header-actions>.saved-wrap{order:6!important}
+  .header-main>.header-actions>.bag-action{order:7!important}
+  .header-main>.header-actions>.notification-wrap .notification-trigger,
+  .header-main>.header-actions>.saved-wrap .wishlist-head,
+  .header-main>.header-actions>.bag-action{
+    display:flex!important;
+    flex-direction:row!important;
+    width:26px!important;
+    min-width:26px!important;
+    min-height:40px!important;
+    padding:0!important;
+    margin:0!important;
+    align-items:center!important;
+    justify-content:center!important;
+  }
+  .header-main>.header-actions>.notification-wrap .notification-trigger svg,
+  .header-main>.header-actions>.saved-wrap .wishlist-head svg,
+  .header-main>.header-actions>.bag-action .bag-icon>svg{
+    display:block!important;
+    width:22px!important;
+    height:22px!important;
+    flex-shrink:0!important;
+  }
+  .header-main>.header-actions>.notification-wrap .notification-trigger span,
+  .header-main>.header-actions>.saved-wrap .wishlist-head span,
+  .header-main>.header-actions>.bag-action>span:last-child{
+    display:none!important;
+  }
+}
+@media(max-width:390px){
+  .header-main{column-gap:4px!important}
+  .header-main>.header-actions>.notification-wrap,
+  .header-main>.header-actions>.saved-wrap,
+  .header-main>.header-actions>.bag-action,
+  .header-main>.header-actions>.notification-wrap .notification-trigger,
+  .header-main>.header-actions>.saved-wrap .wishlist-head,
+  .header-main>.header-actions>.bag-action{width:23px!important;min-width:23px!important;max-width:23px!important;flex-basis:23px!important}
+  .header-main>.header-actions>.notification-wrap .notification-trigger svg,
+  .header-main>.header-actions>.saved-wrap .wishlist-head svg,
+  .header-main>.header-actions>.bag-action .bag-icon>svg{width:19px!important;height:19px!important}
+}
