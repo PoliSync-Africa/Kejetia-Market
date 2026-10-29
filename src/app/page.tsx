@@ -121,6 +121,8 @@ export default function HomePage() {
   const [promoIndex, setPromoIndex] = useState(0);
   const [promoOrder, setPromoOrder] = useState<string[]>([]);
   const promoTouchStartX = useRef<number | null>(null);
+  const categoryRailRef = useRef<HTMLDivElement | null>(null);
+  const [categoryRailPaused, setCategoryRailPaused] = useState(false);
   const t = (key: string) => translations[language][key] || translations.en[key] || key;
 
 
@@ -128,6 +130,23 @@ export default function HomePage() {
     const timer = window.setInterval(() => setStripMessageIndex(index => (index + 1) % stripMessages.length), 5000);
     return () => window.clearInterval(timer);
   }, [stripMessages.length]);
+  useEffect(() => {
+    if (categoryRailPaused) return;
+    const timer = window.setInterval(() => {
+      const track = categoryRailRef.current;
+      if (!track || track.scrollWidth <= track.clientWidth) return;
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+      if (atEnd) track.scrollTo({ left: 0, behavior: "smooth" });
+      else track.scrollLeft += 0.45;
+    }, 30);
+    return () => window.clearInterval(timer);
+  }, [categoryRailPaused]);
+
+  const pauseCategoryRailTemporarily = () => {
+    setCategoryRailPaused(true);
+    window.setTimeout(() => setCategoryRailPaused(false), 4500);
+  };
+
   const categoryName = (name: string) => categoryTranslations[language][name] || name;
 
   const filtered = useMemo(() => {
@@ -536,12 +555,12 @@ export default function HomePage() {
       <section className="category-rail" aria-label="Quick shop by category">
         <div className="category-rail-inner">
           <span className="category-rail-title">Shop by category</span>
-          <button type="button" className="category-rail-arrow" aria-label="Scroll categories backward" onClick={() => document.getElementById("category-rail-track")?.scrollBy({left:-240,behavior:"smooth"})}>‹</button>
-          <div id="category-rail-track" className="category-rail-track">
+          <button type="button" className="category-rail-arrow" aria-label="Scroll categories backward" onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:-240,behavior:"smooth"}); }}>‹</button>
+          <div id="category-rail-track" ref={categoryRailRef} className="category-rail-track" onPointerDown={() => setCategoryRailPaused(true)} onPointerUp={pauseCategoryRailTemporarily} onPointerCancel={pauseCategoryRailTemporarily} onMouseEnter={() => setCategoryRailPaused(true)} onMouseLeave={() => setCategoryRailPaused(false)} onFocus={() => setCategoryRailPaused(true)} onBlur={() => setCategoryRailPaused(false)}>
             <button className={activeCategory === "All" ? "category-rail-card active" : "category-rail-card"} onClick={() => {setActiveCategory("All");document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}>All products</button>
             {categories.map((category) => { const Icon = iconMap[category.icon] || ShoppingBag; return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {setActiveCategory(activeCategory === category.name ? "All" : category.name);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><Icon size={17}/><span>{categoryName(category.name)}</span></button>; })}
           </div>
-          <button type="button" className="category-rail-arrow" aria-label="Scroll categories forward" onClick={() => document.getElementById("category-rail-track")?.scrollBy({left:240,behavior:"smooth"})}>›</button>
+          <button type="button" className="category-rail-arrow" aria-label="Scroll categories forward" onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:240,behavior:"smooth"}); }}>›</button>
         </div>
       </section>
 
