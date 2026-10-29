@@ -4,7 +4,7 @@ import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
-const allowed = ["orderUpdates", "promotions", "sellerUpdates", "wishlistAlerts", "profileVisibility", "personalizedRecommendations", "language", "currency", "reducedMotion"] as const;
+const allowed = ["orderUpdates", "promotions", "sellerUpdates", "wishlistAlerts", "profileVisibility", "personalizedRecommendations", "language", "currency", "reducedMotion", "displayMode", "textScale", "highContrast", "screenReader", "largeTargets", "pauseAutoplay"] as const;
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -52,9 +52,11 @@ export async function PATCH(request: Request) {
   for (const key of allowed) {
     if (!(key in body)) continue;
     const value = body[key];
-    if (["language", "currency"].includes(key)) {
-      const permitted = key === "language" ? ["en", "tw", "fr"] : ["GHS"];
+    if (["language", "currency", "displayMode"].includes(key)) {
+      const permitted = key === "language" ? ["en", "tw", "fr"] : key === "currency" ? ["GHS"] : ["light", "dark", "system"];
       if (typeof value !== "string" || !permitted.includes(value)) return NextResponse.json({ error: "Invalid preference value." }, { status: 400 });
+    } else if (key === "textScale") {
+      if (typeof value !== "number" || !Number.isInteger(value) || value < 80 || value > 150 || value % 10 !== 0) return NextResponse.json({ error: "Text size must be between 80 and 150 in increments of 10." }, { status: 400 });
     } else if (typeof value !== "boolean") return NextResponse.json({ error: "Settings switches must be true or false." }, { status: 400 });
     updates[key] = value;
   }
