@@ -82,10 +82,10 @@ export async function PATCH(request: Request) {
   if (!businessName || !contactName || !country || !category || (!email && !phone)) {
     return NextResponse.json({ error: "Business name, contact name, country, category and email or phone are required." }, { status: 400 });
   }
-  if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Enter a valid business email address." }, { status: 400 });
   }
-  if (website && !/^https?:\\/\\//i.test(website)) {
+  if (website && !/^https?:\/\//i.test(website)) {
     return NextResponse.json({ error: "Website must start with https:// or http://." }, { status: 400 });
   }
 
