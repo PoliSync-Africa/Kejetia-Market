@@ -2713,3 +2713,15 @@ html[data-km-display="dark"] .display-text-preview{background:#171d19;color:#e7e
 html[data-km-display="dark"] .display-actions{background:rgba(24,30,26,.94);border-color:#424b43}
 html.km-large-targets .display-mode-choice,html.km-large-targets .display-preference-row{min-height:54px}
 @media(max-width:650px){.display-accessibility-page{padding:18px 12px 100px}.display-accessibility-heading{padding:19px 16px;border-radius:16px;align-items:flex-start}.display-accessibility-heading h1{font-size:28px}.display-accessibility-heading p{font-size:13px}.display-brand-mark{font-size:18px}.display-brand-mark span{font-size:8px}.display-card{padding:17px 14px;border-radius:16px}.display-mode-options{gap:7px}.display-mode-choice{min-height:116px;padding:12px 5px}.display-mode-choice strong{font-size:13px}.display-mode-choice small{font-size:10px}.display-mode-choice>svg:first-child{width:26px;height:26px}.display-preference-row{gap:10px;padding:14px 0}.display-preference-copy strong{font-size:13px}.display-preference-copy small{font-size:11px}.display-preference-icon{flex-basis:28px}.display-product-preview{gap:9px;padding:9px}.display-product-art{flex-basis:54px;height:62px;font-size:28px}.display-product-copy strong{font-size:12px}.display-product-copy>span{font-size:11px}.display-product-copy>span small{font-size:10px}.display-product-copy>b{font-size:13px}.display-product-preview .button{min-width:60px;padding:8px 10px;font-size:12px}.display-actions{gap:8px}.display-actions button{font-size:13px;padding:8px 6px}}
+
+
+/* Settings & privacy: profile sharing card */
+.profile-share-preview{display:flex;align-items:center;gap:12px;min-width:0;padding:14px;margin:14px 0;border:1px solid #e9e3d9;border-radius:14px;background:linear-gradient(135deg,#fffaf4,#fff)}
+.profile-share-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:13px;background:#fff0e2;color:#d96512}
+.profile-share-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.profile-share-copy strong{font-size:14px;color:#202a24}
+.profile-share-copy small{font-size:12px;color:#687168;overflow-wrap:anywhere;line-height:1.45}
+.settings-card .settings-footer button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.settings-card .settings-footer button:disabled{opacity:.55;cursor:not-allowed}
+.settings-card .settings-status{padding:10px 12px;border-radius:10px;background:#f0f7ed;color:#245d34;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:600px){.profile-share-preview{padding:11px}.profile-share-copy small{font-size:11px}.settings-card .settings-footer{flex-wrap:wrap}.settings-card .settings-footer button{flex:1 1 145px}}
