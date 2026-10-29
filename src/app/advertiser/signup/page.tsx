@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Building2, CheckCircle2, Eye, EyeOff, LockKeyhole, Megaphone, ShieldCheck } from "lucide-react";
@@ -23,6 +23,19 @@ export default function AdvertiserSignupPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [signedInUser, setSignedInUser] = useState<{firstName?:string;surname?:string;email?:string;phone?:string}|null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" }).then(async response => {
+      if (!response.ok) return null;
+      const payload = await response.json();
+      return payload.user || null;
+    }).then(user => {
+      if (!user) return;
+      setSignedInUser(user);
+      setForm(current => ({ ...current, firstName: user.firstName || current.firstName, surname: user.surname || current.surname, email: user.email || current.email, phone: user.phone || current.phone }));
+    }).catch(() => {});
+  }, []);
 
   function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm(current => ({ ...current, [key]: value }));
@@ -32,7 +45,7 @@ export default function AdvertiserSignupPage() {
     event.preventDefault();
     setError("");
     setMessage("");
-    if (form.password !== form.confirmPassword) {
+    if (!signedInUser && form.password !== form.confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
@@ -71,10 +84,10 @@ export default function AdvertiserSignupPage() {
           <section className="account-intro" style={{ position: "sticky", top: 24 }}>
             <span className="section-kicker">KEJETIA MARKET · BUSINESS ADVERTISING</span>
             <h1>Grow your business with the right audience.</h1>
-            <p>Create a company account to plan advertising campaigns, submit creatives for review and manage campaign status from one professional dashboard.</p>
+            <p>Create a business profile for your company, pay for approved campaigns and manage campaign status and performance from one professional dashboard.</p>
             <div className="account-benefits">
               <span><Building2 size={18} /> One account for your company</span>
-              <span><Megaphone size={18} /> Create and manage multiple campaigns</span>
+              <span><Megaphone size={18} /> Build and submit one campaign at a time</span>
               <span><ShieldCheck size={18} /> Review and publication controls</span>
               <span><LockKeyhole size={18} /> Secure sign-in and password protection</span>
             </div>
@@ -82,15 +95,16 @@ export default function AdvertiserSignupPage() {
               <h3 style={{ marginTop: 0 }}>What happens next?</h3>
               <p className="muted-copy">1. Create your account and company profile.</p>
               <p className="muted-copy">2. Submit campaign details and creative.</p>
-              <p className="muted-copy">3. Our team reviews your company and campaign.</p>
-              <p className="muted-copy">4. Approved campaigns can go live after required billing is configured.</p>
+              <p className="muted-copy">3. Pay the approved campaign price using the available secure checkout.</p>
+              <p className="muted-copy">4. The campaign can launch in its approved placement after payment and final checks.</p>
             </div>
           </section>
 
           <section className="account-card" style={{ minWidth: 0 }}>
             <div className="signed-in-badge"><CheckCircle2 size={15} /> BUSINESS ACCOUNT</div>
             <h2 style={{ marginTop: 12 }}>Create your company account</h2>
-            <p className="muted-copy">Fields marked * are required. Your business email will be your login username.</p>
+            <p className="muted-copy">Fields marked * are required. {signedInUser ? "Your business profile will be linked to your existing Kejetia Market login." : "Your business email and password will be your login credentials."}</p>
+            {signedInUser && <div className="form-message" role="status">Signed in as {signedInUser.email || [signedInUser.firstName, signedInUser.surname].filter(Boolean).join(" ")}. Your existing login will manage this business profile; you do not need to create another password.</div>}
             {error && <div className="form-message form-error" role="alert">{error}</div>}
             {message && <div className="form-message" role="status">{message}</div>}
             <form className="form-stack" onSubmit={submit}>
@@ -115,16 +129,16 @@ export default function AdvertiserSignupPage() {
                 <label className="field-label">Business registration number <span className="muted-copy">(optional)</span><input value={form.registrationNumber} onChange={e => update("registrationNumber", e.target.value)} maxLength={120} disabled={busy} /></label>
               </div>
 
-              <h3 className="form-section-title">Secure your account</h3>
+              {!signedInUser && <><h3 className="form-section-title">Secure your account</h3>
               <label className="field-label">Password *<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} type={showPassword ? "text" : "password"} value={form.password} onChange={e => update("password", e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required disabled={busy} aria-describedby="advertiser-password-help" /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(value => !value)} disabled={busy}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div><small id="advertiser-password-help" className="muted-copy">Use 8–128 characters. Choose a unique password you do not use on other websites.</small></label>
-              <label className="field-label">Confirm password *<input type={showPassword ? "text" : "password"} value={form.confirmPassword} onChange={e => update("confirmPassword", e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required disabled={busy} /></label>
+              <label className="field-label">Confirm password *<input type={showPassword ? "text" : "password"} value={form.confirmPassword} onChange={e => update("confirmPassword", e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required disabled={busy} /></label></>}
 
               <label style={{ display: "flex", gap: 10, alignItems: "flex-start", lineHeight: 1.5 }}>
                 <input type="checkbox" checked={form.legalConsent} onChange={e => update("legalConsent", e.target.checked)} required disabled={busy} style={{ marginTop: 5, flexShrink: 0 }} />
                 <span>I confirm that I am authorised to register this business and agree to the <Link href="/legal#terms" target="_blank">Terms of Service</Link>, <Link href="/legal#privacy" target="_blank">Privacy Policy</Link> and applicable <Link href="/legal/seller-guide" target="_blank">platform advertising rules</Link>. *</span>
               </label>
               <button className="button button-primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "Creating secure account…" : "Create company account"}</button>
-              <p className="muted-copy" style={{ textAlign: "center" }}>Already registered? <Link href="/account">Sign in to your account</Link>.</p>
+              <p className="muted-copy" style={{ textAlign: "center" }}>Already registered? <Link href="/account">Sign in to your account</Link> and return here to attach your business profile.</p>
               <p className="muted-copy">Creating an account does not automatically approve a company or publish an advertisement. Campaigns remain under review until the required approvals and billing steps are complete.</p>
             </form>
           </section>
