@@ -4,7 +4,6 @@ import "./footer-fixes.css";
 import "./ad-strip.css";
 import PwaRegister from "@/components/PwaRegister";
 import SupportButton from "@/components/SupportButton";
-import AccountProfileSwitcher from "@/components/AccountProfileSwitcher";
 
 // Brand files in /public are trimmed, centred and resized copies of the exact
 // original artwork in /public/kejetia-market-original-logo.PNG. The original
@@ -72,7 +71,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props;
   return (
     <html lang="en">
-      <body><PwaRegister /><AccountProfileSwitcher />{children}<SupportButton /></body>
+      <body><PwaRegister />{children}<SupportButton /></body>
     </html>
   );
 }
