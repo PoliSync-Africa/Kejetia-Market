@@ -2029,3 +2029,63 @@ button[data-action="add-to-cart"]:hover{
   .account-avatar-fallback{width:34px;height:34px}
   .account-menu-expanded{position:fixed!important;top:calc(72px + env(safe-area-inset-top))!important;right:12px!important;max-height:calc(100dvh - 100px)!important;overflow-y:auto!important}
 }
+
+
+/* Mobile header layout: place notification, saved and cart controls directly below search, while keeping profile at the top-right. */
+@media(max-width:760px){
+  .header-main>.header-actions{
+    display:contents!important;
+  }
+  .header-main>.header-actions>.account-switcher-wrap{
+    display:flex!important;
+    position:absolute!important;
+    top:12px!important;
+    right:16px!important;
+    z-index:80!important;
+    order:3!important;
+  }
+  .header-main>.header-actions>.notification-wrap,
+  .header-main>.header-actions>.saved-wrap,
+  .header-main>.header-actions>.bag-action{
+    display:flex!important;
+    position:relative!important;
+    top:auto!important;
+    right:auto!important;
+    order:6!important;
+    flex:1 1 0!important;
+    width:auto!important;
+    min-width:0!important;
+    margin:0!important;
+    align-items:center!important;
+    justify-content:center!important;
+  }
+  .header-main>.header-actions>.saved-wrap{order:7!important}
+  .header-main>.header-actions>.bag-action{order:8!important}
+  .header-main>.header-actions>.notification-wrap .notification-trigger,
+  .header-main>.header-actions>.saved-wrap .wishlist-head,
+  .header-main>.header-actions>.bag-action{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-height:42px!important;
+    padding:6px!important;
+    margin:0!important;
+    color:var(--ink,#202a24)!important;
+  }
+  .header-main>.header-actions>.notification-wrap .notification-trigger svg,
+  .header-main>.header-actions>.saved-wrap .wishlist-head svg,
+  .header-main>.header-actions>.bag-action .bag-icon>svg{
+    display:block!important;
+    width:23px!important;
+    height:23px!important;
+  }
+  .header-main>.header-actions>.notification-wrap .notification-trigger span,
+  .header-main>.header-actions>.saved-wrap .wishlist-head span,
+  .header-main>.header-actions>.bag-action>span:last-child{
+    display:none!important;
+  }
+  .header-main>.search-bar{order:5!important;flex:0 0 100%!important;width:100%!important}
+  .header-main>.header-actions>.notification-wrap .notification-panel,
+  .header-main>.header-actions>.saved-wrap .saved-panel{top:calc(100% + 8px)!important}
+}
