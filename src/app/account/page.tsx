@@ -61,7 +61,7 @@ export default function AccountPage() {
     setUser(data.user);
     await syncGuestCart();
     if (mode === "signin" && data.user?.advertiserAccount) { window.location.assign("/advertise"); return; }
-    setMessage((current) => current || data.message || "Welcome to Kejetia Market.");
+    setMessage((current) => current || data.message || "Welcome to Kejetia Market Online Shopping Mall.");
   }
 
   async function selectProfilePhoto(event: ChangeEvent<HTMLInputElement>) {
@@ -117,7 +117,7 @@ export default function AccountPage() {
     const link = getProfileLink();
     if (!link) { setProfileLinkMessage("Your profile link is still loading. Refresh your account and try again."); return; }
     if (navigator.share) {
-      try { await navigator.share({ title: "My Kejetia Market profile", text: `Connect with me on Kejetia Market Online Shopping Mall.`, url: link }); setProfileLinkMessage("Share sheet opened."); }
+      try { await navigator.share({ title: "My Kejetia Market Online Shopping Mall profile", text: `Connect with me on Kejetia Market Online Shopping Mall.`, url: link }); setProfileLinkMessage("Share sheet opened."); }
       catch (error) { if (error instanceof Error && error.name !== "AbortError") setProfileLinkMessage("Sharing was unavailable. Copy your link instead."); }
     } else { await copyProfileLink(); }
   }
@@ -128,12 +128,12 @@ export default function AccountPage() {
 
   return <main className="app-page">
     <div className="app-shell">
-      <Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market</Link>
+      <Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market Online Shopping Mall</Link>
       <div className="account-layout">
         <section className="account-intro">
           <span className="section-kicker">YOUR MARKETPLACE ACCOUNT</span>
           <h1>Shop, sell and keep everything in one place.</h1>
-          <p>One secure account for shopping, orders, saved items and seller tools across the Kejetia Market web and mobile experience.</p>
+          <p>One secure account for shopping, orders, saved items and seller tools across the Kejetia Market Online Shopping Mall web and mobile experience.</p>
           <div className="account-benefits">
             <span><ShoppingBag size={18} /> Persistent cart and orders</span>
             <span><Store size={18} /> Seller onboarding and inventory</span>
@@ -197,7 +197,7 @@ export default function AccountPage() {
                 <h3 id="legal-consent-heading">Platform agreements — required</h3>
                 <p>Read the full documents before creating your account. The links below open the complete legal information; the key terms are not hidden behind this checkbox.</p>
                 <ul className="legal-document-links">
-                  <li><Link href="/legal#terms">Read Terms and Conditions</Link> — rules for using Kejetia Market Online Mall.</li>
+                  <li><Link href="/legal#terms">Read Terms and Conditions</Link> — rules for using Kejetia Market Online Shopping Mall.</li>
                   <li><Link href="/legal#buyer-agreement">Buyer Agreement</Link> — orders, payments, delivery, cancellations and returns.</li>
                   <li><Link href="/legal#seller-agreement">Seller Agreement</Link> — listings, fees, fulfilment, prohibited items and seller responsibilities.</li>
                   <li><Link href="/legal#refunds">Refunds, Returns and Cancellations Policy</Link>.</li>
