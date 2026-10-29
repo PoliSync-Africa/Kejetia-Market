@@ -6,7 +6,7 @@ import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2,
   Clock3, CreditCard, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu,
   PackageCheck, Search, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
-  Smartphone, Sparkles, Star, Store, Truck, UserRound, X, ShoppingCart, Settings, CircleHelp, Flag, Accessibility, LogOut
+  Smartphone, Sparkles, Star, Store, Truck, UserRound, X, ShoppingCart, Settings, CircleHelp, Flag, Accessibility, LogOut, SlidersHorizontal
 } from "lucide-react";
 import { categories, products as previewProducts } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
@@ -91,6 +91,8 @@ export default function HomePage() {
   const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "preview" | "database" | "error">("loading");
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeBusinessType, setActiveBusinessType] = useState("");
+  const [activeBrand, setActiveBrand] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [sort, setSort] = useState("featured");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [cartReady, setCartReady] = useState(false);
@@ -129,16 +131,17 @@ export default function HomePage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const result = catalogue.filter((p) => {
-      const matchesSearch = !q || [p.name, p.category, p.seller].some((value) => value.toLowerCase().includes(q));
+      const matchesSearch = !q || [p.name, p.category, p.seller, (p as MarketplaceProduct & { brand?: string }).brand || ""].some((value) => value.toLowerCase().includes(q));
       const matchesCategory = activeCategory === "All" || p.category.toLowerCase() === activeCategory.toLowerCase();
       const matchesBusinessType = !activeBusinessType || (p.businessType || "").toLowerCase() === activeBusinessType;
-      return matchesSearch && matchesCategory && matchesBusinessType;
+      const matchesBrand = !activeBrand || ((p as MarketplaceProduct & { brand?: string }).brand || "").toLowerCase() === activeBrand.toLowerCase();
+      return matchesSearch && matchesCategory && matchesBusinessType && matchesBrand;
     });
     if (sort === "price-low") result.sort((a, b) => a.price - b.price);
     if (sort === "price-high") result.sort((a, b) => b.price - a.price);
     if (sort === "rating") result.sort((a, b) => b.rating - a.rating);
     return result;
-  }, [catalogue, search, activeCategory, activeBusinessType, sort]);
+  }, [catalogue, search, activeCategory, activeBusinessType, activeBrand, sort]);
 
   useEffect(() => {
     let active = true;
@@ -357,6 +360,15 @@ export default function HomePage() {
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
             {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => setSearch("")}><X size={16} /></button>}
             <button type="submit">{t("search")}</button>
+            <button type="button" className={`platform-filter-toggle ${filtersOpen ? "is-active" : ""}`} aria-expanded={filtersOpen} aria-controls="platform-filter-panel" onClick={() => setFiltersOpen(open => !open)}><SlidersHorizontal size={17}/><span>Filter</span></button>
+            {filtersOpen && <div className="platform-filter-panel" id="platform-filter-panel" role="region" aria-label="Platform filters">
+              <div className="platform-filter-heading"><strong>Explore the marketplace</strong><button type="button" onClick={() => {setSearch("");setActiveCategory("All");setActiveBusinessType("");setActiveBrand("");setSort("featured");}} className="platform-filter-reset">Clear all</button></div>
+              <label>Find by <select value={activeCategory} onChange={event => {setActiveCategory(event.target.value);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}><option value="All">All products and categories</option>{categories.map(category => <option key={category} value={category}>{categoryName(category)}</option>)}</select></label>
+              <label>Brand <select value={activeBrand} onChange={event => setActiveBrand(event.target.value)}><option value="">All brands</option>{Array.from(new Set(catalogue.map(product => (product as MarketplaceProduct & {brand?:string}).brand?.trim()).filter((brand): brand is string => Boolean(brand)))).sort((a,b)=>a.localeCompare(b)).map(brand => <option key={brand} value={brand}>{brand}</option>)}</select></label>
+              <label>Business type <select value={activeBusinessType} onChange={event => setActiveBusinessType(event.target.value)}><option value="">All business types</option><option value="retail">Retail shops</option><option value="wholesale">Wholesalers</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
+              <label>Sort results <select value={sort} onChange={event => setSort(event.target.value)}><option value="featured">Featured</option><option value="rating">Top rated</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
+              <button type="button" className="button button-primary platform-filter-apply" onClick={() => {setFiltersOpen(false);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>Show {filtered.length} results</button>
+            </div>}
           </form>
           <div className="language-picker">
             <label htmlFor="language-select">{t("language")}</label>
@@ -573,7 +585,7 @@ export default function HomePage() {
 
       <section id="products" className="section container product-section">
         <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{t("productHeading")}</h2><p>{t("productDescription")}</p>{catalogueStatus === "preview" && <small className="catalogue-note">Preview catalogue · connect MongoDB for live seller listings</small>}{catalogueStatus === "error" && <small className="catalogue-note">Catalogue service unavailable · showing available preview products</small>}</div><div className="product-controls"><span>{filtered.length} {t("items")}</span><label htmlFor="filter-business-type">Seller type <select id="filter-business-type" value={activeBusinessType} onChange={(event) => setActiveBusinessType(event.target.value)}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label><label htmlFor="sort-products">{t("sortBy")} <select id="sort-products" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">{t("featured")}</option><option value="rating">{t("topRated")}</option><option value="price-low">{t("priceLow")}</option><option value="price-high">{t("priceHigh")}</option></select></label></div></div>
-        <div className="active-filters">{activeCategory !== "All" && <button onClick={() => setActiveCategory("All")}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => setActiveBusinessType("")}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{search && <button onClick={() => setSearch("")}>Search: {search} <X size={13} /></button>}</div>
+        <div className="active-filters">{activeCategory !== "All" && <button onClick={() => setActiveCategory("All")}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => setActiveBusinessType("")}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{activeBrand && <button onClick={() => setActiveBrand("")}>Brand: {activeBrand} <X size={13} /></button>}{search && <button onClick={() => setSearch("")}>Search: {search} <X size={13} /></button>}</div>
         {filtered.length ? <div className="product-grid">
           {filtered.map((product) => {
           const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
@@ -583,7 +595,7 @@ export default function HomePage() {
             <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3><div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div><div className="product-price"><b>{ghanaCedis(product.price)}</b>{product.previousPrice && <del>{ghanaCedis(product.previousPrice)}</del>}</div><small className="seller-name"><Store size={12} /> {product.seller}</small><button type="button" className="product-card-add" disabled={typeof productRecord.stock === "number" && productRecord.stock < 1} onClick={(event) => { event.stopPropagation(); const hasVariants = Boolean((productRecord.sizes?.length || productRecord.options?.size?.length || productRecord.colors?.length || productRecord.options?.color?.length)); if (hasVariants) { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } else { void addToCart(product.id); } }}><ShoppingCart size={16} />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? "Sold out" : cart[product.id] ? `Add another · ${cart[product.id]} in cart` : "Add to cart"}</button></div>
           </article>;
         })}
-        </div> : <div className="empty-state"><Search size={30} /><h3>{t("noMatches")}</h3><p>{t("tryAnother")}</p><button className="button button-primary" onClick={() => { setSearch(""); setActiveCategory("All"); setActiveBusinessType(""); }}>{t("showAll")}</button></div>}
+        </div> : <div className="empty-state"><Search size={30} /><h3>{t("noMatches")}</h3><p>{t("tryAnother")}</p><button className="button button-primary" onClick={() => { setSearch(""); setActiveCategory("All"); setActiveBusinessType(""); setActiveBrand(""); }}>{t("showAll")}</button></div>}
       </section>
 
       {selectedProduct && (() => {
