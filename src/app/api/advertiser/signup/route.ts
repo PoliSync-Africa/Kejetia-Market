@@ -4,7 +4,7 @@ import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
-const LEGAL_VERSION = "2026-10-27";
+const LEGAL_VERSION = "2026-10-29";
 
 function fail(error: string, status = 400) {
   return NextResponse.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
@@ -62,6 +62,7 @@ export async function POST(request: Request) {
     const userResult = await db.collection("users").insertOne({
       firstName, surname, email, phone, passwordHash: await hashPassword(password),
       role: "buyer", sellerStatus: "not_seller", verified: false,
+      accountProfiles: [{ type: "personal", key: "personal", label: "Personal profile", createdAt: now }],
       advertiserAccount: true,
       legalAcceptance: { accepted: true, policyVersion: LEGAL_VERSION, acceptedAt: now, accountType: "advertiser" },
       createdAt: now, updatedAt: now
@@ -71,7 +72,7 @@ export async function POST(request: Request) {
   } else {
     await db.collection("users").updateOne(
       { _id: currentUser._id },
-      { $set: { advertiserAccount: true, updatedAt: now, "legalAcceptance.advertiser": { accepted: true, policyVersion: LEGAL_VERSION, acceptedAt: now } } }
+      { $set: { advertiserAccount: true, updatedAt: now, "legalAcceptance.advertiser": { accepted: true, policyVersion: LEGAL_VERSION, acceptedAt: now } }, $addToSet: { accountProfiles: { type: "personal", key: "personal", label: "Personal profile" } } }
     );
   }
 
@@ -96,6 +97,6 @@ export async function POST(request: Request) {
     redirectTo: "/advertise",
     message: currentUser
       ? "Your business profile has been linked to your existing login. Your company application is pending review."
-      : "Your company account is created. Sign in with your business email and password to manage campaigns."
+      : "Your login and personal buyer profile are ready, and your company advertising profile is linked. Use the profile switcher to move between shopping, seller tools when approved, and company campaigns."
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
