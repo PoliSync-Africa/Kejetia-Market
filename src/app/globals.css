@@ -2540,3 +2540,46 @@ button[data-action="add-to-cart"]:hover{
   .header-main>.header-actions>.bag-action{flex-basis:21px!important;width:21px!important;min-width:21px!important;max-width:21px!important}
   .header-main>.header-actions>.account-switcher-wrap{right:-46px!important}
 }
+
+
+/* Mobile workspace control: top-left, immediately before the logo; preserve shopping actions and search layout. */
+@media(max-width:760px){
+  .header-main>.workspace-menu-row{
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    position:absolute!important;
+    top:12px!important;
+    left:16px!important;
+    right:auto!important;
+    inset-inline-start:16px!important;
+    inset-inline-end:auto!important;
+    order:0!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    max-width:none!important;
+    min-height:40px!important;
+    margin:0!important;
+    padding:0!important;
+    justify-content:flex-start!important;
+    align-items:center!important;
+    z-index:90!important;
+  }
+  .header-main>.workspace-menu-row .workspace-menu-toggle{
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    width:43px!important;
+    height:40px!important;
+    flex:0 0 43px!important;
+  }
+  .header-main>.brand{
+    margin-left:54px!important;
+    max-width:calc(100% - 116px)!important;
+  }
+}
+@media(max-width:390px){
+  .header-main>.workspace-menu-row{left:10px!important;inset-inline-start:10px!important}
+  .header-main>.workspace-menu-row .workspace-menu-toggle{width:38px!important;flex-basis:38px!important}
+  .header-main>.brand{margin-left:44px!important;max-width:calc(100% - 96px)!important}
+}
