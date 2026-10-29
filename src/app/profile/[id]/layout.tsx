@@ -39,7 +39,7 @@ export async function generateMetadata(
   const description = profile
     ? `View ${profile.displayName}'s ${profile.accountType === "seller" ? "seller" : "buyer"} profile on ${brand}.${profile.accountType === "seller" && profile.businessType ? ` Business type: ${profile.businessType}.` : ""}`
     : `Discover members and businesses on ${brand}.`;
-  const imageUrl = profile?.profilePhotoUrl || `${siteUrl}/images/kejetia-logo.png`;
+  const imageUrl = profile?.profilePhotoUrl || `${siteUrl}/kejetia-market-original-logo.PNG`;
   const image = { url: imageUrl, alt: profile ? `${profile.displayName} profile photo` : `${brand} official preview` };
 
   return {
