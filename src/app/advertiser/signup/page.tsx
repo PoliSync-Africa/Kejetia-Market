@@ -121,7 +121,7 @@ export default function AdvertiserSignupPage() {
 
               <label style={{ display: "flex", gap: 10, alignItems: "flex-start", lineHeight: 1.5 }}>
                 <input type="checkbox" checked={form.legalConsent} onChange={e => update("legalConsent", e.target.checked)} required disabled={busy} style={{ marginTop: 5, flexShrink: 0 }} />
-                <span>I confirm that I am authorised to register this business and agree to the <Link href="/legal/terms" target="_blank">Terms of Service</Link>, <Link href="/legal/privacy" target="_blank">Privacy Policy</Link> and applicable <Link href="/legal/seller-guide" target="_blank">platform advertising rules</Link>. *</span>
+                <span>I confirm that I am authorised to register this business and agree to the <Link href="/legal#terms" target="_blank">Terms of Service</Link>, <Link href="/legal#privacy" target="_blank">Privacy Policy</Link> and applicable <Link href="/legal/seller-guide" target="_blank">platform advertising rules</Link>. *</span>
               </label>
               <button className="button button-primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "Creating secure account…" : "Create company account"}</button>
               <p className="muted-copy" style={{ textAlign: "center" }}>Already registered? <Link href="/account">Sign in to your account</Link>.</p>
