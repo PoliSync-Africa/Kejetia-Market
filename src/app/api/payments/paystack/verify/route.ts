@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { amountToSubunit, calculateOrderPlatformFee, markOrderPaid } from "@/lib/payments";
+import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid } from "@/lib/payments";
 import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -30,9 +30,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ paid: false, status: data?.status || "unverified" }, { status: 409 });
   }
 
-  const subtotal = Number(order.subtotal);
   const expectedFee = calculateOrderPlatformFee(Array.isArray(order.items) ? order.items : []);
-  const expectedTotal = Math.round((subtotal + Number(order.deliveryFee || 0)) * 100) / 100;
+  let expectedTotal: number;
+  try { expectedTotal = calculateOrderPayableTotal(order); } catch { return NextResponse.json({ error: "Order totals are invalid." }, { status: 409 }); }
   if (
     Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
     Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
