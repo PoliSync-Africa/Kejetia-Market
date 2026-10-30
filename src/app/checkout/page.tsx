@@ -10,7 +10,10 @@ type OrderSummary = {
   platformFee: number;
   feeRatePercent: number;
   sellerNet: number;
+  shippingFee: number;
   deliveryFee: number;
+  tax: number;
+  discount: number;
   total: number;
   currency: string;
   status: string;
@@ -48,7 +51,7 @@ function CheckoutContent() {
   const money = (value: number) =>
     new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS" }).format(value || 0);
 
-  async function start(provider: "paystack" | "flutterwave") {
+  async function start(provider: "paystack") {
     setBusy(provider);
     setMessage("");
     try {
@@ -80,18 +83,19 @@ function CheckoutContent() {
       <div className="secure-panel">
         <ShieldCheck size={40} />
         <span className="section-kicker">SECURE CHECKOUT</span>
-        <h1>Choose how you want to pay.</h1>
-        <p>Review your order before payment. The buyer pays the merchandise subtotal plus delivery; Kejetia Market Online Shopping Mall deducts its 3.7% commission from seller proceeds after successful payment.</p>
+        <h1>Review your order and payment.</h1>
+        <p>Review your order total before paying securely with Paystack. Standard shipping is based on the total number of items in your order. Delivery charges are paid upon delivery.</p>
 
         {summaryLoading ? <div className="loading-card">Loading your order total…</div> : summary ? (
           <section className="dashboard-card checkout-fee-summary" aria-label="Order total breakdown">
-            <h2>Order summary</h2>
-            <div className="finance-row"><span>Merchandise subtotal</span><strong>{money(summary.subtotal)}</strong></div>
-            <div className="finance-row"><span>Platform commission (deducted from seller)</span><strong>{money(summary.platformFee)}</strong></div>
-            <div className="finance-row"><span>Seller proceeds after commission</span><strong>{money(summary.sellerNet)}</strong></div>
-            {summary.deliveryFee > 0 && <div className="finance-row"><span>Delivery</span><strong>{money(summary.deliveryFee)}</strong></div>}
-            <div className="finance-row finance-total"><span>Total to pay</span><strong>{money(summary.total)}</strong></div>
-            <small className="checkout-note">The commission is not added to your bill. It is recorded as platform revenue and deducted from seller proceeds. Actual seller payouts require a configured payout process.</small>
+            <h2>Order Summary &amp; Payment</h2>
+            <div className="finance-row"><span>Merchandise Subtotal</span><strong>{money(summary.subtotal)}</strong></div>
+            <div className="finance-row"><span>Standard Shipping Fee</span><strong>{money(summary.shippingFee)}</strong></div>
+            <div className="finance-row"><span>Delivery Fee (Pay on Delivery)</span><strong>{money(summary.deliveryFee)}</strong></div>
+            <div className="finance-row"><span>Taxes</span><strong>{money(summary.tax)}</strong></div>
+            <div className="finance-row"><span>Discount</span><strong>− {money(summary.discount)}</strong></div>
+            <div className="finance-row finance-total"><span>Total Due at Checkout</span><strong>{money(summary.total)}</strong></div>
+            <small className="checkout-note">Shipping is GH₵20 for 1–3 items, GH₵30 for 4–5 items, and GH₵50 for 6 or more items. Delivery is payable upon delivery. Seller commission is deducted from seller proceeds and is not charged to buyers.</small>
           </section>
         ) : null}
 
@@ -109,18 +113,6 @@ function CheckoutContent() {
             <ExternalLink size={16} />
           </button>
 
-          <button
-            className="payment-provider"
-            disabled={!orderId || Boolean(busy) || summaryLoading || !summary || summary.paid}
-            onClick={() => start("flutterwave")}
-          >
-            <CreditCard size={19} />
-            <span>
-              <b>{busy === "flutterwave" ? "Opening Flutterwave…" : "Pay with Flutterwave"}</b>
-              <small>Cards and supported regional methods</small>
-            </span>
-            <ExternalLink size={16} />
-          </button>
         </div>
 
         {summary?.paid && <div className="form-message" role="status">This order is already paid.</div>}

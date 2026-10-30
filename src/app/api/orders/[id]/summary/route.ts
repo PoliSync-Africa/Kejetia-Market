@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { calculatePlatformFee, DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
+import { calculateOrderPlatformFee, DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
 import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -16,25 +16,28 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const db = await getDatabase();
   const order = await db.collection("orders").findOne(
     { _id: new ObjectId(id), buyerId: user._id },
-    { projection: { subtotal: 1, deliveryFee: 1, platformFee: 1, platformFeeBps: 1, total: 1, currency: 1, status: 1, payment: 1 } }
+    { projection: { items: 1, subtotal: 1, shippingFee: 1, deliveryFee: 1, tax: 1, discount: 1, platformFee: 1, platformFeeBps: 1, total: 1, currency: 1, status: 1, payment: 1 } }
   );
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
 
   const subtotal = Math.round(Number(order.subtotal || 0) * 100) / 100;
-  const platformFeeBps = DEFAULT_PLATFORM_FEE_BPS;
-  const platformFee = calculatePlatformFee(subtotal, platformFeeBps);
+  const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
+  const platformFeeBps = Number(order.platformFeeBps || DEFAULT_PLATFORM_FEE_BPS);
+  const platformFee = Math.round(Number(order.platformFee || calculateOrderPlatformFee(orderItems)) * 100) / 100;
+  const shippingFee = Math.round(Number(order.shippingFee || 0) * 100) / 100;
   const deliveryFee = Math.round(Number(order.deliveryFee || 0) * 100) / 100;
+  const tax = Math.round(Number(order.tax || 0) * 100) / 100;
+  const discount = Math.round(Number(order.discount || 0) * 100) / 100;
   const sellerNet = Math.round((subtotal - platformFee) * 100) / 100;
-  const total = Math.round((subtotal + deliveryFee) * 100) / 100;
-  if (Math.round(Number(order.platformFee || 0) * 100) / 100 !== platformFee ||
-      Math.round(Number(order.total || 0) * 100) / 100 !== total) {
+  const total = Math.round((subtotal + shippingFee + deliveryFee + tax - discount) * 100) / 100;
+  if (Math.round(Number(order.total || 0) * 100) / 100 !== total) {
     return NextResponse.json({ error: "Order totals need to be refreshed. Please recreate the order from your cart." }, { status: 409 });
   }
 
   return NextResponse.json({
     orderId: order._id.toString(),
-    subtotal, platformFee, platformFeeBps, feeRatePercent: 3.7, sellerNet,
-    deliveryFee, total, currency: order.currency || "GHS",
+    subtotal, shippingFee, deliveryFee, tax, discount, platformFee, platformFeeBps,
+    sellerNet, total, currency: order.currency || "GHS",
     status: order.status, paid: order.payment?.status === "paid"
   }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -135,6 +135,9 @@ export default function CartPage(){
   }
  }
  const money=new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(total);
+ const totalItems=items.reduce((sum,item)=>sum+item.quantity,0);
+ const shippingFee=totalItems===0?0:totalItems<=3?20:totalItems<=5?30:50;
+ const estimateMoney=(value:number)=>new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(value);
 
  return <main className="app-page"><div className="app-shell">
   <Link className="back-link" href="/"><ArrowLeft size={16}/> Continue shopping</Link>
@@ -147,7 +150,7 @@ export default function CartPage(){
   </article>)}</section>
   <aside className="checkout-card"><span className="section-kicker">CHECKOUT</span><h2>Delivery details</h2>
    <div className="form-stack"><input placeholder="Full name" value={shipping.fullName} onChange={e=>setShipping({...shipping,fullName:e.target.value})}/><input placeholder="Phone" value={shipping.phone} onChange={e=>setShipping({...shipping,phone:e.target.value})}/><input placeholder="Address line 1" value={shipping.addressLine1} onChange={e=>setShipping({...shipping,addressLine1:e.target.value})}/><input placeholder="Address line 2 (optional)" value={shipping.addressLine2} onChange={e=>setShipping({...shipping,addressLine2:e.target.value})}/><div className="form-grid"><input placeholder="Town / City" aria-label="Town or city" required value={shipping.city} onChange={e=>setShipping({...shipping,city:e.target.value})}/><select aria-label="Region of Ghana" required value={shipping.region} onChange={e=>setShipping({...shipping,region:e.target.value})}><option value="">Select region</option>{GHANA_REGIONS.map(region=><option key={region} value={region}>{region} Region</option>)}</select></div><input placeholder="Country" value="Ghana" readOnly aria-label="Country"/></div>
-   <div className="total-line"><span>Subtotal</span><strong>{money}</strong></div><button className="button button-primary full" onClick={placeOrder} disabled={placing}>{placing?"Creating order…":"Continue to secure payment"} <ArrowRight size={16}/></button>
+   <div className="total-line"><span>Merchandise Subtotal</span><strong>{money}</strong></div><div className="total-line"><span>Estimated Standard Shipping Fee ({totalItems} items)</span><strong>{estimateMoney(shippingFee)}</strong></div><div className="total-line"><span>Delivery Fee (Pay on Delivery)</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Taxes</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Discount</span><strong>− {estimateMoney(0)}</strong></div><div className="total-line"><span>Estimated Total Due at Checkout</span><strong>{estimateMoney(total+shippingFee)}</strong></div><button className="button button-primary full" onClick={placeOrder} disabled={placing}>{placing?"Creating order…":"Continue to secure payment"} <ArrowRight size={16}/></button>
    {message&&<div className="form-message">{message}</div>}<small className="checkout-note">Your final payment is verified server-side. Kejetia Market Online Shopping Mall does not treat a browser callback as proof of payment.</small>
   </aside></div>}
  </div></main>

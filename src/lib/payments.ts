@@ -5,7 +5,14 @@ export function makeReference(prefix: string, id: ObjectId) {
   return `${prefix}-${id.toString()}-${randomBytes(5).toString("hex")}`;
 }
 
-export const DEFAULT_PLATFORM_FEE_BPS = 200; // Standard platform fee: 2% of merchandise subtotal. Seller-specific discounts may be stored per order item.
+export const DEFAULT_PLATFORM_FEE_BPS = 200; // Seller commission is separate from buyer checkout charges.
+
+export function calculateStandardShippingFee(totalItems: number) {
+  if (!Number.isFinite(totalItems) || totalItems <= 0) return 0;
+  if (totalItems <= 3) return 20;
+  if (totalItems <= 5) return 30;
+  return 50;
+}
 
 export function calculatePlatformFee(subtotal: number, feeBps = DEFAULT_PLATFORM_FEE_BPS) {
   return Math.round(Math.max(0, subtotal) * Math.max(0, Math.min(10000, Math.round(feeBps))) / 10000 * 100) / 100;
@@ -64,8 +71,11 @@ export async function markOrderPaid(
   const platformFee = calculateOrderPlatformFee(orderItems);
   const feeRates = [...new Set(orderItems.map((item) => Number.isFinite(Number(item.platformFeeBps)) ? Number(item.platformFeeBps) : DEFAULT_PLATFORM_FEE_BPS))];
   const platformFeeBps = feeRates.length === 1 ? feeRates[0] : DEFAULT_PLATFORM_FEE_BPS;
+  const shippingFee = Math.round(Number(order.shippingFee || 0) * 100) / 100;
   const deliveryFee = Math.round(Number(order.deliveryFee || 0) * 100) / 100;
-  const total = Math.round((subtotal + deliveryFee) * 100) / 100;
+  const tax = Math.round(Number(order.tax || 0) * 100) / 100;
+  const discount = Math.round(Number(order.discount || 0) * 100) / 100;
+  const total = Math.round((subtotal + shippingFee + deliveryFee + tax - discount) * 100) / 100;
   if (!Number.isFinite(subtotal) || subtotal < 0 || Math.round(Number(order.total) * 100) / 100 !== total ||
       Math.round(Number(order.platformFee) * 100) / 100 !== platformFee) throw new Error("PAYMENT_MISMATCH");
 
@@ -110,7 +120,7 @@ export async function markOrderPaid(
     { orderId, type: "sale" },
     { $setOnInsert: {
       orderId, type: "sale", provider, reference, gross: total, merchandiseSubtotal: subtotal,
-      deliveryFee, platformFee: splitFee, platformFeeBps, platformFeeRate: platformFeeBps / 100,
+      shippingFee, deliveryFee, tax, discount, platformFee: splitFee, platformFeeBps, platformFeeRate: platformFeeBps / 100,
       sellerNet, sellerSplits, currency: order.currency, createdAt: new Date()
     } },
     { upsert: true }

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { calculateOrderTotal } from "@/lib/marketplace";
-import { calculateOrderPlatformFee, DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
+import { calculateOrderPlatformFee, calculateStandardShippingFee, DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
 import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -123,12 +123,20 @@ export async function POST(request: Request) {
       const platformFee = calculateOrderPlatformFee(items);
       const feeRates = [...new Set(items.map((item: { platformFeeBps: number }) => item.platformFeeBps))];
       const platformFeeBps = feeRates.length === 1 ? feeRates[0] : DEFAULT_PLATFORM_FEE_BPS;
-      const total = Math.round(subtotal * 100) / 100;
+      const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+      const shippingFee = calculateStandardShippingFee(totalItems);
+      const deliveryFee = 0;
+      const tax = 0;
+      const discount = 0;
+      const total = Math.round((subtotal + shippingFee + deliveryFee + tax - discount) * 100) / 100;
       const order = {
         buyerId: user._id,
         items,
         subtotal,
-        deliveryFee: 0,
+        shippingFee,
+        deliveryFee,
+        tax,
+        discount,
         platformFee,
         platformFeeBps,
         total,
