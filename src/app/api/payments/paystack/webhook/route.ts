@@ -38,8 +38,7 @@ export async function POST(request: Request) {
   const verifyPayload = await verifyResponse.json().catch(() => null);
   const data = verifyPayload?.data;
   if (!verifyPayload?.status || data?.status !== "success" ||
-      String(data.reference) !== reference || !Number.isFinite(Number(data.amount)) ||
-      String(data.currency).toUpperCase() !== "GHS") {
+      String(data.reference) !== reference || !Number.isFinite(Number(data.amount))) {
     // A signed charge.success event whose provider verification does not yet
     // agree is not final. Return a retryable response and reconcile on retry.
     return NextResponse.json({ ok: false, retryable: true }, { status: 503 });
