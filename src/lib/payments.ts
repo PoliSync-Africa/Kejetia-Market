@@ -11,7 +11,9 @@ export function calculateStandardShippingFee(totalItems: number) {
   if (!Number.isFinite(totalItems) || totalItems <= 0) return 0;
   if (totalItems <= 3) return 20;
   if (totalItems <= 5) return 30;
-  return 50;
+  if (totalItems <= 14) return 50;
+  if (totalItems <= 29) return 100;
+  return 200;
 }
 
 export function calculatePlatformFee(subtotal: number, feeBps = DEFAULT_PLATFORM_FEE_BPS) {

@@ -6,7 +6,7 @@ import { products as previewProducts } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 
-type CartItem={productId:string;name:string;image:string;sellerName:string;price:number;quantity:number;lineTotal:number};
+type CartItem={productId:string;name:string;image:string;sellerName:string;price:number;listPrice:number;discountPercent:number;quantity:number;lineTotal:number};
 
 export default function CartPage(){
  const [items,setItems]=useState<CartItem[]>([]);
@@ -31,20 +31,19 @@ export default function CartPage(){
     const d=await r.json().catch(()=>({}));
     if(r.ok && Array.isArray(d.items)) remoteItems=d.items;
   } catch { /* Continue with the locally saved cart. */ }
-  let products:Array<{_id:string;name:string;price:number;image?:string;images?:string[];sellerName?:string;seller?:string;status?:string}>=[];
+  let products:Array<{_id:string;name:string;price:number;previousPrice?:number;discountPercent?:number;image?:string;images?:string[];sellerName?:string;seller?:string;status?:string}>=[];
   if(Object.keys(localCart).length) {
     try { const r=await fetch("/api/products?limit=100",{cache:"no-store"}); const d=await r.json().catch(()=>({})); if(r.ok&&Array.isArray(d.items)) products=d.items; } catch { /* Keep remote cart items visible. */ }
   }
-  const byId=new Map<string,{_id:string;name:string;price:number;image?:string;images?:string[];sellerName?:string;seller?:string}>(products.map(product=>[product._id,product]));
-  // Preview catalogue products use IDs such as p1/p2 and are not returned by the database API.
+  const byId=new Map<string,{_id:string;name:string;price:number;previousPrice?:number;discountPercent?:number;image?:string;images?:string[];sellerName?:string;seller?:string}>(products.map(product=>[product._id,product]));
   for (const product of previewProducts) {
-    if (!byId.has(product.id)) byId.set(product.id,{_id:product.id,name:product.name,price:product.price,image:product.image,seller:product.seller});
+    if (!byId.has(product.id)) byId.set(product.id,{_id:product.id,name:product.name,price:product.price,previousPrice:product.previousPrice,discountPercent:product.previousPrice && product.previousPrice > product.price ? Math.round((1-product.price/product.previousPrice)*10000)/100 : 0,image:product.image,seller:product.seller});
   }
   const combined=new Map<string,CartItem>();
-  for(const item of remoteItems) combined.set(item.productId,item);
+  for(const item of remoteItems) combined.set(item.productId,{...item,listPrice:Number(item.listPrice ?? item.price),discountPercent:Number(item.discountPercent)||0});
   for(const [productId,quantity] of Object.entries(localCart)) {
     const product=byId.get(productId);
-    if(product && !combined.has(productId)) combined.set(productId,{productId,name:product.name,image:product.image||product.images?.[0]||"",sellerName:product.sellerName||product.seller||"Marketplace seller",price:Number(product.price)||0,quantity,lineTotal:Math.round((Number(product.price)||0)*quantity*100)/100});
+    if(product && !combined.has(productId)) { const listedPrice=Number(product.price)||0; const isPreview=product._id.length !== 24; const previewSalePrice=isPreview && Number(product.previousPrice)>listedPrice; const sellerDiscount=Math.max(0,Math.min(99.99,Number(product.discountPercent)||0)); const price=Math.round((previewSalePrice?listedPrice:listedPrice*(1-sellerDiscount/100))*100)/100; const effectiveListPrice=previewSalePrice?Number(product.previousPrice):listedPrice; const effectiveDiscount=effectiveListPrice>price?Math.round((1-price/effectiveListPrice)*10000)/100:0; combined.set(productId,{productId,name:product.name,image:product.image||product.images?.[0]||"",sellerName:product.sellerName||product.seller||"Marketplace seller",price,listPrice:effectiveListPrice,discountPercent:effectiveDiscount,quantity,lineTotal:Math.round(price*quantity*100)/100}); }
     else if(combined.has(productId)) {
       const item=combined.get(productId)!;
       const mergedQuantity=Math.max(item.quantity,quantity);
@@ -66,7 +65,6 @@ export default function CartPage(){
     : items.map(current=>current.productId===item.productId
       ? {...current,quantity,lineTotal:Math.round(current.price*quantity*100)/100}
       : current);
-  // Update the interface immediately; don't reload the whole cart for each tap.
   setItems(nextItems);
   setTotal(Math.round(nextItems.reduce((sum,current)=>sum+current.lineTotal,0)*100)/100);
   const localOnly=!/^[a-f\\d]{24}$/i.test(item.productId);
@@ -102,8 +100,6 @@ export default function CartPage(){
   if(placing) return;
   setPlacing(true);setMessage("");
   try {
-   // Use the cart currently shown to the shopper as the source of quantities.
-   // This avoids losing products when the server cart and guest localStorage differ.
    const validItems=items.filter(item=>/^[a-f\\d]{24}$/i.test(item.productId)&&Number.isInteger(item.quantity)&&item.quantity>0);
    if(!validItems.length){
     setMessage("These preview items cannot be checked out yet. Please choose an available live seller listing.");
@@ -136,22 +132,23 @@ export default function CartPage(){
  }
  const money=new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(total);
  const totalItems=items.reduce((sum,item)=>sum+item.quantity,0);
- const shippingFee=totalItems===0?0:totalItems<=3?20:totalItems<=5?30:50;
+ const savings=Math.round(items.reduce((sum,item)=>sum+Math.max(0,item.listPrice-item.price)*item.quantity,0)*100)/100;
+ const shippingFee=totalItems===0?0:totalItems<=3?20:totalItems<=5?30:totalItems<=14?50:totalItems<=29?100:200;
  const estimateMoney=(value:number)=>new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(value);
 
  return <main className="app-page"><div className="app-shell">
   <Link className="back-link" href="/"><ArrowLeft size={16}/> Continue shopping</Link>
-  <div className="page-title"><div><span className="section-kicker">YOUR SHOPPING CART</span><h1>Your cart, ready when you are.</h1><p>Persistent cart, authoritative pricing and stock checks at checkout.</p></div><Link href="/orders" className="button button-soft">View orders</Link></div>
+  <div className="page-title"><div><span className="section-kicker">YOUR SHOPPING CART</span><h1>Your cart, ready when you are.</h1><p>Discounted prices are calculated automatically and verified again when your order is created.</p></div><Link href="/orders" className="button button-soft">View orders</Link></div>
   {loading?<div className="loading-card">Loading your cart…</div>:items.length===0?<div className="empty-large"><ShoppingCart size={42}/><h2>Your cart is empty</h2><p>Add products from the marketplace to start checkout.</p><Link className="button button-primary" href="/">Explore products <ArrowRight size={16}/></Link></div>:
   <div className="cart-layout"><section className="cart-items">{items.map(item=><article className="cart-item" key={item.productId}>
-    <MarketplaceImage src={item.image} alt="" /><div className="cart-item-main"><span className="product-category">{item.sellerName}</span><h3>{item.name}</h3><b>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.price)}</b>
+    <MarketplaceImage src={item.image} alt="" /><div className="cart-item-main"><span className="product-category">{item.sellerName}</span><h3>{item.name}</h3>{item.discountPercent>0&&<small className="checkout-note" style={{display:"block"}}><s>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.listPrice)}</s> · {item.discountPercent}% off</small>}<b>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.price)}</b>
       <div className="qty"><button onClick={()=>change(item,item.quantity-1)}><Minus size={14}/></button><span>{item.quantity}</span><button onClick={()=>change(item,item.quantity+1)}><Plus size={14}/></button><button className="delete-link" onClick={()=>change(item,0)}><Trash2 size={14}/> Remove</button></div>
     </div><strong>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.lineTotal)}</strong>
   </article>)}</section>
   <aside className="checkout-card"><span className="section-kicker">CHECKOUT</span><h2>Delivery details</h2>
    <div className="form-stack"><input placeholder="Full name" value={shipping.fullName} onChange={e=>setShipping({...shipping,fullName:e.target.value})}/><input placeholder="Phone" value={shipping.phone} onChange={e=>setShipping({...shipping,phone:e.target.value})}/><input placeholder="Address line 1" value={shipping.addressLine1} onChange={e=>setShipping({...shipping,addressLine1:e.target.value})}/><input placeholder="Address line 2 (optional)" value={shipping.addressLine2} onChange={e=>setShipping({...shipping,addressLine2:e.target.value})}/><div className="form-grid"><input placeholder="Town / City" aria-label="Town or city" required value={shipping.city} onChange={e=>setShipping({...shipping,city:e.target.value})}/><select aria-label="Region of Ghana" required value={shipping.region} onChange={e=>setShipping({...shipping,region:e.target.value})}><option value="">Select region</option>{GHANA_REGIONS.map(region=><option key={region} value={region}>{region} Region</option>)}</select></div><input placeholder="Country" value="Ghana" readOnly aria-label="Country"/></div>
-   <div className="total-line"><span>Merchandise Subtotal</span><strong>{money}</strong></div><div className="total-line"><span>Estimated Standard Shipping Fee ({totalItems} items)</span><strong>{estimateMoney(shippingFee)}</strong></div><div className="total-line"><span>Delivery Fee (Pay on Delivery)</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Taxes</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Discount</span><strong>− {estimateMoney(0)}</strong></div><div className="total-line"><span>Estimated Total Due at Checkout</span><strong>{estimateMoney(total+shippingFee)}</strong></div><button className="button button-primary full" onClick={placeOrder} disabled={placing}>{placing?"Creating order…":"Continue to secure payment"} <ArrowRight size={16}/></button>
-   {message&&<div className="form-message">{message}</div>}<small className="checkout-note">Your final payment is verified server-side. Kejetia Market Online Shopping Mall does not treat a browser callback as proof of payment.</small>
+   <div className="total-line"><span>Product total</span><strong>{money}</strong></div>{savings>0&&<div className="total-line"><span>Product savings</span><strong>− {estimateMoney(savings)}</strong></div>}<div className="total-line"><span>Estimated Standard Shipping Fee ({totalItems} items)</span><strong>{estimateMoney(shippingFee)}</strong></div><div className="total-line"><span>Delivery Fee (Pay on Delivery)</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Taxes</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Discount</span><strong>− {estimateMoney(0)}</strong></div><div className="total-line"><span>Estimated Total Due at Checkout</span><strong>{estimateMoney(total+shippingFee)}</strong></div><button className="button button-primary full" onClick={placeOrder} disabled={placing}>{placing?"Creating order…":"Continue to secure payment"} <ArrowRight size={16}/></button>
+   {message&&<div className="form-message">{message}</div>}<small className="checkout-note">Product savings are already reflected in the product total. Final prices and stock are recalculated server-side when the order is created. Shipping fees are collected for Kejetia Market Online Shopping Mall.</small>
   </aside></div>}
  </div></main>
 }

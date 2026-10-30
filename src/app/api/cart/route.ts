@@ -26,29 +26,41 @@ export async function GET() {
     if (!product) return null;
 
     const quantity = item.quantity;
+    const listPrice = Math.round(Number(product.price) * 100) / 100;
     const promotion = product.promotion;
     const promotionActive = promotion?.status === "active" &&
       (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
       (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now) &&
       Number(promotion.discountPrice) > 0 &&
-      Number(promotion.discountPrice) < Number(product.price);
-    const price = promotionActive ? Number(promotion.discountPrice) : Number(product.price);
+      Number(promotion.discountPrice) < listPrice;
+    const sellerDiscountPercent = Number(product.discountPercent || 0);
+    const sellerDiscountActive = !promotionActive && Number.isFinite(sellerDiscountPercent) && sellerDiscountPercent > 0 && sellerDiscountPercent < 100;
+    const price = Math.round((promotionActive
+      ? Number(promotion.discountPrice)
+      : sellerDiscountActive
+        ? listPrice * (1 - sellerDiscountPercent / 100)
+        : listPrice) * 100) / 100;
+    const discountPercent = listPrice > price ? Math.round((1 - price / listPrice) * 10000) / 100 : 0;
 
     return {
       productId: product._id.toString(),
       name: product.name,
       image: product.image || product.images?.[0] || "",
       sellerName: product.sellerName,
+      listPrice,
       price,
+      discountPercent,
       currency: "GHS",
       quantity,
       lineTotal: Math.round(price * quantity * 100) / 100,
+      savings: Math.round((listPrice - price) * quantity * 100) / 100,
       availableStock: product.stock
     };
   }).filter(Boolean);
 
   const total = items.reduce((sum, item) => sum + (item?.lineTotal || 0), 0);
-  return NextResponse.json({ items, total: Math.round(total * 100) / 100, currency: "GHS" }, { headers: { "Cache-Control": "no-store" } });
+  const savings = items.reduce((sum, item) => sum + (item?.savings || 0), 0);
+  return NextResponse.json({ items, total: Math.round(total * 100) / 100, savings: Math.round(savings * 100) / 100, currency: "GHS" }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {

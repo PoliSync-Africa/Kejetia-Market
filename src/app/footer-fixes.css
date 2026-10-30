@@ -11,7 +11,7 @@
 @media(max-width:360px){.footer-main{column-gap:14px}.footer-column>a{font-size:10px}}
 
 /* Footer polish: text-only wordmark and balanced, consistent link columns. */
-.footer-brand-name{font-size:clamp(23px,2.3vw,30px);font-weight:800;letter-spacing:-.045em;line-height:1.1;color:#f97316;margin:0 0 14px}
+.footer-brand-name{font-size:clamp(23px,2.3vw,30px);font-weight:800;letter-spacing:-.045em;line-height:1.1;color:#ff6500;margin:0 0 14px}
 .footer-modern .footer-main{grid-template-columns:minmax(230px,1.4fr) repeat(3,minmax(145px,1fr));gap:clamp(22px,3vw,42px);padding-top:42px;padding-bottom:38px}
 .footer-modern .footer-brand>p{max-width:330px;font-size:13px;line-height:1.75;color:rgba(255,255,255,.78);margin:0 0 16px}
 .footer-modern .footer-column{gap:13px}
@@ -20,3 +20,10 @@
 .footer-modern .footer-column>a:hover{color:#fb923c}
 .footer-modern .footer-bottom{border-top:1px solid rgba(255,255,255,.14);padding-top:18px;padding-bottom:18px;gap:16px}
 @media(max-width:760px){.footer-modern .footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px;padding-top:30px;padding-bottom:28px}.footer-modern .footer-brand{grid-column:1/-1}.footer-brand-name{font-size:26px}.footer-modern .footer-column>a{font-size:12px}.footer-modern .footer-bottom{padding-bottom:calc(78px + env(safe-area-inset-bottom))}}
+
+/* Single, two-line footer wordmark matching the official brand layout. */
+.footer-modern .footer-brand-name{display:inline-block;width:max-content;max-width:100%;margin:0 0 14px;font-size:clamp(23px,2.3vw,30px);font-weight:800;letter-spacing:-.045em;line-height:1.1;color:#fff}
+.footer-modern .footer-brand-kejetia{color:#ff6500}
+.footer-modern .footer-brand-market{color:#fff}
+.footer-modern .footer-brand-tagline{display:flex;justify-content:space-between;gap:2px;width:100%;margin-top:4px;font-size:9px;font-weight:700;letter-spacing:.08em;line-height:1.25;white-space:nowrap;color:#fff}
+@media(max-width:760px){.footer-modern .footer-brand-name{font-size:26px}.footer-modern .footer-brand-tagline{font-size:8px;letter-spacing:.065em}}

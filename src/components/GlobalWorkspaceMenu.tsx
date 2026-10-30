@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Menu, X, UserRound, ShoppingBag, ShieldCheck, PackageCheck,
-  Store, Sparkles, Headphones, Building2
+  Store, Sparkles, Headphones, Building2, Home
 } from "lucide-react";
 
 export default function GlobalWorkspaceMenu() {
@@ -34,6 +34,7 @@ export default function GlobalWorkspaceMenu() {
             <span>KEJETIA WORKSPACE</span>
             <button type="button" aria-label="Close workspace menu" onClick={close}><X size={17} /></button>
           </div>
+          <Link href="/" onClick={close}><Home size={17} /> Home</Link>
           <Link href="/account" onClick={close}><UserRound size={17} /> Personal account &amp; profile</Link>
           <Link href="/advertise" onClick={close}><Building2 size={17} /> Company account</Link>
           <Link href="/seller" onClick={close}><Store size={17} /> Seller account</Link>
