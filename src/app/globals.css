@@ -2770,3 +2770,38 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
   .brand-logo,
   .footer-brand-logo{max-height:56px!important}
 }
+
+
+/* Footer logo: compact sizing and seamless dark-green blending */
+.footer-modern .footer-brand{
+  min-width:0;
+}
+.footer-modern .footer-brand-logo{
+  display:block!important;
+  width:clamp(190px,22vw,270px)!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:76px!important;
+  object-fit:contain!important;
+  object-position:left center!important;
+  margin:0 0 8px!important;
+  padding:0!important;
+  background:#202d24!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  mix-blend-mode:multiply!important;
+}
+@media(max-width:760px){
+  .footer-modern .footer-brand-logo{
+    width:clamp(165px,58vw,230px)!important;
+    max-height:64px!important;
+  }
+}
+@media(max-width:380px){
+  .footer-modern .footer-brand-logo{
+    width:165px!important;
+    max-height:54px!important;
+  }
+}
