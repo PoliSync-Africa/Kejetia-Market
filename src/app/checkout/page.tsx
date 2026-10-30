@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, CreditCard, ExternalLink, ShieldCheck } from "lucide-react";
 
 type OrderSummary = {
+  items?: Array<{ name: string; quantity: number; listPrice: number; unitPrice: number; discountPercent: number }>;
   subtotal: number;
   platformFee: number;
   feeRatePercent: number;
@@ -89,11 +90,12 @@ function CheckoutContent() {
         {summaryLoading ? <div className="loading-card">Loading your order total…</div> : summary ? (
           <section className="dashboard-card checkout-fee-summary" aria-label="Order total breakdown">
             <h2>Order Summary &amp; Payment</h2>
-            <div className="finance-row"><span>Items total</span><strong>{money(summary.subtotal)}</strong></div>
+            {summary.items?.map((item, index) => <div className="checkout-product-row" key={`${item.name}-${index}`}><span>{item.name} × {item.quantity}{item.discountPercent > 0 && <small>Save {item.discountPercent}%</small>}</span><strong>{item.discountPercent > 0 && <del>{money(item.listPrice * item.quantity)}</del>} {money(item.unitPrice * item.quantity)}</strong></div>)}
+            <div className="finance-row"><span>Items total (before discounts)</span><strong>{money(summary.subtotal)}</strong></div>
             <div className="finance-row"><span>Standard Shipping Fee</span><strong>{money(summary.shippingFee)}</strong></div>
             <div className="finance-row"><span>Delivery Fee (Pay on Delivery)</span><strong>{money(summary.deliveryFee)}</strong></div>
             <div className="finance-row"><span>Taxes</span><strong>{money(summary.tax)}</strong></div>
-            <div className="finance-row"><span>Discount</span><strong>− {money(summary.discount)}</strong></div>
+            <div className="finance-row"><span>Seller discounts</span><strong>− {money(summary.discount)}</strong></div>
             <div className="finance-row finance-total"><span>Total Due at Checkout</span><strong>{money(summary.total)}</strong></div>
             <small className="checkout-note">Shipping is GH₵20 for 1–3 items, GH₵30 for 4–5 items, and GH₵50 for 6 or more items. Delivery is payable upon delivery. Seller commission is deducted from seller proceeds and is not charged to buyers.</small>
           </section>
