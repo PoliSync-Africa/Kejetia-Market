@@ -2805,3 +2805,89 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
     max-height:54px!important;
   }
 }
+
+
+/* Restore the original, visible header artwork */
+.brand-logo-link .brand-logo{
+  content:url("/kejetia-market-original-logo.PNG")!important;
+  width:100%!important;
+  height:auto!important;
+  max-height:58px!important;
+  object-fit:contain!important;
+  object-position:left center!important;
+}
+@media(max-width:760px){
+  .brand-logo-link .brand-logo{max-height:48px!important}
+}
+@media(max-width:380px){
+  .brand-logo-link .brand-logo{max-height:42px!important}
+}
+
+/* Footer lockup: transparent logo art, orange KEJETIA, white MARKET/tagline */
+.footer-modern .footer-logo-lockup{
+  position:relative;
+  isolation:isolate;
+  display:block;
+  width:clamp(205px,22vw,260px);
+  max-width:100%;
+  aspect-ratio:2/1;
+  flex:0 1 auto;
+  overflow:hidden;
+  margin:0 0 8px;
+}
+.footer-modern .footer-logo-lockup .footer-brand-logo{
+  position:absolute;
+  inset:0;
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  background:transparent!important;
+  filter:none!important;
+  mix-blend-mode:normal!important;
+}
+.footer-modern .footer-logo-lockup::before{
+  content:"";
+  position:absolute;
+  z-index:1;
+  left:43%;
+  top:41%;
+  width:39%;
+  height:17%;
+  background:#202d24;
+}
+.footer-modern .footer-logo-market,
+.footer-modern .footer-logo-tagline{
+  position:absolute;
+  z-index:2;
+  left:44%;
+  width:38%;
+  color:#fff;
+  text-align:center;
+  white-space:nowrap;
+  font-family:Arial,Helvetica,sans-serif;
+  font-weight:800;
+  line-height:1;
+}
+.footer-modern .footer-logo-market{
+  top:42%;
+  font-size:clamp(10px,1.25vw,16px);
+  letter-spacing:-.035em;
+}
+.footer-modern .footer-logo-tagline{
+  top:51%;
+  font-size:clamp(4px,.55vw,6.5px);
+  font-weight:700;
+  letter-spacing:.11em;
+}
+@media(max-width:760px){
+  .footer-modern .footer-logo-lockup{width:220px}
+  .footer-modern .footer-logo-market{font-size:13px}
+  .footer-modern .footer-logo-tagline{font-size:5.5px}
+}
+@media(max-width:380px){
+  .footer-modern .footer-logo-lockup{width:190px}
+  .footer-modern .footer-logo-market{font-size:11px}
+  .footer-modern .footer-logo-tagline{font-size:4.7px}
+}
