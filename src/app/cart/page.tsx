@@ -6,7 +6,7 @@ import { products as previewProducts } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 
-type CartItem={productId:string;name:string;image:string;sellerName:string;price:number;quantity:number;lineTotal:number};
+type CartItem={productId:string;name:string;image:string;sellerName:string;price:number;listPrice:number;discountPercent:number;quantity:number;lineTotal:number};
 
 export default function CartPage(){
  const [items,setItems]=useState<CartItem[]>([]);
@@ -31,20 +31,20 @@ export default function CartPage(){
     const d=await r.json().catch(()=>({}));
     if(r.ok && Array.isArray(d.items)) remoteItems=d.items;
   } catch { /* Continue with the locally saved cart. */ }
-  let products:Array<{_id:string;name:string;price:number;image?:string;images?:string[];sellerName?:string;seller?:string;status?:string}>=[];
+  let products:Array<{_id:string;name:string;price:number;previousPrice?:number;discountPercent?:number;image?:string;images?:string[];sellerName?:string;seller?:string;status?:string}>=[];
   if(Object.keys(localCart).length) {
     try { const r=await fetch("/api/products?limit=100",{cache:"no-store"}); const d=await r.json().catch(()=>({})); if(r.ok&&Array.isArray(d.items)) products=d.items; } catch { /* Keep remote cart items visible. */ }
   }
-  const byId=new Map<string,{_id:string;name:string;price:number;image?:string;images?:string[];sellerName?:string;seller?:string}>(products.map(product=>[product._id,product]));
+  const byId=new Map<string,{_id:string;name:string;price:number;previousPrice?:number;discountPercent?:number;image?:string;images?:string[];sellerName?:string;seller?:string}>(products.map(product=>[product._id,product]));
   // Preview catalogue products use IDs such as p1/p2 and are not returned by the database API.
   for (const product of previewProducts) {
-    if (!byId.has(product.id)) byId.set(product.id,{_id:product.id,name:product.name,price:product.price,image:product.image,seller:product.seller});
+    if (!byId.has(product.id)) byId.set(product.id,{_id:product.id,name:product.name,price:product.price,previousPrice:product.previousPrice,discountPercent:product.previousPrice && product.previousPrice > product.price ? Math.round((1-product.price/product.previousPrice)*10000)/100 : 0,image:product.image,seller:product.seller});
   }
   const combined=new Map<string,CartItem>();
   for(const item of remoteItems) combined.set(item.productId,item);
   for(const [productId,quantity] of Object.entries(localCart)) {
     const product=byId.get(productId);
-    if(product && !combined.has(productId)) combined.set(productId,{productId,name:product.name,image:product.image||product.images?.[0]||"",sellerName:product.sellerName||product.seller||"Marketplace seller",price:Number(product.price)||0,quantity,lineTotal:Math.round((Number(product.price)||0)*quantity*100)/100});
+    if(product && !combined.has(productId)) { const listPrice=Number(product.price)||0; const discountPercent=Math.max(0,Math.min(99.99,Number(product.discountPercent)||0)); const price=Math.round(listPrice*(1-discountPercent/100)*100)/100; const effectiveListPrice=Number(product.previousPrice)>price?Number(product.previousPrice):listPrice; const effectiveDiscount=effectiveListPrice>price?Math.round((1-price/effectiveListPrice)*10000)/100:0; combined.set(productId,{productId,name:product.name,image:product.image||product.images?.[0]||"",sellerName:product.sellerName||product.seller||"Marketplace seller",price,listPrice:effectiveListPrice,discountPercent:effectiveDiscount,quantity,lineTotal:Math.round(price*quantity*100)/100}); }
     else if(combined.has(productId)) {
       const item=combined.get(productId)!;
       const mergedQuantity=Math.max(item.quantity,quantity);
@@ -144,13 +144,13 @@ export default function CartPage(){
   <div className="page-title"><div><span className="section-kicker">YOUR SHOPPING CART</span><h1>Your cart, ready when you are.</h1><p>Persistent cart, authoritative pricing and stock checks at checkout.</p></div><Link href="/orders" className="button button-soft">View orders</Link></div>
   {loading?<div className="loading-card">Loading your cart…</div>:items.length===0?<div className="empty-large"><ShoppingCart size={42}/><h2>Your cart is empty</h2><p>Add products from the marketplace to start checkout.</p><Link className="button button-primary" href="/">Explore products <ArrowRight size={16}/></Link></div>:
   <div className="cart-layout"><section className="cart-items">{items.map(item=><article className="cart-item" key={item.productId}>
-    <MarketplaceImage src={item.image} alt="" /><div className="cart-item-main"><span className="product-category">{item.sellerName}</span><h3>{item.name}</h3><b>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.price)}</b>
+    <MarketplaceImage src={item.image} alt="" /><div className="cart-item-main"><span className="product-category">{item.sellerName}</span><h3>{item.name}</h3>{item.discountPercent>0&&<small className="checkout-note" style={{display:"block"}}><s>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.listPrice)}</s> · {item.discountPercent}% off</small>}<b>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.price)}</b>
       <div className="qty"><button onClick={()=>change(item,item.quantity-1)}><Minus size={14}/></button><span>{item.quantity}</span><button onClick={()=>change(item,item.quantity+1)}><Plus size={14}/></button><button className="delete-link" onClick={()=>change(item,0)}><Trash2 size={14}/> Remove</button></div>
     </div><strong>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.lineTotal)}</strong>
   </article>)}</section>
   <aside className="checkout-card"><span className="section-kicker">CHECKOUT</span><h2>Delivery details</h2>
    <div className="form-stack"><input placeholder="Full name" value={shipping.fullName} onChange={e=>setShipping({...shipping,fullName:e.target.value})}/><input placeholder="Phone" value={shipping.phone} onChange={e=>setShipping({...shipping,phone:e.target.value})}/><input placeholder="Address line 1" value={shipping.addressLine1} onChange={e=>setShipping({...shipping,addressLine1:e.target.value})}/><input placeholder="Address line 2 (optional)" value={shipping.addressLine2} onChange={e=>setShipping({...shipping,addressLine2:e.target.value})}/><div className="form-grid"><input placeholder="Town / City" aria-label="Town or city" required value={shipping.city} onChange={e=>setShipping({...shipping,city:e.target.value})}/><select aria-label="Region of Ghana" required value={shipping.region} onChange={e=>setShipping({...shipping,region:e.target.value})}><option value="">Select region</option>{GHANA_REGIONS.map(region=><option key={region} value={region}>{region} Region</option>)}</select></div><input placeholder="Country" value="Ghana" readOnly aria-label="Country"/></div>
-   <div className="total-line"><span>Merchandise Subtotal</span><strong>{money}</strong></div><div className="total-line"><span>Estimated Standard Shipping Fee ({totalItems} items)</span><strong>{estimateMoney(shippingFee)}</strong></div><div className="total-line"><span>Delivery Fee (Pay on Delivery)</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Taxes</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Discount</span><strong>− {estimateMoney(0)}</strong></div><div className="total-line"><span>Estimated Total Due at Checkout</span><strong>{estimateMoney(total+shippingFee)}</strong></div><button className="button button-primary full" onClick={placeOrder} disabled={placing}>{placing?"Creating order…":"Continue to secure payment"} <ArrowRight size={16}/></button>
+   <div className="total-line"><span>Product total</span><strong>{money}</strong></div><div className="total-line"><span>Estimated Standard Shipping Fee ({totalItems} items)</span><strong>{estimateMoney(shippingFee)}</strong></div><div className="total-line"><span>Delivery Fee (Pay on Delivery)</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Taxes</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Discount</span><strong>− {estimateMoney(0)}</strong></div><div className="total-line"><span>Estimated Total Due at Checkout</span><strong>{estimateMoney(total+shippingFee)}</strong></div><button className="button button-primary full" onClick={placeOrder} disabled={placing}>{placing?"Creating order…":"Continue to secure payment"} <ArrowRight size={16}/></button>
    {message&&<div className="form-message">{message}</div>}<small className="checkout-note">Your final payment is verified server-side. Kejetia Market Online Shopping Mall does not treat a browser callback as proof of payment.</small>
   </aside></div>}
  </div></main>
