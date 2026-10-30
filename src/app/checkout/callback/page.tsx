@@ -9,6 +9,15 @@ function PaymentCallbackContent() {
   const params = useSearchParams();
   const [state, setState] = useState("Verifying your payment…");
 
+  function formatEstimate(window?: { startAt?: string | Date; endAt?: string | Date }) {
+    if (!window?.startAt || !window?.endAt) return "";
+    const formatter = new Intl.DateTimeFormat("en-GH", { timeZone: "Africa/Accra", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true });
+    const start = new Date(window.startAt);
+    const end = new Date(window.endAt);
+    if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) return "";
+    return `${formatter.format(start)} – ${formatter.format(end)}`;
+  }
+
   useEffect(() => {
     const orderId = params.get("orderId") || "";
     const campaignId = params.get("campaignId") || "";
@@ -29,7 +38,14 @@ function PaymentCallbackContent() {
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error || "Payment could not be verified.");
-        setState(campaignId ? (payload.message || "Payment verified. Your campaign payment is confirmed.") : "Payment verified. Your order is now paid and ready for fulfilment.");
+        if (campaignId) {
+          setState(payload.message || "Payment verified. Your campaign payment is confirmed.");
+        } else {
+          const estimate = formatEstimate(payload.estimatedReadyWindow);
+          setState(estimate
+            ? `Payment verified. Your order is being prepared. Estimated order-ready window: ${estimate} (Ghana time). This is a preparation estimate, not a delivery promise.`
+            : "Payment verified. Your payment is confirmed and your order is being prepared. Check your orders page for updates.");
+        }
       })
       .catch((error: unknown) => {
         setState(error instanceof Error ? error.message : "Payment verification failed.");
