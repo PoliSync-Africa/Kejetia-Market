@@ -94,8 +94,7 @@ export async function markOrderPaid(
   const subtotal = Math.round(Number(order.subtotal) * 100) / 100;
   const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
   const platformFee = calculateOrderPlatformFee(orderItems);
-  const feeRates = [...new Set(orderItems.map((item) => Number.isFinite(Number(item.platformFeeBps)) ? Number(item.platformFeeBps) : DEFAULT_PLATFORM_FEE_BPS))];
-  const platformFeeBps = feeRates.length === 1 ? feeRates[0] : DEFAULT_PLATFORM_FEE_BPS;
+  const platformFeeBps = DEFAULT_PLATFORM_FEE_BPS;
   const shippingFee = Math.round(Number(order.shippingFee || 0) * 100) / 100;
   const deliveryFee = Math.round(Number(order.deliveryFee || 0) * 100) / 100;
   const tax = Math.round(Number(order.tax || 0) * 100) / 100;
