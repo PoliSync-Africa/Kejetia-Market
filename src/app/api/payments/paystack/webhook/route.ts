@@ -19,17 +19,30 @@ export async function POST(request: Request) {
 
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return new NextResponse("Payment service not configured", { status: 503 });
-  const verifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-    headers: { Authorization: `Bearer ${secret}` },
-    cache: "no-store",
-    signal: AbortSignal.timeout(10000)
-  });
+  let verifyResponse: Response;
+  try {
+    verifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+      headers: { Authorization: `Bearer ${secret}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000)
+    });
+  } catch {
+    // Acknowledge only after provider verification has completed. A 5xx response
+    // asks Paystack to retry instead of losing a payment during a temporary outage.
+    return NextResponse.json({ ok: false, retryable: true }, { status: 503 });
+  }
+
+  if (!verifyResponse.ok) {
+    return NextResponse.json({ ok: false, retryable: true }, { status: 503 });
+  }
   const verifyPayload = await verifyResponse.json().catch(() => null);
   const data = verifyPayload?.data;
-  if (!verifyResponse.ok || !verifyPayload?.status || data?.status !== "success" ||
+  if (!verifyPayload?.status || data?.status !== "success" ||
       String(data.reference) !== reference || !Number.isFinite(Number(data.amount)) ||
       String(data.currency).toUpperCase() !== "GHS") {
-    return NextResponse.json({ ok: true });
+    // A signed charge.success event whose provider verification does not yet
+    // agree is not final. Return a retryable response and reconcile on retry.
+    return NextResponse.json({ ok: false, retryable: true }, { status: 503 });
   }
 
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
