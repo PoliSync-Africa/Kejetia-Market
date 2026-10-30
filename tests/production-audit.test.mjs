@@ -32,11 +32,11 @@ test("Flutterwave payment endpoints are disabled", () => {
 });
 
 test("Paystack webhooks authenticate signatures and payment marking is state guarded", () => {
-  assert.match(paystackWebhook, /verifyPaystackSignature\\(rawBody/);
-  assert.match(payments, /status: "pending_payment"/);
-  assert.match(payments, /createIndex\\(\\{ orderId: 1, type: 1 \\}, \\{ unique: true/);
-  assert.match(payments, /DEFAULT_PLATFORM_FEE_BPS = 370/);
-  assert.match(payments, /calculateOrderPayableTotal/);
+  assert.ok(paystackWebhook.includes("verifyPaystackSignature(rawBody"));
+  assert.ok(payments.includes('status: "pending_payment"'));
+  assert.ok(payments.includes("createIndex({ orderId: 1, type: 1 }, { unique: true"));
+  assert.ok(payments.includes("DEFAULT_PLATFORM_FEE_BPS = 370"));
+  assert.ok(payments.includes("calculateOrderPayableTotal"));
 });
 
 test("checkout uses a database transaction and conditional stock decrement", () => {
