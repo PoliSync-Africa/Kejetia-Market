@@ -5,8 +5,27 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CreditCard, ExternalLink, ShieldCheck } from "lucide-react";
 
+type CheckoutItem = {
+  productId: string;
+  name: string;
+  quantity: number;
+  listPrice: number;
+  unitPrice: number;
+  discountPercent: number;
+  image: string;
+  description: string;
+  category: string;
+  brand: string;
+  sku: string;
+  condition: string;
+  warranty: string;
+  shippingInfo: string;
+  sizes: string[];
+  colors: string[];
+};
+
 type OrderSummary = {
-  items?: Array<{ name: string; quantity: number; listPrice: number; unitPrice: number; discountPercent: number }>;
+  items?: CheckoutItem[];
   productSavings: number;
   subtotal: number;
   platformFee: number;
@@ -28,6 +47,7 @@ function CheckoutContent() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [summary, setSummary] = useState<OrderSummary | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<CheckoutItem | null>(null);
   const [summaryLoading, setSummaryLoading] = useState(true);
 
   useEffect(() => {
@@ -92,14 +112,21 @@ function CheckoutContent() {
           <section className="dashboard-card checkout-fee-summary" aria-label="Order total breakdown">
             <h2>Order Summary &amp; Payment</h2>
             {summary.items?.map((item, index) => (
-              <div className="finance-row" key={`${item.name}-${index}`}>
+              <div className="finance-row" key={`${item.productId || item.name}-${index}`}>
                 <span>
-                  {item.name} × {item.quantity}
+                  <button
+                    type="button"
+                    className="checkout-product-link"
+                    onClick={() => setSelectedProduct(item)}
+                    aria-label={`View details for ${item.name}`}
+                    style={{ padding: 0, border: 0, background: "transparent", color: "inherit", textAlign: "left", textDecoration: "underline", textUnderlineOffset: "3px", cursor: "pointer", font: "inherit", fontWeight: 600 }}
+                  >{item.name}</button> × {item.quantity}
                   {item.discountPercent > 0 && (
                     <small className="checkout-note" style={{ display: "block" }}>
                       <s>{money(item.listPrice)}</s> · {item.discountPercent}% off
                     </small>
                   )}
+                  <small className="checkout-note" style={{ display: "block" }}>Select product name to view details</small>
                 </span>
                 <strong>{money(item.unitPrice * item.quantity)}</strong>
               </div>
@@ -116,6 +143,31 @@ function CheckoutContent() {
             <small className="checkout-note">Shipping fees are collected for Kejetia Market Online Shopping Mall. The 3.7% platform commission is deducted from seller proceeds and is not added to the buyer’s bill. Delivery is payable upon delivery.</small>
           </section>
         ) : null}
+
+        {selectedProduct && (
+          <div className="product-modal-backdrop" role="presentation" onClick={() => setSelectedProduct(null)}>
+            <section className="product-modal" role="dialog" aria-modal="true" aria-label={`Product details: ${selectedProduct.name}`} onClick={(event) => event.stopPropagation()}>
+              <button type="button" className="product-modal-close" onClick={() => setSelectedProduct(null)} aria-label="Close product details">×</button>
+              <div className="detail-summary">
+                <span className="product-category">{selectedProduct.category || "Product information"}</span>
+                <h2>{selectedProduct.name}</h2>
+                <div className="detail-price">{money(selectedProduct.unitPrice)} {selectedProduct.discountPercent > 0 && <del>{money(selectedProduct.listPrice)}</del>}</div>
+                <p className="detail-description">{selectedProduct.description || "The seller has not provided a detailed description for this item."}</p>
+                <dl className="checkout-product-specifications">
+                  {selectedProduct.brand && <><dt>Brand</dt><dd>{selectedProduct.brand}</dd></>}
+                  {selectedProduct.sku && <><dt>SKU</dt><dd>{selectedProduct.sku}</dd></>}
+                  {selectedProduct.condition && <><dt>Condition</dt><dd>{selectedProduct.condition}</dd></>}
+                  {selectedProduct.sizes.length > 0 && <><dt>Available sizes</dt><dd>{selectedProduct.sizes.join(", ")}</dd></>}
+                  {selectedProduct.colors.length > 0 && <><dt>Available colours</dt><dd>{selectedProduct.colors.join(", ")}</dd></>}
+                  {selectedProduct.warranty && <><dt>Warranty</dt><dd>{selectedProduct.warranty}</dd></>}
+                  {selectedProduct.shippingInfo && <><dt>Shipping information</dt><dd>{selectedProduct.shippingInfo}</dd></>}
+                  <dt>Quantity in this order</dt><dd>{selectedProduct.quantity}</dd>
+                </dl>
+                <button type="button" className="button button-primary" onClick={() => setSelectedProduct(null)}>Return to checkout</button>
+              </div>
+            </section>
+          </div>
+        )}
 
         <div className="provider-buttons">
           <button
