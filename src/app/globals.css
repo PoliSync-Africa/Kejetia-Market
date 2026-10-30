@@ -2770,3 +2770,43 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
   .brand-logo,
   .footer-brand-logo{max-height:56px!important}
 }
+
+
+/* Improve tagline legibility without changing the main Kejetia Market artwork */
+.brand-logo-link{
+  position:relative!important;
+}
+.brand-logo-link::after{
+  content:"ONLINE SHOPPING MALL";
+  position:absolute;
+  left:40.5%;
+  top:68.6%;
+  width:39.5%;
+  height:8.2%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background:#fff;
+  color:#111;
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:clamp(6px,2.35vw,11px);
+  font-weight:500;
+  line-height:1;
+  letter-spacing:.19em;
+  white-space:nowrap;
+  text-align:center;
+  pointer-events:none;
+}
+@media(max-width:760px){
+  .brand-logo-link::after{
+    font-size:clamp(5.5px,2.2vw,8.5px);
+    letter-spacing:.12em;
+  }
+}
+@media(max-width:380px){
+  .brand-logo-link::after{
+    font-size:5.5px;
+    letter-spacing:.08em;
+  }
+}
