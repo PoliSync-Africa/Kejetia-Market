@@ -142,7 +142,8 @@ export async function markOrderPaid(
     { orderId, type: "sale" },
     { $setOnInsert: {
       orderId, type: "sale", provider, reference, gross: total, merchandiseSubtotal: subtotal,
-      shippingFee, deliveryFee, tax, discount, platformFee: splitFee, platformFeeBps, platformFeeRate: platformFeeBps / 100,
+      shippingFee, platformShippingRevenue: shippingFee, deliveryFee, tax, discount, platformFee: splitFee, platformCommissionRevenue: splitFee,
+      platformRevenue: Math.round((splitFee + shippingFee) * 100) / 100, platformFeeBps, platformFeeRate: platformFeeBps / 100,
       sellerNet, sellerSplits, currency: order.currency, createdAt: new Date()
     } },
     { upsert: true }
