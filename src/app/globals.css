@@ -2810,3 +2810,32 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
     letter-spacing:.08em;
   }
 }
+
+
+/* Repeat the header logo in the footer without a visible white image canvas */
+.footer-modern .footer-brand{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:12px;
+}
+.footer-modern .footer-brand-logo{
+  display:block;
+  width:clamp(240px,100%,360px);
+  max-width:100%;
+  height:auto;
+  max-height:none;
+  object-fit:contain;
+  object-position:left center;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  filter:invert(1) hue-rotate(180deg);
+  mix-blend-mode:screen;
+}
+.footer-modern .footer-brand>p{margin:0;max-width:360px;line-height:1.65}
+.footer-modern .footer-region{margin-top:0}
+@media(max-width:760px){
+  .footer-modern .footer-brand-logo{width:min(100%,300px)}
+}
