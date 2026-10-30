@@ -31,11 +31,11 @@ export default function CartPage(){
     const d=await r.json().catch(()=>({}));
     if(r.ok && Array.isArray(d.items)) remoteItems=d.items;
   } catch { /* Continue with the locally saved cart. */ }
-  let products:Array<{_id:string;name:string;price:number;image?:string;images?:string[];sellerName?:string;seller?:string;status?:string}>=[];
+  let products:Array<{_id:string;name:string;price:number;image?:string;images?:string[];sellerName?:string;seller?:string;status?:string;discountPercent?:number}>=[];
   if(Object.keys(localCart).length || remoteItems.length) {
     try { const r=await fetch("/api/products?limit=100",{cache:"no-store"}); const d=await r.json().catch(()=>({})); if(r.ok&&Array.isArray(d.items)) products=d.items; } catch { /* Keep remote cart items visible. */ }
   }
-  const byId=new Map<string,{_id:string;name:string;price:number;image?:string;images?:string[];sellerName?:string;seller?:string}>(products.map(product=>[product._id,product]));
+  const byId=new Map<string,{_id:string;name:string;price:number;image?:string;images?:string[];sellerName?:string;seller?:string;discountPercent?:number}>(products.map(product=>[product._id,product]));
   // Preview catalogue products use IDs such as p1/p2 and are not returned by the database API.
   for (const product of previewProducts) {
     if (!byId.has(product.id)) byId.set(product.id,{_id:product.id,name:product.name,price:product.price,image:product.image,seller:product.seller});
