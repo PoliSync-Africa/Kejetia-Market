@@ -85,6 +85,13 @@ test("Paystack webhook retries temporary provider verification failures", () => 
   assert.doesNotMatch(paystackWebhook, /if \(!verifyResponse\.ok[\s\S]{0,300}return NextResponse\.json\(\{ ok: true \}\)/);
 });
 
+test("Paystack webhook quarantines verified events that cannot be safely matched to an order", () => {
+  assert.match(paystackWebhook, /reason: "order_total_calculation_failed", status: "manual_review"/);
+  assert.match(paystackWebhook, /reason: "verified_payment_reference_not_found", status: "manual_review"/);
+  assert.match(paystackWebhook, /reason: "verified_payment_order_totals_mismatch", status: "manual_review"/);
+  assert.match(paystackWebhook, /reason: "late_payment_after_order_cancellation", status: "manual_review"/);
+});
+
 test("verified payment persists an idempotent customer notification and conservative readiness window", () => {
   assert.match(payments, /estimateOrderReadyWindow\(paidAt\)/);
   assert.match(payments, /estimatedReadyWindow/);
