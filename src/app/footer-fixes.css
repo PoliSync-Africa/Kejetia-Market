@@ -1,5 +1,5 @@
 /* Responsive, accessible marketplace footer */
-.footer-main{grid-template-columns:minmax(230px,1.55fr) repeat(4,minmax(0,1fr));align-items:start;column-gap:clamp(18px,2.5vw,34px);row-gap:30px}
+.footer-main{grid-template-columns:minmax(230px,1.55fr) repeat(3,minmax(0,1fr));align-items:start;column-gap:clamp(18px,2.5vw,34px);row-gap:30px}
 .footer-brand,.footer-column{min-width:0}
 .footer-column{gap:13px}
 .footer-column>b{font-size:12px;line-height:1.4;margin-bottom:5px}
