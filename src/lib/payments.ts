@@ -5,7 +5,7 @@ export function makeReference(prefix: string, id: ObjectId) {
   return `${prefix}-${id.toString()}-${randomBytes(5).toString("hex")}`;
 }
 
-export const DEFAULT_PLATFORM_FEE_BPS = 200; // Seller commission is separate from buyer checkout charges.
+export const DEFAULT_PLATFORM_FEE_BPS = 370; // Fixed 3.7% seller commission; never charged separately to buyers.
 
 export function calculateStandardShippingFee(totalItems: number) {
   if (!Number.isFinite(totalItems) || totalItems <= 0) return 0;
@@ -22,8 +22,27 @@ type CommissionItem = { unitPrice: number; quantity: number; platformFeeBps?: nu
 export function calculateOrderPlatformFee(items: CommissionItem[]) {
   return Math.round(items.reduce((sum, item) => sum + calculatePlatformFee(
     Math.max(0, Number(item.unitPrice) || 0) * Math.max(0, Number(item.quantity) || 0),
-    Number.isFinite(Number(item.platformFeeBps)) ? Number(item.platformFeeBps) : DEFAULT_PLATFORM_FEE_BPS
+    DEFAULT_PLATFORM_FEE_BPS
   ), 0) * 100) / 100;
+}
+
+export function calculateOrderPayableTotal(order: {
+  subtotal: number;
+  shippingFee?: number;
+  deliveryFee?: number;
+  tax?: number;
+  discount?: number;
+}) {
+  const subtotal = Number(order.subtotal);
+  const shippingFee = Number(order.shippingFee || 0);
+  const deliveryFee = Number(order.deliveryFee || 0);
+  const tax = Number(order.tax || 0);
+  const discount = Number(order.discount || 0);
+  if (![subtotal, shippingFee, deliveryFee, tax, discount].every(Number.isFinite) ||
+      subtotal < 0 || shippingFee < 0 || deliveryFee < 0 || tax < 0 || discount < 0 || discount > subtotal + shippingFee + deliveryFee + tax) {
+    throw new Error("INVALID_ORDER_TOTAL");
+  }
+  return Math.round((subtotal + shippingFee + deliveryFee + tax - discount) * 100) / 100;
 }
 
 export function amountToSubunit(amount: number) {
@@ -44,17 +63,11 @@ export function verifyPaystackSignature(rawBody: string, signature: string | nul
   return safeEqual(hash, signature);
 }
 
-export function verifyFlutterwaveSignature(rawBody: string, signature: string | null) {
-  const secret = process.env.FLW_SECRET_HASH;
-  if (!secret || !signature) return false;
-  const hash = createHmac("sha256", secret).update(rawBody).digest("base64");
-  return safeEqual(hash, signature);
-}
 
 export async function markOrderPaid(
   db: Db,
   orderId: ObjectId,
-  provider: "paystack" | "flutterwave",
+  provider: "paystack",
   reference: string,
   providerTransactionId: string | null,
   amount: number,
@@ -62,6 +75,12 @@ export async function markOrderPaid(
 ) {
   const order = await db.collection("orders").findOne({ _id: orderId });
   if (!order) throw new Error("ORDER_NOT_FOUND");
+  if (order.status !== "pending_payment" &&
+      !(order.status === "paid" && order.payment?.status === "paid" && order.payment?.provider === "paystack" && order.payment?.reference === reference)) {
+    throw new Error("ORDER_NOT_PAYABLE");
+  }
+  if (order.payment?.provider && order.payment.provider !== "paystack") throw new Error("PAYMENT_PROVIDER_NOT_ALLOWED");
+  if (order.payment?.reference && order.payment.reference !== reference) throw new Error("PAYMENT_REFERENCE_MISMATCH");
   if (Number(order.total) !== Number(amount) || String(order.currency).toUpperCase() !== currency.toUpperCase()) {
     throw new Error("PAYMENT_MISMATCH");
   }
@@ -69,13 +88,12 @@ export async function markOrderPaid(
   const subtotal = Math.round(Number(order.subtotal) * 100) / 100;
   const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
   const platformFee = calculateOrderPlatformFee(orderItems);
-  const feeRates = [...new Set(orderItems.map((item) => Number.isFinite(Number(item.platformFeeBps)) ? Number(item.platformFeeBps) : DEFAULT_PLATFORM_FEE_BPS))];
-  const platformFeeBps = feeRates.length === 1 ? feeRates[0] : DEFAULT_PLATFORM_FEE_BPS;
+  const platformFeeBps = DEFAULT_PLATFORM_FEE_BPS;
   const shippingFee = Math.round(Number(order.shippingFee || 0) * 100) / 100;
   const deliveryFee = Math.round(Number(order.deliveryFee || 0) * 100) / 100;
   const tax = Math.round(Number(order.tax || 0) * 100) / 100;
   const discount = Math.round(Number(order.discount || 0) * 100) / 100;
-  const total = Math.round((subtotal + shippingFee + deliveryFee + tax - discount) * 100) / 100;
+  const total = calculateOrderPayableTotal({ subtotal, shippingFee, deliveryFee, tax, discount });
   if (!Number.isFinite(subtotal) || subtotal < 0 || Math.round(Number(order.total) * 100) / 100 !== total ||
       Math.round(Number(order.platformFee) * 100) / 100 !== platformFee) throw new Error("PAYMENT_MISMATCH");
 
@@ -96,7 +114,7 @@ export async function markOrderPaid(
   const sellerNet = Math.round(sellerSplits.reduce((sum, seller) => sum + seller.sellerNet, 0) * 100) / 100;
 
   const result = await db.collection("orders").updateOne(
-    { _id: orderId, "payment.status": { $ne: "paid" } },
+    { _id: orderId, status: "pending_payment", "payment.status": { $ne: "paid" }, "payment.provider": "paystack", "payment.reference": reference },
     { $set: {
       status: "paid",
       "payment.status": "paid",
@@ -111,6 +129,10 @@ export async function markOrderPaid(
       updatedAt: new Date()
     } }
   );
+
+  if (result.modifiedCount !== 1 && !(order.status === "paid" && order.payment?.status === "paid" && order.payment?.provider === "paystack" && order.payment?.reference === reference)) {
+    throw new Error("ORDER_NOT_PAYABLE");
+  }
 
   // Keep one sale ledger row per order. Upsert on every verified payment call so a
   // retry can repair a ledger write that failed after the order was marked paid.

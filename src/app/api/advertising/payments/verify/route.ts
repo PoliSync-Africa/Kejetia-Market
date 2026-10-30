@@ -41,38 +41,29 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "This campaign failed the image creative checks. It has not launched; contact advertising support with the payment reference." }, { status: 409 });
   }
 
-  const provider = campaign.payment?.provider;
-  let response: Response;
-  let payload: { status?: boolean | string; data?: { status?: string; reference?: string; tx_ref?: string; amount?: number | string; currency?: string; id?: string | number } } | null;
-  if (provider === "paystack") {
-    const secret = process.env.PAYSTACK_SECRET_KEY;
-    if (!secret) return NextResponse.json({ error: "Paystack is not configured." }, { status: 503 });
-    response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
-    payload = await response.json().catch(() => null);
-    const data = payload?.data;
-    if (!response.ok || !payload?.status || data?.status !== "success") return NextResponse.json({ paid: false, status: data?.status || "unverified" }, { status: 409 });
-    if (String(data.reference) !== reference || Number(data.amount) !== Math.round(Number(campaign.payment.amount) * 100) || String(data.currency).toUpperCase() !== "GHS") {
-      return NextResponse.json({ error: "Payment amount, currency or reference does not match the approved campaign." }, { status: 409 });
-    }
-  } else if (provider === "flutterwave") {
-    const secret = process.env.FLW_SECRET_KEY || process.env.FLUTTERWAVE_SECRET_KEY;
-    if (!secret) return NextResponse.json({ error: "Flutterwave is not configured." }, { status: 503 });
-    response = await fetch(`https://api.flutterwave.com/v3/transactions/verify_by_reference?tx_ref=${encodeURIComponent(reference)}`, { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
-    payload = await response.json().catch(() => null);
-    const data = payload?.data;
-    if (!response.ok || payload?.status !== "success" || data?.status !== "successful") return NextResponse.json({ paid: false, status: data?.status || "unverified" }, { status: 409 });
-    if (String(data.tx_ref) !== reference || String(data.currency).toUpperCase() !== "GHS" || Math.round(Number(data.amount) * 100) !== Math.round(Number(campaign.payment.amount) * 100)) {
-      return NextResponse.json({ error: "Payment amount, currency or reference does not match the approved campaign." }, { status: 409 });
-    }
-  } else {
-    return NextResponse.json({ error: "Unknown payment provider for this campaign." }, { status: 409 });
+  if (campaign.payment?.provider !== "paystack") {
+    return NextResponse.json({ error: "This campaign does not have a Paystack payment reference. Contact support before retrying payment." }, { status: 409 });
   }
-
+  const secret = process.env.PAYSTACK_SECRET_KEY;
+  if (!secret) return NextResponse.json({ error: "Paystack is not configured." }, { status: 503 });
+  const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+    headers: { Authorization: `Bearer ${secret}` }, cache: "no-store"
+  });
+  const payload = await response.json().catch(() => null);
+  const data = payload?.data;
+  if (!response.ok || !payload?.status || data?.status !== "success") {
+    return NextResponse.json({ paid: false, status: data?.status || "unverified" }, { status: 409 });
+  }
+  if (String(data.reference) !== reference ||
+      Number(data.amount) !== Math.round(Number(campaign.payment.amount) * 100) ||
+      String(data.currency).toUpperCase() !== "GHS") {
+    return NextResponse.json({ error: "Payment amount, currency or reference does not match the approved campaign." }, { status: 409 });
+  }
   const now = new Date();
   const nextStatus = startAt.getTime() <= now.getTime() ? "active" : "scheduled";
   const update = await campaigns.updateOne(
     { _id: campaign._id, advertiserUserId: user._id, status: { $in: ["pending_review", "approved"] }, billingStatus: "payment_pending", "payment.reference": reference },
-    { $set: { billingStatus: "paid", status: nextStatus, "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(payload?.data?.id || ""), updatedAt: now } }
+    { $set: { billingStatus: "paid", status: nextStatus, "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(data.id || ""), updatedAt: now } }
   );
   if (update.modifiedCount !== 1) {
     const current = await campaigns.findOne({ _id: campaign._id, advertiserUserId: user._id });

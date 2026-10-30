@@ -7,6 +7,7 @@ const paystackVerify = read("../src/app/api/payments/paystack/verify/route.ts");
 const paystackWebhook = read("../src/app/api/payments/paystack/webhook/route.ts");
 const flutterwaveVerify = read("../src/app/api/payments/flutterwave/verify/route.ts");
 const flutterwaveWebhook = read("../src/app/api/payments/flutterwave/webhook/route.ts");
+const flutterwaveInitialize = read("../src/app/api/payments/flutterwave/initialize/route.ts");
 const orders = read("../src/app/api/orders/route.ts");
 const cart = read("../src/app/api/cart/route.ts");
 const tracking = read("../src/app/api/orders/[id]/tracking/route.ts");
@@ -24,20 +25,18 @@ test("Paystack verification and webhook require the exact provider reference", (
   assert.match(paystackWebhook, /String\(data\.currency\)\.toUpperCase\(\)/);
 });
 
-test("Flutterwave verification and webhook validate reference, amount, and currency", () => {
-  assert.match(flutterwaveVerify, /String\(data\.tx_ref\)\s*!==\s*reference/);
-  assert.match(flutterwaveWebhook, /String\(data\.tx_ref\)\s*!==\s*reference/);
-  assert.match(flutterwaveVerify, /Math\.round\(Number\(data\.amount\)\s*\*\s*100\)/);
-  assert.match(flutterwaveWebhook, /Math\.round\(Number\(data\.amount\)\s*\*\s*100\)/);
-  assert.match(flutterwaveVerify, /String\(data\.currency\)\.toUpperCase\(\)/);
-  assert.match(flutterwaveWebhook, /String\(data\.currency\)\.toUpperCase\(\)/);
+test("Flutterwave payment endpoints are disabled", () => {
+  assert.match(flutterwaveVerify, /status: 410/);
+  assert.match(flutterwaveWebhook, /status: 410/);
+  assert.match(flutterwaveInitialize, /status: 410/);
 });
 
-test("webhooks authenticate provider signatures and payment marking is idempotent", () => {
-  assert.match(paystackWebhook, /verifyPaystackSignature\(rawBody/);
-  assert.match(flutterwaveWebhook, /verifyFlutterwaveSignature\(rawBody/);
-  assert.match(payments, /"payment\.status":\s*\{\s*\$ne:\s*"paid"\s*\}/);
-  assert.match(payments, /createIndex\(\{ orderId: 1, type: 1 \}, \{ unique: true/);
+test("Paystack webhooks authenticate signatures and payment marking is state guarded", () => {
+  assert.ok(paystackWebhook.includes("verifyPaystackSignature(rawBody"));
+  assert.ok(payments.includes('status: "pending_payment"'));
+  assert.ok(payments.includes("createIndex({ orderId: 1, type: 1 }, { unique: true"));
+  assert.ok(payments.includes("DEFAULT_PLATFORM_FEE_BPS = 370"));
+  assert.ok(payments.includes("calculateOrderPayableTotal"));
 });
 
 test("checkout uses a database transaction and conditional stock decrement", () => {

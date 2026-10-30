@@ -13,11 +13,11 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null);
   const campaignId = typeof body?.campaignId === "string" ? body.campaignId : "";
-  const provider = body?.provider === "flutterwave" ? "flutterwave" : body?.provider === "paystack" ? "paystack" : "";
-  if (!ObjectId.isValid(campaignId) || !provider) return NextResponse.json({ error: "Choose a valid campaign and payment provider." }, { status: 400 });
-
-  const secret = provider === "paystack" ? process.env.PAYSTACK_SECRET_KEY : (process.env.FLW_SECRET_KEY || process.env.FLUTTERWAVE_SECRET_KEY);
-  if (!secret) return NextResponse.json({ error: `${provider === "paystack" ? "Paystack" : "Flutterwave"} checkout is not configured.` }, { status: 503 });
+  if (!ObjectId.isValid(campaignId)) return NextResponse.json({ error: "A valid campaignId is required." }, { status: 400 });
+  if (body?.provider && body.provider !== "paystack") return NextResponse.json({ error: "Paystack is the only supported payment provider." }, { status: 400 });
+  const provider = "paystack" as const;
+  const secret = process.env.PAYSTACK_SECRET_KEY;
+  if (!secret) return NextResponse.json({ error: "Paystack checkout is not configured." }, { status: 503 });
 
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
   const campaigns = db.collection("advertising_campaigns");
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   const email = user.email || campaign.email;
   if (!email) return NextResponse.json({ error: "Add a valid account email before checkout." }, { status: 400 });
 
-  const reference = `KMAD${provider === "paystack" ? "PS" : "FLW"}_${campaign._id.toString()}_${Date.now()}`;
+  const reference = `KMADPS_${campaign._id.toString()}_${Date.now()}`;
   const claim = await campaigns.updateOne(
     { _id: campaign._id, advertiserUserId: user._id, status: { $in: ["pending_review", "approved"] }, billingStatus: { $ne: "paid" }, $or: [{ "payment.reference": { $exists: false } }, { "payment.reference": null }, { "payment.reference": "" }] },
     { $set: { "payment.provider": provider, "payment.reference": reference, "payment.amount": amount, "payment.currency": "GHS", "payment.initializedAt": new Date(), billingStatus: "payment_pending", updatedAt: new Date() } }
@@ -62,28 +62,16 @@ export async function POST(request: Request) {
   let response: Response;
   let payload: { status?: boolean | string; data?: { authorization_url?: string; access_code?: string; link?: string } } | null;
   try {
-    if (provider === "paystack") {
-      response = await fetch("https://api.paystack.co/transaction/initialize", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ email, amount: String(Math.round(amount * 100)), currency: "GHS", reference, callback_url: callback.toString(), metadata: { campaignId: campaign._id.toString(), type: "advertising_campaign" } }),
-        cache: "no-store"
-      });
-      payload = await response.json().catch(() => null);
-      if (!response.ok || !payload?.status || !payload?.data?.authorization_url) throw new Error("Unable to initialize Paystack checkout.");
-      await campaigns.updateOne({ _id: campaign._id, advertiserUserId: user._id, "payment.reference": reference }, { $set: { "payment.checkoutUrl": payload.data.authorization_url, updatedAt: new Date() } });
-      return NextResponse.json({ provider, reference, checkoutUrl: payload.data.authorization_url });
-    }
-    response = await fetch("https://api.flutterwave.com/v3/payments", {
+    response = await fetch("https://api.paystack.co/transaction/initialize", {
       method: "POST",
       headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ tx_ref: reference, amount, currency: "GHS", redirect_url: callback.toString(), customer: { email, name: [user.firstName, user.surname].filter(Boolean).join(" "), phonenumber: user.phone || undefined }, customizations: { title: "Kejetia Market Advertising" }, meta: { campaignId: campaign._id.toString(), type: "advertising_campaign" } }),
+      body: JSON.stringify({ email, amount: String(Math.round(amount * 100)), currency: "GHS", reference, callback_url: callback.toString(), metadata: { campaignId: campaign._id.toString(), type: "advertising_campaign" } }),
       cache: "no-store"
     });
     payload = await response.json().catch(() => null);
-    if (!response.ok || payload?.status !== "success" || !payload?.data?.link) throw new Error("Unable to initialize Flutterwave checkout.");
-    await campaigns.updateOne({ _id: campaign._id, advertiserUserId: user._id, "payment.reference": reference }, { $set: { "payment.checkoutUrl": payload.data.link, updatedAt: new Date() } });
-    return NextResponse.json({ provider, reference, checkoutUrl: payload.data.link });
+    if (!response.ok || !payload?.status || !payload?.data?.authorization_url) throw new Error("Unable to initialize Paystack checkout.");
+    await campaigns.updateOne({ _id: campaign._id, advertiserUserId: user._id, "payment.reference": reference }, { $set: { "payment.checkoutUrl": payload.data.authorization_url, updatedAt: new Date() } });
+    return NextResponse.json({ provider, reference, checkoutUrl: payload.data.authorization_url });
   } catch (error) {
     await campaigns.updateOne({ _id: campaign._id, advertiserUserId: user._id, "payment.reference": reference, billingStatus: "payment_pending" }, { $unset: { payment: "" }, $set: { billingStatus: "unpaid", updatedAt: new Date() } });
     return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to initialize checkout." }, { status: 502 });

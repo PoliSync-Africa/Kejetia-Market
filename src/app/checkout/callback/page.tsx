@@ -13,14 +13,14 @@ function PaymentCallbackContent() {
     const orderId = params.get("orderId") || "";
     const campaignId = params.get("campaignId") || "";
     const reference = params.get("reference") || params.get("trxref") || params.get("tx_ref") || "";
-    const provider = reference.startsWith("KMADFLW") || reference.startsWith("KMFLW") ? "flutterwave" : "paystack";
+
 
     if (!reference) {
       setState("No payment reference was received.");
       return;
     }
 
-    const verifyUrl = campaignId ? "/api/advertising/payments/verify" : `/api/payments/${provider}/verify`;
+    const verifyUrl = campaignId ? "/api/advertising/payments/verify" : "/api/payments/paystack/verify";
     fetch(verifyUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

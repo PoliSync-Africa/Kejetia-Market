@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { amountToSubunit, calculateOrderPlatformFee, markOrderPaid } from "@/lib/payments";
+import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid } from "@/lib/payments";
 import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -30,9 +30,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ paid: false, status: data?.status || "unverified" }, { status: 409 });
   }
 
-  const subtotal = Number(order.subtotal);
   const expectedFee = calculateOrderPlatformFee(Array.isArray(order.items) ? order.items : []);
-  const expectedTotal = Math.round((subtotal + Number(order.deliveryFee || 0)) * 100) / 100;
+  let expectedTotal: number;
+  try { expectedTotal = calculateOrderPayableTotal(order as unknown as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); } catch { return NextResponse.json({ error: "Order totals are invalid." }, { status: 409 }); }
   if (
     Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
     Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
@@ -43,6 +43,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Payment details do not match the order." }, { status: 409 });
   }
 
+  if (!["pending_payment", "paid"].includes(String(order.status))) {
+    await db.collection("payment_reconciliation").updateOne(
+      { reference, provider: "paystack" },
+      { $setOnInsert: { reference, provider: "paystack", orderId: order._id, reason: "late_payment_after_order_cancellation", status: "manual_review", detectedAt: new Date() } },
+      { upsert: true }
+    );
+    return NextResponse.json({ error: "Payment was received after this order was cancelled or expired. It has been flagged for manual reconciliation; do not pay again." }, { status: 409 });
+  }
   await markOrderPaid(db, order._id, "paystack", reference, String(data.id), Number(order.total), String(order.currency));
   return NextResponse.json({ paid: true, orderId: order._id.toString(), status: "paid" });
 }
