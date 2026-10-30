@@ -15,6 +15,9 @@ const expiry = read("../src/app/api/cron/expire-unpaid-orders/route.ts");
 const expiryWorkflow = read("../.github/workflows/expire-unpaid-orders.yml");
 const payments = read("../src/lib/payments.ts");
 const marketplace = read("../src/lib/marketplace.ts");
+const estimates = read("../src/lib/order-estimates.ts");
+const callback = read("../src/app/checkout/callback/page.tsx");
+const orderPage = read("../src/app/orders/page.tsx");
 
 test("Paystack verification and webhook require the exact provider reference", () => {
   assert.match(paystackVerify, /String\(data\.reference\)\s*!==\s*reference/);
@@ -72,4 +75,29 @@ test("unpaid expiry count increments only after a successful transaction callbac
   assert.match(expiry, /expiredInCommittedTransaction = true;\s*\}\);\s*\/\/ Count only after withTransaction resolves successfully[\s\S]*?if \(expiredInCommittedTransaction\) expired \+= 1;/);
   const callback = expiry.slice(expiry.indexOf("await session.withTransaction"), expiry.indexOf("// Count only after withTransaction resolves successfully"));
   assert.doesNotMatch(callback, /expired\s*\+=\s*1/);
+});
+
+test("Paystack webhook retries temporary provider verification failures", () => {
+  assert.match(paystackWebhook, /catch\s*\{[\s\S]*?status:\s*503/);
+  assert.match(paystackWebhook, /if \(!verifyResponse\.ok\)[\s\S]*?status:\s*503/);
+  assert.match(paystackWebhook, /retryable:\s*true/);
+  assert.doesNotMatch(paystackWebhook, /if \(!verifyResponse\.ok[\s\S]{0,300}return NextResponse\.json\(\{ ok: true \}\)/);
+});
+
+test("verified payment persists an idempotent customer notification and conservative readiness window", () => {
+  assert.match(payments, /estimateOrderReadyWindow\(paidAt\)/);
+  assert.match(payments, /estimatedReadyWindow/);
+  assert.match(payments, /customer_notifications/);
+  assert.match(payments, /uniq_order_type_customer_notification/);
+  assert.match(estimates, /addBusinessDays/);
+  assert.match(estimates, /Africa\/Accra/);
+  assert.match(estimates, /default_1_to_2_business_days/);
+  assert.match(callback, /Estimated order-ready window/);
+  assert.match(orderPage, /ESTIMATED ORDER READINESS/);
+  assert.match(orderPage, /delivery timing is provided separately/);
+});
+
+test("payment verification returns the server-calculated readiness window", () => {
+  assert.match(paystackVerify, /estimatedReadyWindow:\s*paymentResult\.estimatedReadyWindow/);
+  assert.match(paystackVerify, /AbortSignal\.timeout\(10000\)/);
 });
