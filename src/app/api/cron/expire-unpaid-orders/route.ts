@@ -120,8 +120,11 @@ export async function POST(request: Request) {
     }
 
     const session = (await getMongoClient()).startSession();
+    let expiredInCommittedTransaction = false;
     try {
       await session.withTransaction(async () => {
+        // MongoDB may retry this callback; reset the flag on every attempt.
+        expiredInCommittedTransaction = false;
         const filter: Record<string, unknown> = {
           _id: candidate._id,
           status: "pending_payment",
@@ -157,8 +160,10 @@ export async function POST(request: Request) {
           { session }
         );
         if (result.modifiedCount !== 1) throw new Error("ORDER_EXPIRY_CONFLICT");
-        expired += 1;
+        expiredInCommittedTransaction = true;
       });
+      // Count only after withTransaction resolves successfully, never inside a retryable callback.
+      if (expiredInCommittedTransaction) expired += 1;
     } catch {
       // A transaction conflict is safe: a later run will re-check the current order.
       skipped += 1;
