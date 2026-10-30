@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 
   const expectedFee = calculateOrderPlatformFee(Array.isArray(order.items) ? order.items : []);
   let expectedTotal: number;
-  try { expectedTotal = calculateOrderPayableTotal(order as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); } catch { return NextResponse.json({ error: "Order totals are invalid." }, { status: 409 }); }
+  try { expectedTotal = calculateOrderPayableTotal(order as unknown as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); } catch { return NextResponse.json({ error: "Order totals are invalid." }, { status: 409 }); }
   if (
     Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
     Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
