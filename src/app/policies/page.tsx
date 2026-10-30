@@ -7,7 +7,7 @@ const policyGroups = [
       { title: "Terms and Conditions", description: "Rules for using Kejetia Market Online Shopping Mall.", href: "/terms" },
       { title: "Privacy Policy", description: "How personal information is collected, used and protected.", href: "/privacy" },
       { title: "Cookie Policy and Preferences", description: "Learn about cookies and manage your preferences.", href: "/cookies" },
-      { title: "Returns, Refunds and Cancellations", description: "Guidance on returns, refunds and order cancellations.", href: "/returns" },
+      { title: "Returns, Refunds and Cancellations", description: "Read the returns, refund, cancellation and dispute policy.", href: "/legal/returns" },
       { title: "Account and Platform Security", description: "Account protection and platform security requirements.", href: "/legal#security" },
       { title: "Delivery and Order Tracking", description: "Delivery expectations, tracking updates and order status.", href: "/legal#delivery" },
       { title: "Customer Support and Complaints", description: "How to contact support and raise a complaint.", href: "/legal/support-policy" },
