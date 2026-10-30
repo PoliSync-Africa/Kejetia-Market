@@ -10,6 +10,7 @@ const fallbackProducts = previewProducts.map((product) => ({
   category: product.category,
   price: product.price,
   previousPrice: product.previousPrice,
+  discountPercent: product.previousPrice && product.previousPrice > product.price ? Math.round((1 - product.price / product.previousPrice) * 10000) / 100 : 0,
   rating: product.rating,
   reviews: product.reviews,
   badge: product.badge,
