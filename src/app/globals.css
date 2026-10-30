@@ -2786,12 +2786,12 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
   object-position:left center!important;
   margin:0 0 8px!important;
   padding:0!important;
-  background:#202d24!important;
+  background:transparent!important;
   border:0!important;
   border-radius:0!important;
   box-shadow:none!important;
-  filter:none!important;
-  mix-blend-mode:multiply!important;
+  filter:invert(1) hue-rotate(180deg)!important;
+  mix-blend-mode:normal!important;
 }
 @media(max-width:760px){
   .footer-modern .footer-brand-logo{
