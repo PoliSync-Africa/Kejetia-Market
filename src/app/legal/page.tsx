@@ -20,7 +20,7 @@ export default function LegalPage() {
           <li><a href="#terms">Terms and Conditions</a></li>
           <li><a href="#buyer-agreement">Buyer Agreement</a></li>
           <li><a href="#seller-agreement">Seller Agreement</a></li>
-          <li><a href="#refunds">Refunds, Returns and Cancellations</a></li>
+          <li><Link href="/legal/returns">Returns, Refunds, Cancellations and Disputes Policy</Link></li>
           <li><a href="#privacy">Privacy and Personal Data</a></li>
           <li><a href="#security">Account and Platform Security</a></li>
           <li><a href="#delivery">Delivery and Order Tracking</a></li>
