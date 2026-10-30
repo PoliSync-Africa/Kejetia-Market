@@ -29,6 +29,14 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const tax = Math.round(Number(order.tax || 0) * 100) / 100;
   const discount = Math.round(Number(order.discount || 0) * 100) / 100;
   const sellerNet = Math.round((subtotal - platformFee) * 100) / 100;
+  const items = (Array.isArray(order.items) ? order.items : []).map((item: { name?: string; quantity?: number; listPrice?: number; unitPrice?: number; discountPercent?: number }) => ({
+    name: String(item.name || "Product"),
+    quantity: Math.max(0, Number(item.quantity) || 0),
+    listPrice: Math.max(0, Number(item.listPrice ?? item.unitPrice) || 0),
+    unitPrice: Math.max(0, Number(item.unitPrice) || 0),
+    discountPercent: Math.max(0, Number(item.discountPercent) || 0)
+  }));
+  const productSavings = Math.round(items.reduce((sum, item) => sum + Math.max(0, item.listPrice - item.unitPrice) * item.quantity, 0) * 100) / 100;
   const total = Math.round((subtotal + shippingFee + deliveryFee + tax - discount) * 100) / 100;
   if (Math.round(Number(order.total || 0) * 100) / 100 !== total) {
     return NextResponse.json({ error: "Order totals need to be refreshed. Please recreate the order from your cart." }, { status: 409 });
@@ -36,7 +44,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
   return NextResponse.json({
     orderId: order._id.toString(),
-    subtotal, shippingFee, deliveryFee, tax, discount, platformFee, platformFeeBps,
+    items, productSavings, subtotal, shippingFee, deliveryFee, tax, discount, platformFee, platformFeeBps,
     sellerNet, total, currency: order.currency || "GHS",
     status: order.status, paid: order.payment?.status === "paid"
   }, { headers: { "Cache-Control": "no-store" } });
