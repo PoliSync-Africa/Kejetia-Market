@@ -56,19 +56,31 @@ export async function POST(request: Request) {
         if (!Number.isInteger(cartItem.quantity) || cartItem.quantity < 1 || cartItem.quantity > product.stock) throw new Error("INSUFFICIENT_STOCK");
         const promotion = product.promotion;
         const now = Date.now();
+        const listPrice = Math.round(Number(product.price) * 100) / 100;
+        const discountPercent = Math.min(99, Math.max(0, Number(product.discountPercent) || 0));
+        const sellerDiscountPrice = Math.round(listPrice * (1 - discountPercent / 100) * 100) / 100;
         const promotionActive = promotion?.status === "active" &&
           (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
           (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now) &&
           Number(promotion.discountPrice) > 0 &&
           Number(promotion.discountPrice) < Number(product.price);
+        const promotionPrice = promotion?.status === "active" &&
+          (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
+          (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now) &&
+          Number(promotion.discountPrice) > 0 && Number(promotion.discountPrice) < listPrice
+            ? Number(promotion.discountPrice) : listPrice;
+        const unitPrice = Math.min(sellerDiscountPrice, promotionPrice);
+        const effectiveDiscountPercent = listPrice > 0 ? Math.round((1 - unitPrice / listPrice) * 10000) / 100 : 0;
         return {
           productId: product._id,
           sellerId: product.sellerId,
           sellerName: product.sellerName,
           name: product.name,
           image: product.image || product.images?.[0] || "",
-          unitPrice: promotionActive ? Number(promotion.discountPrice) : Number(product.price),
-          listPrice: Number(product.price),
+          unitPrice,
+          listPrice,
+          discountPercent: effectiveDiscountPercent,
+          discountAmount: Math.round((listPrice - unitPrice) * cartItem.quantity * 100) / 100,
           promotion: (() => {
             return promotionActive ? {
               label: typeof promotion.label === "string" ? promotion.label.slice(0, 60) : "Promotion",
@@ -96,7 +108,9 @@ export async function POST(request: Request) {
         if (update.modifiedCount !== 1) throw new Error("INSUFFICIENT_STOCK");
       }
 
-      const subtotal = calculateOrderTotal(items);
+      const subtotal = Math.round(items.reduce((sum, item) => sum + item.listPrice * item.quantity, 0) * 100) / 100;
+      const discountedSubtotal = calculateOrderTotal(items);
+      const discount = Math.round((subtotal - discountedSubtotal) * 100) / 100;
       const platformFee = calculateOrderPlatformFee(items);
       const feeRates = [...new Set(items.map((item: { platformFeeBps: number }) => item.platformFeeBps))];
       const platformFeeBps = feeRates.length === 1 ? feeRates[0] : DEFAULT_PLATFORM_FEE_BPS;
@@ -104,7 +118,6 @@ export async function POST(request: Request) {
       const shippingFee = calculateStandardShippingFee(totalItems);
       const deliveryFee = 0;
       const tax = 0;
-      const discount = 0;
       const total = Math.round((subtotal + shippingFee + deliveryFee + tax - discount) * 100) / 100;
       const order = {
         buyerId: user._id,
