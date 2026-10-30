@@ -2891,3 +2891,28 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
   .footer-modern .footer-logo-market{font-size:11px}
   .footer-modern .footer-logo-tagline{font-size:4.7px}
 }
+
+
+/* Seller shop-name search action */
+.seller-store-search{display:inline-flex!important;align-items:center;gap:5px;max-width:100%;padding:0!important;border:0!important;background:transparent!important;color:#285944!important;text-align:left;font:inherit;cursor:pointer;overflow-wrap:anywhere}
+.seller-store-search:hover{text-decoration:underline}
+
+/* Print only the paid order selected as a receipt. Browser print dialog can save it as PDF. */
+@media print{
+  body:has(.orders-tracking-page.print-receipt-only) *{visibility:hidden!important}
+  .orders-tracking-page.print-receipt-only .orders-print-area{position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important}
+  .orders-tracking-page.print-receipt-only .orders-print-area>*:not(.order-list){display:none!important}
+  .orders-tracking-page.print-receipt-only .orders-print-area .order-list{display:block!important;visibility:visible!important}
+  .orders-tracking-page.print-receipt-only .order-list>.order-card:not(.receipt-print-target){display:none!important}
+  .orders-tracking-page.print-receipt-only .receipt-print-target,
+  .orders-tracking-page.print-receipt-only .receipt-print-target *{visibility:visible!important}
+  .orders-tracking-page.print-receipt-only .receipt-print-target{position:relative!important;width:100%!important;margin:0!important;padding:18px!important;border:1px solid #bbb!important;box-shadow:none!important;background:#fff!important;color:#111!important;break-inside:avoid}
+  .orders-tracking-page.print-receipt-only .receipt-print-target .tracking-actions,
+  .orders-tracking-page.print-receipt-only .receipt-print-target .tracking-review,
+  .orders-tracking-page.print-receipt-only .receipt-print-target .tracking-progress,
+  .orders-tracking-page.print-receipt-only .receipt-print-target .tracking-update-panel,
+  .orders-tracking-page.print-receipt-only .receipt-print-target .tracking-history,
+  .orders-tracking-page.print-receipt-only .receipt-print-target .tracking-copy{display:none!important}
+  .orders-tracking-page.print-receipt-only .receipt-print-target .tracking-order-body{display:block!important}
+  @page{size:auto;margin:12mm}
+}
