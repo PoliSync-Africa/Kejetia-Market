@@ -61,14 +61,22 @@ export async function POST(request: Request) {
           (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now) &&
           Number(promotion.discountPrice) > 0 &&
           Number(promotion.discountPrice) < Number(product.price);
+        const sellerDiscountPercent = Number(product.discountPercent || 0);
+        const sellerDiscountActive = !promotionActive && Number.isFinite(sellerDiscountPercent) && sellerDiscountPercent > 0 && sellerDiscountPercent < 100;
+        const unitPrice = Math.round((promotionActive
+          ? Number(promotion.discountPrice)
+          : sellerDiscountActive
+            ? Number(product.price) * (1 - sellerDiscountPercent / 100)
+            : Number(product.price)) * 100) / 100;
         return {
           productId: product._id,
           sellerId: product.sellerId,
           sellerName: product.sellerName,
           name: product.name,
           image: product.image || product.images?.[0] || "",
-          unitPrice: promotionActive ? Number(promotion.discountPrice) : Number(product.price),
+          unitPrice,
           listPrice: Number(product.price),
+          discountPercent: unitPrice < Number(product.price) ? Math.round((1 - unitPrice / Number(product.price)) * 10000) / 100 : 0,
           promotion: (() => {
             return promotionActive ? {
               label: typeof promotion.label === "string" ? promotion.label.slice(0, 60) : "Promotion",

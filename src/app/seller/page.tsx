@@ -8,6 +8,7 @@ type Product = {
   _id: string;
   name: string;
   price: number;
+  discountPercent?: number;
   stock: number;
   status: string;
   category: string;
@@ -40,6 +41,7 @@ type ProductForm = {
   description: string;
   category: string;
   price: string;
+  discountPercent: string;
   stock: string;
   images: string[];
   sizes: string;
@@ -56,6 +58,7 @@ const initialProduct: ProductForm = {
   description: "",
   category: "",
   price: "",
+  discountPercent: "",
   stock: "",
   images: [""],
   sizes: "",
@@ -229,6 +232,7 @@ export default function SellerPage() {
     const payload = {
       ...product,
       price: Number(product.price),
+      discountPercent: Number(product.discountPercent || 0),
       stock: Number(product.stock),
       images: product.images
         .map((image) => image.trim())
@@ -482,6 +486,18 @@ export default function SellerPage() {
                   }
                   required
                 />
+                <label className="field-label">Optional product discount (%)
+                  <input
+                    placeholder="e.g. 10 for 10% off"
+                    type="number"
+                    min="0"
+                    max="99.99"
+                    step="0.01"
+                    value={product.discountPercent}
+                    onChange={(event) => setProduct({ ...product, discountPercent: event.target.value })}
+                  />
+                  <small>Leave at 0 for no discount. The reduced price is calculated automatically and shown at checkout.</small>
+                </label>
                 <input
                   placeholder="Stock"
                   type="number"
