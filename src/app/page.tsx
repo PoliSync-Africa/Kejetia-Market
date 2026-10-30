@@ -656,6 +656,21 @@ export default function HomePage() {
                 <b>Share your feedback</b><label>Rating <select value={reviewRating} onChange={(event)=>setReviewRating(Number(event.target.value))}>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} star{n>1?"s":""}</option>)}</select></label><textarea rows={3} maxLength={1500} value={reviewText} onChange={(event)=>setReviewText(event.target.value)} placeholder="What should other shoppers know about this product?"/><button className="button button-primary" type="submit">Add review</button><small>Reviews added here are a local preview and are not yet saved to a customer account.</small>
               </form>
             </div>
+            <section className="similar-products" aria-label="Similar products">
+              <div className="section-head"><div><span className="section-kicker">YOU MAY ALSO LIKE</span><h3>Similar products</h3><p>More finds from across the marketplace.</p></div></div>
+              <div className="similar-products-grid">
+                {catalogue.filter((candidate) => candidate.id !== detail.id).map((candidate) => ({
+                  product: candidate,
+                  score: Number(candidate.category === detail.category) * 3 + Number(Boolean(candidate.brand && detail.brand && candidate.brand.toLowerCase() === detail.brand.toLowerCase())) * 2 + Number(Boolean(candidate.seller && detail.seller && candidate.seller === detail.seller))
+                })).sort((a,b) => b.score-a.score).slice(0,4).map(({product:candidate}) => {
+                  const candidateDiscount = candidate.previousPrice && candidate.previousPrice > candidate.price ? Math.round((1-candidate.price/candidate.previousPrice)*100) : 0;
+                  return <button type="button" className="similar-product-card" key={candidate.id} onClick={() => {setSelectedProduct(candidate as typeof selectedProduct);setActivePhoto(0);setSelectedSize("");setSelectedColor("");}}>
+                    <span className="similar-product-image"><MarketplaceImage src={candidate.image} alt={candidate.name} loading="lazy"/>{candidateDiscount>0 && <span className="similar-product-discount">{candidateDiscount}% OFF</span>}</span>
+                    <span className="similar-product-info"><b>{candidate.name}</b><span className="similar-product-price">{ghanaCedis(candidate.price)} {candidate.previousPrice && candidate.previousPrice>candidate.price && <del>{ghanaCedis(candidate.previousPrice)}</del>}</span><small><Star size={12} fill="currentColor"/> {(candidate.rating||0).toFixed(1)} · {candidate.reviews||0} reviews</small></span>
+                  </button>;
+                })}
+              </div>
+            </section>
           </section>
         </div>;
       })()}
