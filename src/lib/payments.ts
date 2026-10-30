@@ -63,12 +63,6 @@ export function verifyPaystackSignature(rawBody: string, signature: string | nul
   return safeEqual(hash, signature);
 }
 
-export function verifyFlutterwaveSignature(rawBody: string, signature: string | null) {
-  const secret = process.env.FLW_SECRET_HASH;
-  if (!secret || !signature) return false;
-  const hash = createHmac("sha256", secret).update(rawBody).digest("base64");
-  return safeEqual(hash, signature);
-}
 
 export async function markOrderPaid(
   db: Db,
