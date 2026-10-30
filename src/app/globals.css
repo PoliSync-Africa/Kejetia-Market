@@ -2924,3 +2924,5 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
   .orders-tracking-page.print-receipt-only .receipt-print-target .receipt-branding span{font-size:11px;letter-spacing:.16em;font-weight:800;color:#e87524}
   .orders-tracking-page.print-receipt-only .receipt-print-target::after{content:"Receipts powered by PoliSync Africa";display:block!important;visibility:visible!important;margin-top:24px;padding-top:12px;border-top:1px solid #ddd;text-align:center;font-size:11px;color:#555}
 }
+/* Make automatic product discounts easy to spot on product cards. */
+.product-badge.discount-percentage-badge{background:#dc2626;color:#fff;font-size:10px;font-weight:800;letter-spacing:.02em;padding:7px 9px;border-radius:5px;box-shadow:0 2px 8px rgba(127,29,29,.16)}
