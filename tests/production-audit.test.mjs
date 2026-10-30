@@ -74,4 +74,3 @@ test("unpaid expiry count increments only after a successful transaction callbac
   const callback = expiry.slice(expiry.indexOf("await session.withTransaction"), expiry.indexOf("// Count only after withTransaction resolves successfully"));
   assert.doesNotMatch(callback, /expired\s*\+=\s*1/);
 });
-});
