@@ -2971,3 +2971,11 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
   .total-line strong{font-size:13px!important}
   .checkout-card .total-line:last-of-type strong{font-size:14px!important}
 }
+
+
+/* Checkout product information dialog */
+.checkout-product-specifications{display:grid;grid-template-columns:minmax(110px,.7fr) minmax(0,1.3fr);gap:10px 16px;margin:18px 0;padding:16px;background:#faf8f5;border:1px solid #eee8e0;border-radius:12px;font-size:13px}
+.checkout-product-specifications dt{font-weight:800;color:#666}
+.checkout-product-specifications dd{margin:0;color:#242424;overflow-wrap:anywhere}
+.checkout-product-link:hover,.checkout-product-link:focus-visible{color:#c64f0c!important;text-decoration-thickness:2px!important}
+@media(max-width:600px){.product-modal{padding:20px 16px}.checkout-product-specifications{grid-template-columns:1fr;gap:5px}.checkout-product-specifications dd{margin-bottom:9px}}
