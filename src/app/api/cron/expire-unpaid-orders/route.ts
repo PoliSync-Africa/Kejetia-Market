@@ -10,10 +10,10 @@ export const maxDuration = 120;
 type PaymentLookup = "paid" | "terminal_failure" | "unknown";
 
 function authorized(request: Request) {
-  const secret = process.env.CRON_SECRET;
+  const secret = process.env.CRON_SECRET?.trim();
   const supplied = request.headers.get("authorization") || "";
   if (!secret || !supplied.startsWith("Bearer ")) return false;
-  const token = supplied.slice(7);
+  const token = supplied.slice(7).trim();
   const expectedBuffer = Buffer.from(secret);
   const suppliedBuffer = Buffer.from(token);
   return expectedBuffer.length === suppliedBuffer.length && timingSafeEqual(expectedBuffer, suppliedBuffer);
