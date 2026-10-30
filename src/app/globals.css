@@ -2727,14 +2727,17 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
 @media(max-width:600px){.profile-share-preview{padding:11px}.profile-share-copy small{font-size:11px}.settings-card .settings-footer{flex-wrap:wrap}.settings-card .settings-footer button{flex:1 1 145px}}
 
 
-/* Header/footer logo sizing aligned to the approved storefront reference */
-.brand-logo-link{
+/* Use the same updated logo and dimensions in the header and footer */
+.brand-logo-link,
+.footer-legacy-brand{
   width:clamp(250px,36vw,460px)!important;
   max-width:100%!important;
   flex:0 1 auto!important;
   overflow:hidden;
 }
-.brand-logo{
+.brand-logo,
+.footer-brand-logo{
+  display:block!important;
   width:100%!important;
   max-width:100%!important;
   max-height:112px!important;
@@ -2743,18 +2746,11 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
   object-position:left center!important;
   animation:none!important;
   filter:none!important;
-  mix-blend-mode:multiply!important;
-}
-.footer-brand-logo{
-  width:clamp(240px,32vw,420px)!important;
-  max-width:100%!important;
-  max-height:100px!important;
-  height:auto!important;
-  object-fit:contain!important;
-  object-position:left center!important;
-  animation:none!important;
-  filter:none!important;
-  mix-blend-mode:screen!important;
+  mix-blend-mode:normal!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
 }
 .brand-lockup-motion,
 .brand-lockup-motion:hover{
@@ -2763,11 +2759,14 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
   transform:none!important;
 }
 @media(max-width:760px){
-  .brand-logo-link{width:clamp(150px,42vw,220px)!important}
-  .brand-logo{max-height:70px!important}
-  .footer-brand-logo{width:clamp(210px,70vw,300px)!important;max-height:76px!important}
+  .brand-logo-link,
+  .footer-legacy-brand{width:clamp(150px,42vw,220px)!important}
+  .brand-logo,
+  .footer-brand-logo{max-height:70px!important}
 }
 @media(max-width:380px){
-  .brand-logo-link{width:clamp(138px,40vw,165px)!important}
-  .brand-logo{max-height:56px!important}
+  .brand-logo-link,
+  .footer-legacy-brand{width:clamp(138px,40vw,165px)!important}
+  .brand-logo,
+  .footer-brand-logo{max-height:56px!important}
 }
