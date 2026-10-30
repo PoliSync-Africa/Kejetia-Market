@@ -133,7 +133,7 @@ export default function CartPage(){
  const money=new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(total);
  const totalItems=items.reduce((sum,item)=>sum+item.quantity,0);
  const savings=Math.round(items.reduce((sum,item)=>sum+Math.max(0,item.listPrice-item.price)*item.quantity,0)*100)/100;
- const shippingFee=totalItems===0?0:totalItems<=3?20:totalItems<=5?30:50;
+ const shippingFee=totalItems===0?0:totalItems<=3?20:totalItems<=5?30:totalItems<=14?50:100;
  const estimateMoney=(value:number)=>new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(value);
 
  return <main className="app-page"><div className="app-shell">
