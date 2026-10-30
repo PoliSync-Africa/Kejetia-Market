@@ -11,7 +11,7 @@
 @media(max-width:360px){.footer-main{column-gap:14px}.footer-column>a{font-size:10px}}
 
 /* Footer polish: text-only wordmark and balanced, consistent link columns. */
-.footer-brand-name{font-size:clamp(23px,2.3vw,30px);font-weight:800;letter-spacing:-.045em;line-height:1.1;color:#f97316;margin:0 0 14px}
+.footer-brand-name{font-size:clamp(23px,2.3vw,30px);font-weight:800;letter-spacing:-.045em;line-height:1.1;color:#ff6500;margin:0 0 14px}
 .footer-modern .footer-main{grid-template-columns:minmax(230px,1.4fr) repeat(3,minmax(145px,1fr));gap:clamp(22px,3vw,42px);padding-top:42px;padding-bottom:38px}
 .footer-modern .footer-brand>p{max-width:330px;font-size:13px;line-height:1.75;color:rgba(255,255,255,.78);margin:0 0 16px}
 .footer-modern .footer-column{gap:13px}
@@ -25,6 +25,6 @@
 .footer-modern .footer-brand-name{font-size:0!important;color:transparent!important}
 .footer-modern .footer-brand-name::before,
 .footer-modern .footer-brand-name::after{display:inline-block;font-size:clamp(23px,2.3vw,30px);font-weight:800;letter-spacing:-.045em;line-height:1.1}
-.footer-modern .footer-brand-name::before{content:"Kejetia";color:#f97316}
+.footer-modern .footer-brand-name::before{content:"Kejetia";color:#ff6500}
 .footer-modern .footer-brand-name::after{content:" Market";color:#fff}
 @media(max-width:760px){.footer-modern .footer-brand-name::before,.footer-modern .footer-brand-name::after{font-size:26px}}
