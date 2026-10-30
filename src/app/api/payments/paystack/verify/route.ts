@@ -20,10 +20,19 @@ export async function POST(request: Request) {
   const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId), buyerId: user._id });
   if (!order || order.payment?.reference !== reference) return NextResponse.json({ error: "Payment reference does not match the order." }, { status: 409 });
 
-  const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-    headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
-    cache: "no-store"
-  });
+  let response: Response;
+  try {
+    response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+      headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000)
+    });
+  } catch {
+    return NextResponse.json({ error: "Payment verification is temporarily unavailable. Your payment has not been marked failed; refresh this page shortly or check your orders." }, { status: 503 });
+  }
+  if (!response.ok) {
+    return NextResponse.json({ error: "Payment verification is temporarily unavailable. Your payment has not been marked failed; refresh this page shortly or check your orders." }, { status: 503 });
+  }
   const payload = await response.json().catch(() => null);
   const data = payload?.data;
   if (!response.ok || !payload?.status || data?.status !== "success") {
@@ -51,6 +60,11 @@ export async function POST(request: Request) {
     );
     return NextResponse.json({ error: "Payment was received after this order was cancelled or expired. It has been flagged for manual reconciliation; do not pay again." }, { status: 409 });
   }
-  await markOrderPaid(db, order._id, "paystack", reference, String(data.id), Number(order.total), String(order.currency));
-  return NextResponse.json({ paid: true, orderId: order._id.toString(), status: "paid" });
+  const paymentResult = await markOrderPaid(db, order._id, "paystack", reference, String(data.id), Number(order.total), String(order.currency));
+  return NextResponse.json({
+    paid: true,
+    orderId: order._id.toString(),
+    status: "paid",
+    estimatedReadyWindow: paymentResult.estimatedReadyWindow
+  });
 }

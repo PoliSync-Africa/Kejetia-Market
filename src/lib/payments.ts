@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Db, ObjectId } from "mongodb";
+import { estimateOrderReadyWindow } from "@/lib/order-estimates";
 
 export function makeReference(prefix: string, id: ObjectId) {
   return `${prefix}-${id.toString()}-${randomBytes(5).toString("hex")}`;
@@ -115,6 +116,9 @@ export async function markOrderPaid(
   const splitFee = Math.round(sellerSplits.reduce((sum, seller) => sum + seller.platformFee, 0) * 100) / 100;
   const sellerNet = Math.round(sellerSplits.reduce((sum, seller) => sum + seller.sellerNet, 0) * 100) / 100;
 
+  const paidAt = order.payment?.paidAt ? new Date(order.payment.paidAt) : new Date();
+  const estimatedReadyWindow = order.estimatedReadyWindow || estimateOrderReadyWindow(paidAt);
+
   const result = await db.collection("orders").updateOne(
     { _id: orderId, status: "pending_payment", "payment.status": { $ne: "paid" }, "payment.provider": "paystack", "payment.reference": reference },
     { $set: {
@@ -123,7 +127,8 @@ export async function markOrderPaid(
       "payment.provider": provider,
       "payment.reference": reference,
       "payment.transactionId": providerTransactionId,
-      "payment.paidAt": new Date(),
+      "payment.paidAt": paidAt,
+      estimatedReadyWindow,
       "financial.platformFee": splitFee,
       "financial.platformFeeBps": platformFeeBps,
       "financial.platformShippingFee": shippingFee,
@@ -151,22 +156,43 @@ export async function markOrderPaid(
     { upsert: true }
   );
 
-  if (result.modifiedCount === 1) {
-    // Remove only items included in this paid order, preserving any items added afterward.
-    const productIds = (Array.isArray(order.items) ? order.items : []).map((item) => item.productId).filter(Boolean);
-    if (productIds.length && order.buyerId) {
-      await db.collection<{
-        userId: unknown;
-        items: Array<{ productId: unknown }>;
-        updatedAt?: Date;
-      }>("carts").updateOne(
-        { userId: order.buyerId },
-        {
-          $pull: { items: { productId: { $in: productIds } } },
-          $set: { updatedAt: new Date() }
-        }
-      );
-    }
+  // Persist an idempotent in-app payment confirmation/readiness notification. If this write
+  // fails, the caller receives an error and Paystack can retry; repeated events update no duplicates.
+  const customerNotifications = db.collection("customer_notifications");
+  await customerNotifications.createIndex(
+    { orderId: 1, type: 1 },
+    { unique: true, name: "uniq_order_type_customer_notification" }
+  );
+  await customerNotifications.updateOne(
+    { orderId, type: "payment_confirmed" },
+    { $setOnInsert: {
+      orderId,
+      buyerId: order.buyerId,
+      type: "payment_confirmed",
+      title: "Payment successful",
+      message: "Your payment is confirmed. Your order is being prepared.",
+      estimatedReadyWindow,
+      readAt: null,
+      createdAt: paidAt
+    } },
+    { upsert: true }
+  );
+
+  // Remove only items included in this paid order, preserving any items added afterward.
+  // Run on retries too: this repairs a failed cart cleanup after a successful payment write.
+  const productIds = (Array.isArray(order.items) ? order.items : []).map((item) => item.productId).filter(Boolean);
+  if (productIds.length && order.buyerId) {
+    await db.collection<{
+      userId: unknown;
+      items: Array<{ productId: unknown }>;
+      updatedAt?: Date;
+    }>("carts").updateOne(
+      { userId: order.buyerId },
+      {
+        $pull: { items: { productId: { $in: productIds } } },
+        $set: { updatedAt: new Date() }
+      }
+    );
   }
-  return { alreadyPaid: result.modifiedCount === 0, platformFee: splitFee, sellerNet, sellerSplits };
+  return { alreadyPaid: result.modifiedCount === 0, platformFee: splitFee, sellerNet, sellerSplits, estimatedReadyWindow };
 }
