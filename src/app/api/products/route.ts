@@ -43,18 +43,21 @@ export async function GET(request: NextRequest) {
     if (category) filter.category = category;
     if (query) filter.$text = { $search: query };
     let sellerBusinessTypes = new Map<string, string>();
+    let sellerStoreNames = new Map<string, string>();
     if (businessType) {
-      const profiles = await db.collection("seller_profiles").find({ businessType }, { projection: { userId: 1, businessType: 1 } }).toArray();
+      const profiles = await db.collection("seller_profiles").find({ businessType }, { projection: { userId: 1, businessType: 1, storeName: 1 } }).toArray();
       const sellerIds = profiles.map((profile) => String(profile.userId));
       if (!sellerIds.length) return NextResponse.json({ items: [], source: "database", configured: true, demoCount: 0 }, { headers: { "Cache-Control": "no-store" } });
       filter.sellerId = { $in: sellerIds };
       sellerBusinessTypes = new Map(profiles.map((profile) => [String(profile.userId), String(profile.businessType)]));
+      sellerStoreNames = new Map(profiles.map((profile) => [String(profile.userId), typeof profile.storeName === "string" ? profile.storeName.trim() : ""]));
     } else {
-      const profiles = await db.collection("seller_profiles").find({ businessType: { $in: allowedBusinessTypes } }, { projection: { userId: 1, businessType: 1 } }).toArray();
+      const profiles = await db.collection("seller_profiles").find({ businessType: { $in: allowedBusinessTypes } }, { projection: { userId: 1, businessType: 1, storeName: 1 } }).toArray();
       sellerBusinessTypes = new Map(profiles.map((profile) => [String(profile.userId), String(profile.businessType)]));
+      sellerStoreNames = new Map(profiles.map((profile) => [String(profile.userId), typeof profile.storeName === "string" ? profile.storeName.trim() : ""]));
     }
     const items = await db.collection("products").find(filter).sort({ featured: -1, createdAt: -1 }).limit(limit).toArray();
-    const enrichedItems = items.map((item) => ({ ...item, sellerBusinessType: sellerBusinessTypes.get(String(item.sellerId)) || "" }));
+    const enrichedItems = items.map((item) => ({ ...item, sellerBusinessType: sellerBusinessTypes.get(String(item.sellerId)) || "", sellerStoreName: sellerStoreNames.get(String(item.sellerId)) || "" }));
     const demoItems = fallbackProducts.filter((product) =>
       !businessType && (!query || product.name.toLowerCase().includes(query.toLowerCase())) &&
       (!category || product.category.toLowerCase() === category.toLowerCase())
