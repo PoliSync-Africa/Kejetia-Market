@@ -6,7 +6,8 @@ import { products as previewProducts } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 
-type CartItem={productId:string;name:string;image:string;sellerName:string;price:number;listPrice:number;discountPercent:number;quantity:number;lineTotal:number};
+type CartItem={productId:string;name:string;image:string;sellerName:string;price:number;listPrice:number;discountPercent:number;quantity:number;lineTotal:number;};
+type ProductDetails=CartItem&{description?:string;category?:string;brand?:string;sku?:string;condition?:string;warranty?:string;shippingInfo?:string;sizes?:string[];colors?:string[];images?:string[];};
 
 export default function CartPage(){
  const [items,setItems]=useState<CartItem[]>([]);
@@ -16,6 +17,49 @@ export default function CartPage(){
  const GHANA_REGIONS=["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"] as const;
  const [shipping,setShipping]=useState({fullName:"",phone:"",addressLine1:"",addressLine2:"",city:"",region:"",country:"Ghana"});
  const [placing,setPlacing]=useState(false);
+ const [selectedProduct,setSelectedProduct]=useState<ProductDetails|null>(null);
+ const [detailLoading,setDetailLoading]=useState(false);
+
+ async function openProductDetails(item:CartItem){
+  setSelectedProduct({...item});
+  setDetailLoading(true);
+  setMessage("");
+  const preview=previewProducts.find(product=>product.id===item.productId);
+  if(preview){
+   setSelectedProduct({...item,category:preview.category,brand:preview.brand,description:"This is a catalogue preview. Full seller specifications are available on live listings when provided."});
+   setDetailLoading(false);
+   return;
+  }
+  if(!/^[a-f\d]{24}$/i.test(item.productId)){
+   setDetailLoading(false);
+   return;
+  }
+  try{
+   const response=await fetch(`/api/products/${encodeURIComponent(item.productId)}`,{cache:"no-store"});
+   const payload=await response.json().catch(()=>({}));
+   if(!response.ok||!payload.item) throw new Error(payload.error||"Full product details are temporarily unavailable.");
+   const product=payload.item as Record<string,unknown>;
+   setSelectedProduct(current=>current?.productId===item.productId?{
+    ...current,
+    description:typeof product.description==="string"?product.description:"",
+    category:typeof product.category==="string"?product.category:"",
+    brand:typeof product.brand==="string"?product.brand:"",
+    sku:typeof product.sku==="string"?product.sku:"",
+    condition:typeof product.condition==="string"?product.condition:"",
+    warranty:typeof product.warranty==="string"?product.warranty:"",
+    shippingInfo:typeof product.shippingInfo==="string"?product.shippingInfo:"",
+    sizes:Array.isArray(product.sizes)?product.sizes.filter((value):value is string=>typeof value==="string"):[],
+    colors:Array.isArray(product.colors)?product.colors.filter((value):value is string=>typeof value==="string"):[],
+    images:Array.isArray(product.images)?product.images.filter((value):value is string=>typeof value==="string"):[],
+    image:typeof product.image==="string"&&product.image?product.image:(Array.isArray(product.images)&&typeof product.images[0]==="string"?product.images[0]:current.image),
+    sellerName:typeof product.sellerName==="string"?product.sellerName:current.sellerName
+   }:current);
+  }catch(error){
+   setMessage(error instanceof Error?error.message:"Unable to load product details.");
+  }finally{
+   setDetailLoading(false);
+  }
+ }
 
  async function load(){
   setLoading(true); setMessage("");
@@ -67,7 +111,7 @@ export default function CartPage(){
       : current);
   setItems(nextItems);
   setTotal(Math.round(nextItems.reduce((sum,current)=>sum+current.lineTotal,0)*100)/100);
-  const localOnly=!/^[a-f\\d]{24}$/i.test(item.productId);
+  const localOnly=!/^[a-f\d]{24}$/i.test(item.productId);
   try {
     if(localOnly) {
       const raw=window.localStorage.getItem("kejetia-market-cart");
@@ -100,7 +144,7 @@ export default function CartPage(){
   if(placing) return;
   setPlacing(true);setMessage("");
   try {
-   const validItems=items.filter(item=>/^[a-f\\d]{24}$/i.test(item.productId)&&Number.isInteger(item.quantity)&&item.quantity>0);
+   const validItems=items.filter(item=>/^[a-f\d]{24}$/i.test(item.productId)&&Number.isInteger(item.quantity)&&item.quantity>0);
    if(!validItems.length){
     setMessage("These preview items cannot be checked out yet. Please choose an available live seller listing.");
     setPlacing(false);
@@ -141,7 +185,7 @@ export default function CartPage(){
   <div className="page-title"><div><span className="section-kicker">YOUR SHOPPING CART</span><h1>Your cart, ready when you are.</h1><p>Discounted prices are calculated automatically and verified again when your order is created.</p></div><Link href="/orders" className="button button-soft">View orders</Link></div>
   {loading?<div className="loading-card">Loading your cart…</div>:items.length===0?<div className="empty-large"><ShoppingCart size={42}/><h2>Your cart is empty</h2><p>Add products from the marketplace to start checkout.</p><Link className="button button-primary" href="/">Explore products <ArrowRight size={16}/></Link></div>:
   <div className="cart-layout"><section className="cart-items">{items.map(item=><article className="cart-item" key={item.productId}>
-    <MarketplaceImage src={item.image} alt="" /><div className="cart-item-main"><span className="product-category">{item.sellerName}</span><h3>{item.name}</h3>{item.discountPercent>0&&<small className="checkout-note" style={{display:"block"}}><s>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.listPrice)}</s> · {item.discountPercent}% off</small>}<b>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.price)}</b>
+    <button type="button" className="cart-product-image-link" aria-label={`View details for ${item.name}`} onClick={()=>void openProductDetails(item)}><MarketplaceImage src={item.image} alt={item.name} /></button><div className="cart-item-main"><span className="product-category">{item.sellerName}</span><h3><button type="button" className="cart-product-name-link" onClick={()=>void openProductDetails(item)}>{item.name}</button></h3><small className="checkout-note cart-product-detail-hint">Tap the product name or image to view full details</small>{item.discountPercent>0&&<small className="checkout-note" style={{display:"block"}}><s>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.listPrice)}</s> · {item.discountPercent}% off</small>}<b>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.price)}</b>
       <div className="qty"><button onClick={()=>change(item,item.quantity-1)}><Minus size={14}/></button><span>{item.quantity}</span><button onClick={()=>change(item,item.quantity+1)}><Plus size={14}/></button><button className="delete-link" onClick={()=>change(item,0)}><Trash2 size={14}/> Remove</button></div>
     </div><strong>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.lineTotal)}</strong>
   </article>)}</section>
@@ -150,5 +194,34 @@ export default function CartPage(){
    <div className="total-line"><span>Product total</span><strong>{money}</strong></div>{savings>0&&<div className="total-line"><span>Product savings</span><strong>− {estimateMoney(savings)}</strong></div>}<div className="total-line"><span>Estimated Standard Shipping Fee ({totalItems} items)</span><strong>{estimateMoney(shippingFee)}</strong></div><div className="total-line"><span>Delivery Fee (Pay on Delivery)</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Taxes</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Discount</span><strong>− {estimateMoney(0)}</strong></div><div className="total-line"><span>Estimated Total Due at Checkout</span><strong>{estimateMoney(total+shippingFee)}</strong></div><button className="button button-primary full" onClick={placeOrder} disabled={placing}>{placing?"Creating order…":"Continue to secure payment"} <ArrowRight size={16}/></button>
    {message&&<div className="form-message">{message}</div>}<small className="checkout-note">Product savings are already reflected in the product total. Final prices and stock are recalculated server-side when the order is created. Shipping fees are collected for Kejetia Market Online Shopping Mall.</small>
   </aside></div>}
+  {selectedProduct&&<div className="product-modal-backdrop" role="presentation" onClick={()=>setSelectedProduct(null)}>
+   <section className="product-modal cart-product-modal" role="dialog" aria-modal="true" aria-label={`Product details: ${selectedProduct.name}`} onClick={event=>event.stopPropagation()}>
+    <button type="button" className="product-modal-close" onClick={()=>setSelectedProduct(null)} aria-label="Close product details">×</button>
+    <div className="cart-product-detail-layout">
+     <div className="cart-product-detail-image"><MarketplaceImage src={selectedProduct.image} alt={selectedProduct.name}/></div>
+     <div className="detail-summary">
+      <span className="product-category">{selectedProduct.category||"Product information"}</span>
+      <h2>{selectedProduct.name}</h2>
+      <p className="cart-product-seller">Sold by {selectedProduct.sellerName}</p>
+      <div className="detail-price">{estimateMoney(selectedProduct.price)} {selectedProduct.discountPercent>0&&<del>{estimateMoney(selectedProduct.listPrice)}</del>}</div>
+      {selectedProduct.discountPercent>0&&<p className="cart-product-discount">{selectedProduct.discountPercent}% off · You save {estimateMoney(Math.max(0,selectedProduct.listPrice-selectedProduct.price))} per item</p>}
+      {detailLoading?<p role="status" className="checkout-note">Loading full product specifications…</p>:null}
+      <p className="detail-description">{selectedProduct.description||"The seller has not provided a detailed description for this item."}</p>
+      <dl className="checkout-product-specifications">
+       {selectedProduct.brand&&<><dt>Brand</dt><dd>{selectedProduct.brand}</dd></>}
+       {selectedProduct.sku&&<><dt>SKU</dt><dd>{selectedProduct.sku}</dd></>}
+       {selectedProduct.condition&&<><dt>Condition</dt><dd>{selectedProduct.condition}</dd></>}
+       {selectedProduct.sizes&&selectedProduct.sizes.length>0&&<><dt>Available sizes</dt><dd>{selectedProduct.sizes.join(", ")}</dd></>}
+       {selectedProduct.colors&&selectedProduct.colors.length>0&&<><dt>Available colours</dt><dd>{selectedProduct.colors.join(", ")}</dd></>}
+       {selectedProduct.warranty&&<><dt>Warranty</dt><dd>{selectedProduct.warranty}</dd></>}
+       {selectedProduct.shippingInfo&&<><dt>Shipping information</dt><dd>{selectedProduct.shippingInfo}</dd></>}
+       <dt>Quantity in cart</dt><dd>{selectedProduct.quantity}</dd>
+       <dt>Item total</dt><dd>{estimateMoney(selectedProduct.price*selectedProduct.quantity)}</dd>
+      </dl>
+      <button type="button" className="button button-primary" onClick={()=>setSelectedProduct(null)}>Return to cart</button>
+     </div>
+    </div>
+   </section>
+  </div>}
  </div></main>
 }
