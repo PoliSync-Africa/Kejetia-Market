@@ -30,7 +30,7 @@ export default function CartPage(){
    setDetailLoading(false);
    return;
   }
-  if(!/^[a-f\\d]{24}$/i.test(item.productId)){
+  if(!/^[a-f\d]{24}$/i.test(item.productId)){
    setDetailLoading(false);
    return;
   }
@@ -111,7 +111,7 @@ export default function CartPage(){
       : current);
   setItems(nextItems);
   setTotal(Math.round(nextItems.reduce((sum,current)=>sum+current.lineTotal,0)*100)/100);
-  const localOnly=!/^[a-f\\d]{24}$/i.test(item.productId);
+  const localOnly=!/^[a-f\d]{24}$/i.test(item.productId);
   try {
     if(localOnly) {
       const raw=window.localStorage.getItem("kejetia-market-cart");
@@ -144,7 +144,7 @@ export default function CartPage(){
   if(placing) return;
   setPlacing(true);setMessage("");
   try {
-   const validItems=items.filter(item=>/^[a-f\\d]{24}$/i.test(item.productId)&&Number.isInteger(item.quantity)&&item.quantity>0);
+   const validItems=items.filter(item=>/^[a-f\d]{24}$/i.test(item.productId)&&Number.isInteger(item.quantity)&&item.quantity>0);
    if(!validItems.length){
     setMessage("These preview items cannot be checked out yet. Please choose an available live seller listing.");
     setPlacing(false);
