@@ -29,12 +29,27 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const tax = Math.round(Number(order.tax || 0) * 100) / 100;
   const discount = Math.round(Number(order.discount || 0) * 100) / 100;
   const sellerNet = Math.round((subtotal - platformFee) * 100) / 100;
-  const items = (Array.isArray(order.items) ? order.items : []).map((item: { name?: string; quantity?: number; listPrice?: number; unitPrice?: number; discountPercent?: number }) => ({
+  const items = (Array.isArray(order.items) ? order.items : []).map((item: {
+    productId?: ObjectId | string; name?: string; quantity?: number; listPrice?: number; unitPrice?: number;
+    discountPercent?: number; image?: string; description?: string; category?: string; brand?: string;
+    sku?: string; condition?: string; warranty?: string; shippingInfo?: string; sizes?: string[]; colors?: string[];
+  }) => ({
+    productId: item.productId ? String(item.productId) : "",
     name: String(item.name || "Product"),
     quantity: Math.max(0, Number(item.quantity) || 0),
     listPrice: Math.max(0, Number(item.listPrice ?? item.unitPrice) || 0),
     unitPrice: Math.max(0, Number(item.unitPrice) || 0),
-    discountPercent: Math.max(0, Number(item.discountPercent) || 0)
+    discountPercent: Math.max(0, Number(item.discountPercent) || 0),
+    image: typeof item.image === "string" ? item.image : "",
+    description: typeof item.description === "string" ? item.description : "",
+    category: typeof item.category === "string" ? item.category : "",
+    brand: typeof item.brand === "string" ? item.brand : "",
+    sku: typeof item.sku === "string" ? item.sku : "",
+    condition: typeof item.condition === "string" ? item.condition : "",
+    warranty: typeof item.warranty === "string" ? item.warranty : "",
+    shippingInfo: typeof item.shippingInfo === "string" ? item.shippingInfo : "",
+    sizes: Array.isArray(item.sizes) ? item.sizes.filter((value): value is string => typeof value === "string") : [],
+    colors: Array.isArray(item.colors) ? item.colors.filter((value): value is string => typeof value === "string") : []
   }));
   const productSavings = Math.round(items.reduce((sum, item) => sum + Math.max(0, item.listPrice - item.unitPrice) * item.quantity, 0) * 100) / 100;
   const total = Math.round((subtotal + shippingFee + deliveryFee + tax - discount) * 100) / 100;

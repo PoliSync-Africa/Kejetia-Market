@@ -462,9 +462,11 @@ export default function SellerPage() {
                 onChange={(event) =>
                   setProduct({ ...product, description: event.target.value })
                 }
-                rows={4}
+                rows={5}
+                maxLength={4000}
                 required
               />
+              <small className="checkout-note">Write a clear, accurate description including key features, intended use, materials or specifications, what is included, and any important limitations. Maximum 4,000 characters.</small>
 
               <div className="form-grid">
                 <input
