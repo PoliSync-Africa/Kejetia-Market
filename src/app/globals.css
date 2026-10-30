@@ -206,15 +206,15 @@ h1,h2,h3,p{margin-top:0}
 .cart-item{display:grid;grid-template-columns:95px 1fr auto;gap:15px;align-items:start;background:#fff;border:1px solid #ebe6db;border-radius:14px;padding:12px}
 .cart-item>img{width:95px;height:95px;border-radius:10px;object-fit:cover;background:#f2f0e8}
 .cart-item h3{font:700 15px/1.4 Manrope,sans-serif;margin:5px 0 7px}
-.cart-item-main>b{font:800 14px Manrope,sans-serif}
+.cart-item-main>b{font:700 12px Manrope,sans-serif}
 .qty{display:flex;align-items:center;gap:8px;margin-top:14px}
 .qty>button{width:29px;height:29px;border:1px solid #ddd8cd;border-radius:8px;background:white;display:grid;place-items:center;cursor:pointer}
 .qty>span{min-width:24px;text-align:center;font-weight:700;font-size:11px}
 .qty .delete-link{width:auto;padding:0 6px;border:0;color:#a25447;display:flex;gap:5px}
-.cart-item>strong{font:800 14px Manrope,sans-serif;padding-top:4px}
+.cart-item>strong{font:700 12px Manrope,sans-serif;padding-top:4px}
 .checkout-card{padding:24px;position:sticky;top:110px}
 .total-line{display:flex;justify-content:space-between;align-items:center;padding:17px 0;border-top:1px solid var(--line);margin-top:18px;font-size:12px}
-.total-line strong{font:800 19px Manrope,sans-serif}
+.total-line strong{font:700 15px Manrope,sans-serif}
 .checkout-note{display:block;color:#838a82;font-size:9px;line-height:1.65;margin-top:12px}
 .empty-large,.loading-card{text-align:center;padding:60px 22px}
 .empty-large>svg{color:var(--green);margin-bottom:12px}
@@ -2891,3 +2891,14 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
   .footer-modern .footer-logo-market{font-size:11px}
   .footer-modern .footer-logo-tagline{font-size:4.7px}
 }
+
+
+/* Clear, compact currency values across checkout summaries. */
+.finance-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:12px 0;border-top:1px solid var(--line);font-size:12px;line-height:1.5}
+.finance-row>span{color:#6f756c;min-width:0}
+.finance-row>strong{font:700 13px Manrope,sans-serif;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.finance-row.finance-total{margin-top:4px;padding-top:16px;font-weight:700}
+.finance-row.finance-total>span{color:var(--ink);font-weight:700}
+.finance-row.finance-total>strong{font-size:15px}
+.checkout-fee-summary h2{font:800 19px Manrope,sans-serif;margin:0 0 8px}
+@media(max-width:640px){.finance-row{font-size:11px;gap:10px}.finance-row>strong{font-size:12px}.finance-row.finance-total>strong{font-size:14px}.total-line strong{font-size:14px}}
