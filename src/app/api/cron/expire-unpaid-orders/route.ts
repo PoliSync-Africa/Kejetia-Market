@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getMongoClient } from "@/lib/mongodb";
-import { amountToSubunit } from "@/lib/payments";
+import { amountToSubunit, calculateOrderPayableTotal } from "@/lib/payments";
 import { restoreOrderInventory } from "@/lib/marketplace";
 
 export const dynamic = "force-dynamic";
@@ -20,65 +20,28 @@ function authorized(request: Request) {
 }
 
 async function checkPaymentProvider(order: Record<string, unknown>): Promise<PaymentLookup> {
-  const payment = order.payment as { provider?: string; reference?: string; status?: string } | undefined;
+  const payment = order.payment as { provider?: string; reference?: string } | undefined;
   const reference = payment?.reference;
-  const provider = payment?.provider;
-  if (!reference || typeof reference !== "string") return "unknown";
-
+  if (payment?.provider !== "paystack" || !reference || typeof reference !== "string") return "unknown";
   try {
-    let response: Response;
-    let payload: {
-      status?: boolean | string;
-      message?: string;
-      data?: { status?: string; reference?: string; tx_ref?: string; amount?: number | string; currency?: string };
-    } | null;
-
-    if (provider === "paystack") {
-      const secret = process.env.PAYSTACK_SECRET_KEY;
-      if (!secret) return "unknown";
-      response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-        headers: { Authorization: `Bearer ${secret}` },
-        cache: "no-store",
-        signal: AbortSignal.timeout(10000)
-      });
-      payload = await response.json().catch(() => null);
-      const data = payload?.data;
-      if ((!response.ok || payload?.status !== true || !data) &&
-          (response.status === 404 || /transaction reference not found|no transaction found/i.test(payload?.message || ""))) return "terminal_failure";
-      if (!response.ok || payload?.status !== true || !data ||
-          data.reference !== reference ||
-          Number(data.amount) !== amountToSubunit(Number(order.total)) ||
-          String(data.currency).toUpperCase() !== String(order.currency || "GHS").toUpperCase()) return "unknown";
-      if (data.status === "success") return "paid";
-      return ["failed", "abandoned", "cancelled", "expired"].includes(data.status || "") ? "terminal_failure" : "unknown";
-    }
-
-    if (provider === "flutterwave") {
-      const secret = process.env.FLW_SECRET_KEY || process.env.FLUTTERWAVE_SECRET_KEY;
-      if (!secret) return "unknown";
-      const url = new URL("https://api.flutterwave.com/v3/transactions/verify_by_reference");
-      url.searchParams.set("tx_ref", reference);
-      response = await fetch(url, {
-        headers: { Authorization: `Bearer ${secret}` },
-        cache: "no-store",
-        signal: AbortSignal.timeout(10000)
-      });
-      payload = await response.json().catch(() => null);
-      const data = payload?.data;
-      if ((!response.ok || payload?.status !== "success" || !data) &&
-          (response.status === 404 || /no transaction (was )?found|transaction not found/i.test(payload?.message || ""))) return "terminal_failure";
-      if (!response.ok || payload?.status !== "success" || !data ||
-          data.tx_ref !== reference ||
-          Math.round(Number(data.amount) * 100) !== Math.round(Number(order.total) * 100) ||
-          String(data.currency).toUpperCase() !== String(order.currency || "GHS").toUpperCase()) return "unknown";
-      if (data.status === "successful") return "paid";
-      return ["failed", "cancelled", "expired", "abandoned"].includes(data.status || "") ? "terminal_failure" : "unknown";
-    }
+    const secret = process.env.PAYSTACK_SECRET_KEY;
+    if (!secret) return "unknown";
+    const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+      headers: { Authorization: `Bearer ${secret}` }, cache: "no-store", signal: AbortSignal.timeout(10000)
+    });
+    const payload = await response.json().catch(() => null);
+    const data = payload?.data;
+    if (!response.ok || payload?.status !== true || !data || data.reference !== reference) return "unknown";
+    let expectedTotal: number;
+    try { expectedTotal = calculateOrderPayableTotal(order as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); }
+    catch { return "unknown"; }
+    if (Number(data.amount) !== amountToSubunit(expectedTotal) ||
+        String(data.currency).toUpperCase() !== String(order.currency || "GHS").toUpperCase()) return "unknown";
+    if (data.status === "success") return "paid";
+    return ["failed", "abandoned", "cancelled", "expired"].includes(String(data.status || "")) ? "terminal_failure" : "unknown";
   } catch {
-    // If a provider cannot be reached, preserve stock and retry on the next scheduled run.
     return "unknown";
   }
-  return "unknown";
 }
 
 export async function POST(request: Request) {
