@@ -2994,3 +2994,30 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
 .cart-product-seller{margin:0;color:#777;font-size:12px}
 .cart-product-discount{color:#247447;font-size:12px;font-weight:700;margin:-5px 0 12px}
 @media(max-width:640px){.cart-product-image-link{width:70px;height:70px}}\n@media(max-width:650px){.cart-product-detail-layout{grid-template-columns:1fr;gap:14px}.cart-product-detail-image{max-height:230px;aspect-ratio:16/9}.cart-product-modal .detail-summary h2{padding-right:24px}}
+
+
+/* Kejetia Market Online Shopping Mall: consistent responsive catalogue cards. */
+.product-section .product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px;align-items:stretch}
+.product-section .product-card{display:flex;flex-direction:column;min-width:0;height:100%;overflow:hidden;border:1px solid #e9e4da;border-radius:14px;background:#fff;box-shadow:0 3px 14px rgba(35,43,34,.045);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.product-section .product-card:hover,.product-section .product-card:focus-within{transform:translateY(-3px);border-color:#d6cfc2;box-shadow:0 12px 28px rgba(35,43,34,.11)}
+.product-section .product-image{position:relative;display:block;aspect-ratio:1/1;width:100%;overflow:hidden;background:#f4f1eb;flex-shrink:0}
+.product-section .product-image img{display:block;width:100%;height:100%;object-fit:cover}
+.product-section .product-info{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:13px}
+.product-section .product-info h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.7em;margin:0;font-size:13px;line-height:1.35;font-weight:700;overflow-wrap:anywhere}
+.product-section .product-category{max-width:100%;font-size:10px;line-height:1.25}
+.product-section .rating{min-height:17px;font-size:11px}
+.product-section .product-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin-top:2px;min-height:22px}
+.product-section .product-price b{font-size:15px;line-height:1.2;font-weight:800;letter-spacing:-.25px}
+.product-section .product-price del{font-size:10px;color:#81847d;font-weight:500}
+.product-section .seller-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.product-section .product-card-add{width:100%;min-height:38px;margin-top:auto;border-radius:8px;font-size:12px;font-weight:800}
+.product-section .product-badge{z-index:1}
+.spotlight-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px}
+.spotlight-price strong{font-size:14px}
+.spotlight-price del{color:#85877f;font-size:10px;font-weight:500}
+.spotlight-discount{background:#dc2626!important;color:#fff!important;font-style:normal;font-weight:800}
+.detail-discount-label{display:inline-flex;align-items:center;padding:4px 7px;border-radius:5px;background:#fce7e7;color:#b91c1c;font-size:11px;font-weight:800;vertical-align:middle}
+@media(min-width:1200px){.container{width:min(1320px,calc(100% - 72px))}.product-section .product-grid{gap:24px 20px}.product-section .product-info{padding:14px}.product-section .product-price b{font-size:16px}}
+@media(min-width:761px) and (max-width:1199px){.product-section .product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.product-section .product-info{padding:12px}}
+@media(max-width:760px){.product-section .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}.product-section .product-info{padding:10px;gap:7px}.product-section .product-info h3{font-size:12px;min-height:2.7em}.product-section .product-price b{font-size:13px}.product-section .product-card-add{min-height:36px;font-size:11px}.product-section .product-badge{font-size:9px;padding:5px 6px}}
+@media(max-width:380px){.product-section .product-grid{gap:9px 7px}.product-section .product-info{padding:8px}.product-section .product-price b{font-size:12px}.product-section .seller-name{font-size:9px}}
