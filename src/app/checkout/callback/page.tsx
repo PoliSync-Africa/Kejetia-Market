@@ -5,18 +5,18 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, XCircle } from "lucide-react";
 
+function formatEstimatedReadyWindow(window?: { startAt?: string | Date; endAt?: string | Date }) {
+  if (!window?.startAt || !window?.endAt) return "";
+  const formatter = new Intl.DateTimeFormat("en-GH", { timeZone: "Africa/Accra", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true });
+  const start = new Date(window.startAt);
+  const end = new Date(window.endAt);
+  if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) return "";
+  return `${formatter.format(start)} – ${formatter.format(end)}`;
+}
+
 function PaymentCallbackContent() {
   const params = useSearchParams();
   const [state, setState] = useState("Verifying your payment…");
-
-  function formatEstimate(window?: { startAt?: string | Date; endAt?: string | Date }) {
-    if (!window?.startAt || !window?.endAt) return "";
-    const formatter = new Intl.DateTimeFormat("en-GH", { timeZone: "Africa/Accra", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true });
-    const start = new Date(window.startAt);
-    const end = new Date(window.endAt);
-    if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) return "";
-    return `${formatter.format(start)} – ${formatter.format(end)}`;
-  }
 
   useEffect(() => {
     const orderId = params.get("orderId") || "";
@@ -41,7 +41,7 @@ function PaymentCallbackContent() {
         if (campaignId) {
           setState(payload.message || "Payment verified. Your campaign payment is confirmed.");
         } else {
-          const estimate = formatEstimate(payload.estimatedReadyWindow);
+          const estimate = formatEstimatedReadyWindow(payload.estimatedReadyWindow);
           setState(estimate
             ? `Payment verified. Your order is being prepared. Estimated order-ready window: ${estimate} (Ghana time). This is a preparation estimate, not a delivery promise.`
             : "Payment verified. Your payment is confirmed and your order is being prepared. Check your orders page for updates.");
