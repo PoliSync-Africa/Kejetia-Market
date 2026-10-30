@@ -37,6 +37,7 @@ type Order = {
   reviews?: { seller?: unknown; platform?: unknown };
   deliveryTracking?: DeliveryTracking;
   sellerDeliveryTracking?: Record<string, DeliveryTracking>;
+  estimatedReadyWindow?: { startAt?: string | Date; endAt?: string | Date; timeZone?: string; basis?: string };
 };
 
 const FILTERS = [
@@ -47,6 +48,15 @@ const FILTERS = [
   { id: "delivered", label: "Delivered" },
   { id: "cancelled", label: "Cancelled" }
 ] as const;
+
+function formatReadyEstimate(window?: Order["estimatedReadyWindow"]) {
+  if (!window?.startAt || !window?.endAt) return "";
+  const formatter = new Intl.DateTimeFormat("en-GH", { timeZone: "Africa/Accra", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true });
+  const start = new Date(window.startAt);
+  const end = new Date(window.endAt);
+  if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) return "";
+  return `${formatter.format(start)} – ${formatter.format(end)} (Ghana time)`;
+}
 
 function labelStatus(value?: string) {
   return String(value || "pending").replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -234,6 +244,16 @@ export default function OrdersPage() {
                     </div>
                     <div className="tracking-order-total"><small>Order total</small><strong>{money(order.total, order.currency)}</strong><button type="button" onClick={() => void copyTracking(order._id)} className="tracking-copy"><Copy size={13} />{copied === order._id ? "Copied" : "Copy order ID"}</button></div>
                   </header>
+
+                  {order.payment?.status === "paid" && !cancelled && order.status !== "delivered" && formatReadyEstimate(order.estimatedReadyWindow) && (
+                    <div className="tracking-update-heading" role="status" aria-live="polite">
+                      <div>
+                        <span className="tracking-mini-heading"><Clock3 size={15} /> ESTIMATED ORDER READINESS</span>
+                        <strong>{formatReadyEstimate(order.estimatedReadyWindow)}</strong>
+                        <p>Preparation estimate only. We’ll update this page when the seller confirms your order is ready; delivery timing is provided separately.</p>
+                      </div>
+                    </div>
+                  )}
 
                   {cancelled ? <div className="tracking-cancelled"><XCircle size={19} /><div><strong>This order was cancelled</strong><p>Check the payment section below for the latest payment state or contact support if you need help.</p></div></div> :
                     <div className="tracking-progress" aria-label="Order progress">
