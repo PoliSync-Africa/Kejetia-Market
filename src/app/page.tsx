@@ -71,7 +71,7 @@ const categoryTranslations: Record<Language, Record<string, string>> = {
 
 type SellerBusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
 const businessTypeLabels: Record<SellerBusinessType, string> = { retail: "Retail", wholesale: "Wholesale", suppliers: "Suppliers", manufacturers: "Manufacturers" };
-type MarketplaceProduct = (typeof previewProducts)[number] & { businessType?: string; stock?: number };
+type MarketplaceProduct = (typeof previewProducts)[number] & { businessType?: string; stock?: number; storeName?: string };
 
 const ghanaCedis = (value: number) =>
   new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS", maximumFractionDigits: 2 }).format(value);
@@ -152,7 +152,7 @@ export default function HomePage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const result = catalogue.filter((p) => {
-      const matchesSearch = !q || [p.name, p.category, p.seller, (p as MarketplaceProduct & { brand?: string }).brand || ""].some((value) => value.toLowerCase().includes(q));
+      const matchesSearch = !q || [p.name, p.category, p.seller, (p as MarketplaceProduct).storeName || "", (p as MarketplaceProduct & { brand?: string }).brand || ""].some((value) => value.toLowerCase().includes(q));
       const matchesCategory = activeCategory === "All" || p.category.toLowerCase() === activeCategory.toLowerCase();
       const matchesBusinessType = !activeBusinessType || (p.businessType || "").toLowerCase() === activeBusinessType;
       const matchesBrand = !activeBrand || ((p as MarketplaceProduct & { brand?: string }).brand || "").toLowerCase() === activeBrand.toLowerCase();
@@ -173,7 +173,7 @@ export default function HomePage() {
         if (!response.ok) throw new Error("Catalogue unavailable");
         return response.json();
       })
-      .then((payload: { items?: Array<{ _id: string; name: string; category?: string; price: number; previousPrice?: number; currency?: string; rating?: number; reviews?: number; image?: string; images?: string[]; sellerName?: string; seller?: string; sellerBusinessType?: string; badge?: string; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; videoUrl?: string; promoVideoUrl?: string }>; source?: string }) => {
+      .then((payload: { items?: Array<{ _id: string; name: string; category?: string; price: number; previousPrice?: number; currency?: string; rating?: number; reviews?: number; image?: string; images?: string[]; sellerName?: string; seller?: string; sellerBusinessType?: string; sellerStoreName?: string; badge?: string; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; videoUrl?: string; promoVideoUrl?: string }>; source?: string }) => {
         if (!active || !Array.isArray(payload.items)) return;
         const validItems = payload.items.filter((item) => item && typeof item.name === "string" && typeof item.price === "number");
         if (validItems.length) {
@@ -186,6 +186,7 @@ export default function HomePage() {
             reviews: item.reviews || 0,
             image: item.image || (Array.isArray(item.images) ? item.images.find((image) => typeof image === "string" && image.trim()) : undefined) || "/assets/product-image-placeholder.svg",
             seller: item.sellerName || item.seller || "Marketplace seller",
+            storeName: item.sellerStoreName || "",
             businessType: item.sellerBusinessType || "",
             badge: item.badge,
             previousPrice: item.previousPrice,
@@ -616,7 +617,7 @@ export default function HomePage() {
           
           return <article key={product.id} className="product-card" role="button" tabIndex={0} aria-label={`View details for ${product.name}`} onClick={() => { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} onKeyDown={(event) => { if(event.key === "Enter" || event.key === " "){ event.preventDefault(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } }}>
             <div className={`product-image ${typeof productRecord.stock === "number" && productRecord.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt={product.name} loading="lazy" />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? <span className="product-badge sold-out-badge">SOLD OUT</span> : product.badge && <span className="product-badge">{product.badge}</span>}{typeof productRecord.stock === "number" && productRecord.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">SOLD OUT</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? "Remove from saved items" : "Save product"} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button></div>
-            <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3><div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div><div className="product-price"><b>{ghanaCedis(product.price)}</b>{product.previousPrice && <del>{ghanaCedis(product.previousPrice)}</del>}</div><small className="seller-name"><Store size={12} /> {product.seller}</small><button type="button" className="product-card-add" disabled={typeof productRecord.stock === "number" && productRecord.stock < 1} onClick={(event) => { event.stopPropagation(); const hasVariants = Boolean((productRecord.sizes?.length || productRecord.options?.size?.length || productRecord.colors?.length || productRecord.options?.color?.length)); if (hasVariants) { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } else { void addToCart(product.id); } }}><ShoppingCart size={16} />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? "Sold out" : cart[product.id] ? `Add another · ${cart[product.id]} in cart` : "Add to cart"}</button></div>
+            <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3><div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div><div className="product-price"><b>{ghanaCedis(product.price)}</b>{product.previousPrice && <del>{ghanaCedis(product.previousPrice)}</del>}</div><button type="button" className="seller-name seller-store-search" onClick={(event) => { event.stopPropagation(); const store = (product as MarketplaceProduct).storeName?.trim(); if (store) { setSearch(store); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }} aria-label={(product as MarketplaceProduct).storeName ? `Find products from ${(product as MarketplaceProduct).storeName}` : `Seller: ${product.seller}`}><Store size={12} /> {(product as MarketplaceProduct).storeName || product.seller}</button><button type="button" className="product-card-add" disabled={typeof productRecord.stock === "number" && productRecord.stock < 1} onClick={(event) => { event.stopPropagation(); const hasVariants = Boolean((productRecord.sizes?.length || productRecord.options?.size?.length || productRecord.colors?.length || productRecord.options?.color?.length)); if (hasVariants) { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } else { void addToCart(product.id); } }}><ShoppingCart size={16} />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? "Sold out" : cart[product.id] ? `Add another · ${cart[product.id]} in cart` : "Add to cart"}</button></div>
           </article>;
         })}
         </div> : <div className="empty-state"><Search size={30} /><h3>{t("noMatches")}</h3><p>{t("tryAnother")}</p><button className="button button-primary" onClick={() => { setSearch(""); setActiveCategory("All"); setActiveBusinessType(""); setActiveBrand(""); }}>{t("showAll")}</button></div>}
@@ -636,7 +637,7 @@ export default function HomePage() {
                 {photos.length>1 && <div className="detail-thumbnails">{photos.map((photo,index)=><button className={activePhoto===index?"active":""} key={photo+index} onClick={()=>setActivePhoto(index)} aria-label={`View product photo ${index+1}`}><MarketplaceImage src={photo} alt={`${detail.name} photo ${index+1}`}/></button>)}</div>}
                 <p className="detail-photo-caption">Photo {Math.min(activePhoto+1,photos.length)} of {photos.length} · Up to 5 product photos</p>
               </div>
-              <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2><p className="detail-seller"><Store size={15}/> Sold by {detail.seller}</p><p className="detail-market-brand"><img src="/kejetia-logo-square-512.png" alt="" width="28" height="28" /> Listed on Kejetia Market Online Shopping Mall</p>
+              <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2><p className="detail-seller"><Store size={15}/> Sold by {(detail as typeof detail & { storeName?: string }).storeName || detail.seller}</p><p className="detail-market-brand"><img src="/kejetia-logo-square-512.png" alt="" width="28" height="28" /> Listed on Kejetia Market Online Shopping Mall</p>
                 <div className="detail-rating"><Star size={18} fill="currentColor"/><b>{(detail.rating||0).toFixed(1)}/5</b><span>{detail.reviews||0} ratings/reviews</span><a href="#detail-reviews">Read reviews</a></div>
                 <div className="detail-price">{ghanaCedis(detail.price)} {detail.previousPrice && <del>{ghanaCedis(detail.previousPrice)}</del>}</div>
                 {detail.badge && <span className="detail-badge">{detail.badge}</span>}
