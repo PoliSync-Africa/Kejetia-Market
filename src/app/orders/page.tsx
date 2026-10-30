@@ -75,6 +75,7 @@ export default function OrdersPage() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string>("all");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [receiptOrderId, setReceiptOrderId] = useState("");
   const [copied, setCopied] = useState("");
   const [ratings, setRatings] = useState<Record<string, { seller?: number; platform?: number }>>({});
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
@@ -165,7 +166,7 @@ export default function OrdersPage() {
     new Intl.NumberFormat("en-GH", { style: "currency", currency: currency || "GHS" }).format(value || 0);
 
   return (
-    <main className="app-page orders-tracking-page">
+    <main className={`app-page orders-tracking-page ${receiptOrderId ? "print-receipt-only" : ""}`}>
       <div className="app-shell orders-print-area">
         <Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market Online Shopping Mall</Link>
 
@@ -223,7 +224,7 @@ export default function OrdersPage() {
               const isExpanded = Boolean(expanded[order._id]);
               const totalItems = (order.items || []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
               return (
-                <article key={order._id} className="order-card tracking-order-card">
+                <article key={order._id} className={`order-card tracking-order-card ${receiptOrderId === order._id ? "receipt-print-target" : ""}`}>
                   <header className="tracking-order-header">
                     <div className="tracking-order-ident">
                       <span className={`tracking-status-pill ${statusTone(delivery?.status || order.status)}`}><span />{labelStatus(delivery?.status || order.status)}</span>
@@ -292,7 +293,7 @@ export default function OrdersPage() {
                   <footer className="tracking-order-footer">
                     <div className="tracking-payment-state"><ShieldCheck size={16} /><span><strong>Payment: {labelStatus(order.payment?.status || (order.status === "pending_payment" ? "unpaid" : "pending"))}</strong><small>{order.payment?.reference ? `Reference: ${order.payment.reference}` : "Only verified provider payments are treated as confirmed."}</small></span></div>
                     <div className="tracking-actions">
-                      <button type="button" className="button button-soft" onClick={() => window.print()}>Print receipt</button>
+                      {order.payment?.status === "paid" && <button type="button" className="button button-soft" onClick={() => { setReceiptOrderId(order._id); window.setTimeout(() => window.print(), 100); }}>Print / Save receipt as PDF</button>}
                       {["pending_payment", "processing"].includes(order.status) && <button type="button" className="button button-danger" onClick={() => void cancel(order._id)}><XCircle size={15} /> Cancel order</button>}
                       <Link className="button button-soft" href="/help">Get help <ExternalLink size={14} /></Link>
                     </div>
