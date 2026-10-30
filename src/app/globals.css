@@ -1621,7 +1621,7 @@ button[data-action="add-to-cart"]:hover{
 
 
 /* Official Kejetia Market logo: artwork ships on black, so keep it on a black plate */
-.brand-logo,.footer-brand-logo{display:block;background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0;padding:0;box-sizing:border-box;object-fit:contain;box-shadow:none!important;filter:none!important;mix-blend-mode:normal!important}
+.brand-logo,.footer-brand-logo{display:block;background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0;padding:0;box-sizing:border-box;object-fit:contain;box-shadow:none!important;filter:none;mix-blend-mode:multiply}.footer-brand-logo{mix-blend-mode:screen}
 .detail-market-brand{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:12px;opacity:.8}
 .detail-market-brand img{width:28px;height:28px;border-radius:6px;object-fit:contain}
 
@@ -2743,7 +2743,7 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
   object-position:left center!important;
   animation:none!important;
   filter:none!important;
-  mix-blend-mode:normal!important;
+  mix-blend-mode:multiply!important;
 }
 .footer-brand-logo{
   width:clamp(240px,32vw,420px)!important;
@@ -2754,7 +2754,7 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
   object-position:left center!important;
   animation:none!important;
   filter:none!important;
-  mix-blend-mode:normal!important;
+  mix-blend-mode:screen!important;
 }
 .brand-lockup-motion,
 .brand-lockup-motion:hover{
