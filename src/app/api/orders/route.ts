@@ -49,29 +49,6 @@ export async function POST(request: Request) {
       const products = await db.collection("products").find({ _id: { $in: productIds }, status: "active" }, { session }).toArray();
       const byId = new Map(products.map((product) => [product._id.toString(), product]));
 
-      // Competitive seller commission: 1.5% for a seller's first 90 days or
-      // qualifying sellers with at least GHS 20,000 in paid merchandise sales
-      // during the previous 30 days; otherwise 2%. Unknown account data defaults to 2%.
-      const sellerIdStrings = [...new Set(products.map((product) => String(product.sellerId || "")).filter(Boolean))];
-      const sellerObjectIds = sellerIdStrings.filter((id) => ObjectId.isValid(id)).map((id) => new ObjectId(id));
-      const sellerAccounts = sellerObjectIds.length
-        ? await db.collection("users").find({ _id: { $in: sellerObjectIds } }, { projection: { createdAt: 1 } , session }).toArray()
-        : [];
-      const sellerCreatedAt = new Map(sellerAccounts.map((seller) => [String(seller._id), seller.createdAt ? new Date(seller.createdAt).getTime() : 0]));
-      const recentSales = await db.collection("orders").aggregate([
-        { $match: { "payment.status": "paid", createdAt: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) }, "items.sellerId": { $in: [...sellerIdStrings, ...sellerObjectIds] } } },
-        { $unwind: "$items" },
-        { $match: { "items.sellerId": { $in: [...sellerIdStrings, ...sellerObjectIds] } } },
-        { $group: { _id: { $toString: "$items.sellerId" }, gross: { $sum: { $multiply: ["$items.unitPrice", "$items.quantity"] } } } }
-      ], { session }).toArray();
-      const sellerRecentGross = new Map(recentSales.map((sale) => [String(sale._id), Number(sale.gross || 0)]));
-      const sellerFeeBps = new Map(sellerIdStrings.map((sellerId) => {
-        const createdAt = sellerCreatedAt.get(sellerId) || 0;
-        const isNewSeller = createdAt > 0 && createdAt >= Date.now() - 90 * 24 * 60 * 60 * 1000;
-        const isHighVolumeSeller = (sellerRecentGross.get(sellerId) || 0) >= 20000;
-        return [sellerId, isNewSeller || isHighVolumeSeller ? 150 : DEFAULT_PLATFORM_FEE_BPS] as const;
-      }));
-
       const items = cartItems.map((cartItem: { productId: ObjectId; quantity: number }) => {
         const product = byId.get(cartItem.productId.toString());
         if (!product) throw new Error("PRODUCT_UNAVAILABLE");
@@ -100,7 +77,7 @@ export async function POST(request: Request) {
               endsAt: promotion.endsAt || null
             } : null;
           })(),
-          platformFeeBps: sellerFeeBps.get(String(product.sellerId || "")) ?? DEFAULT_PLATFORM_FEE_BPS,
+          platformFeeBps: DEFAULT_PLATFORM_FEE_BPS,
           currency: "GHS",
           quantity: cartItem.quantity
         };
