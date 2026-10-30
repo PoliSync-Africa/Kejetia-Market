@@ -158,7 +158,12 @@ export async function markOrderPaid(
 
   // Persist an idempotent in-app payment confirmation/readiness notification. If this write
   // fails, the caller receives an error and Paystack can retry; repeated events update no duplicates.
-  await db.collection("customer_notifications").updateOne(
+  const customerNotifications = db.collection("customer_notifications");
+  await customerNotifications.createIndex(
+    { orderId: 1, type: 1 },
+    { unique: true, name: "uniq_order_type_customer_notification" }
+  );
+  await customerNotifications.updateOne(
     { orderId, type: "payment_confirmed" },
     { $setOnInsert: {
       orderId,
@@ -173,22 +178,21 @@ export async function markOrderPaid(
     { upsert: true }
   );
 
-  if (result.modifiedCount === 1) {
-    // Remove only items included in this paid order, preserving any items added afterward.
-    const productIds = (Array.isArray(order.items) ? order.items : []).map((item) => item.productId).filter(Boolean);
-    if (productIds.length && order.buyerId) {
-      await db.collection<{
-        userId: unknown;
-        items: Array<{ productId: unknown }>;
-        updatedAt?: Date;
-      }>("carts").updateOne(
-        { userId: order.buyerId },
-        {
-          $pull: { items: { productId: { $in: productIds } } },
-          $set: { updatedAt: new Date() }
-        }
-      );
-    }
+  // Remove only items included in this paid order, preserving any items added afterward.
+  // Run on retries too: this repairs a failed cart cleanup after a successful payment write.
+  const productIds = (Array.isArray(order.items) ? order.items : []).map((item) => item.productId).filter(Boolean);
+  if (productIds.length && order.buyerId) {
+    await db.collection<{
+      userId: unknown;
+      items: Array<{ productId: unknown }>;
+      updatedAt?: Date;
+    }>("carts").updateOne(
+      { userId: order.buyerId },
+      {
+        $pull: { items: { productId: { $in: productIds } } },
+        $set: { updatedAt: new Date() }
+      }
+    );
   }
   return { alreadyPaid: result.modifiedCount === 0, platformFee: splitFee, sellerNet, sellerSplits, estimatedReadyWindow };
 }
