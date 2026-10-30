@@ -49,6 +49,7 @@ type ProductForm = {
   condition: string;
   warranty: string;
   shippingInfo: string;
+  discountPercent: string;
 };
 
 const initialProduct: ProductForm = {
@@ -65,6 +66,7 @@ const initialProduct: ProductForm = {
   condition: "New",
   warranty: "",
   shippingInfo: "",
+  discountPercent: "",
 };
 
 export default function SellerPage() {
@@ -247,6 +249,7 @@ export default function SellerPage() {
       condition: product.condition,
       warranty: product.warranty,
       shippingInfo: product.shippingInfo,
+      discountPercent: product.discountPercent.trim() === "" ? 0 : Number(product.discountPercent),
     };
 
     try {
@@ -493,6 +496,14 @@ export default function SellerPage() {
                   }
                   required
                 />
+              </div>
+
+              <div className="form-grid">
+                <label className="field-label">Optional discount (%)
+                  <input type="number" min="0" max="99" step="1" placeholder="e.g. 46" value={product.discountPercent} onChange={(event) => setProduct({ ...product, discountPercent: event.target.value })} />
+                  <small>Leave blank for no discount. The sale price is calculated automatically from your listed price.</small>
+                </label>
+                <div className="field-label"><span>Buyer preview</span><small>{product.price && Number(product.price) > 0 ? `Now GHS ${(Number(product.price) * (1 - Math.min(99, Math.max(0, Number(product.discountPercent) || 0)) / 100)).toFixed(2)}${Number(product.discountPercent) > 0 ? ` · Save ${Math.min(99, Math.max(0, Number(product.discountPercent) || 0))}%` : ""}` : "Enter a price to preview the discounted amount."}</small></div>
               </div>
 
               <div className="detail-form-note">
