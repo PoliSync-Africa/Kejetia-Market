@@ -18,6 +18,7 @@ const marketplace = read("../src/lib/marketplace.ts");
 const estimates = read("../src/lib/order-estimates.ts");
 const callback = read("../src/app/checkout/callback/page.tsx");
 const orderPage = read("../src/app/orders/page.tsx");
+const notificationsRoute = read("../src/app/api/notifications/route.ts");
 
 test("Paystack verification and webhook require the exact provider reference", () => {
   assert.match(paystackVerify, /String\(data\.reference\)\s*!==\s*reference/);
@@ -100,4 +101,15 @@ test("verified payment persists an idempotent customer notification and conserva
 test("payment verification returns the server-calculated readiness window", () => {
   assert.match(paystackVerify, /estimatedReadyWindow:\s*paymentResult\.estimatedReadyWindow/);
   assert.match(paystackVerify, /AbortSignal\.timeout\(10000\)/);
+});
+
+
+test("customer notifications API scopes reads and read receipts to the authenticated buyer", () => {
+  assert.match(notificationsRoute, /getCurrentUser\(\)/);
+  assert.match(notificationsRoute, /find\(\{ buyerId: user\._id \}\)/);
+  assert.match(notificationsRoute, /_id: new ObjectId\(id\), buyerId: user\._id/);
+  assert.match(notificationsRoute, /Cache-Control.*no-store/);
+  assert.match(orderPage, /fetch\("\/api\/notifications"/);
+  assert.match(orderPage, /markNotificationRead/);
+  assert.match(orderPage, /Payment and preparation notices/);
 });
