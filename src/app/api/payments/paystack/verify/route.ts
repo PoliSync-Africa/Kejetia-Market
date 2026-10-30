@@ -43,6 +43,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Payment details do not match the order." }, { status: 409 });
   }
 
+  if (!["pending_payment", "paid"].includes(String(order.status))) {
+    await db.collection("payment_reconciliation").updateOne(
+      { reference, provider: "paystack" },
+      { $setOnInsert: { reference, provider: "paystack", orderId: order._id, reason: "late_payment_after_order_cancellation", status: "manual_review", detectedAt: new Date() } },
+      { upsert: true }
+    );
+    return NextResponse.json({ error: "Payment was received after this order was cancelled or expired. It has been flagged for manual reconciliation; do not pay again." }, { status: 409 });
+  }
   await markOrderPaid(db, order._id, "paystack", reference, String(data.id), Number(order.total), String(order.currency));
   return NextResponse.json({ paid: true, orderId: order._id.toString(), status: "paid" });
 }
