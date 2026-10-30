@@ -89,7 +89,7 @@ function CheckoutContent() {
         {summaryLoading ? <div className="loading-card">Loading your order total…</div> : summary ? (
           <section className="dashboard-card checkout-fee-summary" aria-label="Order total breakdown">
             <h2>Order Summary &amp; Payment</h2>
-            <div className="finance-row"><span>Merchandise Subtotal</span><strong>{money(summary.subtotal)}</strong></div>
+            <div className="finance-row"><span>Items total</span><strong>{money(summary.subtotal)}</strong></div>
             <div className="finance-row"><span>Standard Shipping Fee</span><strong>{money(summary.shippingFee)}</strong></div>
             <div className="finance-row"><span>Delivery Fee (Pay on Delivery)</span><strong>{money(summary.deliveryFee)}</strong></div>
             <div className="finance-row"><span>Taxes</span><strong>{money(summary.tax)}</strong></div>
