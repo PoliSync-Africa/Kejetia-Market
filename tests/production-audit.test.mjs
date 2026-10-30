@@ -66,3 +66,12 @@ test("unpaid expiry is scheduled and restores inventory transactionally", () => 
   assert.match(expiry, /restoreOrderInventory\(db, current\._id, session\)/);
   assert.match(marketplace, /inventoryRestored:\s*\{\s*\$ne:\s*true\s*\}/);
 });
+
+test("unpaid expiry count increments only after a successful transaction callback completes", () => {
+  assert.match(expiry, /let expiredInCommittedTransaction = false/);
+  assert.match(expiry, /expiredInCommittedTransaction = false;[\s\S]*?await restoreOrderInventory/);
+  assert.match(expiry, /expiredInCommittedTransaction = true;\s*\}\);\s*\/\/ Count only after withTransaction resolves successfully[\s\S]*?if \(expiredInCommittedTransaction\) expired \+= 1;/);
+  const callback = expiry.slice(expiry.indexOf("await session.withTransaction"), expiry.indexOf("// Count only after withTransaction resolves successfully"));
+  assert.doesNotMatch(callback, /expired\s*\+=\s*1/);
+});
+});
