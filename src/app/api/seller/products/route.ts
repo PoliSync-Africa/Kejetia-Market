@@ -37,6 +37,7 @@ export async function POST(request: Request) {
   const allowedCategories = ["Electronics","Phones & Tablets","Computing","Fashion","Home & Living","Beauty & Personal Care","Health","Groceries","Baby & Kids","Sports & Outdoors","Automotive","Books & Stationery","Toys & Games","Jewellery & Accessories","Tools & Hardware","Other"];
   const category = typeof body?.category === "string" ? body.category.trim() : "";
   const price = Number(body?.price);
+  const discountPercent = Number(body?.discountPercent ?? 0);
   const stock = Number(body?.stock);
   const images = normalizeImages(body?.images);
   const sizes = Array.isArray(body?.sizes) ? body.sizes.filter((v: unknown): v is string => typeof v === "string").map((v: string) => v.trim()).filter(Boolean).slice(0, 40) : [];
@@ -47,7 +48,7 @@ export async function POST(request: Request) {
   const warranty = typeof body?.warranty === "string" ? body.warranty.trim().slice(0, 300) : "";
   const shippingInfo = typeof body?.shippingInfo === "string" ? body.shippingInfo.trim().slice(0, 300) : "";
 
-  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0) {
+  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || price <= 0 || !Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent >= 100 || !Number.isInteger(stock) || stock < 0) {
     return NextResponse.json({ error: "Name, description, a valid system category, positive price and non-negative stock are required." }, { status: 400 });
   }
 
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
 
   const now = new Date();
   const result = await db.collection("products").insertOne({
-    name, slug, description, category, price: Math.round(price * 100) / 100, currency: "GHS",
+    name, slug, description, category, price: Math.round(price * 100) / 100, discountPercent: Math.round(discountPercent * 100) / 100, currency: "GHS",
     images, image: images[0] || "", sizes, colors, brand, sku, condition, warranty, shippingInfo, stock, lowStockThreshold: 20, status: "active", sellerId: user._id.toString(),
     sellerName: [user.firstName, user.surname].filter(Boolean).join(" "), featured: false,
     rating: 0, reviews: 0, createdAt: now, updatedAt: now
