@@ -2946,3 +2946,15 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
 .similar-product-info>small svg{color:#d49b19;flex-shrink:0}
 @media(max-width:760px){.similar-products{margin-top:22px;padding-top:22px}.similar-products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.similar-product-info{padding:10px}.similar-product-info>b{font-size:12px}.similar-product-price{font-size:12px}}
 @media(max-width:380px){.similar-products-grid{gap:8px}.similar-product-info{padding:8px}.similar-product-info>b{font-size:11px}.similar-product-discount{font-size:8px;left:5px;top:5px}}
+
+/* Refined checkout typography: keep currency values compact and readable. */
+.cart-item-main>b{font-size:12px!important;font-weight:700!important;letter-spacing:0}
+.cart-item>strong{font-size:12px!important;font-weight:700!important;letter-spacing:0}
+.total-line strong{font-size:14px!important;font-weight:700!important;letter-spacing:-.2px}
+.total-line{font-size:11px}
+.checkout-card .total-line:last-of-type strong{font-size:15px!important;font-weight:800!important}
+@media(max-width:640px){
+  .cart-item-main>b,.cart-item>strong{font-size:12px!important}
+  .total-line strong{font-size:13px!important}
+  .checkout-card .total-line:last-of-type strong{font-size:14px!important}
+}
