@@ -132,13 +132,13 @@ function CheckoutContent() {
               </div>
             ))}
             {summary.productSavings > 0 && (
-              <div className="finance-row"><span>Product savings</span><strong>− {money(summary.productSavings)}</strong></div>
+              <div className="finance-row"><span>You save on products</span><strong>− {money(summary.productSavings)}</strong></div>
             )}
             <div className="finance-row"><span>Product total</span><strong>{money(summary.subtotal)}</strong></div>
             <div className="finance-row"><span>Standard Shipping Fee</span><strong>{money(summary.shippingFee)}</strong></div>
             <div className="finance-row"><span>Delivery Fee (Pay on Delivery)</span><strong>{money(summary.deliveryFee)}</strong></div>
             <div className="finance-row"><span>Taxes</span><strong>{money(summary.tax)}</strong></div>
-            <div className="finance-row"><span>Discount</span><strong>− {money(summary.discount)}</strong></div>
+            {summary.discount > 0 && <div className="finance-row"><span>Additional discount</span><strong>− {money(summary.discount)}</strong></div>}
             <div className="finance-row finance-total"><span>Total Due at Checkout</span><strong>{money(summary.total)}</strong></div>
             <small className="checkout-note">Shipping fees are collected for Kejetia Market Online Shopping Mall. The 3.7% platform commission is deducted from seller proceeds and is not added to the buyer’s bill. Delivery is payable upon delivery.</small>
           </section>
