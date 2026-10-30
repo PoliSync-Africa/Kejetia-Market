@@ -71,7 +71,7 @@ const categoryTranslations: Record<Language, Record<string, string>> = {
 
 type SellerBusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
 const businessTypeLabels: Record<SellerBusinessType, string> = { retail: "Retail", wholesale: "Wholesale", suppliers: "Suppliers", manufacturers: "Manufacturers" };
-type MarketplaceProduct = (typeof previewProducts)[number] & { businessType?: string; stock?: number };
+type MarketplaceProduct = (typeof previewProducts)[number] & { businessType?: string; stock?: number; discountPercent?: number };
 
 const ghanaCedis = (value: number) =>
   new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS", maximumFractionDigits: 2 }).format(value);
@@ -173,7 +173,7 @@ export default function HomePage() {
         if (!response.ok) throw new Error("Catalogue unavailable");
         return response.json();
       })
-      .then((payload: { items?: Array<{ _id: string; name: string; category?: string; price: number; previousPrice?: number; currency?: string; rating?: number; reviews?: number; image?: string; images?: string[]; sellerName?: string; seller?: string; sellerBusinessType?: string; badge?: string; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; videoUrl?: string; promoVideoUrl?: string }>; source?: string }) => {
+      .then((payload: { items?: Array<{ _id: string; name: string; category?: string; price: number; previousPrice?: number; discountPercent?: number; currency?: string; rating?: number; reviews?: number; image?: string; images?: string[]; sellerName?: string; seller?: string; sellerBusinessType?: string; badge?: string; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; videoUrl?: string; promoVideoUrl?: string }>; source?: string }) => {
         if (!active || !Array.isArray(payload.items)) return;
         const validItems = payload.items.filter((item) => item && typeof item.name === "string" && typeof item.price === "number");
         if (validItems.length) {
@@ -181,14 +181,15 @@ export default function HomePage() {
             id: item._id,
             name: item.name,
             category: item.category || "General",
-            price: item.price,
+            price: Number(item.discountPercent) > 0 ? Math.round(Number(item.price) * (1 - Math.min(99, Number(item.discountPercent)) / 100) * 100) / 100 : item.price,
             rating: item.rating || 0,
             reviews: item.reviews || 0,
             image: item.image || (Array.isArray(item.images) ? item.images.find((image) => typeof image === "string" && image.trim()) : undefined) || "/assets/product-image-placeholder.svg",
             seller: item.sellerName || item.seller || "Marketplace seller",
             businessType: item.sellerBusinessType || "",
             badge: item.badge,
-            previousPrice: item.previousPrice,
+            previousPrice: Number(item.discountPercent) > 0 ? item.price : item.previousPrice,
+            discountPercent: Number(item.discountPercent) > 0 ? Number(item.discountPercent) : undefined,
             images: Array.isArray(item.images) ? item.images.slice(0, 5) : undefined,
             description: item.description,
             sizes: Array.isArray(item.sizes) ? item.sizes : undefined,
