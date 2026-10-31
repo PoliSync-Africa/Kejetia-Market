@@ -3,9 +3,14 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 
 type SellerOrderItem = { sellerId?: string };
+type SellerFinancialSplit = { sellerId?: string; [key: string]: unknown };
 type SellerOrder = {
   _id: unknown;
   items?: SellerOrderItem[];
+  financial?: {
+    sellerSplits?: SellerFinancialSplit[];
+    [key: string]: unknown;
+  };
   [key: string]: unknown;
 };
 
@@ -31,10 +36,16 @@ export async function GET() {
     .limit(100)
     .toArray() as SellerOrder[];
 
-  const items = orders.map((order) => ({
-    ...order,
-    items: (order.items ?? []).filter((item) => item.sellerId === sellerId)
-  }));
+  const items = orders.map((order) => {
+    const { financial, ...orderFields } = order;
+    const ownSellerSplit = financial?.sellerSplits?.filter((split) => split.sellerId === sellerId) ?? [];
+
+    return {
+      ...orderFields,
+      ...(financial ? { financial: { sellerSplits: ownSellerSplit } } : {}),
+      items: (order.items ?? []).filter((item) => item.sellerId === sellerId)
+    };
+  });
 
   return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
 }
