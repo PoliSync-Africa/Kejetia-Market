@@ -167,8 +167,11 @@ export async function DELETE(request: Request) {
   const productId = new URL(request.url).searchParams.get("productId") || "";
   if (!ObjectId.isValid(productId)) return NextResponse.json({ error: "Valid productId is required." }, { status: 400 });
   const db = await getDatabase();
+  const objectId = new ObjectId(productId);
   const pullUpdate = {
-    $pull: { items: { productId: new ObjectId(productId) } },
+    // Remove both canonical ObjectId values and legacy string IDs so older
+    // cart records cannot leave an item behind after the buyer removes it.
+    $pull: { items: { productId: { $in: [objectId, productId] } } },
     $set: { updatedAt: new Date() }
   } as unknown as UpdateFilter<Document>;
   await db.collection<Document>("carts").updateOne({ userId: user._id }, pullUpdate);
