@@ -47,7 +47,6 @@ export default function AdvertisePage() {
   const [editingCampaignId,setEditingCampaignId] = useState<string|null>(null);
   const [message,setMessage] = useState("");
   const [error,setError] = useState("");
-  const [applicationConsent,setApplicationConsent] = useState(false);
   const [campaignSearch,setCampaignSearch] = useState("");
   const [campaignStatusFilter,setCampaignStatusFilter] = useState("all");
   const [paymentBusyId,setPaymentBusyId] = useState<string|null>(null);
