@@ -40,7 +40,14 @@ export async function POST(request: Request) {
       languageInstruction
     ].join(" ");
 
-    const model = process.env.GEMINI_IMAGE_MODEL || "gemini-2.5-flash";
+    const configuredModel = process.env.GEMINI_IMAGE_MODEL?.trim();
+    // Google is restricting the Gemini 2.5 models for projects that have not
+    // previously used them. Keep legacy values from Render from breaking
+    // visual search, while still allowing intentional custom model overrides.
+    const legacyRestrictedModels = new Set(["gemini-2.5-flash", "gemini-2.5-flash-lite"]);
+    const model = !configuredModel || legacyRestrictedModels.has(configuredModel)
+      ? "gemini-3.5-flash-lite"
+      : configuredModel;
     const visionResponse = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
@@ -65,7 +72,9 @@ export async function POST(request: Request) {
           ? "Gemini's current free-tier quota is temporarily exhausted. Try again later."
           : status === 403 || status === 401
             ? "Gemini could not authorize the request. Check the GEMINI_API_KEY configured in Render."
-            : "The Gemini visual search service could not analyse this photo right now."
+            : status === 400 || status === 404
+              ? "The configured Gemini image model is unavailable. Use gemini-3.5-flash-lite for image search."
+              : "The Gemini visual search service could not analyse this photo right now."
       }, { status: status === 429 ? 429 : status === 401 || status === 403 ? 503 : 502 });
     }
 
