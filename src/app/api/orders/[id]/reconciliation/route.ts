@@ -49,7 +49,11 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const dispute = String(order.dispute?.status || order.disputeStatus || "").toLowerCase();
   if (ACTIVE_DISPUTES.includes(dispute)) return NextResponse.json({ error: "An active order dispute blocks a parallel reconciliation request." }, { status: 409 });
 
-  const allocations = order.financial?.itemAllocations || order.financial?.allocations?.items || [];
+  // Prefer the current schema only when it actually contains records; otherwise fall back
+  // to legacy records. Use the same chosen schema for the atomic write guard below.
+  const useCurrentAllocations = Boolean(order.financial?.itemAllocations?.length);
+  const allocationPath = useCurrentAllocations ? "financial.itemAllocations" : "financial.allocations.items";
+  const allocations = useCurrentAllocations ? order.financial!.itemAllocations! : order.financial?.allocations?.items || [];
   if (!allocations.length) return NextResponse.json({ error: "No item-level payout records exist. Contact support for manual review." }, { status: 409 });
   const normalizedItemId = (value: unknown) => typeof value === "string" ? value.trim().toLowerCase() : "";
   const selected = allocations.filter((a) => itemIds.includes(normalizedItemId(a.itemId)));
@@ -121,28 +125,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         { $or: [{ disputeStatus: { $exists: false } }, { disputeStatus: { $nin: ACTIVE_DISPUTES } }] },
         { reconciliationRequests: { $not: { $elemMatch: { itemId: candidate.itemId, status: { $in: ACTIVE_REQUESTS } } } } },
         {
-          $or: [
-            {
-              "financial.itemAllocations": {
-                $elemMatch: {
-                  itemId: candidate.itemId,
-                  sellerId,
-                  payoutStatus: { $nin: ["cancelled", "released", "transferred", "eligible_pending_settlement"] },
-                  deliveryStatus: { $ne: "buyer_confirmed" }
-                }
-              }
-            },
-            {
-              "financial.allocations.items": {
-                $elemMatch: {
-                  itemId: candidate.itemId,
-                  sellerId,
-                  payoutStatus: { $nin: ["cancelled", "released", "transferred", "eligible_pending_settlement"] },
-                  deliveryStatus: { $ne: "buyer_confirmed" }
-                }
-              }
+          [allocationPath]: {
+            $elemMatch: {
+              itemId: candidate.itemId,
+              sellerId,
+              payoutStatus: { $nin: ["cancelled", "released", "transferred", "eligible_pending_settlement"] },
+              deliveryStatus: { $ne: "buyer_confirmed" }
             }
-          ]
+          }
         }
       ]
     }, { $push: { reconciliationRequests: candidate }, $set: { updatedAt: now } });
