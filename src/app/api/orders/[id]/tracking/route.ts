@@ -159,16 +159,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       responseTracking = trackingUpdate;
     });
 
-    if (buyerIdForNotification && responseTracking) {
-      const eventKey = `delivery_${responseTracking.status}_seller_${sellerId}`;
-      const title = responseTracking.status === "delivered"
+    const confirmedTracking = confirmedTracking as DeliveryTracking | null;
+    if (buyerIdForNotification && confirmedTracking) {
+      const eventKey = `delivery_${confirmedTracking.status}_seller_${sellerId}`;
+      const title = confirmedTracking.status === "delivered"
         ? "Seller marked your shipment delivered"
-        : responseTracking.status === "handed_to_driver"
+        : confirmedTracking.status === "handed_to_driver"
           ? "Your order is with the delivery driver"
           : "Delivery status updated";
-      const message = responseTracking.status === "delivered"
+      const message = confirmedTracking.status === "delivered"
         ? `Seller ${sellerName || "your seller"} marked their shipment for order ${id} as delivered. Please confirm receipt only after you receive your items.`
-        : responseTracking.status === "handed_to_driver"
+        : confirmedTracking.status === "handed_to_driver"
           ? `Seller ${sellerName || "your seller"} handed the shipment for order ${id} to the delivery driver.`
           : `Delivery tracking for order ${id} was updated by ${sellerName || "your seller"}.`;
       await createOrderNotification(db, {
@@ -177,12 +178,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         event: eventKey,
         title,
         message,
-        metadata: { sellerId, sellerName, deliveryStatus: responseTracking.status }
+        metadata: { sellerId, sellerName, deliveryStatus: confirmedTracking.status }
       });
     }
 
     return NextResponse.json(
-      { ok: true, tracking: responseTracking, orderStatus: overallStatus },
+      { ok: true, tracking: confirmedTracking, orderStatus: overallStatus },
       { headers: { "Cache-Control": "no-store" } }
     );
   } catch (error) {
