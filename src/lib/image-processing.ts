@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import sharp, { type Metadata } from "sharp";
 
 export const MAX_IMAGE_UPLOAD_BYTES = 15 * 1024 * 1024;
 export const MAX_IMAGE_DATA_URL_CHARS = 21_000_000;
@@ -39,7 +39,7 @@ export async function normalizeImageBuffer(
     throw new ImageProcessingError("too_large", "Image files must be 15 MB or smaller.");
   }
 
-  let metadata: sharp.Metadata;
+  let metadata: Metadata;
   try {
     metadata = await sharp(bytes, {
       failOn: "error",
