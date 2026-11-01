@@ -16,6 +16,7 @@ type ItemAllocation = {
 type OrderForConfirmation = {
   _id: ObjectId;
   buyerId: ObjectId;
+  updatedAt?: Date | string | null;
   status?: string;
   payment?: { status?: string };
   items?: Array<{ productId?: ObjectId | string; sellerId?: string; name?: string }>;
@@ -159,6 +160,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     {
       _id: orderId,
       buyerId: user._id,
+      updatedAt: order.updatedAt ?? null,
       "payment.status": "paid",
       "financial.sellerPayoutStatus": { $nin: TERMINAL_PAYOUT_STATES },
       $and: [
