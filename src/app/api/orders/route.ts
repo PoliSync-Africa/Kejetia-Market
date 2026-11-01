@@ -205,6 +205,14 @@ export async function POST(request: Request) {
 
       const result = await db.collection("orders").insertOne(order, { session });
       createdOrder = { ...order, _id: result.insertedId };
+
+      // Clear the persisted cart only after order creation succeeds, within the
+      // same transaction so a failed checkout does not discard the buyer's cart.
+      await db.collection("carts").updateOne(
+        { userId: user._id },
+        { $set: { items: [], updatedAt: new Date() } },
+        { session }
+      );
     });
 
     return NextResponse.json({
