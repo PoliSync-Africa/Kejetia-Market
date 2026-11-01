@@ -45,3 +45,7 @@ The seller tracking endpoint supports the three delivery states, checks seller o
 - When an eligible seller submits a reconciliation request after the 72-hour confirmation window, the seller receives an acknowledgement and active Super Admin accounts are notified for manual review. The request does not approve or release funds.
 - Notifications are stored in the `notifications` collection and retrieved through the authenticated `GET /api/notifications` endpoint. The endpoint returns up to 100 newest notifications and an unread count.
 - Notifications are in-app only; this change does not send email or SMS. Notification writes are best-effort and do not roll back a verified payment or delivery update.
+
+## MongoDB transaction deployment requirement
+
+The Super Admin reconciliation decision API records the decision and its audit-log entry in a MongoDB transaction so they commit together. MongoDB transactions require a replica set or sharded cluster; a standalone MongoDB server does not support this workflow. Before enabling reconciliation decisions in production, confirm that the configured `MONGODB_URI` connects to a replica set or sharded cluster and that the database user has the required permissions. If a transaction cannot commit, the API must fail closed: do not treat the decision as saved, and do not initiate a payout. Tests and deployment verification are still required before production use.
