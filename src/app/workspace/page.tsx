@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import "./workspace.css";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BarChart3, CircleHelp, FileText, LayoutDashboard, LockKeyhole, Megaphone, PackageCheck, Settings2, ShieldCheck, ShoppingBag, ShoppingCart, Store, Truck, UserRound, Workflow } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleHelp, FileText, LayoutDashboard, LockKeyhole, Megaphone, PackageCheck, Settings2, ShieldCheck, ShoppingBag, ShoppingCart, Store, Truck, UserRound, Workflow } from "lucide-react";
 
 type Account = { firstName?: string; email?: string; role?: string; sellerStatus?: string; profilePhotoUrl?: string | null };
 type SellerApplicationStatus = "not_applied" | "pending" | "approved" | "rejected" | "suspended" | "loading";
