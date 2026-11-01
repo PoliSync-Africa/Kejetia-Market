@@ -27,8 +27,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (!ObjectId.isValid(id)) return NextResponse.json({ error: "Order not found." }, { status: 404 });
 
   const body = await request.json().catch(() => null);
-  const itemIds = Array.isArray(body?.itemIds) ? [...new Set(body.itemIds.filter((v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 100).map((v: string) => v.toLowerCase()))] : [];
-  if (!itemIds.length || itemIds.length > 50) return NextResponse.json({ error: "Select between 1 and 50 item allocations." }, { status: 400 });
+  const rawItemIds: unknown[] = Array.isArray(body?.itemIds) ? body.itemIds : [];
+  if (!rawItemIds.length || rawItemIds.length > 50 || rawItemIds.some((v) => typeof v !== "string" || !v.trim() || v.trim().length > 100)) {
+    return NextResponse.json({ error: "Select between 1 and 50 valid item allocations." }, { status: 400 });
+  }
+  const itemIds = rawItemIds.map((v) => (v as string).trim().toLowerCase());
+  if (new Set(itemIds).size !== itemIds.length) {
+    return NextResponse.json({ error: "Duplicate item IDs are not allowed. Select each item allocation once." }, { status: 400 });
+  }
   const reason = typeof body?.reason === "string" ? body.reason.trim().slice(0, 1000) : "";
   if (reason.length < 10) return NextResponse.json({ error: "Explain why reconciliation is needed in at least 10 characters." }, { status: 400 });
   const evidence = Array.isArray(body?.evidence) ? [...new Set(body.evidence.filter((v: unknown): v is string => typeof v === "string" && v.trim().length > 0 && v.trim().length <= 500).map((v: string) => v.trim()))].slice(0, 10) : [];
