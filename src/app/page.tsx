@@ -95,8 +95,8 @@ function shouldAskAssistant(query: string, language: Language): boolean {
   if (!value) return false;
   if (/[?？]/.test(value)) return true;
   const languagePatterns: Record<Language, RegExp> = {
-    en: /(?:\\b(?:how|what|where|when|which|who|why|can you|could you|would you|help me|recommend|suggest|compare|explain|find me|do you have|is there|are there)\\b)/i,
-    fr: /(?:\\b(?:comment|combien|pourquoi|où|quand|quel|quelle|quels|quelles|aidez-moi|je cherche|recommandez|comparez|expliquez|avez-vous|est-ce que)\\b)/i,
+    en: /(?:\b(?:how|what|where|when|which|who|why|can you|could you|would you|help me|recommend|suggest|compare|explain|find me|do you have|is there|are there)\b)/i,
+    fr: /(?:\b(?:comment|combien|pourquoi|où|quand|quel|quelle|quels|quelles|aidez-moi|je cherche|recommandez|comparez|expliquez|avez-vous|est-ce que)\b)/i,
     tw: /(?:ɛhe|deɛn|dɛn|sɛn|mɛtumi|wobɛtumi|boa me|me pɛ sɛ|wo wɔ|wɔ he|yɛ sɛn|ɛyɛ sɛn)/i
   };
   return languagePatterns[language].test(value);
@@ -170,6 +170,21 @@ export default function HomePage() {
   const categoryRailRef = useRef<HTMLDivElement | null>(null);
   const [categoryRailPaused, setCategoryRailPaused] = useState(false);
   const t = (key: string) => translations[language][key] || translations.en[key] || key;
+
+  useEffect(() => {
+    if (!assistantAudioUrl) return;
+    const player = assistantAudioRef.current;
+    if (!player || !playAssistantAudioOnReadyRef.current) return;
+    playAssistantAudioOnReadyRef.current = false;
+    void player.play().catch(() => {
+      setNotice("Audio is ready. Press Play in the response player if automatic playback is blocked.");
+    });
+  }, [assistantAudioUrl]);
+
+  useEffect(() => {
+    if (!assistantAudioUrl) return;
+    return () => URL.revokeObjectURL(assistantAudioUrl);
+  }, [assistantAudioUrl]);
 
 
   useEffect(() => {
@@ -538,7 +553,11 @@ export default function HomePage() {
           if (!transcript) throw new Error("No words were recognized. Try speaking clearly and again.");
           setVisualMatches(null);
           setSearch(transcript);
-          setNotice(language === "tw" ? "Asante Twi voice search transcribed. Review the words and search." : "Voice search transcribed. Review the words and search.");
+          if (shouldAskAssistant(transcript, language)) {
+            void askAssistant(transcript);
+          } else {
+            setNotice(language === "tw" ? "Asante Twi voice search transcribed. Review the words and search." : language === "fr" ? "Recherche vocale transcrite. Relisez puis lancez la recherche." : "Voice search transcribed. Review the words and search.");
+          }
         } catch (error) {
           setNotice(error instanceof Error ? error.message : "Voice transcription is unavailable.");
         } finally {
