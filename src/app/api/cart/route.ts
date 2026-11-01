@@ -90,7 +90,7 @@ export async function POST(request: Request) {
   if (typeof product.currency === "string" && product.currency.trim().toUpperCase() !== "GHS") {
     return NextResponse.json({ error: "Kejetia Market accepts Ghanaian cedis (GHS) only. This product has an unsupported currency; contact the seller to correct its price." }, { status: 409 });
   }
-  if (product.stock < quantity) return NextResponse.json({ error: "Not enough stock available." }, { status: 409 });
+  if (!Number.isSafeInteger(product.stock) || product.stock < 0 || product.stock < quantity) return NextResponse.json({ error: "Not enough stock available." }, { status: 409 });
 
   const carts = db.collection<Document>("carts");
   const now = new Date();
