@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, PackagePlus, Store } from "lucide-react";
+import { prepareImageFileForUpload } from "@/lib/image-client";
 
 type Product = {
   _id: string;
@@ -127,34 +128,42 @@ export default function SellerPage() {
 
   async function uploadPhoto(index: number, file?: File) {
     if (!file) return;
+    if (file.size <= 0 || file.size > 15 * 1024 * 1024) {
+      setMessage("Choose an image smaller than 15 MB.");
+      return;
+    }
 
     setUploadingPhoto(index);
     setMessage("");
 
-    try {
+    async function sendImage(source: File) {
       const body = new FormData();
-      body.append("file", file);
-
-      const response = await fetch("/api/uploads", {
-        method: "POST",
-        body,
-      });
+      body.append("file", source);
+      const response = await fetch("/api/uploads", { method: "POST", body });
       const data = await response.json().catch(() => ({}));
+      return { response, data };
+    }
 
-      if (!response.ok) {
-        setMessage(data.error || "Image upload failed.");
+    try {
+      let result = await sendImage(file);
+      if (!result.response.ok && result.response.status === 415) {
+        const convertedFile = await prepareImageFileForUpload(file, "product");
+        result = await sendImage(convertedFile);
+      }
+      if (!result.response.ok) {
+        setMessage(result.data.error || "Image upload failed.");
         return;
       }
 
       setProduct((current) => ({
         ...current,
         images: current.images.map((url, imageIndex) =>
-          imageIndex === index ? String(data.url || url) : url,
+          imageIndex === index ? String(result.data.url || url) : url,
         ),
       }));
-      setMessage("Image uploaded to Kejetia Market Online Shopping Mall storage.");
-    } catch {
-      setMessage("Image upload service is unavailable. Please try again.");
+      setMessage("Photo converted and optimized for Kejetia Market Online Shopping Mall.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Image upload service is unavailable. Please try again.");
     } finally {
       setUploadingPhoto(null);
     }
@@ -189,15 +198,25 @@ export default function SellerPage() {
     try {
       const keys: string[] = [];
       for (const file of files) {
-        const body = new FormData();
-        body.append("file", file);
-        const response = await fetch("/api/seller/business-documents", { method: "POST", body });
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || ("Could not upload " + file.name + "."));
-        keys.push(String(data.key));
+        async function sendDocument(source: File) {
+          const body = new FormData();
+          body.append("file", source);
+          const response = await fetch("/api/seller/business-documents", { method: "POST", body });
+          const data = await response.json().catch(() => ({}));
+          return { response, data };
+        }
+
+        let result = await sendDocument(file);
+        const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+        if (!result.response.ok && result.response.status === 415 && !isPdf) {
+          const convertedFile = await prepareImageFileForUpload(file, "document");
+          result = await sendDocument(convertedFile);
+        }
+        if (!result.response.ok) throw new Error(result.data.error || ("Could not upload " + file.name + "."));
+        keys.push(String(result.data.key));
       }
       setProfile((current) => ({ ...current, businessDocumentKeys: [...current.businessDocumentKeys, ...keys] }));
-      setMessage(keys.length + " optional business document(s) uploaded.");
+      setMessage(keys.length + " optional business document(s) uploaded. Photo images were optimized automatically; PDFs remain unchanged.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to upload business documents.");
     } finally {
