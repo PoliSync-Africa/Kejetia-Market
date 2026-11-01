@@ -1,0 +1,77 @@
+import { NextResponse } from "next/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type Language = "en" | "tw" | "fr";
+
+export async function POST(request: Request) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return NextResponse.json({ error: "Spoken replies are not configured yet. Add GEMINI_API_KEY in Render." }, { status: 503 });
+  }
+
+  try {
+    const body = await request.json().catch(() => ({}));
+    const text = typeof body.text === "string" ? body.text.trim().slice(0, 1400) : "";
+    const language = (["en", "tw", "fr"].includes(body.language) ? body.language : "en") as Language;
+    if (text.length < 1) return NextResponse.json({ error: "There is no response text to speak." }, { status: 400 });
+
+    const style = language === "tw"
+      ? "Warm, friendly, clear conversational delivery in Akan (Asante Twi) as spoken in Ghana. Read the supplied text verbatim; do not translate or add words."
+      : language === "fr"
+        ? "Warm, friendly, clear conversational delivery in French. Read the supplied text verbatim; do not translate or add words."
+        : "Warm, friendly, clear conversational delivery in English. Read the supplied text verbatim; do not translate or add words.";
+
+    const model = process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-lite-tts";
+    const voice = process.env.GEMINI_TTS_VOICE || "Kore";
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+      method: "POST",
+      headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        input: [{
+          type: "user_input",
+          content: [{
+            type: "text",
+            text,
+            annotations: [{ type: "speech_metadata", style }]
+          }]
+        }],
+        response_format: { type: "audio" },
+        generation_config: { speech_config: [{ voice }] }
+      })
+    });
+
+    if (!response.ok) {
+      const status = response.status;
+      return NextResponse.json({
+        error: status === 429
+          ? "Gemini's free-tier speech quota is temporarily exhausted. The text response is still available."
+          : status === 401 || status === 403
+            ? "Gemini could not authorize spoken replies. Check the API key in Render."
+            : "Gemini could not generate audio right now. You can still read the text response."
+      }, { status: status === 429 ? 429 : status === 401 || status === 403 ? 503 : 502 });
+    }
+
+    const payload = await response.json();
+    const encodedAudio = payload?.output_audio?.data;
+    if (typeof encodedAudio !== "string" || !encodedAudio) {
+      return NextResponse.json({ error: "Gemini returned no audio. Please use the text response." }, { status: 502 });
+    }
+    const audio = Buffer.from(encodedAudio, "base64");
+    if (!audio.length || audio.length > 10 * 1024 * 1024) {
+      return NextResponse.json({ error: "The generated voice response was too large to play." }, { status: 502 });
+    }
+    return new Response(new Uint8Array(audio), {
+      status: 200,
+      headers: {
+        "Content-Type": "audio/wav",
+        "Content-Length": String(audio.length),
+        "Cache-Control": "no-store"
+      }
+    });
+  } catch {
+    return NextResponse.json({ error: "Spoken replies are temporarily unavailable. You can still read the text response." }, { status: 503 });
+  }
+}
