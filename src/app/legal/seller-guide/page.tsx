@@ -11,7 +11,7 @@ export default function SellerGuidePage() {
         <header className="legal-header">
           <span className="section-kicker"><FileText size={15} /> KEJETIA MARKET SELLER RESOURCES</span>
           <h1>Official Seller Guide &amp; Public Safety Standards</h1>
-          <p><strong>Version 1.0 · Effective date: 28 October 2026</strong></p>
+          <p><strong>Version 1.0 · Effective date: 1 November 2026</strong></p>
           <p>This guide explains seller onboarding, product listings, consumer rights, product safety, fulfilment, refunds, advertising, privacy, fraud prevention and marketplace enforcement. It applies to sellers using Kejetia Market Online Shopping Mall.</p>
           <p><strong>Legal notice:</strong> This guide is a platform operating policy, not a legal opinion or certification of compliance. Sellers remain responsible for their legal obligations. The platform operator should obtain qualified legal review before relying on this guide for live commerce.</p>
         </header>
