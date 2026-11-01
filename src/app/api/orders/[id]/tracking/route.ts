@@ -116,11 +116,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       const allSellersDelivered = sellerIds.length > 0 && sellerIds.every((id) => sellerTrackings[id]?.status === "delivered");
       const anySellerInTransitOrDelivered = sellerIds.some((id) => sellerTrackings[id]?.status === "handed_to_driver" || sellerTrackings[id]?.status === "delivered");
 
+      const preserveFulfilmentStatus = ["packed", "shipped", "out_for_delivery"].includes(String(order.status));
       overallStatus = allSellersDelivered
         ? "delivered"
         : anySellerInTransitOrDelivered
           ? "partially_fulfilled"
-          : "processing";
+          : preserveFulfilmentStatus
+            ? String(order.status)
+            : "processing";
 
       const overallTracking: DeliveryTracking = allSellersDelivered
         ? trackingUpdate
