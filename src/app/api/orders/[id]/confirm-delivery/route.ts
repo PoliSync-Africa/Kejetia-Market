@@ -159,7 +159,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     },
     {
       arrayFilters: [{
-        "allocation.itemId": { $in: requestedItemIds },
+        "allocation.itemId": { $in: requestedItemIds.flatMap((itemId) => [itemId, itemId.toUpperCase()]) },
         "allocation.payoutStatus": "held_pending_delivery_confirmation"
       }]
     }
