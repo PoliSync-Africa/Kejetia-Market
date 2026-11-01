@@ -4,10 +4,10 @@ Kejetia Market Online Shopping Mall provides voice and image-assisted product di
 
 ## Free-tier models
 
-- Visual product identification: `gemini-2.5-flash` (override with `GEMINI_IMAGE_MODEL`).
+- Visual product identification: `gemini-3.5-flash-lite` (override with `GEMINI_IMAGE_MODEL`).
 - Speech transcription: `gemini-3.5-transcribe` (override with `GEMINI_TRANSCRIPTION_MODEL`).
 
-Google currently lists free-tier input and output pricing for these models, subject to model availability, per-project usage quotas, rate limits and Google's terms. Free-tier use is not unlimited; traffic can be throttled or rejected once quotas are reached. Google says content submitted in the free tier may be used to improve its products. Review Google's terms and privacy obligations before handling personal or sensitive data. See https://ai.google.dev/gemini-api/docs/pricing.md.
+Google currently lists free-tier input and output pricing for these models, subject to model availability, per-project usage quotas, rate limits and Google's terms. Gemini 2.5 access is now restricted for projects that have not used those models previously, so the image-search default uses the newer multimodal Gemini 3.5 Flash-Lite model. Free-tier use is not unlimited; traffic can be throttled or rejected once quotas are reached. Google says content submitted in the free tier may be used to improve its products. Review Google's terms and privacy obligations before handling personal or sensitive data. See https://ai.google.dev/gemini-api/docs/pricing.md.
 
 ## Get a Gemini API key
 
