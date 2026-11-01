@@ -152,15 +152,23 @@ export async function markOrderPaid(
   );
 
   if (result.modifiedCount === 1) {
-    // Remove only items included in this paid order, preserving any items added afterward.
+    // Clear purchased lines only when the cart has not changed since order creation.
+    // If the buyer edited the cart during checkout, preserve it rather than deleting
+    // newly added or updated items that happen to use the same product IDs.
     const productIds = (Array.isArray(order.items) ? order.items : []).map((item) => item.productId).filter(Boolean);
-    if (productIds.length && order.buyerId) {
+    if (productIds.length && order.buyerId && order.createdAt instanceof Date) {
       await db.collection<{
         userId: unknown;
         items: Array<{ productId: unknown }>;
         updatedAt?: Date;
       }>("carts").updateOne(
-        { userId: order.buyerId },
+        {
+          userId: order.buyerId,
+          $or: [
+            { updatedAt: { $lte: order.createdAt } },
+            { updatedAt: { $exists: false } }
+          ]
+        },
         {
           $pull: { items: { productId: { $in: productIds } } },
           $set: { updatedAt: new Date() }
