@@ -32,7 +32,7 @@ export async function GET() {
 
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
   const rows = await db.collection("orders").aggregate([
-    { $match: { "reconciliationRequests.status": { $in: REVIEW_STATUSES } } },
+    { $match: { "payment.status": "paid", status: { $nin: ["cancelled", "refunded"] }, "dispute.status": { $nin: ["open", "pending", "under_review", "escalated"] }, disputeStatus: { $nin: ["open", "pending", "under_review", "escalated"] }, "reconciliationRequests.status": { $in: REVIEW_STATUSES } } },
     { $unwind: "$reconciliationRequests" },
     { $match: { "reconciliationRequests.status": { $in: REVIEW_STATUSES } } },
     { $sort: { "reconciliationRequests.requestedAt": -1 } },
