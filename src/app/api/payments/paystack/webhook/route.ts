@@ -73,7 +73,10 @@ export async function POST(request: Request) {
     const campaign = await campaigns.findOne({ "payment.reference": reference, "payment.provider": "paystack" });
     if (!campaign) return NextResponse.json({ ok: true });
     const expectedAmount = amountToSubunit(Number(campaign.payment?.amount));
-    if (!Number.isFinite(expectedAmount) || Number(data.amount) !== expectedAmount ||
+    const verifiedAmount = Number(data.amount);
+    if (!Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 ||
+        !Number.isSafeInteger(verifiedAmount) || verifiedAmount <= 0 ||
+        verifiedAmount !== expectedAmount ||
         String(campaign.payment?.currency || "GHS").toUpperCase() !== String(data.currency).toUpperCase()) {
       await db.collection("payment_reconciliation").updateOne(
         { reference, provider: "paystack" },
