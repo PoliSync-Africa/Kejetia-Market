@@ -44,8 +44,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (!ObjectId.isValid(id)) return NextResponse.json({ error: "Order not found." }, { status: 404 });
 
   const body = await request.json().catch(() => null);
-  const requestedItemIds = Array.isArray(body?.itemIds)
-    ? [...new Set(body.itemIds.filter((value: unknown): value is string =>
+  const requestedItemIds: string[] = Array.isArray(body?.itemIds)
+    ? [...new Set<string>(body.itemIds.filter((value: unknown): value is string =>
         typeof value === "string" && ObjectId.isValid(value)).map((value: string) => value.toLowerCase()))]
     : [];
   if (!requestedItemIds.length || requestedItemIds.length > 50) {

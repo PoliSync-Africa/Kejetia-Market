@@ -1,13 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const paystackVerify = read("../src/app/api/payments/paystack/verify/route.ts");
 const paystackWebhook = read("../src/app/api/payments/paystack/webhook/route.ts");
-const flutterwaveVerify = read("../src/app/api/payments/flutterwave/verify/route.ts");
-const flutterwaveWebhook = read("../src/app/api/payments/flutterwave/webhook/route.ts");
-const flutterwaveInitialize = read("../src/app/api/payments/flutterwave/initialize/route.ts");
 const orders = read("../src/app/api/orders/route.ts");
 const cart = read("../src/app/api/cart/route.ts");
 const tracking = read("../src/app/api/orders/[id]/tracking/route.ts");
@@ -27,10 +24,10 @@ test("Paystack verification and webhook require the exact provider reference", (
   assert.match(paystackWebhook, /String\(data\.currency\)\.toUpperCase\(\)/);
 });
 
-test("Flutterwave payment endpoints are disabled", () => {
-  assert.match(flutterwaveVerify, /status: 410/);
-  assert.match(flutterwaveWebhook, /status: 410/);
-  assert.match(flutterwaveInitialize, /status: 410/);
+test("Flutterwave payment endpoints remain removed while Paystack is the supported provider", () => {
+  assert.equal(existsSync(new URL("../src/app/api/payments/flutterwave/verify/route.ts", import.meta.url)), false);
+  assert.equal(existsSync(new URL("../src/app/api/payments/flutterwave/webhook/route.ts", import.meta.url)), false);
+  assert.equal(existsSync(new URL("../src/app/api/payments/flutterwave/initialize/route.ts", import.meta.url)), false);
 });
 
 test("Paystack webhooks authenticate signatures and payment marking is state guarded", () => {

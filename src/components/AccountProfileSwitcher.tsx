@@ -43,7 +43,6 @@ export default function AccountProfileSwitcher() {
   if (!user) return null;
   const onCompanyArea = pathname.startsWith("/advertise");
   const onSellerArea = pathname.startsWith("/seller");
-  const activeLabel = onCompanyArea ? "Company profile" : onSellerArea ? "Seller profile" : "Personal profile";
 
   return (
     <div ref={root} className="account-profile-switcher">
