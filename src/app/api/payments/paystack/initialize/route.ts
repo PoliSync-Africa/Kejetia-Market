@@ -109,8 +109,7 @@ export async function POST(request: Request) {
   const subtotal = Number(order.subtotal);
   const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
   const platformFee = calculateOrderPlatformFee(orderItems);
-  const buyerPlatformFee = Math.round(Number(order.buyerPlatformFee ?? order.platformFee ?? 0) * 100) / 100;
-  const expectedTotal = Math.round((subtotal + Number(order.shippingFee || 0) + Number(order.deliveryFee || 0) + Number(order.tax || 0) + buyerPlatformFee - Number(order.discount || 0)) * 100) / 100;
+  const expectedTotal = Math.round((subtotal + Number(order.shippingFee || 0) + Number(order.deliveryFee || 0) + Number(order.tax || 0) - Number(order.discount || 0)) * 100) / 100;
   const amountInSubunit = amountToSubunit(expectedTotal);
   if (!Number.isFinite(subtotal) || subtotal <= 0 ||
       !Number.isFinite(platformFee) || platformFee < 0 ||
