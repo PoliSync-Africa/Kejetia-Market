@@ -20,7 +20,91 @@ export async function POST(request: Request) {
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
   if (order.status !== "pending_payment" || order.payment?.status === "paid") return NextResponse.json({ error: "This order is not awaiting payment." }, { status: 409 });
   if (String(order.currency || "GHS").toUpperCase() !== "GHS") return NextResponse.json({ error: "Only GHS orders are supported. Please recreate this order in Ghana cedis." }, { status: 409 });
-  if (order.payment?.reference) return NextResponse.json({ error: "A payment session has already been initialized for this order. Do not start another payment session." }, { status: 409 });
+  const existingReference = order.payment?.reference;
+  const initializationStartedAt = order.payment?.initializationStartedAt;
+  const recoveryAgeMs = 10 * 60 * 1000;
+
+  if (existingReference) {
+    const startedAtMs = initializationStartedAt
+      ? new Date(initializationStartedAt).getTime()
+      : Number.NaN;
+
+    if (Number.isFinite(startedAtMs) && Date.now() - startedAtMs > recoveryAgeMs) {
+      let verifyResponse: Response;
+      let verifyPayload: { status?: boolean; message?: string } | null;
+
+      try {
+        verifyResponse = await fetch(
+          `https://api.paystack.co/transaction/verify/${encodeURIComponent(existingReference)}`,
+          {
+            method: "GET",
+            headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
+            cache: "no-store",
+            signal: AbortSignal.timeout(10_000)
+          }
+        );
+        verifyPayload = await verifyResponse.json().catch(() => null);
+      } catch {
+        return NextResponse.json(
+          { error: "Paystack could not be reached to verify the existing payment. Its reference has been preserved; please try again later." },
+          { status: 502 }
+        );
+      }
+
+      // If Paystack knows this reference, preserve it regardless of its current status.
+      if (verifyResponse.ok && verifyPayload?.status === true) {
+        return NextResponse.json(
+          { error: "A Paystack transaction already exists for this order. Resume or reconcile that payment instead of starting another." },
+          { status: 409 }
+        );
+      }
+
+      // Release only when Paystack explicitly confirms that this reference was not found.
+      const notFoundConfirmed =
+        verifyResponse.status === 404 &&
+        typeof verifyPayload?.message === "string" &&
+        /transaction reference not found/i.test(verifyPayload.message);
+
+      if (!notFoundConfirmed) {
+        return NextResponse.json(
+          { error: "The existing payment could not be safely verified. Its reference has been preserved; please try again later." },
+          { status: 409 }
+        );
+      }
+
+      const release = await db.collection("orders").updateOne(
+        {
+          _id: order._id,
+          buyerId: user._id,
+          status: "pending_payment",
+          "payment.status": { $ne: "paid" },
+          "payment.provider": "paystack",
+          "payment.reference": existingReference,
+          "payment.initializationStartedAt": initializationStartedAt
+        },
+        {
+          $unset: {
+            "payment.provider": "",
+            "payment.reference": "",
+            "payment.initializationStartedAt": ""
+          },
+          $set: { updatedAt: new Date() }
+        }
+      );
+
+      if (release.modifiedCount !== 1) {
+        return NextResponse.json(
+          { error: "The payment state changed during recovery. Refresh the order before trying again." },
+          { status: 409 }
+        );
+      }
+    } else {
+      return NextResponse.json(
+        { error: "A payment session already exists or is being initialized. Please refresh the order before trying again." },
+        { status: 409 }
+      );
+    }
+  }
 
   const subtotal = Number(order.subtotal);
   const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
@@ -65,19 +149,21 @@ export async function POST(request: Request) {
     });
     payload = await response.json().catch(() => null);
   } catch {
-    await db.collection("orders").updateOne(
-      { _id: order._id, buyerId: user._id, status: "pending_payment", "payment.reference": reference },
-      { $unset: { "payment.provider": "", "payment.reference": "", "payment.initializationStartedAt": "" }, $set: { updatedAt: new Date() } }
+    // The request may have reached Paystack even if this server timed out.
+    // Preserve the reference so recovery can verify it before any retry.
+    return NextResponse.json(
+      { error: "Paystack checkout could not be confirmed. The payment reference has been preserved to prevent duplicate charges; refresh the order before retrying." },
+      { status: 502 }
     );
-    return NextResponse.json({ error: "Unable to initialize Paystack checkout. Please try again." }, { status: 502 });
   }
 
   if (!response.ok || !payload?.status || !payload?.data?.authorization_url) {
-    await db.collection("orders").updateOne(
-      { _id: order._id, buyerId: user._id, status: "pending_payment", "payment.reference": reference },
-      { $unset: { "payment.provider": "", "payment.reference": "", "payment.initializationStartedAt": "" }, $set: { updatedAt: new Date() } }
+    // A failed response can be ambiguous. Keep the reference and verify it
+    // before permitting another initialization attempt.
+    return NextResponse.json(
+      { error: "Paystack checkout could not be confirmed. The payment reference has been preserved to prevent duplicate charges; refresh the order before retrying." },
+      { status: 502 }
     );
-    return NextResponse.json({ error: "Unable to initialize Paystack checkout." }, { status: 502 });
   }
 
   return NextResponse.json({ provider: "paystack", reference, authorizationUrl: payload.data.authorization_url, accessCode: payload.data.access_code });
