@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ImgHTMLAttributes } from "react";
+import Image, { type ImageProps } from "next/image";
+import { useState } from "react";
 
-type MarketplaceImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "onError"> & {
+type MarketplaceImageProps = Omit<ImageProps, "src" | "onError"> & {
   src?: string | null;
   fallbackSrc?: string;
 };
@@ -15,6 +16,8 @@ export default function MarketplaceImage({
   src,
   fallbackSrc = "/assets/product-image-placeholder.svg",
   alt,
+  width,
+  height,
   ...props
 }: MarketplaceImageProps) {
   const preferredSrc = typeof src === "string" && src.trim() ? src.trim() : fallbackSrc;
@@ -22,10 +25,13 @@ export default function MarketplaceImage({
   const currentSrc = failedSrc === preferredSrc ? fallbackSrc : preferredSrc;
 
   return (
-    <img
+    <Image
       {...props}
       src={currentSrc}
       alt={alt || ""}
+      width={width ?? 300}
+      height={height ?? 300}
+      unoptimized
       onError={() => {
         if (currentSrc !== fallbackSrc) setFailedSrc(preferredSrc);
       }}
