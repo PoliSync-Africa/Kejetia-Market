@@ -10,7 +10,7 @@ export default function LegalPage() {
       <header className="legal-header">
         <span className="section-kicker"><FileText size={15} /> KEJETIA MARKET ONLINE SHOPPING MALL · LEGAL CENTRE</span>
         <h1>Terms, agreements and platform policies</h1>
-        <p><strong>Policy version: 27 October 2026.</strong> These documents explain the rules for buyers, sellers and businesses using Kejetia Market Online Shopping Mall. Read the sections relevant to you before accepting them at signup. We do not treat a checkbox as a substitute for making the terms available for review.</p>
+        <p><strong>Policy version: 1 November 2026.</strong> These documents explain the rules for buyers, sellers and businesses using Kejetia Market Online Shopping Mall. Read the sections relevant to you before accepting them at signup. We do not treat a checkbox as a substitute for making the terms available for review.</p>
         <p><strong>Important:</strong> This is the platform&apos;s published policy text and is not a substitute for advice from a Ghana-qualified lawyer. Before relying on it for live commerce, the operator should have it reviewed for Ghanaian consumer, electronic transactions, data protection, tax and payment-services requirements.</p>
       </header>
 
