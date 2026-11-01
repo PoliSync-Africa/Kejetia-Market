@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2,
   Clock3, CreditCard, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu,
@@ -391,7 +392,7 @@ export default function HomePage() {
             <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
           </div>
           <a className="brand brand-logo-link brand-lockup-motion" href="#" aria-label="Kejetia Market Online Shopping Mall home">
-            <img className="brand-logo" src="/kejetia-market-original-logo.PNG" alt="Kejetia Market Online Shopping Mall" width="1920" height="640" />
+            <Image className="brand-logo" src="/kejetia-market-original-logo.PNG" alt="Kejetia Market Online Shopping Mall" width={1920} height={640} unoptimized />
           </a>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>
             <Search size={19} />
