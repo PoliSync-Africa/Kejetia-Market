@@ -131,8 +131,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Order totals are inconsistent or outside the supported payment range. Please recreate your order." }, { status: 409 });
   }
 
-  const email = user.email || (typeof body?.email === "string" ? body.email.trim().toLowerCase() : "");
+  const email = (typeof user.email === "string" && user.email.trim()
+    ? user.email.trim()
+    : typeof body?.email === "string" ? body.email.trim() : "").toLowerCase();
   if (!email) return NextResponse.json({ error: "A customer email is required for Paystack checkout." }, { status: 400 });
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return NextResponse.json({ error: "Enter a valid email address for Paystack checkout." }, { status: 400 });
+  }
 
   const reference = makeReference("KMPS", order._id);
   const claim = await db.collection("orders").updateOne(
