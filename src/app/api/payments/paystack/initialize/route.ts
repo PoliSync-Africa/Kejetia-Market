@@ -145,7 +145,8 @@ export async function POST(request: Request) {
         callback_url: callbackUrl,
         metadata: { orderId: order._id.toString() }
       }),
-      cache: "no-store"
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000)
     });
     payload = await response.json().catch(() => null);
   } catch {
