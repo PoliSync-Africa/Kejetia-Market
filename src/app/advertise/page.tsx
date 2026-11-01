@@ -87,12 +87,24 @@ export default function AdvertisePage() {
   async function handleCreativeImageChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
-    if (!allowedTypes.includes(file.type)) { setError("Upload an image in JPG, PNG, WebP, GIF or AVIF format."); e.target.value = ""; return; }
-    if (file.size > 4 * 1024 * 1024) { setError("Image must be 4 MB or smaller."); e.target.value = ""; return; }
+    if (file.size <= 0 || file.size > 15 * 1024 * 1024) {
+      setError("Campaign image source must be 15 MB or smaller. It will be optimized automatically.");
+      e.target.value = "";
+      return;
+    }
+    if (file.type === "image/svg+xml") {
+      setError("SVG/vector files are not accepted for campaign photos. Choose a raster photo; other readable photo formats are converted automatically.");
+      e.target.value = "";
+      return;
+    }
     const reader = new FileReader();
-    reader.onload = () => { if (typeof reader.result === "string") { setCampaign(current => ({ ...current, creativeUrl: reader.result as string })); setError(""); } };
-    reader.onerror = () => setError("Unable to read this image. Please choose another file.");
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setCampaign(current => ({ ...current, creativeUrl: reader.result as string }));
+        setError("");
+      }
+    };
+    reader.onerror = () => setError("Unable to read this image file. Please choose another photo.");
     reader.readAsDataURL(file);
   }
 
@@ -210,7 +222,7 @@ export default function AdvertisePage() {
         </div>
         <label className="field-label">Campaign objective<select value={campaign.objective} onChange={e=>setCampaign({...campaign,objective:e.target.value})} disabled={!canPlanCampaign}><option>Reach and brand awareness</option><option>Product discovery</option><option>Website traffic</option><option>Sales and promotions</option><option>Festival sponsorship</option><option>Wholesale enquiries</option></select></label>
         <div className="form-grid"><label className="field-label">Start date and time<input type="datetime-local" value={campaign.startAt} onChange={e=>setCampaign({...campaign,startAt:e.target.value})} required disabled={!canPlanCampaign}/></label><label className="field-label">End date and time<input type="datetime-local" value={campaign.endAt} onChange={e=>setCampaign({...campaign,endAt:e.target.value})} required disabled={!canPlanCampaign}/></label></div>
-        <div className="form-grid"><label className="field-label">Estimated package budget (GHS)<input placeholder="Estimated package budget" type="number" min="0" step="0.01" value={campaign.budget} onChange={e=>setCampaign({...campaign,budget:e.target.value})} disabled={!canPlanCampaign}/><small className="muted-copy">You may adjust this estimate for review. The approved quote and checkout amount, when available, will be confirmed separately.</small></label><label className="field-label">{campaign.placement === "top_strip" ? "Carousel text (required)" : "Campaign image (required)"}{campaign.placement === "top_strip" ? <textarea placeholder="Enter the short message shoppers will see in the top carousel" value={campaign.creativeText} onChange={e=>setCampaign({...campaign,creativeText:e.target.value})} maxLength={180} required disabled={!canPlanCampaign || busy}/> : <><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif" onChange={handleCreativeImageChange} disabled={!canPlanCampaign || busy}/><small className="muted-copy">Image only: JPG, PNG, WebP, GIF or AVIF. Maximum 4 MB. URL and video submissions are not accepted.</small></>}</label></div>
+        <div className="form-grid"><label className="field-label">Estimated package budget (GHS)<input placeholder="Estimated package budget" type="number" min="0" step="0.01" value={campaign.budget} onChange={e=>setCampaign({...campaign,budget:e.target.value})} disabled={!canPlanCampaign}/><small className="muted-copy">You may adjust this estimate for review. The approved quote and checkout amount, when available, will be confirmed separately.</small></label><label className="field-label">{campaign.placement === "top_strip" ? "Carousel text (required)" : "Campaign image (required)"}{campaign.placement === "top_strip" ? <textarea placeholder="Enter the short message shoppers will see in the top carousel" value={campaign.creativeText} onChange={e=>setCampaign({...campaign,creativeText:e.target.value})} maxLength={180} required disabled={!canPlanCampaign || busy}/> : <><input type="file" accept="image/*" onChange={handleCreativeImageChange} disabled={!canPlanCampaign || busy}/><small className="muted-copy">Image only: readable raster photo formats are converted to optimized WebP automatically. Maximum source size 15 MB. SVG, external URLs and video submissions are not accepted.</small></>}</label></div>
         <div className="dashboard-card" style={{padding:16}}>
           <div className="card-heading"><Eye/><div><h3 style={{margin:0}}>Campaign setup preview</h3><p>Preview the content shoppers will see in the selected placement.</p></div></div>
           {campaign.placement === "top_strip" && <div className="advertise-creative-preview"><p>{campaign.creativeText || "Your carousel text preview will appear here."}</p></div>}
