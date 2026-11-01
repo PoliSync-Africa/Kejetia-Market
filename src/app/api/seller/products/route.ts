@@ -50,7 +50,7 @@ export async function POST(request: Request) {
 
   const roundedPrice = Math.round(price * 100) / 100;
   const roundedDiscountPercent = Math.round(discountPercent * 100) / 100;
-  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || roundedPrice <= 0 || !Number.isFinite(discountPercent) || roundedDiscountPercent < 0 || roundedDiscountPercent >= 100 || !Number.isSafeInteger(stock) || stock < 0) {
+  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || !Number.isFinite(roundedPrice) || roundedPrice <= 0 || !Number.isFinite(discountPercent) || roundedDiscountPercent < 0 || roundedDiscountPercent >= 100 || !Number.isSafeInteger(stock) || stock < 0) {
     return NextResponse.json({ error: "Name, description, a valid system category, positive price and non-negative stock are required." }, { status: 400 });
   }
 
