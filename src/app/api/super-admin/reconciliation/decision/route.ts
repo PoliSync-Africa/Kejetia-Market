@@ -1,0 +1,159 @@
+import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
+import { getCurrentUser } from "@/lib/auth";
+import { getMongoClient } from "@/lib/mongodb";
+
+export const dynamic = "force-dynamic";
+
+const ACTIVE_DISPUTES = ["open", "pending", "under_review", "escalated"];
+const REVIEWABLE_STATUSES = ["pending_manual_review", "under_review"];
+
+type ReconciliationRequest = {
+  requestId?: string;
+  itemId?: string;
+  sellerId?: string;
+  status?: string;
+};
+
+export async function POST(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  }
+  if (user.role !== "super_admin") {
+    return NextResponse.json({ error: "Super-admin access required." }, { status: 403 });
+  }
+
+  const body = await request.json().catch(() => null);
+  const orderId = typeof body?.orderId === "string" ? body.orderId.trim() : "";
+  const requestId = typeof body?.requestId === "string" ? body.requestId.trim() : "";
+  const decision = body?.decision;
+  const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
+
+  if (!ObjectId.isValid(orderId) || !requestId || requestId.length > 100) {
+    return NextResponse.json({ error: "A valid orderId and reconciliation requestId are required." }, { status: 400 });
+  }
+  if (decision !== "approve_manual_review" && decision !== "reject") {
+    return NextResponse.json({ error: "Decision must be approve_manual_review or reject." }, { status: 400 });
+  }
+  if (reason.length < 10 || reason.length > 1000) {
+    return NextResponse.json({ error: "Provide a decision reason between 10 and 1000 characters." }, { status: 400 });
+  }
+
+  const client = await getMongoClient();
+  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const orders = db.collection("orders");
+  const orderObjectId = new ObjectId(orderId);
+  const reviewedAt = new Date();
+  const nextStatus = decision === "approve_manual_review" ? "approved_pending_action" : "rejected";
+  const actorId = user._id.toString();
+
+  // Use a transaction so the order decision and audit record either both commit or neither does.
+  const session = client.startSession();
+  try {
+    let outcome: "saved" | "not_found" | "conflict" = "conflict";
+    await session.withTransaction(async () => {
+      const order = await orders.findOne(
+        { _id: orderObjectId },
+        { session, projection: { status: 1, payment: 1, dispute: 1, disputeStatus: 1, reconciliationRequests: 1 } }
+      );
+      if (!order) {
+        outcome = "not_found";
+        return;
+      }
+      if (order.payment?.status !== "paid" || ["cancelled", "refunded"].includes(String(order.status))) {
+        outcome = "conflict";
+        return;
+      }
+      const disputeStatus = String(order.dispute?.status || order.disputeStatus || "").toLowerCase();
+      if (ACTIVE_DISPUTES.includes(disputeStatus)) {
+        outcome = "conflict";
+        return;
+      }
+
+      const requests = Array.isArray(order.reconciliationRequests)
+        ? order.reconciliationRequests as ReconciliationRequest[]
+        : [];
+      const target = requests.find((entry) => entry.requestId === requestId);
+      if (!target || !REVIEWABLE_STATUSES.includes(String(target.status))) {
+        outcome = "conflict";
+        return;
+      }
+
+      const update = await orders.updateOne(
+        {
+          _id: orderObjectId,
+          "payment.status": "paid",
+          status: { $nin: ["cancelled", "refunded"] },
+          "reconciliationRequests": {
+            $elemMatch: { requestId, status: { $in: REVIEWABLE_STATUSES } }
+          },
+          $nor: [
+            { "dispute.status": { $in: ACTIVE_DISPUTES } },
+            { disputeStatus: { $in: ACTIVE_DISPUTES } }
+          ]
+        },
+        {
+          $set: {
+            "reconciliationRequests.$[target].status": nextStatus,
+            "reconciliationRequests.$[target].reviewedBy": actorId,
+            "reconciliationRequests.$[target].reviewedAt": reviewedAt,
+            "reconciliationRequests.$[target].decision": decision,
+            "reconciliationRequests.$[target].decisionReason": reason
+          }
+        },
+        {
+          session,
+          arrayFilters: [{ "target.requestId": requestId, "target.status": { $in: REVIEWABLE_STATUSES } }]
+        }
+      );
+      if (update.modifiedCount !== 1) {
+        outcome = "conflict";
+        return;
+      }
+
+      await db.collection("admin_audit_log").insertOne({
+        action: "reconciliation_decision_recorded",
+        actorId,
+        actorRole: "super_admin",
+        targetType: "order_reconciliation_request",
+        orderId: orderObjectId,
+        requestId,
+        itemId: typeof target.itemId === "string" ? target.itemId : null,
+        sellerId: typeof target.sellerId === "string" ? target.sellerId : null,
+        decision,
+        resultingStatus: nextStatus,
+        reason,
+        createdAt: reviewedAt,
+        financialTransferInitiated: false
+      }, { session });
+      outcome = "saved";
+    });
+
+    if (outcome === "not_found") {
+      return NextResponse.json({ error: "Order not found." }, { status: 404 });
+    }
+    if (outcome !== "saved") {
+      return NextResponse.json({
+        error: "This request cannot be decided. It may already have a decision, the order may be ineligible, or an active dispute may exist."
+      }, { status: 409 });
+    }
+
+    return NextResponse.json({
+      ok: true,
+      orderId,
+      requestId,
+      status: nextStatus,
+      payoutStatus: "held",
+      financialTransferInitiated: false,
+      message: decision === "approve_manual_review"
+        ? "Manual review decision recorded. Funds remain held; this does not authorize or initiate a payout transfer."
+        : "Reconciliation request rejected. Funds remain held pending any separate, authorized resolution."
+    });
+  } catch (error) {
+    console.error("Failed to record reconciliation decision:", error);
+    return NextResponse.json({ error: "Could not safely record the decision and audit entry." }, { status: 500 });
+  } finally {
+    await session.endSession();
+  }
+}
