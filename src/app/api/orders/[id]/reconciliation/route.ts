@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getMongoClient } from "@/lib/mongodb";
+import { createOrderNotification } from "@/lib/order-notifications";
 
 type Allocation = { itemId: string; productName?: string; sellerId: string; sellerName?: string; payoutStatus?: string; deliveryStatus?: string };
 type Tracking = { status?: string; updatedAt?: Date | string };
@@ -100,6 +101,34 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     }, { $push: { reconciliationRequests: candidate }, $set: { updatedAt: now } });
     if (result.modifiedCount === 1) accepted.push(candidate);
     else alreadyRequested.push(candidate.itemId);
+  }
+
+  if (accepted.length > 0) {
+    await createOrderNotification(db, {
+      recipientId: user._id,
+      orderId: id,
+      event: `reconciliation_submitted_${accepted.map((r) => r.requestId).sort().join("_")}`,
+      title: "Reconciliation request submitted",
+      message: `Your request for ${accepted.length} item allocation(s) in order ${id} was submitted for manual review. The payout remains held while the request is reviewed.`,
+      metadata: { requestIds: accepted.map((r) => r.requestId), itemIds: accepted.map((r) => r.itemId), status: "pending_manual_review" }
+    });
+
+    // Alert Super Admin accounts for manual review. This notification does not approve
+    // the request or initiate a transfer.
+    const superAdmins = await db.collection<{ _id: ObjectId }>("users")
+      .find({ role: "super_admin", status: { $ne: "disabled" } }, { projection: { _id: 1 } })
+      .limit(100)
+      .toArray();
+    for (const admin of superAdmins) {
+      await createOrderNotification(db, {
+        recipientId: admin._id,
+        orderId: id,
+        event: `reconciliation_review_${accepted.map((r) => r.requestId).sort().join("_")}`,
+        title: "Seller reconciliation requires review",
+        message: `Seller ${String(user.firstName || "Seller")} submitted ${accepted.length} reconciliation item(s) for order ${id}. Review the evidence and decide manually; no payout has been authorized.`,
+        metadata: { requestIds: accepted.map((r) => r.requestId), sellerId: sellerId, itemIds: accepted.map((r) => r.itemId), status: "pending_manual_review" }
+      });
+    }
   }
 
   return NextResponse.json({
