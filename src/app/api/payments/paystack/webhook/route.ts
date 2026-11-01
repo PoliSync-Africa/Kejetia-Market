@@ -47,9 +47,13 @@ export async function POST(request: Request) {
     let expectedTotal: number;
     try { expectedTotal = calculateOrderPayableTotal(order as unknown as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); } catch { return NextResponse.json({ ok: true }); }
     const expectedFee = calculateOrderPlatformFee(items);
+    const expectedAmount = amountToSubunit(expectedTotal);
+    const verifiedAmount = Number(data.amount);
     if (Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
         Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
-        Number(data.amount) !== amountToSubunit(expectedTotal) ||
+        !Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 ||
+        !Number.isSafeInteger(verifiedAmount) || verifiedAmount <= 0 ||
+        verifiedAmount !== expectedAmount ||
         String(data.currency).toUpperCase() !== String(order.currency).toUpperCase()) {
       await db.collection("payment_reconciliation").updateOne(
         { reference, provider: "paystack" },
