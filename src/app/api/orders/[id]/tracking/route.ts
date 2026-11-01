@@ -91,7 +91,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       }
 
       const existingSellerTracking = order.sellerDeliveryTracking?.[sellerId];
-      if (existingSellerTracking?.status === "delivered" && status !== "delivered") {
+      if (existingSellerTracking?.status === "delivered") {
         throw new Error("ALREADY_DELIVERED");
       }
       if (existingSellerTracking?.status === "handed_to_driver" && status === "pending_delivery") {
