@@ -3,8 +3,11 @@ import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
+import { ImageProcessingError, MAX_IMAGE_DATA_URL_CHARS, normalizeImageDataUrl } from "@/lib/image-processing";
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+const MAX_CAMPAIGN_REQUEST_BYTES = 22 * 1024 * 1024;
 
 const valueText = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -22,6 +25,12 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Only eligible customer or seller accounts may edit campaigns." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
+  const contentLengthHeader = request.headers.get("content-length");
+  const contentLength = contentLengthHeader ? Number(contentLengthHeader) : Number.NaN;
+  if (Number.isFinite(contentLength) && contentLength > MAX_CAMPAIGN_REQUEST_BYTES) {
+    return NextResponse.json({ error: "Campaign image source must be 15 MB or smaller." }, { status: 413 });
+  }
+
   const id = new URL(request.url).pathname.split("/").filter(Boolean).pop() || "";
   if (!ObjectId.isValid(id)) return NextResponse.json({ error: "Invalid campaign ID." }, { status: 400 });
 
@@ -31,7 +40,7 @@ export async function PATCH(request: Request) {
   const name = valueText(body.name, 120);
   const placement = valueText(body.placement, 50);
   const objective = valueText(body.objective, 80);
-  const creativeUrl = valueText(body.creativeUrl, 5_600_000);
+  const creativeUrl = typeof body.creativeUrl === "string" ? body.creativeUrl.trim() : "";
   const creativeText = valueText(body.creativeText, 180);
   const destinationUrl = "";
   const startAt = validDate(body.startAt);
@@ -43,12 +52,24 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Provide a campaign name, valid placement, objective and valid start/end dates." }, { status: 400 });
   }
   if (startAt.getTime() < Date.now() - 60_000) return NextResponse.json({ error: "Campaign start time cannot be in the past." }, { status: 400 });
+  let storedCreativeUrl = "";
   if (placement === "top_strip") {
     if (!creativeText) return NextResponse.json({ error: "Enter the text to display in the homepage top carousel." }, { status: 400 });
     if (creativeUrl) return NextResponse.json({ error: "The homepage top carousel supports text only." }, { status: 400 });
   } else {
-    if (!/^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(creativeUrl)) return NextResponse.json({ error: "Upload an image in JPG, PNG, WebP, GIF or AVIF format. External media URLs are not accepted." }, { status: 400 });
-    if (creativeUrl.length > 5_600_000) return NextResponse.json({ error: "Campaign image must be 4 MB or smaller." }, { status: 413 });
+    if (!creativeUrl) return NextResponse.json({ error: "Upload a campaign image before submitting." }, { status: 400 });
+    if (creativeUrl.length > MAX_IMAGE_DATA_URL_CHARS) return NextResponse.json({ error: "Campaign image source must be 15 MB or smaller." }, { status: 413 });
+    try {
+      const normalized = await normalizeImageDataUrl(creativeUrl, "campaign");
+      storedCreativeUrl = `data:${normalized.contentType};base64,${normalized.buffer.toString("base64")}`;
+    } catch (error) {
+      const tooLarge = error instanceof ImageProcessingError && error.code === "too_large";
+      return NextResponse.json({
+        error: tooLarge
+          ? "Campaign image source must be 15 MB or smaller."
+          : "This campaign image could not be decoded. Choose a readable raster photo; supported formats are converted to WebP automatically."
+      }, { status: tooLarge ? 413 : 415 });
+    }
   }
   if (budget !== null && (!Number.isFinite(budget) || budget < 0)) return NextResponse.json({ error: "Budget must be a valid non-negative amount." }, { status: 400 });
 
@@ -68,7 +89,7 @@ export async function PATCH(request: Request) {
     { _id: campaign._id, advertiserUserId: user._id, status: { $in: ["pending_review", "rejected"] } },
     {
       $set: {
-        name, placement, objective, creativeUrl, creativeText, destinationUrl, startAt, endAt,
+        name, placement, objective, creativeUrl: storedCreativeUrl, creativeText, destinationUrl, startAt, endAt,
         budget: budget === null ? null : Math.round(budget * 100) / 100,
         status: "pending_review",
         updatedAt: now
