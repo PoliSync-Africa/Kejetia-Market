@@ -73,20 +73,22 @@ export async function POST(request: Request) {
         if (!product) throw new Error("PRODUCT_UNAVAILABLE");
         if (typeof product.currency === "string" && product.currency.trim().toUpperCase() !== "GHS") throw new Error("UNSUPPORTED_CURRENCY");
         if (!Number.isSafeInteger(cartItem.quantity) || cartItem.quantity < 1 || !Number.isSafeInteger(product.stock) || cartItem.quantity > product.stock) throw new Error("INSUFFICIENT_STOCK");
+        const listPrice = Number(product.price);
+        if (!Number.isFinite(listPrice) || listPrice <= 0) throw new Error("INVALID_PRODUCT_PRICE");
         const promotion = product.promotion;
         const now = Date.now();
         const promotionActive = promotion?.status === "active" &&
           (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
           (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now) &&
           Number(promotion.discountPrice) > 0 &&
-          Number(promotion.discountPrice) < Number(product.price);
+          Number(promotion.discountPrice) < listPrice;
         const sellerDiscountPercent = Number(product.discountPercent || 0);
         const sellerDiscountActive = !promotionActive && Number.isFinite(sellerDiscountPercent) && sellerDiscountPercent > 0 && sellerDiscountPercent < 100;
         const unitPrice = Math.round((promotionActive
           ? Number(promotion.discountPrice)
           : sellerDiscountActive
-            ? Number(product.price) * (1 - sellerDiscountPercent / 100)
-            : Number(product.price)) * 100) / 100;
+            ? listPrice * (1 - sellerDiscountPercent / 100)
+            : listPrice) * 100) / 100;
         return {
           productId: product._id,
           sellerId: product.sellerId,
@@ -103,8 +105,8 @@ export async function POST(request: Request) {
           sizes: Array.isArray(product.sizes) ? product.sizes.filter((value: unknown): value is string => typeof value === "string").slice(0, 40) : [],
           colors: Array.isArray(product.colors) ? product.colors.filter((value: unknown): value is string => typeof value === "string").slice(0, 40) : [],
           unitPrice,
-          listPrice: Number(product.price),
-          discountPercent: unitPrice < Number(product.price) ? Math.round((1 - unitPrice / Number(product.price)) * 10000) / 100 : 0,
+          listPrice,
+          discountPercent: unitPrice < listPrice ? Math.round((1 - unitPrice / listPrice) * 10000) / 100 : 0,
           promotion: (() => {
             return promotionActive ? {
               label: typeof promotion.label === "string" ? promotion.label.slice(0, 60) : "Promotion",
@@ -185,9 +187,10 @@ export async function POST(request: Request) {
       PRODUCT_UNAVAILABLE: "One of the products is no longer available.",
       INSUFFICIENT_STOCK: "One or more products no longer have enough stock.",
       MIXED_CURRENCIES: "Kejetia Market accepts Ghanaian cedis (GHS) only.",
-      UNSUPPORTED_CURRENCY: "Kejetia Market accepts Ghanaian cedis (GHS) only. A product in your cart has an unsupported currency; contact the seller to correct its price."
+      UNSUPPORTED_CURRENCY: "Kejetia Market accepts Ghanaian cedis (GHS) only. A product in your cart has an unsupported currency; contact the seller to correct its price.",
+      INVALID_PRODUCT_PRICE: "One of the products has an invalid price. Please contact the seller."
     };
-    return NextResponse.json({ error: messages[code] || "Unable to create the order." }, { status: code === "INSUFFICIENT_STOCK" || code === "MIXED_CURRENCIES" || code === "UNSUPPORTED_CURRENCY" ? 409 : 400 });
+    return NextResponse.json({ error: messages[code] || "Unable to create the order." }, { status: code === "INSUFFICIENT_STOCK" || code === "MIXED_CURRENCIES" || code === "UNSUPPORTED_CURRENCY" || code === "INVALID_PRODUCT_PRICE" ? 409 : 400 });
   } finally {
     await session.endSession();
   }
