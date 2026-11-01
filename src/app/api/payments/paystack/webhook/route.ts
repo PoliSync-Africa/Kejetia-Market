@@ -58,7 +58,16 @@ export async function POST(request: Request) {
       );
       return NextResponse.json({ ok: true });
     }
-    await markOrderPaid(db, order._id, "paystack", reference, data.id ? String(data.id) : null, Number(order.total), String(order.currency));
+    const transactionId = Number(data.id);
+    if (!Number.isSafeInteger(transactionId) || transactionId <= 0) {
+      await db.collection("payment_reconciliation").updateOne(
+        { reference, provider: "paystack" },
+        { $setOnInsert: { reference, provider: "paystack", orderId: order._id, reason: "verified_payment_missing_valid_transaction_id", status: "manual_review", detectedAt: new Date() } },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
+    await markOrderPaid(db, order._id, "paystack", reference, String(transactionId), Number(order.total), String(order.currency));
   } else {
     const campaigns = db.collection("advertising_campaigns");
     const campaign = await campaigns.findOne({ "payment.reference": reference, "payment.provider": "paystack" });
