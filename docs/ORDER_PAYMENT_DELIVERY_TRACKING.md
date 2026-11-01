@@ -7,8 +7,10 @@
 3. **Payment verified** — only a server-to-server signed provider webhook or server-side provider verification can transition payment to `paid`. Match the provider reference, order ID, amount, and currency. Process each provider event idempotently and log it.
 4. **Pending delivery** — seller prepares the paid order; buyer sees “Seller preparing your order”.
 5. **Handed to driver** — seller records driver's full name, phone, vehicle registration, and expected delivery time. Buyer sees “Handed to driver / In transit” and the driver/car details.
-6. **Delivered** — seller records delivery completion; buyer sees delivery confirmation and the last tracking event.
-7. **Cancelled / refunded** — allowed only through server-side rules; restore inventory once, and keep payment/refund records for audit.
+6. **Delivered** — seller records delivery completion for their shipment. The buyer may confirm individual product lines whose seller has recorded delivery; another seller's undelivered items do not block those confirmations.
+7. **Item-level payout eligibility** — each order line stores its own gross merchandise amount, 3.7% seller commission, net proceeds, delivery state, and payout status. Confirming an item changes only that item's allocation to `eligible_pending_settlement`; eligibility is not a transfer.
+8. **Buyer confirmation and disputes** — active order-level disputes block item payout eligibility. Item-level disputes and the 72-hour reconciliation workflow are a later implementation stage and must be completed before launch.
+9. **Cancelled / refunded** — allowed only through server-side rules; restore inventory once, and keep payment/refund records for audit.
 
 ## Delivery status contract
 
@@ -31,6 +33,6 @@ Every status change appends a timestamped `deliveryHistory` event and updates `d
 
 ## Current repository implementation
 
-The buyer orders page displays payment state, current delivery state, driver/vehicle information, and delivery history. The seller tracking endpoint supports the three delivery states, checks seller ownership, requires driver details for handover/delivery, blocks dispatch until payment is marked verified, and appends history events.
+The seller tracking endpoint supports the three delivery states, checks seller ownership, requires driver details for handover/delivery, blocks dispatch until payment is marked verified, and appends history events. Verified payment now records item-level allocations in addition to seller-level totals. The buyer delivery-confirmation API accepts selected product IDs and only makes the selected delivered items' allocations eligible for controlled settlement; it no longer requires every seller in the order to have delivered. This endpoint requires a matching item-level allocation and does not initiate a transfer.
 
 **Important:** this is not proof that live provider webhook synchronization or automatic SMS/email/push notifications are fully configured. Those require the active payment provider's verified webhook and notification provider configuration. Before launch, test webhook signature verification, duplicate events, mismatched amount/currency, failed payment, refund, and end-to-end buyer/seller notifications.
