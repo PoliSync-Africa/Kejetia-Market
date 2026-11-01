@@ -46,10 +46,12 @@ export async function POST(request: Request) {
     let createdOrder: Record<string, unknown> | null = null;
     await session.withTransaction(async () => {
       const cart = await db.collection("carts").findOne({ userId: user._id }, { session });
-      type StoredCartItem = { productId: ObjectId | string; quantity?: unknown; [key: string]: unknown };
-      const storedCartItems: StoredCartItem[] = Array.isArray(cart?.items) ? cart.items as StoredCartItem[] : [];
+      type StoredCartItem = { productId?: unknown; quantity?: unknown; [key: string]: unknown };
+      const storedCartItems = (Array.isArray(cart?.items) ? cart.items : []) as unknown as StoredCartItem[];
       if (!storedCartItems.length) throw new Error("CART_EMPTY");
-      if (storedCartItems.some((item) => !(typeof item.productId === "string" || item.productId instanceof ObjectId) || !ObjectId.isValid(String(item.productId)))) {
+      const isValidProductId = (value: unknown): value is ObjectId | string =>
+        (typeof value === "string" || value instanceof ObjectId) && ObjectId.isValid(value);
+      if (storedCartItems.some((item) => !isValidProductId(item.productId))) {
         throw new Error("INVALID_CART");
       }
 
@@ -57,7 +59,7 @@ export async function POST(request: Request) {
       // cart records must not crash checkout when productId is missing or invalid.
       const normalizedCartItems: Array<StoredCartItem & { productId: ObjectId; quantity: number }> = storedCartItems.map((item) => ({
         ...item,
-        productId: item.productId instanceof ObjectId ? item.productId : new ObjectId(String(item.productId)),
+        productId: item.productId instanceof ObjectId ? item.productId : new ObjectId(item.productId as string),
         quantity: Number(item.quantity)
       }));
 
