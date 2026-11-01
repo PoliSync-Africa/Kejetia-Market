@@ -8,7 +8,7 @@ export default function PrivacyPage() {
     <Link href="/policies" className="back-link"><ArrowLeft size={16}/> Back to Legal &amp; Policies</Link>
     <header className="settings-heading"><span className="section-kicker">KEJETIA MARKET · PRIVACY</span><h1>Privacy Policy</h1><p>Effective date: {effectiveDate}</p><p>How Kejetia Market Online Shopping Mall handles personal information when you browse, buy, sell, advertise or contact us.</p></header>
     <article className="settings-card legal-document">
-      <p><strong>Policy status:</strong> This policy describes the intended categories and purposes of processing based on the platform's stated features. The operator must verify the actual production services, analytics, hosting, payment, email/SMS, advertising and retention configurations before publication. It is not a certification of legal compliance. Mandatory rights under applicable law remain unaffected.</p>
+      <p><strong>Policy status:</strong> This policy describes the intended categories and purposes of processing based on the platform&apos;s stated features. The operator must verify the actual production services, analytics, hosting, payment, email/SMS, advertising and retention configurations before publication. It is not a certification of legal compliance. Mandatory rights under applicable law remain unaffected.</p>
       <h2>1. Who this policy covers</h2>
       <p>This policy applies to buyers, individual sellers, retailers, wholesalers, company advertisers and visitors using Kejetia Market Online Shopping Mall (“Kejetia Market”, “we”, “us” or “the Platform”). It should be read with the Terms and Conditions, Cookie Policy, Seller Policies and advertiser terms.</p>
       <h2>2. Information we may process</h2>
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
       <p>Depending on the activity and applicable law, processing may be necessary to provide a requested service or perform a contract, comply with a legal obligation, protect people and the Platform from fraud or security threats, pursue a legitimate operational purpose that does not override your rights, or rely on your consent. Where consent is required, you may withdraw it without affecting processing that lawfully occurred before withdrawal. We will explain any additional choice at the point where it is requested.</p>
       <h2>5. When information is shared</h2>
       <ul>
-        <li><strong>Sellers:</strong> receive the order and delivery information reasonably needed to fulfil a buyer's order and handle legitimate after-sales requests.</li>
+        <li><strong>Sellers:</strong> receive the order and delivery information reasonably needed to fulfil a buyer&apos;s order and handle legitimate after-sales requests.</li>
         <li><strong>Payment providers:</strong> receive information needed to initiate, verify, reconcile or refund a payment.</li>
         <li><strong>Delivery and logistics providers:</strong> receive necessary recipient, address and shipment information to deliver an order.</li>
         <li><strong>Technology and communications providers:</strong> may process data for hosting, database, storage, security, email, SMS, support or other services configured by the operator.</li>
