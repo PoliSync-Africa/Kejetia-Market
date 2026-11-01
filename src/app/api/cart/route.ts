@@ -29,7 +29,7 @@ export async function GET() {
   }
   // Avoid showing or charging legacy duplicate lines while the cart is read.
   const rawItems = [...uniqueItems.values()];
-  if (rawItems.some((item: { quantity?: unknown }) => !Number.isSafeInteger(item.quantity) || Number(item.quantity) < 1)) {
+  if (rawItems.some((item: { quantity?: unknown }) => !Number.isSafeInteger(item.quantity) || Number(item.quantity) < 1 || Number(item.quantity) > 999)) {
     return NextResponse.json(
       { error: "Your cart contains an invalid quantity. Remove the affected item and add it again." },
       { status: 409, headers: { "Cache-Control": "no-store" } }
