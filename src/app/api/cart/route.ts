@@ -13,9 +13,19 @@ export async function GET() {
   const db = await getDatabase();
   const cart = await db.collection("carts").findOne({ userId: user._id });
   const storedItems = Array.isArray(cart?.items) ? cart.items : [];
-  const uniqueItems = new Map<string, (typeof storedItems)[number]>();
-  for (const item of storedItems) {
-    if (item?.productId instanceof ObjectId) uniqueItems.set(item.productId.toString(), item);
+  if (storedItems.some((item: { productId?: unknown } | null) => !item || !ObjectId.isValid(item.productId))) {
+    return NextResponse.json(
+      { error: "Your cart contains an invalid item. Remove it and add it again." },
+      { status: 409, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+  const normalizedItems = storedItems.map((item: { productId: ObjectId | string }) => ({
+    ...item,
+    productId: item.productId instanceof ObjectId ? item.productId : new ObjectId(String(item.productId))
+  }));
+  const uniqueItems = new Map<string, (typeof normalizedItems)[number]>();
+  for (const item of normalizedItems) {
+    uniqueItems.set(item.productId.toString(), item);
   }
   // Avoid showing or charging legacy duplicate lines while the cart is read.
   const rawItems = [...uniqueItems.values()];
