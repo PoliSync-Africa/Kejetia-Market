@@ -116,7 +116,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     // Alert Super Admin accounts for manual review. This notification does not approve
     // the request or initiate a transfer.
     const superAdmins = await db.collection<{ _id: ObjectId }>("users")
-      .find({ role: "super_admin", status: { $ne: "disabled" } }, { projection: { _id: 1 } })
+      .find({ role: "super_admin", $or: [{ disabledAt: { $exists: false } }, { disabledAt: null }] }, { projection: { _id: 1 } })
       .limit(100)
       .toArray();
     for (const admin of superAdmins) {
