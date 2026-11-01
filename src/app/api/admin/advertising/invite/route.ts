@@ -7,6 +7,17 @@ import { getDatabase } from "@/lib/mongodb";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL;
+  let siteUrl: URL;
+  try {
+    if (!configuredSiteUrl) throw new Error("SITE_URL_NOT_CONFIGURED");
+    siteUrl = new URL(configuredSiteUrl);
+    if (!["https:", "http:"].includes(siteUrl.protocol) || siteUrl.username || siteUrl.password) throw new Error("INVALID_SITE_URL");
+    if (process.env.NODE_ENV === "production" && siteUrl.protocol !== "https:") throw new Error("HTTPS_REQUIRED");
+  } catch {
+    return NextResponse.json({ error: "A valid canonical site URL must be configured before issuing advertiser invitations." }, { status: 503 });
+  }
+
   const admin = await getCurrentUser();
   if (!hasPermission(admin, "advertising:review")) {
     return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
@@ -46,8 +57,7 @@ export async function POST(request: Request) {
     createdAt: now,
     expiresAt: new Date(now.getTime() + 72 * 60 * 60 * 1000)
   });
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
-  const activationUrl = new URL("/advertiser/activate", baseUrl);
+  const activationUrl = new URL("/advertiser/activate", siteUrl.origin);
   activationUrl.searchParams.set("token", token);
   await db.collection("admin_audit_log").insertOne({
     actorId: admin?._id,
