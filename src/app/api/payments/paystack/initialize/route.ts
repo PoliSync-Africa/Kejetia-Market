@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { amountToSubunit, calculateOrderPlatformFee, makeReference } from "@/lib/payments";
+import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, makeReference } from "@/lib/payments";
 import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -109,7 +109,18 @@ export async function POST(request: Request) {
   const subtotal = Number(order.subtotal);
   const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
   const platformFee = calculateOrderPlatformFee(orderItems);
-  const expectedTotal = Math.round((subtotal + Number(order.shippingFee || 0) + Number(order.deliveryFee || 0) + Number(order.tax || 0) - Number(order.discount || 0)) * 100) / 100;
+  let expectedTotal: number;
+  try {
+    expectedTotal = calculateOrderPayableTotal({
+      subtotal,
+      shippingFee: Number(order.shippingFee || 0),
+      deliveryFee: Number(order.deliveryFee || 0),
+      tax: Number(order.tax || 0),
+      discount: Number(order.discount || 0)
+    });
+  } catch {
+    return NextResponse.json({ error: "Order totals are invalid or inconsistent. Please recreate your order." }, { status: 409 });
+  }
   const amountInSubunit = amountToSubunit(expectedTotal);
   if (!Number.isFinite(subtotal) || subtotal <= 0 ||
       !Number.isFinite(platformFee) || platformFee < 0 ||
