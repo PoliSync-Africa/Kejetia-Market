@@ -7,6 +7,10 @@ import { getDatabase } from "@/lib/mongodb";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  const admin = await getCurrentUser();
+  if (!hasPermission(admin, "advertising:review")) {
+    return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
+  }
   const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL;
   let siteUrl: URL;
   try {
@@ -18,10 +22,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "A valid canonical site URL must be configured before issuing advertiser invitations." }, { status: 503 });
   }
 
-  const admin = await getCurrentUser();
-  if (!hasPermission(admin, "advertising:review")) {
-    return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
-  }
   const body = await request.json().catch(() => null);
   const applicationId = typeof body?.applicationId === "string" ? body.applicationId : "";
   if (!ObjectId.isValid(applicationId)) {
