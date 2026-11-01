@@ -80,7 +80,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       if (order.status === "cancelled" || order.status === "refunded") throw new Error("ORDER_TERMINAL");
 
       // Never allow dispatch until the payment provider has confirmed payment.
-      if (order.payment?.status !== "paid" && order.status !== "paid" && order.status !== "processing" && order.status !== "shipped" && order.status !== "partially_fulfilled") {
+      if (order.payment?.status !== "paid" && order.status !== "paid") {
         throw new Error("PAYMENT_NOT_CONFIRMED");
       }
 
