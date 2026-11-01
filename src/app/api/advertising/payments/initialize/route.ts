@@ -104,7 +104,10 @@ export async function POST(request: Request) {
     }
   }
   const amount = Number(campaign.budget);
-  if (!Number.isFinite(amount) || amount <= 0) return NextResponse.json({ error: "The approved campaign price is not available yet. Contact advertising support for a quote." }, { status: 409 });
+  const amountInSubunit = Math.round(amount * 100);
+  if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(amountInSubunit) || amountInSubunit <= 0) {
+    return NextResponse.json({ error: "The approved campaign price is not available yet. Contact advertising support for a quote." }, { status: 409 });
+  }
   const email = user.email || campaign.email;
   if (!email) return NextResponse.json({ error: "Add a valid account email before checkout." }, { status: 400 });
 
@@ -123,7 +126,7 @@ export async function POST(request: Request) {
     response = await fetch("https://api.paystack.co/transaction/initialize", {
       method: "POST",
       headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ email, amount: String(Math.round(amount * 100)), currency: "GHS", reference, callback_url: callback.toString(), metadata: { campaignId: campaign._id.toString(), type: "advertising_campaign" } }),
+      body: JSON.stringify({ email, amount: String(amountInSubunit), currency: "GHS", reference, callback_url: callback.toString(), metadata: { campaignId: campaign._id.toString(), type: "advertising_campaign" } }),
       cache: "no-store",
       signal: AbortSignal.timeout(10_000)
     });
