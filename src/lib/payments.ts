@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import type { Db, ObjectId } from "mongodb";
+import { ObjectId, type Db } from "mongodb";
+import { createOrderNotification } from "@/lib/order-notifications";
 
 export function makeReference(prefix: string, id: ObjectId) {
   return `${prefix}-${id.toString()}-${randomBytes(5).toString("hex")}`;
@@ -204,6 +205,33 @@ export async function markOrderPaid(
   );
 
   if (result.modifiedCount === 1) {
+    // Notify only after the database confirms this request changed the order to paid.
+    // The notification helper is best-effort and never alters payment or payout state.
+    const orderIdText = orderId.toString();
+    await createOrderNotification(db, {
+      recipientId: order.buyerId,
+      orderId: orderIdText,
+      event: "payment_verified",
+      title: "Payment confirmed",
+      message: `Your payment for order ${orderIdText} has been verified. Your seller allocations remain held until delivery confirmation and controlled settlement.`,
+      metadata: { paymentProvider: provider, currency: String(order.currency || "GHS").toUpperCase(), amount: total }
+    });
+    const sellerRecipients = new Map<string, { sellerId: string; sellerName: string }>();
+    for (const item of (Array.isArray(order.items) ? order.items : [])) {
+      const sellerId = String(item.sellerId || "");
+      if (sellerId && sellerId !== "unknown") sellerRecipients.set(sellerId, { sellerId, sellerName: String(item.sellerName || "Seller") });
+    }
+    for (const seller of sellerRecipients.values()) {
+      if (!ObjectId.isValid(seller.sellerId)) continue;
+      await createOrderNotification(db, {
+        recipientId: new ObjectId(seller.sellerId),
+        orderId: orderIdText,
+        event: `payment_verified_seller_${seller.sellerId}`,
+        title: "Paid order received",
+        message: `Order ${orderIdText} includes your products. Payment is verified; your allocation remains held pending delivery confirmation.`,
+        metadata: { sellerId: seller.sellerId, sellerName: seller.sellerName, currency: String(order.currency || "GHS").toUpperCase() }
+      });
+    }
     // Clear purchased lines only when the cart has not changed since order creation.
     // If the buyer edited the cart during checkout, preserve it rather than deleting
     // newly added or updated items that happen to use the same product IDs.
