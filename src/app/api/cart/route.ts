@@ -111,7 +111,7 @@ export async function POST(request: Request) {
   ];
 
   try {
-    await carts.updateOne({ _id: targetId, userId: user._id }, updatePipeline);
+    await carts.updateOne({ _id: targetId, userId: user._id }, updatePipeline, { upsert: !cart });
   } catch (error) {
     // If two first-time requests race to create the deterministic cart _id,
     // one insert may hit the _id index. Retry as an update of the winner.
