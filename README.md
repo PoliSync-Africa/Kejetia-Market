@@ -116,11 +116,11 @@ Only place placeholder values in local configuration. Never commit secrets, prov
 
 ## Payment allocation and controlled settlement
 
-- Buyer checkout excludes the platform commission. The buyer pays the order merchandise amount after discounts, shipping, delivery and applicable taxes.
+- Buyer checkout excludes the platform commission. The buyer pays the merchandise amount after discounts, shipping and delivery fees. **Checkout tax collection is disabled: the tax amount is GHS 0.00 until Kejetia Market Online Shopping Mall has an approved tax-collection policy and a verified implementation/remittance process.** Do not charge or collect an unapproved tax.
 - The 3.7% commission is deducted from each seller's merchandise proceeds. Seller net proceeds are recorded separately and remain held until buyer delivery confirmation, the configured timeout fallback, and dispute checks permit release.
 - Shipping fees, delivery fees and seller commission are allocated to Kejetia Market Online Shopping Mall's platform share.
-- Applicable tax amounts are tracked as a separate tax allocation and must be remitted to the configured dedicated tax destination. Set `TAX_ACCOUNT_REFERENCE` in the server environment to identify that destination; do not put bank credentials or payment secrets in source control.
-- The payment ledger records allocations and settlement status. These records alone do not execute external transfers. Before production settlement, configure and verify the appropriate Paystack transfer recipients/subaccounts and reconciliation workflow for the platform, each seller, and the tax destination. Until then, amounts must be treated as allocated/pending settlement, not as transferred.
+- Tax collection and remittance are not active. Do not configure an environment variable or payment setting to enable tax collection before policy approval. If tax collection is approved in the future, implement the approved rate, legal basis, buyer disclosures, dedicated destination and remittance/reconciliation workflow first; keep tax allocations separate from platform revenue.
+- The payment ledger records allocations and settlement status. These records alone do not execute external transfers. Before production settlement, configure and verify the appropriate Paystack transfer recipients/subaccounts and reconciliation workflow for the platform and each seller. Any future tax destination must also be verified before approved tax collection is enabled. Until settlement integrations are configured and verified, amounts must be treated as allocated/pending settlement, not as transferred.
 - Do not release seller funds before the controlled payout policy is satisfied, and never add commission to the buyer's payable total.
 
 ## Legal and launch note
