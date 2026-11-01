@@ -73,9 +73,39 @@ export async function POST(request: Request) {
       );
       return NextResponse.json({ ok: true });
     }
+
+    // Webhook completion must apply the same automated launch checks as the
+    // browser verification path, so a successful payment works even if the
+    // advertiser closes the checkout tab before returning to the site.
+    const startAt = new Date(campaign.startAt);
+    const endAt = new Date(campaign.endAt);
+    const allowedPlacements = ["top_strip", "homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
+    const validDates = !Number.isNaN(startAt.getTime()) && !Number.isNaN(endAt.getTime()) && endAt > startAt && endAt > new Date();
+    const validCreative = campaign.placement === "top_strip"
+      ? typeof campaign.creativeText === "string" && Boolean(campaign.creativeText.trim()) && campaign.creativeText.length <= 180 && !(typeof campaign.creativeUrl === "string" && campaign.creativeUrl)
+      : typeof campaign.creativeUrl === "string" && /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) && campaign.creativeUrl.length <= 5_600_000;
+    const eligible = allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
+    const now = new Date();
+    const nextStatus = startAt.getTime() <= now.getTime() ? "active" : "scheduled";
+    const set: Record<string, unknown> = {
+      billingStatus: "paid",
+      "payment.status": "paid",
+      "payment.transactionId": String(data.id || ""),
+      "payment.verifiedAt": now,
+      updatedAt: now
+    };
+    if (eligible) {
+      set.status = nextStatus;
+    } else {
+      await db.collection("payment_reconciliation").updateOne(
+        { reference, provider: "paystack" },
+        { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "paid_campaign_failed_automated_eligibility_checks", status: "manual_review", detectedAt: now } },
+        { upsert: true }
+      );
+    }
     await campaigns.updateOne(
       { _id: campaign._id, "payment.reference": reference, "payment.provider": "paystack", billingStatus: { $ne: "paid" } },
-      { $set: { billingStatus: "paid", "payment.status": "paid", "payment.transactionId": String(data.id || ""), "payment.verifiedAt": new Date(), updatedAt: new Date() } }
+      { $set: set }
     );
   }
 
