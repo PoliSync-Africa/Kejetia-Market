@@ -2,6 +2,7 @@
 
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import MarketplaceImage from "@/components/MarketplaceImage";
+import { prepareImageFileForUpload } from "@/lib/image-client";
 import Link from "next/link";
 import { canReviewAdvertising, canManageStaff } from "@/lib/role-permissions.mjs";
 import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, Megaphone } from "lucide-react";
@@ -68,49 +69,36 @@ export default function AccountPage() {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file || !user) return;
-    if (!file.type.startsWith("image/")) { setMessage("Choose a photo image file."); return; }
-    if (file.size > 15 * 1024 * 1024) { setMessage("Choose a photo smaller than 15 MB. It will be resized and optimized before saving."); return; }
+    if (file.size <= 0 || file.size > 15 * 1024 * 1024) {
+      setMessage("Choose a photo smaller than 15 MB. It will be resized and optimized before saving.");
+      return;
+    }
     setPhotoBusy(true); setMessage("");
-    try {
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          URL.revokeObjectURL(url);
-          const sourceWidth = img.naturalWidth;
-          const sourceHeight = img.naturalHeight;
-          if (!sourceWidth || !sourceHeight) {
-            reject(new Error("The selected file does not contain a readable photo."));
-            return;
-          }
 
-          // Standardize all browser-readable photo formats as a centered square JPEG.
-          const cropSize = Math.min(sourceWidth, sourceHeight);
-          const sourceX = (sourceWidth - cropSize) / 2;
-          const sourceY = (sourceHeight - cropSize) / 2;
-          const canvas = document.createElement("canvas");
-          canvas.width = 512;
-          canvas.height = 512;
-          const ctx = canvas.getContext("2d");
-          if (!ctx) {
-            reject(new Error("Image processing is unavailable."));
-            return;
-          }
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(img, sourceX, sourceY, cropSize, cropSize, 0, 0, 512, 512);
-          resolve(canvas.toDataURL("image/jpeg", 0.85));
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          reject(new Error("This photo format could not be opened by your browser. Try saving the picture as JPEG or PNG and upload it again."));
-        };
-        img.src = url;
-      });
-      setPendingPhoto(dataUrl);
-      setMessage("Photo prepared as a square 512 × 512 JPEG. Preview it, then save to apply it or cancel to keep your current photo.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not prepare this photo."); }
-    finally { setPhotoBusy(false); }
+    async function prepare(source: File) {
+      const body = new FormData();
+      body.append("file", source);
+      const response = await fetch("/api/account/profile-photo", { method: "POST", body });
+      const data = await response.json().catch(() => ({}));
+      return { response, data };
+    }
+
+    try {
+      let result = await prepare(file);
+      if (!result.response.ok && result.response.status === 415) {
+        const convertedFile = await prepareImageFileForUpload(file, "profile");
+        result = await prepare(convertedFile);
+      }
+      if (!result.response.ok || typeof result.data.profilePhoto !== "string") {
+        throw new Error(result.data.error || "Could not prepare this photo.");
+      }
+      setPendingPhoto(result.data.profilePhoto);
+      setMessage("Photo prepared as a centered square 512 × 512 JPEG. Preview it, then save to apply it or cancel to keep your current photo.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not prepare this photo.");
+    } finally {
+      setPhotoBusy(false);
+    }
   }
   async function saveProfilePhoto() {
     if (!pendingPhoto || !user) return;
