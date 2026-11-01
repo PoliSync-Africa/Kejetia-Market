@@ -42,8 +42,27 @@ export async function POST(request: Request) {
     let createdOrder: Record<string, unknown> | null = null;
     await session.withTransaction(async () => {
       const cart = await db.collection("carts").findOne({ userId: user._id }, { session });
-      const cartItems = Array.isArray(cart?.items) ? cart.items : [];
-      if (!cartItems.length) throw new Error("CART_EMPTY");
+      const storedCartItems = Array.isArray(cart?.items) ? cart.items : [];
+      if (!storedCartItems.length) throw new Error("CART_EMPTY");
+
+      // Older cart data may contain duplicate product lines. Cart updates set
+      // the selected quantity (rather than incrementing it), so retain the
+      // latest line for each product instead of charging or reserving it twice.
+      const uniqueCartItems = new Map<string, (typeof storedCartItems)[number]>();
+      for (const item of storedCartItems) {
+        uniqueCartItems.set(item.productId.toString(), item);
+      }
+      const cartItems = [...uniqueCartItems.values()];
+
+      // Repair legacy duplicate lines within the same transaction as order
+      // creation, so subsequent cart reads also see the normalized cart.
+      if (cart && cart._id && cartItems.length !== storedCartItems.length) {
+        await db.collection("carts").updateOne(
+          { _id: cart._id, userId: user._id },
+          { $set: { items: cartItems, updatedAt: new Date() } },
+          { session }
+        );
+      }
 
       const productIds = cartItems.map((item: { productId: ObjectId }) => item.productId);
       const products = await db.collection("products").find({ _id: { $in: productIds }, status: "active" }, { session }).toArray();
