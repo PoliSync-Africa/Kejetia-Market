@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
 
   if (!process.env.MONGODB_URI) {
     return NextResponse.json({
-      items: fallbackProducts.filter((product) => !businessType && (!query || product.name.toLowerCase().includes(query.toLowerCase())) && (!category || product.category.toLowerCase() === category.toLowerCase())),
+      items: fallbackProducts.filter((product) => !businessType && (!query || product.name.toLowerCase().includes(query.toLowerCase())) && (!category || product.category.toLowerCase() === category.toLowerCase())).slice(0, limit),
       source: "preview",
       configured: false,
       message: "Catalogue preview only. Connect MongoDB to enable persistent products."
