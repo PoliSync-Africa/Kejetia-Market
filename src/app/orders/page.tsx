@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, Check, CheckCircle2, ChevronDown, ChevronUp, Clock3, Copy, ExternalLink, MapPin, Package, PackageCheck, Phone, RefreshCcw, Search, ShieldCheck, Truck, XCircle } from "lucide-react";
 
 type DeliveryTracking = {
@@ -255,7 +256,7 @@ export default function OrdersPage() {
                     <div className="tracking-item-preview">
                       {(order.items || []).slice(0, 3).map((item, index) => (
                         <div className="tracking-item" key={`${order._id}-item-${index}`}>
-                          {item.image ? <img src={item.image} alt="" loading="lazy" /> : <span className="tracking-item-placeholder"><Package size={20} /></span>}
+                          {item.image ? <Image src={item.image} alt="" width={96} height={96} unoptimized /> : <span className="tracking-item-placeholder"><Package size={20} /></span>}
                           <div><strong>{item.name}</strong><small>Qty: {item.quantity}{item.sellerName ? ` · ${item.sellerName}` : ""}</small></div>
                           {typeof item.unitPrice === "number" && <b>{money(item.unitPrice * item.quantity, order.currency)}</b>}
                         </div>
