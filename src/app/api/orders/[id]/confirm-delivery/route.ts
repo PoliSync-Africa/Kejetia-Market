@@ -202,7 +202,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     if (latest && requestedItemIds.every((itemId) =>
       latestAllocations.some((allocation) =>
         String(allocation.itemId).trim().toLowerCase() === itemId &&
-        ["eligible_pending_settlement", ...TERMINAL_PAYOUT_STATES].includes(String(allocation.payoutStatus || ""))
+        ["eligible_pending_settlement", "released", "transferred"].includes(String(allocation.payoutStatus || ""))
       )
     )) {
       return NextResponse.json({
