@@ -96,7 +96,31 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       $and: [
         { $or: [{ "dispute.status": { $exists: false } }, { "dispute.status": { $nin: ACTIVE_DISPUTES } }] },
         { $or: [{ disputeStatus: { $exists: false } }, { disputeStatus: { $nin: ACTIVE_DISPUTES } }] },
-        { reconciliationRequests: { $not: { $elemMatch: { itemId: candidate.itemId, status: { $in: ACTIVE_REQUESTS } } } } }
+        { reconciliationRequests: { $not: { $elemMatch: { itemId: candidate.itemId, status: { $in: ACTIVE_REQUESTS } } } } },
+        {
+          $or: [
+            {
+              "financial.itemAllocations": {
+                $elemMatch: {
+                  itemId: candidate.itemId,
+                  sellerId,
+                  payoutStatus: { $nin: ["cancelled", "released", "transferred", "eligible_pending_settlement"] },
+                  deliveryStatus: { $ne: "buyer_confirmed" }
+                }
+              }
+            },
+            {
+              "financial.allocations.items": {
+                $elemMatch: {
+                  itemId: candidate.itemId,
+                  sellerId,
+                  payoutStatus: { $nin: ["cancelled", "released", "transferred", "eligible_pending_settlement"] },
+                  deliveryStatus: { $ne: "buyer_confirmed" }
+                }
+              }
+            }
+          ]
+        }
       ]
     }, { $push: { reconciliationRequests: candidate }, $set: { updatedAt: now } });
     if (result.modifiedCount === 1) accepted.push(candidate);
