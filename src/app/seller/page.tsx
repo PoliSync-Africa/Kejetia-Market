@@ -543,7 +543,7 @@ export default function SellerPage() {
                       />
                       <input
                         type="file"
-                        accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+                        accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/x-ms-bmp,image/x-icon,image/vnd.microsoft.icon,.bmp,.ico"
                         aria-label={`Upload product photo ${index + 1}`}
                         onChange={(event) =>
                           void uploadPhoto(index, event.target.files?.[0])
