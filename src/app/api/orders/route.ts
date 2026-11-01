@@ -203,9 +203,10 @@ export async function POST(request: Request) {
       INSUFFICIENT_STOCK: "One or more products no longer have enough stock.",
       MIXED_CURRENCIES: "Kejetia Market accepts Ghanaian cedis (GHS) only.",
       UNSUPPORTED_CURRENCY: "Kejetia Market accepts Ghanaian cedis (GHS) only. A product in your cart has an unsupported currency; contact the seller to correct its price.",
-      INVALID_PRODUCT_PRICE: "One of the products has an invalid price. Please contact the seller."
+      INVALID_PRODUCT_PRICE: "One of the products has an invalid price. Please contact the seller.",
+      INVALID_ORDER_TOTAL: "The order total is outside the supported price range. Please contact support."
     };
-    return NextResponse.json({ error: messages[code] || "Unable to create the order." }, { status: code === "INSUFFICIENT_STOCK" || code === "MIXED_CURRENCIES" || code === "UNSUPPORTED_CURRENCY" || code === "INVALID_PRODUCT_PRICE" ? 409 : 400 });
+    return NextResponse.json({ error: messages[code] || "Unable to create the order." }, { status: code === "INSUFFICIENT_STOCK" || code === "MIXED_CURRENCIES" || code === "UNSUPPORTED_CURRENCY" || code === "INVALID_PRODUCT_PRICE" || code === "INVALID_ORDER_TOTAL" ? 409 : 400 });
   } finally {
     await session.endSession();
   }
