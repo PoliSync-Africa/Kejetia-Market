@@ -19,7 +19,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     const matches = candidates.filter(candidate => {
       const name = [candidate.firstName || candidate.legalFirstName, candidate.surname || candidate.legalSurname || candidate.lastName].filter(Boolean).join(" ");
       const username = typeof candidate.username === "string" ? candidate.username.replace(/^@/, "") : "";
-      return slugify(username || name) === slugify(decodeURIComponent(id));
+      return slugify(username || name) === slugify(id);
     });
     if (matches.length === 1) user = matches[0];
     else if (matches.length > 1) return NextResponse.json({ error: "This profile link is ambiguous. Ask the member to share their unique username link." }, { status: 409, headers: { "Cache-Control": "no-store" } });
