@@ -131,7 +131,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const selectedSet = new Set(requestedItemIds);
   const allEligibleAfterConfirmation = allocations.every((allocation) =>
     ["eligible_pending_settlement", "released", "transferred"].includes(String(allocation.payoutStatus || "")) ||
-    (selectedSet.has(String(allocation.itemId).toLowerCase()) && !["cancelled"].includes(String(allocation.payoutStatus || "")))
+    (selectedSet.has(normalizedItemId(allocation.itemId)) && !["cancelled"].includes(String(allocation.payoutStatus || "")))
   );
   const aggregatePayoutStatus = allEligibleAfterConfirmation
     ? "eligible_pending_settlement"
