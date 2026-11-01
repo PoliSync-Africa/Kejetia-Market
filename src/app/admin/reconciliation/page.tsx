@@ -65,7 +65,7 @@ export default function ReconciliationReviewPage() {
   useEffect(() => { void loadRequests(); }, [loadRequests]);
 
   async function recordDecision(item: ReviewRequest, decision: Decision) {
-    const key = item.requestId;
+    const key = `${item.orderId}:${item.requestId}`;
     const reason = (decisionReasons[key] || "").trim();
     if (reason.length < 10 || reason.length > 1000) {
       setDecisionMessage((current) => ({ ...current, [key]: "Enter a reason of 10–1000 characters before recording a decision." }));
@@ -128,9 +128,9 @@ export default function ReconciliationReviewPage() {
             <div className="advertise-status-list">
               {requests.map((request) => {
                 const canDecide = ["pending_manual_review", "under_review"].includes(request.status);
-                const key = request.requestId;
+                const key = `${request.orderId}:${request.requestId}`;
                 return (
-                  <article className="advertise-review-item" key={request.requestId || request.orderId + request.itemId}>
+                  <article className="advertise-review-item" key={`${request.orderId}:${request.requestId || request.itemId}`}>
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div className="page-title" style={{ marginBottom: 8 }}>
                         <div>
