@@ -25,6 +25,20 @@ export async function POST(request: Request) {
   const recoveryAgeMs = 10 * 60 * 1000;
 
   if (existingReference) {
+    // Reuse the original Paystack checkout session when the buyer returns.
+    // Never initialize a second transaction merely because the page was closed.
+    const savedAuthorizationUrl = order.payment?.authorizationUrl;
+    if (order.payment?.provider === "paystack" &&
+        typeof savedAuthorizationUrl === "string" &&
+        /^https:\/\/checkout\.paystack\.com\//i.test(savedAuthorizationUrl)) {
+      return NextResponse.json({
+        provider: "paystack",
+        reference: existingReference,
+        authorizationUrl: savedAuthorizationUrl,
+        resumed: true
+      });
+    }
+
     const startedAtMs = initializationStartedAt
       ? new Date(initializationStartedAt).getTime()
       : Number.NaN;
@@ -184,6 +198,30 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Paystack checkout could not be confirmed. The payment reference has been preserved to prevent duplicate charges; refresh the order before retrying." },
       { status: 502 }
+    );
+  }
+
+  const savedSession = await db.collection("orders").updateOne(
+    {
+      _id: order._id,
+      buyerId: user._id,
+      status: "pending_payment",
+      "payment.status": { $ne: "paid" },
+      "payment.provider": "paystack",
+      "payment.reference": reference
+    },
+    {
+      $set: {
+        "payment.authorizationUrl": payload.data.authorization_url,
+        updatedAt: new Date()
+      }
+    }
+  );
+
+  if (savedSession.modifiedCount !== 1) {
+    return NextResponse.json(
+      { error: "Paystack created a checkout session, but the order state changed before it could be saved. Please contact support before attempting another payment." },
+      { status: 409 }
     );
   }
 
