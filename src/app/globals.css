@@ -3366,3 +3366,21 @@ a.text-link,a.section-link,.link-accent{color:#f07816!important}
 .product-badge,.discount-badge,.promotion-badge,.promo-badge,.sale-label,
 [class*="discount"],[class*="promotion"],[class*="promo"]{color:#c62828!important}
 .product-badge,.discount-badge,.promotion-badge,.promo-badge,.sale-label{background:#ffebee!important}
+
+
+/* Compact marketplace search controls: preserve more room for typing. */
+.search-bar{gap:6px;padding-right:5px}
+.search-bar .search-tool-button{flex:0 0 28px;width:28px;height:30px;border-radius:7px}
+.search-bar .search-tool-button svg{width:15px;height:15px}
+.search-bar .search-ask-button{flex:0 0 30px;width:30px;min-width:30px;height:30px;padding:0}
+.search-bar .search-ask-button .search-ask-label{display:none}
+.search-bar>button.search-submit-icon[type=submit]{flex:0 0 34px;width:34px;min-width:34px;height:34px;align-self:center;display:grid;place-items:center;padding:0;border:0;border-radius:9px;background:var(--market-orange);color:#fff;cursor:pointer;transition:background .18s,transform .18s}
+.search-bar>button.search-submit-icon[type=submit]:hover{background:#d96008;transform:translateY(-1px)}
+.search-bar>button.search-submit-icon[type=submit]:focus-visible{outline:2px solid var(--market-orange);outline-offset:2px}
+@media(max-width:760px){
+  .search-bar{gap:4px;padding-left:8px;padding-right:4px}
+  .search-bar .search-tool-button{flex-basis:26px;width:26px;height:28px}
+  .search-bar .search-tool-button svg{width:14px;height:14px}
+  .search-bar .search-ask-button{flex-basis:27px;width:27px;min-width:27px;height:28px}
+  .search-bar>button.search-submit-icon[type=submit]{flex-basis:31px;width:31px;min-width:31px;height:31px}
+}
