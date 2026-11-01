@@ -23,10 +23,19 @@ export function calculatePlatformFee(subtotal: number, feeBps = DEFAULT_PLATFORM
 
 type CommissionItem = { unitPrice: number; quantity: number; platformFeeBps?: number };
 export function calculateOrderPlatformFee(items: CommissionItem[]) {
-  return Math.round(items.reduce((sum, item) => sum + calculatePlatformFee(
-    Math.max(0, Number(item.unitPrice) || 0) * Math.max(0, Number(item.quantity) || 0),
-    DEFAULT_PLATFORM_FEE_BPS
-  ), 0) * 100) / 100;
+  // Each order line snapshots its commission rate at order creation. Always use
+  // that saved rate during verification and settlement so changing the global
+  // default cannot invalidate a payment for an existing order.
+  return Math.round(items.reduce((sum, item) => {
+    const savedRate = Number(item.platformFeeBps);
+    const feeBps = Number.isSafeInteger(savedRate) && savedRate >= 0 && savedRate <= 10000
+      ? savedRate
+      : DEFAULT_PLATFORM_FEE_BPS;
+    return sum + calculatePlatformFee(
+      Math.max(0, Number(item.unitPrice) || 0) * Math.max(0, Number(item.quantity) || 0),
+      feeBps
+    );
+  }, 0) * 100) / 100;
 }
 
 export function calculateOrderPayableTotal(order: {
@@ -91,7 +100,12 @@ export async function markOrderPaid(
   const subtotal = Math.round(Number(order.subtotal) * 100) / 100;
   const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
   const platformFee = calculateOrderPlatformFee(orderItems);
-  const platformFeeBps = DEFAULT_PLATFORM_FEE_BPS;
+  // Keep the order-level snapshot in the ledger too. Do not replace it with
+  // today's global default when a pending order is paid later.
+  const savedOrderFeeBps = Number(order.platformFeeBps);
+  const platformFeeBps = Number.isSafeInteger(savedOrderFeeBps) && savedOrderFeeBps >= 0 && savedOrderFeeBps <= 10000
+    ? savedOrderFeeBps
+    : DEFAULT_PLATFORM_FEE_BPS;
   const shippingFee = Math.round(Number(order.shippingFee || 0) * 100) / 100;
   const deliveryFee = Math.round(Number(order.deliveryFee || 0) * 100) / 100;
   const tax = Math.round(Number(order.tax || 0) * 100) / 100;
