@@ -3280,3 +3280,71 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):focus,select:focus
  .header-main{border-bottom:1px solid var(--premium-orange-line)!important}
  .search-bar{border-width:1px!important}
 }
+
+
+/* Search input breathing room: prevent icons and controls from covering typed text */
+.header-main>.search-bar{
+ display:flex!important;
+ align-items:center!important;
+ gap:10px!important;
+ min-width:0!important;
+ padding:0 12px!important;
+ box-sizing:border-box!important;
+}
+.header-main>.search-bar input,
+.header-main .search-bar input[type="search"],
+.header-main .search-bar input[type="text"]{
+ flex:1 1 auto!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ padding:12px 8px!important;
+ margin:0!important;
+ box-sizing:border-box!important;
+ text-indent:0!important;
+}
+.header-main>.search-bar>button[type="submit"]{
+ position:static!important;
+ flex:0 0 42px!important;
+ width:42px!important;
+ min-width:42px!important;
+ height:42px!important;
+ margin:0!important;
+ padding:0!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+}
+.header-main>.search-bar>svg,
+.header-main>.search-bar>.search-icon,
+.header-main>.search-bar>label{
+ position:static!important;
+ flex:0 0 auto!important;
+ margin:0!important;
+}
+.header-main>.search-bar input::placeholder{opacity:1!important}
+@media(min-width:761px){
+ .header-main>.search-bar{min-width:220px!important;max-width:560px!important}
+}
+@media(max-width:760px){
+ .header-main>.search-bar{
+  flex:0 0 100%!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  gap:8px!important;
+  padding:0 10px!important;
+ }
+ .header-main>.search-bar input,
+ .header-main .search-bar input[type="search"],
+ .header-main .search-bar input[type="text"]{
+  padding:13px 7px!important;
+  font-size:16px!important;
+ }
+ .header-main>.search-bar>button[type="submit"]{
+  flex-basis:40px!important;
+  width:40px!important;
+  min-width:40px!important;
+  height:40px!important;
+ }
+}
