@@ -114,6 +114,15 @@ Only place placeholder values in local configuration. Never commit secrets, prov
 - Maintain audit logs without recording passwords, access tokens or payment credentials.
 - Implement privacy/deletion retention policies appropriate to applicable jurisdictions.
 
+## Payment allocation and controlled settlement
+
+- Buyer checkout excludes the platform commission. The buyer pays the order merchandise amount after discounts, shipping, delivery and applicable taxes.
+- The 3.7% commission is deducted from each seller's merchandise proceeds. Seller net proceeds are recorded separately and remain held until buyer delivery confirmation, the configured timeout fallback, and dispute checks permit release.
+- Shipping fees, delivery fees and seller commission are allocated to Kejetia Market Online Shopping Mall's platform share.
+- Applicable tax amounts are tracked as a separate tax allocation and must be remitted to the configured dedicated tax destination. Set `TAX_ACCOUNT_REFERENCE` in the server environment to identify that destination; do not put bank credentials or payment secrets in source control.
+- The payment ledger records allocations and settlement status. These records alone do not execute external transfers. Before production settlement, configure and verify the appropriate Paystack transfer recipients/subaccounts and reconciliation workflow for the platform, each seller, and the tax destination. Until then, amounts must be treated as allocated/pending settlement, not as transferred.
+- Do not release seller funds before the controlled payout policy is satisfied, and never add commission to the buyer's payable total.
+
 ## Legal and launch note
 
 This codebase is not a declaration of legal compliance or production readiness. Before launch, review applicable Ghanaian and target-market laws, consumer protection, privacy/data protection, tax, marketplace seller obligations, payment-provider rules and dispute/returns processes with qualified professionals.
