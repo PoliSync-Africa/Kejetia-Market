@@ -7,7 +7,7 @@ import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2,
   Clock3, CreditCard, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, LoaderCircle, Volume2, Send, MessageCircle,
   PackageCheck, Search, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
-  Smartphone, Sparkles, Star, Store, Truck, UserRound, X, ShoppingCart, Settings, CircleHelp, Flag, Accessibility, LogOut, SlidersHorizontal
+  Smartphone, Sparkles, Star, Store, Truck, UserRound, X, ShoppingCart, Settings, CircleHelp, Flag, Accessibility, LogOut
 } from "lucide-react";
 import { categories, products as previewProducts } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
@@ -140,7 +140,6 @@ export default function HomePage() {
   const [activeBrand, setActiveBrand] = useState("");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [sort, setSort] = useState("featured");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [cartReady, setCartReady] = useState(false);
