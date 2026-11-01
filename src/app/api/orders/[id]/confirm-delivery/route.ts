@@ -152,12 +152,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     {
       $set: {
         ...confirmationFields,
-        "financial.itemAllocations.$[allocation].deliveryStatus": "buyer_confirmed",
-        "financial.itemAllocations.$[allocation].payoutStatus": "eligible_pending_settlement",
-        "financial.itemAllocations.$[allocation].payoutEligibleAt": now,
-        "financial.allocations.items.$[allocation].deliveryStatus": "buyer_confirmed",
-        "financial.allocations.items.$[allocation].payoutStatus": "eligible_pending_settlement",
-        "financial.allocations.items.$[allocation].payoutEligibleAt": now
+        [`${allocationPath}.$[allocation].deliveryStatus`]: "buyer_confirmed",
+        [`${allocationPath}.$[allocation].payoutStatus`]: "eligible_pending_settlement",
+        [`${allocationPath}.$[allocation].payoutEligibleAt`]: now
       }
     },
     {
@@ -170,9 +167,12 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   if (updateResult.matchedCount !== 1) {
     const latest = await orders.findOne({ _id: orderId, buyerId: user._id });
+    const latestAllocations = latest?.financial?.itemAllocations?.length
+      ? latest.financial.itemAllocations
+      : latest?.financial?.allocations?.items || [];
     if (latest && requestedItemIds.every((itemId) =>
-      latest.financial?.itemAllocations?.some((allocation) =>
-        String(allocation.itemId).toLowerCase() === itemId &&
+      latestAllocations.some((allocation) =>
+        String(allocation.itemId).trim().toLowerCase() === itemId &&
         ["eligible_pending_settlement", ...TERMINAL_PAYOUT_STATES].includes(String(allocation.payoutStatus || ""))
       )
     )) {
