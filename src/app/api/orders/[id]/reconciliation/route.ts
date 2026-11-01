@@ -74,6 +74,11 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (selected.length !== itemIds.length) return NextResponse.json({ error: "A selected item does not belong to this order." }, { status: 400 });
   const sellerId = user._id.toString();
   if (selected.some((a) => String(a.sellerId).trim().toLowerCase() !== sellerId.toLowerCase())) return NextResponse.json({ error: "You may request reconciliation only for your own seller allocations." }, { status: 403 });
+  // Keep the persisted allocation ID for exact MongoDB matching; normalize only
+  // for API comparisons and the request record exposed to clients.
+  const storedItemIdByNormalizedId = new Map(
+    selected.map((allocation) => [normalizedItemId(allocation.itemId), String(allocation.itemId)])
+  );
 
   const now = new Date();
   const created: RequestRecord[] = [];
@@ -114,6 +119,11 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const accepted: RequestRecord[] = [];
   for (const candidate of created) {
+    const storedItemId = storedItemIdByNormalizedId.get(normalizedItemId(candidate.itemId));
+    if (!storedItemId) {
+      notEligible.push({ itemId: candidate.itemId, reason: "The stored allocation ID could not be resolved safely; contact support for manual review." });
+      continue;
+    }
     const result = await orders.updateOne({
       _id: orderId,
       "payment.status": "paid",
@@ -127,7 +137,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         {
           [allocationPath]: {
             $elemMatch: {
-              itemId: { $in: [candidate.itemId, candidate.itemId.toUpperCase()] },
+              itemId: storedItemId,
               sellerId: { $in: ObjectId.isValid(sellerId) ? [sellerId, new ObjectId(sellerId)] : [sellerId] },
               payoutStatus: { $nin: ["cancelled", "released", "transferred", "eligible_pending_settlement"] },
               deliveryStatus: { $ne: "buyer_confirmed" }
