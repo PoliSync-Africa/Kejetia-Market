@@ -7,6 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const ACCEPTED_IMAGE_FORMATS = "JPEG/JPG (.jpg, .jpeg), PNG (.png), WebP (.webp), AVIF (.avif), and GIF (.gif)";
 const ALLOWED_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -73,12 +74,12 @@ export async function POST(request: Request) {
   const file = form.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "Image file is required." }, { status: 400 });
   const extension = ALLOWED_TYPES[file.type];
-  if (!extension) return NextResponse.json({ error: "Use a JPEG, PNG, WebP, AVIF or GIF image." }, { status: 415 });
+  if (!extension) return NextResponse.json({ error: `Unsupported image format. Accepted formats: ${ACCEPTED_IMAGE_FORMATS}. Maximum file size: 10 MB.` }, { status: 415 });
   if (file.size <= 0 || file.size > MAX_IMAGE_BYTES) {
     return NextResponse.json({ error: "Each image must be smaller than 10 MB." }, { status: 413 });
   }
   if (!(await hasValidImageSignature(file, extension))) {
-    return NextResponse.json({ error: "The file content does not match the selected image type. Upload a valid JPEG, PNG, WebP, AVIF or GIF image." }, { status: 415 });
+    return NextResponse.json({ error: `The file contents do not match its declared image type. Please upload a valid image in one of these formats: ${ACCEPTED_IMAGE_FORMATS}. Maximum file size: 10 MB.` }, { status: 415 });
   }
 
   const key = `products/${user._id.toString()}/${new Date().toISOString().slice(0, 10)}/${randomUUID()}.${extension}`;
