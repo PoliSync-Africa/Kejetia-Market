@@ -19,6 +19,12 @@ export async function GET() {
   }
   // Avoid showing or charging legacy duplicate lines while the cart is read.
   const rawItems = [...uniqueItems.values()];
+  if (rawItems.some((item: { quantity?: unknown }) => !Number.isSafeInteger(item.quantity) || Number(item.quantity) < 1)) {
+    return NextResponse.json(
+      { error: "Your cart contains an invalid quantity. Remove the affected item and add it again." },
+      { status: 409, headers: { "Cache-Control": "no-store" } }
+    );
+  }
   const ids = rawItems.map((item: { productId?: ObjectId }) => item.productId).filter((id): id is ObjectId => id instanceof ObjectId);
   const products = await db.collection("products").find({ _id: { $in: ids }, status: "active" }).toArray();
   const byId = new Map(products.map((product) => [product._id.toString(), product]));
