@@ -62,7 +62,6 @@ export async function POST(request: Request) {
       }
 
       const verifiedSession = sessionVerifyPayload?.data;
-      const sessionItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
       let sessionExpectedTotal: number;
       try {
         sessionExpectedTotal = calculateOrderPayableTotal({
