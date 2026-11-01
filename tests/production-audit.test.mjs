@@ -19,8 +19,10 @@ const marketplace = read("../src/lib/marketplace.ts");
 test("Paystack verification and webhook require the exact provider reference", () => {
   assert.match(paystackVerify, /String\(data\.reference\)\s*!==\s*reference/);
   assert.match(paystackWebhook, /String\(data\.reference\)\s*!==\s*reference/);
-  assert.match(paystackVerify, /Number\(data\.amount\)\s*!==\s*amountToSubunit\(expectedTotal\)/);
-  assert.match(paystackWebhook, /Number\(data\.amount\)\s*!==\s*amountToSubunit\(expectedTotal\)/);
+  assert.match(paystackVerify, /verifiedAmount\s*!==\s*expectedAmount/);
+  assert.match(paystackWebhook, /verifiedAmount\s*!==\s*expectedAmount/);
+  assert.match(paystackVerify, /Number\.isSafeInteger\(expectedAmount\)/);
+  assert.match(paystackWebhook, /Number\.isSafeInteger\(expectedAmount\)/);
   assert.match(paystackVerify, /String\(data\.currency\)\.toUpperCase\(\)/);
   assert.match(paystackWebhook, /String\(data\.currency\)\.toUpperCase\(\)/);
 });
@@ -51,7 +53,7 @@ test("checkout uses a database transaction and conditional stock decrement", () 
 test("delivery tracking is seller-scoped and requires verified payment", () => {
   assert.match(tracking, /user\.role !== "seller"/);
   assert.match(tracking, /order\.items \|\| \[\]\)\.some\(\(item\) => item\.sellerId === sellerId\)/);
-  assert.match(tracking, /order\.payment\?\.status !== "paid"/);
+  assert.match(tracking, /paymentStatus !== "paid" && !legacyPaidOrder/);
   assert.match(tracking, /DELIVERY_STATE_REGRESSION/);
 });
 
