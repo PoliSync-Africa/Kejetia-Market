@@ -110,6 +110,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     }, { status: 409 });
   }
   const pendingItemIds = pendingSelected.map((allocation) => normalizedItemId(allocation.itemId));
+  // Keep the exact persisted IDs for MongoDB filters so legacy casing/whitespace
+  // variants are matched as stored, while API comparisons remain normalized.
+  const pendingStoredItemIds = pendingSelected.map((allocation) => String(allocation.itemId));
   if (!pendingItemIds.length) {
     return NextResponse.json({ error: "No selected item allocations are awaiting receipt confirmation." }, { status: 409 });
   }
@@ -165,7 +168,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
           { disputeStatus: { $exists: false } },
           { disputeStatus: { $nin: ["open", "pending", "under_review", "escalated"] } }
         ] },
-        ...pendingItemIds.map((itemId) => ({ [allocationPath]: { $elemMatch: { itemId: { $in: [itemId, itemId.toUpperCase()] }, payoutStatus: "held_pending_delivery_confirmation", deliveryStatus: { $ne: "buyer_confirmed" } } } }))
+        ...pendingStoredItemIds.map((itemId) => ({ [allocationPath]: { $elemMatch: { itemId, payoutStatus: "held_pending_delivery_confirmation", deliveryStatus: { $ne: "buyer_confirmed" } } } }))
       ]
     },
     {
@@ -178,7 +181,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     },
     {
       arrayFilters: [{
-        "allocation.itemId": { $in: pendingItemIds.flatMap((itemId) => [itemId, itemId.toUpperCase()]) },
+        "allocation.itemId": { $in: pendingStoredItemIds },
         "allocation.payoutStatus": "held_pending_delivery_confirmation"
       }]
     }
