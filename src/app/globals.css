@@ -3032,3 +3032,43 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
 .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 @keyframes search-spin{to{transform:rotate(360deg)}}
 @media(max-width:760px){.search-bar{gap:5px;padding-left:10px}.search-bar>button[type=submit]{padding-inline:10px}.search-tool-button{flex-basis:30px;width:30px;height:34px}.search-bar>svg{flex-shrink:0;width:17px}.search-status{top:118px}}
+
+/* Contextual shopping assistant and spoken AI replies */
+.search-ask-button{flex:0 0 auto;width:auto;min-width:36px;padding:0 9px;display:flex;align-items:center;justify-content:center;gap:5px;background:#edf3e8;color:var(--green)}
+.search-ask-button:hover{background:#e0ebd8}
+.search-ask-label{font-size:11px;font-weight:700;white-space:nowrap}
+.shopping-assistant{margin-block:12px 18px;padding:18px 20px;border:1px solid #dce6d6;border-radius:16px;background:#fff;box-shadow:0 12px 30px rgba(35,43,34,.07);scroll-margin-top:160px}
+.shopping-assistant-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+.shopping-assistant-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.shopping-assistant-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;background:#edf3e8;color:var(--green)}
+.shopping-assistant-brand strong,.shopping-assistant-brand small{display:block}
+.shopping-assistant-brand strong{font:800 15px/1.3 Manrope,sans-serif;color:var(--ink)}
+.shopping-assistant-brand small{margin-top:4px;color:var(--muted);font-size:11px}
+.shopping-assistant-close{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:9px;background:#f5f5f0;color:#555d53;cursor:pointer}
+.shopping-assistant-form{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.shopping-assistant-form input{flex:1;min-width:0;height:44px;padding:0 13px;border:1px solid #e3dfd5;border-radius:10px;outline:0;color:var(--ink);background:#fff}
+.shopping-assistant-form input:focus{border-color:#78937a;box-shadow:0 0 0 3px rgba(40,89,68,.08)}
+.shopping-assistant-form button,.shopping-assistant-speak{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;border:0;border-radius:9px;background:var(--green);color:#fff;font-weight:700;font-size:12px;cursor:pointer}
+.shopping-assistant-form button:disabled,.shopping-assistant-speak:disabled{opacity:.55;cursor:wait}
+.shopping-assistant-loading{display:flex;align-items:center;gap:9px;padding:12px 0;color:var(--green);font-size:12px}
+.shopping-assistant-response{padding:14px 15px;border-radius:12px;background:#f8faf6;border:1px solid #e6ede1}
+.shopping-assistant-response-copy{display:flex;align-items:flex-start;gap:10px;color:var(--green)}
+.shopping-assistant-response-copy>svg{flex:0 0 18px;margin-top:3px}
+.shopping-assistant-response-copy p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:var(--ink);font-size:13px;line-height:1.75}
+.shopping-assistant-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:14px}
+.shopping-assistant-auto-speak{display:inline-flex;align-items:center;gap:8px;color:#5d675d;font-size:11px;cursor:pointer}
+.shopping-assistant-auto-speak input{accent-color:var(--green);width:15px;height:15px}
+.shopping-assistant-audio{display:block;width:100%;height:40px;margin-top:12px}
+.shopping-assistant-disclaimer{margin:12px 0 0;color:#7b8178;font-size:10px;line-height:1.5}
+@media(max-width:760px){
+  .search-ask-button{width:32px;min-width:32px;padding:0}
+  .search-ask-label{display:none}
+  .shopping-assistant{width:calc(100% - 24px);padding:14px;margin-block:10px 14px;border-radius:13px;scroll-margin-top:135px}
+  .shopping-assistant-heading{margin-bottom:11px}
+  .shopping-assistant-brand strong{font-size:14px}
+  .shopping-assistant-brand small{font-size:10px}
+  .shopping-assistant-form{gap:6px}
+  .shopping-assistant-form button{padding-inline:10px}
+  .shopping-assistant-response{padding:12px}
+  .shopping-assistant-actions{align-items:flex-start;gap:12px;flex-direction:column}
+}
