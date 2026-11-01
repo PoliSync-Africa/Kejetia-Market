@@ -3348,3 +3348,21 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):focus,select:focus
   height:40px!important;
  }
 }
+
+
+/* Brand color governance: orange for green accent text; preserve Explore and pricing */
+:root{--premium-orange:#f07816}
+.section-kicker,.eyebrow,.hero h1 em,.deal-inner h2 em,
+.benefit-row b,.trust-inner b,.seller-copy h2,.workspace-eyebrow,
+.workspace-tools-heading,.workspace-group-title,.workspace-tool h3,
+.account-intro h1,.page-title,.card-heading,.category-tile h3,
+.product-info .product-category,.footer-column>b,
+.workspace-tool-arrow,.workspace-tool-icon,
+a.text-link,a.section-link,.link-accent{color:#f07816!important}
+.product-price,.product-price b,.product-price strong,.detail-price,
+.finance-total,.price,.price-value,.current-price,.sale-price,.cart-price,
+.checkout-price,.order-total,.subtotal-value,.total-amount,
+.explore-link,.explore-button,.nav-explore,.explore-more{color:#176b43!important}
+.product-badge,.discount-badge,.promotion-badge,.promo-badge,.sale-label,
+[class*="discount"],[class*="promotion"],[class*="promo"]{color:#c62828!important}
+.product-badge,.discount-badge,.promotion-badge,.promo-badge,.sale-label{background:#ffebee!important}
