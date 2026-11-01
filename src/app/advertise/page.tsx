@@ -3,6 +3,7 @@
 import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { prepareImageFileForUpload } from "@/lib/image-client";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, BarChart3, Building2, CalendarDays, CheckCircle2, Megaphone, ShieldCheck, Sparkles, Search, Eye, WalletCards, Target, Clock3 } from "lucide-react";
 
@@ -93,10 +94,19 @@ export default function AdvertisePage() {
       return;
     }
     if (file.type === "image/svg+xml") {
-      setError("SVG/vector files are not accepted for campaign photos. Choose a raster photo; other readable photo formats are converted automatically.");
+      setError("SVG/vector files are not accepted for campaign photos. Choose a raster photo instead.");
       e.target.value = "";
       return;
     }
+
+    let sourceFile = file;
+    try {
+      sourceFile = await prepareImageFileForUpload(file, "campaign");
+    } catch {
+      // If browser decoding cannot help, submit the original data for server-side decoding.
+      // The API validates and converts actual bytes before saving the campaign.
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
@@ -105,7 +115,7 @@ export default function AdvertisePage() {
       }
     };
     reader.onerror = () => setError("Unable to read this image file. Please choose another photo.");
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(sourceFile);
   }
 
   async function submitApplicationAndCampaign(e:FormEvent) {
