@@ -110,10 +110,14 @@ export async function POST(request: Request) {
   const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
   const platformFee = calculateOrderPlatformFee(orderItems);
   const expectedTotal = Math.round((subtotal + Number(order.shippingFee || 0) + Number(order.deliveryFee || 0) + Number(order.tax || 0) - Number(order.discount || 0)) * 100) / 100;
-  if (!Number.isFinite(subtotal) || subtotal < 0 ||
+  const amountInSubunit = amountToSubunit(expectedTotal);
+  if (!Number.isFinite(subtotal) || subtotal <= 0 ||
+      !Number.isFinite(platformFee) || platformFee < 0 ||
+      !Number.isFinite(expectedTotal) || expectedTotal <= 0 ||
+      !Number.isSafeInteger(amountInSubunit) || amountInSubunit <= 0 ||
       Math.round(Number(order.platformFee) * 100) / 100 !== platformFee ||
       Math.round(Number(order.total) * 100) / 100 !== expectedTotal) {
-    return NextResponse.json({ error: "Order totals are inconsistent. Please recreate your order." }, { status: 409 });
+    return NextResponse.json({ error: "Order totals are inconsistent or outside the supported payment range. Please recreate your order." }, { status: 409 });
   }
 
   const email = user.email || (typeof body?.email === "string" ? body.email.trim().toLowerCase() : "");
@@ -139,7 +143,7 @@ export async function POST(request: Request) {
       headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         email,
-        amount: String(amountToSubunit(Number(order.total))),
+        amount: String(amountInSubunit),
         currency: "GHS",
         reference,
         callback_url: callbackUrl,
