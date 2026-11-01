@@ -243,9 +243,20 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return NextResponse.json({ error: "The order changed or the selected allocations are not eligible for confirmation. Refresh and try again." }, { status: 409 });
   }
 
+  type DeliveryConfirmationEntry = {
+    itemIds: string[];
+    confirmedAt: Date;
+    confirmedBy: ObjectId;
+    payoutStatus: string;
+  };
   type DeliveryConfirmationLedger = {
-    [key: string]: unknown;
-    deliveryConfirmations?: Array<{ itemIds: string[]; confirmedAt: Date; confirmedBy: ObjectId; payoutStatus: string }>;
+    orderId: ObjectId;
+    type: string;
+    sellerPayoutStatus?: string;
+    sellerPayoutEligibleAt?: Date;
+    updatedAt?: Date;
+    createdAt?: Date;
+    deliveryConfirmations?: DeliveryConfirmationEntry[];
   };
   await db.collection<DeliveryConfirmationLedger>("financial_ledger").updateOne(
     { orderId, type: "sale" },
