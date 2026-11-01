@@ -59,8 +59,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return NextResponse.json({ error: "Delivery can only be confirmed for a verified paid order." }, { status: 409 });
   }
 
-  const allocations = order.financial?.itemAllocations?.length
-    ? order.financial.itemAllocations
+  const useCurrentAllocations = Boolean(order.financial?.itemAllocations?.length);
+  const allocationPath = useCurrentAllocations ? "financial.itemAllocations" : "financial.allocations.items";
+  const allocations = useCurrentAllocations
+    ? order.financial!.itemAllocations!
     : order.financial?.allocations?.items || [];
   if (!allocations.length) {
     return NextResponse.json({ error: "This order has no item-level payout records. Contact support for a safe reconciliation." }, { status: 409 });
@@ -143,7 +145,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         { $or: [
           { disputeStatus: { $exists: false } },
           { disputeStatus: { $nin: ["open", "pending", "under_review", "escalated"] } }
-        ] }
+        ] },
+        ...requestedItemIds.map((itemId) => ({ [allocationPath]: { $elemMatch: { itemId: { $in: [itemId, itemId.toUpperCase()] }, payoutStatus: "held_pending_delivery_confirmation", deliveryStatus: { $ne: "buyer_confirmed" } } } }))
       ]
     },
     {
