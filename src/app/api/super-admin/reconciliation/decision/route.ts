@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getMongoClient } from "@/lib/mongodb";
+import { createOrderNotification } from "@/lib/order-notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -48,10 +49,12 @@ export async function POST(request: Request) {
   const nextStatus = decision === "approve_manual_review" ? "approved_pending_action" : "rejected";
   const actorId = user._id.toString();
 
-  // Use a transaction so the order decision and audit record either both commit or neither does.
   const session = client.startSession();
   try {
     let outcome: "saved" | "not_found" | "conflict" = "conflict";
+    let sellerIdToNotify: string | null = null;
+    let itemIdToNotify: string | null = null;
+
     await session.withTransaction(async () => {
       const order = await orders.findOne(
         { _id: orderObjectId },
@@ -127,6 +130,9 @@ export async function POST(request: Request) {
         createdAt: reviewedAt,
         financialTransferInitiated: false
       }, { session });
+
+      sellerIdToNotify = typeof target.sellerId === "string" ? target.sellerId : null;
+      itemIdToNotify = typeof target.itemId === "string" ? target.itemId : null;
       outcome = "saved";
     });
 
@@ -137,6 +143,25 @@ export async function POST(request: Request) {
       return NextResponse.json({
         error: "This request cannot be decided. It may already have a decision, the order may be ineligible, or an active dispute may exist."
       }, { status: 409 });
+    }
+
+    if (sellerIdToNotify && ObjectId.isValid(sellerIdToNotify)) {
+      await createOrderNotification(db, {
+        recipientId: new ObjectId(sellerIdToNotify),
+        orderId: orderObjectId.toString(),
+        event: "reconciliation_decision_" + requestId + "_" + nextStatus,
+        title: decision === "approve_manual_review" ? "Reconciliation decision recorded" : "Reconciliation request rejected",
+        message: decision === "approve_manual_review"
+          ? "A Super Admin approved your reconciliation request for manual review. Funds remain held; no payout transfer was initiated."
+          : "A Super Admin rejected your reconciliation request. Funds remain held pending any separately authorized resolution; no payout transfer was initiated.",
+        metadata: {
+          requestId,
+          itemId: itemIdToNotify,
+          decision,
+          status: nextStatus,
+          payoutStatus: "held"
+        }
+      });
     }
 
     return NextResponse.json({
