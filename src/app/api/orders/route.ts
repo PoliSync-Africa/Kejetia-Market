@@ -46,17 +46,19 @@ export async function POST(request: Request) {
     let createdOrder: Record<string, unknown> | null = null;
     await session.withTransaction(async () => {
       const cart = await db.collection("carts").findOne({ userId: user._id }, { session });
-      const storedCartItems = Array.isArray(cart?.items) ? cart.items : [];
+      type StoredCartItem = { productId: ObjectId | string; quantity?: unknown; [key: string]: unknown };
+      const storedCartItems: StoredCartItem[] = Array.isArray(cart?.items) ? cart.items as StoredCartItem[] : [];
       if (!storedCartItems.length) throw new Error("CART_EMPTY");
-      if (storedCartItems.some((item: { productId?: unknown } | null) => !item || !ObjectId.isValid(item.productId))) {
+      if (storedCartItems.some((item) => !(typeof item.productId === "string" || item.productId instanceof ObjectId) || !ObjectId.isValid(String(item.productId)))) {
         throw new Error("INVALID_CART");
       }
 
       // Normalize legacy string IDs before product lookup. Older or malformed
       // cart records must not crash checkout when productId is missing or invalid.
-      const normalizedCartItems = storedCartItems.map((item: { productId: ObjectId | string; quantity: number }) => ({
+      const normalizedCartItems: Array<StoredCartItem & { productId: ObjectId; quantity: number }> = storedCartItems.map((item) => ({
         ...item,
-        productId: item.productId instanceof ObjectId ? item.productId : new ObjectId(String(item.productId))
+        productId: item.productId instanceof ObjectId ? item.productId : new ObjectId(String(item.productId)),
+        quantity: Number(item.quantity)
       }));
 
       // Older cart data may contain duplicate product lines. Cart updates set
@@ -78,11 +80,11 @@ export async function POST(request: Request) {
         );
       }
 
-      const productIds = cartItems.map((item: { productId: ObjectId }) => item.productId);
+      const productIds = cartItems.map((item) => item.productId);
       const products = await db.collection("products").find({ _id: { $in: productIds }, status: "active" }, { session }).toArray();
       const byId = new Map(products.map((product) => [product._id.toString(), product]));
 
-      const items = cartItems.map((cartItem: { productId: ObjectId; quantity: number }) => {
+      const items = cartItems.map((cartItem) => {
         const product = byId.get(cartItem.productId.toString());
         if (!product) throw new Error("PRODUCT_UNAVAILABLE");
         if (typeof product.currency === "string" && product.currency.trim().toUpperCase() !== "GHS") throw new Error("UNSUPPORTED_CURRENCY");
