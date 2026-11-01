@@ -69,8 +69,12 @@ export async function POST(request: Request) {
   if (!response.ok || !payload?.status || data?.status !== "success") {
     return NextResponse.json({ paid: false, status: data?.status || "unverified" }, { status: 409 });
   }
+  const expectedAmount = Math.round(Number(campaign.payment.amount) * 100);
+  const verifiedAmount = Number(data.amount);
   if (String(data.reference) !== reference ||
-      Number(data.amount) !== Math.round(Number(campaign.payment.amount) * 100) ||
+      !Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 ||
+      !Number.isSafeInteger(verifiedAmount) || verifiedAmount <= 0 ||
+      verifiedAmount !== expectedAmount ||
       String(data.currency).toUpperCase() !== "GHS") {
     return NextResponse.json({ error: "Payment amount, currency or reference does not match the approved campaign." }, { status: 409 });
   }
