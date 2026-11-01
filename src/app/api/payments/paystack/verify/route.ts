@@ -51,6 +51,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ paid: false, status: data?.status || "unverified" }, { status: 409 });
   }
 
+  // A successful response must include Paystack's transaction ID before the
+  // order is marked paid; do not persist the string "undefined" as an ID.
+  const transactionId = Number(data.id);
+  if (!Number.isSafeInteger(transactionId) || transactionId <= 0) {
+    return NextResponse.json({ error: "Paystack returned an invalid transaction ID. Payment needs verification before the order can be marked paid." }, { status: 409 });
+  }
+
   const expectedFee = calculateOrderPlatformFee(Array.isArray(order.items) ? order.items : []);
   let expectedTotal: number;
   try { expectedTotal = calculateOrderPayableTotal(order as unknown as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); } catch { return NextResponse.json({ error: "Order totals are invalid." }, { status: 409 }); }
@@ -72,6 +79,6 @@ export async function POST(request: Request) {
     );
     return NextResponse.json({ error: "Payment was received after this order was cancelled or expired. It has been flagged for manual reconciliation; do not pay again." }, { status: 409 });
   }
-  await markOrderPaid(db, order._id, "paystack", reference, String(data.id), Number(order.total), String(order.currency));
+  await markOrderPaid(db, order._id, "paystack", reference, String(transactionId), Number(order.total), String(order.currency));
   return NextResponse.json({ paid: true, orderId: order._id.toString(), status: "paid" });
 }
