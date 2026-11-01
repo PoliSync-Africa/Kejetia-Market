@@ -39,8 +39,9 @@ This repository contains the current marketplace application and its deployment 
 - The advertising specification is a product/implementation plan, not a claim that self-service advertising is already live.
 
 ### Platform fee
-- Kejetia Market Online Shopping Mall adds a fixed **3.7% platform fee** based on the merchandise subtotal to each order. The fee is shown separately to buyers at checkout and is included in the amount sent to the payment provider.
-- Fee accounting is recorded after provider-verified successful payment, once per order, with gross amount, platform fee and seller merchandise proceeds separated in the financial ledger.
+- Buyers pay the merchandise subtotal after discounts, shipping fees, delivery fees and applicable taxes, plus a separately displayed **3.7% buyer platform fee** based on merchandise subtotal.
+- Sellers separately pay a **3.7% commission** on their merchandise proceeds; this commission is deducted from seller proceeds and is not charged to the buyer a second time.
+- After provider-verified successful payment, the financial ledger records the buyer-paid platform fee separately from the seller commission, along with the gross payment, shipping/delivery amounts and seller net proceeds.
 
 ### Payments, logistics and trust
 - Payment-provider adapter layer for Paystack/Flutterwave integration
