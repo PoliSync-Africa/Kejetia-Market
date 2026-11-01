@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ObjectId, type Document, type UpdateFilter } from "mongodb";
+import { ObjectId, type Document } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { assertQuantity } from "@/lib/marketplace";
 import { getDatabase } from "@/lib/mongodb";
@@ -81,19 +81,46 @@ export async function POST(request: Request) {
   if (product.stock < quantity) return NextResponse.json({ error: "Not enough stock available." }, { status: 409 });
 
   const carts = db.collection<Document>("carts");
-  await carts.updateOne(
-    { userId: user._id, "items.productId": product._id },
-    { $set: { "items.$.quantity": quantity, updatedAt: new Date() } }
-  );
-  const check = await db.collection("carts").findOne({ userId: user._id, "items.productId": product._id });
-  if (!check) {
-    const pushUpdate = {
-      $setOnInsert: { userId: user._id, createdAt: new Date() },
-      $set: { updatedAt: new Date() },
-      $push: { items: { productId: product._id, quantity } }
-    } as unknown as UpdateFilter<Document>;
-    await carts.updateOne({ userId: user._id }, pushUpdate, { upsert: true });
+  const now = new Date();
+  const cart = await carts.findOne({ userId: user._id }, { projection: { _id: 1 } });
+  const targetId = cart?._id || user._id;
+
+  // Replace the target product entry atomically. Filtering it out before
+  // appending ensures concurrent requests cannot create duplicate lines in
+  // the same cart document, including when older data already has duplicates.
+  const updatePipeline = [
+    {
+      $set: {
+        userId: { $ifNull: ["$userId", { $literal: user._id }] },
+        createdAt: { $ifNull: ["$createdAt", { $literal: now }] },
+        updatedAt: { $literal: now },
+        items: {
+          $concatArrays: [
+            {
+              $filter: {
+                input: { $ifNull: ["$items", []] },
+                as: "item",
+                cond: { $ne: ["$item.productId", { $literal: product._id }] }
+              }
+            },
+            [{ productId: { $literal: product._id }, quantity: { $literal: quantity } }]
+          ]
+        }
+      }
+    }
+  ];
+
+  try {
+    await carts.updateOne({ _id: targetId, userId: user._id }, updatePipeline);
+  } catch (error) {
+    // If two first-time requests race to create the deterministic cart _id,
+    // one insert may hit the _id index. Retry as an update of the winner.
+    const duplicateKey = typeof error === "object" && error !== null && "code" in error &&
+      (error as { code?: unknown }).code === 11000;
+    if (!duplicateKey || cart) throw error;
+    await carts.updateOne({ _id: user._id, userId: user._id }, updatePipeline);
   }
+
   return NextResponse.json({ ok: true });
 }
 
