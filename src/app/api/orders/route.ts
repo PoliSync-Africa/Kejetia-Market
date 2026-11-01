@@ -161,7 +161,8 @@ export async function POST(request: Request) {
       const deliveryFee = 0;
       const tax = 0;
       const discount = 0;
-      const total = Math.round((subtotal + shippingFee + deliveryFee + tax - discount) * 100) / 100;
+      const buyerPlatformFee = platformFee;
+      const total = Math.round((subtotal + shippingFee + deliveryFee + tax + buyerPlatformFee - discount) * 100) / 100;
       const order = {
         buyerId: user._id,
         items,
@@ -170,7 +171,8 @@ export async function POST(request: Request) {
         deliveryFee,
         tax,
         discount,
-        platformFee,
+        platformFee: buyerPlatformFee,
+        buyerPlatformFee,
         platformFeeBps,
         total,
         currency,
