@@ -13,6 +13,7 @@ type OrderForConfirmation = {
   sellerDeliveryTracking?: Record<string, SellerTracking>;
   dispute?: { status?: string };
   disputeStatus?: string;
+  deliveryConfirmation?: { status?: string; confirmedAt?: Date };
   financial?: { sellerPayoutStatus?: string };
 };
 
@@ -56,9 +57,15 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
       status: "delivered",
       "payment.status": "paid",
       "financial.sellerPayoutStatus": { $nin: ["released", "transferred", "cancelled"] },
-      $or: [
-        { "dispute.status": { $exists: false } },
-        { "dispute.status": { $nin: ["open", "pending", "under_review", "escalated"] } }
+      $and: [
+        { $or: [
+          { "dispute.status": { $exists: false } },
+          { "dispute.status": { $nin: ["open", "pending", "under_review", "escalated"] } }
+        ] },
+        { $or: [
+          { disputeStatus: { $exists: false } },
+          { disputeStatus: { $nin: ["open", "pending", "under_review", "escalated"] } }
+        ] }
       ]
     },
     {
