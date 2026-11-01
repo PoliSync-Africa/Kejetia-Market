@@ -41,6 +41,13 @@ test("Paystack webhooks authenticate signatures and payment marking is state gua
   assert.ok(payments.includes("calculateOrderPayableTotal"));
 });
 
+test("Paystack webhook returns retryable status for transient provider failures", () => {
+  assert.match(paystackWebhook, /let verifyResponse: Response/);
+  assert.match(paystackWebhook, /verifyResponse\.status === 429 \|\| verifyResponse\.status >= 500/);
+  assert.match(paystackWebhook, /status: 503/);
+  assert.match(paystackWebhook, /catch \{[\s\S]*?Paystack verification could not be reached/);
+});
+
 test("checkout uses a database transaction and conditional stock decrement", () => {
   assert.match(orders, /session\.withTransaction/);
   assert.match(orders, /stock:\s*\{\s*\$gte:\s*item\.quantity\s*\}/);
