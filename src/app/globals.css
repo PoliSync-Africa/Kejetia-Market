@@ -3220,3 +3220,63 @@ button:disabled{cursor:not-allowed;opacity:.6}
 @media(max-width:760px){
  .eyebrow,.section-kicker{letter-spacing:1.4px}
 }
+
+
+/* Bright premium-orange header, search controls, cells and fine borders */
+:root{
+ --premium-orange:#f07816;
+ --premium-orange-bright:#ff861f;
+ --premium-orange-line:#f5a45f;
+ --premium-orange-pale:#fff2e6;
+ --line:#f4c49b;
+}
+.header{
+ background:rgba(255,255,255,.98)!important;
+ border-bottom:1px solid var(--premium-orange-line)!important;
+ box-shadow:0 3px 16px rgba(201,93,10,.07)!important;
+}
+.header-main,.category-nav{border-color:var(--premium-orange-line)!important}
+.category-nav{border-bottom:1px solid var(--premium-orange-line)!important}
+.search-bar{
+ border:1px solid var(--premium-orange)!important;
+ box-shadow:0 0 0 1px rgba(240,120,22,.08),0 3px 10px rgba(201,93,10,.05)!important;
+ background:#fff!important;
+}
+.search-bar:focus-within{
+ border-color:var(--premium-orange-bright)!important;
+ box-shadow:0 0 0 3px rgba(240,120,22,.17)!important;
+}
+.search-bar>button[type=submit]{
+ background:var(--premium-orange)!important;
+ border:1px solid var(--premium-orange)!important;
+ color:#fff!important;
+}
+.search-bar>button[type=submit]:hover{background:#d96008!important}
+.search-bar input::placeholder{color:#8d7464!important}
+.search-bar .icon,.search-bar>svg{color:var(--premium-orange)!important}
+.header .icon-button,.header .header-action,.header .category-nav .nav-catalog,
+.header .category-nav .sell-nav{color:#bd570b!important}
+.header-actions .header-action:hover{color:var(--premium-orange)!important}
+.header .workspace-menu-toggle{border:1px solid var(--premium-orange-line)!important}
+.header .workspace-menu-toggle:hover{background:var(--premium-orange-pale)!important;border-color:var(--premium-orange)!important}
+.header .brand{outline-color:var(--premium-orange-line)}
+.header .account-switcher-wrap>.account-header-action{border:1px solid transparent!important}
+.header .account-switcher-wrap>.account-header-action:hover{background:var(--premium-orange-pale)!important;border-color:var(--premium-orange-line)!important}
+.header .account-switcher-menu{border:1px solid var(--premium-orange-line)!important}
+.header .account-switcher-menu>a:hover,.header .account-switcher-menu>button:hover{background:var(--premium-orange-pale)!important}
+.header .header-profile-photo{outline:2px solid var(--premium-orange-line);outline-offset:2px}
+.header input:focus-visible,.header button:focus-visible,.header a:focus-visible{outline-color:var(--premium-orange)!important}
+.category-nav a:hover,.category-nav .nav-catalog,.category-nav .sell-nav{color:#c95d0a!important}
+.top-strip{border-bottom:1px solid #f5a45f!important}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{
+ border-color:#f1c39e;
+}
+input:not([type=checkbox]):not([type=radio]):not([type=file]):focus,select:focus,textarea:focus{
+ border-color:var(--premium-orange)!important;
+ box-shadow:0 0 0 3px rgba(240,120,22,.15)!important;
+}
+@media(max-width:760px){
+ .header{border-bottom-color:var(--premium-orange-line)!important}
+ .header-main{border-bottom:1px solid var(--premium-orange-line)!important}
+ .search-bar{border-width:1px!important}
+}
