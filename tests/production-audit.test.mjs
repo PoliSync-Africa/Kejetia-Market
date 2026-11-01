@@ -27,6 +27,16 @@ test("Paystack verification and webhook require the exact provider reference", (
   assert.match(paystackWebhook, /String\(data\.currency\)\.toUpperCase\(\)/);
 });
 
+test("Paystack webhook bounds request bodies before signature verification", () => {
+  assert.match(paystackWebhook, /MAX_WEBHOOK_BODY_BYTES\s*=\s*256\s*\*\s*1024/);
+  assert.match(paystackWebhook, /request\.headers\.get\("content-length"\)/);
+  assert.match(paystackWebhook, /request\.body\.getReader\(\)/);
+  assert.match(paystackWebhook, /totalBytes\s*>\s*MAX_WEBHOOK_BODY_BYTES/);
+  assert.match(paystackWebhook, /reader\.cancel\(\)/);
+  assert.match(paystackWebhook, /verifyPaystackSignature\(rawBody/);
+  assert.ok(paystackWebhook.indexOf("readBoundedBody(request)") < paystackWebhook.indexOf("verifyPaystackSignature(rawBody"));
+});
+
 test("Flutterwave payment endpoints are disabled", () => {
   assert.match(flutterwaveVerify, /status: 410/);
   assert.match(flutterwaveWebhook, /status: 410/);
