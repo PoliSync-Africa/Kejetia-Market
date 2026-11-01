@@ -51,7 +51,22 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const allocations = order.financial?.itemAllocations || order.financial?.allocations?.items || [];
   if (!allocations.length) return NextResponse.json({ error: "No item-level payout records exist. Contact support for manual review." }, { status: 409 });
-  const selected = allocations.filter((a) => itemIds.includes(String(a.itemId).toLowerCase()));
+  const normalizedItemId = (value: unknown) => typeof value === "string" ? value.trim().toLowerCase() : "";
+  const selected = allocations.filter((a) => itemIds.includes(normalizedItemId(a.itemId)));
+  const allocationCounts = new Map<string, number>();
+  for (const allocation of allocations) {
+    const allocationItemId = normalizedItemId(allocation.itemId);
+    if (allocationItemId && itemIds.includes(allocationItemId)) {
+      allocationCounts.set(allocationItemId, (allocationCounts.get(allocationItemId) || 0) + 1);
+    }
+  }
+  const ambiguousItemIds = itemIds.filter((itemId) => allocationCounts.get(itemId) !== 1);
+  if (ambiguousItemIds.length) {
+    return NextResponse.json({
+      error: "One or more selected item IDs are missing or duplicated in the order's payout records. Contact support for manual review.",
+      ambiguousItemIds
+    }, { status: 409 });
+  }
   if (selected.length !== itemIds.length) return NextResponse.json({ error: "A selected item does not belong to this order." }, { status: 400 });
   const sellerId = user._id.toString();
   if (selected.some((a) => a.sellerId !== sellerId)) return NextResponse.json({ error: "You may request reconciliation only for your own seller allocations." }, { status: 403 });
