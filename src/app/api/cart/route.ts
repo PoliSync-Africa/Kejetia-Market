@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ObjectId, type Document } from "mongodb";
+import { ObjectId, type Document, type UpdateFilter } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { assertQuantity } from "@/lib/marketplace";
 import { getDatabase } from "@/lib/mongodb";
