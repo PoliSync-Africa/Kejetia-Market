@@ -81,7 +81,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const notEligible: Array<{ itemId: string; reason: string; availableAt?: string }> = [];
   for (const allocation of selected) {
     const itemId = String(allocation.itemId).toLowerCase();
-    if ((order.reconciliationRequests || []).some((r) => r.itemId.toLowerCase() === itemId && ACTIVE_REQUESTS.includes(r.status))) {
+    if ((order.reconciliationRequests || []).some((r) => typeof r.itemId === "string" && r.itemId.trim().toLowerCase() === itemId && ACTIVE_REQUESTS.includes(r.status))) {
       alreadyRequested.push(itemId);
       continue;
     }
