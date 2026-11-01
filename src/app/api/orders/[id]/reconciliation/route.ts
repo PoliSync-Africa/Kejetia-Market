@@ -164,6 +164,6 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     alreadyRequestedItemIds: [...new Set(alreadyRequested)],
     notEligible,
     payoutStatus: "held_pending_manual_review",
-    message: accepted.length ? "Request submitted for manual review. Payout remains held; no transfer was authorized or initiated." : "No new request was created. Payout remains held."
+    message: accepted.length > 0 && (notEligible.length > 0 || alreadyRequested.length > 0) ? `Submitted ${accepted.length} item allocation(s) for manual review; ${notEligible.length} item(s) were not eligible and ${alreadyRequested.length} item(s) already have an active request. Payout remains held; no transfer was authorized or initiated.` : accepted.length > 0 ? "Request submitted for manual review. Payout remains held; no transfer was authorized or initiated." : notEligible.length > 0 ? "No new request was created for the ineligible item(s). Payout remains held." : "No new request was created because the selected item(s) already have an active request. Payout remains held."
   }, { status: accepted.length ? 201 : notEligible.length ? 409 : 200, headers: { "Cache-Control": "no-store" } });
 }
