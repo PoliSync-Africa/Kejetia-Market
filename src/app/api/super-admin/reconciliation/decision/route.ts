@@ -142,9 +142,10 @@ export async function POST(request: Request) {
       outcome = "saved";
     });
     // Only treat the decision as saved after withTransaction confirms commit.
-    transactionCommitted = outcome === "saved";
+    const committedOutcome = outcome as "saved" | "not_found" | "conflict";
+    transactionCommitted = committedOutcome === "saved";
 
-    if (outcome === "not_found") {
+    if (committedOutcome === "not_found") {
       return NextResponse.json({ error: "Order not found." }, { status: 404 });
     }
     if (!transactionCommitted) {
