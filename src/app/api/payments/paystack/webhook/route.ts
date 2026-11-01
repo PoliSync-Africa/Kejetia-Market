@@ -2,8 +2,52 @@ import { NextResponse } from "next/server";
 import { getMongoClient } from "@/lib/mongodb";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 
+const MAX_WEBHOOK_BODY_BYTES = 256 * 1024;
+
+async function readBoundedBody(request: Request): Promise<string | null> {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength && /^\d+$/.test(contentLength) && Number(contentLength) > MAX_WEBHOOK_BODY_BYTES) {
+    return null;
+  }
+  if (!request.body) return "";
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_WEBHOOK_BODY_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(body);
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
-  const rawBody = await request.text();
+  const rawBody = await readBoundedBody(request);
+  if (rawBody === null) {
+    return new NextResponse("Payload Too Large or invalid UTF-8", { status: 413 });
+  }
+
   if (!verifyPaystackSignature(rawBody, request.headers.get("x-paystack-signature"))) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
@@ -19,11 +63,16 @@ export async function POST(request: Request) {
 
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return new NextResponse("Payment service not configured", { status: 503 });
-  const verifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-    headers: { Authorization: `Bearer ${secret}` },
-    cache: "no-store",
-    signal: AbortSignal.timeout(10000)
-  });
+  let verifyResponse: Response;
+  try {
+    verifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+      headers: { Authorization: `Bearer ${secret}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000)
+    });
+  } catch {
+    return NextResponse.json({ error: "Payment verification temporarily unavailable." }, { status: 503 });
+  }
   const verifyPayload = await verifyResponse.json().catch(() => null);
   const data = verifyPayload?.data;
   if (!verifyResponse.ok || !verifyPayload?.status || data?.status !== "success" ||
