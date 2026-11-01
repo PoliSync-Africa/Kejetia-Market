@@ -43,10 +43,71 @@ export async function POST(request: Request) {
     if (campaign.payment.provider === provider && typeof campaign.payment.checkoutUrl === "string" && campaign.payment.checkoutUrl) {
       return NextResponse.json({ provider, reference: campaign.payment.reference, checkoutUrl: campaign.payment.checkoutUrl });
     }
-    return NextResponse.json({ error: "A payment session is already in progress. Resume the original provider checkout or contact support if the session expired." }, { status: 409 });
+
+    const existingReference = campaign.payment.reference;
+    const initializedAt = campaign.payment.initializedAt;
+    const initializedAtMs = initializedAt ? new Date(initializedAt).getTime() : Number.NaN;
+    if (campaign.payment.provider !== provider || !Number.isFinite(initializedAtMs) || Date.now() - initializedAtMs <= 10 * 60 * 1000) {
+      return NextResponse.json({ error: "A payment session is already in progress. Its reference has been preserved; try again later or contact support." }, { status: 409 });
+    }
+
+    let verifyResponse: Response;
+    let verifyPayload: { status?: boolean; message?: string } | null;
+    try {
+      verifyResponse = await fetch(
+        `https://api.paystack.co/transaction/verify/${encodeURIComponent(existingReference)}`,
+        {
+          headers: { Authorization: `Bearer ${secret}` },
+          cache: "no-store",
+          signal: AbortSignal.timeout(10_000)
+        }
+      );
+      verifyPayload = await verifyResponse.json().catch(() => null);
+    } catch {
+      return NextResponse.json(
+        { error: "Paystack could not verify the existing campaign payment. Its reference has been preserved; please try again later." },
+        { status: 502 }
+      );
+    }
+
+    if (verifyResponse.ok && verifyPayload?.status === true) {
+      return NextResponse.json(
+        { error: "A Paystack transaction already exists for this campaign. Its reference has been preserved; verify or reconcile that payment instead of starting another." },
+        { status: 409 }
+      );
+    }
+
+    const notFoundConfirmed =
+      verifyResponse.status === 404 &&
+      typeof verifyPayload?.message === "string" &&
+      /transaction reference not found/i.test(verifyPayload.message);
+    if (!notFoundConfirmed) {
+      return NextResponse.json(
+        { error: "The existing campaign payment could not be safely verified. Its reference has been preserved." },
+        { status: 409 }
+      );
+    }
+
+    const release = await campaigns.updateOne(
+      {
+        _id: campaign._id,
+        advertiserUserId: user._id,
+        billingStatus: "payment_pending",
+        "payment.provider": provider,
+        "payment.reference": existingReference,
+        "payment.initializedAt": initializedAt
+      },
+      { $unset: { payment: "" }, $set: { billingStatus: "unpaid", updatedAt: new Date() } }
+    );
+    if (release.modifiedCount !== 1) {
+      return NextResponse.json({ error: "Campaign payment state changed during recovery. Refresh and try again." }, { status: 409 });
+    }
   }
   const amount = Number(campaign.budget);
-  if (!Number.isFinite(amount) || amount <= 0) return NextResponse.json({ error: "The approved campaign price is not available yet. Contact advertising support for a quote." }, { status: 409 });
+  const amountInSubunit = Math.round(amount * 100);
+  if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(amountInSubunit) || amountInSubunit <= 0) {
+    return NextResponse.json({ error: "The approved campaign price is not available yet. Contact advertising support for a quote." }, { status: 409 });
+  }
   const email = user.email || campaign.email;
   if (!email) return NextResponse.json({ error: "Add a valid account email before checkout." }, { status: 400 });
 
@@ -65,15 +126,20 @@ export async function POST(request: Request) {
     response = await fetch("https://api.paystack.co/transaction/initialize", {
       method: "POST",
       headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ email, amount: String(Math.round(amount * 100)), currency: "GHS", reference, callback_url: callback.toString(), metadata: { campaignId: campaign._id.toString(), type: "advertising_campaign" } }),
-      cache: "no-store"
+      body: JSON.stringify({ email, amount: String(amountInSubunit), currency: "GHS", reference, callback_url: callback.toString(), metadata: { campaignId: campaign._id.toString(), type: "advertising_campaign" } }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000)
     });
     payload = await response.json().catch(() => null);
     if (!response.ok || !payload?.status || !payload?.data?.authorization_url) throw new Error("Unable to initialize Paystack checkout.");
     await campaigns.updateOne({ _id: campaign._id, advertiserUserId: user._id, "payment.reference": reference }, { $set: { "payment.checkoutUrl": payload.data.authorization_url, updatedAt: new Date() } });
     return NextResponse.json({ provider, reference, checkoutUrl: payload.data.authorization_url });
-  } catch (error) {
-    await campaigns.updateOne({ _id: campaign._id, advertiserUserId: user._id, "payment.reference": reference, billingStatus: "payment_pending" }, { $unset: { payment: "" }, $set: { billingStatus: "unpaid", updatedAt: new Date() } });
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to initialize checkout." }, { status: 502 });
+  } catch {
+    // Paystack may have accepted the request before a timeout or malformed response.
+    // Preserve the reference so recovery verifies it before any new initialization.
+    return NextResponse.json(
+      { error: "Paystack checkout could not be confirmed. The campaign payment reference has been preserved to prevent duplicate charges; retry later or contact support." },
+      { status: 502 }
+    );
   }
 }

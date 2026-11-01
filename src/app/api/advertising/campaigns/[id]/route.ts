@@ -59,6 +59,9 @@ export async function PATCH(request: Request) {
   if (!["pending_review", "rejected"].includes(campaign.status)) {
     return NextResponse.json({ error: "Only campaigns awaiting review or rejected campaigns can be edited. Active or approved campaigns require support." }, { status: 409 });
   }
+  if (campaign.billingStatus === "payment_pending" || campaign.billingStatus === "paid") {
+    return NextResponse.json({ error: "This campaign cannot be edited while payment is in progress or after payment has been recorded. Contact advertising support if a correction is needed." }, { status: 409 });
+  }
 
   const now = new Date();
   await campaigns.updateOne(

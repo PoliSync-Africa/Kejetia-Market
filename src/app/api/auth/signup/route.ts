@@ -35,8 +35,13 @@ export async function POST(request: Request) {
   if (wantsSeller) {
     if (!allowedBusinessTypes.includes(businessType as (typeof allowedBusinessTypes)[number])) return jsonError("Choose a valid business type: Retail, Wholesale, Suppliers or Manufacturers.");
     if (!/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) return jsonError("Enter a valid Ghana Card number in the format GHA-XXXXXXXXX-X.");
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateOfBirth) || Number.isNaN(new Date(dateOfBirth).getTime())) return jsonError("Enter a valid date of birth.");
-    const birth = new Date(dateOfBirth);
+    const parsedBirthDate = new Date(dateOfBirth);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) ||
+        Number.isNaN(parsedBirthDate.getTime()) ||
+        parsedBirthDate.toISOString().slice(0, 10) !== dateOfBirth) {
+      return jsonError("Enter a valid date of birth.");
+    }
+    const birth = parsedBirthDate;
     const today = new Date();
     let age = today.getFullYear() - birth.getFullYear();
     if (today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) age--;

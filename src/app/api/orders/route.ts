@@ -32,7 +32,11 @@ export async function POST(request: Request) {
   }
 
   const ghanaRegions = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"];
-  if (cleanText(shipping.country, 80) === "Ghana" && !ghanaRegions.includes(cleanText(shipping.region, 80))) return NextResponse.json({ error: "Select one of Ghana’s 16 regions." }, { status: 400 });
+  const shippingCountry = cleanText(shipping.country, 80);
+  const shippingRegion = cleanText(shipping.region, 80);
+  if (shippingCountry.toLowerCase() === "ghana" && !ghanaRegions.some((region) => region.toLowerCase() === shippingRegion.toLowerCase())) {
+    return NextResponse.json({ error: "Select one of Ghana’s 16 regions." }, { status: 400 });
+  }
 
   const client = await getMongoClient();
   const db = client.db(process.env.MONGODB_DB || "kejetia_market");
@@ -42,32 +46,65 @@ export async function POST(request: Request) {
     let createdOrder: Record<string, unknown> | null = null;
     await session.withTransaction(async () => {
       const cart = await db.collection("carts").findOne({ userId: user._id }, { session });
-      const cartItems = Array.isArray(cart?.items) ? cart.items : [];
-      if (!cartItems.length) throw new Error("CART_EMPTY");
+      type StoredCartItem = { productId: ObjectId | string; quantity?: unknown; [key: string]: unknown };
+      const storedCartItems: StoredCartItem[] = Array.isArray(cart?.items) ? cart.items as StoredCartItem[] : [];
+      if (!storedCartItems.length) throw new Error("CART_EMPTY");
+      if (storedCartItems.some((item) => !(typeof item.productId === "string" || item.productId instanceof ObjectId) || !ObjectId.isValid(String(item.productId)))) {
+        throw new Error("INVALID_CART");
+      }
 
-      const productIds = cartItems.map((item: { productId: ObjectId }) => item.productId);
+      // Normalize legacy string IDs before product lookup. Older or malformed
+      // cart records must not crash checkout when productId is missing or invalid.
+      const normalizedCartItems: Array<StoredCartItem & { productId: ObjectId; quantity: number }> = storedCartItems.map((item) => ({
+        ...item,
+        productId: item.productId instanceof ObjectId ? item.productId : new ObjectId(String(item.productId)),
+        quantity: Number(item.quantity)
+      }));
+
+      // Older cart data may contain duplicate product lines. Cart updates set
+      // the selected quantity (rather than incrementing it), so retain the
+      // latest line for each product instead of charging or reserving it twice.
+      const uniqueCartItems = new Map<string, (typeof normalizedCartItems)[number]>();
+      for (const item of normalizedCartItems) {
+        uniqueCartItems.set(item.productId.toString(), item);
+      }
+      const cartItems = [...uniqueCartItems.values()];
+
+      // Repair legacy duplicate lines within the same transaction as order
+      // creation, so subsequent cart reads also see the normalized cart.
+      if (cart && cart._id && cartItems.length !== storedCartItems.length) {
+        await db.collection("carts").updateOne(
+          { _id: cart._id, userId: user._id },
+          { $set: { items: cartItems, updatedAt: new Date() } },
+          { session }
+        );
+      }
+
+      const productIds = cartItems.map((item) => item.productId);
       const products = await db.collection("products").find({ _id: { $in: productIds }, status: "active" }, { session }).toArray();
       const byId = new Map(products.map((product) => [product._id.toString(), product]));
 
-      const items = cartItems.map((cartItem: { productId: ObjectId; quantity: number }) => {
+      const items = cartItems.map((cartItem) => {
         const product = byId.get(cartItem.productId.toString());
         if (!product) throw new Error("PRODUCT_UNAVAILABLE");
         if (typeof product.currency === "string" && product.currency.trim().toUpperCase() !== "GHS") throw new Error("UNSUPPORTED_CURRENCY");
-        if (!Number.isInteger(cartItem.quantity) || cartItem.quantity < 1 || cartItem.quantity > product.stock) throw new Error("INSUFFICIENT_STOCK");
+        if (!Number.isSafeInteger(cartItem.quantity) || cartItem.quantity < 1 || !Number.isSafeInteger(product.stock) || cartItem.quantity > product.stock) throw new Error("INSUFFICIENT_STOCK");
+        const listPrice = Number(product.price);
+        if (!Number.isFinite(listPrice) || listPrice <= 0) throw new Error("INVALID_PRODUCT_PRICE");
         const promotion = product.promotion;
         const now = Date.now();
         const promotionActive = promotion?.status === "active" &&
           (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
           (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now) &&
           Number(promotion.discountPrice) > 0 &&
-          Number(promotion.discountPrice) < Number(product.price);
+          Number(promotion.discountPrice) < listPrice;
         const sellerDiscountPercent = Number(product.discountPercent || 0);
         const sellerDiscountActive = !promotionActive && Number.isFinite(sellerDiscountPercent) && sellerDiscountPercent > 0 && sellerDiscountPercent < 100;
         const unitPrice = Math.round((promotionActive
           ? Number(promotion.discountPrice)
           : sellerDiscountActive
-            ? Number(product.price) * (1 - sellerDiscountPercent / 100)
-            : Number(product.price)) * 100) / 100;
+            ? listPrice * (1 - sellerDiscountPercent / 100)
+            : listPrice) * 100) / 100;
         return {
           productId: product._id,
           sellerId: product.sellerId,
@@ -84,8 +121,8 @@ export async function POST(request: Request) {
           sizes: Array.isArray(product.sizes) ? product.sizes.filter((value: unknown): value is string => typeof value === "string").slice(0, 40) : [],
           colors: Array.isArray(product.colors) ? product.colors.filter((value: unknown): value is string => typeof value === "string").slice(0, 40) : [],
           unitPrice,
-          listPrice: Number(product.price),
-          discountPercent: unitPrice < Number(product.price) ? Math.round((1 - unitPrice / Number(product.price)) * 10000) / 100 : 0,
+          listPrice,
+          discountPercent: unitPrice < listPrice ? Math.round((1 - unitPrice / listPrice) * 10000) / 100 : 0,
           promotion: (() => {
             return promotionActive ? {
               label: typeof promotion.label === "string" ? promotion.label.slice(0, 60) : "Promotion",
@@ -163,12 +200,15 @@ export async function POST(request: Request) {
     const code = error instanceof Error ? error.message : "ORDER_FAILED";
     const messages: Record<string, string> = {
       CART_EMPTY: "Your cart is empty.",
+      INVALID_CART: "Your cart contains an invalid item. Please remove it and try again.",
       PRODUCT_UNAVAILABLE: "One of the products is no longer available.",
       INSUFFICIENT_STOCK: "One or more products no longer have enough stock.",
       MIXED_CURRENCIES: "Kejetia Market accepts Ghanaian cedis (GHS) only.",
-      UNSUPPORTED_CURRENCY: "Kejetia Market accepts Ghanaian cedis (GHS) only. A product in your cart has an unsupported currency; contact the seller to correct its price."
+      UNSUPPORTED_CURRENCY: "Kejetia Market accepts Ghanaian cedis (GHS) only. A product in your cart has an unsupported currency; contact the seller to correct its price.",
+      INVALID_PRODUCT_PRICE: "One of the products has an invalid price. Please contact the seller.",
+      INVALID_ORDER_TOTAL: "The order total is outside the supported price range. Please contact support."
     };
-    return NextResponse.json({ error: messages[code] || "Unable to create the order." }, { status: code === "INSUFFICIENT_STOCK" || code === "MIXED_CURRENCIES" || code === "UNSUPPORTED_CURRENCY" ? 409 : 400 });
+    return NextResponse.json({ error: messages[code] || "Unable to create the order." }, { status: code === "INSUFFICIENT_STOCK" || code === "MIXED_CURRENCIES" || code === "UNSUPPORTED_CURRENCY" || code === "INVALID_PRODUCT_PRICE" || code === "INVALID_ORDER_TOTAL" ? 409 : 400 });
   } finally {
     await session.endSession();
   }

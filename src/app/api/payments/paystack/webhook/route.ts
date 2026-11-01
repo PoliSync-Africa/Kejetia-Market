@@ -47,9 +47,13 @@ export async function POST(request: Request) {
     let expectedTotal: number;
     try { expectedTotal = calculateOrderPayableTotal(order as unknown as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); } catch { return NextResponse.json({ ok: true }); }
     const expectedFee = calculateOrderPlatformFee(items);
+    const expectedAmount = amountToSubunit(expectedTotal);
+    const verifiedAmount = Number(data.amount);
     if (Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
         Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
-        Number(data.amount) !== amountToSubunit(expectedTotal) ||
+        !Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 ||
+        !Number.isSafeInteger(verifiedAmount) || verifiedAmount <= 0 ||
+        verifiedAmount !== expectedAmount ||
         String(data.currency).toUpperCase() !== String(order.currency).toUpperCase()) {
       await db.collection("payment_reconciliation").updateOne(
         { reference, provider: "paystack" },
@@ -58,13 +62,25 @@ export async function POST(request: Request) {
       );
       return NextResponse.json({ ok: true });
     }
-    await markOrderPaid(db, order._id, "paystack", reference, data.id ? String(data.id) : null, Number(order.total), String(order.currency));
+    const transactionId = Number(data.id);
+    if (!Number.isSafeInteger(transactionId) || transactionId <= 0) {
+      await db.collection("payment_reconciliation").updateOne(
+        { reference, provider: "paystack" },
+        { $setOnInsert: { reference, provider: "paystack", orderId: order._id, reason: "verified_payment_missing_valid_transaction_id", status: "manual_review", detectedAt: new Date() } },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
+    await markOrderPaid(db, order._id, "paystack", reference, String(transactionId), Number(order.total), String(order.currency));
   } else {
     const campaigns = db.collection("advertising_campaigns");
     const campaign = await campaigns.findOne({ "payment.reference": reference, "payment.provider": "paystack" });
     if (!campaign) return NextResponse.json({ ok: true });
     const expectedAmount = amountToSubunit(Number(campaign.payment?.amount));
-    if (!Number.isFinite(expectedAmount) || Number(data.amount) !== expectedAmount ||
+    const verifiedAmount = Number(data.amount);
+    if (!Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 ||
+        !Number.isSafeInteger(verifiedAmount) || verifiedAmount <= 0 ||
+        verifiedAmount !== expectedAmount ||
         String(campaign.payment?.currency || "GHS").toUpperCase() !== String(data.currency).toUpperCase()) {
       await db.collection("payment_reconciliation").updateOne(
         { reference, provider: "paystack" },
@@ -73,9 +89,49 @@ export async function POST(request: Request) {
       );
       return NextResponse.json({ ok: true });
     }
+
+    const campaignTransactionId = Number(data.id);
+    if (!Number.isSafeInteger(campaignTransactionId) || campaignTransactionId <= 0) {
+      await db.collection("payment_reconciliation").updateOne(
+        { reference, provider: "paystack" },
+        { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "verified_campaign_payment_missing_valid_transaction_id", status: "manual_review", detectedAt: new Date() } },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
+
+    // Webhook completion must apply the same automated launch checks as the
+    // browser verification path, so a successful payment works even if the
+    // advertiser closes the checkout tab before returning to the site.
+    const startAt = new Date(campaign.startAt);
+    const endAt = new Date(campaign.endAt);
+    const allowedPlacements = ["top_strip", "homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
+    const validDates = !Number.isNaN(startAt.getTime()) && !Number.isNaN(endAt.getTime()) && endAt > startAt && endAt > new Date();
+    const validCreative = campaign.placement === "top_strip"
+      ? typeof campaign.creativeText === "string" && Boolean(campaign.creativeText.trim()) && campaign.creativeText.length <= 180 && !(typeof campaign.creativeUrl === "string" && campaign.creativeUrl)
+      : typeof campaign.creativeUrl === "string" && /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) && campaign.creativeUrl.length <= 5_600_000;
+    const eligible = ["pending_review", "approved"].includes(String(campaign.status)) && allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
+    const now = new Date();
+    const nextStatus = startAt.getTime() <= now.getTime() ? "active" : "scheduled";
+    const set: Record<string, unknown> = {
+      billingStatus: "paid",
+      "payment.status": "paid",
+      "payment.transactionId": String(campaignTransactionId),
+      "payment.verifiedAt": now,
+      updatedAt: now
+    };
+    if (eligible) {
+      set.status = nextStatus;
+    } else {
+      await db.collection("payment_reconciliation").updateOne(
+        { reference, provider: "paystack" },
+        { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "paid_campaign_failed_automated_eligibility_checks", status: "manual_review", detectedAt: now } },
+        { upsert: true }
+      );
+    }
     await campaigns.updateOne(
       { _id: campaign._id, "payment.reference": reference, "payment.provider": "paystack", billingStatus: { $ne: "paid" } },
-      { $set: { billingStatus: "paid", "payment.status": "paid", "payment.transactionId": String(data.id || ""), "payment.verifiedAt": new Date(), updatedAt: new Date() } }
+      { $set: set }
     );
   }
 

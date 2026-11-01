@@ -21,7 +21,8 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
     await session.withTransaction(async () => {
       const order = await db.collection("orders").findOne({ _id: new ObjectId(id), buyerId: user._id }, { session });
       if (!order) throw new Error("NOT_FOUND");
-      if (!["pending_payment", "processing"].includes(order.status)) throw new Error("NOT_CANCELLABLE");
+      // Inventory can be released here only for an unpaid order. Paid orders need a verified refund workflow before cancellation or stock restoration.
+      if (order.status !== "pending_payment" || order.payment?.status === "paid") throw new Error("NOT_CANCELLABLE");
       await restoreOrderInventory(db, order._id, session);
       await db.collection("orders").updateOne(
         { _id: order._id },

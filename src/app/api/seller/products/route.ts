@@ -48,21 +48,29 @@ export async function POST(request: Request) {
   const warranty = typeof body?.warranty === "string" ? body.warranty.trim().slice(0, 300) : "";
   const shippingInfo = typeof body?.shippingInfo === "string" ? body.shippingInfo.trim().slice(0, 300) : "";
 
-  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || price <= 0 || !Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent >= 100 || !Number.isInteger(stock) || stock < 0) {
+  const roundedPrice = Math.round(price * 100) / 100;
+  const roundedDiscountPercent = Math.round(discountPercent * 100) / 100;
+  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || !Number.isFinite(roundedPrice) || roundedPrice <= 0 || !Number.isFinite(discountPercent) || roundedDiscountPercent < 0 || roundedDiscountPercent >= 100 || !Number.isSafeInteger(stock) || stock < 0) {
     return NextResponse.json({ error: "Name, description, a valid system category, positive price and non-negative stock are required." }, { status: 400 });
   }
 
   const db = await getDatabase();
   const baseSlug = slugify(name) || `product-${Date.now()}`;
-  let slug = baseSlug;
-  for (let suffix = 2; suffix < 50; suffix++) {
-    if (!(await db.collection("products").findOne({ slug }))) break;
-    slug = `${baseSlug}-${suffix}`;
+  let slug = "";
+  for (let suffix = 1; suffix <= 100; suffix++) {
+    const candidate = suffix === 1 ? baseSlug : `${baseSlug}-${suffix}`;
+    if (!(await db.collection("products").findOne({ slug: candidate }))) {
+      slug = candidate;
+      break;
+    }
+  }
+  if (!slug) {
+    return NextResponse.json({ error: "Unable to create a unique product URL. Please try again." }, { status: 409 });
   }
 
   const now = new Date();
   const result = await db.collection("products").insertOne({
-    name, slug, description, category, price: Math.round(price * 100) / 100, discountPercent: Math.round(discountPercent * 100) / 100, currency: "GHS",
+    name, slug, description, category, price: roundedPrice, discountPercent: roundedDiscountPercent, currency: "GHS",
     images, image: images[0] || "", sizes, colors, brand, sku, condition, warranty, shippingInfo, stock, lowStockThreshold: 20, status: "active", sellerId: user._id.toString(),
     sellerName: [user.firstName, user.surname].filter(Boolean).join(" "),
     storeName: (await db.collection("seller_profiles").findOne({ userId: user._id }, { projection: { storeName: 1 } }))?.storeName || "", featured: false,

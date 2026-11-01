@@ -36,6 +36,13 @@ export async function POST(request: Request) {
     }, { status: 503 });
   }
 
+  // Reject oversized multipart requests before parsing them into memory.
+  const contentLengthHeader = request.headers.get("content-length");
+  const contentLength = contentLengthHeader ? Number(contentLengthHeader) : Number.NaN;
+  if (Number.isFinite(contentLength) && contentLength > MAX_IMAGE_BYTES + 1024 * 1024) {
+    return NextResponse.json({ error: "The upload request is too large. Each image must be smaller than 10 MB." }, { status: 413 });
+  }
+
   let form: FormData;
   try {
     form = await request.formData();

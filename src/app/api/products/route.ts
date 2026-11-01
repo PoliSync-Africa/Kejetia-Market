@@ -4,6 +4,10 @@ import { products as previewProducts } from "@/data/products";
 
 export const dynamic = "force-dynamic";
 
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 const fallbackProducts = previewProducts.map((product) => ({
   _id: product.id,
   name: product.name,
@@ -31,7 +35,7 @@ export async function GET(request: NextRequest) {
 
   if (!process.env.MONGODB_URI) {
     return NextResponse.json({
-      items: fallbackProducts.filter((product) => !businessType && (!query || product.name.toLowerCase().includes(query.toLowerCase())) && (!category || product.category.toLowerCase() === category.toLowerCase())),
+      items: fallbackProducts.filter((product) => !businessType && (!query || product.name.toLowerCase().includes(query.toLowerCase())) && (!category || product.category.toLowerCase() === category.toLowerCase())).slice(0, limit),
       source: "preview",
       configured: false,
       message: "Catalogue preview only. Connect MongoDB to enable persistent products."
@@ -42,7 +46,12 @@ export async function GET(request: NextRequest) {
     const db = await getDatabase();
     const filter: Record<string, unknown> = { status: "active" };
     if (category) filter.category = category;
-    if (query) filter.$text = { $search: query };
+    if (query) {
+      const safeQuery = escapeRegex(query);
+      filter.$or = ["name", "description", "category", "brand", "sku"].map((field) => ({
+        [field]: { $regex: safeQuery, $options: "i" }
+      }));
+    }
     let sellerBusinessTypes = new Map<string, string>();
     let sellerStoreNames = new Map<string, string>();
     if (businessType) {

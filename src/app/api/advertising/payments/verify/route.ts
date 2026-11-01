@@ -23,47 +23,91 @@ export async function POST(request: Request) {
   if (campaign.billingStatus === "paid") return NextResponse.json({ paid: true, status: campaign.status, message: "This campaign is already paid." });
   if (!["pending_review", "approved"].includes(campaign.status)) return NextResponse.json({ error: "This campaign is not eligible for payment verification." }, { status: 409 });
   const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: { $in: ["pending", "approved"] } });
-  if (!application) return NextResponse.json({ error: "A valid company application is required for campaign payment confirmation." }, { status: 409 });
+  const validApplication = Boolean(application);
 
-  // Fast, deterministic eligibility checks before activating a paid campaign.
-  // Payment can be collected while manual review is pending; failed checks must not auto-launch.
+  // Evaluate eligibility now, but do not skip provider verification when
+  // eligibility fails. A captured payment must still be recorded and reconciled.
   const startAt = new Date(campaign.startAt);
   const endAt = new Date(campaign.endAt);
   const allowedPlacements = ["top_strip", "homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
-  if (!allowedPlacements.includes(String(campaign.placement)) || Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime()) || endAt <= startAt || endAt <= new Date()) {
-    return NextResponse.json({ error: "Payment is recorded by the provider, but this campaign failed automated placement or date checks. It has not launched; contact advertising support with the payment reference." }, { status: 409 });
-  }
-  if (campaign.placement === "top_strip") {
-    if (typeof campaign.creativeText !== "string" || !campaign.creativeText.trim() || campaign.creativeText.length > 180 || (typeof campaign.creativeUrl === "string" && campaign.creativeUrl)) {
-      return NextResponse.json({ error: "This campaign failed the top-carousel creative checks. It has not launched; contact advertising support with the payment reference." }, { status: 409 });
-    }
-  } else if (typeof campaign.creativeUrl !== "string" || !/^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) || campaign.creativeUrl.length > 5_600_000) {
-    return NextResponse.json({ error: "This campaign failed the image creative checks. It has not launched; contact advertising support with the payment reference." }, { status: 409 });
-  }
+  const validDates = !Number.isNaN(startAt.getTime()) && !Number.isNaN(endAt.getTime()) && endAt > startAt && endAt > new Date();
+  const validCreative = campaign.placement === "top_strip"
+    ? typeof campaign.creativeText === "string" && Boolean(campaign.creativeText.trim()) && campaign.creativeText.length <= 180 && !(typeof campaign.creativeUrl === "string" && campaign.creativeUrl)
+    : typeof campaign.creativeUrl === "string" && /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) && campaign.creativeUrl.length <= 5_600_000;
+  const eligible = validApplication && allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
 
   if (campaign.payment?.provider !== "paystack") {
     return NextResponse.json({ error: "This campaign does not have a Paystack payment reference. Contact support before retrying payment." }, { status: 409 });
   }
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return NextResponse.json({ error: "Paystack is not configured." }, { status: 503 });
-  const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-    headers: { Authorization: `Bearer ${secret}` }, cache: "no-store"
-  });
-  const payload = await response.json().catch(() => null);
+  let response: Response;
+  let payload: {
+    status?: boolean;
+    data?: {
+      status?: string;
+      reference?: string;
+      amount?: number | string;
+      currency?: string;
+      id?: string | number;
+    };
+  } | null;
+  try {
+    response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+      headers: { Authorization: `Bearer ${secret}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000)
+    });
+    payload = await response.json().catch(() => null);
+  } catch {
+    return NextResponse.json(
+      { error: "Unable to verify campaign payment with Paystack right now. No campaign state was changed; please retry verification." },
+      { status: 502 }
+    );
+  }
   const data = payload?.data;
   if (!response.ok || !payload?.status || data?.status !== "success") {
     return NextResponse.json({ paid: false, status: data?.status || "unverified" }, { status: 409 });
   }
+  const expectedAmount = Math.round(Number(campaign.payment.amount) * 100);
+  const verifiedAmount = Number(data.amount);
   if (String(data.reference) !== reference ||
-      Number(data.amount) !== Math.round(Number(campaign.payment.amount) * 100) ||
+      !Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 ||
+      !Number.isSafeInteger(verifiedAmount) || verifiedAmount <= 0 ||
+      verifiedAmount !== expectedAmount ||
       String(data.currency).toUpperCase() !== "GHS") {
     return NextResponse.json({ error: "Payment amount, currency or reference does not match the approved campaign." }, { status: 409 });
   }
+  const transactionId = Number(data.id);
+  if (!Number.isSafeInteger(transactionId) || transactionId <= 0) {
+    await db.collection("payment_reconciliation").updateOne(
+      { reference, provider: "paystack" },
+      { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "verified_campaign_payment_missing_valid_transaction_id", status: "manual_review", detectedAt: new Date() } },
+      { upsert: true }
+    );
+    return NextResponse.json({ error: "Payment was verified, but Paystack returned an invalid transaction ID. The payment needs manual review before campaign status can be updated." }, { status: 409 });
+  }
   const now = new Date();
+  if (!eligible) {
+    await campaigns.updateOne(
+      { _id: campaign._id, advertiserUserId: user._id, billingStatus: "payment_pending", "payment.reference": reference },
+      { $set: { billingStatus: "paid", "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(transactionId), updatedAt: now } }
+    );
+    await db.collection("payment_reconciliation").updateOne(
+      { reference, provider: "paystack" },
+      { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "paid_campaign_failed_automated_eligibility_checks", status: "manual_review", detectedAt: now } },
+      { upsert: true }
+    );
+    return NextResponse.json(
+      { paid: true, launched: false, error: "Payment was verified, but this campaign failed automated eligibility checks. It has not launched and has been flagged for manual review." },
+      { status: 409 }
+    );
+  }
+
   const nextStatus = startAt.getTime() <= now.getTime() ? "active" : "scheduled";
   const update = await campaigns.updateOne(
     { _id: campaign._id, advertiserUserId: user._id, status: { $in: ["pending_review", "approved"] }, billingStatus: "payment_pending", "payment.reference": reference },
-    { $set: { billingStatus: "paid", status: nextStatus, "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(data.id || ""), updatedAt: now } }
+    { $set: { billingStatus: "paid", status: nextStatus, "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(transactionId), updatedAt: now } }
   );
   if (update.modifiedCount !== 1) {
     const current = await campaigns.findOne({ _id: campaign._id, advertiserUserId: user._id });
