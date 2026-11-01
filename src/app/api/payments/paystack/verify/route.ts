@@ -20,11 +20,32 @@ export async function POST(request: Request) {
   const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId), buyerId: user._id });
   if (!order || order.payment?.reference !== reference) return NextResponse.json({ error: "Payment reference does not match the order." }, { status: 409 });
 
-  const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-    headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
-    cache: "no-store"
-  });
-  const payload = await response.json().catch(() => null);
+  let response: Response;
+  let payload: {
+    status?: boolean;
+    data?: {
+      status?: string;
+      reference?: string;
+      amount?: number | string;
+      currency?: string;
+      id?: string | number;
+    };
+  } | null;
+
+  try {
+    response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+      headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000)
+    });
+    payload = await response.json().catch(() => null);
+  } catch {
+    return NextResponse.json(
+      { error: "Unable to verify payment with Paystack right now. No order state was changed; please retry verification." },
+      { status: 502 }
+    );
+  }
+
   const data = payload?.data;
   if (!response.ok || !payload?.status || data?.status !== "success") {
     return NextResponse.json({ paid: false, status: data?.status || "unverified" }, { status: 409 });
