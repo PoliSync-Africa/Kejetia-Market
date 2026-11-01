@@ -65,24 +65,51 @@ export default function AccountPage() {
   }
 
   async function selectProfilePhoto(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]; event.target.value = "";
+    const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file || !user) return;
-    if (!file.type.startsWith("image/")) { setMessage("Choose an image file."); return; }
-    if (file.size > 8 * 1024 * 1024) { setMessage("Choose an image smaller than 8 MB."); return; }
+    if (!file.type.startsWith("image/")) { setMessage("Choose a photo image file."); return; }
+    if (file.size > 15 * 1024 * 1024) { setMessage("Choose a photo smaller than 15 MB. It will be resized and optimized before saving."); return; }
     setPhotoBusy(true); setMessage("");
     try {
       const dataUrl = await new Promise<string>((resolve, reject) => {
-        const url = URL.createObjectURL(file); const img = new Image();
-        img.onload = () => { URL.revokeObjectURL(url); const canvas = document.createElement("canvas");
-          const scale = Math.min(1, 640 / Math.max(img.width, img.height));
-          canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale));
-          const ctx = canvas.getContext("2d"); if (!ctx) { reject(new Error("Image processing is unavailable.")); return; }
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL("image/jpeg", 0.82)); };
-        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read this image.")); }; img.src = url;
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const sourceWidth = img.naturalWidth;
+          const sourceHeight = img.naturalHeight;
+          if (!sourceWidth || !sourceHeight) {
+            reject(new Error("The selected file does not contain a readable photo."));
+            return;
+          }
+
+          // Standardize all browser-readable photo formats as a centered square JPEG.
+          const cropSize = Math.min(sourceWidth, sourceHeight);
+          const sourceX = (sourceWidth - cropSize) / 2;
+          const sourceY = (sourceHeight - cropSize) / 2;
+          const canvas = document.createElement("canvas");
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            reject(new Error("Image processing is unavailable."));
+            return;
+          }
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, sourceX, sourceY, cropSize, cropSize, 0, 0, 512, 512);
+          resolve(canvas.toDataURL("image/jpeg", 0.85));
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("This photo format could not be opened by your browser. Try saving the picture as JPEG or PNG and upload it again."));
+        };
+        img.src = url;
       });
       setPendingPhoto(dataUrl);
-      setMessage("Photo preview ready. Save to apply it, or cancel to keep your current photo.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not preview this photo."); }
+      setMessage("Photo prepared as a square 512 × 512 JPEG. Preview it, then save to apply it or cancel to keep your current photo.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not prepare this photo."); }
     finally { setPhotoBusy(false); }
   }
   async function saveProfilePhoto() {
