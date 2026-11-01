@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2,
   Clock3, CreditCard, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu,
@@ -589,7 +590,7 @@ export default function HomePage() {
         </div>
         <div className="hero-art">
           <div className="hero-stamp">MADE FOR<br /><b>EVERYDAY</b><br />DISCOVERY <Sparkles size={15} /></div>
-          <div className="hero-photo hero-photo-main"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=90" alt="Bright modern retail shop" /></div>
+          <div className="hero-photo hero-photo-main"><Image src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=90" alt="Bright modern retail shop" width={1200} height={800} unoptimized /></div>
           <div className="hero-photo hero-photo-small"><img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=85" alt="Fresh market produce" /></div>
           <div className="hero-note"><span className="note-check"><BadgeCheck size={18} /></span><span><b>More choice, one place</b><small>From sellers near you</small></span></div>
           <div className="hero-sparkle sparkle-one">✳</div><div className="hero-sparkle sparkle-two">✳</div>
