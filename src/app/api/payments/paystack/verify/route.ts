@@ -83,6 +83,28 @@ export async function POST(request: Request) {
     );
     return NextResponse.json({ error: "Payment was received after this order was cancelled or expired. It has been flagged for manual reconciliation; do not pay again." }, { status: 409 });
   }
-  await markOrderPaid(db, order._id, "paystack", reference, String(transactionId), Number(order.total), String(order.currency));
+  try {
+    await markOrderPaid(db, order._id, "paystack", reference, String(transactionId), Number(order.total), String(order.currency));
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "PAYMENT_STATE_UNCONFIRMED";
+    if (["ORDER_NOT_PAYABLE", "PAYMENT_PROVIDER_NOT_ALLOWED", "PAYMENT_REFERENCE_MISMATCH", "PAYMENT_MISMATCH"].includes(code)) {
+      await db.collection("payment_reconciliation").updateOne(
+        { reference, provider: "paystack" },
+        {
+          $setOnInsert: {
+            reference,
+            provider: "paystack",
+            orderId: order._id,
+            reason: "verified_payment_could_not_be_applied_to_order",
+            status: "manual_review",
+            detectedAt: new Date()
+          }
+        },
+        { upsert: true }
+      );
+      return NextResponse.json({ error: "Paystack confirms payment, but the order state changed or no longer matches. The payment has been flagged for manual reconciliation; do not pay again." }, { status: 409 });
+    }
+    throw error;
+  }
   return NextResponse.json({ paid: true, orderId: order._id.toString(), status: "paid" });
 }

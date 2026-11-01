@@ -19,12 +19,26 @@ export async function POST(request: Request) {
 
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return new NextResponse("Payment service not configured", { status: 503 });
-  const verifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-    headers: { Authorization: `Bearer ${secret}` },
-    cache: "no-store",
-    signal: AbortSignal.timeout(10000)
-  });
-  const verifyPayload = await verifyResponse.json().catch(() => null);
+  let verifyResponse: Response;
+  let verifyPayload: { status?: boolean; message?: string; data?: {
+    status?: string;
+    reference?: string;
+    amount?: number | string;
+    currency?: string;
+    id?: number | string;
+  } } | null;
+  try {
+    verifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+      headers: { Authorization: `Bearer ${secret}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000)
+    });
+    verifyPayload = await verifyResponse.json().catch(() => null);
+  } catch {
+    // A temporary network error must invite Paystack to retry the webhook.
+    // Never acknowledge a payment event before its transaction is verified.
+    return new NextResponse("Payment verification temporarily unavailable", { status: 503 });
+  }
   const data = verifyPayload?.data;
   if (!verifyResponse.ok || !verifyPayload?.status || data?.status !== "success" ||
       String(data.reference) !== reference || !Number.isFinite(Number(data.amount)) ||
@@ -71,7 +85,31 @@ export async function POST(request: Request) {
       );
       return NextResponse.json({ ok: true });
     }
-    await markOrderPaid(db, order._id, "paystack", reference, String(transactionId), Number(order.total), String(order.currency));
+    try {
+      await markOrderPaid(db, order._id, "paystack", reference, String(transactionId), Number(order.total), String(order.currency));
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "PAYMENT_STATE_UNCONFIRMED";
+      if (!["ORDER_NOT_PAYABLE", "PAYMENT_PROVIDER_NOT_ALLOWED", "PAYMENT_REFERENCE_MISMATCH", "PAYMENT_MISMATCH"].includes(code)) {
+        throw error;
+      }
+      await db.collection("payment_reconciliation").updateOne(
+        { reference, provider: "paystack" },
+        {
+          $setOnInsert: {
+            reference,
+            provider: "paystack",
+            orderId: order._id,
+            reason: "verified_payment_could_not_be_applied_to_order",
+            status: "manual_review",
+            detectedAt: new Date()
+          }
+        },
+        { upsert: true }
+      );
+      // The verified payment is now safely flagged for manual review. A retry
+      // cannot resolve this order-state conflict, so acknowledge the webhook.
+      return NextResponse.json({ ok: true });
+    }
   } else {
     const campaigns = db.collection("advertising_campaigns");
     const campaign = await campaigns.findOne({ "payment.reference": reference, "payment.provider": "paystack" });

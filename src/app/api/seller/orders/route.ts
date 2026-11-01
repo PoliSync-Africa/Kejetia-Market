@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 
-type SellerOrderItem = { sellerId?: string };
+type SellerOrderItem = { sellerId?: string | ObjectId };
 type SellerOrder = {
   _id: unknown;
   items?: SellerOrderItem[];
@@ -24,7 +25,7 @@ export async function GET() {
   const db = await getDatabase();
   const orders = await db.collection("orders")
     .find({
-      "items.sellerId": sellerId,
+      "items.sellerId": { $in: [sellerId, user._id instanceof ObjectId ? user._id : new ObjectId(sellerId)] },
       status: { $in: ["processing", "paid", "packed", "shipped", "out_for_delivery", "partially_fulfilled", "delivered"] }
     })
     .sort({ updatedAt: -1 })
@@ -37,12 +38,12 @@ export async function GET() {
       ? { [sellerId]: (order.sellerDeliveryTracking as Record<string, unknown>)[sellerId] }
       : undefined;
     const deliveryHistory = Array.isArray(order.deliveryHistory)
-      ? order.deliveryHistory.filter((event: { sellerId?: unknown }) => event?.sellerId === sellerId)
+      ? order.deliveryHistory.filter((event: { sellerId?: unknown }) => String(event?.sellerId ?? "") === sellerId)
       : [];
 
     return {
       ...order,
-      items: (order.items ?? []).filter((item) => item.sellerId === sellerId),
+      items: (order.items ?? []).filter((item) => String(item.sellerId ?? "") === sellerId),
       ...(sellerDeliveryTracking ? { sellerDeliveryTracking } : { sellerDeliveryTracking: {} }),
       deliveryHistory
     };

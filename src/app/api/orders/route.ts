@@ -89,6 +89,14 @@ export async function POST(request: Request) {
       const items = cartItems.map((cartItem) => {
         const product = byId.get(cartItem.productId.toString());
         if (!product) throw new Error("PRODUCT_UNAVAILABLE");
+        // Every order line must reference a valid seller so its item-level
+        // commission and controlled payout allocation can be reconciled safely.
+        const sellerId = product.sellerId instanceof ObjectId
+          ? product.sellerId.toString()
+          : typeof product.sellerId === "string"
+            ? product.sellerId.trim()
+            : "";
+        if (!ObjectId.isValid(sellerId)) throw new Error("INVALID_PRODUCT_SELLER");
         if (typeof product.currency === "string" && product.currency.trim().toUpperCase() !== "GHS") throw new Error("UNSUPPORTED_CURRENCY");
         if (!Number.isSafeInteger(cartItem.quantity) || cartItem.quantity < 1 || !Number.isSafeInteger(product.stock) || cartItem.quantity > product.stock) throw new Error("INSUFFICIENT_STOCK");
         const listPrice = Number(product.price);
@@ -109,7 +117,7 @@ export async function POST(request: Request) {
             : listPrice) * 100) / 100;
         return {
           productId: product._id,
-          sellerId: product.sellerId,
+          sellerId,
           sellerName: product.sellerName,
           name: product.name,
           image: product.image || product.images?.[0] || "",
@@ -159,8 +167,12 @@ export async function POST(request: Request) {
       const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
       const shippingFee = calculateStandardShippingFee(totalItems);
       const deliveryFee = 0;
-      const tax = 0;
       const discount = 0;
+      // Tax collection is intentionally disabled until Kejetia Market has an
+      // approved tax-collection policy and a verified government remittance path.
+      // Never accept a client-supplied tax amount or enable collection by env var.
+      const taxRateBps = 0;
+      const tax = 0;
       const total = Math.round((subtotal + shippingFee + deliveryFee + tax - discount) * 100) / 100;
       const order = {
         buyerId: user._id,
@@ -169,6 +181,7 @@ export async function POST(request: Request) {
         shippingFee,
         deliveryFee,
         tax,
+        taxRateBps,
         discount,
         platformFee,
         platformFeeBps,
@@ -204,6 +217,7 @@ export async function POST(request: Request) {
       CART_EMPTY: "Your cart is empty.",
       INVALID_CART: "Your cart contains an invalid item. Please remove it and try again.",
       PRODUCT_UNAVAILABLE: "One of the products is no longer available.",
+      INVALID_PRODUCT_SELLER: "One of the products has an invalid seller record. Please contact support before placing the order.",
       INSUFFICIENT_STOCK: "One or more products no longer have enough stock.",
       MIXED_CURRENCIES: "Kejetia Market accepts Ghanaian cedis (GHS) only.",
       UNSUPPORTED_CURRENCY: "Kejetia Market accepts Ghanaian cedis (GHS) only. A product in your cart has an unsupported currency; contact the seller to correct its price.",

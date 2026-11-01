@@ -1,11 +1,12 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import type { Db, ObjectId } from "mongodb";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { ObjectId, type Db } from "mongodb";
+import { createOrderNotification } from "@/lib/order-notifications";
 
 export function makeReference(prefix: string, id: ObjectId) {
   return `${prefix}-${id.toString()}-${randomBytes(5).toString("hex")}`;
 }
 
-export const DEFAULT_PLATFORM_FEE_BPS = 370; // Fixed 3.7% seller commission; never charged separately to buyers.
+export const DEFAULT_PLATFORM_FEE_BPS = 370; // 3.7% seller commission deducted from seller merchandise proceeds only.
 
 export function calculateStandardShippingFee(totalItems: number) {
   if (!Number.isFinite(totalItems) || totalItems <= 0) return 0;
@@ -106,14 +107,59 @@ export async function markOrderPaid(
     existing.gross += Number(item.unitPrice || 0) * Number(item.quantity || 0);
     sellerTotals.set(sellerId, existing);
   }
+  const itemAllocations = (Array.isArray(order.items) ? order.items : []).map((item, index) => {
+    const sellerId = String(item.sellerId || "unknown");
+    const gross = Math.round((Number(item.unitPrice || 0) * Number(item.quantity || 0)) * 100) / 100;
+    const commission = calculateOrderPlatformFee([item]);
+    const productId = item.productId?.toString?.() || String(item.productId || "");
+    // Deterministic, order-line-specific ID: repeated product lines must remain distinct,
+    // and payment retries must reconstruct the same IDs for ledger repair.
+    const itemId = createHash("sha256").update(`${orderId.toString()}:${index}:${productId}`).digest("hex").slice(0, 24);
+    return {
+      itemId,
+      productId,
+      productName: String(item.name || "Product"),
+      sellerId,
+      sellerName: String(item.sellerName || "Seller"),
+      quantity: Number(item.quantity || 0),
+      grossMerchandise: gross,
+      commission,
+      sellerNet: Math.round((gross - commission) * 100) / 100,
+      deliveryStatus: "awaiting_delivery",
+      payoutStatus: "held_pending_delivery_confirmation"
+    };
+  });
+  if (itemAllocations.some((item) => !item.itemId || !Number.isFinite(item.grossMerchandise) || item.grossMerchandise < 0)) {
+    throw new Error("PAYMENT_MISMATCH");
+  }
   const sellerSplits = Array.from(sellerTotals.values()).map((seller) => {
     const gross = Math.round(seller.gross * 100) / 100;
     const sellerItems = (Array.isArray(order.items) ? order.items : []).filter((item) => String(item.sellerId || "unknown") === seller.sellerId);
     const fee = calculateOrderPlatformFee(sellerItems);
-    return { ...seller, gross, platformFee: fee, sellerNet: Math.round((gross - fee) * 100) / 100 };
+    return {
+      ...seller,
+      gross,
+      platformFee: fee,
+      sellerNet: Math.round((gross - fee) * 100) / 100,
+      itemAllocations: itemAllocations.filter((item) => item.sellerId === seller.sellerId).map((item) => ({ ...item }))
+    };
   });
   const splitFee = Math.round(sellerSplits.reduce((sum, seller) => sum + seller.platformFee, 0) * 100) / 100;
   const sellerNet = Math.round(sellerSplits.reduce((sum, seller) => sum + seller.sellerNet, 0) * 100) / 100;
+  // Record explicit destinations for controlled settlement. The buyer payment remains
+  // unchanged: merchandise + shipping + delivery + tax - discount. Seller proceeds
+  // are held until delivery confirmation/timeout and dispute checks release them.
+  const platformAllocation = Math.round((shippingFee + deliveryFee + splitFee) * 100) / 100;
+  const taxAccountReference = process.env.TAX_ACCOUNT_REFERENCE?.trim() || null;
+  const allocations = {
+    currency: String(order.currency || "GHS").toUpperCase(),
+    seller: { grossMerchandise: subtotal, commission: splitFee, netPayable: sellerNet, status: "held_pending_delivery_confirmation" },
+    items: itemAllocations,
+    platform: { shippingFee, deliveryFee, commission: splitFee, total: platformAllocation, status: "allocated_pending_settlement" },
+    tax: { amount: tax, destinationConfigured: Boolean(taxAccountReference), destinationReference: taxAccountReference, status: tax === 0 ? "no_tax_recorded" : taxAccountReference ? "allocated_pending_remittance" : "destination_configuration_required" },
+    discount,
+    buyerPayable: total
+  };
 
   const result = await db.collection("orders").updateOne(
     { _id: orderId, status: "pending_payment", "payment.status": { $ne: "paid" }, "payment.provider": "paystack", "payment.reference": reference },
@@ -125,10 +171,16 @@ export async function markOrderPaid(
       "payment.transactionId": providerTransactionId,
       "payment.paidAt": new Date(),
       "financial.platformFee": splitFee,
+      "financial.sellerCommission": splitFee,
       "financial.platformFeeBps": platformFeeBps,
       "financial.platformShippingFee": shippingFee,
+      "financial.platformDeliveryFee": deliveryFee,
       "financial.sellerNet": sellerNet,
       "financial.sellerSplits": sellerSplits,
+      "financial.itemAllocations": itemAllocations,
+      "financial.allocations": allocations,
+      "financial.sellerPayoutStatus": "held_pending_delivery_confirmation",
+      "financial.taxRemittanceStatus": allocations.tax.status,
       updatedAt: new Date()
     } }
   );
@@ -145,13 +197,44 @@ export async function markOrderPaid(
     { orderId, type: "sale" },
     { $setOnInsert: {
       orderId, type: "sale", provider, reference, gross: total, merchandiseSubtotal: subtotal,
-      shippingFee, platformShippingFee: shippingFee, deliveryFee, tax, discount, platformFee: splitFee, platformFeeBps, platformFeeRate: platformFeeBps / 100,
-      sellerNet, sellerSplits, currency: order.currency, createdAt: new Date()
+      shippingFee, platformShippingFee: shippingFee, deliveryFee, tax, discount,
+      platformFee: splitFee, sellerCommission: splitFee, platformFeeBps, platformFeeRate: platformFeeBps / 100,
+      sellerNet, sellerSplits, itemAllocations, allocations,
+      sellerPayoutStatus: "held_pending_delivery_confirmation",
+      taxRemittanceStatus: allocations.tax.status,
+      currency: order.currency, createdAt: new Date()
     } },
     { upsert: true }
   );
 
   if (result.modifiedCount === 1) {
+    // Notify only after the database confirms this request changed the order to paid.
+    // The notification helper is best-effort and never alters payment or payout state.
+    const orderIdText = orderId.toString();
+    await createOrderNotification(db, {
+      recipientId: order.buyerId,
+      orderId: orderIdText,
+      event: "payment_verified",
+      title: "Payment confirmed",
+      message: `Your payment for order ${orderIdText} has been verified. Your seller allocations remain held until delivery confirmation and controlled settlement.`,
+      metadata: { paymentProvider: provider, currency: String(order.currency || "GHS").toUpperCase(), amount: total }
+    });
+    const sellerRecipients = new Map<string, { sellerId: string; sellerName: string }>();
+    for (const item of (Array.isArray(order.items) ? order.items : [])) {
+      const sellerId = String(item.sellerId || "");
+      if (sellerId && sellerId !== "unknown") sellerRecipients.set(sellerId, { sellerId, sellerName: String(item.sellerName || "Seller") });
+    }
+    for (const seller of sellerRecipients.values()) {
+      if (!ObjectId.isValid(seller.sellerId)) continue;
+      await createOrderNotification(db, {
+        recipientId: new ObjectId(seller.sellerId),
+        orderId: orderIdText,
+        event: `payment_verified_seller_${seller.sellerId}`,
+        title: "Paid order received",
+        message: `Order ${orderIdText} includes your products. Payment is verified; your allocation remains held pending delivery confirmation.`,
+        metadata: { sellerId: seller.sellerId, sellerName: seller.sellerName, currency: String(order.currency || "GHS").toUpperCase() }
+      });
+    }
     // Clear purchased lines only when the cart has not changed since order creation.
     // If the buyer edited the cart during checkout, preserve it rather than deleting
     // newly added or updated items that happen to use the same product IDs.

@@ -39,8 +39,9 @@ This repository contains the current marketplace application and its deployment 
 - The advertising specification is a product/implementation plan, not a claim that self-service advertising is already live.
 
 ### Platform fee
-- Kejetia Market Online Shopping Mall adds a fixed **3.7% platform fee** based on the merchandise subtotal to each order. The fee is shown separately to buyers at checkout and is included in the amount sent to the payment provider.
-- Fee accounting is recorded after provider-verified successful payment, once per order, with gross amount, platform fee and seller merchandise proceeds separated in the financial ledger.
+- Buyers pay the merchandise subtotal after discounts, shipping fees, delivery fees and applicable taxes. No platform commission is added to the buyer's checkout total.
+- Sellers pay a **3.7% commission** on their merchandise proceeds; this commission is deducted from seller proceeds only.
+- After provider-verified successful payment, the financial ledger records the seller commission separately from the buyer's payment, along with the gross payment, shipping/delivery amounts and seller net proceeds.
 
 ### Payments, logistics and trust
 - Payment-provider adapter layer for Paystack/Flutterwave integration
@@ -112,6 +113,15 @@ Only place placeholder values in local configuration. Never commit secrets, prov
 - Use secure cookies, CSRF protections as applicable, CSP/security headers and least-privilege secrets.
 - Maintain audit logs without recording passwords, access tokens or payment credentials.
 - Implement privacy/deletion retention policies appropriate to applicable jurisdictions.
+
+## Payment allocation and controlled settlement
+
+- Buyer checkout excludes the platform commission. The buyer pays the merchandise amount after discounts, shipping and delivery fees. **Checkout tax collection is disabled: the tax amount is GHS 0.00 until Kejetia Market Online Shopping Mall has an approved tax-collection policy and a verified implementation/remittance process.** Do not charge or collect an unapproved tax.
+- The 3.7% commission is deducted from each seller's merchandise proceeds. Seller net proceeds are recorded separately and remain held until buyer delivery confirmation, the configured timeout fallback, and dispute checks permit release.
+- Shipping fees, delivery fees and seller commission are allocated to Kejetia Market Online Shopping Mall's platform share.
+- Tax collection and remittance are not active. Do not configure an environment variable or payment setting to enable tax collection before policy approval. If tax collection is approved in the future, implement the approved rate, legal basis, buyer disclosures, dedicated destination and remittance/reconciliation workflow first; keep tax allocations separate from platform revenue.
+- The payment ledger records allocations and settlement status. These records alone do not execute external transfers. Before production settlement, configure and verify the appropriate Paystack transfer recipients/subaccounts and reconciliation workflow for the platform and each seller. Any future tax destination must also be verified before approved tax collection is enabled. Until settlement integrations are configured and verified, amounts must be treated as allocated/pending settlement, not as transferred.
+- Do not release seller funds before the controlled payout policy is satisfied, and never add commission to the buyer's payable total.
 
 ## Legal and launch note
 
