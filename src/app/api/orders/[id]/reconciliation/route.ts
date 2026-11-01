@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getMongoClient } from "@/lib/mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
 
-type Allocation = { itemId: string; productName?: string; sellerId: string; sellerName?: string; payoutStatus?: string; deliveryStatus?: string };
+type Allocation = { itemId: string; productName?: string; sellerId: string | ObjectId; sellerName?: string; payoutStatus?: string; deliveryStatus?: string };
 type Tracking = { status?: string; updatedAt?: Date | string };
 type RequestRecord = { requestId: string; itemId: string; sellerId: string; sellerName: string; productName: string; reason: string; evidence: string[]; status: string; requestedAt: Date; deliveredAt: Date; eligibleAfter: Date };
 type Order = { _id: ObjectId; status?: string; payment?: { status?: string }; sellerDeliveryTracking?: Record<string, Tracking>; dispute?: { status?: string }; disputeStatus?: string; financial?: { itemAllocations?: Allocation[]; allocations?: { items?: Allocation[] } }; reconciliationRequests?: RequestRecord[] };
@@ -73,7 +73,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
   if (selected.length !== itemIds.length) return NextResponse.json({ error: "A selected item does not belong to this order." }, { status: 400 });
   const sellerId = user._id.toString();
-  if (selected.some((a) => a.sellerId !== sellerId)) return NextResponse.json({ error: "You may request reconciliation only for your own seller allocations." }, { status: 403 });
+  if (selected.some((a) => String(a.sellerId).trim().toLowerCase() !== sellerId.toLowerCase())) return NextResponse.json({ error: "You may request reconciliation only for your own seller allocations." }, { status: 403 });
 
   const now = new Date();
   const created: RequestRecord[] = [];
@@ -128,7 +128,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
           [allocationPath]: {
             $elemMatch: {
               itemId: { $in: [candidate.itemId, candidate.itemId.toUpperCase()] },
-              sellerId,
+              sellerId: { $in: ObjectId.isValid(sellerId) ? [sellerId, new ObjectId(sellerId)] : [sellerId] },
               payoutStatus: { $nin: ["cancelled", "released", "transferred", "eligible_pending_settlement"] },
               deliveryStatus: { $ne: "buyer_confirmed" }
             }
