@@ -144,9 +144,11 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     "deliveryConfirmation.status": "item_level_confirmation",
     "deliveryConfirmation.updatedAt": now,
     "financial.sellerPayoutStatus": aggregatePayoutStatus,
-    "financial.sellerPayoutEligibleAt": now,
     updatedAt: now
   };
+  if (allEligibleAfterConfirmation) {
+    confirmationFields["financial.sellerPayoutEligibleAt"] = now;
+  }
   for (const itemId of pendingItemIds) {
     confirmationFields[`deliveryConfirmation.items.${itemId}.status`] = "buyer_confirmed";
     confirmationFields[`deliveryConfirmation.items.${itemId}.confirmedAt`] = now;
@@ -177,7 +179,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         [`${allocationPath}.$[allocation].deliveryStatus`]: "buyer_confirmed",
         [`${allocationPath}.$[allocation].payoutStatus`]: "eligible_pending_settlement",
         [`${allocationPath}.$[allocation].payoutEligibleAt`]: now
-      }
+      },
+      ...(!allEligibleAfterConfirmation
+        ? { $unset: { "financial.sellerPayoutEligibleAt": "" } }
+        : {})
     },
     {
       arrayFilters: [{
@@ -213,9 +218,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     {
       $set: {
         sellerPayoutStatus: aggregatePayoutStatus,
-        sellerPayoutEligibleAt: now,
+        ...(allEligibleAfterConfirmation ? { sellerPayoutEligibleAt: now } : {}),
         updatedAt: now
       },
+      ...(!allEligibleAfterConfirmation ? { $unset: { sellerPayoutEligibleAt: "" } } : {}),
       $setOnInsert: { orderId, type: "sale", createdAt: now },
       $push: {
         deliveryConfirmations: {
