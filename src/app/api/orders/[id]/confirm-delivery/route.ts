@@ -4,29 +4,48 @@ import { getCurrentUser } from "@/lib/auth";
 import { getMongoClient } from "@/lib/mongodb";
 
 type SellerTracking = { status?: string };
+type ItemAllocation = {
+  itemId: string;
+  sellerId: string;
+  payoutStatus?: string;
+  deliveryStatus?: string;
+};
 type OrderForConfirmation = {
   _id: ObjectId;
   buyerId: ObjectId;
   status?: string;
   payment?: { status?: string };
-  items?: Array<{ sellerId?: string }>;
+  items?: Array<{ productId?: ObjectId | string; sellerId?: string; name?: string }>;
   sellerDeliveryTracking?: Record<string, SellerTracking>;
   dispute?: { status?: string };
   disputeStatus?: string;
-  deliveryConfirmation?: { status?: string; confirmedAt?: Date };
-  financial?: { sellerPayoutStatus?: string };
+  financial?: {
+    sellerPayoutStatus?: string;
+    itemAllocations?: ItemAllocation[];
+    allocations?: { items?: ItemAllocation[] };
+  };
 };
 
 export const dynamic = "force-dynamic";
 
 const BLOCKING_DISPUTE_STATES = new Set(["open", "pending", "under_review", "escalated"]);
+const TERMINAL_PAYOUT_STATES = ["released", "transferred", "cancelled"];
 
-export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
   const { id } = await context.params;
   if (!ObjectId.isValid(id)) return NextResponse.json({ error: "Order not found." }, { status: 404 });
+
+  const body = await request.json().catch(() => null);
+  const requestedItemIds = Array.isArray(body?.itemIds)
+    ? [...new Set(body.itemIds.filter((value: unknown): value is string =>
+        typeof value === "string" && ObjectId.isValid(value)).map((value: string) => value.toLowerCase()))]
+    : [];
+  if (!requestedItemIds.length || requestedItemIds.length > 50) {
+    return NextResponse.json({ error: "Select between 1 and 50 valid item IDs to confirm receipt." }, { status: 400 });
+  }
 
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
   const orders = db.collection<OrderForConfirmation>("orders");
@@ -37,26 +56,58 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
     return NextResponse.json({ error: "Delivery can only be confirmed for a verified paid order." }, { status: 409 });
   }
 
-  const sellerIds = [...new Set((order.items || [])
-    .map((item) => item.sellerId)
-    .filter((sellerId): sellerId is string => typeof sellerId === "string" && sellerId.length > 0))];
-  if (!sellerIds.length || sellerIds.some((sellerId) => order.sellerDeliveryTracking?.[sellerId]?.status !== "delivered")) {
-    return NextResponse.json({ error: "All sellers must record delivery before you can confirm receipt." }, { status: 409 });
+  const allocations = order.financial?.itemAllocations || order.financial?.allocations?.items || [];
+  if (!allocations.length) {
+    return NextResponse.json({ error: "This order has no item-level payout records. Contact support for a safe reconciliation." }, { status: 409 });
+  }
+  const selected = allocations.filter((allocation) => requestedItemIds.includes(String(allocation.itemId).toLowerCase()));
+  if (selected.length !== requestedItemIds.length) {
+    return NextResponse.json({ error: "One or more selected items do not belong to this order's payout allocation." }, { status: 400 });
+  }
+  const notDelivered = selected.filter((allocation) => order.sellerDeliveryTracking?.[allocation.sellerId]?.status !== "delivered");
+  if (notDelivered.length) {
+    return NextResponse.json({
+      error: "Each selected item's seller must record delivery before you confirm receipt.",
+      itemIdsNotDelivered: notDelivered.map((allocation) => allocation.itemId)
+    }, { status: 409 });
   }
 
   const disputeState = String(order.dispute?.status || order.disputeStatus || "").toLowerCase();
   if (BLOCKING_DISPUTE_STATES.has(disputeState)) {
-    return NextResponse.json({ error: "Payout eligibility is blocked while this order has an active dispute." }, { status: 409 });
+    return NextResponse.json({ error: "Payout eligibility is blocked while an order-level dispute is active." }, { status: 409 });
   }
 
   const now = new Date();
-  const result = await orders.updateOne(
+  const allItemIds = allocations.map((allocation) => String(allocation.itemId).toLowerCase());
+  const selectedSet = new Set(requestedItemIds);
+  const allEligibleAfterConfirmation = allocations.every((allocation) =>
+    TERMINAL_PAYOUT_STATES.includes(String(allocation.payoutStatus || "")) ||
+    String(allocation.payoutStatus || "") === "eligible_pending_settlement" ||
+    selectedSet.has(String(allocation.itemId).toLowerCase())
+  );
+  const aggregatePayoutStatus = allEligibleAfterConfirmation
+    ? "eligible_pending_settlement"
+    : "partially_eligible_pending_settlement";
+
+  const confirmationFields: Record<string, unknown> = {
+    "deliveryConfirmation.status": "item_level_confirmation",
+    "deliveryConfirmation.updatedAt": now,
+    "financial.sellerPayoutStatus": aggregatePayoutStatus,
+    "financial.sellerPayoutEligibleAt": now,
+    updatedAt: now
+  };
+  for (const itemId of requestedItemIds) {
+    confirmationFields[`deliveryConfirmation.items.${itemId}.status`] = "buyer_confirmed";
+    confirmationFields[`deliveryConfirmation.items.${itemId}.confirmedAt`] = now;
+    confirmationFields[`deliveryConfirmation.items.${itemId}.confirmedBy`] = user._id;
+  }
+
+  const updateResult = await orders.updateOne(
     {
       _id: orderId,
       buyerId: user._id,
-      status: "delivered",
       "payment.status": "paid",
-      "financial.sellerPayoutStatus": { $nin: ["released", "transferred", "cancelled"] },
+      "financial.sellerPayoutStatus": { $nin: TERMINAL_PAYOUT_STATES },
       $and: [
         { $or: [
           { "dispute.status": { $exists: false } },
@@ -70,43 +121,67 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
     },
     {
       $set: {
-        "deliveryConfirmation.status": "buyer_confirmed",
-        "deliveryConfirmation.confirmedAt": now,
-        "deliveryConfirmation.confirmedBy": user._id,
-        "financial.sellerPayoutStatus": "eligible_pending_settlement",
-        "financial.sellerPayoutEligibleAt": now,
-        updatedAt: now
+        ...confirmationFields,
+        "financial.itemAllocations.$[allocation].deliveryStatus": "buyer_confirmed",
+        "financial.itemAllocations.$[allocation].payoutStatus": "eligible_pending_settlement",
+        "financial.itemAllocations.$[allocation].payoutEligibleAt": now,
+        "financial.allocations.items.$[allocation].deliveryStatus": "buyer_confirmed",
+        "financial.allocations.items.$[allocation].payoutStatus": "eligible_pending_settlement",
+        "financial.allocations.items.$[allocation].payoutEligibleAt": now
       }
+    },
+    {
+      arrayFilters: [{
+        "allocation.itemId": { $in: requestedItemIds },
+        "allocation.payoutStatus": { $nin: TERMINAL_PAYOUT_STATES }
+      }]
     }
   );
 
-  if (result.modifiedCount !== 1) {
+  if (updateResult.matchedCount !== 1) {
     const latest = await orders.findOne({ _id: orderId, buyerId: user._id });
-    if (latest?.deliveryConfirmation?.status === "buyer_confirmed" &&
-        latest?.financial?.sellerPayoutStatus === "eligible_pending_settlement") {
-      return NextResponse.json({ ok: true, confirmed: true, payoutStatus: "eligible_pending_settlement", message: "Delivery was already confirmed. Payout remains pending settlement." });
+    if (latest && requestedItemIds.every((itemId) =>
+      latest.financial?.itemAllocations?.some((allocation) =>
+        String(allocation.itemId).toLowerCase() === itemId &&
+        ["eligible_pending_settlement", ...TERMINAL_PAYOUT_STATES].includes(String(allocation.payoutStatus || ""))
+      )
+    )) {
+      return NextResponse.json({
+        ok: true,
+        confirmedItemIds: requestedItemIds,
+        payoutStatus: latest.financial?.sellerPayoutStatus || aggregatePayoutStatus,
+        message: "These items were already confirmed. No payment transfer was initiated."
+      });
     }
-    return NextResponse.json({ error: "Order changed or is not eligible for delivery confirmation. Refresh and try again." }, { status: 409 });
+    return NextResponse.json({ error: "The order changed or the selected allocations are not eligible for confirmation. Refresh and try again." }, { status: 409 });
   }
 
-  // This records eligibility only; it does not initiate or claim a payment transfer.
   await db.collection("financial_ledger").updateOne(
     { orderId, type: "sale" },
     {
       $set: {
-        sellerPayoutStatus: "eligible_pending_settlement",
+        sellerPayoutStatus: aggregatePayoutStatus,
         sellerPayoutEligibleAt: now,
-        deliveryConfirmedAt: now,
         updatedAt: now
+      },
+      $setOnInsert: { orderId, type: "sale", createdAt: now },
+      $push: {
+        deliveryConfirmations: {
+          itemIds: requestedItemIds,
+          confirmedAt: now,
+          confirmedBy: user._id,
+          payoutStatus: aggregatePayoutStatus
+        }
       }
-    }
+    },
+    { upsert: true }
   );
 
   return NextResponse.json({
     ok: true,
-    confirmed: true,
+    confirmedItemIds: requestedItemIds,
     confirmedAt: now.toISOString(),
-    payoutStatus: "eligible_pending_settlement",
-    message: "Delivery confirmed. Seller payout is eligible for controlled settlement; no transfer has been made."
+    payoutStatus: aggregatePayoutStatus,
+    message: "Selected item receipt confirmed. Only the selected item allocations are eligible for controlled settlement; no transfer has been made."
   }, { headers: { "Cache-Control": "no-store" } });
 }
