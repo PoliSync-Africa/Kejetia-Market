@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { ObjectId, type Db } from "mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
 
@@ -107,13 +107,16 @@ export async function markOrderPaid(
     existing.gross += Number(item.unitPrice || 0) * Number(item.quantity || 0);
     sellerTotals.set(sellerId, existing);
   }
-  const itemAllocations = (Array.isArray(order.items) ? order.items : []).map((item) => {
+  const itemAllocations = (Array.isArray(order.items) ? order.items : []).map((item, index) => {
     const sellerId = String(item.sellerId || "unknown");
     const gross = Math.round((Number(item.unitPrice || 0) * Number(item.quantity || 0)) * 100) / 100;
     const commission = calculateOrderPlatformFee([item]);
     const productId = item.productId?.toString?.() || String(item.productId || "");
+    // Deterministic, order-line-specific ID: repeated product lines must remain distinct,
+    // and payment retries must reconstruct the same IDs for ledger repair.
+    const itemId = createHash("sha256").update(`${orderId.toString()}:${index}:${productId}`).digest("hex").slice(0, 24);
     return {
-      itemId: productId,
+      itemId,
       productId,
       productName: String(item.name || "Product"),
       sellerId,
