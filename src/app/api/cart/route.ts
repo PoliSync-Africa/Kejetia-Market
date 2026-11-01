@@ -28,6 +28,12 @@ export async function GET() {
   const ids = rawItems.map((item: { productId?: ObjectId }) => item.productId).filter((id): id is ObjectId => id instanceof ObjectId);
   const products = await db.collection("products").find({ _id: { $in: ids }, status: "active" }).toArray();
   const byId = new Map(products.map((product) => [product._id.toString(), product]));
+  if (products.some((product) => !Number.isFinite(Number(product.price)) || Number(product.price) <= 0)) {
+    return NextResponse.json(
+      { error: "A product in your cart has an invalid price. Contact the seller to correct the listing." },
+      { status: 409, headers: { "Cache-Control": "no-store" } }
+    );
+  }
   if (products.some((product) => typeof product.currency === "string" && product.currency.trim().toUpperCase() !== "GHS")) {
     return NextResponse.json({ error: "Kejetia Market accepts Ghanaian cedis (GHS) only. A product in your cart has an unsupported currency; contact the seller to correct its price." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   }
