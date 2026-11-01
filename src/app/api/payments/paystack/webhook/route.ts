@@ -40,13 +40,59 @@ export async function POST(request: Request) {
     return new NextResponse("Payment verification temporarily unavailable", { status: 503 });
   }
   const data = verifyPayload?.data;
-  if (!verifyResponse.ok || !verifyPayload?.status || data?.status !== "success" ||
-      String(data.reference) !== reference || !Number.isFinite(Number(data.amount)) ||
-      String(data.currency).toUpperCase() !== "GHS") {
-    return NextResponse.json({ ok: true });
+  // An unsuccessful API response or missing verification payload is not proof
+  // that the charge failed. Keep the webhook retryable so transient Paystack
+  // issues do not silently discard a charge.success event.
+  if (!verifyResponse.ok || verifyPayload?.status !== true || !data) {
+    return new NextResponse("Payment verification response was incomplete; retry webhook", { status: 503 });
   }
 
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const verifiedStatus = String(data.status || "").toLowerCase();
+  if (verifiedStatus !== "success") {
+    // A confirmed terminal non-success status conflicts with charge.success.
+    // Record it for investigation and acknowledge to avoid futile retries.
+    if (["failed", "abandoned", "cancelled", "expired"].includes(verifiedStatus)) {
+      await db.collection("payment_reconciliation").updateOne(
+        { reference, provider: "paystack" },
+        {
+          $setOnInsert: {
+            reference,
+            provider: "paystack",
+            reason: "charge_success_webhook_but_provider_status_terminal_failure",
+            providerStatus: verifiedStatus,
+            status: "manual_review",
+            detectedAt: new Date()
+          }
+        },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
+
+    // Pending/ongoing/unknown statuses may settle shortly; ask Paystack to retry.
+    return new NextResponse("Payment is not yet confirmed successful; retry webhook", { status: 503 });
+  }
+
+  const verifiedAmountAtWebhook = Number(data.amount);
+  const validVerifiedAmount = Number.isSafeInteger(verifiedAmountAtWebhook) && verifiedAmountAtWebhook > 0;
+  const validVerifiedCurrency = String(data.currency || "").toUpperCase() === "GHS";
+  if (String(data.reference) !== reference || !validVerifiedAmount || !validVerifiedCurrency) {
+    await db.collection("payment_reconciliation").updateOne(
+      { reference, provider: "paystack" },
+      {
+        $setOnInsert: {
+          reference,
+          provider: "paystack",
+          reason: "verified_webhook_payment_reference_amount_or_currency_mismatch",
+          status: "manual_review",
+          detectedAt: new Date()
+        }
+      },
+      { upsert: true }
+    );
+    return NextResponse.json({ ok: true });
+  }
   const order = await db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" });
   if (order) {
     if (!["pending_payment", "paid"].includes(String(order.status))) {
