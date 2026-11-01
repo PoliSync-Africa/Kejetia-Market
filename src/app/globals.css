@@ -3523,3 +3523,34 @@ a.text-link,a.section-link,.link-accent{color:#f07816!important}
     font-size: 12px;
   }
 }
+
+
+/* Compact header: remove the announcement strip and keep filtering beside search. */
+.header-filter-wrap{position:relative;flex:0 0 auto;min-width:0;z-index:30}
+.header-filter-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 12px;border:1px solid var(--premium-orange-line,#f5a45f);border-radius:10px;background:#fff;color:#bd570b;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.header-filter-button:hover,.header-filter-button[aria-expanded="true"]{background:var(--premium-orange-pale,#fff2e6);border-color:var(--premium-orange,#f07816)}
+.header-filter-panel{position:absolute;top:calc(100% + 9px);right:0;width:min(290px,calc(100vw - 32px));padding:15px;display:grid;gap:12px;background:#fff;border:1px solid var(--premium-orange-line,#f5a45f);border-radius:13px;box-shadow:0 14px 40px rgba(45,30,15,.16);z-index:80}
+.header-filter-panel-heading{display:flex;align-items:center;justify-content:space-between;color:#26372b;font-size:14px}
+.header-filter-panel-heading button{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:7px;background:#fff4e9;color:#8e470f;cursor:pointer}
+.header-filter-panel>label{display:grid;gap:6px;color:#4e5a50;font-size:12px;font-weight:650}
+.header-filter-panel select{width:100%;min-width:0;max-width:none;min-height:38px;padding:7px 10px;font-size:13px}
+.header-filter-reset{justify-self:start;border:0;background:transparent;color:#b95008;font-size:12px;font-weight:700;padding:3px 0;cursor:pointer}
+.product-controls{gap:8px}
+@media(min-width:761px){
+ .header-main{column-gap:8px!important}
+ .header-main>.search-bar{flex:1 1 280px!important;min-width:180px!important}
+ .header-main>.header-filter-wrap{order:4!important}
+ .header-main>.language-picker{order:5!important}
+ .header-main>.header-actions{order:6!important}
+ .top-strip{display:none!important}
+}
+@media(max-width:760px){
+ .top-strip{display:none!important}
+ .header-main{row-gap:8px!important}
+ .header-main>.search-bar{grid-row:2!important}
+ .header-main>.header-filter-wrap{order:4!important;grid-column:1 / -1!important;grid-row:3!important;justify-self:start!important}
+ .header-main>.header-actions{order:5!important;grid-row:4!important}
+ .header-main>.language-picker{order:6!important;grid-row:5!important}
+ .header-filter-button{min-height:36px;padding:0 11px}
+ .header-filter-panel{left:0;right:auto}
+}
