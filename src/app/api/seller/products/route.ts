@@ -56,10 +56,16 @@ export async function POST(request: Request) {
 
   const db = await getDatabase();
   const baseSlug = slugify(name) || `product-${Date.now()}`;
-  let slug = baseSlug;
-  for (let suffix = 2; suffix < 50; suffix++) {
-    if (!(await db.collection("products").findOne({ slug }))) break;
-    slug = `${baseSlug}-${suffix}`;
+  let slug = "";
+  for (let suffix = 1; suffix <= 100; suffix++) {
+    const candidate = suffix === 1 ? baseSlug : `${baseSlug}-${suffix}`;
+    if (!(await db.collection("products").findOne({ slug: candidate }))) {
+      slug = candidate;
+      break;
+    }
+  }
+  if (!slug) {
+    return NextResponse.json({ error: "Unable to create a unique product URL. Please try again." }, { status: 409 });
   }
 
   const now = new Date();
