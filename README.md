@@ -44,7 +44,7 @@ This repository contains the current marketplace application and its deployment 
 - After provider-verified successful payment, the financial ledger records the seller commission separately from the buyer's payment, along with the gross payment, shipping/delivery amounts and seller net proceeds.
 
 ### Payments, logistics and trust
-- Payment-provider adapter layer for Paystack/Flutterwave integration
+- Paystack payment integration
 - Signed webhook validation, idempotency and payment reconciliation
 - Shipping zones, rates, delivery status and provider integration points
 - Refund lifecycle and auditable seller-settlement accounting
@@ -61,7 +61,7 @@ The web UI is responsive across mobile phones, tablets and desktops. A PWA manif
 - Responsive account, seller centre, persistent cart, order history and checkout screens.
 - Seller onboarding plus server-side product creation and inventory listing.
 - Inventory-safe order creation with MongoDB transaction semantics and cancellation/inventory restoration.
-- Paystack and Flutterwave checkout initialization/verification endpoints.
+- Paystack checkout initialization and verification endpoints.
 - Signed payment webhook validation, provider re-verification and idempotent payment-event records.
 - Financial ledger records and an administrative finance overview.
 - PWA manifest/service worker plus Capacitor configuration for Android/iOS packaging.
