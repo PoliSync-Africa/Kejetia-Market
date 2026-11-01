@@ -37,7 +37,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
   const reason = typeof body?.reason === "string" ? body.reason.trim().slice(0, 1000) : "";
   if (reason.length < 10) return NextResponse.json({ error: "Explain why reconciliation is needed in at least 10 characters." }, { status: 400 });
-  const evidence = Array.isArray(body?.evidence) ? [...new Set(body.evidence.filter((v: unknown): v is string => typeof v === "string" && v.trim().length > 0 && v.trim().length <= 500).map((v: string) => v.trim()))].slice(0, 10) : [];
+  const evidence: string[] = Array.isArray(body?.evidence)
+    ? [...new Set<string>(body.evidence.filter((v: unknown): v is string => typeof v === "string" && v.trim().length > 0 && v.trim().length <= 500).map((v: string) => v.trim()))].slice(0, 10)
+    : [];
 
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
   const orders = db.collection<Order>("orders");
