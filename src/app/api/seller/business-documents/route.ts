@@ -14,6 +14,25 @@ const ALLOWED_TYPES: Record<string, string> = {
   "image/webp": "webp"
 };
 
+async function hasValidDocumentSignature(file: File, extension: string) {
+  const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const ascii = (start: number, value: string) =>
+    value.split("").every((character, index) => bytes[start + index] === character.charCodeAt(0));
+
+  switch (extension) {
+    case "pdf":
+      return bytes.length >= 5 && ascii(0, "%PDF-");
+    case "jpg":
+      return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    case "png":
+      return bytes.length >= 8 && [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((byte, index) => bytes[index] === byte);
+    case "webp":
+      return bytes.length >= 12 && ascii(0, "RIFF") && ascii(8, "WEBP");
+    default:
+      return false;
+  }
+}
+
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user || !["buyer", "seller"].includes(user.role)) {
@@ -41,6 +60,9 @@ export async function POST(request: Request) {
   const extension = ALLOWED_TYPES[file.type];
   if (!extension) return NextResponse.json({ error: "Upload a PDF, JPEG, PNG or WebP document." }, { status: 415 });
   if (file.size <= 0 || file.size > MAX_DOCUMENT_BYTES) return NextResponse.json({ error: "Each document must be smaller than 10 MB." }, { status: 413 });
+  if (!(await hasValidDocumentSignature(file, extension))) {
+    return NextResponse.json({ error: "The file contents do not match the declared document type. Upload a valid PDF, JPEG, PNG or WebP file." }, { status: 415 });
+  }
 
   const key = "business-documents/" + user._id.toString() + "/" + randomUUID() + "." + extension;
   const client = new S3Client({
