@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getMongoClient } from "@/lib/mongodb";
+import { createOrderNotification } from "@/lib/order-notifications";
 
 type SellerTracking = { status?: string };
 type ItemAllocation = {
   itemId: string;
   sellerId: string;
+  sellerName?: string;
+  productName?: string;
   payoutStatus?: string;
   deliveryStatus?: string;
 };
@@ -186,6 +189,29 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     },
     { upsert: true }
   );
+
+  const notifiedSellers = new Map<string, { sellerId: string; sellerName: string; itemIds: string[] }>();
+  for (const allocation of selected) {
+    const sellerId = String(allocation.sellerId || "");
+    if (!sellerId || !ObjectId.isValid(sellerId)) continue;
+    const existing = notifiedSellers.get(sellerId) || {
+      sellerId,
+      sellerName: String(allocation.sellerName || "Seller"),
+      itemIds: []
+    };
+    existing.itemIds.push(String(allocation.itemId));
+    notifiedSellers.set(sellerId, existing);
+  }
+  for (const seller of notifiedSellers.values()) {
+    await createOrderNotification(db, {
+      recipientId: new ObjectId(seller.sellerId),
+      orderId: id,
+      event: `buyer_confirmed_items_${seller.sellerId}_${requestedItemIds.slice().sort().join("_")}`,
+      title: "Buyer confirmed receipt",
+      message: `The buyer confirmed receipt of ${seller.itemIds.length} item allocation(s) in order ${id}. Your allocation is eligible for controlled settlement review; no transfer has been made.`,
+      metadata: { sellerId: seller.sellerId, itemIds: seller.itemIds, payoutStatus: "eligible_pending_settlement" }
+    });
+  }
 
   return NextResponse.json({
     ok: true,
