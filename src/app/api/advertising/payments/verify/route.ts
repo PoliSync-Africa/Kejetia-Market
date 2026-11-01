@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   if (campaign.billingStatus === "paid") return NextResponse.json({ paid: true, status: campaign.status, message: "This campaign is already paid." });
   if (!["pending_review", "approved"].includes(campaign.status)) return NextResponse.json({ error: "This campaign is not eligible for payment verification." }, { status: 409 });
   const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: { $in: ["pending", "approved"] } });
-  if (!application) return NextResponse.json({ error: "A valid company application is required for campaign payment confirmation." }, { status: 409 });
+  const validApplication = Boolean(application);
 
   // Evaluate eligibility now, but do not skip provider verification when
   // eligibility fails. A captured payment must still be recorded and reconciled.
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   const validCreative = campaign.placement === "top_strip"
     ? typeof campaign.creativeText === "string" && Boolean(campaign.creativeText.trim()) && campaign.creativeText.length <= 180 && !(typeof campaign.creativeUrl === "string" && campaign.creativeUrl)
     : typeof campaign.creativeUrl === "string" && /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) && campaign.creativeUrl.length <= 5_600_000;
-  const eligible = allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
+  const eligible = validApplication && allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
 
   if (campaign.payment?.provider !== "paystack") {
     return NextResponse.json({ error: "This campaign does not have a Paystack payment reference. Contact support before retrying payment." }, { status: 409 });
