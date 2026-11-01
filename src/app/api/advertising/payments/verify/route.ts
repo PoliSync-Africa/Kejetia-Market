@@ -46,10 +46,30 @@ export async function POST(request: Request) {
   }
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return NextResponse.json({ error: "Paystack is not configured." }, { status: 503 });
-  const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-    headers: { Authorization: `Bearer ${secret}` }, cache: "no-store"
-  });
-  const payload = await response.json().catch(() => null);
+  let response: Response;
+  let payload: {
+    status?: boolean;
+    data?: {
+      status?: string;
+      reference?: string;
+      amount?: number | string;
+      currency?: string;
+      id?: string | number;
+    };
+  } | null;
+  try {
+    response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+      headers: { Authorization: `Bearer ${secret}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000)
+    });
+    payload = await response.json().catch(() => null);
+  } catch {
+    return NextResponse.json(
+      { error: "Unable to verify campaign payment with Paystack right now. No campaign state was changed; please retry verification." },
+      { status: 502 }
+    );
+  }
   const data = payload?.data;
   if (!response.ok || !payload?.status || data?.status !== "success") {
     return NextResponse.json({ paid: false, status: data?.status || "unverified" }, { status: 409 });
