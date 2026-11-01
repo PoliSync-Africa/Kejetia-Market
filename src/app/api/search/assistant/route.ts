@@ -20,7 +20,7 @@ const STOP_WORDS = new Set([
   "les", "des", "une", "un", "du", "de", "la", "le", "et", "est", "sont",
   "pour", "avec", "où", "comment", "combien", "quel", "quelle", "quels",
   "quelles", "vous", "nous", "mon", "ma", "mes", "je", "veux", "cherche",
-  "aidez", "moi", "estce", "que", "me", "wo", "wɔ", "ɛhe", "deɛn", "dɛn",
+  "aidez", "moi", "estce", "que", "wo", "wɔ", "ɛhe", "deɛn", "dɛn",
   "sɛn", "mɛtumi", "wobɛtumi", "boa"
 ]);
 
@@ -87,6 +87,20 @@ export async function POST(request: Request) {
     const language = (["en", "tw", "fr"].includes(body.language) ? body.language : "en") as Language;
     if (query.length < 2) return NextResponse.json({ error: "Enter a question or request for the shopping assistant." }, { status: 400 });
 
+    const rawHistory: unknown[] = Array.isArray(body.history) ? body.history : [];
+    const history = rawHistory
+      .filter((item): item is { role: "user" | "assistant"; text: string } =>
+        Boolean(item) &&
+        typeof item === "object" &&
+        ((item as { role?: unknown }).role === "user" || (item as { role?: unknown }).role === "assistant") &&
+        typeof (item as { text?: unknown }).text === "string" &&
+        (item as { text: string }).text.trim().length > 0)
+      .slice(-6)
+      .map(item => ({
+        role: item.role === "assistant" ? "model" : "user",
+        parts: [{ text: item.text.trim().slice(0, 800) }]
+      }));
+
     const catalogue = await getCatalogueContext(query);
     const languageInstruction = language === "tw"
       ? "Reply in natural, respectful Asante Twi (Akan as spoken in Ghana). Use everyday Ghanaian market vocabulary and short, conversational sentences. If you are unsure of a Twi phrase, be transparent and avoid inventing words; you may explain briefly in English only when necessary for accuracy."
@@ -113,10 +127,13 @@ export async function POST(request: Request) {
         headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{
-            role: "user",
-            parts: [{ text: `Shopper's message: ${query}\n\nMatching marketplace catalogue records (may be empty): ${JSON.stringify(catalogue)}\n\nAnswer the shopper directly. Use the selected language, and distinguish catalogue facts from general guidance.` }]
-          }],
+          contents: [
+            ...history,
+            {
+              role: "user",
+              parts: [{ text: `Shopper's message: ${query}\n\nMatching marketplace catalogue records (may be empty): ${JSON.stringify(catalogue)}\n\nAnswer the shopper directly. Use the selected language, and distinguish catalogue facts from general guidance.` }]
+            }
+          ],
           generationConfig: { temperature: 0.3, maxOutputTokens: 420 }
         })
       }
