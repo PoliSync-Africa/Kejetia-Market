@@ -52,6 +52,7 @@ export async function POST(request: Request) {
   const session = client.startSession();
   try {
     let outcome: "saved" | "not_found" | "conflict" = "conflict";
+    let transactionCommitted = false;
     let sellerIdToNotify: string | null = null;
     let itemIdToNotify: string | null = null;
 
@@ -135,11 +136,13 @@ export async function POST(request: Request) {
       itemIdToNotify = typeof target.itemId === "string" ? target.itemId : null;
       outcome = "saved";
     });
+    // Only treat the decision as saved after withTransaction confirms commit.
+    transactionCommitted = outcome === "saved";
 
     if (outcome === "not_found") {
       return NextResponse.json({ error: "Order not found." }, { status: 404 });
     }
-    if (outcome !== "saved") {
+    if (!transactionCommitted) {
       return NextResponse.json({
         error: "This request cannot be decided. It may already have a decision, the order may be ineligible, or an active dispute may exist."
       }, { status: 409 });
