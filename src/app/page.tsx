@@ -611,7 +611,6 @@ export default function HomePage() {
             <Image className="brand-logo" src="/kejetia-market-original-logo.PNG" alt="Kejetia Market Online Shopping Mall" width={1920} height={640} unoptimized />
           </a>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
-            <Search size={19} />
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
             {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);}}><X size={16} /></button>}
             <button type="button" className="search-tool-button" aria-label={voiceListening ? "Finish voice search" : "Start voice search"} title={voiceListening ? "Finish voice search" : `Voice search (${language === "tw" ? "Asante Twi" : language === "fr" ? "French" : "English"})`} disabled={voiceTranscribing} onClick={startOrStopVoiceSearch}>{voiceTranscribing ? <LoaderCircle size={18} className="search-spin" /> : <Mic size={18} fill={voiceListening ? "currentColor" : "none"} />}</button>
