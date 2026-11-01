@@ -39,9 +39,9 @@ This repository contains the current marketplace application and its deployment 
 - The advertising specification is a product/implementation plan, not a claim that self-service advertising is already live.
 
 ### Platform fee
-- Buyers pay the merchandise subtotal after discounts, shipping fees, delivery fees and applicable taxes, plus a separately displayed **3.7% buyer platform fee** based on merchandise subtotal.
-- Sellers separately pay a **3.7% commission** on their merchandise proceeds; this commission is deducted from seller proceeds and is not charged to the buyer a second time.
-- After provider-verified successful payment, the financial ledger records the buyer-paid platform fee separately from the seller commission, along with the gross payment, shipping/delivery amounts and seller net proceeds.
+- Buyers pay the merchandise subtotal after discounts, shipping fees, delivery fees and applicable taxes. No platform commission is added to the buyer's checkout total.
+- Sellers pay a **3.7% commission** on their merchandise proceeds; this commission is deducted from seller proceeds only.
+- After provider-verified successful payment, the financial ledger records the seller commission separately from the buyer's payment, along with the gross payment, shipping/delivery amounts and seller net proceeds.
 
 ### Payments, logistics and trust
 - Payment-provider adapter layer for Paystack/Flutterwave integration
