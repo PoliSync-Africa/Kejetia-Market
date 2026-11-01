@@ -41,6 +41,15 @@ test("Paystack webhooks authenticate signatures and payment marking is state gua
   assert.ok(payments.includes("calculateOrderPayableTotal"));
 });
 
+test("order creation enforces a bounded JSON request body", () => {
+  assert.match(orders, /MAX_ORDER_REQUEST_BYTES = 256 \\* 1024/);
+  assert.match(orders, /content-length/);
+  assert.match(orders, /totalBytes > MAX_ORDER_REQUEST_BYTES/);
+  assert.match(orders, /reader\\.cancel\\(\\)/);
+  assert.match(orders, /status: 413/);
+  assert.match(orders, /readBoundedJson\\(request\\)/);
+});
+
 test("checkout uses a database transaction and conditional stock decrement", () => {
   assert.match(orders, /session\.withTransaction/);
   assert.match(orders, /stock:\s*\{\s*\$gte:\s*item\.quantity\s*\}/);
