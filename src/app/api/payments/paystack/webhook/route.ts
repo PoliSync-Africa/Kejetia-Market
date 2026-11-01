@@ -19,12 +19,26 @@ export async function POST(request: Request) {
 
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return new NextResponse("Payment service not configured", { status: 503 });
-  const verifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-    headers: { Authorization: `Bearer ${secret}` },
-    cache: "no-store",
-    signal: AbortSignal.timeout(10000)
-  });
-  const verifyPayload = await verifyResponse.json().catch(() => null);
+  let verifyResponse: Response;
+  let verifyPayload: { status?: boolean; message?: string; data?: {
+    status?: string;
+    reference?: string;
+    amount?: number | string;
+    currency?: string;
+    id?: number | string;
+  } } | null;
+  try {
+    verifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+      headers: { Authorization: `Bearer ${secret}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000)
+    });
+    verifyPayload = await verifyResponse.json().catch(() => null);
+  } catch {
+    // A temporary network error must invite Paystack to retry the webhook.
+    // Never acknowledge a payment event before its transaction is verified.
+    return new NextResponse("Payment verification temporarily unavailable", { status: 503 });
+  }
   const data = verifyPayload?.data;
   if (!verifyResponse.ok || !verifyPayload?.status || data?.status !== "success" ||
       String(data.reference) !== reference || !Number.isFinite(Number(data.amount)) ||
