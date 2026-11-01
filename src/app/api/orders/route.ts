@@ -160,17 +160,11 @@ export async function POST(request: Request) {
       const shippingFee = calculateStandardShippingFee(totalItems);
       const deliveryFee = 0;
       const discount = 0;
-      // Tax rates are configured by deployment for the applicable jurisdiction;
-      // do not hardcode a tax rate or accept a client-supplied tax amount.
-      const configuredTaxRateBps = process.env.ORDER_TAX_RATE_BPS;
-      const taxRateBps = configuredTaxRateBps === undefined || configuredTaxRateBps.trim() === ""
-        ? 0
-        : Number(configuredTaxRateBps);
-      if (!Number.isInteger(taxRateBps) || taxRateBps < 0 || taxRateBps > 10000) {
-        throw new Error("INVALID_TAX_CONFIGURATION");
-      }
-      const taxableAmount = Math.max(0, subtotal - discount);
-      const tax = Math.round(taxableAmount * taxRateBps) / 10000;
+      // Tax collection is intentionally disabled until Kejetia Market has an
+      // approved tax-collection policy and a verified government remittance path.
+      // Never accept a client-supplied tax amount or enable collection by env var.
+      const taxRateBps = 0;
+      const tax = 0;
       const total = Math.round((subtotal + shippingFee + deliveryFee + tax - discount) * 100) / 100;
       const order = {
         buyerId: user._id,
@@ -219,8 +213,7 @@ export async function POST(request: Request) {
       MIXED_CURRENCIES: "Kejetia Market accepts Ghanaian cedis (GHS) only.",
       UNSUPPORTED_CURRENCY: "Kejetia Market accepts Ghanaian cedis (GHS) only. A product in your cart has an unsupported currency; contact the seller to correct its price.",
       INVALID_PRODUCT_PRICE: "One of the products has an invalid price. Please contact the seller.",
-      INVALID_ORDER_TOTAL: "The order total is outside the supported price range. Please contact support.",
-      INVALID_TAX_CONFIGURATION: "Order tax configuration is invalid. Please contact support."
+      INVALID_ORDER_TOTAL: "The order total is outside the supported price range. Please contact support."
     };
     return NextResponse.json({ error: messages[code] || "Unable to create the order." }, { status: code === "INSUFFICIENT_STOCK" || code === "MIXED_CURRENCIES" || code === "UNSUPPORTED_CURRENCY" || code === "INVALID_PRODUCT_PRICE" || code === "INVALID_ORDER_TOTAL" ? 409 : 400 });
   } finally {
