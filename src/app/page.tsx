@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2,
-  Clock3, CreditCard, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu,
+  Clock3, CreditCard, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, LoaderCircle,
   PackageCheck, Search, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, X, ShoppingCart, Settings, CircleHelp, Flag, Accessibility, LogOut, SlidersHorizontal
 } from "lucide-react";
@@ -92,6 +92,13 @@ const ghanaCedis = (value: number) =>
 
 export default function HomePage() {
   const [search, setSearch] = useState("");
+  const [visualMatches, setVisualMatches] = useState<MarketplaceProduct[] | null>(null);
+  const [visualSearchLoading, setVisualSearchLoading] = useState(false);
+  const [voiceListening, setVoiceListening] = useState(false);
+  const [voiceTranscribing, setVoiceTranscribing] = useState(false);
+  const imageSearchInputRef = useRef<HTMLInputElement | null>(null);
+  const voiceRecorderRef = useRef<MediaRecorder | null>(null);
+  const voiceChunksRef = useRef<Blob[]>([]);
   const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
   const [fullName, setFullName] = useState("");
   const [accountRole, setAccountRole] = useState("");
@@ -165,7 +172,7 @@ export default function HomePage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const result = catalogue.filter((p) => {
+    const result = (visualMatches ?? catalogue).filter((p) => {
       const matchesSearch = !q || [p.name, p.category, p.seller, (p as MarketplaceProduct).storeName || "", (p as MarketplaceProduct & { brand?: string }).brand || ""].some((value) => value.toLowerCase().includes(q));
       const matchesCategory = activeCategory === "All" || p.category.toLowerCase() === activeCategory.toLowerCase();
       const matchesBusinessType = !activeBusinessType || (p.businessType || "").toLowerCase() === activeBusinessType;
@@ -178,7 +185,7 @@ export default function HomePage() {
     if (sort === "price-high") result.sort((a, b) => b.price - a.price);
     if (sort === "rating") result.sort((a, b) => b.rating - a.rating);
     return result;
-  }, [catalogue, search, activeCategory, activeBusinessType, activeBrand, minPrice, maxPrice, sort]);
+  }, [catalogue, visualMatches, search, activeCategory, activeBusinessType, activeBrand, minPrice, maxPrice, sort]);
 
   useEffect(() => {
     let active = true;
@@ -356,6 +363,109 @@ export default function HomePage() {
     }
   }
 
+  async function runVisualSearch(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/") || file.size > 15 * 1024 * 1024) {
+      setNotice("Choose an image file up to 15 MB.");
+      return;
+    }
+    setVisualSearchLoading(true);
+    setVisualMatches(null);
+    setNotice("");
+    try {
+      const body = new FormData();
+      body.append("image", file);
+      body.append("language", language);
+      const response = await fetch("/api/products/image-search", { method: "POST", body });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Image search is temporarily unavailable.");
+      const items = Array.isArray(payload.items) ? payload.items : [];
+      const mapped: MarketplaceProduct[] = items.map((item: Record<string, unknown>) => ({
+        id: String(item._id || item.id || ""),
+        name: String(item.name || "Product"),
+        category: String(item.category || "General"),
+        price: Number(item.price || 0),
+        rating: Number(item.rating || 0),
+        reviews: Number(item.reviews || 0),
+        image: String(item.image || (Array.isArray(item.images) ? item.images[0] : "") || "/assets/product-image-placeholder.svg"),
+        seller: String(item.sellerName || item.seller || "Marketplace seller"),
+        storeName: String(item.sellerStoreName || ""),
+        businessType: String(item.sellerBusinessType || ""),
+        brand: typeof item.brand === "string" ? item.brand : undefined,
+        previousPrice: typeof item.previousPrice === "number" ? item.previousPrice : undefined,
+        discountPercent: typeof item.discountPercent === "number" ? item.discountPercent : undefined,
+        description: typeof item.description === "string" ? item.description : undefined,
+        images: Array.isArray(item.images) ? item.images.filter((v): v is string => typeof v === "string").slice(0, 5) : undefined,
+        stock: typeof item.stock === "number" ? item.stock : undefined,
+        sku: typeof item.sku === "string" ? item.sku : undefined,
+        badge: typeof item.badge === "string" ? item.badge : undefined
+      }));
+      setVisualMatches(mapped);
+      setSearch("");
+      setActiveCategory("All");
+      setActiveBusinessType("");
+      setActiveBrand("");
+      document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setNotice(mapped.length ? `Visual search found ${mapped.length} similar product(s).` : "No similar products found. Try another photo.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Image search is temporarily unavailable.");
+    } finally {
+      setVisualSearchLoading(false);
+      if (imageSearchInputRef.current) imageSearchInputRef.current.value = "";
+    }
+  }
+
+  async function startOrStopVoiceSearch() {
+    if (voiceRecorderRef.current && voiceListening) {
+      voiceRecorderRef.current.stop();
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setNotice("Voice search needs a browser that supports microphone recording.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      voiceChunksRef.current = [];
+      recorder.ondataavailable = event => { if (event.data.size) voiceChunksRef.current.push(event.data); };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach(track => track.stop());
+        voiceRecorderRef.current = null;
+        setVoiceListening(false);
+        const audio = new Blob(voiceChunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        if (!audio.size) {
+          setNotice("No speech was recorded. Please try again.");
+          return;
+        }
+        setVoiceTranscribing(true);
+        try {
+          const body = new FormData();
+          body.append("audio", audio, "search-voice.webm");
+          body.append("language", language);
+          const response = await fetch("/api/search/voice", { method: "POST", body });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(payload.error || "Voice transcription is unavailable.");
+          const transcript = typeof payload.text === "string" ? payload.text.trim() : "";
+          if (!transcript) throw new Error("No words were recognized. Try speaking clearly and again.");
+          setVisualMatches(null);
+          setSearch(transcript);
+          setNotice(language === "tw" ? "Asante Twi voice search transcribed. Review the words and search." : "Voice search transcribed. Review the words and search.");
+        } catch (error) {
+          setNotice(error instanceof Error ? error.message : "Voice transcription is unavailable.");
+        } finally {
+          setVoiceTranscribing(false);
+        }
+      };
+      voiceRecorderRef.current = recorder;
+      recorder.start();
+      setVoiceListening(true);
+      setNotice(language === "tw" ? "Listening for Asante Twi… Tap the microphone again to finish." : language === "fr" ? "Listening in French… Tap the microphone again to finish." : "Listening in English… Tap the microphone again to finish.");
+    } catch {
+      setNotice("Microphone access was blocked. Allow microphone permission and try again.");
+    }
+  }
+
   function toggleWishlist(id: string) {
     setWishlist((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   }
@@ -394,10 +504,13 @@ export default function HomePage() {
           <a className="brand brand-logo-link brand-lockup-motion" href="#" aria-label="Kejetia Market Online Shopping Mall home">
             <Image className="brand-logo" src="/kejetia-market-original-logo.PNG" alt="Kejetia Market Online Shopping Mall" width={1920} height={640} unoptimized />
           </a>
-          <form className="search-bar" onSubmit={(event) => { event.preventDefault(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>
+          <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setVisualMatches(null); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>
             <Search size={19} />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
-            {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => setSearch("")}><X size={16} /></button>}
+            <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
+            {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);}}><X size={16} /></button>}
+            <button type="button" className="search-tool-button" aria-label={voiceListening ? "Finish voice search" : "Start voice search"} title={voiceListening ? "Finish voice search" : `Voice search (${language === "tw" ? "Asante Twi" : language === "fr" ? "French" : "English"})`} disabled={voiceTranscribing} onClick={startOrStopVoiceSearch}>{voiceTranscribing ? <LoaderCircle size={18} className="search-spin" /> : <Mic size={18} fill={voiceListening ? "currentColor" : "none"} />}</button>
+            <button type="button" className="search-tool-button" aria-label="Search by product image" title="Search by product image" disabled={visualSearchLoading} onClick={() => imageSearchInputRef.current?.click()}>{visualSearchLoading ? <LoaderCircle size={18} className="search-spin" /> : <ImagePlus size={18} />}</button>
+            <input ref={imageSearchInputRef} className="visually-hidden" type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) void runVisualSearch(file); }} aria-label="Upload a product photo to search" />
             <button type="submit">{t("search")}</button>
             <button type="button" className={`platform-filter-toggle ${filtersOpen ? "is-active" : ""}`} aria-expanded={filtersOpen} aria-controls="platform-filter-panel" onClick={() => setFiltersOpen(open => !open)}><SlidersHorizontal size={17}/><span>Filter</span></button>
             {filtersOpen && <div className="platform-filter-panel" id="platform-filter-panel" role="region" aria-label="Platform filters">
@@ -472,6 +585,7 @@ export default function HomePage() {
         </div>}
       </header>
 
+      {(voiceListening || voiceTranscribing || visualSearchLoading) && <p className="search-status" role="status">{voiceListening ? (language === "tw" ? "Listening for Asante Twi…" : language === "fr" ? "Listening in French…" : "Listening in English…") : voiceTranscribing ? "Transcribing your voice search…" : "Finding visually similar products…"}</p>}
       <section className="promo-ad-panel" aria-label="Kejetia Market Online Shopping Mall promotional advertising" aria-live="polite">
         <div className="promo-ad-topline">
           <span><Sparkles size={13} /> KEJETIA MARKET PROMOTIONS</span>
