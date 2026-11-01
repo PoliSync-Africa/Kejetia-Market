@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getMongoClient } from "@/lib/mongodb";
+import { createOrderNotification } from "@/lib/order-notifications";
 
 type DeliveryTracking = {
   status: string;
@@ -24,6 +25,7 @@ type DeliveryEvent = DeliveryTracking & {
 };
 type OrderRecord = {
   _id: ObjectId;
+  buyerId?: ObjectId;
   items?: OrderItem[];
   status?: string;
   payment?: { status?: string; reference?: string | null };
@@ -71,11 +73,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const sellerName = [user.firstName, user.surname].filter(Boolean).join(" ").slice(0, 160);
   let responseTracking: DeliveryTracking | null = null;
   let overallStatus = "";
+  let buyerIdForNotification: ObjectId | undefined;
 
   try {
     await session.withTransaction(async () => {
       const order = await orders.findOne({ _id: orderId }, { session });
       if (!order) throw new Error("NOT_FOUND");
+      buyerIdForNotification = order.buyerId;
       if (!(order.items || []).some((item) => item.sellerId === sellerId)) throw new Error("NOT_SELLER_ORDER");
       if (order.status === "cancelled" || order.status === "refunded") throw new Error("ORDER_TERMINAL");
 
@@ -154,6 +158,28 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       );
       responseTracking = trackingUpdate;
     });
+
+    if (buyerIdForNotification && responseTracking) {
+      const eventKey = `delivery_${responseTracking.status}_seller_${sellerId}`;
+      const title = responseTracking.status === "delivered"
+        ? "Seller marked your shipment delivered"
+        : responseTracking.status === "handed_to_driver"
+          ? "Your order is with the delivery driver"
+          : "Delivery status updated";
+      const message = responseTracking.status === "delivered"
+        ? `Seller ${sellerName || "your seller"} marked their shipment for order ${id} as delivered. Please confirm receipt only after you receive your items.`
+        : responseTracking.status === "handed_to_driver"
+          ? `Seller ${sellerName || "your seller"} handed the shipment for order ${id} to the delivery driver.`
+          : `Delivery tracking for order ${id} was updated by ${sellerName || "your seller"}.`;
+      await createOrderNotification(db, {
+        recipientId: buyerIdForNotification,
+        orderId: id,
+        event: eventKey,
+        title,
+        message,
+        metadata: { sellerId, sellerName, deliveryStatus: responseTracking.status }
+      });
+    }
 
     return NextResponse.json(
       { ok: true, tracking: responseTracking, orderStatus: overallStatus },
