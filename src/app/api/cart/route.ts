@@ -12,9 +12,11 @@ export async function GET() {
 
   const db = await getDatabase();
   const cart = await db.collection("carts").findOne({ userId: user._id });
-  type StoredCartItem = { productId: ObjectId | string; quantity?: unknown; [key: string]: unknown };
-  const storedItems: StoredCartItem[] = Array.isArray(cart?.items) ? cart.items as StoredCartItem[] : [];
-  if (storedItems.some((item) => !(typeof item.productId === "string" || item.productId instanceof ObjectId) || !ObjectId.isValid(String(item.productId)))) {
+  type StoredCartItem = { productId?: unknown; quantity?: unknown; [key: string]: unknown };
+  const storedItems = (Array.isArray(cart?.items) ? cart.items : []) as unknown as StoredCartItem[];
+  const isValidProductId = (value: unknown): value is ObjectId | string =>
+    (typeof value === "string" || value instanceof ObjectId) && ObjectId.isValid(value);
+  if (storedItems.some((item) => !isValidProductId(item.productId))) {
     return NextResponse.json(
       { error: "Your cart contains an invalid item. Remove it and add it again." },
       { status: 409, headers: { "Cache-Control": "no-store" } }
@@ -22,7 +24,7 @@ export async function GET() {
   }
   const normalizedItems: Array<StoredCartItem & { productId: ObjectId; quantity: number }> = storedItems.map((item) => ({
     ...item,
-    productId: item.productId instanceof ObjectId ? item.productId : new ObjectId(String(item.productId)),
+    productId: item.productId instanceof ObjectId ? item.productId : new ObjectId(item.productId as string),
     quantity: Number(item.quantity)
   }));
   const uniqueItems = new Map<string, (typeof normalizedItems)[number]>();
