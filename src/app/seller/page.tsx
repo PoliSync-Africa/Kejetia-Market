@@ -399,9 +399,9 @@ export default function SellerPage() {
               </label>
               <section className="detail-form-note">
                 <b>Optional business documents</b>
-                <small>Upload a business registration certificate, tax document, business licence or other supporting document for verification. This is optional and does not prevent you from submitting your application. Documents are intended for private verification, not public product listings.</small>
+                <small>Upload a business registration certificate, tax document, business licence or other supporting document for verification. This is optional and does not prevent you from submitting your application. Documents are intended for private verification, not public product listings. PDF files stay as PDFs; readable raster photos are automatically converted to WebP.</small>
                 <label className="field-label">Choose supporting business documents (optional)
-                  <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" multiple onChange={(event) => { void uploadBusinessDocuments(Array.from(event.target.files || [])); event.target.value = ""; }} disabled={businessDocumentBusy} />
+                  <input type="file" accept=".pdf,application/pdf,image/*" multiple onChange={(event) => { void uploadBusinessDocuments(Array.from(event.target.files || [])); event.target.value = ""; }} disabled={businessDocumentBusy} />
                 </label>
                 {businessDocumentBusy && <small>Uploading documents securely…</small>}
                 {profile.businessDocumentKeys.length > 0 && <small>{profile.businessDocumentKeys.length} optional document(s) uploaded and attached to your application.</small>}
@@ -543,13 +543,14 @@ export default function SellerPage() {
                       />
                       <input
                         type="file"
-                        accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/x-ms-bmp,image/x-icon,image/vnd.microsoft.icon,.bmp,.ico"
+                        accept="image/*"
                         aria-label={`Upload product photo ${index + 1}`}
                         onChange={(event) =>
                           void uploadPhoto(index, event.target.files?.[0])
                         }
                         disabled={uploadingPhoto !== null}
                       />
+                      <small>Choose a readable photo up to 15 MB. Images are automatically resized and converted to optimized WebP.</small>
                       {uploadingPhoto === index && (
                         <small>Uploading to Cloudflare R2…</small>
                       )}
