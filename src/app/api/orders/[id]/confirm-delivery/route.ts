@@ -108,7 +108,6 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
 
   const now = new Date();
-  const allItemIds = allocations.map((allocation) => String(allocation.itemId).toLowerCase());
   const selectedSet = new Set(requestedItemIds);
   const allEligibleAfterConfirmation = allocations.every((allocation) =>
     ["eligible_pending_settlement", "released", "transferred"].includes(String(allocation.payoutStatus || "")) ||
