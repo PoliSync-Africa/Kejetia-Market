@@ -28,6 +28,12 @@ export async function GET() {
   const ids = rawItems.map((item: { productId?: ObjectId }) => item.productId).filter((id): id is ObjectId => id instanceof ObjectId);
   const products = await db.collection("products").find({ _id: { $in: ids }, status: "active" }).toArray();
   const byId = new Map(products.map((product) => [product._id.toString(), product]));
+  if (rawItems.some((item: { productId: ObjectId }) => !byId.has(item.productId.toString()))) {
+    return NextResponse.json(
+      { error: "A product in your cart is no longer available. Remove it and try again." },
+      { status: 409, headers: { "Cache-Control": "no-store" } }
+    );
+  }
   if (products.some((product) => !Number.isFinite(Number(product.price)) || Number(product.price) <= 0)) {
     return NextResponse.json(
       { error: "A product in your cart has an invalid price. Contact the seller to correct the listing." },
