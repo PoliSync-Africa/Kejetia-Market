@@ -48,7 +48,8 @@ export async function POST(request: Request) {
   const warranty = typeof body?.warranty === "string" ? body.warranty.trim().slice(0, 300) : "";
   const shippingInfo = typeof body?.shippingInfo === "string" ? body.shippingInfo.trim().slice(0, 300) : "";
 
-  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || price <= 0 || !Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent >= 100 || !Number.isInteger(stock) || stock < 0) {
+  const roundedPrice = Math.round(price * 100) / 100;
+  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || roundedPrice <= 0 || !Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent >= 100 || !Number.isInteger(stock) || stock < 0) {
     return NextResponse.json({ error: "Name, description, a valid system category, positive price and non-negative stock are required." }, { status: 400 });
   }
 
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
 
   const now = new Date();
   const result = await db.collection("products").insertOne({
-    name, slug, description, category, price: Math.round(price * 100) / 100, discountPercent: Math.round(discountPercent * 100) / 100, currency: "GHS",
+    name, slug, description, category, price: roundedPrice, discountPercent: Math.round(discountPercent * 100) / 100, currency: "GHS",
     images, image: images[0] || "", sizes, colors, brand, sku, condition, warranty, shippingInfo, stock, lowStockThreshold: 20, status: "active", sellerId: user._id.toString(),
     sellerName: [user.firstName, user.surname].filter(Boolean).join(" "),
     storeName: (await db.collection("seller_profiles").findOne({ userId: user._id }, { projection: { storeName: 1 } }))?.storeName || "", featured: false,
