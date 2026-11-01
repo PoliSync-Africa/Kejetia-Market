@@ -159,7 +159,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       responseTracking = trackingUpdate;
     });
 
-    const confirmedTracking = confirmedTracking as DeliveryTracking | null;
+    const confirmedTracking = responseTracking as DeliveryTracking | null;
     if (buyerIdForNotification && confirmedTracking) {
       const eventKey = `delivery_${confirmedTracking.status}_seller_${sellerId}`;
       const title = confirmedTracking.status === "delivered"
