@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const paystackVerify = read("../src/app/api/payments/paystack/verify/route.ts");
 const paystackWebhook = read("../src/app/api/payments/paystack/webhook/route.ts");
+const advertiserInvite = read("../src/app/api/admin/advertising/invite/route.ts");
 const flutterwaveVerify = read("../src/app/api/payments/flutterwave/verify/route.ts");
 const flutterwaveWebhook = read("../src/app/api/payments/flutterwave/webhook/route.ts");
 const flutterwaveInitialize = read("../src/app/api/payments/flutterwave/initialize/route.ts");
@@ -15,6 +16,15 @@ const expiry = read("../src/app/api/cron/expire-unpaid-orders/route.ts");
 const expiryWorkflow = read("../.github/workflows/expire-unpaid-orders.yml");
 const payments = read("../src/lib/payments.ts");
 const marketplace = read("../src/lib/marketplace.ts");
+
+
+test("advertiser invitations use a configured canonical URL, never the request Host header", () => {
+  assert.match(advertiserInvite, /process\.env\.NEXT_PUBLIC_SITE_URL \|\| process\.env\.NEXT_PUBLIC_APP_URL/);
+  assert.match(advertiserInvite, /process\.env\.NODE_ENV === "production".*siteUrl\.protocol !== "https:"/s);
+  assert.match(advertiserInvite, /new URL\("\/advertiser\/activate", siteUrl\.origin\)/);
+  assert.doesNotMatch(advertiserInvite, /new URL\(request\.url\)\.origin/);
+  assert.ok(advertiserInvite.indexOf("A valid canonical site URL must be configured") < advertiserInvite.indexOf('const db = await getDatabase()'));
+});
 
 test("Paystack verification and webhook require the exact provider reference", () => {
   assert.match(paystackVerify, /String\(data\.reference\)\s*!==\s*reference/);
