@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Building2, CheckCircle2, Eye, EyeOff, LockKeyhole, Megaphone, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Eye, EyeOff } from "lucide-react";
 
 const categories = [
   "Retail / Consumer brand", "Wholesale", "Manufacturing", "Food & beverage",
@@ -40,7 +40,7 @@ export default function AdvertiserSignupPage() {
         if (Array.isArray(payload.items) && payload.items.some((item: {status?:string}) => item.status === "pending" || item.status === "approved")) router.replace("/advertise");
       }
     }).catch(() => {});
-  }, []);
+  }, [router]);
 
   function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm(current => ({ ...current, [key]: value }));
