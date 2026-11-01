@@ -85,7 +85,31 @@ export async function POST(request: Request) {
       );
       return NextResponse.json({ ok: true });
     }
-    await markOrderPaid(db, order._id, "paystack", reference, String(transactionId), Number(order.total), String(order.currency));
+    try {
+      await markOrderPaid(db, order._id, "paystack", reference, String(transactionId), Number(order.total), String(order.currency));
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "PAYMENT_STATE_UNCONFIRMED";
+      if (!["ORDER_NOT_PAYABLE", "PAYMENT_PROVIDER_NOT_ALLOWED", "PAYMENT_REFERENCE_MISMATCH", "PAYMENT_MISMATCH"].includes(code)) {
+        throw error;
+      }
+      await db.collection("payment_reconciliation").updateOne(
+        { reference, provider: "paystack" },
+        {
+          $setOnInsert: {
+            reference,
+            provider: "paystack",
+            orderId: order._id,
+            reason: "verified_payment_could_not_be_applied_to_order",
+            status: "manual_review",
+            detectedAt: new Date()
+          }
+        },
+        { upsert: true }
+      );
+      // The verified payment is now safely flagged for manual review. A retry
+      // cannot resolve this order-state conflict, so acknowledge the webhook.
+      return NextResponse.json({ ok: true });
+    }
   } else {
     const campaigns = db.collection("advertising_campaigns");
     const campaign = await campaigns.findOne({ "payment.reference": reference, "payment.provider": "paystack" });
