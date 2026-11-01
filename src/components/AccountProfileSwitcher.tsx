@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Building2, ChevronDown, CircleUserRound, Store } from "lucide-react";
 
@@ -47,7 +48,7 @@ export default function AccountProfileSwitcher() {
   return (
     <div ref={root} className="account-profile-switcher">
       <button type="button" className="account-profile-trigger" aria-expanded={open} aria-haspopup="menu" aria-label="Open account menu" onClick={() => setOpen(value => !value)}>
-        {user.profilePhotoUrl ? <img className="profile-avatar" src={user.profilePhotoUrl} alt="" /> : <CircleUserRound className="profile-avatar-fallback" size={24} />}
+        {user.profilePhotoUrl ? <Image className="profile-avatar" src={user.profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <CircleUserRound className="profile-avatar-fallback" size={24} />}
         <strong className="account-display-name">{user.firstName || user.legalFirstName || "My account"}</strong>
         <ChevronDown size={17} />
       </button>
