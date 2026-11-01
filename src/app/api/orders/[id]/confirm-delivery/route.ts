@@ -64,6 +64,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (selected.length !== requestedItemIds.length) {
     return NextResponse.json({ error: "One or more selected items do not belong to this order's payout allocation." }, { status: 400 });
   }
+  if (selected.every((allocation) => ["eligible_pending_settlement", "released", "transferred"].includes(String(allocation.payoutStatus || "")))) {
+    return NextResponse.json({
+      ok: true,
+      confirmedItemIds: requestedItemIds,
+      payoutStatus: order.financial?.sellerPayoutStatus || "partially_eligible_pending_settlement",
+      message: "These item allocations are already confirmed or settled. No payment transfer was initiated."
+    });
+  }
   const notDelivered = selected.filter((allocation) => order.sellerDeliveryTracking?.[allocation.sellerId]?.status !== "delivered");
   if (notDelivered.length) {
     return NextResponse.json({
@@ -81,9 +89,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const allItemIds = allocations.map((allocation) => String(allocation.itemId).toLowerCase());
   const selectedSet = new Set(requestedItemIds);
   const allEligibleAfterConfirmation = allocations.every((allocation) =>
-    TERMINAL_PAYOUT_STATES.includes(String(allocation.payoutStatus || "")) ||
-    String(allocation.payoutStatus || "") === "eligible_pending_settlement" ||
-    selectedSet.has(String(allocation.itemId).toLowerCase())
+    ["eligible_pending_settlement", "released", "transferred"].includes(String(allocation.payoutStatus || "")) ||
+    (selectedSet.has(String(allocation.itemId).toLowerCase()) && !["cancelled"].includes(String(allocation.payoutStatus || "")))
   );
   const aggregatePayoutStatus = allEligibleAfterConfirmation
     ? "eligible_pending_settlement"
@@ -133,7 +140,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     {
       arrayFilters: [{
         "allocation.itemId": { $in: requestedItemIds },
-        "allocation.payoutStatus": { $nin: TERMINAL_PAYOUT_STATES }
+        "allocation.payoutStatus": "held_pending_delivery_confirmation"
       }]
     }
   );
