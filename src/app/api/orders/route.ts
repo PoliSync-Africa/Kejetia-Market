@@ -32,7 +32,11 @@ export async function POST(request: Request) {
   }
 
   const ghanaRegions = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"];
-  if (cleanText(shipping.country, 80) === "Ghana" && !ghanaRegions.includes(cleanText(shipping.region, 80))) return NextResponse.json({ error: "Select one of Ghana’s 16 regions." }, { status: 400 });
+  const shippingCountry = cleanText(shipping.country, 80);
+  const shippingRegion = cleanText(shipping.region, 80);
+  if (shippingCountry.toLowerCase() === "ghana" && !ghanaRegions.some((region) => region.toLowerCase() === shippingRegion.toLowerCase())) {
+    return NextResponse.json({ error: "Select one of Ghana’s 16 regions." }, { status: 400 });
+  }
 
   const client = await getMongoClient();
   const db = client.db(process.env.MONGODB_DB || "kejetia_market");
