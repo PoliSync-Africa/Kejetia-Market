@@ -78,7 +78,12 @@ export async function POST(request: Request) {
       const requests = Array.isArray(order.reconciliationRequests)
         ? order.reconciliationRequests as ReconciliationRequest[]
         : [];
-      const target = requests.find((entry) => entry.requestId === requestId);
+      const matchingRequests = requests.filter((entry) => entry.requestId === requestId);
+      if (matchingRequests.length !== 1) {
+        outcome = "conflict";
+        return;
+      }
+      const target = matchingRequests[0];
       if (!target || !REVIEWABLE_STATUSES.includes(String(target.status))) {
         outcome = "conflict";
         return;
