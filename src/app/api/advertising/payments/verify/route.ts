@@ -74,11 +74,20 @@ export async function POST(request: Request) {
       String(data.currency).toUpperCase() !== "GHS") {
     return NextResponse.json({ error: "Payment amount, currency or reference does not match the approved campaign." }, { status: 409 });
   }
+  const transactionId = Number(data.id);
+  if (!Number.isSafeInteger(transactionId) || transactionId <= 0) {
+    await db.collection("payment_reconciliation").updateOne(
+      { reference, provider: "paystack" },
+      { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "verified_campaign_payment_missing_valid_transaction_id", status: "manual_review", detectedAt: new Date() } },
+      { upsert: true }
+    );
+    return NextResponse.json({ error: "Payment was verified, but Paystack returned an invalid transaction ID. The payment needs manual review before campaign status can be updated." }, { status: 409 });
+  }
   const now = new Date();
   if (!eligible) {
     await campaigns.updateOne(
       { _id: campaign._id, advertiserUserId: user._id, billingStatus: "payment_pending", "payment.reference": reference },
-      { $set: { billingStatus: "paid", "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(data.id || ""), updatedAt: now } }
+      { $set: { billingStatus: "paid", "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(transactionId), updatedAt: now } }
     );
     await db.collection("payment_reconciliation").updateOne(
       { reference, provider: "paystack" },
@@ -94,7 +103,7 @@ export async function POST(request: Request) {
   const nextStatus = startAt.getTime() <= now.getTime() ? "active" : "scheduled";
   const update = await campaigns.updateOne(
     { _id: campaign._id, advertiserUserId: user._id, status: { $in: ["pending_review", "approved"] }, billingStatus: "payment_pending", "payment.reference": reference },
-    { $set: { billingStatus: "paid", status: nextStatus, "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(data.id || ""), updatedAt: now } }
+    { $set: { billingStatus: "paid", status: nextStatus, "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(transactionId), updatedAt: now } }
   );
   if (update.modifiedCount !== 1) {
     const current = await campaigns.findOne({ _id: campaign._id, advertiserUserId: user._id });
