@@ -106,11 +106,39 @@ export async function markOrderPaid(
     existing.gross += Number(item.unitPrice || 0) * Number(item.quantity || 0);
     sellerTotals.set(sellerId, existing);
   }
+  const itemAllocations = (Array.isArray(order.items) ? order.items : []).map((item) => {
+    const sellerId = String(item.sellerId || "unknown");
+    const gross = Math.round((Number(item.unitPrice || 0) * Number(item.quantity || 0)) * 100) / 100;
+    const commission = calculateOrderPlatformFee([item]);
+    const productId = item.productId?.toString?.() || String(item.productId || "");
+    return {
+      itemId: productId,
+      productId,
+      productName: String(item.name || "Product"),
+      sellerId,
+      sellerName: String(item.sellerName || "Seller"),
+      quantity: Number(item.quantity || 0),
+      grossMerchandise: gross,
+      commission,
+      sellerNet: Math.round((gross - commission) * 100) / 100,
+      deliveryStatus: "awaiting_delivery",
+      payoutStatus: "held_pending_delivery_confirmation"
+    };
+  });
+  if (itemAllocations.some((item) => !item.itemId || !Number.isFinite(item.grossMerchandise) || item.grossMerchandise < 0)) {
+    throw new Error("PAYMENT_MISMATCH");
+  }
   const sellerSplits = Array.from(sellerTotals.values()).map((seller) => {
     const gross = Math.round(seller.gross * 100) / 100;
     const sellerItems = (Array.isArray(order.items) ? order.items : []).filter((item) => String(item.sellerId || "unknown") === seller.sellerId);
     const fee = calculateOrderPlatformFee(sellerItems);
-    return { ...seller, gross, platformFee: fee, sellerNet: Math.round((gross - fee) * 100) / 100 };
+    return {
+      ...seller,
+      gross,
+      platformFee: fee,
+      sellerNet: Math.round((gross - fee) * 100) / 100,
+      itemAllocations: itemAllocations.filter((item) => item.sellerId === seller.sellerId).map((item) => ({ ...item }))
+    };
   });
   const splitFee = Math.round(sellerSplits.reduce((sum, seller) => sum + seller.platformFee, 0) * 100) / 100;
   const sellerNet = Math.round(sellerSplits.reduce((sum, seller) => sum + seller.sellerNet, 0) * 100) / 100;
@@ -122,6 +150,7 @@ export async function markOrderPaid(
   const allocations = {
     currency: String(order.currency || "GHS").toUpperCase(),
     seller: { grossMerchandise: subtotal, commission: splitFee, netPayable: sellerNet, status: "held_pending_delivery_confirmation" },
+    items: itemAllocations,
     platform: { shippingFee, deliveryFee, commission: splitFee, total: platformAllocation, status: "allocated_pending_settlement" },
     tax: { amount: tax, destinationConfigured: Boolean(taxAccountReference), destinationReference: taxAccountReference, status: tax === 0 ? "no_tax_recorded" : taxAccountReference ? "allocated_pending_remittance" : "destination_configuration_required" },
     discount,
@@ -144,6 +173,7 @@ export async function markOrderPaid(
       "financial.platformDeliveryFee": deliveryFee,
       "financial.sellerNet": sellerNet,
       "financial.sellerSplits": sellerSplits,
+      "financial.itemAllocations": itemAllocations,
       "financial.allocations": allocations,
       "financial.sellerPayoutStatus": "held_pending_delivery_confirmation",
       "financial.taxRemittanceStatus": allocations.tax.status,
@@ -165,7 +195,7 @@ export async function markOrderPaid(
       orderId, type: "sale", provider, reference, gross: total, merchandiseSubtotal: subtotal,
       shippingFee, platformShippingFee: shippingFee, deliveryFee, tax, discount,
       platformFee: splitFee, sellerCommission: splitFee, platformFeeBps, platformFeeRate: platformFeeBps / 100,
-      sellerNet, sellerSplits, allocations,
+      sellerNet, sellerSplits, itemAllocations, allocations,
       sellerPayoutStatus: "held_pending_delivery_confirmation",
       taxRemittanceStatus: allocations.tax.status,
       currency: order.currency, createdAt: new Date()
