@@ -59,13 +59,27 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return NextResponse.json({ error: "Delivery can only be confirmed for a verified paid order." }, { status: 409 });
   }
 
-  const allocations = order.financial?.itemAllocations || order.financial?.allocations?.items || [];
+  const allocations = order.financial?.itemAllocations?.length
+    ? order.financial.itemAllocations
+    : order.financial?.allocations?.items || [];
   if (!allocations.length) {
     return NextResponse.json({ error: "This order has no item-level payout records. Contact support for a safe reconciliation." }, { status: 409 });
   }
-  const selected = allocations.filter((allocation) => requestedItemIds.includes(String(allocation.itemId).toLowerCase()));
-  if (selected.length !== requestedItemIds.length) {
-    return NextResponse.json({ error: "One or more selected items do not belong to this order's payout allocation." }, { status: 400 });
+  const normalizedItemId = (value: unknown) => typeof value === "string" ? value.trim().toLowerCase() : "";
+  const selected = allocations.filter((allocation) => requestedItemIds.includes(normalizedItemId(allocation.itemId)));
+  const allocationCounts = new Map<string, number>();
+  for (const allocation of allocations) {
+    const itemId = normalizedItemId(allocation.itemId);
+    if (itemId && requestedItemIds.includes(itemId)) {
+      allocationCounts.set(itemId, (allocationCounts.get(itemId) || 0) + 1);
+    }
+  }
+  const ambiguousItemIds = requestedItemIds.filter((itemId) => allocationCounts.get(itemId) !== 1);
+  if (ambiguousItemIds.length || selected.length !== requestedItemIds.length) {
+    return NextResponse.json({
+      error: "One or more selected item IDs are missing or duplicated in the order's payout records. Contact support for a safe reconciliation.",
+      ambiguousItemIds
+    }, { status: 409 });
   }
   if (selected.some((allocation) => String(allocation.payoutStatus || "") === "cancelled")) {
     return NextResponse.json({ error: "A cancelled seller allocation cannot be confirmed for payout. Contact support for reconciliation." }, { status: 409 });
