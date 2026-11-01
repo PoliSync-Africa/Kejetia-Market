@@ -114,6 +114,19 @@ export async function markOrderPaid(
   });
   const splitFee = Math.round(sellerSplits.reduce((sum, seller) => sum + seller.platformFee, 0) * 100) / 100;
   const sellerNet = Math.round(sellerSplits.reduce((sum, seller) => sum + seller.sellerNet, 0) * 100) / 100;
+  // Record explicit destinations for controlled settlement. The buyer payment remains
+  // unchanged: merchandise + shipping + delivery + tax - discount. Seller proceeds
+  // are held until delivery confirmation/timeout and dispute checks release them.
+  const platformAllocation = Math.round((shippingFee + deliveryFee + splitFee) * 100) / 100;
+  const taxAccountReference = process.env.TAX_ACCOUNT_REFERENCE?.trim() || null;
+  const allocations = {
+    currency: String(order.currency || "GHS").toUpperCase(),
+    seller: { grossMerchandise: subtotal, commission: splitFee, netPayable: sellerNet, status: "held_pending_delivery_confirmation" },
+    platform: { shippingFee, deliveryFee, commission: splitFee, total: platformAllocation, status: "allocated_pending_settlement" },
+    tax: { amount: tax, destinationConfigured: Boolean(taxAccountReference), destinationReference: taxAccountReference, status: tax === 0 ? "no_tax_recorded" : taxAccountReference ? "allocated_pending_remittance" : "destination_configuration_required" },
+    discount,
+    buyerPayable: total
+  };
 
   const result = await db.collection("orders").updateOne(
     { _id: orderId, status: "pending_payment", "payment.status": { $ne: "paid" }, "payment.provider": "paystack", "payment.reference": reference },
@@ -128,8 +141,12 @@ export async function markOrderPaid(
       "financial.sellerCommission": splitFee,
       "financial.platformFeeBps": platformFeeBps,
       "financial.platformShippingFee": shippingFee,
+      "financial.platformDeliveryFee": deliveryFee,
       "financial.sellerNet": sellerNet,
       "financial.sellerSplits": sellerSplits,
+      "financial.allocations": allocations,
+      "financial.sellerPayoutStatus": "held_pending_delivery_confirmation",
+      "financial.taxRemittanceStatus": allocations.tax.status,
       updatedAt: new Date()
     } }
   );
@@ -148,7 +165,10 @@ export async function markOrderPaid(
       orderId, type: "sale", provider, reference, gross: total, merchandiseSubtotal: subtotal,
       shippingFee, platformShippingFee: shippingFee, deliveryFee, tax, discount,
       platformFee: splitFee, sellerCommission: splitFee, platformFeeBps, platformFeeRate: platformFeeBps / 100,
-      sellerNet, sellerSplits, currency: order.currency, createdAt: new Date()
+      sellerNet, sellerSplits, allocations,
+      sellerPayoutStatus: "held_pending_delivery_confirmation",
+      taxRemittanceStatus: allocations.tax.status,
+      currency: order.currency, createdAt: new Date()
     } },
     { upsert: true }
   );
