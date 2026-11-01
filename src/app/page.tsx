@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2,
-  Clock3, CreditCard, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, LoaderCircle,
+  Clock3, CreditCard, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, LoaderCircle, Volume2, Send, MessageCircle,
   PackageCheck, Search, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, X, ShoppingCart, Settings, CircleHelp, Flag, Accessibility, LogOut, SlidersHorizontal
 } from "lucide-react";
@@ -90,12 +90,37 @@ const productPricing = (product: MarketplaceProduct): ProductPricing => {
 const ghanaCedis = (value: number) =>
   new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS", maximumFractionDigits: 2 }).format(value);
 
+function shouldAskAssistant(query: string, language: Language): boolean {
+  const value = query.trim().toLocaleLowerCase();
+  if (!value) return false;
+  if (/[?？]/.test(value)) return true;
+  const languagePatterns: Record<Language, RegExp> = {
+    en: /(?:\\b(?:how|what|where|when|which|who|why|can you|could you|would you|help me|recommend|suggest|compare|explain|find me|do you have|is there|are there)\\b)/i,
+    fr: /(?:\\b(?:comment|combien|pourquoi|où|quand|quel|quelle|quels|quelles|aidez-moi|je cherche|recommandez|comparez|expliquez|avez-vous|est-ce que)\\b)/i,
+    tw: /(?:ɛhe|deɛn|dɛn|sɛn|mɛtumi|wobɛtumi|boa me|me pɛ sɛ|wo wɔ|wɔ he|yɛ sɛn|ɛyɛ sɛn)/i
+  };
+  return languagePatterns[language].test(value);
+}
+
+type AssistantMessage = { role: "user" | "assistant"; text: string };
+
 export default function HomePage() {
   const [search, setSearch] = useState("");
   const [visualMatches, setVisualMatches] = useState<MarketplaceProduct[] | null>(null);
   const [visualSearchLoading, setVisualSearchLoading] = useState(false);
   const [voiceListening, setVoiceListening] = useState(false);
   const [voiceTranscribing, setVoiceTranscribing] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [assistantQuestion, setAssistantQuestion] = useState("");
+  const [assistantAnswer, setAssistantAnswer] = useState("");
+  const [assistantAnswerLanguage, setAssistantAnswerLanguage] = useState<Language>("en");
+  const [assistantHistory, setAssistantHistory] = useState<AssistantMessage[]>([]);
+  const [assistantBusy, setAssistantBusy] = useState(false);
+  const [assistantSpeechBusy, setAssistantSpeechBusy] = useState(false);
+  const [assistantAudioUrl, setAssistantAudioUrl] = useState("");
+  const [assistantAutoSpeak, setAssistantAutoSpeak] = useState(false);
+  const assistantAudioRef = useRef<HTMLAudioElement | null>(null);
+  const playAssistantAudioOnReadyRef = useRef(false);
   const imageSearchInputRef = useRef<HTMLInputElement | null>(null);
   const voiceRecorderRef = useRef<MediaRecorder | null>(null);
   const voiceChunksRef = useRef<Blob[]>([]);
@@ -415,6 +440,69 @@ export default function HomePage() {
     }
   }
 
+  async function speakAssistantReply(text: string, selectedLanguage: Language) {
+    const cleanText = text.trim().slice(0, 1400);
+    if (!cleanText) return;
+    setAssistantSpeechBusy(true);
+    setNotice("");
+    playAssistantAudioOnReadyRef.current = true;
+    try {
+      const response = await fetch("/api/search/speak", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: cleanText, language: selectedLanguage })
+      });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        throw new Error(payload.error || "Spoken reply is not available right now.");
+      }
+      const audioBlob = await response.blob();
+      if (!audioBlob.size) throw new Error("No audio was returned. You can still read the answer.");
+      const audioUrl = URL.createObjectURL(audioBlob);
+      setAssistantAudioUrl(audioUrl);
+    } catch (error) {
+      playAssistantAudioOnReadyRef.current = false;
+      setNotice(error instanceof Error ? error.message : "Spoken reply is not available right now.");
+    } finally {
+      setAssistantSpeechBusy(false);
+    }
+  }
+
+  async function askAssistant(query: string = search) {
+    const cleanQuery = query.trim();
+    if (cleanQuery.length < 2) {
+      setNotice(language === "fr" ? "Saisissez une question pour l’assistant." : language === "tw" ? "Kyerɛw asɛmmisa anaa abisadeɛ bi ma AI boafoɔ no." : "Enter a question or request for the AI assistant.");
+      return;
+    }
+    const selectedLanguage = language;
+    setAssistantQuestion(cleanQuery);
+    setAssistantOpen(true);
+    setAssistantAnswer("");
+    setAssistantAnswerLanguage(selectedLanguage);
+    setAssistantAudioUrl("");
+    setAssistantBusy(true);
+    setNotice("");
+    window.setTimeout(() => document.getElementById("kejetia-ai-assistant")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+    try {
+      const response = await fetch("/api/search/assistant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: cleanQuery, language: selectedLanguage, history: assistantHistory.slice(-6) })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Kejetia AI could not answer right now.");
+      const answer = typeof payload.answer === "string" ? payload.answer.trim() : "";
+      if (!answer) throw new Error("Kejetia AI returned an empty answer. Please try again.");
+      setAssistantAnswer(answer);
+      setAssistantHistory(current => [...current, { role: "user", text: cleanQuery }, { role: "assistant", text: answer }].slice(-8));
+      if (assistantAutoSpeak) void speakAssistantReply(answer, selectedLanguage);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Kejetia AI could not answer right now.");
+    } finally {
+      setAssistantBusy(false);
+    }
+  }
+
   async function startOrStopVoiceSearch() {
     if (voiceRecorderRef.current && voiceListening) {
       voiceRecorderRef.current.stop();
@@ -504,13 +592,14 @@ export default function HomePage() {
           <a className="brand brand-logo-link brand-lockup-motion" href="#" aria-label="Kejetia Market Online Shopping Mall home">
             <Image className="brand-logo" src="/kejetia-market-original-logo.PNG" alt="Kejetia Market Online Shopping Mall" width={1920} height={640} unoptimized />
           </a>
-          <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setVisualMatches(null); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>
+          <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
             <Search size={19} />
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
             {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);}}><X size={16} /></button>}
             <button type="button" className="search-tool-button" aria-label={voiceListening ? "Finish voice search" : "Start voice search"} title={voiceListening ? "Finish voice search" : `Voice search (${language === "tw" ? "Asante Twi" : language === "fr" ? "French" : "English"})`} disabled={voiceTranscribing} onClick={startOrStopVoiceSearch}>{voiceTranscribing ? <LoaderCircle size={18} className="search-spin" /> : <Mic size={18} fill={voiceListening ? "currentColor" : "none"} />}</button>
             <button type="button" className="search-tool-button" aria-label="Search by product image" title="Search by product image" disabled={visualSearchLoading} onClick={() => imageSearchInputRef.current?.click()}>{visualSearchLoading ? <LoaderCircle size={18} className="search-spin" /> : <ImagePlus size={18} />}</button>
             <input ref={imageSearchInputRef} className="visually-hidden" type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) void runVisualSearch(file); }} aria-label="Upload a product photo to search" />
+            <button type="button" className="search-tool-button search-ask-button" aria-label="Ask Kejetia AI" title="Ask Kejetia AI" onClick={() => void askAssistant(search)}><Sparkles size={18} /><span className="search-ask-label">{language === "tw" ? "AI Boafo" : language === "fr" ? "Assistant IA" : "Ask AI"}</span></button>
             <button type="submit">{t("search")}</button>
             <button type="button" className={`platform-filter-toggle ${filtersOpen ? "is-active" : ""}`} aria-expanded={filtersOpen} aria-controls="platform-filter-panel" onClick={() => setFiltersOpen(open => !open)}><SlidersHorizontal size={17}/><span>Filter</span></button>
             {filtersOpen && <div className="platform-filter-panel" id="platform-filter-panel" role="region" aria-label="Platform filters">
@@ -584,6 +673,27 @@ export default function HomePage() {
           <Link href="/help" onClick={() => setMobileMenu(false)}><Headphones size={17}/> Help centre & support</Link>
         </div>}
       </header>
+
+      {assistantOpen && <section id="kejetia-ai-assistant" className="shopping-assistant container" role="region" aria-label={language === "fr" ? "Assistant d'achat IA" : language === "tw" ? "Kejetia AI boafoɔ" : "Kejetia AI shopping assistant"}>
+        <div className="shopping-assistant-heading">
+          <div className="shopping-assistant-brand"><span className="shopping-assistant-icon"><Sparkles size={18}/></span><div><strong>Kejetia AI Assistant</strong><small>{language === "tw" ? "Nsɛm ho mmoa ne nneɛma a wopɛ hwehwɛ" : language === "fr" ? "Aide à la recherche et aux achats" : "Shopping help, product discovery and answers"}</small></div></div>
+          <button type="button" className="shopping-assistant-close" aria-label="Close AI assistant" onClick={() => setAssistantOpen(false)}><X size={18}/></button>
+        </div>
+        <form className="shopping-assistant-form" onSubmit={(event) => { event.preventDefault(); void askAssistant(assistantQuestion); }}>
+          <input value={assistantQuestion} onChange={(event) => setAssistantQuestion(event.target.value)} maxLength={600} placeholder={language === "tw" ? "Bisa wo nsɛmmisa wɔ Twi mu…" : language === "fr" ? "Posez votre question en français…" : "Ask about products or how to shop…"} aria-label="Ask Kejetia AI a question" />
+          <button type="submit" disabled={assistantBusy || assistantQuestion.trim().length < 2}><Send size={16}/><span>{language === "fr" ? "Envoyer" : language === "tw" ? "Bisa" : "Ask"}</span></button>
+        </form>
+        {assistantBusy && <div className="shopping-assistant-loading" role="status"><LoaderCircle size={18} className="search-spin"/><span>{language === "tw" ? "AI redi ho…" : language === "fr" ? "L’assistant prépare une réponse…" : "Kejetia AI is preparing a helpful answer…"}</span></div>}
+        {assistantAnswer && !assistantBusy && <div className="shopping-assistant-response">
+          <div className="shopping-assistant-response-copy"><MessageCircle size={17}/><p>{assistantAnswer}</p></div>
+          <div className="shopping-assistant-actions">
+            <button type="button" className="shopping-assistant-speak" disabled={assistantSpeechBusy} onClick={() => void speakAssistantReply(assistantAnswer, assistantAnswerLanguage)}>{assistantSpeechBusy ? <LoaderCircle size={16} className="search-spin"/> : <Volume2 size={16}/>}<span>{assistantSpeechBusy ? (language === "fr" ? "Préparation audio…" : language === "tw" ? "Wɔreyɛ nne…" : "Preparing audio…") : (language === "fr" ? "Écouter la réponse" : language === "tw" ? "Tie mmuaeɛ no" : "Talk back / Listen")}</span></button>
+            <label className="shopping-assistant-auto-speak"><input type="checkbox" checked={assistantAutoSpeak} onChange={(event) => setAssistantAutoSpeak(event.target.checked)} /><span>{language === "fr" ? "Lire les prochaines réponses automatiquement" : language === "tw" ? "Kenkan mmuaeɛ foforo no ma me" : "Speak new answers automatically"}</span></label>
+          </div>
+          {assistantAudioUrl && <audio ref={assistantAudioRef} className="shopping-assistant-audio" controls preload="none" src={assistantAudioUrl} aria-label="Spoken Kejetia AI response" />}
+        </div>}
+        <p className="shopping-assistant-disclaimer">{language === "fr" ? "Vérifiez les prix et les détails sur la fiche produit. L’IA peut se tromper." : language === "tw" ? "Hwɛ boɔ ne nneɛma ho nsɛm wɔ product page no so. AI betumi adi mfomso." : "Check prices and product details on the listing. AI responses can be imperfect."}</p>
+      </section>}
 
       {(voiceListening || voiceTranscribing || visualSearchLoading) && <p className="search-status" role="status">{voiceListening ? (language === "tw" ? "Listening for Asante Twi…" : language === "fr" ? "Listening in French…" : "Listening in English…") : voiceTranscribing ? "Transcribing your voice search…" : "Finding visually similar products…"}</p>}
       <section className="promo-ad-panel" aria-label="Kejetia Market Online Shopping Mall promotional advertising" aria-live="polite">
@@ -749,7 +859,7 @@ export default function HomePage() {
             <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3><div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div><div className="product-price"><b>{ghanaCedis(productPricing(product).price)}</b>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</div><button type="button" className="seller-name seller-store-search" onClick={(event) => { event.stopPropagation(); const store = (product as MarketplaceProduct).storeName?.trim(); if (store) { setSearch(store); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }} aria-label={(product as MarketplaceProduct).storeName ? `Find products from ${(product as MarketplaceProduct).storeName}` : `Seller: ${product.seller}`}><Store size={12} /> {(product as MarketplaceProduct).storeName || product.seller}</button><button type="button" className="product-card-add" disabled={typeof productRecord.stock === "number" && productRecord.stock < 1} onClick={(event) => { event.stopPropagation(); const hasVariants = Boolean((productRecord.sizes?.length || productRecord.options?.size?.length || productRecord.colors?.length || productRecord.options?.color?.length)); if (hasVariants) { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } else { void addToCart(product.id); } }}><ShoppingCart size={16} />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? "Sold out" : cart[product.id] ? `Add another · ${cart[product.id]} in cart` : "Add to cart"}</button></div>
           </article>;
         })}
-        </div> : <div className="empty-state"><Search size={30} /><h3>{t("noMatches")}</h3><p>{t("tryAnother")}</p><button className="button button-primary" onClick={() => { setSearch(""); setActiveCategory("All"); setActiveBusinessType(""); setActiveBrand(""); }}>{t("showAll")}</button></div>}
+        </div> : <div className="empty-state"><Search size={30} /><h3>{t("noMatches")}</h3><p>{t("tryAnother")}</p>{search.trim() && <button className="button button-primary" onClick={() => void askAssistant(search)}><Sparkles size={16}/>{language === "fr" ? "Demander à l’IA de m’aider" : language === "tw" ? "Ma AI boa me" : "Ask AI to help me find it"}</button>}<button className="button button-primary" onClick={() => { setSearch(""); setVisualMatches(null); setActiveCategory("All"); setActiveBusinessType(""); setActiveBrand(""); }}>{t("showAll")}</button></div>}
       </section>
 
       {selectedProduct && (() => {
