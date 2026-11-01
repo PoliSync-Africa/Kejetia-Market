@@ -1,0 +1,114 @@
+import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
+import { getCurrentUser } from "@/lib/auth";
+import { getMongoClient } from "@/lib/mongodb";
+
+type Allocation = { itemId: string; productName?: string; sellerId: string; sellerName?: string; payoutStatus?: string; deliveryStatus?: string };
+type Tracking = { status?: string; updatedAt?: Date | string };
+type RequestRecord = { requestId: string; itemId: string; sellerId: string; sellerName: string; productName: string; reason: string; evidence: string[]; status: string; requestedAt: Date; deliveredAt: Date; eligibleAfter: Date };
+type Order = { _id: ObjectId; status?: string; payment?: { status?: string }; sellerDeliveryTracking?: Record<string, Tracking>; dispute?: { status?: string }; disputeStatus?: string; financial?: { itemAllocations?: Allocation[]; allocations?: { items?: Allocation[] } }; reconciliationRequests?: RequestRecord[] };
+
+export const dynamic = "force-dynamic";
+const WAIT_MS = 72 * 60 * 60 * 1000;
+const ACTIVE_REQUESTS = ["pending_manual_review", "under_review", "approved_pending_action"];
+const ACTIVE_DISPUTES = ["open", "pending", "under_review", "escalated"];
+
+function dateValue(value: unknown): Date | null {
+  const date = value instanceof Date ? value : typeof value === "string" ? new Date(value) : null;
+  return date && Number.isFinite(date.getTime()) ? date : null;
+}
+
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (user.role !== "seller" || user.sellerStatus !== "approved") return NextResponse.json({ error: "Approved seller access required." }, { status: 403 });
+  const { id } = await context.params;
+  if (!ObjectId.isValid(id)) return NextResponse.json({ error: "Order not found." }, { status: 404 });
+
+  const body = await request.json().catch(() => null);
+  const itemIds = Array.isArray(body?.itemIds) ? [...new Set(body.itemIds.filter((v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 100).map((v: string) => v.toLowerCase()))] : [];
+  if (!itemIds.length || itemIds.length > 50) return NextResponse.json({ error: "Select between 1 and 50 item allocations." }, { status: 400 });
+  const reason = typeof body?.reason === "string" ? body.reason.trim().slice(0, 1000) : "";
+  if (reason.length < 10) return NextResponse.json({ error: "Explain why reconciliation is needed in at least 10 characters." }, { status: 400 });
+  const evidence = Array.isArray(body?.evidence) ? [...new Set(body.evidence.filter((v: unknown): v is string => typeof v === "string" && v.trim().length > 0 && v.trim().length <= 500).map((v: string) => v.trim()))].slice(0, 10) : [];
+
+  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const orders = db.collection<Order>("orders");
+  const orderId = new ObjectId(id);
+  const order = await orders.findOne({ _id: orderId });
+  if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
+  if (order.payment?.status !== "paid") return NextResponse.json({ error: "Only verified paid orders can be reconciled." }, { status: 409 });
+  if (["cancelled", "refunded"].includes(String(order.status))) return NextResponse.json({ error: "Cancelled or refunded orders cannot be reconciled." }, { status: 409 });
+  const dispute = String(order.dispute?.status || order.disputeStatus || "").toLowerCase();
+  if (ACTIVE_DISPUTES.includes(dispute)) return NextResponse.json({ error: "An active order dispute blocks a parallel reconciliation request." }, { status: 409 });
+
+  const allocations = order.financial?.itemAllocations || order.financial?.allocations?.items || [];
+  if (!allocations.length) return NextResponse.json({ error: "No item-level payout records exist. Contact support for manual review." }, { status: 409 });
+  const selected = allocations.filter((a) => itemIds.includes(String(a.itemId).toLowerCase()));
+  if (selected.length !== itemIds.length) return NextResponse.json({ error: "A selected item does not belong to this order." }, { status: 400 });
+  const sellerId = user._id.toString();
+  if (selected.some((a) => a.sellerId !== sellerId)) return NextResponse.json({ error: "You may request reconciliation only for your own seller allocations." }, { status: 403 });
+
+  const now = new Date();
+  const created: RequestRecord[] = [];
+  const alreadyRequested: string[] = [];
+  const notEligible: Array<{ itemId: string; reason: string; availableAt?: string }> = [];
+  for (const allocation of selected) {
+    const itemId = String(allocation.itemId).toLowerCase();
+    if ((order.reconciliationRequests || []).some((r) => r.itemId.toLowerCase() === itemId && ACTIVE_REQUESTS.includes(r.status))) {
+      alreadyRequested.push(itemId);
+      continue;
+    }
+    if (["cancelled", "released", "transferred", "eligible_pending_settlement"].includes(String(allocation.payoutStatus || "")) || allocation.deliveryStatus === "buyer_confirmed") {
+      notEligible.push({ itemId, reason: "Allocation is cancelled, already confirmed, or eligible for settlement." });
+      continue;
+    }
+    const tracking = order.sellerDeliveryTracking?.[sellerId];
+    if (tracking?.status !== "delivered") {
+      notEligible.push({ itemId, reason: "Seller delivery tracking must be marked delivered first." });
+      continue;
+    }
+    const deliveredAt = dateValue(tracking.updatedAt);
+    if (!deliveredAt) {
+      notEligible.push({ itemId, reason: "A valid delivery timestamp is missing; contact support for manual review." });
+      continue;
+    }
+    const eligibleAfter = new Date(deliveredAt.getTime() + WAIT_MS);
+    if (now.getTime() < eligibleAfter.getTime()) {
+      notEligible.push({ itemId, reason: "The 72-hour buyer confirmation window has not elapsed.", availableAt: eligibleAfter.toISOString() });
+      continue;
+    }
+    created.push({
+      requestId: new ObjectId().toString(), itemId, sellerId,
+      sellerName: String(allocation.sellerName || [user.firstName, user.surname].filter(Boolean).join(" ") || "Seller").slice(0, 160),
+      productName: String(allocation.productName || "Product").slice(0, 200), reason, evidence,
+      status: "pending_manual_review", requestedAt: now, deliveredAt, eligibleAfter
+    });
+  }
+
+  const accepted: RequestRecord[] = [];
+  for (const candidate of created) {
+    const result = await orders.updateOne({
+      _id: orderId,
+      "payment.status": "paid",
+      status: { $nin: ["cancelled", "refunded"] },
+      $and: [
+        { $or: [{ "dispute.status": { $exists: false } }, { "dispute.status": { $nin: ACTIVE_DISPUTES } }] },
+        { $or: [{ disputeStatus: { $exists: false } }, { disputeStatus: { $nin: ACTIVE_DISPUTES } }] },
+        { reconciliationRequests: { $not: { $elemMatch: { itemId: candidate.itemId, status: { $in: ACTIVE_REQUESTS } } } } }
+      ]
+    }, { $push: { reconciliationRequests: candidate }, $set: { updatedAt: now } });
+    if (result.modifiedCount === 1) accepted.push(candidate);
+    else alreadyRequested.push(candidate.itemId);
+  }
+
+  return NextResponse.json({
+    ok: accepted.length > 0 || (alreadyRequested.length > 0 && notEligible.length === 0),
+    createdRequestIds: accepted.map((r) => r.requestId),
+    requestedItemIds: accepted.map((r) => r.itemId),
+    alreadyRequestedItemIds: [...new Set(alreadyRequested)],
+    notEligible,
+    payoutStatus: "held_pending_manual_review",
+    message: accepted.length ? "Request submitted for manual review. Payout remains held; no transfer was authorized or initiated." : "No new request was created. Payout remains held."
+  }, { status: accepted.length ? 201 : notEligible.length ? 409 : 200, headers: { "Cache-Control": "no-store" } });
+}
