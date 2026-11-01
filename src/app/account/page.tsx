@@ -2,6 +2,7 @@
 
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import MarketplaceImage from "@/components/MarketplaceImage";
+import { prepareImageFileForUpload } from "@/lib/image-client";
 import Link from "next/link";
 import { canReviewAdvertising, canManageStaff } from "@/lib/role-permissions.mjs";
 import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, Megaphone } from "lucide-react";
@@ -73,15 +74,25 @@ export default function AccountPage() {
       return;
     }
     setPhotoBusy(true); setMessage("");
-    try {
+
+    async function prepare(source: File) {
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", source);
       const response = await fetch("/api/account/profile-photo", { method: "POST", body });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok || typeof data.profilePhoto !== "string") {
-        throw new Error(data.error || "Could not prepare this photo.");
+      return { response, data };
+    }
+
+    try {
+      let result = await prepare(file);
+      if (!result.response.ok && result.response.status === 415) {
+        const convertedFile = await prepareImageFileForUpload(file, "profile");
+        result = await prepare(convertedFile);
       }
-      setPendingPhoto(data.profilePhoto);
+      if (!result.response.ok || typeof result.data.profilePhoto !== "string") {
+        throw new Error(result.data.error || "Could not prepare this photo.");
+      }
+      setPendingPhoto(result.data.profilePhoto);
       setMessage("Photo prepared as a centered square 512 × 512 JPEG. Preview it, then save to apply it or cancel to keep your current photo.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not prepare this photo.");
