@@ -94,7 +94,27 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       message: "These item allocations are already confirmed or settled. No payment transfer was initiated."
     });
   }
-  const notDelivered = selected.filter((allocation) => order.sellerDeliveryTracking?.[allocation.sellerId]?.status !== "delivered");
+  const alreadyEligibleStates = ["eligible_pending_settlement", "released", "transferred"];
+  const pendingSelected = selected.filter((allocation) =>
+    String(allocation.payoutStatus || "") === "held_pending_delivery_confirmation" &&
+    allocation.deliveryStatus !== "buyer_confirmed"
+  );
+  const invalidStateItems = selected.filter((allocation) =>
+    !alreadyEligibleStates.includes(String(allocation.payoutStatus || "")) &&
+    !pendingSelected.includes(allocation)
+  );
+  if (invalidStateItems.length) {
+    return NextResponse.json({
+      error: "One or more selected allocations have an unexpected payout state. Contact support for reconciliation.",
+      itemIds: invalidStateItems.map((allocation) => allocation.itemId)
+    }, { status: 409 });
+  }
+  const pendingItemIds = pendingSelected.map((allocation) => normalizedItemId(allocation.itemId));
+  if (!pendingItemIds.length) {
+    return NextResponse.json({ error: "No selected item allocations are awaiting receipt confirmation." }, { status: 409 });
+  }
+
+  const notDelivered = pendingSelected.filter((allocation) => order.sellerDeliveryTracking?.[allocation.sellerId]?.status !== "delivered");
   if (notDelivered.length) {
     return NextResponse.json({
       error: "Each selected item's seller must record delivery before you confirm receipt.",
@@ -124,7 +144,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     "financial.sellerPayoutEligibleAt": now,
     updatedAt: now
   };
-  for (const itemId of requestedItemIds) {
+  for (const itemId of pendingItemIds) {
     confirmationFields[`deliveryConfirmation.items.${itemId}.status`] = "buyer_confirmed";
     confirmationFields[`deliveryConfirmation.items.${itemId}.confirmedAt`] = now;
     confirmationFields[`deliveryConfirmation.items.${itemId}.confirmedBy`] = user._id;
@@ -145,7 +165,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
           { disputeStatus: { $exists: false } },
           { disputeStatus: { $nin: ["open", "pending", "under_review", "escalated"] } }
         ] },
-        ...requestedItemIds.map((itemId) => ({ [allocationPath]: { $elemMatch: { itemId: { $in: [itemId, itemId.toUpperCase()] }, payoutStatus: "held_pending_delivery_confirmation", deliveryStatus: { $ne: "buyer_confirmed" } } } }))
+        ...pendingItemIds.map((itemId) => ({ [allocationPath]: { $elemMatch: { itemId: { $in: [itemId, itemId.toUpperCase()] }, payoutStatus: "held_pending_delivery_confirmation", deliveryStatus: { $ne: "buyer_confirmed" } } } }))
       ]
     },
     {
@@ -196,7 +216,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       $setOnInsert: { orderId, type: "sale", createdAt: now },
       $push: {
         deliveryConfirmations: {
-          itemIds: requestedItemIds,
+          itemIds: pendingItemIds,
           confirmedAt: now,
           confirmedBy: user._id,
           payoutStatus: aggregatePayoutStatus
@@ -207,7 +227,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   );
 
   const notifiedSellers = new Map<string, { sellerId: string; sellerName: string; itemIds: string[] }>();
-  for (const allocation of selected) {
+  for (const allocation of pendingSelected) {
     const sellerId = String(allocation.sellerId || "");
     if (!sellerId || !ObjectId.isValid(sellerId)) continue;
     const existing = notifiedSellers.get(sellerId) || {
@@ -222,7 +242,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     await createOrderNotification(db, {
       recipientId: new ObjectId(seller.sellerId),
       orderId: id,
-      event: `buyer_confirmed_items_${seller.sellerId}_${requestedItemIds.slice().sort().join("_")}`,
+      event: `buyer_confirmed_items_${seller.sellerId}_${pendingItemIds.slice().sort().join("_")}`,
       title: "Buyer confirmed receipt",
       message: `The buyer confirmed receipt of ${seller.itemIds.length} item allocation(s) in order ${id}. Your allocation is eligible for controlled settlement review; no transfer has been made.`,
       metadata: { sellerId: seller.sellerId, itemIds: seller.itemIds, payoutStatus: "eligible_pending_settlement" }
