@@ -83,6 +83,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
 
+    const campaignTransactionId = Number(data.id);
+    if (!Number.isSafeInteger(campaignTransactionId) || campaignTransactionId <= 0) {
+      await db.collection("payment_reconciliation").updateOne(
+        { reference, provider: "paystack" },
+        { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "verified_campaign_payment_missing_valid_transaction_id", status: "manual_review", detectedAt: new Date() } },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
+
     // Webhook completion must apply the same automated launch checks as the
     // browser verification path, so a successful payment works even if the
     // advertiser closes the checkout tab before returning to the site.
@@ -99,7 +109,7 @@ export async function POST(request: Request) {
     const set: Record<string, unknown> = {
       billingStatus: "paid",
       "payment.status": "paid",
-      "payment.transactionId": String(data.id || ""),
+      "payment.transactionId": String(campaignTransactionId),
       "payment.verifiedAt": now,
       updatedAt: now
     };
