@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, BarChart3, Building2, CalendarDays, CheckCircle2, Megaphone, ShieldCheck, Sparkles, Search, Eye, WalletCards, Target, Clock3 } from "lucide-react";
@@ -52,7 +52,7 @@ export default function AdvertisePage() {
   const [campaignStatusFilter,setCampaignStatusFilter] = useState("all");
   const [paymentBusyId,setPaymentBusyId] = useState<string|null>(null);
 
-  async function load() {
+  const load = useCallback(async () => {
     try {
       const [me,apps,camps] = await Promise.all([
         fetch("/api/auth/me",{cache:"no-store"}),
@@ -65,8 +65,8 @@ export default function AdvertisePage() {
       if (apps.ok) { const payload=await apps.json(); const items:Application[]=payload.items||[]; setApplications(items); const current=items.find(app=>app.status==="pending"||app.status==="approved"); if(current){setForm({businessName:current.businessName||"",contactName:current.contactName||"",email:current.email||"",phone:current.phone||"",country:current.country||"Ghana",category:current.category||"Retail / Consumer brand",website:current.website||"",registrationNumber:current.registrationNumber||"",objective:current.objective||"Reach and brand awareness"});} }
       if (camps.ok) { const payload=await camps.json(); setCampaigns(payload.items||[]); }
     } catch { setError("Unable to connect. Please try again."); }
-  }
-  useEffect(()=>{void load()},[]);
+  }, [router]);
+  useEffect(()=>{void load()},[load]);
 
   async function startCampaignPayment(campaignId: string) {
     setPaymentBusyId(campaignId); setError(""); setMessage("");
