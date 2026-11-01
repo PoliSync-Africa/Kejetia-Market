@@ -2,41 +2,25 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getCurrentUser } from "@/lib/auth";
+import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
-const ALLOWED_TYPES: Record<string, string> = {
-  "application/pdf": "pdf",
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp"
-};
-
-async function hasValidDocumentSignature(file: File, extension: string) {
-  const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
-  const ascii = (start: number, value: string) =>
-    value.split("").every((character, index) => bytes[start + index] === character.charCodeAt(0));
-
-  switch (extension) {
-    case "pdf":
-      return bytes.length >= 5 && ascii(0, "%PDF-");
-    case "jpg":
-      return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-    case "png":
-      return bytes.length >= 8 && [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((byte, index) => bytes[index] === byte);
-    case "webp":
-      return bytes.length >= 12 && ascii(0, "RIFF") && ascii(8, "WEBP");
-    default:
-      return false;
-  }
+function hasPdfSignature(bytes: Buffer) {
+  return bytes.length >= 5 && bytes.subarray(0, 5).toString("ascii") === "%PDF-";
 }
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user || !["buyer", "seller"].includes(user.role)) {
     return NextResponse.json({ error: "Sign in to upload business documents." }, { status: 403 });
+  }
+
+  const contentLengthHeader = request.headers.get("content-length");
+  const contentLength = contentLengthHeader ? Number(contentLengthHeader) : Number.NaN;
+  if (Number.isFinite(contentLength) && contentLength > MAX_IMAGE_UPLOAD_BYTES + 1024 * 1024) {
+    return NextResponse.json({ error: "Each document or photo must be 15 MB or smaller." }, { status: 413 });
   }
 
   const bucket = process.env.R2_PRIVATE_BUCKET_NAME;
@@ -53,15 +37,40 @@ export async function POST(request: Request) {
   try {
     form = await request.formData();
   } catch {
-    return NextResponse.json({ error: "Choose a document and try again." }, { status: 400 });
+    return NextResponse.json({ error: "Choose a document or photo and try again." }, { status: 400 });
   }
   const file = form.get("file");
-  if (!(file instanceof File)) return NextResponse.json({ error: "A document file is required." }, { status: 400 });
-  const extension = ALLOWED_TYPES[file.type];
-  if (!extension) return NextResponse.json({ error: "Upload a PDF, JPEG, PNG or WebP document." }, { status: 415 });
-  if (file.size <= 0 || file.size > MAX_DOCUMENT_BYTES) return NextResponse.json({ error: "Each document must be smaller than 10 MB." }, { status: 413 });
-  if (!(await hasValidDocumentSignature(file, extension))) {
-    return NextResponse.json({ error: "The file contents do not match the declared document type. Upload a valid PDF, JPEG, PNG or WebP file." }, { status: 415 });
+  if (!(file instanceof File)) return NextResponse.json({ error: "A document or image file is required." }, { status: 400 });
+  if (file.size <= 0 || file.size > MAX_IMAGE_UPLOAD_BYTES) {
+    return NextResponse.json({ error: "Each document or photo must be 15 MB or smaller." }, { status: 413 });
+  }
+
+  const sourceBytes = Buffer.from(await file.arrayBuffer());
+  let body: Buffer;
+  let extension: string;
+  let contentType: string;
+  let sourceFormat: string;
+
+  if (hasPdfSignature(sourceBytes)) {
+    body = sourceBytes;
+    extension = "pdf";
+    contentType = "application/pdf";
+    sourceFormat = "pdf";
+  } else {
+    try {
+      const normalized = await normalizeImageBuffer(sourceBytes, "document");
+      body = normalized.buffer;
+      extension = normalized.extension;
+      contentType = normalized.contentType;
+      sourceFormat = normalized.sourceFormat;
+    } catch (error) {
+      const tooLarge = error instanceof ImageProcessingError && error.code === "too_large";
+      return NextResponse.json({
+        error: tooLarge
+          ? "Each source image must be 15 MB or smaller."
+          : "Upload a readable photo or a valid PDF. Raster photo formats are automatically converted to WebP; PDF documents are kept as PDFs."
+      }, { status: tooLarge ? 413 : 415 });
+    }
   }
 
   const key = "business-documents/" + user._id.toString() + "/" + randomUUID() + "." + extension;
@@ -75,9 +84,9 @@ export async function POST(request: Request) {
     await client.send(new PutObjectCommand({
       Bucket: bucket,
       Key: key,
-      Body: Buffer.from(await file.arrayBuffer()),
-      ContentType: file.type,
-      Metadata: { uploadedBy: user._id.toString(), originalName: file.name.slice(0, 120) }
+      Body: body,
+      ContentType: contentType,
+      Metadata: { uploadedBy: user._id.toString(), originalName: file.name.slice(0, 120), sourceFormat }
     }));
     const { getDatabase } = await import("@/lib/mongodb");
     const db = await getDatabase();
@@ -86,7 +95,7 @@ export async function POST(request: Request) {
       { $setOnInsert: { userId: user._id, createdAt: new Date() }, $addToSet: { businessDocumentKeys: key }, $set: { updatedAt: new Date() } },
       { upsert: true }
     );
-    return NextResponse.json({ ok: true, key }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ok: true, key, format: extension, contentType }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Private document upload failed. Check the private R2 bucket and credentials." }, { status: 502 });
   } finally {
