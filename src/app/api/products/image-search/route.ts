@@ -11,9 +11,9 @@ function escapeRegex(value: string) {
 }
 
 export async function POST(request: Request) {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    return NextResponse.json({ error: "Image search is not configured yet. The marketplace administrator must configure the AI search service." }, { status: 503 });
+    return NextResponse.json({ error: "AI image search is not configured yet. The marketplace administrator must add GEMINI_API_KEY in Render." }, { status: 503 });
   }
 
   try {
@@ -25,37 +25,61 @@ export async function POST(request: Request) {
     if (!file.type.startsWith("image/")) return NextResponse.json({ error: "Choose a valid image file." }, { status: 415 });
 
     const normalized = await normalizeImageBuffer(Buffer.from(await file.arrayBuffer()), "product");
-    const imageDataUrl = `data:${normalized.contentType};base64,${normalized.buffer.toString("base64")}`;
+    const imageBase64 = normalized.buffer.toString("base64");
     const languageInstruction = language === "tw"
-      ? "Return the product description and search terms in English, while considering common Ghanaian/Akan/Asante Twi names for the object."
+      ? "The shopper selected Asante Twi (Akan, Ghana). Identify the visible retail product and consider common Asante Twi names, Ghanaian market vocabulary, everyday phrases, and code-switching with English. Return catalogue search terms in English, with any useful Twi names also included. Do not invent a brand or model that cannot be read."
       : language === "fr"
-        ? "Understand the image, but return the search terms in English so they can match the marketplace catalogue."
-        : "Return search terms in English.";
+        ? "The shopper selected French. Understand the product regardless of French wording in the request; return catalogue search terms in English so they match the marketplace catalogue."
+        : "The shopper selected English. Return concise catalogue search terms in English.";
 
-    const visionResponse = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: process.env.OPENAI_SEARCH_MODEL || "gpt-4o-mini",
-        temperature: 0.1,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: "You identify retail products from photos for marketplace search. Return JSON only with keys: query (short product name), terms (array of up to 8 short search terms including object type, visible brand/model when legible, and distinctive attributes). Do not invent unreadable brands. Prefer broad useful terms over guesses." },
-          { role: "user", content: [
-            { type: "text", text: `Identify the main purchasable product in this photo and suggest catalogue search terms. ${languageInstruction}` },
-            { type: "image_url", image_url: { url: imageDataUrl, detail: "high" } }
-          ] }
-        ]
-      })
-    });
+    const prompt = [
+      "You power product-photo search for Kejetia Market Online Shopping Mall.",
+      "Identify the main purchasable product visible in the image. Return valid JSON only with keys: query (a short product name), terms (an array of up to 8 short search terms).",
+      "Include the product type, visible brand/model only if legible, and distinctive attributes such as color or material when helpful.",
+      "Use searchable concise words likely to match a real product catalogue. Do not describe the background unless it helps identify the product. Do not invent unreadable labels.",
+      languageInstruction
+    ].join(" ");
+
+    const model = process.env.GEMINI_IMAGE_MODEL || "gemini-2.5-flash";
+    const visionResponse = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            role: "user",
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: normalized.contentType, data: imageBase64 } }
+            ]
+          }],
+          generationConfig: { temperature: 0.1, responseMimeType: "application/json" }
+        })
+      }
+    );
     if (!visionResponse.ok) {
-      return NextResponse.json({ error: "The visual search service could not analyse this photo right now." }, { status: 502 });
+      const status = visionResponse.status;
+      return NextResponse.json({
+        error: status === 429
+          ? "Gemini's current free-tier quota is temporarily exhausted. Try again later."
+          : status === 403 || status === 401
+            ? "Gemini could not authorize the request. Check the GEMINI_API_KEY configured in Render."
+            : "The Gemini visual search service could not analyse this photo right now."
+      }, { status: status === 429 ? 429 : status === 401 || status === 403 ? 503 : 502 });
     }
+
     const visionPayload = await visionResponse.json();
-    const raw = visionPayload?.choices?.[0]?.message?.content;
+    const raw = visionPayload?.candidates?.[0]?.content?.parts
+      ?.map((part: { text?: string }) => part.text || "")
+      .join("\n");
     let analysis: { query?: string; terms?: unknown[] };
-    try { analysis = JSON.parse(typeof raw === "string" ? raw : "{}"); }
-    catch { return NextResponse.json({ error: "The photo could not be identified. Try a clearer product image." }, { status: 422 }); }
+    try {
+      const content = typeof raw === "string" ? raw.trim() : "";
+      analysis = JSON.parse(content || "{}");
+    } catch {
+      return NextResponse.json({ error: "The photo could not be identified. Try a clearer product image." }, { status: 422 });
+    }
     const terms = Array.from(new Set([analysis.query, ...(Array.isArray(analysis.terms) ? analysis.terms : [])]
       .filter((term): term is string => typeof term === "string")
       .map(term => term.trim().slice(0, 80))
