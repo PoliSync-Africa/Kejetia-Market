@@ -3199,3 +3199,24 @@ button:disabled{cursor:not-allowed;opacity:.6}
  .workspace-tool{border-radius:13px}
  .footer-main{padding-top:32px;padding-bottom:28px}
 }
+
+
+/* Premium orange typography accents; preserve green pricing and success states */
+:root{--premium-orange:#c95d0a;--premium-orange-bright:#e87516;--premium-orange-soft:#fff1e5}
+.eyebrow,.section-kicker,.hero h1 em,.deal-inner h2 em,
+.text-link,.section-link,.category-nav a:hover,
+.category-nav .nav-catalog,.category-nav .sell-nav,
+.brand-name>span{color:var(--premium-orange)!important}
+.eyebrow-dot{background:var(--premium-orange)!important;box-shadow:0 0 0 4px rgba(201,93,10,.12)!important}
+.hero-stamp{background:var(--premium-orange-soft)!important;color:#8f3e06!important}
+.hero-sparkle{color:#e8a15d!important}
+.benefit-icon,.workspace-tool-icon{color:var(--premium-orange)!important}
+.product-price b,.product-price strong,.detail-price,.finance-total,
+.price,.price-value,.current-price,.sale-price,.cart-price,.checkout-price,
+.order-total,.subtotal-value,.total-amount{color:#176b43!important}
+.product-badge{background:#fff0e3!important;color:#9b4708!important}
+.quick-add,.button-primary{background:#176b43}
+.quick-add:hover,.button-primary:hover{background:#104d31}
+@media(max-width:760px){
+ .eyebrow,.section-kicker{letter-spacing:1.4px}
+}
