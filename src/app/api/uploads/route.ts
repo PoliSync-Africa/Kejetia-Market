@@ -15,6 +15,27 @@ const ALLOWED_TYPES: Record<string, string> = {
   "image/gif": "gif"
 };
 
+async function hasValidImageSignature(file: File, extension: string) {
+  const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const ascii = (start: number, value: string) =>
+    value.split("").every((character, index) => bytes[start + index] === character.charCodeAt(0));
+
+  switch (extension) {
+    case "jpg":
+      return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    case "png":
+      return bytes.length >= 8 && [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((byte, index) => bytes[index] === byte);
+    case "webp":
+      return bytes.length >= 12 && ascii(0, "RIFF") && ascii(8, "WEBP");
+    case "gif":
+      return bytes.length >= 6 && (ascii(0, "GIF87a") || ascii(0, "GIF89a"));
+    case "avif":
+      return bytes.length >= 12 && ascii(4, "ftyp") && (ascii(8, "avif") || ascii(8, "avis"));
+    default:
+      return false;
+  }
+}
+
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user || user.role !== "seller") {
@@ -55,6 +76,9 @@ export async function POST(request: Request) {
   if (!extension) return NextResponse.json({ error: "Use a JPEG, PNG, WebP, AVIF or GIF image." }, { status: 415 });
   if (file.size <= 0 || file.size > MAX_IMAGE_BYTES) {
     return NextResponse.json({ error: "Each image must be smaller than 10 MB." }, { status: 413 });
+  }
+  if (!(await hasValidImageSignature(file, extension))) {
+    return NextResponse.json({ error: "The file content does not match the selected image type. Upload a valid JPEG, PNG, WebP, AVIF or GIF image." }, { status: 415 });
   }
 
   const key = `products/${user._id.toString()}/${new Date().toISOString().slice(0, 10)}/${randomUUID()}.${extension}`;
