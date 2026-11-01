@@ -61,11 +61,15 @@ export async function POST(request: Request) {
   const expectedFee = calculateOrderPlatformFee(Array.isArray(order.items) ? order.items : []);
   let expectedTotal: number;
   try { expectedTotal = calculateOrderPayableTotal(order as unknown as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); } catch { return NextResponse.json({ error: "Order totals are invalid." }, { status: 409 }); }
+  const expectedAmount = amountToSubunit(expectedTotal);
+  const verifiedAmount = Number(data.amount);
   if (
     Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
     Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
     String(data.reference) !== reference ||
-    Number(data.amount) !== amountToSubunit(expectedTotal) ||
+    !Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 ||
+    !Number.isSafeInteger(verifiedAmount) || verifiedAmount <= 0 ||
+    verifiedAmount !== expectedAmount ||
     String(data.currency).toUpperCase() !== String(order.currency).toUpperCase()
   ) {
     return NextResponse.json({ error: "Payment details do not match the order." }, { status: 409 });
