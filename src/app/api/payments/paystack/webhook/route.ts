@@ -84,7 +84,7 @@ export async function POST(request: Request) {
     const validCreative = campaign.placement === "top_strip"
       ? typeof campaign.creativeText === "string" && Boolean(campaign.creativeText.trim()) && campaign.creativeText.length <= 180 && !(typeof campaign.creativeUrl === "string" && campaign.creativeUrl)
       : typeof campaign.creativeUrl === "string" && /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) && campaign.creativeUrl.length <= 5_600_000;
-    const eligible = allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
+    const eligible = ["pending_review", "approved"].includes(String(campaign.status)) && allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
     const now = new Date();
     const nextStatus = startAt.getTime() <= now.getTime() ? "active" : "scheduled";
     const set: Record<string, unknown> = {
