@@ -509,7 +509,7 @@ export default function HomePage() {
       const answer = typeof payload.answer === "string" ? payload.answer.trim() : "";
       if (!answer) throw new Error("Kejetia AI returned an empty answer. Please try again.");
       setAssistantAnswer(answer);
-      setAssistantHistory(current => [...current, { role: "user", text: cleanQuery }, { role: "assistant", text: answer }].slice(-8));
+      setAssistantHistory(current => [...current, { role: "user" as const, text: cleanQuery }, { role: "assistant" as const, text: answer }].slice(-8));
       if (assistantAutoSpeak) void speakAssistantReply(answer, selectedLanguage);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Kejetia AI could not answer right now.");
