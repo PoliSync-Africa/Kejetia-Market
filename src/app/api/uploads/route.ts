@@ -7,13 +7,18 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const ACCEPTED_IMAGE_FORMATS = "JPEG/JPG (.jpg, .jpeg), PNG (.png), WebP (.webp), AVIF (.avif), and GIF (.gif)";
+const ACCEPTED_IMAGE_FORMATS = "JPEG/JPG (.jpg, .jpeg), PNG (.png), WebP (.webp), AVIF (.avif), GIF (.gif), BMP (.bmp), and ICO (.ico)";
 const ALLOWED_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
+  "image/jpg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
   "image/avif": "avif",
-  "image/gif": "gif"
+  "image/gif": "gif",
+  "image/bmp": "bmp",
+  "image/x-ms-bmp": "bmp",
+  "image/x-icon": "ico",
+  "image/vnd.microsoft.icon": "ico"
 };
 
 async function hasValidImageSignature(file: File, extension: string) {
@@ -32,6 +37,10 @@ async function hasValidImageSignature(file: File, extension: string) {
       return bytes.length >= 6 && (ascii(0, "GIF87a") || ascii(0, "GIF89a"));
     case "avif":
       return bytes.length >= 12 && ascii(4, "ftyp") && (ascii(8, "avif") || ascii(8, "avis"));
+    case "bmp":
+      return bytes.length >= 14 && ascii(0, "BM");
+    case "ico":
+      return bytes.length >= 6 && bytes[0] === 0x00 && bytes[1] === 0x00 && bytes[2] === 0x01 && bytes[3] === 0x00;
     default:
       return false;
   }
