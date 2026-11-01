@@ -31,10 +31,22 @@ export async function GET() {
     .limit(100)
     .toArray() as SellerOrder[];
 
-  const items = orders.map((order) => ({
-    ...order,
-    items: (order.items ?? []).filter((item) => item.sellerId === sellerId)
-  }));
+  const items = orders.map((order) => {
+    const sellerDeliveryTracking = order.sellerDeliveryTracking &&
+      typeof order.sellerDeliveryTracking === "object"
+      ? { [sellerId]: (order.sellerDeliveryTracking as Record<string, unknown>)[sellerId] }
+      : undefined;
+    const deliveryHistory = Array.isArray(order.deliveryHistory)
+      ? order.deliveryHistory.filter((event: { sellerId?: unknown }) => event?.sellerId === sellerId)
+      : [];
+
+    return {
+      ...order,
+      items: (order.items ?? []).filter((item) => item.sellerId === sellerId),
+      ...(sellerDeliveryTracking ? { sellerDeliveryTracking } : { sellerDeliveryTracking: {} }),
+      deliveryHistory
+    };
+  });
 
   return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
 }
