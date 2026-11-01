@@ -25,21 +25,16 @@ export async function POST(request: Request) {
   const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: { $in: ["pending", "approved"] } });
   if (!application) return NextResponse.json({ error: "A valid company application is required for campaign payment confirmation." }, { status: 409 });
 
-  // Fast, deterministic eligibility checks before activating a paid campaign.
-  // Payment can be collected while manual review is pending; failed checks must not auto-launch.
+  // Evaluate eligibility now, but do not skip provider verification when
+  // eligibility fails. A captured payment must still be recorded and reconciled.
   const startAt = new Date(campaign.startAt);
   const endAt = new Date(campaign.endAt);
   const allowedPlacements = ["top_strip", "homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
-  if (!allowedPlacements.includes(String(campaign.placement)) || Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime()) || endAt <= startAt || endAt <= new Date()) {
-    return NextResponse.json({ error: "Payment is recorded by the provider, but this campaign failed automated placement or date checks. It has not launched; contact advertising support with the payment reference." }, { status: 409 });
-  }
-  if (campaign.placement === "top_strip") {
-    if (typeof campaign.creativeText !== "string" || !campaign.creativeText.trim() || campaign.creativeText.length > 180 || (typeof campaign.creativeUrl === "string" && campaign.creativeUrl)) {
-      return NextResponse.json({ error: "This campaign failed the top-carousel creative checks. It has not launched; contact advertising support with the payment reference." }, { status: 409 });
-    }
-  } else if (typeof campaign.creativeUrl !== "string" || !/^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) || campaign.creativeUrl.length > 5_600_000) {
-    return NextResponse.json({ error: "This campaign failed the image creative checks. It has not launched; contact advertising support with the payment reference." }, { status: 409 });
-  }
+  const validDates = !Number.isNaN(startAt.getTime()) && !Number.isNaN(endAt.getTime()) && endAt > startAt && endAt > new Date();
+  const validCreative = campaign.placement === "top_strip"
+    ? typeof campaign.creativeText === "string" && Boolean(campaign.creativeText.trim()) && campaign.creativeText.length <= 180 && !(typeof campaign.creativeUrl === "string" && campaign.creativeUrl)
+    : typeof campaign.creativeUrl === "string" && /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) && campaign.creativeUrl.length <= 5_600_000;
+  const eligible = allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
 
   if (campaign.payment?.provider !== "paystack") {
     return NextResponse.json({ error: "This campaign does not have a Paystack payment reference. Contact support before retrying payment." }, { status: 409 });
@@ -80,6 +75,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Payment amount, currency or reference does not match the approved campaign." }, { status: 409 });
   }
   const now = new Date();
+  if (!eligible) {
+    await campaigns.updateOne(
+      { _id: campaign._id, advertiserUserId: user._id, billingStatus: "payment_pending", "payment.reference": reference },
+      { $set: { billingStatus: "paid", "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(data.id || ""), updatedAt: now } }
+    );
+    await db.collection("payment_reconciliation").updateOne(
+      { reference, provider: "paystack" },
+      { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "paid_campaign_failed_automated_eligibility_checks", status: "manual_review", detectedAt: now } },
+      { upsert: true }
+    );
+    return NextResponse.json(
+      { paid: true, launched: false, error: "Payment was verified, but this campaign failed automated eligibility checks. It has not launched and has been flagged for manual review." },
+      { status: 409 }
+    );
+  }
+
   const nextStatus = startAt.getTime() <= now.getTime() ? "active" : "scheduled";
   const update = await campaigns.updateOne(
     { _id: campaign._id, advertiserUserId: user._id, status: { $in: ["pending_review", "approved"] }, billingStatus: "payment_pending", "payment.reference": reference },
