@@ -123,11 +123,11 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       $and: [
         { $or: [{ "dispute.status": { $exists: false } }, { "dispute.status": { $nin: ACTIVE_DISPUTES } }] },
         { $or: [{ disputeStatus: { $exists: false } }, { disputeStatus: { $nin: ACTIVE_DISPUTES } }] },
-        { reconciliationRequests: { $not: { $elemMatch: { itemId: candidate.itemId, status: { $in: ACTIVE_REQUESTS } } } } },
+        { reconciliationRequests: { $not: { $elemMatch: { itemId: { $in: [candidate.itemId, candidate.itemId.toUpperCase()] }, status: { $in: ACTIVE_REQUESTS } } } } },
         {
           [allocationPath]: {
             $elemMatch: {
-              itemId: candidate.itemId,
+              itemId: { $in: [candidate.itemId, candidate.itemId.toUpperCase()] },
               sellerId,
               payoutStatus: { $nin: ["cancelled", "released", "transferred", "eligible_pending_settlement"] },
               deliveryStatus: { $ne: "buyer_confirmed" }
