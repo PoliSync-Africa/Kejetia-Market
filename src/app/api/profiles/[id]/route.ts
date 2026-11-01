@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
   const db = await getDatabase();
-  const visibilityFilter = { disabledAt: { $ne: true }, deactivatedAt: { $exists: false }, "settings.profileVisibility": { $ne: false } };
+  const visibilityFilter = { disabledAt: { $in: [null, false] }, deactivatedAt: { $exists: false }, "settings.profileVisibility": { $ne: false } };
   const projection = { firstName: 1, surname: 1, legalFirstName: 1, legalSurname: 1, lastName: 1, username: 1, profilePhotoUrl: 1, role: 1, sellerStatus: 1, businessType: 1, createdAt: 1 };
   let user: Document | null = null;
 
