@@ -17,6 +17,17 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Photo is too large after processing. Choose a smaller image." }, { status: 413 });
   }
 
+  const encodedPhoto = photo.slice("data:image/jpeg;base64,".length);
+  const photoBytes = Buffer.from(encodedPhoto, "base64");
+  const hasValidJpegSignature =
+    photoBytes.length >= 3 &&
+    photoBytes[0] === 0xff &&
+    photoBytes[1] === 0xd8 &&
+    photoBytes[2] === 0xff;
+  if (!hasValidJpegSignature || photoBytes.toString("base64") !== encodedPhoto) {
+    return NextResponse.json({ error: "The profile photo contents are not a valid JPEG image." }, { status: 400 });
+  }
+
   const db = await getDatabase();
   await db.collection("users").updateOne(
     { _id: user._id },
