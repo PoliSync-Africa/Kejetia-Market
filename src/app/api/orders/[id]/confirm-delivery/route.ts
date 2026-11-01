@@ -64,6 +64,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (selected.length !== requestedItemIds.length) {
     return NextResponse.json({ error: "One or more selected items do not belong to this order's payout allocation." }, { status: 400 });
   }
+  if (selected.some((allocation) => String(allocation.payoutStatus || "") === "cancelled")) {
+    return NextResponse.json({ error: "A cancelled seller allocation cannot be confirmed for payout. Contact support for reconciliation." }, { status: 409 });
+  }
   if (selected.every((allocation) => ["eligible_pending_settlement", "released", "transferred"].includes(String(allocation.payoutStatus || "")))) {
     return NextResponse.json({
       ok: true,
