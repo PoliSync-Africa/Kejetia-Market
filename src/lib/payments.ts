@@ -5,7 +5,7 @@ export function makeReference(prefix: string, id: ObjectId) {
   return `${prefix}-${id.toString()}-${randomBytes(5).toString("hex")}`;
 }
 
-export const DEFAULT_PLATFORM_FEE_BPS = 370; // Buyer-facing platform fee and separate seller commission are each 3.7%.
+export const DEFAULT_PLATFORM_FEE_BPS = 370; // 3.7% seller commission deducted from seller merchandise proceeds only.
 
 export function calculateStandardShippingFee(totalItems: number) {
   if (!Number.isFinite(totalItems) || totalItems <= 0) return 0;
@@ -34,19 +34,17 @@ export function calculateOrderPayableTotal(order: {
   deliveryFee?: number;
   tax?: number;
   discount?: number;
-  platformFee?: number;
 }) {
   const subtotal = Number(order.subtotal);
   const shippingFee = Number(order.shippingFee || 0);
   const deliveryFee = Number(order.deliveryFee || 0);
   const tax = Number(order.tax || 0);
   const discount = Number(order.discount || 0);
-  const platformFee = Number(order.platformFee || 0);
-  if (![subtotal, shippingFee, deliveryFee, tax, discount, platformFee].every(Number.isFinite) ||
-      subtotal < 0 || shippingFee < 0 || deliveryFee < 0 || tax < 0 || discount < 0 || platformFee < 0 || discount > subtotal + shippingFee + deliveryFee + tax + platformFee) {
+  if (![subtotal, shippingFee, deliveryFee, tax, discount].every(Number.isFinite) ||
+      subtotal < 0 || shippingFee < 0 || deliveryFee < 0 || tax < 0 || discount < 0 || discount > subtotal + shippingFee + deliveryFee + tax) {
     throw new Error("INVALID_ORDER_TOTAL");
   }
-  return Math.round((subtotal + shippingFee + deliveryFee + tax + platformFee - discount) * 100) / 100;
+  return Math.round((subtotal + shippingFee + deliveryFee + tax - discount) * 100) / 100;
 }
 
 export function amountToSubunit(amount: number) {
@@ -97,8 +95,7 @@ export async function markOrderPaid(
   const deliveryFee = Math.round(Number(order.deliveryFee || 0) * 100) / 100;
   const tax = Math.round(Number(order.tax || 0) * 100) / 100;
   const discount = Math.round(Number(order.discount || 0) * 100) / 100;
-  const buyerPlatformFee = Math.round(Number(order.buyerPlatformFee ?? order.platformFee ?? 0) * 100) / 100;
-  const total = calculateOrderPayableTotal({ subtotal, shippingFee, deliveryFee, tax, discount, platformFee: buyerPlatformFee });
+  const total = calculateOrderPayableTotal({ subtotal, shippingFee, deliveryFee, tax, discount });
   if (!Number.isFinite(subtotal) || subtotal < 0 || Math.round(Number(order.total) * 100) / 100 !== total ||
       Math.round(Number(order.platformFee) * 100) / 100 !== platformFee) throw new Error("PAYMENT_MISMATCH");
 
@@ -129,7 +126,6 @@ export async function markOrderPaid(
       "payment.paidAt": new Date(),
       "financial.platformFee": splitFee,
       "financial.sellerCommission": splitFee,
-      "financial.buyerPlatformFee": buyerPlatformFee,
       "financial.platformFeeBps": platformFeeBps,
       "financial.platformShippingFee": shippingFee,
       "financial.sellerNet": sellerNet,
@@ -151,7 +147,7 @@ export async function markOrderPaid(
     { $setOnInsert: {
       orderId, type: "sale", provider, reference, gross: total, merchandiseSubtotal: subtotal,
       shippingFee, platformShippingFee: shippingFee, deliveryFee, tax, discount,
-      buyerPlatformFee, platformFee: splitFee, sellerCommission: splitFee, platformFeeBps, platformFeeRate: platformFeeBps / 100,
+      platformFee: splitFee, sellerCommission: splitFee, platformFeeBps, platformFeeRate: platformFeeBps / 100,
       sellerNet, sellerSplits, currency: order.currency, createdAt: new Date()
     } },
     { upsert: true }
