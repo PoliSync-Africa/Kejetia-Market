@@ -12,7 +12,13 @@ export async function GET() {
 
   const db = await getDatabase();
   const cart = await db.collection("carts").findOne({ userId: user._id });
-  const rawItems = Array.isArray(cart?.items) ? cart.items : [];
+  const storedItems = Array.isArray(cart?.items) ? cart.items : [];
+  const uniqueItems = new Map<string, (typeof storedItems)[number]>();
+  for (const item of storedItems) {
+    if (item?.productId instanceof ObjectId) uniqueItems.set(item.productId.toString(), item);
+  }
+  // Avoid showing or charging legacy duplicate lines while the cart is read.
+  const rawItems = [...uniqueItems.values()];
   const ids = rawItems.map((item: { productId?: ObjectId }) => item.productId).filter((id): id is ObjectId => id instanceof ObjectId);
   const products = await db.collection("products").find({ _id: { $in: ids }, status: "active" }).toArray();
   const byId = new Map(products.map((product) => [product._id.toString(), product]));
