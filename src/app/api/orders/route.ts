@@ -48,12 +48,22 @@ export async function POST(request: Request) {
       const cart = await db.collection("carts").findOne({ userId: user._id }, { session });
       const storedCartItems = Array.isArray(cart?.items) ? cart.items : [];
       if (!storedCartItems.length) throw new Error("CART_EMPTY");
+      if (storedCartItems.some((item: { productId?: unknown } | null) => !item || !ObjectId.isValid(item.productId))) {
+        throw new Error("INVALID_CART");
+      }
+
+      // Normalize legacy string IDs before product lookup. Older or malformed
+      // cart records must not crash checkout when productId is missing or invalid.
+      const normalizedCartItems = storedCartItems.map((item: { productId: ObjectId | string; quantity: number }) => ({
+        ...item,
+        productId: item.productId instanceof ObjectId ? item.productId : new ObjectId(String(item.productId))
+      }));
 
       // Older cart data may contain duplicate product lines. Cart updates set
       // the selected quantity (rather than incrementing it), so retain the
       // latest line for each product instead of charging or reserving it twice.
-      const uniqueCartItems = new Map<string, (typeof storedCartItems)[number]>();
-      for (const item of storedCartItems) {
+      const uniqueCartItems = new Map<string, (typeof normalizedCartItems)[number]>();
+      for (const item of normalizedCartItems) {
         uniqueCartItems.set(item.productId.toString(), item);
       }
       const cartItems = [...uniqueCartItems.values()];
@@ -188,6 +198,7 @@ export async function POST(request: Request) {
     const code = error instanceof Error ? error.message : "ORDER_FAILED";
     const messages: Record<string, string> = {
       CART_EMPTY: "Your cart is empty.",
+      INVALID_CART: "Your cart contains an invalid item. Please remove it and try again.",
       PRODUCT_UNAVAILABLE: "One of the products is no longer available.",
       INSUFFICIENT_STOCK: "One or more products no longer have enough stock.",
       MIXED_CURRENCIES: "Kejetia Market accepts Ghanaian cedis (GHS) only.",
