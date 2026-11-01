@@ -12,16 +12,18 @@ export async function GET() {
 
   const db = await getDatabase();
   const cart = await db.collection("carts").findOne({ userId: user._id });
-  const storedItems = Array.isArray(cart?.items) ? cart.items : [];
-  if (storedItems.some((item: { productId?: unknown } | null) => !item || !ObjectId.isValid(item.productId))) {
+  type StoredCartItem = { productId: ObjectId | string; quantity?: unknown; [key: string]: unknown };
+  const storedItems: StoredCartItem[] = Array.isArray(cart?.items) ? cart.items as StoredCartItem[] : [];
+  if (storedItems.some((item) => !(typeof item.productId === "string" || item.productId instanceof ObjectId) || !ObjectId.isValid(String(item.productId)))) {
     return NextResponse.json(
       { error: "Your cart contains an invalid item. Remove it and add it again." },
       { status: 409, headers: { "Cache-Control": "no-store" } }
     );
   }
-  const normalizedItems = storedItems.map((item: { productId: ObjectId | string }) => ({
+  const normalizedItems: Array<StoredCartItem & { productId: ObjectId; quantity: number }> = storedItems.map((item) => ({
     ...item,
-    productId: item.productId instanceof ObjectId ? item.productId : new ObjectId(String(item.productId))
+    productId: item.productId instanceof ObjectId ? item.productId : new ObjectId(String(item.productId)),
+    quantity: Number(item.quantity)
   }));
   const uniqueItems = new Map<string, (typeof normalizedItems)[number]>();
   for (const item of normalizedItems) {
@@ -29,16 +31,16 @@ export async function GET() {
   }
   // Avoid showing or charging legacy duplicate lines while the cart is read.
   const rawItems = [...uniqueItems.values()];
-  if (rawItems.some((item: { quantity?: unknown }) => !Number.isSafeInteger(item.quantity) || Number(item.quantity) < 1 || Number(item.quantity) > 999)) {
+  if (rawItems.some((item) => !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 999)) {
     return NextResponse.json(
       { error: "Your cart contains an invalid quantity. Remove the affected item and add it again." },
       { status: 409, headers: { "Cache-Control": "no-store" } }
     );
   }
-  const ids = rawItems.map((item: { productId?: ObjectId }) => item.productId).filter((id): id is ObjectId => id instanceof ObjectId);
+  const ids = rawItems.map((item) => item.productId);
   const products = await db.collection("products").find({ _id: { $in: ids }, status: "active" }).toArray();
   const byId = new Map(products.map((product) => [product._id.toString(), product]));
-  if (rawItems.some((item: { productId: ObjectId }) => !byId.has(item.productId.toString()))) {
+  if (rawItems.some((item) => !byId.has(item.productId.toString()))) {
     return NextResponse.json(
       { error: "A product in your cart is no longer available. Remove it and try again." },
       { status: 409, headers: { "Cache-Control": "no-store" } }
@@ -55,7 +57,7 @@ export async function GET() {
   }
   const now = Date.now();
 
-  const items = rawItems.map((item: { productId: ObjectId; quantity: number }) => {
+  const items = rawItems.map((item) => {
     const product = byId.get(item.productId.toString());
     if (!product) return null;
 
