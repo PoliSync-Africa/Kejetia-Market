@@ -2,6 +2,7 @@
 
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, BarChart3, Building2, CalendarDays, CheckCircle2, Megaphone, ShieldCheck, Sparkles, Search, Eye, WalletCards, Target, Clock3 } from "lucide-react";
 
@@ -214,7 +215,7 @@ export default function AdvertisePage() {
         <div className="dashboard-card" style={{padding:16}}>
           <div className="card-heading"><Eye/><div><h3 style={{margin:0}}>Campaign setup preview</h3><p>Preview the content shoppers will see in the selected placement.</p></div></div>
           {campaign.placement === "top_strip" && <div className="advertise-creative-preview"><p>{campaign.creativeText || "Your carousel text preview will appear here."}</p></div>}
-          {campaign.placement !== "top_strip" && campaign.creativeUrl.startsWith("data:image/") && <div className="advertise-creative-preview"><img src={campaign.creativeUrl} alt="Campaign image preview" loading="lazy" /></div>}
+          {campaign.placement !== "top_strip" && campaign.creativeUrl.startsWith("data:image/") && <div className="advertise-creative-preview"><Image src={campaign.creativeUrl} alt="Campaign image preview" width={1200} height={600} unoptimized /></div>}
           {campaign.placement !== "top_strip" && campaign.creativeUrl.startsWith("data:image/") && <button type="button" className="button" onClick={()=>setCampaign({...campaign,creativeUrl:""})} disabled={busy}>Remove selected image</button>}
         </div>
         <div className="form-grid"><button className="button button-primary campaign-submit-button" disabled={busy||!canPlanCampaign}>{busy?(editingCampaignId?"Saving changes…":"Submitting for review…"):(editingCampaignId?"Save campaign changes":"Submit campaign for review")}</button>{editingCampaignId&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(null);setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",startAt:"",endAt:"",budget:"285"});setError("");setMessage("Campaign editing cancelled.");}}>Cancel editing</button>}</div>
