@@ -94,7 +94,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       "payment.status": "paid",
       status: { $nin: ["cancelled", "refunded"] },
       [`sellerDeliveryTracking.${sellerId}.status`]: "delivered",
-      [`sellerDeliveryTracking.${sellerId}.updatedAt`]: candidate.deliveredAt,
+      [`sellerDeliveryTracking.${sellerId}.updatedAt`]: { $in: [candidate.deliveredAt, order.sellerDeliveryTracking?.[sellerId]?.updatedAt] },
       $and: [
         { $or: [{ "dispute.status": { $exists: false } }, { "dispute.status": { $nin: ACTIVE_DISPUTES } }] },
         { $or: [{ disputeStatus: { $exists: false } }, { disputeStatus: { $nin: ACTIVE_DISPUTES } }] },
