@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { ObjectId, type Db } from "mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
+import { sameObjectId } from "@/lib/object-id-equality.mjs";
 
 export function makeReference(prefix: string, id: ObjectId) {
   return `${prefix}-${id.toString()}-${randomBytes(5).toString("hex")}`;
@@ -244,7 +245,7 @@ export async function markOrderPaid(
     if (field === "orderId" && expectedValue instanceof ObjectId && persistedValue instanceof ObjectId) {
       // MongoDB returns a distinct ObjectId instance when reading the stored row.
       // Compare its value, not JavaScript object identity.
-      if (!persistedValue.equals(expectedValue)) {
+      if (!sameObjectId(persistedValue, expectedValue)) {
         ledgerFieldsMatch = false;
         break;
       }
