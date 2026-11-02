@@ -44,6 +44,9 @@ export async function GET() {
         region: 1,
         businessCertificateNumber: 1,
         businessDocumentKeys: 1,
+        ghanaCardFrontKey: 1,
+        ghanaCardBackKey: 1,
+        passportPhotoKey: 1,
         businessType: 1,
         createdAt: 1,
         updatedAt: 1
@@ -88,6 +91,11 @@ export async function GET() {
         region: typeof profile.region === "string" ? profile.region : "",
         businessCertificateNumber: typeof profile.businessCertificateNumber === "string" ? profile.businessCertificateNumber : "",
         businessDocumentCount: Array.isArray(profile.businessDocumentKeys) ? profile.businessDocumentKeys.length : 0,
+        identityDocuments: {
+          ghanaCardFront: typeof profile.ghanaCardFrontKey === "string" && Boolean(profile.ghanaCardFrontKey),
+          ghanaCardBack: typeof profile.ghanaCardBackKey === "string" && Boolean(profile.ghanaCardBackKey),
+          passportPhoto: typeof profile.passportPhotoKey === "string" && Boolean(profile.passportPhotoKey)
+        },
         businessType: typeof profile.businessType === "string" ? profile.businessType : "",
         submittedAt: profile.createdAt || profile.updatedAt || null
       }
