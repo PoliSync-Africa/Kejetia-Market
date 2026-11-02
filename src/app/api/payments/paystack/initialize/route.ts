@@ -31,7 +31,7 @@ export async function POST(request: Request) {
 
     if (Number.isFinite(startedAtMs) && Date.now() - startedAtMs > recoveryAgeMs) {
       let verifyResponse: Response;
-      let verifyPayload: { status?: boolean; message?: string } | null;
+      let verifyPayload: { status?: boolean; message?: string; data?: { status?: string; reference?: string } } | null;
 
       try {
         verifyResponse = await fetch(
@@ -51,21 +51,32 @@ export async function POST(request: Request) {
         );
       }
 
-      // If Paystack knows this reference, preserve it regardless of its current status.
-      if (verifyResponse.ok && verifyPayload?.status === true) {
+      // Preserve successful and non-terminal transactions to avoid duplicate charges.
+      // Only explicitly terminal failed/abandoned transactions or an explicit
+      // "reference not found" response permit the stale reference to be released.
+      const transactionStatus = String(verifyPayload?.data?.status || "").toLowerCase();
+      const verifiedTransactionExists = verifyResponse.ok && verifyPayload?.status === true;
+      if (verifiedTransactionExists && transactionStatus === "success") {
         return NextResponse.json(
-          { error: "A Paystack transaction already exists for this order. Resume or reconcile that payment instead of starting another." },
+          { error: "Paystack confirms this transaction succeeded. Resume or reconcile that payment instead of starting another." },
           { status: 409 }
         );
       }
 
-      // Release only when Paystack explicitly confirms that this reference was not found.
+      const referenceMatches =
+        String(verifyPayload?.data?.reference || "") === existingReference;
+
+      const terminalFailureConfirmed =
+        verifiedTransactionExists &&
+        referenceMatches &&
+        (transactionStatus === "failed" || transactionStatus === "abandoned");
+
       const notFoundConfirmed =
         verifyResponse.status === 404 &&
         typeof verifyPayload?.message === "string" &&
         /transaction reference not found/i.test(verifyPayload.message);
 
-      if (!notFoundConfirmed) {
+      if (!terminalFailureConfirmed && !notFoundConfirmed) {
         return NextResponse.json(
           { error: "The existing payment could not be safely verified. Its reference has been preserved; please try again later." },
           { status: 409 }
