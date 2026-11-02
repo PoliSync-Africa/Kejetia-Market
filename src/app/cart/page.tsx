@@ -70,11 +70,32 @@ export default function CartPage(){
     if(parsed && typeof parsed==="object" && !Array.isArray(parsed)) localCart=Object.fromEntries(Object.entries(parsed).filter(([,q])=>Number.isInteger(q)&&Number(q)>0)) as Record<string,number>;
   } catch { localCart={}; }
   let remoteItems:CartItem[]=[];
+  let authenticatedCartLoaded=false;
   try {
     const r=await fetch("/api/cart",{cache:"no-store"});
     const d=await r.json().catch(()=>({}));
-    if(r.ok && Array.isArray(d.items)) remoteItems=d.items;
-  } catch { /* Continue with the locally saved cart. */ }
+    if(r.ok && Array.isArray(d.items)) {
+      remoteItems=d.items;
+      authenticatedCartLoaded=true;
+    }
+  } catch { /* Continue with the locally saved cart when the server is unavailable. */ }
+
+  // The server cart is authoritative after a successful authenticated read.
+  // Keep device-only preview items, but do not let old live-product snapshots
+  // resurrect products that were removed from the server cart after payment.
+  if(authenticatedCartLoaded) {
+    const serverProductIds=new Set(remoteItems.map(item=>item.productId));
+    const reconciledLocalCart=Object.fromEntries(
+      Object.entries(localCart).filter(([productId])=>
+        !/^[a-f\\d]{24}$/i.test(productId) || serverProductIds.has(productId)
+      )
+    ) as Record<string,number>;
+    localCart=reconciledLocalCart;
+    try {
+      window.localStorage.setItem("kejetia-market-cart",JSON.stringify(reconciledLocalCart));
+    } catch { /* The authenticated server cart remains authoritative. */ }
+  }
+
   let products:Array<{_id:string;name:string;price:number;previousPrice?:number;discountPercent?:number;image?:string;images?:string[];sellerName?:string;seller?:string;status?:string}>=[];
   if(Object.keys(localCart).length) {
     try { const r=await fetch("/api/products?limit=100",{cache:"no-store"}); const d=await r.json().catch(()=>({})); if(r.ok&&Array.isArray(d.items)) products=d.items; } catch { /* Keep remote cart items visible. */ }
