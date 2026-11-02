@@ -8,7 +8,7 @@ type PayoutAccount = {
   method: "mobile_money" | "bank";
   provider: string;
   bankName?: string;
-  accountHolderName: string;
+  accountHolderName?: string;
   accountNumberMasked: string;
   status: string;
   updatedAt?: string;
@@ -119,7 +119,7 @@ export default function SellerPayoutsPage() {
                 <div className="loading-card">
                   <p><b>Method:</b> {data.payoutAccount.method === "mobile_money" ? "Mobile money" : "Bank transfer"}</p>
                   <p><b>Provider:</b> {data.payoutAccount.method === "bank" ? data.payoutAccount.bankName : data.payoutAccount.provider}</p>
-                  <p><b>Account holder:</b> {data.payoutAccount.accountHolderName}</p>
+                  <p><b>Account holder:</b> {data.payoutAccount.accountHolderName || "Protected details unavailable"}</p>
                   <p><b>Account number:</b> {data.payoutAccount.accountNumberMasked}</p>
                   <p><b>Verification status:</b> {data.payoutAccount.status.replaceAll("_", " ")}</p>
                 </div>
@@ -127,7 +127,7 @@ export default function SellerPayoutsPage() {
 
               <form className="form-stack" onSubmit={save}>
                 <h3>{data.payoutAccount ? "Update payout destination" : "Register payout destination"}</h3>
-                <p>For security, the full account number is not displayed after saving. Enter it again when replacing your payout destination.</p>
+                <p>For security, payout details are encrypted and the full account number is never displayed after saving. Enter it again when replacing your destination. Saved destinations remain pending verification; this page cannot initiate a transfer.</p>
                 <label className="field-label">Payout method
                   <select value={method} onChange={(event) => setMethod(event.target.value as "mobile_money" | "bank")}>
                     <option value="mobile_money">Mobile money</option>
