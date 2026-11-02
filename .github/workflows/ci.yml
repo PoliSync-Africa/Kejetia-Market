@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
-  workflow_dispatch:
+    branches: [main, fix/payment-ledger-recovery-status]
+  workflow_dispatch
 
 permissions:
   contents: read
