@@ -129,6 +129,8 @@ export default function SellerPage() {
   const [inventoryEdits, setInventoryEdits] = useState<Record<string, { stock: string; threshold: string }>>({});
   const [inventoryBusyId, setInventoryBusyId] = useState<string | null>(null);
   const [sellerOrders, setSellerOrders] = useState<SellerOrder[]>([]);
+  const [trackingDrafts, setTrackingDrafts] = useState<Record<string, { status: string; senderName: string; senderPhone: string; vehicle: string; deliveryTime: string; from: string; to: string; note: string }>>({});
+  const [trackingBusyId, setTrackingBusyId] = useState<string | null>(null);
   const [sellerOrdersPage, setSellerOrdersPage] = useState(1);
   const [sellerOrdersPagination, setSellerOrdersPagination] = useState<SellerOrderPagination | null>(null);
   const [sellerOrdersLoading, setSellerOrdersLoading] = useState(false);
@@ -180,6 +182,34 @@ export default function SellerPage() {
       setSellerOrdersMessage("Seller orders could not be loaded. Check your connection and try again.");
     } finally {
       setSellerOrdersLoading(false);
+    }
+  }
+
+  function getTrackingDraft(order: SellerOrder) {
+    return trackingDrafts[order._id] || { status: "pending_delivery", senderName: "", senderPhone: "", vehicle: "", deliveryTime: "", from: "", to: "", note: "" };
+  }
+
+  async function saveDeliveryTracking(order: SellerOrder) {
+    const draft = getTrackingDraft(order);
+    setTrackingBusyId(order._id);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/orders/${encodeURIComponent(order._id)}/tracking`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(draft),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(data.error || "Unable to update delivery tracking.");
+        return;
+      }
+      setMessage("Delivery tracking updated and the buyer has been notified.");
+      await loadSellerOrders(sellerOrdersPage);
+    } catch {
+      setMessage("Unable to update delivery tracking. Please try again.");
+    } finally {
+      setTrackingBusyId(null);
     }
   }
 
@@ -729,6 +759,58 @@ export default function SellerPage() {
                             </small>
                           </div>
                         )}
+                        <div className="detail-form-note">
+                          <b>Delivery management</b>
+                          <small>Updates are accepted only after verified payment. Handover requires driver/rider and route details; marking delivered requires a prior handover.</small>
+                          {(() => {
+                            const draft = getTrackingDraft(order);
+                            const updateDraft = (field: keyof typeof draft, value: string) => setTrackingDrafts((current) => ({
+                              ...current,
+                              [order._id]: { ...getTrackingDraft(order), [field]: value },
+                            }));
+                            const alreadyDelivered = tracking?.status === "delivered";
+                            return (
+                              <div className="form-stack">
+                                <label className="field-label">Delivery stage
+                                  <select value={draft.status} onChange={(event) => updateDraft("status", event.target.value)} disabled={alreadyDelivered || trackingBusyId === order._id}>
+                                    <option value="pending_delivery">Preparing for delivery</option>
+                                    <option value="handed_to_driver">Handed to driver / rider</option>
+                                    <option value="delivered">Mark seller shipment delivered</option>
+                                  </select>
+                                </label>
+                                {draft.status !== "pending_delivery" && (
+                                  <div className="form-grid">
+                                    <label className="field-label">Driver / rider full name
+                                      <input value={draft.senderName} onChange={(event) => updateDraft("senderName", event.target.value)} maxLength={120} required />
+                                    </label>
+                                    <label className="field-label">Driver / rider phone
+                                      <input value={draft.senderPhone} onChange={(event) => updateDraft("senderPhone", event.target.value)} maxLength={40} required />
+                                    </label>
+                                    <label className="field-label">Vehicle registration
+                                      <input value={draft.vehicle} onChange={(event) => updateDraft("vehicle", event.target.value)} maxLength={40} required />
+                                    </label>
+                                    <label className="field-label">Expected delivery time
+                                      <input value={draft.deliveryTime} onChange={(event) => updateDraft("deliveryTime", event.target.value)} maxLength={80} placeholder="e.g. 2 Nov, 4:30 PM" required />
+                                    </label>
+                                    <label className="field-label">Dispatch location
+                                      <input value={draft.from} onChange={(event) => updateDraft("from", event.target.value)} maxLength={160} required />
+                                    </label>
+                                    <label className="field-label">Destination
+                                      <input value={draft.to} onChange={(event) => updateDraft("to", event.target.value)} maxLength={160} required />
+                                    </label>
+                                  </div>
+                                )}
+                                <label className="field-label">Delivery note (optional)
+                                  <textarea value={draft.note} onChange={(event) => updateDraft("note", event.target.value)} rows={2} maxLength={300} />
+                                </label>
+                                <button type="button" className="button button-primary" disabled={alreadyDelivered || trackingBusyId === order._id} onClick={() => void saveDeliveryTracking(order)}>
+                                  {trackingBusyId === order._id ? "Saving update…" : "Save delivery update"}
+                                </button>
+                                {alreadyDelivered && <small>This shipment is already marked delivered. Its status cannot be moved backwards.</small>}
+                              </div>
+                            );
+                          })()}
+                        </div>
                         {tracking && (
                           <div className="detail-form-note">
                             <b>Your delivery update</b>
