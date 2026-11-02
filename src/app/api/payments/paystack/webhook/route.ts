@@ -66,31 +66,45 @@ async function postWebhook(request: Request) {
       db.collection("advertising_campaigns").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1 } })
     ]);
     const detectedAt = new Date();
+    const observation = {
+      status: terminalStatus,
+      reason,
+      detectedAt,
+      ...(matchedOrder ? { orderId: matchedOrder._id, orderStatusAtDetection: matchedOrder.status } : {}),
+      ...(matchedCampaign ? { campaignId: matchedCampaign._id } : {})
+    };
+    // Use an update pipeline so legacy records with a non-array observations
+    // field are normalized safely instead of causing $push to fail.
     await recordReconciliation(
       db,
       { reference, provider: "paystack" },
-      {
-        $setOnInsert: { reference, provider: "paystack", createdAt: detectedAt },
-        $set: {
-          reason,
-          status: "manual_review",
-          lastDetectedAt: detectedAt,
-          ...(matchedOrder ? { orderId: matchedOrder._id } : {}),
-          ...(matchedCampaign ? { campaignId: matchedCampaign._id } : {}),
-          ...(terminalStatus === "reversed" && matchedOrder?.status === "paid"
-            ? { reversalAfterOrderPaid: true }
-            : {})
-        },
-        $push: {
-          observations: {
-            status: terminalStatus,
+      [
+        {
+          $set: {
+            reference: { $ifNull: ["$reference", reference] },
+            provider: { $ifNull: ["$provider", "paystack"] },
+            createdAt: { $ifNull: ["$createdAt", detectedAt] },
             reason,
-            detectedAt,
-            ...(matchedOrder ? { orderId: matchedOrder._id, orderStatusAtDetection: matchedOrder.status } : {}),
-            ...(matchedCampaign ? { campaignId: matchedCampaign._id } : {})
+            status: "manual_review",
+            lastDetectedAt: detectedAt,
+            ...(matchedOrder ? { orderId: matchedOrder._id } : {}),
+            ...(matchedCampaign ? { campaignId: matchedCampaign._id } : {}),
+            ...(terminalStatus === "reversed" && matchedOrder?.status === "paid"
+              ? { reversalAfterOrderPaid: true }
+              : {})
+          }
+        },
+        {
+          $set: {
+            observations: {
+              $concatArrays: [
+                { $cond: [{ $isArray: "$observations" }, "$observations", []] },
+                [observation]
+              ]
+            }
           }
         }
-      },
+      ],
       { upsert: true }
     );
     return NextResponse.json({ ok: true });
@@ -293,7 +307,7 @@ async function postWebhook(request: Request) {
 async function recordReconciliation(
   db: Db,
   filter: Document,
-  update: Document,
+  update: Document | Document[],
   options: { upsert: boolean }
 ) {
   try {
