@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { getMongoClient } from "@/lib/mongodb";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
+import type { Db, Document } from "mongodb";
 
-export async function POST(request: Request) {
+async function postWebhook(request: Request) {
   const rawBody = await request.text();
   if (!verifyPaystackSignature(rawBody, request.headers.get("x-paystack-signature"))) {
     return new NextResponse("Unauthorized", { status: 401 });
@@ -40,17 +41,122 @@ export async function POST(request: Request) {
     return new NextResponse("Payment verification temporarily unavailable", { status: 503 });
   }
   const data = verifyPayload?.data;
-  if (!verifyResponse.ok || !verifyPayload?.status || data?.status !== "success" ||
-      String(data.reference) !== reference || !Number.isFinite(Number(data.amount)) ||
-      String(data.currency).toUpperCase() !== "GHS") {
-    return NextResponse.json({ ok: true });
+
+  // Retry non-success HTTP responses and inconclusive verification results.
+  // A 404 can mean the transaction is not visible yet, so do not acknowledge it
+  // as terminal based on HTTP status alone.
+  if (!verifyResponse.ok) {
+    return new NextResponse("Paystack transaction verification could not be completed", { status: 503 });
+  }
+  if (!verifyPayload?.status || !data?.status) {
+    return new NextResponse("Paystack returned an inconclusive verification response", { status: 503 });
   }
 
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+
+
+  // Terminal statuses must be reconciled against any existing order or campaign.
+  // In particular, a reversal after payment must be visible to manual reviewers.
+  // Keep each observation so a later event does not erase the earlier audit trail.
+  if (["failed", "abandoned", "reversed"].includes(String(data.status).toLowerCase())) {
+    const terminalStatus = String(data.status).toLowerCase();
+    const reason = `webhook_verified_terminal_status_${terminalStatus}`;
+    const [matchedOrder, matchedCampaign] = await Promise.all([
+      db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1, status: 1 } }),
+      db.collection("advertising_campaigns").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1 } })
+    ]);
+    const detectedAt = new Date();
+    const observationKey = `${terminalStatus}:${reason}`;
+    const observation = {
+      observationKey,
+      status: terminalStatus,
+      reason,
+      detectedAt,
+      ...(matchedOrder ? { orderId: matchedOrder._id, orderStatusAtDetection: matchedOrder.status } : {}),
+      ...(matchedCampaign ? { campaignId: matchedCampaign._id } : {})
+    };
+    // Use an update pipeline so legacy records with a non-array observations
+    // field are normalized safely instead of causing $push to fail.
+    await recordReconciliation(
+      db,
+      { reference, provider: "paystack" },
+      [
+        {
+          $set: {
+            reference: { $ifNull: ["$reference", reference] },
+            provider: { $ifNull: ["$provider", "paystack"] },
+            createdAt: { $ifNull: ["$createdAt", detectedAt] },
+            reason,
+            status: "manual_review",
+            lastDetectedAt: detectedAt,
+            ...(matchedOrder ? { orderId: matchedOrder._id } : {}),
+            ...(matchedCampaign ? { campaignId: matchedCampaign._id } : {}),
+            ...(terminalStatus === "reversed" && matchedOrder?.status === "paid"
+              ? { reversalAfterOrderPaid: true }
+              : {})
+          }
+        },
+        {
+          $set: {
+            observations: {
+              $let: {
+                vars: {
+                  existing: { $cond: [{ $isArray: "$observations" }, "$observations", []] }
+                },
+                in: {
+                  $cond: [
+                    {
+                      $in: [
+                        observationKey,
+                        {
+                          $map: {
+                            input: "$$existing",
+                            as: "item",
+                            in: { $concat: ["$$item.status", ":", "$$item.reason"] }
+                          }
+                        }
+                      ]
+                    },
+                    "$$existing",
+                    { $concatArrays: ["$$existing", [observation]] }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      { upsert: true }
+    );
+    return NextResponse.json({ ok: true });
+  }
+
+  // Pending or unknown states may become successful later. Ask Paystack to retry.
+  if (String(data.status).toLowerCase() !== "success") {
+    return new NextResponse("Paystack transaction status is not final; retry verification", { status: 503 });
+  }
+
+  // A success response with contradictory details is not safe to apply. Record
+  // the anomaly idempotently before acknowledging it, rather than silently drop it.
+  if (String(data.reference) !== reference || !Number.isFinite(Number(data.amount)) ||
+      String(data.currency).toUpperCase() !== "GHS") {
+    await recordReconciliation(db,
+      { reference, provider: "paystack" },
+      { $setOnInsert: {
+        reference,
+        provider: "paystack",
+        reason: "verified_webhook_transaction_details_mismatch",
+        status: "manual_review",
+        detectedAt: new Date()
+      } },
+      { upsert: true }
+    );
+    return NextResponse.json({ ok: true });
+  }
   const order = await db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" });
   if (order) {
     if (!["pending_payment", "paid"].includes(String(order.status))) {
-      await db.collection("payment_reconciliation").updateOne(
+      await recordReconciliation(db,
         { reference, provider: "paystack" },
         { $setOnInsert: { reference, provider: "paystack", orderId: order._id, reason: "late_payment_after_order_cancellation", status: "manual_review", detectedAt: new Date() } },
         { upsert: true }
@@ -59,7 +165,25 @@ export async function POST(request: Request) {
     }
     const items = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
     let expectedTotal: number;
-    try { expectedTotal = calculateOrderPayableTotal(order as unknown as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); } catch { return NextResponse.json({ ok: true }); }
+    try {
+      expectedTotal = calculateOrderPayableTotal(order as unknown as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number });
+    } catch {
+      await recordReconciliation(db,
+        { reference, provider: "paystack" },
+        {
+          $setOnInsert: {
+            reference,
+            provider: "paystack",
+            orderId: order._id,
+            reason: "verified_payment_order_total_calculation_failed",
+            status: "manual_review",
+            detectedAt: new Date()
+          }
+        },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
     const expectedFee = calculateOrderPlatformFee(items);
     const expectedAmount = amountToSubunit(expectedTotal);
     const verifiedAmount = Number(data.amount);
@@ -69,7 +193,7 @@ export async function POST(request: Request) {
         !Number.isSafeInteger(verifiedAmount) || verifiedAmount <= 0 ||
         verifiedAmount !== expectedAmount ||
         String(data.currency).toUpperCase() !== String(order.currency).toUpperCase()) {
-      await db.collection("payment_reconciliation").updateOne(
+      await recordReconciliation(db,
         { reference, provider: "paystack" },
         { $setOnInsert: { reference, provider: "paystack", orderId: order._id, reason: "verified_payment_order_totals_mismatch", status: "manual_review", detectedAt: new Date() } },
         { upsert: true }
@@ -78,7 +202,7 @@ export async function POST(request: Request) {
     }
     const transactionId = Number(data.id);
     if (!Number.isSafeInteger(transactionId) || transactionId <= 0) {
-      await db.collection("payment_reconciliation").updateOne(
+      await recordReconciliation(db,
         { reference, provider: "paystack" },
         { $setOnInsert: { reference, provider: "paystack", orderId: order._id, reason: "verified_payment_missing_valid_transaction_id", status: "manual_review", detectedAt: new Date() } },
         { upsert: true }
@@ -92,7 +216,7 @@ export async function POST(request: Request) {
       if (!["ORDER_NOT_PAYABLE", "PAYMENT_PROVIDER_NOT_ALLOWED", "PAYMENT_REFERENCE_MISMATCH", "PAYMENT_MISMATCH"].includes(code)) {
         throw error;
       }
-      await db.collection("payment_reconciliation").updateOne(
+      await recordReconciliation(db,
         { reference, provider: "paystack" },
         {
           $setOnInsert: {
@@ -113,14 +237,29 @@ export async function POST(request: Request) {
   } else {
     const campaigns = db.collection("advertising_campaigns");
     const campaign = await campaigns.findOne({ "payment.reference": reference, "payment.provider": "paystack" });
-    if (!campaign) return NextResponse.json({ ok: true });
+    if (!campaign) {
+      await recordReconciliation(db,
+        { reference, provider: "paystack" },
+        {
+          $setOnInsert: {
+            reference,
+            provider: "paystack",
+            reason: "verified_payment_reference_has_no_matching_order_or_campaign",
+            status: "manual_review",
+            detectedAt: new Date()
+          }
+        },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
     const expectedAmount = amountToSubunit(Number(campaign.payment?.amount));
     const verifiedAmount = Number(data.amount);
     if (!Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 ||
         !Number.isSafeInteger(verifiedAmount) || verifiedAmount <= 0 ||
         verifiedAmount !== expectedAmount ||
         String(campaign.payment?.currency || "GHS").toUpperCase() !== String(data.currency).toUpperCase()) {
-      await db.collection("payment_reconciliation").updateOne(
+      await recordReconciliation(db,
         { reference, provider: "paystack" },
         { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "verified_campaign_payment_amount_mismatch", status: "manual_review", detectedAt: new Date() } },
         { upsert: true }
@@ -130,7 +269,7 @@ export async function POST(request: Request) {
 
     const campaignTransactionId = Number(data.id);
     if (!Number.isSafeInteger(campaignTransactionId) || campaignTransactionId <= 0) {
-      await db.collection("payment_reconciliation").updateOne(
+      await recordReconciliation(db,
         { reference, provider: "paystack" },
         { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "verified_campaign_payment_missing_valid_transaction_id", status: "manual_review", detectedAt: new Date() } },
         { upsert: true }
@@ -161,7 +300,7 @@ export async function POST(request: Request) {
     if (eligible) {
       set.status = nextStatus;
     } else {
-      await db.collection("payment_reconciliation").updateOne(
+      await recordReconciliation(db,
         { reference, provider: "paystack" },
         { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "paid_campaign_failed_automated_eligibility_checks", status: "manual_review", detectedAt: now } },
         { upsert: true }
@@ -184,4 +323,35 @@ export async function POST(request: Request) {
     // Do not reverse or suppress a verified payment because event logging failed.
   }
   return NextResponse.json({ ok: true });
+}
+
+async function recordReconciliation(
+  db: Db,
+  filter: Document,
+  update: Document | Document[],
+  options: { upsert: boolean }
+) {
+  try {
+    await db.collection("payment_reconciliation").updateOne(filter, update, options);
+  } catch {
+    throw new ReconciliationWriteError();
+  }
+}
+
+class ReconciliationWriteError extends Error {
+  constructor() {
+    super("PAYMENT_RECONCILIATION_WRITE_FAILED");
+    this.name = "ReconciliationWriteError";
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    return await postWebhook(request);
+  } catch (error) {
+    if (error instanceof ReconciliationWriteError) {
+      return new NextResponse("Payment reconciliation temporarily unavailable", { status: 503 });
+    }
+    throw error;
+  }
 }
