@@ -202,8 +202,20 @@ export async function markOrderPaid(
     } }
   );
 
-  if (result.modifiedCount !== 1 && !(order.status === "paid" && order.payment?.status === "paid" && order.payment?.provider === "paystack" && order.payment?.reference === reference)) {
-    throw new Error("ORDER_NOT_PAYABLE");
+  if (result.modifiedCount !== 1) {
+    // Another verified request may have marked this same order paid after our
+    // initial read. Re-read the current state before treating the race as a
+    // payment conflict; the same reference can safely continue ledger repair.
+    const latestOrder = await db.collection("orders").findOne({ _id: orderId });
+    if (
+      !latestOrder ||
+      latestOrder.status !== "paid" ||
+      latestOrder.payment?.status !== "paid" ||
+      latestOrder.payment?.provider !== provider ||
+      latestOrder.payment?.reference !== reference
+    ) {
+      throw new Error("ORDER_NOT_PAYABLE");
+    }
   }
 
   // Keep one sale ledger row per order. Upsert on every verified payment call so a
