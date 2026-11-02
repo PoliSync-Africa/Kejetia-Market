@@ -7,6 +7,15 @@ import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 
 export const dynamic = "force-dynamic";
 
+type SuperAdminAccountRecord = {
+  _id: "primary";
+  email: string;
+  status: string;
+  passwordHash?: string;
+  firstName?: string;
+  surname?: string;
+};
+
 const WINDOW_MS = 15 * 60 * 1000;
 
 export async function POST(request: Request) {
@@ -37,7 +46,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const account = await db.collection("super_admin_accounts").findOne({ _id: "primary", email, status: "active" });
+  const account = await db.collection<SuperAdminAccountRecord>("super_admin_accounts").findOne({ _id: "primary", email, status: "active" });
   if (!account || typeof account.passwordHash !== "string" || !(await verifyPassword(password, account.passwordHash))) {
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   }
