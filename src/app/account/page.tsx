@@ -13,6 +13,7 @@ export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [accountType, setAccountType] = useState<"buyer" | "seller">("buyer");
   const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", legalConsent: false });
+  const [sellerForm, setSellerForm] = useState({ legalFirstName: "", legalSurname: "", dateOfBirth: "", ghanaCardNumber: "", phone: "", ghanaPostGpsAddress: "", townCity: "", shopLocation: "", storeName: "", description: "", country: "Ghana", region: "", businessType: "retail", businessCertificateNumber: "", consent: false });
   const [user, setUser] = useState<User | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -52,7 +53,7 @@ export default function AccountPage() {
     const endpoint = mode === "signin" ? "/api/auth/signin" : "/api/auth/signup";
     const payload = mode === "signin"
       ? { identifier: form.identifier, password: form.password }
-      : { firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, accountType, legalConsent: form.legalConsent, legalVersion: "2026-10-27" };
+      : { firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, accountType, legalConsent: form.legalConsent, legalVersion: "2026-10-27", ...(accountType === "seller" ? { sellerProfile: sellerForm } : {}) };
 
     const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     const data = await response.json().catch(() => ({}));
@@ -199,7 +200,31 @@ export default function AccountPage() {
                 <button type="button" className={accountType === "buyer" ? "selected" : ""} onClick={() => setAccountType("buyer")}><ShoppingBag size={15} /> Buyer</button>
                 <button type="button" className={accountType === "seller" ? "selected" : ""} onClick={() => setAccountType("seller")}><Store size={15} /> Seller</button>
               </div>}
-              {mode === "signup" && accountType === "seller" && <p className="checkout-note">After creating your account, you will continue to Seller Centre to complete one seller application. Your shop will remain inactive until the application is reviewed and approved.</p>}
+              {mode === "signup" && accountType === "seller" && <section className="form-stack">
+                <h3>Seller identity and verification</h3>
+                <p className="checkout-note">Complete your seller registration here. Your seller account and application will be created together and remain pending until approval.</p>
+                <div className="form-grid">
+                  <label>Legal first name<input value={sellerForm.legalFirstName} onChange={e => setSellerForm({...sellerForm, legalFirstName:e.target.value})} autoComplete="given-name" required /></label>
+                  <label>Legal surname<input value={sellerForm.legalSurname} onChange={e => setSellerForm({...sellerForm, legalSurname:e.target.value})} autoComplete="family-name" required /></label>
+                  <label>Date of birth<input type="date" value={sellerForm.dateOfBirth} onChange={e => setSellerForm({...sellerForm, dateOfBirth:e.target.value})} required /></label>
+                  <label>Ghana Card number<input placeholder="GHA-XXXXXXXXX-X" value={sellerForm.ghanaCardNumber} onChange={e => setSellerForm({...sellerForm, ghanaCardNumber:e.target.value.toUpperCase()})} pattern="GHA-[0-9]{9}-[0-9]" required /></label>
+                  <label>Seller contact phone<input type="tel" value={sellerForm.phone} onChange={e => setSellerForm({...sellerForm, phone:e.target.value})} placeholder="+233..." required /></label>
+                  <label>GhanaPostGPS digital address<input value={sellerForm.ghanaPostGpsAddress} onChange={e => setSellerForm({...sellerForm, ghanaPostGpsAddress:e.target.value.toUpperCase()})} placeholder="e.g. GA-123-4567" required /></label>
+                  <label>Town / city<input value={sellerForm.townCity} onChange={e => setSellerForm({...sellerForm, townCity:e.target.value})} required /></label>
+                  <label>Shop location / street address<input value={sellerForm.shopLocation} onChange={e => setSellerForm({...sellerForm, shopLocation:e.target.value})} placeholder="Street, market, shop number or landmark" required /></label>
+                  <label>Store name<input value={sellerForm.storeName} onChange={e => setSellerForm({...sellerForm, storeName:e.target.value})} required /></label>
+                  <label>Region<select value={sellerForm.region} onChange={e => setSellerForm({...sellerForm, region:e.target.value})} required>
+                    <option value="">Select region</option>
+                    {["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"].map(region => <option key={region} value={region}>{region}</option>)}
+                  </select></label>
+                  <label>Business type<select value={sellerForm.businessType} onChange={e => setSellerForm({...sellerForm, businessType:e.target.value})} required>
+                    <option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option>
+                  </select></label>
+                  <label>Business certificate number (optional)<input value={sellerForm.businessCertificateNumber} onChange={e => setSellerForm({...sellerForm, businessCertificateNumber:e.target.value})} /></label>
+                </div>
+                <label>Store description (optional)<textarea value={sellerForm.description} onChange={e => setSellerForm({...sellerForm, description:e.target.value})} maxLength={1000} rows={3} /></label>
+                <label className="legal-consent"><input type="checkbox" checked={sellerForm.consent} onChange={e => setSellerForm({...sellerForm, consent:e.target.checked})} required /><span>I consent to Kejetia Market using my identity and contact information for seller verification. I understand my seller account will remain pending until approved.</span></label>
+              </section>}
               {mode === "signup" && <section className="legal-consent-panel" aria-labelledby="legal-consent-heading">
                 <h3 id="legal-consent-heading">Platform agreements — required</h3>
                 <p>Read the full documents before creating your account. The links below open the complete legal information; the key terms are not hidden behind this checkbox.</p>
