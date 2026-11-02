@@ -140,6 +140,12 @@ export async function createSuperAdminSession(accountId: "primary" = "primary") 
   await ensureSuperAdminSessionIndexes();
   const token = randomBytes(32).toString("base64url");
   const db = await getDatabase();
+  const account = await db.collection<SuperAdminAccountRecord>("super_admin_accounts").findOne({
+    _id: accountId,
+    status: "active",
+    mfaEnabled: true
+  });
+  if (!account) throw new Error("A fully enrolled Super Admin account is required before creating a session.");
   await db.collection("super_admin_sessions").insertOne({
     tokenHash: hashSessionToken(token),
     accountId,
