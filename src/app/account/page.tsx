@@ -4,7 +4,7 @@ import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import Link from "next/link";
-import { canReviewAdvertising, canManageStaff } from "@/lib/role-permissions.mjs";
+import { canReviewAdvertising } from "@/lib/role-permissions.mjs";
 import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, Megaphone } from "lucide-react";
 
 type BusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
@@ -171,8 +171,7 @@ export default function AccountPage() {
               <Link className="button button-soft" href="/orders">My orders</Link>
               <Link className="button button-soft" href="/settings">Settings</Link>
               {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/advertise"><Megaphone size={16} /> Business &amp; advertising portal</Link>}
-              {canManageStaff(user.role) && <><Link className="button button-soft" href="/admin/staff"><ShieldCheck size={16} /> Staff access</Link><Link className="button button-soft" href="/admin/advertising"><Megaphone size={16} /> Advertising review</Link></>}
-              {canReviewAdvertising(user.role, user.staffPermissions) && user.role !== "super_admin" && <Link className="button button-soft" href="/admin/advertising"><ShieldCheck size={16} /> Advertising review</Link>}
+              {canReviewAdvertising(user.role, user.staffPermissions) && <Link className="button button-soft" href="/admin/advertising"><ShieldCheck size={16} /> Advertising review</Link>}
               {user.role === "seller" && <Link className="button button-soft" href="/seller"><Store size={16} /> Seller Centre</Link>}{user.role === "buyer" && <Link className="button button-soft" href="/seller"><Store size={16} /> Apply to become a seller</Link>}
               <button className="button button-dark" onClick={signOut}><LogOut size={16} /> Sign out</button>
             </div>
