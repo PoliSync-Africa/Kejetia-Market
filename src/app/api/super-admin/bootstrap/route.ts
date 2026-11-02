@@ -1,7 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { cleanEmail, hashPassword } from "@/lib/auth";
-import { createSuperAdminSession } from "@/lib/super-admin-auth";
+import { createSuperAdminMfaSetupSession } from "@/lib/super-admin-auth";
+import { assertSuperAdminMfaEncryptionConfigured } from "@/lib/super-admin-mfa";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 
@@ -40,6 +41,15 @@ export async function POST(request: Request) {
   if (!process.env.MONGODB_URI) {
     return NextResponse.json({ error: "Database is not configured." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
+  try {
+    assertSuperAdminMfaEncryptionConfigured();
+  } catch {
+    return NextResponse.json({ error: "Super Admin MFA encryption is not configured on the server." }, {
+      status: 503,
+      headers: { "Cache-Control": "no-store" }
+    });
+  }
+
   const configuredSecret = process.env.SUPER_ADMIN_BOOTSTRAP_SECRET || "";
   if (configuredSecret.length < 32) {
     return NextResponse.json({ error: "One-time Super Admin setup is not configured on the server." }, { status: 503, headers: { "Cache-Control": "no-store" } });
@@ -120,6 +130,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "A Super Admin account has already been provisioned. The one-time setup is closed." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   }
 
-  await createSuperAdminSession("primary");
-  return NextResponse.json({ ok: true, message: "The separate Super Admin account was created successfully." }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  await createSuperAdminMfaSetupSession();
+  return NextResponse.json({ ok: true, mfaSetupRequired: true, message: "The separate Super Admin account was created. Complete authenticator setup before accessing the dashboard." }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
