@@ -43,7 +43,7 @@ These are intended policy privileges. Each action must be implemented in backend
 - Super Admin must be able to revoke permissions and suspend staff access.
 - Suspension, role reassignment, and other security-sensitive changes must revoke affected active sessions.
 
-The current implemented staff permission list includes `advertising:review`. Do not assume other staff permissions exist until added and tested. Super Admin authorization is checked only through the separate identity and session system, never through a normal user role. Super Admin authorization is checked only through the separate identity and session system, never through a normal user role.
+The current implemented staff permission list includes `advertising:review`. Do not assume other staff permissions exist until added and tested. Super Admin authorization is checked only through the separate identity and session system, never through a normal user role.
 
 ## 4. Buyer and Seller boundaries
 
@@ -107,7 +107,7 @@ Report precisely which checks were run and their results. Source review or a suc
 
 The normal user role values are `buyer`, `seller`, and `staff`; public registration assigns the buyer role; and the currently implemented staff permission is `advertising:review`. Super Admin authentication uses a separate account collection and session cookie and must not rely on a normal user record. Its first account is created only through the restricted one-time bootstrap process.
 
-Known follow-up hardening items include Super Admin multi-factor authentication, an enforced initial-password-change workflow if required by the chosen onboarding model, and a MongoDB TTL index or equivalent cleanup process for authentication rate-limit records. Confirm each item against the current production implementation before marking it complete.
+Known follow-up hardening items include Super Admin multi-factor authentication (not implemented in this change), an enforced initial-password-change workflow if required by the chosen onboarding model, and a MongoDB TTL index or equivalent cleanup process for authentication rate-limit records. Do not treat the separate password/session implementation as MFA-compliant until a second factor is added and verified.
 
 ---
 
