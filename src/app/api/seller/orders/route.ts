@@ -3,11 +3,23 @@ import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 
-type SellerOrderItem = { sellerId?: string | ObjectId };
+type SellerOrderItem = {
+  sellerId?: string | ObjectId;
+  name?: unknown;
+  quantity?: unknown;
+  unitPrice?: unknown;
+  image?: unknown;
+};
+
 type SellerOrder = {
-  _id: unknown;
+  _id: ObjectId;
+  status?: unknown;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+  currency?: unknown;
   items?: SellerOrderItem[];
-  [key: string]: unknown;
+  sellerDeliveryTracking?: Record<string, unknown>;
+  deliveryHistory?: Array<Record<string, unknown>>;
 };
 
 export const dynamic = "force-dynamic";
@@ -55,18 +67,57 @@ export async function GET(request: Request) {
 
   const totalPages = Math.ceil(totalItems / pageSize);
   const items = orders.map((order) => {
-    const sellerDeliveryTracking = order.sellerDeliveryTracking &&
-      typeof order.sellerDeliveryTracking === "object"
-      ? { [sellerId]: (order.sellerDeliveryTracking as Record<string, unknown>)[sellerId] }
-      : undefined;
+    const sellerItems = (order.items ?? [])
+      .filter((item) => String(item.sellerId ?? "") === sellerId)
+      .map((item) => ({
+        name: typeof item.name === "string" ? item.name : "Product",
+        quantity: Number.isFinite(Number(item.quantity)) ? Number(item.quantity) : 0,
+        ...(Number.isFinite(Number(item.unitPrice)) ? { unitPrice: Number(item.unitPrice) } : {}),
+        ...(typeof item.image === "string" ? { image: item.image } : {})
+      }));
+
+    const rawTracking = order.sellerDeliveryTracking?.[sellerId];
+    const sellerTracking = rawTracking && typeof rawTracking === "object"
+      ? rawTracking as Record<string, unknown>
+      : null;
+    const sellerDeliveryTracking = sellerTracking
+      ? {
+          [sellerId]: {
+            ...(typeof sellerTracking.status === "string" ? { status: sellerTracking.status } : {}),
+            ...(typeof sellerTracking.senderName === "string" ? { senderName: sellerTracking.senderName } : {}),
+            ...(typeof sellerTracking.senderPhone === "string" ? { senderPhone: sellerTracking.senderPhone } : {}),
+            ...(typeof sellerTracking.vehicle === "string" ? { vehicle: sellerTracking.vehicle } : {}),
+            ...(typeof sellerTracking.deliveryTime === "string" ? { deliveryTime: sellerTracking.deliveryTime } : {}),
+            ...(typeof sellerTracking.from === "string" ? { from: sellerTracking.from } : {}),
+            ...(typeof sellerTracking.to === "string" ? { to: sellerTracking.to } : {}),
+            ...(typeof sellerTracking.note === "string" ? { note: sellerTracking.note } : {}),
+            ...(sellerTracking.updatedAt ? { updatedAt: sellerTracking.updatedAt } : {})
+          }
+        }
+      : {};
+
     const deliveryHistory = Array.isArray(order.deliveryHistory)
-      ? order.deliveryHistory.filter((event: { sellerId?: unknown }) => String(event?.sellerId ?? "") === sellerId)
+      ? order.deliveryHistory
+          .filter((event) => String(event?.sellerId ?? "") === sellerId)
+          .map((event) => ({
+            ...(typeof event.event === "string" ? { event: event.event } : {}),
+            ...(typeof event.status === "string" ? { status: event.status } : {}),
+            ...(typeof event.note === "string" ? { note: event.note } : {}),
+            ...(event.createdAt ? { createdAt: event.createdAt } : {})
+          }))
       : [];
 
+    // Build an explicit seller-facing response. Never spread the full order
+    // document: buyer identity/address, payment data and cross-seller finance
+    // allocations must remain private.
     return {
-      ...order,
-      items: (order.items ?? []).filter((item) => String(item.sellerId ?? "") === sellerId),
-      ...(sellerDeliveryTracking ? { sellerDeliveryTracking } : { sellerDeliveryTracking: {} }),
+      _id: order._id.toString(),
+      status: typeof order.status === "string" ? order.status : "",
+      createdAt: order.createdAt ?? null,
+      updatedAt: order.updatedAt ?? null,
+      currency: typeof order.currency === "string" ? order.currency : "GHS",
+      items: sellerItems,
+      sellerDeliveryTracking,
       deliveryHistory
     };
   });
