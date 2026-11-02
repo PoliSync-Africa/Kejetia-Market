@@ -63,8 +63,12 @@ export async function POST(request: Request) {
         );
       }
 
+      const referenceMatches =
+        String(verifyPayload?.data?.reference || "") === existingReference;
+
       const terminalFailureConfirmed =
         verifiedTransactionExists &&
+        referenceMatches &&
         (transactionStatus === "failed" || transactionStatus === "abandoned");
 
       const notFoundConfirmed =
