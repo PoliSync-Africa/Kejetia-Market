@@ -233,13 +233,21 @@ export async function markOrderPaid(
     throw new Error("LEDGER_RECONCILIATION_MISMATCH");
   }
 
-  const ledgerFieldsMatch = Object.entries(expectedLedgerEntry).every(([field, expectedValue]) => {
+  let ledgerFieldsMatch = true;
+
+  for (const [field, expectedValue] of Object.entries(expectedLedgerEntry)) {
     const persistedValue = persistedLedgerEntry[field];
+
     if (expectedValue && typeof expectedValue === "object") {
-      return JSON.stringify(persistedValue) === JSON.stringify(expectedValue);
+      if (JSON.stringify(persistedValue) !== JSON.stringify(expectedValue)) {
+        ledgerFieldsMatch = false;
+        break;
+      }
+    } else if (persistedValue !== expectedValue) {
+      ledgerFieldsMatch = false;
+      break;
     }
-    return persistedValue === expectedValue;
-  });
+  }
 
   if (!ledgerFieldsMatch) {
     throw new Error("LEDGER_RECONCILIATION_MISMATCH");
