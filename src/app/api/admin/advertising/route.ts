@@ -1,7 +1,7 @@
 import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { getCurrentUser, hasPermission } from "@/lib/auth";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
