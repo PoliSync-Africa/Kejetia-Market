@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getMongoClient } from "@/lib/mongodb";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 
-export async function POST(request: Request) {
+async function postWebhook(request: Request) {
   const rawBody = await request.text();
   if (!verifyPaystackSignature(rawBody, request.headers.get("x-paystack-signature"))) {
     return new NextResponse("Unauthorized", { status: 401 });
@@ -52,11 +52,25 @@ export async function POST(request: Request) {
   }
 
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const reconciliationCollection = new Proxy(db.collection("payment_reconciliation"), {
+    get(target, property, receiver) {
+      if (property === "updateOne") {
+        return async (...args: Parameters<typeof target.updateOne>) => {
+          try {
+            return await target.updateOne(...args);
+          } catch {
+            throw new ReconciliationWriteError();
+          }
+        };
+      }
+      return Reflect.get(target, property, receiver);
+    }
+  });
 
   // A terminal non-success status is not a payable charge, but preserve an
   // idempotent reconciliation record before acknowledging the webhook.
   if (["failed", "abandoned", "reversed"].includes(String(data.status).toLowerCase())) {
-    await db.collection("payment_reconciliation").updateOne(
+    await reconciliationCollection.updateOne(
       { reference, provider: "paystack" },
       { $setOnInsert: {
         reference,
@@ -79,7 +93,7 @@ export async function POST(request: Request) {
   // the anomaly idempotently before acknowledging it, rather than silently drop it.
   if (String(data.reference) !== reference || !Number.isFinite(Number(data.amount)) ||
       String(data.currency).toUpperCase() !== "GHS") {
-    await db.collection("payment_reconciliation").updateOne(
+    await reconciliationCollection.updateOne(
       { reference, provider: "paystack" },
       { $setOnInsert: {
         reference,
@@ -95,7 +109,7 @@ export async function POST(request: Request) {
   const order = await db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" });
   if (order) {
     if (!["pending_payment", "paid"].includes(String(order.status))) {
-      await db.collection("payment_reconciliation").updateOne(
+      await reconciliationCollection.updateOne(
         { reference, provider: "paystack" },
         { $setOnInsert: { reference, provider: "paystack", orderId: order._id, reason: "late_payment_after_order_cancellation", status: "manual_review", detectedAt: new Date() } },
         { upsert: true }
@@ -107,7 +121,7 @@ export async function POST(request: Request) {
     try {
       expectedTotal = calculateOrderPayableTotal(order as unknown as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number });
     } catch {
-      await db.collection("payment_reconciliation").updateOne(
+      await reconciliationCollection.updateOne(
         { reference, provider: "paystack" },
         {
           $setOnInsert: {
@@ -132,7 +146,7 @@ export async function POST(request: Request) {
         !Number.isSafeInteger(verifiedAmount) || verifiedAmount <= 0 ||
         verifiedAmount !== expectedAmount ||
         String(data.currency).toUpperCase() !== String(order.currency).toUpperCase()) {
-      await db.collection("payment_reconciliation").updateOne(
+      await reconciliationCollection.updateOne(
         { reference, provider: "paystack" },
         { $setOnInsert: { reference, provider: "paystack", orderId: order._id, reason: "verified_payment_order_totals_mismatch", status: "manual_review", detectedAt: new Date() } },
         { upsert: true }
@@ -141,7 +155,7 @@ export async function POST(request: Request) {
     }
     const transactionId = Number(data.id);
     if (!Number.isSafeInteger(transactionId) || transactionId <= 0) {
-      await db.collection("payment_reconciliation").updateOne(
+      await reconciliationCollection.updateOne(
         { reference, provider: "paystack" },
         { $setOnInsert: { reference, provider: "paystack", orderId: order._id, reason: "verified_payment_missing_valid_transaction_id", status: "manual_review", detectedAt: new Date() } },
         { upsert: true }
@@ -155,7 +169,7 @@ export async function POST(request: Request) {
       if (!["ORDER_NOT_PAYABLE", "PAYMENT_PROVIDER_NOT_ALLOWED", "PAYMENT_REFERENCE_MISMATCH", "PAYMENT_MISMATCH"].includes(code)) {
         throw error;
       }
-      await db.collection("payment_reconciliation").updateOne(
+      await reconciliationCollection.updateOne(
         { reference, provider: "paystack" },
         {
           $setOnInsert: {
@@ -177,7 +191,7 @@ export async function POST(request: Request) {
     const campaigns = db.collection("advertising_campaigns");
     const campaign = await campaigns.findOne({ "payment.reference": reference, "payment.provider": "paystack" });
     if (!campaign) {
-      await db.collection("payment_reconciliation").updateOne(
+      await reconciliationCollection.updateOne(
         { reference, provider: "paystack" },
         {
           $setOnInsert: {
@@ -198,7 +212,7 @@ export async function POST(request: Request) {
         !Number.isSafeInteger(verifiedAmount) || verifiedAmount <= 0 ||
         verifiedAmount !== expectedAmount ||
         String(campaign.payment?.currency || "GHS").toUpperCase() !== String(data.currency).toUpperCase()) {
-      await db.collection("payment_reconciliation").updateOne(
+      await reconciliationCollection.updateOne(
         { reference, provider: "paystack" },
         { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "verified_campaign_payment_amount_mismatch", status: "manual_review", detectedAt: new Date() } },
         { upsert: true }
@@ -208,7 +222,7 @@ export async function POST(request: Request) {
 
     const campaignTransactionId = Number(data.id);
     if (!Number.isSafeInteger(campaignTransactionId) || campaignTransactionId <= 0) {
-      await db.collection("payment_reconciliation").updateOne(
+      await reconciliationCollection.updateOne(
         { reference, provider: "paystack" },
         { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "verified_campaign_payment_missing_valid_transaction_id", status: "manual_review", detectedAt: new Date() } },
         { upsert: true }
@@ -239,7 +253,7 @@ export async function POST(request: Request) {
     if (eligible) {
       set.status = nextStatus;
     } else {
-      await db.collection("payment_reconciliation").updateOne(
+      await reconciliationCollection.updateOne(
         { reference, provider: "paystack" },
         { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "paid_campaign_failed_automated_eligibility_checks", status: "manual_review", detectedAt: now } },
         { upsert: true }
@@ -262,4 +276,22 @@ export async function POST(request: Request) {
     // Do not reverse or suppress a verified payment because event logging failed.
   }
   return NextResponse.json({ ok: true });
+}
+
+class ReconciliationWriteError extends Error {
+  constructor() {
+    super("PAYMENT_RECONCILIATION_WRITE_FAILED");
+    this.name = "ReconciliationWriteError";
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    return await postWebhook(request);
+  } catch (error) {
+    if (error instanceof ReconciliationWriteError) {
+      return new NextResponse("Payment reconciliation temporarily unavailable", { status: 503 });
+    }
+    throw error;
+  }
 }
