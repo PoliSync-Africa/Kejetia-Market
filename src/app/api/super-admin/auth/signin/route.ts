@@ -3,28 +3,11 @@ import { NextResponse } from "next/server";
 import { cleanEmail, verifyPassword } from "@/lib/auth";
 import { createSuperAdminSession } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
+import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 
 export const dynamic = "force-dynamic";
 
 const WINDOW_MS = 15 * 60 * 1000;
-
-async function consumeAttempt(db: Awaited<ReturnType<typeof getDatabase>>, key: string, limit: number, now: Date) {
-  const cutoff = new Date(now.getTime() - WINDOW_MS);
-  const limits = db.collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("auth_rate_limits");
-  await limits.updateOne(
-    { key },
-    [{
-      $set: {
-        windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
-        count: { $cond: [{ $gt: ["$windowStart", cutoff] }, { $add: [{ $ifNull: ["$count", 0] }, 1] }, 1] },
-        expiresAt: new Date(now.getTime() + WINDOW_MS)
-      }
-    }],
-    { upsert: true }
-  );
-  const record = await limits.findOne({ key }, { projection: { count: 1 } });
-  return Number(record?.count || 0) <= limit;
-}
 
 export async function POST(request: Request) {
   if (!process.env.MONGODB_URI) {
@@ -44,8 +27,8 @@ export async function POST(request: Request) {
   const emailKey = createHash("sha256").update("super-admin-email:" + email).digest("hex");
   const ipKey = createHash("sha256").update("super-admin-ip:" + ip).digest("hex");
   const [emailAllowed, ipAllowed] = await Promise.all([
-    consumeAttempt(db, emailKey, 8, now),
-    consumeAttempt(db, ipKey, 20, now)
+    consumeAuthRateLimit(db, emailKey, 8, WINDOW_MS, now),
+    consumeAuthRateLimit(db, ipKey, 20, WINDOW_MS, now)
   ]);
   if (!emailAllowed || !ipAllowed) {
     return NextResponse.json({ error: "Too many sign-in attempts. Please wait 15 minutes before trying again." }, {
