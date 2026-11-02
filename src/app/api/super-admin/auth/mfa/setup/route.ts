@@ -62,10 +62,9 @@ export async function POST(request: Request) {
     });
   }
 
-  const ip = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const ipKey = createHash("sha256").update("super-admin-mfa-setup:" + ip).digest("hex");
+  const setupKey = createHash("sha256").update("super-admin-mfa-setup:" + setup.tokenHash).digest("hex");
   const db = await getDatabase();
-  if (!(await consumeAuthRateLimit(db, ipKey, 10, 15 * 60 * 1000))) {
+  if (!(await consumeAuthRateLimit(db, setupKey, 10, 15 * 60 * 1000))) {
     return NextResponse.json({ error: "Too many verification attempts. Try again in 15 minutes." }, {
       status: 429,
       headers: { "Cache-Control": "no-store", "Retry-After": "900" }
