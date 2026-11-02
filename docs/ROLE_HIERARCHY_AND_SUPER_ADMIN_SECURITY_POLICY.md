@@ -73,15 +73,18 @@ A legacy `admin` role is not equivalent to Super Admin. It must not be automatic
 
 ## 6. First Super Admin bootstrap
 
-Because the platform may start without any Super Admin account, initial provisioning must use a controlled one-time process:
+Initial provisioning must be performed only through the restricted server-shell script. Browser-based bootstrap API routes and forms are not permitted.
 
-- Verify the production database and target environment before making changes.
-- Use a deployment secret or another restricted server-side authorization mechanism; never hard-code a secret in the repository or ask the user to share it in chat.
-- Validate identity/contact details, prevent duplicate accounts, and store passwords using the application's approved password hashing implementation.
-- Create only the intended first Super Admin account and write a security audit event without logging credentials or secret values.
-- Disable or consume the bootstrap mechanism atomically after success and ensure it cannot be reused.
-- Verify sign-in, role enforcement, and session creation before removing the bootstrap configuration.
-- Do not delete existing accounts as part of bootstrap. Any separate deletion requires a reviewed scope, dependency/retention assessment, and explicit approval.
+1. Confirm that the operator has authorized access to the correct production Render service and database.
+2. Configure `SUPER_ADMIN_MFA_ENCRYPTION_KEY` and a one-time `SUPER_ADMIN_BOOTSTRAP_SECRET` in the server environment. Never commit or share either value.
+3. Open the service's restricted Render Shell and run `npm run super-admin:bootstrap`.
+4. Enter the bootstrap authorization key and new Super Admin password only in the script's hidden terminal prompts. They must not be sent to the browser, included in command-line arguments, or written to logs.
+5. The script validates the server environment, verifies the authorization key in constant time, hashes the password with the same scrypt format used by application authentication, and creates the separate identity plus audit event inside a MongoDB transaction.
+6. The script must refuse to create an account if any Super Admin account already exists. It must not create a full Super Admin session.
+7. Sign in through the normal Super Admin login page and complete TOTP enrollment before dashboard access.
+8. Remove `SUPER_ADMIN_BOOTSTRAP_SECRET` from the Render environment after successful provisioning. Keep the MFA encryption key securely backed up.
+
+Do not use a browser form, URL token, query parameter, client-side header, or public API endpoint to transport the bootstrap secret. Do not delete existing accounts as part of bootstrap. Any separate deletion requires a reviewed scope, dependency/retention assessment, and explicit approval.
 
 ## 7. Account deletion and records retention
 
@@ -119,7 +122,7 @@ openssl rand -base64 32
 
 Store the result only in the server's secret environment configuration (for example, Render), never in source control, browser code, logs, or chat. Keep a protected backup. Losing or changing this key without first re-encrypting the stored TOTP secret will prevent Super Admin MFA verification. Key rotation must use a controlled decrypt-and-re-encrypt procedure.
 
-Known follow-up hardening items include a documented Super Admin account recovery ceremony, review of the browser-based one-time bootstrap-key entry flow, and an enforced initial-password-change workflow if required by the chosen onboarding model. Do not represent MFA as production-verified until the CI checks and controlled enrollment/sign-in tests have passed.
+Known follow-up hardening items include a documented Super Admin account recovery ceremony, review of a controlled initial-password-change workflow if required by the chosen onboarding model, and end-to-end enrollment/sign-in testing with a real TOTP app. The old browser-based bootstrap API has been removed; initial provisioning is performed through the restricted Render Shell script. Do not represent MFA as production-verified until the CI checks and controlled enrollment/sign-in tests have passed.
 
 ---
 
