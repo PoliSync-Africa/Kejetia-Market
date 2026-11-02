@@ -8,6 +8,7 @@ export const runtime = "nodejs";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 const MOBILE_MONEY_PROVIDERS = ["MTN Mobile Money", "Telecel Cash", "AT Money"];
+const ACTIVE_DISPUTE_STATES = ["open", "pending", "under_review", "escalated"];
 
 function getEncryptionKey() {
   const encoded = process.env.SELLER_PAYOUT_ENCRYPTION_KEY;
@@ -74,7 +75,13 @@ export async function GET() {
           eligibleBalance: {
             $sum: {
               $cond: [
-                { $eq: ["$financial.itemAllocations.payoutStatus", "eligible_pending_settlement"] },
+                {
+                  $and: [
+                    { $eq: ["$financial.itemAllocations.payoutStatus", "eligible_pending_settlement"] },
+                    { $not: [{ $in: ["$dispute.status", ACTIVE_DISPUTE_STATES] }] },
+                    { $not: [{ $in: ["$disputeStatus", ACTIVE_DISPUTE_STATES] }] }
+                  ]
+                },
                 { $convert: { input: "$financial.itemAllocations.sellerNet", to: "double", onError: 0, onNull: 0 } },
                 0
               ]
@@ -83,7 +90,18 @@ export async function GET() {
           heldBalance: {
             $sum: {
               $cond: [
-                { $not: [{ $in: ["$financial.itemAllocations.payoutStatus", ["eligible_pending_settlement", "released", "transferred", "cancelled"]] }] },
+                {
+                  $and: [
+                    { $not: [{ $in: ["$financial.itemAllocations.payoutStatus", ["released", "transferred", "cancelled"]] }] },
+                    {
+                      $or: [
+                        { $ne: ["$financial.itemAllocations.payoutStatus", "eligible_pending_settlement"] },
+                        { $in: ["$dispute.status", ACTIVE_DISPUTE_STATES] },
+                        { $in: ["$disputeStatus", ACTIVE_DISPUTE_STATES] }
+                      ]
+                    }
+                  ]
+                },
                 { $convert: { input: "$financial.itemAllocations.sellerNet", to: "double", onError: 0, onNull: 0 } },
                 0
               ]
