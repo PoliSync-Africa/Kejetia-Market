@@ -102,6 +102,7 @@ export async function PATCH(request: Request) {
   const now = new Date();
   const session = client.startSession();
   let outcome: "updated" | "not_found" | "conflict" | "invalid_permissions" = "conflict";
+  const getOutcome = (): "updated" | "not_found" | "conflict" | "invalid_permissions" => outcome;
   let responseData: Record<string, unknown> = {};
   try {
     await session.withTransaction(async () => {
@@ -181,8 +182,9 @@ export async function PATCH(request: Request) {
     await session.endSession();
   }
 
-  if (outcome === "not_found") return NextResponse.json({ error: "Staff account not found." }, { status: 404 });
-  if (outcome === "invalid_permissions") return NextResponse.json({ error: "Assign at least one approved staff permission." }, { status: 400 });
-  if (outcome !== "updated") return NextResponse.json({ error: "The staff account changed or the requested action is not valid for this account." }, { status: 409 });
+  const finalOutcome = getOutcome();
+  if (finalOutcome === "not_found") return NextResponse.json({ error: "Staff account not found." }, { status: 404 });
+  if (finalOutcome === "invalid_permissions") return NextResponse.json({ error: "Assign at least one approved staff permission." }, { status: 400 });
+  if (finalOutcome !== "updated") return NextResponse.json({ error: "The staff account changed or the requested action is not valid for this account." }, { status: 409 });
   return NextResponse.json({ ok: true, ...responseData }, { headers: { "Cache-Control": "no-store" } });
 }
