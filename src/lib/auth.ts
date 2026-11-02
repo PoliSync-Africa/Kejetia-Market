@@ -26,7 +26,7 @@ export type AuthUser = {
   phone?: string;
   role: UserRole;
   staffPermissions?: StaffPermission[];
-  sellerStatus?: "not_seller" | "pending" | "approved" | "suspended";
+  sellerStatus?: "not_seller" | "not_applied" | "pending" | "approved" | "suspended";
   businessType?: "retail" | "wholesale" | "suppliers" | "manufacturers" | null;
   verified: boolean;
   profilePhotoUrl?: string | null;
@@ -107,8 +107,19 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 
   if (!session) return null;
 
-  const user = await db.collection("users").findOne({ _id: session.userId });
+  let user = await db.collection("users").findOne({ _id: session.userId });
   if (!user || user.disabledAt || !["buyer", "seller", "staff", "super_admin"].includes(user.role)) return null;
+
+  // Older signup builds recorded seller intent in legalAcceptance but incorrectly
+  // persisted the account as a buyer. Recover only that explicit seller selection.
+  if (user.role === "buyer" && user.legalAcceptance?.accountType === "seller") {
+    await db.collection("users").updateOne(
+      { _id: user._id, role: "buyer", "legalAcceptance.accountType": "seller" },
+      { $set: { role: "seller", sellerStatus: "not_applied", updatedAt: new Date() } }
+    );
+    const migratedUser = await db.collection("users").findOne({ _id: user._id });
+    if (migratedUser) user = migratedUser;
+  }
 
   await db.collection("sessions").updateOne(
     { _id: session._id },
@@ -123,7 +134,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     phone: user.phone,
     role: user.role as UserRole,
     staffPermissions: Array.isArray(user.staffPermissions) ? user.staffPermissions.filter((permission: unknown): permission is StaffPermission => STAFF_PERMISSIONS.includes(permission as StaffPermission)) : [],
-    sellerStatus: user.sellerStatus || "not_seller",
+    sellerStatus: user.role === "seller" ? (user.sellerStatus && user.sellerStatus !== "not_seller" ? user.sellerStatus : "not_applied") : "not_seller",
     businessType: ["retail", "wholesale", "suppliers", "manufacturers"].includes(user.businessType) ? user.businessType : null,
     verified: Boolean(user.verified),
     profilePhotoUrl: typeof user.profilePhotoUrl === "string" ? user.profilePhotoUrl : null
