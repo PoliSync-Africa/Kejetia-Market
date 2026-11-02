@@ -19,11 +19,22 @@ export async function POST(request: Request) {
   const email = cleanEmail(body.email);
   const phone = cleanPhone(body.phone);
   const password = typeof body.password === "string" ? body.password : "";
+  const dateOfBirth = typeof body.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
   const wantsSeller = body.accountType === "seller";
   const legalConsent = body.legalConsent === true;
   const legalVersion = typeof body.legalVersion === "string" ? body.legalVersion.trim() : "";
 
   if (!firstName || !surname) return jsonError("First name and surname are required.");
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateOfBirth)) return jsonError("Date of birth is required.");
+  const birthDate = new Date(`${dateOfBirth}T00:00:00.000Z`);
+  if (Number.isNaN(birthDate.getTime()) || birthDate.toISOString().slice(0, 10) !== dateOfBirth) return jsonError("Enter a valid date of birth.");
+  const today = new Date();
+  const todayUtc = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+  if (birthDate >= todayUtc) return jsonError("Date of birth must be in the past.");
+  let age = todayUtc.getUTCFullYear() - birthDate.getUTCFullYear();
+  if (todayUtc.getUTCMonth() < birthDate.getUTCMonth() || (todayUtc.getUTCMonth() === birthDate.getUTCMonth() && todayUtc.getUTCDate() < birthDate.getUTCDate())) age--;
+  if (age < 18 && wantsSeller) return jsonError("Seller applications are available only to adults aged 18 or older.", 403);
+  if (age < 18) return jsonError("A parent or legal guardian must complete the required consent process before a person under 18 can create an account. Please contact Kejetia Market support for guidance.", 403);
   if (!legalConsent || legalVersion !== "2026-10-27") return jsonError("You must review and agree to the current Terms and Conditions and applicable platform policies before creating an account.");
   if (!email && !phone) return jsonError("Provide an email address or phone number.");
   if (password.length < 8 || password.length > 128) return jsonError("Password must be 8–128 characters.");
@@ -32,7 +43,7 @@ export async function POST(request: Request) {
   const sellerProfile = wantsSeller ? {
     legalFirstName: typeof seller?.legalFirstName === "string" ? seller.legalFirstName.trim().slice(0, 100) : "",
     legalSurname: typeof seller?.legalSurname === "string" ? seller.legalSurname.trim().slice(0, 100) : "",
-    dateOfBirth: typeof seller?.dateOfBirth === "string" ? seller.dateOfBirth.trim() : "",
+    dateOfBirth,
     ghanaCardNumber: typeof seller?.ghanaCardNumber === "string" ? seller.ghanaCardNumber.trim().toUpperCase() : "",
     phone: typeof seller?.phone === "string" ? cleanPhone(seller.phone) : "",
     ghanaPostGpsAddress: typeof seller?.ghanaPostGpsAddress === "string" ? seller.ghanaPostGpsAddress.trim().toUpperCase().slice(0, 30) : "",
@@ -80,6 +91,8 @@ export async function POST(request: Request) {
     email: email || undefined,
     phone: phone || undefined,
     passwordHash,
+    dateOfBirth,
+    ageCategory: age >= 18 ? "adult" : "minor",
     role: wantsSeller ? "seller" : "buyer",
     sellerStatus: wantsSeller ? "pending" : "not_seller",
     ...(wantsSeller ? { businessType: sellerProfile?.businessType } : {}),
