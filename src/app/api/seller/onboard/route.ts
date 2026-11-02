@@ -18,6 +18,18 @@ export async function POST(request: Request) {
   if (user.role === "seller" && user.sellerStatus === "approved") return NextResponse.json({ error: "Your seller account is already approved. Use the Seller Centre to manage your store; this endpoint cannot restart or downgrade your approval." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   if (user.role === "seller" && user.sellerStatus === "suspended") return NextResponse.json({ error: "Your seller account is suspended. Contact support for review instead of submitting a new application." }, { status: 403, headers: { "Cache-Control": "no-store" } });
 
+  const db = await getDatabase();
+  const existingProfile = await db.collection("seller_profiles").findOne(
+    { userId: user._id },
+    { projection: { status: 1 } }
+  );
+  if (user.sellerStatus === "pending" || existingProfile?.status === "pending") {
+    return NextResponse.json(
+      { error: "Your seller application is already under review. You cannot submit another application until the review is complete. Contact support if you need to correct your details." },
+      { status: 409, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   const body = await request.json().catch(() => null);
   const legalFirstName = typeof body?.legalFirstName === "string" ? body.legalFirstName.trim().slice(0, 100) : "";
   const legalSurname = typeof body?.legalSurname === "string" ? body.legalSurname.trim().slice(0, 100) : "";
@@ -56,7 +68,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "This account is not eligible to start seller onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
-  const db = await getDatabase();
   await db.collection("seller_profiles").updateOne(
     { userId: user._id },
     {
