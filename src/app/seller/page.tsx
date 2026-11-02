@@ -33,6 +33,15 @@ type SellerOrderTracking = {
 
 type SellerOrder = {
   _id: string;
+  shipping?: {
+    fullName?: string;
+    phone?: string;
+    addressLine1?: string;
+    addressLine2?: string;
+    city?: string;
+    region?: string;
+    country?: string;
+  };
   status: string;
   createdAt: string;
   updatedAt?: string;
@@ -581,6 +590,16 @@ export default function SellerPage() {
                           <strong>Your items: GHS {sellerTotal.toFixed(2)}</strong>
                           {tracking?.status && <span>Delivery: {tracking.status.replaceAll("_", " ")}</span>}
                         </div>
+                        {order.shipping && (
+                          <div className="detail-form-note">
+                            <b>Buyer delivery details</b>
+                            <small>Recipient: {order.shipping.fullName || "Not provided"}</small>
+                            {order.shipping.phone && <small>Phone: {order.shipping.phone}</small>}
+                            <small>
+                              Address: {[order.shipping.addressLine1, order.shipping.addressLine2, order.shipping.city, order.shipping.region, order.shipping.country].filter(Boolean).join(", ") || "Not provided"}
+                            </small>
+                          </div>
+                        )}
                         {tracking && (
                           <div className="detail-form-note">
                             <b>Your delivery update</b>
