@@ -4,6 +4,7 @@ import { getDatabase } from "@/lib/mongodb";
 
 const SUPER_ADMIN_SESSION_COOKIE = "kejetia_super_admin_session";
 const SUPER_ADMIN_SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 12;
+let sessionIndexesPromise: Promise<void> | null = null;
 
 export type SuperAdminAuthUser = {
   _id: "primary";
@@ -16,7 +17,28 @@ function hashSessionToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
+async function ensureSuperAdminSessionIndexes() {
+  if (!sessionIndexesPromise) {
+    const db = await getDatabase();
+    sessionIndexesPromise = Promise.all([
+      db.collection("super_admin_sessions").createIndex(
+        { tokenHash: 1 },
+        { unique: true, name: "uniq_super_admin_session_token_hash" }
+      ),
+      db.collection("super_admin_sessions").createIndex(
+        { expiresAt: 1 },
+        { expireAfterSeconds: 0, name: "ttl_super_admin_sessions" }
+      )
+    ]).then(() => undefined).catch(error => {
+      sessionIndexesPromise = null;
+      throw error;
+    });
+  }
+  await sessionIndexesPromise;
+}
+
 export async function createSuperAdminSession(accountId: "primary" = "primary") {
+  await ensureSuperAdminSessionIndexes();
   const token = randomBytes(32).toString("base64url");
   const db = await getDatabase();
   await db.collection("super_admin_sessions").insertOne({
@@ -56,6 +78,7 @@ export async function getCurrentSuperAdmin(): Promise<SuperAdminAuthUser | null>
   const token = store.get(SUPER_ADMIN_SESSION_COOKIE)?.value;
   if (!token) return null;
 
+  await ensureSuperAdminSessionIndexes();
   const db = await getDatabase();
   const session = await db.collection("super_admin_sessions").findOne({
     tokenHash: hashSessionToken(token),
