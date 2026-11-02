@@ -104,7 +104,25 @@ export async function POST(request: Request) {
     }
     const items = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
     let expectedTotal: number;
-    try { expectedTotal = calculateOrderPayableTotal(order as unknown as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); } catch { return NextResponse.json({ ok: true }); }
+    try {
+      expectedTotal = calculateOrderPayableTotal(order as unknown as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number });
+    } catch {
+      await db.collection("payment_reconciliation").updateOne(
+        { reference, provider: "paystack" },
+        {
+          $setOnInsert: {
+            reference,
+            provider: "paystack",
+            orderId: order._id,
+            reason: "verified_payment_order_total_calculation_failed",
+            status: "manual_review",
+            detectedAt: new Date()
+          }
+        },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
     const expectedFee = calculateOrderPlatformFee(items);
     const expectedAmount = amountToSubunit(expectedTotal);
     const verifiedAmount = Number(data.amount);
@@ -158,7 +176,22 @@ export async function POST(request: Request) {
   } else {
     const campaigns = db.collection("advertising_campaigns");
     const campaign = await campaigns.findOne({ "payment.reference": reference, "payment.provider": "paystack" });
-    if (!campaign) return NextResponse.json({ ok: true });
+    if (!campaign) {
+      await db.collection("payment_reconciliation").updateOne(
+        { reference, provider: "paystack" },
+        {
+          $setOnInsert: {
+            reference,
+            provider: "paystack",
+            reason: "verified_payment_reference_has_no_matching_order_or_campaign",
+            status: "manual_review",
+            detectedAt: new Date()
+          }
+        },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
     const expectedAmount = amountToSubunit(Number(campaign.payment?.amount));
     const verifiedAmount = Number(data.amount);
     if (!Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 ||
