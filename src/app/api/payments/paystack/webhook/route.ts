@@ -110,15 +110,15 @@ async function postWebhook(request: Request) {
                         observationKey,
                         {
                           $map: {
-                            input: "$existing",
+                            input: "$$existing",
                             as: "item",
-                            in: { $concat: ["$item.status", ":", "$item.reason"] }
+                            in: { $concat: ["$$item.status", ":", "$$item.reason"] }
                           }
                         }
                       ]
                     },
-                    "$existing",
-                    { $concatArrays: ["$existing", [observation]] }
+                    "$$existing",
+                    { $concatArrays: ["$$existing", [observation]] }
                   ]
                 }
               }
