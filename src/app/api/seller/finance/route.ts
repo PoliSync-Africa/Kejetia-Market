@@ -6,6 +6,7 @@ import { getDatabase } from "@/lib/mongodb";
 export const dynamic = "force-dynamic";
 
 type Allocation = {
+  sellerId?: string | ObjectId;
   itemId?: string;
   productName?: string;
   quantity?: number;
