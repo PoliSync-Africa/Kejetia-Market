@@ -44,6 +44,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "One-time Super Admin setup is not configured on the server." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 
+  const db = await getDatabase();
+  const now = new Date();
+  const ip = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ipKey = createHash("sha256").update("super-admin-bootstrap:" + ip).digest("hex");
+  if (!(await consumeBootstrapAttempt(db, ipKey, now))) {
+    return NextResponse.json({ error: "Too many setup attempts. Try again later." }, {
+      status: 429,
+      headers: { "Cache-Control": "no-store", "Retry-After": "3600" }
+    });
+  }
+
   const providedSecret = request.headers.get("x-super-admin-bootstrap-key") || "";
   if (!matchesSecret(providedSecret, configuredSecret)) {
     return NextResponse.json({ error: "Setup authorization failed." }, { status: 401, headers: { "Cache-Control": "no-store" } });
@@ -59,17 +70,6 @@ export async function POST(request: Request) {
   }
   if (password.length < 14 || password.length > 128) {
     return NextResponse.json({ error: "Use a unique Super Admin password between 14 and 128 characters." }, { status: 400, headers: { "Cache-Control": "no-store" } });
-  }
-
-  const db = await getDatabase();
-  const now = new Date();
-  const ip = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const ipKey = createHash("sha256").update("super-admin-bootstrap:" + ip).digest("hex");
-  if (!(await consumeBootstrapAttempt(db, ipKey, now))) {
-    return NextResponse.json({ error: "Too many setup attempts. Try again later." }, {
-      status: 429,
-      headers: { "Cache-Control": "no-store", "Retry-After": "3600" }
-    });
   }
 
   const passwordHash = await hashPassword(password);
