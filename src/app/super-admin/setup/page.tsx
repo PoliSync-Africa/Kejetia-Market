@@ -23,7 +23,7 @@ export default function SuperAdminSetupPage() {
         </div>
         <ol style={{ color: "#4f574f", lineHeight: 1.8, paddingLeft: 22 }}>
           <li>Configure <code>SUPER_ADMIN_MFA_ENCRYPTION_KEY</code> and <code>SUPER_ADMIN_BOOTSTRAP_SECRET</code> in the Render service environment.</li>
-          <li>Open the deployed service's restricted Shell and run the command above.</li>
+          <li>Open the deployed service&apos;s restricted Shell and run the command above.</li>
           <li>Enter the setup key and new password only at the hidden terminal prompts. They are not sent to a browser or HTTP endpoint.</li>
           <li>After the script confirms creation, remove <code>SUPER_ADMIN_BOOTSTRAP_SECRET</code> from Render.</li>
           <li>Open the <Link href="/super-admin/login" style={{ color: "#285944", fontWeight: 700 }}>Super Admin sign-in page</Link> and complete authenticator enrollment.</li>
