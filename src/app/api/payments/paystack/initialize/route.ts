@@ -73,6 +73,7 @@ export async function POST(request: Request) {
 
       const notFoundConfirmed =
         verifyResponse.status === 404 &&
+        verifyPayload?.status === false &&
         typeof verifyPayload?.message === "string" &&
         /transaction reference not found/i.test(verifyPayload.message);
 
