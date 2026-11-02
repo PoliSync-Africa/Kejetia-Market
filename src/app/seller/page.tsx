@@ -191,7 +191,23 @@ export default function SellerPage() {
       }
       const currentStatus = statusData.status || "not_applied";
       setSellerStatus(currentStatus);
-      setProfile((current) => ({ ...current, businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber, businessType: statusData.businessType || current.businessType }));
+      setProfile((current) => ({
+        ...current,
+        legalFirstName: statusData.legalFirstName || current.legalFirstName,
+        legalSurname: statusData.legalSurname || current.legalSurname,
+        dateOfBirth: statusData.dateOfBirth || current.dateOfBirth,
+        ghanaCardNumber: statusData.ghanaCardNumber || current.ghanaCardNumber,
+        phone: statusData.phone || current.phone,
+        ghanaPostGpsAddress: statusData.ghanaPostGpsAddress || current.ghanaPostGpsAddress,
+        shopLocation: statusData.shopLocation || current.shopLocation,
+        townCity: statusData.townCity || current.townCity,
+        storeName: statusData.storeName || current.storeName,
+        description: statusData.description || current.description,
+        country: statusData.country || current.country,
+        region: statusData.region || current.region,
+        businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber,
+        businessType: statusData.businessType || current.businessType,
+      }));
       if (currentStatus !== "approved") {
         setProducts([]);
         return;
