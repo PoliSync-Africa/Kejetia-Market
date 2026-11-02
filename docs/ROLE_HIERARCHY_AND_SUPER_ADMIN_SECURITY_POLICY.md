@@ -107,7 +107,19 @@ Report precisely which checks were run and their results. Source review or a suc
 
 The normal user role values are `buyer`, `seller`, and `staff`; public registration assigns the buyer role; and the currently implemented staff permission is `advertising:review`. Super Admin authentication uses a separate account collection and session cookie and must not rely on a normal user record. Its first account is created only through the restricted one-time bootstrap process.
 
-Known follow-up hardening items include Super Admin multi-factor authentication (not implemented in this change), an enforced initial-password-change workflow if required by the chosen onboarding model, and a MongoDB TTL index or equivalent cleanup process for authentication rate-limit records. Do not treat the separate password/session implementation as MFA-compliant until a second factor is added and verified.
+The Super Admin MFA implementation uses a six-digit TOTP authenticator code (30-second time step with a one-step clock-drift allowance) and ten single-use recovery codes. TOTP secrets are encrypted at rest using AES-256-GCM. Recovery codes are stored only as SHA-256 hashes. A short-lived, HTTP-only setup cookie is scoped to the MFA API path; it does not authorize access to the Super Admin dashboard. A full Super Admin session is created only after successful MFA enrollment or successful verification at sign-in. Existing Super Admin sessions are not accepted unless the account has MFA enabled.
+
+### Required server configuration
+
+Set `SUPER_ADMIN_MFA_ENCRYPTION_KEY` in the production server environment before deploying this MFA implementation. It must be a base64-encoded 32-byte random key. Generate a value in a trusted terminal with:
+
+```bash
+openssl rand -base64 32
+```
+
+Store the result only in the server's secret environment configuration (for example, Render), never in source control, browser code, logs, or chat. Keep a protected backup. Losing or changing this key without first re-encrypting the stored TOTP secret will prevent Super Admin MFA verification. Key rotation must use a controlled decrypt-and-re-encrypt procedure.
+
+Known follow-up hardening items include a documented Super Admin account recovery ceremony, review of the browser-based one-time bootstrap-key entry flow, and an enforced initial-password-change workflow if required by the chosen onboarding model. Do not represent MFA as production-verified until the CI checks and controlled enrollment/sign-in tests have passed.
 
 ---
 
