@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ShieldCheck, TerminalSquare } from "lucide-react";
 
 export default function SuperAdminSetupPage() {
@@ -25,7 +26,7 @@ export default function SuperAdminSetupPage() {
           <li>Open the deployed service's restricted Shell and run the command above.</li>
           <li>Enter the setup key and new password only at the hidden terminal prompts. They are not sent to a browser or HTTP endpoint.</li>
           <li>After the script confirms creation, remove <code>SUPER_ADMIN_BOOTSTRAP_SECRET</code> from Render.</li>
-          <li>Open the <a href="/super-admin/login" style={{ color: "#285944", fontWeight: 700 }}>Super Admin sign-in page</a> and complete authenticator enrollment.</li>
+          <li>Open the <Link href="/super-admin/login" style={{ color: "#285944", fontWeight: 700 }}>Super Admin sign-in page</Link> and complete authenticator enrollment.</li>
         </ol>
         <p style={{ color: "#70766f", fontSize: 12, lineHeight: 1.6, marginTop: 18 }}>
           Provisioning is one-time. The script refuses to create a second separate Super Admin account. Never place the bootstrap key, MFA encryption key, or password in source control, browser forms, logs, or chat.
