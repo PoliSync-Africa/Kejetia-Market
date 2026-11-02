@@ -258,7 +258,11 @@ export async function markOrderPaid(
     throw new Error("LEDGER_RECONCILIATION_MISMATCH");
   }
 
-  // Only mark the order's ledger as recorded after the persisted entry matches.
+  // Only mark the order's ledger as recorded after the idempotent ledger write succeeds
+  // and the persisted entry matches the verified payment calculations.
+  // If either index creation or the upsert throws, the paid order remains flagged pending
+  // and a later verification/webhook retry can safely run this repair path again.
+ 
   await db.collection("orders").updateOne(
     { _id: orderId, status: "paid", "payment.status": "paid", "payment.provider": provider, "payment.reference": reference },
     { $set: { "financial.ledgerStatus": "recorded", "financial.ledgerRecordedAt": new Date(), updatedAt: new Date() } }
