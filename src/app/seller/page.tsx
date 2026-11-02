@@ -184,13 +184,22 @@ export default function SellerPage() {
     try {
       const statusResponse = await fetch("/api/seller/onboard", { cache: "no-store" });
       const statusData = await statusResponse.json().catch(() => ({}));
-      if (statusResponse.ok) {
-        setSellerStatus(statusData.status || "not_applied");
-        setProfile((current) => ({ ...current, businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber, businessType: statusData.businessType || current.businessType }));
-        if (statusData.status === "approved") {
-          await loadSellerOrders(1);
-        }
+      if (!statusResponse.ok) {
+        setSellerStatus("error");
+        setMessage(statusData.error || "We could not verify your seller application status. Refresh the page or sign in again.");
+        return;
       }
+
+      const status = statusData.status || "not_applied";
+      setSellerStatus(status);
+      setProfile((current) => ({ ...current, businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber, businessType: statusData.businessType || current.businessType }));
+
+      if (status !== "approved") {
+        setProducts([]);
+        return;
+      }
+
+      await loadSellerOrders(1);
       const response = await fetch("/api/seller/products", {
         cache: "no-store",
       });
@@ -199,10 +208,11 @@ export default function SellerPage() {
       if (response.ok) {
         setProducts(data.items || []);
       } else {
-        setMessage(data.error || "Seller access required.");
+        setMessage(data.error || "Unable to load approved seller inventory.");
       }
     } catch {
-      setMessage("Unable to load seller inventory. Please try again.");
+      setSellerStatus("error");
+      setMessage("Unable to verify your seller application status. Check your connection and try again.");
     }
   }
 
@@ -410,18 +420,20 @@ export default function SellerPage() {
             <div className="card-heading">
               <Store />
               <div>
-                <h2>{sellerStatus === "pending" || sellerStatus === "loading" ? "Seller application status" : sellerStatus === "rejected" ? "Seller application" : "Apply to become a seller"}</h2>
-                <p>{sellerStatus === "pending" ? "Your application is under review. Product listing will unlock after approval." : sellerStatus === "loading" ? "Checking your seller approval…" : sellerStatus === "rejected" ? "Your application was not approved. Contact support for next steps." : "Complete and submit your application. Product listing becomes available only after approval."}</p>
+                <h2>{sellerStatus === "pending" || sellerStatus === "loading" || sellerStatus === "error" ? "Seller application status" : sellerStatus === "rejected" ? "Seller application" : "Apply to become a seller"}</h2>
+                <p>{sellerStatus === "pending" ? "Your application is under review. Product listing will unlock after approval." : sellerStatus === "loading" ? "Checking your seller approval…" : sellerStatus === "error" ? "We could not retrieve your application status." : sellerStatus === "rejected" ? "Your application was not approved. Contact support for next steps." : "Complete and submit your application. Product listing becomes available only after approval."}</p>
               </div>
             </div>
 
-            {sellerStatus === "pending" || sellerStatus === "loading" ? (
-              <div className="loading-card" role="status" aria-live="polite">
+            {sellerStatus === "pending" || sellerStatus === "loading" || sellerStatus === "error" ? (
+              <div className="loading-card" role={sellerStatus === "error" ? "alert" : "status"} aria-live="polite">
                 {sellerStatus === "pending" ? (
                   <>
                     <strong>Application received</strong>
                     <p>Your seller application is under review. You do not need to submit it again. We will update your Seller Centre when the review is complete.</p>
                   </>
+                ) : sellerStatus === "error" ? (
+                  <p>{message || "Your application status could not be loaded. Refresh the page or sign in again."}</p>
                 ) : (
                   <p>Checking your seller application status. Please wait…</p>
                 )}
