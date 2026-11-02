@@ -184,23 +184,24 @@ export default function SellerPage() {
     try {
       const statusResponse = await fetch("/api/seller/onboard", { cache: "no-store" });
       const statusData = await statusResponse.json().catch(() => ({}));
-      if (statusResponse.ok) {
-        setSellerStatus(statusData.status || "not_applied");
-        setProfile((current) => ({ ...current, businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber, businessType: statusData.businessType || current.businessType }));
-        if (statusData.status === "approved") {
-          await loadSellerOrders(1);
-        }
+      if (!statusResponse.ok) {
+        setSellerStatus("not_applied");
+        setMessage(statusData.error || "Unable to check your seller application status.");
+        return;
       }
-      const response = await fetch("/api/seller/products", {
-        cache: "no-store",
-      });
-      const data = await response.json().catch(() => ({}));
+      const currentStatus = statusData.status || "not_applied";
+      setSellerStatus(currentStatus);
+      setProfile((current) => ({ ...current, businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber, businessType: statusData.businessType || current.businessType }));
+      if (currentStatus !== "approved") {
+        setProducts([]);
+        return;
+      }
 
-      if (response.ok) {
-        setProducts(data.items || []);
-      } else {
-        setMessage(data.error || "Seller access required.");
-      }
+      await loadSellerOrders(1);
+      const response = await fetch("/api/seller/products", { cache: "no-store" });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok) setProducts(Array.isArray(data.items) ? data.items : []);
+      else setMessage(data.error || "Unable to load your approved seller inventory.");
     } catch {
       setMessage("Unable to load seller inventory. Please try again.");
     }
@@ -405,7 +406,31 @@ export default function SellerPage() {
           )}
         </div>
 
-        {sellerStatus !== "approved" && (
+        {sellerStatus === "pending" && (
+          <section className="seller-review-panel">
+            <div className="seller-review-icon"><Store size={26} /></div>
+            <div className="seller-review-content">
+              <span className="seller-status-label">APPLICATION RECEIVED</span>
+              <h2>Your shop is being reviewed</h2>
+              <p>Your seller registration and required identity documents were submitted securely. Our team will review your application before enabling product listings.</p>
+              <div className="seller-review-steps">
+                <span className="seller-review-step is-complete">Registration completed</span>
+                <span className="seller-review-step is-current">Verification in progress</span>
+                <span className="seller-review-step">Seller access after approval</span>
+              </div>
+              <div className="seller-review-actions">
+                <Link href="/" className="button button-primary">Continue shopping</Link>
+                <Link href="/account" className="button button-soft">Account settings</Link>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {sellerStatus === "loading" && (
+          <section className="dashboard-card"><div className="loading-card" role="status">Loading your seller workspace…</div></section>
+        )}
+
+        {["not_applied", "not_seller", "rejected"].includes(sellerStatus) && (
           <section className="dashboard-card">
             <div className="card-heading">
               <Store />
@@ -545,7 +570,30 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "approved" && (
-          <section className="dashboard-card seller-orders-card">
+          <section className="seller-overview-grid" aria-label="Seller overview">
+            <article className="seller-overview-card seller-overview-primary">
+              <span>Store status</span><strong>Approved</strong><small>Your shop is active on Kejetia Market</small>
+            </article>
+            <article className="seller-overview-card">
+              <span>Products</span><strong>{products.length}</strong><small>Items in your catalogue</small>
+            </article>
+            <article className="seller-overview-card">
+              <span>Orders</span><strong>{sellerOrdersPagination?.totalItems ?? sellerOrders.length}</strong><small>Orders containing your products</small>
+            </article>
+            <article className="seller-overview-card">
+              <span>Stock alerts</span><strong>{products.filter((item) => item.stock <= 20).length}</strong><small>Products at or below your 20-unit alert level</small>
+            </article>
+            <nav className="seller-quick-links" aria-label="Seller workspace shortcuts">
+              <a href="#seller-orders">Orders &amp; fulfilment</a>
+              <a href="#seller-add-product">Add product</a>
+              <a href="#seller-inventory">Inventory</a>
+              <Link href="/seller/payouts">Earnings &amp; payouts</Link>
+            </nav>
+          </section>
+        )}
+
+        {sellerStatus === "approved" && (
+          <section className="dashboard-card seller-orders-card" id="seller-orders">
             <div className="card-heading">
               <Store />
               <div>
@@ -637,7 +685,7 @@ export default function SellerPage() {
 
         {sellerStatus === "approved" && (
           <div className="seller-dashboard">
-          <section className="dashboard-card">
+          <section className="dashboard-card" id="seller-add-product">
             <div className="card-heading">
               <PackagePlus />
               <div>
@@ -878,7 +926,7 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "approved" && (
-          <section className="dashboard-card inventory-card">
+          <section className="dashboard-card inventory-card" id="seller-inventory">
           <div className="card-heading">
             <Store />
             <div>
