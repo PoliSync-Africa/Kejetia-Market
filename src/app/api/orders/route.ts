@@ -15,13 +15,7 @@ const DEFAULT_PAGE_SIZE = 10;
 const MAX_PAGE_SIZE = 100;
 
 function escapeRegex(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\export async function GET() {
-  const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
-  const orders = await db.collection("orders").find({ buyerId: user._id }).sort({ createdAt: -1 }).limit(100).toArray();
-  return NextResponse.json({ items: orders }, { headers: { "Cache-Control": "no-store" } });
-}");
+  return value.replace(/[.*+?^$()|[\\]\\\\]/g, "\\\\$&");
 }
 
 export async function GET(request: Request) {
@@ -40,7 +34,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Page must be a positive whole number." }, { status: 400 });
   }
   if (!Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
-    return NextResponse.json({ error: `Page size must be between 1 and ${MAX_PAGE_SIZE}.` }, { status: 400 });
+    return NextResponse.json({ error: "Page size must be between 1 and 100." }, { status: 400 });
   }
   if (!["all", "active", "pending_payment", "handed_to_driver", "delivered", "cancelled"].includes(statusFilter)) {
     return NextResponse.json({ error: "Invalid order filter." }, { status: 400 });
@@ -75,7 +69,7 @@ export async function GET(request: Request) {
       { status: "delivered" }
     ]
   };
-  const filterConditions: Record<string, unknown> = {
+  const filterConditions: Record<string, Record<string, unknown>> = {
     all: {},
     active: { status: { $nin: ["delivered", "cancelled"] } },
     pending_payment: { status: "pending_payment", "payment.status": { $ne: "paid" } },
@@ -115,7 +109,6 @@ export async function GET(request: Request) {
     }
   }, { headers: { "Cache-Control": "no-store" } });
 }
-
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
