@@ -25,6 +25,7 @@ type SellerApplication = {
     region: string;
     businessCertificateNumber: string;
     businessDocumentCount: number;
+    identityDocuments?: { ghanaCardFront: boolean; ghanaCardBack: boolean; passportPhoto: boolean };
     businessType: string;
     submittedAt: string | null;
   };
@@ -162,6 +163,12 @@ export default function SellerApplicationReview() {
                 <div><small>Application submitted</small><p style={{ margin: "3px 0" }}>{formatDate(details.submittedAt)}</p></div>
               </div>
 
+              <div className="seller-document-checklist" aria-label="Identity document receipt">
+                <strong>Identity documents received</strong>
+                <span>{details.identityDocuments?.ghanaCardFront ? "✓" : "—"} Ghana Card front</span>
+                <span>{details.identityDocuments?.ghanaCardBack ? "✓" : "—"} Ghana Card back</span>
+                <span>{details.identityDocuments?.passportPhoto ? "✓" : "—"} Passport-size photo</span>
+              </div>
               {details.description && <div><small>Business description</small><p style={{ margin: "4px 0 0", lineHeight: 1.6 }}>{details.description}</p></div>}
 
               {!entry.reviewable && (
