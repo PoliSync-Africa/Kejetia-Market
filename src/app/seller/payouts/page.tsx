@@ -14,6 +14,9 @@ type PayoutAccount = {
   updatedAt?: string;
 };
 
+type StatementRow = { orderReference: string; itemId: string; productName: string; quantity: number; gross: number; commission: number; sellerNet: number; deliveryStatus: string; statementStatus: string; };
+type StatementData = { items: StatementRow[]; note: string; pagination: { page: number; totalPages: number; hasPreviousPage: boolean; hasNextPage: boolean; }; };
+
 type PayoutData = {
   currency: string;
   balance: { eligibleBalance: number; heldBalance: number; settledAmount: number; note: string };
@@ -29,6 +32,9 @@ const money = (value: number) => new Intl.NumberFormat("en-GH", {
 
 export default function SellerPayoutsPage() {
   const [data, setData] = useState<PayoutData | null>(null);
+  const [statement, setStatement] = useState<StatementData | null>(null);
+  const [statementPage, setStatementPage] = useState(1);
+  const [statementMessage, setStatementMessage] = useState("Loading financial statement…");
   const [method, setMethod] = useState<"mobile_money" | "bank">("mobile_money");
   const [provider, setProvider] = useState("MTN Mobile Money");
   const [bankName, setBankName] = useState("");
@@ -55,7 +61,20 @@ export default function SellerPayoutsPage() {
     }
   }
 
-  useEffect(() => { void load(); }, []);
+  async function loadStatement(page = 1) {
+    try {
+      const response = await fetch(`/api/seller/finance?page=${page}&pageSize=25`, { cache: "no-store" });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Unable to load financial statement.");
+      setStatement(result as StatementData);
+      setStatementPage(page);
+      setStatementMessage("");
+    } catch (error) {
+      setStatementMessage(error instanceof Error ? error.message : "Unable to load financial statement.");
+    }
+  }
+
+  useEffect(() => { void load(); void loadStatement(1); }, []);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -111,6 +130,32 @@ export default function SellerPayoutsPage() {
                 <div className="loading-card"><small>Previously settled</small><h2>{money(data.balance.settledAmount)}</h2></div>
               </div>
               <p className="form-message" role="status">{data.balance.note}</p>
+            </section>
+
+            <section className="dashboard-card">
+              <h2>Item-level financial statement</h2>
+              <p>Verified paid orders only. Amounts are in Ghana cedis (GHS); each product line is shown separately.</p>
+              {statement?.items.length ? (
+                <div className="table-responsive">
+                  <table className="data-table">
+                    <thead><tr><th>Order / product</th><th>Gross</th><th>Commission</th><th>Your proceeds</th><th>Delivery</th><th>Settlement status</th></tr></thead>
+                    <tbody>{statement.items.map((item) => (
+                      <tr key={`${item.orderReference}-${item.itemId}`}>
+                        <td><strong>{item.productName}</strong><br /><small>Order {item.orderReference.slice(-8)} · Qty {item.quantity}</small></td>
+                        <td>{money(item.gross)}</td><td>{money(item.commission)}</td><td><strong>{money(item.sellerNet)}</strong></td>
+                        <td>{item.deliveryStatus.replaceAll("_", " ")}</td>
+                        <td>{item.statementStatus.replaceAll("_", " ")}</td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                  <div className="form-actions">
+                    <button type="button" className="button button-soft" disabled={!statement.pagination.hasPreviousPage} onClick={() => void loadStatement(statementPage - 1)}>Previous</button>
+                    <span>Page {statement.pagination.page} of {Math.max(1, statement.pagination.totalPages)}</span>
+                    <button type="button" className="button button-soft" disabled={!statement.pagination.hasNextPage} onClick={() => void loadStatement(statementPage + 1)}>Next</button>
+                  </div>
+                </div>
+              ) : <p className="muted">{statementMessage || "No paid item allocations are available for this statement yet."}</p>}
+              {statement && <p className="form-message" role="status">{statement.note}</p>}
             </section>
 
             <section className="dashboard-card">
