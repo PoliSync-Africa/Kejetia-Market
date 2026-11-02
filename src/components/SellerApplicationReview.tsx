@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, Clock3, RefreshCw, ShieldCheck, Store, UserRound, XCircle } from "lucide-react";
+import { CheckCircle2, Clock3, RefreshCw, Store, UserRound, XCircle } from "lucide-react";
 
 type SellerApplication = {
   id: string;
