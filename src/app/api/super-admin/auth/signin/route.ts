@@ -1,7 +1,16 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { cleanEmail, verifyPassword } from "@/lib/auth";
-import { createSuperAdminSession } from "@/lib/super-admin-auth";
+import {
+  createSuperAdminMfaSetupSession,
+  createSuperAdminSession
+} from "@/lib/super-admin-auth";
+import {
+  assertSuperAdminMfaEncryptionConfigured,
+  decryptSuperAdminMfaSecret,
+  hashSuperAdminRecoveryCode,
+  verifySuperAdminTotp
+} from "@/lib/super-admin-mfa";
 import { getDatabase } from "@/lib/mongodb";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 
@@ -14,6 +23,9 @@ type SuperAdminAccountRecord = {
   passwordHash?: string;
   firstName?: string;
   surname?: string;
+  mfaEnabled?: boolean;
+  mfaSecretEncrypted?: string;
+  mfaRecoveryCodeHashes?: string[];
 };
 
 const WINDOW_MS = 15 * 60 * 1000;
@@ -26,7 +38,8 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const email = cleanEmail(body?.email || body?.identifier);
   const password = typeof body?.password === "string" ? body.password : "";
-  if (!email || !password || password.length > 128) {
+  const mfaCode = typeof body?.mfaCode === "string" ? body.mfaCode.trim() : "";
+  if (!email || !password || password.length > 128 || mfaCode.length > 64) {
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   }
 
@@ -46,18 +59,67 @@ export async function POST(request: Request) {
     });
   }
 
-  const account = await db.collection<SuperAdminAccountRecord>("super_admin_accounts").findOne({ _id: "primary", email, status: "active" });
+  const accounts = db.collection<SuperAdminAccountRecord>("super_admin_accounts");
+  const account = await accounts.findOne({ _id: "primary", email, status: "active" });
   if (!account || typeof account.passwordHash !== "string" || !(await verifyPassword(password, account.passwordHash))) {
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   }
 
-  await createSuperAdminSession("primary");
-  return NextResponse.json({
-    authenticated: true,
-    superAdmin: {
-      firstName: String(account.firstName || ""),
-      surname: String(account.surname || ""),
-      email: String(account.email || "")
+  if (account.mfaEnabled === true) {
+    if (!mfaCode) {
+      return NextResponse.json({ mfaRequired: true }, { headers: { "Cache-Control": "no-store" } });
     }
-  }, { headers: { "Cache-Control": "no-store" } });
+
+    let verified = false;
+    if (/^\d{6}$/.test(mfaCode)) {
+      try {
+        if (typeof account.mfaSecretEncrypted !== "string") throw new Error("MFA secret is missing.");
+        verified = verifySuperAdminTotp(decryptSuperAdminMfaSecret(account.mfaSecretEncrypted), mfaCode);
+      } catch {
+        return NextResponse.json({ error: "Super Admin MFA is temporarily unavailable. Contact the platform owner." }, {
+          status: 503,
+          headers: { "Cache-Control": "no-store" }
+        });
+      }
+    } else {
+      const normalizedRecoveryCode = mfaCode.replace(/[\s-]/g, "").toUpperCase();
+      if (/^[A-F0-9]{24}$/.test(normalizedRecoveryCode)) {
+        const recoveryHash = hashSuperAdminRecoveryCode(normalizedRecoveryCode);
+        const consumed = await accounts.updateOne(
+          { _id: "primary", status: "active", mfaRecoveryCodeHashes: recoveryHash },
+          { $pull: { mfaRecoveryCodeHashes: recoveryHash } }
+        );
+        verified = consumed.modifiedCount === 1;
+      }
+    }
+
+    if (!verified) {
+      return NextResponse.json({ error: "The authenticator code or recovery code is invalid." }, {
+        status: 401,
+        headers: { "Cache-Control": "no-store" }
+      });
+    }
+
+    await createSuperAdminSession("primary");
+    return NextResponse.json({
+      authenticated: true,
+      superAdmin: {
+        firstName: String(account.firstName || ""),
+        surname: String(account.surname || ""),
+        email: String(account.email || "")
+      }
+    }, { headers: { "Cache-Control": "no-store" } });
+  }
+
+  try {
+    assertSuperAdminMfaEncryptionConfigured();
+    await createSuperAdminMfaSetupSession();
+  } catch {
+    return NextResponse.json({ error: "Super Admin MFA is not configured securely on the server. Contact the platform owner." }, {
+      status: 503,
+      headers: { "Cache-Control": "no-store" }
+    });
+  }
+
+  return NextResponse.json({ mfaSetupRequired: true }, { headers: { "Cache-Control": "no-store" } });
 }
