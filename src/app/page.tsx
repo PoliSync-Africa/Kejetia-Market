@@ -360,7 +360,7 @@ export default function HomePage() {
     const quantity = (cart[id] || 0) + 1;
     // Preview/sample products do not have MongoDB ObjectIds and should remain usable
     // in the device cart without being sent to the authenticated database API.
-    if (!/^[a-f\\d]{24}$/i.test(id)) {
+    if (!/^[a-f\d]{24}$/i.test(id)) {
       setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
       setNotice("Added to your cart on this device.");
       window.setTimeout(() => setNotice(""), 3000);
