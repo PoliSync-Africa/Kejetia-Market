@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { ObjectId } from "mongodb";
+import { sameObjectId } from "../src/lib/object-id-equality.mjs";
 import {
   canUseAdvertiserSelfService,
   canStartSellerOnboarding,
@@ -49,4 +51,17 @@ test("seller onboarding status and certificate routes exclude staff and Super Ad
   assert.equal(canAccessSellerOnboarding("staff"), false);
   assert.equal(canAccessSellerOnboarding("super_admin"), false);
   assert.equal(canAccessSellerOnboarding("legacy_admin"), false);
+});
+
+test("separate ObjectId instances with the same value match", () => {
+  const id = new ObjectId("65a000000000000000000001");
+  const persistedId = new ObjectId(id.toHexString());
+  assert.notStrictEqual(id, persistedId);
+  assert.equal(sameObjectId(id, persistedId), true);
+});
+
+test("different ObjectId values do not match", () => {
+  const expectedId = new ObjectId("65a000000000000000000001");
+  const persistedId = new ObjectId("65a000000000000000000002");
+  assert.equal(sameObjectId(expectedId, persistedId), false);
 });
