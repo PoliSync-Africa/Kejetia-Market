@@ -1,13 +1,18 @@
 import { cookies } from "next/headers";
 import { createHash, randomBytes } from "node:crypto";
 import { getDatabase } from "@/lib/mongodb";
+import { decryptSuperAdminMfaSecret, encryptSuperAdminMfaSecret, generateSuperAdminMfaSecret } from "@/lib/super-admin-mfa";
 
 const SUPER_ADMIN_SESSION_COOKIE = "kejetia_super_admin_session";
 const SUPER_ADMIN_SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 12;
+const SUPER_ADMIN_MFA_SETUP_COOKIE = "kejetia_super_admin_mfa_setup";
+const SUPER_ADMIN_MFA_SETUP_TTL_MS = 10 * 60 * 1000;
 let sessionIndexesPromise: Promise<void> | null = null;
+let mfaSetupIndexesPromise: Promise<void> | null = null;
 
 type SuperAdminAccountRecord = {
   _id: "primary";
+  mfaEnabled?: boolean;
   firstName?: string;
   surname?: string;
   email?: string;
@@ -45,6 +50,85 @@ async function ensureSuperAdminSessionIndexes() {
   await sessionIndexesPromise;
 }
 
+async function ensureSuperAdminMfaSetupIndexes() {
+  if (!mfaSetupIndexesPromise) {
+    const db = await getDatabase();
+    mfaSetupIndexesPromise = Promise.all([
+      db.collection("super_admin_mfa_setup_sessions").createIndex(
+        { tokenHash: 1 },
+        { unique: true, name: "uniq_super_admin_mfa_setup_token_hash" }
+      ),
+      db.collection("super_admin_mfa_setup_sessions").createIndex(
+        { expiresAt: 1 },
+        { expireAfterSeconds: 0, name: "ttl_super_admin_mfa_setup_sessions" }
+      )
+    ]).then(() => undefined).catch(error => {
+      mfaSetupIndexesPromise = null;
+      throw error;
+    });
+  }
+  await mfaSetupIndexesPromise;
+}
+
+export async function createSuperAdminMfaSetupSession() {
+  await ensureSuperAdminMfaSetupIndexes();
+  const token = randomBytes(32).toString("base64url");
+  const secret = generateSuperAdminMfaSecret();
+  const db = await getDatabase();
+  await db.collection("super_admin_mfa_setup_sessions").insertOne({
+    tokenHash: hashSessionToken(token),
+    accountId: "primary",
+    secretEncrypted: encryptSuperAdminMfaSecret(secret),
+    createdAt: new Date(),
+    expiresAt: new Date(Date.now() + SUPER_ADMIN_MFA_SETUP_TTL_MS)
+  });
+
+  const store = await cookies();
+  store.set(SUPER_ADMIN_MFA_SETUP_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/api/super-admin/auth/mfa",
+    maxAge: SUPER_ADMIN_MFA_SETUP_TTL_MS / 1000
+  });
+}
+
+export async function getCurrentSuperAdminMfaSetup() {
+  if (!process.env.MONGODB_URI) return null;
+  const store = await cookies();
+  const token = store.get(SUPER_ADMIN_MFA_SETUP_COOKIE)?.value;
+  if (!token) return null;
+
+  await ensureSuperAdminMfaSetupIndexes();
+  const db = await getDatabase();
+  const setup = await db.collection("super_admin_mfa_setup_sessions").findOne({
+    tokenHash: hashSessionToken(token),
+    accountId: "primary",
+    expiresAt: { $gt: new Date() }
+  });
+  if (!setup || typeof setup.secretEncrypted !== "string") return null;
+  return {
+    tokenHash: hashSessionToken(token),
+    secret: decryptSuperAdminMfaSecret(setup.secretEncrypted)
+  };
+}
+
+export async function destroySuperAdminMfaSetupSession() {
+  const store = await cookies();
+  const token = store.get(SUPER_ADMIN_MFA_SETUP_COOKIE)?.value;
+  if (token && process.env.MONGODB_URI) {
+    try {
+      const db = await getDatabase();
+      await db.collection("super_admin_mfa_setup_sessions").deleteOne({
+        tokenHash: hashSessionToken(token)
+      });
+    } catch {
+      // Always clear the setup cookie even if the backing store is unavailable.
+    }
+  }
+  store.delete(SUPER_ADMIN_MFA_SETUP_COOKIE, { path: "/api/super-admin/auth/mfa" });
+}
+
 export async function createSuperAdminSession(accountId: "primary" = "primary") {
   await ensureSuperAdminSessionIndexes();
   const token = randomBytes(32).toString("base64url");
@@ -78,6 +162,7 @@ export async function destroySuperAdminSession() {
     }
   }
   store.delete(SUPER_ADMIN_SESSION_COOKIE);
+  await destroySuperAdminMfaSetupSession();
 }
 
 export async function getCurrentSuperAdmin(): Promise<SuperAdminAuthUser | null> {
@@ -99,7 +184,7 @@ export async function getCurrentSuperAdmin(): Promise<SuperAdminAuthUser | null>
     _id: "primary",
     status: "active"
   });
-  if (!account) return null;
+  if (!account || account.mfaEnabled !== true) return null;
 
   await db.collection("super_admin_sessions").updateOne(
     { _id: session._id },
