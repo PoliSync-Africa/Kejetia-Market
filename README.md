@@ -35,7 +35,7 @@ Eligible businesses may apply for company advertising access. Campaigns are subj
 - Shipping and delivery charges, where applicable, are shown before the buyer confirms payment.
 - Any additional seller fee or paid service must be disclosed before the seller commits to it.
 - Payment processing is provided by the payment provider shown at checkout. Provider terms, fees, eligibility checks, transaction limits, refund rules and service availability may apply.
-- Payment-provider settlement to the marketplace is separate from seller payouts. Seller proceeds are subject to the published controlled-payout rules, delivery confirmation, any applicable delivery-confirmation fallback, and dispute or refund checks.
+- Payment-provider settlement to the marketplace is separate from seller payouts. Seller proceeds are subject to the published controlled-payout rules, delivery confirmation, any applicable delivery-confirmation fallback, and dispute or refund checks. Any marketplace collection or seller-transfer arrangement is offered only where approved by the relevant provider and permitted by applicable law.
 - No payment or seller payout should be described as completed until the relevant provider confirms it.
 
 Never share a password, mobile-money PIN, card security code or one-time payment authorisation code with a seller, delivery person or support representative. Kejetia Market will not ask you to pay for an order by sending money to a personal account outside the official checkout.
