@@ -18,6 +18,49 @@ type Product = {
   colors?: string[];
 };
 
+
+type SellerOrderTracking = {
+  status?: string;
+  senderName?: string;
+  senderPhone?: string;
+  vehicle?: string;
+  deliveryTime?: string;
+  from?: string;
+  to?: string;
+  note?: string;
+  updatedAt?: string;
+};
+
+type SellerOrder = {
+  _id: string;
+  status: string;
+  createdAt: string;
+  updatedAt?: string;
+  currency?: string;
+  items: Array<{
+    name: string;
+    quantity: number;
+    unitPrice?: number;
+    image?: string;
+  }>;
+  sellerDeliveryTracking?: Record<string, SellerOrderTracking>;
+  deliveryHistory?: Array<{
+    event?: string;
+    status?: string;
+    note?: string;
+    createdAt?: string;
+  }>;
+};
+
+type SellerOrderPagination = {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+};
+
 type SellerProfile = {
   legalFirstName: string;
   legalSurname: string;
@@ -73,6 +116,11 @@ const initialProduct: ProductForm = {
 
 export default function SellerPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [sellerOrders, setSellerOrders] = useState<SellerOrder[]>([]);
+  const [sellerOrdersPage, setSellerOrdersPage] = useState(1);
+  const [sellerOrdersPagination, setSellerOrdersPagination] = useState<SellerOrderPagination | null>(null);
+  const [sellerOrdersLoading, setSellerOrdersLoading] = useState(false);
+  const [sellerOrdersMessage, setSellerOrdersMessage] = useState("");
   const [sellerStatus, setSellerStatus] = useState("loading");
   const [profile, setProfile] = useState<SellerProfile>({
     legalFirstName: "",
@@ -99,6 +147,30 @@ export default function SellerPage() {
   const [certificateBusy, setCertificateBusy] = useState(false);
   const [businessDocumentBusy, setBusinessDocumentBusy] = useState(false);
 
+  async function loadSellerOrders(page = 1) {
+    setSellerOrdersLoading(true);
+    setSellerOrdersMessage("");
+    try {
+      const response = await fetch(`/api/seller/orders?page=${page}&pageSize=10`, {
+        cache: "no-store",
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setSellerOrders([]);
+        setSellerOrdersPagination(null);
+        setSellerOrdersMessage(data.error || "Unable to load seller orders.");
+        return;
+      }
+      setSellerOrders(Array.isArray(data.items) ? data.items : []);
+      setSellerOrdersPagination(data.pagination || null);
+      setSellerOrdersPage(page);
+    } catch {
+      setSellerOrdersMessage("Seller orders could not be loaded. Check your connection and try again.");
+    } finally {
+      setSellerOrdersLoading(false);
+    }
+  }
+
   async function load() {
     try {
       const statusResponse = await fetch("/api/seller/onboard", { cache: "no-store" });
@@ -106,6 +178,9 @@ export default function SellerPage() {
       if (statusResponse.ok) {
         setSellerStatus(statusData.status || "not_applied");
         setProfile((current) => ({ ...current, businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber, businessType: statusData.businessType || current.businessType }));
+        if (statusData.status === "approved") {
+          await loadSellerOrders(1);
+        }
       }
       const response = await fetch("/api/seller/products", {
         cache: "no-store",
@@ -452,6 +527,87 @@ export default function SellerPage() {
             <small>Our team may review the certificate before awarding a verified business badge. You can add or update this information later.</small>
             <button className="button button-primary" disabled={certificateBusy}>{certificateBusy ? "Saving…" : "Save certificate & request free verification"}</button>
           </form>
+          </section>
+        )}
+
+        {sellerStatus === "approved" && (
+          <section className="dashboard-card seller-orders-card">
+            <div className="card-heading">
+              <Store />
+              <div>
+                <h2>Orders &amp; fulfilment</h2>
+                <p>Orders containing your products, with your seller-specific delivery updates.</p>
+              </div>
+            </div>
+
+            {sellerOrdersLoading && sellerOrders.length === 0 ? (
+              <div className="loading-card" role="status">Loading your orders…</div>
+            ) : sellerOrdersMessage ? (
+              <div className="loading-card" role="alert">
+                <p>{sellerOrdersMessage}</p>
+                <button type="button" className="button button-soft" onClick={() => void loadSellerOrders(sellerOrdersPage)}>Try again</button>
+              </div>
+            ) : sellerOrders.length === 0 ? (
+              <div className="loading-card">
+                No seller orders yet. Orders containing your products will appear here after customers place them.
+              </div>
+            ) : (
+              <>
+                <div className="inventory-table">
+                  {sellerOrders.map((order) => {
+                    const tracking = Object.values(order.sellerDeliveryTracking || {})[0];
+                    const sellerTotal = order.items.reduce(
+                      (sum, item) => sum + (Number(item.unitPrice) || 0) * (Number(item.quantity) || 0),
+                      0,
+                    );
+                    return (
+                      <article className="seller-order-row" key={order._id}>
+                        <div className="seller-order-heading">
+                          <div>
+                            <strong>Order #{order._id.slice(-8).toUpperCase()}</strong>
+                            <small>Placed {order.createdAt ? new Date(order.createdAt).toLocaleString("en-GH", { dateStyle: "medium", timeStyle: "short" }) : "Date unavailable"}</small>
+                          </div>
+                          <span className="product-badge">{order.status.replaceAll("_", " ")}</span>
+                        </div>
+                        <div className="seller-order-items">
+                          {order.items.map((item, index) => (
+                            <div className="seller-order-item" key={`${order._id}-${index}`}>
+                              <span>{item.name}</span>
+                              <small>{item.quantity} × GHS {(Number(item.unitPrice) || 0).toFixed(2)}</small>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="seller-order-summary">
+                          <strong>Your items: GHS {sellerTotal.toFixed(2)}</strong>
+                          {tracking?.status && <span>Delivery: {tracking.status.replaceAll("_", " ")}</span>}
+                        </div>
+                        {tracking && (
+                          <div className="detail-form-note">
+                            <b>Your delivery update</b>
+                            <small>
+                              {[tracking.senderName && `Driver: ${tracking.senderName}`, tracking.senderPhone && `Contact: ${tracking.senderPhone}`, tracking.vehicle && `Vehicle: ${tracking.vehicle}`, tracking.deliveryTime && `Delivery time: ${tracking.deliveryTime}`, tracking.from && `From: ${tracking.from}`, tracking.to && `To: ${tracking.to}`].filter(Boolean).join(" · ") || "No dispatch details have been recorded yet."}
+                            </small>
+                            {tracking.note && <small>{tracking.note}</small>}
+                            {tracking.updatedAt && <small>Updated {new Date(tracking.updatedAt).toLocaleString("en-GH", { dateStyle: "medium", timeStyle: "short" })}</small>}
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+                <div className="seller-orders-pagination">
+                  <small>
+                    Showing page {sellerOrdersPagination?.page || sellerOrdersPage} of {sellerOrdersPagination?.totalPages || 1}
+                    {" · "}{sellerOrdersPagination?.totalItems || 0} order(s)
+                  </small>
+                  <div>
+                    <button type="button" className="button button-soft" disabled={!sellerOrdersPagination?.hasPreviousPage || sellerOrdersLoading} onClick={() => void loadSellerOrders(sellerOrdersPage - 1)}>Previous</button>
+                    <button type="button" className="button button-soft" disabled={!sellerOrdersPagination?.hasNextPage || sellerOrdersLoading} onClick={() => void loadSellerOrders(sellerOrdersPage + 1)}>Next</button>
+                  </div>
+                </div>
+                {sellerOrdersLoading && <small role="status">Updating order list…</small>}
+              </>
+            )}
           </section>
         )}
 
