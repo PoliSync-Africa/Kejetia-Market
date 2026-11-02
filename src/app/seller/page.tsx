@@ -70,6 +70,8 @@ type SellerOrderPagination = {
   hasNextPage: boolean;
 };
 
+type IdentityDocumentType = "ghana-card-front" | "ghana-card-back" | "passport-photo";
+
 type SellerProfile = {
   legalFirstName: string;
   legalSurname: string;
@@ -131,6 +133,7 @@ export default function SellerPage() {
   const [sellerOrdersLoading, setSellerOrdersLoading] = useState(false);
   const [sellerOrdersMessage, setSellerOrdersMessage] = useState("");
   const [sellerStatus, setSellerStatus] = useState("loading");
+  const [identityDocuments, setIdentityDocuments] = useState({ ghanaCardFront: false, ghanaCardBack: false, passportPhoto: false });
   const [profile, setProfile] = useState<SellerProfile>({
     legalFirstName: "",
     legalSurname: "",
@@ -208,6 +211,11 @@ export default function SellerPage() {
         businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber,
         businessType: statusData.businessType || current.businessType,
       }));
+      setIdentityDocuments({
+        ghanaCardFront: statusData.identityDocuments?.ghanaCardFront === true,
+        ghanaCardBack: statusData.identityDocuments?.ghanaCardBack === true,
+        passportPhoto: statusData.identityDocuments?.passportPhoto === true,
+      });
       if (currentStatus !== "approved") {
         setProducts([]);
         return;
@@ -272,6 +280,10 @@ export default function SellerPage() {
 
   async function onboard(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!identityDocuments.ghanaCardFront || !identityDocuments.ghanaCardBack || !identityDocuments.passportPhoto) {
+      setMessage("Upload the front and back of your Ghana Card and your passport-size photo before submitting.");
+      return;
+    }
     setBusy(true);
     setMessage("");
 
@@ -290,6 +302,40 @@ export default function SellerPage() {
       setMessage("Unable to submit seller application. Please try again.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function uploadIdentityDocument(documentType: IdentityDocumentType, file?: File) {
+    if (!file) return;
+    if (file.size <= 0 || file.size > 15 * 1024 * 1024) {
+      setMessage("Choose an identity image smaller than 15 MB.");
+      return;
+    }
+    setMessage("Uploading identity document securely…");
+    const body = new FormData();
+    body.append("file", file);
+    body.append("documentType", documentType);
+    try {
+      let response = await fetch("/api/seller/business-documents", { method: "POST", body });
+      let data = await response.json().catch(() => ({}));
+      if (!response.ok && response.status === 415) {
+        const convertedFile = await prepareImageFileForUpload(file, "document");
+        const retryBody = new FormData();
+        retryBody.append("file", convertedFile);
+        retryBody.append("documentType", documentType);
+        response = await fetch("/api/seller/business-documents", { method: "POST", body: retryBody });
+        data = await response.json().catch(() => ({}));
+      }
+      if (!response.ok) throw new Error(data.error || "Identity document upload failed.");
+      setIdentityDocuments((current) => ({
+        ...current,
+        ...(documentType === "ghana-card-front" ? { ghanaCardFront: true } : {}),
+        ...(documentType === "ghana-card-back" ? { ghanaCardBack: true } : {}),
+        ...(documentType === "passport-photo" ? { passportPhoto: true } : {}),
+      }));
+      setMessage("Identity document uploaded securely.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Identity document upload failed.");
     }
   }
 
@@ -483,13 +529,16 @@ export default function SellerPage() {
                 <small>Upload the front and back of your Ghana Card and a passport-size photo. Do not upload these documents as public product images.</small>
               </div>
               <label className="field-label">Ghana Card front image
-                <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(event) => setMessage(event.target.files?.[0] ? "Front-card image selected. Secure document upload must be configured before submitting." : "")} />
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { void uploadIdentityDocument("ghana-card-front", event.target.files?.[0]); event.target.value = ""; }} />
+                <small>{identityDocuments.ghanaCardFront ? "Front image received securely." : "Required — upload a clear front image."}</small>
               </label>
               <label className="field-label">Ghana Card back image
-                <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(event) => setMessage(event.target.files?.[0] ? "Back-card image selected. Secure document upload must be configured before submitting." : "")} />
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { void uploadIdentityDocument("ghana-card-back", event.target.files?.[0]); event.target.value = ""; }} />
+                <small>{identityDocuments.ghanaCardBack ? "Back image received securely." : "Required — upload a clear back image."}</small>
               </label>
               <label className="field-label">Passport-size photo
-                <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(event) => setMessage(event.target.files?.[0] ? "Passport photo selected. Secure document upload must be configured before submitting." : "")} />
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { void uploadIdentityDocument("passport-photo", event.target.files?.[0]); event.target.value = ""; }} />
+                <small>{identityDocuments.passportPhoto ? "Passport photo received securely." : "Required — upload a recent passport-size photo."}</small>
               </label>
               <h3>Shop location</h3>
               <p>Tell customers where your shop is located. Provide a town or city and a clear shop address or landmark.</p>
