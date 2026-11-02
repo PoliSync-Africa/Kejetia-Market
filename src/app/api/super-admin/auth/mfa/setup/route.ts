@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { getDatabase } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import {
   createSuperAdminSession,
@@ -96,18 +96,45 @@ export async function POST(request: Request) {
     mfaEnabledAt?: Date;
   }>("super_admin_accounts");
   const recoveryCodes = generateSuperAdminRecoveryCodes();
-  const result = await accounts.updateOne(
-    { _id: "primary", status: "active", mfaEnabled: { $ne: true } },
-    {
-      $set: {
-        mfaEnabled: true,
-        mfaSecretEncrypted: encryptSuperAdminMfaSecret(setup.secret),
-        mfaRecoveryCodeHashes: recoveryCodes.map(hashSuperAdminRecoveryCode),
-        mfaEnabledAt: new Date()
-      }
-    }
-  );
-  if (result.modifiedCount !== 1) {
+  const client = await getMongoClient();
+  const session = client.startSession();
+  let enabled = false;
+  try {
+    await session.withTransaction(async () => {
+      enabled = false;
+      const result = await accounts.updateOne(
+        { _id: "primary", status: "active", mfaEnabled: { $ne: true } },
+        {
+          $set: {
+            mfaEnabled: true,
+            mfaSecretEncrypted: encryptSuperAdminMfaSecret(setup.secret),
+            mfaRecoveryCodeHashes: recoveryCodes.map(hashSuperAdminRecoveryCode),
+            mfaEnabledAt: new Date()
+          }
+        },
+        { session }
+      );
+      if (result.modifiedCount !== 1) return;
+
+      await db.collection("admin_audit_log").insertOne({
+        actorId: "primary",
+        actorType: "super_admin",
+        action: "super_admin_mfa_enabled",
+        targetType: "super_admin_account",
+        createdAt: new Date(),
+        recoveryCodeCount: recoveryCodes.length
+      }, { session });
+      enabled = true;
+    });
+  } catch {
+    return NextResponse.json({ error: "Unable to finish MFA setup safely. Your setup session is still available; please try again." }, {
+      status: 500,
+      headers: { "Cache-Control": "no-store" }
+    });
+  } finally {
+    await session.endSession();
+  }
+  if (!enabled) {
     await destroySuperAdminMfaSetupSession();
     return NextResponse.json({ error: "MFA was already enabled or the Super Admin account is unavailable. Sign in again." }, {
       status: 409,
