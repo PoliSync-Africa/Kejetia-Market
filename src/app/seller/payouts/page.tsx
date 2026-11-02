@@ -1,0 +1,164 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Wallet } from "lucide-react";
+
+type PayoutAccount = {
+  method: "mobile_money" | "bank";
+  provider: string;
+  bankName?: string;
+  accountHolderName?: string;
+  accountNumberMasked: string;
+  status: string;
+  updatedAt?: string;
+};
+
+type PayoutData = {
+  currency: string;
+  balance: { eligibleBalance: number; heldBalance: number; settledAmount: number; note: string };
+  payoutAccount: PayoutAccount | null;
+  supportedMobileMoneyProviders: string[];
+};
+
+const money = (value: number) => new Intl.NumberFormat("en-GH", {
+  style: "currency",
+  currency: "GHS",
+  minimumFractionDigits: 2
+}).format(Number.isFinite(value) ? value : 0);
+
+export default function SellerPayoutsPage() {
+  const [data, setData] = useState<PayoutData | null>(null);
+  const [method, setMethod] = useState<"mobile_money" | "bank">("mobile_money");
+  const [provider, setProvider] = useState("MTN Mobile Money");
+  const [bankName, setBankName] = useState("");
+  const [accountHolderName, setAccountHolderName] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
+  const [message, setMessage] = useState("Loading payout details…");
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    try {
+      const response = await fetch("/api/seller/payout-account", { cache: "no-store" });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Unable to load payout details.");
+      setData(result as PayoutData);
+      if (result.payoutAccount) {
+        setMethod(result.payoutAccount.method);
+        setProvider(result.payoutAccount.provider);
+        setBankName(result.payoutAccount.bankName || "");
+        setAccountHolderName(result.payoutAccount.accountHolderName || "");
+      }
+      setMessage("");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to load payout details.");
+    }
+  }
+
+  useEffect(() => { void load(); }, []);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/seller/payout-account", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          method,
+          provider: method === "bank" ? "Bank transfer" : provider,
+          bankName: method === "bank" ? bankName : undefined,
+          accountHolderName,
+          accountNumber
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Unable to save payout details.");
+      setAccountNumber("");
+      setMessage(result.message || "Payout details saved.");
+      await load();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to save payout details.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="app-page">
+      <div className="app-shell">
+        <Link href="/seller" className="back-link"><ArrowLeft size={16} /> Seller Centre</Link>
+        <div className="page-title">
+          <div>
+            <span className="section-kicker">SELLER CENTRE / FINANCE</span>
+            <h1>Earnings &amp; payout details</h1>
+            <p>View your settlement eligibility and securely register your Ghana bank or mobile-money destination.</p>
+          </div>
+          <span className="account-role"><Wallet size={15} /> Seller only</span>
+        </div>
+
+        {data && (
+          <>
+            <section className="dashboard-card">
+              <div className="card-heading">
+                <Wallet />
+                <div><h2>Your seller balance</h2><p>Ghana cedis · Calculated from your paid order allocations</p></div>
+              </div>
+              <div className="form-grid">
+                <div className="loading-card"><small>Eligible for settlement review</small><h2>{money(data.balance.eligibleBalance)}</h2></div>
+                <div className="loading-card"><small>Held pending delivery / review</small><h2>{money(data.balance.heldBalance)}</h2></div>
+                <div className="loading-card"><small>Previously settled</small><h2>{money(data.balance.settledAmount)}</h2></div>
+              </div>
+              <p className="form-message" role="status">{data.balance.note}</p>
+            </section>
+
+            <section className="dashboard-card">
+              <h2>Registered payout destination</h2>
+              {data.payoutAccount ? (
+                <div className="loading-card">
+                  <p><b>Method:</b> {data.payoutAccount.method === "mobile_money" ? "Mobile money" : "Bank transfer"}</p>
+                  <p><b>Provider:</b> {data.payoutAccount.method === "bank" ? data.payoutAccount.bankName : data.payoutAccount.provider}</p>
+                  <p><b>Account holder:</b> {data.payoutAccount.accountHolderName || "Protected details unavailable"}</p>
+                  <p><b>Account number:</b> {data.payoutAccount.accountNumberMasked}</p>
+                  <p><b>Verification status:</b> {data.payoutAccount.status.replaceAll("_", " ")}</p>
+                </div>
+              ) : <p className="muted">No payout destination has been registered.</p>}
+
+              <form className="form-stack" onSubmit={save}>
+                <h3>{data.payoutAccount ? "Update payout destination" : "Register payout destination"}</h3>
+                <p>For security, payout details are encrypted and the full account number is never displayed after saving. Enter it again when replacing your destination. Saved destinations remain pending verification; this page cannot initiate a transfer.</p>
+                <label className="field-label">Payout method
+                  <select value={method} onChange={(event) => setMethod(event.target.value as "mobile_money" | "bank")}>
+                    <option value="mobile_money">Mobile money</option>
+                    <option value="bank">Bank transfer</option>
+                  </select>
+                </label>
+                {method === "mobile_money" ? (
+                  <label className="field-label">Mobile-money network
+                    <select value={provider} onChange={(event) => setProvider(event.target.value)}>
+                      {data.supportedMobileMoneyProviders.map((item) => <option key={item} value={item}>{item}</option>)}
+                    </select>
+                  </label>
+                ) : (
+                  <label className="field-label">Bank name
+                    <input value={bankName} onChange={(event) => setBankName(event.target.value)} maxLength={100} required />
+                  </label>
+                )}
+                <label className="field-label">Account holder name
+                  <input value={accountHolderName} onChange={(event) => setAccountHolderName(event.target.value)} maxLength={120} autoComplete="name" required />
+                </label>
+                <label className="field-label">{method === "mobile_money" ? "Mobile-money number" : "Bank account number"}
+                  <input value={accountNumber} onChange={(event) => setAccountNumber(event.target.value)} maxLength={40} autoComplete="off" required />
+                </label>
+                <button className="button button-primary" disabled={busy}>{busy ? "Saving securely…" : "Save payout destination"}</button>
+              </form>
+            </section>
+          </>
+        )}
+
+        {message && <div className="form-message" role="status">{message}</div>}
+      </div>
+    </main>
+  );
+}
