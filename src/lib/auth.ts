@@ -8,13 +8,12 @@ const scrypt = promisify(nodeScrypt);
 const SESSION_COOKIE = "kejetia_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 
-export type UserRole = "buyer" | "seller" | "staff" | "super_admin";
+export type UserRole = "buyer" | "seller" | "staff";
 export const STAFF_PERMISSIONS = ["advertising:review"] as const;
 export type StaffPermission = (typeof STAFF_PERMISSIONS)[number];
 
 export function hasPermission(user: { role: UserRole; staffPermissions?: StaffPermission[] } | null, permission: StaffPermission) {
   if (!user) return false;
-  if (user.role === "super_admin") return true;
   return user.role === "staff" && Array.isArray(user.staffPermissions) && user.staffPermissions.includes(permission);
 }
 
@@ -108,7 +107,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   if (!session) return null;
 
   const user = await db.collection("users").findOne({ _id: session.userId });
-  if (!user || user.disabledAt || !["buyer", "seller", "staff", "super_admin"].includes(user.role)) return null;
+  if (!user || user.disabledAt || !["buyer", "seller", "staff"].includes(user.role)) return null;
 
   await db.collection("sessions").updateOne(
     { _id: session._id },
