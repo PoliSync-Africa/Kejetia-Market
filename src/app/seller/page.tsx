@@ -11,6 +11,7 @@ type Product = {
   price: number;
   discountPercent?: number;
   stock: number;
+  lowStockThreshold?: number;
   status: string;
   category: string;
   images?: string[];
@@ -125,6 +126,8 @@ const initialProduct: ProductForm = {
 
 export default function SellerPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [inventoryEdits, setInventoryEdits] = useState<Record<string, { stock: string; threshold: string }>>({});
+  const [inventoryBusyId, setInventoryBusyId] = useState<string | null>(null);
   const [sellerOrders, setSellerOrders] = useState<SellerOrder[]>([]);
   const [sellerOrdersPage, setSellerOrdersPage] = useState(1);
   const [sellerOrdersPagination, setSellerOrdersPagination] = useState<SellerOrderPagination | null>(null);
@@ -342,6 +345,42 @@ export default function SellerPage() {
       setMessage("Unable to update your business certificate. Please try again.");
     } finally {
       setCertificateBusy(false);
+    }
+  }
+
+  async function saveInventory(item: Product) {
+    const edit = inventoryEdits[item._id] || {
+      stock: String(item.stock),
+      threshold: String(item.lowStockThreshold ?? 20),
+    };
+    const stock = Number(edit.stock);
+    const lowStockThreshold = Number(edit.threshold);
+    if (!Number.isSafeInteger(stock) || stock < 0 || !Number.isSafeInteger(lowStockThreshold) || lowStockThreshold < 1) {
+      setMessage("Enter a whole-number stock quantity (0 or more) and a low-stock alert threshold (at least 1).");
+      return;
+    }
+
+    setInventoryBusyId(item._id);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/seller/products/${encodeURIComponent(item._id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stock, lowStockThreshold }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(data.error || "Unable to update inventory.");
+        return;
+      }
+      setProducts((current) => current.map((productItem) =>
+        productItem._id === item._id ? { ...productItem, stock, lowStockThreshold } : productItem,
+      ));
+      setMessage("Inventory updated.");
+    } catch {
+      setMessage("Unable to update inventory. Please try again.");
+    } finally {
+      setInventoryBusyId(null);
     }
   }
 
@@ -985,12 +1024,50 @@ export default function SellerPage() {
                 <div className="inventory-row" key={item._id}>
                   <span>
                     <b>{item.name}</b>
-                    <small>
-                      {item.category} · {item.status}
-                    </small>
+                    <small>{item.category} · {item.status}</small>
+                    <small>{item.stock <= 0 ? "Out of stock" : item.stock <= (item.lowStockThreshold ?? 20) ? "Low stock" : "Stock healthy"}</small>
                   </span>
                   <b>GHS {item.price.toFixed(2)}</b>
-                  <span>{item.stock} in stock</span>
+                  <div className="form-grid">
+                    <label className="field-label">Available stock
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={inventoryEdits[item._id]?.stock ?? String(item.stock)}
+                        onChange={(event) => setInventoryEdits((current) => ({
+                          ...current,
+                          [item._id]: {
+                            stock: event.target.value,
+                            threshold: current[item._id]?.threshold ?? String(item.lowStockThreshold ?? 20),
+                          },
+                        }))}
+                      />
+                    </label>
+                    <label className="field-label">Low-stock alert at
+                      <input
+                        type="number"
+                        min="1"
+                        step="1"
+                        value={inventoryEdits[item._id]?.threshold ?? String(item.lowStockThreshold ?? 20)}
+                        onChange={(event) => setInventoryEdits((current) => ({
+                          ...current,
+                          [item._id]: {
+                            stock: current[item._id]?.stock ?? String(item.stock),
+                            threshold: event.target.value,
+                          },
+                        }))}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="button button-soft"
+                      disabled={inventoryBusyId === item._id}
+                      onClick={() => void saveInventory(item)}
+                    >
+                      {inventoryBusyId === item._id ? "Saving…" : "Save stock"}
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
