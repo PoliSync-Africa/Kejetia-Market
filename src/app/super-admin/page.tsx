@@ -8,7 +8,7 @@ const panels = [
   { title: "Marketplace finance", description: "Review paid orders, platform fees and seller net totals.", href: "/admin/finance", icon: WalletCards, status: "Read-only" },
   { title: "Advertising", description: "Review advertising submissions and campaign operations.", href: "/admin/advertising", icon: Megaphone, status: "Existing panel" },
   { title: "Orders", description: "Monitor order processing, fulfilment and exceptions.", href: "/admin/orders", icon: ShoppingCart, status: "Panel planned" },
-  { title: "Sellers & buyers", description: "Review marketplace accounts, seller status and verification.", href: "/admin/accounts", icon: Store, status: "Panel planned" },
+  { title: "Seller applications", description: "Review seller onboarding details and approve or reject applications.", href: "/admin/accounts", icon: Store, status: "Existing panel" },
   { title: "Products & inventory", description: "Oversee listings, categories, discounts and moderation.", href: "/admin/products", icon: Package, status: "Panel planned" },
   { title: "Audit & security", description: "Review privileged actions and access-control events.", href: "/admin/audit-logs", icon: ClipboardList, status: "Panel planned" },
   { title: "Platform settings", description: "Manage approved marketplace policies and configuration.", href: "/admin/settings", icon: Settings, status: "Panel planned" }
@@ -54,7 +54,7 @@ export default async function SuperAdminDashboardPage() {
             })}
           </div>
         </section>
-        <p style={{ marginTop: 22, color: "#70766f", fontSize: 12, lineHeight: 1.6 }}>This first release provides the secure entry point and dashboard shell. Planned panels are intentionally marked unavailable until their APIs, permissions and audit logging are implemented and tested.</p>
+        <p style={{ marginTop: 22, color: "#70766f", fontSize: 12, lineHeight: 1.6 }}>Seller applications can now be reviewed from the dedicated panel. Other planned panels remain unavailable until their APIs, permissions and audit logging are implemented and tested.</p>
       </div>
     </main>
   );
