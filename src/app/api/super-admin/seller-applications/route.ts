@@ -133,6 +133,7 @@ export async function POST(request: Request) {
   const session = client.startSession();
 
   let outcome: "saved" | "not_found" | "conflict" = "conflict";
+  const getOutcome = (): "saved" | "not_found" | "conflict" => outcome;
   try {
     await session.withTransaction(async () => {
       outcome = "conflict";
@@ -203,10 +204,11 @@ export async function POST(request: Request) {
       outcome = "saved";
     });
 
-    if (outcome === "not_found") {
+    const committedOutcome = getOutcome();
+    if (committedOutcome === "not_found") {
       return NextResponse.json({ error: "This seller application is no longer pending or could not be found." }, { status: 404, headers: NO_STORE });
     }
-    if (outcome !== "saved") {
+    if (committedOutcome !== "saved") {
       return NextResponse.json({
         error: "The application could not be reviewed because the linked account is not in pending seller status. Refresh the list and check the account state."
       }, { status: 409, headers: NO_STORE });
