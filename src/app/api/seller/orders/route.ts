@@ -12,7 +12,10 @@ type SellerOrder = {
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+const DEFAULT_PAGE_SIZE = 25;
+const MAX_PAGE_SIZE = 100;
+
+export async function GET(request: Request) {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
@@ -21,17 +24,36 @@ export async function GET() {
     return NextResponse.json({ error: "Approved seller access required." }, { status: 403 });
   }
 
+  const searchParams = new URL(request.url).searchParams;
+  const rawPage = searchParams.get("page");
+  const rawPageSize = searchParams.get("pageSize");
+  const page = rawPage === null ? 1 : Number(rawPage);
+  const pageSize = rawPageSize === null ? DEFAULT_PAGE_SIZE : Number(rawPageSize);
+
+  if (!Number.isSafeInteger(page) || page < 1) {
+    return NextResponse.json({ error: "Page must be a positive whole number." }, { status: 400 });
+  }
+  if (!Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
+    return NextResponse.json({ error: `Page size must be between 1 and ${MAX_PAGE_SIZE}.` }, { status: 400 });
+  }
+
   const sellerId = user._id.toString();
   const db = await getDatabase();
-  const orders = await db.collection("orders")
-    .find({
-      "items.sellerId": { $in: [sellerId, user._id instanceof ObjectId ? user._id : new ObjectId(sellerId)] },
-      status: { $in: ["processing", "paid", "packed", "shipped", "out_for_delivery", "partially_fulfilled", "delivered"] }
-    })
-    .sort({ updatedAt: -1 })
-    .limit(100)
-    .toArray() as SellerOrder[];
+  const filter = {
+    "items.sellerId": { $in: [sellerId, user._id instanceof ObjectId ? user._id : new ObjectId(sellerId)] },
+    status: { $in: ["processing", "paid", "packed", "shipped", "out_for_delivery", "partially_fulfilled", "delivered"] }
+  };
+  const [totalItems, orders] = await Promise.all([
+    db.collection("orders").countDocuments(filter),
+    db.collection("orders")
+      .find(filter)
+      .sort({ updatedAt: -1, _id: -1 })
+      .skip((page - 1) * pageSize)
+      .limit(pageSize)
+      .toArray() as Promise<SellerOrder[]>
+  ]);
 
+  const totalPages = Math.ceil(totalItems / pageSize);
   const items = orders.map((order) => {
     const sellerDeliveryTracking = order.sellerDeliveryTracking &&
       typeof order.sellerDeliveryTracking === "object"
@@ -49,5 +71,15 @@ export async function GET() {
     };
   });
 
-  return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({
+    items,
+    pagination: {
+      page,
+      pageSize,
+      totalItems,
+      totalPages,
+      hasPreviousPage: page > 1 && totalPages > 0,
+      hasNextPage: page < totalPages
+    }
+  }, { headers: { "Cache-Control": "no-store" } });
 }
