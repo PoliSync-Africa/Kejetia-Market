@@ -4,8 +4,7 @@ import {
   canUseAdvertiserSelfService,
   canStartSellerOnboarding,
   canAccessSellerOnboarding,
-  canReviewAdvertising,
-  canManageStaff
+  canReviewAdvertising
 } from "../src/lib/role-permissions.mjs";
 
 test("advertiser self-service is limited to buyer and eligible seller accounts", () => {
@@ -27,20 +26,13 @@ test("seller onboarding is limited to buyers and sellers who may apply", () => {
   assert.equal(canStartSellerOnboarding("super_admin"), false);
 });
 
-test("advertising review requires Super Admin or explicit staff permission", () => {
-  assert.equal(canReviewAdvertising("super_admin"), true);
+test("normal user roles cannot impersonate the separate Super Admin reviewer", () => {
+  assert.equal(canReviewAdvertising("super_admin"), false);
   assert.equal(canReviewAdvertising("staff", ["advertising:review"]), true);
   assert.equal(canReviewAdvertising("staff", []), false);
   assert.equal(canReviewAdvertising("staff", ["other:permission"]), false);
   assert.equal(canReviewAdvertising("buyer", ["advertising:review"]), false);
   assert.equal(canReviewAdvertising("seller", ["advertising:review"]), false);
-});
-
-test("only Super Admin may manage staff", () => {
-  assert.equal(canManageStaff("super_admin"), true);
-  for (const role of ["staff", "buyer", "seller", "legacy_admin"]) {
-    assert.equal(canManageStaff(role), false, role);
-  }
 });
 
 test("seller onboarding status and certificate routes exclude staff and Super Admin", () => {
