@@ -6,6 +6,14 @@ const SUPER_ADMIN_SESSION_COOKIE = "kejetia_super_admin_session";
 const SUPER_ADMIN_SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 12;
 let sessionIndexesPromise: Promise<void> | null = null;
 
+type SuperAdminAccountRecord = {
+  _id: "primary";
+  firstName?: string;
+  surname?: string;
+  email?: string;
+  status: string;
+};
+
 export type SuperAdminAuthUser = {
   _id: "primary";
   firstName: string;
@@ -87,7 +95,7 @@ export async function getCurrentSuperAdmin(): Promise<SuperAdminAuthUser | null>
   });
   if (!session) return null;
 
-  const account = await db.collection("super_admin_accounts").findOne({
+  const account = await db.collection<SuperAdminAccountRecord>("super_admin_accounts").findOne({
     _id: "primary",
     status: "active"
   });
