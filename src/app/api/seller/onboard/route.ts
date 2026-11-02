@@ -8,7 +8,7 @@ export async function GET() {
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
  if(!canAccessSellerOnboarding(user.role)) return NextResponse.json({error:"Seller onboarding is available to buyer and seller accounts only."},{status:403,headers:{"Cache-Control":"no-store"}});
  const db=await getDatabase();
- const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,phone:1,ghanaPostGpsAddress:1,shopLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,businessDocumentKeys:1,updatedAt:1}});
+ const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,phone:1,ghanaPostGpsAddress:1,shopLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
  return NextResponse.json({
   status:user.sellerStatus||profile?.status||"not_applied",
   storeName:profile?.storeName||"",
@@ -26,6 +26,11 @@ export async function GET() {
   country:profile?.country||"Ghana",
   region:profile?.region||"",
   businessDocumentCount:Array.isArray(profile?.businessDocumentKeys)?profile.businessDocumentKeys.length:0,
+  identityDocuments:{
+   ghanaCardFront:typeof profile?.ghanaCardFrontKey==="string"&&Boolean(profile.ghanaCardFrontKey),
+   ghanaCardBack:typeof profile?.ghanaCardBackKey==="string"&&Boolean(profile.ghanaCardBackKey),
+   passportPhoto:typeof profile?.passportPhotoKey==="string"&&Boolean(profile.passportPhotoKey)
+  },
   role:user.role
  },{headers:{"Cache-Control":"no-store"}});
 }
@@ -76,6 +81,13 @@ export async function POST(request: Request) {
   }
 
   const db = await getDatabase();
+  const uploadedIdentity = await db.collection("seller_profiles").findOne(
+    { userId: user._id },
+    { projection: { ghanaCardFrontKey: 1, ghanaCardBackKey: 1, passportPhotoKey: 1 } }
+  );
+  if (!uploadedIdentity?.ghanaCardFrontKey || !uploadedIdentity?.ghanaCardBackKey || !uploadedIdentity?.passportPhotoKey) {
+    return NextResponse.json({ error: "Upload the front and back of your Ghana Card and your passport-size photo before submitting your seller application." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
   await db.collection("seller_profiles").updateOne(
     { userId: user._id },
     {
