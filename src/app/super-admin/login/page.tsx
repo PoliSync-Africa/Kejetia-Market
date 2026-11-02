@@ -12,12 +12,14 @@ export default function SuperAdminLoginPage() {
   const [mfaRequired, setMfaRequired] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageIsInfo, setMessageIsInfo] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setMessage("");
+    setMessageIsInfo(false);
     try {
       const response = await fetch("/api/super-admin/auth/signin", {
         method: "POST",
@@ -33,6 +35,7 @@ export default function SuperAdminLoginPage() {
       }
       if (data.mfaRequired) {
         setMfaRequired(true);
+        setMessageIsInfo(true);
         setMessage("Enter the 6-digit code from your authenticator app, or use one unused recovery code.");
         return;
       }
@@ -40,6 +43,7 @@ export default function SuperAdminLoginPage() {
       router.replace("/super-admin");
       router.refresh();
     } catch (error) {
+      setMessageIsInfo(false);
       setMessage(error instanceof Error ? error.message : "Unable to sign in. Please try again.");
     } finally {
       setBusy(false);
@@ -69,7 +73,7 @@ export default function SuperAdminLoginPage() {
               <span style={{ color: "#70766f", fontSize: 12, fontWeight: 400 }}>Recovery codes are single-use. Store unused codes somewhere secure.</span>
             </label>
           )}
-          {message && <p role="status" style={{ color: mfaRequired ? "#285944" : "#a52b2b", background: mfaRequired ? "#f3f8f2" : "#fff3f1", borderRadius: 8, padding: 12, margin: 0 }}>{message}</p>}
+          {message && <p role="status" style={{ color: messageIsInfo ? "#285944" : "#a52b2b", background: messageIsInfo ? "#f3f8f2" : "#fff3f1", borderRadius: 8, padding: 12, margin: 0 }}>{message}</p>}
           <button type="submit" disabled={busy} style={{ minHeight: 47, border: 0, borderRadius: 9, background: "#285944", color: "#fff", fontWeight: 700, display: "flex", justifyContent: "center", alignItems: "center", gap: 9, cursor: busy ? "wait" : "pointer", opacity: busy ? .7 : 1 }}>
             <LockKeyhole size={17} /> {busy ? "Verifying access…" : mfaRequired ? "Verify and sign in" : "Secure sign in"}
           </button>
