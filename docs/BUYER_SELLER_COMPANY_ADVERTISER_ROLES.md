@@ -151,7 +151,19 @@ A “Yes” indicates intended capability only; account status, verification, an
 - Keep personal and financial information private and visible only when needed for an authorized purpose.
 - Do not imply a payment succeeded until the payment provider has verified it.
 
-## 8. Implementation and verification status
+## 8. Age assurance and parental guidance
+
+- Date of birth is mandatory during every new account registration, including buyer registration and seller onboarding.
+- The server validates the supplied calendar date and calculates age; client-provided age values are never trusted.
+- Date of birth is private account information and must not be exposed on public profiles, storefronts, or seller listings.
+- Seller applicants must be at least 18 years old. A parent or guardian cannot use consent to bypass the seller minimum-age requirement.
+- Users below 18 must not be enrolled in an ordinary buyer account until the age-appropriate, verified parent or legal guardian consent workflow is available and any applicable jurisdictional requirements are met.
+- The guardian process must verify the adult's authority and consent; collecting an unverified guardian name, email address, or checkbox is not sufficient.
+- Under-13 users must be blocked from account creation unless a separately approved legal and product policy establishes a lawful, age-appropriate alternative.
+- Age thresholds and consent requirements must be configurable by jurisdiction. For Ghana, the platform's default adult threshold is 18.
+- Access for minors, where legally permitted, must use age-appropriate privacy defaults, data minimization, parental guidance, and clear consent withdrawal and account-support procedures.
+
+## 9. Implementation and verification status
 
 This document defines intended policy and acceptance criteria. It does not establish that all company/advertiser dashboards, campaign workflows, delivery interfaces, reporting, or role combinations are implemented or production-tested.
 
