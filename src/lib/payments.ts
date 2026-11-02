@@ -209,21 +209,41 @@ export async function markOrderPaid(
   // retry can repair a ledger write that failed after the order was marked paid.
   const ledger = db.collection("financial_ledger");
   await ledger.createIndex({ orderId: 1, type: 1 }, { unique: true, name: "uniq_order_type_ledger" });
+  const expectedLedgerEntry = {
+    orderId, type: "sale", provider, reference, gross: total, merchandiseSubtotal: subtotal,
+    shippingFee, platformShippingFee: shippingFee, deliveryFee, tax, discount,
+    platformFee: splitFee, sellerCommission: splitFee, platformFeeBps, platformFeeRate: platformFeeBps / 100,
+    sellerNet, sellerSplits, itemAllocations, allocations,
+    sellerPayoutStatus: "held_pending_delivery_confirmation",
+    taxRemittanceStatus: allocations.tax.status,
+    currency: order.currency
+  };
+
   await ledger.updateOne(
     { orderId, type: "sale" },
-    { $setOnInsert: {
-      orderId, type: "sale", provider, reference, gross: total, merchandiseSubtotal: subtotal,
-      shippingFee, platformShippingFee: shippingFee, deliveryFee, tax, discount,
-      platformFee: splitFee, sellerCommission: splitFee, platformFeeBps, platformFeeRate: platformFeeBps / 100,
-      sellerNet, sellerSplits, itemAllocations, allocations,
-      sellerPayoutStatus: "held_pending_delivery_confirmation",
-      taxRemittanceStatus: allocations.tax.status,
-      currency: order.currency, createdAt: new Date()
-    } },
+    { $setOnInsert: { ...expectedLedgerEntry, createdAt: new Date() } },
     { upsert: true }
   );
 
-  // Only mark the order's ledger as recorded after the idempotent ledger write succeeds.
+  // An existing sale row is not proof that its amounts and allocations are correct.
+  // Verify the persisted row against the verified payment's authoritative calculations
+  // before marking reconciliation complete. Mismatches remain pending for manual review.
+  const persistedLedgerEntry = await ledger.findOne({ orderId, type: "sale" });
+  const ledgerFieldsMatch = Boolean(persistedLedgerEntry) &&
+    Object.entries(expectedLedgerEntry).every(([field, expectedValue]) => {
+      const persistedValue = persistedLedgerEntry[field];
+      if (expectedValue && typeof expectedValue === "object") {
+        return JSON.stringify(persistedValue) === JSON.stringify(expectedValue);
+      }
+      return persistedValue === expectedValue;
+    });
+
+  if (!ledgerFieldsMatch) {
+    throw new Error("LEDGER_RECONCILIATION_MISMATCH");
+  }
+
+  // Only mark the order's ledger as recorded after the idempotent ledger write succeeds
+  // and the persisted entry matches the verified payment calculations.
   // If either index creation or the upsert throws, the paid order remains flagged pending
   // and a later verification/webhook retry can safely run this repair path again.
   await db.collection("orders").updateOne(
