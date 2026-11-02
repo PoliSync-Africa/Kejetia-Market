@@ -229,14 +229,17 @@ export async function markOrderPaid(
   // Verify the persisted row against the verified payment's authoritative calculations
   // before marking reconciliation complete. Mismatches remain pending for manual review.
   const persistedLedgerEntry = await ledger.findOne({ orderId, type: "sale" });
-  if (!persistedLedgerEntry) {
+  if (persistedLedgerEntry === null) {
     throw new Error("LEDGER_RECONCILIATION_MISMATCH");
   }
 
+  // Capture the narrowed document once so TypeScript retains the non-null type
+  // throughout the reconciliation loop.
+  const persistedLedgerRecord: Record<string, unknown> = persistedLedgerEntry;
   let ledgerFieldsMatch = true;
 
   for (const [field, expectedValue] of Object.entries(expectedLedgerEntry)) {
-    const persistedValue = persistedLedgerEntry![field];
+    const persistedValue = persistedLedgerRecord[field];
 
     if (expectedValue && typeof expectedValue === "object") {
       if (JSON.stringify(persistedValue) !== JSON.stringify(expectedValue)) {
