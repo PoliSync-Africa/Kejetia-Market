@@ -75,6 +75,7 @@ export async function createSuperAdminMfaSetupSession() {
   const token = randomBytes(32).toString("base64url");
   const secret = generateSuperAdminMfaSecret();
   const db = await getDatabase();
+  await db.collection("super_admin_mfa_setup_sessions").deleteMany({ accountId: "primary" });
   await db.collection("super_admin_mfa_setup_sessions").insertOne({
     tokenHash: hashSessionToken(token),
     accountId: "primary",
@@ -126,7 +127,13 @@ export async function destroySuperAdminMfaSetupSession() {
       // Always clear the setup cookie even if the backing store is unavailable.
     }
   }
-  store.delete(SUPER_ADMIN_MFA_SETUP_COOKIE, { path: "/api/super-admin/auth/mfa" });
+  store.set(SUPER_ADMIN_MFA_SETUP_COOKIE, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/api/super-admin/auth/mfa",
+    maxAge: 0
+  });
 }
 
 export async function createSuperAdminSession(accountId: "primary" = "primary") {
