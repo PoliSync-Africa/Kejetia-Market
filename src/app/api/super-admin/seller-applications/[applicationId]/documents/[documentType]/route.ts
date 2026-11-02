@@ -50,7 +50,9 @@ export async function GET(
     const result = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
     if (!result.Body) return NextResponse.json({ error: "The stored document is empty." }, { status: 404, headers: { "Cache-Control": "no-store" } });
     const bytes = await result.Body.transformToByteArray();
-    return new NextResponse(bytes, {
+    const responseBody = new ArrayBuffer(bytes.byteLength);
+    new Uint8Array(responseBody).set(bytes);
+    return new NextResponse(responseBody, {
       headers: {
         "Content-Type": result.ContentType || "application/octet-stream",
         "Content-Length": String(bytes.byteLength),
