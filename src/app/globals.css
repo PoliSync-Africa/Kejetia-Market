@@ -3896,3 +3896,12 @@ textarea:focus-visible {
 .seller-document-checklist span {
   font-weight: 650;
 }
+
+
+.seller-document-checklist a {
+  color: #176b46;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.seller-document-checklist a:hover { color: #a94d0a; }
