@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getMongoClient } from "@/lib/mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
 
@@ -17,12 +17,9 @@ type ReconciliationRequest = {
 };
 
 export async function POST(request: Request) {
-  const user = await getCurrentUser();
+  const user = await getCurrentSuperAdmin();
   if (!user) {
-    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  }
-  if (user.role !== "super_admin") {
-    return NextResponse.json({ error: "Super-admin access required." }, { status: 403 });
+    return NextResponse.json({ error: "Super-admin authentication required." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   }
 
   const body = await request.json().catch(() => null);
