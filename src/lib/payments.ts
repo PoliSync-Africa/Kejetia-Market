@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { ObjectId, type Db } from "mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
+import { sameObjectId } from "./object-id-equality.mjs";
 
 export function makeReference(prefix: string, id: ObjectId) {
   return `${prefix}-${id.toString()}-${randomBytes(5).toString("hex")}`;
@@ -209,23 +210,55 @@ export async function markOrderPaid(
   // retry can repair a ledger write that failed after the order was marked paid.
   const ledger = db.collection("financial_ledger");
   await ledger.createIndex({ orderId: 1, type: 1 }, { unique: true, name: "uniq_order_type_ledger" });
+  const expectedLedgerEntry = {
+    orderId, type: "sale", provider, reference, gross: total, merchandiseSubtotal: subtotal,
+    shippingFee, platformShippingFee: shippingFee, deliveryFee, tax, discount,
+    platformFee: splitFee, sellerCommission: splitFee, platformFeeBps, platformFeeRate: platformFeeBps / 100,
+    sellerNet, sellerSplits, itemAllocations, allocations,
+    sellerPayoutStatus: "held_pending_delivery_confirmation",
+    taxRemittanceStatus: allocations.tax.status,
+    currency: order.currency
+  };
+
   await ledger.updateOne(
     { orderId, type: "sale" },
-    { $setOnInsert: {
-      orderId, type: "sale", provider, reference, gross: total, merchandiseSubtotal: subtotal,
-      shippingFee, platformShippingFee: shippingFee, deliveryFee, tax, discount,
-      platformFee: splitFee, sellerCommission: splitFee, platformFeeBps, platformFeeRate: platformFeeBps / 100,
-      sellerNet, sellerSplits, itemAllocations, allocations,
-      sellerPayoutStatus: "held_pending_delivery_confirmation",
-      taxRemittanceStatus: allocations.tax.status,
-      currency: order.currency, createdAt: new Date()
-    } },
+    { $setOnInsert: { ...expectedLedgerEntry, createdAt: new Date() } },
     { upsert: true }
   );
 
-  // Only mark the order's ledger as recorded after the idempotent ledger write succeeds.
-  // If either index creation or the upsert throws, the paid order remains flagged pending
-  // and a later verification/webhook retry can safely run this repair path again.
+  // An existing sale row is not proof that its amounts and allocations are correct.
+  // Verify the persisted row against the verified payment's authoritative calculations
+  // before marking reconciliation complete. Mismatches remain pending for manual review.
+  const persistedLedgerEntry = await ledger.findOne({ orderId, type: "sale" });
+  if (persistedLedgerEntry === null) {
+    throw new Error("LEDGER_RECONCILIATION_MISMATCH");
+  }
+
+  const persistedLedgerRecord: Record<string, unknown> = persistedLedgerEntry;
+  let ledgerFieldsMatch = true;
+  for (const [field, expectedValue] of Object.entries(expectedLedgerEntry)) {
+    const persistedValue = persistedLedgerRecord[field];
+    if (field === "orderId" && expectedValue instanceof ObjectId && persistedValue instanceof ObjectId) {
+      if (!sameObjectId(persistedValue, expectedValue)) {
+        ledgerFieldsMatch = false;
+        break;
+      }
+    } else if (expectedValue && typeof expectedValue === "object") {
+      if (JSON.stringify(persistedValue) !== JSON.stringify(expectedValue)) {
+        ledgerFieldsMatch = false;
+        break;
+      }
+    } else if (persistedValue !== expectedValue) {
+      ledgerFieldsMatch = false;
+      break;
+    }
+  }
+
+  if (!ledgerFieldsMatch) {
+    throw new Error("LEDGER_RECONCILIATION_MISMATCH");
+  }
+
+  // Only mark the order's ledger as recorded after the persisted entry matches.
   await db.collection("orders").updateOne(
     { _id: orderId, status: "paid", "payment.status": "paid", "payment.provider": provider, "payment.reference": reference },
     { $set: { "financial.ledgerStatus": "recorded", "financial.ledgerRecordedAt": new Date(), updatedAt: new Date() } }
