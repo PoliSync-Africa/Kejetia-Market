@@ -3568,3 +3568,93 @@ a.text-link,a.section-link,.link-accent{color:#f07816!important}
  .header-filter-button{min-height:36px;padding:0 10px;gap:5px}
  .header-filter-panel{left:auto;right:0}
 }
+
+
+/* Global text contrast accessibility pass — November 2026 */
+:root {
+  --ink: #171c19;
+  --muted: #454d47;
+  --market-text-muted: #454d47;
+  --market-text-subtle: #555e57;
+  --market-orange-text: #934000;
+}
+
+/* Default copy and commonly muted supporting text */
+body { color: #171c19; }
+p, li, dt, dd, small, label, legend, figcaption,
+.helper-text, .field-hint, .form-hint, .description,
+.product-category, .seller-name, .catalogue-note,
+.section-head p, .hero-copy > p, .seller-copy p,
+.seller-copy > small, .hero-proof, .benefit-row small,
+.trust-inner small, .footer-bottom {
+  color: var(--market-text-muted);
+}
+
+/* Keep placeholders legible while retaining their secondary role */
+input::placeholder, textarea::placeholder,
+.search-bar input::placeholder {
+  color: #555e57 !important;
+  opacity: 1 !important;
+}
+
+/* Replace low-contrast orange text accents with a darker accessible orange.
+   Decorative orange surfaces, logos and the marketplace brand palette remain unchanged. */
+.eyebrow, .section-kicker, .hero h1 em, .deal-inner h2 em,
+.text-link, .section-link, .workspace-eyebrow,
+.workspace-tools-heading, .workspace-group-title,
+.workspace-tool h3, .account-intro h1, .page-title,
+.card-heading, .category-tile h3, .footer-column > b,
+.workspace-tool-arrow, .link-accent,
+a.text-link, a.section-link {
+  color: var(--market-orange-text) !important;
+}
+
+/* Product metadata, ratings and secondary prices */
+.product-info .product-category,
+.product-price del, .rating span,
+.seller-name, .product-card small,
+.product-listing small, .product-meta,
+.muted, .text-muted, [class*="text-muted"] {
+  color: #4b554e !important;
+}
+.rating b { color: #303a33 !important; }
+.product-badge, .discount-badge, .promotion-badge,
+.promo-badge, .sale-label,
+[class*="discount"], [class*="promotion"], [class*="promo"] {
+  color: #9f1d18 !important;
+}
+
+/* Form labels, controls, disabled copy and validation messages */
+.field-label, label, .form-label,
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select, textarea {
+  color: #202923;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"])::placeholder,
+textarea::placeholder { color: #555e57 !important; opacity: 1 !important; }
+.form-message, .field-error, .error-message,
+[role="alert"] { color: #9f1d18; }
+button:disabled, [aria-disabled="true"] {
+  opacity: 1;
+}
+button:disabled, [aria-disabled="true"] {
+  color: #454d47;
+}
+
+/* Footer and dark surfaces: strengthen secondary text without changing backgrounds */
+.footer-brand > p, .footer-region,
+.footer-column > a, .footer-bottom,
+.top-strip, .strip-links {
+  color: #e0e7e1 !important;
+}
+.footer-column > a:hover { color: #ffffff !important; }
+.toast { color: #ffffff; }
+.toast button { color: #ffffff; }
+
+/* Ensure focus indicators remain visible against light surfaces */
+a:focus-visible, button:focus-visible,
+input:focus-visible, select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #934000;
+  outline-offset: 2px;
+}

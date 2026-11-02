@@ -234,17 +234,11 @@ export async function markOrderPaid(
     throw new Error("LEDGER_RECONCILIATION_MISMATCH");
   }
 
-  // Capture the narrowed document once so TypeScript retains the non-null type
-  // throughout the reconciliation loop.
   const persistedLedgerRecord: Record<string, unknown> = persistedLedgerEntry;
   let ledgerFieldsMatch = true;
-
   for (const [field, expectedValue] of Object.entries(expectedLedgerEntry)) {
     const persistedValue = persistedLedgerRecord[field];
-
     if (field === "orderId" && expectedValue instanceof ObjectId && persistedValue instanceof ObjectId) {
-      // MongoDB returns a distinct ObjectId instance when reading the stored row.
-      // Compare its value, not JavaScript object identity.
       if (!sameObjectId(persistedValue, expectedValue)) {
         ledgerFieldsMatch = false;
         break;
@@ -268,6 +262,7 @@ export async function markOrderPaid(
   // and the persisted entry matches the verified payment calculations.
   // If either index creation or the upsert throws, the paid order remains flagged pending
   // and a later verification/webhook retry can safely run this repair path again.
+ 
   await db.collection("orders").updateOne(
     { _id: orderId, status: "paid", "payment.status": "paid", "payment.provider": provider, "payment.reference": reference },
     { $set: { "financial.ledgerStatus": "recorded", "financial.ledgerRecordedAt": new Date(), updatedAt: new Date() } }
