@@ -195,6 +195,8 @@ export async function markOrderPaid(
       "financial.allocations": allocations,
       "financial.sellerPayoutStatus": "held_pending_delivery_confirmation",
       "financial.taxRemittanceStatus": allocations.tax.status,
+      // Explicitly mark ledger reconciliation as pending until the ledger upsert succeeds.
+      "financial.ledgerStatus": "pending",
       updatedAt: new Date()
     } }
   );
@@ -219,6 +221,14 @@ export async function markOrderPaid(
       currency: order.currency, createdAt: new Date()
     } },
     { upsert: true }
+  );
+
+  // Only mark the order's ledger as recorded after the idempotent ledger write succeeds.
+  // If either index creation or the upsert throws, the paid order remains flagged pending
+  // and a later verification/webhook retry can safely run this repair path again.
+  await db.collection("orders").updateOne(
+    { _id: orderId, status: "paid", "payment.status": "paid", "payment.provider": provider, "payment.reference": reference },
+    { $set: { "financial.ledgerStatus": "recorded", "financial.ledgerRecordedAt": new Date(), updatedAt: new Date() } }
   );
 
   if (result.modifiedCount === 1) {
