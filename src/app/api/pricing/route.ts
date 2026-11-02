@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -33,8 +33,8 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  const user = await getCurrentUser();
-  if (!user || user.role !== "super_admin") return NextResponse.json({ error: "Super-admin access required." }, { status: 403 });
+  const superAdmin = await getCurrentSuperAdmin();
+  if (!superAdmin) return NextResponse.json({ error: "Super-admin access required." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   const body = await request.json().catch(() => null);
   const pricing = body?.pricing;
   if (!pricing || pricing.currency !== "GHS" || !Array.isArray(pricing.productPromotions?.durationPackages) || !Array.isArray(pricing.entityAdvertising?.fixedPackages)) {
@@ -48,12 +48,12 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Prices must be valid non-negative GHS amounts." }, { status: 400 });
   }
   const db = await getDatabase();
-  const nextPricing = { ...pricing, version: Number(pricing.version || 1) + 1, updatedAt: new Date(), updatedBy: user._id };
+  const nextPricing = { ...pricing, version: Number(pricing.version || 1) + 1, updatedAt: new Date(), updatedBy: superAdmin._id };
   await db.collection("pricing_configs").updateOne(
     { key: "marketplace-default" },
-    { $set: { key: "marketplace-default", pricing: nextPricing, updatedAt: new Date(), updatedBy: user._id }, $setOnInsert: { createdAt: new Date() } },
+    { $set: { key: "marketplace-default", pricing: nextPricing, updatedAt: new Date(), updatedBy: superAdmin._id }, $setOnInsert: { createdAt: new Date() } },
     { upsert: true }
   );
-  await db.collection("admin_audit_log").insertOne({ action: "marketplace_pricing_updated", actorId: user._id, createdAt: new Date(), pricingVersion: nextPricing.version });
+  await db.collection("admin_audit_log").insertOne({ action: "marketplace_pricing_updated", actorId: superAdmin._id, actorType: "super_admin", createdAt: new Date(), pricingVersion: nextPricing.version });
   return NextResponse.json({ pricing: nextPricing });
 }
