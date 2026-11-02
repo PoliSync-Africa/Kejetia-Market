@@ -30,7 +30,7 @@ type Language = (typeof languageOptions)[number]["value"];
 const translations: Record<Language, Record<string, string>> = {
   en: {
     searchPlaceholder:"Search products, brands and more...", search:"Search", account:"Account", saved:"Saved", bag:"Cart", language:"Language",
-    shopByCategory:"Shop by category", todaysFinds:"Today's finds", deals:"Deals & offers", localSellers:"Local sellers", newArrivals:"New arrivals", advertise:"Advertise", startSelling:"Start selling",
+    shopByCategory:"Shop by category", todaysFinds:"Today's finds", deals:"Deals & offers", localSellers:"Local sellers", newArrivals:"New arrivals", advertise:"Advertise",
     heroEyebrow:"YOUR MARKETPLACE, REIMAGINED", heroLine1:"Good finds.", heroLine2:"Great prices.", heroLine3:"Right here.",
     heroDescription:"Discover everyday essentials, new favourites and local brands — all in one place.", explore:"Explore the marketplace", sellPrompt:"Have something to sell?",
     shopConfidence:"Shop with confidence", convenientCheckout:"Convenient checkout",
@@ -626,7 +626,7 @@ export default function HomePage() {
                 <div className="account-switcher-current">{profilePhotoUrl ? <Image src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span>}<span><strong>{fullName || "Your account"}</strong><small>Kejetia Market Online Shopping Mall</small></span></div>
                 <div className="account-switcher-section-label">Switch Account</div>
                 <Link href="/" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><ShoppingBag size={17}/><span className="account-switcher-option-copy"><strong>Buyer Account</strong><small>Shop and manage your orders</small></span></Link>
-                <Link href="/seller" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Store size={17}/><span className="account-switcher-option-copy"><strong>Seller Account</strong><small>{accountRole === "seller" || Boolean(sellerStatus) ? (sellerStatus === "approved" ? "Open seller workspace" : sellerStatus ? `Seller status: ${sellerStatus}` : "Open seller workspace") : "Create a seller account"}</small></span></Link>
+                {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Store size={17}/><span className="account-switcher-option-copy"><strong>Seller Account</strong><small>{sellerStatus === "approved" ? "Open seller workspace" : sellerStatus ? `Seller status: ${sellerStatus}` : "Open seller workspace"}</small></span></Link>}
                 <Link href={hasCompanyAccount ? "/advertise" : "/advertiser/signup"} role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Building2 size={17}/><span className="account-switcher-option-copy"><strong>Business Account</strong><small>{hasCompanyAccount ? "Open business workspace" : "Create a Business Account"}</small></span></Link>
                 <div className="account-switcher-divider" />
                 <Link href="/settings" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Settings size={17}/> Settings &amp; privacy</Link>
@@ -650,7 +650,6 @@ export default function HomePage() {
         <div className={`nav-wrap ${mobileMenu ? "nav-open" : ""}`}>
           <nav className="container category-nav" aria-label="Main navigation">
             <a href="#products">{t("todaysFinds")}</a><a href="#deals">{t("deals")}</a><a href="#sellers">{t("localSellers")}</a><a href="#new">{t("newArrivals")}</a>
-            <Link href="/seller" className="sell-nav"><Store size={15} /> {t("startSelling")} <ArrowUpRight size={14} /></Link>
           </nav>
         </div>
         {mobileMenu && <div className="workspace-menu-panel" role="dialog" aria-label="Dashboard and workspace menu">
@@ -659,9 +658,8 @@ export default function HomePage() {
           <Link href="/workspace" onClick={() => setMobileMenu(false)}><ShoppingBag size={17}/> Workspace overview</Link>
           <Link href="/settings" onClick={() => setMobileMenu(false)}><ShieldCheck size={17}/> Settings & security</Link>
           <Link href="/orders" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Track my orders</Link>
-          <Link href="/seller" onClick={() => setMobileMenu(false)}><Store size={17}/> Seller workspace</Link>
+          {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" onClick={() => setMobileMenu(false)}><Store size={17}/> Seller workspace</Link>}
           <Link href="/advertiser/signup" onClick={() => setMobileMenu(false)}><Sparkles size={17}/> Advertise with us</Link>
-          <Link href="/seller" onClick={() => setMobileMenu(false)}><Store size={17}/> Sell on Kejetia</Link>
           <Link href="/privacy" onClick={() => setMobileMenu(false)}><ShieldCheck size={17}/> Privacy policy</Link>
           <Link href="/terms" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Terms & conditions</Link>
           
@@ -908,14 +906,9 @@ export default function HomePage() {
           </section>
         </div>;
       })()}
-      <section id="sell" className="seller-cta container">
-        <div className="seller-illustration"><div className="seller-circle"><Store size={60} strokeWidth={1.3} /></div><span className="seller-star">✳</span><span className="seller-square" /></div>
-        <div className="seller-copy"><span className="section-kicker">YOUR SHOP STARTS HERE</span><h2>Got good things<br />to share with the world?</h2><p>Bring your products to Kejetia Market Online Shopping Mall. Build your storefront, reach more customers and grow your business.</p><Link className="button button-dark" href="/seller">Start selling on Kejetia <ArrowUpRight size={17} /></Link><small>Seller applications are reviewed before inventory can be published.</small></div>
-      </section>
-
       <section className="trust-strip"><div className="container trust-inner"><div><PackageCheck /><span><b>Clear product details</b><small>Know what you&apos;re buying</small></span></div><div><BadgeCheck /><span><b>Seller transparency</b><small>Shop with more context</small></span></div><div><ShieldCheck /><span><b>Safety by design</b><small>Trust and security matter</small></span></div></div></section>
 
-      <footer id="help" className="footer"><div className="container footer-main footer-modern"><div className="footer-brand"><div className="footer-brand-name" aria-label="Kejetia Market Online Shopping Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">MARKET</span><span className="footer-brand-tagline">ONLINE SHOPPING MALL</span></div><p>Kejetia Market Online Shopping Mall — good finds, great prices and new discoveries.</p><div className="footer-region">Proudly serving shoppers and businesses <span>✳</span> Ghana</div></div><nav className="footer-column" aria-label="Customer care"><b>Customer care</b><Link href="/help">Help Centre</Link><Link href="/legal/support-policy">Customer support</Link><a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a></nav><nav className="footer-column" aria-label="Sell with us"><b>Grow your business</b><Link href="/seller">Start selling</Link><Link href="/advertiser/signup">Business advertising</Link><Link href="/seller-guide">Seller guide</Link></nav><nav className="footer-column" aria-label="Legal and policies"><b>Legal &amp; policies</b><Link href="/policies">Terms and conditions</Link><Link href="/privacy">Privacy policy</Link><Link href="/policies">View all policies <span aria-hidden="true">↗</span></Link></nav></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kejetia Market Online Shopping Mall. All rights reserved.</span><div className="footer-bottom-links"><Link href="/policies">Legal &amp; policies</Link></div></div></footer>
+      <footer id="help" className="footer"><div className="container footer-main footer-modern"><div className="footer-brand"><div className="footer-brand-name" aria-label="Kejetia Market Online Shopping Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">MARKET</span><span className="footer-brand-tagline">ONLINE SHOPPING MALL</span></div><p>Kejetia Market Online Shopping Mall — good finds, great prices and new discoveries.</p><div className="footer-region">Proudly serving shoppers and businesses <span>✳</span> Ghana</div></div><nav className="footer-column" aria-label="Customer care"><b>Customer care</b><Link href="/help">Help Centre</Link><Link href="/legal/support-policy">Customer support</Link><a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a></nav><nav className="footer-column" aria-label="Business information"><b>Business information</b><Link href="/advertiser/signup">Business advertising</Link><Link href="/seller-guide">Seller guide</Link></nav><nav className="footer-column" aria-label="Legal and policies"><b>Legal &amp; policies</b><Link href="/policies">Terms and conditions</Link><Link href="/privacy">Privacy policy</Link><Link href="/policies">View all policies <span aria-hidden="true">↗</span></Link></nav></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kejetia Market Online Shopping Mall. All rights reserved.</span><div className="footer-bottom-links"><Link href="/policies">Legal &amp; policies</Link></div></div></footer>
 
       <Link href="/cart" className={`floating-cart-summary ${cartCount > 0 ? "has-items" : ""}`} aria-label={`Open cart: ${cartCount} items, total ${ghanaCedis(cartTotal)}`}><span className="floating-cart-icon"><ShoppingCart size={22}/><i>{cartCount}</i></span><span className="floating-cart-total">{ghanaCedis(cartTotal)}</span><span className="floating-cart-label">View cart</span></Link>
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice("")}><X size={16} /></button></div>}
