@@ -277,9 +277,14 @@ async function postWebhook(request: Request) {
       return NextResponse.json({ ok: true });
     }
 
-    // Webhook completion must apply the same automated launch checks as the
-    // browser verification path, so a successful payment works even if the
-    // advertiser closes the checkout tab before returning to the site.
+    // Webhook completion must apply the same approval and launch checks as the
+    // browser verification path, even if the advertiser closes the checkout tab.
+    const application = await db.collection("advertiser_applications").findOne({
+      _id: campaign.advertiserApplicationId,
+      userId: campaign.advertiserUserId,
+      status: "approved"
+    });
+    const applicationApproved = Boolean(application);
     const startAt = new Date(campaign.startAt);
     const endAt = new Date(campaign.endAt);
     const allowedPlacements = ["top_strip", "homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
@@ -287,7 +292,8 @@ async function postWebhook(request: Request) {
     const validCreative = campaign.placement === "top_strip"
       ? typeof campaign.creativeText === "string" && Boolean(campaign.creativeText.trim()) && campaign.creativeText.length <= 180 && !(typeof campaign.creativeUrl === "string" && campaign.creativeUrl)
       : typeof campaign.creativeUrl === "string" && /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) && campaign.creativeUrl.length <= 5_600_000;
-    const eligible = ["pending_review", "approved"].includes(String(campaign.status)) && allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
+    const eligible = campaign.status === "approved" && applicationApproved &&
+      allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
     const now = new Date();
     const nextStatus = startAt.getTime() <= now.getTime() ? "active" : "scheduled";
     const set: Record<string, unknown> = {
@@ -307,7 +313,14 @@ async function postWebhook(request: Request) {
       );
     }
     await campaigns.updateOne(
-      { _id: campaign._id, "payment.reference": reference, "payment.provider": "paystack", billingStatus: { $ne: "paid" } },
+      {
+        _id: campaign._id,
+        "payment.reference": reference,
+        "payment.provider": "paystack",
+        billingStatus: { $ne: "paid" },
+        // Do not activate a campaign if its review state changed after checks.
+        status: eligible ? "approved" : campaign.status
+      },
       { $set: set }
     );
   }

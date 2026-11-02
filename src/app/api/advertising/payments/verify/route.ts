@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   if (!campaign || campaign.payment?.reference !== reference) return NextResponse.json({ error: "Payment reference does not match this campaign." }, { status: 409 });
   if (campaign.billingStatus === "paid") return NextResponse.json({ paid: true, status: campaign.status, message: "This campaign is already paid." });
   if (!["pending_review", "approved"].includes(campaign.status)) return NextResponse.json({ error: "This campaign is not eligible for payment verification." }, { status: 409 });
-  const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: { $in: ["pending", "approved"] } });
+  const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: "approved" });
   const validApplication = Boolean(application);
 
   // Evaluate eligibility now, but do not skip provider verification when
@@ -34,7 +34,8 @@ export async function POST(request: Request) {
   const validCreative = campaign.placement === "top_strip"
     ? typeof campaign.creativeText === "string" && Boolean(campaign.creativeText.trim()) && campaign.creativeText.length <= 180 && !(typeof campaign.creativeUrl === "string" && campaign.creativeUrl)
     : typeof campaign.creativeUrl === "string" && /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) && campaign.creativeUrl.length <= 5_600_000;
-  const eligible = validApplication && allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
+  const eligible = campaign.status === "approved" && validApplication &&
+    allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
 
   if (campaign.payment?.provider !== "paystack") {
     return NextResponse.json({ error: "This campaign does not have a Paystack payment reference. Contact support before retrying payment." }, { status: 409 });
@@ -158,7 +159,7 @@ export async function POST(request: Request) {
 
   const nextStatus = startAt.getTime() <= now.getTime() ? "active" : "scheduled";
   await campaigns.updateOne(
-    { _id: campaign._id, advertiserUserId: user._id, status: { $in: ["pending_review", "approved"] }, billingStatus: "payment_pending", "payment.reference": reference },
+    { _id: campaign._id, advertiserUserId: user._id, status: "approved", billingStatus: "payment_pending", "payment.reference": reference },
     { $set: { billingStatus: "paid", status: nextStatus, "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(transactionId), updatedAt: now } }
   );
   const persisted = await campaigns.findOne({ _id: campaign._id, advertiserUserId: user._id });
