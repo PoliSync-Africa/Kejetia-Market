@@ -7,13 +7,12 @@ import Link from "next/link";
 import { canReviewAdvertising, canManageStaff } from "@/lib/role-permissions.mjs";
 import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, Megaphone } from "lucide-react";
 
-type BusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
-type User = { _id?: string; id?: string; firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; staffPermissions?: string[]; sellerStatus?: string; advertiserAccount?: boolean; businessType?: BusinessType | null; profilePhotoUrl?: string | null };
+type User = { _id?: string; id?: string; firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; staffPermissions?: string[]; sellerStatus?: string; advertiserAccount?: boolean; businessType?: string | null; profilePhotoUrl?: string | null };
 
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [accountType, setAccountType] = useState<"buyer" | "seller">("buyer");
-  const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", businessType: "retail" as BusinessType, sellerConsent: false, legalConsent: false });
+  const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", legalConsent: false });
   const [user, setUser] = useState<User | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,7 +52,7 @@ export default function AccountPage() {
     const endpoint = mode === "signin" ? "/api/auth/signin" : "/api/auth/signup";
     const payload = mode === "signin"
       ? { identifier: form.identifier, password: form.password }
-      : { firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, accountType, businessType: accountType === "seller" ? form.businessType : undefined, dateOfBirth: accountType === "seller" ? form.dateOfBirth : undefined, ghanaCardNumber: accountType === "seller" ? form.ghanaCardNumber : undefined, sellerConsent: accountType === "seller" ? form.sellerConsent : undefined, legalConsent: form.legalConsent, legalVersion: "2026-10-27" };
+      : { firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, accountType, legalConsent: form.legalConsent, legalVersion: "2026-10-27" };
 
     const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     const data = await response.json().catch(() => ({}));
@@ -62,6 +61,7 @@ export default function AccountPage() {
     setUser(data.user);
     await syncGuestCart();
     if (mode === "signin" && data.user?.advertiserAccount) { window.location.assign("/advertise"); return; }
+    if (mode === "signup" && accountType === "seller") { window.location.assign("/seller"); return; }
     setMessage((current) => current || data.message || "Welcome to Kejetia Market Online Shopping Mall.");
   }
 
@@ -199,15 +199,7 @@ export default function AccountPage() {
                 <button type="button" className={accountType === "buyer" ? "selected" : ""} onClick={() => setAccountType("buyer")}><ShoppingBag size={15} /> Buyer</button>
                 <button type="button" className={accountType === "seller" ? "selected" : ""} onClick={() => setAccountType("seller")}><Store size={15} /> Seller</button>
               </div>}
-              {mode === "signup" && accountType === "seller" && <section className="seller-signup-verification">
-                <h3>Seller business and identity verification</h3>
-                <label>Business type<select value={form.businessType} onChange={e => setForm({...form, businessType: e.target.value as BusinessType})} required><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
-                <p>Seller accounts require a legal date of birth and Ghana Card number for identity checks. Selling remains locked until your full seller profile is reviewed.</p>
-                <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} max={new Date().toISOString().slice(0,10)} required /></label>
-                <label>Ghana Card number<input value={form.ghanaCardNumber} onChange={e => setForm({...form, ghanaCardNumber:e.target.value.toUpperCase()})} placeholder="GHA-XXXXXXXXX-X" pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" required /></label>
-                <label className="seller-consent"><input type="checkbox" checked={form.sellerConsent} onChange={e => setForm({...form, sellerConsent:e.target.checked})} required /><span>I confirm these details are accurate and consent to their use for seller identity verification and fraud prevention.</span></label>
-                <p className="seller-security-note"><ShieldCheck size={15}/> Security: use a unique password of at least 8 characters. Never share your password or one-time codes. Do not upload Ghana Card images as public product photos.</p>
-              </section>}
+              {mode === "signup" && accountType === "seller" && <p className="checkout-note">After creating your account, you will continue to Seller Centre to complete one seller application. Your shop will remain inactive until the application is reviewed and approved.</p>}
               {mode === "signup" && <section className="legal-consent-panel" aria-labelledby="legal-consent-heading">
                 <h3 id="legal-consent-heading">Platform agreements — required</h3>
                 <p>Read the full documents before creating your account. The links below open the complete legal information; the key terms are not hidden behind this checkbox.</p>
