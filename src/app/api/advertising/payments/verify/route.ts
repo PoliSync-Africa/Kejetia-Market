@@ -89,17 +89,69 @@ export async function POST(request: Request) {
   }
   const now = new Date();
   if (!eligible) {
-    await campaigns.updateOne(
-      { _id: campaign._id, advertiserUserId: user._id, billingStatus: "payment_pending", "payment.reference": reference },
-      { $set: { billingStatus: "paid", "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(transactionId), updatedAt: now } }
-    );
     await db.collection("payment_reconciliation").updateOne(
       { reference, provider: "paystack" },
-      { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "paid_campaign_failed_automated_eligibility_checks", status: "manual_review", detectedAt: now } },
+      {
+        $set: {
+          campaignId: campaign._id,
+          reason: "paid_campaign_failed_automated_eligibility_checks",
+          status: "manual_review",
+          detectedAt: now
+        },
+        $setOnInsert: { reference, provider: "paystack" }
+      },
       { upsert: true }
     );
+
+    const update = await campaigns.updateOne(
+      {
+        _id: campaign._id,
+        advertiserUserId: user._id,
+        status: { $in: ["pending_review", "approved"] },
+        billingStatus: "payment_pending",
+        "payment.provider": "paystack",
+        "payment.reference": reference
+      },
+      {
+        $set: {
+          billingStatus: "paid",
+          "payment.status": "paid",
+          "payment.verifiedAt": now,
+          "payment.transactionId": String(transactionId),
+          updatedAt: now
+        }
+      }
+    );
+
+    let persisted = update.modifiedCount === 1
+      ? await campaigns.findOne({ _id: campaign._id, advertiserUserId: user._id })
+      : null;
+    if (!persisted) {
+      persisted = await campaigns.findOne({ _id: campaign._id, advertiserUserId: user._id });
+    }
+
+    const paymentRecorded =
+      persisted?.billingStatus === "paid" &&
+      persisted.payment?.provider === "paystack" &&
+      persisted.payment?.reference === reference &&
+      String(persisted.payment?.transactionId || "") === String(transactionId);
+
+    if (!paymentRecorded) {
+      return NextResponse.json(
+        { error: "Paystack verified the payment, but the campaign payment record could not be confirmed. The transaction has been flagged for manual review; contact support with your payment reference." },
+        { status: 409 }
+      );
+    }
+
+    if (!["pending_review", "approved"].includes(String(persisted.status))) {
+      return NextResponse.json(
+        { paid: true, manualReview: true, error: "Payment is recorded, but the campaign state changed during verification. It has been flagged for manual review; contact advertising support before taking further action." },
+        { status: 409 }
+      );
+    }
+
     return NextResponse.json(
-      { paid: true, launched: false, error: "Payment was verified, but this campaign failed automated eligibility checks. It has not launched and has been flagged for manual review." },
+      { paid: true, launched: false, manualReview: true, error: "Payment was verified and recorded, but this campaign failed automated eligibility checks. It has not launched and has been flagged for manual review." },
       { status: 409 }
     );
   }
