@@ -567,7 +567,7 @@ export default function SellerPage() {
                             <strong>Order #{order._id.slice(-8).toUpperCase()}</strong>
                             <small>Placed {order.createdAt ? new Date(order.createdAt).toLocaleString("en-GH", { dateStyle: "medium", timeStyle: "short" }) : "Date unavailable"}</small>
                           </div>
-                          <span className="product-badge">{order.status.replaceAll("_", " ")}</span>
+                          <span className="seller-order-status">{order.status.replaceAll("_", " ")}</span>
                         </div>
                         <div className="seller-order-items">
                           {order.items.map((item, index) => (
