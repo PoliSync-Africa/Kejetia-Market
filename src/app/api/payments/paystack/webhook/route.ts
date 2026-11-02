@@ -55,18 +55,42 @@ async function postWebhook(request: Request) {
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
 
 
-  // A terminal non-success status is not a payable charge, but preserve an
-  // idempotent reconciliation record before acknowledging the webhook.
+  // Terminal statuses must be reconciled against any existing order or campaign.
+  // In particular, a reversal after payment must be visible to manual reviewers.
+  // Keep each observation so a later event does not erase the earlier audit trail.
   if (["failed", "abandoned", "reversed"].includes(String(data.status).toLowerCase())) {
-    await recordReconciliation(db,
+    const terminalStatus = String(data.status).toLowerCase();
+    const reason = `webhook_verified_terminal_status_${terminalStatus}`;
+    const [matchedOrder, matchedCampaign] = await Promise.all([
+      db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1, status: 1 } }),
+      db.collection("advertising_campaigns").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1 } })
+    ]);
+    const detectedAt = new Date();
+    await recordReconciliation(
+      db,
       { reference, provider: "paystack" },
-      { $setOnInsert: {
-        reference,
-        provider: "paystack",
-        reason: `webhook_verified_terminal_status_${String(data.status).toLowerCase()}`,
-        status: "manual_review",
-        detectedAt: new Date()
-      } },
+      {
+        $setOnInsert: { reference, provider: "paystack", createdAt: detectedAt },
+        $set: {
+          reason,
+          status: "manual_review",
+          lastDetectedAt: detectedAt,
+          ...(matchedOrder ? { orderId: matchedOrder._id } : {}),
+          ...(matchedCampaign ? { campaignId: matchedCampaign._id } : {}),
+          ...(terminalStatus === "reversed" && matchedOrder?.status === "paid"
+            ? { reversalAfterOrderPaid: true }
+            : {})
+        },
+        $push: {
+          observations: {
+            status: terminalStatus,
+            reason,
+            detectedAt,
+            ...(matchedOrder ? { orderId: matchedOrder._id, orderStatusAtDetection: matchedOrder.status } : {}),
+            ...(matchedCampaign ? { campaignId: matchedCampaign._id } : {})
+          }
+        }
+      },
       { upsert: true }
     );
     return NextResponse.json({ ok: true });
