@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   const admin = await getCurrentUser();
-  if (!hasPermission(admin, "advertising:review")) {
+  if (!admin || !hasPermission(admin, "advertising:review")) {
     return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
   }
   const body = await request.json().catch(() => null);
