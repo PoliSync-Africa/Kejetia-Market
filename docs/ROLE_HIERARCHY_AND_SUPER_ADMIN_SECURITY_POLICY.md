@@ -9,12 +9,13 @@ This document defines the required authority boundaries for Kejetia Market. A po
 
 ## 1. Role hierarchy
 
-The supported role hierarchy is:
+The normal user account roles are:
 
-1. **Super Admin** — highest platform authority.
-2. **Staff** — limited operational access through explicitly assigned permissions.
-3. **Seller** — access to the seller's own approved marketplace operations.
-4. **Buyer** — customer shopping and personal account operations.
+1. **Staff** — limited operational access through explicitly assigned permissions.
+2. **Seller** — access to the seller's own approved marketplace operations.
+3. **Buyer** — customer shopping and personal account operations.
+
+**Super Admin is not a normal user role.** It is a separate platform identity with its own account collection, authentication endpoints, session collection and cookie. It must never be represented by `users.role = "super_admin"`.
 
 No role may grant itself a higher role or broader permissions. Unknown, invalid, legacy, or missing roles must be denied privileged access by default.
 
@@ -35,14 +36,14 @@ These are intended policy privileges. Each action must be implemented in backend
 
 ## 3. Staff restrictions
 
-- Staff accounts must be deliberately created or authorized by Super Admin.
+- Staff accounts must be deliberately created or authorized by the separate Super Admin identity.
 - Staff receive only the minimum permissions necessary for assigned duties.
 - Staff must not create other staff accounts, grant roles, alter their own permissions, or promote themselves.
 - Staff must not access platform-wide financial information, payment credentials, payout execution, fee configuration, or unrestricted buyer/seller records unless a separate, explicitly approved permission and control is implemented.
 - Super Admin must be able to revoke permissions and suspend staff access.
 - Suspension, role reassignment, and other security-sensitive changes must revoke affected active sessions.
 
-The current implemented staff permission list includes `advertising:review`. Do not assume other staff permissions exist until added and tested.
+The current implemented staff permission list includes `advertising:review`. Do not assume other staff permissions exist until added and tested. Super Admin authorization is checked only through the separate identity and session system, never through a normal user role. Super Admin authorization is checked only through the separate identity and session system, never through a normal user role.
 
 ## 4. Buyer and Seller boundaries
 
@@ -104,7 +105,7 @@ Report precisely which checks were run and their results. Source review or a suc
 
 ## 9. Current implementation notes
 
-At the time this policy was added, the application code supports the role values `buyer`, `seller`, `staff`, and `super_admin`; public registration assigns the buyer role; the staff-management API requires a Super Admin session; and the currently implemented staff permission is `advertising:review`. The first Super Admin account still requires a secure provisioning path if none exists in the production database.
+The normal user role values are `buyer`, `seller`, and `staff`; public registration assigns the buyer role; and the currently implemented staff permission is `advertising:review`. Super Admin authentication uses a separate account collection and session cookie and must not rely on a normal user record. Its first account is created only through the restricted one-time bootstrap process.
 
 Known follow-up hardening items include Super Admin multi-factor authentication, an enforced initial-password-change workflow if required by the chosen onboarding model, and a MongoDB TTL index or equivalent cleanup process for authentication rate-limit records. Confirm each item against the current production implementation before marking it complete.
 
