@@ -392,8 +392,7 @@ export default function SellerPage() {
             <span className="section-kicker">SELLER CENTRE</span>
             <h1>Build your shop.</h1>
             <p>
-              Apply, manage inventory and prepare your catalogue for
-              marketplace approval.
+              {sellerStatus === "approved" ? "Manage your shop, orders and inventory from one place." : "Track your seller application and manage your shop setup."}
             </p>
           </div>
           <Link href="/account" className="button button-soft">
