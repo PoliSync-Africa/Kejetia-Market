@@ -150,7 +150,7 @@ export async function POST(request: Request) {
 
   try {
     let identityDocumentKeys: Record<string, string> = {};
-    let businessDocumentKeys: string[] = [];
+    const businessDocumentKeys: string[] = [];
     if (wantsSeller) {
       const bucket = process.env.R2_PRIVATE_BUCKET_NAME;
       const endpoint = process.env.R2_ENDPOINT;
