@@ -116,6 +116,9 @@ export async function POST(request: Request) {
       );
       if (result.modifiedCount !== 1) return;
 
+      // Revoke sessions that may have been issued before MFA became mandatory.
+      await db.collection("super_admin_sessions").deleteMany({ accountId: "primary" }, { session });
+
       await db.collection("admin_audit_log").insertOne({
         actorId: "primary",
         actorType: "super_admin",
