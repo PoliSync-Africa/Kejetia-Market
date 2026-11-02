@@ -6,7 +6,7 @@ import Image from "next/image";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2,
   Clock3, CreditCard, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, LoaderCircle, Volume2, Send, MessageCircle,
-  PackageCheck, Search, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
+  PackageCheck, Search, SlidersHorizontal, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, X, ShoppingCart, Settings, CircleHelp, Flag, Accessibility, LogOut
 } from "lucide-react";
 import { categories, products as previewProducts } from "@/data/products";
@@ -154,14 +154,7 @@ export default function HomePage() {
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewsByProduct, setReviewsByProduct] = useState<Record<string, Array<{rating:number;text:string;date:string}>>>({});
   const [mobileMenu, setMobileMenu] = useState(false);
-  const stripMessages = [
-    "Promote your products and services on Kejetia Market Online Shopping Mall.",
-    "Track your orders easily, from purchase to delivery.",
-    "Rate your seller and share feedback on your shopping experience.",
-    "Report suspected fraud at any time for 24/7 support.",
-    "Make selling simple with Kejetia Market Online Shopping Mall."
-  ];
-  const [stripMessageIndex, setStripMessageIndex] = useState(0);
+  const [headerFiltersOpen, setHeaderFiltersOpen] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
   const [promoIndex, setPromoIndex] = useState(0);
   const [promoOrder, setPromoOrder] = useState<string[]>([]);
@@ -186,10 +179,6 @@ export default function HomePage() {
   }, [assistantAudioUrl]);
 
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setStripMessageIndex(index => (index + 1) % stripMessages.length), 5000);
-    return () => window.clearInterval(timer);
-  }, [stripMessages.length]);
   useEffect(() => {
     if (categoryRailPaused) return;
     const timer = window.setInterval(() => {
@@ -591,17 +580,6 @@ export default function HomePage() {
 
   return (
     <main>
-      <div className="top-strip" aria-label="Marketplace announcements">
-        <div className="container strip-inner strip-carousel-screen" aria-live="polite">
-          <span className="strip-screen-indicator" aria-hidden="true" />
-          <span className="strip-screen-icon" aria-hidden="true">{stripMessageIndex === 0 ? <Store size={15} strokeWidth={1.8} /> : stripMessageIndex === 1 ? <PackageCheck size={15} strokeWidth={1.8} /> : stripMessageIndex === 2 ? <Star size={15} strokeWidth={1.8} /> : stripMessageIndex === 3 ? <ShieldCheck size={15} strokeWidth={1.8} /> : <ShoppingBag size={15} strokeWidth={1.8} />}</span>
-          <span key={stripMessageIndex} className="strip-screen-message">{stripMessages[stripMessageIndex]}</span>
-          <div className="strip-screen-dots" aria-label={`Announcement ${stripMessageIndex + 1} of ${stripMessages.length}`}>
-            {stripMessages.map((message, index) => <button key={message} type="button" aria-label={`Show announcement ${index + 1}`} aria-current={index === stripMessageIndex ? "true" : undefined} onClick={() => setStripMessageIndex(index)} />)}
-          </div>
-        </div>
-      </div>
-
       <header className="header">
         <div className="container header-main">
           <div className="workspace-menu-row">
@@ -620,6 +598,15 @@ export default function HomePage() {
             <button type="submit" className="search-submit-icon" aria-label={t("search")} title={t("search")}><Search size={19} strokeWidth={2.4} /></button>
 
           </form>
+          <div className="header-filter-wrap">
+            <button type="button" className="header-filter-button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => setHeaderFiltersOpen(open => !open)}><SlidersHorizontal size={17}/><span>Filter</span></button>
+            {headerFiltersOpen && <div className="header-filter-panel" role="dialog" aria-label="Product filters">
+              <div className="header-filter-panel-heading"><strong>Filter products</strong><button type="button" aria-label="Close product filters" onClick={() => setHeaderFiltersOpen(false)}><X size={16}/></button></div>
+              <label htmlFor="header-filter-business-type">Seller type<select id="header-filter-business-type" value={activeBusinessType} onChange={(event) => setActiveBusinessType(event.target.value)}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
+              <label htmlFor="header-sort-products">Sort products<select id="header-sort-products" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">{t("featured")}</option><option value="rating">{t("topRated")}</option><option value="price-low">{t("priceLow")}</option><option value="price-high">{t("priceHigh")}</option></select></label>
+              <button type="button" className="header-filter-reset" onClick={() => { setActiveBusinessType(""); setSort("featured"); }}>Reset filters</button>
+            </div>}
+          </div>
           <div className="language-picker">
             <label htmlFor="language-select">{t("language")}</label>
             <select id="language-select" value={language} onChange={(event) => setLanguage(event.target.value as Language)} aria-label={t("language")}>
@@ -856,7 +843,7 @@ export default function HomePage() {
       </section>
 
       <section id="products" className="section container product-section">
-        <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{t("productHeading")}</h2><p>{t("productDescription")}</p>{catalogueStatus === "preview" && <small className="catalogue-note">Preview catalogue · connect MongoDB for live seller listings</small>}{catalogueStatus === "error" && <small className="catalogue-note">Catalogue service unavailable · showing available preview products</small>}</div><div className="product-controls"><span>{filtered.length} {t("items")}</span><label htmlFor="filter-business-type">Seller type <select id="filter-business-type" value={activeBusinessType} onChange={(event) => setActiveBusinessType(event.target.value)}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label><label htmlFor="sort-products">{t("sortBy")} <select id="sort-products" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">{t("featured")}</option><option value="rating">{t("topRated")}</option><option value="price-low">{t("priceLow")}</option><option value="price-high">{t("priceHigh")}</option></select></label></div></div>
+        <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{t("productHeading")}</h2><p>{t("productDescription")}</p>{catalogueStatus === "preview" && <small className="catalogue-note">Preview catalogue · connect MongoDB for live seller listings</small>}{catalogueStatus === "error" && <small className="catalogue-note">Catalogue service unavailable · showing available preview products</small>}</div><div className="product-controls"><span>{filtered.length} {t("items")}</span></div></div>
         <div className="active-filters">{activeCategory !== "All" && <button onClick={() => setActiveCategory("All")}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => setActiveBusinessType("")}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{activeBrand && <button onClick={() => setActiveBrand("")}>Brand: {activeBrand} <X size={13} /></button>}{minPrice !== "" && <button onClick={() => setMinPrice("")}>From GH₵{minPrice} <X size={13} /></button>}{maxPrice !== "" && <button onClick={() => setMaxPrice("")}>To GH₵{maxPrice} <X size={13} /></button>}{search && <button onClick={() => setSearch("")}>Search: {search} <X size={13} /></button>}</div>
         {filtered.length ? <div className="product-grid">
           {filtered.map((product) => {
