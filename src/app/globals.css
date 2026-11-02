@@ -3684,3 +3684,42 @@ textarea:focus-visible {
  .seller-orders-pagination>div{width:100%}
  .seller-orders-pagination button{flex:1}
 }
+
+
+.tracking-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 22px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+  color: var(--muted, #64748b);
+  font-size: 0.9rem;
+}
+.tracking-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tracking-pagination > div > span {
+  color: var(--foreground, #1f2937);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tracking-pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (max-width: 560px) {
+  .tracking-pagination,
+  .tracking-pagination > div {
+    width: 100%;
+  }
+  .tracking-pagination > div {
+    justify-content: space-between;
+  }
+}

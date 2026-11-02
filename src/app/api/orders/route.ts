@@ -11,14 +11,104 @@ function cleanText(value: unknown, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-export async function GET() {
-  const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
-  const orders = await db.collection("orders").find({ buyerId: user._id }).sort({ createdAt: -1 }).limit(100).toArray();
-  return NextResponse.json({ items: orders }, { headers: { "Cache-Control": "no-store" } });
+const DEFAULT_PAGE_SIZE = 10;
+const MAX_PAGE_SIZE = 100;
+
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
 }
 
+export async function GET(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+
+  const searchParams = new URL(request.url).searchParams;
+  const rawPage = searchParams.get("page");
+  const rawPageSize = searchParams.get("pageSize");
+  const page = rawPage === null ? 1 : Number(rawPage);
+  const pageSize = rawPageSize === null ? DEFAULT_PAGE_SIZE : Number(rawPageSize);
+  const statusFilter = searchParams.get("filter") || "all";
+  const query = (searchParams.get("q") || "").trim().slice(0, 120);
+
+  if (!Number.isSafeInteger(page) || page < 1) {
+    return NextResponse.json({ error: "Page must be a positive whole number." }, { status: 400 });
+  }
+  if (!Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
+    return NextResponse.json({ error: "Page size must be between 1 and 100." }, { status: 400 });
+  }
+  if (!["all", "active", "pending_payment", "handed_to_driver", "delivered", "cancelled"].includes(statusFilter)) {
+    return NextResponse.json({ error: "Invalid order filter." }, { status: 400 });
+  }
+
+  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const baseFilter: Record<string, unknown> = { buyerId: user._id };
+  if (query) {
+    const expression = new RegExp(escapeRegex(query), "i");
+    const searchConditions: Record<string, unknown>[] = [
+      { "items.name": expression },
+      { "payment.reference": expression },
+      { "deliveryTracking.senderName": expression },
+      { "deliveryTracking.vehicle": expression },
+      { "shipping.city": expression },
+      { "shipping.region": expression },
+      { status: expression }
+    ];
+    if (ObjectId.isValid(query)) searchConditions.push({ _id: new ObjectId(query) });
+    baseFilter.$or = searchConditions;
+  }
+
+  const inTransit = {
+    $or: [
+      { "deliveryTracking.status": { $in: ["handed_to_driver", "partially_fulfilled", "shipped"] } },
+      { status: { $in: ["handed_to_driver", "partially_fulfilled", "shipped"] } }
+    ]
+  };
+  const delivered = {
+    $or: [
+      { "deliveryTracking.status": "delivered" },
+      { status: "delivered" }
+    ]
+  };
+  const filterConditions: Record<string, Record<string, unknown>> = {
+    all: {},
+    active: { status: { $nin: ["delivered", "cancelled"] } },
+    pending_payment: { status: "pending_payment", "payment.status": { $ne: "paid" } },
+    handed_to_driver: inTransit,
+    delivered,
+    cancelled: { status: "cancelled" }
+  };
+  const withStatus = (condition: Record<string, unknown>) =>
+    Object.keys(condition).length ? { $and: [baseFilter, condition] } : baseFilter;
+
+  const countFilters = ["all", "active", "pending_payment", "handed_to_driver", "delivered", "cancelled"] as const;
+  const [totalItems, counts, orders] = await Promise.all([
+    db.collection("orders").countDocuments(withStatus(filterConditions[statusFilter])),
+    Promise.all(countFilters.map(async (key) => [
+      key,
+      await db.collection("orders").countDocuments(withStatus(filterConditions[key]))
+    ] as const)),
+    db.collection("orders")
+      .find(withStatus(filterConditions[statusFilter]))
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((page - 1) * pageSize)
+      .limit(pageSize)
+      .toArray()
+  ]);
+
+  const totalPages = Math.ceil(totalItems / pageSize);
+  return NextResponse.json({
+    items: orders,
+    counts: Object.fromEntries(counts),
+    pagination: {
+      page,
+      pageSize,
+      totalItems,
+      totalPages,
+      hasPreviousPage: page > 1 && totalPages > 0,
+      hasNextPage: page < totalPages
+    }
+  }, { headers: { "Cache-Control": "no-store" } });
+}
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });

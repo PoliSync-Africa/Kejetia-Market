@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Check, CheckCircle2, ChevronDown, ChevronUp, Clock3, Copy, ExternalLink, MapPin, Package, PackageCheck, Phone, RefreshCcw, Search, ShieldCheck, Truck, XCircle } from "lucide-react";
@@ -21,6 +21,24 @@ type DeliveryEvent = DeliveryTracking & {
   sellerName?: string;
   createdAt?: string | Date;
 };
+type OrderPagination = {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+};
+
+type OrderCounts = {
+  all: number;
+  active: number;
+  pending_payment: number;
+  handed_to_driver: number;
+  delivered: number;
+  cancelled: number;
+};
+
 type Order = {
   _id: string;
   subtotal?: number;
@@ -75,18 +93,32 @@ export default function OrdersPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string>("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pagination, setPagination] = useState<OrderPagination>({
+    page: 1, pageSize: 10, totalItems: 0, totalPages: 0,
+    hasPreviousPage: false, hasNextPage: false
+  });
+  const [counts, setCounts] = useState<OrderCounts>({
+    all: 0, active: 0, pending_payment: 0, handed_to_driver: 0, delivered: 0, cancelled: 0
+  });
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [receiptOrderId, setReceiptOrderId] = useState("");
   const [copied, setCopied] = useState("");
   const [ratings, setRatings] = useState<Record<string, { seller?: number; platform?: number }>>({});
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
 
-  async function load(silent = false) {
+  const load = useCallback(async (pageNumber: number, silent = false) => {
     if (silent) setRefreshing(true);
     else setLoading(true);
     setMessage("");
     try {
-      const response = await fetch("/api/orders", { cache: "no-store" });
+      const params = new URLSearchParams({
+        page: String(pageNumber),
+        pageSize: "10",
+        filter,
+        q: query.trim()
+      });
+      const response = await fetch(`/api/orders?${params.toString()}`, { cache: "no-store" });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         setMessage(data.error || "Please sign in to view your orders.");
@@ -94,39 +126,25 @@ export default function OrdersPage() {
         return;
       }
       setOrders(Array.isArray(data.items) ? data.items : []);
+      if (data.pagination) setPagination(data.pagination as OrderPagination);
+      if (data.counts) setCounts(data.counts as OrderCounts);
     } catch {
       setMessage("Orders could not be loaded. Check your connection and try again.");
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }
+  }, [filter, query]);
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filter, query]);
 
-  const counts = useMemo(() => ({
-    all: orders.length,
-    active: orders.filter((order) => !["delivered", "cancelled"].includes(order.status)).length,
-    pending_payment: orders.filter((order) => order.payment?.status !== "paid" && order.status === "pending_payment").length,
-    handed_to_driver: orders.filter((order) => ["handed_to_driver", "partially_fulfilled", "shipped"].includes(order.deliveryTracking?.status || order.status)).length,
-    delivered: orders.filter((order) => order.status === "delivered" || order.deliveryTracking?.status === "delivered").length,
-    cancelled: orders.filter((order) => order.status === "cancelled").length
-  }), [orders]);
+  useEffect(() => {
+    void load(currentPage);
+  }, [currentPage, load]);
 
-  const visibleOrders = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    return orders.filter((order) => {
-      const deliveryStatus = order.deliveryTracking?.status || "";
-      const matchesFilter = filter === "all" ||
-        (filter === "active" && !["delivered", "cancelled"].includes(order.status)) ||
-        (filter === "pending_payment" && order.payment?.status !== "paid" && order.status === "pending_payment") ||
-        (filter === "handed_to_driver" && ["handed_to_driver", "partially_fulfilled", "shipped"].includes(deliveryStatus || order.status)) ||
-        (filter === "delivered" && (order.status === "delivered" || deliveryStatus === "delivered")) ||
-        (filter === "cancelled" && order.status === "cancelled");
-      const searchable = [order._id, order.status, order.payment?.reference, order.deliveryTracking?.senderName, order.deliveryTracking?.vehicle, order.shipping?.city, order.shipping?.region, ...order.items.map((item) => item.name)].join(" ").toLowerCase();
-      return matchesFilter && (!term || searchable.includes(term));
-    });
-  }, [orders, query, filter]);
+  const visibleOrders = orders;
 
   async function submitRating(orderId: string, type: "seller" | "platform") {
     setMessage("");
@@ -140,7 +158,7 @@ export default function OrdersPage() {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) { setMessage(data.error || "Unable to submit rating."); return; }
     setMessage(type === "seller" ? "Seller rating saved. You can now rate Kejetia Market Online Shopping Mall." : "Thank you. Your platform rating has been saved.");
-    await load(true);
+    await load(currentPage, true);
   }
 
   async function cancel(id: string) {
@@ -150,7 +168,7 @@ export default function OrdersPage() {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) { setMessage(data.error || "Unable to cancel this order."); return; }
     setMessage("Order cancelled.");
-    await load(true);
+    await load(currentPage, true);
   }
 
   async function copyTracking(id: string) {
@@ -199,7 +217,7 @@ export default function OrdersPage() {
 
         <section className="tracking-toolbar" aria-label="Search and filter orders">
           <label className="tracking-search"><Search size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search order number, product, driver or location" aria-label="Search orders" /><kbd>⌕</kbd></label>
-          <button type="button" className="button button-soft tracking-refresh" onClick={() => void load(true)} disabled={refreshing}>
+          <button type="button" className="button button-soft tracking-refresh" onClick={() => void load(currentPage, true)} disabled={refreshing}>
             <RefreshCcw size={15} className={refreshing ? "tracking-spin" : ""} /> {refreshing ? "Refreshing" : "Refresh orders"}
           </button>
         </section>
@@ -312,6 +330,15 @@ export default function OrdersPage() {
             })}
           </div>}
 
+
+        {!loading && pagination.totalItems > 0 && <nav className="tracking-pagination" aria-label="Order history pages">
+          <span>Showing {((pagination.page - 1) * pagination.pageSize) + 1}–{Math.min(pagination.page * pagination.pageSize, pagination.totalItems)} of {pagination.totalItems} orders</span>
+          <div>
+            <button type="button" className="button button-soft" disabled={!pagination.hasPreviousPage || loading} onClick={() => setCurrentPage((current) => Math.max(1, current - 1))}>Previous</button>
+            <span>Page {pagination.page} of {Math.max(1, pagination.totalPages)}</span>
+            <button type="button" className="button button-soft" disabled={!pagination.hasNextPage || loading} onClick={() => setCurrentPage((current) => current + 1)}>Next</button>
+          </div>
+        </nav>}
         {message && <div className="form-message" role="status">{message}</div>}
         <p className="tracking-privacy-note"><ShieldCheck size={14} /> Order and delivery details are visible only to the signed-in buyer and authorised marketplace participants.</p>
       </div>
