@@ -486,9 +486,14 @@ export default function SellerPage() {
             Account
           </Link>
           {sellerStatus === "approved" && (
-            <Link href="/seller/payouts" className="button button-soft">
-              Earnings &amp; payouts
-            </Link>
+            <>
+              <Link href="/seller/payouts" className="button button-soft">
+                Earnings &amp; payouts
+              </Link>
+              <Link href="/seller/analytics" className="button button-soft">
+                Sales analytics
+              </Link>
+            </>
           )}
         </div>
 
