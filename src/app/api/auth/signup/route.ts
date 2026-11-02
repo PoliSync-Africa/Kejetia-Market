@@ -28,6 +28,40 @@ export async function POST(request: Request) {
   if (!email && !phone) return jsonError("Provide an email address or phone number.");
   if (password.length < 8 || password.length > 128) return jsonError("Password must be 8–128 characters.");
 
+  const seller = body.sellerProfile && typeof body.sellerProfile === "object" ? body.sellerProfile : null;
+  const sellerProfile = wantsSeller ? {
+    legalFirstName: typeof seller?.legalFirstName === "string" ? seller.legalFirstName.trim().slice(0, 100) : "",
+    legalSurname: typeof seller?.legalSurname === "string" ? seller.legalSurname.trim().slice(0, 100) : "",
+    dateOfBirth: typeof seller?.dateOfBirth === "string" ? seller.dateOfBirth.trim() : "",
+    ghanaCardNumber: typeof seller?.ghanaCardNumber === "string" ? seller.ghanaCardNumber.trim().toUpperCase() : "",
+    phone: typeof seller?.phone === "string" ? cleanPhone(seller.phone) : "",
+    ghanaPostGpsAddress: typeof seller?.ghanaPostGpsAddress === "string" ? seller.ghanaPostGpsAddress.trim().toUpperCase().slice(0, 30) : "",
+    shopLocation: typeof seller?.shopLocation === "string" ? seller.shopLocation.trim().slice(0, 200) : "",
+    townCity: typeof seller?.townCity === "string" ? seller.townCity.trim().slice(0, 100) : "",
+    storeName: typeof seller?.storeName === "string" ? seller.storeName.trim().slice(0, 100) : "",
+    description: typeof seller?.description === "string" ? seller.description.trim().slice(0, 1000) : "",
+    country: typeof seller?.country === "string" ? seller.country.trim().slice(0, 80) : "",
+    region: typeof seller?.region === "string" ? seller.region.trim().slice(0, 80) : "",
+    businessCertificateNumber: typeof seller?.businessCertificateNumber === "string" ? seller.businessCertificateNumber.trim().slice(0, 100) : "",
+    businessType: typeof seller?.businessType === "string" ? seller.businessType.trim().toLowerCase() : "",
+    consent: seller?.consent === true,
+  } : null;
+
+  const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
+  const allowedGhanaRegions = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
+  if (wantsSeller) {
+    if (!sellerProfile || !sellerProfile.legalFirstName || !sellerProfile.legalSurname || !sellerProfile.dateOfBirth || !sellerProfile.phone || !sellerProfile.ghanaPostGpsAddress || !sellerProfile.townCity || !sellerProfile.shopLocation || !sellerProfile.storeName || sellerProfile.country !== "Ghana" || !allowedGhanaRegions.includes(sellerProfile.region) || !allowedBusinessTypes.includes(sellerProfile.businessType)) {
+      return jsonError("Complete all required seller identity, contact, location and shop details.");
+    }
+    if (!/^GHA-[0-9]{9}-[0-9]$/.test(sellerProfile.ghanaCardNumber)) return jsonError("Enter a valid Ghana Card number in the format GHA-XXXXXXXXX-X.");
+    const birthDate = new Date(sellerProfile.dateOfBirth);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(sellerProfile.dateOfBirth) || Number.isNaN(birthDate.getTime()) || birthDate >= new Date()) return jsonError("Enter a valid date of birth in the past.");
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    if (today.getMonth() < birthDate.getMonth() || (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate())) age--;
+    if (age < 18) return jsonError("Seller accounts are available to adults aged 18 or older.", 403);
+    if (!sellerProfile.consent) return jsonError("Consent to seller identity verification is required.");
+  }
 
   const db = await getDatabase();
   const duplicate = await db.collection("users").findOne({
@@ -46,19 +80,47 @@ export async function POST(request: Request) {
     email: email || undefined,
     phone: phone || undefined,
     passwordHash,
-    role: "buyer",
-    sellerStatus: "not_seller",
+    role: wantsSeller ? "seller" : "buyer",
+    sellerStatus: wantsSeller ? "pending" : "not_seller",
+    ...(wantsSeller ? { businessType: sellerProfile?.businessType } : {}),
     verified: false,
     legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: wantsSeller ? "seller" : "buyer" },
     createdAt: now,
     updatedAt: now
   });
 
-
+  if (wantsSeller && sellerProfile) {
+    try {
+      await db.collection("seller_profiles").insertOne({
+        userId: result.insertedId,
+        legalFirstName: sellerProfile.legalFirstName,
+        legalSurname: sellerProfile.legalSurname,
+        dateOfBirth: sellerProfile.dateOfBirth,
+        ghanaCardNumber: sellerProfile.ghanaCardNumber,
+        phone: sellerProfile.phone,
+        ghanaPostGpsAddress: sellerProfile.ghanaPostGpsAddress,
+        townCity: sellerProfile.townCity,
+        shopLocation: sellerProfile.shopLocation,
+        storeName: sellerProfile.storeName,
+        description: sellerProfile.description,
+        country: sellerProfile.country,
+        region: sellerProfile.region,
+        businessCertificateNumber: sellerProfile.businessCertificateNumber,
+        businessType: sellerProfile.businessType,
+        consentGivenAt: now,
+        status: "pending",
+        createdAt: now,
+        updatedAt: now
+      });
+    } catch (error) {
+      await db.collection("users").deleteOne({ _id: result.insertedId });
+      throw error;
+    }
+  }
 
   await createSession(result.insertedId);
   return NextResponse.json({
-    user: { firstName, surname, email: email || null, phone: phone || null, role: "buyer", sellerStatus: "not_seller" },
-    message: wantsSeller ? "Account created. Continue to Seller Centre to complete your seller application." : "Account created."
+    user: { firstName, surname, email: email || null, phone: phone || null, role: wantsSeller ? "seller" : "buyer", sellerStatus: wantsSeller ? "pending" : "not_seller", businessType: wantsSeller ? sellerProfile?.businessType : null },
+    message: wantsSeller ? "Seller registration received. Your account is pending approval." : "Account created."
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
