@@ -13,7 +13,7 @@ function getEncryptionKey() {
   const encoded = process.env.SELLER_PAYOUT_ENCRYPTION_KEY;
   if (!encoded) return null;
   const key = Buffer.from(encoded, "base64");
-  return key.length === 32 ? key : null;
+  return key.length === 32 && key.toString("base64") === encoded ? key : null;
 }
 
 function encryptAccountNumber(value: string, key: Buffer) {
@@ -48,18 +48,18 @@ export async function GET() {
       { userId: user._id },
       { projection: { method: 1, provider: 1, bankName: 1, accountHolderName: 1, accountNumberLast4: 1, status: 1, createdAt: 1, updatedAt: 1 } }
     ),
-    db.collection("financial_ledger").aggregate([
-      { $match: { type: "sale", currency: "GHS" } },
-      { $unwind: "$itemAllocations" },
-      { $match: { "itemAllocations.sellerId": user._id.toString() } },
+    db.collection("orders").aggregate([
+      { $match: { "payment.status": "paid", currency: "GHS", status: { $nin: ["cancelled", "refunded"] } } },
+      { $unwind: "$financial.itemAllocations" },
+      { $match: { "financial.itemAllocations.sellerId": user._id.toString() } },
       {
         $group: {
           _id: null,
           eligibleBalance: {
             $sum: {
               $cond: [
-                { $eq: ["$itemAllocations.payoutStatus", "eligible_pending_settlement"] },
-                { $convert: { input: "$itemAllocations.sellerNet", to: "double", onError: 0, onNull: 0 } },
+                { $eq: ["$financial.itemAllocations.payoutStatus", "eligible_pending_settlement"] },
+                { $convert: { input: "$financial.itemAllocations.sellerNet", to: "double", onError: 0, onNull: 0 } },
                 0
               ]
             }
@@ -67,8 +67,8 @@ export async function GET() {
           heldBalance: {
             $sum: {
               $cond: [
-                { $not: [{ $in: ["$itemAllocations.payoutStatus", ["eligible_pending_settlement", "released", "transferred", "cancelled"]] }] },
-                { $convert: { input: "$itemAllocations.sellerNet", to: "double", onError: 0, onNull: 0 } },
+                { $not: [{ $in: ["$financial.itemAllocations.payoutStatus", ["eligible_pending_settlement", "released", "transferred", "cancelled"]] }] },
+                { $convert: { input: "$financial.itemAllocations.sellerNet", to: "double", onError: 0, onNull: 0 } },
                 0
               ]
             }
@@ -76,8 +76,8 @@ export async function GET() {
           settledAmount: {
             $sum: {
               $cond: [
-                { $in: ["$itemAllocations.payoutStatus", ["released", "transferred"]] },
-                { $convert: { input: "$itemAllocations.sellerNet", to: "double", onError: 0, onNull: 0 } },
+                { $in: ["$financial.itemAllocations.payoutStatus", ["released", "transferred"]] },
+                { $convert: { input: "$financial.itemAllocations.sellerNet", to: "double", onError: 0, onNull: 0 } },
                 0
               ]
             }
@@ -130,7 +130,7 @@ export async function PUT(request: Request) {
   }
 
   const method = body.method === "mobile_money" || body.method === "bank" ? body.method : "";
-  const provider = typeof body.provider === "string" ? body.provider.trim() : "";
+  const provider = method === "bank" ? "Bank transfer" : typeof body.provider === "string" ? body.provider.trim() : "";
   const bankName = typeof body.bankName === "string" ? body.bankName.trim().slice(0, 100) : "";
   const accountHolderName = typeof body.accountHolderName === "string" ? body.accountHolderName.trim().replace(/\s+/g, " ").slice(0, 120) : "";
   const rawAccountNumber = typeof body.accountNumber === "string" ? body.accountNumber.trim() : "";
@@ -156,6 +156,7 @@ export async function PUT(request: Request) {
   const encryptedAccountNumber = encryptAccountNumber(accountNumber, key);
   const client = await getMongoClient();
   const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  await db.collection("seller_payout_accounts").createIndex({ userId: 1 }, { unique: true, name: "uniq_seller_payout_account_user" });
   const session = client.startSession();
 
   try {
