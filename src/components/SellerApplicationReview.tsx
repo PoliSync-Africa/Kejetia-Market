@@ -165,9 +165,9 @@ export default function SellerApplicationReview() {
 
               <div className="seller-document-checklist" aria-label="Identity document receipt">
                 <strong>Identity documents received</strong>
-                <span>{details.identityDocuments?.ghanaCardFront ? "✓" : "—"} Ghana Card front</span>
-                <span>{details.identityDocuments?.ghanaCardBack ? "✓" : "—"} Ghana Card back</span>
-                <span>{details.identityDocuments?.passportPhoto ? "✓" : "—"} Passport-size photo</span>
+                {details.identityDocuments?.ghanaCardFront ? <a href={`/api/super-admin/seller-applications/${entry.id}/documents/ghana-card-front`} target="_blank" rel="noreferrer">View Ghana Card front</a> : <span>— Ghana Card front not received</span>}
+                {details.identityDocuments?.ghanaCardBack ? <a href={`/api/super-admin/seller-applications/${entry.id}/documents/ghana-card-back`} target="_blank" rel="noreferrer">View Ghana Card back</a> : <span>— Ghana Card back not received</span>}
+                {details.identityDocuments?.passportPhoto ? <a href={`/api/super-admin/seller-applications/${entry.id}/documents/passport-photo`} target="_blank" rel="noreferrer">View passport photo</a> : <span>— Passport photo not received</span>}
               </div>
               {details.description && <div><small>Business description</small><p style={{ margin: "4px 0 0", lineHeight: 1.6 }}>{details.description}</p></div>}
 
