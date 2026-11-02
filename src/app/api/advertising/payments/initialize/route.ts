@@ -40,19 +40,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Upload a valid JPG, PNG, WebP, GIF or AVIF campaign image of 4 MB or less before payment." }, { status: 409 });
   }
   if (campaign.payment?.reference) {
-    if (campaign.payment.provider === provider && typeof campaign.payment.checkoutUrl === "string" && campaign.payment.checkoutUrl) {
-      return NextResponse.json({ provider, reference: campaign.payment.reference, checkoutUrl: campaign.payment.checkoutUrl });
-    }
-
     const existingReference = campaign.payment.reference;
     const initializedAt = campaign.payment.initializedAt;
-    const initializedAtMs = initializedAt ? new Date(initializedAt).getTime() : Number.NaN;
-    if (campaign.payment.provider !== provider || !Number.isFinite(initializedAtMs) || Date.now() - initializedAtMs <= 10 * 60 * 1000) {
-      return NextResponse.json({ error: "A payment session is already in progress. Its reference has been preserved; try again later or contact support." }, { status: 409 });
+
+    if (campaign.payment.provider !== provider) {
+      return NextResponse.json({ error: "A payment session already exists with a different provider. Its reference has been preserved; contact support before retrying." }, { status: 409 });
     }
 
     let verifyResponse: Response;
-    let verifyPayload: { status?: boolean; message?: string } | null;
+    let verifyPayload: {
+      status?: boolean;
+      message?: string;
+      data?: { status?: string; reference?: string };
+    } | null;
     try {
       verifyResponse = await fetch(
         `https://api.paystack.co/transaction/verify/${encodeURIComponent(existingReference)}`,
@@ -70,20 +70,46 @@ export async function POST(request: Request) {
       );
     }
 
-    if (verifyResponse.ok && verifyPayload?.status === true) {
+    const transactionStatus = String(verifyPayload?.data?.status || "").toLowerCase();
+    const verifiedTransactionExists = verifyResponse.ok && verifyPayload?.status === true;
+    const referenceMatches = String(verifyPayload?.data?.reference || "") === existingReference;
+
+    if (verifiedTransactionExists && referenceMatches && transactionStatus === "success") {
       return NextResponse.json(
-        { error: "A Paystack transaction already exists for this campaign. Its reference has been preserved; verify or reconcile that payment instead of starting another." },
+        { error: "Paystack confirms this campaign transaction succeeded. Verify or reconcile that payment instead of starting another." },
         { status: 409 }
       );
     }
 
+    if (verifiedTransactionExists && referenceMatches &&
+        (transactionStatus === "ongoing" || transactionStatus === "pending")) {
+      if (typeof campaign.payment.checkoutUrl === "string" &&
+          campaign.payment.checkoutUrl.startsWith("https://")) {
+        return NextResponse.json({
+          provider,
+          reference: existingReference,
+          checkoutUrl: campaign.payment.checkoutUrl
+        });
+      }
+      return NextResponse.json(
+        { error: "The existing Paystack transaction is still pending, but its checkout link is unavailable. Its reference has been preserved; contact support before starting another payment." },
+        { status: 409 }
+      );
+    }
+
+    const terminalFailureConfirmed =
+      verifiedTransactionExists &&
+      referenceMatches &&
+      (transactionStatus === "failed" || transactionStatus === "abandoned");
     const notFoundConfirmed =
       verifyResponse.status === 404 &&
+      verifyPayload?.status === false &&
       typeof verifyPayload?.message === "string" &&
       /transaction reference not found/i.test(verifyPayload.message);
-    if (!notFoundConfirmed) {
+
+    if (!terminalFailureConfirmed && !notFoundConfirmed) {
       return NextResponse.json(
-        { error: "The existing campaign payment could not be safely verified. Its reference has been preserved." },
+        { error: "The existing campaign payment could not be safely verified. Its reference has been preserved; please try again later." },
         { status: 409 }
       );
     }
