@@ -8,8 +8,26 @@ export async function GET() {
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
  if(!canAccessSellerOnboarding(user.role)) return NextResponse.json({error:"Seller onboarding is available to buyer and seller accounts only."},{status:403,headers:{"Cache-Control":"no-store"}});
  const db=await getDatabase();
- const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,storeName:1,businessCertificateNumber:1,businessType:1,updatedAt:1}});
- return NextResponse.json({status:user.sellerStatus||profile?.status||"not_applied",storeName:profile?.storeName||"",businessCertificateNumber:profile?.businessCertificateNumber||"",businessType:profile?.businessType||user.businessType||"",role:user.role},{headers:{"Cache-Control":"no-store"}});
+ const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,phone:1,ghanaPostGpsAddress:1,shopLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,businessDocumentKeys:1,updatedAt:1}});
+ return NextResponse.json({
+  status:user.sellerStatus||profile?.status||"not_applied",
+  storeName:profile?.storeName||"",
+  businessCertificateNumber:profile?.businessCertificateNumber||"",
+  businessType:profile?.businessType||user.businessType||"",
+  legalFirstName:profile?.legalFirstName||user.firstName||"",
+  legalSurname:profile?.legalSurname||user.surname||"",
+  dateOfBirth:profile?.dateOfBirth||"",
+  ghanaCardNumber:profile?.ghanaCardNumber||"",
+  phone:profile?.phone||user.phone||"",
+  ghanaPostGpsAddress:profile?.ghanaPostGpsAddress||"",
+  shopLocation:profile?.shopLocation||"",
+  townCity:profile?.townCity||"",
+  description:profile?.description||"",
+  country:profile?.country||"Ghana",
+  region:profile?.region||"",
+  businessDocumentCount:Array.isArray(profile?.businessDocumentKeys)?profile.businessDocumentKeys.length:0,
+  role:user.role
+ },{headers:{"Cache-Control":"no-store"}});
 }
 export async function POST(request: Request) {
   const user = await getCurrentUser();
