@@ -412,7 +412,7 @@ export default function SellerPage() {
             <div className="seller-review-content">
               <span className="seller-status-label">APPLICATION RECEIVED</span>
               <h2>Your shop is being reviewed</h2>
-              <p>Your seller registration and required identity documents were submitted securely. Our team will review your application before enabling product listings.</p>
+              <p>Your seller application has been received. Our team will review the submitted details and identity documents before enabling product listings.</p>
               <div className="seller-review-steps">
                 <span className="seller-review-step is-complete">Registration completed</span>
                 <span className="seller-review-step is-current">Verification in progress</span>
