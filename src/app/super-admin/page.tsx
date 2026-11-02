@@ -26,7 +26,7 @@ export default async function SuperAdminDashboardPage() {
           <div>
             <span className="section-kicker">KEJETIA MARKET / PLATFORM CONTROL</span>
             <h1>Super Admin dashboard</h1>
-            <p>Central oversight for Kejetia Market Online Shopping Mall. Sensitive operations must remain protected by server-side role checks.</p>
+            <p>Central oversight for Kejetia Market Online Shopping Mall. Sensitive operations remain protected by the separate server-side Super Admin identity and session.</p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <span className="account-role" style={{ display: "inline-flex", alignItems: "center", gap: 7, whiteSpace: "nowrap" }}><ShieldCheck size={15} /> Super Admin</span>
