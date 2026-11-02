@@ -138,8 +138,27 @@ export default function AccountPage() {
     } else { await copyProfileLink(); }
   }
   async function signOut() {
-    await fetch("/api/auth/signout", { method: "POST" });
-    setUser(null); setMessage("You have been signed out.");
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/auth/signout", {
+        method: "POST",
+        cache: "no-store",
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.ok !== true) {
+        throw new Error(data.error || "We could not sign you out. Please try again.");
+      }
+
+      setUser(null);
+      setPendingPhoto(null);
+      setProfileLinkMessage("");
+      setMessage("You have been signed out. Sign in or create an account to access your profile.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "We could not sign you out. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return <main className="app-page">
