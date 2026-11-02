@@ -56,15 +56,30 @@ export async function POST(request: Request) {
       // "reference not found" response permit the stale reference to be released.
       const transactionStatus = String(verifyPayload?.data?.status || "").toLowerCase();
       const verifiedTransactionExists = verifyResponse.ok && verifyPayload?.status === true;
-      if (verifiedTransactionExists && transactionStatus === "success") {
+      const referenceMatches =
+        String(verifyPayload?.data?.reference || "") === existingReference;
+
+      if (verifiedTransactionExists && referenceMatches && transactionStatus === "success") {
         return NextResponse.json(
           { error: "Paystack confirms this transaction succeeded. Resume or reconcile that payment instead of starting another." },
           { status: 409 }
         );
       }
 
-      const referenceMatches =
-        String(verifyPayload?.data?.reference || "") === existingReference;
+      if (
+        verifiedTransactionExists &&
+        referenceMatches &&
+        (transactionStatus === "ongoing" || transactionStatus === "pending") &&
+        typeof order.payment?.authorizationUrl === "string" &&
+        order.payment.authorizationUrl.startsWith("https://")
+      ) {
+        return NextResponse.json({
+          provider: "paystack",
+          reference: existingReference,
+          authorizationUrl: order.payment.authorizationUrl,
+          ...(typeof order.payment.accessCode === "string" ? { accessCode: order.payment.accessCode } : {})
+        });
+      }
 
       const terminalFailureConfirmed =
         verifiedTransactionExists &&
@@ -98,7 +113,9 @@ export async function POST(request: Request) {
           $unset: {
             "payment.provider": "",
             "payment.reference": "",
-            "payment.initializationStartedAt": ""
+            "payment.initializationStartedAt": "",
+            "payment.authorizationUrl": "",
+            "payment.accessCode": ""
           },
           $set: { updatedAt: new Date() }
         }
@@ -110,6 +127,16 @@ export async function POST(request: Request) {
           { status: 409 }
         );
       }
+    } else if (
+      typeof order.payment?.authorizationUrl === "string" &&
+      order.payment.authorizationUrl.startsWith("https://")
+    ) {
+      return NextResponse.json({
+        provider: "paystack",
+        reference: existingReference,
+        authorizationUrl: order.payment.authorizationUrl,
+        ...(typeof order.payment.accessCode === "string" ? { accessCode: order.payment.accessCode } : {})
+      });
     } else {
       return NextResponse.json(
         { error: "A payment session already exists or is being initialized. Please refresh the order before trying again." },
@@ -199,5 +226,32 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json({ provider: "paystack", reference, authorizationUrl: payload.data.authorization_url, accessCode: payload.data.access_code });
+  const checkoutUrl = payload.data.authorization_url;
+  const accessCode = typeof payload.data.access_code === "string" ? payload.data.access_code : undefined;
+  const savedCheckout = await db.collection("orders").updateOne(
+    {
+      _id: order._id,
+      buyerId: user._id,
+      status: "pending_payment",
+      "payment.status": { $ne: "paid" },
+      "payment.provider": "paystack",
+      "payment.reference": reference
+    },
+    {
+      $set: {
+        "payment.authorizationUrl": checkoutUrl,
+        ...(accessCode ? { "payment.accessCode": accessCode } : {}),
+        updatedAt: new Date()
+      }
+    }
+  );
+
+  if (savedCheckout.modifiedCount !== 1) {
+    return NextResponse.json(
+      { error: "Paystack created a checkout session, but the order state changed before it could be saved. The payment reference has been preserved; contact support before starting another payment." },
+      { status: 409 }
+    );
+  }
+
+  return NextResponse.json({ provider: "paystack", reference, authorizationUrl: checkoutUrl, ...(accessCode ? { accessCode } : {}) });
 }
