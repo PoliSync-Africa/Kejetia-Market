@@ -216,6 +216,14 @@ export default function SellerPage() {
     }
   }
 
+  const lowStockProducts = products.filter((item) => item.stock > 0 && item.stock <= 20);
+  const outOfStockProducts = products.filter((item) => item.stock <= 0);
+  const activeProducts = products.filter((item) => item.status === "active");
+  const currentPageOrderCounts = sellerOrders.reduce<Record<string, number>>((counts, order) => {
+    counts[order.status] = (counts[order.status] || 0) + 1;
+    return counts;
+  }, {});
+
   useEffect(() => {
     void load();
   }, []);
@@ -578,7 +586,51 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "approved" && (
-          <section className="dashboard-card seller-orders-card">
+          <section className="dashboard-card seller-overview-card">
+            <div className="card-heading">
+              <Store />
+              <div>
+                <h2>Seller overview</h2>
+                <p>A quick view of your catalogue, stock health and the latest orders available in this workspace.</p>
+              </div>
+            </div>
+            <div className="form-grid">
+              <div className="loading-card">
+                <small>Products in catalogue</small>
+                <h3>{products.length}</h3>
+                <small>{activeProducts.length} active listings</small>
+              </div>
+              <div className="loading-card">
+                <small>Low stock</small>
+                <h3>{lowStockProducts.length}</h3>
+                <small>Products with 1–20 units remaining</small>
+              </div>
+              <div className="loading-card">
+                <small>Out of stock</small>
+                <h3>{outOfStockProducts.length}</h3>
+                <small>Products requiring replenishment</small>
+              </div>
+              <div className="loading-card">
+                <small>Orders on this page</small>
+                <h3>{sellerOrders.length}</h3>
+                <small>{sellerOrdersPagination?.totalItems ?? 0} total orders in the order list</small>
+              </div>
+            </div>
+            <div className="detail-form-note">
+              <b>Current-page fulfilment snapshot</b>
+              <small>Processing: {currentPageOrderCounts.processing || 0} · Paid: {currentPageOrderCounts.paid || 0} · Packed: {currentPageOrderCounts.packed || 0} · Shipped: {currentPageOrderCounts.shipped || 0} · Out for delivery: {currentPageOrderCounts.out_for_delivery || 0} · Delivered: {currentPageOrderCounts.delivered || 0}</small>
+              <small>Order status counts cover only the currently loaded page, not your full order history. Sales and payout totals are not estimated from this limited view.</small>
+            </div>
+            <div className="form-grid">
+              <Link href="#seller-orders" className="button button-soft">View orders</Link>
+              <Link href="#seller-inventory" className="button button-soft">Manage inventory</Link>
+              <Link href="/seller/payouts" className="button button-soft">View earnings &amp; payouts</Link>
+            </div>
+          </section>
+        )}
+
+        {sellerStatus === "approved" && (
+          <section id="seller-orders" className="dashboard-card seller-orders-card">
             <div className="card-heading">
               <Store />
               <div>
@@ -911,7 +963,7 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "approved" && (
-          <section className="dashboard-card inventory-card">
+          <section id="seller-inventory" className="dashboard-card inventory-card">
           <div className="card-heading">
             <Store />
             <div>
