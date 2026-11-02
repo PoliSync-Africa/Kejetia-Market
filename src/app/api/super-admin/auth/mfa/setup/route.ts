@@ -93,6 +93,7 @@ export async function POST(request: Request) {
   const accounts = db.collection<SuperAdminAccountRecord & {
     mfaSecretEncrypted?: string;
     mfaRecoveryCodeHashes?: string[];
+    mfaEnabledAt?: Date;
   }>("super_admin_accounts");
   const recoveryCodes = generateSuperAdminRecoveryCodes();
   const result = await accounts.updateOne(
