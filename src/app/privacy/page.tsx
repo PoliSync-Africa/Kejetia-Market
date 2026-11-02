@@ -28,7 +28,7 @@ export default function PrivacyPage() {
       <h2>5. When information is shared</h2>
       <ul>
         <li><strong>Sellers:</strong> receive the order and delivery information reasonably needed to fulfil a buyer&apos;s order and handle legitimate after-sales requests.</li>
-        <li><strong>Payment providers:</strong> receive information needed to initiate, verify, reconcile or refund a payment.</li>
+        <li><strong>Payment providers:</strong> receive the transaction, order, contact and payment details needed to process, authenticate, verify, reconcile, prevent fraud or refund a payment. The provider may process this information under its own privacy notice and contractual obligations. We do not ask you to share your card security code, mobile-money PIN or one-time payment authorisation code with Kejetia Market, sellers or support.</li>
         <li><strong>Delivery and logistics providers:</strong> receive necessary recipient, address and shipment information to deliver an order.</li>
         <li><strong>Technology and communications providers:</strong> may process data for hosting, database, storage, security, email, SMS, support or other services configured by the operator.</li>
         <li><strong>Advertisers:</strong> may receive campaign-level or aggregated performance information as configured. Buyer personal information is not provided to advertisers for unrelated direct marketing without an appropriate lawful basis and any required consent.</li>
