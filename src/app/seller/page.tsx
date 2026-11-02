@@ -415,6 +415,18 @@ export default function SellerPage() {
               </div>
             </div>
 
+            {sellerStatus === "pending" || sellerStatus === "loading" ? (
+              <div className="loading-card" role="status" aria-live="polite">
+                {sellerStatus === "pending" ? (
+                  <>
+                    <strong>Application received</strong>
+                    <p>Your seller application is under review. You do not need to submit it again. We will update your Seller Centre when the review is complete.</p>
+                  </>
+                ) : (
+                  <p>Checking your seller application status. Please wait…</p>
+                )}
+              </div>
+            ) : (
             <form className="form-stack" onSubmit={onboard}>
               <h3>Identity verification</h3>
               <p>Enter your legal details exactly as shown on your Ghana Card. Your details are used for seller verification.</p>
@@ -522,6 +534,7 @@ export default function SellerPage() {
                 Submit seller application
               </button>
             </form>
+            )}
           </section>
         )}
 
