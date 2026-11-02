@@ -143,7 +143,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!["pending_review", "approved"].includes(String(persisted.status))) {
+    if (!persisted || !["pending_review", "approved"].includes(String(persisted.status))) {
       return NextResponse.json(
         { paid: true, manualReview: true, error: "Payment is recorded, but the campaign state changed during verification. It has been flagged for manual review; contact advertising support before taking further action." },
         { status: 409 }
