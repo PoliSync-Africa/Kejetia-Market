@@ -65,6 +65,7 @@ export async function POST(request: Request) {
 
       const terminalFailureConfirmed =
         verifiedTransactionExists &&
+        verifyPayload?.data?.reference === existingReference &&
         (transactionStatus === "failed" || transactionStatus === "abandoned");
 
       const notFoundConfirmed =
