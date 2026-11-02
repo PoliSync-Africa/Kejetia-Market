@@ -15,7 +15,7 @@ const DEFAULT_PAGE_SIZE = 10;
 const MAX_PAGE_SIZE = 100;
 
 function escapeRegex(value: string) {
-  return value.replace(/[.*+?^$()|[\\]\\\\]/g, "\\\\$&");
+  return value.replace(/[.*+?^$()|[\]\\]/g, "\\  return value.replace(/[.*+?^$()|[\\]\\\\]/g, "\\\\$&");");
 }
 
 export async function GET(request: Request) {
