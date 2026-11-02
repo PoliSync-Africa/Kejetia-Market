@@ -40,13 +40,58 @@ export async function POST(request: Request) {
     return new NextResponse("Payment verification temporarily unavailable", { status: 503 });
   }
   const data = verifyPayload?.data;
-  if (!verifyResponse.ok || !verifyPayload?.status || data?.status !== "success" ||
-      String(data.reference) !== reference || !Number.isFinite(Number(data.amount)) ||
-      String(data.currency).toUpperCase() !== "GHS") {
-    return NextResponse.json({ ok: true });
+
+  // Retry non-success HTTP responses and inconclusive verification results.
+  // A 404 can mean the transaction is not visible yet, so do not acknowledge it
+  // as terminal based on HTTP status alone.
+  if (!verifyResponse.ok) {
+    return new NextResponse("Paystack transaction verification could not be completed", { status: 503 });
+  }
+  if (!verifyPayload?.status || !data?.status) {
+    return new NextResponse("Paystack returned an inconclusive verification response", { status: 503 });
   }
 
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+
+  // A terminal non-success status is not a payable charge, but preserve an
+  // idempotent reconciliation record before acknowledging the webhook.
+  if (["failed", "abandoned", "reversed"].includes(String(data.status).toLowerCase())) {
+    await db.collection("payment_reconciliation").updateOne(
+      { reference, provider: "paystack" },
+      { $setOnInsert: {
+        reference,
+        provider: "paystack",
+        reason: `webhook_verified_terminal_status_${String(data.status).toLowerCase()}`,
+        status: "manual_review",
+        detectedAt: new Date()
+      } },
+      { upsert: true }
+    );
+    return NextResponse.json({ ok: true });
+  }
+
+  // Pending or unknown states may become successful later. Ask Paystack to retry.
+  if (String(data.status).toLowerCase() !== "success") {
+    return new NextResponse("Paystack transaction status is not final; retry verification", { status: 503 });
+  }
+
+  // A success response with contradictory details is not safe to apply. Record
+  // the anomaly idempotently before acknowledging it, rather than silently drop it.
+  if (String(data.reference) !== reference || !Number.isFinite(Number(data.amount)) ||
+      String(data.currency).toUpperCase() !== "GHS") {
+    await db.collection("payment_reconciliation").updateOne(
+      { reference, provider: "paystack" },
+      { $setOnInsert: {
+        reference,
+        provider: "paystack",
+        reason: "verified_webhook_transaction_details_mismatch",
+        status: "manual_review",
+        detectedAt: new Date()
+      } },
+      { upsert: true }
+    );
+    return NextResponse.json({ ok: true });
+  }
   const order = await db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" });
   if (order) {
     if (!["pending_payment", "paid"].includes(String(order.status))) {
