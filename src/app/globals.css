@@ -3874,3 +3874,25 @@ textarea:focus-visible {
 @media (max-width: 380px) {
   .seller-overview-grid { grid-template-columns: 1fr; }
 }
+
+
+.seller-document-checklist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 16px;
+  align-items: center;
+  padding: 13px 15px;
+  border: 1px solid #e3eae4;
+  border-radius: 12px;
+  background: #f8fbf8;
+  color: #536258;
+  font-size: 13px;
+}
+.seller-document-checklist strong {
+  width: 100%;
+  color: #24372b;
+  font-size: 13px;
+}
+.seller-document-checklist span {
+  font-weight: 650;
+}
