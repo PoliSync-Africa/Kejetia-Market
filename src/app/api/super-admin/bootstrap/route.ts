@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { cleanEmail, hashPassword } from "@/lib/auth";
 import { createSuperAdminSession } from "@/lib/super-admin-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
+import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 
 export const dynamic = "force-dynamic";
 
@@ -12,24 +13,6 @@ function matchesSecret(provided: string, configured: string) {
   const a = createHash("sha256").update(provided, "utf8").digest();
   const b = createHash("sha256").update(configured, "utf8").digest();
   return timingSafeEqual(a, b);
-}
-
-async function consumeBootstrapAttempt(db: Awaited<ReturnType<typeof getDatabase>>, key: string, now: Date) {
-  const cutoff = new Date(now.getTime() - WINDOW_MS);
-  const limits = db.collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("auth_rate_limits");
-  await limits.updateOne(
-    { key },
-    [{
-      $set: {
-        windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
-        count: { $cond: [{ $gt: ["$windowStart", cutoff] }, { $add: [{ $ifNull: ["$count", 0] }, 1] }, 1] },
-        expiresAt: new Date(now.getTime() + WINDOW_MS)
-      }
-    }],
-    { upsert: true }
-  );
-  const record = await limits.findOne({ key }, { projection: { count: 1 } });
-  return Number(record?.count || 0) <= 5;
 }
 
 export async function GET() {
@@ -54,7 +37,7 @@ export async function POST(request: Request) {
   const now = new Date();
   const ip = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const ipKey = createHash("sha256").update("super-admin-bootstrap:" + ip).digest("hex");
-  if (!(await consumeBootstrapAttempt(db, ipKey, now))) {
+  if (!(await consumeAuthRateLimit(db, ipKey, 5, WINDOW_MS, now))) {
     return NextResponse.json({ error: "Too many setup attempts. Try again later." }, {
       status: 429,
       headers: { "Cache-Control": "no-store", "Retry-After": "3600" }
