@@ -103,7 +103,7 @@ export default function SellerPayoutsPage() {
             <section className="dashboard-card">
               <div className="card-heading">
                 <Wallet />
-                <div><h2>Your seller balance</h2><p>Ghana cedis · Based on verified sale ledger allocations</p></div>
+                <div><h2>Your seller balance</h2><p>Ghana cedis · Calculated from your paid order allocations</p></div>
               </div>
               <div className="form-grid">
                 <div className="loading-card"><small>Eligible for settlement review</small><h2>{money(data.balance.eligibleBalance)}</h2></div>
