@@ -7,6 +7,18 @@ import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 
 export const dynamic = "force-dynamic";
 
+type SuperAdminAccountRecord = {
+  _id: "primary";
+  firstName: string;
+  surname: string;
+  email: string;
+  passwordHash: string;
+  status: "active";
+  createdAt: Date;
+  updatedAt: Date;
+  bootstrapUsedAt: Date;
+};
+
 const WINDOW_MS = 60 * 60 * 1000;
 
 function matchesSecret(provided: string, configured: string) {
@@ -68,7 +80,7 @@ export async function POST(request: Request) {
   try {
     await session.withTransaction(async () => {
       created = false;
-      const accounts = db.collection("super_admin_accounts");
+      const accounts = db.collection<SuperAdminAccountRecord>("super_admin_accounts");
       const existing = await accounts.countDocuments({}, { session });
       if (existing > 0) return;
 
