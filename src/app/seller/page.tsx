@@ -231,6 +231,8 @@ export default function SellerPage() {
     }
   }
 
+  // Load the authenticated seller workspace once on mount.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     void load();
   }, []);
