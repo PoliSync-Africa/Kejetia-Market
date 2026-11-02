@@ -17,6 +17,8 @@ type SellerOrder = {
   createdAt?: unknown;
   updatedAt?: unknown;
   currency?: unknown;
+  payment?: { status?: unknown };
+  shipping?: Record<string, unknown>;
   items?: SellerOrderItem[];
   sellerDeliveryTracking?: Record<string, unknown>;
   deliveryHistory?: Array<Record<string, unknown>>;
@@ -108,8 +110,9 @@ export async function GET(request: Request) {
       : [];
 
     // Build an explicit seller-facing response. Never spread the full order
-    // document: buyer identity/address, payment data and cross-seller finance
-    // allocations must remain private.
+    // document: buyer identity/address is disclosed only as the minimum shipping
+    // information needed by this order's seller, and only after verified payment.
+    // Payment/provider data and cross-seller finance allocations remain private.
     return {
       _id: order._id.toString(),
       status: typeof order.status === "string" ? order.status : "",
@@ -117,6 +120,19 @@ export async function GET(request: Request) {
       updatedAt: order.updatedAt ?? null,
       currency: typeof order.currency === "string" ? order.currency : "GHS",
       items: sellerItems,
+      ...(order.payment?.status === "paid" && order.shipping && typeof order.shipping === "object"
+        ? {
+            shipping: {
+              ...(typeof order.shipping.fullName === "string" ? { fullName: order.shipping.fullName.slice(0, 120) } : {}),
+              ...(typeof order.shipping.phone === "string" ? { phone: order.shipping.phone.slice(0, 40) } : {}),
+              ...(typeof order.shipping.addressLine1 === "string" ? { addressLine1: order.shipping.addressLine1.slice(0, 200) } : {}),
+              ...(typeof order.shipping.addressLine2 === "string" ? { addressLine2: order.shipping.addressLine2.slice(0, 200) } : {}),
+              ...(typeof order.shipping.city === "string" ? { city: order.shipping.city.slice(0, 80) } : {}),
+              ...(typeof order.shipping.region === "string" ? { region: order.shipping.region.slice(0, 80) } : {}),
+              ...(typeof order.shipping.country === "string" ? { country: order.shipping.country.slice(0, 80) } : {})
+            }
+          }
+        : {}),
       sellerDeliveryTracking,
       deliveryHistory
     };
