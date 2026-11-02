@@ -61,6 +61,12 @@ export default function AccountPage() {
     if (!response.ok) { setMessage(data.error || "Unable to complete the request."); return; }
     setUser(data.user);
     await syncGuestCart();
+    if (mode === "signup") {
+      // New buyers and sellers should land on the marketplace homepage after registration.
+      // Keep the authenticated session and any synced guest-cart items intact.
+      window.location.assign("/");
+      return;
+    }
     if (mode === "signin" && data.user?.advertiserAccount) { window.location.assign("/advertise"); return; }
     setMessage((current) => current || data.message || "Welcome to Kejetia Market Online Shopping Mall.");
   }
