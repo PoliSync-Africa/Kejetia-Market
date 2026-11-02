@@ -1,15 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import SellerApplicationReview from "@/components/SellerApplicationReview";
 
 export const dynamic = "force-dynamic";
 
 export default async function SellerApplicationsAdminPage() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/super-admin/login");
-  if (user.role !== "super_admin") redirect("/account");
+  const superAdmin = await getCurrentSuperAdmin();
+  if (!superAdmin) redirect("/super-admin/login");
 
   return (
     <main className="app-page">
