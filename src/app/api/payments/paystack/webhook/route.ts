@@ -66,7 +66,9 @@ async function postWebhook(request: Request) {
       db.collection("advertising_campaigns").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1 } })
     ]);
     const detectedAt = new Date();
+    const observationKey = `${terminalStatus}:${reason}`;
     const observation = {
+      observationKey,
       status: terminalStatus,
       reason,
       detectedAt,
@@ -97,10 +99,29 @@ async function postWebhook(request: Request) {
         {
           $set: {
             observations: {
-              $concatArrays: [
-                { $cond: [{ $isArray: "$observations" }, "$observations", []] },
-                [observation]
-              ]
+              $let: {
+                vars: {
+                  existing: { $cond: [{ $isArray: "$observations" }, "$observations", []] }
+                },
+                in: {
+                  $cond: [
+                    {
+                      $in: [
+                        observationKey,
+                        {
+                          $map: {
+                            input: "$existing",
+                            as: "item",
+                            in: { $concat: ["$item.status", ":", "$item.reason"] }
+                          }
+                        }
+                      ]
+                    },
+                    "$existing",
+                    { $concatArrays: ["$existing", [observation]] }
+                  ]
+                }
+              }
             }
           }
         }
