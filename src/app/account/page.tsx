@@ -88,6 +88,7 @@ export default function AccountPage() {
     setUser(data.user);
     await syncGuestCart();
     if (mode === "signin" && data.user?.advertiserAccount) { window.location.assign("/advertise"); return; }
+    if (mode === "signup" && data.user?.role === "seller") { window.location.assign("/seller"); return; }
     setMessage((current) => current || data.message || "Welcome to Kejetia Market Online Shopping Mall.");
   }
 
