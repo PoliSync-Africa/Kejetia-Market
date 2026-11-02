@@ -14,6 +14,7 @@ export async function GET() {
     db.collection("orders").countDocuments({ status: "pending_payment" }),
     db.collection("orders").countDocuments({ status: "cancelled" }),
     db.collection("financial_ledger").aggregate([
+      { $match: { type: "sale" } },
       { $group: { _id: null, gross: { $sum: "$gross" }, platformFee: { $sum: "$platformFee" }, sellerNet: { $sum: "$sellerNet" } } }
     ]).toArray()
   ]);
