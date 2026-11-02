@@ -3658,3 +3658,29 @@ textarea:focus-visible {
   outline: 2px solid #934000;
   outline-offset: 2px;
 }
+
+
+/* Seller Centre order history */
+.seller-orders-card{margin:18px 0}
+.seller-order-row{display:grid;gap:13px;padding:17px 0;border-bottom:1px solid var(--line)}
+.seller-order-heading,.seller-order-summary,.seller-orders-pagination{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.seller-order-heading>div,.seller-order-item{display:grid;gap:5px}
+.seller-order-heading strong{font:800 13px Manrope,sans-serif;color:var(--ink)}
+.seller-order-heading small,.seller-order-item small,.seller-orders-pagination small{font-size:10px;color:var(--muted)}
+.seller-order-status{display:inline-flex;align-items:center;border-radius:999px;padding:6px 10px;background:#fff2e6;color:#934000;font-size:10px;font-weight:800;text-transform:capitalize}
+.seller-order-items{display:grid;gap:8px;padding:12px 14px;background:#faf9f6;border:1px solid #eee9df;border-radius:10px}
+.seller-order-item{grid-template-columns:minmax(0,1fr) auto;align-items:center;font-size:11px}
+.seller-order-summary{font-size:11px;flex-wrap:wrap}
+.seller-order-summary strong{color:var(--ink)}
+.seller-order-summary span{color:var(--market-text-muted);text-transform:capitalize}
+.seller-order-row .detail-form-note{margin:0}
+.seller-orders-pagination{padding-top:16px;flex-wrap:wrap}
+.seller-orders-pagination>div{display:flex;gap:8px}
+@media(max-width:640px){
+ .seller-orders-card{padding:18px}
+ .seller-order-heading{align-items:flex-start}
+ .seller-order-item{grid-template-columns:1fr}
+ .seller-orders-pagination{align-items:flex-start;flex-direction:column}
+ .seller-orders-pagination>div{width:100%}
+ .seller-orders-pagination button{flex:1}
+}
