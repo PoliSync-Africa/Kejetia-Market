@@ -157,7 +157,7 @@ export async function POST(request: Request) {
   }
 
   const nextStatus = startAt.getTime() <= now.getTime() ? "active" : "scheduled";
-  const update = await campaigns.updateOne(
+  await campaigns.updateOne(
     { _id: campaign._id, advertiserUserId: user._id, status: { $in: ["pending_review", "approved"] }, billingStatus: "payment_pending", "payment.reference": reference },
     { $set: { billingStatus: "paid", status: nextStatus, "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(transactionId), updatedAt: now } }
   );
