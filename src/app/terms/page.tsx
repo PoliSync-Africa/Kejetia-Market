@@ -26,7 +26,10 @@ export default function TermsPage() {
         <li>The buyer&apos;s payable amount includes the merchandise subtotal after applicable discounts and the disclosed shipping or delivery charges. The platform commission is charged to seller proceeds and is not added as a separate buyer commission.</li>
         <li>The standard marketplace commission is 3.7% of eligible seller merchandise proceeds for a successful purchase, subject to the applicable seller terms and any clearly disclosed transaction-specific agreement.</li>
         <li>Tax collection is currently disabled; the configured tax amount is GHS 0.00. We will not represent tax as collected unless an approved tax policy and verified collection and remittance process have been implemented and disclosed.</li>
-        <li>Payment providers may apply their own terms and processing rules. A ledger entry or displayed allocation does not by itself prove that an external transfer or payout has occurred.</li>
+        <li>Payments are processed by the payment provider shown at checkout. A payment is treated as successful only after the provider confirms it; a receipt, screenshot, pending message or debit alert alone is not confirmation. Provider terms, eligibility checks, limits and service availability also apply.</li>
+        <li>Payment-provider processing charges may not be returned to Kejetia Market when a transaction is refunded or disputed. This does not, by itself, permit us or a seller to reduce a buyer&apos;s refund where that would conflict with the disclosed checkout terms or applicable law.</li>
+        <li>We do not ask buyers to disclose card security codes, mobile-money PINs or one-time payment authorisation codes to sellers or support. Never pay outside the checkout flow for a marketplace order.</li>
+        <li>Payment-provider settlement, reversals, refunds and disputes are subject to the provider&apos;s rules. A provider may delay or withhold settlement, reverse a transaction or apply a risk reserve where its agreement, payment-network rules or law permits.</li>
       </ul>
       <p>Do not pay a seller or purported support agent outside the Platform&apos;s official payment flow for a Platform-originated order. Do not rely on payment screenshots as proof of settlement.</p>
       <h2>7. Delivery and order tracking</h2>
