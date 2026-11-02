@@ -294,10 +294,8 @@ export default function SellerPage() {
         body: JSON.stringify(profile),
       });
       const data = await response.json().catch(() => ({}));
-
-      setMessage(
-        data.message || data.error || "Application submitted.",
-      );
+      if (response.ok) setSellerStatus(data.status || "pending");
+      setMessage(data.message || data.error || "Application submitted.");
     } catch {
       setMessage("Unable to submit seller application. Please try again.");
     } finally {
