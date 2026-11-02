@@ -15,6 +15,13 @@ type DuplicateRateLimitGroup = {
   expiresAt?: Date;
 };
 
+type RateLimitIndexInfo = {
+  name: string;
+  key: Record<string, number>;
+  unique?: boolean;
+  expireAfterSeconds?: number;
+};
+
 let rateLimitIndexesPromise: Promise<void> | null = null;
 
 function errorCode(error: unknown): number {
@@ -63,12 +70,11 @@ async function createRateLimitIndexes(db: Db) {
   for (let attempt = 0; attempt < 3; attempt++) {
     await mergeDuplicateRateLimitKeys(db);
 
-    let indexes: Awaited<ReturnType<typeof limits.listIndexes> extends never ? never : typeof limits.listIndexes> extends never ? never : any[];
+    let indexes: RateLimitIndexInfo[] = [];
     try {
-      indexes = await limits.listIndexes().toArray();
+      indexes = await limits.listIndexes().toArray() as RateLimitIndexInfo[];
     } catch (error) {
       if (errorCode(error) !== 26) throw error;
-      indexes = [];
     }
 
     const keyIndex = indexes.find(index => {
@@ -97,9 +103,9 @@ async function createRateLimitIndexes(db: Db) {
     }
   }
 
-  let indexes: any[] = [];
+  let indexes: RateLimitIndexInfo[] = [];
   try {
-    indexes = await limits.listIndexes().toArray();
+    indexes = await limits.listIndexes().toArray() as RateLimitIndexInfo[];
   } catch (error) {
     if (errorCode(error) !== 26) throw error;
   }
