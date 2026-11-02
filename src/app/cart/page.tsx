@@ -6,6 +6,7 @@ import { products as previewProducts } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 
+type DeliveryAddress={fullName:string;phone:string;addressLine1:string;addressLine2:string;city:string;region:string;country:string;};
 type CartItem={productId:string;name:string;image:string;sellerName:string;price:number;listPrice:number;discountPercent:number;quantity:number;lineTotal:number;isPreview:boolean;};
 type ProductDetails=CartItem&{description?:string;category?:string;brand?:string;sku?:string;condition?:string;warranty?:string;shippingInfo?:string;sizes?:string[];colors?:string[];images?:string[];};
 
@@ -15,7 +16,11 @@ export default function CartPage(){
  const [loading,setLoading]=useState(true);
  const [message,setMessage]=useState("");
  const GHANA_REGIONS=["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"] as const;
- const [shipping,setShipping]=useState({fullName:"",phone:"",addressLine1:"",addressLine2:"",city:"",region:"",country:"Ghana"});
+ const [shipping,setShipping]=useState<DeliveryAddress>({fullName:"",phone:"",addressLine1:"",addressLine2:"",city:"",region:"",country:"Ghana"});
+ const [savedDelivery,setSavedDelivery]=useState<DeliveryAddress|null>(null);
+ const [deliveryMode,setDeliveryMode]=useState<"saved"|"new">("new");
+ const [saveNewDelivery,setSaveNewDelivery]=useState(false);
+ const [deliveryLoading,setDeliveryLoading]=useState(true);
  const [placing,setPlacing]=useState(false);
  const [selectedProduct,setSelectedProduct]=useState<ProductDetails|null>(null);
  const [detailLoading,setDetailLoading]=useState(false);
@@ -119,7 +124,13 @@ export default function CartPage(){
   setItems(nextItems);setTotal(Math.round(nextItems.filter(item=>!item.isPreview).reduce((sum,item)=>sum+item.lineTotal,0)*100)/100);
   setLoading(false);
  }
- useEffect(()=>{void load()},[]);
+ async function loadSavedDelivery(){
+  setDeliveryLoading(true);
+  try{const response=await fetch("/api/account/delivery-address",{cache:"no-store"});const data=await response.json().catch(()=>({}));if(response.ok&&data.address){setSavedDelivery(data.address as DeliveryAddress);setShipping(data.address as DeliveryAddress);setDeliveryMode("saved");}}
+  catch{/* A new address can still be entered if saved details cannot load. */}
+  finally{setDeliveryLoading(false);}
+ }
+ useEffect(()=>{void load();void loadSavedDelivery()},[]);
 
  async function change(item:CartItem,quantity:number){
   if(loading) return;
@@ -166,6 +177,12 @@ export default function CartPage(){
   setPlacing(true);setMessage("");
   try {
    const validItems=items.filter(item=>!item.isPreview&&/^[a-f\d]{24}$/i.test(item.productId)&&Number.isInteger(item.quantity)&&item.quantity>0);
+   const selectedShipping=deliveryMode==="saved"&&savedDelivery?savedDelivery:shipping;
+   if(!selectedShipping.fullName.trim()||!selectedShipping.phone.trim()||!selectedShipping.addressLine1.trim()||!selectedShipping.city.trim()||!selectedShipping.region.trim()){setMessage("Complete your delivery information before continuing.");setPlacing(false);return;}
+   if(saveNewDelivery&&deliveryMode==="new"){
+    const saveResponse=await fetch("/api/account/delivery-address",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(selectedShipping)});
+    const saveData=await saveResponse.json().catch(()=>({}));if(!saveResponse.ok)throw new Error(saveData.error||"Your delivery information could not be saved.");setSavedDelivery(saveData.address as DeliveryAddress);
+   }
    if(!validItems.length){
     setMessage("These preview items cannot be checked out yet. Please choose an available live seller listing.");
     setPlacing(false);
@@ -180,7 +197,7 @@ export default function CartPage(){
      return;
     }
    }
-   const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shipping,items:validItems.map(item=>({productId:item.productId,quantity:item.quantity}))})});
+   const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shipping:selectedShipping,items:validItems.map(item=>({productId:item.productId,quantity:item.quantity}))})});
    const d=await r.json().catch(()=>({}));
    if(!r.ok){setMessage(d.error||"Unable to create order.");setPlacing(false);return;}
    const createdOrderId=d.order?._id;
@@ -213,7 +230,7 @@ export default function CartPage(){
     </div><strong>{item.isPreview?"Preview only":new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.lineTotal)}</strong>
   </article>)}</section>
   <aside className="checkout-card"><span className="section-kicker">CHECKOUT</span><h2>Delivery details</h2>
-   <div className="form-stack"><input placeholder="Full name" value={shipping.fullName} onChange={e=>setShipping({...shipping,fullName:e.target.value})}/><input placeholder="Phone" value={shipping.phone} onChange={e=>setShipping({...shipping,phone:e.target.value})}/><input placeholder="Address line 1" value={shipping.addressLine1} onChange={e=>setShipping({...shipping,addressLine1:e.target.value})}/><input placeholder="Address line 2 (optional)" value={shipping.addressLine2} onChange={e=>setShipping({...shipping,addressLine2:e.target.value})}/><div className="form-grid"><input placeholder="Town / City" aria-label="Town or city" required value={shipping.city} onChange={e=>setShipping({...shipping,city:e.target.value})}/><select aria-label="Region of Ghana" required value={shipping.region} onChange={e=>setShipping({...shipping,region:e.target.value})}><option value="">Select region</option>{GHANA_REGIONS.map(region=><option key={region} value={region}>{region} Region</option>)}</select></div><input placeholder="Country" value="Ghana" readOnly aria-label="Country"/></div>
+   {savedDelivery&&<div className="form-message" role="status">Your saved delivery information is available. Use it or enter a different address without changing the saved details.</div>}{savedDelivery&&<div className="form-stack"><label className="setting-row"><span><strong>Use my saved delivery information</strong><small>{savedDelivery.fullName} · {savedDelivery.city}, {savedDelivery.region}</small></span><input type="radio" name="deliveryMode" checked={deliveryMode==="saved"} onChange={()=>{setDeliveryMode("saved");setShipping(savedDelivery);setSaveNewDelivery(false);}}/></label><label className="setting-row"><span><strong>Use a different address</strong><small>Your saved address will remain unchanged.</small></span><input type="radio" name="deliveryMode" checked={deliveryMode==="new"} onChange={()=>{setDeliveryMode("new");setShipping({fullName:"",phone:"",addressLine1:"",addressLine2:"",city:"",region:"",country:"Ghana"});}}/></label></div>}{(deliveryMode==="new"||!savedDelivery)?<div className="form-stack"><input placeholder="Full name" value={shipping.fullName} onChange={e=>setShipping({...shipping,fullName:e.target.value})}/><input placeholder="Phone" value={shipping.phone} onChange={e=>setShipping({...shipping,phone:e.target.value})}/><input placeholder="Address line 1" value={shipping.addressLine1} onChange={e=>setShipping({...shipping,addressLine1:e.target.value})}/><input placeholder="Address line 2 (optional)" value={shipping.addressLine2} onChange={e=>setShipping({...shipping,addressLine2:e.target.value})}/><div className="form-grid"><input placeholder="Town / City" aria-label="Town or city" required value={shipping.city} onChange={e=>setShipping({...shipping,city:e.target.value})}/><select aria-label="Region of Ghana" required value={shipping.region} onChange={e=>setShipping({...shipping,region:e.target.value})}><option value="">Select region</option>{GHANA_REGIONS.map(region=><option key={region} value={region}>{region} Region</option>)}</select></div><input placeholder="Country" value="Ghana" readOnly aria-label="Country"/><label className="setting-row"><span><strong>Save this address for future orders</strong><small>This updates your saved default delivery information.</small></span><input type="checkbox" checked={saveNewDelivery} onChange={e=>setSaveNewDelivery(e.target.checked)}/></label></div>:<div className="form-message"><strong>{savedDelivery.fullName}</strong><br/>{savedDelivery.phone}<br/>{savedDelivery.addressLine1}{savedDelivery.addressLine2?`, ${savedDelivery.addressLine2}`:""}<br/>{savedDelivery.city}, {savedDelivery.region}, {savedDelivery.country}</div>}{deliveryLoading&&<small className="checkout-note">Checking for saved delivery information…</small>}
    <div className="total-line"><span>Live product total</span><strong>{money}</strong></div>{savings>0&&<div className="total-line"><span>Product savings</span><strong>− {estimateMoney(savings)}</strong></div>}<div className="total-line"><span>Estimated Standard Shipping Fee ({totalItems} items)</span><strong>{estimateMoney(shippingFee)}</strong></div><div className="total-line"><span>Delivery Fee (Pay on Delivery)</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Taxes</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Estimated Total Due at Checkout</span><strong>{estimateMoney(total+shippingFee)}</strong></div><button className="button button-primary full" onClick={placeOrder} disabled={placing||payableItems.length===0}>{placing?"Creating order…":payableItems.length===0?"No live products to check out":"Continue to secure payment"} <ArrowRight size={16}/></button>
    {message&&<div className="form-message">{message}</div>}<small className="checkout-note">Product savings are already reflected in the product total. Final prices and stock are recalculated server-side when the order is created. Shipping fees are collected for Kejetia Market Online Shopping Mall.</small>
   </aside></div>}

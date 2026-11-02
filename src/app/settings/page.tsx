@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Bell, Eye, Globe2, LockKeyhole, ShieldCheck, SlidersHorizontal, UserRound, AlertTriangle, Trash2, PauseCircle, Copy, Share2, Link2 } from "lucide-react";
 
+type DeliveryAddress={fullName:string;phone:string;addressLine1:string;addressLine2:string;city:string;region:string;country:string;};
 type Preferences = {
   orderUpdates: boolean; promotions: boolean; sellerUpdates: boolean; wishlistAlerts: boolean;
   profileVisibility: boolean; personalizedRecommendations: boolean; language: "en" | "tw" | "fr";
@@ -25,6 +26,10 @@ export default function SettingsPage() {
   const [lifecyclePassword, setLifecyclePassword] = useState("");
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [lifecycleBusy, setLifecycleBusy] = useState(false);
+  const [deliveryAddress,setDeliveryAddress]=useState<DeliveryAddress|null>(null);
+  const [deliveryDraft,setDeliveryDraft]=useState<DeliveryAddress>({fullName:"",phone:"",addressLine1:"",addressLine2:"",city:"",region:"",country:"Ghana"});
+  const [deliveryBusy,setDeliveryBusy]=useState(false);
+  const [deliveryMessage,setDeliveryMessage]=useState("");
   useEffect(() => {
     fetch("/api/auth/me", { cache: "no-store" }).then(async r => {
       if (!r.ok) return null;
@@ -45,6 +50,34 @@ export default function SettingsPage() {
     } finally { setSaving(false); }
   }
   function toggle(key: keyof Preferences, value: boolean) { void save({ [key]: value } as Partial<Preferences>); }
+  useEffect(()=>{
+    fetch("/api/account/delivery-address",{cache:"no-store"}).then(async response=>{
+      const data=await response.json().catch(()=>({}));
+      if(response.ok&&data.address){setDeliveryAddress(data.address);setDeliveryDraft(data.address);}
+    }).catch(()=>{});
+  },[]);
+  const GHANA_REGIONS=["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"];
+  async function saveDeliveryAddress(){
+    setDeliveryBusy(true);setDeliveryMessage("");
+    try{
+      const response=await fetch("/api/account/delivery-address",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(deliveryDraft)});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||"Delivery information could not be saved.");
+      setDeliveryAddress(data.address);setDeliveryDraft(data.address);setDeliveryMessage("Saved delivery information updated.");
+    }catch(error){setDeliveryMessage(error instanceof Error?error.message:"Delivery information could not be saved.");}
+    finally{setDeliveryBusy(false);}
+  }
+  async function deleteDeliveryAddress(){
+    if(!deliveryAddress||!window.confirm("Delete your saved delivery information? Existing orders will keep their original delivery address."))return;
+    setDeliveryBusy(true);setDeliveryMessage("");
+    try{
+      const response=await fetch("/api/account/delivery-address",{method:"DELETE"});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||"Saved delivery information could not be deleted.");
+      setDeliveryAddress(null);setDeliveryDraft({fullName:"",phone:"",addressLine1:"",addressLine2:"",city:"",region:"",country:"Ghana"});setDeliveryMessage("Saved delivery information deleted. Existing orders are unchanged.");
+    }catch(error){setDeliveryMessage(error instanceof Error?error.message:"Saved delivery information could not be deleted.");}
+    finally{setDeliveryBusy(false);}
+  }
   function getProfileLink() {
     return profileId && profileSlug ? `${window.location.origin}/profile/${encodeURIComponent(profileSlug)}` : "";
   }
@@ -94,6 +127,10 @@ export default function SettingsPage() {
     {!loading && !signedIn && <div className="settings-card"><h2>Sign in to manage your settings</h2><p>Your preferences are saved securely to your account.</p><Link className="button button-primary" href="/account">Sign in or create account</Link></div>}
     <div className="settings-grid">
       <section className="settings-card"><h2><UserRound size={18}/> Profile & account</h2><p>Keep your account details and profile photo up to date.</p><div className="setting-row"><span className="settings-avatar">{photo ? <Image src={photo} alt="Your profile photo" width={40} height={40} unoptimized /> : <UserRound size={24}/>}</span><span style={{flex:1}}><strong>Profile photo</strong><small>{photo ? "Your updated photo is active on your account." : "Add a photo to personalize your account."}</small></span><Link href="/account" className="button button-soft">Edit</Link></div><div className="settings-footer"><Link className="button button-soft" href="/account">Account details</Link><Link className="button button-soft" href="/orders">Order history</Link></div></section>
+      <section className="settings-card"><h2><UserRound size={18}/> Delivery information</h2><p>Save a default delivery address for faster checkout. You can update or delete it at any time; existing orders keep their original delivery details.</p>
+        <div className="form-stack"><input placeholder="Full name" value={deliveryDraft.fullName} disabled={!signedIn||loading||deliveryBusy} onChange={e=>setDeliveryDraft({...deliveryDraft,fullName:e.target.value})}/><input placeholder="Phone" value={deliveryDraft.phone} disabled={!signedIn||loading||deliveryBusy} onChange={e=>setDeliveryDraft({...deliveryDraft,phone:e.target.value})}/><input placeholder="Address line 1" value={deliveryDraft.addressLine1} disabled={!signedIn||loading||deliveryBusy} onChange={e=>setDeliveryDraft({...deliveryDraft,addressLine1:e.target.value})}/><input placeholder="Address line 2 (optional)" value={deliveryDraft.addressLine2} disabled={!signedIn||loading||deliveryBusy} onChange={e=>setDeliveryDraft({...deliveryDraft,addressLine2:e.target.value})}/>
+        <div className="form-grid"><input placeholder="Town / City" value={deliveryDraft.city} disabled={!signedIn||loading||deliveryBusy} onChange={e=>setDeliveryDraft({...deliveryDraft,city:e.target.value})}/><select aria-label="Region of Ghana" value={deliveryDraft.region} disabled={!signedIn||loading||deliveryBusy} onChange={e=>setDeliveryDraft({...deliveryDraft,region:e.target.value})}><option value="">Select region</option>{GHANA_REGIONS.map(region=><option key={region} value={region}>{region} Region</option>)}</select></div><input value="Ghana" readOnly aria-label="Country"/></div>
+        <div className="settings-footer"><button type="button" className="button button-primary" disabled={!signedIn||loading||deliveryBusy} onClick={()=>void saveDeliveryAddress()}>{deliveryBusy?"Saving…":deliveryAddress?"Update saved address":"Save delivery information"}</button>{deliveryAddress&&<button type="button" className="button button-danger" disabled={deliveryBusy} onClick={()=>void deleteDeliveryAddress()}><Trash2 size={16}/> Delete saved address</button>}</div>{deliveryMessage&&<p className="settings-status" role="status">{deliveryMessage}</p>}</section>
       <section className="settings-card"><h2><Link2 size={18}/> Share your profile</h2><p>Make it easy for people to find your Kejetia Market Online Shopping Mall profile. Share your link only with people you trust.</p><div className="profile-share-preview"><span className="profile-share-icon"><UserRound size={22}/></span><span className="profile-share-copy"><strong>Your profile link</strong><small>{profileId ? `${typeof window !== "undefined" ? window.location.origin : "https://kejetiaonlinemall.com"}/profile/${profileSlug}` : "Available when your account has loaded"}</small></span></div><div className="settings-footer"><button type="button" className="button button-soft" onClick={() => void copyProfileLink()} disabled={!signedIn || !profileId}><Copy size={16}/> Copy profile link</button><button type="button" className="button button-primary" onClick={() => void shareProfileLink()} disabled={!signedIn || !profileId}><Share2 size={16}/> Share profile</button></div>{profileLinkMessage && <p className="settings-status" role="status">{profileLinkMessage}</p>}<small>Your public profile page controls what visitors can see. Private account details and order information should never be included in the shared link.</small></section>
       <section className="settings-card"><h2><Bell size={18}/> Notifications</h2><p>Choose which updates you want to receive.</p>{row("Order and delivery updates","Important payment, dispatch, and delivery status changes.","orderUpdates")}{row("Seller and shop updates","Updates about your shop and seller activity.","sellerUpdates")}{row("Wishlist alerts","Availability and price changes for saved items.","wishlistAlerts")}{row("Promotions and offers","Marketing messages and promotional offers.","promotions")}</section>
       <section className="settings-card"><h2><Eye size={18}/> Privacy & discovery</h2><p>Control personalization and account discoverability.</p>{row("Discoverable profile","Allow your public seller/shop profile to be discovered.","profileVisibility")}{row("Personalized recommendations","Use marketplace activity to tailor product recommendations.","personalizedRecommendations")}<small>Private account details and order records are not made public by these settings.</small></section>
