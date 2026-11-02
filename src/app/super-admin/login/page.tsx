@@ -17,11 +17,11 @@ export default function SuperAdminLoginPage() {
     setBusy(true);
     setMessage("");
     try {
-      const response = await fetch("/api/auth/signin", {
+      const response = await fetch("/api/super-admin/auth/signin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
-        body: JSON.stringify({ identifier, password, requiredRole: "super_admin" })
+        body: JSON.stringify({ email: identifier, password })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Sign-in failed.");
@@ -40,10 +40,10 @@ export default function SuperAdminLoginPage() {
         <div style={{ width: 48, height: 48, borderRadius: 14, background: "#285944", color: "#fff", display: "grid", placeItems: "center", marginBottom: 20 }}><ShieldCheck size={25} /></div>
         <span className="section-kicker">KEJETIA MARKET / SECURE ACCESS</span>
         <h1 id="super-admin-login-title" style={{ fontSize: 28, margin: "10px 0" }}>Super Admin sign in</h1>
-        <p style={{ color: "#70766f", lineHeight: 1.65, marginBottom: 24 }}>Sign in with your existing authorized platform account. Super Admin accounts cannot be created from this page.</p>
+        <p style={{ color: "#70766f", lineHeight: 1.65, marginBottom: 24 }}>Sign in with the separately provisioned Super Admin identity. Buyer, seller and staff accounts cannot access this area.</p>
         <form onSubmit={submit} style={{ display: "grid", gap: 16 }}>
-          <label style={{ display: "grid", gap: 7, fontWeight: 600 }}>Email or phone
-            <input autoComplete="username" required value={identifier} onChange={event => setIdentifier(event.target.value)} placeholder="Enter your email or phone" style={{ width: "100%", minHeight: 46, padding: "10px 12px", border: "1px solid #d9ded6", borderRadius: 9, background: "#fff" }} />
+          <label style={{ display: "grid", gap: 7, fontWeight: 600 }}>Super Admin email
+            <input autoComplete="username" required value={identifier} onChange={event => setIdentifier(event.target.value)} placeholder="Enter your Super Admin email" style={{ width: "100%", minHeight: 46, padding: "10px 12px", border: "1px solid #d9ded6", borderRadius: 9, background: "#fff" }} />
           </label>
           <label style={{ display: "grid", gap: 7, fontWeight: 600 }}>Password
             <span style={{ display: "flex", alignItems: "center", gap: 8, border: "1px solid #d9ded6", borderRadius: 9, paddingRight: 10 }}>
@@ -56,7 +56,7 @@ export default function SuperAdminLoginPage() {
             <LockKeyhole size={17} /> {busy ? "Verifying access…" : "Secure sign in"}
           </button>
         </form>
-        <p style={{ color: "#70766f", fontSize: 12, lineHeight: 1.6, margin: "18px 0 0" }}>Access is verified against your account role. Unauthorized accounts are signed out automatically.</p>
+        <p style={{ color: "#70766f", fontSize: 12, lineHeight: 1.6, margin: "18px 0 0" }}>Access is verified against the separate Super Admin account and session store.</p>
       </section>
     </main>
   );
