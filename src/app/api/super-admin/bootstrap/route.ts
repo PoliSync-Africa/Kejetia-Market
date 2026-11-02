@@ -33,12 +33,18 @@ async function consumeBootstrapAttempt(db: Awaited<ReturnType<typeof getDatabase
 }
 
 export async function GET() {
+  if (!process.env.MONGODB_URI) {
+    return NextResponse.json({ error: "Database is not configured." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
   const db = await getDatabase();
   const configured = await db.collection("super_admin_accounts").countDocuments({}) > 0;
   return NextResponse.json({ configured }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
+  if (!process.env.MONGODB_URI) {
+    return NextResponse.json({ error: "Database is not configured." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
   const configuredSecret = process.env.SUPER_ADMIN_BOOTSTRAP_SECRET || "";
   if (configuredSecret.length < 32) {
     return NextResponse.json({ error: "One-time Super Admin setup is not configured on the server." }, { status: 503, headers: { "Cache-Control": "no-store" } });
