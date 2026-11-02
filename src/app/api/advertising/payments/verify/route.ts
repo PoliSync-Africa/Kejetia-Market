@@ -132,9 +132,9 @@ export async function POST(request: Request) {
 
     const paymentRecorded =
       persisted?.billingStatus === "paid" &&
-      persisted.payment?.provider === "paystack" &&
-      persisted.payment?.reference === reference &&
-      String(persisted.payment?.transactionId || "") === String(transactionId);
+      persisted?.payment?.provider === "paystack" &&
+      persisted?.payment?.reference === reference &&
+      String(persisted?.payment?.transactionId || "") === String(transactionId);
 
     if (!paymentRecorded) {
       return NextResponse.json(
@@ -164,9 +164,9 @@ export async function POST(request: Request) {
   const persisted = await campaigns.findOne({ _id: campaign._id, advertiserUserId: user._id });
   const paymentMatches =
     persisted?.billingStatus === "paid" &&
-    persisted.payment?.provider === "paystack" &&
-    persisted.payment?.reference === reference &&
-    String(persisted.payment?.transactionId || "") === String(transactionId);
+    persisted?.payment?.provider === "paystack" &&
+    persisted?.payment?.reference === reference &&
+    String(persisted?.payment?.transactionId || "") === String(transactionId);
   const persistedCampaignStatus = String(persisted?.status || "");
   const campaignStatusConfirmed =
     paymentMatches &&
