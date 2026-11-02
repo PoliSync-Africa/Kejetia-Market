@@ -40,7 +40,7 @@ export default function SuperAdminSetupPage() {
       if (!response.ok) throw new Error(data.error || "Secure setup failed.");
       setBootstrapSecret("");
       setPassword("");
-      router.replace("/super-admin");
+      router.replace("/super-admin/mfa/setup");
       router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to complete secure setup.");
