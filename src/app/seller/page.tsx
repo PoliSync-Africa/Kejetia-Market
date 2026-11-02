@@ -425,18 +425,26 @@ export default function SellerPage() {
               </div>
             </div>
 
-            {sellerStatus === "pending" || sellerStatus === "loading" || sellerStatus === "error" ? (
+            {sellerStatus === "pending" || sellerStatus === "loading" || sellerStatus === "error" || sellerStatus === "suspended" ? (
               <div className="loading-card" role={sellerStatus === "error" ? "alert" : "status"} aria-live="polite">
                 {sellerStatus === "pending" ? (
                   <>
                     <strong>Application received</strong>
                     <p>Your seller application is under review. You do not need to submit it again. We will update your Seller Centre when the review is complete.</p>
                   </>
+                ) : sellerStatus === "suspended" ? (
+                  <><strong>Seller account suspended</strong><p>Your seller access is suspended. Please contact support for assistance.</p></>
                 ) : sellerStatus === "error" ? (
                   <p>{message || "Your application status could not be loaded. Refresh the page or sign in again."}</p>
                 ) : (
                   <p>Checking your seller application status. Please wait…</p>
                 )}
+              </div>
+            ) : sellerStatus === "not_applied" ? (
+              <div className="loading-card">
+                <strong>This is not a seller account.</strong>
+                <p>Seller registration is completed in one step when creating an account. Sign out, choose Create account, select Seller, and complete the full seller registration form. You will then receive a pending-approval status.</p>
+                <Link href="/account" className="button button-primary">Go to account</Link>
               </div>
             ) : (
             <form className="form-stack" onSubmit={onboard}>
