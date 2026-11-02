@@ -1,4 +1,4 @@
-import { createCipheriv, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
@@ -16,14 +16,30 @@ function getEncryptionKey() {
   return key.length === 32 && key.toString("base64") === encoded ? key : null;
 }
 
-function encryptAccountNumber(value: string, key: Buffer) {
+function encryptPayoutDetails(value: { accountHolderName: string; accountNumber: string; bankName?: string }, key: Buffer, userId: string) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
-  const ciphertext = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
+  cipher.setAAD(Buffer.from(userId, "utf8"));
+  const ciphertext = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
   return {
     iv: iv.toString("base64"),
     tag: cipher.getAuthTag().toString("base64"),
     ciphertext: ciphertext.toString("base64")
+  };
+}
+
+function decryptPayoutDetails(encrypted: { iv: string; tag: string; ciphertext: string }, key: Buffer, userId: string) {
+  const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(encrypted.iv, "base64"));
+  decipher.setAAD(Buffer.from(userId, "utf8"));
+  decipher.setAuthTag(Buffer.from(encrypted.tag, "base64"));
+  const plaintext = Buffer.concat([
+    decipher.update(Buffer.from(encrypted.ciphertext, "base64")),
+    decipher.final()
+  ]).toString("utf8");
+  const details = JSON.parse(plaintext) as { accountHolderName?: unknown; bankName?: unknown };
+  return {
+    ...(typeof details.accountHolderName === "string" ? { accountHolderName: details.accountHolderName } : {}),
+    ...(typeof details.bankName === "string" ? { bankName: details.bankName } : {})
   };
 }
 
@@ -46,7 +62,7 @@ export async function GET() {
   const [account, totals] = await Promise.all([
     db.collection("seller_payout_accounts").findOne(
       { userId: user._id },
-      { projection: { method: 1, provider: 1, bankName: 1, accountHolderName: 1, accountNumberLast4: 1, status: 1, createdAt: 1, updatedAt: 1 } }
+      { projection: { method: 1, provider: 1, accountNumberLast4: 1, encryptedDetails: 1, status: 1, createdAt: 1, updatedAt: 1 } }
     ),
     db.collection("orders").aggregate([
       { $match: { "payment.status": "paid", currency: "GHS", status: { $nin: ["cancelled", "refunded"] } } },
@@ -88,11 +104,20 @@ export async function GET() {
   ]);
 
   const balance = totals[0] || { eligibleBalance: 0, heldBalance: 0, settledAmount: 0 };
+  let protectedDetails: { accountHolderName?: string; bankName?: string } | null = null;
+  const encryptionKey = getEncryptionKey();
+  if (account?.encryptedDetails && encryptionKey) {
+    try {
+      protectedDetails = decryptPayoutDetails(account.encryptedDetails, encryptionKey, user._id.toString());
+    } catch {
+      protectedDetails = null;
+    }
+  }
   const accountView = account ? {
     method: account.method,
     provider: account.provider,
-    ...(typeof account.bankName === "string" ? { bankName: account.bankName } : {}),
-    accountHolderName: account.accountHolderName,
+    ...(protectedDetails?.bankName ? { bankName: protectedDetails.bankName } : {}),
+    ...(protectedDetails?.accountHolderName ? { accountHolderName: protectedDetails.accountHolderName } : {}),
     accountNumberMasked: maskAccountNumber(String(account.accountNumberLast4 || "••••")),
     status: account.status,
     updatedAt: account.updatedAt
@@ -153,7 +178,11 @@ export async function PUT(request: Request) {
 
   const now = new Date();
   const accountNumberLast4 = accountNumber.slice(-4);
-  const encryptedAccountNumber = encryptAccountNumber(accountNumber, key);
+  const encryptedDetails = encryptPayoutDetails({
+    accountHolderName,
+    accountNumber,
+    ...(method === "bank" ? { bankName } : {})
+  }, key, user._id.toString());
   const client = await getMongoClient();
   const db = client.db(process.env.MONGODB_DB || "kejetia_market");
   await db.collection("seller_payout_accounts").createIndex({ userId: 1 }, { unique: true, name: "uniq_seller_payout_account_user" });
@@ -168,10 +197,8 @@ export async function PUT(request: Request) {
             userId: user._id,
             method,
             provider,
-            ...(method === "bank" ? { bankName } : {}),
-            accountHolderName,
             accountNumberLast4,
-            encryptedAccountNumber,
+            encryptedDetails,
             status: "pending_verification",
             updatedAt: now
           },
@@ -185,7 +212,6 @@ export async function PUT(request: Request) {
         actorId: user._id,
         method,
         provider,
-        ...(method === "bank" ? { bankName } : {}),
         accountNumberLast4,
         status: "pending_verification",
         createdAt: now
