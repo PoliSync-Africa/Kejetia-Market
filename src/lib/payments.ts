@@ -236,7 +236,7 @@ export async function markOrderPaid(
   let ledgerFieldsMatch = true;
 
   for (const [field, expectedValue] of Object.entries(expectedLedgerEntry)) {
-    const persistedValue = persistedLedgerEntry[field];
+    const persistedValue = persistedLedgerEntry![field];
 
     if (expectedValue && typeof expectedValue === "object") {
       if (JSON.stringify(persistedValue) !== JSON.stringify(expectedValue)) {
