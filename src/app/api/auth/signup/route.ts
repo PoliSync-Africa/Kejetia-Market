@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   const legalVersion = typeof body.legalVersion === "string" ? body.legalVersion.trim() : "";
 
   if (!firstName || !surname) return jsonError("First name and surname are required.");
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateOfBirth)) return jsonError("Date of birth is required.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) return jsonError("Date of birth is required.");
   const birthDate = new Date(`${dateOfBirth}T00:00:00.000Z`);
   if (Number.isNaN(birthDate.getTime()) || birthDate.toISOString().slice(0, 10) !== dateOfBirth) return jsonError("Enter a valid date of birth.");
   const today = new Date();
