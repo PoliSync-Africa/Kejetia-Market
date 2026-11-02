@@ -53,7 +53,7 @@ export default function AccountPage() {
     const endpoint = mode === "signin" ? "/api/auth/signin" : "/api/auth/signup";
     const payload = mode === "signin"
       ? { identifier: form.identifier, password: form.password }
-      : { firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, accountType, legalConsent: form.legalConsent, legalVersion: "2026-10-27", ...(accountType === "seller" ? { sellerProfile: sellerForm } : {}) };
+      : { firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, dateOfBirth: form.dateOfBirth, accountType, legalConsent: form.legalConsent, legalVersion: "2026-10-27", ...(accountType === "seller" ? { sellerProfile: sellerForm } : {}) };
 
     const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     const data = await response.json().catch(() => ({}));
@@ -194,6 +194,7 @@ export default function AccountPage() {
                 <label>Email<input value={form.email} onChange={e => setForm({...form, email:e.target.value})} type="email" autoComplete="email" /></label>
                 <label>Phone<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} autoComplete="tel" /></label>
               </div>}
+              {mode === "signup" && <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} max={new Date().toISOString().slice(0, 10)} required /><small className="muted">Required for age-appropriate account protection. Your date of birth is private and will not appear on your public profile.</small></label>}
               <label>Password<input value={form.password} onChange={e => setForm({...form, password:e.target.value})} type="password" minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} required /></label>
               {mode === "signup" && <div className="account-type">
                 <span>Account type</span>
@@ -206,7 +207,6 @@ export default function AccountPage() {
                 <div className="form-grid">
                   <label>Legal first name<input value={sellerForm.legalFirstName} onChange={e => setSellerForm({...sellerForm, legalFirstName:e.target.value})} autoComplete="given-name" required /></label>
                   <label>Legal surname<input value={sellerForm.legalSurname} onChange={e => setSellerForm({...sellerForm, legalSurname:e.target.value})} autoComplete="family-name" required /></label>
-                  <label>Date of birth<input type="date" value={sellerForm.dateOfBirth} onChange={e => setSellerForm({...sellerForm, dateOfBirth:e.target.value})} required /></label>
                   <label>Ghana Card number<input placeholder="GHA-XXXXXXXXX-X" value={sellerForm.ghanaCardNumber} onChange={e => setSellerForm({...sellerForm, ghanaCardNumber:e.target.value.toUpperCase()})} pattern="GHA-[0-9]{9}-[0-9]" required /></label>
                   <label>Seller contact phone<input type="tel" value={sellerForm.phone} onChange={e => setSellerForm({...sellerForm, phone:e.target.value})} placeholder="+233..." required /></label>
                   <label>GhanaPostGPS digital address<input value={sellerForm.ghanaPostGpsAddress} onChange={e => setSellerForm({...sellerForm, ghanaPostGpsAddress:e.target.value.toUpperCase()})} placeholder="e.g. GA-123-4567" required /></label>
