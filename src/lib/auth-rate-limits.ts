@@ -83,7 +83,12 @@ async function createRateLimitIndexes(db: Db) {
     });
 
     if (keyIndex && keyIndex.unique !== true) {
-      await limits.dropIndex(keyIndex.name);
+      try {
+        await limits.dropIndex(keyIndex.name);
+      } catch (error) {
+        // Another application instance may have removed the legacy index first.
+        if (errorCode(error) !== 27) throw error;
+      }
     }
 
     try {
