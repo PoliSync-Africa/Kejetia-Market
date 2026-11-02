@@ -1,7 +1,7 @@
 import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { getCurrentUser, cleanEmail, cleanPhone, hashPassword, STAFF_PERMISSIONS, type StaffPermission } from "@/lib/auth";
-import { getDatabase } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
@@ -49,21 +49,42 @@ export async function POST(request: Request) {
   if (password.length < 12 || password.length > 128) return NextResponse.json({ error: "Staff passwords must be 12–128 characters." }, { status: 400 });
   if (!permissions || permissions.length === 0) return NextResponse.json({ error: "Assign at least one approved staff permission." }, { status: 400 });
 
-  const db = await getDatabase();
-  const duplicate = await db.collection("users").findOne({ $or: [...(email ? [{ email }] : []), ...(phone ? [{ phone }] : [])] });
-  if (duplicate) return NextResponse.json({ error: "An account already exists with those contact details. Staff access must be assigned deliberately to an existing account after review." }, { status: 409 });
-
+  const client = await getMongoClient();
+  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
   const now = new Date();
-  const result = await db.collection("users").insertOne({
-    firstName, surname, email: email || undefined, phone: phone || undefined,
-    passwordHash: await hashPassword(password), role: "staff", staffPermissions: permissions,
-    verified: false, createdBy: actor._id, createdAt: now, updatedAt: now
-  });
-  await db.collection("admin_audit_log").insertOne({
-    actorId: actor._id, action: "staff_created", targetId: result.insertedId,
-    permissions, createdAt: now
-  });
-  return NextResponse.json({ ok: true, staff: { id: result.insertedId.toString(), firstName, surname, email: email || null, phone: phone || null, staffPermissions: permissions, suspended: false } }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  const passwordHash = await hashPassword(password);
+  const session = client.startSession();
+  let createdId = "";
+  let duplicate = false;
+  try {
+    await session.withTransaction(async () => {
+      createdId = "";
+      duplicate = false;
+      const existing = await db.collection("users").findOne(
+        { $or: [...(email ? [{ email }] : []), ...(phone ? [{ phone }] : [])] },
+        { session, projection: { _id: 1 } }
+      );
+      if (existing) {
+        duplicate = true;
+        return;
+      }
+      const result = await db.collection("users").insertOne({
+        firstName, surname, email: email || undefined, phone: phone || undefined,
+        passwordHash, role: "staff", staffPermissions: permissions,
+        verified: false, createdBy: actor._id, createdAt: now, updatedAt: now
+      }, { session });
+      await db.collection("admin_audit_log").insertOne({
+        actorId: actor._id, action: "staff_created", targetId: result.insertedId,
+        permissions, createdAt: now
+      }, { session });
+      createdId = result.insertedId.toString();
+    });
+  } finally {
+    await session.endSession();
+  }
+  if (duplicate) return NextResponse.json({ error: "An account already exists with those contact details. Staff access must be assigned deliberately to an existing account after review." }, { status: 409 });
+  if (!createdId) return NextResponse.json({ error: "Staff account creation was not confirmed." }, { status: 500 });
+  return NextResponse.json({ ok: true, staff: { id: createdId, firstName, surname, email: email || null, phone: phone || null, staffPermissions: permissions, suspended: false } }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PATCH(request: Request) {
@@ -75,35 +96,93 @@ export async function PATCH(request: Request) {
   if (!ObjectId.isValid(id) || !["permissions", "suspend", "restore", "reassign_legacy_admin"].includes(action)) {
     return NextResponse.json({ error: "A valid staff ID and action are required." }, { status: 400 });
   }
-  const db = await getDatabase();
+  const client = await getMongoClient();
+  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
   const targetId = new ObjectId(id);
-  const target = await db.collection("users").findOne({ _id: targetId, role: { $in: ["staff", "admin"] } });
-  if (!target) return NextResponse.json({ error: "Staff account not found." }, { status: 404 });
-
   const now = new Date();
-  if (action === "reassign_legacy_admin") {
-    if (target.role !== "admin") return NextResponse.json({ error: "Only a legacy admin account can be reassigned through this action." }, { status: 409 });
-    const permissions = validPermissions(body.permissions);
-    if (!permissions || permissions.length === 0) return NextResponse.json({ error: "Assign at least one approved staff permission." }, { status: 400 });
-    await db.collection("users").updateOne({ _id: targetId, role: "admin" }, { $set: { role: "staff", staffPermissions: permissions, roleReassignedAt: now, roleReassignedBy: actor._id, updatedAt: now }, $unset: { disabledAt: "" } });
-    await db.collection("sessions").deleteMany({ userId: targetId });
-    await db.collection("admin_audit_log").insertOne({ actorId: actor._id, action: "legacy_admin_reassigned_to_staff", targetId, permissions, createdAt: now });
-    return NextResponse.json({ ok: true, role: "staff", staffPermissions: permissions }, { headers: { "Cache-Control": "no-store" } });
+  const session = client.startSession();
+  let outcome: "updated" | "not_found" | "conflict" | "invalid_permissions" = "conflict";
+  let responseData: Record<string, unknown> = {};
+  try {
+    await session.withTransaction(async () => {
+      outcome = "conflict";
+      responseData = {};
+      const target = await db.collection("users").findOne(
+        { _id: targetId, role: { $in: ["staff", "admin"] } },
+        { session, projection: { role: 1 } }
+      );
+      if (!target) {
+        outcome = "not_found";
+        return;
+      }
+
+      let updateResult;
+      let auditAction = "";
+      let permissions: StaffPermission[] | null = null;
+      if (action === "reassign_legacy_admin") {
+        if (target.role !== "admin") return;
+        permissions = validPermissions(body.permissions);
+        if (!permissions || permissions.length === 0) {
+          outcome = "invalid_permissions";
+          return;
+        }
+        updateResult = await db.collection("users").updateOne(
+          { _id: targetId, role: "admin" },
+          { $set: { role: "staff", staffPermissions: permissions, roleReassignedAt: now, roleReassignedBy: actor._id, updatedAt: now }, $unset: { disabledAt: "" } },
+          { session }
+        );
+        if (updateResult.modifiedCount !== 1) return;
+        await db.collection("sessions").deleteMany({ userId: targetId }, { session });
+        auditAction = "legacy_admin_reassigned_to_staff";
+        responseData = { role: "staff", staffPermissions: permissions };
+      } else {
+        if (target.role !== "staff") return;
+        if (action === "permissions") {
+          permissions = validPermissions(body.permissions);
+          if (!permissions || permissions.length === 0) {
+            outcome = "invalid_permissions";
+            return;
+          }
+          updateResult = await db.collection("users").updateOne(
+            { _id: targetId, role: "staff" },
+            { $set: { staffPermissions: permissions, updatedAt: now } },
+            { session }
+          );
+          auditAction = "staff_permissions_updated";
+          responseData = { staffPermissions: permissions };
+        } else if (action === "suspend") {
+          updateResult = await db.collection("users").updateOne(
+            { _id: targetId, role: "staff" },
+            { $set: { disabledAt: now, updatedAt: now } },
+            { session }
+          );
+          if (updateResult.modifiedCount === 1) await db.collection("sessions").deleteMany({ userId: targetId }, { session });
+          auditAction = "staff_suspended";
+          responseData = { suspended: true };
+        } else {
+          updateResult = await db.collection("users").updateOne(
+            { _id: targetId, role: "staff" },
+            { $unset: { disabledAt: "" }, $set: { updatedAt: now } },
+            { session }
+          );
+          auditAction = "staff_restored";
+          responseData = { suspended: false };
+        }
+        if (updateResult.modifiedCount !== 1) return;
+      }
+
+      await db.collection("admin_audit_log").insertOne({
+        actorId: actor._id, action: auditAction, targetId,
+        ...(permissions ? { permissions } : {}), createdAt: now
+      }, { session });
+      outcome = "updated";
+    });
+  } finally {
+    await session.endSession();
   }
-  if (target.role !== "staff") return NextResponse.json({ error: "Legacy admin accounts require explicit reassignment first." }, { status: 409 });
-  if (action === "permissions") {
-    const permissions = validPermissions(body.permissions);
-    if (!permissions || permissions.length === 0) return NextResponse.json({ error: "Assign at least one approved staff permission." }, { status: 400 });
-    await db.collection("users").updateOne({ _id: targetId, role: "staff" }, { $set: { staffPermissions: permissions, updatedAt: now } });
-    await db.collection("admin_audit_log").insertOne({ actorId: actor._id, action: "staff_permissions_updated", targetId, permissions, createdAt: now });
-    return NextResponse.json({ ok: true, staffPermissions: permissions }, { headers: { "Cache-Control": "no-store" } });
-  }
-  if (action === "suspend") {
-    await db.collection("users").updateOne({ _id: targetId, role: "staff" }, { $set: { disabledAt: now, updatedAt: now } });
-    await db.collection("sessions").deleteMany({ userId: targetId });
-  } else {
-    await db.collection("users").updateOne({ _id: targetId, role: "staff" }, { $unset: { disabledAt: "" }, $set: { updatedAt: now } });
-  }
-  await db.collection("admin_audit_log").insertOne({ actorId: actor._id, action: action === "suspend" ? "staff_suspended" : "staff_restored", targetId, createdAt: now });
-  return NextResponse.json({ ok: true, suspended: action === "suspend" }, { headers: { "Cache-Control": "no-store" } });
+
+  if (outcome === "not_found") return NextResponse.json({ error: "Staff account not found." }, { status: 404 });
+  if (outcome === "invalid_permissions") return NextResponse.json({ error: "Assign at least one approved staff permission." }, { status: 400 });
+  if (outcome !== "updated") return NextResponse.json({ error: "The staff account changed or the requested action is not valid for this account." }, { status: 409 });
+  return NextResponse.json({ ok: true, ...responseData }, { headers: { "Cache-Control": "no-store" } });
 }
