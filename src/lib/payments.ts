@@ -229,14 +229,17 @@ export async function markOrderPaid(
   // Verify the persisted row against the verified payment's authoritative calculations
   // before marking reconciliation complete. Mismatches remain pending for manual review.
   const persistedLedgerEntry = await ledger.findOne({ orderId, type: "sale" });
-  const ledgerFieldsMatch = Boolean(persistedLedgerEntry) &&
-    Object.entries(expectedLedgerEntry).every(([field, expectedValue]) => {
-      const persistedValue = persistedLedgerEntry[field];
-      if (expectedValue && typeof expectedValue === "object") {
-        return JSON.stringify(persistedValue) === JSON.stringify(expectedValue);
-      }
-      return persistedValue === expectedValue;
-    });
+  if (!persistedLedgerEntry) {
+    throw new Error("LEDGER_RECONCILIATION_MISMATCH");
+  }
+
+  const ledgerFieldsMatch = Object.entries(expectedLedgerEntry).every(([field, expectedValue]) => {
+    const persistedValue = persistedLedgerEntry[field];
+    if (expectedValue && typeof expectedValue === "object") {
+      return JSON.stringify(persistedValue) === JSON.stringify(expectedValue);
+    }
+    return persistedValue === expectedValue;
+  });
 
   if (!ledgerFieldsMatch) {
     throw new Error("LEDGER_RECONCILIATION_MISMATCH");
