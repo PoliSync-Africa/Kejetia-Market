@@ -161,9 +161,51 @@ export async function POST(request: Request) {
     { _id: campaign._id, advertiserUserId: user._id, status: { $in: ["pending_review", "approved"] }, billingStatus: "payment_pending", "payment.reference": reference },
     { $set: { billingStatus: "paid", status: nextStatus, "payment.status": "paid", "payment.verifiedAt": now, "payment.transactionId": String(transactionId), updatedAt: now } }
   );
-  if (update.modifiedCount !== 1) {
-    const current = await campaigns.findOne({ _id: campaign._id, advertiserUserId: user._id });
-    if (current?.billingStatus !== "paid") return NextResponse.json({ error: "Payment was verified but the campaign status could not be updated. Contact support with your payment reference." }, { status: 409 });
+  const persisted = await campaigns.findOne({ _id: campaign._id, advertiserUserId: user._id });
+  const paymentMatches =
+    persisted?.billingStatus === "paid" &&
+    persisted.payment?.provider === "paystack" &&
+    persisted.payment?.reference === reference &&
+    String(persisted.payment?.transactionId || "") === String(transactionId);
+  const persistedCampaignStatus = String(persisted?.status || "");
+  const campaignStatusConfirmed =
+    paymentMatches &&
+    ["active", "scheduled"].includes(persistedCampaignStatus);
+
+  if (!campaignStatusConfirmed) {
+    await db.collection("payment_reconciliation").updateOne(
+      { reference, provider: "paystack" },
+      {
+        $set: {
+          campaignId: campaign._id,
+          reason: "verified_campaign_payment_state_mismatch_after_activation",
+          status: "manual_review",
+          detectedAt: new Date()
+        },
+        $setOnInsert: { reference, provider: "paystack" }
+      },
+      { upsert: true }
+    );
+    return NextResponse.json(
+      {
+        paid: paymentMatches,
+        launched: false,
+        manualReview: true,
+        error: paymentMatches
+          ? "Payment is recorded, but the campaign activation state could not be confirmed. It has been flagged for manual review."
+          : "Paystack verified the payment, but the saved campaign payment reference, transaction ID, or paid status does not match. The transaction has been flagged for manual review."
+      },
+      { status: 409 }
+    );
   }
-  return NextResponse.json({ paid: true, campaignId: campaign._id.toString(), status: nextStatus, message: nextStatus === "active" ? "Payment verified and automated eligibility checks passed. Your campaign is paid and active; no further manual activation wait is required." : "Payment verified and automated eligibility checks passed. Your campaign is paid and scheduled for its selected start time." });
+
+  const actualStatus = persistedCampaignStatus as "active" | "scheduled";
+  return NextResponse.json({
+    paid: true,
+    campaignId: campaign._id.toString(),
+    status: actualStatus,
+    message: actualStatus === "active"
+      ? "Payment verified and the saved campaign status confirms it is paid and active."
+      : "Payment verified and the saved campaign status confirms it is paid and scheduled for its selected start time."
+  });
 }
