@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
+import SuperAdminSignOutButton from "@/components/SuperAdminSignOutButton";
 import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole } from "lucide-react";
 
 const panels = [
@@ -15,9 +16,8 @@ const panels = [
 ];
 
 export default async function SuperAdminDashboardPage() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/super-admin/login");
-  if (user.role !== "super_admin") redirect("/account");
+  const superAdmin = await getCurrentSuperAdmin();
+  if (!superAdmin) redirect("/super-admin/login");
 
   return (
     <main className="app-page">
@@ -28,11 +28,14 @@ export default async function SuperAdminDashboardPage() {
             <h1>Super Admin dashboard</h1>
             <p>Central oversight for Kejetia Market Online Shopping Mall. Sensitive operations must remain protected by server-side role checks.</p>
           </div>
-          <span className="account-role" style={{ display: "inline-flex", alignItems: "center", gap: 7, whiteSpace: "nowrap" }}><ShieldCheck size={15} /> Super Admin</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <span className="account-role" style={{ display: "inline-flex", alignItems: "center", gap: 7, whiteSpace: "nowrap" }}><ShieldCheck size={15} /> Super Admin</span>
+            <SuperAdminSignOutButton />
+          </div>
         </div>
         <section aria-label="Security status" style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: 16, border: "1px solid #d8e6d9", background: "#f3f8f2", borderRadius: 12, marginBottom: 24 }}>
           <LockKeyhole size={20} />
-          <div><strong>Privileged session</strong><p style={{ margin: "5px 0 0", color: "#59665b", lineHeight: 1.6 }}>Signed in as {user.firstName} {user.surname}. Dashboard access is checked on the server for every page request.</p></div>
+          <div><strong>Privileged session</strong><p style={{ margin: "5px 0 0", color: "#59665b", lineHeight: 1.6 }}>Signed in as {superAdmin.firstName} {superAdmin.surname}. Dashboard access is checked on the server for every page request.</p></div>
         </section>
         <section aria-labelledby="control-panels-title">
           <div style={{ display: "flex", alignItems: "end", justifyContent: "space-between", gap: 12, marginBottom: 14 }}>
