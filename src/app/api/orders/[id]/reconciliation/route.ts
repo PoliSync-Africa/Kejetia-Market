@@ -10,7 +10,7 @@ type RequestRecord = { requestId: string; itemId: string; sellerId: string; sell
 type Order = { _id: ObjectId; status?: string; payment?: { status?: string }; sellerDeliveryTracking?: Record<string, Tracking>; dispute?: { status?: string }; disputeStatus?: string; financial?: { itemAllocations?: Allocation[]; allocations?: { items?: Allocation[] } }; reconciliationRequests?: RequestRecord[] };
 
 export const dynamic = "force-dynamic";
-const WAIT_MS = 72 * 60 * 60 * 1000;
+const WAIT_MS = 48 * 60 * 60 * 1000;
 const ACTIVE_REQUESTS = ["pending_manual_review", "under_review", "approved_pending_action"];
 const ACTIVE_DISPUTES = ["open", "pending", "under_review", "escalated"];
 
@@ -108,7 +108,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     }
     const eligibleAfter = new Date(deliveredAt.getTime() + WAIT_MS);
     if (now.getTime() < eligibleAfter.getTime()) {
-      notEligible.push({ itemId, reason: "The 72-hour buyer confirmation window has not elapsed.", availableAt: eligibleAfter.toISOString() });
+      notEligible.push({ itemId, reason: "The 48-hour buyer confirmation window has not elapsed.", availableAt: eligibleAfter.toISOString() });
       continue;
     }
     created.push({
