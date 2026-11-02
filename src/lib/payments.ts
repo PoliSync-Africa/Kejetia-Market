@@ -241,7 +241,14 @@ export async function markOrderPaid(
   for (const [field, expectedValue] of Object.entries(expectedLedgerEntry)) {
     const persistedValue = persistedLedgerRecord[field];
 
-    if (expectedValue && typeof expectedValue === "object") {
+    if (field === "orderId" && expectedValue instanceof ObjectId && persistedValue instanceof ObjectId) {
+      // MongoDB returns a distinct ObjectId instance when reading the stored row.
+      // Compare its value, not JavaScript object identity.
+      if (!persistedValue.equals(expectedValue)) {
+        ledgerFieldsMatch = false;
+        break;
+      }
+    } else if (expectedValue && typeof expectedValue === "object") {
       if (JSON.stringify(persistedValue) !== JSON.stringify(expectedValue)) {
         ledgerFieldsMatch = false;
         break;
