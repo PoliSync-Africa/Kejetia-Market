@@ -184,7 +184,8 @@ export async function POST(request: Request) {
           $unset: {
             "payment.provider": "",
             "payment.reference": "",
-            "payment.initializationStartedAt": ""
+            "payment.initializationStartedAt": "",
+            "payment.authorizationUrl": ""
           },
           $set: { updatedAt: new Date() }
         }
