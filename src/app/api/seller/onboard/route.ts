@@ -22,7 +22,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  if (user.role !== "seller") return NextResponse.json({ error: "Seller registration must be completed in one registration form. Sign out and create a new account with Seller selected." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!canStartSellerOnboarding(user.role, user.sellerStatus)) return NextResponse.json({ error: "This account is not eligible to start seller onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   if (user.role === "seller" && user.sellerStatus === "approved") return NextResponse.json({ error: "Your seller account is already approved. Use the Seller Centre to manage your store; this endpoint cannot restart or downgrade your approval." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   if (user.role === "seller" && user.sellerStatus === "suspended") return NextResponse.json({ error: "Your seller account is suspended. Contact support for review instead of submitting a new application." }, { status: 403, headers: { "Cache-Control": "no-store" } });
 
@@ -63,13 +63,19 @@ export async function POST(request: Request) {
   if (!/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) {
     return NextResponse.json({ error: "Enter a valid Ghana Card number in the format GHA-XXXXXXXXX-X." }, { status: 400 });
   }
-  const birthDate = new Date(dateOfBirth);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || Number.isNaN(birthDate.getTime()) || birthDate >= new Date()) {
-    return NextResponse.json({ error: "Enter a valid date of birth in the past." }, { status: 400 });
+  const birthDate = new Date(`${dateOfBirth}T00:00:00.000Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || Number.isNaN(birthDate.getTime()) || birthDate.toISOString().slice(0, 10) !== dateOfBirth) {
+    return NextResponse.json({ error: "Enter a valid date of birth." }, { status: 400 });
   }
-  const today = new Date();
-  let age = today.getFullYear() - birthDate.getFullYear();
-  if (today.getMonth() < birthDate.getMonth() || (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate())) age--;
+  const account = await db.collection("users").findOne({ _id: user._id }, { projection: { dateOfBirth: 1 } });
+  if (!account || account.dateOfBirth !== dateOfBirth) {
+    return NextResponse.json({ error: "Use the date of birth already recorded on your account. Contact support if it needs correction." }, { status: 400 });
+  }
+  const nowUtc = new Date();
+  const todayUtc = new Date(Date.UTC(nowUtc.getUTCFullYear(), nowUtc.getUTCMonth(), nowUtc.getUTCDate()));
+  if (birthDate >= todayUtc) return NextResponse.json({ error: "Date of birth must be in the past." }, { status: 400 });
+  let age = todayUtc.getUTCFullYear() - birthDate.getUTCFullYear();
+  if (todayUtc.getUTCMonth() < birthDate.getUTCMonth() || (todayUtc.getUTCMonth() === birthDate.getUTCMonth() && todayUtc.getUTCDate() < birthDate.getUTCDate())) age--;
   if (age < 18) return NextResponse.json({ error: "Seller accounts are available to adults aged 18 or older." }, { status: 403 });
   if (!consent) return NextResponse.json({ error: "Consent to seller identity verification is required." }, { status: 400 });
   if (!canStartSellerOnboarding(user.role, user.sellerStatus)) {
