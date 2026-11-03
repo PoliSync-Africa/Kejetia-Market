@@ -284,7 +284,7 @@ export default function AccountPage() {
                   <button type="button" className={`button ${signupAccountType === "buyer" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "buyer"} onClick={() => setSignupAccountType("buyer")}><ShoppingBag size={16} /> Buyer</button>
                   <button type="button" className={`button ${signupAccountType === "seller" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "seller"} onClick={() => setSignupAccountType("seller")}><Store size={16} /> Seller</button>
                 </div>
-                <small className="muted">{signupAccountType === "seller" ? "After creating your account, you’ll continue to the Seller Centre to submit your seller application. Selling starts only after Super Admin approval." : "Shop, place orders, save products and manage your cart."}</small>
+                <small className="muted">{signupAccountType === "seller" ? "Complete your seller profile and identity documents here. Your account and application are submitted together; selling starts only after Super Admin approval." : "Shop, place orders, save products and manage your cart."}</small>
               </fieldset>}
               {mode === "signup" && <div className="form-grid">
                 <label>First name<input value={form.firstName} onChange={e => setForm({...form, firstName:e.target.value})} autoComplete="given-name" required /></label>
