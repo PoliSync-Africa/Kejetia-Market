@@ -74,11 +74,28 @@ export async function GET(request: NextRequest) {
       const listPrice = pricing.listPrice;
       const displayPrice = pricing.price;
       const discountPercent = pricing.discountPercent;
+      const promotionLabels: Record<string, string> = {
+        flash_sale: "Flash Sale",
+        limited_time_discount: "Limited-Time Discount",
+        percentage_off_sale: "Percentage-Off Sale",
+        akwasidae: "Akwasidae Promo",
+        "bronya_akyedɛ": "Bronya Akyedeɛ Promo",
+        otekokooso: "Otekokooso Promo",
+        opemsuo: "Opemsuo Promo",
+        black_friday: "Black Friday",
+        lucky_day_sales: "Lucky Day Sales",
+        akwaaba_promo: "Akwaaba Promo",
+        new_arrivals: "New Arrivals"
+      };
+      const promotionLabel = pricing.promotionWindowActive && typeof item.promotion?.type === "string"
+        ? promotionLabels[item.promotion.type] || null
+        : null;
       return {
         ...item,
         price: displayPrice,
         previousPrice: displayPrice < listPrice ? listPrice : undefined,
         discountPercent,
+        promotionLabel,
         sellerBusinessType: sellerBusinessTypes.get(String(item.sellerId)) || "",
         sellerStoreName: sellerStoreNames.get(String(item.sellerId)) || ""
       };
