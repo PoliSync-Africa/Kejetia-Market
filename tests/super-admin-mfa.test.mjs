@@ -22,6 +22,7 @@ const setupRouteSource = await readFile(new URL("../src/app/api/super-admin/auth
 const authSource = await readFile(new URL("../src/lib/super-admin-auth.ts", import.meta.url), "utf8");
 const bootstrapPageSource = await readFile(new URL("../src/app/super-admin/setup/page.tsx", import.meta.url), "utf8");
 const bootstrapScriptSource = await readFile(new URL("../scripts/bootstrap-super-admin.mjs", import.meta.url), "utf8");
+const mongoSource = await readFile(new URL("../src/lib/mongodb.ts", import.meta.url), "utf8");
 
 test.after(() => {
   if (originalEncryptionKey === undefined) delete process.env.SUPER_ADMIN_MFA_ENCRYPTION_KEY;
@@ -132,4 +133,14 @@ test("bootstrap credentials are not collected by the browser setup page", () => 
   assert.match(bootstrapScriptSource, /await session\.withTransaction\(async \(\) =>/);
   assert.match(bootstrapScriptSource, /const existing = await accounts\.countDocuments\(\{\}, \{ session \}\)/);
   assert.doesNotMatch(bootstrapScriptSource, /createSuperAdminSession/);
+});
+
+test("MFA staging URI takes precedence and bootstrap cannot fall back to the marketplace URI", () => {
+  assert.match(mongoSource, /process\\.env\\.MFA_STAGING_MONGODB_URI/);
+  assert.match(mongoSource, /const uri = mfaStagingUri \\|\\| process\\.env\\.MONGODB_URI/);
+  assert.match(mongoSource, /usesMfaStagingDatabase \\? "kejetia_mfa_staging"/);
+  assert.match(mongoSource, /databaseName !== "kejetia_mfa_staging"/);
+  assert.match(bootstrapScriptSource, /process\\.env\\.MFA_STAGING_MONGODB_URI/);
+  assert.match(bootstrapScriptSource, /const dbName = "kejetia_mfa_staging"/);
+  assert.doesNotMatch(bootstrapScriptSource, /process\\.env\\.MONGODB_URI/);
 });

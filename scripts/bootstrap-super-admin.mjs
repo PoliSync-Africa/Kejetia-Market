@@ -71,12 +71,23 @@ function promptHidden(promptText) {
 }
 
 async function main() {
-  const uri = process.env.MONGODB_URI || "";
-  const dbName = process.env.MONGODB_DB || "kejetia_market";
+  const uri = process.env.MFA_STAGING_MONGODB_URI || "";
+  const dbName = "kejetia_mfa_staging";
   const configuredBootstrapSecret = process.env.SUPER_ADMIN_BOOTSTRAP_SECRET || "";
   const configuredMfaKey = process.env.SUPER_ADMIN_MFA_ENCRYPTION_KEY || "";
 
-  if (!uri) throw new Error("MONGODB_URI is missing from the server environment.");
+  if (!uri) {
+    throw new Error("MFA_STAGING_MONGODB_URI is missing. Refusing to bootstrap through MONGODB_URI.");
+  }
+  try {
+    const parsed = new URL(uri);
+    const targetDatabase = decodeURIComponent(parsed.pathname.replace(/^\\/+/, ""));
+    if (!["mongodb:", "mongodb+srv:"].includes(parsed.protocol) || targetDatabase !== dbName) {
+      throw new Error("Invalid staging database target.");
+    }
+  } catch {
+    throw new Error("MFA_STAGING_MONGODB_URI must be a valid MongoDB URI targeting kejetia_mfa_staging.");
+  }
   if (configuredBootstrapSecret.length < 32) {
     throw new Error("Set SUPER_ADMIN_BOOTSTRAP_SECRET (at least 32 characters) in the server environment first.");
   }

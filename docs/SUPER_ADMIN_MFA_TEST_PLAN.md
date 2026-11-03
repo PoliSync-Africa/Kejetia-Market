@@ -8,6 +8,7 @@
 
 - A staging deployment running the PR branch.
 - A disposable MongoDB staging database with transaction support (replica set or compatible cluster).
+- Set `MFA_STAGING_MONGODB_URI` on the isolated staging Render service to a MongoDB URI targeting `kejetia_mfa_staging`. When present, it takes precedence over `MONGODB_URI` for that service and selects the dedicated staging database; leave the existing `MONGODB_URI` untouched and do not add this staging variable to production.
 - `SUPER_ADMIN_MFA_ENCRYPTION_KEY` configured as a base64-encoded 32-byte random key.
 - A temporary `SUPER_ADMIN_BOOTSTRAP_SECRET` of at least 32 characters, stored only in the staging server environment.
 - Access to a TOTP-compatible authenticator app.
@@ -17,7 +18,7 @@ Do not copy production account data, cookies, passwords, MFA keys, recovery code
 
 ## 2. First-time provisioning and enrollment
 
-1. In the staging service shell, run `npm run super-admin:bootstrap`. Enter the authorization key and password only at hidden terminal prompts.
+1. Confirm `MFA_STAGING_MONGODB_URI` is configured and targets `kejetia_mfa_staging`. In the staging service shell, run `npm run super-admin:bootstrap`. The script refuses to run without that explicit staging URI. Enter the authorization key and password only at hidden terminal prompts.
 2. Confirm the script refuses provisioning if a Super Admin account already exists.
 3. Remove the temporary bootstrap secret from the staging environment after successful provisioning.
 4. Open `/super-admin/login` and sign in with the staging account's password.
