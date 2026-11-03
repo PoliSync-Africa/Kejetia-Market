@@ -253,7 +253,7 @@ export async function POST(request: Request) {
         const pricing = calculateProductPricing({ price: product.price, discountPercent: product.discountPercent, promotion: product.promotion });
         const unitPrice = pricing.price;
         const promotion = product.promotion;
-        const promotionActive = pricing.promotionActive;
+        const promotionWindowActive = pricing.promotionWindowActive;
         return {
           productId: product._id,
           sellerId,
@@ -286,7 +286,7 @@ export async function POST(request: Request) {
               akwaaba_promo: "Akwaaba Promo",
               new_arrivals: "New Arrivals"
             };
-            return promotionActive ? {
+            return promotionWindowActive ? {
               label: typeof promotion.label === "string" ? promotion.label.slice(0, 60) : (promotionLabels[String(promotion.type)] || "Promotion"),
               status: "active",
               startsAt: promotion.startsAt || null,
