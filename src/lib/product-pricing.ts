@@ -22,11 +22,13 @@ export function calculateProductPricing(product: ProductPromotionPricingInput, n
   };
   const startsAt = toTimestamp(promotion?.startsAt);
   const endsAt = toTimestamp(promotion?.endsAt);
-  const promotionActive = promotion?.status === "active" &&
+  // Campaign visibility is independent of whether the campaign reduces price.
+  const promotionWindowActive = promotion?.status === "active" &&
     startsAt !== null && Number.isFinite(startsAt) && startsAt <= now &&
-    endsAt !== null && Number.isFinite(endsAt) && endsAt > now &&
-    Number(promotion.discountPrice) > 0 &&
-    Number(promotion.discountPrice) < listPrice;
+    endsAt !== null && Number.isFinite(endsAt) && endsAt > now;
+  const promotionActive = promotionWindowActive &&
+    Number(promotion?.discountPrice) > 0 &&
+    Number(promotion?.discountPrice) < listPrice;
   const sellerDiscountPercent = Number(product.discountPercent || 0);
   // Do not fall back to a stored percentage after a promotion expires or is invalid.
   const sellerDiscountActive = !promotion && Number.isFinite(sellerDiscountPercent) &&
@@ -39,6 +41,7 @@ export function calculateProductPricing(product: ProductPromotionPricingInput, n
   return {
     listPrice,
     price,
+    promotionWindowActive,
     promotionActive,
     discountPercent: listPrice > price ? Math.round((1 - price / listPrice) * 10000) / 100 : 0
   };
