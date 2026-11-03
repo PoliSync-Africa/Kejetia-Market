@@ -317,9 +317,12 @@ export default function SellerPage() {
       });
       const data = await response.json().catch(() => ({}));
 
-      setMessage(
-        data.message || data.error || "Application submitted.",
-      );
+      if (!response.ok) {
+        setMessage(data.error || "Unable to submit seller application.");
+        return;
+      }
+      setMessage(data.message || "Seller application submitted for review.");
+      await load();
     } catch {
       setMessage("Unable to submit seller application. Please try again.");
     } finally {
@@ -521,12 +524,6 @@ export default function SellerPage() {
                 ) : (
                   <p>Checking your seller application status. Please wait…</p>
                 )}
-              </div>
-            ) : sellerStatus === "not_applied" ? (
-              <div className="loading-card">
-                <strong>This is not a seller account.</strong>
-                <p>Seller registration is completed in one step when creating an account. Sign out, choose Create account, select Seller, and complete the full seller registration form. You will then receive a pending-approval status.</p>
-                <Link href="/account" className="button button-primary">Go to account</Link>
               </div>
             ) : (
             <form className="form-stack" onSubmit={onboard}>
