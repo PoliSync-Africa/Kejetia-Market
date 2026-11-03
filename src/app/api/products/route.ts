@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
     const items = await db.collection("products").find(filter).sort({ featured: -1, createdAt: -1 }).limit(limit).toArray();
     const now = Date.now();
     const enrichedItems = items.map((item) => {
-      const pricing = calculateProductPricing(item, now);
+      const pricing = calculateProductPricing({ price: item.price, discountPercent: item.discountPercent, promotion: item.promotion }, now);
       const listPrice = pricing.listPrice;
       const displayPrice = pricing.price;
       const discountPercent = pricing.discountPercent;
