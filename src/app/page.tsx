@@ -84,8 +84,10 @@ const activePromotionLabel = (promotion?: MarketplacePromotion): string | null =
   const now = Date.now();
   const startsAt = promotion.startsAt ? new Date(promotion.startsAt).getTime() : null;
   const endsAt = promotion.endsAt ? new Date(promotion.endsAt).getTime() : null;
-  if (startsAt !== null && (!Number.isFinite(startsAt) || startsAt > now)) return null;
-  if (endsAt !== null && (!Number.isFinite(endsAt) || endsAt <= now)) return null;
+  // A promotion without both valid dates must not remain visible indefinitely.
+  if (startsAt === null || endsAt === null) return null;
+  if (!Number.isFinite(startsAt) || startsAt > now) return null;
+  if (!Number.isFinite(endsAt) || endsAt <= now) return null;
   return promotionLabels[promotion.type] || null;
 };
 
