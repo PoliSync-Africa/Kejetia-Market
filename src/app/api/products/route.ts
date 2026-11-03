@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { calculateProductPricing } from "@/lib/product-pricing";
 import { getDatabase } from "@/lib/mongodb";
 import { products as previewProducts } from "@/data/products";
 
@@ -69,26 +70,32 @@ export async function GET(request: NextRequest) {
     const items = await db.collection("products").find(filter).sort({ featured: -1, createdAt: -1 }).limit(limit).toArray();
     const now = Date.now();
     const enrichedItems = items.map((item) => {
-      const listPrice = Math.max(0, Number(item.price) || 0);
-      const promotion = item.promotion;
-      const promotionActive = promotion?.status === "active" &&
-        (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
-        (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now) &&
-        Number(promotion.discountPrice) > 0 &&
-        Number(promotion.discountPrice) < listPrice;
-      const sellerDiscountPercent = Number(item.discountPercent || 0);
-      const sellerDiscountActive = !promotionActive && Number.isFinite(sellerDiscountPercent) && sellerDiscountPercent > 0 && sellerDiscountPercent < 100;
-      const displayPrice = Math.round((promotionActive
-        ? Number(promotion.discountPrice)
-        : sellerDiscountActive
-          ? listPrice * (1 - sellerDiscountPercent / 100)
-          : listPrice) * 100) / 100;
-      const discountPercent = listPrice > displayPrice ? Math.round((1 - displayPrice / listPrice) * 10000) / 100 : 0;
+      const pricing = calculateProductPricing({ price: item.price, discountPercent: item.discountPercent, promotion: item.promotion }, now);
+      const listPrice = pricing.listPrice;
+      const displayPrice = pricing.price;
+      const discountPercent = pricing.discountPercent;
+      const promotionLabels: Record<string, string> = {
+        flash_sale: "Flash Sale",
+        limited_time_discount: "Limited-Time Discount",
+        percentage_off_sale: "Percentage-Off Sale",
+        akwasidae: "Akwasidae Promo",
+        "bronya_akyedɛ": "Bronya Akyedeɛ Promo",
+        otekokooso: "Otekokooso Promo",
+        opemsuo: "Opemsuo Promo",
+        black_friday: "Black Friday",
+        lucky_day_sales: "Lucky Day Sales",
+        akwaaba_promo: "Akwaaba Promo",
+        new_arrivals: "New Arrivals"
+      };
+      const promotionLabel = pricing.promotionWindowActive && typeof item.promotion?.type === "string"
+        ? promotionLabels[item.promotion.type] || null
+        : null;
       return {
         ...item,
         price: displayPrice,
         previousPrice: displayPrice < listPrice ? listPrice : undefined,
         discountPercent,
+        promotionLabel,
         sellerBusinessType: sellerBusinessTypes.get(String(item.sellerId)) || "",
         sellerStoreName: sellerStoreNames.get(String(item.sellerId)) || ""
       };

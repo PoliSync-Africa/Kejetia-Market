@@ -42,7 +42,7 @@ test("checkout uses a database transaction and conditional stock decrement", () 
   assert.match(orders, /session\.withTransaction/);
   assert.match(orders, /stock:\s*\{\s*\$gte:\s*item\.quantity\s*\}/);
   assert.match(orders, /\$inc:\s*\{ stock: -item\.quantity \}/);
-  assert.match(orders, /promotionActive/);
+  assert.match(orders, /promotionWindowActive/);
   assert.match(cart, /Authentication required/);
   assert.match(cart, /Not enough stock available/);
 });

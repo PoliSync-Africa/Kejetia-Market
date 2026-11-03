@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { calculateProductPricing, getPromotionLabel } from "@/lib/product-pricing";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { calculateOrderTotal } from "@/lib/marketplace";
@@ -249,20 +250,10 @@ export async function POST(request: Request) {
         if (!Number.isSafeInteger(cartItem.quantity) || cartItem.quantity < 1 || !Number.isSafeInteger(product.stock) || cartItem.quantity > product.stock) throw new Error("INSUFFICIENT_STOCK");
         const listPrice = Number(product.price);
         if (!Number.isFinite(listPrice) || listPrice <= 0) throw new Error("INVALID_PRODUCT_PRICE");
+        const pricing = calculateProductPricing({ price: product.price, discountPercent: product.discountPercent, promotion: product.promotion });
+        const unitPrice = pricing.price;
         const promotion = product.promotion;
-        const now = Date.now();
-        const promotionActive = promotion?.status === "active" &&
-          (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
-          (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now) &&
-          Number(promotion.discountPrice) > 0 &&
-          Number(promotion.discountPrice) < listPrice;
-        const sellerDiscountPercent = Number(product.discountPercent || 0);
-        const sellerDiscountActive = !promotionActive && Number.isFinite(sellerDiscountPercent) && sellerDiscountPercent > 0 && sellerDiscountPercent < 100;
-        const unitPrice = Math.round((promotionActive
-          ? Number(promotion.discountPrice)
-          : sellerDiscountActive
-            ? listPrice * (1 - sellerDiscountPercent / 100)
-            : listPrice) * 100) / 100;
+        const promotionWindowActive = pricing.promotionWindowActive;
         return {
           productId: product._id,
           sellerId,
@@ -282,8 +273,8 @@ export async function POST(request: Request) {
           listPrice,
           discountPercent: unitPrice < listPrice ? Math.round((1 - unitPrice / listPrice) * 10000) / 100 : 0,
           promotion: (() => {
-            return promotionActive ? {
-              label: typeof promotion.label === "string" ? promotion.label.slice(0, 60) : "Promotion",
+            return promotionWindowActive ? {
+              label: getPromotionLabel(promotion.type) || (typeof promotion.label === "string" ? promotion.label.slice(0, 60) : "Promotion"),
               status: "active",
               startsAt: promotion.startsAt || null,
               endsAt: promotion.endsAt || null

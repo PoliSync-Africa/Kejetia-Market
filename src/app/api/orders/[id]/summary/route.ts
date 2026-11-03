@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { calculateOrderPlatformFee, DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
 import { getDatabase } from "@/lib/mongodb";
+import { calculateProductPricing } from "@/lib/product-pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     productId?: ObjectId | string; name?: string; quantity?: number; listPrice?: number; unitPrice?: number;
     discountPercent?: number; image?: string; description?: string; category?: string; brand?: string;
     sku?: string; condition?: string; warranty?: string; shippingInfo?: string; sizes?: string[]; colors?: string[];
+    promotion?: { status?: unknown; label?: unknown } | null;
   }) => ({
     productId: item.productId ? String(item.productId) : "",
     name: String(item.name || "Product"),
@@ -40,6 +42,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     listPrice: Math.max(0, Number(item.listPrice ?? item.unitPrice) || 0),
     unitPrice: Math.max(0, Number(item.unitPrice) || 0),
     discountPercent: Math.max(0, Number(item.discountPercent) || 0),
+    promotionLabel: calculateProductPricing({ price: item.listPrice ?? item.unitPrice, promotion: item.promotion }).promotionWindowActive && typeof item.promotion?.label === "string" ? item.promotion.label : null,
     image: typeof item.image === "string" ? item.image : "",
     description: typeof item.description === "string" ? item.description : "",
     category: typeof item.category === "string" ? item.category : "",

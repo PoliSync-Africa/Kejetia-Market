@@ -12,6 +12,7 @@ type CheckoutItem = {
   listPrice: number;
   unitPrice: number;
   discountPercent: number;
+  promotionLabel?: string | null;
   image: string;
   description: string;
   category: string;
@@ -121,6 +122,9 @@ function CheckoutContent() {
                     aria-label={`View details for ${item.name}`}
                     style={{ padding: 0, border: 0, background: "transparent", color: "inherit", textAlign: "left", textDecoration: "underline", textUnderlineOffset: "3px", cursor: "pointer", font: "inherit", fontWeight: 600 }}
                   >{item.name}</button> × {item.quantity}
+                  {item.promotionLabel && (
+                    <small className="checkout-note" style={{ display: "block" }}>{item.promotionLabel}</small>
+                  )}
                   {item.discountPercent > 0 && (
                     <small className="checkout-note" style={{ display: "block" }}>
                       <s>{money(item.listPrice)}</s> · {item.discountPercent}% off
