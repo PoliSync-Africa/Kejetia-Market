@@ -630,6 +630,93 @@ export default function HomePage() {
 
   return (
     <main>
+      <section className="promo-ad-panel" aria-label="Kejetia Market Online Shopping Mall promotional advertising" aria-live="polite">
+        <div className="promo-ad-topline">
+          <span><Sparkles size={13} /> KEJETIA MARKET PROMOTIONS</span>
+          <Link href="/advertiser/signup">Advertise your product <ArrowUpRight size={13} /></Link>
+        </div>
+        <div
+          className="promo-ad-stage"
+          aria-label="Featured product promotions. Swipe horizontally to browse."
+          onTouchStart={(event) => { promoTouchStartX.current = event.touches[0]?.clientX ?? null; }}
+          onTouchEnd={(event) => {
+            const startX = promoTouchStartX.current;
+            const endX = event.changedTouches[0]?.clientX;
+            promoTouchStartX.current = null;
+            if (startX === null || endX === undefined || Math.abs(endX - startX) < 35 || !orderedPromoProducts.length) return;
+            const nextIndex = endX < startX
+              ? Math.min(orderedPromoProducts.length - 1, promoIndex + 1)
+              : Math.max(0, promoIndex - 1);
+            const stage = event.currentTarget;
+            const slide = stage.querySelector<HTMLElement>(`[data-promo-index="${nextIndex}"]`);
+            if (slide) stage.scrollTo({ left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2, behavior: "smooth" });
+            setPromoIndex(nextIndex);
+          }}
+          onScroll={(event) => {
+            const stage = event.currentTarget;
+            const stageCenter = stage.scrollLeft + stage.clientWidth / 2;
+            let nearestIndex = 0;
+            let nearestDistance = Number.POSITIVE_INFINITY;
+            stage.querySelectorAll<HTMLElement>("[data-promo-index]").forEach((slide) => {
+              const distance = Math.abs(slide.offsetLeft + slide.clientWidth / 2 - stageCenter);
+              if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearestIndex = Number(slide.dataset.promoIndex || 0);
+              }
+            });
+            setPromoIndex((current) => current === nearestIndex ? current : nearestIndex);
+          }}
+        >
+          {orderedPromoProducts.length ? orderedPromoProducts.map((product, index) => {
+            const discount = product.previousPrice && product.previousPrice > product.price
+              ? Math.round((1 - product.price / product.previousPrice) * 100)
+              : 0;
+            return (
+              <button
+                type="button"
+                className={`promo-ad-slide${index === promoIndex ? " is-active" : ""}`}
+                key={product.id}
+                data-promo-index={index}
+                onClick={() => {
+                  setSelectedProduct(product as typeof product & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string});
+                  setActivePhoto(0);
+                  setSelectedSize("");
+                  setSelectedColor("");
+                }}
+                aria-label={`View promoted product: ${product.name}`}
+              >
+                <span className="promo-ad-copy">
+                  <small>FEATURED ON KEJETIA MARKET</small>
+                  <strong>{discount ? `Save ${discount}%` : "Featured find"}</strong>
+                  <b>{product.name}</b>
+                  <span>Limited-time marketplace offer</span>
+                  <em>{ghanaCedis(product.price)} {product.previousPrice && product.previousPrice > product.price ? <del>{ghanaCedis(product.previousPrice)}</del> : null}</em>
+                  <i>Shop now <ArrowRight size={15}/></i>
+                </span>
+                <span className="promo-ad-product-image">
+                  {(product as typeof product & { promoVideoUrl?: string }).promoVideoUrl ? <video src={(product as typeof product & { promoVideoUrl?: string }).promoVideoUrl} aria-label={`${product.name} promotional video, muted, maximum 15 seconds`} autoPlay muted playsInline preload="metadata" onLoadedMetadata={(event) => { const video = event.currentTarget; if (video.duration > 15) video.currentTime = 0; }} onTimeUpdate={(event) => { const video = event.currentTarget; if (video.currentTime >= 15) { video.pause(); video.currentTime = 0; } }} /> : <MarketplaceImage src={product.image} alt={product.name} />}
+                </span>
+              </button>
+            );
+          }) : <div className="promo-grid-empty">Discover promoted products from Kejetia sellers as they become available.</div>}
+        </div>
+        <div className="promo-ad-dots" aria-label="Promotion slides">
+          {promoDotTargets.map((targetIndex, dotIndex) => {
+            const product = orderedPromoProducts[targetIndex];
+            if (!product) return null;
+            return <button type="button" key={`${product.id}-dot`} className={dotIndex === activePromoDotIndex ? "active" : ""} aria-label={`Show promotion ${targetIndex + 1}: ${product.name}`} aria-current={dotIndex === activePromoDotIndex ? "true" : undefined} onClick={() => {
+              const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
+              const slide = stage?.querySelector<HTMLElement>(`[data-promo-index="${targetIndex}"]`);
+              if (stage && slide) stage.scrollTo({
+                left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2,
+                behavior: "smooth"
+              });
+              setPromoIndex(targetIndex);
+            }} />;
+          })}
+        </div>
+      </section>
+
       <header className="header">
         <div className="container header-main">
           <div className="workspace-menu-row">
@@ -726,92 +813,7 @@ export default function HomePage() {
         </div>}
       </header>
 
-      <section className="promo-ad-panel" aria-label="Kejetia Market Online Shopping Mall promotional advertising" aria-live="polite">
-        <div className="promo-ad-topline">
-          <span><Sparkles size={13} /> KEJETIA MARKET PROMOTIONS</span>
-          <Link href="/advertiser/signup">Advertise your product <ArrowUpRight size={13} /></Link>
-        </div>
-        <div
-          className="promo-ad-stage"
-          aria-label="Featured product promotions. Swipe horizontally to browse."
-          onTouchStart={(event) => { promoTouchStartX.current = event.touches[0]?.clientX ?? null; }}
-          onTouchEnd={(event) => {
-            const startX = promoTouchStartX.current;
-            const endX = event.changedTouches[0]?.clientX;
-            promoTouchStartX.current = null;
-            if (startX === null || endX === undefined || Math.abs(endX - startX) < 35 || !orderedPromoProducts.length) return;
-            const nextIndex = endX < startX
-              ? Math.min(orderedPromoProducts.length - 1, promoIndex + 1)
-              : Math.max(0, promoIndex - 1);
-            const stage = event.currentTarget;
-            const slide = stage.querySelector<HTMLElement>(`[data-promo-index="${nextIndex}"]`);
-            if (slide) stage.scrollTo({ left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2, behavior: "smooth" });
-            setPromoIndex(nextIndex);
-          }}
-          onScroll={(event) => {
-            const stage = event.currentTarget;
-            const stageCenter = stage.scrollLeft + stage.clientWidth / 2;
-            let nearestIndex = 0;
-            let nearestDistance = Number.POSITIVE_INFINITY;
-            stage.querySelectorAll<HTMLElement>("[data-promo-index]").forEach((slide) => {
-              const distance = Math.abs(slide.offsetLeft + slide.clientWidth / 2 - stageCenter);
-              if (distance < nearestDistance) {
-                nearestDistance = distance;
-                nearestIndex = Number(slide.dataset.promoIndex || 0);
-              }
-            });
-            setPromoIndex((current) => current === nearestIndex ? current : nearestIndex);
-          }}
-        >
-          {orderedPromoProducts.length ? orderedPromoProducts.map((product, index) => {
-            const discount = product.previousPrice && product.previousPrice > product.price
-              ? Math.round((1 - product.price / product.previousPrice) * 100)
-              : 0;
-            return (
-              <button
-                type="button"
-                className={`promo-ad-slide${index === promoIndex ? " is-active" : ""}`}
-                key={product.id}
-                data-promo-index={index}
-                onClick={() => {
-                  setSelectedProduct(product as typeof product & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string});
-                  setActivePhoto(0);
-                  setSelectedSize("");
-                  setSelectedColor("");
-                }}
-                aria-label={`View promoted product: ${product.name}`}
-              >
-                <span className="promo-ad-copy">
-                  <small>FEATURED ON KEJETIA MARKET</small>
-                  <strong>{discount ? `Save ${discount}%` : "Featured find"}</strong>
-                  <b>{product.name}</b>
-                  <span>Limited-time marketplace offer</span>
-                  <em>{ghanaCedis(product.price)} {product.previousPrice && product.previousPrice > product.price ? <del>{ghanaCedis(product.previousPrice)}</del> : null}</em>
-                  <i>Shop now <ArrowRight size={15}/></i>
-                </span>
-                <span className="promo-ad-product-image">
-                  {(product as typeof product & { promoVideoUrl?: string }).promoVideoUrl ? <video src={(product as typeof product & { promoVideoUrl?: string }).promoVideoUrl} aria-label={`${product.name} promotional video, muted, maximum 15 seconds`} autoPlay muted playsInline preload="metadata" onLoadedMetadata={(event) => { const video = event.currentTarget; if (video.duration > 15) video.currentTime = 0; }} onTimeUpdate={(event) => { const video = event.currentTarget; if (video.currentTime >= 15) { video.pause(); video.currentTime = 0; } }} /> : <MarketplaceImage src={product.image} alt={product.name} />}
-                </span>
-              </button>
-            );
-          }) : <div className="promo-grid-empty">Discover promoted products from Kejetia sellers as they become available.</div>}
-        </div>
-        <div className="promo-ad-dots" aria-label="Promotion slides">
-          {promoDotTargets.map((targetIndex, dotIndex) => {
-            const product = orderedPromoProducts[targetIndex];
-            if (!product) return null;
-            return <button type="button" key={`${product.id}-dot`} className={dotIndex === activePromoDotIndex ? "active" : ""} aria-label={`Show promotion ${targetIndex + 1}: ${product.name}`} aria-current={dotIndex === activePromoDotIndex ? "true" : undefined} onClick={() => {
-              const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
-              const slide = stage?.querySelector<HTMLElement>(`[data-promo-index="${targetIndex}"]`);
-              if (stage && slide) stage.scrollTo({
-                left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2,
-                behavior: "smooth"
-              });
-              setPromoIndex(targetIndex);
-            }} />;
-          })}
-        </div>
-      </section>
+
 
       {assistantOpen && <section id="kejetia-ai-assistant" className="shopping-assistant container" role="region" aria-label={language === "fr" ? "Assistant d'achat IA" : language === "tw" ? "Kejetia AI boafoɔ" : "Kejetia AI shopping assistant"}>
         <div className="shopping-assistant-heading">
