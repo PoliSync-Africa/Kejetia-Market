@@ -95,9 +95,67 @@ export async function GET(request: Request) {
       .toArray()
   ]);
 
+  // Return only buyer-facing order fields. Order documents also contain
+  // internal settlement, payout, and reconciliation metadata that this page
+  // does not need and should not expose through the general order-history API.
+  const buyerOrders = orders.map((order) => ({
+    _id: order._id,
+    subtotal: order.subtotal,
+    platformFee: order.platformFee,
+    deliveryFee: order.deliveryFee,
+    total: order.total,
+    currency: order.currency,
+    status: order.status,
+    createdAt: order.createdAt,
+    updatedAt: order.updatedAt,
+    items: Array.isArray(order.items) ? order.items.map((item: Record<string, unknown>) => ({
+      name: item.name,
+      quantity: item.quantity,
+      image: item.image,
+      unitPrice: item.unitPrice,
+      sellerName: item.sellerName
+    })) : [],
+    payment: order.payment ? {
+      status: order.payment.status,
+      provider: order.payment.provider,
+      reference: order.payment.reference
+    } : undefined,
+    shipping: order.shipping ? {
+      fullName: order.shipping.fullName,
+      phone: order.shipping.phone,
+      addressLine1: order.shipping.addressLine1,
+      addressLine2: order.shipping.addressLine2,
+      city: order.shipping.city,
+      region: order.shipping.region,
+      country: order.shipping.country
+    } : undefined,
+    deliveryHistory: Array.isArray(order.deliveryHistory) ? order.deliveryHistory.map((event: Record<string, unknown>) => ({
+      event: event.event,
+      status: event.status,
+      sellerName: event.sellerName,
+      note: event.note,
+      createdAt: event.createdAt
+    })) : [],
+    reviews: order.reviews ? {
+      seller: order.reviews.seller,
+      platform: order.reviews.platform
+    } : undefined,
+    deliveryTracking: order.deliveryTracking ? {
+      status: order.deliveryTracking.status,
+      senderName: order.deliveryTracking.senderName,
+      senderPhone: order.deliveryTracking.senderPhone,
+      vehicle: order.deliveryTracking.vehicle,
+      deliveryTime: order.deliveryTracking.deliveryTime,
+      from: order.deliveryTracking.from,
+      to: order.deliveryTracking.to,
+      note: order.deliveryTracking.note,
+      updatedAt: order.deliveryTracking.updatedAt
+    } : undefined
+  }));
+
   const totalPages = Math.ceil(totalItems / pageSize);
   return NextResponse.json({
-    items: orders,
+    items: buyerOrders,
     counts: Object.fromEntries(counts),
     pagination: {
       page,
