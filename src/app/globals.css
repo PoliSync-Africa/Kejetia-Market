@@ -4367,3 +4367,25 @@ body main .promo-ad-panel {
 .status-rejected {
   border-color: #e3a0a8 !important;
 }
+
+
+/* Improve the wordmark's readability in the compact mobile header. */
+@media (max-width: 760px) {
+  .header-main > .brand .brand-logo {
+    width: 100% !important;
+    max-width: 112px !important;
+    max-height: 44px !important;
+    object-fit: contain !important;
+    object-position: left center !important;
+  }
+}
+@media (max-width: 380px) {
+  .header-main {
+    grid-template-columns: 30px 92px minmax(0, 1fr) !important;
+    column-gap: 5px !important;
+  }
+  .header-main > .brand .brand-logo {
+    max-width: 92px !important;
+    max-height: 40px !important;
+  }
+}
