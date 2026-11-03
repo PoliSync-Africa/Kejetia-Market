@@ -66,11 +66,11 @@ export default function AccountProfileSwitcher() {
   }, [pathname]);
 
   useEffect(() => {
-    function close(event: MouseEvent) {
+    function close(event: PointerEvent) {
       if (root.current && !root.current.contains(event.target as Node)) setOpen(false);
     }
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
   }, []);
 
 
