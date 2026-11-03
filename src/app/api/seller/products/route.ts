@@ -56,13 +56,15 @@ export async function POST(request: Request) {
   const roundedPrice = Math.round(price * 100) / 100;
   const roundedDiscountPercent = Math.round(discountPercent * 100) / 100;
   const discountPromotion = ["flash_sale", "limited_time_discount", "percentage_off_sale"].includes(promotionType);
+  const calculatedDiscountPrice = Math.round(roundedPrice * (1 - roundedDiscountPercent / 100) * 100) / 100;
+  const discountPriceValid = !discountPromotion || (calculatedDiscountPrice > 0 && calculatedDiscountPrice < roundedPrice);
   const promotionDatesValid = !promotionType || promotionType === "new_arrivals" || Boolean(
     promotionStartsAt && promotionEndsAt &&
     Number.isFinite(promotionStartsAt.getTime()) && Number.isFinite(promotionEndsAt.getTime()) &&
     promotionEndsAt > promotionStartsAt &&
     promotionEndsAt.getTime() - promotionStartsAt.getTime() <= 14 * 24 * 60 * 60 * 1000
   );
-  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || !Number.isFinite(roundedPrice) || roundedPrice <= 0 || !Number.isFinite(discountPercent) || roundedDiscountPercent < 0 || roundedDiscountPercent >= 100 || !promotionDatesValid || (discountPromotion && roundedDiscountPercent <= 0) || (!discountPromotion && roundedDiscountPercent > 0) || !Number.isSafeInteger(stock) || stock < 0) {
+  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || !Number.isFinite(roundedPrice) || roundedPrice <= 0 || !Number.isFinite(discountPercent) || roundedDiscountPercent < 0 || roundedDiscountPercent >= 100 || !promotionDatesValid || !discountPriceValid || (discountPromotion && roundedDiscountPercent <= 0) || (!discountPromotion && roundedDiscountPercent > 0) || !Number.isSafeInteger(stock) || stock < 0) {
     return NextResponse.json({ error: "Name, description, a valid system category, positive price and non-negative stock are required." }, { status: 400 });
   }
 
@@ -86,7 +88,7 @@ export async function POST(request: Request) {
     status: "active",
     startsAt: promotionType === "new_arrivals" ? now : promotionStartsAt,
     endsAt: promotionType === "new_arrivals" ? new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000) : promotionEndsAt,
-    ...(discountPromotion ? { discountPrice: Math.round(roundedPrice * (1 - roundedDiscountPercent / 100) * 100) / 100 } : {}),
+    ...(discountPromotion ? { discountPrice: calculatedDiscountPrice } : {}),
   } : undefined;
   const result = await db.collection("products").insertOne({
     name, slug, description, category, price: roundedPrice, discountPercent: discountPromotion ? roundedDiscountPercent : 0, ...(promotion ? { promotion } : {}), currency: "GHS",
