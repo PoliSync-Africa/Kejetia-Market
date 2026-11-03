@@ -115,7 +115,7 @@ type PromotionEdit = { type: string; startsAt: string; endsAt: string; discountP
 
 function toLocalDateTime(value: string | Date | undefined) {
   if (!value) return "";
-  const date = new Date(value);
+  const date = new Date(value instanceof Date ? value.getTime() : value);
   if (!Number.isFinite(date.getTime())) return "";
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
   return local.toISOString().slice(0, 16);
