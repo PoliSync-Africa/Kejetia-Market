@@ -12,7 +12,7 @@ type User = { _id?: string; id?: string; firstName: string; surname: string; ema
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [signupAccountType, setSignupAccountType] = useState<"buyer" | "seller">("buyer");
-  const [sellerDetails, setSellerDetails] = useState({ ghanaCardNumber: "", ghanaPostGpsAddress: "", townCity: "", shopLocation: "", storeName: "", description: "", region: "", businessType: "retail", businessCertificateNumber: "" });
+  const [sellerDetails, setSellerDetails] = useState({ ghanaCardNumber: "", ghanaPostGpsAddress: "", townCity: "", shopLocation: "", storeName: "", description: "", region: "", businessType: "retail", businessCertificateNumber: "", sellerConsent: false });
   const [sellerDocuments, setSellerDocuments] = useState<{ cardFront: File | null; cardBack: File | null; passportPhoto: File | null }>({ cardFront: null, cardBack: null, passportPhoto: null });
   const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", legalConsent: false });
   const [user, setUser] = useState<User | null>(null);
@@ -103,7 +103,7 @@ export default function AccountPage() {
         requestBody = JSON.stringify({ identifier: form.identifier, password: form.password });
       } else if (isSellerSignup) {
         const data = new FormData();
-        Object.entries({ firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, dateOfBirth: form.dateOfBirth, accountType: "seller", legalConsent: String(form.legalConsent), legalVersion: "2026-10-27", ...sellerDetails }).forEach(([key, value]) => data.append(key, value));
+        Object.entries({ firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, dateOfBirth: form.dateOfBirth, accountType: "seller", legalConsent: String(form.legalConsent), legalVersion: "2026-10-27", ...sellerDetails, sellerConsent: String(sellerDetails.sellerConsent) }).forEach(([key, value]) => data.append(key, String(value)));
         if (sellerDocuments.cardFront) data.append("cardFront", sellerDocuments.cardFront);
         if (sellerDocuments.cardBack) data.append("cardBack", sellerDocuments.cardBack);
         if (sellerDocuments.passportPhoto) data.append("passportPhoto", sellerDocuments.passportPhoto);
@@ -316,6 +316,7 @@ export default function AccountPage() {
                 <label>Ghana Card — front<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => setSellerDocuments({...sellerDocuments, cardFront:e.target.files?.[0] || null})} /></label>
                 <label>Ghana Card — back<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => setSellerDocuments({...sellerDocuments, cardBack:e.target.files?.[0] || null})} /></label>
                 <label>Passport-size photo<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => setSellerDocuments({...sellerDocuments, passportPhoto:e.target.files?.[0] || null})} /></label>
+                <label className="legal-consent"><input type="checkbox" checked={sellerDetails.sellerConsent} onChange={e => setSellerDetails({...sellerDetails, sellerConsent:e.target.checked})} required /><span>I consent to Kejetia Market using my identity and contact information for seller verification. I understand my seller application will be reviewed before selling is enabled.</span></label>
               </section>}
               <label>Password<input value={form.password} onChange={e => setForm({...form, password:e.target.value})} type="password" minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} required /></label>
                             {mode === "signup" && <section className="legal-consent-panel" aria-labelledby="legal-consent-heading">
