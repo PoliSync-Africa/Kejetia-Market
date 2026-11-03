@@ -136,7 +136,7 @@ export async function POST(request: Request) {
   if (duplicate) return jsonError("An account already exists with those details.", 409);
 
   const passwordHash = await hashPassword(password);
-  let userId: ObjectId;
+  let userId: ObjectId | null = null;
   const uploadedKeys: string[] = [];
   let storageClient: S3Client | null = null;
   try {
@@ -161,7 +161,7 @@ export async function POST(request: Request) {
         const key = "seller-verification/pending/" + randomUUID() + "." + normalized.extension;
         await storageClient.send(new PutObjectCommand({
           Bucket: bucket, Key: key, Body: normalized.buffer, ContentType: normalized.contentType,
-          Metadata: { documentType: kind, originalName: file.name.slice(0, 100), sourceFormat: normalized.sourceFormat },
+          Metadata: { documentType: kind, originalName: file.name.replace(/[^\x20-\x7E]/g, "_").slice(0, 100), sourceFormat: normalized.sourceFormat },
         }));
         uploadedKeys.push(key);
       }
@@ -182,7 +182,7 @@ export async function POST(request: Request) {
         userId = result.insertedId;
         if (seller) {
           await db.collection("seller_profiles").insertOne({
-            userId, legalFirstName: firstName, legalSurname: surname, dateOfBirth, ghanaCardNumber: seller.ghanaCardNumber,
+            userId: userId!, legalFirstName: firstName, legalSurname: surname, dateOfBirth, ghanaCardNumber: seller.ghanaCardNumber,
             phone, ghanaPostGpsAddress: seller.ghanaPostGpsAddress, townCity: seller.townCity, shopLocation: seller.shopLocation,
             storeName: seller.storeName, description: seller.description, country: "Ghana", region: seller.region,
             businessType: seller.businessType, businessCertificateNumber: seller.businessCertificateNumber,
@@ -207,7 +207,18 @@ export async function POST(request: Request) {
     storageClient?.destroy();
   }
 
-  await createSession(userId!);
+  if (!userId) {
+    return jsonError("Account creation could not be confirmed. Please try again or contact support before registering again.", 500);
+  }
+  try {
+    await createSession(userId);
+  } catch (error) {
+    console.error("Account created but session creation failed:", error instanceof Error ? error.message : "unknown error");
+    return NextResponse.json({
+      requiresSignIn: true,
+      message: "Your account was created, but we could not sign you in automatically. Please sign in using the account details you just created; do not register again.",
+    }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  }
   return NextResponse.json({
     user: { firstName, surname, email: email || null, phone: phone || null, role: seller ? "seller" : "buyer", sellerStatus: seller ? "pending" : "not_seller", businessType: seller?.businessType || null },
     intendedAccountType: requestedAccountType,
