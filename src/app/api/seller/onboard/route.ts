@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
  const user=await getCurrentUser();
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
- if(!canAccessSellerOnboarding(user.role)) return NextResponse.json({error:"Seller onboarding is available to buyer and seller accounts only."},{status:403,headers:{"Cache-Control":"no-store"}});
+ if(!canAccessSellerOnboarding(user.role)) return NextResponse.json({error:"Seller onboarding is available only to dedicated seller accounts. Buyer accounts cannot be converted to seller accounts."},{status:403,headers:{"Cache-Control":"no-store"}});
  const db=await getDatabase();
  const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,storeName:1,businessCertificateNumber:1,businessType:1,updatedAt:1}});
  const statuses = [user.sellerStatus, profile?.status];
@@ -22,7 +22,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  if (!canStartSellerOnboarding(user.role, user.sellerStatus)) return NextResponse.json({ error: "This account is not eligible to start seller onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!canStartSellerOnboarding(user.role, user.sellerStatus)) return NextResponse.json({ error: "Only a dedicated seller account may submit a seller application. Buyer accounts cannot be converted to seller accounts." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   if (user.role === "seller" && user.sellerStatus === "approved") return NextResponse.json({ error: "Your seller account is already approved. Use the Seller Centre to manage your store; this endpoint cannot restart or downgrade your approval." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   if (user.role === "seller" && user.sellerStatus === "suspended") return NextResponse.json({ error: "Your seller account is suspended. Contact support for review instead of submitting a new application." }, { status: 403, headers: { "Cache-Control": "no-store" } });
 
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
   if (age < 18) return NextResponse.json({ error: "Seller accounts are available to adults aged 18 or older." }, { status: 403 });
   if (!consent) return NextResponse.json({ error: "Consent to seller identity verification is required." }, { status: 400 });
   if (!canStartSellerOnboarding(user.role, user.sellerStatus)) {
-    return NextResponse.json({ error: "This account is not eligible to start seller onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Only a dedicated seller account may submit a seller application. Buyer accounts cannot be converted to seller accounts." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   const client = await getMongoClient();
@@ -94,7 +94,7 @@ export async function POST(request: Request) {
   try {
     await session.withTransaction(async () => {
       const currentUser = await db.collection("users").findOne(
-        { _id: user._id, role: { $in: ["buyer", "seller"] }, sellerStatus: { $nin: ["pending", "approved", "suspended"] } },
+        { _id: user._id, role: "seller", sellerStatus: { $nin: ["pending", "approved", "suspended"] } },
         { session, projection: { _id: 1 } }
       );
       if (!currentUser) throw new Error("SELLER_APPLICATION_ACCOUNT_CONFLICT");
@@ -141,8 +141,8 @@ export async function POST(request: Request) {
       }
 
       const userUpdate = await db.collection("users").updateOne(
-        { _id: user._id, role: { $in: ["buyer", "seller"] }, sellerStatus: { $nin: ["pending", "approved", "suspended"] } },
-        { $set: { role: "seller", sellerStatus: "pending", businessType, updatedAt: submittedAt } },
+        { _id: user._id, role: "seller", sellerStatus: { $nin: ["pending", "approved", "suspended"] } },
+        { $set: { sellerStatus: "pending", businessType, updatedAt: submittedAt } },
         { session }
       );
       if (userUpdate.modifiedCount !== 1) throw new Error("SELLER_APPLICATION_ACCOUNT_CONFLICT");
@@ -165,7 +165,7 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  if (!canAccessSellerOnboarding(user.role)) return NextResponse.json({ error: "Seller onboarding is available to buyer and seller accounts only." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!canAccessSellerOnboarding(user.role)) return NextResponse.json({ error: "Seller onboarding is available only to dedicated seller accounts. Buyer accounts cannot be converted to seller accounts." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const body = await request.json().catch(() => null);
   if (!body || typeof body.businessCertificateNumber !== "string") {
     return NextResponse.json({ error: "Enter a valid business registration certificate number, or leave it blank." }, { status: 400 });
