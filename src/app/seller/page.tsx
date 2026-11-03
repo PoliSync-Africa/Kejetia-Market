@@ -1102,7 +1102,7 @@ export default function SellerPage() {
                 </label>
                 <label className="field-label">Promotion end date
                   <input type="datetime-local" value={product.promotionEndsAt} onChange={(event) => setProduct({ ...product, promotionEndsAt: event.target.value })} disabled={product.promotionType === "none" || product.promotionType === "new_arrivals"} />
-                  <small>Promotions expire within 14 days. New Arrivals uses the original listing date.</small>
+                  <small>Promotions expire within 14 days. New Arrivals runs for 14 days from when you save it.</small>
                 </label>
                 <label className="field-label">Discount (%) — for discount promotions only
                   <input placeholder="e.g. 10 for 10% off" type="number" min="0" max="99.99" step="0.01" value={product.discountPercent} onChange={(event) => setProduct({ ...product, discountPercent: event.target.value })} disabled={!["flash_sale", "limited_time_discount", "percentage_off_sale"].includes(product.promotionType)} />
@@ -1357,7 +1357,9 @@ export default function SellerPage() {
                     <label className="field-label">Promotion
                       <select value={getPromotionEdit(item).type} onChange={(event) => {
                         const type = event.target.value;
-                        setPromotionEdits((current) => ({ ...current, [item._id]: { ...getPromotionEdit(item), type, discountPercent: ["flash_sale", "limited_time_discount", "percentage_off_sale"].includes(type) ? getPromotionEdit(item).discountPercent : "" } }));
+                        const currentEdit = getPromotionEdit(item);
+                        const isUntimedPromotion = type === "none" || type === "new_arrivals";
+                        setPromotionEdits((current) => ({ ...current, [item._id]: { ...currentEdit, type, discountPercent: ["flash_sale", "limited_time_discount", "percentage_off_sale"].includes(type) ? currentEdit.discountPercent : "", startsAt: isUntimedPromotion ? "" : currentEdit.startsAt, endsAt: isUntimedPromotion ? "" : currentEdit.endsAt } }));
                       }}>
                         <option value="none">No promotion</option>
                         <option value="flash_sale">Flash Sale</option>
