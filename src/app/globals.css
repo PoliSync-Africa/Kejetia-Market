@@ -5294,3 +5294,12 @@ main .promo-ad-panel .promo-ad-copy del {
 .top-strip .strip-screen-icon {
   color: #FFFFFF !important;
 }
+
+/* Approved visual-only refinement: slightly slimmer marketplace search bar. */
+@media(min-width:761px){
+  .header-main>.search-bar{height:44px!important;padding-top:3px!important;padding-bottom:3px!important}
+}
+@media(max-width:760px){
+  .header-main>.search-bar{min-height:40px!important;height:40px!important;padding-top:2px!important;padding-bottom:2px!important}
+  .header-main>.search-bar>button[type=submit]{min-height:32px!important}
+}
