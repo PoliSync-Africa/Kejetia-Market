@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { cleanEmail, cleanPhone, createSession, getCurrentUser, hashPassword } from "@/lib/auth";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
@@ -5,6 +6,27 @@ import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 const LEGAL_VERSION = "2026-10-29";
+
+const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
+
+async function consumeSignupAttempt(db: Awaited<ReturnType<typeof getDatabase>>, key: string, limit: number, now: Date) {
+  const cutoff = new Date(now.getTime() - SIGNUP_WINDOW_MS);
+  const limits = db.collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("auth_rate_limits");
+  await limits.updateOne(
+    { key },
+    [{
+      $set: {
+        windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
+        count: { $cond: [{ $gt: ["$windowStart", cutoff] }, { $add: [{ $ifNull: ["$count", 0] }, 1] }, 1] },
+        expiresAt: new Date(now.getTime() + SIGNUP_WINDOW_MS),
+      },
+    }],
+    { upsert: true },
+  );
+  const record = await limits.findOne({ key }, { projection: { count: 1 } });
+  return Number(record?.count || 0) <= limit;
+}
+
 
 function fail(error: string, status = 400) {
   return NextResponse.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
@@ -27,14 +49,35 @@ export async function POST(request: Request) {
   const website = typeof body.website === "string" ? body.website.trim().slice(0, 500) : "";
   const registrationNumber = typeof body.registrationNumber === "string" ? body.registrationNumber.trim().slice(0, 120) : "";
   const legalConsent = body.legalConsent === true;
+  const dateOfBirth = typeof body.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
   if (!firstName || !surname || !businessName || !country || !category) return fail("First name, surname, company name, country and business category are required.");
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid business email address. It will be your login username.");
   if (!phone || phone.length < 7 || phone.length > 20) return fail("Enter a valid contact phone number, including the country code.");
   if (website && !/^https?:\/\//i.test(website)) return fail("Website must start with https:// or http://.");
   if (!currentUser && (password.length < 8 || password.length > 128)) return fail("Password must be 8–128 characters.");
+  if (!currentUser) {
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateOfBirth)) return fail("Date of birth is required to confirm you are at least 18.");
+    const birthDate = new Date(`${dateOfBirth}T00:00:00.000Z`);
+    const nowDate = new Date();
+    const today = new Date(Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate()));
+    if (Number.isNaN(birthDate.getTime()) || birthDate.toISOString().slice(0, 10) !== dateOfBirth || birthDate >= today) return fail("Enter a valid date of birth.");
+    let age = today.getUTCFullYear() - birthDate.getUTCFullYear();
+    if (today.getUTCMonth() < birthDate.getUTCMonth() || (today.getUTCMonth() === birthDate.getUTCMonth() && today.getUTCDate() < birthDate.getUTCDate())) age--;
+    if (age < 18) return fail("You must be at least 18 to create an advertiser account.", 403);
+  }
+
   if (!legalConsent || body.legalVersion !== LEGAL_VERSION) return fail("Review and accept the current Terms, Privacy Policy and advertising policies to create your account.");
 
   const db = await getDatabase();
+  if (!currentUser) {
+    const now = new Date();
+    const identifierKey = createHash("sha256").update(`advertiser-signup-email:${email}`).digest("hex");
+    const rawIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+    const ipKey = rawIp ? createHash("sha256").update(`advertiser-signup-ip:${rawIp}`).digest("hex") : "";
+    const emailAllowed = await consumeSignupAttempt(db, identifierKey, 3, now);
+    const ipAllowed = ipKey ? await consumeSignupAttempt(db, ipKey, 10, now) : true;
+    if (!emailAllowed || !ipAllowed) return fail("Too many business-account registration attempts. Please wait one hour before trying again.", 429);
+  }
   if (currentUser && !canUseAdvertiserSelfService(currentUser.role, currentUser.sellerStatus)) {
     return fail("This signed-in account cannot create an advertiser profile. Please use an eligible customer or seller account.", 403);
   }
