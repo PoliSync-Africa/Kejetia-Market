@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, PackagePlus, Store } from "lucide-react";
 import { prepareImageFileForUpload } from "@/lib/image-client";
@@ -11,6 +11,7 @@ type Product = {
   price: number;
   discountPercent?: number;
   stock: number;
+  lowStockThreshold?: number;
   status: string;
   category: string;
   images?: string[];
@@ -125,7 +126,11 @@ const initialProduct: ProductForm = {
 
 export default function SellerPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [inventoryEdits, setInventoryEdits] = useState<Record<string, { stock: string; threshold: string }>>({});
+  const [inventoryBusyId, setInventoryBusyId] = useState<string | null>(null);
   const [sellerOrders, setSellerOrders] = useState<SellerOrder[]>([]);
+  const [trackingDrafts, setTrackingDrafts] = useState<Record<string, { status: string; senderName: string; senderPhone: string; vehicle: string; deliveryTime: string; from: string; to: string; note: string }>>({});
+  const [trackingBusyId, setTrackingBusyId] = useState<string | null>(null);
   const [sellerOrdersPage, setSellerOrdersPage] = useState(1);
   const [sellerOrdersPagination, setSellerOrdersPagination] = useState<SellerOrderPagination | null>(null);
   const [sellerOrdersLoading, setSellerOrdersLoading] = useState(false);
@@ -156,7 +161,7 @@ export default function SellerPage() {
   const [certificateBusy, setCertificateBusy] = useState(false);
   const [businessDocumentBusy, setBusinessDocumentBusy] = useState(false);
 
-  async function loadSellerOrders(page = 1) {
+  const loadSellerOrders = useCallback(async (page = 1) => {
     setSellerOrdersLoading(true);
     setSellerOrdersMessage("");
     try {
@@ -178,19 +183,56 @@ export default function SellerPage() {
     } finally {
       setSellerOrdersLoading(false);
     }
+  }, []);
+
+  function getTrackingDraft(order: SellerOrder) {
+    return trackingDrafts[order._id] || { status: "pending_delivery", senderName: "", senderPhone: "", vehicle: "", deliveryTime: "", from: "", to: "", note: "" };
   }
 
-  async function load() {
+  async function saveDeliveryTracking(order: SellerOrder) {
+    const draft = getTrackingDraft(order);
+    setTrackingBusyId(order._id);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/orders/${encodeURIComponent(order._id)}/tracking`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(draft),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(data.error || "Unable to update delivery tracking.");
+        return;
+      }
+      setMessage("Delivery tracking updated and the buyer has been notified.");
+      await loadSellerOrders(sellerOrdersPage);
+    } catch {
+      setMessage("Unable to update delivery tracking. Please try again.");
+    } finally {
+      setTrackingBusyId(null);
+    }
+  }
+
+  const load = useCallback(async () => {
     try {
       const statusResponse = await fetch("/api/seller/onboard", { cache: "no-store" });
       const statusData = await statusResponse.json().catch(() => ({}));
-      if (statusResponse.ok) {
-        setSellerStatus(statusData.status || "not_applied");
-        setProfile((current) => ({ ...current, businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber, businessType: statusData.businessType || current.businessType }));
-        if (statusData.status === "approved") {
-          await loadSellerOrders(1);
-        }
+      if (!statusResponse.ok) {
+        setSellerStatus("error");
+        setMessage(statusData.error || "We could not verify your seller application status. Refresh the page or sign in again.");
+        return;
       }
+
+      const status = statusData.status || "not_applied";
+      setSellerStatus(status);
+      setProfile((current) => ({ ...current, businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber, businessType: statusData.businessType || current.businessType }));
+
+      if (status !== "approved") {
+        setProducts([]);
+        return;
+      }
+
+      await loadSellerOrders(1);
       const response = await fetch("/api/seller/products", {
         cache: "no-store",
       });
@@ -199,16 +241,25 @@ export default function SellerPage() {
       if (response.ok) {
         setProducts(data.items || []);
       } else {
-        setMessage(data.error || "Seller access required.");
+        setMessage(data.error || "Unable to load approved seller inventory.");
       }
     } catch {
-      setMessage("Unable to load seller inventory. Please try again.");
+      setSellerStatus("error");
+      setMessage("Unable to verify your seller application status. Check your connection and try again.");
     }
-  }
+  }, [loadSellerOrders]);
+
+  const lowStockProducts = products.filter((item) => item.stock > 0 && item.stock <= 20);
+  const outOfStockProducts = products.filter((item) => item.stock <= 0);
+  const activeProducts = products.filter((item) => item.status === "active");
+  const currentPageOrderCounts = sellerOrders.reduce<Record<string, number>>((counts, order) => {
+    counts[order.status] = (counts[order.status] || 0) + 1;
+    return counts;
+  }, {});
 
   useEffect(() => {
     void load();
-  }, []);
+  }, [load]);
 
   async function uploadPhoto(index: number, file?: File) {
     if (!file) return;
@@ -266,9 +317,12 @@ export default function SellerPage() {
       });
       const data = await response.json().catch(() => ({}));
 
-      setMessage(
-        data.message || data.error || "Application submitted.",
-      );
+      if (!response.ok) {
+        setMessage(data.error || "Unable to submit seller application.");
+        return;
+      }
+      setMessage(data.message || "Seller application submitted for review.");
+      await load();
     } catch {
       setMessage("Unable to submit seller application. Please try again.");
     } finally {
@@ -324,6 +378,42 @@ export default function SellerPage() {
       setMessage("Unable to update your business certificate. Please try again.");
     } finally {
       setCertificateBusy(false);
+    }
+  }
+
+  async function saveInventory(item: Product) {
+    const edit = inventoryEdits[item._id] || {
+      stock: String(item.stock),
+      threshold: String(item.lowStockThreshold ?? 20),
+    };
+    const stock = Number(edit.stock);
+    const lowStockThreshold = Number(edit.threshold);
+    if (!Number.isSafeInteger(stock) || stock < 0 || !Number.isSafeInteger(lowStockThreshold) || lowStockThreshold < 1) {
+      setMessage("Enter a whole-number stock quantity (0 or more) and a low-stock alert threshold (at least 1).");
+      return;
+    }
+
+    setInventoryBusyId(item._id);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/seller/products/${encodeURIComponent(item._id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stock, lowStockThreshold }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(data.error || "Unable to update inventory.");
+        return;
+      }
+      setProducts((current) => current.map((productItem) =>
+        productItem._id === item._id ? { ...productItem, stock, lowStockThreshold } : productItem,
+      ));
+      setMessage("Inventory updated.");
+    } catch {
+      setMessage("Unable to update inventory. Please try again.");
+    } finally {
+      setInventoryBusyId(null);
     }
   }
 
@@ -399,9 +489,14 @@ export default function SellerPage() {
             Account
           </Link>
           {sellerStatus === "approved" && (
-            <Link href="/seller/payouts" className="button button-soft">
-              Earnings &amp; payouts
-            </Link>
+            <>
+              <Link href="/seller/payouts" className="button button-soft">
+                Earnings &amp; payouts
+              </Link>
+              <Link href="/seller/analytics" className="button button-soft">
+                Sales analytics
+              </Link>
+            </>
           )}
         </div>
 
@@ -410,11 +505,27 @@ export default function SellerPage() {
             <div className="card-heading">
               <Store />
               <div>
-                <h2>{sellerStatus === "pending" || sellerStatus === "loading" ? "Seller application status" : sellerStatus === "rejected" ? "Seller application" : "Apply to become a seller"}</h2>
-                <p>{sellerStatus === "pending" ? "Your application is under review. Product listing will unlock after approval." : sellerStatus === "loading" ? "Checking your seller approval…" : sellerStatus === "rejected" ? "Your application was not approved. Contact support for next steps." : "Complete and submit your application. Product listing becomes available only after approval."}</p>
+                <h2>{sellerStatus === "pending" || sellerStatus === "loading" || sellerStatus === "error" ? "Seller application status" : sellerStatus === "rejected" ? "Seller application" : "Apply to become a seller"}</h2>
+                <p>{sellerStatus === "pending" ? "Your application is under review. Product listing will unlock after approval." : sellerStatus === "loading" ? "Checking your seller approval…" : sellerStatus === "error" ? "We could not retrieve your application status." : sellerStatus === "rejected" ? "Your application was not approved. Contact support for next steps." : "Create a seller application separately from your buyer account. Product listing becomes available only after Super Admin approval."}</p>
               </div>
             </div>
 
+            {sellerStatus === "pending" || sellerStatus === "loading" || sellerStatus === "error" || sellerStatus === "suspended" ? (
+              <div className="loading-card" role={sellerStatus === "error" ? "alert" : "status"} aria-live="polite">
+                {sellerStatus === "pending" ? (
+                  <>
+                    <strong>Application received</strong>
+                    <p>Your seller application is under review. You do not need to submit it again. We will update your Seller Centre when the review is complete.</p>
+                  </>
+                ) : sellerStatus === "suspended" ? (
+                  <><strong>Seller account suspended</strong><p>Your seller access is suspended. Please contact support for assistance.</p></>
+                ) : sellerStatus === "error" ? (
+                  <p>{message || "Your application status could not be loaded. Refresh the page or sign in again."}</p>
+                ) : (
+                  <p>Checking your seller application status. Please wait…</p>
+                )}
+              </div>
+            ) : (
             <form className="form-stack" onSubmit={onboard}>
               <h3>Identity verification</h3>
               <p>Enter your legal details exactly as shown on your Ghana Card. Your details are used for seller verification.</p>
@@ -522,6 +633,7 @@ export default function SellerPage() {
                 Submit seller application
               </button>
             </form>
+            )}
           </section>
         )}
 
@@ -545,7 +657,51 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "approved" && (
-          <section className="dashboard-card seller-orders-card">
+          <section className="dashboard-card seller-overview-card">
+            <div className="card-heading">
+              <Store />
+              <div>
+                <h2>Seller overview</h2>
+                <p>A quick view of your catalogue, stock health and the latest orders available in this workspace.</p>
+              </div>
+            </div>
+            <div className="form-grid">
+              <div className="loading-card">
+                <small>Products in catalogue</small>
+                <h3>{products.length}</h3>
+                <small>{activeProducts.length} active listings</small>
+              </div>
+              <div className="loading-card">
+                <small>Low stock</small>
+                <h3>{lowStockProducts.length}</h3>
+                <small>Products with 1–20 units remaining</small>
+              </div>
+              <div className="loading-card">
+                <small>Out of stock</small>
+                <h3>{outOfStockProducts.length}</h3>
+                <small>Products requiring replenishment</small>
+              </div>
+              <div className="loading-card">
+                <small>Orders on this page</small>
+                <h3>{sellerOrders.length}</h3>
+                <small>{sellerOrdersPagination?.totalItems ?? 0} total orders in the order list</small>
+              </div>
+            </div>
+            <div className="detail-form-note">
+              <b>Current-page fulfilment snapshot</b>
+              <small>Processing: {currentPageOrderCounts.processing || 0} · Paid: {currentPageOrderCounts.paid || 0} · Packed: {currentPageOrderCounts.packed || 0} · Shipped: {currentPageOrderCounts.shipped || 0} · Out for delivery: {currentPageOrderCounts.out_for_delivery || 0} · Delivered: {currentPageOrderCounts.delivered || 0}</small>
+              <small>Order status counts cover only the currently loaded page, not your full order history. Sales and payout totals are not estimated from this limited view.</small>
+            </div>
+            <div className="form-grid">
+              <Link href="#seller-orders" className="button button-soft">View orders</Link>
+              <Link href="#seller-inventory" className="button button-soft">Manage inventory</Link>
+              <Link href="/seller/payouts" className="button button-soft">View earnings &amp; payouts</Link>
+            </div>
+          </section>
+        )}
+
+        {sellerStatus === "approved" && (
+          <section id="seller-orders" className="dashboard-card seller-orders-card">
             <div className="card-heading">
               <Store />
               <div>
@@ -605,6 +761,58 @@ export default function SellerPage() {
                             </small>
                           </div>
                         )}
+                        <div className="detail-form-note">
+                          <b>Delivery management</b>
+                          <small>Updates are accepted only after verified payment. Handover requires driver/rider and route details; marking delivered requires a prior handover.</small>
+                          {(() => {
+                            const draft = getTrackingDraft(order);
+                            const updateDraft = (field: keyof typeof draft, value: string) => setTrackingDrafts((current) => ({
+                              ...current,
+                              [order._id]: { ...getTrackingDraft(order), [field]: value },
+                            }));
+                            const alreadyDelivered = tracking?.status === "delivered";
+                            return (
+                              <div className="form-stack">
+                                <label className="field-label">Delivery stage
+                                  <select value={draft.status} onChange={(event) => updateDraft("status", event.target.value)} disabled={alreadyDelivered || trackingBusyId === order._id}>
+                                    <option value="pending_delivery">Preparing for delivery</option>
+                                    <option value="handed_to_driver">Handed to driver / rider</option>
+                                    <option value="delivered">Mark seller shipment delivered</option>
+                                  </select>
+                                </label>
+                                {draft.status !== "pending_delivery" && (
+                                  <div className="form-grid">
+                                    <label className="field-label">Driver / rider full name
+                                      <input value={draft.senderName} onChange={(event) => updateDraft("senderName", event.target.value)} maxLength={120} required />
+                                    </label>
+                                    <label className="field-label">Driver / rider phone
+                                      <input value={draft.senderPhone} onChange={(event) => updateDraft("senderPhone", event.target.value)} maxLength={40} required />
+                                    </label>
+                                    <label className="field-label">Vehicle registration
+                                      <input value={draft.vehicle} onChange={(event) => updateDraft("vehicle", event.target.value)} maxLength={40} required />
+                                    </label>
+                                    <label className="field-label">Expected delivery time
+                                      <input value={draft.deliveryTime} onChange={(event) => updateDraft("deliveryTime", event.target.value)} maxLength={80} placeholder="e.g. 2 Nov, 4:30 PM" required />
+                                    </label>
+                                    <label className="field-label">Dispatch location
+                                      <input value={draft.from} onChange={(event) => updateDraft("from", event.target.value)} maxLength={160} required />
+                                    </label>
+                                    <label className="field-label">Destination
+                                      <input value={draft.to} onChange={(event) => updateDraft("to", event.target.value)} maxLength={160} required />
+                                    </label>
+                                  </div>
+                                )}
+                                <label className="field-label">Delivery note (optional)
+                                  <textarea value={draft.note} onChange={(event) => updateDraft("note", event.target.value)} rows={2} maxLength={300} />
+                                </label>
+                                <button type="button" className="button button-primary" disabled={alreadyDelivered || trackingBusyId === order._id} onClick={() => void saveDeliveryTracking(order)}>
+                                  {trackingBusyId === order._id ? "Saving update…" : "Save delivery update"}
+                                </button>
+                                {alreadyDelivered && <small>This shipment is already marked delivered. Its status cannot be moved backwards.</small>}
+                              </div>
+                            );
+                          })()}
+                        </div>
                         {tracking && (
                           <div className="detail-form-note">
                             <b>Your delivery update</b>
@@ -878,7 +1086,7 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "approved" && (
-          <section className="dashboard-card inventory-card">
+          <section id="seller-inventory" className="dashboard-card inventory-card">
           <div className="card-heading">
             <Store />
             <div>
@@ -900,12 +1108,50 @@ export default function SellerPage() {
                 <div className="inventory-row" key={item._id}>
                   <span>
                     <b>{item.name}</b>
-                    <small>
-                      {item.category} · {item.status}
-                    </small>
+                    <small>{item.category} · {item.status}</small>
+                    <small>{item.stock <= 0 ? "Out of stock" : item.stock <= (item.lowStockThreshold ?? 20) ? "Low stock" : "Stock healthy"}</small>
                   </span>
                   <b>GHS {item.price.toFixed(2)}</b>
-                  <span>{item.stock} in stock</span>
+                  <div className="form-grid">
+                    <label className="field-label">Available stock
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={inventoryEdits[item._id]?.stock ?? String(item.stock)}
+                        onChange={(event) => setInventoryEdits((current) => ({
+                          ...current,
+                          [item._id]: {
+                            stock: event.target.value,
+                            threshold: current[item._id]?.threshold ?? String(item.lowStockThreshold ?? 20),
+                          },
+                        }))}
+                      />
+                    </label>
+                    <label className="field-label">Low-stock alert at
+                      <input
+                        type="number"
+                        min="1"
+                        step="1"
+                        value={inventoryEdits[item._id]?.threshold ?? String(item.lowStockThreshold ?? 20)}
+                        onChange={(event) => setInventoryEdits((current) => ({
+                          ...current,
+                          [item._id]: {
+                            stock: current[item._id]?.stock ?? String(item.stock),
+                            threshold: event.target.value,
+                          },
+                        }))}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="button button-soft"
+                      disabled={inventoryBusyId === item._id}
+                      onClick={() => void saveInventory(item)}
+                    >
+                      {inventoryBusyId === item._id ? "Saving…" : "Save stock"}
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

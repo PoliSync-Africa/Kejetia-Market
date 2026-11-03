@@ -43,12 +43,15 @@ export async function GET() {
         region: 1,
         businessCertificateNumber: 1,
         businessDocumentKeys: 1,
+        identityDocuments: 1,
+        identityDocumentKeys: 1,
         businessType: 1,
         createdAt: 1,
+        submittedAt: 1,
         updatedAt: 1
       }
     })
-    .sort({ createdAt: -1, updatedAt: -1 })
+    .sort({ submittedAt: -1, createdAt: -1, updatedAt: -1 })
     .limit(200)
     .toArray();
 
@@ -87,8 +90,13 @@ export async function GET() {
         region: typeof profile.region === "string" ? profile.region : "",
         businessCertificateNumber: typeof profile.businessCertificateNumber === "string" ? profile.businessCertificateNumber : "",
         businessDocumentCount: Array.isArray(profile.businessDocumentKeys) ? profile.businessDocumentKeys.length : 0,
+        identityDocumentsAvailable: {
+          cardFront: typeof profile.identityDocuments?.cardFront === "string",
+          cardBack: typeof profile.identityDocuments?.cardBack === "string",
+          passportPhoto: typeof profile.identityDocuments?.passportPhoto === "string"
+        },
         businessType: typeof profile.businessType === "string" ? profile.businessType : "",
-        submittedAt: profile.createdAt || profile.updatedAt || null
+        submittedAt: profile.submittedAt || profile.createdAt || profile.updatedAt || null
       }
     };
   });

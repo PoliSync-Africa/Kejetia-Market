@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
   }
 
-  if (!["buyer", "seller", "staff"].includes(user.role)) {
+  if (!["buyer", "seller", "staff"].includes(user.role) {
     return NextResponse.json({ error: "This account requires administrator review before access can be restored." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
@@ -50,11 +50,14 @@ export async function POST(request: Request) {
   await createSession(user._id);
   return NextResponse.json({
     user: {
+      id: user._id.toString(),
       firstName: user.firstName,
       surname: user.surname,
       email: user.email || null,
       phone: user.phone || null,
       role: user.role,
+      businessType: user.businessType || null,
+      profilePhotoUrl: typeof user.profilePhotoUrl === "string" ? user.profilePhotoUrl : null,
       staffPermissions: Array.isArray(user.staffPermissions) ? user.staffPermissions.filter((permission: unknown) => permission === "advertising:review") : [],
       sellerStatus: user.sellerStatus || "not_seller",
       advertiserAccount: Boolean(user.advertiserAccount)

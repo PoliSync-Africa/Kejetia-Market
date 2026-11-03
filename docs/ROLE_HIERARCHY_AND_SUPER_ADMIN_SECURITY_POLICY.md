@@ -108,7 +108,7 @@ Report precisely which checks were run and their results. Source review or a suc
 
 ## 9. Current implementation notes
 
-The normal user role values are `buyer`, `seller`, and `staff`; public registration assigns the buyer role; and the currently implemented staff permission is `advertising:review`. Super Admin authentication uses a separate account collection and session cookie and must not rely on a normal user record. Its first account is created only through the restricted one-time bootstrap process.
+The normal user role values are `buyer`, `seller`, and `staff`. Public registration offers Buyer and Seller choices; seller registration must create the account and pending seller profile together, while seller capabilities remain locked until Super Admin approval. The staff-management API requires a separate Super Admin session, and the currently implemented staff permission is `advertising:review`. Super Admin authentication uses a separate account collection and session cookie and must never rely on a normal user role. Its first account is created only through the restricted one-time bootstrap process.
 
 The Super Admin MFA implementation uses a six-digit TOTP authenticator code (30-second time step with a one-step clock-drift allowance) and ten single-use recovery codes. TOTP secrets are encrypted at rest using AES-256-GCM. Recovery codes are stored only as SHA-256 hashes. A short-lived, HTTP-only setup cookie is scoped to the MFA API path; it does not authorize access to the Super Admin dashboard. A full Super Admin session is created only after successful MFA enrollment or successful verification at sign-in. Existing Super Admin sessions are not accepted unless the account has MFA enabled.
 

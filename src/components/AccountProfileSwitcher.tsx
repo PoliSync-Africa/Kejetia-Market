@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Building2, ChevronDown, CircleUserRound, Store } from "lucide-react";
+import { Building2, ChevronDown, CircleUserRound, Store, LogIn, UserPlus } from "lucide-react";
 
 type User = { firstName?: string; legalFirstName?: string; profilePhotoUrl?: string | null; role?: string; sellerStatus?: string };
 type Company = { _id?: string; businessName?: string; status?: string };
@@ -18,19 +18,51 @@ export default function AccountProfileSwitcher() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      fetch("/api/auth/me", { cache: "no-store" }),
-      fetch("/api/advertising/applications", { cache: "no-store" })
-    ]).then(async ([me, apps]) => {
-      if (!active || !me.ok) return;
-      const meData = await me.json().catch(() => ({}));
-      setUser(meData.user || null);
-      if (apps.ok) {
-        const appData = await apps.json().catch(() => ({}));
-        if (active && Array.isArray(appData.items)) setCompanies(appData.items.filter((item: Company) => item && typeof item.businessName === "string"));
+    let requestId = 0;
+
+    async function refreshAccount() {
+      const currentRequest = ++requestId;
+      try {
+        const me = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
+        const meData = await me.json().catch(() => ({}));
+        if (!active || currentRequest !== requestId) return;
+        const currentUser = me.ok && meData?.authenticated === true ? meData.user : null;
+        setUser(currentUser || null);
+        if (!currentUser) {
+          setCompanies([]);
+          setOpen(false);
+          return;
+        }
+        const apps = await fetch("/api/advertising/applications", { cache: "no-store", credentials: "same-origin" });
+        if (apps.ok) {
+          const appData = await apps.json().catch(() => ({}));
+          if (active && currentRequest === requestId && Array.isArray(appData.items)) {
+            setCompanies(appData.items.filter((item: Company) => item && typeof item.businessName === "string"));
+          }
+        }
+      } catch {
+        if (active && currentRequest === requestId) {
+          setUser(null);
+          setCompanies([]);
+          setOpen(false);
+        }
       }
-    }).catch(() => {});
-    return () => { active = false; };
+    }
+
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible") void refreshAccount();
+    }
+
+    void refreshAccount();
+    window.addEventListener("focus", refreshAccount);
+    window.addEventListener("pageshow", refreshAccount);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshAccount);
+      window.removeEventListener("pageshow", refreshAccount);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -41,18 +73,27 @@ export default function AccountProfileSwitcher() {
     return () => document.removeEventListener("mousedown", close);
   }, []);
 
-  if (!user) return null;
+
   const onCompanyArea = pathname.startsWith("/advertise");
   const onSellerArea = pathname.startsWith("/seller");
 
   return (
     <div ref={root} className="account-profile-switcher">
       <button type="button" className="account-profile-trigger" aria-expanded={open} aria-haspopup="menu" aria-label="Open account menu" onClick={() => setOpen(value => !value)}>
-        {user.profilePhotoUrl ? <Image className="profile-avatar" src={user.profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <CircleUserRound className="profile-avatar-fallback" size={24} />}
-        <strong className="account-display-name">{user.firstName || user.legalFirstName || "My account"}</strong>
+        {user?.profilePhotoUrl ? <Image className="profile-avatar" src={user.profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <CircleUserRound className="profile-avatar-fallback" size={24} />}
+        <strong className="account-display-name">{user ? user.firstName || user.legalFirstName || "My account" : "Profile"}</strong>
         <ChevronDown size={17} />
       </button>
       {open && <div className="account-profile-menu" role="menu" aria-label="Switch account profile">
+        {!user ? <>
+          <p className="account-profile-menu-title">Welcome to Kejetia Market</p>
+          <Link role="menuitem" href="/account" onClick={() => setOpen(false)}>
+            <LogIn size={15} /><span className="profile-option"><strong>Sign in</strong><small>Access your account and orders</small></span>
+          </Link>
+          <Link role="menuitem" href="/account?mode=signup" onClick={() => setOpen(false)}>
+            <UserPlus size={15} /><span className="profile-option"><strong>Create account</strong><small>Join Kejetia Market</small></span>
+          </Link>
+        </> : <>
         <p className="account-profile-menu-title">Switch to</p>
         <Link role="menuitem" href="/" onClick={() => setOpen(false)} className={!onCompanyArea && !onSellerArea ? "is-active" : ""}>
           <CircleUserRound size={15} /><span className="profile-option"><strong>Personal Account</strong><small>Shop, orders and saved items</small></span>
@@ -66,6 +107,7 @@ export default function AccountProfileSwitcher() {
           <Store size={15} /><span className="profile-option"><strong>Seller Account</strong><small>Store, listings and sales</small></span>
           
         </Link>
+        </>}
       </div>}
       <style jsx>{`
         .account-profile-switcher{position:relative;z-index:70;display:inline-flex;vertical-align:middle;max-width:100%;font-family:inherit}
