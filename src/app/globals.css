@@ -4566,3 +4566,134 @@ button, input, select, textarea { font-family: var(--type-body) !important; }
   .product-price b { font-size: 15px !important; }
   .button, .button-primary, .button-secondary { font-size: 13px !important; }
 }
+
+/* --------------------------------------------------------------------------
+   Kejetia Market design-system authority
+   Keep this block last: it centralizes brand tokens and neutralizes legacy
+   color overrides without deleting responsive layout rules.
+   -------------------------------------------------------------------------- */
+:root {
+  --km-font-body: 'DM Sans', Arial, sans-serif;
+  --km-font-display: 'Manrope', 'DM Sans', Arial, sans-serif;
+  --km-color-price: #111827;
+  --km-color-text: #111827;
+  --km-color-muted: #6B7280;
+  --km-color-primary: #F07816;
+  --km-color-primary-hover: #D96008;
+  --km-color-border: #F5A45F;
+  --km-color-surface: #FFFFFF;
+  --km-color-success: #15803D;
+  --km-color-error: #DC2626;
+
+  --type-body: var(--km-font-body);
+  --type-display: var(--km-font-display);
+  --market-orange: var(--km-color-primary);
+  --premium-orange: var(--km-color-primary);
+  --premium-orange-bright: #FF861F;
+  --premium-orange-line: var(--km-color-border);
+}
+
+html,
+body {
+  font-family: var(--km-font-body) !important;
+}
+
+h1, h2, h3, h4, h5, h6,
+.brand-name,
+.product-info h3 {
+  font-family: var(--km-font-display) !important;
+}
+
+button, input, select, textarea {
+  font-family: var(--km-font-body) !important;
+}
+
+/* All displayed monetary values share one color, including responsive cards,
+   product detail pages, discounts, cart summaries, checkout and order totals. */
+.product-price,
+.product-price b,
+.product-price strong,
+.product-price del,
+.detail-price,
+.detail-price del,
+.finance-total,
+.price,
+.price-value,
+.current-price,
+.sale-price,
+.cart-price,
+.checkout-price,
+.order-total,
+.subtotal-value,
+.total-amount,
+.floating-cart-total,
+[class~="price"],
+[class*="price-value"],
+[class*="current-price"],
+[class*="sale-price"],
+[class*="cart-price"],
+[class*="checkout-price"],
+[class*="order-total"],
+[class*="subtotal-value"],
+[class*="total-amount"] {
+  color: var(--km-color-price) !important;
+}
+
+/* Primary action surfaces use the same marketplace orange on every viewport. */
+.button-primary,
+.button-primary:hover,
+.search-bar > button[type="submit"],
+.search-bar > button[type="submit"]:hover,
+.quick-add,
+.product-card-add,
+.workspace-primary {
+  background-color: var(--km-color-primary) !important;
+  color: #FFFFFF !important;
+}
+
+.button-primary:hover,
+.search-bar > button[type="submit"]:hover,
+.quick-add:hover,
+.product-card-add:hover,
+.workspace-primary:hover {
+  background-color: var(--km-color-primary-hover) !important;
+}
+
+/* Standardize header/search outlines without changing header positioning. */
+.header {
+  border-bottom-color: var(--km-color-border) !important;
+}
+
+.header-main,
+.category-nav {
+  border-color: var(--km-color-border);
+}
+
+.search-bar {
+  border-color: var(--km-color-border) !important;
+}
+
+.search-bar:focus-within {
+  border-color: var(--km-color-primary) !important;
+  box-shadow: 0 0 0 3px rgba(240, 120, 22, 0.14) !important;
+}
+
+.header .workspace-menu-toggle,
+.header .account-switcher-menu {
+  border-color: var(--km-color-border);
+}
+
+/* Preserve semantic status colors; these do not apply to monetary values. */
+.status-success,
+.payment-success,
+.form-success {
+  color: var(--km-color-success);
+}
+
+.status-error,
+.payment-error,
+.form-error,
+.field-error {
+  color: var(--km-color-error);
+}
+
