@@ -1,13 +1,15 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getMongoClient } from "@/lib/mongodb";
-import { amountToSubunit, calculateOrderPayableTotal } from "@/lib/payments";
+import { amountToSubunit, calculateOrderPayableTotal, markOrderPaid } from "@/lib/payments";
 import { restoreOrderInventory } from "@/lib/marketplace";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
-type PaymentLookup = "paid" | "terminal_failure" | "unknown";
+type PaymentLookup =
+  | { status: "paid"; transactionId: string; amount: number; currency: string }
+  | { status: "terminal_failure" | "unknown" };
 
 function authorized(request: Request) {
   const secret = process.env.CRON_SECRET?.trim();
@@ -22,25 +24,36 @@ function authorized(request: Request) {
 async function checkPaymentProvider(order: Record<string, unknown>): Promise<PaymentLookup> {
   const payment = order.payment as { provider?: string; reference?: string } | undefined;
   const reference = payment?.reference;
-  if (payment?.provider !== "paystack" || !reference || typeof reference !== "string") return "unknown";
+  if (payment?.provider !== "paystack" || !reference || typeof reference !== "string") return { status: "unknown" };
   try {
     const secret = process.env.PAYSTACK_SECRET_KEY;
-    if (!secret) return "unknown";
+    if (!secret) return { status: "unknown" };
     const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
       headers: { Authorization: `Bearer ${secret}` }, cache: "no-store", signal: AbortSignal.timeout(10000)
     });
     const payload = await response.json().catch(() => null);
     const data = payload?.data;
-    if (!response.ok || payload?.status !== true || !data || data.reference !== reference) return "unknown";
+    if (!response.ok || payload?.status !== true || !data || data.reference !== reference) return { status: "unknown" };
     let expectedTotal: number;
     try { expectedTotal = calculateOrderPayableTotal(order as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); }
-    catch { return "unknown"; }
+    catch { return { status: "unknown" }; }
     if (Number(data.amount) !== amountToSubunit(expectedTotal) ||
-        String(data.currency).toUpperCase() !== String(order.currency || "GHS").toUpperCase()) return "unknown";
-    if (data.status === "success") return "paid";
-    return ["failed", "abandoned", "cancelled", "expired"].includes(String(data.status || "")) ? "terminal_failure" : "unknown";
+        String(data.currency).toUpperCase() !== String(order.currency || "GHS").toUpperCase()) return { status: "unknown" };
+    if (data.status === "success") {
+      const transactionId = Number(data.id);
+      if (!Number.isSafeInteger(transactionId) || transactionId <= 0) return { status: "unknown" };
+      return {
+        status: "paid",
+        transactionId: String(transactionId),
+        amount: Number(order.total),
+        currency: String(order.currency || "GHS").toUpperCase()
+      };
+    }
+    return ["failed", "abandoned", "cancelled", "expired"].includes(String(data.status || ""))
+      ? { status: "terminal_failure" }
+      : { status: "unknown" };
   } catch {
-    return "unknown";
+    return { status: "unknown" };
   }
 }
 
@@ -74,8 +87,42 @@ export async function POST(request: Request) {
     }
 
     if (payment?.reference) {
-      const providerStatus = await checkPaymentProvider(candidate as Record<string, unknown>);
-      if (providerStatus !== "terminal_failure") {
+      const providerResult = await checkPaymentProvider(candidate as Record<string, unknown>);
+      if (providerResult.status === "paid") {
+        try {
+          // Paystack confirmed the exact reference, amount and currency. Reuse the
+          // shared idempotent payment/ledger routine rather than expiring the order.
+          await markOrderPaid(
+            db,
+            candidate._id,
+            "paystack",
+            payment.reference,
+            providerResult.transactionId,
+            providerResult.amount,
+            providerResult.currency
+          );
+        } catch {
+          // Keep the order and inventory reserved if payment application or ledger
+          // reconciliation fails; surface it for manual follow-up.
+          await db.collection("payment_reconciliation").updateOne(
+            { reference: payment.reference, provider: "paystack" },
+            {
+              $setOnInsert: {
+                reference: payment.reference,
+                provider: "paystack",
+                orderId: candidate._id,
+                reason: "cron_verified_payment_could_not_be_applied",
+                status: "manual_review",
+                detectedAt: new Date()
+              }
+            },
+            { upsert: true }
+          );
+          skipped += 1;
+        }
+        continue;
+      }
+      if (providerResult.status !== "terminal_failure") {
         // Never release inventory while a referenced payment may have succeeded.
         // Record a one-time review marker so unsupported providers and inconclusive
         // provider responses are visible to reconciliation instead of silently skipped.
