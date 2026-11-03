@@ -46,3 +46,23 @@ export function calculateProductPricing(product: ProductPromotionPricingInput, n
     discountPercent: listPrice > price ? Math.round((1 - price / listPrice) * 10000) / 100 : 0
   };
 }
+
+export const PROMOTION_LABELS: Record<string, string> = {
+  flash_sale: "Flash Sale",
+  limited_time_discount: "Limited-Time Discount",
+  percentage_off_sale: "Percentage-Off Sale",
+  akwasidae: "Akwasidae Promo",
+  "bronya_akyedɛ": "Bronya Akyedeɛ Promo",
+  otekokooso: "Otekokooso Promo",
+  opemsuo: "Opemsuo Promo",
+  black_friday: "Black Friday",
+  lucky_day_sales: "Lucky Day Sales",
+  akwaaba_promo: "Akwaaba Promo",
+  new_arrivals: "New Arrivals"
+};
+
+export function getPromotionLabel(type: unknown): string | null {
+  if (typeof type !== "string") return null;
+  const key = type.trim().toLowerCase();
+  return PROMOTION_LABELS[key] || Object.values(PROMOTION_LABELS).find((label) => label.toLowerCase() === key) || null;
+}
