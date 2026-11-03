@@ -13,8 +13,15 @@ export type ProductPromotionPricingInput = {
 export function calculateProductPricing(product: ProductPromotionPricingInput, now = Date.now()) {
   const listPrice = Math.round(Math.max(0, Number(product.price) || 0) * 100) / 100;
   const promotion = product.promotion;
-  const startsAt = promotion?.startsAt ? new Date(promotion.startsAt as string | number | Date).getTime() : null;
-  const endsAt = promotion?.endsAt ? new Date(promotion.endsAt as string | number | Date).getTime() : null;
+  const toTimestamp = (value: unknown) => {
+    if (!value) return null;
+    const timestamp = value instanceof Date
+      ? value.getTime()
+      : new Date(value as string | number).getTime();
+    return Number.isFinite(timestamp) ? timestamp : Number.NaN;
+  };
+  const startsAt = toTimestamp(promotion?.startsAt);
+  const endsAt = toTimestamp(promotion?.endsAt);
   const promotionActive = promotion?.status === "active" &&
     (startsAt === null || (Number.isFinite(startsAt) && startsAt <= now)) &&
     (endsAt === null || (Number.isFinite(endsAt) && endsAt >= now)) &&
