@@ -88,21 +88,50 @@ export default function AccountPage() {
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
-    setBusy(true); setMessage("");
-    const endpoint = mode === "signin" ? "/api/auth/signin" : "/api/auth/signup";
-    const payload = mode === "signin"
-      ? { identifier: form.identifier, password: form.password }
-      : { firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, dateOfBirth: form.dateOfBirth, accountType: "buyer", legalConsent: form.legalConsent, legalVersion: "2026-10-27" };
+    setBusy(true);
+    setMessage("");
+    try {
+      const endpoint = mode === "signin" ? "/api/auth/signin" : "/api/auth/signup";
+      const payload = mode === "signin"
+        ? { identifier: form.identifier, password: form.password }
+        : {
+            firstName: form.firstName,
+            surname: form.surname,
+            email: form.email,
+            phone: form.phone,
+            password: form.password,
+            dateOfBirth: form.dateOfBirth,
+            accountType: "buyer",
+            legalConsent: form.legalConsent,
+            legalVersion: "2026-10-27",
+          };
 
-    const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    const data = await response.json().catch(() => ({}));
-    setBusy(false);
-    if (!response.ok) { setMessage(data.error || "Unable to complete the request."); return; }
-    setUser(data.user);
-    setAuthLoading(false);
-    await syncGuestCart();
-    if (mode === "signin" && data.user?.advertiserAccount) { window.location.assign("/advertise"); return; }
-    setMessage((current) => current || data.message || "Welcome to Kejetia Market Online Shopping Mall.");
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        cache: "no-store",
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(data.error || "Unable to complete the request.");
+        return;
+      }
+
+      setUser(data.user);
+      setAuthLoading(false);
+      await syncGuestCart();
+      if (mode === "signin" && data.user?.advertiserAccount) {
+        window.location.assign("/advertise");
+        return;
+      }
+      setMessage((current) => current || data.message || "Welcome to Kejetia Market Online Shopping Mall.");
+    } catch {
+      setMessage("We could not reach the account service. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function selectProfilePhoto(event: ChangeEvent<HTMLInputElement>) {
