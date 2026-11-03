@@ -4333,3 +4333,37 @@ body main .promo-ad-panel {
   .market-announcement-carousel, .market-announcement-track { height: 29px; min-height: 29px; }
   .market-announcement-slide { font-size: 10px; padding-inline: 5px; }
 }
+
+
+/* Strong, brilliant deep-red text for prices, discounts, saved items, and error/rejection states. */
+:root {
+  --promo-red: #d00000;
+  --promo-red-dark: #a80000;
+  --market-text-red: #c40018;
+}
+.product-price b,
+.deal-inner h2 em,
+.heart-button.is-saved,
+.spotlight-save.is-saved,
+.product-card .heart-button.is-saved,
+.product-badge,
+.deal-tag,
+.promotion-tag,
+.promo-label,
+.discount-badge,
+.promo-product-copy strong,
+.promo-product-actions button.is-saved {
+  color: var(--market-text-red) !important;
+}
+.form-error,
+.form-message[role="alert"],
+[aria-invalid="true"] + .field-error,
+.field-error,
+.status-rejected,
+.account-lifecycle-panel h4 {
+  color: #b00020 !important;
+}
+.form-error,
+.status-rejected {
+  border-color: #e3a0a8 !important;
+}
