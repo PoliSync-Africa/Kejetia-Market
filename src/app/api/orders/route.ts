@@ -273,8 +273,21 @@ export async function POST(request: Request) {
           listPrice,
           discountPercent: unitPrice < listPrice ? Math.round((1 - unitPrice / listPrice) * 10000) / 100 : 0,
           promotion: (() => {
+            const promotionLabels: Record<string, string> = {
+              flash_sale: "Flash Sale",
+              limited_time_discount: "Limited-Time Discount",
+              percentage_off_sale: "Percentage-Off Sale",
+              akwasidae: "Akwasidae Promo",
+              "bronya_akyedɛ": "Bronya Akyedeɛ Promo",
+              otekokooso: "Otekokooso Promo",
+              opemsuo: "Opemsuo Promo",
+              black_friday: "Black Friday",
+              lucky_day_sales: "Lucky Day Sales",
+              akwaaba_promo: "Akwaaba Promo",
+              new_arrivals: "New Arrivals"
+            };
             return promotionActive ? {
-              label: typeof promotion.label === "string" ? promotion.label.slice(0, 60) : "Promotion",
+              label: typeof promotion.label === "string" ? promotion.label.slice(0, 60) : (promotionLabels[String(promotion.type)] || "Promotion"),
               status: "active",
               startsAt: promotion.startsAt || null,
               endsAt: promotion.endsAt || null
