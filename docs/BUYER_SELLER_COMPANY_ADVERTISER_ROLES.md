@@ -36,11 +36,13 @@ A buyer browses the marketplace, purchases products, pays for orders, and receiv
 - Own profile, saved addresses, preferences, reviews, and account security settings.
 
 ### Registration flow
-- Public account creation creates a buyer account only; the registration form must not offer a seller role selector or create seller privileges.
-- A signed-in buyer may start a separate seller application through the Seller Centre.
-- Seller onboarding collects and validates seller identity, business, contact, and store information independently from buyer registration.
-- The onboarding API must confirm the applicant is an eligible adult using the date of birth already stored on the buyer account; a client-submitted DOB must not override the account record.
-- Submitting an application changes seller status to pending only after the seller profile is saved. Seller functionality remains unavailable until Super Admin approval.
+- The public registration page must offer two explicit choices: **Buyer** and **Seller**.
+- Buyer registration collects the required personal/contact details, password, date of birth, and legal acceptance, then creates a buyer account only. Buyer registration must not grant seller privileges.
+- Seller registration is one complete guided process: collect the account credentials and personal details, date of birth, phone, Ghana Card number, GhanaPostGPS address, town/city, region, shop location, store name, business type, store description, required Ghana Card front/back images, passport-size photo, and seller-verification consent. The business registration certificate is optional.
+- The seller account and seller profile must be created atomically in the same registration request. The user is created with role `seller` and seller status `pending`; the seller profile is also `pending`. Do not create a buyer account first and ask the user to repeat their details in a separate application.
+- Identity documents must be validated and stored in private document storage, never public product-image storage. If registration fails after temporary document upload, attempt cleanup and do not leave a partially created user/profile.
+- The server validates the date of birth and calculates age. Seller applicants must be at least 18. A client-submitted age is never trusted.
+- Seller functionality remains unavailable until Super Admin approval. An existing buyer may still start seller onboarding later through the Seller Centre; that separate upgrade path must validate the DOB already stored on their account.
 
 ### Access boundaries
 - Buyers can access and update only their own profile, cart, addresses, eligible orders, and reviews.
@@ -182,6 +184,6 @@ Before declaring a capability operational:
 5. Verify relevant audit events and session invalidation.
 6. Conduct controlled live tests only when separately authorized.
 
-Known role-related implementation context: public registration assigns the buyer role; seller inventory routes require an approved seller; the currently implemented staff advertising permission is `advertising:review`. Verify current source and production behaviour before treating these notes as complete.
+Known role-related implementation context: public registration offers buyer and seller account creation; seller signups create a pending seller profile with private identity-document references; seller inventory routes require an approved seller; the currently implemented staff advertising permission is `advertising:review`. Verify current source and production behaviour before treating these notes as complete.
 
 **Change control:** This policy does not authorize production account deletion, database changes, environment-variable changes, permission changes, or other production configuration mutations.
