@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { consumeAiRateLimit } from "@/lib/ai-rate-limit";
 import { getDatabase } from "@/lib/mongodb";
 import { normalizeImageBuffer, ImageProcessingError } from "@/lib/image-processing";
 import { products as previewProducts } from "@/data/products";
@@ -11,6 +12,9 @@ function escapeRegex(value: string) {
 }
 
 export async function POST(request: Request) {
+  const rateLimit = await consumeAiRateLimit(request, "image-search", 8).catch(() => null);
+  if (!rateLimit) return NextResponse.json({ error: "AI service is temporarily unavailable. Please try again." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  if (!rateLimit.allowed) return NextResponse.json({ error: "You have reached the temporary request limit. Please try again later." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": String(rateLimit.retryAfterSeconds) } });
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ error: "AI image search is not configured yet. The marketplace administrator must add GEMINI_API_KEY in Render." }, { status: 503 });
