@@ -63,6 +63,7 @@ export async function POST(request: Request) {
   const promotionDatesValid = !promotionType || promotionType === "new_arrivals" || Boolean(
     promotionStartsAt && promotionEndsAt &&
     Number.isFinite(promotionStartsAt.getTime()) && Number.isFinite(promotionEndsAt.getTime()) &&
+    promotionEndsAt > new Date() &&
     promotionEndsAt > promotionStartsAt &&
     promotionEndsAt.getTime() - promotionStartsAt.getTime() <= 14 * 24 * 60 * 60 * 1000
   );
