@@ -20,7 +20,10 @@ export async function POST(request: Request) {
   const phone = cleanPhone(body.phone);
   const password = typeof body.password === "string" ? body.password : "";
   const dateOfBirth = typeof body.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
-  const wantsSeller = body.accountType === "seller";
+  if (body.accountType === "seller" || body.sellerProfile) {
+    return jsonError("Buyer accounts are created here. To sell on Kejetia Market, create a buyer account first, then submit a separate seller application from the Seller Centre.", 400);
+  }
+  const wantsSeller = false;
   const legalConsent = body.legalConsent === true;
   const legalVersion = typeof body.legalVersion === "string" ? body.legalVersion.trim() : "";
 
