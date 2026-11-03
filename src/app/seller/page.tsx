@@ -17,6 +17,7 @@ type Product = {
   images?: string[];
   sizes?: string[];
   colors?: string[];
+  promotion?: { type?: string; status?: string; startsAt?: string | Date; endsAt?: string | Date; discountPrice?: number } | null;
 };
 
 
@@ -110,6 +111,16 @@ type ProductForm = {
   shippingInfo: string;
 };
 
+type PromotionEdit = { type: string; startsAt: string; endsAt: string; discountPercent: string };
+
+function toLocalDateTime(value: string | Date | undefined) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
+}
+
 const initialProduct: ProductForm = {
   name: "",
   description: "",
@@ -134,6 +145,8 @@ export default function SellerPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [inventoryEdits, setInventoryEdits] = useState<Record<string, { stock: string; threshold: string }>>({});
   const [inventoryBusyId, setInventoryBusyId] = useState<string | null>(null);
+  const [promotionEdits, setPromotionEdits] = useState<Record<string, PromotionEdit>>({});
+  const [promotionBusyId, setPromotionBusyId] = useState<string | null>(null);
   const [sellerOrders, setSellerOrders] = useState<SellerOrder[]>([]);
   const [trackingDrafts, setTrackingDrafts] = useState<Record<string, { status: string; senderName: string; senderPhone: string; vehicle: string; deliveryTime: string; from: string; to: string; note: string }>>({});
   const [trackingBusyId, setTrackingBusyId] = useState<string | null>(null);
@@ -439,6 +452,105 @@ export default function SellerPage() {
       setMessage("Unable to update inventory. Please try again.");
     } finally {
       setInventoryBusyId(null);
+    }
+  }
+
+  function getPromotionEdit(item: Product): PromotionEdit {
+    const existing = promotionEdits[item._id];
+    if (existing) return existing;
+    const promotion = item.promotion;
+    const isDiscount = ["flash_sale", "limited_time_discount", "percentage_off_sale"].includes(promotion?.type || "");
+    const percent = isDiscount && Number(item.price) > 0 && Number(promotion?.discountPrice) > 0
+      ? String(Math.round((1 - Number(promotion?.discountPrice) / Number(item.price)) * 10000) / 100)
+      : "";
+    return {
+      type: promotion?.status === "active" ? promotion.type || "none" : "none",
+      startsAt: toLocalDateTime(promotion?.startsAt),
+      endsAt: toLocalDateTime(promotion?.endsAt),
+      discountPercent: percent,
+    };
+  }
+
+  async function savePromotion(item: Product) {
+    const edit = getPromotionEdit(item);
+    const isDiscount = ["flash_sale", "limited_time_discount", "percentage_off_sale"].includes(edit.type);
+    if (edit.type !== "none" && edit.type !== "new_arrivals") {
+      if (!edit.startsAt || !edit.endsAt) {
+        setMessage("Enter both a promotion start date and end date.");
+        return;
+      }
+      const startsAt = new Date(edit.startsAt);
+      const endsAt = new Date(edit.endsAt);
+      if (!Number.isFinite(startsAt.getTime()) || !Number.isFinite(endsAt.getTime()) ||
+          endsAt <= new Date() || endsAt <= startsAt || endsAt.getTime() - startsAt.getTime() > 14 * 24 * 60 * 60 * 1000) {
+        setMessage("Enter valid promotion dates. The end must be in the future, after the start, and within 14 days.");
+        return;
+      }
+    }
+    const discountPercent = Number(edit.discountPercent || 0);
+    if (isDiscount && (!Number.isFinite(discountPercent) || discountPercent <= 0 || discountPercent >= 100)) {
+      setMessage("Enter a discount greater than 0% and less than 100%.");
+      return;
+    }
+    setPromotionBusyId(item._id);
+    setMessage("");
+    try {
+      const promotion = edit.type === "none" ? null : {
+        type: edit.type,
+        ...(edit.type === "new_arrivals" ? {} : {
+          startsAt: new Date(edit.startsAt).toISOString(),
+          endsAt: new Date(edit.endsAt).toISOString(),
+        }),
+      };
+      const response = await fetch(`/api/seller/products/${encodeURIComponent(item._id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ promotion, discountPercent: isDiscount ? discountPercent : 0 }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(data.error || "Unable to update promotion.");
+        return;
+      }
+      await load();
+      setPromotionEdits((current) => {
+        const next = { ...current };
+        delete next[item._id];
+        return next;
+      });
+      setMessage(edit.type === "none" ? "Promotion removed." : "Promotion updated.");
+    } catch {
+      setMessage("Unable to update promotion. Please try again.");
+    } finally {
+      setPromotionBusyId(null);
+    }
+  }
+
+  async function endPromotion(item: Product) {
+    setPromotionBusyId(item._id);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/seller/products/${encodeURIComponent(item._id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ endPromotion: true }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(data.error || "Unable to end promotion.");
+        return;
+      }
+      setPromotionEdits((current) => {
+        const next = { ...current };
+        delete next[item._id];
+        return next;
+      });
+      await load();
+      setMessage("Promotion ended.");
+    } catch {
+      setMessage("Unable to end promotion. Please try again.");
+    } finally {
+      setPromotionBusyId(null);
     }
   }
 
@@ -1240,6 +1352,45 @@ export default function SellerPage() {
                     >
                       {inventoryBusyId === item._id ? "Saving…" : "Save stock"}
                     </button>
+                  </div>
+                  <div className="form-grid">
+                    <label className="field-label">Promotion
+                      <select value={getPromotionEdit(item).type} onChange={(event) => {
+                        const type = event.target.value;
+                        setPromotionEdits((current) => ({ ...current, [item._id]: { ...getPromotionEdit(item), type, discountPercent: ["flash_sale", "limited_time_discount", "percentage_off_sale"].includes(type) ? getPromotionEdit(item).discountPercent : "" } }));
+                      }}>
+                        <option value="none">No promotion</option>
+                        <option value="flash_sale">Flash Sale</option>
+                        <option value="limited_time_discount">Limited-Time Discount</option>
+                        <option value="percentage_off_sale">Percentage-Off Sale</option>
+                        <option value="akwasidae">Akwasidae Promo</option>
+                        <option value="bronya_akyedɛ">Bronya Akyedeɛ Promo</option>
+                        <option value="otekokooso">Otekokooso Promo</option>
+                        <option value="opemsuo">Opemsuo Promo</option>
+                        <option value="black_friday">Black Friday</option>
+                        <option value="lucky_day_sales">Lucky Day Sales</option>
+                        <option value="akwaaba_promo">Akwaaba Promo</option>
+                        <option value="new_arrivals">New Arrivals</option>
+                      </select>
+                    </label>
+                    <label className="field-label">Promotion start
+                      <input type="datetime-local" value={getPromotionEdit(item).startsAt} disabled={["none", "new_arrivals"].includes(getPromotionEdit(item).type)} onChange={(event) => setPromotionEdits((current) => ({ ...current, [item._id]: { ...getPromotionEdit(item), startsAt: event.target.value } }))} />
+                    </label>
+                    <label className="field-label">Promotion end
+                      <input type="datetime-local" value={getPromotionEdit(item).endsAt} disabled={["none", "new_arrivals"].includes(getPromotionEdit(item).type)} onChange={(event) => setPromotionEdits((current) => ({ ...current, [item._id]: { ...getPromotionEdit(item), endsAt: event.target.value } }))} />
+                    </label>
+                    <label className="field-label">Discount (%)
+                      <input type="number" min="0.01" max="99.99" step="0.01" value={getPromotionEdit(item).discountPercent} disabled={!["flash_sale", "limited_time_discount", "percentage_off_sale"].includes(getPromotionEdit(item).type)} onChange={(event) => setPromotionEdits((current) => ({ ...current, [item._id]: { ...getPromotionEdit(item), discountPercent: event.target.value } }))} />
+                    </label>
+                    <button type="button" className="button button-primary" disabled={promotionBusyId === item._id} onClick={() => void savePromotion(item)}>
+                      {promotionBusyId === item._id ? "Saving…" : "Save promotion"}
+                    </button>
+                    {item.promotion?.status === "active" && (
+                      <button type="button" className="button button-soft" disabled={promotionBusyId === item._id} onClick={() => void endPromotion(item)}>
+                        End promotion
+                      </button>
+                    )}
+                    <small>Discounts apply only to discount promotions. Timed promotions must end within 14 days. New Arrivals uses the listing date.</small>
                   </div>
                 </div>
               ))}
