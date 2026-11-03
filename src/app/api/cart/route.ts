@@ -82,7 +82,7 @@ export async function GET() {
       akwaaba_promo: "Akwaaba Promo",
       new_arrivals: "New Arrivals"
     };
-    const promotionLabel = pricing.promotionActive && typeof product.promotion?.type === "string"
+    const promotionLabel = pricing.promotionWindowActive && typeof product.promotion?.type === "string"
       ? promotionLabels[product.promotion.type] || null
       : null;
 
