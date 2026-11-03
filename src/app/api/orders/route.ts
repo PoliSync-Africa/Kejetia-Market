@@ -71,7 +71,7 @@ export async function GET(request: Request) {
   };
   const filterConditions: Record<string, Record<string, unknown>> = {
     all: {},
-    active: { status: { $nin: ["delivered", "cancelled"] } },
+    active: { status: { $nin: ["delivered", "cancelled", "refunded"] } },
     pending_payment: { status: "pending_payment", "payment.status": { $ne: "paid" } },
     handed_to_driver: inTransit,
     delivered,
