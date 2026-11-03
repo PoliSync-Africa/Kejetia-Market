@@ -35,6 +35,13 @@ A buyer browses the marketplace, purchases products, pays for orders, and receiv
 - Order history, payment status, shipment tracking, delivery notifications, returns, complaints, and support.
 - Own profile, saved addresses, preferences, reviews, and account security settings.
 
+### Registration flow
+- Public account creation creates a buyer account only; the registration form must not offer a seller role selector or create seller privileges.
+- A signed-in buyer may start a separate seller application through the Seller Centre.
+- Seller onboarding collects and validates seller identity, business, contact, and store information independently from buyer registration.
+- The onboarding API must confirm the applicant is an eligible adult using the date of birth already stored on the buyer account; a client-submitted DOB must not override the account record.
+- Submitting an application changes seller status to pending only after the seller profile is saved. Seller functionality remains unavailable until Super Admin approval.
+
 ### Access boundaries
 - Buyers can access and update only their own profile, cart, addresses, eligible orders, and reviews.
 - Buyers cannot modify listings or inventory, access other customers' private information, approve their own refunds, alter fees, or access company, advertiser, staff, or platform administration records.
