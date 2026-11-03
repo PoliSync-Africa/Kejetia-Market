@@ -102,11 +102,13 @@ export async function POST(request: Request) {
     region: typeof body.region === "string" ? body.region.trim() : "",
     businessType: typeof body.businessType === "string" ? body.businessType.trim().toLowerCase() : "",
     businessCertificateNumber: typeof body.businessCertificateNumber === "string" ? body.businessCertificateNumber.trim().slice(0, 100) : "",
+    consent: body.sellerConsent === true || body.sellerConsent === "true",
   } : null;
   const allowedRegions = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
   const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
   if (seller) {
     if (!phone) return jsonError("A phone number is required for seller verification.");
+    if (!seller.consent) return jsonError("Consent to seller identity and contact verification is required.");
     if (!/^GHA-[0-9]{9}-[0-9]$/.test(seller.ghanaCardNumber)) return jsonError("Enter a valid Ghana Card number in the format GHA-XXXXXXXXX-X.");
     if (!seller.ghanaPostGpsAddress || !seller.townCity || !seller.shopLocation || !seller.storeName || !seller.description || !allowedRegions.includes(seller.region) || !allowedBusinessTypes.includes(seller.businessType)) {
       return jsonError("Complete all required identity, contact and store fields, and choose one of Ghana’s 16 regions.");
