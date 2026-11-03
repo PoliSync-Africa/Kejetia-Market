@@ -82,6 +82,9 @@ export async function PATCH(request: Request, context: RouteContext) {
       const listPrice = Math.round(Number(existing.price) * 100) / 100;
       const discountPercent = Number(body.discountPercent ?? 0);
       const roundedDiscountPercent = Math.round(discountPercent * 100) / 100;
+      if (!Number.isFinite(discountPercent) || roundedDiscountPercent < 0 || roundedDiscountPercent >= 100) {
+        return NextResponse.json({ error: "Enter a valid discount percentage from 0% up to, but not including, 100%." }, { status: 400 });
+      }
       let startsAt: Date;
       let endsAt: Date;
       const now = new Date();
@@ -107,7 +110,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         if (!Number.isFinite(listPrice) || listPrice <= 0 || discountPrice <= 0 || discountPrice >= listPrice) {
           return NextResponse.json({ error: "This discount would not produce a valid lower price. Check the product price and discount percentage." }, { status: 400 });
         }
-      } else if (Number.isFinite(discountPercent) && roundedDiscountPercent > 0) {
+      } else if (roundedDiscountPercent > 0) {
         return NextResponse.json({ error: "Only discount promotions can reduce the product price." }, { status: 400 });
       }
 
