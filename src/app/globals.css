@@ -5267,3 +5267,17 @@ button, input, select, textarea {
   .mobile-bottom-nav .mobile-nav-icon-wrap > svg { width: 21px !important; height: 21px !important; }
   .mobile-saved-panel .saved-product-main img { width: 54px !important; height: 54px !important; flex-basis: 54px !important; }
 }
+
+
+/* Final carousel colour pass: main homepage promotion copy is scarlet; thin top strip stays white. */
+main .promo-ad-panel .promo-ad-copy strong,
+main .promo-ad-panel .promo-ad-copy > b,
+main .promo-ad-panel .promo-ad-copy > span {
+  color: #FF1A1A !important;
+  text-shadow: 0 0 7px rgba(255, 26, 26, 0.32);
+}
+.top-strip .strip-screen-message,
+.top-strip .strip-screen-icon {
+  color: #FFFFFF !important;
+  text-shadow: 0 0 7px rgba(255, 255, 255, 0.32);
+}
