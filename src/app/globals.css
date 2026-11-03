@@ -4513,3 +4513,56 @@ body main .promo-ad-panel {
   }
   .promo-ad-panel .promo-ad-copy { padding: 7px 8px !important; }
 }
+
+
+/* Typography system: clean, consistent marketplace text inspired by Jumia's readable storefront. */
+:root {
+  --type-body: 'DM Sans', Arial, sans-serif;
+  --type-display: 'Manrope', 'DM Sans', Arial, sans-serif;
+  --type-muted: #666b70;
+}
+html, body {
+  font-family: var(--type-body) !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body { font-size: 15px; line-height: 1.5; }
+h1, h2, h3, h4, h5, h6,
+.brand-name, .product-info h3, .product-price b {
+  font-family: var(--type-display) !important;
+}
+button, input, select, textarea { font-family: var(--type-body) !important; }
+.header-main > .search-bar input,
+.search-bar input {
+  font-size: 16px !important;
+  line-height: 1.4;
+}
+.category-nav { font-size: 13px !important; }
+.category-nav a,
+.header-actions a,
+.header-actions button { font-size: 13px; }
+.section-head h2 { font-size: clamp(24px, 2.4vw, 32px) !important; line-height: 1.2; }
+.section-head p { font-size: 14px !important; line-height: 1.55; color: var(--type-muted) !important; }
+.section-kicker, .eyebrow { font-size: 11px !important; line-height: 1.4; letter-spacing: 1.1px !important; }
+.category-tile { font-size: 13px !important; line-height: 1.4; }
+.product-controls, .product-controls select { font-size: 12px !important; }
+.product-badge { font-size: 11px !important; line-height: 1.25; }
+.product-category { font-size: 11px !important; line-height: 1.4; }
+.product-info h3 { font-size: 14px !important; line-height: 1.45 !important; letter-spacing: 0 !important; }
+.rating { font-size: 11px !important; }
+.product-price b { font-size: 16px !important; line-height: 1.35; }
+.product-price del { font-size: 12px !important; }
+.seller-name { font-size: 11px !important; line-height: 1.4; }
+.quick-add { font-size: 12px !important; }
+.button, .button-primary, .button-secondary { font-size: 13px !important; line-height: 1.35; }
+.text-link, .section-link { font-size: 12px !important; }
+.product-controls select, .search-bar input, input, select, textarea { line-height: 1.45; }
+@media (max-width: 760px) {
+  body { font-size: 14px; }
+  .header-main > .search-bar input, .search-bar input { font-size: 15px !important; }
+  .section-head h2 { font-size: 24px !important; }
+  .section-head p { font-size: 13px !important; }
+  .product-info h3 { font-size: 13px !important; }
+  .product-price b { font-size: 15px !important; }
+  .button, .button-primary, .button-secondary { font-size: 13px !important; }
+}
