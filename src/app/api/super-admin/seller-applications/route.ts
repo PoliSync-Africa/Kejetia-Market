@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
+import { decryptSellerIdentity } from "@/lib/seller-identity-encryption";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -11,6 +12,13 @@ const NO_STORE = { "Cache-Control": "no-store" };
 async function requireSuperAdmin() {
   const user = await getCurrentUser();
   return user?.role === "super_admin" ? user : null;
+}
+
+function readSellerIdentityValue(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  return value.startsWith("enc:v1:")
+    ? decryptSellerIdentity(value)
+    : value;
 }
 
 function maskGhanaCardNumber(value: unknown) {
@@ -80,8 +88,10 @@ export async function GET() {
         phone: typeof profile.phone === "string" ? profile.phone : (typeof user?.phone === "string" ? user.phone : null)
       },
       application: {
-        dateOfBirth: typeof profile.dateOfBirth === "string" ? profile.dateOfBirth : null,
-        ghanaCardNumberMasked: maskGhanaCardNumber(profile.ghanaCardNumber),
+        dateOfBirth: readSellerIdentityValue(profile.dateOfBirth),
+        ghanaCardNumberMasked: maskGhanaCardNumber(
+          readSellerIdentityValue(profile.ghanaCardNumber)
+        ),
         ghanaPostGpsAddress: typeof profile.ghanaPostGpsAddress === "string" ? profile.ghanaPostGpsAddress : "",
         shopLocation: typeof profile.shopLocation === "string" ? profile.shopLocation : "",
         townCity: typeof profile.townCity === "string" ? profile.townCity : "",
