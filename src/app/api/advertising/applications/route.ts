@@ -5,8 +5,68 @@ import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 
 export const dynamic = "force-dynamic";
 
+const MAX_APPLICATION_REQUEST_BYTES = 1024 * 1024;
+
+type ParsedBody =
+  | { ok: true; value: Record<string, unknown> }
+  | { ok: false; status: 400 | 413; error: string };
+
+async function readJsonBodyLimited(request: Request): Promise<ParsedBody> {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength && /^\d+$/.test(contentLength) && Number(contentLength) > MAX_APPLICATION_REQUEST_BYTES) {
+    return { ok: false, status: 413, error: "Advertiser application request is too large." };
+  }
+
+  if (!request.body) {
+    return { ok: false, status: 400, error: "A JSON request body is required." };
+  }
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_APPLICATION_REQUEST_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        return { ok: false, status: 413, error: "Advertiser application request is too large." };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, status: 400, error: "Unable to read the request body." };
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return { ok: false, status: 400, error: "Request body must contain valid JSON." };
+  }
+
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return { ok: false, status: 400, error: "Request body must be a JSON object." };
+  }
+
+  return { ok: true, value: parsed as Record<string, unknown> };
+}
+
 const textField = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
+
+function invalidBodyResponse(parsed: Extract<ParsedBody, { ok: false }>) {
+  return NextResponse.json({ error: parsed.error }, { status: parsed.status, headers: { "Cache-Control": "no-store" } });
+}
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -15,16 +75,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Only customer or seller accounts may apply to advertise. Staff and Super Admin accounts cannot use advertiser self-service." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
-  const body = await request.json().catch(() => null);
-  const businessName = textField(body?.businessName, 160);
-  const contactName = textField(body?.contactName, 120);
-  const email = textField(body?.email, 254).toLowerCase();
-  const phone = textField(body?.phone, 40);
-  const country = textField(body?.country, 80);
-  const category = textField(body?.category, 100);
-  const website = textField(body?.website, 500);
-  const registrationNumber = textField(body?.registrationNumber, 120);
-  const objective = textField(body?.objective, 100);
+  const parsed = await readJsonBodyLimited(request);
+  if (!parsed.ok) return invalidBodyResponse(parsed);
+  const body = parsed.value;
+  const businessName = textField(body.businessName, 160);
+  const contactName = textField(body.contactName, 120);
+  const email = textField(body.email, 254).toLowerCase();
+  const phone = textField(body.phone, 40);
+  const country = textField(body.country, 80);
+  const category = textField(body.category, 100);
+  const website = textField(body.website, 500);
+  const registrationNumber = textField(body.registrationNumber, 120);
+  const objective = textField(body.objective, 100);
 
   if (!businessName || !contactName || !country || !category || (!email && !phone)) {
     return NextResponse.json({ error: "Business name, contact name, country, category and email or phone are required." }, { status: 400 });
@@ -68,16 +130,18 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Only eligible customer or seller accounts may update advertiser applications." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
-  const body = await request.json().catch(() => null);
-  const businessName = textField(body?.businessName, 160);
-  const contactName = textField(body?.contactName, 120);
-  const email = textField(body?.email, 254).toLowerCase();
-  const phone = textField(body?.phone, 40);
-  const country = textField(body?.country, 80);
-  const category = textField(body?.category, 100);
-  const website = textField(body?.website, 500);
-  const registrationNumber = textField(body?.registrationNumber, 120);
-  const objective = textField(body?.objective, 100);
+  const parsed = await readJsonBodyLimited(request);
+  if (!parsed.ok) return invalidBodyResponse(parsed);
+  const body = parsed.value;
+  const businessName = textField(body.businessName, 160);
+  const contactName = textField(body.contactName, 120);
+  const email = textField(body.email, 254).toLowerCase();
+  const phone = textField(body.phone, 40);
+  const country = textField(body.country, 80);
+  const category = textField(body.category, 100);
+  const website = textField(body.website, 500);
+  const registrationNumber = textField(body.registrationNumber, 120);
+  const objective = textField(body.objective, 100);
 
   if (!businessName || !contactName || !country || !category || (!email && !phone)) {
     return NextResponse.json({ error: "Business name, contact name, country, category and email or phone are required." }, { status: 400 });
