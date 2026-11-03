@@ -5,6 +5,48 @@ import { getDatabase, getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
+const MAX_STAFF_REQUEST_BODY_BYTES = 256 * 1024;
+
+async function readLimitedJson(request: Request): Promise<{ body: unknown; errorStatus?: 400 | 413 }> {
+  const declaredLength = request.headers.get("content-length");
+  if (declaredLength !== null) {
+    const length = Number(declaredLength);
+    if (!Number.isSafeInteger(length) || length < 0) return { body: null, errorStatus: 400 };
+    if (length > MAX_STAFF_REQUEST_BODY_BYTES) return { body: null, errorStatus: 413 };
+  }
+
+  if (!request.body) return { body: null, errorStatus: 400 };
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_STAFF_REQUEST_BODY_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        return { body: null, errorStatus: 413 };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { body: null, errorStatus: 400 };
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return { body: JSON.parse(new TextDecoder().decode(bytes)) as unknown };
+  } catch {
+    return { body: null, errorStatus: 400 };
+  }
+}
+
 async function requireSuperAdmin() {
   const user = await getCurrentUser();
   return user?.role === "super_admin" ? user : null;
@@ -34,8 +76,10 @@ export async function GET() {
 export async function POST(request: Request) {
   const actor = await requireSuperAdmin();
   if (!actor) return NextResponse.json({ error: "Super-admin access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
-  const body = await request.json().catch(() => null);
-  if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  const parsed = await readLimitedJson(request);
+  if (parsed.errorStatus === 413) return NextResponse.json({ error: "Request body exceeds the 256 KiB limit." }, { status: 413 });
+  const body = parsed.body as Record<string, unknown> | null;
+  if (parsed.errorStatus || !body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
 
   const firstName = typeof body.firstName === "string" ? body.firstName.trim().slice(0, 60) : "";
   const surname = typeof body.surname === "string" ? body.surname.trim().slice(0, 60) : "";
@@ -92,9 +136,12 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   const actor = await requireSuperAdmin();
   if (!actor) return NextResponse.json({ error: "Super-admin access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
-  const body = await request.json().catch(() => null);
-  const id = typeof body?.id === "string" ? body.id : "";
-  const action = body?.action;
+  const parsed = await readLimitedJson(request);
+  if (parsed.errorStatus === 413) return NextResponse.json({ error: "Request body exceeds the 256 KiB limit." }, { status: 413 });
+  const body = parsed.body as Record<string, unknown> | null;
+  if (parsed.errorStatus || !body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  const id = typeof body.id === "string" ? body.id : "";
+  const action = body.action;
   if (!ObjectId.isValid(id) || !["permissions", "suspend", "restore", "reassign_legacy_admin"].includes(action)) {
     return NextResponse.json({ error: "A valid staff ID and action are required." }, { status: 400 });
   }
