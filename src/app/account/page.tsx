@@ -15,6 +15,7 @@ export default function AccountPage() {
   const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", legalConsent: false });
   const [sellerForm, setSellerForm] = useState({ legalFirstName: "", legalSurname: "", dateOfBirth: "", ghanaCardNumber: "", phone: "", ghanaPostGpsAddress: "", townCity: "", shopLocation: "", storeName: "", description: "", country: "Ghana", region: "", businessType: "retail", businessCertificateNumber: "", consent: false });
   const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -23,7 +24,42 @@ export default function AccountPage() {
   const photoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    fetch("/api/auth/me", { cache: "no-store" }).then(async (r) => r.ok ? (await r.json()).user : null).then(setUser).catch(() => {});
+    let active = true;
+    let latestRequest = 0;
+
+    async function refreshSession() {
+      const requestId = ++latestRequest;
+      setAuthLoading(true);
+      try {
+        const response = await fetch("/api/auth/me", {
+          cache: "no-store",
+          credentials: "same-origin",
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!active || requestId !== latestRequest) return;
+        setUser(response.ok && data.authenticated === true && data.user ? data.user : null);
+      } catch {
+        if (active && requestId === latestRequest) setUser(null);
+      } finally {
+        if (active && requestId === latestRequest) setAuthLoading(false);
+      }
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") void refreshSession();
+    }
+
+    void refreshSession();
+    window.addEventListener("focus", refreshSession);
+    window.addEventListener("pageshow", refreshSession);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshSession);
+      window.removeEventListener("pageshow", refreshSession);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, []);
 
   async function syncGuestCart() {
@@ -60,6 +96,7 @@ export default function AccountPage() {
     setBusy(false);
     if (!response.ok) { setMessage(data.error || "Unable to complete the request."); return; }
     setUser(data.user);
+    setAuthLoading(false);
     await syncGuestCart();
     if (mode === "signin" && data.user?.advertiserAccount) { window.location.assign("/advertise"); return; }
     if (mode === "signup" && accountType === "seller") { window.location.assign("/seller"); return; }
@@ -177,7 +214,7 @@ export default function AccountPage() {
         </section>
 
         <section className="account-card">
-          {user ? <>
+          {authLoading ? <div className="account-loading" role="status" aria-live="polite"><h2>Checking your account…</h2><p className="muted">Please wait while we securely verify your sign-in status.</p></div> : user ? <>
             <div className="signed-in-badge">Signed in</div>
             <div className="profile-photo-editor"><div className="profile-photo-preview">{(pendingPhoto || user.profilePhotoUrl) ? <MarketplaceImage src={pendingPhoto || user.profilePhotoUrl || ""} alt={pendingPhoto ? "Selected profile photo preview" : "Profile photo"} fallbackSrc="/icons/icon-192.svg" /> : <UserRound size={34} />}</div><div className="profile-photo-copy"><h2>Hello, {user.firstName}</h2><p className="muted">{pendingPhoto ? "Previewing a new photo. Your current photo stays active until you save." : "Your saved photo stays on your account until you choose and save a replacement."}</p><input ref={photoInput} className="profile-photo-input" type="file" accept="image/*" onChange={selectProfilePhoto} /><button type="button" className="button button-soft" disabled={photoBusy} onClick={() => photoInput.current?.click()}><Camera size={16}/>{photoBusy ? "Preparing preview…" : pendingPhoto ? "Choose a different photo" : user.profilePhotoUrl ? "Change profile photo" : "Add profile photo"}</button>{pendingPhoto && <div className="profile-photo-actions"><button type="button" className="button button-primary" disabled={photoBusy} onClick={saveProfilePhoto}>{photoBusy ? "Saving…" : "Save photo"}</button><button type="button" className="button button-soft" disabled={photoBusy} onClick={cancelProfilePhoto}>Cancel</button></div>}</div></div>
             <p className="muted">Role: {user.role}{user.sellerStatus && user.sellerStatus !== "not_seller" ? ` · Seller: ${user.sellerStatus}` : ""}{user.businessType ? ` · Business: ${user.businessType}` : ""}</p>
