@@ -4135,3 +4135,131 @@ main > .promo-ad-panel {
   main > .header { position: relative !important; top: auto !important; }
   main > .promo-ad-panel { margin-top: 12px !important; }
 }
+
+
+/* Jumia-inspired marketplace storefront: edge-to-edge promotion rail above a clean two-row header. */
+main > .promo-ad-panel,
+body main > .promo-ad-panel,
+body main .promo-ad-panel {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  z-index: 2 !important;
+  clear: both !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  background: #171313 !important;
+}
+.promo-ad-panel > .promo-ad-topline {
+  min-height: 28px !important;
+  padding: 6px clamp(14px, 4vw, 52px) !important;
+  background: #28242a !important;
+}
+.promo-ad-panel > .promo-ad-stage {
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  width: 100% !important;
+  height: clamp(142px, 17vw, 218px) !important;
+  min-height: 142px !important;
+  padding: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scroll-snap-type: x mandatory !important;
+  scroll-padding-inline: 0 !important;
+  background: linear-gradient(100deg, #171313, #2a1d20 62%, #19141a) !important;
+}
+.promo-ad-panel > .promo-ad-stage::before,
+.promo-ad-panel > .promo-ad-stage::after {
+  display: none !important;
+  content: none !important;
+}
+.promo-ad-panel .promo-ad-slide {
+  display: grid !important;
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  min-height: 142px !important;
+  max-height: none !important;
+  margin: 0 !important;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) !important;
+  scroll-snap-align: start !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.promo-ad-panel .promo-ad-copy { padding: 14px clamp(16px, 4vw, 56px) !important; }
+.promo-ad-panel .promo-ad-copy strong { font-size: clamp(22px, 3vw, 42px) !important; }
+.promo-ad-panel .promo-ad-copy > b { font-size: clamp(15px, 2vw, 27px) !important; }
+.promo-ad-panel .promo-ad-product-image { min-height: 142px !important; }
+.promo-ad-panel > .promo-ad-dots { padding-bottom: 8px !important; }
+.header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 80 !important;
+  background: rgba(255,255,255,.97) !important;
+  border-bottom: 1px solid #ededed !important;
+  backdrop-filter: blur(16px);
+}
+@media (min-width: 761px) {
+  .header-main {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 12px 22px !important;
+    min-height: 0 !important;
+    padding-top: 14px !important;
+    padding-bottom: 14px !important;
+  }
+  .header-main > .workspace-menu-row { order: 1 !important; }
+  .header-main > .brand { order: 2 !important; width: clamp(150px, 18vw, 210px) !important; }
+  .header-main > .brand .brand-logo { max-height: 54px !important; }
+  .header-main > .header-filter-wrap { order: 3 !important; margin-left: auto !important; }
+  .header-main > .language-picker { order: 4 !important; }
+  .header-main > .header-actions { order: 5 !important; margin-left: 0 !important; gap: 17px !important; }
+  .header-main > .search-bar {
+    order: 6 !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 54px !important;
+    margin: 2px 0 0 !important;
+    border: 1px solid #ededed !important;
+    border-radius: 28px !important;
+    background: #f4f4f6 !important;
+    padding: 5px 9px 5px 22px !important;
+  }
+  .header-main > .search-bar input { font-size: 16px !important; }
+  .header-main > .search-bar > button[type=submit] {
+    min-width: 44px !important;
+    border-radius: 50% !important;
+    padding: 0 13px !important;
+    background: #f58220 !important;
+  }
+  .header-main > .workspace-menu-panel,
+  .header-main > .nav-wrap { order: 7 !important; flex: 0 0 100% !important; }
+}
+@media (max-width: 760px) {
+  body main > .promo-ad-panel,
+  body main .promo-ad-panel {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+  .promo-ad-panel > .promo-ad-topline { min-height: 30px !important; padding: 6px 12px !important; }
+  .promo-ad-panel > .promo-ad-stage { height: 220px !important; min-height: 220px !important; }
+  .promo-ad-panel .promo-ad-slide { height: 220px !important; min-height: 220px !important; }
+  .promo-ad-panel .promo-ad-copy { padding: 12px !important; }
+  .header-main { background: #fff !important; }
+  .header-main > .search-bar { border-radius: 26px !important; background: #f3f3f5 !important; }
+}
