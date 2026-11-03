@@ -72,9 +72,22 @@ const categoryTranslations: Record<Language, Record<string, string>> = {
 
 type SellerBusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
 const businessTypeLabels: Record<SellerBusinessType, string> = { retail: "Retail", wholesale: "Wholesale", suppliers: "Suppliers", manufacturers: "Manufacturers" };
-type MarketplaceProduct = (typeof previewProducts)[number] & { brand?: string; businessType?: string; stock?: number; storeName?: string; discountPercent?: number };
+type MarketplacePromotion = { type?: string; startsAt?: string | Date | null; endsAt?: string | Date | null };
+type MarketplaceProduct = (typeof previewProducts)[number] & { brand?: string; businessType?: string; stock?: number; storeName?: string; discountPercent?: number; promotion?: MarketplacePromotion };
 
 type ProductPricing = { price: number; listPrice: number; discountPercent: number; hasDiscount: boolean };
+
+const promotionLabels: Record<string, string> = { flash_sale: "Flash Sale", limited_time_discount: "Limited-Time Discount", percentage_off_sale: "Percentage-Off Sale", akwasidae_promo: "Akwasidae Promo", bronya_akyedeɛ_promo: "Bronya Akyedeɛ Promo", otekokooso_promo: "Otekokooso Promo", opemsuo_promo: "Opemsuo Promo", black_friday: "Black Friday", lucky_day_sales: "Lucky Day Sales", akwaaba_promo: "Akwaaba Promo", new_arrivals: "New Arrivals" };
+
+const activePromotionLabel = (promotion?: MarketplacePromotion): string | null => {
+  if (!promotion?.type) return null;
+  const now = Date.now();
+  const startsAt = promotion.startsAt ? new Date(promotion.startsAt).getTime() : null;
+  const endsAt = promotion.endsAt ? new Date(promotion.endsAt).getTime() : null;
+  if (startsAt !== null && (!Number.isFinite(startsAt) || startsAt > now)) return null;
+  if (endsAt !== null && (!Number.isFinite(endsAt) || endsAt <= now)) return null;
+  return promotionLabels[promotion.type] || null;
+};
 
 const productPricing = (product: MarketplaceProduct): ProductPricing => {
   const currentPrice = Number.isFinite(product.price) ? Math.max(0, product.price) : 0;
@@ -297,7 +310,7 @@ export default function HomePage() {
         if (!response.ok) throw new Error("Catalogue unavailable");
         return response.json();
       })
-      .then((payload: { items?: Array<{ _id: string; name: string; category?: string; price: number; previousPrice?: number; discountPercent?: number; currency?: string; rating?: number; reviews?: number; image?: string; images?: string[]; sellerName?: string; seller?: string; sellerBusinessType?: string; sellerStoreName?: string; badge?: string; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; videoUrl?: string; promoVideoUrl?: string }>; source?: string }) => {
+      .then((payload: { items?: Array<{ _id: string; name: string; category?: string; price: number; previousPrice?: number; discountPercent?: number; currency?: string; rating?: number; reviews?: number; image?: string; images?: string[]; sellerName?: string; seller?: string; sellerBusinessType?: string; sellerStoreName?: string; badge?: string; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; videoUrl?: string; promoVideoUrl?: string; promotion?: MarketplacePromotion }>; source?: string }) => {
         if (!active || !Array.isArray(payload.items)) return;
         const validItems = payload.items.filter((item) => item && typeof item.name === "string" && typeof item.price === "number");
         if (validItems.length) {
@@ -315,6 +328,7 @@ export default function HomePage() {
             badge: item.badge,
             previousPrice: item.previousPrice,
             discountPercent: item.discountPercent,
+            promotion: item.promotion,
             images: Array.isArray(item.images) ? item.images.slice(0, 5) : undefined,
             description: item.description,
             sizes: Array.isArray(item.sizes) ? item.sizes : undefined,
@@ -947,7 +961,7 @@ export default function HomePage() {
           const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
           
           return <article key={product.id} className="product-card" role="button" tabIndex={0} aria-label={`View details for ${product.name}`} onClick={() => { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} onKeyDown={(event) => { if(event.key === "Enter" || event.key === " "){ event.preventDefault(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } }}>
-            <div className={`product-image ${typeof productRecord.stock === "number" && productRecord.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt={product.name} loading="lazy" />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? <span className="product-badge sold-out-badge">SOLD OUT</span> : productPricing(product).hasDiscount ? <span className="product-badge discount-percentage-badge">{productPricing(product).discountPercent}% OFF</span> : product.badge && <span className="product-badge">{product.badge}</span>}{typeof productRecord.stock === "number" && productRecord.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">SOLD OUT</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? "Remove from saved items" : "Save product"} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button></div>
+            <div className={`product-image ${typeof productRecord.stock === "number" && productRecord.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt={product.name} loading="lazy" />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? <span className="product-badge sold-out-badge">SOLD OUT</span> : productPricing(product).hasDiscount ? <span className="product-badge discount-percentage-badge">{productPricing(product).discountPercent}% OFF</span> : activePromotionLabel(productRecord.promotion) ? <span className="product-badge">{activePromotionLabel(productRecord.promotion)}</span> : product.badge && <span className="product-badge">{product.badge}</span>}{typeof productRecord.stock === "number" && productRecord.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">SOLD OUT</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? "Remove from saved items" : "Save product"} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button></div>
             <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3><div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div><div className="product-price"><b>{ghanaCedis(productPricing(product).price)}</b>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</div><button type="button" className="seller-name seller-store-search" onClick={(event) => { event.stopPropagation(); const store = (product as MarketplaceProduct).storeName?.trim(); if (store) { setSearch(store); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }} aria-label={(product as MarketplaceProduct).storeName ? `Find products from ${(product as MarketplaceProduct).storeName}` : `Seller: ${product.seller}`}><Store size={12} /> {(product as MarketplaceProduct).storeName || product.seller}</button><button type="button" className="product-card-add" disabled={typeof productRecord.stock === "number" && productRecord.stock < 1} onClick={(event) => { event.stopPropagation(); const hasVariants = Boolean((productRecord.sizes?.length || productRecord.options?.size?.length || productRecord.colors?.length || productRecord.options?.color?.length)); if (hasVariants) { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } else { void addToCart(product.id); } }}><ShoppingCart size={16} />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? "Sold out" : cart[product.id] ? `Add another · ${cart[product.id]} in cart` : "Add to cart"}</button></div>
           </article>;
         })}
