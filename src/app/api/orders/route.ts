@@ -295,6 +295,18 @@ export async function POST(request: Request) {
 
       const result = await db.collection("orders").insertOne(order, { session });
       createdOrder = { ...order, _id: result.insertedId };
+
+      // Clear the buyer cart inside the same transaction as the order and stock
+      // reservation. This prevents a refresh or repeat checkout from reserving
+      // the same cart items a second time. If the transaction fails, the cart
+      // remains unchanged and can be retried safely.
+      if (cart?._id) {
+        await db.collection("carts").updateOne(
+          { _id: cart._id, userId: user._id },
+          { $set: { items: [], updatedAt: new Date() } },
+          { session }
+        );
+      }
     });
 
     return NextResponse.json({
