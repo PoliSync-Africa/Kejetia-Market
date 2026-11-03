@@ -168,7 +168,7 @@ export async function POST(request: Request) {
         generation_config: {
           transcription_config: {
             mode: { type: "verbatim" },
-            language_codes: language === "en" ? ["en-US"] : language === "fr" ? ["fr-FR"] : [],
+            ...(language === "en" ? { language_codes: ["en-US"] } : language === "fr" ? { language_codes: ["fr-FR"] } : {}),
             custom_vocabulary: [
               "Kejetia Market", "market", "price", "how much", "discount", "cheap",
               "clothes", "shirt", "dress", "shoes", "phone", "charger", "bag",
