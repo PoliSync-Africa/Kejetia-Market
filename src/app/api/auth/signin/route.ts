@@ -75,6 +75,7 @@ export async function POST(request: Request) {
   await createSession(user._id);
   return NextResponse.json({
     user: {
+      id: user._id.toString(),
       firstName: user.firstName,
       surname: user.surname,
       email: user.email || null,
