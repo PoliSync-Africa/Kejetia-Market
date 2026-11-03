@@ -42,6 +42,9 @@ export default function WorkspacePage() {
  const [sellerStatus, setSellerStatus] = useState<SellerApplicationStatus>("loading");
  const [query, setQuery] = useState("");
  const [message, setMessage] = useState("");
+ const [language, setLanguage] = useState("en");
+ useEffect(() => { try { const saved = window.localStorage.getItem("kejetia-language"); if (saved === "en" || saved === "tw" || saved === "fr") setLanguage(saved); } catch {} }, []);
+ useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
  useEffect(() => {
   let active = true;
   fetch("/api/auth/me", { cache: "no-store" }).then(async response => response.ok ? (await response.json()).user || null : null)
@@ -72,6 +75,7 @@ export default function WorkspacePage() {
    <div className="workspace-profile"><div className="workspace-avatar">{user?.profilePhotoUrl ? <MarketplaceImage src={user.profilePhotoUrl} alt="Profile" fallbackSrc="/icons/icon-192.svg"/>  : <UserRound size={26}/>}</div><div><small>ACCOUNT STATUS</small><strong>{loading ? "Checking account…" : role}</strong><span>{loading ? "Loading profile" : signedIn ? (user?.email || "Account connected") : "Sign in for personalized tools"}</span></div><i className={signedIn ? "connected" : ""}/></div></section>
   {message && <p className="workspace-message" role="status">{message}</p>}
   {!loading && !signedIn && <section className="workspace-signin"><LockKeyhole size={20}/><div><strong>Sign in to personalize your workspace</strong><p>Some account, order and seller actions require authentication or seller approval.</p></div><Link href="/account">Sign in <ArrowRight size={15}/></Link></section>}
+  <section className="workspace-language" aria-label="Language preferences"><div><strong>Language</strong><p>Choose your preferred marketplace language.</p></div><select aria-label="Marketplace language" value={language} onChange={event => setLanguage(event.target.value)}><option value="en">English</option><option value="tw">Asante Twi</option><option value="fr">Français</option></select></section>
   <section className="workspace-quick" aria-label="Quick actions">
    <Link href="/orders"><PackageCheck/><span><strong>Orders</strong><small>Purchases & tracking</small></span><ArrowRight/></Link>
    <Link href="/cart"><ShoppingBag/><span><strong>Cart</strong><small>Review your items</small></span><ArrowRight/></Link>
