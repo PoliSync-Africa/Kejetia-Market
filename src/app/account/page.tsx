@@ -11,6 +11,7 @@ type User = { _id?: string; id?: string; firstName: string; surname: string; ema
 
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [signupAccountType, setSignupAccountType] = useState<"buyer" | "seller">("buyer");
   const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", legalConsent: false });
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -101,7 +102,7 @@ export default function AccountPage() {
             phone: form.phone,
             password: form.password,
             dateOfBirth: form.dateOfBirth,
-            accountType: "buyer",
+            accountType: signupAccountType,
             legalConsent: form.legalConsent,
             legalVersion: "2026-10-27",
           };
@@ -122,6 +123,10 @@ export default function AccountPage() {
       setUser(data.user);
       setAuthLoading(false);
       await syncGuestCart();
+      if (mode === "signup" && signupAccountType === "seller") {
+        window.location.assign("/seller");
+        return;
+      }
       if (mode === "signin" && data.user?.advertiserAccount) {
         window.location.assign("/advertise");
         return;
@@ -271,9 +276,17 @@ export default function AccountPage() {
               <button className={mode === "signup" ? "active" : ""} onClick={() => setMode("signup")}>Create account</button>
             </div>
             <h2>{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
-            <p className="muted">{mode === "signin" ? "Use your email or phone and password." : "Create a buyer account first. Seller applications are submitted separately after sign-in."}</p>
+            <p className="muted">{mode === "signin" ? "Use your email or phone and password." : "Choose how you want to use Kejetia Market. Seller accounts require a separate application and approval before selling."}</p>
 
             <form className="form-stack" onSubmit={submit}>
+              {mode === "signup" && <fieldset className="form-stack" style={{ border: 0, padding: 0, margin: 0 }}>
+                <legend className="field-label">I want to join as</legend>
+                <div className="form-grid">
+                  <button type="button" className={`button ${signupAccountType === "buyer" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "buyer"} onClick={() => setSignupAccountType("buyer")}><ShoppingBag size={16} /> Buyer</button>
+                  <button type="button" className={`button ${signupAccountType === "seller" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "seller"} onClick={() => setSignupAccountType("seller")}><Store size={16} /> Seller</button>
+                </div>
+                <small className="muted">{signupAccountType === "seller" ? "After creating your account, you’ll continue to the Seller Centre to submit your seller application. Selling starts only after Super Admin approval." : "Shop, place orders, save products and manage your cart."}</small>
+              </fieldset>}
               {mode === "signup" && <div className="form-grid">
                 <label>First name<input value={form.firstName} onChange={e => setForm({...form, firstName:e.target.value})} autoComplete="given-name" required /></label>
                 <label>Surname<input value={form.surname} onChange={e => setForm({...form, surname:e.target.value})} autoComplete="family-name" required /></label>
