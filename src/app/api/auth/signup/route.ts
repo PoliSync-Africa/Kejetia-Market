@@ -90,8 +90,8 @@ export async function POST(request: Request) {
     return jsonError("You must review and agree to the current Terms and Conditions and applicable platform policies before creating an account.");
   }
   if (!email && !phone) return jsonError("Provide an email address or phone number.");
-  if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return jsonError("Enter a valid email address.");
-  if (phone && !/^\\+?[0-9]{7,15}$/.test(phone)) return jsonError("Enter a valid phone number, including the country code when needed.");
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Enter a valid email address.");
+  if (phone && !/^\+?[0-9]{7,15}$/.test(phone)) return jsonError("Enter a valid phone number, including the country code when needed.");
   if (password.length < 8 || password.length > 128) return jsonError("Password must be 8–128 characters.");
 
   const seller = requestedAccountType === "seller" ? {
