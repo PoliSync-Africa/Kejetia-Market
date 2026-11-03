@@ -4,12 +4,13 @@ export function canUseAdvertiserSelfService(role, sellerStatus) {
 }
 
 export function canAccessSellerOnboarding(role) {
-  return role === "buyer" || role === "seller";
+  return role === "seller";
 }
 
 export function canStartSellerOnboarding(role, sellerStatus) {
-  return (role === "buyer" || role === "seller") &&
-    !(role === "seller" && (sellerStatus === "approved" || sellerStatus === "suspended"));
+  return role === "seller" &&
+    sellerStatus !== "approved" &&
+    sellerStatus !== "suspended";
 }
 
 export function canReviewAdvertising(role, staffPermissions = []) {
