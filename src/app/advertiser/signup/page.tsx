@@ -15,7 +15,7 @@ const categories = [
 export default function AdvertiserSignupPage() {
   const router = useRouter();
   const [form, setForm] = useState({
-    firstName: "", surname: "", businessName: "", email: "", phone: "",
+    firstName: "", surname: "", dateOfBirth: "", businessName: "", email: "", phone: "",
     country: "Ghana", category: "Retail / Consumer brand", website: "",
     registrationNumber: "", password: "", confirmPassword: "", legalConsent: false
   });
@@ -60,7 +60,7 @@ export default function AdvertiserSignupPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          firstName: form.firstName, surname: form.surname, businessName: form.businessName,
+          firstName: form.firstName, surname: form.surname, dateOfBirth: form.dateOfBirth, businessName: form.businessName,
           email: form.email, phone: form.phone, country: form.country, category: form.category,
           website: form.website, registrationNumber: form.registrationNumber,
           password: form.password, legalConsent: form.legalConsent, legalVersion: "2026-10-29"
@@ -99,6 +99,7 @@ export default function AdvertiserSignupPage() {
                 <label className="field-label">First name *<input value={form.firstName} onChange={e => update("firstName", e.target.value)} autoComplete="given-name" maxLength={60} required disabled={busy} /></label>
                 <label className="field-label">Surname *<input value={form.surname} onChange={e => update("surname", e.target.value)} autoComplete="family-name" maxLength={60} required disabled={busy} /></label>
               </div>
+              {!signedInUser && <label className="field-label">Date of birth *<input type="date" value={form.dateOfBirth} onChange={e => update("dateOfBirth", e.target.value)} autoComplete="bday" required disabled={busy} max={new Date().toISOString().slice(0, 10)} /><small className="muted-copy">Advertiser account holders must be at least 18 years old.</small></label>}
 
               <h3 className="form-section-title">Business details</h3>
               <label className="field-label">Registered or trading business name *<input value={form.businessName} onChange={e => update("businessName", e.target.value)} autoComplete="organization" maxLength={160} required disabled={busy} /></label>
