@@ -23,12 +23,13 @@ export function calculateProductPricing(product: ProductPromotionPricingInput, n
   const startsAt = toTimestamp(promotion?.startsAt);
   const endsAt = toTimestamp(promotion?.endsAt);
   const promotionActive = promotion?.status === "active" &&
-    (startsAt === null || (Number.isFinite(startsAt) && startsAt <= now)) &&
-    (endsAt === null || (Number.isFinite(endsAt) && endsAt >= now)) &&
+    startsAt !== null && Number.isFinite(startsAt) && startsAt <= now &&
+    endsAt !== null && Number.isFinite(endsAt) && endsAt > now &&
     Number(promotion.discountPrice) > 0 &&
     Number(promotion.discountPrice) < listPrice;
   const sellerDiscountPercent = Number(product.discountPercent || 0);
-  const sellerDiscountActive = !promotionActive && Number.isFinite(sellerDiscountPercent) &&
+  // Do not fall back to a stored percentage after a promotion expires or is invalid.
+  const sellerDiscountActive = !promotion && Number.isFinite(sellerDiscountPercent) &&
     sellerDiscountPercent > 0 && sellerDiscountPercent < 100;
   const price = Math.round((promotionActive
     ? Number(promotion?.discountPrice)
