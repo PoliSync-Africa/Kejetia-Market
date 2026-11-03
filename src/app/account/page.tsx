@@ -119,6 +119,13 @@ export default function AccountPage() {
         return;
       }
 
+      if (data.requiresSignIn === true) {
+        setUser(null);
+        setAuthLoading(false);
+        setMode("signin");
+        setMessage(data.message || "Your account was created. Please sign in.");
+        return;
+      }
       setUser(data.user);
       setAuthLoading(false);
       await syncGuestCart();
