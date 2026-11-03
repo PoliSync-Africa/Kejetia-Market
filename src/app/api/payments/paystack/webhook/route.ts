@@ -4,7 +4,45 @@ import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee,
 import type { Db, Document } from "mongodb";
 
 async function postWebhook(request: Request) {
-  const rawBody = await request.text();
+  // Bound the webhook body before buffering it for signature verification.
+  // Paystack charge events need only a small JSON payload; reject oversized
+  // requests even when Content-Length is missing or inaccurate.
+  const maxWebhookBodyBytes = 256 * 1024;
+  const contentLengthHeader = request.headers.get("content-length");
+  const contentLength = contentLengthHeader ? Number(contentLengthHeader) : Number.NaN;
+  if (Number.isFinite(contentLength) && (contentLength < 0 || contentLength > maxWebhookBodyBytes)) {
+    return new NextResponse("Payload Too Large", { status: 413 });
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) return new NextResponse("Bad Request", { status: 400 });
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxWebhookBodyBytes) {
+        await reader.cancel();
+        return new NextResponse("Payload Too Large", { status: 413 });
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return new NextResponse("Bad Request", { status: 400 });
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bodyBytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bodyBytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  const rawBody = new TextDecoder().decode(bodyBytes);
+
   if (!verifyPaystackSignature(rawBody, request.headers.get("x-paystack-signature"))) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
