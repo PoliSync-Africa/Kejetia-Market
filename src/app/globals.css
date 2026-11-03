@@ -4030,3 +4030,78 @@ textarea:focus-visible {
     scroll-snap-align: start !important;
   }
 }
+
+
+/* Final visibility guard for the homepage promotions panel on narrow screens. */
+@media screen and (max-width: 760px) {
+  body main .promo-ad-panel {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: relative !important;
+    z-index: 1 !important;
+    flex: none !important;
+    width: calc(100% - 24px) !important;
+    max-width: 680px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 12px auto 18px !important;
+    overflow: visible !important;
+    contain: none !important;
+  }
+  body main .promo-ad-panel > .promo-ad-topline {
+    display: flex !important;
+    min-height: 36px !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  body main .promo-ad-panel > .promo-ad-stage {
+    display: flex !important;
+    position: relative !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-height: 220px !important;
+    height: 220px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory !important;
+    overscroll-behavior-x: contain !important;
+  }
+  body main .promo-ad-panel > .promo-ad-stage > .promo-ad-slide {
+    display: grid !important;
+    position: relative !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    height: 220px !important;
+    min-height: 220px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    scroll-snap-align: start !important;
+  }
+  body main .promo-ad-panel > .promo-ad-stage > .promo-grid-empty {
+    display: flex !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-height: 220px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 18px !important;
+    color: #fff !important;
+    text-align: center !important;
+  }
+  body main .promo-ad-panel > .promo-ad-dots {
+    display: flex !important;
+    min-height: 20px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
