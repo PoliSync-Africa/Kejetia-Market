@@ -250,7 +250,7 @@ export async function POST(request: Request) {
         if (!Number.isSafeInteger(cartItem.quantity) || cartItem.quantity < 1 || !Number.isSafeInteger(product.stock) || cartItem.quantity > product.stock) throw new Error("INSUFFICIENT_STOCK");
         const listPrice = Number(product.price);
         if (!Number.isFinite(listPrice) || listPrice <= 0) throw new Error("INVALID_PRODUCT_PRICE");
-        const pricing = calculateProductPricing(product);
+        const pricing = calculateProductPricing({ price: product.price, discountPercent: product.discountPercent, promotion: product.promotion });
         const unitPrice = pricing.price;
         const promotion = product.promotion;
         const promotionActive = pricing.promotionActive;
