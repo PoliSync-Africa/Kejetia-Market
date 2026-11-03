@@ -970,7 +970,7 @@ export default function SellerPage() {
                   </button>
                 </div>
                 <label className="field-label">Promotion
-                  <select value={product.promotionType} onChange={(event) => setProduct({ ...product, promotionType: event.target.value })}>
+                  <select value={product.promotionType} onChange={(event) => { const promotionType = event.target.value; const isDiscountPromotion = ["flash_sale", "limited_time_discount", "percentage_off_sale"].includes(promotionType); setProduct({ ...product, promotionType, discountPercent: isDiscountPromotion ? product.discountPercent : "" }); }}>
                     <option value="none">No promotion</option>
                     <option value="flash_sale">Flash Sale</option>
                     <option value="limited_time_discount">Limited-Time Discount</option>
