@@ -4299,7 +4299,9 @@ body main .promo-ad-panel {
   justify-content: center;
   gap: 5px;
   padding: 0 8px;
-  color: #f7f7f7;
+  color: #FF1A1A;
+  font-weight: 750;
+  text-shadow: 0 0 7px rgba(255, 26, 26, 0.42);
   font-size: 11px;
   line-height: 1;
   font-weight: 600;
@@ -4314,10 +4316,12 @@ body main .promo-ad-panel {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #ffad64;
+  color: #FF1A1A;
+  font-weight: 750;
+  text-shadow: 0 0 7px rgba(255, 26, 26, 0.42);
   text-decoration: none;
 }
-.market-announcement-slide a:hover { color: #fff; text-decoration: underline; }
+.market-announcement-slide a:hover { color: #FF4D4D; text-decoration: underline; }
 .announcement-slide-one { animation-delay: 0s; }
 .announcement-slide-two { animation-delay: 4s; }
 .announcement-slide-three { animation-delay: 8s; }
