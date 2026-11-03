@@ -3,6 +3,8 @@ import { getDatabase } from "@/lib/mongodb";
 
 type AiLimitResult = { allowed: boolean; retryAfterSeconds: number };
 
+let aiRateLimitIndexPromise: Promise<string> | null = null;
+
 export async function consumeAiRateLimit(request: Request, route: string, limit: number, windowMs = 60 * 60 * 1000): Promise<AiLimitResult> {
   const forwarded = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const ip = forwarded.slice(0, 128);
@@ -10,8 +12,14 @@ export async function consumeAiRateLimit(request: Request, route: string, limit:
   const now = new Date();
   const cutoff = new Date(now.getTime() - windowMs);
   const collection = (await getDatabase()).collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("ai_rate_limits");
-  // A unique key prevents simultaneous first requests from creating separate counters.
-  await collection.createIndex({ key: 1 }, { unique: true, name: "ai_rate_limits_key_unique" });
+  // Create the unique index once per server process, not on every AI request.
+  if (!aiRateLimitIndexPromise) {
+    aiRateLimitIndexPromise = collection.createIndex({ key: 1 }, { unique: true, name: "ai_rate_limits_key_unique" }).catch((error) => {
+      aiRateLimitIndexPromise = null;
+      throw error;
+    });
+  }
+  await aiRateLimitIndexPromise;
   const update = [{
     $set: {
       windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
