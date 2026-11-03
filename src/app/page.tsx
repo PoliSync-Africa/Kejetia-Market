@@ -77,7 +77,7 @@ type MarketplaceProduct = (typeof previewProducts)[number] & { brand?: string; b
 
 type ProductPricing = { price: number; listPrice: number; discountPercent: number; hasDiscount: boolean };
 
-const promotionLabels: Record<string, string> = { flash_sale: "Flash Sale", limited_time_discount: "Limited-Time Discount", percentage_off_sale: "Percentage-Off Sale", akwasidae_promo: "Akwasidae Promo", bronya_akyedeɛ_promo: "Bronya Akyedeɛ Promo", otekokooso_promo: "Otekokooso Promo", opemsuo_promo: "Opemsuo Promo", black_friday: "Black Friday", lucky_day_sales: "Lucky Day Sales", akwaaba_promo: "Akwaaba Promo", new_arrivals: "New Arrivals" };
+const promotionLabels: Record<string, string> = { flash_sale: "Flash Sale", limited_time_discount: "Limited-Time Discount", percentage_off_sale: "Percentage-Off Sale", akwasidae: "Akwasidae Promo", bronya_akyedɛ: "Bronya Akyedeɛ Promo", otekokooso: "Otekokooso Promo", opemsuo: "Opemsuo Promo", black_friday: "Black Friday", lucky_day_sales: "Lucky Day Sales", akwaaba_promo: "Akwaaba Promo", new_arrivals: "New Arrivals" };
 
 const activePromotionLabel = (promotion?: MarketplacePromotion): string | null => {
   if (!promotion?.type) return null;
