@@ -295,7 +295,7 @@ export default function AccountPage() {
               <button className={mode === "signup" ? "active" : ""} onClick={() => setMode("signup")}>Create account</button>
             </div>
             <h2>{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
-            <p className="muted">{mode === "signin" ? "Use your email or phone and password." : "Choose how you want to use Kejetia Market. Seller accounts require a separate application and approval before selling."}</p>
+            <p className="muted">{mode === "signin" ? "Use your email or phone and password." : "Choose whether you’re joining as a buyer or seller. Seller registration includes your application; selling begins after Super Admin approval."}</p>
 
             <form className="form-stack" onSubmit={submit}>
               {mode === "signup" && <fieldset className="form-stack" style={{ border: 0, padding: 0, margin: 0 }}>
