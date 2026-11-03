@@ -140,7 +140,7 @@ export async function POST(request: Request) {
   if (duplicate) return jsonError("An account already exists with those details.", 409);
 
   const passwordHash = await hashPassword(password);
-  let userId: ObjectId | null = null;
+  const userIdRef: { value: ObjectId | null } = { value: null };
   const uploadedKeys: string[] = [];
   let storageClient: S3Client | null = null;
   try {
@@ -183,10 +183,10 @@ export async function POST(request: Request) {
           legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: requestedAccountType },
           createdAt: now, updatedAt: now,
         }, { session });
-        userId = result.insertedId;
+        userIdRef.value = result.insertedId;
         if (seller) {
           await db.collection("seller_profiles").insertOne({
-            userId: userId!, legalFirstName: firstName, legalSurname: surname, dateOfBirth, ghanaCardNumber: seller.ghanaCardNumber,
+            userId: userIdRef.value!, legalFirstName: firstName, legalSurname: surname, dateOfBirth, ghanaCardNumber: seller.ghanaCardNumber,
             phone, ghanaPostGpsAddress: seller.ghanaPostGpsAddress, townCity: seller.townCity, shopLocation: seller.shopLocation,
             storeName: seller.storeName, description: seller.description, country: "Ghana", region: seller.region,
             businessType: seller.businessType, businessCertificateNumber: seller.businessCertificateNumber,
@@ -224,7 +224,7 @@ export async function POST(request: Request) {
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
   }
   return NextResponse.json({
-    user: { id: userId.toString(), firstName, surname, email: email || null, phone: phone || null, role: seller ? "seller" : "buyer", sellerStatus: seller ? "pending" : "not_seller", businessType: seller?.businessType || null },
+    user: { id: createdUserId.toString(), firstName, surname, email: email || null, phone: phone || null, role: seller ? "seller" : "buyer", sellerStatus: seller ? "pending" : "not_seller", businessType: seller?.businessType || null },
     intendedAccountType: requestedAccountType,
     message: seller ? "Seller account created and application submitted for review. Selling access will unlock after Super Admin approval." : "Buyer account created.",
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
