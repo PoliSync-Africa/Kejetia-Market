@@ -506,7 +506,7 @@ export default function SellerPage() {
               <Store />
               <div>
                 <h2>{sellerStatus === "pending" || sellerStatus === "loading" || sellerStatus === "error" ? "Seller application status" : sellerStatus === "rejected" ? "Seller application" : "Apply to become a seller"}</h2>
-                <p>{sellerStatus === "pending" ? "Your application is under review. Product listing will unlock after approval." : sellerStatus === "loading" ? "Checking your seller approval…" : sellerStatus === "error" ? "We could not retrieve your application status." : sellerStatus === "rejected" ? "Your application was not approved. Contact support for next steps." : "Complete and submit your application. Product listing becomes available only after approval."}</p>
+                <p>{sellerStatus === "pending" ? "Your application is under review. Product listing will unlock after approval." : sellerStatus === "loading" ? "Checking your seller approval…" : sellerStatus === "error" ? "We could not retrieve your application status." : sellerStatus === "rejected" ? "Your application was not approved. Contact support for next steps." : "Create a seller application separately from your buyer account. Product listing becomes available only after Super Admin approval."}</p>
               </div>
             </div>
 
