@@ -1,8 +1,29 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
 import { cleanEmail, cleanPhone, createSession, hashPassword } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
+
+const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
+
+async function consumeSignupAttempt(db: Awaited<ReturnType<typeof getDatabase>>, key: string, limit: number, now: Date) {
+  const cutoff = new Date(now.getTime() - SIGNUP_WINDOW_MS);
+  const limits = db.collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("auth_rate_limits");
+  await limits.updateOne(
+    { key },
+    [{
+      $set: {
+        windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
+        count: { $cond: [{ $gt: ["$windowStart", cutoff] }, { $add: [{ $ifNull: ["$count", 0] }, 1] }, 1] },
+        expiresAt: new Date(now.getTime() + SIGNUP_WINDOW_MS),
+      },
+    }],
+    { upsert: true },
+  );
+  const record = await limits.findOne({ key }, { projection: { count: 1 } });
+  return Number(record?.count || 0) <= limit;
+}
 
 function jsonError(message: string, status = 400) {
   return NextResponse.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
@@ -52,6 +73,17 @@ export async function POST(request: Request) {
   if (password.length < 8 || password.length > 128) return jsonError("Password must be 8–128 characters.");
 
   const db = await getDatabase();
+  const now = new Date();
+  const signupIdentifier = email || phone;
+  const identifierKey = createHash("sha256").update(`signup-identifier:${signupIdentifier}`).digest("hex");
+  const forwardedIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const ipKey = forwardedIp ? createHash("sha256").update(`signup-ip:${forwardedIp}`).digest("hex") : "";
+  const identifierAllowed = await consumeSignupAttempt(db, identifierKey, 3, now);
+  const ipAllowed = ipKey ? await consumeSignupAttempt(db, ipKey, 15, now) : true;
+  if (!identifierAllowed || !ipAllowed) {
+    return jsonError("Too many account creation attempts. Please wait one hour before trying again.", 429);
+  }
+
   const duplicate = await db.collection("users").findOne({
     $or: [...(email ? [{ email }] : []), ...(phone ? [{ phone }] : [])],
   });
