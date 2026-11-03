@@ -224,7 +224,7 @@ export async function POST(request: Request) {
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
   }
   return NextResponse.json({
-    user: { firstName, surname, email: email || null, phone: phone || null, role: seller ? "seller" : "buyer", sellerStatus: seller ? "pending" : "not_seller", businessType: seller?.businessType || null },
+    user: { id: userId.toString(), firstName, surname, email: email || null, phone: phone || null, role: seller ? "seller" : "buyer", sellerStatus: seller ? "pending" : "not_seller", businessType: seller?.businessType || null },
     intendedAccountType: requestedAccountType,
     message: seller ? "Seller account created and application submitted for review. Selling access will unlock after Super Admin approval." : "Buyer account created.",
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
