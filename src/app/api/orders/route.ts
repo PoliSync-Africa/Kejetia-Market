@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { calculateProductPricing } from "@/lib/product-pricing";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { calculateOrderTotal } from "@/lib/marketplace";
@@ -249,20 +250,10 @@ export async function POST(request: Request) {
         if (!Number.isSafeInteger(cartItem.quantity) || cartItem.quantity < 1 || !Number.isSafeInteger(product.stock) || cartItem.quantity > product.stock) throw new Error("INSUFFICIENT_STOCK");
         const listPrice = Number(product.price);
         if (!Number.isFinite(listPrice) || listPrice <= 0) throw new Error("INVALID_PRODUCT_PRICE");
+        const pricing = calculateProductPricing(product);
+        const unitPrice = pricing.price;
         const promotion = product.promotion;
-        const now = Date.now();
-        const promotionActive = promotion?.status === "active" &&
-          (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
-          (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now) &&
-          Number(promotion.discountPrice) > 0 &&
-          Number(promotion.discountPrice) < listPrice;
-        const sellerDiscountPercent = Number(product.discountPercent || 0);
-        const sellerDiscountActive = !promotionActive && Number.isFinite(sellerDiscountPercent) && sellerDiscountPercent > 0 && sellerDiscountPercent < 100;
-        const unitPrice = Math.round((promotionActive
-          ? Number(promotion.discountPrice)
-          : sellerDiscountActive
-            ? listPrice * (1 - sellerDiscountPercent / 100)
-            : listPrice) * 100) / 100;
+        const promotionActive = pricing.promotionActive;
         return {
           productId: product._id,
           sellerId,
