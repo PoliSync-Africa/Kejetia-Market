@@ -134,6 +134,20 @@ export default function HomePage() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
+
+  useEffect(() => {
+    function closeDropdownsOutside(event: PointerEvent) {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (!target.closest(".notification-wrap, .mobile-notification-panel")) setNotificationsOpen(false);
+      if (!target.closest(".saved-wrap")) setSavedOpen(false);
+      if (!target.closest(".account-switcher-wrap")) setAccountSwitcherOpen(false);
+      if (!target.closest(".header-filter-wrap, .mobile-filter-panel")) setHeaderFiltersOpen(false);
+      if (!target.closest(".workspace-menu-row, .workspace-menu-panel")) setMobileMenu(false);
+    }
+    document.addEventListener("pointerdown", closeDropdownsOutside);
+    return () => document.removeEventListener("pointerdown", closeDropdownsOutside);
+  }, []);
   useEffect(() => {
     let active = true;
     let requestId = 0;
