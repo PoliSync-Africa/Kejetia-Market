@@ -9,6 +9,42 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 const MAX_CAMPAIGN_REQUEST_BYTES = 22 * 1024 * 1024;
 
+async function readJsonBodyLimited(
+  request: Request,
+  maxBytes: number,
+): Promise<{ body: unknown; tooLarge: boolean; invalid: boolean }> {
+  if (!request.body) return { body: null, tooLarge: false, invalid: true };
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        return { body: null, tooLarge: true, invalid: false };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { body: null, tooLarge: false, invalid: true };
+  }
+
+  try {
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return { body: JSON.parse(new TextDecoder().decode(bytes)), tooLarge: false, invalid: false };
+  } catch {
+    return { body: null, tooLarge: false, invalid: true };
+  }
+}
+
 const valueText = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
@@ -34,8 +70,14 @@ export async function PATCH(request: Request) {
   const id = new URL(request.url).pathname.split("/").filter(Boolean).pop() || "";
   if (!ObjectId.isValid(id)) return NextResponse.json({ error: "Invalid campaign ID." }, { status: 400 });
 
-  const body = await request.json().catch(() => null);
-  if (!body || typeof body !== "object") return NextResponse.json({ error: "Provide valid campaign details." }, { status: 400 });
+  const parsedBody = await readJsonBodyLimited(request, MAX_CAMPAIGN_REQUEST_BYTES);
+  if (parsedBody.tooLarge) {
+    return NextResponse.json({ error: "Campaign request is too large. Campaign image source must be 15 MB or smaller." }, { status: 413 });
+  }
+  const body = parsedBody.body;
+  if (parsedBody.invalid || !body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Provide valid campaign details." }, { status: 400 });
+  }
 
   const name = valueText(body.name, 120);
   const placement = valueText(body.placement, 50);
