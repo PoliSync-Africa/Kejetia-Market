@@ -141,7 +141,7 @@ export async function PATCH(request: Request) {
   const body = parsed.body as Record<string, unknown> | null;
   if (parsed.errorStatus || !body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   const id = typeof body.id === "string" ? body.id : "";
-  const action = body.action;
+  const action = typeof body.action === "string" ? body.action : "";
   if (!ObjectId.isValid(id) || !["permissions", "suspend", "restore", "reassign_legacy_admin"].includes(action)) {
     return NextResponse.json({ error: "A valid staff ID and action are required." }, { status: 400 });
   }
