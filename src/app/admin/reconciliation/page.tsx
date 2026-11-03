@@ -144,7 +144,7 @@ export default function ReconciliationReviewPage() {
                       <p><b>Order/payment:</b> {request.orderStatus} / {request.paymentStatus}</p>
                       <p><b>Requested:</b> {formatDate(request.requestedAt)}</p>
                       <p><b>Seller-marked delivered:</b> {formatDate(request.deliveredAt)}</p>
-                      <p><b>72-hour window ended:</b> {formatDate(request.eligibleAfter)}</p>
+                      <p><b>48-hour window ended:</b> {formatDate(request.eligibleAfter)}</p>
                       <p><b>Payout:</b> Held. This dashboard does not initiate transfers.</p>
                       <div>
                         <b>Evidence</b>
