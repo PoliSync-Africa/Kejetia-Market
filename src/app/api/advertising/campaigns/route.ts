@@ -94,7 +94,7 @@ export async function POST(request: Request) {
     id: result.insertedId.toString(),
     status: "pending_review",
     billingStatus: "not_configured",
-    message: "Campaign submitted. You may pay while review is pending; once payment is verified and automated eligibility checks pass, it launches immediately or is scheduled for the selected start time."
+    message: "Campaign submitted for review. Payment becomes available only after your company, campaign, and final price are approved."
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
 
@@ -105,7 +105,7 @@ export async function GET() {
   const db = await getDatabase();
   const items = await db.collection("advertising_campaigns")
     .find({ advertiserUserId: user._id })
-    .project({ name: 1, placement: 1, objective: 1, creativeUrl: 1, destinationUrl: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
+    .project({ name: 1, placement: 1, objective: 1, creativeUrl: 1, creativeText: 1, destinationUrl: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
     .sort({ updatedAt: -1 }).limit(50).toArray();
   return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
 }
