@@ -213,11 +213,12 @@ export async function POST(request: Request) {
     storageClient?.destroy();
   }
 
-  if (!userId) {
+  const createdUserId = userIdRef.value;
+  if (!createdUserId) {
     return jsonError("Account creation could not be confirmed. Please try again or contact support before registering again.", 500);
   }
   try {
-    await createSession(userId);
+    await createSession(createdUserId);
   } catch (error) {
     console.error("Account created but session creation failed:", error instanceof Error ? error.message : "unknown error");
     return NextResponse.json({
