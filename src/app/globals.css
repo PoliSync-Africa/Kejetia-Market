@@ -4389,3 +4389,127 @@ body main .promo-ad-panel {
     max-height: 40px !important;
   }
 }
+
+
+/* Homepage: show complete promotion slides and compact the header-to-carousel stack. */
+main > .promo-ad-panel,
+body main > .promo-ad-panel,
+body main .promo-ad-panel {
+  margin-block: 0 !important;
+  padding-block: 0 !important;
+  overflow: visible !important;
+}
+.promo-ad-panel > .promo-ad-topline {
+  min-height: 24px !important;
+  padding-block: 3px !important;
+  line-height: 1.25 !important;
+}
+.promo-ad-panel > .promo-ad-stage {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  align-items: stretch !important;
+}
+.promo-ad-panel .promo-ad-slide {
+  height: auto !important;
+  min-height: clamp(150px, 18vw, 220px) !important;
+  max-height: none !important;
+  align-items: stretch !important;
+  overflow: visible !important;
+}
+.promo-ad-panel .promo-ad-copy {
+  min-width: 0 !important;
+  align-self: center !important;
+  padding: clamp(10px, 1.8vw, 22px) clamp(12px, 3vw, 40px) !important;
+  overflow-wrap: anywhere !important;
+}
+.promo-ad-panel .promo-ad-copy strong {
+  font-size: clamp(18px, 2.5vw, 36px) !important;
+  line-height: 1.12 !important;
+}
+.promo-ad-panel .promo-ad-copy > b {
+  font-size: clamp(13px, 1.6vw, 22px) !important;
+  line-height: 1.25 !important;
+}
+.promo-ad-panel .promo-ad-product-image {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 250px !important;
+  object-fit: contain !important;
+}
+.promo-ad-panel > .promo-ad-dots {
+  padding: 3px 0 5px !important;
+  min-height: 0 !important;
+}
+.header-main {
+  gap: 8px 14px !important;
+  padding-top: 7px !important;
+  padding-bottom: 7px !important;
+}
+.header-main > .header-actions {
+  gap: 9px !important;
+}
+.header-main > .header-actions > a,
+.header-main > .header-actions > button,
+.header-main > .header-filter-wrap > button {
+  min-height: 34px !important;
+  padding-block: 5px !important;
+}
+@media (min-width: 761px) {
+  .header-main > .search-bar {
+    height: 44px !important;
+    margin-top: 0 !important;
+  }
+  .promo-ad-panel .promo-ad-slide {
+    min-height: clamp(160px, 16vw, 205px) !important;
+  }
+}
+@media (max-width: 760px) {
+  main > .promo-ad-panel,
+  body main > .promo-ad-panel,
+  body main .promo-ad-panel {
+    margin: 0 !important;
+  }
+  .promo-ad-panel > .promo-ad-topline {
+    min-height: 24px !important;
+    padding: 3px 10px !important;
+  }
+  .promo-ad-panel > .promo-ad-stage {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .promo-ad-panel .promo-ad-slide {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) !important;
+    height: auto !important;
+    min-height: 168px !important;
+    max-height: none !important;
+  }
+  .promo-ad-panel .promo-ad-copy {
+    padding: 9px 10px !important;
+  }
+  .promo-ad-panel .promo-ad-copy strong {
+    font-size: clamp(16px, 4.5vw, 24px) !important;
+    line-height: 1.12 !important;
+  }
+  .promo-ad-panel .promo-ad-copy > b {
+    font-size: clamp(12px, 3.3vw, 16px) !important;
+    line-height: 1.2 !important;
+  }
+  .promo-ad-panel .promo-ad-product-image {
+    max-height: 180px !important;
+  }
+  .header-main {
+    row-gap: 5px !important;
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+  }
+}
+@media (max-width: 380px) {
+  .promo-ad-panel .promo-ad-slide {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .65fr) !important;
+    min-height: 154px !important;
+  }
+  .promo-ad-panel .promo-ad-copy { padding: 7px 8px !important; }
+}
