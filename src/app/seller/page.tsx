@@ -255,6 +255,22 @@ export default function SellerPage() {
     }
   }, [loadSellerOrders]);
 
+  const recommendedPromotion = (() => {
+    const price = Number(product.price);
+    const stock = Number(product.stock);
+    if (product.promotionType !== "none") return product.promotionType;
+    if (!product.name.trim() || !product.category) return "new_arrivals";
+    if (Number.isFinite(stock) && stock >= 20) return "flash_sale";
+    if (Number.isFinite(price) && price >= 500 && Number.isFinite(stock) && stock > 0) return "percentage_off_sale";
+    return "limited_time_discount";
+  })();
+  const promotionLabels: Record<string, string> = {
+    new_arrivals: "New Arrivals",
+    flash_sale: "Flash Sale",
+    percentage_off_sale: "Percentage-Off Sale",
+    limited_time_discount: "Limited-Time Discount",
+  };
+
   const lowStockProducts = products.filter((item) => {
     const savedThreshold = Number(item.lowStockThreshold);
     const threshold = Number.isFinite(savedThreshold) && savedThreshold >= 0 ? savedThreshold : 20;
@@ -906,6 +922,13 @@ export default function SellerPage() {
                   }
                   required
                 />
+                <div className="loading-card" role="status" aria-live="polite">
+                  <strong>Smart promotion recommendation: {promotionLabels[recommendedPromotion] || "Choose a promotion"}</strong>
+                  <p>Rule-based suggestion using the product details entered so far. It is not a sales prediction. You remain in control, and no discount is applied unless you select a discount promotion and enter a percentage.</p>
+                  <button type="button" className="button button-soft" onClick={() => setProduct({ ...product, promotionType: recommendedPromotion, discountPercent: ["flash_sale", "limited_time_discount", "percentage_off_sale"].includes(recommendedPromotion) ? product.discountPercent : "" })}>
+                    Use recommendation
+                  </button>
+                </div>
                 <label className="field-label">Promotion
                   <select value={product.promotionType} onChange={(event) => setProduct({ ...product, promotionType: event.target.value })}>
                     <option value="none">No promotion</option>
