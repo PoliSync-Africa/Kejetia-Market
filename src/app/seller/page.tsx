@@ -260,8 +260,8 @@ export default function SellerPage() {
     const stock = Number(product.stock);
     if (product.promotionType !== "none") return product.promotionType;
     if (!product.name.trim() || !product.category) return "new_arrivals";
-    if (Number.isFinite(stock) && stock >= 20) return "flash_sale";
     if (Number.isFinite(price) && price >= 500 && Number.isFinite(stock) && stock > 0) return "percentage_off_sale";
+    if (Number.isFinite(stock) && stock >= 20) return "flash_sale";
     return "limited_time_discount";
   })();
   const promotionLabels: Record<string, string> = {
