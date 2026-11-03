@@ -281,7 +281,6 @@ export default function AccountPage() {
             <div className="account-actions">
               <Link className="button button-primary" href="/cart">Open my cart</Link>
               <Link className="button button-soft" href="/orders">My orders</Link>
-              {user.role === "buyer" && <Link className="button button-soft" href="/seller">Apply to become a seller</Link>}
               <Link className="button button-soft" href="/settings">Settings</Link>
               {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/advertise"><Megaphone size={16} /> Business &amp; advertising portal</Link>}
               {canManageStaff(user.role) && <><Link className="button button-soft" href="/admin/staff"><ShieldCheck size={16} /> Staff access</Link><Link className="button button-soft" href="/admin/advertising"><Megaphone size={16} /> Advertising review</Link></>}
