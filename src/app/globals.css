@@ -4776,3 +4776,65 @@ button, input, select, textarea {
   .search-bar { order: 4; flex: 0 0 100%; width: 100%; min-width: 0; max-width: none; height: 46px; }
   .nav-wrap { display: none !important; }
 }
+
+
+/* Expanded catalogue filter controls */
+.header-filter-panel,
+.mobile-filter-panel {
+  max-height: min(78vh, 680px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.filter-price-range {
+  display: grid;
+  gap: 7px;
+  color: #4e5a50;
+  font-size: 12px;
+  font-weight: 650;
+}
+.filter-price-range > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.filter-price-range input {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid #e4ded4;
+  border-radius: 8px;
+  background: #fff;
+  color: #25342a;
+  font: inherit;
+  font-weight: 450;
+}
+.filter-price-range input:focus,
+.header-filter-panel select:focus,
+.mobile-filter-panel select:focus {
+  outline: 2px solid rgba(232, 117, 36, .28);
+  border-color: #e87524;
+}
+.header-filter-panel .filter-deals-toggle,
+.mobile-filter-panel .filter-deals-toggle {
+  display: flex;
+  grid-template-columns: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.filter-deals-toggle input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  accent-color: #e87524;
+}
+@media (max-width: 760px) {
+  .mobile-filter-panel {
+    max-height: min(72dvh, 640px);
+    overflow-y: auto;
+  }
+}
