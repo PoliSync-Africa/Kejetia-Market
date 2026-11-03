@@ -3982,3 +3982,51 @@ textarea:focus-visible {
   .product-section .product-price b { font-size: 12px !important; }
   .product-section .product-card-add { min-height: 34px !important; font-size: 9px !important; }
 }
+
+
+/* Keep the promotional advertising carousel visible on mobile; product-card rules must not affect it. */
+@media (max-width: 760px) {
+  .promo-ad-panel {
+    display: block !important;
+    position: relative !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: calc(100% - 24px) !important;
+    max-width: 680px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 12px auto 16px !important;
+    padding: 0 0 8px !important;
+    overflow: hidden !important;
+    isolation: isolate !important;
+  }
+  .promo-ad-panel .promo-ad-topline,
+  .promo-ad-panel .promo-ad-stage {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  .promo-ad-panel .promo-ad-stage {
+    position: relative !important;
+    width: 100% !important;
+    min-height: 205px !important;
+    height: auto !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .promo-ad-panel .promo-ad-slide {
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    height: 205px !important;
+    min-height: 205px !important;
+    margin: 0 !important;
+    scroll-snap-align: start !important;
+  }
+}
