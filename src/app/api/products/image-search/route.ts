@@ -83,15 +83,23 @@ export async function POST(request: Request) {
     }
 
     const visionPayload = await visionResponse.json();
-    const raw = visionPayload?.candidates?.[0]?.content?.parts
+    const candidate = visionPayload?.candidates?.[0];
+    const raw = candidate?.content?.parts
       ?.map((part: { text?: string }) => part.text || "")
       .join("\n");
     let analysis: { query?: string; terms?: unknown[] };
     try {
-      const content = typeof raw === "string" ? raw.trim() : "";
-      analysis = JSON.parse(content || "{}");
+      const content = typeof raw === "string"
+        ? raw.trim().replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "")
+        : "";
+      if (!content) throw new Error("No text returned");
+      analysis = JSON.parse(content);
     } catch {
-      return NextResponse.json({ error: "The photo could not be identified. Try a clearer product image." }, { status: 422 });
+      return NextResponse.json({
+        error: candidate?.finishReason === "SAFETY"
+          ? "This photo could not be analysed. Try a clear photo showing only the product."
+          : "The photo could not be identified. Try a clearer product image."
+      }, { status: 422 });
     }
     const terms = Array.from(new Set([analysis.query, ...(Array.isArray(analysis.terms) ? analysis.terms : [])]
       .filter((term): term is string => typeof term === "string")
