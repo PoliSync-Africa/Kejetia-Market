@@ -24,6 +24,11 @@ export default function AccountPage() {
   const photoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    const requestedMode = new URLSearchParams(window.location.search).get("mode");
+    if (requestedMode === "signup") setMode("signup");
+  }, []);
+
+  useEffect(() => {
     let active = true;
     let latestRequest = 0;
 
