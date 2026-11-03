@@ -96,6 +96,9 @@ type ProductForm = {
   category: string;
   price: string;
   discountPercent: string;
+  promotionType: string;
+  promotionStartsAt: string;
+  promotionEndsAt: string;
   stock: string;
   images: string[];
   sizes: string;
@@ -113,6 +116,9 @@ const initialProduct: ProductForm = {
   category: "",
   price: "",
   discountPercent: "",
+  promotionType: "none",
+  promotionStartsAt: "",
+  promotionEndsAt: "",
   stock: "",
   images: [""],
   sizes: "",
@@ -430,6 +436,7 @@ export default function SellerPage() {
       ...product,
       price: Number(product.price),
       discountPercent: Number(product.discountPercent || 0),
+      promotion: product.promotionType === "none" ? null : { type: product.promotionType, startsAt: product.promotionStartsAt || new Date().toISOString(), endsAt: product.promotionEndsAt || "" },
       stock: Number(product.stock),
       images: product.images
         .map((image) => image.trim())
@@ -899,17 +906,33 @@ export default function SellerPage() {
                   }
                   required
                 />
-                <label className="field-label">Optional product discount (%)
-                  <input
-                    placeholder="e.g. 10 for 10% off"
-                    type="number"
-                    min="0"
-                    max="99.99"
-                    step="0.01"
-                    value={product.discountPercent}
-                    onChange={(event) => setProduct({ ...product, discountPercent: event.target.value })}
-                  />
-                  <small>Leave at 0 for no discount. The reduced price is calculated automatically and shown at checkout.</small>
+                <label className="field-label">Promotion
+                  <select value={product.promotionType} onChange={(event) => setProduct({ ...product, promotionType: event.target.value })}>
+                    <option value="none">No promotion</option>
+                    <option value="flash_sale">Flash Sale</option>
+                    <option value="limited_time_discount">Limited-Time Discount</option>
+                    <option value="percentage_off_sale">Percentage-Off Sale</option>
+                    <option value="akwasidae">Akwasidae Promo</option>
+                    <option value="bronya_akyedɛ">Bronya Akyedeɛ Promo</option>
+                    <option value="otekokooso">Otekokooso Promo</option>
+                    <option value="opemsuo">Opemsuo Promo</option>
+                    <option value="black_friday">Black Friday</option>
+                    <option value="lucky_day_sales">Lucky Day Sales</option>
+                    <option value="akwaaba_promo">Akwaaba Promo</option>
+                    <option value="new_arrivals">New Arrivals</option>
+                  </select>
+                  <small>Free promotion. The system can recommend a suitable option, but you choose which one to use.</small>
+                </label>
+                <label className="field-label">Promotion start date
+                  <input type="datetime-local" value={product.promotionStartsAt} onChange={(event) => setProduct({ ...product, promotionStartsAt: event.target.value })} disabled={product.promotionType === "none" || product.promotionType === "new_arrivals"} />
+                </label>
+                <label className="field-label">Promotion end date
+                  <input type="datetime-local" value={product.promotionEndsAt} onChange={(event) => setProduct({ ...product, promotionEndsAt: event.target.value })} disabled={product.promotionType === "none" || product.promotionType === "new_arrivals"} />
+                  <small>Promotions expire within 14 days. New Arrivals uses the original listing date.</small>
+                </label>
+                <label className="field-label">Discount (%) — for discount promotions only
+                  <input placeholder="e.g. 10 for 10% off" type="number" min="0" max="99.99" step="0.01" value={product.discountPercent} onChange={(event) => setProduct({ ...product, discountPercent: event.target.value })} disabled={!["flash_sale", "limited_time_discount", "percentage_off_sale"].includes(product.promotionType)} />
+                  <small>Other promotions do not reduce the price automatically.</small>
                 </label>
                 <input
                   placeholder="Stock"
