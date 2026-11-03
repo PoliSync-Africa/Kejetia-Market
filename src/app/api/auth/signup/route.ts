@@ -179,7 +179,7 @@ export async function POST(request: Request) {
       await session.withTransaction(async () => {
         const users = db.collection("users");
         const result = await users.insertOne({
-          firstName, surname, email: email || undefined, phone: phone || undefined, passwordHash, dateOfBirth,
+          firstName, surname, ...(email ? { email } : {}), ...(phone ? { phone } : {}), passwordHash, dateOfBirth,
           ageCategory: "adult", role: seller ? "seller" : "buyer", sellerStatus: seller ? "pending" : "not_seller",
           businessType: seller?.businessType || undefined, verified: false,
           legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: requestedAccountType },
