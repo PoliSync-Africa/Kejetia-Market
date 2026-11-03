@@ -142,6 +142,7 @@ export async function POST(request: Request) {
   const passwordHash = await hashPassword(password);
   const userIdRef: { value: ObjectId | null } = { value: null };
   const uploadedKeys: string[] = [];
+  const identityDocumentKeys: Record<string, string> = {};
   let storageClient: S3Client | null = null;
   try {
     if (seller) {
@@ -168,6 +169,7 @@ export async function POST(request: Request) {
           Metadata: { documentType: kind, originalName: file.name.replace(/[^\x20-\x7E]/g, "_").slice(0, 100), sourceFormat: normalized.sourceFormat },
         }));
         uploadedKeys.push(key);
+        identityDocumentKeys[kind] = key;
       }
     }
 
@@ -190,7 +192,7 @@ export async function POST(request: Request) {
             phone, ghanaPostGpsAddress: seller.ghanaPostGpsAddress, townCity: seller.townCity, shopLocation: seller.shopLocation,
             storeName: seller.storeName, description: seller.description, country: "Ghana", region: seller.region,
             businessType: seller.businessType, businessCertificateNumber: seller.businessCertificateNumber,
-            businessDocumentKeys: uploadedKeys, identityDocumentKeys: uploadedKeys, consentGivenAt: now,
+            businessDocumentKeys: [], identityDocumentKeys: uploadedKeys, identityDocuments: identityDocumentKeys, consentGivenAt: now,
             submittedAt: now, status: "pending", createdAt: now, updatedAt: now,
           }, { session });
         }
