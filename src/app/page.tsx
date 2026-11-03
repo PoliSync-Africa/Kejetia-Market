@@ -125,6 +125,8 @@ export default function HomePage() {
   const voiceRecorderRef = useRef<MediaRecorder | null>(null);
   const voiceChunksRef = useRef<Blob[]>([]);
   const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [accountAuthLoading, setAccountAuthLoading] = useState(true);
   const [fullName, setFullName] = useState("");
   const [accountRole, setAccountRole] = useState("");
   const [sellerStatus, setSellerStatus] = useState("");
@@ -132,7 +134,52 @@ export default function HomePage() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
-  useEffect(() => { fetch("/api/auth/me", { cache: "no-store" }).then(async r => r.ok ? r.json() : null).then(data => { const user = data?.user; setProfilePhotoUrl(user?.profilePhotoUrl || null); setFullName([user?.firstName || user?.legalFirstName, user?.surname || user?.lastName || user?.legalSurname].filter((part): part is string => typeof part === "string" && part.trim().length > 0).map(part => part.trim()).join(" ")); setAccountRole(String(user?.role || "").toLowerCase()); setSellerStatus(String(user?.sellerStatus || "").toLowerCase()); setHasCompanyAccount(Boolean(user?.advertiserAccount)); }).catch(() => {}); }, []);
+  useEffect(() => {
+    let active = true;
+    let requestId = 0;
+    async function refreshAccountSession() {
+      const currentRequest = ++requestId;
+      setAccountAuthLoading(true);
+      try {
+        const response = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
+        const data = await response.json().catch(() => ({}));
+        if (!active || currentRequest !== requestId) return;
+        const user = response.ok && data?.authenticated === true ? data.user : null;
+        setIsAuthenticated(Boolean(user));
+        setProfilePhotoUrl(user?.profilePhotoUrl || null);
+        setFullName([user?.firstName || user?.legalFirstName, user?.surname || user?.lastName || user?.legalSurname].filter((part): part is string => typeof part === "string" && part.trim().length > 0).map(part => part.trim()).join(" "));
+        setAccountRole(String(user?.role || "").toLowerCase());
+        setSellerStatus(String(user?.sellerStatus || "").toLowerCase());
+        setHasCompanyAccount(Boolean(user?.advertiserAccount));
+        if (!user) setAccountSwitcherOpen(false);
+      } catch {
+        if (active && currentRequest === requestId) {
+          setIsAuthenticated(false);
+          setProfilePhotoUrl(null);
+          setFullName("");
+          setAccountRole("");
+          setSellerStatus("");
+          setHasCompanyAccount(false);
+          setAccountSwitcherOpen(false);
+        }
+      } finally {
+        if (active && currentRequest === requestId) setAccountAuthLoading(false);
+      }
+    }
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible") void refreshAccountSession();
+    }
+    void refreshAccountSession();
+    window.addEventListener("focus", refreshAccountSession);
+    window.addEventListener("pageshow", refreshAccountSession);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshAccountSession);
+      window.removeEventListener("pageshow", refreshAccountSession);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
   const [catalogue, setCatalogue] = useState<MarketplaceProduct[]>(previewProducts);
   const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "preview" | "database" | "error">("loading");
   const [activeCategory, setActiveCategory] = useState("All");
@@ -618,11 +665,17 @@ export default function HomePage() {
             <div className="saved-wrap"><button type="button" className="header-action wishlist-head" aria-label="Saved items" aria-expanded={savedOpen} onClick={() => setSavedOpen(v => !v)}><Heart /><span>{t("saved")}</span>{wishlist.length > 0 && <i>{wishlist.length}</i>}</button>{savedOpen && <div className="saved-panel" role="dialog" aria-label="Saved items"><div className="saved-panel-heading"><strong>Saved items ({wishlist.length})</strong><button type="button" aria-label="Close saved items" onClick={() => setSavedOpen(false)}><X size={17}/></button></div>{wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>No saved items yet</strong><p>Tap the heart on a product to keep it here.</p><button type="button" onClick={() => {setSavedOpen(false);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}>Explore products</button></div> : <div className="saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setSavedOpen(false);}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(productPricing(product).price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={16}/></button></div>;})}</div>}<div className="saved-panel-footer"><Link href="/account" onClick={()=>setSavedOpen(false)}>Manage your account</Link></div></div>}</div>
             <Link className="header-action bag-action" href="/cart" aria-label="Shopping cart"><span className="bag-icon"><ShoppingCart />{cartCount > 0 && <i>{cartCount}</i>}</span><span>{t("bag")}</span></Link>
             <div className="account-switcher-wrap">
-              <button type="button" className="header-action account-header-action account-avatar-only" aria-label="Open account menu" title={fullName || "Account"} aria-expanded={accountSwitcherOpen} onClick={() => { setAccountSwitcherOpen(open => !open); setNotificationsOpen(false); setSavedOpen(false); }}>
-                {profilePhotoUrl ? <Image className="header-profile-photo" src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
+              <button type="button" className="header-action account-header-action account-avatar-only" aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { setAccountSwitcherOpen(open => !open); setNotificationsOpen(false); setSavedOpen(false); }}>
+                {isAuthenticated && profilePhotoUrl ? <Image className="header-profile-photo" src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
                 <span className="account-dropdown-indicator" aria-hidden="true"><ChevronDown size={13} strokeWidth={2.5} /></span><span className="account-profile-label">Profile</span>
               </button>
               {accountSwitcherOpen && <div className="account-switcher-menu account-menu-expanded" role="menu" aria-label="Account menu">
+                {!isAuthenticated ? <>
+                  <div className="account-switcher-current"><span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span><span><strong>Welcome to Kejetia Market</strong><small>Sign in to access your personal account.</small></span></div>
+                  <div className="account-switcher-divider" />
+                  <Link href="/account" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><LogIn size={17}/><span className="account-switcher-option-copy"><strong>Sign in</strong><small>Access your account and orders</small></span></Link>
+                  <Link href="/account?mode=signup" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><UserRound size={17}/><span className="account-switcher-option-copy"><strong>Create account</strong><small>Join Kejetia Market</small></span></Link>
+                </> : <>
                 <div className="account-switcher-current">{profilePhotoUrl ? <Image src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span>}<span><strong>{fullName || "Your account"}</strong><small>Kejetia Market Online Shopping Mall</small></span></div>
                 <div className="account-switcher-section-label">Switch Account</div>
                 <Link href="/" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><ShoppingBag size={17}/><span className="account-switcher-option-copy"><strong>Buyer Account</strong><small>Shop and manage your orders</small></span></Link>
@@ -643,6 +696,7 @@ export default function HomePage() {
                   <Link href="/cookies" onClick={() => setAccountSwitcherOpen(false)}>Cookies</Link>
                   <Link href="/help" onClick={() => setAccountSwitcherOpen(false)}>More</Link>
                 </nav>
+                </>}
               </div>}
             </div>
           </div>
