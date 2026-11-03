@@ -73,7 +73,6 @@ export async function POST(request: Request) {
   if (password.length < 8 || password.length > 128) return jsonError("Password must be 8–128 characters.");
 
   const db = await getDatabase();
-  const now = new Date();
   const signupIdentifier = email || phone;
   const identifierKey = createHash("sha256").update(`signup-identifier:${signupIdentifier}`).digest("hex");
   const forwardedIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
