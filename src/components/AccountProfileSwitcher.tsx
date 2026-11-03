@@ -18,19 +18,51 @@ export default function AccountProfileSwitcher() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      fetch("/api/auth/me", { cache: "no-store" }),
-      fetch("/api/advertising/applications", { cache: "no-store" })
-    ]).then(async ([me, apps]) => {
-      if (!active || !me.ok) return;
-      const meData = await me.json().catch(() => ({}));
-      setUser(meData.user || null);
-      if (apps.ok) {
-        const appData = await apps.json().catch(() => ({}));
-        if (active && Array.isArray(appData.items)) setCompanies(appData.items.filter((item: Company) => item && typeof item.businessName === "string"));
+    let requestId = 0;
+
+    async function refreshAccount() {
+      const currentRequest = ++requestId;
+      try {
+        const me = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
+        const meData = await me.json().catch(() => ({}));
+        if (!active || currentRequest !== requestId) return;
+        const currentUser = me.ok && meData?.authenticated === true ? meData.user : null;
+        setUser(currentUser || null);
+        if (!currentUser) {
+          setCompanies([]);
+          setOpen(false);
+          return;
+        }
+        const apps = await fetch("/api/advertising/applications", { cache: "no-store", credentials: "same-origin" });
+        if (apps.ok) {
+          const appData = await apps.json().catch(() => ({}));
+          if (active && currentRequest === requestId && Array.isArray(appData.items)) {
+            setCompanies(appData.items.filter((item: Company) => item && typeof item.businessName === "string"));
+          }
+        }
+      } catch {
+        if (active && currentRequest === requestId) {
+          setUser(null);
+          setCompanies([]);
+          setOpen(false);
+        }
       }
-    }).catch(() => {});
-    return () => { active = false; };
+    }
+
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible") void refreshAccount();
+    }
+
+    void refreshAccount();
+    window.addEventListener("focus", refreshAccount);
+    window.addEventListener("pageshow", refreshAccount);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshAccount);
+      window.removeEventListener("pageshow", refreshAccount);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [pathname]);
 
   useEffect(() => {
