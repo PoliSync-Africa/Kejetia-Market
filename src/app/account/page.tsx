@@ -74,7 +74,7 @@ export default function AccountPage() {
       const parsed: unknown = raw ? JSON.parse(raw) : {};
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
       for (const [productId, quantity] of Object.entries(parsed as Record<string, unknown>)) {
-        if (!/^[a-f\\d]{24}$/i.test(productId) || !Number.isInteger(quantity) || Number(quantity) < 1) continue;
+        if (!/^[a-f\d]{24}$/i.test(productId) || !Number.isInteger(quantity) || Number(quantity) < 1) continue;
         const response = await fetch("/api/cart", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -298,8 +298,8 @@ export default function AccountPage() {
                 <label>Surname<input value={form.surname} onChange={e => setForm({...form, surname:e.target.value})} autoComplete="family-name" required /></label>
               </div>}
               {mode === "signin" ? <label>Email or phone<input value={form.identifier} onChange={e => setForm({...form, identifier:e.target.value})} autoComplete="username" required /></label> : <div className="form-grid">
-                <label>Email<input value={form.email} onChange={e => setForm({...form, email:e.target.value})} type="email" autoComplete="email" /></label>
-                <label>Phone<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} autoComplete="tel" required={signupAccountType === "seller"} /></label>
+                <label>Email<input value={form.email} onChange={e => setForm({...form, email:e.target.value})} type="email" autoComplete="email" required={!form.phone} /></label>
+                <label>Phone<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} autoComplete="tel" required={signupAccountType === "seller" || !form.email} /></label>
               </div>}
               {mode === "signup" && <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} max={new Date().toISOString().slice(0, 10)} required /><small className="muted">Required for age-appropriate account protection. Your date of birth is private and will not appear on your public profile.</small></label>}
               {mode === "signup" && signupAccountType === "seller" && <section className="form-stack seller-signup-details">
