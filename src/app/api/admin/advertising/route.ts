@@ -17,9 +17,28 @@ export async function GET() {
 
   const db = await getDatabase();
   const [applications, approvedApplications, campaigns] = await Promise.all([
-    db.collection("advertiser_applications").find({ status: "pending" }).sort({ createdAt: 1 }).limit(100).toArray(),
-    db.collection("advertiser_applications").find({ status: "approved" }).sort({ updatedAt: -1 }).limit(100).toArray(),
-    db.collection("advertising_campaigns").find({ status: "pending_review" }).sort({ createdAt: 1 }).limit(100).toArray()
+    db.collection("advertiser_applications").find(
+      { status: "pending" },
+      { projection: {
+        businessName: 1, contactName: 1, email: 1, phone: 1, country: 1,
+        category: 1, website: 1, registrationNumber: 1, objective: 1,
+        status: 1, createdAt: 1
+      } }
+    ).sort({ createdAt: 1 }).limit(100).toArray(),
+    db.collection("advertiser_applications").find(
+      { status: "approved" },
+      { projection: {
+        businessName: 1, contactName: 1, email: 1, phone: 1, country: 1,
+        category: 1, advertiserUserId: 1, status: 1, createdAt: 1, updatedAt: 1
+      } }
+    ).sort({ updatedAt: -1 }).limit(100).toArray(),
+    db.collection("advertising_campaigns").find(
+      { status: "pending_review" },
+      { projection: {
+        name: 1, placement: 1, objective: 1, destinationUrl: 1,
+        startAt: 1, endAt: 1, status: 1, createdAt: 1
+      } }
+    ).sort({ createdAt: 1 }).limit(100).toArray()
   ]);
   return NextResponse.json({ applications, approvedApplications, campaigns }, { headers: { "Cache-Control": "no-store" } });
 }
