@@ -213,7 +213,8 @@ export async function POST(request: Request) {
     storageClient?.destroy();
   }
 
-  const createdUserId = userIdRef.value;
+  // TypeScript cannot track assignments made inside the transaction callback.
+  const createdUserId = userIdRef.value as ObjectId | null;
   if (!createdUserId) {
     return jsonError("Account creation could not be confirmed. Please try again or contact support before registering again.", 500);
   }
