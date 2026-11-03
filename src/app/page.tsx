@@ -480,6 +480,9 @@ export default function HomePage() {
       setActiveCategory("All");
       setActiveBusinessType("");
       setActiveBrand("");
+      setMinPrice("");
+      setMaxPrice("");
+      setSort("featured");
       document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
       setNotice(mapped.length ? `Visual search found ${mapped.length} similar product(s).` : "No similar products found. Try another photo.");
     } catch (error) {
