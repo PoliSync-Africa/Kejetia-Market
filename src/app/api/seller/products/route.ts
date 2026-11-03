@@ -67,7 +67,13 @@ export async function POST(request: Request) {
     promotionEndsAt > promotionStartsAt &&
     promotionEndsAt.getTime() - promotionStartsAt.getTime() <= 14 * 24 * 60 * 60 * 1000
   );
-  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || !Number.isFinite(roundedPrice) || roundedPrice <= 0 || !Number.isFinite(discountPercent) || roundedDiscountPercent < 0 || roundedDiscountPercent >= 100 || !promotionTypeValid || !promotionDatesValid || !discountPriceValid || (discountPromotion && roundedDiscountPercent <= 0) || (!discountPromotion && roundedDiscountPercent > 0) || !Number.isSafeInteger(stock) || stock < 0) {
+  if (!promotionTypeValid) {
+    return NextResponse.json({ error: "Choose a valid promotion type." }, { status: 400 });
+  }
+  if (!promotionDatesValid) {
+    return NextResponse.json({ error: "Enter valid promotion start and end dates. The end must be in the future, after the start, and within 14 days." }, { status: 400 });
+  }
+  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || !Number.isFinite(roundedPrice) || roundedPrice <= 0 || !Number.isFinite(discountPercent) || roundedDiscountPercent < 0 || roundedDiscountPercent >= 100 || !discountPriceValid || (discountPromotion && roundedDiscountPercent <= 0) || (!discountPromotion && roundedDiscountPercent > 0) || !Number.isSafeInteger(stock) || stock < 0) {
     return NextResponse.json({ error: "Name, description, a valid system category, positive price and non-negative stock are required." }, { status: 400 });
   }
 
