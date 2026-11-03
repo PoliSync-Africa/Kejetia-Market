@@ -76,7 +76,29 @@ export async function POST(request: Request) {
     if (payment?.reference) {
       const providerStatus = await checkPaymentProvider(candidate as Record<string, unknown>);
       if (providerStatus !== "terminal_failure") {
-        // Successful, pending, mismatched, or unverifiable payments are never expired here.
+        // Never release inventory while a referenced payment may have succeeded.
+        // Record a one-time review marker so unsupported providers and inconclusive
+        // provider responses are visible to reconciliation instead of silently skipped.
+        const reviewReason = payment.provider === "paystack"
+          ? "payment_status_unverified"
+          : "unsupported_payment_provider";
+        await db.collection("orders").updateOne(
+          {
+            _id: candidate._id,
+            status: "pending_payment",
+            "payment.status": { $ne: "paid" },
+            "payment.reference": payment.reference,
+            "payment.expiryReviewRequired": { $ne: true }
+          },
+          {
+            $set: {
+              "payment.expiryReviewRequired": true,
+              "payment.expiryReviewReason": reviewReason,
+              "payment.expiryReviewRequiredAt": new Date(),
+              updatedAt: new Date()
+            }
+          }
+        );
         skipped += 1;
         continue;
       }
