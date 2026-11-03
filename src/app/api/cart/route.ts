@@ -65,7 +65,7 @@ export async function GET() {
     if (!product) return null;
 
     const quantity = item.quantity;
-    const pricing = calculateProductPricing(product, now);
+    const pricing = calculateProductPricing({ price: product.price, discountPercent: product.discountPercent, promotion: product.promotion }, now);
     const listPrice = pricing.listPrice;
     const price = pricing.price;
     const discountPercent = pricing.discountPercent;
