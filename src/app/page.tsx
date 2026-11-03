@@ -187,6 +187,9 @@ export default function HomePage() {
   const [activeBrand, setActiveBrand] = useState("");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+  const [minRating, setMinRating] = useState("");
+  const [stockStatus, setStockStatus] = useState("");
+  const [dealsOnly, setDealsOnly] = useState(false);
   const [sort, setSort] = useState("featured");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [cartReady, setCartReady] = useState(false);
@@ -244,6 +247,12 @@ export default function HomePage() {
   };
 
   const categoryName = (name: string) => categoryTranslations[language][name] || name;
+  const availableBrands = useMemo(() => Array.from(new Set(catalogue.map(product => (product as MarketplaceProduct).brand?.trim()).filter((brand): brand is string => Boolean(brand)))).sort((a, b) => a.localeCompare(b)), [catalogue]);
+  const resetFilters = () => {
+    setActiveCategory("All"); setActiveBusinessType(""); setActiveBrand("");
+    setMinPrice(""); setMaxPrice(""); setMinRating(""); setStockStatus("");
+    setDealsOnly(false); setSort("featured"); setSearch(""); setVisualMatches(null);
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -254,13 +263,17 @@ export default function HomePage() {
       const matchesBrand = !activeBrand || ((p as MarketplaceProduct & { brand?: string }).brand || "").toLowerCase() === activeBrand.toLowerCase();
       const matchesMinPrice = minPrice === "" || p.price >= Number(minPrice);
       const matchesMaxPrice = maxPrice === "" || p.price <= Number(maxPrice);
-      return matchesSearch && matchesCategory && matchesBusinessType && matchesBrand && matchesMinPrice && matchesMaxPrice;
+      const matchesRating = minRating === "" || p.rating >= Number(minRating);
+      const stock = (p as MarketplaceProduct).stock;
+      const matchesStock = !stockStatus || (stockStatus === "in-stock" ? typeof stock !== "number" || stock > 0 : typeof stock === "number" && stock < 1);
+      const matchesDeals = !dealsOnly || productPricing(p).hasDiscount;
+      return matchesSearch && matchesCategory && matchesBusinessType && matchesBrand && matchesMinPrice && matchesMaxPrice && matchesRating && matchesStock && matchesDeals;
     });
     if (sort === "price-low") result.sort((a, b) => a.price - b.price);
     if (sort === "price-high") result.sort((a, b) => b.price - a.price);
     if (sort === "rating") result.sort((a, b) => b.rating - a.rating);
     return result;
-  }, [catalogue, visualMatches, search, activeCategory, activeBusinessType, activeBrand, minPrice, maxPrice, sort]);
+  }, [catalogue, visualMatches, search, activeCategory, activeBusinessType, activeBrand, minPrice, maxPrice, minRating, stockStatus, dealsOnly, sort]);
 
   useEffect(() => {
     let active = true;
@@ -661,9 +674,15 @@ export default function HomePage() {
             <button type="button" className="header-filter-button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => setHeaderFiltersOpen(open => !open)}><SlidersHorizontal size={17}/><span>Filter</span></button>
             {headerFiltersOpen && <div className="header-filter-panel" role="dialog" aria-label="Product filters">
               <div className="header-filter-panel-heading"><strong>Filter products</strong><button type="button" aria-label="Close product filters" onClick={() => setHeaderFiltersOpen(false)}><X size={16}/></button></div>
+              <label htmlFor="header-filter-category">Category<select id="header-filter-category" value={activeCategory} onChange={event => setActiveCategory(event.target.value)}><option value="All">All categories</option>{categories.map(category => <option key={category.name} value={category.name}>{categoryName(category.name)}</option>)}</select></label>
+              <label htmlFor="header-filter-brand">Brand<select id="header-filter-brand" value={activeBrand} onChange={event => setActiveBrand(event.target.value)}><option value="">All brands</option>{availableBrands.map(brand => <option key={brand} value={brand}>{brand}</option>)}</select></label>
               <label htmlFor="header-filter-business-type">Seller type<select id="header-filter-business-type" value={activeBusinessType} onChange={(event) => setActiveBusinessType(event.target.value)}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
+              <div className="filter-price-range"><span>Price range (GH₵)</span><div><input aria-label="Minimum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Min" value={minPrice} onChange={event => setMinPrice(event.target.value)} /><input aria-label="Maximum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Max" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} /></div></div>
+              <label htmlFor="header-filter-rating">Minimum rating<select id="header-filter-rating" value={minRating} onChange={event => setMinRating(event.target.value)}><option value="">Any rating</option><option value="4">4 stars &amp; up</option><option value="3">3 stars &amp; up</option><option value="2">2 stars &amp; up</option></select></label>
+              <label htmlFor="header-filter-stock">Availability<select id="header-filter-stock" value={stockStatus} onChange={event => setStockStatus(event.target.value)}><option value="">All availability</option><option value="in-stock">In stock</option><option value="sold-out">Sold out</option></select></label>
+              <label className="filter-deals-toggle"><input type="checkbox" checked={dealsOnly} onChange={event => setDealsOnly(event.target.checked)} /> Discounted products only</label>
               <label htmlFor="header-sort-products">Sort products<select id="header-sort-products" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">{t("featured")}</option><option value="rating">{t("topRated")}</option><option value="price-low">{t("priceLow")}</option><option value="price-high">{t("priceHigh")}</option></select></label>
-              <button type="button" className="header-filter-reset" onClick={() => { setActiveBusinessType(""); setSort("featured"); }}>Reset filters</button>
+              <button type="button" className="header-filter-reset" onClick={resetFilters}>Clear all filters</button>
             </div>}
           </div>
           <div className="language-picker">
@@ -997,9 +1016,15 @@ export default function HomePage() {
         </div>}
         {headerFiltersOpen && <div className="mobile-bottom-panel mobile-filter-panel" role="dialog" aria-label="Product filters">
           <div className="header-filter-panel-heading"><strong>Filter products</strong><button type="button" aria-label="Close filters" onClick={() => setHeaderFiltersOpen(false)}><X size={16}/></button></div>
+          <label htmlFor="mobile-filter-category">Category<select id="mobile-filter-category" value={activeCategory} onChange={event => setActiveCategory(event.target.value)}><option value="All">All categories</option>{categories.map(category => <option key={category.name} value={category.name}>{categoryName(category.name)}</option>)}</select></label>
+          <label htmlFor="mobile-filter-brand">Brand<select id="mobile-filter-brand" value={activeBrand} onChange={event => setActiveBrand(event.target.value)}><option value="">All brands</option>{availableBrands.map(brand => <option key={brand} value={brand}>{brand}</option>)}</select></label>
           <label htmlFor="mobile-filter-business-type">Seller type<select id="mobile-filter-business-type" value={activeBusinessType} onChange={event => setActiveBusinessType(event.target.value)}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
+          <div className="filter-price-range"><span>Price range (GH₵)</span><div><input aria-label="Minimum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Min" value={minPrice} onChange={event => setMinPrice(event.target.value)} /><input aria-label="Maximum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Max" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} /></div></div>
+          <label htmlFor="mobile-filter-rating">Minimum rating<select id="mobile-filter-rating" value={minRating} onChange={event => setMinRating(event.target.value)}><option value="">Any rating</option><option value="4">4 stars &amp; up</option><option value="3">3 stars &amp; up</option><option value="2">2 stars &amp; up</option></select></label>
+          <label htmlFor="mobile-filter-stock">Availability<select id="mobile-filter-stock" value={stockStatus} onChange={event => setStockStatus(event.target.value)}><option value="">All availability</option><option value="in-stock">In stock</option><option value="sold-out">Sold out</option></select></label>
+          <label className="filter-deals-toggle"><input type="checkbox" checked={dealsOnly} onChange={event => setDealsOnly(event.target.checked)} /> Discounted products only</label>
           <label htmlFor="mobile-sort-products">Sort products<select id="mobile-sort-products" value={sort} onChange={event => setSort(event.target.value)}><option value="featured">{t("featured")}</option><option value="rating">{t("topRated")}</option><option value="price-low">{t("priceLow")}</option><option value="price-high">{t("priceHigh")}</option></select></label>
-          <div className="mobile-filter-actions"><button type="button" onClick={() => { setActiveBusinessType(""); setSort("featured"); }}>Reset</button><button type="button" onClick={() => { setHeaderFiltersOpen(false); document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"}); }}>Apply filters</button></div>
+          <div className="mobile-filter-actions"><button type="button" onClick={resetFilters}>Clear all</button><button type="button" onClick={() => { setHeaderFiltersOpen(false); document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"}); }}>Apply filters</button></div>
         </div>}
       </nav>
     </main>
