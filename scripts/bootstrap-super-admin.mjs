@@ -81,7 +81,7 @@ async function main() {
   }
   try {
     const parsed = new URL(uri);
-    const targetDatabase = decodeURIComponent(parsed.pathname.replace(/^\\/+/, ""));
+    const targetDatabase = decodeURIComponent(parsed.pathname.replace(/^\/+/, ""));
     if (!["mongodb:", "mongodb+srv:"].includes(parsed.protocol) || targetDatabase !== dbName) {
       throw new Error("Invalid staging database target.");
     }

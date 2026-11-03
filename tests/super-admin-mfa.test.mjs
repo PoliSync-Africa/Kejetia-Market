@@ -136,11 +136,11 @@ test("bootstrap credentials are not collected by the browser setup page", () => 
 });
 
 test("MFA staging URI takes precedence and bootstrap cannot fall back to the marketplace URI", () => {
-  assert.match(mongoSource, /process\\.env\\.MFA_STAGING_MONGODB_URI/);
-  assert.match(mongoSource, /const uri = mfaStagingUri \\|\\| process\\.env\\.MONGODB_URI/);
-  assert.match(mongoSource, /usesMfaStagingDatabase \\? "kejetia_mfa_staging"/);
-  assert.match(mongoSource, /databaseName !== "kejetia_mfa_staging"/);
-  assert.match(bootstrapScriptSource, /process\\.env\\.MFA_STAGING_MONGODB_URI/);
-  assert.match(bootstrapScriptSource, /const dbName = "kejetia_mfa_staging"/);
-  assert.doesNotMatch(bootstrapScriptSource, /process\\.env\\.MONGODB_URI/);
+  assert.ok(mongoSource.includes("process.env.MFA_STAGING_MONGODB_URI"));
+  assert.ok(mongoSource.includes('const uri = mfaStagingUri || process.env.MONGODB_URI;'));
+  assert.ok(mongoSource.includes('usesMfaStagingDatabase ? "kejetia_mfa_staging"'));
+  assert.ok(mongoSource.includes('databaseName !== "kejetia_mfa_staging"'));
+  assert.ok(bootstrapScriptSource.includes("process.env.MFA_STAGING_MONGODB_URI"));
+  assert.ok(bootstrapScriptSource.includes('const dbName = "kejetia_mfa_staging"'));
+  assert.equal(bootstrapScriptSource.includes("process.env.MONGODB_URI"), false);
 });
