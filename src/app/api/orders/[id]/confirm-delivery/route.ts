@@ -18,7 +18,7 @@ type OrderForConfirmation = {
   buyerId: ObjectId;
   updatedAt?: Date | string | null;
   status?: string;
-  payment?: { status?: string };
+  payment?: { status?: string; provider?: string; reference?: string };
   items?: Array<{ productId?: ObjectId | string; sellerId?: string; name?: string }>;
   sellerDeliveryTracking?: Record<string, SellerTracking>;
   dispute?: { status?: string };
@@ -59,6 +59,27 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
   if (order.payment?.status !== "paid") {
     return NextResponse.json({ error: "Delivery can only be confirmed for a verified paid order." }, { status: 409 });
+  }
+
+  // A verified Paystack reversal must block payout eligibility, including retries
+  // where allocations were already marked eligible before the reversal was detected.
+  if (order.payment.provider === "paystack" && typeof order.payment.reference === "string" && order.payment.reference) {
+    const reversal = await db.collection("payment_reconciliation").findOne({
+      reference: order.payment.reference,
+      provider: "paystack",
+      $or: [
+        { reversalAfterOrderPaid: true },
+        { reason: "webhook_verified_terminal_status_reversed" },
+        { observations: { $elemMatch: { status: "reversed" } } }
+      ]
+    }, { projection: { _id: 1 } });
+    if (reversal) {
+      return NextResponse.json({
+        error: "This payment has a verified reversal flagged for manual reconciliation. Seller payout eligibility is blocked until a Super Admin resolves the reversal.",
+        payoutStatus: "held_pending_manual_review",
+        manualReviewRequired: true
+      }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
   }
 
   const useCurrentAllocations = Boolean(order.financial?.itemAllocations?.length);
