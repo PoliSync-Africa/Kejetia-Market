@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import type { ObjectId } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
 import { cleanEmail, cleanPhone, createSession, hashPassword } from "@/lib/auth";
 
@@ -89,7 +90,7 @@ export async function POST(request: Request) {
   if (duplicate) return jsonError("An account already exists with those details.", 409);
 
   const passwordHash = await hashPassword(password);
-  let userId;
+  let userId: ObjectId;
   try {
     const result = await db.collection("users").insertOne({
       firstName,
