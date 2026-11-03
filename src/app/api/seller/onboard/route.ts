@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
+import { encryptSellerIdentity } from "@/lib/seller-identity-encryption";
 import { canAccessSellerOnboarding, canStartSellerOnboarding } from "@/lib/role-permissions.mjs";
 export const dynamic = "force-dynamic";
 export async function GET() {
@@ -114,8 +115,8 @@ export async function POST(request: Request) {
             userId: user._id,
             legalFirstName,
             legalSurname,
-            dateOfBirth,
-            ghanaCardNumber,
+            dateOfBirth: encryptSellerIdentity(dateOfBirth),
+            ghanaCardNumber: encryptSellerIdentity(ghanaCardNumber),
             phone,
             ghanaPostGpsAddress,
             townCity,
