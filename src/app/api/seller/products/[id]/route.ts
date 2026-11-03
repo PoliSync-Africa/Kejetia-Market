@@ -90,8 +90,9 @@ export async function PATCH(request: Request, context: RouteContext) {
       const now = new Date();
 
       if (type === "new_arrivals") {
-        startsAt = existing.createdAt instanceof Date ? existing.createdAt : new Date(existing.createdAt || now);
-        endsAt = new Date(startsAt.getTime() + maxPromotionDuration);
+        // Start the campaign when the seller saves it, including for older listings.
+        startsAt = now;
+        endsAt = new Date(now.getTime() + maxPromotionDuration);
       } else {
         startsAt = typeof promotion.startsAt === "string" ? new Date(promotion.startsAt) : new Date(Number.NaN);
         endsAt = typeof promotion.endsAt === "string" ? new Date(promotion.endsAt) : new Date(Number.NaN);
