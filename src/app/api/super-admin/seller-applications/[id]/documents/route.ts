@@ -58,18 +58,15 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   try {
     const result = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
     if (!result.Body) return NextResponse.json({ error: "Identity document content is unavailable." }, { status: 502, headers: NO_STORE });
-    const bytes = Buffer.from(await result.Body.transformToByteArray());
     const allowedTypes = new Set(["image/webp", "image/jpeg", "image/png"]);
     const contentType = result.ContentType && allowedTypes.has(result.ContentType) ? result.ContentType : "application/octet-stream";
-    return new Response(bytes, {
-      status: 200,
-      headers: {
-        ...NO_STORE,
-        "Content-Type": contentType,
-        "Content-Disposition": `inline; filename="seller-identity-${kind}"`,
-        "Content-Length": String(bytes.byteLength)
-      }
-    });
+    const headers: Record<string, string> = {
+      ...NO_STORE,
+      "Content-Type": contentType,
+      "Content-Disposition": `inline; filename="seller-identity-${kind}"`
+    };
+    if (typeof result.ContentLength === "number") headers["Content-Length"] = String(result.ContentLength);
+    return new Response(result.Body.transformToWebStream(), { status: 200, headers });
   } catch {
     return NextResponse.json({ error: "Could not retrieve the private identity document." }, { status: 502, headers: NO_STORE });
   } finally {
