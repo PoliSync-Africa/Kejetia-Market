@@ -120,7 +120,7 @@ export async function POST(request: Request) {
         return { $or: ["name", "description", "category", "brand", "sku"].map(field => ({ [field]: regex })) };
       });
       const found = await db.collection("products").find({ status: "active", $or: clauses }).sort({ featured: -1, createdAt: -1 }).limit(100).toArray();
-      const databaseItems = found.map(item => ({ ...item, _id: String(item._id), sellerName: item.sellerName || item.seller || "Marketplace seller" }));
+      const databaseItems: Record<string, unknown>[] = found.map(item => ({ ...item, _id: String(item._id), sellerName: item.sellerName || item.seller || "Marketplace seller" }));
       databaseItems.sort((a, b) => scoreProduct([b.name, b.description, b.category, b.brand, b.sku]) - scoreProduct([a.name, a.description, a.category, a.brand, a.sku]));
 
       // Keep the shared preview catalogue searchable even when MongoDB is connected.
