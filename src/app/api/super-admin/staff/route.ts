@@ -69,7 +69,9 @@ export async function POST(request: Request) {
         return;
       }
       const result = await db.collection("users").insertOne({
-        firstName, surname, email: email || undefined, phone: phone || undefined,
+        firstName, surname,
+        ...(email ? { email } : {}),
+        ...(phone ? { phone } : {}),
         passwordHash, role: "staff", staffPermissions: permissions,
         verified: false, createdBy: actor._id, createdAt: now, updatedAt: now
       }, { session });
