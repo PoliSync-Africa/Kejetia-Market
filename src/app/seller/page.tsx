@@ -445,14 +445,54 @@ export default function SellerPage() {
 
   async function addProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setBusy(true);
     setMessage("");
 
+    const discountPromotion = ["flash_sale", "limited_time_discount", "percentage_off_sale"].includes(product.promotionType);
+    const price = Number(product.price);
+    const discountPercent = Number(product.discountPercent);
+    if (product.promotionType !== "none" && product.promotionType !== "new_arrivals") {
+      if (!product.promotionStartsAt || !product.promotionEndsAt) {
+        setMessage("Enter both a promotion start date and end date.");
+        return;
+      }
+      const startsAt = new Date(product.promotionStartsAt);
+      const endsAt = new Date(product.promotionEndsAt);
+      const now = new Date();
+      if (!Number.isFinite(startsAt.getTime()) || !Number.isFinite(endsAt.getTime())) {
+        setMessage("Enter valid promotion start and end dates.");
+        return;
+      }
+      if (endsAt <= now) {
+        setMessage("The promotion end date must be in the future.");
+        return;
+      }
+      if (endsAt <= startsAt) {
+        setMessage("The promotion end date must be later than its start date.");
+        return;
+      }
+      if (endsAt.getTime() - startsAt.getTime() > 14 * 24 * 60 * 60 * 1000) {
+        setMessage("Promotions cannot last longer than 14 days.");
+        return;
+      }
+    }
+    if (discountPromotion) {
+      if (!Number.isFinite(discountPercent) || discountPercent <= 0 || discountPercent >= 100) {
+        setMessage("Enter a discount greater than 0% and less than 100%.");
+        return;
+      }
+      const discountedPrice = Math.round(Math.round(price * 100) / 100 * (1 - Math.round(discountPercent * 100) / 10000) * 100) / 100;
+      if (!Number.isFinite(price) || price <= 0 || discountedPrice <= 0 || discountedPrice >= Math.round(price * 100) / 100) {
+        setMessage("This discount would not produce a valid lower price. Check the product price and discount percentage.");
+        return;
+      }
+    }
+
+    setBusy(true);
     const payload = {
       ...product,
-      price: Number(product.price),
+      price,
       discountPercent: Number(product.discountPercent || 0),
-      promotion: product.promotionType === "none" ? null : { type: product.promotionType, startsAt: product.promotionStartsAt || new Date().toISOString(), endsAt: product.promotionEndsAt || "" },
+      promotion: product.promotionType === "none" ? null : { type: product.promotionType, ...(product.promotionType === "new_arrivals" ? {} : { startsAt: product.promotionStartsAt, endsAt: product.promotionEndsAt }) },
       stock: Number(product.stock),
       images: product.images
         .map((image) => image.trim())
