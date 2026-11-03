@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
   }
 
-  if (!["buyer", "seller", "staff"].includes(user.role) {
+  if (!["buyer", "seller", "staff"].includes(user.role)) {
     return NextResponse.json({ error: "This account requires administrator review before access can be restored." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
