@@ -491,7 +491,7 @@ export default function SellerPage() {
       ...product,
       price,
       discountPercent: Number(product.discountPercent || 0),
-      promotion: product.promotionType === "none" ? null : { type: product.promotionType, ...(product.promotionType === "new_arrivals" ? {} : { startsAt: product.promotionStartsAt, endsAt: product.promotionEndsAt }) },
+      promotion: product.promotionType === "none" ? null : { type: product.promotionType, ...(product.promotionType === "new_arrivals" ? {} : { startsAt: new Date(product.promotionStartsAt).toISOString(), endsAt: new Date(product.promotionEndsAt).toISOString() }) },
       stock: Number(product.stock),
       images: product.images
         .map((image) => image.trim())
