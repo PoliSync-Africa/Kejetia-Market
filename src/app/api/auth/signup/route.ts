@@ -89,23 +89,32 @@ export async function POST(request: Request) {
   if (duplicate) return jsonError("An account already exists with those details.", 409);
 
   const passwordHash = await hashPassword(password);
-  const result = await db.collection("users").insertOne({
-    firstName,
-    surname,
-    email: email || undefined,
-    phone: phone || undefined,
-    passwordHash,
-    dateOfBirth,
-    ageCategory: "adult",
-    role: "buyer",
-    sellerStatus: "not_seller",
-    verified: false,
-    legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: "buyer" },
-    createdAt: now,
-    updatedAt: now,
-  });
+  let userId;
+  try {
+    const result = await db.collection("users").insertOne({
+      firstName,
+      surname,
+      email: email || undefined,
+      phone: phone || undefined,
+      passwordHash,
+      dateOfBirth,
+      ageCategory: "adult",
+      role: "buyer",
+      sellerStatus: "not_seller",
+      verified: false,
+      legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: "buyer" },
+      createdAt: now,
+      updatedAt: now,
+    });
+    userId = result.insertedId;
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === 11000) {
+      return jsonError("An account already exists with those details.", 409);
+    }
+    throw error;
+  }
 
-  await createSession(result.insertedId);
+  await createSession(userId);
   return NextResponse.json({
     user: { firstName, surname, email: email || null, phone: phone || null, role: "buyer", sellerStatus: "not_seller", businessType: null },
     message: "Buyer account created.",
