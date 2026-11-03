@@ -966,7 +966,26 @@ export default function HomePage() {
 
       <Link href="/cart" className={`floating-cart-summary ${cartCount > 0 ? "has-items" : ""}`} aria-label={`Open cart: ${cartCount} items, total ${ghanaCedis(cartTotal)}`}><span className="floating-cart-icon"><ShoppingCart size={22}/><i>{cartCount}</i></span><span className="floating-cart-total">{ghanaCedis(cartTotal)}</span><span className="floating-cart-label">View cart</span></Link>
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice("")}><X size={16} /></button></div>}
-      <div className="mobile-bottom-nav"><a href="#"><ShoppingBag /><span>Home</span></a><a href="#categories"><Menu /><span>Categories</span></a><Link href="/cart"><ShoppingCart /><span>Cart {cartCount > 0 ? `(${cartCount})` : ""}</span></Link><Link href="/account"><UserRound /><span>Account</span></Link></div>
+      <nav className="mobile-bottom-nav" aria-label="Quick navigation">
+        <a href="#" aria-label="Home"><ShoppingBag /><span>Home</span></a>
+        <a href="#categories" aria-label="Categories"><Menu /><span>Categories</span></a>
+        <Link href="/cart" aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}><span className="mobile-nav-icon-wrap"><ShoppingCart />{cartCount > 0 && <i>{cartCount > 99 ? "99+" : cartCount}</i>}</span><span>Cart</span></Link>
+        <button type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => { setNotificationsOpen(value => !value); setHeaderFiltersOpen(false); }}><span className="mobile-nav-icon-wrap"><Bell /></span><span>Alerts</span></button>
+        <button type="button" aria-label="Product filters" aria-expanded={headerFiltersOpen} onClick={() => { setHeaderFiltersOpen(value => !value); setNotificationsOpen(false); }}><SlidersHorizontal /><span>Filters</span></button>
+        <Link href="/account" aria-label="Profile and account"><UserRound /><span>Account</span></Link>
+        {notificationsOpen && <div className="mobile-bottom-panel mobile-notification-panel" role="dialog" aria-label="Notifications">
+          <div className="notification-panel-heading"><strong>Notifications</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>
+          <div className="notification-item"><span className="notification-dot"/><div><strong>Messages and support</strong><p>Seller and customer-service messages will appear here when available.</p><Link href="/help" onClick={() => setNotificationsOpen(false)}>Open help centre</Link></div></div>
+          <div className="notification-item"><span className="notification-dot"/><div><strong>Orders and deliveries</strong><p>Order confirmations, payments and delivery updates will appear here when available.</p><Link href="/orders" onClick={() => setNotificationsOpen(false)}>Track orders</Link></div></div>
+          <div className="notification-item"><span className="notification-dot system-dot"/><div><strong>Account alerts</strong><p>Important security notices and platform updates will appear here.</p><Link href="/account" onClick={() => setNotificationsOpen(false)}>View account</Link></div></div>
+        </div>}
+        {headerFiltersOpen && <div className="mobile-bottom-panel mobile-filter-panel" role="dialog" aria-label="Product filters">
+          <div className="header-filter-panel-heading"><strong>Filter products</strong><button type="button" aria-label="Close filters" onClick={() => setHeaderFiltersOpen(false)}><X size={16}/></button></div>
+          <label htmlFor="mobile-filter-business-type">Seller type<select id="mobile-filter-business-type" value={activeBusinessType} onChange={event => setActiveBusinessType(event.target.value)}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
+          <label htmlFor="mobile-sort-products">Sort products<select id="mobile-sort-products" value={sort} onChange={event => setSort(event.target.value)}><option value="featured">{t("featured")}</option><option value="rating">{t("topRated")}</option><option value="price-low">{t("priceLow")}</option><option value="price-high">{t("priceHigh")}</option></select></label>
+          <div className="mobile-filter-actions"><button type="button" onClick={() => { setActiveBusinessType(""); setSort("featured"); }}>Reset</button><button type="button" onClick={() => { setHeaderFiltersOpen(false); document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"}); }}>Apply filters</button></div>
+        </div>}
+      </nav>
     </main>
   );
 }
