@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, PackagePlus, Store } from "lucide-react";
 import { prepareImageFileForUpload } from "@/lib/image-client";
@@ -161,7 +161,7 @@ export default function SellerPage() {
   const [certificateBusy, setCertificateBusy] = useState(false);
   const [businessDocumentBusy, setBusinessDocumentBusy] = useState(false);
 
-  async function loadSellerOrders(page = 1) {
+  const loadSellerOrders = useCallback(async (page = 1) => {
     setSellerOrdersLoading(true);
     setSellerOrdersMessage("");
     try {
@@ -183,7 +183,7 @@ export default function SellerPage() {
     } finally {
       setSellerOrdersLoading(false);
     }
-  }
+  }, []);
 
   function getTrackingDraft(order: SellerOrder) {
     return trackingDrafts[order._id] || { status: "pending_delivery", senderName: "", senderPhone: "", vehicle: "", deliveryTime: "", from: "", to: "", note: "" };
@@ -213,7 +213,7 @@ export default function SellerPage() {
     }
   }
 
-  async function load() {
+  const load = useCallback(async () => {
     try {
       const statusResponse = await fetch("/api/seller/onboard", { cache: "no-store" });
       const statusData = await statusResponse.json().catch(() => ({}));
@@ -247,7 +247,7 @@ export default function SellerPage() {
       setSellerStatus("error");
       setMessage("Unable to verify your seller application status. Check your connection and try again.");
     }
-  }
+  }, [loadSellerOrders]);
 
   const lowStockProducts = products.filter((item) => item.stock > 0 && item.stock <= 20);
   const outOfStockProducts = products.filter((item) => item.stock <= 0);
@@ -259,7 +259,7 @@ export default function SellerPage() {
 
   useEffect(() => {
     void load();
-  }, []);
+  }, [load]);
 
   async function uploadPhoto(index: number, file?: File) {
     if (!file) return;
