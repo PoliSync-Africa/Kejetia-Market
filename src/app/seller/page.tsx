@@ -249,7 +249,11 @@ export default function SellerPage() {
     }
   }, [loadSellerOrders]);
 
-  const lowStockProducts = products.filter((item) => item.stock > 0 && item.stock <= 20);
+  const lowStockProducts = products.filter((item) => {
+    const savedThreshold = Number(item.lowStockThreshold);
+    const threshold = Number.isFinite(savedThreshold) && savedThreshold >= 0 ? savedThreshold : 20;
+    return item.stock > 0 && item.stock <= threshold;
+  });
   const outOfStockProducts = products.filter((item) => item.stock <= 0);
   const activeProducts = products.filter((item) => item.status === "active");
   const currentPageOrderCounts = sellerOrders.reduce<Record<string, number>>((counts, order) => {
@@ -674,7 +678,7 @@ export default function SellerPage() {
               <div className="loading-card">
                 <small>Low stock</small>
                 <h3>{lowStockProducts.length}</h3>
-                <small>Products with 1–20 units remaining</small>
+                <small>Products at or below their saved alert threshold</small>
               </div>
               <div className="loading-card">
                 <small>Out of stock</small>
