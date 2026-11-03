@@ -222,7 +222,7 @@ export default function HomePage() {
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [wishlistReady, setWishlistReady] = useState(false);
   const [notice, setNotice] = useState("");
-  const [selectedProduct, setSelectedProduct] = useState<((typeof previewProducts)[number] & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string }) | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<((typeof previewProducts)[number] & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; promotion?: MarketplacePromotion }) | null>(null);
   const [activePhoto, setActivePhoto] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
@@ -985,7 +985,7 @@ export default function HomePage() {
               <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2><p className="detail-seller"><Store size={15}/> Sold by {(detail as typeof detail & { storeName?: string }).storeName || detail.seller}</p><p className="detail-market-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={28} height={28} unoptimized /> Listed on Kejetia Market Online Shopping Mall</p>
                 <div className="detail-rating"><Star size={18} fill="currentColor"/><b>{(detail.rating||0).toFixed(1)}/5</b><span>{detail.reviews||0} ratings/reviews</span><a href="#detail-reviews">Read reviews</a></div>
                 <div className="detail-price">{ghanaCedis(productPricing(detail).price)} {productPricing(detail).hasDiscount && <del>{ghanaCedis(productPricing(detail).listPrice)}</del>} {productPricing(detail).hasDiscount && <span className="detail-discount-label">{productPricing(detail).discountPercent}% off</span>}</div>
-                {detail.badge && <span className="detail-badge">{detail.badge}</span>}
+                {activePromotionLabel(detail.promotion) && <span className="detail-badge">{activePromotionLabel(detail.promotion)}</span>}{detail.badge && <span className="detail-badge">{detail.badge}</span>}
                 <p className="detail-description">{detail.description || "Product description has not been provided by the seller yet. Contact the seller for more product specifications before ordering."}</p>
                 {sizes.length>0 && <fieldset className="variant-field"><legend>Choose size</legend><div className="variant-options">{sizes.map((size:string)=><button type="button" className={selectedSize===size?"selected":""} key={size} onClick={()=>setSelectedSize(size)}>{size}</button>)}</div></fieldset>}
                 {colors.length>0 && <fieldset className="variant-field"><legend>Choose colour</legend><div className="variant-options">{colors.map((color:string)=><button type="button" className={selectedColor===color?"selected":""} key={color} onClick={()=>setSelectedColor(color)}>{color}</button>)}</div></fieldset>}
