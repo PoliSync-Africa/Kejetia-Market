@@ -36,8 +36,9 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) return jsonError("Invalid request.");
 
-  if (body.accountType === "seller" || body.sellerProfile) {
-    return jsonError("Buyer accounts are created here. To sell on Kejetia Market, create a buyer account first, then submit a separate seller application from the Seller Centre.", 400);
+  const requestedAccountType = body.accountType === "seller" ? "seller" : body.accountType === "buyer" || body.accountType === undefined ? "buyer" : null;
+  if (!requestedAccountType || body.sellerProfile) {
+    return jsonError("Choose Buyer or Seller. Seller registration starts a separate application and does not grant selling access until approval.", 400);
   }
 
   const firstName = typeof body.firstName === "string" ? body.firstName.trim().slice(0, 60) : "";
@@ -103,7 +104,7 @@ export async function POST(request: Request) {
       role: "buyer",
       sellerStatus: "not_seller",
       verified: false,
-      legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: "buyer" },
+      legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: requestedAccountType },
       createdAt: now,
       updatedAt: now,
     });
@@ -118,6 +119,9 @@ export async function POST(request: Request) {
   await createSession(userId);
   return NextResponse.json({
     user: { firstName, surname, email: email || null, phone: phone || null, role: "buyer", sellerStatus: "not_seller", businessType: null },
-    message: "Buyer account created.",
+    intendedAccountType: requestedAccountType,
+    message: requestedAccountType === "seller"
+      ? "Account created. Continue to the Seller Centre to complete your seller application. Selling access requires approval."
+      : "Buyer account created.",
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
