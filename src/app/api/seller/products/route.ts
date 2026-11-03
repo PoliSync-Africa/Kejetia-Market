@@ -38,9 +38,11 @@ export async function POST(request: Request) {
   const category = typeof body?.category === "string" ? body.category.trim() : "";
   const price = Number(body?.price);
   const discountPercent = Number(body?.discountPercent ?? 0);
-  const rawPromotion = body?.promotion && typeof body.promotion === "object" ? body.promotion : null;
+  const rawPromotion = body?.promotion && typeof body.promotion === "object" && !Array.isArray(body.promotion) ? body.promotion : null;
+  const promotionProvided = body?.promotion !== undefined && body?.promotion !== null;
   const allowedPromotions = ["flash_sale", "limited_time_discount", "percentage_off_sale", "akwasidae", "bronya_akyedɛ", "otekokooso", "opemsuo", "black_friday", "lucky_day_sales", "akwaaba_promo", "new_arrivals"];
   const promotionType = typeof rawPromotion?.type === "string" && allowedPromotions.includes(rawPromotion.type) ? rawPromotion.type : "";
+  const promotionTypeValid = !promotionProvided || Boolean(rawPromotion && promotionType);
   const promotionStartsAt = promotionType === "new_arrivals" ? null : (typeof rawPromotion?.startsAt === "string" && rawPromotion.startsAt ? new Date(rawPromotion.startsAt) : null);
   const promotionEndsAt = promotionType === "new_arrivals" ? null : (typeof rawPromotion?.endsAt === "string" && rawPromotion.endsAt ? new Date(rawPromotion.endsAt) : null);
   const stock = Number(body?.stock);
@@ -64,7 +66,7 @@ export async function POST(request: Request) {
     promotionEndsAt > promotionStartsAt &&
     promotionEndsAt.getTime() - promotionStartsAt.getTime() <= 14 * 24 * 60 * 60 * 1000
   );
-  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || !Number.isFinite(roundedPrice) || roundedPrice <= 0 || !Number.isFinite(discountPercent) || roundedDiscountPercent < 0 || roundedDiscountPercent >= 100 || !promotionDatesValid || !discountPriceValid || (discountPromotion && roundedDiscountPercent <= 0) || (!discountPromotion && roundedDiscountPercent > 0) || !Number.isSafeInteger(stock) || stock < 0) {
+  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || !Number.isFinite(roundedPrice) || roundedPrice <= 0 || !Number.isFinite(discountPercent) || roundedDiscountPercent < 0 || roundedDiscountPercent >= 100 || !promotionTypeValid || !promotionDatesValid || !discountPriceValid || (discountPromotion && roundedDiscountPercent <= 0) || (!discountPromotion && roundedDiscountPercent > 0) || !Number.isSafeInteger(stock) || stock < 0) {
     return NextResponse.json({ error: "Name, description, a valid system category, positive price and non-negative stock are required." }, { status: 400 });
   }
 
