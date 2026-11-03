@@ -106,13 +106,26 @@ export async function POST(request: Request) {
   if (existing) return NextResponse.json({ error: "You already have a pending or approved advertiser application.", status: existing.status }, { status: 409 });
 
   const now = new Date();
-  const result = await db.collection("advertiser_applications").insertOne({
-    userId: user._id,
-    businessName, contactName, email, phone, country, category, website,
-    registrationNumber, objective,
-    status: "pending",
-    createdAt: now, updatedAt: now
-  });
+  let result;
+  try {
+    result = await db.collection("advertiser_applications").insertOne({
+      userId: user._id,
+      businessName, contactName, email, phone, country, category, website,
+      registrationNumber, objective,
+      status: "pending",
+      createdAt: now, updatedAt: now
+    });
+  } catch (error) {
+    // The unique partial index is the concurrency-safe guard. Keep a clear
+    // conflict response if two submissions race after the pre-insert lookup.
+    const mongoError = error as { code?: number };
+    if (mongoError?.code === 11000) {
+      return NextResponse.json({
+        error: "You already have a pending or approved advertiser application."
+      }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
+    throw error;
+  }
 
   return NextResponse.json({
     ok: true,
