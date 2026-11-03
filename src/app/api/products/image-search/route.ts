@@ -99,37 +99,47 @@ export async function POST(request: Request) {
       .filter(Boolean))).slice(0, 8);
     if (!terms.length) return NextResponse.json({ query: "", items: [] });
 
+    // Match both complete phrases and meaningful individual words. Vision models often
+    // return descriptive phrases (for example, "black leather handbag") that do not
+    // occur verbatim in a seller's shorter product title.
+    const stopWords = new Set(["the", "and", "for", "with", "from", "this", "that", "product", "item"]);
+    const normalizedTerms = Array.from(new Set(terms.flatMap(term => {
+      const words = term.toLowerCase().split(/[^a-z0-9À-ÿ]+/i).filter(word => word.length >= 3 && !stopWords.has(word));
+      return [term.toLowerCase(), ...words];
+    }))).slice(0, 24);
+    const scoreProduct = (values: unknown[]) => {
+      const searchable = values.filter((value): value is string => typeof value === "string").join(" ").toLowerCase();
+      return normalizedTerms.reduce((score, term) => score + (searchable.includes(term) ? (term.includes(" ") ? 3 : 1) : 0), 0);
+    };
+
     let items: Record<string, unknown>[] = [];
     if (process.env.MONGODB_URI) {
       const db = await getDatabase();
-      const clauses = terms.map(term => {
+      const clauses = normalizedTerms.map(term => {
         const regex = { $regex: escapeRegex(term), $options: "i" };
         return { $or: ["name", "description", "category", "brand", "sku"].map(field => ({ [field]: regex })) };
       });
-      const found = await db.collection("products").find({ status: "active", $or: clauses }).sort({ featured: -1, createdAt: -1 }).limit(30).toArray();
+      const found = await db.collection("products").find({ status: "active", $or: clauses }).sort({ featured: -1, createdAt: -1 }).limit(100).toArray();
       const databaseItems = found.map(item => ({ ...item, _id: String(item._id), sellerName: item.sellerName || item.seller || "Marketplace seller" }));
+      databaseItems.sort((a, b) => scoreProduct([b.name, b.description, b.category, b.brand, b.sku]) - scoreProduct([a.name, a.description, a.category, a.brand, a.sku]));
 
-      // Keep the shared preview catalogue searchable even when MongoDB is connected,
-      // matching the main catalogue endpoint's database-with-demo behaviour.
-      const normalizedTerms = terms.map(term => term.toLowerCase());
-      const previewItems = previewProducts.filter(product => {
-        const searchable = [product.name, product.category, product.seller].join(" ").toLowerCase();
-        return normalizedTerms.some(term => searchable.includes(term));
-      }).map(product => ({
+      // Keep the shared preview catalogue searchable even when MongoDB is connected.
+      const previewItems = previewProducts.filter(product =>
+        scoreProduct([product.name, product.category, product.seller]) > 0
+      ).map(product => ({
         _id: product.id, name: product.name, category: product.category, price: product.price,
         rating: product.rating, reviews: product.reviews, image: product.image, sellerName: product.seller
       }));
+      previewItems.sort((a, b) => scoreProduct([b.name, b.category, b.sellerName]) - scoreProduct([a.name, a.category, a.sellerName]));
       const databaseIds = new Set(databaseItems.map(item => String(item._id)));
       items = [...databaseItems, ...previewItems.filter(item => !databaseIds.has(String(item._id)))].slice(0, 30);
     } else {
-      const normalizedTerms = terms.map(term => term.toLowerCase());
-      items = previewProducts.filter(product => {
-        const text = [product.name, product.category, product.seller].join(" ").toLowerCase();
-        return normalizedTerms.some(term => text.includes(term));
-      }).map(product => ({
+      items = previewProducts.filter(product =>
+        scoreProduct([product.name, product.category, product.seller]) > 0
+      ).map(product => ({
         _id: product.id, name: product.name, category: product.category, price: product.price,
         rating: product.rating, reviews: product.reviews, image: product.image, sellerName: product.seller
-      }));
+      })).sort((a, b) => scoreProduct([b.name, b.category, b.sellerName]) - scoreProduct([a.name, a.category, a.sellerName])).slice(0, 30);
     }
     return NextResponse.json({ query: analysis.query || terms[0], terms, items, matchType: "visual-description" }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
