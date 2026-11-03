@@ -107,7 +107,20 @@ export async function POST(request: Request) {
         return { $or: ["name", "description", "category", "brand", "sku"].map(field => ({ [field]: regex })) };
       });
       const found = await db.collection("products").find({ status: "active", $or: clauses }).sort({ featured: -1, createdAt: -1 }).limit(30).toArray();
-      items = found.map(item => ({ ...item, _id: String(item._id), sellerName: item.sellerName || item.seller || "Marketplace seller" }));
+      const databaseItems = found.map(item => ({ ...item, _id: String(item._id), sellerName: item.sellerName || item.seller || "Marketplace seller" }));
+
+      // Keep the shared preview catalogue searchable even when MongoDB is connected,
+      // matching the main catalogue endpoint's database-with-demo behaviour.
+      const normalizedTerms = terms.map(term => term.toLowerCase());
+      const previewItems = previewProducts.filter(product => {
+        const searchable = [product.name, product.category, product.seller].join(" ").toLowerCase();
+        return normalizedTerms.some(term => searchable.includes(term));
+      }).map(product => ({
+        _id: product.id, name: product.name, category: product.category, price: product.price,
+        rating: product.rating, reviews: product.reviews, image: product.image, sellerName: product.seller
+      }));
+      const databaseIds = new Set(databaseItems.map(item => String(item._id)));
+      items = [...databaseItems, ...previewItems.filter(item => !databaseIds.has(String(item._id)))].slice(0, 30);
     } else {
       const normalizedTerms = terms.map(term => term.toLowerCase());
       items = previewProducts.filter(product => {
