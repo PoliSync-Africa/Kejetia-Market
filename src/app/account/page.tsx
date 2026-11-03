@@ -12,6 +12,8 @@ type User = { _id?: string; id?: string; firstName: string; surname: string; ema
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [signupAccountType, setSignupAccountType] = useState<"buyer" | "seller">("buyer");
+  const [sellerDetails, setSellerDetails] = useState({ ghanaCardNumber: "", ghanaPostGpsAddress: "", townCity: "", shopLocation: "", storeName: "", description: "", region: "", businessType: "retail", businessCertificateNumber: "" });
+  const [sellerDocuments, setSellerDocuments] = useState<{ cardFront: File | null; cardBack: File | null; passportPhoto: File | null }>({ cardFront: null, cardBack: null, passportPhoto: null });
   const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", legalConsent: false });
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -93,27 +95,24 @@ export default function AccountPage() {
     setMessage("");
     try {
       const endpoint = mode === "signin" ? "/api/auth/signin" : "/api/auth/signup";
-      const payload = mode === "signin"
-        ? { identifier: form.identifier, password: form.password }
-        : {
-            firstName: form.firstName,
-            surname: form.surname,
-            email: form.email,
-            phone: form.phone,
-            password: form.password,
-            dateOfBirth: form.dateOfBirth,
-            accountType: signupAccountType,
-            legalConsent: form.legalConsent,
-            legalVersion: "2026-10-27",
-          };
-
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        cache: "no-store",
-        body: JSON.stringify(payload),
-      });
+      const isSellerSignup = mode === "signup" && signupAccountType === "seller";
+      let requestBody: BodyInit;
+      const headers: HeadersInit = {};
+      if (mode === "signin") {
+        headers["Content-Type"] = "application/json";
+        requestBody = JSON.stringify({ identifier: form.identifier, password: form.password });
+      } else if (isSellerSignup) {
+        const data = new FormData();
+        Object.entries({ firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, dateOfBirth: form.dateOfBirth, accountType: "seller", legalConsent: String(form.legalConsent), legalVersion: "2026-10-27", ...sellerDetails }).forEach(([key, value]) => data.append(key, value));
+        if (sellerDocuments.cardFront) data.append("cardFront", sellerDocuments.cardFront);
+        if (sellerDocuments.cardBack) data.append("cardBack", sellerDocuments.cardBack);
+        if (sellerDocuments.passportPhoto) data.append("passportPhoto", sellerDocuments.passportPhoto);
+        requestBody = data;
+      } else {
+        headers["Content-Type"] = "application/json";
+        requestBody = JSON.stringify({ firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, dateOfBirth: form.dateOfBirth, accountType: "buyer", legalConsent: form.legalConsent, legalVersion: "2026-10-27" });
+      }
+      const response = await fetch(endpoint, { method: "POST", headers, credentials: "same-origin", cache: "no-store", body: requestBody });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         setMessage(data.error || "Unable to complete the request.");
@@ -293,9 +292,24 @@ export default function AccountPage() {
               </div>}
               {mode === "signin" ? <label>Email or phone<input value={form.identifier} onChange={e => setForm({...form, identifier:e.target.value})} autoComplete="username" required /></label> : <div className="form-grid">
                 <label>Email<input value={form.email} onChange={e => setForm({...form, email:e.target.value})} type="email" autoComplete="email" /></label>
-                <label>Phone<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} autoComplete="tel" /></label>
+                <label>Phone<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} autoComplete="tel" required={signupAccountType === "seller"} /></label>
               </div>}
               {mode === "signup" && <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} max={new Date().toISOString().slice(0, 10)} required /><small className="muted">Required for age-appropriate account protection. Your date of birth is private and will not appear on your public profile.</small></label>}
+              {mode === "signup" && signupAccountType === "seller" && <section className="form-stack seller-signup-details">
+                <h3>Seller application — complete all required fields</h3><p className="muted">Your seller account and application are created together. Selling tools remain locked until Super Admin approves your application.</p>
+                <label>Ghana Card number<input value={sellerDetails.ghanaCardNumber} onChange={e => setSellerDetails({...sellerDetails, ghanaCardNumber:e.target.value.toUpperCase()})} placeholder="GHA-XXXXXXXXX-X" pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" required /></label>
+                <div className="form-grid">
+                  <label>GhanaPostGPS digital address<input value={sellerDetails.ghanaPostGpsAddress} onChange={e => setSellerDetails({...sellerDetails, ghanaPostGpsAddress:e.target.value.toUpperCase()})} required /></label><label>Town / city<input value={sellerDetails.townCity} onChange={e => setSellerDetails({...sellerDetails, townCity:e.target.value})} required /></label>
+                  <label>Region<select value={sellerDetails.region} onChange={e => setSellerDetails({...sellerDetails, region:e.target.value})} required><option value="">Select region</option>{["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"].map(region => <option key={region} value={region}>{region}</option>)}</select></label><label>Shop location / street address<input value={sellerDetails.shopLocation} onChange={e => setSellerDetails({...sellerDetails, shopLocation:e.target.value})} required /></label>
+                  <label>Store name<input value={sellerDetails.storeName} onChange={e => setSellerDetails({...sellerDetails, storeName:e.target.value})} maxLength={100} required /></label><label>Business type<select value={sellerDetails.businessType} onChange={e => setSellerDetails({...sellerDetails, businessType:e.target.value})} required><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
+                </div>
+                <label>Store description<textarea value={sellerDetails.description} onChange={e => setSellerDetails({...sellerDetails, description:e.target.value})} maxLength={1000} rows={3} required /></label>
+                <label>Business registration certificate number (optional)<input value={sellerDetails.businessCertificateNumber} onChange={e => setSellerDetails({...sellerDetails, businessCertificateNumber:e.target.value})} maxLength={100} /></label>
+                <h3>Identity documents</h3><p className="muted">Required for seller verification. Stored privately, not as public product images. Maximum 15 MB per file.</p>
+                <label>Ghana Card — front<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => setSellerDocuments({...sellerDocuments, cardFront:e.target.files?.[0] || null})} /></label>
+                <label>Ghana Card — back<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => setSellerDocuments({...sellerDocuments, cardBack:e.target.files?.[0] || null})} /></label>
+                <label>Passport-size photo<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => setSellerDocuments({...sellerDocuments, passportPhoto:e.target.files?.[0] || null})} /></label>
+              </section>}
               <label>Password<input value={form.password} onChange={e => setForm({...form, password:e.target.value})} type="password" minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} required /></label>
                             {mode === "signup" && <section className="legal-consent-panel" aria-labelledby="legal-consent-heading">
                 <h3 id="legal-consent-heading">Platform agreements — required</h3>
@@ -315,7 +329,7 @@ export default function AccountPage() {
                   <span>I confirm that I have read the Terms and Conditions and agree to them and the agreements and policies applicable to my account type. I understand that my acceptance will be recorded with the policy version and time.</span>
                 </label>
               </section>}
-              <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : "Create account"}</button>
+              <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : signupAccountType === "seller" ? "Create seller account & submit application" : "Create buyer account"}</button>
               {message && <div className="form-message" role="status">{message}</div>}
             </form>
           </>}
