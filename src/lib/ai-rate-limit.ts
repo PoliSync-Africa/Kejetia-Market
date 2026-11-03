@@ -9,18 +9,23 @@ export async function consumeAiRateLimit(request: Request, route: string, limit:
   const key = createHash("sha256").update(`kejetia-ai:${route}:${ip}`).digest("hex");
   const now = new Date();
   const cutoff = new Date(now.getTime() - windowMs);
-  const collection = (await getDatabase()).collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("auth_rate_limits");
-  await collection.updateOne(
-    { key },
-    [{
-      $set: {
-        windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
-        count: { $cond: [{ $gt: ["$windowStart", cutoff] }, { $add: [{ $ifNull: ["$count", 0] }, 1] }, 1] },
-        expiresAt: new Date(now.getTime() + windowMs)
-      }
-    }],
-    { upsert: true }
-  );
+  const collection = (await getDatabase()).collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("ai_rate_limits");
+  // A unique key prevents simultaneous first requests from creating separate counters.
+  await collection.createIndex({ key: 1 }, { unique: true, name: "ai_rate_limits_key_unique" });
+  const update = [{
+    $set: {
+      windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
+      count: { $cond: [{ $gt: ["$windowStart", cutoff] }, { $add: [{ $ifNull: ["$count", 0] }, 1] }, 1] },
+      expiresAt: new Date(now.getTime() + windowMs)
+    }
+  }];
+  try {
+    await collection.updateOne({ key }, update, { upsert: true });
+  } catch (error) {
+    // If two requests race to insert the same new key, retry as an update.
+    if (!error || typeof error !== "object" || !("code" in error) || error.code !== 11000) throw error;
+    await collection.updateOne({ key }, update);
+  }
   const record = await collection.findOne({ key }, { projection: { count: 1, windowStart: 1 } });
   const allowed = Number(record?.count || 0) <= limit;
   const windowStart = record?.windowStart instanceof Date ? record.windowStart : now;
