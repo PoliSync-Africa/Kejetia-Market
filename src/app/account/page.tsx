@@ -122,6 +122,7 @@ export default function AccountPage() {
       if (data.requiresSignIn === true) {
         setUser(null);
         setAuthLoading(false);
+        setForm(current => ({ ...current, identifier: current.email || current.phone }));
         setMode("signin");
         setMessage(data.message || "Your account was created. Please sign in.");
         return;
