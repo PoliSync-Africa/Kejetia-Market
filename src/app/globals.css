@@ -5272,15 +5272,12 @@ button, input, select, textarea {
 /* Homepage promo carousel: blend scarlet, brilliant white and deep orange while retaining the existing orange palette. */
 main .promo-ad-panel .promo-ad-copy small {
   color: #FFFFFF !important;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 main .promo-ad-panel .promo-ad-copy strong {
   color: #FF1A1A !important;
-  text-shadow: 0 0 7px rgba(255, 26, 26, 0.32);
 }
 main .promo-ad-panel .promo-ad-copy > b {
   color: #F07816 !important;
-  text-shadow: 0 0 5px rgba(240, 120, 22, 0.2);
 }
 main .promo-ad-panel .promo-ad-copy > span {
   color: #FFFFFF !important;
@@ -5296,5 +5293,4 @@ main .promo-ad-panel .promo-ad-copy del {
 .top-strip .strip-screen-message,
 .top-strip .strip-screen-icon {
   color: #FFFFFF !important;
-  text-shadow: none !important;
 }
