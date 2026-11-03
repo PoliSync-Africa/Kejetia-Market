@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { categories, products as previewProducts } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
+import { getPromotionLabel } from "@/lib/product-pricing";
 
 const iconMap: Record<string, typeof Smartphone> = {
   smartphone: Smartphone, shirt: Shirt, lamp: Lamp, laptop: Laptop, sparkles: Sparkles,
@@ -72,15 +73,15 @@ const categoryTranslations: Record<Language, Record<string, string>> = {
 
 type SellerBusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
 const businessTypeLabels: Record<SellerBusinessType, string> = { retail: "Retail", wholesale: "Wholesale", suppliers: "Suppliers", manufacturers: "Manufacturers" };
-type MarketplacePromotion = { type?: string; startsAt?: string | Date | null; endsAt?: string | Date | null };
+type MarketplacePromotion = { type?: string; status?: string; startsAt?: string | Date | null; endsAt?: string | Date | null };
 type MarketplaceProduct = (typeof previewProducts)[number] & { brand?: string; businessType?: string; stock?: number; storeName?: string; discountPercent?: number; promotion?: MarketplacePromotion };
 
 type ProductPricing = { price: number; listPrice: number; discountPercent: number; hasDiscount: boolean };
 
-const promotionLabels: Record<string, string> = { flash_sale: "Flash Sale", limited_time_discount: "Limited-Time Discount", percentage_off_sale: "Percentage-Off Sale", akwasidae: "Akwasidae Promo", bronya_akyedɛ: "Bronya Akyedeɛ Promo", otekokooso: "Otekokooso Promo", opemsuo: "Opemsuo Promo", black_friday: "Black Friday", lucky_day_sales: "Lucky Day Sales", akwaaba_promo: "Akwaaba Promo", new_arrivals: "New Arrivals" };
+
 
 const activePromotionLabel = (promotion?: MarketplacePromotion): string | null => {
-  if (!promotion?.type) return null;
+  if (!promotion?.type || (promotion.status && promotion.status !== "active")) return null;
   const now = Date.now();
   const startsAt = promotion.startsAt ? new Date(promotion.startsAt).getTime() : null;
   const endsAt = promotion.endsAt ? new Date(promotion.endsAt).getTime() : null;
@@ -88,7 +89,7 @@ const activePromotionLabel = (promotion?: MarketplacePromotion): string | null =
   if (startsAt === null || endsAt === null) return null;
   if (!Number.isFinite(startsAt) || startsAt > now) return null;
   if (!Number.isFinite(endsAt) || endsAt <= now) return null;
-  return promotionLabels[promotion.type] || null;
+  return getPromotionLabel(promotion.type);
 };
 
 const productPricing = (product: MarketplaceProduct): ProductPricing => {
