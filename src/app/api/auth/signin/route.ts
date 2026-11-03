@@ -81,6 +81,8 @@ export async function POST(request: Request) {
       email: user.email || null,
       phone: user.phone || null,
       role: user.role,
+      businessType: user.businessType || null,
+      profilePhotoUrl: typeof user.profilePhotoUrl === "string" ? user.profilePhotoUrl : null,
       staffPermissions: Array.isArray(user.staffPermissions) ? user.staffPermissions.filter((permission: unknown) => permission === "advertising:review") : [],
       sellerStatus: user.sellerStatus || "not_seller",
       advertiserAccount: Boolean(user.advertiserAccount)
