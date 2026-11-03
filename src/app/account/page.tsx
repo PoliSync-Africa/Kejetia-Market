@@ -89,6 +89,18 @@ export default function AccountPage() {
       setMessage("Could not sync saved cart items. Your local cart is preserved.");
     }
   }
+  function selectSellerDocument(field: keyof typeof sellerDocuments, event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0] || null;
+    if (file && (file.size <= 0 || file.size > 15 * 1024 * 1024)) {
+      event.target.value = "";
+      setMessage("Each seller identity image must be smaller than 15 MB. Choose a smaller file and try again.");
+      setSellerDocuments(current => ({ ...current, [field]: null }));
+      return;
+    }
+    setSellerDocuments(current => ({ ...current, [field]: file }));
+    setMessage("");
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -314,9 +326,9 @@ export default function AccountPage() {
                 <label>Store description<textarea value={sellerDetails.description} onChange={e => setSellerDetails({...sellerDetails, description:e.target.value})} maxLength={1000} rows={3} required /></label>
                 <label>Business registration certificate number (optional)<input value={sellerDetails.businessCertificateNumber} onChange={e => setSellerDetails({...sellerDetails, businessCertificateNumber:e.target.value})} maxLength={100} /></label>
                 <h3>Identity documents</h3><p className="muted">Required for seller verification. Stored privately, not as public product images. Maximum 15 MB per file.</p>
-                <label>Ghana Card — front<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => setSellerDocuments({...sellerDocuments, cardFront:e.target.files?.[0] || null})} /></label>
-                <label>Ghana Card — back<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => setSellerDocuments({...sellerDocuments, cardBack:e.target.files?.[0] || null})} /></label>
-                <label>Passport-size photo<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => setSellerDocuments({...sellerDocuments, passportPhoto:e.target.files?.[0] || null})} /></label>
+                <label>Ghana Card — front<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("cardFront", e)} /></label>
+                <label>Ghana Card — back<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("cardBack", e)} /></label>
+                <label>Passport-size photo<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("passportPhoto", e)} /></label>
                 <label className="legal-consent"><input type="checkbox" checked={sellerDetails.sellerConsent} onChange={e => setSellerDetails({...sellerDetails, sellerConsent:e.target.checked})} required /><span>I consent to Kejetia Market using my identity and contact information for seller verification. I understand my seller application will be reviewed before selling is enabled.</span></label>
               </section>}
               <label>Password<input value={form.password} onChange={e => setForm({...form, password:e.target.value})} type="password" minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} required /></label>
