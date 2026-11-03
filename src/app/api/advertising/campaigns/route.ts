@@ -43,7 +43,17 @@ export async function POST(request: Request) {
   const objective = valueText(body?.objective, 80);
   const creativeUrl = typeof body?.creativeUrl === "string" ? body.creativeUrl.trim() : "";
   const creativeText = valueText(body?.creativeText, 180);
-  const destinationUrl = "";
+  const rawDestinationUrl = valueText(body?.destinationUrl, 1000);
+  let destinationUrl = "";
+  if (rawDestinationUrl) {
+    try {
+      const parsedDestination = new URL(rawDestinationUrl);
+      if (!["http:", "https:"].includes(parsedDestination.protocol) || !parsedDestination.hostname) throw new Error("invalid URL");
+      destinationUrl = parsedDestination.toString();
+    } catch {
+      return NextResponse.json({ error: "Enter a valid destination link beginning with https:// or http://." }, { status: 400 });
+    }
+  }
   let storedCreativeUrl = "";
   if (placement === "top_strip") {
     if (!creativeText) return NextResponse.json({ error: "Enter the text to display in the homepage top carousel." }, { status: 400 });
