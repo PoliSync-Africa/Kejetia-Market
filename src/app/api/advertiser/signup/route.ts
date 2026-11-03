@@ -56,7 +56,7 @@ export async function POST(request: Request) {
   if (website && !/^https?:\/\//i.test(website)) return fail("Website must start with https:// or http://.");
   if (!currentUser && (password.length < 8 || password.length > 128)) return fail("Password must be 8–128 characters.");
   if (!currentUser) {
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateOfBirth)) return fail("Date of birth is required to confirm you are at least 18.");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) return fail("Date of birth is required to confirm you are at least 18.");
     const birthDate = new Date(`${dateOfBirth}T00:00:00.000Z`);
     const nowDate = new Date();
     const today = new Date(Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate()));
