@@ -1390,7 +1390,7 @@ export default function SellerPage() {
                         End promotion
                       </button>
                     )}
-                    <small>Discounts apply only to discount promotions. Timed promotions must end within 14 days. New Arrivals uses the listing date.</small>
+                    <small>Discounts apply only to discount promotions. Timed promotions must end within 14 days. New Arrivals runs for 14 days from when you save it.</small>
                   </div>
                 </div>
               ))}
