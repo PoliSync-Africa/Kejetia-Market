@@ -4105,3 +4105,33 @@ textarea:focus-visible {
     opacity: 1 !important;
   }
 }
+
+
+/* Keep the site header and brand lockup above the promo rail; the rail must sit beneath the complete header, never across the logo. */
+.header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 80 !important;
+  isolation: isolate !important;
+}
+.header-main {
+  position: relative !important;
+  z-index: 2 !important;
+}
+.header .brand-logo-link,
+.header .brand-logo {
+  position: relative !important;
+  z-index: 3 !important;
+}
+main > .promo-ad-panel {
+  position: relative !important;
+  z-index: 1 !important;
+  clear: both !important;
+  transform: none !important;
+  inset: auto !important;
+  margin-top: 12px !important;
+}
+@media (max-width: 760px) {
+  main > .header { position: relative !important; top: auto !important; }
+  main > .promo-ad-panel { margin-top: 12px !important; }
+}
