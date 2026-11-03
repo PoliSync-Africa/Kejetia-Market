@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { getDatabase } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { canAccessSellerOnboarding, canStartSellerOnboarding } from "@/lib/role-permissions.mjs";
 export const dynamic = "force-dynamic";
 export async function GET() {
@@ -36,6 +36,12 @@ export async function POST(request: Request) {
       { error: "Your seller application is already under review. You cannot submit another application until the review is complete. Contact support if you need to correct your details." },
       { status: 409, headers: { "Cache-Control": "no-store" } }
     );
+  }
+  if (user.sellerStatus === "approved" || existingProfile?.status === "approved") {
+    return NextResponse.json({ error: "Your seller account is already approved. Use the Seller Centre to manage your store." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  }
+  if (user.sellerStatus === "suspended" || existingProfile?.status === "suspended") {
+    return NextResponse.json({ error: "Your seller account is suspended. Contact support for review." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   const body = await request.json().catch(() => null);
@@ -82,20 +88,79 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "This account is not eligible to start seller onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
-  await db.collection("seller_profiles").updateOne(
-    { userId: user._id },
-    {
-      $set: { userId: user._id, legalFirstName, legalSurname, dateOfBirth, ghanaCardNumber, phone, ghanaPostGpsAddress, townCity, shopLocation, businessCertificateNumber, storeName, description, country, region, businessType, consentGivenAt: new Date(), status: "pending", updatedAt: new Date() },
-      $setOnInsert: { createdAt: new Date() }
-    },
-    { upsert: true }
-  );
-  await db.collection("users").updateOne(
-    { _id: user._id },
-    { $set: { role: "seller", sellerStatus: "pending", businessType, updatedAt: new Date() } }
-  );
+  const client = await getMongoClient();
+  const session = client.startSession();
+  const submittedAt = new Date();
+  try {
+    await session.withTransaction(async () => {
+      const currentUser = await db.collection("users").findOne(
+        { _id: user._id, role: { $in: ["buyer", "seller"] }, sellerStatus: { $nin: ["pending", "approved", "suspended"] } },
+        { session, projection: { _id: 1 } }
+      );
+      if (!currentUser) throw new Error("SELLER_APPLICATION_ACCOUNT_CONFLICT");
 
-  return NextResponse.json({ ok: true, status: "pending", message: "Seller application submitted for review." });
+      const currentProfile = await db.collection("seller_profiles").findOne(
+        { userId: user._id },
+        { session, projection: { status: 1 } }
+      );
+      if (["pending", "approved", "suspended"].includes(String(currentProfile?.status || ""))) {
+        throw new Error("SELLER_APPLICATION_PROFILE_CONFLICT");
+      }
+
+      const profileUpdate = await db.collection("seller_profiles").updateOne(
+        { userId: user._id },
+        {
+          $set: {
+            userId: user._id,
+            legalFirstName,
+            legalSurname,
+            dateOfBirth,
+            ghanaCardNumber,
+            phone,
+            ghanaPostGpsAddress,
+            townCity,
+            shopLocation,
+            businessCertificateNumber,
+            storeName,
+            description,
+            country,
+            region,
+            businessType,
+            consentGivenAt: submittedAt,
+            submittedAt,
+            status: "pending",
+            updatedAt: submittedAt
+          },
+          $setOnInsert: { createdAt: submittedAt },
+          $unset: { reviewedAt: "", reviewedBy: "", decisionReason: "" }
+        },
+        { upsert: true, session }
+      );
+      if (profileUpdate.matchedCount !== 1 && profileUpdate.upsertedCount !== 1) {
+        throw new Error("SELLER_APPLICATION_PROFILE_CONFLICT");
+      }
+
+      const userUpdate = await db.collection("users").updateOne(
+        { _id: user._id, role: { $in: ["buyer", "seller"] }, sellerStatus: { $nin: ["pending", "approved", "suspended"] } },
+        { $set: { role: "seller", sellerStatus: "pending", businessType, updatedAt: submittedAt } },
+        { session }
+      );
+      if (userUpdate.modifiedCount !== 1) throw new Error("SELLER_APPLICATION_ACCOUNT_CONFLICT");
+    });
+
+    return NextResponse.json({ ok: true, status: "pending", message: "Seller application submitted for review." }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    if (error instanceof Error && error.message === "SELLER_APPLICATION_ACCOUNT_CONFLICT") {
+      return NextResponse.json({ error: "Your account changed while the application was being submitted. Refresh the page and check your seller status." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
+    if (error instanceof Error && error.message === "SELLER_APPLICATION_PROFILE_CONFLICT") {
+      return NextResponse.json({ error: "A seller application already exists or changed while you were submitting. Refresh the page and check its status." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
+    console.error("Seller application submission failed:", error instanceof Error ? error.message : "unknown error");
+    return NextResponse.json({ error: "Could not safely save your seller application. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+  } finally {
+    await session.endSession();
+  }
 }
 export async function PATCH(request: Request) {
   const user = await getCurrentUser();
