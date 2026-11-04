@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { ImageProcessingError, MAX_IMAGE_DATA_URL_CHARS, normalizeImageDataUrl } from "@/lib/image-processing";
+import { readJsonBodyLimited } from "@/lib/request-body";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -30,6 +31,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Campaign image source must be 15 MB or smaller." }, { status: 413 });
   }
 
+  const parsedBody = await readJsonBodyLimited(request, MAX_CAMPAIGN_REQUEST_BYTES);
+  if (!parsedBody.ok) {
+    return NextResponse.json({ error: parsedBody.reason === "too_large" ? "Campaign request must be 22 MB or smaller." : "Provide valid campaign details." }, { status: parsedBody.reason === "too_large" ? 413 : 400 });
+  }
+  const body = parsedBody.value as Record<string, unknown> | null;
+
   const db = await getDatabase();
   const application = await db.collection("advertiser_applications").findOne(
     { userId: user._id, status: { $in: ["pending", "approved"] } },
@@ -37,7 +44,6 @@ export async function POST(request: Request) {
   );
   if (!application) return NextResponse.json({ error: "Submit a company application before submitting a campaign." }, { status: 403 });
 
-  const body = await request.json().catch(() => null);
   const name = valueText(body?.name, 120);
   const placement = valueText(body?.placement, 50);
   const objective = valueText(body?.objective, 80);
