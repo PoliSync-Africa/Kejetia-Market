@@ -15,6 +15,7 @@ const publicProjection = {
   profilePhotoUrl: 1,
   role: 1,
   businessType: 1,
+  businessVerified: 1,
   createdAt: 1,
 };
 
@@ -63,6 +64,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       profilePhotoUrl: user.profilePhotoUrl || null,
       accountType: isSeller ? "seller" : "buyer",
       businessType: isSeller ? user.businessType || null : null,
+      businessVerified: isSeller && user.businessVerified === true,
       joinedAt: user.createdAt instanceof Date ? user.createdAt.toISOString() : null,
     },
   }, { headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" } });
