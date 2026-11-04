@@ -43,7 +43,7 @@ function textValue(value: FormDataEntryValue | null | unknown) {
 }
 
 const MAX_SIGNUP_JSON_BYTES = 16 * 1024;
-const MAX_SIGNUP_MULTIPART_BYTES = 80 * 1024 * 1024;
+const MAX_SIGNUP_MULTIPART_BYTES = 128 * 1024 * 1024;
 
 async function readRequestWithLimit(request: Request, maxBytes: number): Promise<Request | null> {
   const declaredLength = Number(request.headers.get("content-length"));
