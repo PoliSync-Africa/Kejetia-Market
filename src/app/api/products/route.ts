@@ -7,7 +7,7 @@ import { products as previewProducts } from "@/data/products";
 export const dynamic = "force-dynamic";
 
 function escapeRegex(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
 }
 
 const fallbackProducts = previewProducts.map((product) => ({
@@ -36,6 +36,12 @@ export async function GET(request: NextRequest) {
   const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(60, Math.floor(rawLimit))) : 24;
 
   if (!process.env.MONGODB_URI) {
+    if (process.env.NODE_ENV === "production") {
+      return NextResponse.json(
+        { error: "Catalogue is temporarily unavailable because the database is not configured." },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      );
+    }
     return NextResponse.json({
       items: fallbackProducts.filter((product) => !businessType && (!query || product.name.toLowerCase().includes(query.toLowerCase())) && (!category || product.category.toLowerCase() === category.toLowerCase())).slice(0, limit),
       source: "preview",
@@ -54,30 +60,42 @@ export async function GET(request: NextRequest) {
         [field]: { $regex: safeQuery, $options: "i" }
       }));
     }
-    let sellerBusinessTypes = new Map<string, string>();
-    let sellerStoreNames = new Map<string, string>();
-    let sellerBusinessVerified = new Map<string, boolean>();
-    if (businessType) {
-      const profiles = await db.collection("seller_profiles").find({ businessType }, { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } }).toArray();
-      const sellerIds = profiles.map((profile) => String(profile.userId));
-      if (!sellerIds.length) return NextResponse.json({ items: [], source: "database", configured: true, demoCount: 0 }, { headers: { "Cache-Control": "no-store" } });
-      filter.sellerId = { $in: sellerIds };
-      sellerBusinessTypes = new Map(profiles.map((profile) => [String(profile.userId), String(profile.businessType)]));
-      sellerStoreNames = new Map(profiles.map((profile) => [String(profile.userId), profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""]));
-    } else {
-      const profiles = await db.collection("seller_profiles").find({ businessType: { $in: allowedBusinessTypes } }, { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } }).toArray();
-      sellerBusinessTypes = new Map(profiles.map((profile) => [String(profile.userId), String(profile.businessType)]));
-      sellerStoreNames = new Map(profiles.map((profile) => [String(profile.userId), profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""]));
+
+    const profiles = await db.collection("seller_profiles").find(
+      { businessType: { $in: businessType ? [businessType] : allowedBusinessTypes } },
+      { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } },
+    ).toArray();
+    const sellerProfiles = new Map(profiles.map((profile) => [String(profile.userId), profile]));
+    const validSellerObjectIds = Array.from(sellerProfiles.keys())
+      .filter((id) => /^[a-f0-9]{24}$/i.test(id))
+      .map((id) => new ObjectId(id));
+
+    const approvedUsers = validSellerObjectIds.length
+      ? await db.collection("users").find(
+          { _id: { $in: validSellerObjectIds }, role: "seller", sellerStatus: "approved" },
+          { projection: { _id: 1, businessVerified: 1 } },
+        ).toArray()
+      : [];
+    const approvedSellerIds = approvedUsers.map((user) => String(user._id));
+
+    // Never expose active product records from unapproved, suspended, or profile-less sellers.
+    if (!approvedSellerIds.length) {
+      return NextResponse.json(
+        { items: [], source: "database", configured: true, demoCount: 0 },
+        { headers: { "Cache-Control": "no-store" } },
+      );
     }
-    const sellerIds = Array.from(new Set([...sellerBusinessTypes.keys()]));
-    const validSellerObjectIds = sellerIds.filter((id) => /^[a-f0-9]{24}$/i.test(id)).map((id) => new ObjectId(id));
-    if (validSellerObjectIds.length) {
-      const verifiedUsers = await db.collection("users").find(
-        { _id: { $in: validSellerObjectIds }, role: "seller", sellerStatus: "approved", businessVerified: true },
-        { projection: { _id: 1 } },
-      ).toArray();
-      sellerBusinessVerified = new Map(verifiedUsers.map((user) => [String(user._id), true]));
-    }
+    filter.sellerId = { $in: approvedSellerIds };
+
+    const sellerStoreNames = new Map(profiles.map((profile) => [
+      String(profile.userId),
+      profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""
+    ]));
+    const sellerBusinessVerified = new Map(approvedUsers.map((user) => [
+      String(user._id),
+      user.businessVerified === true
+    ]));
+
     const items = await db.collection("products").find(filter).sort({ featured: -1, createdAt: -1 }).limit(limit).toArray();
     const now = Date.now();
     const enrichedItems = items.map((item) => {
@@ -120,20 +138,17 @@ export async function GET(request: NextRequest) {
         sellerBusinessVerified: sellerBusinessVerified.get(String(item.sellerId)) === true
       };
     });
-    const demoItems = fallbackProducts.filter((product) =>
-      !businessType && (!query || product.name.toLowerCase().includes(query.toLowerCase())) &&
-      (!category || product.category.toLowerCase() === category.toLowerCase())
+
+    // Preview products are never mixed into the configured production catalogue.
+    return NextResponse.json(
+      { items: enrichedItems, source: "database", configured: true, demoCount: 0 },
+      { headers: { "Cache-Control": "no-store" } },
     );
-    // Keep the shared preview catalogue available for QA even when MongoDB is connected.
-    // Preview IDs (p1–p8) intentionally remain local-only and cannot enter real checkout.
-    const combined = [...demoItems, ...enrichedItems].slice(0, limit);
-    return NextResponse.json({ items: combined, source: items.length ? "database-with-demo" : "preview", configured: true, demoCount: demoItems.length }, { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return NextResponse.json({
-      items: fallbackProducts.filter((product) => !businessType && (!query || product.name.toLowerCase().includes(query.toLowerCase())) && (!category || product.category.toLowerCase() === category.toLowerCase())).slice(0, limit),
-      source: "preview",
-      configured: true,
-      warning: "Database catalogue unavailable; preview fallback returned."
-    }, { headers: { "Cache-Control": "no-store" } });
+    // A configured but unavailable database must not silently masquerade as a healthy preview catalogue.
+    return NextResponse.json(
+      { error: "Catalogue is temporarily unavailable. Please try again shortly." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }
