@@ -1,7 +1,7 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
-import { sendBrevoEmail } from "@/lib/brevo-email";
+import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -45,22 +45,25 @@ export async function POST(request: Request) {
   const user = await db.collection("users").findOne({ email, disabledAt: { $exists: false } }, { projection: { _id: 1, firstName: 1 } });
   if (!user) return NextResponse.json({ message: genericMessage }, { headers: { "Cache-Control": "no-store" } });
 
-  const token = randomBytes(32).toString("base64url");
-  const tokenHash = createHash("sha256").update(token).digest("hex");
-  await db.collection("password_reset_tokens").deleteMany({ userId: user._id });
-  await db.collection("password_reset_tokens").insertOne({ userId: user._id, tokenHash, createdAt: now, expiresAt: new Date(now.getTime() + 30 * 60_000) });
-  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://kejetiaonlinemall.com").replace(/\/$/, "");
-  const resetUrl = `${baseUrl}/reset-password?token=${encodeURIComponent(token)}`;
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  const codeHash = hashEmailVerificationCode(code);
+  await db.collection("password_reset_codes").deleteMany({ userId: user._id });
+  await db.collection("password_reset_codes").insertOne({
+    userId: user._id, email, codeHash, attempts: 0, createdAt: now,
+    expiresAt: new Date(now.getTime() + 10 * 60_000)
+  });
   try {
     await sendBrevoEmail({
       to: email,
-      subject: "Reset your Kejetia Market password",
-      textContent: `Hello ${String(user.firstName || "there")}, use this link to reset your Kejetia Market password within 30 minutes: ${resetUrl}. If you did not request this, ignore this email.`,
-      htmlContent: `<p>Hello ${String(user.firstName || "there").replace(/[&<>"]/g, "")},</p><p>We received a request to reset your Kejetia Market password.</p><p><a href="${resetUrl}">Reset your password</a></p><p>This link expires in 30 minutes and can only be used once. If you did not request a reset, ignore this email.</p>`
+      subject: "Your Kejetia Market password recovery code",
+      textContent: "Your Kejetia Market password recovery code is " + code + ". It expires in 10 minutes. If you did not request this, ignore this email. Do not share the code.",
+      htmlContent: '<p>Hello ' + String(user.firstName || "there").replace(/[&<>"]/g, "") + ',</p><p>Your Kejetia Market password recovery code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">' + code + '</p><p>This code expires in 10 minutes. Do not share it. If you did not request this, you can ignore this email.</p>'
     });
   } catch {
-    await db.collection("password_reset_tokens").deleteOne({ tokenHash });
+    await db.collection("password_reset_codes").deleteOne({ userId: user._id, codeHash });
     return NextResponse.json({ message: genericMessage }, { headers: { "Cache-Control": "no-store" } });
+  }
+  return NextResponse.json({ message: genericMessage }, { headers: { "Cache-Control": "no-store" } });
   }
   return NextResponse.json({ message: genericMessage }, { headers: { "Cache-Control": "no-store" } });
 }
