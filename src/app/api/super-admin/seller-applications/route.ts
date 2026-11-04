@@ -98,6 +98,7 @@ export async function GET() {
           ghanaCardFront: typeof profile.ghanaCardFrontKey === "string" && Boolean(profile.ghanaCardFrontKey),
           ghanaCardBack: typeof profile.ghanaCardBackKey === "string" && Boolean(profile.ghanaCardBackKey),
           passportPhoto: typeof profile.passportPhotoKey === "string" && Boolean(profile.passportPhotoKey)
+        },
         identityDocumentsAvailable: {
           cardFront: typeof profile.identityDocuments?.cardFront === "string",
           cardBack: typeof profile.identityDocuments?.cardBack === "string",
