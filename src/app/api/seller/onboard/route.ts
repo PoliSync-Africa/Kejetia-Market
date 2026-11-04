@@ -33,16 +33,6 @@ export async function GET() {
   },
   role:user.role
  },{headers:{"Cache-Control":"no-store"}});
- const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,storeName:1,businessCertificateNumber:1,businessType:1,updatedAt:1}});
- const statuses = [user.sellerStatus, profile?.status];
- const status = statuses.includes("suspended")
-  ? "suspended"
-  : statuses.includes("approved")
-    ? "approved"
-    : statuses.includes("pending")
-      ? "pending"
-      : user.sellerStatus || profile?.status || "not_applied";
- return NextResponse.json({status,storeName:profile?.storeName||"",businessCertificateNumber:profile?.businessCertificateNumber||"",businessType:profile?.businessType||user.businessType||"",role:user.role},{headers:{"Cache-Control":"no-store"}});
 }
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -114,7 +104,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "This account is not eligible to start seller onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
-  const db = await getDatabase();
   const uploadedIdentity = await db.collection("seller_profiles").findOne(
     { userId: user._id },
     { projection: { ghanaCardFrontKey: 1, ghanaCardBackKey: 1, passportPhotoKey: 1 } }
