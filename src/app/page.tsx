@@ -769,8 +769,8 @@ export default function HomePage() {
           <div className="workspace-menu-section-label">Explore marketplace</div>
           <a href="#products" onClick={() => setMobileMenu(false)}><Search size={17}/> {t("todaysFinds")}</a>
           <a href="#deals" onClick={() => setMobileMenu(false)}><Sparkles size={17}/> {t("deals")}</a>
-          <a href="#sellers" onClick={() => setMobileMenu(false)}><Store size={17}/> {t("localSellers")}</a>
-          <a href="#new" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> {t("newArrivals")}</a>
+          <a href="#products" onClick={() => setMobileMenu(false)}><Store size={17}/> {t("localSellers")}</a>
+          <a href="#products" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> {t("newArrivals")}</a>
           <a href="#categories" onClick={() => setMobileMenu(false)}><Menu size={17}/> Categories</a>
           <Link href="/account" onClick={() => setMobileMenu(false)}><UserRound size={17}/> Profile & account management</Link>
           <Link href="/workspace" onClick={() => setMobileMenu(false)}><ShoppingBag size={17}/> Workspace overview</Link>
@@ -924,7 +924,7 @@ export default function HomePage() {
           <div className="eyebrow"><span className="eyebrow-dot" /> YOUR MARKETPLACE, REIMAGINED</div>
           <h1>{t("heroLine1")}<br /><em>{t("heroLine2")}</em><br />{t("heroLine3")}</h1>
           <p>Discover everyday essentials, new favourites and local brands — all in one place.</p>
-          <div className="hero-buttons"><a className="button button-primary" href="#products">{t("explore")} <ArrowRight size={17} /></a><a className="text-link" href="#sell">{t("sellPrompt")} <ArrowUpRight size={15} /></a></div>
+          <div className="hero-buttons"><a className="button button-primary" href="#products">{t("explore")} <ArrowRight size={17} /></a><a className="text-link" href="/account?mode=signup">{t("sellPrompt")} <ArrowUpRight size={15} /></a></div>
           <div className="hero-proof"><span><ShieldCheck size={17} /> Shop with confidence</span><span><CreditCard size={17} /> Convenient checkout</span></div>
         </div>
         <div className="hero-art">
