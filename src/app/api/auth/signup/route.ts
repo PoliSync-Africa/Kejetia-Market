@@ -1,8 +1,3 @@
-import { randomUUID } from "node:crypto";
-import { NextResponse } from "next/server";
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { ObjectId } from "mongodb";
-import { getDatabase } from "@/lib/mongodb";
 import { createHash, randomUUID } from "node:crypto";
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
@@ -10,7 +5,6 @@ import type { ObjectId } from "mongodb";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
 import { cleanEmail, cleanPhone, createSession, hashPassword } from "@/lib/auth";
-import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
