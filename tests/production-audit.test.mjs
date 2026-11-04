@@ -101,3 +101,28 @@ test("checkout prevents stale order summaries from being displayed or paid", () 
   assert.ok(checkoutPage.includes("summaryOrderId === orderId"));
   assert.ok(checkoutPage.includes("summaryOrderId !== orderId"));
 });
+
+const campaignCreateRoute = read("../src/app/api/advertising/campaigns/route.ts");
+const campaignEditRoute = read("../src/app/api/advertising/campaigns/[id]/route.ts");
+const boundedRequestBody = read("../src/lib/request-body.ts");
+
+test("campaign create and edit enforce request body limits while streaming", () => {
+  for (const route of [campaignCreateRoute, campaignEditRoute]) {
+    assert.match(route, /readJsonBodyLimited\(request, MAX_CAMPAIGN_REQUEST_BYTES\)/);
+    assert.match(route, /parsedBody\.reason === "too_large"[\s\S]*?status: parsedBody\.reason === "too_large" \? 413 : 400/);
+    assert.doesNotMatch(route, /request\.json\(\)/);
+  }
+  assert.match(boundedRequestBody, /content-length/);
+  assert.match(boundedRequestBody, /totalBytes \+= value\.byteLength/);
+  assert.match(boundedRequestBody, /totalBytes > maxBytes/);
+  assert.match(boundedRequestBody, /reader\.cancel\(\)/);
+  assert.match(boundedRequestBody, /JSON\.parse\(new TextDecoder\(\)\.decode\(bytes\)\)/);
+});
+
+test("campaign image data URL and decoded source retain independent size limits", () => {
+  assert.match(campaignCreateRoute, /MAX_IMAGE_DATA_URL_CHARS/);
+  assert.match(campaignEditRoute, /MAX_IMAGE_DATA_URL_CHARS/);
+  const imageProcessing = read("../src/lib/image-processing.ts");
+  assert.match(imageProcessing, /bytes\.length > MAX_IMAGE_UPLOAD_BYTES/);
+  assert.match(imageProcessing, /normalizeImageBuffer\(input, preset\)/);
+});
