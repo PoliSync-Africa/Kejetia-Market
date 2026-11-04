@@ -67,6 +67,35 @@ export async function GET() {
     ),
     db.collection("orders").aggregate([
       { $match: { "payment.status": "paid", currency: "GHS", status: { $nin: ["cancelled", "refunded"] } } },
+      {
+        $lookup: {
+          from: "payment_reconciliation",
+          let: { paymentReference: "$payment.reference", paymentProvider: "$payment.provider" },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    { $eq: ["$reference", "$paymentReference"] },
+                    { $eq: ["$provider", "$paymentProvider"] },
+                    {
+                      $or: [
+                        { $eq: ["$reversalAfterOrderPaid", true] },
+                        { $eq: ["$reason", "webhook_verified_terminal_status_reversed"] },
+                        { $in: ["reversed", { $ifNull: ["$observations.status", []] }] }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            { $limit: 1 },
+            { $project: { _id: 1 } }
+          ],
+          as: "verifiedReversal"
+        }
+      },
+      { $set: { hasVerifiedPaymentReversal: { $gt: [{ $size: "$verifiedReversal" }, 0] } } },
       { $unwind: "$financial.itemAllocations" },
       { $match: { "financial.itemAllocations.sellerId": user._id.toString() } },
       {
@@ -78,6 +107,7 @@ export async function GET() {
                 {
                   $and: [
                     { $eq: ["$financial.itemAllocations.payoutStatus", "eligible_pending_settlement"] },
+                    { $ne: ["$hasVerifiedPaymentReversal", true] },
                     { $not: [{ $in: ["$dispute.status", ACTIVE_DISPUTE_STATES] }] },
                     { $not: [{ $in: ["$disputeStatus", ACTIVE_DISPUTE_STATES] }] }
                   ]
@@ -97,7 +127,8 @@ export async function GET() {
                       $or: [
                         { $ne: ["$financial.itemAllocations.payoutStatus", "eligible_pending_settlement"] },
                         { $in: ["$dispute.status", ACTIVE_DISPUTE_STATES] },
-                        { $in: ["$disputeStatus", ACTIVE_DISPUTE_STATES] }
+                        { $in: ["$disputeStatus", ACTIVE_DISPUTE_STATES] },
+                        { $eq: ["$hasVerifiedPaymentReversal", true] }
                       ]
                     }
                   ]
