@@ -101,3 +101,13 @@ test("checkout prevents stale order summaries from being displayed or paid", () 
   assert.ok(checkoutPage.includes("summaryOrderId === orderId"));
   assert.ok(checkoutPage.includes("summaryOrderId !== orderId"));
 });
+
+const paystackVerifyRoute = read("../src/app/api/payments/paystack/verify/route.ts");
+test("Paystack verification enforces a streaming request body size limit", () => {
+  assert.match(paystackVerifyRoute, /MAX_VERIFY_REQUEST_BYTES = 8 \* 1024/);
+  assert.match(paystackVerifyRoute, /request\.body\.getReader\(\)/);
+  assert.match(paystackVerifyRoute, /totalBytes > MAX_VERIFY_REQUEST_BYTES/);
+  assert.match(paystackVerifyRoute, /parsedBody\.kind === "too_large"[\s\S]*?status: 413/);
+  assert.match(paystackVerifyRoute, /parsedBody\.kind !== "ok"[\s\S]*?status: 400/);
+  assert.doesNotMatch(paystackVerifyRoute, /const body = await request\.json\(\)\.catch\(\(\) => null\)/);
+});
