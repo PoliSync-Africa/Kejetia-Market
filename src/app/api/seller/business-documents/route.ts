@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     const rawBody = await readBoundedRequestBody(request, MAX_MULTIPART_BODY_BYTES);
     const headers = new Headers(request.headers);
     headers.delete("content-length");
-    const boundedRequest = new Request(request.url, { method: "POST", headers, body: rawBody });
+    const boundedRequest = new Request(request.url, { method: "POST", headers, body: rawBody as unknown as BodyInit });
     form = await boundedRequest.formData();
   } catch (error) {
     if (error instanceof RangeError && error.message === "body_too_large") {
