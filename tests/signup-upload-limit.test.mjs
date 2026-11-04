@@ -12,7 +12,7 @@ test("signup multipart requests have a bounded total body size", () => {
   assert.match(route, /totalBytes > maxBytes/);
   assert.match(route, /await reader\.cancel\(\)/);
   assert.match(route, /Registration request is too large\./);
-  assert.match(route, /status: 413/);
+  assert.match(route, /jsonError\("Registration request is too large\.", 413\)/);
 });
 
 test("signup bounds the request before multipart parsing and avoids per-chunk copies", () => {
