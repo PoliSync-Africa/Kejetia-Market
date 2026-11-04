@@ -5704,3 +5704,21 @@ main .promo-ad-panel .promo-ad-copy del {
   }
 }
 
+
+
+/* Center the five floating mobile navigation actions evenly within the pill. */
+@media (max-width: 760px) {
+  .mobile-bottom-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    justify-items: stretch !important;
+    align-items: center !important;
+  }
+  .mobile-bottom-nav > a,
+  .mobile-bottom-nav > button {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    justify-self: stretch !important;
+    margin-inline: 0 !important;
+  }
+}
