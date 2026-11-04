@@ -6,12 +6,72 @@ import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
+const MAX_VERIFY_REQUEST_BYTES = 8 * 1024;
+
+type LimitedJsonResult =
+  | { kind: "ok"; value: unknown }
+  | { kind: "too_large" }
+  | { kind: "invalid" };
+
+async function readJsonBodyLimited(request: Request): Promise<LimitedJsonResult> {
+  const lengthHeader = request.headers.get("content-length");
+  if (lengthHeader !== null) {
+    const length = Number(lengthHeader);
+    if (Number.isFinite(length) && length > MAX_VERIFY_REQUEST_BYTES) {
+      return { kind: "too_large" };
+    }
+  }
+
+  if (!request.body) return { kind: "invalid" };
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_VERIFY_REQUEST_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        return { kind: "too_large" };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { kind: "invalid" };
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    return { kind: "ok", value: JSON.parse(new TextDecoder().decode(bytes)) };
+  } catch {
+    return { kind: "invalid" };
+  }
+}
+
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   if (!process.env.PAYSTACK_SECRET_KEY) return NextResponse.json({ error: "Paystack is not configured." }, { status: 503 });
 
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonBodyLimited(request);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Payment verification request is too large." }, { status: 413 });
+  }
+  if (parsedBody.kind !== "ok") {
+    return NextResponse.json({ error: "Request body must contain valid JSON." }, { status: 400 });
+  }
+  const body = parsedBody.value as { reference?: unknown; orderId?: unknown } | null;
   const reference = typeof body?.reference === "string" ? body.reference.trim() : "";
   const orderId = typeof body?.orderId === "string" ? body.orderId : "";
   if (!reference || !ObjectId.isValid(orderId)) return NextResponse.json({ error: "reference and orderId are required." }, { status: 400 });
