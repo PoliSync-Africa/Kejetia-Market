@@ -1,7 +1,23 @@
 import { MongoClient, type Db } from "mongodb";
 
-const uri = process.env.MONGODB_URI;
-const dbName = process.env.MONGODB_DB || "kejetia_market";
+const mfaStagingUri = process.env.MFA_STAGING_MONGODB_URI?.trim() || "";
+const usesMfaStagingDatabase = Boolean(mfaStagingUri);
+const uri = mfaStagingUri || process.env.MONGODB_URI;
+const dbName = usesMfaStagingDatabase ? "kejetia_mfa_staging" : process.env.MONGODB_DB || "kejetia_market";
+
+function assertMfaStagingUri(value: string) {
+  try {
+    const parsed = new URL(value);
+    const databaseName = decodeURIComponent(parsed.pathname.replace(/^\/+/, ""));
+    if (!["mongodb:", "mongodb+srv:"].includes(parsed.protocol) || databaseName !== "kejetia_mfa_staging") {
+      throw new Error("Invalid staging database target.");
+    }
+  } catch {
+    throw new Error("MFA_STAGING_MONGODB_URI must be a valid MongoDB URI targeting kejetia_mfa_staging.");
+  }
+}
+
+if (mfaStagingUri) assertMfaStagingUri(mfaStagingUri);
 
 if (!uri && process.env.NODE_ENV === "production") {
   // Defer the error until a database operation is requested, so health and
@@ -24,7 +40,7 @@ export async function getMongoClient(): Promise<MongoClient> {
     cache.promise = new MongoClient(uri, {
       maxPoolSize: 10,
       serverSelectionTimeoutMS: 8000,
-      appName: "KejetiaMarket"
+      appName: usesMfaStagingDatabase ? "KejetiaMarket-MFA-Staging" : "KejetiaMarket"
     }).connect();
   }
   try {

@@ -9,12 +9,13 @@ This document defines the required authority boundaries for Kejetia Market. A po
 
 ## 1. Role hierarchy
 
-The supported role hierarchy is:
+The normal user account roles are:
 
-1. **Super Admin** — highest platform authority.
-2. **Staff** — limited operational access through explicitly assigned permissions.
-3. **Seller** — access to the seller's own approved marketplace operations.
-4. **Buyer** — customer shopping and personal account operations.
+1. **Staff** — limited operational access through explicitly assigned permissions.
+2. **Seller** — access to the seller's own approved marketplace operations.
+3. **Buyer** — customer shopping and personal account operations.
+
+**Super Admin is not a normal user role.** It is a separate platform identity with its own account collection, authentication endpoints, session collection and cookie. It must never be represented by `users.role = "super_admin"`.
 
 No role may grant itself a higher role or broader permissions. Unknown, invalid, legacy, or missing roles must be denied privileged access by default.
 
@@ -35,14 +36,14 @@ These are intended policy privileges. Each action must be implemented in backend
 
 ## 3. Staff restrictions
 
-- Staff accounts must be deliberately created or authorized by Super Admin.
+- Staff accounts must be deliberately created or authorized by the separate Super Admin identity.
 - Staff receive only the minimum permissions necessary for assigned duties.
 - Staff must not create other staff accounts, grant roles, alter their own permissions, or promote themselves.
 - Staff must not access platform-wide financial information, payment credentials, payout execution, fee configuration, or unrestricted buyer/seller records unless a separate, explicitly approved permission and control is implemented.
 - Super Admin must be able to revoke permissions and suspend staff access.
 - Suspension, role reassignment, and other security-sensitive changes must revoke affected active sessions.
 
-The current implemented staff permission list includes `advertising:review`. Do not assume other staff permissions exist until added and tested.
+The current implemented staff permission list includes `advertising:review`. Do not assume other staff permissions exist until added and tested. Super Admin authorization is checked only through the separate identity and session system, never through a normal user role.
 
 ## 4. Buyer and Seller boundaries
 
@@ -72,15 +73,18 @@ A legacy `admin` role is not equivalent to Super Admin. It must not be automatic
 
 ## 6. First Super Admin bootstrap
 
-Because the platform may start without any Super Admin account, initial provisioning must use a controlled one-time process:
+Initial provisioning must be performed only through the restricted server-shell script. Browser-based bootstrap API routes and forms are not permitted.
 
-- Verify the production database and target environment before making changes.
-- Use a deployment secret or another restricted server-side authorization mechanism; never hard-code a secret in the repository or ask the user to share it in chat.
-- Validate identity/contact details, prevent duplicate accounts, and store passwords using the application's approved password hashing implementation.
-- Create only the intended first Super Admin account and write a security audit event without logging credentials or secret values.
-- Disable or consume the bootstrap mechanism atomically after success and ensure it cannot be reused.
-- Verify sign-in, role enforcement, and session creation before removing the bootstrap configuration.
-- Do not delete existing accounts as part of bootstrap. Any separate deletion requires a reviewed scope, dependency/retention assessment, and explicit approval.
+1. Confirm that the operator has authorized access to the correct production Render service and database.
+2. Configure `SUPER_ADMIN_MFA_ENCRYPTION_KEY` and a one-time `SUPER_ADMIN_BOOTSTRAP_SECRET` in the server environment. Never commit or share either value.
+3. Open the service's restricted Render Shell and run `npm run super-admin:bootstrap`.
+4. Enter the bootstrap authorization key and new Super Admin password only in the script's hidden terminal prompts. They must not be sent to the browser, included in command-line arguments, or written to logs.
+5. The script validates the server environment, verifies the authorization key in constant time, hashes the password with the same scrypt format used by application authentication, and creates the separate identity plus audit event inside a MongoDB transaction.
+6. The script must refuse to create an account if any Super Admin account already exists. It must not create a full Super Admin session.
+7. Sign in through the normal Super Admin login page and complete TOTP enrollment before dashboard access.
+8. Remove `SUPER_ADMIN_BOOTSTRAP_SECRET` from the Render environment after successful provisioning. Keep the MFA encryption key securely backed up.
+
+Do not use a browser form, URL token, query parameter, client-side header, or public API endpoint to transport the bootstrap secret. Do not delete existing accounts as part of bootstrap. Any separate deletion requires a reviewed scope, dependency/retention assessment, and explicit approval.
 
 ## 7. Account deletion and records retention
 
@@ -104,9 +108,21 @@ Report precisely which checks were run and their results. Source review or a suc
 
 ## 9. Current implementation notes
 
-The application supports the role values `buyer`, `seller`, `staff`, and `super_admin`. Public registration offers Buyer and Seller choices; seller registration must create the account and pending seller profile together, while seller capabilities remain locked until Super Admin approval. The staff-management API requires a Super Admin session, and the currently implemented staff permission is `advertising:review`. The first Super Admin account still requires a secure provisioning path if none exists in the production database.
+The normal user role values are `buyer`, `seller`, and `staff`. Public registration offers Buyer and Seller choices; seller registration must create the account and pending seller profile together, while seller capabilities remain locked until Super Admin approval. The staff-management API requires a separate Super Admin session, and the currently implemented staff permission is `advertising:review`. Super Admin authentication uses a separate account collection and session cookie and must never rely on a normal user role. Its first account is created only through the restricted one-time bootstrap process.
 
-Known follow-up hardening items include Super Admin multi-factor authentication, an enforced initial-password-change workflow if required by the chosen onboarding model, and a MongoDB TTL index or equivalent cleanup process for authentication rate-limit records. Confirm each item against the current production implementation before marking it complete.
+The Super Admin MFA implementation uses a six-digit TOTP authenticator code (30-second time step with a one-step clock-drift allowance) and ten single-use recovery codes. TOTP secrets are encrypted at rest using AES-256-GCM. Recovery codes are stored only as SHA-256 hashes. A short-lived, HTTP-only setup cookie is scoped to the MFA API path; it does not authorize access to the Super Admin dashboard. A full Super Admin session is created only after successful MFA enrollment or successful verification at sign-in. Existing Super Admin sessions are not accepted unless the account has MFA enabled.
+
+### Required server configuration
+
+Set `SUPER_ADMIN_MFA_ENCRYPTION_KEY` in the production server environment before deploying this MFA implementation. It must be a base64-encoded 32-byte random key. Generate a value in a trusted terminal with:
+
+```bash
+openssl rand -base64 32
+```
+
+Store the result only in the server's secret environment configuration (for example, Render), never in source control, browser code, logs, or chat. Keep a protected backup. Losing or changing this key without first re-encrypting the stored TOTP secret will prevent Super Admin MFA verification. Key rotation must use a controlled decrypt-and-re-encrypt procedure.
+
+Known follow-up hardening items include a documented Super Admin account recovery ceremony, review of a controlled initial-password-change workflow if required by the chosen onboarding model, and end-to-end enrollment/sign-in testing with a real TOTP app. The old browser-based bootstrap API has been removed; initial provisioning is performed through the restricted Render Shell script. Do not represent MFA as production-verified until the CI checks and controlled enrollment/sign-in tests have passed.
 
 ---
 

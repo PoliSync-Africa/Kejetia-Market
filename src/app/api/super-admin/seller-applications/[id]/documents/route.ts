@@ -1,7 +1,7 @@
 import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
 
 export const runtime = "nodejs";
@@ -12,8 +12,8 @@ const ALLOWED_DOCUMENTS = ["cardFront", "cardBack", "passportPhoto"] as const;
 type DocumentKind = (typeof ALLOWED_DOCUMENTS)[number];
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
-  const user = await getCurrentUser();
-  if (!user || user.role !== "super_admin") {
+  const actor = await getCurrentSuperAdmin();
+  if (!actor) {
     return NextResponse.json({ error: "Super-admin access required." }, { status: 403, headers: NO_STORE });
   }
 

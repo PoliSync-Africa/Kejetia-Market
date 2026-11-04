@@ -1,29 +1,12 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
+import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import { cleanEmail, cleanPhone, createSession, verifyPassword } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 const SIGNIN_WINDOW_MS = 15 * 60 * 1000;
-
-async function consumeSigninAttempt(db: Awaited<ReturnType<typeof getDatabase>>, key: string, limit: number, now: Date) {
-  const cutoff = new Date(now.getTime() - SIGNIN_WINDOW_MS);
-  const limits = db.collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("auth_rate_limits");
-  await limits.updateOne(
-    { key },
-    [{
-      $set: {
-        windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
-        count: { $cond: [{ $gt: ["$windowStart", cutoff] }, { $add: [{ $ifNull: ["$count", 0] }, 1] }, 1] },
-        expiresAt: new Date(now.getTime() + SIGNIN_WINDOW_MS)
-      }
-    }],
-    { upsert: true }
-  );
-  const record = await limits.findOne({ key }, { projection: { count: 1 } });
-  return Number(record?.count || 0) <= limit;
-}
 
 export async function POST(request: Request) {
   if (!process.env.MONGODB_URI) return NextResponse.json({ error: "Account service is not configured." }, { status: 503 });
@@ -31,10 +14,6 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const identifier = typeof body?.identifier === "string" ? body.identifier.trim() : "";
   const password = typeof body?.password === "string" ? body.password : "";
-  const requiredRole = body?.requiredRole === undefined ? null : body.requiredRole;
-  if (requiredRole !== null && requiredRole !== "super_admin") {
-    return NextResponse.json({ error: "Invalid sign-in request." }, { status: 400, headers: { "Cache-Control": "no-store" } });
-  }
   if (!identifier || !password) return NextResponse.json({ error: "Identifier and password are required." }, { status: 400 });
 
   const email = cleanEmail(identifier);
@@ -44,8 +23,8 @@ export async function POST(request: Request) {
   const identifierKey = createHash("sha256").update(`identifier:${email || phone}`).digest("hex");
   const forwardedIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const ipKey = forwardedIp ? createHash("sha256").update(`ip:${forwardedIp}`).digest("hex") : "";
-  const identifierAllowed = await consumeSigninAttempt(db, identifierKey, 10, now);
-  const ipAllowed = ipKey ? await consumeSigninAttempt(db, ipKey, 30, now) : true;
+  const identifierAllowed = await consumeAuthRateLimit(db, identifierKey, 10, SIGNIN_WINDOW_MS, now);
+  const ipAllowed = ipKey ? await consumeAuthRateLimit(db, ipKey, 30, SIGNIN_WINDOW_MS, now) : true;
   if (!identifierAllowed || !ipAllowed) {
     return NextResponse.json({ error: "Too many sign-in attempts. Please wait 15 minutes before trying again." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "900" } });
   }
@@ -56,11 +35,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
   }
 
-  if (requiredRole === "super_admin" && user.role !== "super_admin") {
-    return NextResponse.json({ error: "Invalid credentials or insufficient access." }, { status: 403, headers: { "Cache-Control": "no-store" } });
-  }
-
-  if (!["buyer", "seller", "staff", "super_admin"].includes(user.role)) {
+  if (!["buyer", "seller", "staff"].includes(user.role)) {
     return NextResponse.json({ error: "This account requires administrator review before access can be restored." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 

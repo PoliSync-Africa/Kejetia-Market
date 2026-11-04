@@ -2,13 +2,16 @@ import { createHash, randomBytes } from "node:crypto";
 import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { getCurrentUser, hasPermission } from "@/lib/auth";
+import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
-  const admin = await getCurrentUser();
-  if (!admin || !hasPermission(admin, "advertising:review")) {
+  const superAdmin = await getCurrentSuperAdmin();
+  const staff = superAdmin ? null : await getCurrentUser();
+  const reviewer = superAdmin || (staff && hasPermission(staff, "advertising:review") ? staff : null);
+  if (!reviewer) {
     return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
   }
   const body = await request.json().catch(() => null);
@@ -60,12 +63,12 @@ export async function POST(request: Request) {
         applicationId: applicationObjectId,
         email,
         tokenHash,
-        createdBy: admin._id,
+        createdBy: reviewer._id,
         createdAt: now,
         expiresAt
       }, { session });
       await db.collection("admin_audit_log").insertOne({
-        actorId: admin._id,
+        actorId: reviewer._id,
         action: "advertiser_invitation_created",
         targetId: applicationObjectId,
         createdAt: now

@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
-import { getCurrentUser, cleanEmail, cleanPhone, hashPassword, STAFF_PERMISSIONS, type StaffPermission } from "@/lib/auth";
+import { cleanEmail, cleanPhone, hashPassword, STAFF_PERMISSIONS, type StaffPermission } from "@/lib/auth";
+import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -48,8 +49,7 @@ async function readLimitedJson(request: Request): Promise<{ body: unknown; error
 }
 
 async function requireSuperAdmin() {
-  const user = await getCurrentUser();
-  return user?.role === "super_admin" ? user : null;
+  return getCurrentSuperAdmin();
 }
 
 function validPermissions(value: unknown): StaffPermission[] | null {

@@ -15,7 +15,8 @@
     "mobile:open:ios": "npx cap open ios",
     "mobile:build": "npm run build && npx cap sync",
     "prepare:lockfile": "npm install --package-lock-only --ignore-scripts",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "super-admin:bootstrap": "node scripts/bootstrap-super-admin.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
