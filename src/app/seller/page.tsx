@@ -481,6 +481,11 @@ export default function SellerPage() {
       stock: String(item.stock),
       threshold: String(item.lowStockThreshold ?? 20),
     };
+    if (edit.stock.trim() === "" || edit.threshold.trim() === "") {
+      setMessage("Enter both stock quantity and low-stock alert threshold.");
+      return;
+    }
+
     const stock = Number(edit.stock);
     const lowStockThreshold = Number(edit.threshold);
     if (!Number.isSafeInteger(stock) || stock < 0 || !Number.isSafeInteger(lowStockThreshold) || lowStockThreshold < 1) {

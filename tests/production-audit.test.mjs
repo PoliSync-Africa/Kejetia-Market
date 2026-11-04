@@ -13,6 +13,19 @@ const expiry = read("../src/app/api/cron/expire-unpaid-orders/route.ts");
 const expiryWorkflow = read("../.github/workflows/expire-unpaid-orders.yml");
 const payments = read("../src/lib/payments.ts");
 const marketplace = read("../src/lib/marketplace.ts");
+const sellerPage = read("../src/app/seller/page.tsx");
+
+test("seller inventory rejects empty stock or threshold before numeric conversion", () => {
+  const emptyInputGuard = sellerPage.indexOf('if (edit.stock.trim() === "" || edit.threshold.trim() === "")');
+  const stockConversion = sellerPage.indexOf("const stock = Number(edit.stock);");
+  const thresholdConversion = sellerPage.indexOf("const lowStockThreshold = Number(edit.threshold);");
+
+  assert.notEqual(emptyInputGuard, -1, "empty stock/threshold guard must exist");
+  assert.ok(emptyInputGuard < stockConversion, "guard must run before stock conversion");
+  assert.ok(emptyInputGuard < thresholdConversion, "guard must run before threshold conversion");
+  assert.match(sellerPage.slice(emptyInputGuard, stockConversion), /Enter both stock quantity and low-stock alert threshold/);
+  assert.equal(Number(""), 0, "documents why empty input must be rejected before Number conversion");
+});
 
 test("legacy Paystack references without initialization timestamps are verified before retry", () => {
   assert.match(paystackInitialize, /!Number\.isFinite\(startedAtMs\) \|\| Date\.now\(\) - startedAtMs > recoveryAgeMs/);
