@@ -65,9 +65,9 @@ export async function GET(request: NextRequest) {
       sellerBusinessTypes = new Map(profiles.map((profile) => [String(profile.userId), String(profile.businessType)]));
       sellerStoreNames = new Map(profiles.map((profile) => [String(profile.userId), profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""]));
     } else {
-      const profiles = await db.collection("seller_profiles").find({ businessType: { $in: allowedBusinessTypes } }, { projection: { userId: 1, businessType: 1, storeName: 1 } }).toArray();
+      const profiles = await db.collection("seller_profiles").find({ businessType: { $in: allowedBusinessTypes } }, { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } }).toArray();
       sellerBusinessTypes = new Map(profiles.map((profile) => [String(profile.userId), String(profile.businessType)]));
-      sellerStoreNames = new Map(profiles.map((profile) => [String(profile.userId), typeof profile.storeName === "string" ? profile.storeName.trim() : ""]));
+      sellerStoreNames = new Map(profiles.map((profile) => [String(profile.userId), profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""]));
     }
     const sellerIds = Array.from(new Set([...sellerBusinessTypes.keys()]));
     const validSellerObjectIds = sellerIds.filter((id) => /^[a-f0-9]{24}$/i.test(id)).map((id) => new ObjectId(id));
@@ -109,7 +109,7 @@ export async function GET(request: NextRequest) {
         previousPrice: displayPrice < listPrice ? listPrice : undefined,
         discountPercent,
         promotionLabel,
-        sellerBusinessType: sellerBusinessTypes.get(String(item.sellerId)) || "",
+        sellerBusinessType: undefined,
         sellerStoreName: sellerStoreNames.get(String(item.sellerId)) || "",
         sellerBusinessVerified: sellerBusinessVerified.get(String(item.sellerId)) === true
       };
