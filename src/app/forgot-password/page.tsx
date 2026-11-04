@@ -1,0 +1,31 @@
+"use client";
+
+import Link from "next/link";
+import { FormEvent, useState } from "react";
+
+export default function ForgotPasswordPage() {
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/auth/forgot-password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }), cache: "no-store" });
+      const data = await response.json().catch(() => ({}));
+      setMessage(data.message || data.error || "Unable to request password recovery.");
+    } catch { setMessage("We could not reach the account service. Try again."); }
+    finally { setBusy(false); }
+  }
+
+  return <main className="app-page"><div className="app-shell"><section className="account-card" style={{ maxWidth: 520, margin: "48px auto" }}>
+    <h1>Forgot your password?</h1>
+    <p className="muted">Enter the email address associated with your Kejetia Market account. If an account matches, we'll send a secure reset link.</p>
+    <form className="form-stack" onSubmit={submit}>
+      <label>Email address<input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required /></label>
+      <button className="button button-primary full" disabled={busy}>{busy ? "Sending…" : "Send password-reset link"}</button>
+      {message && <p className="form-message" role="status">{message}</p>}
+    </form>
+    <p className="muted"><Link href="/account">Return to sign in</Link></p>
+  </section></div></main>;
+}
