@@ -9,6 +9,7 @@ const cancel = read("../src/app/api/orders/[id]/cancel/route.ts");
 const expiry = read("../src/app/api/cron/expire-unpaid-orders/route.ts");
 const tracking = read("../src/app/api/orders/[id]/tracking/route.ts");
 const payment = read("../src/lib/payments.ts");
+const webhook = read("../src/app/api/payments/paystack/webhook/route.ts");
 const deliveryConfirmation = read("../src/app/api/orders/[id]/confirm-delivery/route.ts");
 const retryRoute = read("../src/app/api/cron/retry-order-emails/route.ts");
 const retryWorkflow = read("../.github/workflows/retry-order-emails.yml");
@@ -37,6 +38,8 @@ test("buyer receives an order-created email only after the order transaction com
 test("payment, tracking, and buyer delivery confirmation trigger email through the shared notification helper", () => {
   assert.match(payment, /event: "payment_verified"/);
   assert.match(payment, /payment_verified_seller_/);
+  assert.match(webhook, /payment_provider_status_/);
+  assert.match(webhook, /payment_reversed_seller_/);
   assert.match(tracking, /createOrderNotification\(db/);
   assert.match(deliveryConfirmation, /createOrderNotification\(db/);
 });

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getMongoClient } from "@/lib/mongodb";
+import { createOrderNotification } from "@/lib/order-notifications";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 import type { Db, Document } from "mongodb";
 
@@ -100,7 +101,7 @@ async function postWebhook(request: Request) {
     const terminalStatus = String(data.status).toLowerCase();
     const reason = `webhook_verified_terminal_status_${terminalStatus}`;
     const [matchedOrder, matchedCampaign] = await Promise.all([
-      db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1, status: 1 } }),
+      db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1, status: 1, buyerId: 1, items: 1 } }),
       db.collection("advertising_campaigns").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1 } })
     ]);
     const detectedAt = new Date();
@@ -166,6 +167,39 @@ async function postWebhook(request: Request) {
       ],
       { upsert: true }
     );
+    if (matchedOrder) {
+      const orderId = matchedOrder._id.toString();
+      const buyerMessage = terminalStatus === "reversed"
+        ? `Paystack reported a payment reversal for order ${orderId}. The transaction has been flagged for reconciliation; please contact support if you need assistance.`
+        : `Paystack reported that payment for order ${orderId} was ${terminalStatus}. No successful payment confirmation was recorded. If you believe you were charged, contact support before attempting another payment.`;
+      if (matchedOrder.buyerId) {
+        await createOrderNotification(db, {
+          recipientId: matchedOrder.buyerId,
+          orderId,
+          event: `payment_provider_status_${terminalStatus}`,
+          title: terminalStatus === "reversed" ? "Payment reversal requires review" : "Payment was not completed",
+          message: buyerMessage,
+          metadata: { provider: "paystack", status: terminalStatus }
+        });
+      }
+      if (terminalStatus === "reversed" && matchedOrder.status === "paid") {
+        const sellerIds = new Map<string, string>();
+        for (const item of (Array.isArray(matchedOrder.items) ? matchedOrder.items : [])) {
+          const sellerId = String(item?.sellerId || "");
+          if (ObjectId.isValid(sellerId)) sellerIds.set(sellerId, String(item?.sellerName || "Seller"));
+        }
+        for (const [sellerId, sellerName] of sellerIds) {
+          await createOrderNotification(db, {
+            recipientId: new ObjectId(sellerId),
+            orderId,
+            event: `payment_reversed_seller_${sellerId}`,
+            title: "Payment reversal requires review",
+            message: `A payment reversal was reported for order ${orderId}, which includes your products. The transaction is flagged for reconciliation; no payout action was initiated.`,
+            metadata: { provider: "paystack", status: terminalStatus, sellerName }
+          });
+        }
+      }
+    }
     return NextResponse.json({ ok: true });
   }
 
