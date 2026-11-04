@@ -5,7 +5,7 @@ import MarketplaceImage from "@/components/MarketplaceImage";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import Link from "next/link";
 import { canReviewAdvertising, canManageStaff } from "@/lib/role-permissions.mjs";
-import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, Megaphone } from "lucide-react";
+import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, Megaphone, Eye, EyeOff } from "lucide-react";
 
 type User = { _id?: string; id?: string; firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; staffPermissions?: string[]; sellerStatus?: string; advertiserAccount?: boolean; businessType?: string | null; profilePhotoUrl?: string | null };
 
@@ -14,13 +14,14 @@ type SellerDocuments = { cardFront: File | null; cardBack: File | null; passport
 
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", businessType: "retail" as BusinessType, sellerConsent: false, legalConsent: false, ghanaPostGpsAddress: "", shopLocation: "", townCity: "", storeName: "", description: "", country: "Ghana", region: "", businessCertificateNumber: "" });
+  const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", confirmPassword: "", dateOfBirth: "", ghanaCardNumber: "", businessType: "retail" as BusinessType, sellerConsent: false, legalConsent: false, ghanaPostGpsAddress: "", shopLocation: "", townCity: "", storeName: "", description: "", country: "Ghana", region: "", businessCertificateNumber: "" });
   const [signupAccountType, setSignupAccountType] = useState<"buyer" | "seller">("buyer");
   const [sellerDetails, setSellerDetails] = useState({ ghanaCardNumber: "", ghanaPostGpsAddress: "", townCity: "", shopLocation: "", storeName: "", publishStoreName: false, description: "", region: "", businessType: "retail", businessCertificateNumber: "", sellerConsent: false });
   const [, setSellerDocuments] = useState<SellerDocuments>({ cardFront: null, cardBack: null, passportPhoto: null });
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [profileLinkMessage, setProfileLinkMessage] = useState("");
@@ -106,6 +107,7 @@ export default function AccountPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (mode === "signup" && form.password !== form.confirmPassword) { setMessage("Passwords do not match."); return; }
     setBusy(true);
     setMessage("");
 
@@ -180,6 +182,11 @@ export default function AccountPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         setMessage(data.error || "Unable to complete the request.");
+        return;
+      }
+
+      if (data.requiresEmailVerification === true) {
+        window.location.assign(`/verify-email?email=${encodeURIComponent(data.email || form.email)}`);
         return;
       }
 
@@ -367,7 +374,8 @@ export default function AccountPage() {
                 <label>Email<input value={form.email} onChange={e => setForm({...form, email:e.target.value})} type="email" autoComplete="email" /></label>
                 <label>Phone<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} autoComplete="tel" required={signupAccountType === "seller"} /></label>
               </div>}
-              <label>Password<input value={form.password} onChange={e => setForm({...form, password:e.target.value})} type="password" minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} required /></label>
+              <label>Password<div style={{ display: "flex", gap: 8 }}><input style={{ flex: 1, minWidth: 0 }} value={form.password} onChange={e => setForm({...form, password:e.target.value})} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} required /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div></label>
+              {mode === "signin" ? <p className="muted" style={{ margin: 0 }}><Link href="/forgot-password">Forgot password?</Link></p> : <label>Confirm password<input value={form.confirmPassword} onChange={e => setForm({...form, confirmPassword:e.target.value})} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" required /></label>}
 
               {mode === "signup" && <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} max={new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10)} required /><small className="muted">You must be at least 18 to register online. Under-18 registration requires a parent or legal guardian consent process that is not currently available online. Your date of birth is private and will not appear on your public profile.</small></label>}
               {mode === "signup" && signupAccountType === "seller" && <section className="form-stack seller-signup-details">
@@ -390,7 +398,7 @@ export default function AccountPage() {
                 <label>Passport-size photo<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("passportPhoto", e)} /></label>
                 <label className="legal-consent"><input type="checkbox" checked={sellerDetails.sellerConsent} onChange={e => setSellerDetails({...sellerDetails, sellerConsent:e.target.checked})} required /><span>I consent to Kejetia Market using my identity and contact information for vendor verification. I understand my vendor application will be reviewed before selling is enabled.</span></label>
               </section>}
-              <label>Password<input value={form.password} onChange={e => setForm({...form, password:e.target.value})} type="password" minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} required /></label>
+              
                             {mode === "signup" && <section className="legal-consent-panel" aria-labelledby="legal-consent-heading">
                 <h3 id="legal-consent-heading">Platform agreements — required</h3>
                 <p>Read the full documents before creating your account. The links below open the complete legal information; the key terms are not hidden behind this checkbox.</p>
