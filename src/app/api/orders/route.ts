@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { calculateOrderTotal } from "@/lib/marketplace";
 import { calculateOrderPlatformFee, calculateStandardShippingFee, DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
 import { getMongoClient } from "@/lib/mongodb";
+import { createOrderNotification } from "@/lib/order-notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -357,6 +358,19 @@ export async function POST(request: Request) {
         );
       }
     });
+
+    const orderForNotification = createdOrder as Record<string, unknown> | null;
+    if (orderForNotification && orderForNotification._id) {
+      const orderId = String(orderForNotification._id);
+      await createOrderNotification(db, {
+        recipientId: user._id,
+        orderId,
+        event: "order_created_payment_pending",
+        title: "We received your order",
+        message: `Order ${orderId} was created and is awaiting payment. Fulfilment will begin only after payment is verified.`,
+        metadata: { status: "pending_payment" }
+      });
+    }
 
     return NextResponse.json({
       order: createdOrder,
