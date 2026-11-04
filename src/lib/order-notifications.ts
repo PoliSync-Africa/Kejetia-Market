@@ -1,4 +1,5 @@
-import type { Db } from "mongodb";
+import { ObjectId, type Db } from "mongodb";
+import { escapeHtml, sendBrevoEmail } from "@/lib/brevo-email";
 
 export type OrderNotificationInput = {
   recipientId: unknown;
@@ -9,13 +10,105 @@ export type OrderNotificationInput = {
   metadata?: Record<string, unknown>;
 };
 
+type EmailOutboxEvent = {
+  _id: string;
+  recipientId: ObjectId;
+  orderId: string;
+  event: string;
+  title: string;
+  message: string;
+  status: "pending" | "sending" | "sent" | "failed" | "exhausted" | "skipped";
+  attempts: number;
+  createdAt: Date;
+  nextAttemptAt: Date;
+  leaseUntil?: Date;
+  sentAt?: Date;
+  lastAttemptAt?: Date;
+  lastErrorAt?: Date;
+  skippedAt?: Date;
+};
+
+const MAX_EMAIL_ATTEMPTS = 5;
+const RETRY_DELAYS_MS = [60_000, 5 * 60_000, 15 * 60_000, 60 * 60_000, 3 * 60 * 60_000];
+
+function getRecipientObjectId(value: unknown): ObjectId | null {
+  if (value instanceof ObjectId) return value;
+  const text = typeof value === "string" ? value : "";
+  return ObjectId.isValid(text) ? new ObjectId(text) : null;
+}
+
+async function sendPendingOrderEmail(db: Db, key: string) {
+  const now = new Date();
+  const outbox = db.collection<EmailOutboxEvent>("order_email_outbox");
+  const claim = await outbox.findOneAndUpdate(
+    {
+      _id: key,
+      attempts: { $lt: MAX_EMAIL_ATTEMPTS },
+      $or: [
+        { status: { $in: ["pending", "failed"] }, nextAttemptAt: { $lte: now } },
+        { status: "sending", leaseUntil: { $lte: now } }
+      ]
+    },
+    {
+      $set: { status: "sending", leaseUntil: new Date(now.getTime() + 60_000), lastAttemptAt: now },
+      $inc: { attempts: 1 }
+    },
+    { returnDocument: "after" }
+  );
+  if (!claim) return false;
+
+  const user = await db.collection("users").findOne(
+    { _id: claim.recipientId },
+    { projection: { email: 1, emailVerificationRequired: 1 } }
+  );
+  const email = typeof user?.email === "string" ? user.email.trim().toLowerCase() : "";
+  if (!email || user?.emailVerificationRequired === true) {
+    await outbox.updateOne(
+      { _id: key, status: "sending" },
+      { $set: { status: "skipped", skippedAt: new Date() }, $unset: { leaseUntil: "" } }
+    );
+    return false;
+  }
+
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://kejetiaonlinemall.com").replace(/\/$/, "");
+  try {
+    await sendBrevoEmail({
+      to: email,
+      subject: claim.title.slice(0, 180),
+      textContent: `${claim.message}\n\nView your orders: ${baseUrl}/orders\n\nKejetia Market`,
+      htmlContent: `<p>${escapeHtml(claim.message)}</p><p><a href="${baseUrl}/orders">View your orders</a></p><p>Kejetia Market</p>`
+    });
+    await outbox.updateOne(
+      { _id: key, status: "sending" },
+      { $set: { status: "sent", sentAt: new Date() }, $unset: { leaseUntil: "", lastErrorAt: "" } }
+    );
+    return true;
+  } catch {
+    const attempts = Number(claim.attempts || 1);
+    const exhausted = attempts >= MAX_EMAIL_ATTEMPTS;
+    await outbox.updateOne(
+      { _id: key, status: "sending" },
+      {
+        $set: {
+          status: exhausted ? "exhausted" : "failed",
+          nextAttemptAt: new Date(Date.now() + RETRY_DELAYS_MS[Math.min(attempts - 1, RETRY_DELAYS_MS.length - 1)]),
+          lastErrorAt: new Date()
+        },
+        $unset: { leaseUntil: "" }
+      }
+    );
+    return false;
+  }
+}
+
 /**
- * Persist an in-app notification. The unique event key makes retrying a
- * payment webhook or API request safe and avoids duplicate user alerts.
- * This never sends email/SMS and never changes payment or payout state.
+ * Persist an in-app notification and enqueue a matching transactional email.
+ * Email delivery is idempotent and best-effort: failures never undo a verified
+ * payment, order, or delivery transition.
  */
 export async function createOrderNotification(db: Db, input: OrderNotificationInput) {
   if (!input.recipientId || !input.orderId || !input.event) return;
+  const recipientId = getRecipientObjectId(input.recipientId);
   const key = `order:${input.orderId}:${input.event}:${String(input.recipientId)}`;
   try {
     await db.collection("notifications").updateOne(
@@ -37,6 +130,55 @@ export async function createOrderNotification(db: Db, input: OrderNotificationIn
       { upsert: true }
     );
   } catch {
-    // Notification failure must not undo a verified payment or delivery update.
+    // In-app notification persistence must not change order/payment state.
   }
+
+  if (!recipientId) return;
+  try {
+    const emailKey = `order-email:${input.orderId}:${input.event}:${recipientId.toString()}`;
+    const outbox = db.collection<EmailOutboxEvent>("order_email_outbox");
+    await outbox.updateOne(
+      { _id: emailKey },
+      {
+        $setOnInsert: {
+          _id: emailKey,
+          recipientId,
+          orderId: input.orderId,
+          event: input.event,
+          title: input.title.slice(0, 180),
+          message: input.message.slice(0, 1500),
+          status: "pending",
+          attempts: 0,
+          createdAt: new Date(),
+          nextAttemptAt: new Date()
+        }
+      },
+      { upsert: true }
+    );
+    await sendPendingOrderEmail(db, emailKey);
+  } catch {
+    // Keep the order operation authoritative; the scheduled retry handles queued mail.
+  }
+}
+
+export async function retryPendingOrderEmails(db: Db, limit = 50) {
+  const now = new Date();
+  const pending = await db.collection<EmailOutboxEvent>("order_email_outbox")
+    .find({
+      attempts: { $lt: MAX_EMAIL_ATTEMPTS },
+      $or: [
+        { status: { $in: ["pending", "failed"] }, nextAttemptAt: { $lte: now } },
+        { status: "sending", leaseUntil: { $lte: now } }
+      ]
+    })
+    .sort({ nextAttemptAt: 1, createdAt: 1 })
+    .limit(Math.max(1, Math.min(100, limit)))
+    .project<{ _id: string }>({ _id: 1 })
+    .toArray();
+
+  let sent = 0;
+  for (const item of pending) {
+    if (await sendPendingOrderEmail(db, item._id)) sent += 1;
+  }
+  return { scanned: pending.length, sent };
 }

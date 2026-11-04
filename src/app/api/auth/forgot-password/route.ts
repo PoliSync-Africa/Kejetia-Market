@@ -1,0 +1,67 @@
+import { createHash, randomInt } from "node:crypto";
+import { NextResponse } from "next/server";
+import { getDatabase } from "@/lib/mongodb";
+import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+const RESET_WINDOW_MS = 60 * 60 * 1000;
+
+async function consumeResetAttempt(db: Awaited<ReturnType<typeof getDatabase>>, key: string, limit: number, now: Date) {
+  const cutoff = new Date(now.getTime() - RESET_WINDOW_MS);
+  const limits = db.collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("auth_rate_limits");
+  await limits.updateOne(
+    { key },
+    [{
+      $set: {
+        windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
+        count: { $cond: [{ $gt: ["$windowStart", cutoff] }, { $add: [{ $ifNull: ["$count", 0] }, 1] }, 1] },
+        expiresAt: new Date(now.getTime() + RESET_WINDOW_MS)
+      }
+    }],
+    { upsert: true }
+  );
+  const record = await limits.findOne({ key }, { projection: { count: 1 } });
+  return Number(record?.count || 0) <= limit;
+}
+
+export async function POST(request: Request) {
+  if (!process.env.MONGODB_URI) return NextResponse.json({ error: "Account service is not configured." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  const body = await request.json().catch(() => null);
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+
+  const genericMessage = "If an account with that email exists, password recovery instructions will be sent shortly.";
+  const db = await getDatabase();
+  const now = new Date();
+  const emailKey = createHash("sha256").update(`password-reset-email:${email}`).digest("hex");
+  const forwardedIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const ipKey = forwardedIp ? createHash("sha256").update(`password-reset-ip:${forwardedIp}`).digest("hex") : "";
+  const emailAllowed = await consumeResetAttempt(db, emailKey, 3, now);
+  const ipAllowed = ipKey ? await consumeResetAttempt(db, ipKey, 10, now) : true;
+  if (!emailAllowed || !ipAllowed) return NextResponse.json({ message: genericMessage }, { status: 200, headers: { "Cache-Control": "no-store" } });
+
+  const user = await db.collection("users").findOne({ email, disabledAt: { $exists: false } }, { projection: { _id: 1, firstName: 1 } });
+  if (!user) return NextResponse.json({ message: genericMessage }, { headers: { "Cache-Control": "no-store" } });
+
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  const codeHash = hashEmailVerificationCode(code);
+  await db.collection("password_reset_codes").deleteMany({ userId: user._id });
+  await db.collection("password_reset_codes").insertOne({
+    userId: user._id, email, codeHash, attempts: 0, createdAt: now,
+    expiresAt: new Date(now.getTime() + 10 * 60_000)
+  });
+  try {
+    await sendBrevoEmail({
+      to: email,
+      subject: "Your Kejetia Market password recovery code",
+      textContent: "Your Kejetia Market password recovery code is " + code + ". It expires in 10 minutes. If you did not request this, ignore this email. Do not share the code.",
+      htmlContent: '<p>Hello ' + String(user.firstName || "there").replace(/[&<>"]/g, "") + ',</p><p>Your Kejetia Market password recovery code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">' + code + '</p><p>This code expires in 10 minutes. Do not share it. If you did not request this, you can ignore this email.</p>'
+    });
+  } catch {
+    await db.collection("password_reset_codes").deleteOne({ userId: user._id, codeHash });
+    return NextResponse.json({ message: genericMessage }, { headers: { "Cache-Control": "no-store" } });
+  }
+  return NextResponse.json({ message: genericMessage }, { headers: { "Cache-Control": "no-store" } });
+}

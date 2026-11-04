@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getMongoClient } from "@/lib/mongodb";
 import { amountToSubunit, calculateOrderPayableTotal, markOrderPaid } from "@/lib/payments";
 import { restoreOrderInventory } from "@/lib/marketplace";
+import { createOrderNotification } from "@/lib/order-notifications";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -196,6 +197,16 @@ export async function POST(request: Request) {
       });
       // Count only after withTransaction resolves successfully, never inside a retryable callback.
       if (expiredInCommittedTransaction) expired += 1;
+      if (expiredInCommittedTransaction) {
+        await createOrderNotification(db, {
+          recipientId: candidate.buyerId,
+          orderId: candidate._id.toString(),
+          event: "order_expired_unpaid",
+          title: "Your unpaid order expired",
+          message: `Order ${candidate._id.toString()} expired because payment was not confirmed within the allowed time. The reserved inventory has been restored.`,
+          metadata: { status: "cancelled", reason: "unpaid_order_expired" }
+        });
+      }
     } catch {
       // A transaction conflict is safe: a later run will re-check the current order.
       skipped += 1;

@@ -1,4 +1,5 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomInt, randomUUID } from "node:crypto";
+import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
@@ -256,6 +257,7 @@ export async function POST(request: Request) {
       sellerStatus: wantsSeller ? "pending" : "not_seller",
       ...(wantsSeller ? { businessType } : {}),
       verified: false,
+      emailVerificationRequired: Boolean(email),
       legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: wantsSeller ? "seller" : "buyer" },
       createdAt: now,
       updatedAt: now
@@ -280,14 +282,36 @@ export async function POST(request: Request) {
       });
     }
 
+    if (email) {
+      const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+      await db.collection("email_verification_codes").deleteMany({ email });
+      await db.collection("email_verification_codes").insertOne({
+        userId, email, codeHash: hashEmailVerificationCode(code),
+        createdAt: now, expiresAt: new Date(now.getTime() + 10 * 60_000), attempts: 0,
+        lastSentAt: now, windowStart: now, resendCount: 0
+      });
+      await sendBrevoEmail({
+        to: email,
+        subject: "Your Kejetia Market verification code",
+        textContent: `Your Kejetia Market verification code is ${code}. It expires in 10 minutes. Do not share this code with anyone.`,
+        htmlContent: `<p>Hello ${firstName.replace(/[&<>"]/g, "")},</p><p>Your Kejetia Market verification code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>This code expires in 10 minutes. Do not share it with anyone.</p>`
+      });
+      return NextResponse.json({
+        requiresEmailVerification: true,
+        email,
+        message: "Your account details have been saved. Enter the verification code sent to your email to finish registration."
+      }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    }
+
     await createSession(userId);
     return NextResponse.json({
-      user: { _id: userId.toString(), firstName, surname, email: email || null, phone: phone || null, role: wantsSeller ? "seller" : "buyer", sellerStatus: wantsSeller ? "pending" : "not_seller", businessType: wantsSeller ? businessType : null },
+      user: { _id: userId.toString(), firstName, surname, email: null, phone: phone || null, role: wantsSeller ? "seller" : "buyer", sellerStatus: wantsSeller ? "pending" : "not_seller", businessType: wantsSeller ? businessType : null },
       message: wantsSeller ? "Seller account created. Your complete application is securely submitted and awaiting review." : "Account created."
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     await db.collection("seller_profiles").deleteOne({ userId });
     await db.collection("users").deleteOne({ _id: userId });
+    if (email) await db.collection("email_verification_codes").deleteOne({ email, userId });
     if (storageClient) {
       const bucket = process.env.R2_PRIVATE_BUCKET_NAME!;
       await Promise.all(uploadedKeys.map((Key) => storageClient!.send(new DeleteObjectCommand({ Bucket: bucket, Key })).catch(() => undefined)));
