@@ -160,7 +160,7 @@ export default function SellerApplicationReview() {
                 <div><small>Date of birth</small><p style={{ margin: "3px 0" }}>{details.dateOfBirth || "Not supplied"}</p></div>
                 <div><small>Ghana Card</small><p style={{ margin: "3px 0" }}>{details.ghanaCardNumberMasked || "Not supplied"}</p></div>
                 <div><small>Business certificate</small><p style={{ margin: "3px 0" }}>{details.businessCertificateNumber || "Not provided"}</p></div>
-                <div><small>Uploaded business documents</small><p style={{ margin: "3px 0" }}>{details.businessDocumentCount}</p></div>
+                <div><small>Business certificate documents</small><p style={{ margin: "3px 0", display: "flex", gap: 10, flexWrap: "wrap" }}>{details.businessDocumentCount > 0 ? Array.from({ length: Math.min(details.businessDocumentCount, 5) }, (_, index) => <a key={index} href={`/api/super-admin/seller-applications/${entry.id}/documents?kind=businessDocument&index=${index}`} target="_blank" rel="noreferrer">View certificate {index + 1}</a>) : "Not provided (optional)"}</p></div>
                 <div><small>Identity documents</small><p style={{ margin: "3px 0", display: "flex", gap: 10, flexWrap: "wrap" }}>
                   {([
                     ["cardFront", "Ghana Card front"],
