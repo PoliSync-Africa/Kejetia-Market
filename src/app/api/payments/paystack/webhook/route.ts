@@ -173,7 +173,7 @@ async function postWebhook(request: Request) {
       const buyerMessage = terminalStatus === "reversed"
         ? `Paystack reported a payment reversal for order ${orderId}. The transaction has been flagged for reconciliation; please contact support if you need assistance.`
         : `Paystack reported that payment for order ${orderId} was ${terminalStatus}. No successful payment confirmation was recorded. If you believe you were charged, contact support before attempting another payment.`;
-      if (matchedOrder.buyerId) {
+      if (matchedOrder.buyerId && (terminalStatus === "reversed" || matchedOrder.status !== "paid")) {
         await createOrderNotification(db, {
           recipientId: matchedOrder.buyerId,
           orderId,
