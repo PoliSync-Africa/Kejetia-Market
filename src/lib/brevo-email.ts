@@ -19,7 +19,8 @@ export async function sendBrevoEmail(input: { to: string; subject: string; htmlC
       htmlContent: input.htmlContent,
       textContent: input.textContent
     }),
-    cache: "no-store"
+    cache: "no-store",
+    signal: AbortSignal.timeout(10000)
   });
   if (!response.ok) {
     // Avoid logging provider response bodies because they may contain account or delivery details.
