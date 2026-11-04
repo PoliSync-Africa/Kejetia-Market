@@ -56,7 +56,9 @@ function authorized(request: Request) {
 
 function hasValidDeliveryRecord(tracking: TrackingRecord | undefined, cutoff: Date) {
   if (!tracking || tracking.status !== "delivered") return false;
-  const deliveredAt = tracking.updatedAt ? new Date(tracking.updatedAt) : null;
+  const deliveredAt = tracking.updatedAt
+    ? tracking.updatedAt instanceof Date ? tracking.updatedAt : new Date(tracking.updatedAt)
+    : null;
   if (!deliveredAt || Number.isNaN(deliveredAt.getTime()) || deliveredAt > cutoff) return false;
   return REQUIRED_DELIVERY_FIELDS.every((field) =>
     typeof tracking[field] === "string" && tracking[field].trim().length > 0
