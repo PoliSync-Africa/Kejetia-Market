@@ -32,7 +32,9 @@ test("password recovery API accepts standard email addresses and exactly six num
 });
 
 test("reset-password form exposes required email and six-digit code inputs", () => {
-  assert.match(resetPasswordPage, /type="email"[^>]*\brequired\b/);
+  const emailInputLine = resetPasswordPage.split("\n").find(line => line.includes('type="email"'));
+  assert.ok(emailInputLine, "Expected an email input in the reset-password form.");
+  assert.match(emailInputLine, /\brequired\b/);
   assert.match(resetPasswordPage, /inputMode="numeric"/);
   assert.match(resetPasswordPage, /pattern="\[0-9\]\{6\}"/);
   assert.match(resetPasswordPage, /minLength=\{6\} maxLength=\{6\}/);
