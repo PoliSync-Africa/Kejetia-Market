@@ -1,7 +1,8 @@
-import { createHash } from "node:crypto";
+
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
 import { createSession } from "@/lib/auth";
+import { hashEmailVerificationCode } from "@/lib/brevo-email";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
     await db.collection("email_verification_codes").deleteOne({ _id: record._id });
     return NextResponse.json({ error: "Too many incorrect attempts. Request a new code." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "600" } });
   }
-  const codeHash = createHash("sha256").update(code).digest("hex");
+  const codeHash = hashEmailVerificationCode(code);
   if (codeHash !== record.codeHash) {
     const attempts = Number(record.attempts || 0) + 1;
     await db.collection("email_verification_codes").updateOne({ _id: record._id }, { $set: { attempts } });
