@@ -5722,3 +5722,22 @@ main .promo-ad-panel .promo-ad-copy del {
     margin-inline: 0 !important;
   }
 }
+
+
+/* Mobile navigation palette: orange icons with consistently white labels. */
+@media (max-width: 760px) {
+  .mobile-bottom-nav > a,
+  .mobile-bottom-nav > button {
+    color: #ffffff !important;
+  }
+  .mobile-bottom-nav > a > svg,
+  .mobile-bottom-nav > button > svg,
+  .mobile-bottom-nav .mobile-nav-icon-wrap > svg {
+    color: #f28a32 !important;
+    stroke: #f28a32 !important;
+  }
+  .mobile-bottom-nav > a > span:last-child,
+  .mobile-bottom-nav > button > span:last-child {
+    color: #ffffff !important;
+  }
+}
