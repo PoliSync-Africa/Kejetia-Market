@@ -13,6 +13,38 @@ const TERMINAL_ORDER_STATES = ["cancelled", "refunded"];
 const TERMINAL_PAYOUT_STATES = ["released", "transferred", "cancelled"];
 const REQUIRED_DELIVERY_FIELDS = ["senderName", "senderPhone", "vehicle", "deliveryTime", "from", "to"] as const;
 
+type TrackingRecord = {
+  status?: unknown;
+  updatedAt?: Date | string;
+  senderName?: unknown;
+  senderPhone?: unknown;
+  vehicle?: unknown;
+  deliveryTime?: unknown;
+  from?: unknown;
+  to?: unknown;
+};
+type AllocationRecord = {
+  itemId?: unknown;
+  sellerId?: unknown;
+  payoutStatus?: unknown;
+  deliveryStatus?: unknown;
+};
+type OrderRecord = {
+  _id: ObjectId;
+  status?: unknown;
+  updatedAt?: Date | string;
+  payment?: { status?: unknown; provider?: unknown; reference?: unknown };
+  dispute?: { status?: unknown };
+  disputeStatus?: unknown;
+  sellerDeliveryTracking?: Record<string, TrackingRecord>;
+  financial?: {
+    sellerPayoutStatus?: unknown;
+    sellerPayoutEligibleAt?: Date | string;
+    itemAllocations?: AllocationRecord[];
+    allocations?: { items?: AllocationRecord[] };
+  };
+};
+
 function authorized(request: Request) {
   const secret = process.env.CRON_SECRET?.trim();
   const supplied = request.headers.get("authorization") || "";
@@ -22,7 +54,7 @@ function authorized(request: Request) {
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
-function hasValidDeliveryRecord(tracking: any, cutoff: Date) {
+function hasValidDeliveryRecord(tracking: TrackingRecord | undefined, cutoff: Date) {
   if (!tracking || tracking.status !== "delivered") return false;
   const deliveredAt = tracking.updatedAt ? new Date(tracking.updatedAt) : null;
   if (!deliveredAt || Number.isNaN(deliveredAt.getTime()) || deliveredAt > cutoff) return false;
@@ -31,14 +63,14 @@ function hasValidDeliveryRecord(tracking: any, cutoff: Date) {
   );
 }
 
-function hasActiveDispute(order: any) {
+function hasActiveDispute(order: OrderRecord) {
   const status = String(order.dispute?.status || order.disputeStatus || "").toLowerCase();
   return BLOCKING_DISPUTE_STATES.includes(status) ||
     BLOCKING_DISPUTE_STATES.includes(String(order.dispute?.status || "").toLowerCase()) ||
     BLOCKING_DISPUTE_STATES.includes(String(order.disputeStatus || "").toLowerCase());
 }
 
-function getAllocations(order: any) {
+function getAllocations(order: OrderRecord): { path: "financial.itemAllocations" | "financial.allocations.items"; items: AllocationRecord[] } {
   if (Array.isArray(order.financial?.itemAllocations) && order.financial.itemAllocations.length) {
     return { path: "financial.itemAllocations", items: order.financial.itemAllocations };
   }
@@ -58,7 +90,7 @@ export async function POST(request: Request) {
   const cutoff = new Date(now.getTime() - FALLBACK_HOURS * 60 * 60 * 1000);
   const client = await getMongoClient();
   const db = client.db(process.env.MONGODB_DB || "kejetia_market");
-  const orders = db.collection("orders");
+  const orders = db.collection<OrderRecord>("orders");
   const candidates = await orders.find({
     "payment.status": "paid",
     status: { $nin: TERMINAL_ORDER_STATES },
@@ -87,8 +119,8 @@ export async function POST(request: Request) {
           return;
         }
 
-        const payment = order.payment as { provider?: string; reference?: string } | undefined;
-        if (payment?.provider === "paystack" && payment.reference) {
+        const payment = order.payment;
+        if (payment?.provider === "paystack" && typeof payment.reference === "string" && payment.reference) {
           const reversal = await db.collection("payment_reconciliation").findOne({
             reference: payment.reference,
             provider: "paystack",
@@ -110,7 +142,7 @@ export async function POST(request: Request) {
           return;
         }
         const trackingBySeller = order.sellerDeliveryTracking || {};
-        const eligible = allocationSet.items.filter((allocation: any) =>
+        const eligible = allocationSet.items.filter((allocation) =>
           typeof allocation.itemId === "string" &&
           typeof allocation.sellerId === "string" &&
           allocation.payoutStatus === "held_pending_delivery_confirmation" &&
@@ -119,8 +151,8 @@ export async function POST(request: Request) {
         );
         if (!eligible.length) return;
 
-        const itemIds = [...new Set(eligible.map((allocation: any) => allocation.itemId))];
-        const allWillBeEligible = allocationSet.items.every((allocation: any) =>
+        const itemIds = [...new Set(eligible.map((allocation) => String(allocation.itemId)))];
+        const allWillBeEligible = allocationSet.items.every((allocation) =>
           TERMINAL_PAYOUT_STATES.includes(String(allocation.payoutStatus || "")) ||
           allocation.payoutStatus === "eligible_pending_settlement" ||
           itemIds.includes(String(allocation.itemId))
