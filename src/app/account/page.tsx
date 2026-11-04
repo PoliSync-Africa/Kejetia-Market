@@ -379,6 +379,8 @@ export default function AccountPage() {
                 </div>
                 <label>Store description<textarea value={sellerDetails.description} onChange={e => setSellerDetails({...sellerDetails, description:e.target.value})} maxLength={1000} rows={3} required /></label>
                 <label>Business registration certificate number (optional)<input value={sellerDetails.businessCertificateNumber} onChange={e => setSellerDetails({...sellerDetails, businessCertificateNumber:e.target.value})} maxLength={100} /></label>
+                <label>Business certificate document (optional)<input type="file" name="businessDocuments" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" onChange={e => { const file = e.target.files?.[0]; if (file && (file.size <= 0 || file.size > 15 * 1024 * 1024)) { e.target.value = ""; setMessage("Business certificate must be 15 MB or smaller."); } else { setMessage(""); } }} /></label>
+                <small className="muted">Submit a photo or PDF of your business certificate for review. Approved certificates earn a verification badge to help build trust with buyers. Optional; maximum 15 MB.</small>
                 <h3>Identity documents</h3><p className="muted">Required for vendor verification. Stored privately, not as public product images. Maximum 15 MB per file.</p>
                 <label>Ghana Card — front<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("cardFront", e)} /></label>
                 <label>Ghana Card — back<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("cardBack", e)} /></label>
