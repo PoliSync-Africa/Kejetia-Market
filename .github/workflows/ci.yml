@@ -25,6 +25,37 @@ jobs:
         run: npm run prepare:lockfile
       - name: Install dependencies from the generated lockfile
         run: npm ci
+      - name: Generate dependency audit report (diagnostic only)
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > npm-audit-report.json
+          audit_exit_code=$?
+          set -e
+          echo "npm audit exit code: $audit_exit_code"
+          node -e '
+            const fs = require("node:fs");
+            const report = JSON.parse(fs.readFileSync("npm-audit-report.json", "utf8"));
+            console.log("Vulnerability counts:", JSON.stringify(report.metadata?.vulnerabilities ?? {}, null, 2));
+            for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+              console.log(JSON.stringify({
+                name,
+                severity: item.severity,
+                isDirect: item.isDirect,
+                range: item.range,
+                fixAvailable: item.fixAvailable,
+                via: item.via.map(v => typeof v === "string" ? v : { title: v.title, url: v.url, range: v.range })
+              }));
+            }
+          '
+      - name: Upload dependency audit report
+        if: always() && hashFiles('npm-audit-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: npm-audit-report.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: Role permission tests
         run: npm test
       - name: Type-check
