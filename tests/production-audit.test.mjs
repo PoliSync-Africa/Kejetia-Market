@@ -15,8 +15,8 @@ const payments = read("../src/lib/payments.ts");
 const marketplace = read("../src/lib/marketplace.ts");
 
 test("legacy Paystack references without initialization timestamps are verified before retry", () => {
-  assert.match(paystackInitialize, /!Number\\.isFinite\\(startedAtMs\\) \\|\\| Date\\.now\\(\\) - startedAtMs > recoveryAgeMs/);
-  assert.match(paystackInitialize, /transaction\\/verify\\/\\$\\{encodeURIComponent\\(existingReference\\)\\}/);
+  assert.match(paystackInitialize, /!Number\.isFinite\(startedAtMs\) \|\| Date\.now\(\) - startedAtMs > recoveryAgeMs/);
+  assert.ok(paystackInitialize.includes("transaction/verify/${encodeURIComponent(existingReference)}"));
   assert.match(paystackInitialize, /terminalFailureConfirmed/);
   assert.match(paystackInitialize, /notFoundConfirmed/);
 });
