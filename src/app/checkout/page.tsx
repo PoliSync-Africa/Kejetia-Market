@@ -48,11 +48,16 @@ function CheckoutContent() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [summary, setSummary] = useState<OrderSummary | null>(null);
+  const [summaryOrderId, setSummaryOrderId] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<CheckoutItem | null>(null);
   const [summaryLoading, setSummaryLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
+    setSummary(null);
+    setSummaryOrderId("");
+    setSummaryLoading(true);
+    setMessage("");
     if (!orderId) {
       setMessage("Order reference is missing.");
       setSummaryLoading(false);
@@ -62,7 +67,10 @@ function CheckoutContent() {
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error || "Unable to load order summary.");
-        if (active) setSummary(payload as OrderSummary);
+        if (active) {
+        setSummary(payload as OrderSummary);
+        setSummaryOrderId(orderId);
+      }
       })
       .catch((error: unknown) => {
         if (active) setMessage(error instanceof Error ? error.message : "Unable to load order summary.");
@@ -109,7 +117,7 @@ function CheckoutContent() {
         <h1>Review your order and payment.</h1>
         <p>Review your order total before paying securely with Paystack. Standard shipping is based on the total number of items in your order. Delivery charges are paid upon delivery.</p>
 
-        {summaryLoading ? <div className="loading-card">Loading your order total…</div> : summary ? (
+        {summaryLoading ? <div className="loading-card">Loading your order total…</div> : summary && summaryOrderId === orderId ? (
           <section className="dashboard-card checkout-fee-summary" aria-label="Order total breakdown">
             <h2>Order Summary &amp; Payment</h2>
             {summary.items?.map((item, index) => (
@@ -176,7 +184,7 @@ function CheckoutContent() {
         <div className="provider-buttons">
           <button
             className="payment-provider paystack"
-            disabled={!orderId || Boolean(busy) || summaryLoading || !summary || summary.paid}
+            disabled={!orderId || Boolean(busy) || summaryLoading || !summary || summaryOrderId !== orderId || summary.paid}
             onClick={() => start("paystack")}
           >
             <CreditCard size={19} />
