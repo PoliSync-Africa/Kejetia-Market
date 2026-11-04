@@ -196,8 +196,8 @@ export async function POST(request: Request) {
         expiredInCommittedTransaction = true;
       });
       // Count only after withTransaction resolves successfully, never inside a retryable callback.
+      if (expiredInCommittedTransaction) expired += 1;
       if (expiredInCommittedTransaction) {
-        expired += 1;
         await createOrderNotification(db, {
           recipientId: candidate.buyerId,
           orderId: candidate._id.toString(),
