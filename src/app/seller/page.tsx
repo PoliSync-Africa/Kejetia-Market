@@ -962,6 +962,7 @@ export default function SellerPage() {
               <a href="#seller-inventory">Inventory</a>
               <Link href="/seller/payouts">Earnings &amp; payouts</Link>
             </nav>
+          </section>
           <section className="dashboard-card seller-overview-card">
             <div className="card-heading">
               <Store />
@@ -1006,7 +1007,6 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "approved" && (
-          <section className="dashboard-card seller-orders-card" id="seller-orders">
           <section id="seller-orders" className="dashboard-card seller-orders-card">
             <div className="card-heading">
               <Store />
@@ -1415,7 +1415,6 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "approved" && (
-          <section className="dashboard-card inventory-card" id="seller-inventory">
           <section id="seller-inventory" className="dashboard-card inventory-card">
           <div className="card-heading">
             <Store />
