@@ -5741,3 +5741,138 @@ main .promo-ad-panel .promo-ad-copy del {
     color: #ffffff !important;
   }
 }
+
+
+/* Mobile storefront header: align workspace control, brand and search in one clean row. */
+@media (max-width: 760px) {
+  .header-main {
+    display: grid !important;
+    grid-template-columns: 42px minmax(104px, 0.78fr) minmax(0, 2fr) !important;
+    grid-template-rows: minmax(58px, auto) auto !important;
+    align-items: center !important;
+    column-gap: 10px !important;
+    row-gap: 6px !important;
+    width: calc(100% - 24px) !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin-inline: auto !important;
+    padding: 8px 0 10px !important;
+  }
+  .header-main > .workspace-menu-row {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 42px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  .header-main .workspace-menu-toggle {
+    order: initial !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid #e6dfd5 !important;
+    border-radius: 11px !important;
+    background: #ffffff !important;
+    color: #303832 !important;
+    display: grid !important;
+    place-items: center !important;
+  }
+  .header-main > .brand-logo-link {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    order: initial !important;
+    justify-self: center !important;
+    width: 100% !important;
+    max-width: 138px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    flex: none !important;
+  }
+  .header-main > .brand-logo-link .brand-logo {
+    width: 100% !important;
+    max-height: 44px !important;
+    height: auto !important;
+    object-fit: contain !important;
+    object-position: center !important;
+  }
+  .header-main > .search-bar {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    order: initial !important;
+    align-self: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    margin: 0 !important;
+    padding: 3px 4px 3px 10px !important;
+    gap: 4px !important;
+    border-radius: 22px !important;
+  }
+  .header-main > .search-bar input:not([type="file"]) {
+    min-width: 0 !important;
+    width: 100% !important;
+    font-size: 12px !important;
+  }
+  .header-main > .search-bar .search-tool-button {
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 !important;
+  }
+  .header-main > .search-bar .search-tool-button svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+  .header-main > .search-bar .search-ask-button { display: none !important; }
+  .header-main > .search-bar > button.search-submit-icon[type="submit"] {
+    flex: 0 0 32px !important;
+    width: 32px !important;
+    min-width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+  .header-main > .language-picker {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    order: initial !important;
+    justify-self: start !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 2px !important;
+  }
+  .header-main > .header-filter-wrap,
+  .header-main > .header-actions { display: none !important; }
+}
+@media (max-width: 380px) {
+  .header-main {
+    grid-template-columns: 38px minmax(88px, 0.72fr) minmax(0, 2fr) !important;
+    column-gap: 7px !important;
+    width: calc(100% - 18px) !important;
+  }
+  .header-main > .workspace-menu-row { width: 38px !important; }
+  .header-main .workspace-menu-toggle {
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+  .header-main > .brand-logo-link { max-width: 116px !important; }
+  .header-main > .brand-logo-link .brand-logo { max-height: 40px !important; }
+  .header-main > .search-bar { gap: 3px !important; padding-left: 8px !important; }
+  .header-main > .search-bar .search-tool-button {
+    flex-basis: 27px !important; width: 27px !important; min-width: 27px !important;
+  }
+}
