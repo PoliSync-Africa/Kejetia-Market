@@ -6,6 +6,8 @@ import { ObjectId } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
 import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
 import { cleanEmail, cleanPhone, createSession, hashPassword } from "@/lib/auth";
+import { readJsonBodyLimited } from "@/lib/limited-json";
+import { readRequestBodyLimited } from "@/lib/limited-request-body";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -92,8 +94,20 @@ export async function POST(request: Request) {
   const sellerFiles: Record<string, File | null> = { cardFront: null, cardBack: null, passportPhoto: null };
 
   if (isMultipart) {
+    // Three seller documents are accepted, each up to 15 MiB, plus bounded
+    // multipart framing and text fields. Enforce the total before formData()
+    // can allocate buffers from an attacker-controlled request.
+    const maxMultipartBytes = 3 * MAX_IMAGE_UPLOAD_BYTES + 1024 * 1024;
+    const limited = await readRequestBodyLimited(request, maxMultipartBytes);
+    if (limited.kind === "too_large") return jsonError("Registration request is too large. Each identity document must be 15 MB or smaller.", 413);
+    if (limited.kind !== "ok") return jsonError("Invalid registration form. Please check the fields and try again.");
+
     try {
-      form = await request.formData();
+      const headers = new Headers(request.headers);
+      headers.delete("content-length");
+      headers.delete("transfer-encoding");
+      const boundedRequest = new Request(request.url, { method: "POST", headers, body: limited.bytes });
+      form = await boundedRequest.formData();
       body = {};
       for (const [key, value] of form.entries()) {
         if (value instanceof File) {
@@ -108,9 +122,12 @@ export async function POST(request: Request) {
       return jsonError("Invalid registration form. Please check the fields and try again.");
     }
   } else {
-    const parsed = await request.json().catch(() => null);
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      body = parsed as Record<string, unknown>;
+    const parsed = await readJsonBodyLimited(request, 16 * 1024);
+    if (parsed.kind === "too_large") return jsonError("Registration request is too large.", 413);
+    if (parsed.kind === "ok" && parsed.value && typeof parsed.value === "object" && !Array.isArray(parsed.value)) {
+      body = parsed.value as Record<string, unknown>;
+    } else {
+      return jsonError("Invalid request.");
     }
   }
 
