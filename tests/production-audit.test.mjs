@@ -125,3 +125,15 @@ test("authentication JSON endpoints enforce bounded request bodies", () => {
   assert.match(limitedJson, /totalBytes > maxBytes/);
   assert.match(limitedJson, /JSON\.parse/);
 });
+
+test("signup enforces streaming request-size limits for JSON and multipart forms", () => {
+  assert.match(signup, /MAX_SIGNUP_JSON_BYTES = 16 \\* 1024/);
+  assert.match(signup, /MAX_SIGNUP_MULTIPART_BYTES = 128 \\* 1024 \\* 1024/);
+  assert.match(signup, /request\\.body\\.getReader\\(\\)/);
+  assert.match(signup, /totalBytes \\+= value\\.byteLength/);
+  assert.match(signup, /if \\(totalBytes > maxBytes\\)/);
+  assert.match(signup, /return jsonError\\("Registration request is too large\\.", 413\\)/);
+  assert.match(signup, /boundedRequest\\.formData\\(\\)/);
+  assert.match(signup, /boundedRequest\\.json\\(\\)/);
+  assert.doesNotMatch(signup, /await request\\.formData\\(\\)|await request\\.json\\(\\)/);
+});
