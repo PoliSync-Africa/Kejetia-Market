@@ -134,8 +134,9 @@ export async function POST(request: Request) {
   const legalVersion = textValue(body.legalVersion);
 
   if (!firstName || !surname) return jsonError("First name and surname are required.");
-
-  if (!firstName || !surname) return jsonError("First name and surname are required.");
+  if (!legalConsent || legalVersion !== LEGAL_VERSION) {
+    return jsonError("You must review and agree to the current Terms and Conditions and applicable platform policies before creating an account.");
+  }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) return jsonError("Date of birth is required.");
 
   const birthDate = new Date(`${dateOfBirth}T00:00:00.000Z`);
