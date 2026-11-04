@@ -29,7 +29,9 @@ export async function POST(request: Request) {
       ? new Date(initializationStartedAt).getTime()
       : Number.NaN;
 
-    if (Number.isFinite(startedAtMs) && Date.now() - startedAtMs > recoveryAgeMs) {
+    // Legacy payment references may predate initializationStartedAt. Verify them with Paystack
+    // before allowing a new checkout so an old transaction cannot be charged twice.
+    if (!Number.isFinite(startedAtMs) || Date.now() - startedAtMs > recoveryAgeMs) {
       let verifyResponse: Response;
       let verifyPayload: { status?: boolean; message?: string; data?: { status?: string; reference?: string } } | null;
 
