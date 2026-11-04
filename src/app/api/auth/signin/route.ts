@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
 import { cleanEmail, cleanPhone, createSession, verifyPassword } from "@/lib/auth";
 
@@ -28,7 +29,14 @@ async function consumeSigninAttempt(db: Awaited<ReturnType<typeof getDatabase>>,
 export async function POST(request: Request) {
   if (!process.env.MONGODB_URI) return NextResponse.json({ error: "Account service is not configured." }, { status: 503 });
 
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonBodyLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok" || !parsedBody.value || typeof parsedBody.value !== "object" || Array.isArray(parsedBody.value)) {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value as Record<string, unknown>;
   const identifier = typeof body?.identifier === "string" ? body.identifier.trim() : "";
   const password = typeof body?.password === "string" ? body.password : "";
   const requiredRole = body?.requiredRole === undefined ? null : body.requiredRole;
