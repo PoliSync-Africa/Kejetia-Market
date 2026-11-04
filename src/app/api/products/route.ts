@@ -58,12 +58,12 @@ export async function GET(request: NextRequest) {
     let sellerStoreNames = new Map<string, string>();
     let sellerBusinessVerified = new Map<string, boolean>();
     if (businessType) {
-      const profiles = await db.collection("seller_profiles").find({ businessType }, { projection: { userId: 1, businessType: 1, storeName: 1 } }).toArray();
+      const profiles = await db.collection("seller_profiles").find({ businessType }, { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } }).toArray();
       const sellerIds = profiles.map((profile) => String(profile.userId));
       if (!sellerIds.length) return NextResponse.json({ items: [], source: "database", configured: true, demoCount: 0 }, { headers: { "Cache-Control": "no-store" } });
       filter.sellerId = { $in: sellerIds };
       sellerBusinessTypes = new Map(profiles.map((profile) => [String(profile.userId), String(profile.businessType)]));
-      sellerStoreNames = new Map(profiles.map((profile) => [String(profile.userId), typeof profile.storeName === "string" ? profile.storeName.trim() : ""]));
+      sellerStoreNames = new Map(profiles.map((profile) => [String(profile.userId), profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""]));
     } else {
       const profiles = await db.collection("seller_profiles").find({ businessType: { $in: allowedBusinessTypes } }, { projection: { userId: 1, businessType: 1, storeName: 1 } }).toArray();
       sellerBusinessTypes = new Map(profiles.map((profile) => [String(profile.userId), String(profile.businessType)]));
@@ -103,6 +103,8 @@ export async function GET(request: NextRequest) {
         : null;
       return {
         ...item,
+        seller: sellerStoreNames.get(String(item.sellerId)) || "",
+        sellerName: undefined,
         price: displayPrice,
         previousPrice: displayPrice < listPrice ? listPrice : undefined,
         discountPercent,
