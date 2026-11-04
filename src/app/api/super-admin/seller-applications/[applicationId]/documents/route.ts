@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const NO_STORE = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
-const ALLOWED_DOCUMENTS = ["cardFront", "cardBack", "passportPhoto"] as const;
+const ALLOWED_DOCUMENTS = ["cardFront", "cardBack", "passportPhoto", "businessDocument"] as const;
 type DocumentKind = (typeof ALLOWED_DOCUMENTS)[number];
 
 export async function GET(request: Request, context: { params: Promise<{ applicationId: string }> }) {
@@ -21,13 +21,19 @@ export async function GET(request: Request, context: { params: Promise<{ applica
   if (!ObjectId.isValid(applicationId)) return NextResponse.json({ error: "Invalid application ID." }, { status: 400, headers: NO_STORE });
   const kind = new URL(request.url).searchParams.get("kind");
   if (!kind || !ALLOWED_DOCUMENTS.includes(kind as DocumentKind)) {
-    return NextResponse.json({ error: "Choose a valid identity document." }, { status: 400, headers: NO_STORE });
+    return NextResponse.json({ error: "Choose a valid vendor document." }, { status: 400, headers: NO_STORE });
+  }
+  const isBusinessDocument = kind === "businessDocument";
+  const rawIndex = new URL(request.url).searchParams.get("index") || "0";
+  const documentIndex = /^\d+$/.test(rawIndex) ? Number(rawIndex) : -1;
+  if (isBusinessDocument && (!Number.isInteger(documentIndex) || documentIndex < 0 || documentIndex > 4)) {
+    return NextResponse.json({ error: "Choose a valid business document index." }, { status: 400, headers: NO_STORE });
   }
 
   const db = await getDatabase();
   const profile = await db.collection("seller_profiles").findOne(
     { _id: new ObjectId(applicationId), status: "pending" },
-    { projection: { identityDocuments: 1, userId: 1 } }
+    { projection: { identityDocuments: 1, businessDocumentKeys: 1, userId: 1 } }
   );
   if (!profile || !(profile.userId instanceof ObjectId)) {
     return NextResponse.json({ error: "Pending seller application not found." }, { status: 404, headers: NO_STORE });
@@ -39,11 +45,17 @@ export async function GET(request: Request, context: { params: Promise<{ applica
   );
   if (!account) return NextResponse.json({ error: "Application is not linked to a pending seller account." }, { status: 409, headers: NO_STORE });
 
-  const key = profile.identityDocuments && typeof profile.identityDocuments === "object"
-    ? (profile.identityDocuments as Record<string, unknown>)[kind]
-    : null;
-  if (typeof key !== "string" || !key.startsWith("seller-verification/pending/")) {
-    return NextResponse.json({ error: "This identity document is not available." }, { status: 404, headers: NO_STORE });
+  const key = isBusinessDocument
+    ? (Array.isArray(profile.businessDocumentKeys) ? profile.businessDocumentKeys[documentIndex] : null)
+    : profile.identityDocuments && typeof profile.identityDocuments === "object"
+      ? (profile.identityDocuments as Record<string, unknown>)[kind]
+      : null;
+  const validBusinessKey = typeof key === "string" && profile.userId instanceof ObjectId && (
+    key.startsWith(`seller-verification/${profile.userId.toString()}/business-document-`) ||
+    key.startsWith(`business-documents/${profile.userId.toString()}/business-document-`)
+  );
+  if (typeof key !== "string" || (isBusinessDocument ? !validBusinessKey : !key.startsWith("seller-verification/pending/"))) {
+    return NextResponse.json({ error: "This vendor document is not available." }, { status: 404, headers: NO_STORE });
   }
 
   const bucket = process.env.R2_PRIVATE_BUCKET_NAME;
@@ -58,12 +70,12 @@ export async function GET(request: Request, context: { params: Promise<{ applica
   try {
     const result = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
     if (!result.Body) return NextResponse.json({ error: "Identity document content is unavailable." }, { status: 502, headers: NO_STORE });
-    const allowedTypes = new Set(["image/webp", "image/jpeg", "image/png"]);
+    const allowedTypes = new Set(["image/webp", "image/jpeg", "image/png", "application/pdf"]);
     const contentType = result.ContentType && allowedTypes.has(result.ContentType) ? result.ContentType : "application/octet-stream";
     const headers: Record<string, string> = {
       ...NO_STORE,
       "Content-Type": contentType,
-      "Content-Disposition": `inline; filename="seller-identity-${kind}"`
+      "Content-Disposition": `inline; filename="${isBusinessDocument ? `vendor-business-certificate-${documentIndex + 1}` : `seller-identity-${kind}`}"`
     };
     if (typeof result.ContentLength === "number") headers["Content-Length"] = String(result.ContentLength);
     return new Response(result.Body.transformToWebStream(), { status: 200, headers });

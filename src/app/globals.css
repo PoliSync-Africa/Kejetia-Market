@@ -5483,3 +5483,224 @@ main .promo-ad-panel .promo-ad-copy del {
   .header-main>.search-bar{min-height:40px!important;height:40px!important;padding-top:2px!important;padding-bottom:2px!important}
   .header-main>.search-bar>button[type=submit]{min-height:32px!important}
 }
+
+/* WhatsApp-inspired floating mobile navigation: clean, compact and high-contrast. */
+@media (max-width: 760px) {
+  .mobile-bottom-nav {
+    position: fixed !important;
+    z-index: 120 !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(9px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    min-height: 76px !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    padding: 7px !important;
+    border: 1px solid rgba(255,255,255,.09) !important;
+    border-radius: 999px !important;
+    background: #151515 !important;
+    box-shadow: 0 8px 28px rgba(0,0,0,.25), 0 1px 2px rgba(0,0,0,.12) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+  }
+  .mobile-bottom-nav > a,
+  .mobile-bottom-nav > button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    min-height: 60px !important;
+    gap: 5px !important;
+    padding: 5px 2px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: #f7f7f7 !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    line-height: 1.1 !important;
+    text-decoration: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: background-color .18s ease, color .18s ease, transform .18s ease !important;
+  }
+  .mobile-bottom-nav > a:active,
+  .mobile-bottom-nav > button:active {
+    transform: scale(.96) !important;
+  }
+  .mobile-bottom-nav > button[aria-expanded="true"] {
+    background: #333333 !important;
+    color: #ffffff !important;
+  }
+  .mobile-bottom-nav > a:last-of-type {
+    color: #f28a32 !important;
+  }
+  .mobile-bottom-nav > a:last-of-type:focus-visible,
+  .mobile-bottom-nav > button:focus-visible {
+    outline: 2px solid #f28a32 !important;
+    outline-offset: -2px !important;
+  }
+  .mobile-bottom-nav > a > svg,
+  .mobile-bottom-nav > button > svg,
+  .mobile-bottom-nav .mobile-nav-icon-wrap > svg {
+    width: 25px !important;
+    height: 25px !important;
+    stroke-width: 1.8 !important;
+  }
+  .mobile-bottom-nav .mobile-nav-icon-wrap {
+    position: relative !important;
+    display: grid !important;
+    place-items: center !important;
+  }
+  .mobile-bottom-nav .mobile-nav-icon-wrap i {
+    top: -5px !important;
+    right: -8px !important;
+    min-width: 17px !important;
+    height: 17px !important;
+    padding: 0 4px !important;
+    border: 1.5px solid #151515 !important;
+    border-radius: 999px !important;
+    background: #f28a32 !important;
+    color: #ffffff !important;
+    font-size: 9px !important;
+    line-height: 1 !important;
+    font-weight: 800 !important;
+  }
+  .mobile-bottom-panel {
+    bottom: calc(94px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 20px !important;
+  }
+}
+@media (max-width: 380px) {
+  .mobile-bottom-nav {
+    left: 7px !important;
+    right: 7px !important;
+    min-height: 70px !important;
+    padding: 5px !important;
+    gap: 2px !important;
+  }
+  .mobile-bottom-nav > a,
+  .mobile-bottom-nav > button {
+    font-size: 9px !important;
+    min-height: 56px !important;
+  }
+  .mobile-bottom-nav > a > svg,
+  .mobile-bottom-nav > button > svg,
+  .mobile-bottom-nav .mobile-nav-icon-wrap > svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+}
+
+/* Final compact polish: continuous orange outline, restored desktop Saved shortcut, and tighter controls. */
+@media (max-width: 760px) {
+  .mobile-bottom-nav {
+    border: 1px solid #f28a32 !important;
+    box-sizing: border-box !important;
+    min-height: 70px !important;
+    padding: 5px !important;
+    gap: 2px !important;
+  }
+  .mobile-bottom-nav > a,
+  .mobile-bottom-nav > button {
+    min-height: 54px !important;
+    gap: 4px !important;
+    padding: 4px 2px !important;
+    font-size: 9px !important;
+  }
+  .mobile-bottom-nav > a > svg,
+  .mobile-bottom-nav > button > svg,
+  .mobile-bottom-nav .mobile-nav-icon-wrap > svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+  .mobile-bottom-nav .mobile-nav-icon-wrap i {
+    min-width: 15px !important;
+    height: 15px !important;
+    font-size: 8px !important;
+  }
+  .header-main > .header-actions .header-action,
+  .header-main > .header-actions .notification-wrap,
+  .header-main > .header-actions .saved-wrap {
+    gap: 3px !important;
+  }
+  .header-main > .header-actions .notification-trigger svg,
+  .header-main > .header-actions .wishlist-head svg,
+  .header-main > .header-actions .bag-action svg,
+  .header-main > .header-actions .bag-icon > svg {
+    width: 21px !important;
+    height: 21px !important;
+    flex-basis: 21px !important;
+  }
+}
+@media (min-width: 761px) {
+  .header-actions { gap: clamp(10px, 1.25vw, 18px) !important; }
+  .header-actions .header-action {
+    gap: 5px !important;
+    font-size: 11px !important;
+    padding: 3px 0 !important;
+  }
+  .header-actions .header-action > svg,
+  .header-actions .bag-icon > svg,
+  .header-actions .wishlist-head .saved-head-icon > svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+}
+.button,
+.button-primary,
+.button-secondary,
+.button-light,
+.header-filter-button,
+.header-filter-reset,
+.search-tool-button,
+.search-submit-icon,
+.quick-add,
+.product-card-add,
+.detail-save,
+.spotlight-add,
+.saved-panel-footer button,
+.saved-empty button {
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 11px;
+}
+.button,
+.button-primary,
+.button-secondary,
+.button-light {
+  min-height: 38px;
+  padding: 8px 13px;
+}
+.product-card-add,
+.quick-add,
+.spotlight-add {
+  min-height: 30px;
+  padding: 6px 9px;
+  font-size: 10px;
+}
+.heart-button,
+.spotlight-save,
+.saved-remove {
+  width: 30px;
+  height: 30px;
+}
+@media (max-width: 760px) {
+  .button,
+  .button-primary,
+  .button-secondary,
+  .button-light {
+    min-height: 35px;
+    padding: 7px 11px;
+    font-size: 10px;
+  }
+  .product-card-add,
+  .quick-add,
+  .spotlight-add {
+    min-height: 28px;
+    padding: 5px 8px;
+    font-size: 9px;
+  }
+}
+

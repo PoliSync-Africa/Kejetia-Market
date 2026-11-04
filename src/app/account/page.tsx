@@ -16,7 +16,7 @@ export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", businessType: "retail" as BusinessType, sellerConsent: false, legalConsent: false, ghanaPostGpsAddress: "", shopLocation: "", townCity: "", storeName: "", description: "", country: "Ghana", region: "", businessCertificateNumber: "" });
   const [signupAccountType, setSignupAccountType] = useState<"buyer" | "seller">("buyer");
-  const [sellerDetails, setSellerDetails] = useState({ ghanaCardNumber: "", ghanaPostGpsAddress: "", townCity: "", shopLocation: "", storeName: "", description: "", region: "", businessType: "retail", businessCertificateNumber: "", sellerConsent: false });
+  const [sellerDetails, setSellerDetails] = useState({ ghanaCardNumber: "", ghanaPostGpsAddress: "", townCity: "", shopLocation: "", storeName: "", publishStoreName: false, description: "", region: "", businessType: "retail", businessCertificateNumber: "", sellerConsent: false });
   const [, setSellerDocuments] = useState<SellerDocuments>({ cardFront: null, cardBack: null, passportPhoto: null });
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -136,6 +136,7 @@ export default function AccountPage() {
           shopLocation: sellerDetails.shopLocation,
           townCity: sellerDetails.townCity,
           storeName: sellerDetails.storeName,
+          publishStoreName: String(sellerDetails.publishStoreName),
           description: sellerDetails.description,
           country: "Ghana",
           region: sellerDetails.region,
@@ -375,10 +376,14 @@ export default function AccountPage() {
                 <div className="form-grid">
                   <label>GhanaPostGPS digital address<input value={sellerDetails.ghanaPostGpsAddress} onChange={e => setSellerDetails({...sellerDetails, ghanaPostGpsAddress:e.target.value.toUpperCase()})} required /></label><label>Town / city<input value={sellerDetails.townCity} onChange={e => setSellerDetails({...sellerDetails, townCity:e.target.value})} required /></label>
                   <label>Region<select value={sellerDetails.region} onChange={e => setSellerDetails({...sellerDetails, region:e.target.value})} required><option value="">Select region</option>{["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"].map(region => <option key={region} value={region}>{region}</option>)}</select></label><label>Shop location / street address<input value={sellerDetails.shopLocation} onChange={e => setSellerDetails({...sellerDetails, shopLocation:e.target.value})} required /></label>
-                  <label>Store name<input value={sellerDetails.storeName} onChange={e => setSellerDetails({...sellerDetails, storeName:e.target.value})} maxLength={100} required /></label><label>Business type<select value={sellerDetails.businessType} onChange={e => setSellerDetails({...sellerDetails, businessType:e.target.value})} required><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
+                  <label>Shop / store name<input value={sellerDetails.storeName} onChange={e => setSellerDetails({...sellerDetails, storeName:e.target.value})} maxLength={100} required /></label><label>Business type<select value={sellerDetails.businessType} onChange={e => setSellerDetails({...sellerDetails, businessType:e.target.value})} required><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
                 </div>
+                <label className="legal-consent"><input type="checkbox" checked={sellerDetails.publishStoreName} onChange={e => setSellerDetails({...sellerDetails, publishStoreName:e.target.checked})} /><span>Publish my shop / store name on my product listings (optional)</span></label>
+                <small className="muted">When enabled, buyers can see the shop name you provided. When disabled, your shop name and personal name will not be shown on public product listings.</small>
                 <label>Store description<textarea value={sellerDetails.description} onChange={e => setSellerDetails({...sellerDetails, description:e.target.value})} maxLength={1000} rows={3} required /></label>
                 <label>Business registration certificate number (optional)<input value={sellerDetails.businessCertificateNumber} onChange={e => setSellerDetails({...sellerDetails, businessCertificateNumber:e.target.value})} maxLength={100} /></label>
+                <label>Business certificate document (optional)<input type="file" name="businessDocuments" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" onChange={e => { const file = e.target.files?.[0]; if (file && (file.size <= 0 || file.size > 15 * 1024 * 1024)) { e.target.value = ""; setMessage("Business certificate must be 15 MB or smaller."); } else { setMessage(""); } }} /></label>
+                <small className="muted">Submit a photo or PDF of your business certificate for review. Approved certificates earn a verification badge to help build trust with buyers. Optional; maximum 15 MB.</small>
                 <h3>Identity documents</h3><p className="muted">Required for vendor verification. Stored privately, not as public product images. Maximum 15 MB per file.</p>
                 <label>Ghana Card — front<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("cardFront", e)} /></label>
                 <label>Ghana Card — back<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("cardBack", e)} /></label>
