@@ -5593,3 +5593,114 @@ main .promo-ad-panel .promo-ad-copy del {
   }
 }
 
+/* Final compact polish: continuous orange outline, restored desktop Saved shortcut, and tighter controls. */
+@media (max-width: 760px) {
+  .mobile-bottom-nav {
+    border: 1px solid #f28a32 !important;
+    box-sizing: border-box !important;
+    min-height: 70px !important;
+    padding: 5px !important;
+    gap: 2px !important;
+  }
+  .mobile-bottom-nav > a,
+  .mobile-bottom-nav > button {
+    min-height: 54px !important;
+    gap: 4px !important;
+    padding: 4px 2px !important;
+    font-size: 9px !important;
+  }
+  .mobile-bottom-nav > a > svg,
+  .mobile-bottom-nav > button > svg,
+  .mobile-bottom-nav .mobile-nav-icon-wrap > svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+  .mobile-bottom-nav .mobile-nav-icon-wrap i {
+    min-width: 15px !important;
+    height: 15px !important;
+    font-size: 8px !important;
+  }
+  .header-main > .header-actions .header-action,
+  .header-main > .header-actions .notification-wrap,
+  .header-main > .header-actions .saved-wrap {
+    gap: 3px !important;
+  }
+  .header-main > .header-actions .notification-trigger svg,
+  .header-main > .header-actions .wishlist-head svg,
+  .header-main > .header-actions .bag-action svg,
+  .header-main > .header-actions .bag-icon > svg {
+    width: 21px !important;
+    height: 21px !important;
+    flex-basis: 21px !important;
+  }
+}
+@media (min-width: 761px) {
+  .header-actions { gap: clamp(10px, 1.25vw, 18px) !important; }
+  .header-actions .header-action {
+    gap: 5px !important;
+    font-size: 11px !important;
+    padding: 3px 0 !important;
+  }
+  .header-actions .header-action > svg,
+  .header-actions .bag-icon > svg,
+  .header-actions .wishlist-head .saved-head-icon > svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+}
+.button,
+.button-primary,
+.button-secondary,
+.button-light,
+.header-filter-button,
+.header-filter-reset,
+.search-tool-button,
+.search-submit-icon,
+.quick-add,
+.product-card-add,
+.detail-save,
+.spotlight-add,
+.saved-panel-footer button,
+.saved-empty button {
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 11px;
+}
+.button,
+.button-primary,
+.button-secondary,
+.button-light {
+  min-height: 38px;
+  padding: 8px 13px;
+}
+.product-card-add,
+.quick-add,
+.spotlight-add {
+  min-height: 30px;
+  padding: 6px 9px;
+  font-size: 10px;
+}
+.heart-button,
+.spotlight-save,
+.saved-remove {
+  width: 30px;
+  height: 30px;
+}
+@media (max-width: 760px) {
+  .button,
+  .button-primary,
+  .button-secondary,
+  .button-light {
+    min-height: 35px;
+    padding: 7px 11px;
+    font-size: 10px;
+  }
+  .product-card-add,
+  .quick-add,
+  .spotlight-add {
+    min-height: 28px;
+    padding: 5px 8px;
+    font-size: 9px;
+  }
+}
+
