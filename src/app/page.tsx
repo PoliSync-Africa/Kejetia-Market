@@ -21,12 +21,7 @@ const iconMap: Record<string, typeof Smartphone> = {
   "garden-outdoors": Bike, furniture: Lamp, "food-drinks": ShoppingBasket
 };
 
-const languageOptions = [
-  { value: "en", label: "English" },
-  { value: "tw", label: "Asante Twi" },
-  { value: "fr", label: "Français" }
-] as const;
-type Language = (typeof languageOptions)[number]["value"];
+type Language = "en" | "tw" | "fr";
 
 const translations: Record<Language, Record<string, string>> = {
   en: {
