@@ -36,3 +36,11 @@ test("health check only reports the supported Paystack provider as configured", 
   assert.match(route, /Boolean\(process\.env\.PAYSTACK_SECRET_KEY\)/);
   assert.doesNotMatch(route, /PAYSTACK_SECRET_KEY\s*\|\|\s*process\.env\.FLUTTERWAVE_SECRET_KEY/);
 });
+
+test("direct product details enforce approved seller and business-type eligibility", () => {
+  const route = read("../src/app/api/products/[id]/route.ts");
+  assert.match(route, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
+  assert.match(route, /ALLOWED_BUSINESS_TYPES\.includes/);
+  assert.match(route, /if \(!sellerUser \|\| !sellerProfile \|\| !ALLOWED_BUSINESS_TYPES\.includes/);
+  assert.match(route, /status: 404/);
+});
