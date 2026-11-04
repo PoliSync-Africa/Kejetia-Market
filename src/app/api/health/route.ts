@@ -5,7 +5,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const databaseConfigured = Boolean(process.env.MONGODB_URI);
-  const paymentConfigured = Boolean(process.env.PAYSTACK_SECRET_KEY || process.env.FLUTTERWAVE_SECRET_KEY);
+  // Paystack is the only supported payment provider. A legacy Flutterwave
+  // environment variable must not make the health endpoint report payments ready.
+  const paymentConfigured = Boolean(process.env.PAYSTACK_SECRET_KEY);
   const authenticationConfigured = Boolean(process.env.AUTH_SECRET);
 
   if (!databaseConfigured) {
