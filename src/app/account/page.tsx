@@ -10,13 +10,14 @@ import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldChec
 type User = { _id?: string; id?: string; firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; staffPermissions?: string[]; sellerStatus?: string; advertiserAccount?: boolean; businessType?: string | null; profilePhotoUrl?: string | null };
 
 type BusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
+type SellerDocuments = { cardFront: File | null; cardBack: File | null; passportPhoto: File | null };
 
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", businessType: "retail" as BusinessType, sellerConsent: false, legalConsent: false, ghanaPostGpsAddress: "", shopLocation: "", townCity: "", storeName: "", description: "", country: "Ghana", region: "", businessCertificateNumber: "" });
   const [signupAccountType, setSignupAccountType] = useState<"buyer" | "seller">("buyer");
   const [sellerDetails, setSellerDetails] = useState({ ghanaCardNumber: "", ghanaPostGpsAddress: "", townCity: "", shopLocation: "", storeName: "", description: "", region: "", businessType: "retail", businessCertificateNumber: "", sellerConsent: false });
-  const [sellerDocuments, setSellerDocuments] = useState<{ cardFront: File | null; cardBack: File | null; passportPhoto: File | null }>({ cardFront: null, cardBack: null, passportPhoto: null });
+  const [, setSellerDocuments] = useState<SellerDocuments>({ cardFront: null, cardBack: null, passportPhoto: null });
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -91,7 +92,7 @@ export default function AccountPage() {
       setMessage("Could not sync saved cart items. Your local cart is preserved.");
     }
   }
-  function selectSellerDocument(field: keyof typeof sellerDocuments, event: ChangeEvent<HTMLInputElement>) {
+  function selectSellerDocument(field: keyof SellerDocuments, event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0] || null;
     if (file && (file.size <= 0 || file.size > 15 * 1024 * 1024)) {
       event.target.value = "";
