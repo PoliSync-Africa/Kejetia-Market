@@ -129,7 +129,7 @@ test("authentication JSON endpoints enforce bounded request bodies", () => {
 test("signup enforces streaming request-size limits for JSON and multipart forms", () => {
   const signup = read("../src/app/api/auth/signup/route.ts");
   assert.ok(signup.includes("MAX_SIGNUP_JSON_BYTES = 16 * 1024"));
-  assert.ok(signup.includes("MAX_SIGNUP_MULTIPART_BYTES = 80 * 1024 * 1024"));
+  assert.ok(signup.includes("MAX_SIGNUP_MULTIPART_BYTES = 128 * 1024 * 1024"));
   assert.ok(signup.includes("request.body.getReader()"));
   assert.ok(signup.includes("totalBytes += value.byteLength"));
   assert.ok(signup.includes("totalBytes > maxBytes"));
