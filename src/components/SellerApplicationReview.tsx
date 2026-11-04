@@ -83,7 +83,9 @@ export default function SellerApplicationReview() {
         setMessage("A rejection reason must contain between 10 and 1000 characters.");
         return;
       }
-    } else if (!window.confirm(`Approve ${application.applicant.firstName} ${application.applicant.surname} and enable seller access?`)) {
+    } else if (!window.confirm(application.application.businessDocumentCount > 0
+      ? `Approve ${application.applicant.firstName} ${application.applicant.surname} and enable vendor access? Confirm that you have reviewed the submitted business certificate. Approval will award the business verification badge.`
+      : `Approve ${application.applicant.firstName} ${application.applicant.surname} and enable vendor access?`)) {
       return;
     }
 
