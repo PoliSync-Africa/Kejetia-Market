@@ -93,3 +93,11 @@ test("unpaid expiry count increments only after a successful transaction callbac
   const callback = expiry.slice(expiry.indexOf("await session.withTransaction"), expiry.indexOf("// Count only after withTransaction resolves successfully"));
   assert.doesNotMatch(callback, /expired\s*\+=\s*1/);
 });
+const checkoutPage = read("../src/app/checkout/page.tsx");
+test("checkout prevents stale order summaries from being displayed or paid", () => {
+  assert.ok(checkoutPage.includes("setSummary(null);"));
+  assert.ok(checkoutPage.includes("setSummaryLoading(true);"));
+  assert.ok(checkoutPage.includes("setSummaryOrderId(orderId);"));
+  assert.ok(checkoutPage.includes("summaryOrderId === orderId"));
+  assert.ok(checkoutPage.includes("summaryOrderId !== orderId"));
+});
