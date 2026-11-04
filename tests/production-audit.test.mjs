@@ -101,3 +101,27 @@ test("checkout prevents stale order summaries from being displayed or paid", () 
   assert.ok(checkoutPage.includes("summaryOrderId === orderId"));
   assert.ok(checkoutPage.includes("summaryOrderId !== orderId"));
 });
+
+
+test("authentication JSON endpoints enforce bounded request bodies", () => {
+  const authRoutes = [
+    "../src/app/api/auth/signin/route.ts",
+    "../src/app/api/auth/forgot-password/route.ts",
+    "../src/app/api/auth/reset-password/route.ts",
+    "../src/app/api/auth/verify-email/route.ts",
+    "../src/app/api/auth/resend-verification/route.ts",
+  ].map(read);
+  for (const route of authRoutes) {
+    assert.match(route, /readJsonBodyLimited\(request, 16 \* 1024\)/);
+    assert.match(route, /parsedBody\.kind === "too_large"/);
+    assert.match(route, /status: 413/);
+    assert.match(route, /parsedBody\.kind !== "ok"/);
+    assert.doesNotMatch(route, /request\.json\(\)/);
+  }
+  const limitedJson = read("../src/lib/limited-json.ts");
+  assert.match(limitedJson, /content-length/);
+  assert.match(limitedJson, /request\.body\?\.getReader\(\)/);
+  assert.match(limitedJson, /totalBytes \+= value\.byteLength/);
+  assert.match(limitedJson, /totalBytes > maxBytes/);
+  assert.match(limitedJson, /JSON\.parse/);
+});
