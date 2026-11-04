@@ -56,6 +56,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
   }
 
+  if (user.emailVerificationRequired === true && !user.emailVerifiedAt) {
+    return NextResponse.json({ error: "Verify your email before signing in. Check your inbox for the six-digit code." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
+
   if (requiredRole === "super_admin" && user.role !== "super_admin") {
     return NextResponse.json({ error: "Invalid credentials or insufficient access." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
