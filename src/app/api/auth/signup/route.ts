@@ -86,35 +86,33 @@ export async function POST(request: Request) {
   if (!process.env.MONGODB_URI) return jsonError("Account service is not configured.", 503);
 
   const isMultipart = request.headers.get("content-type")?.toLowerCase().includes("multipart/form-data") === true;
-  let body: Record<string, unknown>;
+  let body: Record<string, unknown> | null = null;
   let form: FormData | null = null;
+  const sellerFiles: Record<string, File | null> = { cardFront: null, cardBack: null, passportPhoto: null };
+
   if (isMultipart) {
     try {
       form = await request.formData();
-      body = Object.fromEntries(Array.from(form.entries()).filter(([, value]) => typeof value === "string"));
-    } catch {
-      return jsonError("Invalid registration form.");
-    }
-  } else {
-    const parsed = await request.json().catch(() => null);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return jsonError("Invalid request.");
-    body = parsed as Record<string, unknown>;
-  let body: Record<string, unknown> | null = null;
-  const sellerFiles: Record<string, File | null> = { cardFront: null, cardBack: null, passportPhoto: null };
-  if (isMultipart) {
-    try {
-      const form = await request.formData();
       body = {};
       for (const [key, value] of form.entries()) {
         if (value instanceof File) {
-          if (key in sellerFiles) sellerFiles[key] = value;
-        } else body[key] = value;
+          if (key === "ghanaCardFront") sellerFiles.cardFront = value;
+          else if (key === "ghanaCardBack") sellerFiles.cardBack = value;
+          else if (key === "passportPhoto") sellerFiles.passportPhoto = value;
+        } else {
+          body[key] = value;
+        }
       }
-    } catch { return jsonError("Invalid registration form. Please check the fields and try again."); }
+    } catch {
+      return jsonError("Invalid registration form. Please check the fields and try again.");
+    }
   } else {
     const parsed = await request.json().catch(() => null);
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) body = parsed as Record<string, unknown>;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      body = parsed as Record<string, unknown>;
+    }
   }
+
   if (!body) return jsonError("Invalid request.");
 
   const requestedAccountType = body.accountType === "seller" ? "seller" : body.accountType === "buyer" || body.accountType === undefined ? "buyer" : null;
@@ -136,10 +134,6 @@ export async function POST(request: Request) {
   const legalVersion = textValue(body.legalVersion);
 
   if (!firstName || !surname) return jsonError("First name and surname are required.");
-  if (!legalConsent || legalVersion !== LEGAL_VERSION) return jsonError("You must review and agree to the current Terms and Conditions and applicable platform policies before creating an account.");
-  const dateOfBirth = typeof body.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
-  const legalConsent = body.legalConsent === true || body.legalConsent === "true";
-  const legalVersion = typeof body.legalVersion === "string" ? body.legalVersion.trim() : "";
 
   if (!firstName || !surname) return jsonError("First name and surname are required.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) return jsonError("Date of birth is required.");
@@ -178,11 +172,11 @@ export async function POST(request: Request) {
     businessCertificateNumber: textValue(body.businessCertificateNumber).slice(0, 100)
   };
 
-  const identityFiles = form ? {
-    ghanaCardFront: form.get("ghanaCardFront"),
-    ghanaCardBack: form.get("ghanaCardBack"),
-    passportPhoto: form.get("passportPhoto")
-  } : { ghanaCardFront: null, ghanaCardBack: null, passportPhoto: null };
+  const identityFiles = {
+    ghanaCardFront: sellerFiles.cardFront,
+    ghanaCardBack: sellerFiles.cardBack,
+    passportPhoto: sellerFiles.passportPhoto
+  };
 
   if (wantsSeller) {
     if (!BUSINESS_TYPES.includes(businessType as (typeof BUSINESS_TYPES)[number])) return jsonError("Choose a valid business type.");
@@ -231,6 +225,7 @@ export async function POST(request: Request) {
     }
   }
 
+  const now = new Date();
   const db = await getDatabase();
   const signupIdentifier = email || phone;
   const identifierKey = createHash("sha256").update(`signup-identifier:${signupIdentifier}`).digest("hex");
@@ -247,7 +242,6 @@ export async function POST(request: Request) {
   });
   if (duplicate) return jsonError("An account already exists with those details.", 409);
 
-  const now = new Date();
   const userId = new ObjectId();
   const passwordHash = await hashPassword(password);
   const uploadedKeys: string[] = [];
@@ -332,101 +326,4 @@ export async function POST(request: Request) {
   } finally {
     storageClient?.destroy();
   }
-    $or: [...(email ? [{ email }] : []), ...(phone ? [{ phone }] : [])],
-  });
-  if (duplicate) return jsonError("An account already exists with those details.", 409);
-
-  const passwordHash = await hashPassword(password);
-  const userIdRef: { value: ObjectId | null } = { value: null };
-  const uploadedKeys: string[] = [];
-  const identityDocumentKeys: Record<string, string> = {};
-  let storageClient: S3Client | null = null;
-  try {
-    if (seller) {
-      const bucket = process.env.R2_PRIVATE_BUCKET_NAME;
-      const endpoint = process.env.R2_ENDPOINT;
-      const accessKeyId = process.env.R2_ACCESS_KEY_ID;
-      const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
-      if (!bucket || !endpoint || !accessKeyId || !secretAccessKey) {
-        return jsonError("Private identity-document storage is not configured. Seller registration is temporarily unavailable; please contact support.", 503);
-      }
-      storageClient = new S3Client({ region: "auto", endpoint, credentials: { accessKeyId, secretAccessKey } });
-      for (const [kind, file] of Object.entries(sellerFiles)) {
-        if (!file) throw new Error("SELLER_DOCUMENT_MISSING");
-        const source = Buffer.from(await file.arrayBuffer());
-        let normalized;
-        try { normalized = await normalizeImageBuffer(source, "document"); }
-        catch (error) {
-          const tooLarge = error instanceof ImageProcessingError && error.code === "too_large";
-          throw new Error(tooLarge ? "SELLER_DOCUMENT_TOO_LARGE" : "SELLER_DOCUMENT_INVALID");
-        }
-        const key = "seller-verification/pending/" + randomUUID() + "." + normalized.extension;
-        await storageClient.send(new PutObjectCommand({
-          Bucket: bucket, Key: key, Body: normalized.buffer, ContentType: normalized.contentType,
-          Metadata: { documentType: kind, originalName: file.name.replace(/[^\x20-\x7E]/g, "_").slice(0, 100), sourceFormat: normalized.sourceFormat },
-        }));
-        uploadedKeys.push(key);
-        identityDocumentKeys[kind] = key;
-      }
-    }
-
-    const client = await getMongoClient();
-    const session = client.startSession();
-    try {
-      await session.withTransaction(async () => {
-        const users = db.collection("users");
-        const result = await users.insertOne({
-          firstName, surname, ...(email ? { email } : {}), ...(phone ? { phone } : {}), passwordHash, dateOfBirth,
-          ageCategory: "adult", role: seller ? "seller" : "buyer", sellerStatus: seller ? "pending" : "not_seller",
-          businessType: seller?.businessType || undefined, verified: false,
-          legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: requestedAccountType },
-          createdAt: now, updatedAt: now,
-        }, { session });
-        userIdRef.value = result.insertedId;
-        if (seller) {
-          await db.collection("seller_profiles").insertOne({
-            userId: userIdRef.value!, legalFirstName: firstName, legalSurname: surname, dateOfBirth, ghanaCardNumber: seller.ghanaCardNumber,
-            phone, ghanaPostGpsAddress: seller.ghanaPostGpsAddress, townCity: seller.townCity, shopLocation: seller.shopLocation,
-            storeName: seller.storeName, description: seller.description, country: "Ghana", region: seller.region,
-            businessType: seller.businessType, businessCertificateNumber: seller.businessCertificateNumber,
-            businessDocumentKeys: [], identityDocumentKeys: uploadedKeys, identityDocuments: identityDocumentKeys, consentGivenAt: now,
-            submittedAt: now, status: "pending", createdAt: now, updatedAt: now,
-          }, { session });
-        }
-      });
-    } finally {
-      await session.endSession();
-    }
-  } catch (error) {
-    if (storageClient && process.env.R2_PRIVATE_BUCKET_NAME) {
-      await Promise.all(uploadedKeys.map(key => storageClient!.send(new DeleteObjectCommand({ Bucket: process.env.R2_PRIVATE_BUCKET_NAME!, Key: key })).catch(() => undefined)));
-    }
-    if (error && typeof error === "object" && "code" in error && error.code === 11000) return jsonError("An account already exists with those details.", 409);
-    if (error instanceof Error && error.message === "SELLER_DOCUMENT_TOO_LARGE") return jsonError("Each identity image must be no larger than 15 MB.", 413);
-    if (error instanceof Error && error.message === "SELLER_DOCUMENT_INVALID") return jsonError("Upload readable JPEG, PNG or WebP identity images.", 415);
-    console.error("Account creation failed:", error instanceof Error ? error.message : "unknown error");
-    return jsonError(seller ? "Seller account and application could not be safely created. Please try again." : "Account could not be created. Please try again.", 500);
-  } finally {
-    storageClient?.destroy();
-  }
-
-  // TypeScript cannot track assignments made inside the transaction callback.
-  const createdUserId = userIdRef.value as ObjectId | null;
-  if (!createdUserId) {
-    return jsonError("Account creation could not be confirmed. Please try again or contact support before registering again.", 500);
-  }
-  try {
-    await createSession(createdUserId);
-  } catch (error) {
-    console.error("Account created but session creation failed:", error instanceof Error ? error.message : "unknown error");
-    return NextResponse.json({
-      requiresSignIn: true,
-      message: "Your account was created, but we could not sign you in automatically. Please sign in using the account details you just created; do not register again.",
-    }, { status: 201, headers: { "Cache-Control": "no-store" } });
-  }
-  return NextResponse.json({
-    user: { id: createdUserId.toString(), firstName, surname, email: email || null, phone: phone || null, role: seller ? "seller" : "buyer", sellerStatus: seller ? "pending" : "not_seller", businessType: seller?.businessType || null },
-    intendedAccountType: requestedAccountType,
-    message: seller ? "Seller account created and application submitted for review. Selling access will unlock after Super Admin approval." : "Buyer account created.",
-  }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
