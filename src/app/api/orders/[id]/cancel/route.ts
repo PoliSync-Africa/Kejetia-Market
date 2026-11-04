@@ -24,14 +24,45 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
       const order = await db.collection("orders").findOne({ _id: new ObjectId(id), buyerId: user._id }, { session });
       if (!order) throw new Error("NOT_FOUND");
       cancelledOrderId = order._id.toString();
-      // Inventory can be released here only for an unpaid order. Paid orders need a verified refund workflow before cancellation or stock restoration.
-      if (order.status !== "pending_payment" || order.payment?.status === "paid") throw new Error("NOT_CANCELLABLE");
-      await restoreOrderInventory(db, order._id, session);
-      await db.collection("orders").updateOne(
-        { _id: order._id },
-        { $set: { status: "cancelled", "payment.status": order.payment?.status === "paid" ? "refund_required" : "void", updatedAt: new Date() } },
+      // Once a provider reference exists, Paystack may have accepted a payment even
+      // while the local order still says pending_payment. Do not release inventory
+      // until that transaction is reconciled by the payment flow.
+      if (
+        order.status !== "pending_payment" ||
+        order.payment?.status === "paid" ||
+        (typeof order.payment?.reference === "string" && order.payment.reference.trim() !== "") ||
+        (typeof order.payment?.provider === "string" && order.payment.provider.trim() !== "")
+      ) {
+        throw new Error("NOT_CANCELLABLE");
+      }
+
+      // Claim cancellation atomically before restoring stock. The reference/provider
+      // predicates prevent a concurrent checkout initializer from winning a race.
+      const cancellation = await db.collection("orders").updateOne(
+        {
+          _id: order._id,
+          buyerId: user._id,
+          status: "pending_payment",
+          "payment.status": { $ne: "paid" },
+          $and: [
+            { $or: [
+              { "payment.reference": { $exists: false } },
+              { "payment.reference": null },
+              { "payment.reference": "" }
+            ] },
+            { $or: [
+              { "payment.provider": { $exists: false } },
+              { "payment.provider": null },
+              { "payment.provider": "" }
+            ] }
+          ]
+        },
+        { $set: { status: "cancelled", "payment.status": "void", updatedAt: new Date() } },
         { session }
       );
+      if (cancellation.modifiedCount !== 1) throw new Error("NOT_CANCELLABLE");
+
+      await restoreOrderInventory(db, order._id, session);
     });
     await createOrderNotification(db, {
       recipientId: user._id,

@@ -181,3 +181,20 @@ test("campaign edits report conflicts when a concurrent change prevents the upda
   assert.ok(campaignEditRoute.includes('status: 409, headers: { "Cache-Control": "no-store" }'));
   assert.ok(campaignEditRoute.includes("This campaign changed while you were editing it"));
 });
+
+
+const cancelOrderRoute = read("../src/app/api/orders/[id]/cancel/route.ts");
+test("order cancellation cannot release stock while a payment session may exist", () => {
+  assert.match(cancelOrderRoute, /order\.payment\?\.reference/);
+  assert.match(cancelOrderRoute, /order\.payment\?\.provider/);
+  assert.match(cancelOrderRoute, /status: "pending_payment"/);
+  assert.match(cancelOrderRoute, /"payment\.status": \{ \$ne: "paid" \}/);
+  assert.match(cancelOrderRoute, /"payment\.reference": \{ \$exists: false \}/);
+  assert.match(cancelOrderRoute, /"payment\.provider": \{ \$exists: false \}/);
+  assert.match(cancelOrderRoute, /if \(cancellation\.modifiedCount !== 1\) throw new Error\("NOT_CANCELLABLE"\)/);
+  const claim = cancelOrderRoute.indexOf("const cancellation = await db.collection(\"orders\").updateOne(");
+  const restore = cancelOrderRoute.indexOf("await restoreOrderInventory(db, order._id, session)");
+  assert.ok(claim !== -1 && restore !== -1 && claim < restore, "cancellation must be claimed conditionally before inventory restoration");
+  assert.match(cancelOrderRoute, /"payment\.status": "void"/);
+  assert.doesNotMatch(cancelOrderRoute, /"payment\.status": order\.payment\?\.status === "paid" \? "refund_required"/);
+});
