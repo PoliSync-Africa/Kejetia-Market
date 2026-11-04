@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const paystackVerify = read("../src/app/api/payments/paystack/verify/route.ts");
+const signup = read("../src/app/api/auth/signup/route.ts");
 const paystackInitialize = read("../src/app/api/payments/paystack/initialize/route.ts");
 const paystackWebhook = read("../src/app/api/payments/paystack/webhook/route.ts");
 const orders = read("../src/app/api/orders/route.ts");
@@ -100,4 +101,17 @@ test("checkout prevents stale order summaries from being displayed or paid", () 
   assert.ok(checkoutPage.includes("setSummaryOrderId(orderId);"));
   assert.ok(checkoutPage.includes("summaryOrderId === orderId"));
   assert.ok(checkoutPage.includes("summaryOrderId !== orderId"));
+});
+
+
+test("signup enforces streaming request-size limits for JSON and multipart forms", () => {
+  assert.match(signup, /MAX_SIGNUP_JSON_BYTES = 16 \* 1024/);
+  assert.match(signup, /MAX_SIGNUP_MULTIPART_BYTES = 128 \* 1024 \* 1024/);
+  assert.match(signup, /request\.body\.getReader\(\)/);
+  assert.match(signup, /totalBytes \+= value\.byteLength/);
+  assert.match(signup, /if \(totalBytes > maxBytes\)/);
+  assert.match(signup, /return jsonError\("Registration request is too large\.", 413\)/);
+  assert.match(signup, /boundedRequest\.formData\(\)/);
+  assert.match(signup, /boundedRequest\.json\(\)/);
+  assert.doesNotMatch(signup, /await request\.formData\(\)|await request\.json\(\)/);
 });
