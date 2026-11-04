@@ -348,7 +348,7 @@ export default function AccountPage() {
               <button className={mode === "signup" ? "active" : ""} onClick={() => setMode("signup")}>Create account</button>
             </div>
             <h2>{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
-            <p className="muted">{mode === "signin" ? "Use your email or phone and password." : "Choose whether you’re joining as a buyer or vendor. Your vendor account will be reviewed for approval once you submit your application and meet all requirements."}</p>
+            <p className="muted">{mode === "signin" ? "Use your email or phone and password." : "Choose whether you’re joining as a buyer or vendor."}</p>
 
             <form className="form-stack" onSubmit={submit}>
               {mode === "signup" && <fieldset className="form-stack" style={{ border: 0, padding: 0, margin: 0 }}>
