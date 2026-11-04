@@ -9,6 +9,8 @@ import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldChec
 
 type User = { _id?: string; id?: string; firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; staffPermissions?: string[]; sellerStatus?: string; advertiserAccount?: boolean; businessType?: string | null; profilePhotoUrl?: string | null };
 
+type BusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
+
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [accountType, setAccountType] = useState<"buyer" | "seller">("buyer");
