@@ -1,0 +1,32 @@
+name: Auto-confirm delivered Kejetia Market items after 24 hours
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auto-confirm-delivery-timeout
+  cancel-in-progress: false
+
+jobs:
+  auto-confirm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Apply guarded delivery-timeout payout eligibility fallback
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "Missing repository Actions secret: CRON_SECRET" >&2
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error \
+            --max-time 120 \
+            --request POST \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            https://kejetia-market.onrender.com/api/cron/auto-confirm-delivery
