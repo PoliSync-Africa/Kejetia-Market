@@ -94,7 +94,8 @@ export async function POST(request: Request) {
     await client.send(new PutObjectCommand({
       Bucket: bucket,
       Key: key,
-      Body: body,
+      // Convert Buffer<ArrayBufferLike> to a plain Uint8Array accepted by the Fetch BodyInit types.
+      Body: new Uint8Array(body),
       ContentType: contentType,
       Metadata: { uploadedBy: user._id.toString(), originalName: file.name.slice(0, 120), sourceFormat }
     }));
