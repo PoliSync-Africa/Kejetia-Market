@@ -171,13 +171,12 @@ test("campaign image-specific 15 MB limits remain distinct from 22 MB request li
   assert.ok(imageProcessing.includes("bytes.length > MAX_IMAGE_UPLOAD_BYTES"));
 });
 
-
-
 const campaignEditRoute = read("../src/app/api/advertising/campaigns/[id]/route.ts");
 test("campaign edits report conflicts when a concurrent change prevents the update", () => {
   assert.ok(campaignEditRoute.includes("const updateResult = await campaigns.updateOne("));
   assert.ok(campaignEditRoute.includes('billingStatus: { $nin: ["payment_pending", "paid"] }'));
   assert.ok(campaignEditRoute.includes("updatedAt: campaign.updatedAt ?? null"));
+  assert.ok(campaignEditRoute.includes("Math.max(Date.now(), previousUpdatedAt + 1)"));
   assert.ok(campaignEditRoute.includes("updateResult.matchedCount !== 1"));
   assert.ok(campaignEditRoute.includes('status: 409, headers: { "Cache-Control": "no-store" }'));
   assert.ok(campaignEditRoute.includes("This campaign changed while you were editing it"));
