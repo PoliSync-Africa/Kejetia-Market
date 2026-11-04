@@ -11,14 +11,14 @@ const NO_STORE = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosni
 const ALLOWED_DOCUMENTS = ["cardFront", "cardBack", "passportPhoto"] as const;
 type DocumentKind = (typeof ALLOWED_DOCUMENTS)[number];
 
-export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, context: { params: Promise<{ applicationId: string }> }) {
   const user = await getCurrentUser();
   if (!user || user.role !== "super_admin") {
     return NextResponse.json({ error: "Super-admin access required." }, { status: 403, headers: NO_STORE });
   }
 
-  const { id } = await context.params;
-  if (!ObjectId.isValid(id)) return NextResponse.json({ error: "Invalid application ID." }, { status: 400, headers: NO_STORE });
+  const { applicationId } = await context.params;
+  if (!ObjectId.isValid(applicationId)) return NextResponse.json({ error: "Invalid application ID." }, { status: 400, headers: NO_STORE });
   const kind = new URL(request.url).searchParams.get("kind");
   if (!kind || !ALLOWED_DOCUMENTS.includes(kind as DocumentKind)) {
     return NextResponse.json({ error: "Choose a valid identity document." }, { status: 400, headers: NO_STORE });
@@ -26,7 +26,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
 
   const db = await getDatabase();
   const profile = await db.collection("seller_profiles").findOne(
-    { _id: new ObjectId(id), status: "pending" },
+    { _id: new ObjectId(applicationId), status: "pending" },
     { projection: { identityDocuments: 1, userId: 1 } }
   );
   if (!profile || !(profile.userId instanceof ObjectId)) {
