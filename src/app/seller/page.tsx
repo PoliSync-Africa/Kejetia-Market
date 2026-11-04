@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, PackagePlus, Store } from "lucide-react";
+import { ArrowLeft, Compass, PackagePlus, ShoppingCart, Store } from "lucide-react";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 
 type Product = {
@@ -924,6 +924,22 @@ export default function SellerPage() {
 
         {sellerStatus === "approved" && (
           <>
+          <details className="dashboard-card seller-explore-card">
+            <summary className="card-heading">
+              <Compass aria-hidden="true" />
+              <div>
+                <h2>Explore &amp; shop marketplace</h2>
+                <p>Shop Kejetia Market as a buyer without signing out of your seller account.</p>
+              </div>
+            </summary>
+            <div className="detail-form-note">
+              <b>Your seller account can shop, too</b>
+              <small>Browse products, compare offers, add items to your cart and place orders using the regular marketplace. Your seller workspace and shop management remain available when you return.</small>
+            </div>
+            <div className="form-grid">
+              <Link href="/" className="button button-primary"><ShoppingCart size={17} aria-hidden="true" /> Explore products &amp; shop</Link>
+            </div>
+          </details>
           <section className="seller-overview-grid" aria-label="Seller overview">
             <article className="seller-overview-card seller-overview-primary">
               <span>Store status</span><strong>Approved</strong><small>Your shop is active on Kejetia Market</small>
