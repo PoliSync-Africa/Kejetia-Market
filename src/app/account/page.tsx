@@ -347,7 +347,7 @@ export default function AccountPage() {
               <button className={mode === "signup" ? "active" : ""} onClick={() => setMode("signup")}>Create account</button>
             </div>
             <h2>{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
-            <p className="muted">{mode === "signin" ? "Use your email or phone and password." : "Choose whether you’re joining as a buyer or seller. Your seller account will be reviewed for approval once you submit your application and meet all requirements."}</p>
+            <p className="muted">{mode === "signin" ? "Use your email or phone and password." : "Choose whether you’re joining as a buyer or vendor. Your vendor account will be reviewed for approval once you submit your application and meet all requirements."}</p>
 
             <form className="form-stack" onSubmit={submit}>
               {mode === "signup" && <fieldset className="form-stack" style={{ border: 0, padding: 0, margin: 0 }}>
@@ -356,7 +356,7 @@ export default function AccountPage() {
                   <button type="button" className={`button ${signupAccountType === "buyer" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "buyer"} onClick={() => setSignupAccountType("buyer")}><ShoppingBag size={16} /> Buyer</button>
                   <button type="button" className={`button ${signupAccountType === "seller" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "seller"} onClick={() => setSignupAccountType("seller")}><Store size={16} /> Seller</button>
                 </div>
-                <small className="muted">{signupAccountType === "seller" ? "Your seller account will be reviewed for approval once you submit your application and meet all requirements." : "Shop, place orders, save products and manage your cart."}</small>
+                <small className="muted">{signupAccountType === "seller" ? "Your vendor account will be reviewed for approval once you submit your application and meet all requirements." : "Shop, place orders, save products and manage your cart."}</small>
               </fieldset>}
               {mode === "signup" && <div className="form-grid">
                 <label>First name<input value={form.firstName} onChange={e => setForm({...form, firstName:e.target.value})} autoComplete="given-name" required /></label>
@@ -370,7 +370,7 @@ export default function AccountPage() {
 
               {mode === "signup" && <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} max={new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10)} required /><small className="muted">You must be at least 18 to register online. Under-18 registration requires a parent or legal guardian consent process that is not currently available online. Your date of birth is private and will not appear on your public profile.</small></label>}
               {mode === "signup" && signupAccountType === "seller" && <section className="form-stack seller-signup-details">
-                <h3>Seller application — complete all required fields</h3><p className="muted">Your seller account will be reviewed for approval once you submit your application and meet all requirements.</p>
+                <h3>Vendor application — complete all required fields</h3><p className="muted">Your vendor account will be reviewed for approval once you submit your application and meet all requirements.</p>
                 <label>Ghana Card number<input value={sellerDetails.ghanaCardNumber} onChange={e => setSellerDetails({...sellerDetails, ghanaCardNumber:e.target.value.toUpperCase()})} placeholder="GHA-XXXXXXXXX-X" pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" required /></label>
                 <div className="form-grid">
                   <label>GhanaPostGPS digital address<input value={sellerDetails.ghanaPostGpsAddress} onChange={e => setSellerDetails({...sellerDetails, ghanaPostGpsAddress:e.target.value.toUpperCase()})} required /></label><label>Town / city<input value={sellerDetails.townCity} onChange={e => setSellerDetails({...sellerDetails, townCity:e.target.value})} required /></label>
@@ -379,11 +379,11 @@ export default function AccountPage() {
                 </div>
                 <label>Store description<textarea value={sellerDetails.description} onChange={e => setSellerDetails({...sellerDetails, description:e.target.value})} maxLength={1000} rows={3} required /></label>
                 <label>Business registration certificate number (optional)<input value={sellerDetails.businessCertificateNumber} onChange={e => setSellerDetails({...sellerDetails, businessCertificateNumber:e.target.value})} maxLength={100} /></label>
-                <h3>Identity documents</h3><p className="muted">Required for seller verification. Stored privately, not as public product images. Maximum 15 MB per file.</p>
+                <h3>Identity documents</h3><p className="muted">Required for vendor verification. Stored privately, not as public product images. Maximum 15 MB per file.</p>
                 <label>Ghana Card — front<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("cardFront", e)} /></label>
                 <label>Ghana Card — back<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("cardBack", e)} /></label>
                 <label>Passport-size photo<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("passportPhoto", e)} /></label>
-                <label className="legal-consent"><input type="checkbox" checked={sellerDetails.sellerConsent} onChange={e => setSellerDetails({...sellerDetails, sellerConsent:e.target.checked})} required /><span>I consent to Kejetia Market using my identity and contact information for seller verification. I understand my seller application will be reviewed before selling is enabled.</span></label>
+                <label className="legal-consent"><input type="checkbox" checked={sellerDetails.sellerConsent} onChange={e => setSellerDetails({...sellerDetails, sellerConsent:e.target.checked})} required /><span>I consent to Kejetia Market using my identity and contact information for vendor verification. I understand my vendor application will be reviewed before selling is enabled.</span></label>
               </section>}
               <label>Password<input value={form.password} onChange={e => setForm({...form, password:e.target.value})} type="password" minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} required /></label>
                             {mode === "signup" && <section className="legal-consent-panel" aria-labelledby="legal-consent-heading">
@@ -404,7 +404,7 @@ export default function AccountPage() {
                   <span>I confirm that I have read the Terms and Conditions and agree to them and the agreements and policies applicable to my account type. I understand that my acceptance will be recorded with the policy version and time.</span>
                 </label>
               </section>}
-              <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : signupAccountType === "seller" ? "Create seller account & submit application" : "Create buyer account"}</button>
+              <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : signupAccountType === "seller" ? "Create vendor account & submit application" : "Create buyer account"}</button>
               {message && <div className="form-message" role="status">{message}</div>}
             </form>
           </>}
