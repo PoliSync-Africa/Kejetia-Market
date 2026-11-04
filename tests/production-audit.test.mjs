@@ -198,3 +198,16 @@ test("order cancellation cannot release stock while a payment session may exist"
   assert.match(cancelOrderRoute, /"payment\.status": "void"/);
   assert.doesNotMatch(cancelOrderRoute, /"payment\.status": order\.payment\?\.status === "paid" \? "refund_required"/);
 });
+
+const payoutAccount = read("../src/app/api/seller/payout-account/route.ts");
+test("verified Paystack reversals are excluded from eligible seller payout balances", () => {
+  assert.match(payoutAccount, /from: "payment_reconciliation"/);
+  assert.match(payoutAccount, /reversalAfterOrderPaid/);
+  assert.match(payoutAccount, /webhook_verified_terminal_status_reversed/);
+  assert.match(payoutAccount, /hasVerifiedPaymentReversal/);
+  assert.match(payoutAccount, /\$ne: \["\$hasVerifiedPaymentReversal", true\]/);
+  assert.match(payoutAccount, /\$eq: \["\$hasVerifiedPaymentReversal", true\]/);
+  assert.match(payoutAccount, /settledAmount:/);
+  assert.match(payoutAccount, /ACTIVE_DISPUTE_STATES/);
+});
+
