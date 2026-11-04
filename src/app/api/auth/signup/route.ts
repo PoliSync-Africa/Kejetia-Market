@@ -1,5 +1,5 @@
 import { createHash, randomInt, randomUUID } from "node:crypto";
-import { sendBrevoEmail } from "@/lib/brevo-email";
+import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
@@ -286,7 +286,7 @@ export async function POST(request: Request) {
       const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
       await db.collection("email_verification_codes").deleteMany({ email });
       await db.collection("email_verification_codes").insertOne({
-        userId, email, codeHash: createHash("sha256").update(code).digest("hex"),
+        userId, email, codeHash: hashEmailVerificationCode(code),
         createdAt: now, expiresAt: new Date(now.getTime() + 10 * 60_000), attempts: 0,
         lastSentAt: now, windowStart: now, resendCount: 0
       });
@@ -311,6 +311,7 @@ export async function POST(request: Request) {
   } catch (error) {
     await db.collection("seller_profiles").deleteOne({ userId });
     await db.collection("users").deleteOne({ _id: userId });
+    if (email) await db.collection("email_verification_codes").deleteOne({ email, userId });
     if (storageClient) {
       const bucket = process.env.R2_PRIVATE_BUCKET_NAME!;
       await Promise.all(uploadedKeys.map((Key) => storageClient!.send(new DeleteObjectCommand({ Bucket: bucket, Key })).catch(() => undefined)));
