@@ -142,9 +142,15 @@ export async function POST(request: Request) {
           return;
         }
         const trackingBySeller = order.sellerDeliveryTracking || {};
+        const allocationIdCounts = new Map<string, number>();
+        for (const allocation of allocationSet.items) {
+          if (typeof allocation.itemId !== "string" || !allocation.itemId) continue;
+          allocationIdCounts.set(allocation.itemId, (allocationIdCounts.get(allocation.itemId) || 0) + 1);
+        }
         const eligible = allocationSet.items.filter((allocation) =>
           typeof allocation.itemId === "string" &&
           typeof allocation.sellerId === "string" &&
+          allocationIdCounts.get(allocation.itemId) === 1 &&
           allocation.payoutStatus === "held_pending_delivery_confirmation" &&
           allocation.deliveryStatus !== "buyer_confirmed" &&
           hasValidDeliveryRecord(trackingBySeller[allocation.sellerId], cutoff)
