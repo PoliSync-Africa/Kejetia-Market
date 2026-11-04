@@ -23,7 +23,7 @@ export default function ForgotPasswordPage() {
     <p className="muted">Enter the email address associated with your Kejetia Market account. If an account matches, we&apos;ll send a secure reset link.</p>
     <form className="form-stack" onSubmit={submit}>
       <label>Email address<input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required /></label>
-      <button className="button button-primary full" disabled={busy}>{busy ? "Sending…" : "Send password-reset link"}</button>
+      <button className="button button-primary full" disabled={busy}>{busy ? "Sending…" : "Send recovery code"}</button>
       {message && <p className="form-message" role="status">{message}</p>}
     </form>
     <p className="muted"><Link href="/account">Return to sign in</Link></p>

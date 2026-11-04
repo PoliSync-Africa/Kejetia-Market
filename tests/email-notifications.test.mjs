@@ -50,3 +50,24 @@ test("unpaid cancellations and expiry notify the buyer after the state change", 
   assert.match(retryRoute, /if \(!authorized\(request\)\)/);
   assert.match(retryWorkflow, /secrets\.CRON_SECRET/);
 });
+
+test("email OTP is limited to new-account verification and password recovery", () => {
+  const signup = read("../src/app/api/auth/signup/route.ts");
+  const signin = read("../src/app/api/auth/signin/route.ts");
+  const forgot = read("../src/app/api/auth/forgot-password/route.ts");
+  const reset = read("../src/app/api/auth/reset-password/route.ts");
+  assert.match(signup, /email_verification_codes/);
+  assert.doesNotMatch(signin, /randomInt|email_verification_codes|password_reset_codes/);
+  assert.match(forgot, /password_reset_codes/);
+  assert.match(forgot, /password recovery code/);
+  assert.match(reset, /password_reset_codes/);
+});
+
+test("rating endpoint rate-limits by IP and synchronizes review notifications", () => {
+  const reviews = read("../src/app/api/orders/[id]/reviews/route.ts");
+  assert.match(reviews, /rating-ip:/);
+  assert.match(reviews, /<= 10/);
+  assert.match(reviews, /createOrderNotification/);
+  assert.match(reviews, /seller_rating_received_/);
+  assert.match(reviews, /seller_rating_submitted_buyer/);
+});
