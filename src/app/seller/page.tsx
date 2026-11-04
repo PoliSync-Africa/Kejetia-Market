@@ -271,9 +271,6 @@ export default function SellerPage() {
       if (currentStatus !== "approved") {
         setProducts([]);
         return;
-        setSellerStatus("error");
-        setMessage(statusData.error || "We could not verify your seller application status. Refresh the page or sign in again.");
-        return;
       }
 
       const status = statusData.status || "not_applied";
@@ -286,15 +283,6 @@ export default function SellerPage() {
       }
 
       await loadSellerOrders(1);
-      const response = await fetch("/api/seller/products", {
-        cache: "no-store",
-      });
-      const data = await response.json().catch(() => ({}));
-
-      if (response.ok) {
-        setProducts(data.items || []);
-      } else {
-        setMessage(data.error || "Unable to load approved seller inventory.");
       }
 
       await loadSellerOrders(1);
