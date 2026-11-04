@@ -110,7 +110,9 @@ export async function PATCH(request: Request) {
       _id: campaign._id,
       advertiserUserId: user._id,
       status: { $in: ["pending_review", "rejected"] },
-      billingStatus: { $nin: ["payment_pending", "paid"] }
+      billingStatus: { $nin: ["payment_pending", "paid"] },
+      // Compare the version read above so two overlapping edits cannot overwrite each other.
+      updatedAt: campaign.updatedAt ?? null
     },
     {
       $set: {
