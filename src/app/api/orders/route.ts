@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { calculateProductPricing, getPromotionLabel } from "@/lib/product-pricing";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { calculateOrderTotal } from "@/lib/marketplace";
@@ -71,7 +72,7 @@ export async function GET(request: Request) {
   };
   const filterConditions: Record<string, Record<string, unknown>> = {
     all: {},
-    active: { status: { $nin: ["delivered", "cancelled"] } },
+    active: { status: { $nin: ["delivered", "cancelled", "refunded"] } },
     pending_payment: { status: "pending_payment", "payment.status": { $ne: "paid" } },
     handed_to_driver: inTransit,
     delivered,
@@ -95,9 +96,67 @@ export async function GET(request: Request) {
       .toArray()
   ]);
 
+  // Return only buyer-facing order fields. Order documents also contain
+  // internal settlement, payout, and reconciliation metadata that this page
+  // does not need and should not expose through the general order-history API.
+  const buyerOrders = orders.map((order) => ({
+    _id: order._id,
+    subtotal: order.subtotal,
+    platformFee: order.platformFee,
+    deliveryFee: order.deliveryFee,
+    total: order.total,
+    currency: order.currency,
+    status: order.status,
+    createdAt: order.createdAt,
+    updatedAt: order.updatedAt,
+    items: Array.isArray(order.items) ? order.items.map((item: Record<string, unknown>) => ({
+      name: item.name,
+      quantity: item.quantity,
+      image: item.image,
+      unitPrice: item.unitPrice,
+      sellerName: item.sellerName
+    })) : [],
+    payment: order.payment ? {
+      status: order.payment.status,
+      provider: order.payment.provider,
+      reference: order.payment.reference
+    } : undefined,
+    shipping: order.shipping ? {
+      fullName: order.shipping.fullName,
+      phone: order.shipping.phone,
+      addressLine1: order.shipping.addressLine1,
+      addressLine2: order.shipping.addressLine2,
+      city: order.shipping.city,
+      region: order.shipping.region,
+      country: order.shipping.country
+    } : undefined,
+    deliveryHistory: Array.isArray(order.deliveryHistory) ? order.deliveryHistory.map((event: Record<string, unknown>) => ({
+      event: event.event,
+      status: event.status,
+      sellerName: event.sellerName,
+      note: event.note,
+      createdAt: event.createdAt
+    })) : [],
+    reviews: order.reviews ? {
+      seller: order.reviews.seller,
+      platform: order.reviews.platform
+    } : undefined,
+    deliveryTracking: order.deliveryTracking ? {
+      status: order.deliveryTracking.status,
+      senderName: order.deliveryTracking.senderName,
+      senderPhone: order.deliveryTracking.senderPhone,
+      vehicle: order.deliveryTracking.vehicle,
+      deliveryTime: order.deliveryTracking.deliveryTime,
+      from: order.deliveryTracking.from,
+      to: order.deliveryTracking.to,
+      note: order.deliveryTracking.note,
+      updatedAt: order.deliveryTracking.updatedAt
+    } : undefined
+  }));
+
   const totalPages = Math.ceil(totalItems / pageSize);
   return NextResponse.json({
-    items: orders,
+    items: buyerOrders,
     counts: Object.fromEntries(counts),
     pagination: {
       page,
@@ -191,20 +250,10 @@ export async function POST(request: Request) {
         if (!Number.isSafeInteger(cartItem.quantity) || cartItem.quantity < 1 || !Number.isSafeInteger(product.stock) || cartItem.quantity > product.stock) throw new Error("INSUFFICIENT_STOCK");
         const listPrice = Number(product.price);
         if (!Number.isFinite(listPrice) || listPrice <= 0) throw new Error("INVALID_PRODUCT_PRICE");
+        const pricing = calculateProductPricing({ price: product.price, discountPercent: product.discountPercent, promotion: product.promotion });
+        const unitPrice = pricing.price;
         const promotion = product.promotion;
-        const now = Date.now();
-        const promotionActive = promotion?.status === "active" &&
-          (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
-          (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now) &&
-          Number(promotion.discountPrice) > 0 &&
-          Number(promotion.discountPrice) < listPrice;
-        const sellerDiscountPercent = Number(product.discountPercent || 0);
-        const sellerDiscountActive = !promotionActive && Number.isFinite(sellerDiscountPercent) && sellerDiscountPercent > 0 && sellerDiscountPercent < 100;
-        const unitPrice = Math.round((promotionActive
-          ? Number(promotion.discountPrice)
-          : sellerDiscountActive
-            ? listPrice * (1 - sellerDiscountPercent / 100)
-            : listPrice) * 100) / 100;
+        const promotionWindowActive = pricing.promotionWindowActive;
         return {
           productId: product._id,
           sellerId,
@@ -224,8 +273,8 @@ export async function POST(request: Request) {
           listPrice,
           discountPercent: unitPrice < listPrice ? Math.round((1 - unitPrice / listPrice) * 10000) / 100 : 0,
           promotion: (() => {
-            return promotionActive ? {
-              label: typeof promotion.label === "string" ? promotion.label.slice(0, 60) : "Promotion",
+            return promotionWindowActive ? {
+              label: getPromotionLabel(promotion.type) || (typeof promotion.label === "string" ? promotion.label.slice(0, 60) : "Promotion"),
               status: "active",
               startsAt: promotion.startsAt || null,
               endsAt: promotion.endsAt || null
@@ -295,6 +344,18 @@ export async function POST(request: Request) {
 
       const result = await db.collection("orders").insertOne(order, { session });
       createdOrder = { ...order, _id: result.insertedId };
+
+      // Clear the buyer cart inside the same transaction as the order and stock
+      // reservation. This prevents a refresh or repeat checkout from reserving
+      // the same cart items a second time. If the transaction fails, the cart
+      // remains unchanged and can be retried safely.
+      if (cart?._id) {
+        await db.collection("carts").updateOne(
+          { _id: cart._id, userId: user._id },
+          { $set: { items: [], updatedAt: new Date() } },
+          { session }
+        );
+      }
     });
 
     return NextResponse.json({

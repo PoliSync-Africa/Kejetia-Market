@@ -42,7 +42,7 @@ test("checkout uses a database transaction and conditional stock decrement", () 
   assert.match(orders, /session\.withTransaction/);
   assert.match(orders, /stock:\s*\{\s*\$gte:\s*item\.quantity\s*\}/);
   assert.match(orders, /\$inc:\s*\{ stock: -item\.quantity \}/);
-  assert.match(orders, /promotionActive/);
+  assert.match(orders, /promotionWindowActive/);
   assert.match(cart, /Authentication required/);
   assert.match(cart, /Not enough stock available/);
 });
@@ -59,7 +59,7 @@ test("unpaid expiry is scheduled and restores inventory transactionally", () => 
   assert.match(expiryWorkflow, /secrets\.CRON_SECRET/);
   assert.match(expiryWorkflow, /Authorization: Bearer \$CRON_SECRET/);
   assert.match(expiry, /if \(!authorized\(request\)\)/);
-  assert.match(expiry, /providerStatus !== "terminal_failure"/);
+  assert.match(expiry, /providerResult\.status !== "terminal_failure"/);
   assert.match(expiry, /session\.withTransaction/);
   assert.match(expiry, /restoreOrderInventory\(db, current\._id, session\)/);
   assert.match(marketplace, /inventoryRestored:\s*\{\s*\$ne:\s*true\s*\}/);

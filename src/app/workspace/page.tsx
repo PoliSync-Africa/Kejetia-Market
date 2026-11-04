@@ -16,7 +16,7 @@ const groups = [
  ]},
  { title: "Shopping & orders", subtitle: "Shopping tools remain separate from profile and account settings.", links: [
   { title: "Cart & checkout", description: "Review cart items and proceed through checkout.", href: "/cart", icon: ShoppingCart },
-  { title: "Saved items", description: "Return to products you saved for later.", href: "/#saved", icon: ShoppingBag }
+  { title: "Saved items", description: "Return to products you saved for later.", href: "/workspace#saved-items", icon: ShoppingBag }
  ]},
  { title: "Sell with us", subtitle: "Seller operations, guidance, and advertising have their own destinations.", links: [
   { title: "Company advertising", description: "Create and manage advertising campaigns and placements.", href: "/advertise", icon: Megaphone },
@@ -42,6 +42,9 @@ export default function WorkspacePage() {
  const [sellerStatus, setSellerStatus] = useState<SellerApplicationStatus>("loading");
  const [query, setQuery] = useState("");
  const [message, setMessage] = useState("");
+ const [language, setLanguage] = useState("en");
+ useEffect(() => { try { const saved = window.localStorage.getItem("kejetia-language"); if (saved === "en" || saved === "tw" || saved === "fr") setLanguage(saved); } catch {} }, []);
+ useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
  useEffect(() => {
   let active = true;
   fetch("/api/auth/me", { cache: "no-store" }).then(async response => response.ok ? (await response.json()).user || null : null)
@@ -72,6 +75,7 @@ export default function WorkspacePage() {
    <div className="workspace-profile"><div className="workspace-avatar">{user?.profilePhotoUrl ? <MarketplaceImage src={user.profilePhotoUrl} alt="Profile" fallbackSrc="/icons/icon-192.svg"/>  : <UserRound size={26}/>}</div><div><small>ACCOUNT STATUS</small><strong>{loading ? "Checking account…" : role}</strong><span>{loading ? "Loading profile" : signedIn ? (user?.email || "Account connected") : "Sign in for personalized tools"}</span></div><i className={signedIn ? "connected" : ""}/></div></section>
   {message && <p className="workspace-message" role="status">{message}</p>}
   {!loading && !signedIn && <section className="workspace-signin"><LockKeyhole size={20}/><div><strong>Sign in to personalize your workspace</strong><p>Some account, order and seller actions require authentication or seller approval.</p></div><Link href="/account">Sign in <ArrowRight size={15}/></Link></section>}
+  <section className="workspace-language" aria-label="Language preferences"><div><strong>Language</strong><p>Choose your preferred marketplace language.</p></div><select aria-label="Marketplace language" value={language} onChange={event => setLanguage(event.target.value)}><option value="en">English</option><option value="tw">Asante Twi</option><option value="fr">Français</option></select></section>
   <section className="workspace-quick" aria-label="Quick actions">
    <Link href="/orders"><PackageCheck/><span><strong>Orders</strong><small>Purchases & tracking</small></span><ArrowRight/></Link>
    <Link href="/cart"><ShoppingBag/><span><strong>Cart</strong><small>Review your items</small></span><ArrowRight/></Link>
@@ -79,7 +83,7 @@ export default function WorkspacePage() {
    <Link href="/advertise"><Megaphone/><span><strong>Campaign planner</strong><small>Promote your brand</small></span><ArrowRight/></Link>
   </section>
   <section className="workspace-tools-heading"><div><span className="workspace-eyebrow">STANDARD WORKSPACE COMPONENTS</span><h2>All platform features</h2><p>Choose a feature below. Customer care, seller tools, legal documents and account management each have their own destination.</p></div><label className="workspace-search"><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a tool or workflow…" aria-label="Search workspace tools"/>{query && <button type="button" onClick={() => setQuery("")}>Clear</button>}</label></section>
-  <div className="workspace-groups">{filtered.map(group => <section className="workspace-group" key={group.title}><div className="workspace-group-title"><div><h3>{group.title}</h3><p>{group.subtitle}</p></div><span>{group.links.length} tools</span></div><div className="workspace-tool-grid">{group.links.map(link => { const Icon = link.icon; return <Link href={link.href} key={link.title} className="workspace-tool"><span className="workspace-tool-icon"><Icon size={20}/></span><span><strong>{link.title}</strong><small>{link.description}</small></span><ArrowRight className="workspace-tool-arrow" size={16}/></Link>; })}</div></section>)}
+  <div className="workspace-groups">{filtered.map(group => <section className="workspace-group" id={group.title === "Shopping & orders" ? "saved-items" : undefined} key={group.title}><div className="workspace-group-title"><div><h3>{group.title}</h3><p>{group.subtitle}</p></div><span>{group.links.length} tools</span></div><div className="workspace-tool-grid">{group.links.map(link => { const Icon = link.icon; return <Link href={link.href} key={link.title} className="workspace-tool"><span className="workspace-tool-icon"><Icon size={20}/></span><span><strong>{link.title}</strong><small>{link.description}</small></span><ArrowRight className="workspace-tool-arrow" size={16}/></Link>; })}</div></section>)}
    {!filtered.length && <div className="workspace-empty"><Workflow size={25}/><strong>No matching tools</strong><p>Try orders, seller, campaign, settings or help.</p><button onClick={() => setQuery("")}>Show all tools</button></div>}
   </div>
   <section className="workspace-workflow"><div className="workspace-workflow-title"><Workflow size={21}/><div><span className="workspace-eyebrow">STANDARDIZED WORKFLOW</span><h2>Follow the right sequence</h2><p>Use clear stages for marketplace actions and check status in the relevant tool.</p></div></div><div className="workspace-steps"><div><b>01</b><strong>Set up</strong><p>Keep account and contact details current.</p></div><div><b>02</b><strong>Prepare</strong><p>{isApprovedSeller ? "Review your cart, listing or campaign details." : "Review your cart and checkout details."}</p></div><div><b>03</b><strong>Submit</strong><p>{isApprovedSeller ? "Send your order, listing or campaign for processing." : "Place your order when you are ready."}</p></div><div><b>04</b><strong>Track</strong><p>Check your order or approved seller workspace for updates.</p></div></div></section>

@@ -23,9 +23,11 @@ export async function POST(request: Request) {
   const campaigns = db.collection("advertising_campaigns");
   const campaign = await campaigns.findOne({ _id: new ObjectId(campaignId), advertiserUserId: user._id });
   if (!campaign) return NextResponse.json({ error: "Campaign not found for this business account." }, { status: 404 });
-  if (!["pending_review", "approved"].includes(campaign.status)) return NextResponse.json({ error: "Only a campaign awaiting review or approved for launch can be paid." }, { status: 409 });
-  const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: { $in: ["pending", "approved"] } });
-  if (!application) return NextResponse.json({ error: "A valid company application is required before campaign payment can be accepted." }, { status: 409 });
+  // Never collect advertising money until both the company and campaign have
+  // completed human approval. Pending review is not payment eligibility.
+  if (campaign.status !== "approved") return NextResponse.json({ error: "This campaign must be approved by Kejetia Market before payment can be accepted." }, { status: 409 });
+  const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: "approved" });
+  if (!application) return NextResponse.json({ error: "Your company application must be approved before campaign payment can be accepted." }, { status: 409 });
   if (campaign.billingStatus === "paid") return NextResponse.json({ error: "This campaign has already been paid." }, { status: 409 });
   const startAt = new Date(campaign.startAt);
   const endAt = new Date(campaign.endAt);
@@ -131,15 +133,15 @@ export async function POST(request: Request) {
   }
   const amount = Number(campaign.budget);
   const amountInSubunit = Math.round(amount * 100);
-  if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(amountInSubunit) || amountInSubunit <= 0) {
-    return NextResponse.json({ error: "The approved campaign price is not available yet. Contact advertising support for a quote." }, { status: 409 });
+  if (campaign.budget === null || campaign.budget === undefined || !Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(amountInSubunit) || amountInSubunit <= 0) {
+    return NextResponse.json({ error: "Kejetia Market must confirm the campaign price after approval before payment can begin." }, { status: 409 });
   }
   const email = user.email || campaign.email;
   if (!email) return NextResponse.json({ error: "Add a valid account email before checkout." }, { status: 400 });
 
   const reference = `KMADPS_${campaign._id.toString()}_${Date.now()}`;
   const claim = await campaigns.updateOne(
-    { _id: campaign._id, advertiserUserId: user._id, status: { $in: ["pending_review", "approved"] }, billingStatus: { $ne: "paid" }, $or: [{ "payment.reference": { $exists: false } }, { "payment.reference": null }, { "payment.reference": "" }] },
+    { _id: campaign._id, advertiserUserId: user._id, status: "approved", billingStatus: { $ne: "paid" }, $or: [{ "payment.reference": { $exists: false } }, { "payment.reference": null }, { "payment.reference": "" }] },
     { $set: { "payment.provider": provider, "payment.reference": reference, "payment.amount": amount, "payment.currency": "GHS", "payment.initializedAt": new Date(), billingStatus: "payment_pending", updatedAt: new Date() } }
   );
   if (claim.modifiedCount !== 1) return NextResponse.json({ error: "Payment is already in progress or this campaign is no longer eligible for payment." }, { status: 409 });

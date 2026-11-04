@@ -4,7 +4,45 @@ import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee,
 import type { Db, Document } from "mongodb";
 
 async function postWebhook(request: Request) {
-  const rawBody = await request.text();
+  // Bound the webhook body before buffering it for signature verification.
+  // Paystack charge events need only a small JSON payload; reject oversized
+  // requests even when Content-Length is missing or inaccurate.
+  const maxWebhookBodyBytes = 256 * 1024;
+  const contentLengthHeader = request.headers.get("content-length");
+  const contentLength = contentLengthHeader ? Number(contentLengthHeader) : Number.NaN;
+  if (Number.isFinite(contentLength) && (contentLength < 0 || contentLength > maxWebhookBodyBytes)) {
+    return new NextResponse("Payload Too Large", { status: 413 });
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) return new NextResponse("Bad Request", { status: 400 });
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxWebhookBodyBytes) {
+        await reader.cancel();
+        return new NextResponse("Payload Too Large", { status: 413 });
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return new NextResponse("Bad Request", { status: 400 });
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bodyBytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bodyBytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  const rawBody = new TextDecoder().decode(bodyBytes);
+
   if (!verifyPaystackSignature(rawBody, request.headers.get("x-paystack-signature"))) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
@@ -312,7 +350,7 @@ async function postWebhook(request: Request) {
         { upsert: true }
       );
     }
-    await campaigns.updateOne(
+    const campaignUpdate = await campaigns.updateOne(
       {
         _id: campaign._id,
         "payment.reference": reference,
@@ -323,6 +361,50 @@ async function postWebhook(request: Request) {
       },
       { $set: set }
     );
+
+    // A verified payment is not considered applied until the persisted record
+    // confirms the provider reference, transaction ID, paid state, and expected
+    // campaign status. This also handles a concurrent update that matched no row.
+    const persistedCampaign = await campaigns.findOne({
+      _id: campaign._id,
+      "payment.reference": reference,
+      "payment.provider": "paystack"
+    });
+    const paymentRecorded =
+      persistedCampaign?.billingStatus === "paid" &&
+      persistedCampaign?.payment?.status === "paid" &&
+      persistedCampaign?.payment?.reference === reference &&
+      String(persistedCampaign?.payment?.transactionId || "") === String(campaignTransactionId);
+    const expectedCampaignStatus = eligible
+      ? nextStatus
+      : String(campaign.status);
+    const campaignStateConfirmed =
+      paymentRecorded &&
+      String(persistedCampaign?.status || "") === expectedCampaignStatus;
+
+    if (!campaignStateConfirmed) {
+      await recordReconciliation(
+        db,
+        { reference, provider: "paystack" },
+        {
+          $set: {
+            campaignId: campaign._id,
+            reason: "verified_campaign_payment_state_mismatch_after_webhook_update",
+            status: "manual_review",
+            detectedAt: new Date(),
+            expectedCampaignStatus,
+            observedCampaignStatus: persistedCampaign?.status ?? null,
+            paymentRecorded,
+            updateMatched: campaignUpdate.matchedCount === 1
+          },
+          $setOnInsert: { reference, provider: "paystack" }
+        },
+        { upsert: true }
+      );
+      // Reconciliation is durable; acknowledge the verified event to avoid
+      // repeated webhook deliveries from masking the required manual review.
+      return NextResponse.json({ ok: true, manualReview: true });
+    }
   }
 
   // Idempotent order and campaign updates are authoritative; event logging is best-effort.

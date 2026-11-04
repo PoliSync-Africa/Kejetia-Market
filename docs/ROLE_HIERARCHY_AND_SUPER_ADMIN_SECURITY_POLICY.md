@@ -104,7 +104,7 @@ Report precisely which checks were run and their results. Source review or a suc
 
 ## 9. Current implementation notes
 
-At the time this policy was added, the application code supports the role values `buyer`, `seller`, `staff`, and `super_admin`; public registration assigns the buyer role; the staff-management API requires a Super Admin session; and the currently implemented staff permission is `advertising:review`. The first Super Admin account still requires a secure provisioning path if none exists in the production database.
+The application supports the role values `buyer`, `seller`, `staff`, and `super_admin`. Public registration offers Buyer and Seller choices; seller registration must create the account and pending seller profile together, while seller capabilities remain locked until Super Admin approval. The staff-management API requires a Super Admin session, and the currently implemented staff permission is `advertising:review`. The first Super Admin account still requires a secure provisioning path if none exists in the production database.
 
 Known follow-up hardening items include Super Admin multi-factor authentication, an enforced initial-password-change workflow if required by the chosen onboarding model, and a MongoDB TTL index or equivalent cleanup process for authentication rate-limit records. Confirm each item against the current production implementation before marking it complete.
 

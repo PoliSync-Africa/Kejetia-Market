@@ -50,13 +50,23 @@ export async function POST(request: Request) {
   if (existing) return fail("An account already uses this email. Sign in to that account and contact support to link advertiser access.", 409);
 
   const now = new Date();
-  const userResult = await db.collection("users").insertOne({
-    firstName, surname, email, passwordHash: await hashPassword(password),
-    role: "buyer", sellerStatus: "not_seller", verified: true,
-    advertiserAccount: true, advertiserApplicationId: application._id,
-    legalAcceptance: { accepted: true, policyVersion: "advertiser-invitation-v1", acceptedAt: now, accountType: "advertiser" },
-    createdAt: now, updatedAt: now
-  });
+  let userResult;
+  try {
+    userResult = await db.collection("users").insertOne({
+      firstName, surname, email, passwordHash: await hashPassword(password),
+      role: "buyer", sellerStatus: "not_seller", verified: true,
+      advertiserAccount: true, advertiserApplicationId: application._id,
+      legalAcceptance: { accepted: true, policyVersion: "advertiser-invitation-v1", acceptedAt: now, accountType: "advertiser" },
+      createdAt: now, updatedAt: now
+    });
+  } catch (error) {
+    // A competing request may claim the email after the pre-check. Return a safe
+    // conflict instead of leaking a duplicate-key exception as an unhandled 500.
+    if (typeof error === "object" && error !== null && "code" in error && error.code === 11000) {
+      return fail("An account already uses this email. Sign in to that account and contact support to link advertiser access.", 409);
+    }
+    return fail("We could not activate this advertiser account. Please try again or request a new invitation.", 500);
+  }
   const claim = await invites.updateOne(
     { _id: invite._id, usedAt: { $exists: false }, revokedAt: { $exists: false }, expiresAt: { $gt: new Date() } },
     { $set: { usedAt: now, userId: userResult.insertedId, updatedAt: now } }

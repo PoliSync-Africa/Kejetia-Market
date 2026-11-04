@@ -35,6 +35,15 @@ A buyer browses the marketplace, purchases products, pays for orders, and receiv
 - Order history, payment status, shipment tracking, delivery notifications, returns, complaints, and support.
 - Own profile, saved addresses, preferences, reviews, and account security settings.
 
+### Registration flow
+- The public registration page must offer two explicit choices: **Buyer** and **Seller**.
+- Buyer registration collects the required personal/contact details, password, date of birth, and legal acceptance, then creates a buyer account only. Buyer registration must not grant seller privileges.
+- Seller registration is one complete guided process: collect the account credentials and personal details, date of birth, phone, Ghana Card number, GhanaPostGPS address, town/city, region, shop location, store name, business type, store description, required Ghana Card front/back images, passport-size photo, and seller-verification consent. The business registration certificate is optional.
+- The seller account and seller profile must be created atomically in the same registration request. The user is created with role `seller` and seller status `pending`; the seller profile is also `pending`. Do not create a buyer account first and ask the user to repeat their details in a separate application.
+- Identity documents must be validated and stored in private document storage, never public product-image storage. Super Admin reviewers may view the three identity images only through an authenticated, application-scoped endpoint; never expose bucket keys or public URLs. If registration fails after temporary document upload, attempt cleanup and do not leave a partially created user/profile.
+- The server validates the date of birth and calculates age. Seller applicants must be at least 18. A client-submitted age is never trusted.
+- Seller functionality remains unavailable until Super Admin approval. An existing buyer may still start seller onboarding later through the Seller Centre; that separate upgrade path must validate the DOB already stored on their account.
+
 ### Access boundaries
 - Buyers can access and update only their own profile, cart, addresses, eligible orders, and reviews.
 - Buyers cannot modify listings or inventory, access other customers' private information, approve their own refunds, alter fees, or access company, advertiser, staff, or platform administration records.
@@ -151,7 +160,19 @@ A “Yes” indicates intended capability only; account status, verification, an
 - Keep personal and financial information private and visible only when needed for an authorized purpose.
 - Do not imply a payment succeeded until the payment provider has verified it.
 
-## 8. Implementation and verification status
+## 8. Age assurance and parental guidance
+
+- Date of birth is mandatory during every new account registration, including buyer registration and seller onboarding.
+- The server validates the supplied calendar date and calculates age; client-provided age values are never trusted.
+- Date of birth is private account information and must not be exposed on public profiles, storefronts, or seller listings.
+- Seller applicants must be at least 18 years old. A parent or guardian cannot use consent to bypass the seller minimum-age requirement.
+- Users below 18 must not be enrolled in an ordinary buyer account until the age-appropriate, verified parent or legal guardian consent workflow is available and any applicable jurisdictional requirements are met.
+- The guardian process must verify the adult's authority and consent; collecting an unverified guardian name, email address, or checkbox is not sufficient.
+- Under-13 users must be blocked from account creation unless a separately approved legal and product policy establishes a lawful, age-appropriate alternative.
+- Age thresholds and consent requirements must be configurable by jurisdiction. For Ghana, the platform's default adult threshold is 18.
+- Access for minors, where legally permitted, must use age-appropriate privacy defaults, data minimization, parental guidance, and clear consent withdrawal and account-support procedures.
+
+## 9. Implementation and verification status
 
 This document defines intended policy and acceptance criteria. It does not establish that all company/advertiser dashboards, campaign workflows, delivery interfaces, reporting, or role combinations are implemented or production-tested.
 
@@ -163,6 +184,6 @@ Before declaring a capability operational:
 5. Verify relevant audit events and session invalidation.
 6. Conduct controlled live tests only when separately authorized.
 
-Known role-related implementation context: public registration assigns the buyer role; seller inventory routes require an approved seller; the currently implemented staff advertising permission is `advertising:review`. Verify current source and production behaviour before treating these notes as complete.
+Known role-related implementation context: public registration offers buyer and seller account creation; seller signups create a pending seller profile with private identity-document references; seller inventory routes require an approved seller; the currently implemented staff advertising permission is `advertising:review`. Verify current source and production behaviour before treating these notes as complete.
 
 **Change control:** This policy does not authorize production account deletion, database changes, environment-variable changes, permission changes, or other production configuration mutations.

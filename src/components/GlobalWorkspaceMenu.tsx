@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -11,13 +11,29 @@ import {
 export default function GlobalWorkspaceMenu() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function closeOnOutsidePointer(event: PointerEvent) {
+      if (root.current && !root.current.contains(event.target as Node)) setOpen(false);
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
 
   // The storefront has its own hamburger in the header; use this one on internal routes.
   if (pathname === "/") return null;
 
   const close = () => setOpen(false);
   return (
-    <div className="global-workspace">
+    <div ref={root} className="global-workspace">
       <button
         type="button"
         className="global-workspace-toggle"
@@ -35,13 +51,11 @@ export default function GlobalWorkspaceMenu() {
             <button type="button" aria-label="Close workspace menu" onClick={close}><X size={17} /></button>
           </div>
           <Link href="/" onClick={close}><Home size={17} /> Home</Link>
-          <Link href="/account" onClick={close}><UserRound size={17} /> Personal account &amp; profile</Link>
           <Link href="/advertise" onClick={close}><Building2 size={17} /> Company account</Link>
           <Link href="/seller" onClick={close}><Store size={17} /> Seller account</Link>
           <Link href="/workspace" onClick={close}><ShoppingBag size={17} /> Workspace overview</Link>
           <Link href="/settings" onClick={close}><ShieldCheck size={17} /> Settings &amp; security</Link>
           <Link href="/orders" onClick={close}><PackageCheck size={17} /> Track my orders</Link>
-          <Link href="/seller" onClick={close}><Store size={17} /> Seller workspace</Link>
           <Link href="/advertiser/signup" onClick={close}><Sparkles size={17} /> Advertise with us</Link>
           <Link href="/privacy" onClick={close}><ShieldCheck size={17} /> Privacy policy</Link>
           <Link href="/terms" onClick={close}><PackageCheck size={17} /> Terms &amp; conditions</Link>

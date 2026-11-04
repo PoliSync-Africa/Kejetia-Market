@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { consumeAiRateLimit } from "@/lib/ai-rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -6,6 +7,9 @@ export const dynamic = "force-dynamic";
 type Language = "en" | "tw" | "fr";
 
 export async function POST(request: Request) {
+  const rateLimit = await consumeAiRateLimit(request, "spoken-replies", 20).catch(() => null);
+  if (!rateLimit) return NextResponse.json({ error: "AI service is temporarily unavailable. Please try again." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  if (!rateLimit.allowed) return NextResponse.json({ error: "You have reached the temporary request limit. Please try again later." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": String(rateLimit.retryAfterSeconds) } });
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ error: "Spoken replies are not configured yet. Add GEMINI_API_KEY in Render." }, { status: 503 });

@@ -280,9 +280,11 @@ export async function markOrderPaid(
     { $set: { "financial.ledgerStatus": "recorded", "financial.ledgerRecordedAt": new Date(), updatedAt: new Date() } }
   );
 
-  if (result.modifiedCount === 1) {
-    // Notify only after the database confirms this request changed the order to paid.
-    // The notification helper is best-effort and never alters payment or payout state.
+  {
+    // Run post-payment actions after every successful ledger reconciliation, not only
+    // on the request that first changed the order to paid. Notification keys are
+    // idempotent, and the cart timestamp guard prevents removing items added later.
+    // This lets a retry repair actions that failed after payment was recorded.
     const orderIdText = orderId.toString();
     await createOrderNotification(db, {
       recipientId: order.buyerId,

@@ -77,7 +77,27 @@ export async function POST(request: Request) {
       !Number.isSafeInteger(verifiedAmount) || verifiedAmount <= 0 ||
       verifiedAmount !== expectedAmount ||
       String(data.currency).toUpperCase() !== "GHS") {
-    return NextResponse.json({ error: "Payment amount, currency or reference does not match the approved campaign." }, { status: 409 });
+    const detectedAt = new Date();
+    await db.collection("payment_reconciliation").updateOne(
+      { reference, provider: "paystack" },
+      {
+        $set: {
+          campaignId: campaign._id,
+          reason: "verified_campaign_payment_amount_currency_or_reference_mismatch",
+          status: "manual_review",
+          detectedAt,
+          expectedAmount: campaign.payment.amount,
+          verifiedAmount: data.amount ?? null,
+          verifiedCurrency: typeof data.currency === "string" ? data.currency : null,
+          verifiedReference: typeof data.reference === "string" ? data.reference : null
+        },
+        $setOnInsert: { reference, provider: "paystack" }
+      },
+      { upsert: true }
+    );
+    return NextResponse.json({
+      error: "Paystack reports a successful transaction, but its amount, currency or reference does not match the campaign. The transaction has been flagged for manual review; the campaign has not been activated."
+    }, { status: 409 });
   }
   const transactionId = Number(data.id);
   if (!Number.isSafeInteger(transactionId) || transactionId <= 0) {

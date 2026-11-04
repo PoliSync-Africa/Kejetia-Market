@@ -28,16 +28,53 @@ export async function POST(request: Request) {
     }, { status: 503 });
   }
 
-  // Reject oversized multipart requests before parsing them into memory.
+  // Bound the complete multipart body before parsing it. Content-Length is optional
+  // and cannot be trusted as the only protection against oversized request bodies.
+  const maxRequestBodyBytes = MAX_IMAGE_UPLOAD_BYTES + 1024 * 1024;
   const contentLengthHeader = request.headers.get("content-length");
   const contentLength = contentLengthHeader ? Number(contentLengthHeader) : Number.NaN;
-  if (Number.isFinite(contentLength) && contentLength > MAX_IMAGE_UPLOAD_BYTES + 1024 * 1024) {
+  if (Number.isFinite(contentLength) && (contentLength < 0 || contentLength > maxRequestBodyBytes)) {
     return NextResponse.json({ error: "Each source image must be 15 MB or smaller before automatic conversion." }, { status: 413 });
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) {
+    return NextResponse.json({ error: "Select an image file and try again." }, { status: 400 });
+  }
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxRequestBodyBytes) {
+        await reader.cancel();
+        return NextResponse.json({ error: "Each source image must be 15 MB or smaller before automatic conversion." }, { status: 413 });
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return NextResponse.json({ error: "Select an image file and try again." }, { status: 400 });
+  } finally {
+    reader.releaseLock();
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
   }
 
   let form: FormData;
   try {
-    form = await request.formData();
+    const boundedRequest = new Request(request.url, {
+      method: "POST",
+      headers: request.headers,
+      body
+    });
+    form = await boundedRequest.formData();
   } catch {
     return NextResponse.json({ error: "Select an image file and try again." }, { status: 400 });
   }

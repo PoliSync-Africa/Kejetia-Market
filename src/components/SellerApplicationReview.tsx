@@ -26,6 +26,7 @@ type SellerApplication = {
     businessCertificateNumber: string;
     businessDocumentCount: number;
     identityDocuments?: { ghanaCardFront: boolean; ghanaCardBack: boolean; passportPhoto: boolean };
+    identityDocumentsAvailable?: { cardFront: boolean; cardBack: boolean; passportPhoto: boolean };
     businessType: string;
     submittedAt: string | null;
   };
@@ -160,6 +161,13 @@ export default function SellerApplicationReview() {
                 <div><small>Ghana Card</small><p style={{ margin: "3px 0" }}>{details.ghanaCardNumberMasked || "Not supplied"}</p></div>
                 <div><small>Business certificate</small><p style={{ margin: "3px 0" }}>{details.businessCertificateNumber || "Not provided"}</p></div>
                 <div><small>Uploaded business documents</small><p style={{ margin: "3px 0" }}>{details.businessDocumentCount}</p></div>
+                <div><small>Identity documents</small><p style={{ margin: "3px 0", display: "flex", gap: 10, flexWrap: "wrap" }}>
+                  {([
+                    ["cardFront", "Ghana Card front"],
+                    ["cardBack", "Ghana Card back"],
+                    ["passportPhoto", "Passport photo"]
+                  ] as const).map(([kind, label]) => details.identityDocumentsAvailable?.[kind] ? <a key={kind} href={`/api/super-admin/seller-applications/${entry.id}/documents?kind=${kind}`} target="_blank" rel="noreferrer">{label}</a> : <span key={kind} style={{ color: "#69736d" }}>{label}: not available</span>)}
+                </p></div>
                 <div><small>Application submitted</small><p style={{ margin: "3px 0" }}>{formatDate(details.submittedAt)}</p></div>
               </div>
 

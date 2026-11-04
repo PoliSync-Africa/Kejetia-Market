@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { calculateProductPricing, getPromotionLabel } from "@/lib/product-pricing";
 import { ObjectId, type Document, type UpdateFilter } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { assertQuantity } from "@/lib/marketplace";
@@ -64,21 +65,13 @@ export async function GET() {
     if (!product) return null;
 
     const quantity = item.quantity;
-    const listPrice = Math.round(Number(product.price) * 100) / 100;
-    const promotion = product.promotion;
-    const promotionActive = promotion?.status === "active" &&
-      (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
-      (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now) &&
-      Number(promotion.discountPrice) > 0 &&
-      Number(promotion.discountPrice) < listPrice;
-    const sellerDiscountPercent = Number(product.discountPercent || 0);
-    const sellerDiscountActive = !promotionActive && Number.isFinite(sellerDiscountPercent) && sellerDiscountPercent > 0 && sellerDiscountPercent < 100;
-    const price = Math.round((promotionActive
-      ? Number(promotion.discountPrice)
-      : sellerDiscountActive
-        ? listPrice * (1 - sellerDiscountPercent / 100)
-        : listPrice) * 100) / 100;
-    const discountPercent = listPrice > price ? Math.round((1 - price / listPrice) * 10000) / 100 : 0;
+    const pricing = calculateProductPricing({ price: product.price, discountPercent: product.discountPercent, promotion: product.promotion }, now);
+    const listPrice = pricing.listPrice;
+    const price = pricing.price;
+    const discountPercent = pricing.discountPercent;
+    const promotionLabel = pricing.promotionWindowActive && typeof product.promotion?.type === "string"
+      ? getPromotionLabel(product.promotion.type)
+      : null;
 
     return {
       productId: product._id.toString(),
@@ -88,6 +81,7 @@ export async function GET() {
       listPrice,
       price,
       discountPercent,
+      promotionLabel,
       currency: "GHS",
       quantity,
       lineTotal: Math.round(price * quantity * 100) / 100,
