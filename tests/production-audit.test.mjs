@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const paystackVerify = read("../src/app/api/payments/paystack/verify/route.ts");\nconst paystackInitialize = read("../src/app/api/payments/paystack/initialize/route.ts");
+const paystackVerify = read("../src/app/api/payments/paystack/verify/route.ts");
+const paystackInitialize = read("../src/app/api/payments/paystack/initialize/route.ts");
 const paystackWebhook = read("../src/app/api/payments/paystack/webhook/route.ts");
 const orders = read("../src/app/api/orders/route.ts");
 const cart = read("../src/app/api/cart/route.ts");
@@ -13,7 +14,14 @@ const expiryWorkflow = read("../.github/workflows/expire-unpaid-orders.yml");
 const payments = read("../src/lib/payments.ts");
 const marketplace = read("../src/lib/marketplace.ts");
 
-test("legacy Paystack references without initialization timestamps are verified before retry", () => {\n  assert.match(paystackInitialize, /!Number\\.isFinite\\(startedAtMs\\) \\|\\| Date\\.now\\(\\) - startedAtMs > recoveryAgeMs/);\n  assert.match(paystackInitialize, /transaction\\/verify\\/\\$\\{encodeURIComponent\\(existingReference\\)\\}/);\n  assert.match(paystackInitialize, /terminalFailureConfirmed/);\n  assert.match(paystackInitialize, /notFoundConfirmed/);\n});\n\ntest("Paystack verification and webhook require the exact provider reference", () => {
+test("legacy Paystack references without initialization timestamps are verified before retry", () => {
+  assert.match(paystackInitialize, /!Number\\.isFinite\\(startedAtMs\\) \\|\\| Date\\.now\\(\\) - startedAtMs > recoveryAgeMs/);
+  assert.match(paystackInitialize, /transaction\\/verify\\/\\$\\{encodeURIComponent\\(existingReference\\)\\}/);
+  assert.match(paystackInitialize, /terminalFailureConfirmed/);
+  assert.match(paystackInitialize, /notFoundConfirmed/);
+});
+
+test("Paystack verification and webhook require the exact provider reference", () => {
   assert.match(paystackVerify, /String\(data\.reference\)\s*!==\s*reference/);
   assert.match(paystackWebhook, /String\(data\.reference\)\s*!==\s*reference/);
   assert.match(paystackVerify, /verifiedAmount\s*!==\s*expectedAmount/);
