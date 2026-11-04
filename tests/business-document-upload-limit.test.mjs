@@ -10,7 +10,7 @@ test("seller business-document uploads are streamed with a hard multipart body c
   assert.match(route, /totalBytes > maxBytes/);
   assert.match(route, /await reader\.cancel\(\)/);
   assert.match(route, /readBoundedRequestBody\(request, MAX_MULTIPART_BODY_BYTES\)/);
-  assert.match(route, /new Request\(request\.url, \{ method: "POST", headers, body: rawBody \}\)/);
+  assert.match(route, /new Request\(request\.url, \{ method: "POST", headers, body: rawBody(?: as unknown as BodyInit)? \}\)/);
   assert.match(route, /error\.message === "body_too_large"/);
   assert.match(route, /status: 413/);
   assert.doesNotMatch(route, /form = await request\.formData\(\)/);
