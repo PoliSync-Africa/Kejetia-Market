@@ -42,6 +42,37 @@ function textValue(value: FormDataEntryValue | null | unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+const MAX_SIGNUP_JSON_BYTES = 16 * 1024;
+const MAX_SIGNUP_MULTIPART_BYTES = 128 * 1024 * 1024;
+
+async function readRequestWithLimit(request: Request, maxBytes: number): Promise<Request | null> {
+  const declaredLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) return null;
+  if (!request.body) return new Request(request.url, { method: request.method, headers: request.headers });
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const headers = new Headers(request.headers);
+  headers.set("content-length", String(totalBytes));
+  return new Request(request.url, { method: request.method, headers, body: Buffer.concat(chunks.map((chunk) => Buffer.from(chunk))) });
+}
+
 function hasPdfSignature(bytes: Buffer) {
   return bytes.length >= 5 && bytes.subarray(0, 5).toString("ascii") === "%PDF-";
 }
@@ -91,9 +122,13 @@ export async function POST(request: Request) {
   let form: FormData | null = null;
   const sellerFiles: Record<string, File | null> = { cardFront: null, cardBack: null, passportPhoto: null };
 
+  const maxSignupBytes = isMultipart ? MAX_SIGNUP_MULTIPART_BYTES : MAX_SIGNUP_JSON_BYTES;
+  const boundedRequest = await readRequestWithLimit(request, maxSignupBytes);
+  if (!boundedRequest) return jsonError("Registration request is too large.", 413);
+
   if (isMultipart) {
     try {
-      form = await request.formData();
+      form = await boundedRequest.formData();
       body = {};
       for (const [key, value] of form.entries()) {
         if (value instanceof File) {
@@ -108,7 +143,7 @@ export async function POST(request: Request) {
       return jsonError("Invalid registration form. Please check the fields and try again.");
     }
   } else {
-    const parsed = await request.json().catch(() => null);
+    const parsed = await boundedRequest.json().catch(() => null);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       body = parsed as Record<string, unknown>;
     }
