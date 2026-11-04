@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const code = typeof body?.code === "string" ? body.code.trim() : "";
   const password = typeof body?.password === "string" ? body.password : "";
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !/^\\d{6}$/.test(code)) return NextResponse.json({ error: "Enter the email address and six-digit recovery code." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(code)) return NextResponse.json({ error: "Enter the email address and six-digit recovery code." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   if (password.length < 8 || password.length > 128) return NextResponse.json({ error: "Password must be 8–128 characters." }, { status: 400, headers: { "Cache-Control": "no-store" } });
 
   const db = await getDatabase();
