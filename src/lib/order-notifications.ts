@@ -23,6 +23,9 @@ type EmailOutboxEvent = {
   nextAttemptAt: Date;
   leaseUntil?: Date;
   sentAt?: Date;
+  lastAttemptAt?: Date;
+  lastErrorAt?: Date;
+  skippedAt?: Date;
 };
 
 const MAX_EMAIL_ATTEMPTS = 5;

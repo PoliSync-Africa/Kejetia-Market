@@ -6,6 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const notifications = read("../src/lib/order-notifications.ts");
 const orders = read("../src/app/api/orders/route.ts");
 const cancel = read("../src/app/api/orders/[id]/cancel/route.ts");
+const expiry = read("../src/app/api/cron/expire-unpaid-orders/route.ts");
 const tracking = read("../src/app/api/orders/[id]/tracking/route.ts");
 const payment = read("../src/lib/payments.ts");
 const deliveryConfirmation = read("../src/app/api/orders/[id]/confirm-delivery/route.ts");
@@ -42,6 +43,7 @@ test("payment, tracking, and buyer delivery confirmation trigger email through t
 
 test("unpaid cancellations and expiry notify the buyer after the state change", () => {
   assert.match(cancel, /event: "order_cancelled_unpaid"/);
+  assert.match(expiry, /event: "order_expired_unpaid"/);
   assert.match(retryRoute, /if \(!authorized\(request\)\)/);
   assert.match(retryWorkflow, /secrets\.CRON_SECRET/);
 });
