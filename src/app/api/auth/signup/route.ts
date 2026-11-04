@@ -164,6 +164,7 @@ export async function POST(request: Request) {
     shopLocation: textValue(body.shopLocation).slice(0, 200),
     townCity: textValue(body.townCity).slice(0, 100),
     storeName: textValue(body.storeName).slice(0, 100),
+    publishStoreName: body.publishStoreName === true || body.publishStoreName === "true",
     description: textValue(body.description).slice(0, 1000),
     country: textValue(body.country || "Ghana").slice(0, 80),
     region: textValue(body.region).slice(0, 80),
