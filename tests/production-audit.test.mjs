@@ -139,3 +139,34 @@ test("signup enforces streaming request-size limits for JSON and multipart forms
   assert.ok(!signup.includes("await request.formData()"));
   assert.ok(!signup.includes("await request.json()"));
 });
+
+
+test("campaign create and edit enforce bounded streaming request bodies", () => {
+  const campaignCreate = read("../src/app/api/advertising/campaigns/route.ts");
+  const campaignEdit = read("../src/app/api/advertising/campaigns/[id]/route.ts");
+  const boundedBody = read("../src/lib/request-body.ts");
+  for (const route of [campaignCreate, campaignEdit]) {
+    assert.match(route, /readJsonBodyLimited\\(request, MAX_CAMPAIGN_REQUEST_BYTES\\)/);
+    assert.match(route, /Campaign request must be 22 MB or smaller/);
+    assert.match(route, /status: parsedBody\\.reason === "too_large" \\? 413 : 400/);
+    assert.doesNotMatch(route, /request\\.json\\(\\)/);
+  }
+  assert.match(boundedBody, /content-length/);
+  assert.match(boundedBody, /totalBytes \\+= value\\.byteLength/);
+  assert.match(boundedBody, /totalBytes > maxBytes/);
+  assert.match(boundedBody, /reader\\.cancel\\(\\)/);
+  assert.match(boundedBody, /JSON\\.parse\\(new TextDecoder\\(\\)\\.decode\\(bytes\\)\\)/);
+  assert.match(boundedBody, /reason: "too_large"/);
+  assert.match(boundedBody, /reason: "invalid_json"/);
+});
+
+test("campaign image-specific 15 MB limits remain distinct from 22 MB request limits", () => {
+  for (const path of ["../src/app/api/advertising/campaigns/route.ts", "../src/app/api/advertising/campaigns/[id]/route.ts"]) {
+    const route = read(path);
+    assert.match(route, /Campaign request must be 22 MB or smaller/);
+    assert.match(route, /Campaign image source must be 15 MB or smaller/);
+    assert.match(route, /MAX_IMAGE_DATA_URL_CHARS/);
+  }
+  const imageProcessing = read("../src/lib/image-processing.ts");
+  assert.match(imageProcessing, /bytes\\.length > MAX_IMAGE_UPLOAD_BYTES/);
+});
