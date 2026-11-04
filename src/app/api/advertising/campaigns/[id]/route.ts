@@ -104,9 +104,18 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "This campaign cannot be edited while payment is in progress or after payment has been recorded. Contact advertising support if a correction is needed." }, { status: 409 });
   }
 
-  const now = new Date();
-  await campaigns.updateOne(
-    { _id: campaign._id, advertiserUserId: user._id, status: { $in: ["pending_review", "rejected"] } },
+  // Ensure the version always advances, even when two writes happen in the same millisecond.
+  const previousUpdatedAt = campaign.updatedAt instanceof Date ? campaign.updatedAt.getTime() : 0;
+  const now = new Date(Math.max(Date.now(), previousUpdatedAt + 1));
+  const updateResult = await campaigns.updateOne(
+    {
+      _id: campaign._id,
+      advertiserUserId: user._id,
+      status: { $in: ["pending_review", "rejected"] },
+      billingStatus: { $nin: ["payment_pending", "paid"] },
+      // Compare the version read above so two overlapping edits cannot overwrite each other.
+      updatedAt: campaign.updatedAt ?? null
+    },
     {
       $set: {
         name, placement, objective, creativeUrl: storedCreativeUrl, creativeText, destinationUrl, startAt, endAt,
@@ -117,6 +126,14 @@ export async function PATCH(request: Request) {
       $unset: { reviewNote: "" }
     }
   );
+
+  // The campaign may have changed after the initial read. Only report success
+  // when this conditional update actually matched the still-editable record.
+  if (updateResult.matchedCount !== 1) {
+    return NextResponse.json({
+      error: "This campaign changed while you were editing it. Refresh the page and try again."
+    }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  }
 
   return NextResponse.json({
     ok: true,
