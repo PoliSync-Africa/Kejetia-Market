@@ -1,8 +1,6 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import type { Db, ObjectId } from "mongodb";
-import { ensureSellerPayoutAccounting } from "@/lib/seller-payout-accounting";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { ObjectId, type Db } from "mongodb";
+import { ensureSellerPayoutAccounting } from "@/lib/seller-payout-accounting";
 import { createOrderNotification } from "@/lib/order-notifications";
 import { sameObjectId } from "./object-id-equality.mjs";
 
@@ -251,8 +249,8 @@ export async function markOrderPaid(
     String(order.currency || currency).toUpperCase()
   );
 
-  if (result.modifiedCount === 1) {
-    // Remove only items included in this paid order, preserving any items added afterward.
+  // Verify the persisted ledger on both first-time payment and idempotent retries.
+  // Post-payment actions below are also retryable, so failures can be repaired safely.
   // An existing sale row is not proof that its amounts and allocations are correct.
   // Verify the persisted row against the verified payment's authoritative calculations
   // before marking reconciliation complete. Mismatches remain pending for manual review.
