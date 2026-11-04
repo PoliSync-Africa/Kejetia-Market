@@ -29,8 +29,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   if (!ObjectId.isValid(id)) return NextResponse.json({ error: "Invalid order." }, { status: 400 });
   const db = await getDatabase();
-  const forwardedIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (forwardedIp && !(await consumeRatingIpLimit(db, forwardedIp, new Date()))) {
+  const forwardedFor = request.headers.get("x-forwarded-for")?.split(",").map((value) => value.trim()).filter(Boolean) || [];
+  const forwardedIp = request.headers.get("x-real-ip")?.trim() || forwardedFor[forwardedFor.length - 1] || "unknown";
+  if (!(await consumeRatingIpLimit(db, forwardedIp, new Date()))) {
     return NextResponse.json({ error: "Too many ratings have been submitted from this network. Please try again in an hour." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "3600" } });
   }
   const body = await request.json().catch(() => null);

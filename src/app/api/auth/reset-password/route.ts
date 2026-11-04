@@ -18,6 +18,21 @@ export async function POST(request: Request) {
 
   const db = await getDatabase();
   const now = new Date();
+  const forwardedFor = request.headers.get("x-forwarded-for")?.split(",").map((value) => value.trim()).filter(Boolean) || [];
+  const clientIp = request.headers.get("x-real-ip")?.trim() || forwardedFor[forwardedFor.length - 1] || "unknown";
+  const ipKey = createHash("sha256").update("password-reset-verify-ip:" + clientIp).digest("hex");
+  const windowMs = 60 * 60 * 1000;
+  const cutoff = new Date(now.getTime() - windowMs);
+  const limits = db.collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("auth_rate_limits");
+  await limits.updateOne({ key: ipKey }, [{
+    $set: {
+      windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
+      count: { $cond: [{ $gt: ["$windowStart", cutoff] }, { $add: [{ $ifNull: ["$count", 0] }, 1] }, 1] },
+      expiresAt: new Date(now.getTime() + windowMs)
+    }
+  }], { upsert: true });
+  const ipLimit = await limits.findOne({ key: ipKey }, { projection: { count: 1 } });
+  if (Number(ipLimit?.count || 0) > 10) return NextResponse.json({ error: "Too many password recovery attempts. Please try again in an hour." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "3600" } });
   const codeHash = hashEmailVerificationCode(code);
   const record = await db.collection("password_reset_codes").findOne({ email, codeHash, expiresAt: { $gt: now } });
   if (!record) {
