@@ -64,6 +64,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: genericMessage }, { headers: { "Cache-Control": "no-store" } });
   }
   return NextResponse.json({ message: genericMessage }, { headers: { "Cache-Control": "no-store" } });
-  }
-  return NextResponse.json({ message: genericMessage }, { headers: { "Cache-Control": "no-store" } });
 }
