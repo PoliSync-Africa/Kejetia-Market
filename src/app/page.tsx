@@ -685,9 +685,9 @@ export default function HomePage() {
           <div className="workspace-menu-row">
             <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
           </div>
-          <a className="brand brand-logo-link brand-lockup-motion" href="#" aria-label="Kejetia Market Online Shopping Mall home">
+          <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Market Online Shopping Mall home">
             <Image className="brand-logo" src="/kejetia-market-original-logo.PNG" alt="Kejetia Market Online Shopping Mall" width={1920} height={640} unoptimized />
-          </a>
+          </Link>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
             {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);}}><X size={16} /></button>}
@@ -899,9 +899,9 @@ export default function HomePage() {
       <section className="commercial-demo container" aria-label="Commercial advertising carousel">
         <div className="commercial-demo-heading"><div><span>SPONSORED</span><h2>Brands you may love</h2></div><Link href="/advertiser/signup">Advertise with us <ArrowUpRight size={14}/></Link></div>
         <div className="commercial-demo-track">
-          <article className="commercial-ad commercial-ad-mtn"><div className="commercial-ad-top"><span className="commercial-ad-brand">MTN</span><span className="commercial-ad-label">SPONSORED</span></div><div className="commercial-ad-copy"><small>STAY CONNECTED</small><h3>More connection.<br/>More possibilities.</h3></div><span className="commercial-ad-cta">Explore campaign ↗</span></article>
-          <article className="commercial-ad commercial-ad-nasco"><div className="commercial-ad-top"><span className="commercial-ad-brand">NASCO</span><span className="commercial-ad-label">SPONSORED</span></div><div className="commercial-ad-copy"><small>MADE FOR YOUR HOME</small><h3>Everyday living,<br/>made better.</h3></div><span className="commercial-ad-cta">Discover more ↗</span></article>
-          <article className="commercial-ad commercial-ad-kabfam"><div className="commercial-ad-top"><span className="commercial-ad-brand">KABFAM</span><span className="commercial-ad-label">SPONSORED</span></div><div className="commercial-ad-copy"><small>YOUR BRAND. YOUR MOMENT.</small><h3>Bring your next<br/>big idea to market.</h3></div><span className="commercial-ad-cta">View campaign ↗</span></article>
+          <article className="commercial-ad commercial-ad-mtn"><div className="commercial-ad-top"><span className="commercial-ad-brand">MTN</span><span className="commercial-ad-label">SPONSORED</span></div><div className="commercial-ad-copy"><small>STAY CONNECTED</small><h3>More connection.<br/>More possibilities.</h3></div></article>
+          <article className="commercial-ad commercial-ad-nasco"><div className="commercial-ad-top"><span className="commercial-ad-brand">NASCO</span><span className="commercial-ad-label">SPONSORED</span></div><div className="commercial-ad-copy"><small>MADE FOR YOUR HOME</small><h3>Everyday living,<br/>made better.</h3></div></article>
+          <article className="commercial-ad commercial-ad-kabfam"><div className="commercial-ad-top"><span className="commercial-ad-brand">KABFAM</span><span className="commercial-ad-label">SPONSORED</span></div><div className="commercial-ad-copy"><small>YOUR BRAND. YOUR MOMENT.</small><h3>Bring your next<br/>big idea to market.</h3></div></article>
         </div>
       </section>
 
@@ -961,7 +961,7 @@ export default function HomePage() {
       </section>
 
       <section id="products" className="section container product-section">
-        <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{t("productHeading")}</h2><p>{t("productDescription")}</p>{catalogueStatus === "preview" && <small className="catalogue-note">Preview catalogue · connect MongoDB for live seller listings</small>}{catalogueStatus === "error" && <small className="catalogue-note">Catalogue service unavailable · showing available preview products</small>}</div><div className="product-controls"><span>{filtered.length} {t("items")}</span></div></div>
+        <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{t("productHeading")}</h2><p>{t("productDescription")}</p>{catalogueStatus === "error" && <small className="catalogue-note" role="status">We couldn’t load products right now. Please try again shortly.</small>}</div><div className="product-controls"><span>{filtered.length} {t("items")}</span></div></div>
         <div className="active-filters">{activeCategory !== "All" && <button onClick={() => setActiveCategory("All")}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => setActiveBusinessType("")}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{activeBrand && <button onClick={() => setActiveBrand("")}>Brand: {activeBrand} <X size={13} /></button>}{minPrice !== "" && <button onClick={() => setMinPrice("")}>From GH₵{minPrice} <X size={13} /></button>}{maxPrice !== "" && <button onClick={() => setMaxPrice("")}>To GH₵{maxPrice} <X size={13} /></button>}{minRating !== "" && <button onClick={() => setMinRating("")}>{minRating}+ stars <X size={13} /></button>}{stockStatus && <button onClick={() => setStockStatus("")}>{stockStatus === "in-stock" ? "In stock" : "Sold out"} <X size={13} /></button>}{dealsOnly && <button onClick={() => setDealsOnly(false)}>Discounted only <X size={13} /></button>}{search && <button onClick={() => setSearch("")}>Search: {search} <X size={13} /></button>}</div>
         {filtered.length ? <div className="product-grid">
           {filtered.map((product) => {
