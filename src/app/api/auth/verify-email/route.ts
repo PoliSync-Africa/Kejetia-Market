@@ -1,5 +1,6 @@
 
 import { NextResponse } from "next/server";
+import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
 import { createSession } from "@/lib/auth";
 import { hashEmailVerificationCode } from "@/lib/brevo-email";
@@ -9,7 +10,14 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   if (!process.env.MONGODB_URI) return NextResponse.json({ error: "Account service is not configured." }, { status: 503, headers: { "Cache-Control": "no-store" } });
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonBodyLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok" || !parsedBody.value || typeof parsedBody.value !== "object" || Array.isArray(parsedBody.value)) {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value as Record<string, unknown>;
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const code = typeof body?.code === "string" ? body.code.trim() : "";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(code)) {
