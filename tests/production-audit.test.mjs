@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const paystackVerify = read("../src/app/api/payments/paystack/verify/route.ts");
+const paystackInitialize = read("../src/app/api/payments/paystack/initialize/route.ts");
 const paystackWebhook = read("../src/app/api/payments/paystack/webhook/route.ts");
 const orders = read("../src/app/api/orders/route.ts");
 const cart = read("../src/app/api/cart/route.ts");
@@ -12,6 +13,13 @@ const expiry = read("../src/app/api/cron/expire-unpaid-orders/route.ts");
 const expiryWorkflow = read("../.github/workflows/expire-unpaid-orders.yml");
 const payments = read("../src/lib/payments.ts");
 const marketplace = read("../src/lib/marketplace.ts");
+
+test("legacy Paystack references without initialization timestamps are verified before retry", () => {
+  assert.match(paystackInitialize, /!Number\.isFinite\(startedAtMs\) \|\| Date\.now\(\) - startedAtMs > recoveryAgeMs/);
+  assert.ok(paystackInitialize.includes("transaction/verify/${encodeURIComponent(existingReference)}"));
+  assert.match(paystackInitialize, /terminalFailureConfirmed/);
+  assert.match(paystackInitialize, /notFoundConfirmed/);
+});
 
 test("Paystack verification and webhook require the exact provider reference", () => {
   assert.match(paystackVerify, /String\(data\.reference\)\s*!==\s*reference/);
