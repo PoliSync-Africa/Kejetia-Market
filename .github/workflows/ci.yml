@@ -56,6 +56,28 @@ jobs:
           path: npm-audit-report.json
           if-no-files-found: warn
           retention-days: 7
+      - name: Analyze dependency fixes (dry run only)
+        shell: bash
+        run: |
+          set +e
+          npm audit fix --dry-run --json > npm-audit-fix-dry-run.json 2> npm-audit-fix-dry-run.stderr
+          audit_fix_exit_code=$?
+          set -e
+          echo "npm audit fix --dry-run exit code: $audit_fix_exit_code"
+          echo "Dry-run report saved to npm-audit-fix-dry-run.json"
+          if node -e 'const fs = require("node:fs"); try { const r = JSON.parse(fs.readFileSync("npm-audit-fix-dry-run.json", "utf8")); console.log("Dry-run summary:", JSON.stringify({added:r.added, removed:r.removed, changed:r.changed, audited:r.audited, audit:r.audit?.metadata?.vulnerabilities ?? r.metadata?.vulnerabilities}, null, 2)); } catch { console.log("Dry-run output is not pure JSON; see attached report and stderr."); }'; then
+            true
+          fi
+      - name: Upload dependency remediation dry-run report
+        if: always() && hashFiles('npm-audit-fix-dry-run.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-fix-dry-run
+          path: |
+            npm-audit-fix-dry-run.json
+            npm-audit-fix-dry-run.stderr
+          if-no-files-found: warn
+          retention-days: 7
       - name: Role permission tests
         run: npm test
       - name: Type-check
