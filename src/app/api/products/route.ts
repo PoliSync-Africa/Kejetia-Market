@@ -116,7 +116,6 @@ export async function GET(request: NextRequest) {
         previousPrice: displayPrice < listPrice ? listPrice : undefined,
         discountPercent,
         promotionLabel,
-        sellerBusinessType: undefined,
         sellerStoreName: sellerStoreNames.get(String(item.sellerId)) || "",
         sellerBusinessVerified: sellerBusinessVerified.get(String(item.sellerId)) === true
       };
