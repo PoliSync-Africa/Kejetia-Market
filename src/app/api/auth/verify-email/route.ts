@@ -1,0 +1,51 @@
+import { createHash } from "node:crypto";
+import { NextResponse } from "next/server";
+import { getDatabase } from "@/lib/mongodb";
+import { createSession } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+export async function POST(request: Request) {
+  if (!process.env.MONGODB_URI) return NextResponse.json({ error: "Account service is not configured." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  const body = await request.json().catch(() => null);
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const code = typeof body?.code === "string" ? body.code.trim() : "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(code)) {
+    return NextResponse.json({ error: "Enter the email address and six-digit verification code." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+
+  const db = await getDatabase();
+  const now = new Date();
+  const record = await db.collection("email_verification_codes").findOne({ email, expiresAt: { $gt: now } });
+  if (!record) return NextResponse.json({ error: "This code has expired or is invalid. Request a new verification code." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+
+  if (Number(record.attempts || 0) >= 5) {
+    await db.collection("email_verification_codes").deleteOne({ _id: record._id });
+    return NextResponse.json({ error: "Too many incorrect attempts. Request a new code." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "600" } });
+  }
+  const codeHash = createHash("sha256").update(code).digest("hex");
+  if (codeHash !== record.codeHash) {
+    const attempts = Number(record.attempts || 0) + 1;
+    await db.collection("email_verification_codes").updateOne({ _id: record._id }, { $set: { attempts } });
+    if (attempts >= 5) await db.collection("email_verification_codes").deleteOne({ _id: record._id });
+    return NextResponse.json({ error: attempts >= 5 ? "Too many incorrect attempts. Request a new code." : "That verification code is incorrect." }, { status: attempts >= 5 ? 429 : 400, headers: { "Cache-Control": "no-store" } });
+  }
+
+  const consumed = await db.collection("email_verification_codes").deleteOne({ _id: record._id, codeHash, expiresAt: { $gt: now } });
+  if (!consumed.deletedCount) return NextResponse.json({ error: "This code has already been used. Request a new code if needed." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+
+  const user = await db.collection("users").findOneAndUpdate(
+    { _id: record.userId, email, emailVerificationRequired: true },
+    { $set: { emailVerificationRequired: false, emailVerifiedAt: now, updatedAt: now } },
+    { returnDocument: "after" }
+  );
+  if (!user) return NextResponse.json({ error: "We could not verify this account. Please sign in or contact support." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+
+  await createSession(user._id);
+  return NextResponse.json({
+    ok: true,
+    user: { id: user._id.toString(), firstName: user.firstName, surname: user.surname, email: user.email || null, phone: user.phone || null, role: user.role, businessType: user.businessType || null, sellerStatus: user.sellerStatus || "not_seller", advertiserAccount: Boolean(user.advertiserAccount) },
+    message: "Email verified. Your account is ready."
+  }, { headers: { "Cache-Control": "no-store" } });
+}
