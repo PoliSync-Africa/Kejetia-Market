@@ -7,7 +7,7 @@ import { products as previewProducts } from "@/data/products";
 export const dynamic = "force-dynamic";
 
 function escapeRegex(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return Array.from(value, (character) => ".^$*+?()[]{}|\\".includes(character) ? `\\${character}` : character).join("");
 }
 
 const fallbackProducts = previewProducts.map((product) => ({
