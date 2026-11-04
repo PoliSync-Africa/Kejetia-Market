@@ -7,8 +7,32 @@ import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } fr
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const MAX_MULTIPART_BODY_BYTES = MAX_IMAGE_UPLOAD_BYTES + 1024 * 1024;
+
 function hasPdfSignature(bytes: Buffer) {
   return bytes.length >= 5 && bytes.subarray(0, 5).toString("ascii") === "%PDF-";
+}
+
+async function readBoundedRequestBody(request: Request, maxBytes: number): Promise<Buffer> {
+  if (!request.body) throw new Error("missing_body");
+  const reader = request.body.getReader();
+  const chunks: Buffer[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        throw new RangeError("body_too_large");
+      }
+      chunks.push(Buffer.from(value));
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks, totalBytes);
 }
 
 export async function POST(request: Request) {
@@ -19,7 +43,7 @@ export async function POST(request: Request) {
 
   const contentLengthHeader = request.headers.get("content-length");
   const contentLength = contentLengthHeader ? Number(contentLengthHeader) : Number.NaN;
-  if (Number.isFinite(contentLength) && contentLength > MAX_IMAGE_UPLOAD_BYTES + 1024 * 1024) {
+  if (Number.isFinite(contentLength) && contentLength > MAX_MULTIPART_BODY_BYTES) {
     return NextResponse.json({ error: "Each document or photo must be 15 MB or smaller." }, { status: 413 });
   }
 
@@ -35,8 +59,17 @@ export async function POST(request: Request) {
 
   let form: FormData;
   try {
-    form = await request.formData();
-  } catch {
+    // Bound the stream before multipart parsing so missing or dishonest Content-Length
+    // headers cannot cause unbounded request buffering in request.formData().
+    const rawBody = await readBoundedRequestBody(request, MAX_MULTIPART_BODY_BYTES);
+    const headers = new Headers(request.headers);
+    headers.delete("content-length");
+    const boundedRequest = new Request(request.url, { method: "POST", headers, body: rawBody as unknown as BodyInit });
+    form = await boundedRequest.formData();
+  } catch (error) {
+    if (error instanceof RangeError && error.message === "body_too_large") {
+      return NextResponse.json({ error: "Each document or photo must be 15 MB or smaller." }, { status: 413 });
+    }
     return NextResponse.json({ error: "Choose a document or photo and try again." }, { status: 400 });
   }
   const file = form.get("file");
