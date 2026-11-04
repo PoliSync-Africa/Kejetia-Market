@@ -154,9 +154,6 @@ export async function POST(request: Request) {
   if (age < 18) {
     return jsonError("A parent or legal guardian must complete the required consent process before a person under 18 can create an account. Please contact Kejetia Market support for guidance.", 403);
   }
-  if (!legalConsent || legalVersion !== "2026-10-27") {
-    return jsonError("You must review and agree to the current Terms and Conditions and applicable platform policies before creating an account.");
-  }
   if (!email && !phone) return jsonError("Provide an email address or phone number.");
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Enter a valid email address.");
   if (phone && !/^\+?[0-9]{7,15}$/.test(phone)) return jsonError("Enter a valid phone number, including the country code when needed.");
@@ -197,35 +194,7 @@ export async function POST(request: Request) {
       return jsonError("Upload the front and back of your Ghana Card and a passport-size photo to complete seller registration.");
     }
     if (!form) return jsonError("Seller registration must include the required identity documents.");
-  const seller = requestedAccountType === "seller" ? {
-    ghanaCardNumber: typeof body.ghanaCardNumber === "string" ? body.ghanaCardNumber.trim().toUpperCase() : "",
-    ghanaPostGpsAddress: typeof body.ghanaPostGpsAddress === "string" ? body.ghanaPostGpsAddress.trim().toUpperCase().slice(0, 30) : "",
-    townCity: typeof body.townCity === "string" ? body.townCity.trim().slice(0, 100) : "",
-    shopLocation: typeof body.shopLocation === "string" ? body.shopLocation.trim().slice(0, 200) : "",
-    storeName: typeof body.storeName === "string" ? body.storeName.trim().slice(0, 100) : "",
-    description: typeof body.description === "string" ? body.description.trim().slice(0, 1000) : "",
-    region: typeof body.region === "string" ? body.region.trim() : "",
-    businessType: typeof body.businessType === "string" ? body.businessType.trim().toLowerCase() : "",
-    businessCertificateNumber: typeof body.businessCertificateNumber === "string" ? body.businessCertificateNumber.trim().slice(0, 100) : "",
-    consent: body.sellerConsent === true || body.sellerConsent === "true",
-  } : null;
-  const allowedRegions = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
-  const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
-  if (seller) {
-    if (!phone) return jsonError("A phone number is required for seller verification.");
-    if (!seller.consent) return jsonError("Consent to seller identity and contact verification is required.");
-    if (!/^GHA-[0-9]{9}-[0-9]$/.test(seller.ghanaCardNumber)) return jsonError("Enter a valid Ghana Card number in the format GHA-XXXXXXXXX-X.");
-    if (!seller.ghanaPostGpsAddress || !seller.townCity || !seller.shopLocation || !seller.storeName || !seller.description || !allowedRegions.includes(seller.region) || !allowedBusinessTypes.includes(seller.businessType)) {
-      return jsonError("Complete all required identity, contact and store fields, and choose one of Ghana’s 16 regions.");
-    }
-    if (!sellerFiles.cardFront || !sellerFiles.cardBack || !sellerFiles.passportPhoto) {
-      return jsonError("Upload the front and back of your Ghana Card and a passport-size photo.");
-    }
-    for (const file of Object.values(sellerFiles)) {
-      if (!file || file.size <= 0 || file.size > MAX_IMAGE_UPLOAD_BYTES) return jsonError("Each identity image must be no larger than 15 MB.", 413);
-    }
   }
-
   const now = new Date();
   const db = await getDatabase();
   const signupIdentifier = email || phone;
