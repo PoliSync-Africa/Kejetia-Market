@@ -195,7 +195,6 @@ export async function POST(request: Request) {
     }
     if (!form) return jsonError("Seller registration must include the required identity documents.");
   }
-  const now = new Date();
   const db = await getDatabase();
   const signupIdentifier = email || phone;
   const identifierKey = createHash("sha256").update(`signup-identifier:${signupIdentifier}`).digest("hex");
