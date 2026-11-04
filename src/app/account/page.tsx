@@ -13,7 +13,6 @@ type BusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
 
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [accountType, setAccountType] = useState<"buyer" | "seller">("buyer");
   const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", businessType: "retail" as BusinessType, sellerConsent: false, legalConsent: false, ghanaPostGpsAddress: "", shopLocation: "", townCity: "", storeName: "", description: "", country: "Ghana", region: "", businessCertificateNumber: "" });
   const [signupAccountType, setSignupAccountType] = useState<"buyer" | "seller">("buyer");
   const [sellerDetails, setSellerDetails] = useState({ ghanaCardNumber: "", ghanaPostGpsAddress: "", townCity: "", shopLocation: "", storeName: "", description: "", region: "", businessType: "retail", businessCertificateNumber: "", sellerConsent: false });
