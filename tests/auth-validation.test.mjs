@@ -7,7 +7,7 @@ const resetPasswordRoute = read("../src/app/api/auth/reset-password/route.ts");
 const resetPasswordPage = read("../src/app/reset-password/page.tsx");
 
 function extractValidationPattern(source, field) {
-  const match = source.match(new RegExp("!\\/(.+?)\\/\\.test\\(" + field + "\\)"));
+  const match = source.match(new RegExp("!\\/([^/\\n]+)\\/\\.test\\(" + field + "\\)"));
   assert.ok(match, `Expected to find the ${field} validation pattern in the reset-password API.`);
   return new RegExp(match[1]);
 }
@@ -32,7 +32,7 @@ test("password recovery API accepts standard email addresses and exactly six num
 });
 
 test("reset-password form exposes required email and six-digit code inputs", () => {
-  assert.match(resetPasswordPage, /type="email"[^>]*required/);
+  assert.match(resetPasswordPage, /type="email"[^>]*\brequired\b/);
   assert.match(resetPasswordPage, /inputMode="numeric"/);
   assert.match(resetPasswordPage, /pattern="\[0-9\]\{6\}"/);
   assert.match(resetPasswordPage, /minLength=\{6\} maxLength=\{6\}/);
