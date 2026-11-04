@@ -7,7 +7,7 @@ const route = readFileSync(new URL("../src/app/api/auth/signup/route.ts", import
 test("signup multipart requests have a bounded total body size", () => {
   assert.match(route, /const MAX_SIGNUP_MULTIPART_BYTES = 80 \* 1024 \* 1024/);
   assert.match(route, /const MAX_SIGNUP_JSON_BYTES = 16 \* 1024/);
-  assert.match(route, /readRequestWithLimit\(request, maxBytes: number\)/);
+  assert.match(route, /readRequestWithLimit\(request: Request, maxBytes: number\)/);
   assert.match(route, /totalBytes \+= value\.byteLength/);
   assert.match(route, /totalBytes > maxBytes/);
   assert.match(route, /await reader\.cancel\(\)/);
