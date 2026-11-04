@@ -105,8 +105,13 @@ export async function PATCH(request: Request) {
   }
 
   const now = new Date();
-  await campaigns.updateOne(
-    { _id: campaign._id, advertiserUserId: user._id, status: { $in: ["pending_review", "rejected"] } },
+  const updateResult = await campaigns.updateOne(
+    {
+      _id: campaign._id,
+      advertiserUserId: user._id,
+      status: { $in: ["pending_review", "rejected"] },
+      billingStatus: { $nin: ["payment_pending", "paid"] }
+    },
     {
       $set: {
         name, placement, objective, creativeUrl: storedCreativeUrl, creativeText, destinationUrl, startAt, endAt,
@@ -117,6 +122,14 @@ export async function PATCH(request: Request) {
       $unset: { reviewNote: "" }
     }
   );
+
+  // The campaign may have changed after the initial read. Only report success
+  // when this conditional update actually matched the still-editable record.
+  if (updateResult.matchedCount !== 1) {
+    return NextResponse.json({
+      error: "This campaign changed while you were editing it. Refresh the page and try again."
+    }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  }
 
   return NextResponse.json({
     ok: true,
