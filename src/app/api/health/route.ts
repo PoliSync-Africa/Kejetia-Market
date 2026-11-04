@@ -1,20 +1,40 @@
 import { NextResponse } from "next/server";
+import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const databaseConfigured = Boolean(process.env.MONGODB_URI);
   const paymentConfigured = Boolean(process.env.PAYSTACK_SECRET_KEY || process.env.FLUTTERWAVE_SECRET_KEY);
+  const authenticationConfigured = Boolean(process.env.AUTH_SECRET);
 
-  return NextResponse.json({
-    status: "ok",
-    service: "kejetia-market",
-    timestamp: new Date().toISOString(),
-    configuration: {
-      databaseConfigured,
-      paymentProviderConfigured: paymentConfigured,
-      authenticationConfigured: Boolean(process.env.AUTH_SECRET)
-    },
-    note: "Configuration presence does not prove external services or transactions are healthy."
-  });
+  if (!databaseConfigured) {
+    return NextResponse.json({
+      status: "degraded",
+      service: "kejetia-market",
+      timestamp: new Date().toISOString(),
+      checks: { database: "not_configured" },
+      configuration: { databaseConfigured, paymentProviderConfigured: paymentConfigured, authenticationConfigured }
+    }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
+
+  try {
+    // getDatabase uses MongoDB's bounded server selection timeout; ping performs no writes.
+    await (await getDatabase()).command({ ping: 1 });
+    return NextResponse.json({
+      status: "ok",
+      service: "kejetia-market",
+      timestamp: new Date().toISOString(),
+      checks: { database: "reachable" },
+      configuration: { databaseConfigured, paymentProviderConfigured: paymentConfigured, authenticationConfigured }
+    }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({
+      status: "degraded",
+      service: "kejetia-market",
+      timestamp: new Date().toISOString(),
+      checks: { database: "unreachable" },
+      configuration: { databaseConfigured, paymentProviderConfigured: paymentConfigured, authenticationConfigured }
+    }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
 }

@@ -1,0 +1,32 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("public catalogue restricts listings to active products from approved seller accounts", () => {
+  const route = read("../src/app/api/products/route.ts");
+  assert.match(route, /status:\s*"active"/);
+  assert.match(route, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
+  assert.match(route, /filter\.sellerId\s*=\s*\{\s*\$in:\s*approvedSellerIds\s*\}/);
+  assert.match(route, /if \(!approvedSellerIds\.length\)/);
+});
+
+test("preview products are never mixed into a configured production catalogue", () => {
+  const route = read("../src/app/api/products/route.ts");
+  assert.match(route, /process\.env\.NODE_ENV === "production"/);
+  assert.match(route, /status: 503/);
+  assert.match(route, /items: enrichedItems, source: "database", configured: true, demoCount: 0/);
+  assert.doesNotMatch(route, /const combined = \[\.\.\.demoItems, \.\.\.enrichedItems\]/);
+  assert.match(route, /Catalogue is temporarily unavailable/);
+});
+
+test("health endpoint performs a read-only MongoDB ping and returns degraded status on failure", () => {
+  const route = read("../src/app/api/health/route.ts");
+  assert.match(route, /getDatabase\(\)/);
+  assert.match(route, /command\(\{ ping: 1 \}\)/);
+  assert.match(route, /checks: \{ database: "reachable" \}/);
+  assert.match(route, /checks: \{ database: "unreachable" \}/);
+  assert.match(route, /status: "degraded"/);
+  assert.match(route, /status: 503/);
+});
