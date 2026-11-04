@@ -685,9 +685,9 @@ export default function HomePage() {
           <div className="workspace-menu-row">
             <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
           </div>
-          <a className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Market Online Shopping Mall home">
+          <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Market Online Shopping Mall home">
             <Image className="brand-logo" src="/kejetia-market-original-logo.PNG" alt="Kejetia Market Online Shopping Mall" width={1920} height={640} unoptimized />
-          </a>
+          </Link>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
             {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);}}><X size={16} /></button>}
