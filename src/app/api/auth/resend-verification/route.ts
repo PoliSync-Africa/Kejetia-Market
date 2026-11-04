@@ -1,7 +1,7 @@
-import { createHash, randomInt } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
-import { sendBrevoEmail } from "@/lib/brevo-email";
+import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   await db.collection("email_verification_codes").updateOne(
     { email },
-    { $set: { userId: user._id, codeHash: createHash("sha256").update(code).digest("hex"), expiresAt: new Date(now.getTime() + 10 * 60_000), attempts: 0, lastSentAt: now, windowStart: prior?.windowStart && now.getTime() - new Date(prior.windowStart).getTime() < 60 * 60_000 ? prior.windowStart : now, resendCount: prior?.windowStart && now.getTime() - new Date(prior.windowStart).getTime() < 60 * 60_000 ? Number(prior.resendCount || 0) + 1 : 1 } },
+    { $set: { userId: user._id, codeHash: hashEmailVerificationCode(code), expiresAt: new Date(now.getTime() + 10 * 60_000), attempts: 0, lastSentAt: now, windowStart: prior?.windowStart && now.getTime() - new Date(prior.windowStart).getTime() < 60 * 60_000 ? prior.windowStart : now, resendCount: prior?.windowStart && now.getTime() - new Date(prior.windowStart).getTime() < 60 * 60_000 ? Number(prior.resendCount || 0) + 1 : 1 } },
     { upsert: true }
   );
   try {
