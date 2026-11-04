@@ -1,25 +1,29 @@
 {
-  "name": "Kejetia Market",
-  "short_name": "Kejetia",
-  "description": "Discover products from local sellers and trusted brands.",
+  "name": "Kejetia Market Online Shopping Mall",
+  "short_name": "Kejetia Market",
+  "description": "Discover products from independent sellers, local stores and trusted brands.",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#fbf8f2",
-  "theme_color": "#285944",
+  "background_color": "#ffffff",
+  "theme_color": "#ff6500",
   "icons": [
     {
-      "src": "/icons/icon-192.svg",
+      "src": "/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.svg",
+      "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

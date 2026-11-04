@@ -1,0 +1,104 @@
+import { randomUUID } from "node:crypto";
+import { NextResponse } from "next/server";
+import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { getCurrentUser } from "@/lib/auth";
+import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+function hasPdfSignature(bytes: Buffer) {
+  return bytes.length >= 5 && bytes.subarray(0, 5).toString("ascii") === "%PDF-";
+}
+
+export async function POST(request: Request) {
+  const user = await getCurrentUser();
+  if (!user || !["buyer", "seller"].includes(user.role)) {
+    return NextResponse.json({ error: "Sign in to upload business documents." }, { status: 403 });
+  }
+
+  const contentLengthHeader = request.headers.get("content-length");
+  const contentLength = contentLengthHeader ? Number(contentLengthHeader) : Number.NaN;
+  if (Number.isFinite(contentLength) && contentLength > MAX_IMAGE_UPLOAD_BYTES + 1024 * 1024) {
+    return NextResponse.json({ error: "Each document or photo must be 15 MB or smaller." }, { status: 413 });
+  }
+
+  const bucket = process.env.R2_PRIVATE_BUCKET_NAME;
+  const endpoint = process.env.R2_ENDPOINT;
+  const accessKeyId = process.env.R2_ACCESS_KEY_ID;
+  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
+  if (!bucket || !endpoint || !accessKeyId || !secretAccessKey) {
+    return NextResponse.json({
+      error: "Private document storage is not configured. Set R2_PRIVATE_BUCKET_NAME and the R2 credentials in Render before uploading business documents."
+    }, { status: 503 });
+  }
+
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return NextResponse.json({ error: "Choose a document or photo and try again." }, { status: 400 });
+  }
+  const file = form.get("file");
+  if (!(file instanceof File)) return NextResponse.json({ error: "A document or image file is required." }, { status: 400 });
+  if (file.size <= 0 || file.size > MAX_IMAGE_UPLOAD_BYTES) {
+    return NextResponse.json({ error: "Each document or photo must be 15 MB or smaller." }, { status: 413 });
+  }
+
+  const sourceBytes = Buffer.from(await file.arrayBuffer());
+  let body: Buffer;
+  let extension: string;
+  let contentType: string;
+  let sourceFormat: string;
+
+  if (hasPdfSignature(sourceBytes)) {
+    body = sourceBytes;
+    extension = "pdf";
+    contentType = "application/pdf";
+    sourceFormat = "pdf";
+  } else {
+    try {
+      const normalized = await normalizeImageBuffer(sourceBytes, "document");
+      body = normalized.buffer;
+      extension = normalized.extension;
+      contentType = normalized.contentType;
+      sourceFormat = normalized.sourceFormat;
+    } catch (error) {
+      const tooLarge = error instanceof ImageProcessingError && error.code === "too_large";
+      return NextResponse.json({
+        error: tooLarge
+          ? "Each source image must be 15 MB or smaller."
+          : "Upload a readable photo or a valid PDF. Raster photo formats are automatically converted to WebP; PDF documents are kept as PDFs."
+      }, { status: tooLarge ? 413 : 415 });
+    }
+  }
+
+  const key = "business-documents/" + user._id.toString() + "/" + randomUUID() + "." + extension;
+  const client = new S3Client({
+    region: "auto",
+    endpoint,
+    credentials: { accessKeyId, secretAccessKey }
+  });
+
+  try {
+    await client.send(new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+      Metadata: { uploadedBy: user._id.toString(), originalName: file.name.slice(0, 120), sourceFormat }
+    }));
+    const { getDatabase } = await import("@/lib/mongodb");
+    const db = await getDatabase();
+    await db.collection("seller_profiles").updateOne(
+      { userId: user._id },
+      { $setOnInsert: { userId: user._id, createdAt: new Date() }, $addToSet: { businessDocumentKeys: key }, $set: { updatedAt: new Date() } },
+      { upsert: true }
+    );
+    return NextResponse.json({ ok: true, key, format: extension, contentType }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Private document upload failed. Check the private R2 bucket and credentials." }, { status: 502 });
+  } finally {
+    client.destroy();
+  }
+}

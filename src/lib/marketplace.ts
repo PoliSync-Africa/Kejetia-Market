@@ -7,6 +7,7 @@ export const ORDER_STATUSES = [
   "packed",
   "shipped",
   "out_for_delivery",
+  "partially_fulfilled",
   "delivered",
   "cancelled",
   "refunded"

@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user || !["admin", "super_admin", "staff"].includes(user.role)) return NextResponse.json({ error: "Administrative access required." }, { status: 403 });
+  if (!user || user.role !== "super_admin") return NextResponse.json({ error: "Super-admin access required." }, { status: 403 });
 
   const db = await getDatabase();
   const [paid, pending, cancelled, ledger] = await Promise.all([
@@ -14,6 +14,7 @@ export async function GET() {
     db.collection("orders").countDocuments({ status: "pending_payment" }),
     db.collection("orders").countDocuments({ status: "cancelled" }),
     db.collection("financial_ledger").aggregate([
+      { $match: { type: "sale" } },
       { $group: { _id: null, gross: { $sum: "$gross" }, platformFee: { $sum: "$platformFee" }, sellerNet: { $sum: "$sellerNet" } } }
     ]).toArray()
   ]);

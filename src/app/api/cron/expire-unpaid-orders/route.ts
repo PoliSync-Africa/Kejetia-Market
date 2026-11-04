@@ -1,84 +1,60 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getMongoClient } from "@/lib/mongodb";
-import { amountToSubunit } from "@/lib/payments";
+import { amountToSubunit, calculateOrderPayableTotal, markOrderPaid } from "@/lib/payments";
 import { restoreOrderInventory } from "@/lib/marketplace";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
-type PaymentLookup = "paid" | "terminal_failure" | "unknown";
+type PaymentLookup =
+  | { status: "paid"; transactionId: string; amount: number; currency: string }
+  | { status: "terminal_failure" | "unknown" };
 
 function authorized(request: Request) {
-  const secret = process.env.CRON_SECRET;
+  const secret = process.env.CRON_SECRET?.trim();
   const supplied = request.headers.get("authorization") || "";
   if (!secret || !supplied.startsWith("Bearer ")) return false;
-  const token = supplied.slice(7);
+  const token = supplied.slice(7).trim();
   const expectedBuffer = Buffer.from(secret);
   const suppliedBuffer = Buffer.from(token);
   return expectedBuffer.length === suppliedBuffer.length && timingSafeEqual(expectedBuffer, suppliedBuffer);
 }
 
 async function checkPaymentProvider(order: Record<string, unknown>): Promise<PaymentLookup> {
-  const payment = order.payment as { provider?: string; reference?: string; status?: string } | undefined;
+  const payment = order.payment as { provider?: string; reference?: string } | undefined;
   const reference = payment?.reference;
-  const provider = payment?.provider;
-  if (!reference || typeof reference !== "string") return "unknown";
-
+  if (payment?.provider !== "paystack" || !reference || typeof reference !== "string") return { status: "unknown" };
   try {
-    let response: Response;
-    let payload: {
-      status?: boolean | string;
-      message?: string;
-      data?: { status?: string; reference?: string; tx_ref?: string; amount?: number | string; currency?: string };
-    } | null;
-
-    if (provider === "paystack") {
-      const secret = process.env.PAYSTACK_SECRET_KEY;
-      if (!secret) return "unknown";
-      response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-        headers: { Authorization: `Bearer ${secret}` },
-        cache: "no-store",
-        signal: AbortSignal.timeout(10000)
-      });
-      payload = await response.json().catch(() => null);
-      const data = payload?.data;
-      if ((!response.ok || payload?.status !== true || !data) &&
-          (response.status === 404 || /transaction reference not found|no transaction found/i.test(payload?.message || ""))) return "terminal_failure";
-      if (!response.ok || payload?.status !== true || !data ||
-          data.reference !== reference ||
-          Number(data.amount) !== amountToSubunit(Number(order.total)) ||
-          String(data.currency).toUpperCase() !== String(order.currency || "GHS").toUpperCase()) return "unknown";
-      if (data.status === "success") return "paid";
-      return ["failed", "abandoned", "cancelled", "expired"].includes(data.status || "") ? "terminal_failure" : "unknown";
+    const secret = process.env.PAYSTACK_SECRET_KEY;
+    if (!secret) return { status: "unknown" };
+    const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+      headers: { Authorization: `Bearer ${secret}` }, cache: "no-store", signal: AbortSignal.timeout(10000)
+    });
+    const payload = await response.json().catch(() => null);
+    const data = payload?.data;
+    if (!response.ok || payload?.status !== true || !data || data.reference !== reference) return { status: "unknown" };
+    let expectedTotal: number;
+    try { expectedTotal = calculateOrderPayableTotal(order as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); }
+    catch { return { status: "unknown" }; }
+    if (Number(data.amount) !== amountToSubunit(expectedTotal) ||
+        String(data.currency).toUpperCase() !== String(order.currency || "GHS").toUpperCase()) return { status: "unknown" };
+    if (data.status === "success") {
+      const transactionId = Number(data.id);
+      if (!Number.isSafeInteger(transactionId) || transactionId <= 0) return { status: "unknown" };
+      return {
+        status: "paid",
+        transactionId: String(transactionId),
+        amount: Number(order.total),
+        currency: String(order.currency || "GHS").toUpperCase()
+      };
     }
-
-    if (provider === "flutterwave") {
-      const secret = process.env.FLW_SECRET_KEY || process.env.FLUTTERWAVE_SECRET_KEY;
-      if (!secret) return "unknown";
-      const url = new URL("https://api.flutterwave.com/v3/transactions/verify_by_reference");
-      url.searchParams.set("tx_ref", reference);
-      response = await fetch(url, {
-        headers: { Authorization: `Bearer ${secret}` },
-        cache: "no-store",
-        signal: AbortSignal.timeout(10000)
-      });
-      payload = await response.json().catch(() => null);
-      const data = payload?.data;
-      if ((!response.ok || payload?.status !== "success" || !data) &&
-          (response.status === 404 || /no transaction (was )?found|transaction not found/i.test(payload?.message || ""))) return "terminal_failure";
-      if (!response.ok || payload?.status !== "success" || !data ||
-          data.tx_ref !== reference ||
-          Math.round(Number(data.amount) * 100) !== Math.round(Number(order.total) * 100) ||
-          String(data.currency).toUpperCase() !== String(order.currency || "GHS").toUpperCase()) return "unknown";
-      if (data.status === "successful") return "paid";
-      return ["failed", "cancelled", "expired", "abandoned"].includes(data.status || "") ? "terminal_failure" : "unknown";
-    }
+    return ["failed", "abandoned", "cancelled", "expired"].includes(String(data.status || ""))
+      ? { status: "terminal_failure" }
+      : { status: "unknown" };
   } catch {
-    // If a provider cannot be reached, preserve stock and retry on the next scheduled run.
-    return "unknown";
+    return { status: "unknown" };
   }
-  return "unknown";
 }
 
 export async function POST(request: Request) {
@@ -111,17 +87,76 @@ export async function POST(request: Request) {
     }
 
     if (payment?.reference) {
-      const providerStatus = await checkPaymentProvider(candidate as Record<string, unknown>);
-      if (providerStatus !== "terminal_failure") {
-        // Successful, pending, mismatched, or unverifiable payments are never expired here.
+      const providerResult = await checkPaymentProvider(candidate as Record<string, unknown>);
+      if (providerResult.status === "paid") {
+        try {
+          // Paystack confirmed the exact reference, amount and currency. Reuse the
+          // shared idempotent payment/ledger routine rather than expiring the order.
+          await markOrderPaid(
+            db,
+            candidate._id,
+            "paystack",
+            payment.reference,
+            providerResult.transactionId,
+            providerResult.amount,
+            providerResult.currency
+          );
+        } catch {
+          // Keep the order and inventory reserved if payment application or ledger
+          // reconciliation fails; surface it for manual follow-up.
+          await db.collection("payment_reconciliation").updateOne(
+            { reference: payment.reference, provider: "paystack" },
+            {
+              $setOnInsert: {
+                reference: payment.reference,
+                provider: "paystack",
+                orderId: candidate._id,
+                reason: "cron_verified_payment_could_not_be_applied",
+                status: "manual_review",
+                detectedAt: new Date()
+              }
+            },
+            { upsert: true }
+          );
+          skipped += 1;
+        }
+        continue;
+      }
+      if (providerResult.status !== "terminal_failure") {
+        // Never release inventory while a referenced payment may have succeeded.
+        // Record a one-time review marker so unsupported providers and inconclusive
+        // provider responses are visible to reconciliation instead of silently skipped.
+        const reviewReason = payment.provider === "paystack"
+          ? "payment_status_unverified"
+          : "unsupported_payment_provider";
+        await db.collection("orders").updateOne(
+          {
+            _id: candidate._id,
+            status: "pending_payment",
+            "payment.status": { $ne: "paid" },
+            "payment.reference": payment.reference,
+            "payment.expiryReviewRequired": { $ne: true }
+          },
+          {
+            $set: {
+              "payment.expiryReviewRequired": true,
+              "payment.expiryReviewReason": reviewReason,
+              "payment.expiryReviewRequiredAt": new Date(),
+              updatedAt: new Date()
+            }
+          }
+        );
         skipped += 1;
         continue;
       }
     }
 
     const session = (await getMongoClient()).startSession();
+    let expiredInCommittedTransaction = false;
     try {
       await session.withTransaction(async () => {
+        // MongoDB may retry this callback; reset the flag on every attempt.
+        expiredInCommittedTransaction = false;
         const filter: Record<string, unknown> = {
           _id: candidate._id,
           status: "pending_payment",
@@ -157,8 +192,10 @@ export async function POST(request: Request) {
           { session }
         );
         if (result.modifiedCount !== 1) throw new Error("ORDER_EXPIRY_CONFLICT");
-        expired += 1;
+        expiredInCommittedTransaction = true;
       });
+      // Count only after withTransaction resolves successfully, never inside a retryable callback.
+      if (expiredInCommittedTransaction) expired += 1;
     } catch {
       // A transaction conflict is safe: a later run will re-check the current order.
       skipped += 1;

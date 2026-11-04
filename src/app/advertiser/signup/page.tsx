@@ -1,0 +1,163 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, CheckCircle2, Eye, EyeOff } from "lucide-react";
+
+const categories = [
+  "Retail / Consumer brand", "Wholesale", "Manufacturing", "Food & beverage",
+  "Fashion & beauty", "Electronics & technology", "Home & lifestyle",
+  "Financial services", "Education", "Healthcare", "Travel & hospitality",
+  "Professional services", "Other"
+];
+
+export default function AdvertiserSignupPage() {
+  const router = useRouter();
+  const [form, setForm] = useState({
+    firstName: "", surname: "", dateOfBirth: "", businessName: "", email: "", phone: "",
+    country: "Ghana", category: "Retail / Consumer brand", website: "",
+    registrationNumber: "", password: "", confirmPassword: "", legalConsent: false
+  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [signedInUser, setSignedInUser] = useState<{firstName?:string;surname?:string;email?:string;phone?:string}|null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" }).then(async response => {
+      if (!response.ok) return null;
+      const payload = await response.json();
+      return payload.user || null;
+    }).then(async user => {
+      if (!user) return;
+      setSignedInUser(user);
+      setForm(current => ({ ...current, firstName: user.firstName || current.firstName, surname: user.surname || current.surname, email: user.email || current.email, phone: user.phone || current.phone }));
+      const applicationsResponse = await fetch("/api/advertising/applications", { cache: "no-store" }).catch(() => null);
+      if (applicationsResponse?.ok) {
+        const payload = await applicationsResponse.json().catch(() => ({}));
+        if (Array.isArray(payload.items) && payload.items.some((item: {status?:string}) => item.status === "pending" || item.status === "approved")) router.replace("/advertise");
+      }
+    }).catch(() => {});
+  }, [router]);
+
+  function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
+    setForm(current => ({ ...current, [key]: value }));
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    if (!signedInUser && form.password !== form.confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/advertiser/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName: form.firstName, surname: form.surname, dateOfBirth: form.dateOfBirth, businessName: form.businessName,
+          email: form.email, phone: form.phone, country: form.country, category: form.category,
+          website: form.website, registrationNumber: form.registrationNumber,
+          password: form.password, legalConsent: form.legalConsent, legalVersion: "2026-10-29"
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(data.error || "We could not create your Business Account. Please review your details and try again.");
+        return;
+      }
+      setMessage(data.message || "Business Account created. Opening your advertising dashboard…");
+      router.replace(data.redirectTo || "/advertise");
+      router.refresh();
+    } catch {
+      setError("Connection failed. Check your internet connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="app-page">
+      <div className="app-shell" style={{ maxWidth: 1120 }}>
+        <Link className="back-link" href="/"><ArrowLeft size={16} /> Back to Kejetia Market Online Shopping Mall</Link>
+        <div className="account-layout advertiser-signup-layout" style={{ display: "block", maxWidth: 760, margin: "0 auto" }}>
+          <section className="account-card advertiser-signup-card" style={{ minWidth: 0 }}>
+            <div className="signed-in-badge"><CheckCircle2 size={15} /> Business Account</div>
+            <h2 style={{ marginTop: 12 }}>Create your Business Account</h2>
+            <p className="muted-copy">Fields marked * are required. {signedInUser ? "Your business profile will be linked to your existing Kejetia Market Online Shopping Mall login." : "Your business email and password will be your login credentials."}</p>
+            {signedInUser && <div className="form-message" role="status">Signed in as {signedInUser.email || [signedInUser.firstName, signedInUser.surname].filter(Boolean).join(" ")}. Your existing login will manage this business profile; you do not need to create another password.</div>}
+            {error && <div className="form-message form-error" role="alert">{error}</div>}
+            {message && <div className="form-message" role="status">{message}</div>}
+            <form className="form-stack" onSubmit={submit}>
+              <h3 className="form-section-title">Contact person</h3>
+              <div className="form-grid">
+                <label className="field-label">First name *<input value={form.firstName} onChange={e => update("firstName", e.target.value)} autoComplete="given-name" maxLength={60} required disabled={busy} /></label>
+                <label className="field-label">Surname *<input value={form.surname} onChange={e => update("surname", e.target.value)} autoComplete="family-name" maxLength={60} required disabled={busy} /></label>
+              </div>
+              {!signedInUser && <label className="field-label">Date of birth *<input type="date" value={form.dateOfBirth} onChange={e => update("dateOfBirth", e.target.value)} autoComplete="bday" required disabled={busy} max={new Date().toISOString().slice(0, 10)} /><small className="muted-copy">Advertiser account holders must be at least 18 years old.</small></label>}
+
+              <h3 className="form-section-title">Business details</h3>
+              <label className="field-label">Registered or trading business name *<input value={form.businessName} onChange={e => update("businessName", e.target.value)} autoComplete="organization" maxLength={160} required disabled={busy} /></label>
+              <div className="form-grid">
+                <label className="field-label">{signedInUser ? "Business email *" : "Business email / login username *"}<input type="email" value={form.email} onChange={e => update("email", e.target.value)} autoComplete="email" maxLength={254} required disabled={busy} /></label>
+                <label className="field-label">Contact phone *<input type="tel" value={form.phone} onChange={e => update("phone", e.target.value)} autoComplete="tel" placeholder="+233 24 000 0000" maxLength={30} required disabled={busy} /></label>
+              </div>
+              <div className="form-grid">
+                <label className="field-label">Country *<select value={form.country} onChange={e => update("country", e.target.value)} required disabled={busy}><option>Ghana</option><option>Nigeria</option><option>Kenya</option><option>South Africa</option><option>Uganda</option><option>Tanzania</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>India</option><option>Other</option></select></label>
+                <label className="field-label">Business category *<select value={form.category} onChange={e => update("category", e.target.value)} required disabled={busy}>{categories.map(category => <option key={category}>{category}</option>)}</select></label>
+              </div>
+              <div className="form-grid">
+                <label className="field-label">Business website <span className="muted-copy">(optional)</span><input type="url" value={form.website} onChange={e => update("website", e.target.value)} placeholder="https://example.com" autoComplete="url" maxLength={500} disabled={busy} /></label>
+                <label className="field-label">Business registration number <span className="muted-copy">(optional)</span><input value={form.registrationNumber} onChange={e => update("registrationNumber", e.target.value)} maxLength={120} disabled={busy} /></label>
+              </div>
+
+              {!signedInUser && <><h3 className="form-section-title">Secure your account</h3>
+              <label className="field-label">Password *<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} type={showPassword ? "text" : "password"} value={form.password} onChange={e => update("password", e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required disabled={busy} aria-describedby="advertiser-password-help" /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(value => !value)} disabled={busy}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div><small id="advertiser-password-help" className="muted-copy">Use 8–128 characters. Choose a unique password you do not use on other websites.</small></label>
+              <label className="field-label">Confirm password *<input type={showPassword ? "text" : "password"} value={form.confirmPassword} onChange={e => update("confirmPassword", e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required disabled={busy} /></label></>}
+
+              <div className="advertiser-legal-consent">
+                <label className="advertiser-consent-check">
+                  <input type="checkbox" checked={form.legalConsent} onChange={e => update("legalConsent", e.target.checked)} required disabled={busy} />
+                  <span>I confirm that I am authorised to register this company and agree to the advertising policies below. *</span>
+                </label>
+                <div className="advertiser-policy-links" aria-label="Advertising policies">
+                  <Link href="/advertiser-legal#terms" target="_blank" rel="noopener noreferrer">Business Advertising Terms</Link>
+                  <Link href="/advertiser-legal#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>
+                  <Link href="/advertiser-legal#agreement" target="_blank" rel="noopener noreferrer">Advertiser Agreement</Link>
+                  <Link href="/advertiser-legal#advertising" target="_blank" rel="noopener noreferrer">Advertising Policy</Link>
+                  <Link href="/advertiser-legal#refunds" target="_blank" rel="noopener noreferrer">Refunds and Billing</Link>
+                  <Link href="/advertiser-legal#security" target="_blank" rel="noopener noreferrer">Security Policy</Link>
+                  <Link href="/advertiser-legal#delivery" target="_blank" rel="noopener noreferrer">Delivery and Reporting</Link>
+                  <Link href="/advertiser-legal#cookies" target="_blank" rel="noopener noreferrer">Cookie Policy</Link>
+                  <Link href="/advertiser-legal#complaints" target="_blank" rel="noopener noreferrer">Support and Complaints</Link>
+                </div>
+                <p className="advertiser-consent-note">Version 29 October 2026. These policies apply to advertising only and do not make this company a marketplace seller.</p>
+              </div>
+              <button className="button button-primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "Creating secure account…" : "Create Business Account"}</button>
+              <p className="muted-copy" style={{ textAlign: "center" }}>Already registered? <Link href="/account">Sign in to your account</Link> and return here to attach your business profile.</p>
+              <p className="muted-copy">Creating an account does not itself verify the company. Campaign payment may be completed while review is pending. Once the payment provider confirms the exact amount and currency and automated checks pass, the campaign launches immediately if its start time has arrived or is scheduled for that time. This avoids an additional manual activation delay, but does not prevent later moderation, legal restrictions, or a pause/removal if the company or campaign fails applicable checks.</p>
+            </form>
+          </section>
+        </div>
+      </div>
+      <style jsx>{`
+        .advertiser-signup-layout{width:100%;min-width:0}
+        .advertiser-signup-card{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden}
+        .advertiser-signup-card a{text-underline-offset:2px}
+        .advertiser-legal-consent{width:100%;max-width:100%;min-width:0;box-sizing:border-box;border:1px solid #e7e2d8;border-radius:14px;background:#fbfaf7;padding:16px;margin:4px 0;overflow-wrap:anywhere}
+        .advertiser-consent-check{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5;color:#273128}
+        .advertiser-consent-check input{margin:3px 0 0;flex:0 0 17px;width:17px;height:17px;accent-color:#ed7b20}
+        .advertiser-policy-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:14px 0 0 27px}
+        .advertiser-policy-links a{display:block;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid #e8e1d7;background:#fff;border-radius:9px;padding:9px 10px;color:#a8490c;font-size:13px;font-weight:600;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
+        .advertiser-policy-links a:hover,.advertiser-policy-links a:focus-visible{border-color:#ed7b20;background:#fff4e9;text-decoration:underline;outline:none}
+        .advertiser-consent-note{font-size:12px;line-height:1.5;color:#70766f;margin:12px 0 0 27px}
+        @media(max-width:640px){.advertiser-signup-card{padding:20px 16px!important}.advertiser-signup-card h2{font-size:24px;line-height:1.2}.advertiser-signup-card .form-grid{grid-template-columns:minmax(0,1fr)}.advertiser-signup-card .form-stack{gap:14px}.advertiser-policy-links{grid-template-columns:minmax(0,1fr);margin-left:0}.advertiser-consent-note{margin-left:0}.advertiser-legal-consent{padding:12px}}
+      `}</style>
+    </main>
+  );
+}

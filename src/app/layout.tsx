@@ -4,38 +4,76 @@ import "./footer-fixes.css";
 import "./ad-strip.css";
 import PwaRegister from "@/components/PwaRegister";
 import SupportButton from "@/components/SupportButton";
+import GlobalWorkspaceMenu from "@/components/GlobalWorkspaceMenu";
+
+// Brand files in /public are trimmed, centred and resized copies of the exact
+// original artwork in /public/kejetia-market-original-logo.PNG. The original
+// file is never edited, recoloured or redrawn.
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://kejetiaonlinemall.com";
+const shareImage = "/og-image.png";
 
 export const metadata: Metadata = {
   title: {
-    default: "Kejetia Market | Discover more. Shop with confidence.",
-    template: "%s | Kejetia Market"
+    default: "Kejetia Market Online Shopping Mall | Discover more. Shop with confidence.",
+    template: "%s | Kejetia Market Online Shopping Mall"
   },
-  description: "Discover products from independent sellers, local stores and trusted brands on Kejetia Market.",
-  applicationName: "Kejetia Market",
+  description: "Discover products from independent sellers, local stores and trusted brands on Kejetia Market Online Shopping Mall.",
+  applicationName: "Kejetia Market Online Shopping Mall",
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    shortcut: ["/icon.svg"],
-    apple: [{ url: "/icon.svg", type: "image/svg+xml" }]
+    icon: [
+      { url: "/kejetia-market-original-logo.PNG", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" }
+    ],
+    shortcut: [{ url: "/kejetia-market-original-logo.PNG", type: "image/png" }],
+    apple: [{ url: "/kejetia-market-original-logo.PNG", type: "image/png" }]
   },
   manifest: "/manifest.webmanifest",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   openGraph: {
-    title: "Kejetia Market",
-    description: "Your marketplace. More choice, more discovery.",
-    type: "website"
+    title: "Kejetia Market Online Shopping Mall",
+    description: "Kejetia Market Online Shopping Mall — shop products and discover retailers, wholesalers, suppliers and manufacturers.",
+    type: "website",
+    url: siteUrl,
+    siteName: "Kejetia Market Online Shopping Mall",
+    images: [
+      {
+        url: shareImage,
+        width: 1200,
+        height: 630,
+        alt: "Kejetia Market Online Shopping Mall official logo"
+      }
+    ]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Kejetia Market Online Shopping Mall",
+    description: "Discover products from independent sellers, local stores and trusted brands.",
+    images: [
+      {
+        url: shareImage,
+        width: 1200,
+        height: 630,
+        alt: "Kejetia Market Online Shopping Mall official logo"
+      }
+    ]
   }
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fbf8f2"
+  themeColor: "#F07816"
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout(props: { children: React.ReactNode }) {
+  const { children } = props;
   return (
     <html lang="en">
-      <body><PwaRegister />{children}<SupportButton /></body>
+      <body><PwaRegister /><GlobalWorkspaceMenu />{children}<SupportButton /></body>
     </html>
   );
 }

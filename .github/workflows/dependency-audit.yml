@@ -1,0 +1,84 @@
+name: Dependency security audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/dependency-audit.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/dependency-audit.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "23 8 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Audit npm dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Regenerate lockfile for manifest overrides
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run npm audit and save full report
+        id: audit
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > npm-audit-report.json
+          audit_exit=$?
+          set -e
+          echo "audit_exit=$audit_exit" >> "$GITHUB_OUTPUT"
+          node <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('npm-audit-report.json', 'utf8'));
+          const meta = report.metadata?.vulnerabilities ?? {};
+          console.log('Dependency audit summary');
+          console.log(JSON.stringify({
+            info: meta.info ?? 0, low: meta.low ?? 0, moderate: meta.moderate ?? 0,
+            high: meta.high ?? 0, critical: meta.critical ?? 0, total: meta.total ?? 0
+          }, null, 2));
+          for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+            console.log(`- ${name}: severity=${item.severity}; direct=${item.isDirect}; range=${item.range}; fixAvailable=${JSON.stringify(item.fixAvailable ?? false)}`);
+            for (const via of item.via ?? []) {
+              if (typeof via === 'object') console.log(`  advisory: ${via.title ?? 'Untitled'}; url=${via.url ?? 'not provided'}`);
+            }
+          }
+          NODE
+      - name: Upload full audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: npm-audit-report.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Fail if high or critical vulnerabilities remain
+        if: steps.audit.outcome == 'success'
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('npm-audit-report.json', 'utf8'));
+          const counts = report.metadata?.vulnerabilities ?? {};
+          if ((counts.high ?? 0) > 0 || (counts.critical ?? 0) > 0) {
+            console.log('High/critical vulnerabilities need triage; see the uploaded report.');
+            process.exitCode = 1;
+          }
+          NODE

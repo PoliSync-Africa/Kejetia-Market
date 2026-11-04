@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getMongoClient } from "@/lib/mongodb";
+import { createOrderNotification } from "@/lib/order-notifications";
 
 type DeliveryTracking = {
   status: string;
@@ -24,6 +25,7 @@ type DeliveryEvent = DeliveryTracking & {
 };
 type OrderRecord = {
   _id: ObjectId;
+  buyerId?: ObjectId;
   items?: OrderItem[];
   status?: string;
   payment?: { status?: string; reference?: string | null };
@@ -71,21 +73,32 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const sellerName = [user.firstName, user.surname].filter(Boolean).join(" ").slice(0, 160);
   let responseTracking: DeliveryTracking | null = null;
   let overallStatus = "";
+  let buyerIdForNotification: ObjectId | undefined;
 
   try {
     await session.withTransaction(async () => {
       const order = await orders.findOne({ _id: orderId }, { session });
       if (!order) throw new Error("NOT_FOUND");
+      buyerIdForNotification = order.buyerId;
       if (!(order.items || []).some((item) => item.sellerId === sellerId)) throw new Error("NOT_SELLER_ORDER");
+      if (order.status === "cancelled" || order.status === "refunded") throw new Error("ORDER_TERMINAL");
 
       // Never allow dispatch until the payment provider has confirmed payment.
-      if (order.payment?.status !== "paid" && order.status !== "paid" && order.status !== "processing" && order.status !== "shipped" && order.status !== "partially_fulfilled") {
+      const paymentStatus = order.payment?.status;
+      const legacyPaidOrder = paymentStatus == null && order.status === "paid";
+      if (paymentStatus !== "paid" && !legacyPaidOrder) {
         throw new Error("PAYMENT_NOT_CONFIRMED");
       }
 
       const existingSellerTracking = order.sellerDeliveryTracking?.[sellerId];
-      if (existingSellerTracking?.status === "delivered" && status !== "delivered") {
+      if (existingSellerTracking?.status === "delivered") {
         throw new Error("ALREADY_DELIVERED");
+      }
+      if (existingSellerTracking?.status === "handed_to_driver" && status === "pending_delivery") {
+        throw new Error("DELIVERY_STATE_REGRESSION");
+      }
+      if (status === "delivered" && existingSellerTracking?.status !== "handed_to_driver" && existingSellerTracking?.status !== "delivered") {
+        throw new Error("DELIVERY_HANDOVER_REQUIRED");
       }
 
       const now = new Date();
@@ -107,11 +120,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       const allSellersDelivered = sellerIds.length > 0 && sellerIds.every((id) => sellerTrackings[id]?.status === "delivered");
       const anySellerInTransitOrDelivered = sellerIds.some((id) => sellerTrackings[id]?.status === "handed_to_driver" || sellerTrackings[id]?.status === "delivered");
 
+      const preserveFulfilmentStatus = ["packed", "shipped", "out_for_delivery"].includes(String(order.status));
       overallStatus = allSellersDelivered
         ? "delivered"
         : anySellerInTransitOrDelivered
           ? "partially_fulfilled"
-          : "processing";
+          : preserveFulfilmentStatus
+            ? String(order.status)
+            : "processing";
 
       const overallTracking: DeliveryTracking = allSellersDelivered
         ? trackingUpdate
@@ -143,8 +159,31 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       responseTracking = trackingUpdate;
     });
 
+    const confirmedTracking = responseTracking as DeliveryTracking | null;
+    if (buyerIdForNotification && confirmedTracking) {
+      const eventKey = `delivery_${confirmedTracking.status}_seller_${sellerId}`;
+      const title = confirmedTracking.status === "delivered"
+        ? "Seller marked your shipment delivered"
+        : confirmedTracking.status === "handed_to_driver"
+          ? "Your order is with the delivery driver"
+          : "Delivery status updated";
+      const message = confirmedTracking.status === "delivered"
+        ? `Seller ${sellerName || "your seller"} marked their shipment for order ${id} as delivered. Please confirm receipt only after you receive your items.`
+        : confirmedTracking.status === "handed_to_driver"
+          ? `Seller ${sellerName || "your seller"} handed the shipment for order ${id} to the delivery driver.`
+          : `Delivery tracking for order ${id} was updated by ${sellerName || "your seller"}.`;
+      await createOrderNotification(db, {
+        recipientId: buyerIdForNotification,
+        orderId: id,
+        event: eventKey,
+        title,
+        message,
+        metadata: { sellerId, sellerName, deliveryStatus: confirmedTracking.status }
+      });
+    }
+
     return NextResponse.json(
-      { ok: true, tracking: responseTracking, orderStatus: overallStatus },
+      { ok: true, tracking: confirmedTracking, orderStatus: overallStatus },
       { headers: { "Cache-Control": "no-store" } }
     );
   } catch (error) {
@@ -152,10 +191,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const messages: Record<string, string> = {
       NOT_FOUND: "Order not found.",
       NOT_SELLER_ORDER: "This order does not contain your products.",
+      ORDER_TERMINAL: "Cancelled or refunded orders cannot receive delivery updates.",
       PAYMENT_NOT_CONFIRMED: "Delivery updates are locked until verified payment is confirmed.",
-      ALREADY_DELIVERED: "Your items are already marked delivered and cannot be moved back to an earlier delivery state."
+      ALREADY_DELIVERED: "Your items are already marked delivered and cannot be moved back to an earlier delivery state.",
+      DELIVERY_STATE_REGRESSION: "Delivery status cannot move backwards from handed to driver to pending delivery.",
+      DELIVERY_HANDOVER_REQUIRED: "Mark the order as handed to the driver before marking it delivered."
     };
-    const statusCode = code === "NOT_FOUND" ? 404 : code === "NOT_SELLER_ORDER" ? 403 : code === "PAYMENT_NOT_CONFIRMED" || code === "ALREADY_DELIVERED" ? 409 : 500;
+    const statusCode = code === "NOT_FOUND" ? 404 : code === "NOT_SELLER_ORDER" ? 403 : code === "ORDER_TERMINAL" || code === "PAYMENT_NOT_CONFIRMED" || code === "ALREADY_DELIVERED" || code === "DELIVERY_STATE_REGRESSION" || code === "DELIVERY_HANDOVER_REQUIRED" ? 409 : 500;
     return NextResponse.json({ error: messages[code] || "Unable to update delivery tracking." }, { status: statusCode });
   } finally {
     await session.endSession();

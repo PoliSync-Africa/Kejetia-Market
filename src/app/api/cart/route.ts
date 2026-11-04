@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { calculateProductPricing, getPromotionLabel } from "@/lib/product-pricing";
 import { ObjectId, type Document, type UpdateFilter } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { assertQuantity } from "@/lib/marketplace";
@@ -12,43 +13,86 @@ export async function GET() {
 
   const db = await getDatabase();
   const cart = await db.collection("carts").findOne({ userId: user._id });
-  const rawItems = Array.isArray(cart?.items) ? cart.items : [];
-  const ids = rawItems.map((item: { productId?: ObjectId }) => item.productId).filter((id): id is ObjectId => id instanceof ObjectId);
+  type StoredCartItem = { productId?: unknown; quantity?: unknown; [key: string]: unknown };
+  const storedItems = (Array.isArray(cart?.items) ? cart.items : []) as unknown as StoredCartItem[];
+  const isValidProductId = (value: unknown): value is ObjectId | string =>
+    (typeof value === "string" || value instanceof ObjectId) && ObjectId.isValid(value);
+  if (storedItems.some((item) => !isValidProductId(item.productId))) {
+    return NextResponse.json(
+      { error: "Your cart contains an invalid item. Remove it and add it again." },
+      { status: 409, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+  const normalizedItems: Array<StoredCartItem & { productId: ObjectId; quantity: number }> = storedItems.map((item) => ({
+    ...item,
+    productId: item.productId instanceof ObjectId ? item.productId : new ObjectId(item.productId as string),
+    quantity: Number(item.quantity)
+  }));
+  const uniqueItems = new Map<string, (typeof normalizedItems)[number]>();
+  for (const item of normalizedItems) {
+    uniqueItems.set(item.productId.toString(), item);
+  }
+  // Avoid showing or charging legacy duplicate lines while the cart is read.
+  const rawItems = [...uniqueItems.values()];
+  if (rawItems.some((item) => !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 999)) {
+    return NextResponse.json(
+      { error: "Your cart contains an invalid quantity. Remove the affected item and add it again." },
+      { status: 409, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+  const ids = rawItems.map((item) => item.productId);
   const products = await db.collection("products").find({ _id: { $in: ids }, status: "active" }).toArray();
   const byId = new Map(products.map((product) => [product._id.toString(), product]));
+  if (rawItems.some((item) => !byId.has(item.productId.toString()))) {
+    return NextResponse.json(
+      { error: "A product in your cart is no longer available. Remove it and try again." },
+      { status: 409, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+  if (products.some((product) => !Number.isFinite(Number(product.price)) || Number(product.price) <= 0)) {
+    return NextResponse.json(
+      { error: "A product in your cart has an invalid price. Contact the seller to correct the listing." },
+      { status: 409, headers: { "Cache-Control": "no-store" } }
+    );
+  }
   if (products.some((product) => typeof product.currency === "string" && product.currency.trim().toUpperCase() !== "GHS")) {
     return NextResponse.json({ error: "Kejetia Market accepts Ghanaian cedis (GHS) only. A product in your cart has an unsupported currency; contact the seller to correct its price." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   }
   const now = Date.now();
 
-  const items = rawItems.map((item: { productId: ObjectId; quantity: number }) => {
+  const items = rawItems.map((item) => {
     const product = byId.get(item.productId.toString());
     if (!product) return null;
 
     const quantity = item.quantity;
-    const promotion = product.promotion;
-    const promotionActive = promotion?.status === "active" &&
-      (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= now) &&
-      (!promotion.endsAt || new Date(promotion.endsAt).getTime() >= now) &&
-      Number(promotion.discountPrice) > 0 &&
-      Number(promotion.discountPrice) < Number(product.price);
-    const price = promotionActive ? Number(promotion.discountPrice) : Number(product.price);
+    const pricing = calculateProductPricing({ price: product.price, discountPercent: product.discountPercent, promotion: product.promotion }, now);
+    const listPrice = pricing.listPrice;
+    const price = pricing.price;
+    const discountPercent = pricing.discountPercent;
+    const promotionLabel = pricing.promotionWindowActive && typeof product.promotion?.type === "string"
+      ? getPromotionLabel(product.promotion.type)
+      : null;
 
     return {
       productId: product._id.toString(),
       name: product.name,
       image: product.image || product.images?.[0] || "",
       sellerName: product.sellerName,
+      listPrice,
       price,
+      discountPercent,
+      promotionLabel,
       currency: "GHS",
       quantity,
       lineTotal: Math.round(price * quantity * 100) / 100,
+      savings: Math.round((listPrice - price) * quantity * 100) / 100,
       availableStock: product.stock
     };
   }).filter(Boolean);
 
   const total = items.reduce((sum, item) => sum + (item?.lineTotal || 0), 0);
-  return NextResponse.json({ items, total: Math.round(total * 100) / 100, currency: "GHS" }, { headers: { "Cache-Control": "no-store" } });
+  const savings = items.reduce((sum, item) => sum + (item?.savings || 0), 0);
+  return NextResponse.json({ items, total: Math.round(total * 100) / 100, savings: Math.round(savings * 100) / 100, currency: "GHS" }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
@@ -66,22 +110,52 @@ export async function POST(request: Request) {
   if (typeof product.currency === "string" && product.currency.trim().toUpperCase() !== "GHS") {
     return NextResponse.json({ error: "Kejetia Market accepts Ghanaian cedis (GHS) only. This product has an unsupported currency; contact the seller to correct its price." }, { status: 409 });
   }
-  if (product.stock < quantity) return NextResponse.json({ error: "Not enough stock available." }, { status: 409 });
+  if (!Number.isFinite(Number(product.price)) || Number(product.price) <= 0) {
+    return NextResponse.json({ error: "This product has an invalid price. Contact the seller to correct the listing." }, { status: 409 });
+  }
+  if (!Number.isSafeInteger(product.stock) || product.stock < 0 || product.stock < quantity) return NextResponse.json({ error: "Not enough stock available." }, { status: 409 });
 
   const carts = db.collection<Document>("carts");
-  await carts.updateOne(
-    { userId: user._id, "items.productId": product._id },
-    { $set: { "items.$.quantity": quantity, updatedAt: new Date() } }
-  );
-  const check = await db.collection("carts").findOne({ userId: user._id, "items.productId": product._id });
-  if (!check) {
-    const pushUpdate = {
-      $setOnInsert: { userId: user._id, createdAt: new Date() },
-      $set: { updatedAt: new Date() },
-      $push: { items: { productId: product._id, quantity } }
-    } as unknown as UpdateFilter<Document>;
-    await carts.updateOne({ userId: user._id }, pushUpdate, { upsert: true });
+  const now = new Date();
+  const cart = await carts.findOne({ userId: user._id }, { projection: { _id: 1 } });
+  const targetId = cart?._id || user._id;
+
+  // Replace the target product entry atomically. Filtering it out before
+  // appending ensures concurrent requests cannot create duplicate lines in
+  // the same cart document, including when older data already has duplicates.
+  const updatePipeline = [
+    {
+      $set: {
+        userId: { $ifNull: ["$userId", { $literal: user._id }] },
+        createdAt: { $ifNull: ["$createdAt", { $literal: now }] },
+        updatedAt: { $literal: now },
+        items: {
+          $concatArrays: [
+            {
+              $filter: {
+                input: { $ifNull: ["$items", []] },
+                as: "item",
+                cond: { $ne: ["$item.productId", { $literal: product._id }] }
+              }
+            },
+            [{ productId: { $literal: product._id }, quantity: { $literal: quantity } }]
+          ]
+        }
+      }
+    }
+  ];
+
+  try {
+    await carts.updateOne({ _id: targetId, userId: user._id }, updatePipeline, { upsert: !cart });
+  } catch (error) {
+    // If two first-time requests race to create the deterministic cart _id,
+    // one insert may hit the _id index. Retry as an update of the winner.
+    const duplicateKey = typeof error === "object" && error !== null && "code" in error &&
+      (error as { code?: unknown }).code === 11000;
+    if (!duplicateKey || cart) throw error;
+    await carts.updateOne({ _id: user._id, userId: user._id }, updatePipeline);
   }
+
   return NextResponse.json({ ok: true });
 }
 
@@ -91,8 +165,11 @@ export async function DELETE(request: Request) {
   const productId = new URL(request.url).searchParams.get("productId") || "";
   if (!ObjectId.isValid(productId)) return NextResponse.json({ error: "Valid productId is required." }, { status: 400 });
   const db = await getDatabase();
+  const objectId = new ObjectId(productId);
   const pullUpdate = {
-    $pull: { items: { productId: new ObjectId(productId) } },
+    // Remove both canonical ObjectId values and legacy string IDs so older
+    // cart records cannot leave an item behind after the buyer removes it.
+    $pull: { items: { productId: { $in: [objectId, productId] } } },
     $set: { updatedAt: new Date() }
   } as unknown as UpdateFilter<Document>;
   await db.collection<Document>("carts").updateOne({ userId: user._id }, pullUpdate);

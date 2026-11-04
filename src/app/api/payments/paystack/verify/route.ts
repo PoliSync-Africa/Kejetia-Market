@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { amountToSubunit, calculateOrderPlatformFee, markOrderPaid } from "@/lib/payments";
+import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid } from "@/lib/payments";
 import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -20,28 +20,91 @@ export async function POST(request: Request) {
   const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId), buyerId: user._id });
   if (!order || order.payment?.reference !== reference) return NextResponse.json({ error: "Payment reference does not match the order." }, { status: 409 });
 
-  const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-    headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
-    cache: "no-store"
-  });
-  const payload = await response.json().catch(() => null);
+  let response: Response;
+  let payload: {
+    status?: boolean;
+    data?: {
+      status?: string;
+      reference?: string;
+      amount?: number | string;
+      currency?: string;
+      id?: string | number;
+    };
+  } | null;
+
+  try {
+    response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+      headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000)
+    });
+    payload = await response.json().catch(() => null);
+  } catch {
+    return NextResponse.json(
+      { error: "Unable to verify payment with Paystack right now. No order state was changed; please retry verification." },
+      { status: 502 }
+    );
+  }
+
   const data = payload?.data;
   if (!response.ok || !payload?.status || data?.status !== "success") {
     return NextResponse.json({ paid: false, status: data?.status || "unverified" }, { status: 409 });
   }
 
-  const subtotal = Number(order.subtotal);
+  // A successful response must include Paystack's transaction ID before the
+  // order is marked paid; do not persist the string "undefined" as an ID.
+  const transactionId = Number(data.id);
+  if (!Number.isSafeInteger(transactionId) || transactionId <= 0) {
+    return NextResponse.json({ error: "Paystack returned an invalid transaction ID. Payment needs verification before the order can be marked paid." }, { status: 409 });
+  }
+
   const expectedFee = calculateOrderPlatformFee(Array.isArray(order.items) ? order.items : []);
-  const expectedTotal = Math.round((subtotal + Number(order.deliveryFee || 0)) * 100) / 100;
+  let expectedTotal: number;
+  try { expectedTotal = calculateOrderPayableTotal(order as unknown as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); } catch { return NextResponse.json({ error: "Order totals are invalid." }, { status: 409 }); }
+  const expectedAmount = amountToSubunit(expectedTotal);
+  const verifiedAmount = Number(data.amount);
   if (
     Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
     Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
-    Number(data.amount) !== amountToSubunit(expectedTotal) ||
+    String(data.reference) !== reference ||
+    !Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 ||
+    !Number.isSafeInteger(verifiedAmount) || verifiedAmount <= 0 ||
+    verifiedAmount !== expectedAmount ||
     String(data.currency).toUpperCase() !== String(order.currency).toUpperCase()
   ) {
     return NextResponse.json({ error: "Payment details do not match the order." }, { status: 409 });
   }
 
-  await markOrderPaid(db, order._id, "paystack", reference, String(data.id), Number(order.total), String(order.currency));
+  if (!["pending_payment", "paid"].includes(String(order.status))) {
+    await db.collection("payment_reconciliation").updateOne(
+      { reference, provider: "paystack" },
+      { $setOnInsert: { reference, provider: "paystack", orderId: order._id, reason: "late_payment_after_order_cancellation", status: "manual_review", detectedAt: new Date() } },
+      { upsert: true }
+    );
+    return NextResponse.json({ error: "Payment was received after this order was cancelled or expired. It has been flagged for manual reconciliation; do not pay again." }, { status: 409 });
+  }
+  try {
+    await markOrderPaid(db, order._id, "paystack", reference, String(transactionId), Number(order.total), String(order.currency));
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "PAYMENT_STATE_UNCONFIRMED";
+    if (["ORDER_NOT_PAYABLE", "PAYMENT_PROVIDER_NOT_ALLOWED", "PAYMENT_REFERENCE_MISMATCH", "PAYMENT_MISMATCH"].includes(code)) {
+      await db.collection("payment_reconciliation").updateOne(
+        { reference, provider: "paystack" },
+        {
+          $setOnInsert: {
+            reference,
+            provider: "paystack",
+            orderId: order._id,
+            reason: "verified_payment_could_not_be_applied_to_order",
+            status: "manual_review",
+            detectedAt: new Date()
+          }
+        },
+        { upsert: true }
+      );
+      return NextResponse.json({ error: "Paystack confirms payment, but the order state changed or no longer matches. The payment has been flagged for manual reconciliation; do not pay again." }, { status: 409 });
+    }
+    throw error;
+  }
   return NextResponse.json({ paid: true, orderId: order._id.toString(), status: "paid" });
 }

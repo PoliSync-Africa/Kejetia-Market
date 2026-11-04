@@ -1,0 +1,242 @@
+import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
+import { getCurrentUser } from "@/lib/auth";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+const NO_STORE = { "Cache-Control": "no-store" };
+
+async function requireSuperAdmin() {
+  const user = await getCurrentUser();
+  return user?.role === "super_admin" ? user : null;
+}
+
+function maskGhanaCardNumber(value: unknown) {
+  if (typeof value !== "string") return null;
+  const match = value.match(/^GHA-\d{9}-(\d)$/);
+  return match ? `GHA-•••••••••-${match[1]}` : null;
+}
+
+export async function GET() {
+  const actor = await requireSuperAdmin();
+  if (!actor) {
+    return NextResponse.json({ error: "Super-admin access required." }, { status: 403, headers: NO_STORE });
+  }
+
+  const db = await getDatabase();
+  const profiles = await db.collection("seller_profiles")
+    .find({ status: "pending" }, {
+      projection: {
+        userId: 1,
+        legalFirstName: 1,
+        legalSurname: 1,
+        dateOfBirth: 1,
+        ghanaCardNumber: 1,
+        phone: 1,
+        ghanaPostGpsAddress: 1,
+        shopLocation: 1,
+        townCity: 1,
+        storeName: 1,
+        description: 1,
+        country: 1,
+        region: 1,
+        businessCertificateNumber: 1,
+        businessDocumentKeys: 1,
+        identityDocuments: 1,
+        identityDocumentKeys: 1,
+        businessType: 1,
+        createdAt: 1,
+        submittedAt: 1,
+        updatedAt: 1
+      }
+    })
+    .sort({ submittedAt: -1, createdAt: -1, updatedAt: -1 })
+    .limit(200)
+    .toArray();
+
+  const userIds = profiles
+    .map((profile) => profile.userId)
+    .filter((id): id is ObjectId => id instanceof ObjectId);
+  const users = userIds.length
+    ? await db.collection("users").find({ _id: { $in: userIds } }, {
+        projection: { firstName: 1, surname: 1, email: 1, phone: 1, role: 1, sellerStatus: 1 }
+      }).toArray()
+    : [];
+  const usersById = new Map(users.map((user) => [user._id.toString(), user]));
+
+  const applications = profiles.map((profile) => {
+    const user = profile.userId instanceof ObjectId ? usersById.get(profile.userId.toString()) : null;
+    const reviewable = Boolean(user && user.role === "seller" && user.sellerStatus === "pending");
+    return {
+      id: profile._id.toString(),
+      reviewable,
+      accountState: user ? { role: user.role, sellerStatus: user.sellerStatus || "not_seller" } : null,
+      applicant: {
+        firstName: typeof profile.legalFirstName === "string" ? profile.legalFirstName : (user?.firstName || ""),
+        surname: typeof profile.legalSurname === "string" ? profile.legalSurname : (user?.surname || ""),
+        email: typeof user?.email === "string" ? user.email : null,
+        phone: typeof profile.phone === "string" ? profile.phone : (typeof user?.phone === "string" ? user.phone : null)
+      },
+      application: {
+        dateOfBirth: typeof profile.dateOfBirth === "string" ? profile.dateOfBirth : null,
+        ghanaCardNumberMasked: maskGhanaCardNumber(profile.ghanaCardNumber),
+        ghanaPostGpsAddress: typeof profile.ghanaPostGpsAddress === "string" ? profile.ghanaPostGpsAddress : "",
+        shopLocation: typeof profile.shopLocation === "string" ? profile.shopLocation : "",
+        townCity: typeof profile.townCity === "string" ? profile.townCity : "",
+        storeName: typeof profile.storeName === "string" ? profile.storeName : "",
+        description: typeof profile.description === "string" ? profile.description : "",
+        country: typeof profile.country === "string" ? profile.country : "Ghana",
+        region: typeof profile.region === "string" ? profile.region : "",
+        businessCertificateNumber: typeof profile.businessCertificateNumber === "string" ? profile.businessCertificateNumber : "",
+        businessDocumentCount: Array.isArray(profile.businessDocumentKeys) ? profile.businessDocumentKeys.length : 0,
+        identityDocumentsAvailable: {
+          cardFront: typeof profile.identityDocuments?.cardFront === "string",
+          cardBack: typeof profile.identityDocuments?.cardBack === "string",
+          passportPhoto: typeof profile.identityDocuments?.passportPhoto === "string"
+        },
+        businessType: typeof profile.businessType === "string" ? profile.businessType : "",
+        submittedAt: profile.submittedAt || profile.createdAt || profile.updatedAt || null
+      }
+    };
+  });
+
+  return NextResponse.json({ applications, count: applications.length, limit: 200 }, { headers: NO_STORE });
+}
+
+export async function POST(request: Request) {
+  const actor = await requireSuperAdmin();
+  if (!actor) {
+    return NextResponse.json({ error: "Super-admin access required." }, { status: 403, headers: NO_STORE });
+  }
+
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400, headers: NO_STORE });
+  }
+
+  const applicationId = typeof body.applicationId === "string" ? body.applicationId.trim() : "";
+  const decision = body.decision;
+  const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+  if (!ObjectId.isValid(applicationId)) {
+    return NextResponse.json({ error: "A valid seller application ID is required." }, { status: 400, headers: NO_STORE });
+  }
+  if (decision !== "approve" && decision !== "reject") {
+    return NextResponse.json({ error: "Decision must be approve or reject." }, { status: 400, headers: NO_STORE });
+  }
+  if (reason.length > 1000 || (decision === "reject" && reason.length < 10)) {
+    return NextResponse.json({
+      error: decision === "reject"
+        ? "Provide a rejection reason between 10 and 1000 characters."
+        : "The decision note must be 1000 characters or fewer."
+    }, { status: 400, headers: NO_STORE });
+  }
+
+  const client = await getMongoClient();
+  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const profileId = new ObjectId(applicationId);
+  const reviewedAt = new Date();
+  const nextStatus = decision === "approve" ? "approved" : "rejected";
+  const session = client.startSession();
+
+  let outcome: "saved" | "not_found" | "conflict" = "conflict";
+  const getOutcome = (): "saved" | "not_found" | "conflict" => outcome;
+  try {
+    await session.withTransaction(async () => {
+      outcome = "conflict";
+      const profile = await db.collection("seller_profiles").findOne(
+        { _id: profileId, status: "pending" },
+        { session, projection: { userId: 1, businessType: 1 } }
+      );
+      if (!profile) {
+        outcome = "not_found";
+        return;
+      }
+      if (!(profile.userId instanceof ObjectId)) return;
+
+      const pendingSeller = await db.collection("users").findOne(
+        { _id: profile.userId, role: "seller", sellerStatus: "pending" },
+        { session, projection: { _id: 1 } }
+      );
+      if (!pendingSeller) return;
+
+      const userUpdate = decision === "approve"
+        ? await db.collection("users").updateOne(
+            { _id: profile.userId, role: "seller", sellerStatus: "pending" },
+            { $set: { role: "seller", sellerStatus: "approved", updatedAt: reviewedAt } },
+            { session }
+          )
+        : await db.collection("users").updateOne(
+            { _id: profile.userId, role: "seller", sellerStatus: "pending" },
+            {
+              $set: {
+                role: "buyer",
+                sellerStatus: "not_seller",
+                sellerApplicationRejectedAt: reviewedAt,
+                updatedAt: reviewedAt
+              }
+            },
+            { session }
+          );
+      if (userUpdate.modifiedCount !== 1) throw new Error("SELLER_REVIEW_CONFLICT");
+
+      const profileUpdate = await db.collection("seller_profiles").updateOne(
+        { _id: profileId, status: "pending" },
+        {
+          $set: {
+            status: nextStatus,
+            reviewedAt,
+            reviewedBy: actor._id,
+            decisionReason: reason || null,
+            updatedAt: reviewedAt
+          }
+        },
+        { session }
+      );
+      if (profileUpdate.modifiedCount !== 1) throw new Error("SELLER_REVIEW_CONFLICT");
+
+      await db.collection("admin_audit_log").insertOne({
+        action: decision === "approve" ? "seller_application_approved" : "seller_application_rejected",
+        actorId: actor._id,
+        actorRole: "super_admin",
+        targetType: "seller_application",
+        targetId: profileId,
+        userId: profile.userId,
+        previousStatus: "pending",
+        resultingStatus: nextStatus,
+        reason: reason || null,
+        createdAt: reviewedAt
+      }, { session });
+
+      outcome = "saved";
+    });
+
+    const committedOutcome = getOutcome();
+    if (committedOutcome === "not_found") {
+      return NextResponse.json({ error: "This seller application is no longer pending or could not be found." }, { status: 404, headers: NO_STORE });
+    }
+    if (committedOutcome !== "saved") {
+      return NextResponse.json({
+        error: "The application could not be reviewed because the linked account is not in pending seller status. Refresh the list and check the account state."
+      }, { status: 409, headers: NO_STORE });
+    }
+
+    return NextResponse.json({
+      ok: true,
+      applicationId,
+      status: nextStatus,
+      message: decision === "approve"
+        ? "Seller application approved. Seller access is now enabled."
+        : "Seller application rejected. The account remains a buyer and may submit a new application."
+    }, { headers: NO_STORE });
+  } catch (error) {
+    if (error instanceof Error && error.message === "SELLER_REVIEW_CONFLICT") {
+      return NextResponse.json({ error: "The application changed during review. Refresh the list and try again." }, { status: 409, headers: NO_STORE });
+    }
+    console.error("Seller application review failed:", error instanceof Error ? error.message : "unknown error");
+    return NextResponse.json({ error: "Could not safely save the seller decision and audit record." }, { status: 500, headers: NO_STORE });
+  } finally {
+    await session.endSession();
+  }
+}

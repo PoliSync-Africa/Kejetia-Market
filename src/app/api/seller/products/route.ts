@@ -15,7 +15,7 @@ function normalizeImages(value: unknown) {
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user || !["seller", "admin", "super_admin", "staff"].includes(user.role)) {
+  if (!user || user.role !== "seller") {
     return NextResponse.json({ error: "Seller access required." }, { status: 403 });
   }
   if (user.role === "seller" && user.sellerStatus !== "approved") {
@@ -28,7 +28,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user || !["seller", "admin", "super_admin"].includes(user.role)) return NextResponse.json({ error: "Seller access required." }, { status: 403 });
+  if (!user || user.role !== "seller") return NextResponse.json({ error: "Seller access required." }, { status: 403 });
   if (user.role === "seller" && user.sellerStatus !== "approved") return NextResponse.json({ error: "Seller approval is required before publishing inventory." }, { status: 403 });
 
   const body = await request.json().catch(() => null);
@@ -37,6 +37,14 @@ export async function POST(request: Request) {
   const allowedCategories = ["Electronics","Phones & Tablets","Computing","Fashion","Home & Living","Beauty & Personal Care","Health","Groceries","Baby & Kids","Sports & Outdoors","Automotive","Books & Stationery","Toys & Games","Jewellery & Accessories","Tools & Hardware","Other"];
   const category = typeof body?.category === "string" ? body.category.trim() : "";
   const price = Number(body?.price);
+  const discountPercent = Number(body?.discountPercent ?? 0);
+  const rawPromotion = body?.promotion && typeof body.promotion === "object" && !Array.isArray(body.promotion) ? body.promotion : null;
+  const promotionProvided = body?.promotion !== undefined && body?.promotion !== null;
+  const allowedPromotions = ["flash_sale", "limited_time_discount", "percentage_off_sale", "akwasidae", "bronya_akyedɛ", "otekokooso", "opemsuo", "black_friday", "lucky_day_sales", "akwaaba_promo", "new_arrivals"];
+  const promotionType = typeof rawPromotion?.type === "string" && allowedPromotions.includes(rawPromotion.type) ? rawPromotion.type : "";
+  const promotionTypeValid = !promotionProvided || Boolean(rawPromotion && promotionType);
+  const promotionStartsAt = promotionType === "new_arrivals" ? null : (typeof rawPromotion?.startsAt === "string" && rawPromotion.startsAt ? new Date(rawPromotion.startsAt) : null);
+  const promotionEndsAt = promotionType === "new_arrivals" ? null : (typeof rawPromotion?.endsAt === "string" && rawPromotion.endsAt ? new Date(rawPromotion.endsAt) : null);
   const stock = Number(body?.stock);
   const images = normalizeImages(body?.images);
   const sizes = Array.isArray(body?.sizes) ? body.sizes.filter((v: unknown): v is string => typeof v === "string").map((v: string) => v.trim()).filter(Boolean).slice(0, 40) : [];
@@ -47,23 +55,55 @@ export async function POST(request: Request) {
   const warranty = typeof body?.warranty === "string" ? body.warranty.trim().slice(0, 300) : "";
   const shippingInfo = typeof body?.shippingInfo === "string" ? body.shippingInfo.trim().slice(0, 300) : "";
 
-  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0) {
+  const roundedPrice = Math.round(price * 100) / 100;
+  const roundedDiscountPercent = Math.round(discountPercent * 100) / 100;
+  const discountPromotion = ["flash_sale", "limited_time_discount", "percentage_off_sale"].includes(promotionType);
+  const calculatedDiscountPrice = Math.round(roundedPrice * (1 - roundedDiscountPercent / 100) * 100) / 100;
+  const discountPriceValid = !discountPromotion || (calculatedDiscountPrice > 0 && calculatedDiscountPrice < roundedPrice);
+  const promotionDatesValid = !promotionType || promotionType === "new_arrivals" || Boolean(
+    promotionStartsAt && promotionEndsAt &&
+    Number.isFinite(promotionStartsAt.getTime()) && Number.isFinite(promotionEndsAt.getTime()) &&
+    promotionEndsAt > new Date() &&
+    promotionEndsAt > promotionStartsAt &&
+    promotionEndsAt.getTime() - promotionStartsAt.getTime() <= 14 * 24 * 60 * 60 * 1000
+  );
+  if (!promotionTypeValid) {
+    return NextResponse.json({ error: "Choose a valid promotion type." }, { status: 400 });
+  }
+  if (!promotionDatesValid) {
+    return NextResponse.json({ error: "Enter valid promotion start and end dates. The end must be in the future, after the start, and within 14 days." }, { status: 400 });
+  }
+  if (!name || !description || !allowedCategories.includes(category) || !Number.isFinite(price) || !Number.isFinite(roundedPrice) || roundedPrice <= 0 || !Number.isFinite(discountPercent) || roundedDiscountPercent < 0 || roundedDiscountPercent >= 100 || !discountPriceValid || (discountPromotion && roundedDiscountPercent <= 0) || (!discountPromotion && roundedDiscountPercent > 0) || !Number.isSafeInteger(stock) || stock < 0) {
     return NextResponse.json({ error: "Name, description, a valid system category, positive price and non-negative stock are required." }, { status: 400 });
   }
 
   const db = await getDatabase();
   const baseSlug = slugify(name) || `product-${Date.now()}`;
-  let slug = baseSlug;
-  for (let suffix = 2; suffix < 50; suffix++) {
-    if (!(await db.collection("products").findOne({ slug }))) break;
-    slug = `${baseSlug}-${suffix}`;
+  let slug = "";
+  for (let suffix = 1; suffix <= 100; suffix++) {
+    const candidate = suffix === 1 ? baseSlug : `${baseSlug}-${suffix}`;
+    if (!(await db.collection("products").findOne({ slug: candidate }))) {
+      slug = candidate;
+      break;
+    }
+  }
+  if (!slug) {
+    return NextResponse.json({ error: "Unable to create a unique product URL. Please try again." }, { status: 409 });
   }
 
   const now = new Date();
+  const promotion = promotionType ? {
+    type: promotionType,
+    status: "active",
+    startsAt: promotionType === "new_arrivals" ? now : promotionStartsAt,
+    endsAt: promotionType === "new_arrivals" ? new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000) : promotionEndsAt,
+    ...(discountPromotion ? { discountPrice: calculatedDiscountPrice } : {}),
+  } : undefined;
   const result = await db.collection("products").insertOne({
-    name, slug, description, category, price: Math.round(price * 100) / 100, currency: "GHS",
+    name, slug, description, category, price: roundedPrice, discountPercent: discountPromotion ? roundedDiscountPercent : 0, ...(promotion ? { promotion } : {}), currency: "GHS",
     images, image: images[0] || "", sizes, colors, brand, sku, condition, warranty, shippingInfo, stock, lowStockThreshold: 20, status: "active", sellerId: user._id.toString(),
-    sellerName: [user.firstName, user.surname].filter(Boolean).join(" "), featured: false,
+    sellerName: [user.firstName, user.surname].filter(Boolean).join(" "),
+    storeName: (await db.collection("seller_profiles").findOne({ userId: user._id }, { projection: { storeName: 1 } }))?.storeName || "", featured: false,
     rating: 0, reviews: 0, createdAt: now, updatedAt: now
   });
   return NextResponse.json({ id: result.insertedId.toString() }, { status: 201 });

@@ -1,61 +1,452 @@
 import { NextResponse } from "next/server";
 import { getMongoClient } from "@/lib/mongodb";
-import { amountToSubunit, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
+import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
+import type { Db, Document } from "mongodb";
 
-export async function POST(request: Request) {
-  const rawBody = await request.text();
+async function postWebhook(request: Request) {
+  // Bound the webhook body before buffering it for signature verification.
+  // Paystack charge events need only a small JSON payload; reject oversized
+  // requests even when Content-Length is missing or inaccurate.
+  const maxWebhookBodyBytes = 256 * 1024;
+  const contentLengthHeader = request.headers.get("content-length");
+  const contentLength = contentLengthHeader ? Number(contentLengthHeader) : Number.NaN;
+  if (Number.isFinite(contentLength) && (contentLength < 0 || contentLength > maxWebhookBodyBytes)) {
+    return new NextResponse("Payload Too Large", { status: 413 });
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) return new NextResponse("Bad Request", { status: 400 });
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxWebhookBodyBytes) {
+        await reader.cancel();
+        return new NextResponse("Payload Too Large", { status: 413 });
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return new NextResponse("Bad Request", { status: 400 });
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bodyBytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bodyBytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  const rawBody = new TextDecoder().decode(bodyBytes);
+
   if (!verifyPaystackSignature(rawBody, request.headers.get("x-paystack-signature"))) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 
-  const payload = JSON.parse(rawBody) as {
-    event?: string;
-    data?: { reference?: string; id?: number };
-  };
+  let payload: { event?: string; data?: { reference?: string; id?: number } };
+  try {
+    payload = JSON.parse(rawBody) as typeof payload;
+  } catch {
+    return new NextResponse("Bad Request", { status: 400 });
+  }
   const reference = payload.data?.reference;
   if (payload.event !== "charge.success" || !reference) return NextResponse.json({ ok: true });
 
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
-  const order = await db.collection("orders").findOne({ "payment.reference": reference });
-  if (!order) return NextResponse.json({ ok: true });
-
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return new NextResponse("Payment service not configured", { status: 503 });
-
-  const verifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-    headers: { Authorization: `Bearer ${secret}` },
-    cache: "no-store"
-  });
-  const verifyPayload = await verifyResponse.json().catch(() => null);
+  let verifyResponse: Response;
+  let verifyPayload: { status?: boolean; message?: string; data?: {
+    status?: string;
+    reference?: string;
+    amount?: number | string;
+    currency?: string;
+    id?: number | string;
+  } } | null;
+  try {
+    verifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+      headers: { Authorization: `Bearer ${secret}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000)
+    });
+    verifyPayload = await verifyResponse.json().catch(() => null);
+  } catch {
+    // A temporary network error must invite Paystack to retry the webhook.
+    // Never acknowledge a payment event before its transaction is verified.
+    return new NextResponse("Payment verification temporarily unavailable", { status: 503 });
+  }
   const data = verifyPayload?.data;
 
-  if (!verifyResponse.ok || !verifyPayload?.status || data?.status !== "success") {
-    return NextResponse.json({ ok: true });
+  // Retry non-success HTTP responses and inconclusive verification results.
+  // A 404 can mean the transaction is not visible yet, so do not acknowledge it
+  // as terminal based on HTTP status alone.
+  if (!verifyResponse.ok) {
+    return new NextResponse("Paystack transaction verification could not be completed", { status: 503 });
   }
-  const subtotal = Number(order.subtotal);
-  const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
-  const expectedFee = calculateOrderPlatformFee(orderItems);
-  const expectedTotal = Math.round((subtotal + Number(order.deliveryFee || 0)) * 100) / 100;
-  if (
-    Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
-    Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
-    Number(data.amount) !== amountToSubunit(expectedTotal) ||
-    String(data.currency).toUpperCase() !== String(order.currency).toUpperCase()
-  ) {
+  if (!verifyPayload?.status || !data?.status) {
+    return new NextResponse("Paystack returned an inconclusive verification response", { status: 503 });
+  }
+
+  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+
+
+  // Terminal statuses must be reconciled against any existing order or campaign.
+  // In particular, a reversal after payment must be visible to manual reviewers.
+  // Keep each observation so a later event does not erase the earlier audit trail.
+  if (["failed", "abandoned", "reversed"].includes(String(data.status).toLowerCase())) {
+    const terminalStatus = String(data.status).toLowerCase();
+    const reason = `webhook_verified_terminal_status_${terminalStatus}`;
+    const [matchedOrder, matchedCampaign] = await Promise.all([
+      db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1, status: 1 } }),
+      db.collection("advertising_campaigns").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1 } })
+    ]);
+    const detectedAt = new Date();
+    const observationKey = `${terminalStatus}:${reason}`;
+    const observation = {
+      observationKey,
+      status: terminalStatus,
+      reason,
+      detectedAt,
+      ...(matchedOrder ? { orderId: matchedOrder._id, orderStatusAtDetection: matchedOrder.status } : {}),
+      ...(matchedCampaign ? { campaignId: matchedCampaign._id } : {})
+    };
+    // Use an update pipeline so legacy records with a non-array observations
+    // field are normalized safely instead of causing $push to fail.
+    await recordReconciliation(
+      db,
+      { reference, provider: "paystack" },
+      [
+        {
+          $set: {
+            reference: { $ifNull: ["$reference", reference] },
+            provider: { $ifNull: ["$provider", "paystack"] },
+            createdAt: { $ifNull: ["$createdAt", detectedAt] },
+            reason,
+            status: "manual_review",
+            lastDetectedAt: detectedAt,
+            ...(matchedOrder ? { orderId: matchedOrder._id } : {}),
+            ...(matchedCampaign ? { campaignId: matchedCampaign._id } : {}),
+            ...(terminalStatus === "reversed" && matchedOrder?.status === "paid"
+              ? { reversalAfterOrderPaid: true }
+              : {})
+          }
+        },
+        {
+          $set: {
+            observations: {
+              $let: {
+                vars: {
+                  existing: { $cond: [{ $isArray: "$observations" }, "$observations", []] }
+                },
+                in: {
+                  $cond: [
+                    {
+                      $in: [
+                        observationKey,
+                        {
+                          $map: {
+                            input: "$$existing",
+                            as: "item",
+                            in: { $concat: ["$$item.status", ":", "$$item.reason"] }
+                          }
+                        }
+                      ]
+                    },
+                    "$$existing",
+                    { $concatArrays: ["$$existing", [observation]] }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      { upsert: true }
+    );
     return NextResponse.json({ ok: true });
   }
 
-  try {
-    await db.collection("payment_events").insertOne({
-      key: `paystack:${reference}:${payload.event}`,
-      provider: "paystack",
-      reference,
-      receivedAt: new Date()
+  // Pending or unknown states may become successful later. Ask Paystack to retry.
+  if (String(data.status).toLowerCase() !== "success") {
+    return new NextResponse("Paystack transaction status is not final; retry verification", { status: 503 });
+  }
+
+  // A success response with contradictory details is not safe to apply. Record
+  // the anomaly idempotently before acknowledging it, rather than silently drop it.
+  if (String(data.reference) !== reference || !Number.isFinite(Number(data.amount)) ||
+      String(data.currency).toUpperCase() !== "GHS") {
+    await recordReconciliation(db,
+      { reference, provider: "paystack" },
+      { $setOnInsert: {
+        reference,
+        provider: "paystack",
+        reason: "verified_webhook_transaction_details_mismatch",
+        status: "manual_review",
+        detectedAt: new Date()
+      } },
+      { upsert: true }
+    );
+    return NextResponse.json({ ok: true });
+  }
+  const order = await db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" });
+  if (order) {
+    if (!["pending_payment", "paid"].includes(String(order.status))) {
+      await recordReconciliation(db,
+        { reference, provider: "paystack" },
+        { $setOnInsert: { reference, provider: "paystack", orderId: order._id, reason: "late_payment_after_order_cancellation", status: "manual_review", detectedAt: new Date() } },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
+    const items = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
+    let expectedTotal: number;
+    try {
+      expectedTotal = calculateOrderPayableTotal(order as unknown as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number });
+    } catch {
+      await recordReconciliation(db,
+        { reference, provider: "paystack" },
+        {
+          $setOnInsert: {
+            reference,
+            provider: "paystack",
+            orderId: order._id,
+            reason: "verified_payment_order_total_calculation_failed",
+            status: "manual_review",
+            detectedAt: new Date()
+          }
+        },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
+    const expectedFee = calculateOrderPlatformFee(items);
+    const expectedAmount = amountToSubunit(expectedTotal);
+    const verifiedAmount = Number(data.amount);
+    if (Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
+        Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
+        !Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 ||
+        !Number.isSafeInteger(verifiedAmount) || verifiedAmount <= 0 ||
+        verifiedAmount !== expectedAmount ||
+        String(data.currency).toUpperCase() !== String(order.currency).toUpperCase()) {
+      await recordReconciliation(db,
+        { reference, provider: "paystack" },
+        { $setOnInsert: { reference, provider: "paystack", orderId: order._id, reason: "verified_payment_order_totals_mismatch", status: "manual_review", detectedAt: new Date() } },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
+    const transactionId = Number(data.id);
+    if (!Number.isSafeInteger(transactionId) || transactionId <= 0) {
+      await recordReconciliation(db,
+        { reference, provider: "paystack" },
+        { $setOnInsert: { reference, provider: "paystack", orderId: order._id, reason: "verified_payment_missing_valid_transaction_id", status: "manual_review", detectedAt: new Date() } },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
+    try {
+      await markOrderPaid(db, order._id, "paystack", reference, String(transactionId), Number(order.total), String(order.currency));
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "PAYMENT_STATE_UNCONFIRMED";
+      if (!["ORDER_NOT_PAYABLE", "PAYMENT_PROVIDER_NOT_ALLOWED", "PAYMENT_REFERENCE_MISMATCH", "PAYMENT_MISMATCH"].includes(code)) {
+        throw error;
+      }
+      await recordReconciliation(db,
+        { reference, provider: "paystack" },
+        {
+          $setOnInsert: {
+            reference,
+            provider: "paystack",
+            orderId: order._id,
+            reason: "verified_payment_could_not_be_applied_to_order",
+            status: "manual_review",
+            detectedAt: new Date()
+          }
+        },
+        { upsert: true }
+      );
+      // The verified payment is now safely flagged for manual review. A retry
+      // cannot resolve this order-state conflict, so acknowledge the webhook.
+      return NextResponse.json({ ok: true });
+    }
+  } else {
+    const campaigns = db.collection("advertising_campaigns");
+    const campaign = await campaigns.findOne({ "payment.reference": reference, "payment.provider": "paystack" });
+    if (!campaign) {
+      await recordReconciliation(db,
+        { reference, provider: "paystack" },
+        {
+          $setOnInsert: {
+            reference,
+            provider: "paystack",
+            reason: "verified_payment_reference_has_no_matching_order_or_campaign",
+            status: "manual_review",
+            detectedAt: new Date()
+          }
+        },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
+    const expectedAmount = amountToSubunit(Number(campaign.payment?.amount));
+    const verifiedAmount = Number(data.amount);
+    if (!Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 ||
+        !Number.isSafeInteger(verifiedAmount) || verifiedAmount <= 0 ||
+        verifiedAmount !== expectedAmount ||
+        String(campaign.payment?.currency || "GHS").toUpperCase() !== String(data.currency).toUpperCase()) {
+      await recordReconciliation(db,
+        { reference, provider: "paystack" },
+        { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "verified_campaign_payment_amount_mismatch", status: "manual_review", detectedAt: new Date() } },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
+
+    const campaignTransactionId = Number(data.id);
+    if (!Number.isSafeInteger(campaignTransactionId) || campaignTransactionId <= 0) {
+      await recordReconciliation(db,
+        { reference, provider: "paystack" },
+        { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "verified_campaign_payment_missing_valid_transaction_id", status: "manual_review", detectedAt: new Date() } },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true });
+    }
+
+    // Webhook completion must apply the same approval and launch checks as the
+    // browser verification path, even if the advertiser closes the checkout tab.
+    const application = await db.collection("advertiser_applications").findOne({
+      _id: campaign.advertiserApplicationId,
+      userId: campaign.advertiserUserId,
+      status: "approved"
     });
-  } catch {
-    // Event logging must not block a verified payment from being processed on retry.
+    const applicationApproved = Boolean(application);
+    const startAt = new Date(campaign.startAt);
+    const endAt = new Date(campaign.endAt);
+    const allowedPlacements = ["top_strip", "homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
+    const validDates = !Number.isNaN(startAt.getTime()) && !Number.isNaN(endAt.getTime()) && endAt > startAt && endAt > new Date();
+    const validCreative = campaign.placement === "top_strip"
+      ? typeof campaign.creativeText === "string" && Boolean(campaign.creativeText.trim()) && campaign.creativeText.length <= 180 && !(typeof campaign.creativeUrl === "string" && campaign.creativeUrl)
+      : typeof campaign.creativeUrl === "string" && /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) && campaign.creativeUrl.length <= 5_600_000;
+    const eligible = campaign.status === "approved" && applicationApproved &&
+      allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
+    const now = new Date();
+    const nextStatus = startAt.getTime() <= now.getTime() ? "active" : "scheduled";
+    const set: Record<string, unknown> = {
+      billingStatus: "paid",
+      "payment.status": "paid",
+      "payment.transactionId": String(campaignTransactionId),
+      "payment.verifiedAt": now,
+      updatedAt: now
+    };
+    if (eligible) {
+      set.status = nextStatus;
+    } else {
+      await recordReconciliation(db,
+        { reference, provider: "paystack" },
+        { $setOnInsert: { reference, provider: "paystack", campaignId: campaign._id, reason: "paid_campaign_failed_automated_eligibility_checks", status: "manual_review", detectedAt: now } },
+        { upsert: true }
+      );
+    }
+    const campaignUpdate = await campaigns.updateOne(
+      {
+        _id: campaign._id,
+        "payment.reference": reference,
+        "payment.provider": "paystack",
+        billingStatus: { $ne: "paid" },
+        // Do not activate a campaign if its review state changed after checks.
+        status: eligible ? "approved" : campaign.status
+      },
+      { $set: set }
+    );
+
+    // A verified payment is not considered applied until the persisted record
+    // confirms the provider reference, transaction ID, paid state, and expected
+    // campaign status. This also handles a concurrent update that matched no row.
+    const persistedCampaign = await campaigns.findOne({
+      _id: campaign._id,
+      "payment.reference": reference,
+      "payment.provider": "paystack"
+    });
+    const paymentRecorded =
+      persistedCampaign?.billingStatus === "paid" &&
+      persistedCampaign?.payment?.status === "paid" &&
+      persistedCampaign?.payment?.reference === reference &&
+      String(persistedCampaign?.payment?.transactionId || "") === String(campaignTransactionId);
+    const expectedCampaignStatus = eligible
+      ? nextStatus
+      : String(campaign.status);
+    const campaignStateConfirmed =
+      paymentRecorded &&
+      String(persistedCampaign?.status || "") === expectedCampaignStatus;
+
+    if (!campaignStateConfirmed) {
+      await recordReconciliation(
+        db,
+        { reference, provider: "paystack" },
+        {
+          $set: {
+            campaignId: campaign._id,
+            reason: "verified_campaign_payment_state_mismatch_after_webhook_update",
+            status: "manual_review",
+            detectedAt: new Date(),
+            expectedCampaignStatus,
+            observedCampaignStatus: persistedCampaign?.status ?? null,
+            paymentRecorded,
+            updateMatched: campaignUpdate.matchedCount === 1
+          },
+          $setOnInsert: { reference, provider: "paystack" }
+        },
+        { upsert: true }
+      );
+      // Reconciliation is durable; acknowledge the verified event to avoid
+      // repeated webhook deliveries from masking the required manual review.
+      return NextResponse.json({ ok: true, manualReview: true });
+    }
   }
 
-  await markOrderPaid(db, order._id, "paystack", reference, data.id ? String(data.id) : null, Number(order.total), String(order.currency));
+  // Idempotent order and campaign updates are authoritative; event logging is best-effort.
+  try {
+    await db.collection("payment_events").updateOne(
+      { key: `paystack:${reference}:${payload.event}` },
+      { $setOnInsert: { key: `paystack:${reference}:${payload.event}`, provider: "paystack", reference, receivedAt: new Date() } },
+      { upsert: true }
+    );
+  } catch {
+    // Do not reverse or suppress a verified payment because event logging failed.
+  }
   return NextResponse.json({ ok: true });
+}
+
+async function recordReconciliation(
+  db: Db,
+  filter: Document,
+  update: Document | Document[],
+  options: { upsert: boolean }
+) {
+  try {
+    await db.collection("payment_reconciliation").updateOne(filter, update, options);
+  } catch {
+    throw new ReconciliationWriteError();
+  }
+}
+
+class ReconciliationWriteError extends Error {
+  constructor() {
+    super("PAYMENT_RECONCILIATION_WRITE_FAILED");
+    this.name = "ReconciliationWriteError";
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    return await postWebhook(request);
+  } catch (error) {
+    if (error instanceof ReconciliationWriteError) {
+      return new NextResponse("Payment reconciliation temporarily unavailable", { status: 503 });
+    }
+    throw error;
+  }
 }
