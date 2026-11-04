@@ -83,7 +83,9 @@ export default function SellerApplicationReview() {
         setMessage("A rejection reason must contain between 10 and 1000 characters.");
         return;
       }
-    } else if (!window.confirm(`Approve ${application.applicant.firstName} ${application.applicant.surname} and enable seller access?`)) {
+    } else if (!window.confirm(application.application.businessDocumentCount > 0
+      ? `Approve ${application.applicant.firstName} ${application.applicant.surname} and enable vendor access? Confirm that you have reviewed the submitted business certificate. Approval will award the business verification badge.`
+      : `Approve ${application.applicant.firstName} ${application.applicant.surname} and enable vendor access?`)) {
       return;
     }
 
@@ -160,7 +162,7 @@ export default function SellerApplicationReview() {
                 <div><small>Date of birth</small><p style={{ margin: "3px 0" }}>{details.dateOfBirth || "Not supplied"}</p></div>
                 <div><small>Ghana Card</small><p style={{ margin: "3px 0" }}>{details.ghanaCardNumberMasked || "Not supplied"}</p></div>
                 <div><small>Business certificate</small><p style={{ margin: "3px 0" }}>{details.businessCertificateNumber || "Not provided"}</p></div>
-                <div><small>Uploaded business documents</small><p style={{ margin: "3px 0" }}>{details.businessDocumentCount}</p></div>
+                <div><small>Business certificate documents</small><p style={{ margin: "3px 0", display: "flex", gap: 10, flexWrap: "wrap" }}>{details.businessDocumentCount > 0 ? Array.from({ length: Math.min(details.businessDocumentCount, 5) }, (_, index) => <a key={index} href={`/api/super-admin/seller-applications/${entry.id}/documents?kind=businessDocument&index=${index}`} target="_blank" rel="noreferrer">View certificate {index + 1}</a>) : "Not provided (optional)"}</p></div>
                 <div><small>Identity documents</small><p style={{ margin: "3px 0", display: "flex", gap: 10, flexWrap: "wrap" }}>
                   {([
                     ["cardFront", "Ghana Card front"],

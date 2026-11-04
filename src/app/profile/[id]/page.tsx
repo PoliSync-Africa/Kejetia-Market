@@ -13,6 +13,7 @@ type PublicProfile = {
   accountType: "buyer" | "seller";
   sellerStatus: string | null;
   businessType: string | null;
+  businessVerified: boolean;
   joinedAt: string | null;
 };
 
@@ -54,8 +55,9 @@ export default function PublicProfilePage() {
           </div>
           <span className="section-kicker">KEJETIA MARKET MEMBER</span>
           <h1 style={{ margin: "10px 0" }}>{profile.displayName}</h1>
-          <p className="muted" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-            {profile.accountType === "seller" ? <><Store size={16}/> Seller profile{profile.businessType ? ` · ${profile.businessType}` : ""}</> : <><UserRound size={16}/> Buyer profile</>}
+          <p className="muted" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, flexWrap: "wrap" }}>
+            {profile.accountType === "seller" ? <><Store size={16}/> Vendor profile{profile.businessType ? ` · ${profile.businessType}` : ""}</> : <><UserRound size={16}/> Buyer profile</>}
+            {profile.accountType === "seller" && profile.businessVerified && <span style={{ display: "inline-flex", alignItems: "center", gap: 5, borderRadius: 999, padding: "4px 10px", background: "#e7f6ec", color: "#176b3a", fontSize: 13, fontWeight: 700 }}><ShieldCheck size={15}/> Verified business</span>}
           </p>
           {profile.joinedAt && <p className="muted" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 8 }}><CalendarDays size={15}/> Member since {new Date(profile.joinedAt).toLocaleDateString(undefined, { year: "numeric", month: "long" })}</p>}
           <p className="muted">Discover more on Kejetia Market Online Shopping Mall.</p>

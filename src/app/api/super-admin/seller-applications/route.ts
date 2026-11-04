@@ -155,7 +155,7 @@ export async function POST(request: Request) {
       outcome = "conflict";
       const profile = await db.collection("seller_profiles").findOne(
         { _id: profileId, status: "pending" },
-        { session, projection: { userId: 1, businessType: 1 } }
+        { session, projection: { userId: 1, businessType: 1, businessDocumentKeys: 1 } }
       );
       if (!profile) {
         outcome = "not_found";
@@ -172,7 +172,7 @@ export async function POST(request: Request) {
       const userUpdate = decision === "approve"
         ? await db.collection("users").updateOne(
             { _id: profile.userId, role: "seller", sellerStatus: "pending" },
-            { $set: { role: "seller", sellerStatus: "approved", updatedAt: reviewedAt } },
+            { $set: { role: "seller", sellerStatus: "approved", businessVerified: Array.isArray(profile.businessDocumentKeys) && profile.businessDocumentKeys.length > 0, updatedAt: reviewedAt } },
             { session }
           )
         : await db.collection("users").updateOne(
@@ -194,6 +194,7 @@ export async function POST(request: Request) {
         {
           $set: {
             status: nextStatus,
+            businessCertificateVerified: decision === "approve" && Array.isArray(profile.businessDocumentKeys) && profile.businessDocumentKeys.length > 0,
             reviewedAt,
             reviewedBy: actor._id,
             decisionReason: reason || null,
