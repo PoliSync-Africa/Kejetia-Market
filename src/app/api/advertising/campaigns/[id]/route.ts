@@ -104,7 +104,9 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "This campaign cannot be edited while payment is in progress or after payment has been recorded. Contact advertising support if a correction is needed." }, { status: 409 });
   }
 
-  const now = new Date();
+  // Ensure the version always advances, even when two writes happen in the same millisecond.
+  const previousUpdatedAt = campaign.updatedAt instanceof Date ? campaign.updatedAt.getTime() : 0;
+  const now = new Date(Math.max(Date.now(), previousUpdatedAt + 1));
   const updateResult = await campaigns.updateOne(
     {
       _id: campaign._id,
