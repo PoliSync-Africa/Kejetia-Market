@@ -943,6 +943,7 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "approved" && (
+          <>
           <section className="seller-overview-grid" aria-label="Seller overview">
             <article className="seller-overview-card seller-overview-primary">
               <span>Store status</span><strong>Approved</strong><small>Your shop is active on Kejetia Market</small>
@@ -1004,6 +1005,7 @@ export default function SellerPage() {
               <Link href="/seller/payouts" className="button button-soft">View earnings &amp; payouts</Link>
             </div>
           </section>
+          </>
         )}
 
         {sellerStatus === "approved" && (
