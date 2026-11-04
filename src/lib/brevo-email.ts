@@ -1,3 +1,5 @@
+import { createHmac } from "node:crypto";
+
 const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
 
 export async function sendBrevoEmail(input: { to: string; subject: string; htmlContent: string; textContent: string }) {
@@ -29,4 +31,10 @@ export function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[character] || character);
+}
+
+export function hashEmailVerificationCode(code: string) {
+  const key = process.env.BREVO_API_KEY;
+  if (!key) throw new Error("Email delivery is not configured.");
+  return createHmac("sha256", key).update(code).digest("hex");
 }
