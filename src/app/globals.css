@@ -548,7 +548,7 @@ h1,h2,h3,p{margin-top:0}
 .detail-form-note{display:grid;gap:5px;padding:12px;background:#fff3e7;border:1px solid #f3d8c2;border-radius:9px;color:#a34e18}
 .detail-form-note small{font-size:11px;line-height:1.5}
 .photo-url-list{display:grid;gap:10px}
-.photo-url-row{display:flex;align-items:end;gap:9px}
+.photo-url-row{display:flex;align-items:flex-end;gap:9px}
 .photo-url-row label{flex:1;min-width:0;display:grid;gap:6px;color:#686d65;font-size:10px;font-weight:700}
 .photo-url-row input{width:100%;min-width:0;padding:11px;border:1px solid #e5ded4;border-radius:8px;background:#fff}
 .photo-remove{min-height:39px;padding:0 10px}
