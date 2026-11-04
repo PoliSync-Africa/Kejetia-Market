@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { ImageProcessingError, MAX_IMAGE_DATA_URL_CHARS, normalizeImageDataUrl } from "@/lib/image-processing";
+import { readJsonBodyLimited } from "@/lib/request-body";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -27,7 +28,19 @@ export async function POST(request: Request) {
   const contentLengthHeader = request.headers.get("content-length");
   const contentLength = contentLengthHeader ? Number(contentLengthHeader) : Number.NaN;
   if (Number.isFinite(contentLength) && contentLength > MAX_CAMPAIGN_REQUEST_BYTES) {
-    return NextResponse.json({ error: "Campaign image source must be 15 MB or smaller." }, { status: 413 });
+    return NextResponse.json({ error: "Campaign request must be 22 MB or smaller." }, { status: 413 });
+  }
+
+  const parsedBody = await readJsonBodyLimited(request, MAX_CAMPAIGN_REQUEST_BYTES);
+  if (!parsedBody.ok) {
+    return NextResponse.json(
+      { error: parsedBody.reason === "too_large" ? "Campaign request must be 22 MB or smaller." : "Provide valid campaign details." },
+      { status: parsedBody.reason === "too_large" ? 413 : 400 }
+    );
+  }
+  const body = parsedBody.value as Record<string, unknown> | null;
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Provide valid campaign details." }, { status: 400 });
   }
 
   const db = await getDatabase();
@@ -37,13 +50,12 @@ export async function POST(request: Request) {
   );
   if (!application) return NextResponse.json({ error: "Submit a company application before submitting a campaign." }, { status: 403 });
 
-  const body = await request.json().catch(() => null);
-  const name = valueText(body?.name, 120);
-  const placement = valueText(body?.placement, 50);
-  const objective = valueText(body?.objective, 80);
+  const name = valueText(body.name, 120);
+  const placement = valueText(body.placement, 50);
+  const objective = valueText(body.objective, 80);
   const creativeUrl = typeof body?.creativeUrl === "string" ? body.creativeUrl.trim() : "";
-  const creativeText = valueText(body?.creativeText, 180);
-  const rawDestinationUrl = valueText(body?.destinationUrl, 1000);
+  const creativeText = valueText(body.creativeText, 180);
+  const rawDestinationUrl = valueText(body.destinationUrl, 1000);
   let destinationUrl = "";
   if (rawDestinationUrl) {
     try {
@@ -74,9 +86,9 @@ export async function POST(request: Request) {
     }
   }
 
-  const startAt = validDate(body?.startAt);
-  const endAt = validDate(body?.endAt);
-  const budget = body?.budget === null || body?.budget === undefined || body?.budget === "" ? null : Number(body.budget);
+  const startAt = validDate(body.startAt);
+  const endAt = validDate(body.endAt);
+  const budget = body.budget === null || body.budget === undefined || body.budget === "" ? null : Number(body.budget);
 
   const placements = ["top_strip", "homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
   if (!name || !placements.includes(placement) || !objective || !startAt || !endAt || endAt <= startAt) {
