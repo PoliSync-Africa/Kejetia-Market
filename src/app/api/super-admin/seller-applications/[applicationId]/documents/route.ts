@@ -25,7 +25,7 @@ export async function GET(request: Request, context: { params: Promise<{ applica
   }
   const isBusinessDocument = kind === "businessDocument";
   const rawIndex = new URL(request.url).searchParams.get("index") || "0";
-  const documentIndex = /^\\d+$/.test(rawIndex) ? Number(rawIndex) : -1;
+  const documentIndex = /^\d+$/.test(rawIndex) ? Number(rawIndex) : -1;
   if (isBusinessDocument && (!Number.isInteger(documentIndex) || documentIndex < 0 || documentIndex > 4)) {
     return NextResponse.json({ error: "Choose a valid business document index." }, { status: 400, headers: NO_STORE });
   }
