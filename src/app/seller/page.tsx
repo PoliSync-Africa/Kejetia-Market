@@ -72,6 +72,8 @@ type SellerOrderPagination = {
   hasNextPage: boolean;
 };
 
+type IdentityDocumentType = "ghana-card-front" | "ghana-card-back" | "passport-photo";
+
 type SellerProfile = {
   legalFirstName: string;
   legalSurname: string;
@@ -155,6 +157,7 @@ export default function SellerPage() {
   const [sellerOrdersLoading, setSellerOrdersLoading] = useState(false);
   const [sellerOrdersMessage, setSellerOrdersMessage] = useState("");
   const [sellerStatus, setSellerStatus] = useState("loading");
+  const [identityDocuments, setIdentityDocuments] = useState({ ghanaCardFront: false, ghanaCardBack: false, passportPhoto: false });
   const [profile, setProfile] = useState<SellerProfile>({
     legalFirstName: "",
     legalSurname: "",
@@ -237,31 +240,44 @@ export default function SellerPage() {
       const statusResponse = await fetch("/api/seller/onboard", { cache: "no-store" });
       const statusData = await statusResponse.json().catch(() => ({}));
       if (!statusResponse.ok) {
-        setSellerStatus("error");
-        setMessage(statusData.error || "We could not verify your seller application status. Refresh the page or sign in again.");
+        setSellerStatus("not_applied");
+        setMessage(statusData.error || "Unable to check your seller application status.");
         return;
       }
-
-      const status = statusData.status || "not_applied";
-      setSellerStatus(status);
-      setProfile((current) => ({ ...current, businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber, businessType: statusData.businessType || current.businessType }));
-
-      if (status !== "approved") {
+      const currentStatus = statusData.status || "not_applied";
+      setSellerStatus(currentStatus);
+      setProfile((current) => ({
+        ...current,
+        legalFirstName: statusData.legalFirstName || current.legalFirstName,
+        legalSurname: statusData.legalSurname || current.legalSurname,
+        dateOfBirth: statusData.dateOfBirth || current.dateOfBirth,
+        ghanaCardNumber: statusData.ghanaCardNumber || current.ghanaCardNumber,
+        phone: statusData.phone || current.phone,
+        ghanaPostGpsAddress: statusData.ghanaPostGpsAddress || current.ghanaPostGpsAddress,
+        shopLocation: statusData.shopLocation || current.shopLocation,
+        townCity: statusData.townCity || current.townCity,
+        storeName: statusData.storeName || current.storeName,
+        description: statusData.description || current.description,
+        country: statusData.country || current.country,
+        region: statusData.region || current.region,
+        businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber,
+        businessType: statusData.businessType || current.businessType,
+      }));
+      setIdentityDocuments({
+        ghanaCardFront: statusData.identityDocuments?.ghanaCardFront === true,
+        ghanaCardBack: statusData.identityDocuments?.ghanaCardBack === true,
+        passportPhoto: statusData.identityDocuments?.passportPhoto === true,
+      });
+      if (currentStatus !== "approved") {
         setProducts([]);
         return;
       }
 
       await loadSellerOrders(1);
-      const response = await fetch("/api/seller/products", {
-        cache: "no-store",
-      });
+      const response = await fetch("/api/seller/products", { cache: "no-store" });
       const data = await response.json().catch(() => ({}));
-
-      if (response.ok) {
-        setProducts(data.items || []);
-      } else {
-        setMessage(data.error || "Unable to load approved seller inventory.");
-      }
+      if (response.ok) setProducts(Array.isArray(data.items) ? data.items : []);
+      else setMessage(data.error || "Unable to load your approved seller inventory.");
     } catch {
       setSellerStatus("error");
       setMessage("Unable to verify your seller application status. Check your connection and try again.");
@@ -295,6 +311,7 @@ export default function SellerPage() {
     return counts;
   }, {});
 
+  // Load the authenticated seller workspace once on mount.
   useEffect(() => {
     void load();
   }, [load]);
@@ -344,6 +361,10 @@ export default function SellerPage() {
 
   async function onboard(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!identityDocuments.ghanaCardFront || !identityDocuments.ghanaCardBack || !identityDocuments.passportPhoto) {
+      setMessage("Upload the front and back of your Ghana Card and your passport-size photo before submitting.");
+      return;
+    }
     setBusy(true);
     setMessage("");
 
@@ -354,6 +375,8 @@ export default function SellerPage() {
         body: JSON.stringify(profile),
       });
       const data = await response.json().catch(() => ({}));
+      if (response.ok) setSellerStatus(data.status || "pending");
+      setMessage(data.message || data.error || "Application submitted.");
 
       if (!response.ok) {
         setMessage(data.error || "Unable to submit seller application.");
@@ -365,6 +388,40 @@ export default function SellerPage() {
       setMessage("Unable to submit seller application. Please try again.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function uploadIdentityDocument(documentType: IdentityDocumentType, file?: File) {
+    if (!file) return;
+    if (file.size <= 0 || file.size > 15 * 1024 * 1024) {
+      setMessage("Choose an identity image smaller than 15 MB.");
+      return;
+    }
+    setMessage("Uploading identity document securely…");
+    const body = new FormData();
+    body.append("file", file);
+    body.append("documentType", documentType);
+    try {
+      let response = await fetch("/api/seller/business-documents", { method: "POST", body });
+      let data = await response.json().catch(() => ({}));
+      if (!response.ok && response.status === 415) {
+        const convertedFile = await prepareImageFileForUpload(file, "document");
+        const retryBody = new FormData();
+        retryBody.append("file", convertedFile);
+        retryBody.append("documentType", documentType);
+        response = await fetch("/api/seller/business-documents", { method: "POST", body: retryBody });
+        data = await response.json().catch(() => ({}));
+      }
+      if (!response.ok) throw new Error(data.error || "Identity document upload failed.");
+      setIdentityDocuments((current) => ({
+        ...current,
+        ...(documentType === "ghana-card-front" ? { ghanaCardFront: true } : {}),
+        ...(documentType === "ghana-card-back" ? { ghanaCardBack: true } : {}),
+        ...(documentType === "passport-photo" ? { passportPhoto: true } : {}),
+      }));
+      setMessage("Identity document uploaded securely.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Identity document upload failed.");
     }
   }
 
@@ -659,8 +716,7 @@ export default function SellerPage() {
             <span className="section-kicker">SELLER CENTRE</span>
             <h1>Build your shop.</h1>
             <p>
-              Apply, manage inventory and prepare your catalogue for
-              marketplace approval.
+              {sellerStatus === "approved" ? "Manage your shop, orders and inventory from one place." : "Track your seller application and manage your shop setup."}
             </p>
           </div>
           <Link href="/account" className="button button-soft">
@@ -678,7 +734,31 @@ export default function SellerPage() {
           )}
         </div>
 
-        {sellerStatus !== "approved" && (
+        {sellerStatus === "pending" && (
+          <section className="seller-review-panel">
+            <div className="seller-review-icon"><Store size={26} /></div>
+            <div className="seller-review-content">
+              <span className="seller-status-label">APPLICATION RECEIVED</span>
+              <h2>Your shop is being reviewed</h2>
+              <p>Your seller application has been received. Our team will review the submitted details and identity documents before enabling product listings.</p>
+              <div className="seller-review-steps">
+                <span className="seller-review-step is-complete">Registration completed</span>
+                <span className="seller-review-step is-current">Verification in progress</span>
+                <span className="seller-review-step">Seller access after approval</span>
+              </div>
+              <div className="seller-review-actions">
+                <Link href="/" className="button button-primary">Continue shopping</Link>
+                <Link href="/account" className="button button-soft">Account settings</Link>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {sellerStatus === "loading" && (
+          <section className="dashboard-card"><div className="loading-card" role="status">Loading your seller workspace…</div></section>
+        )}
+
+        {["not_applied", "not_seller", "rejected"].includes(sellerStatus) && (
           <section className="dashboard-card">
             <div className="card-heading">
               <Store />
@@ -732,13 +812,16 @@ export default function SellerPage() {
                 <small>Upload the front and back of your Ghana Card and a passport-size photo. Do not upload these documents as public product images.</small>
               </div>
               <label className="field-label">Ghana Card front image
-                <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(event) => setMessage(event.target.files?.[0] ? "Front-card image selected. Secure document upload must be configured before submitting." : "")} />
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { void uploadIdentityDocument("ghana-card-front", event.target.files?.[0]); event.target.value = ""; }} />
+                <small>{identityDocuments.ghanaCardFront ? "Front image received securely." : "Required — upload a clear front image."}</small>
               </label>
               <label className="field-label">Ghana Card back image
-                <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(event) => setMessage(event.target.files?.[0] ? "Back-card image selected. Secure document upload must be configured before submitting." : "")} />
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { void uploadIdentityDocument("ghana-card-back", event.target.files?.[0]); event.target.value = ""; }} />
+                <small>{identityDocuments.ghanaCardBack ? "Back image received securely." : "Required — upload a clear back image."}</small>
               </label>
               <label className="field-label">Passport-size photo
-                <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(event) => setMessage(event.target.files?.[0] ? "Passport photo selected. Secure document upload must be configured before submitting." : "")} />
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { void uploadIdentityDocument("passport-photo", event.target.files?.[0]); event.target.value = ""; }} />
+                <small>{identityDocuments.passportPhoto ? "Passport photo received securely." : "Required — upload a recent passport-size photo."}</small>
               </label>
               <h3>Shop location</h3>
               <p>Tell customers where your shop is located. Provide a town or city and a clear shop address or landmark.</p>
@@ -835,6 +918,27 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "approved" && (
+          <>
+          <section className="seller-overview-grid" aria-label="Seller overview">
+            <article className="seller-overview-card seller-overview-primary">
+              <span>Store status</span><strong>Approved</strong><small>Your shop is active on Kejetia Market</small>
+            </article>
+            <article className="seller-overview-card">
+              <span>Products</span><strong>{products.length}</strong><small>Items in your catalogue</small>
+            </article>
+            <article className="seller-overview-card">
+              <span>Orders</span><strong>{sellerOrdersPagination?.totalItems ?? sellerOrders.length}</strong><small>Orders containing your products</small>
+            </article>
+            <article className="seller-overview-card">
+              <span>Stock alerts</span><strong>{products.filter((item) => item.stock <= 20).length}</strong><small>Products at or below your 20-unit alert level</small>
+            </article>
+            <nav className="seller-quick-links" aria-label="Seller workspace shortcuts">
+              <a href="#seller-orders">Orders &amp; fulfilment</a>
+              <a href="#seller-add-product">Add product</a>
+              <a href="#seller-inventory">Inventory</a>
+              <Link href="/seller/payouts">Earnings &amp; payouts</Link>
+            </nav>
+          </section>
           <section className="dashboard-card seller-overview-card">
             <div className="card-heading">
               <Store />
@@ -876,6 +980,7 @@ export default function SellerPage() {
               <Link href="/seller/payouts" className="button button-soft">View earnings &amp; payouts</Link>
             </div>
           </section>
+          </>
         )}
 
         {sellerStatus === "approved" && (
@@ -1023,7 +1128,7 @@ export default function SellerPage() {
 
         {sellerStatus === "approved" && (
           <div className="seller-dashboard">
-          <section className="dashboard-card">
+          <section className="dashboard-card" id="seller-add-product">
             <div className="card-heading">
               <PackagePlus />
               <div>

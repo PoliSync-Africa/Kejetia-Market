@@ -44,6 +44,16 @@ export async function POST(request: Request) {
   if (file.size <= 0 || file.size > MAX_IMAGE_UPLOAD_BYTES) {
     return NextResponse.json({ error: "Each document or photo must be 15 MB or smaller." }, { status: 413 });
   }
+  const requestedType = typeof form.get("documentType") === "string" ? String(form.get("documentType")) : "business-document";
+  const identityFieldByType: Record<string, "ghanaCardFrontKey" | "ghanaCardBackKey" | "passportPhotoKey"> = {
+    "ghana-card-front": "ghanaCardFrontKey",
+    "ghana-card-back": "ghanaCardBackKey",
+    "passport-photo": "passportPhotoKey"
+  };
+  const isIdentityDocument = Boolean(identityFieldByType[requestedType]);
+  if (requestedType !== "business-document" && !isIdentityDocument) {
+    return NextResponse.json({ error: "Choose a valid seller document type." }, { status: 400 });
+  }
 
   const sourceBytes = Buffer.from(await file.arrayBuffer());
   let body: Buffer;
@@ -51,7 +61,7 @@ export async function POST(request: Request) {
   let contentType: string;
   let sourceFormat: string;
 
-  if (hasPdfSignature(sourceBytes)) {
+  if (requestedType === "business-document" && hasPdfSignature(sourceBytes)) {
     body = sourceBytes;
     extension = "pdf";
     contentType = "application/pdf";
@@ -73,7 +83,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const key = "business-documents/" + user._id.toString() + "/" + randomUUID() + "." + extension;
+  const key = (isIdentityDocument ? "seller-verification/" : "business-documents/") + user._id.toString() + "/" + (isIdentityDocument ? requestedType : "business-document") + "-" + randomUUID() + "." + extension;
   const client = new S3Client({
     region: "auto",
     endpoint,
@@ -90,11 +100,10 @@ export async function POST(request: Request) {
     }));
     const { getDatabase } = await import("@/lib/mongodb");
     const db = await getDatabase();
-    await db.collection("seller_profiles").updateOne(
-      { userId: user._id },
-      { $setOnInsert: { userId: user._id, createdAt: new Date() }, $addToSet: { businessDocumentKeys: key }, $set: { updatedAt: new Date() } },
-      { upsert: true }
-    );
+    const profileUpdate = isIdentityDocument
+      ? { $setOnInsert: { userId: user._id, createdAt: new Date() }, $set: { [identityFieldByType[requestedType]]: key, updatedAt: new Date() } }
+      : { $setOnInsert: { userId: user._id, createdAt: new Date() }, $addToSet: { businessDocumentKeys: key }, $set: { updatedAt: new Date() } };
+    await db.collection("seller_profiles").updateOne({ userId: user._id }, profileUpdate, { upsert: true });
     return NextResponse.json({ ok: true, key, format: extension, contentType }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Private document upload failed. Check the private R2 bucket and credentials." }, { status: 502 });

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Menu, X, UserRound, ShoppingBag, ShieldCheck, PackageCheck,
+  Menu, X, ShoppingBag, ShieldCheck, PackageCheck,
   Store, Sparkles, Headphones, Building2, Home
 } from "lucide-react";
 

@@ -9,12 +9,15 @@ import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldChec
 
 type User = { _id?: string; id?: string; firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; staffPermissions?: string[]; sellerStatus?: string; advertiserAccount?: boolean; businessType?: string | null; profilePhotoUrl?: string | null };
 
+type BusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
+type SellerDocuments = { cardFront: File | null; cardBack: File | null; passportPhoto: File | null };
+
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", businessType: "retail" as BusinessType, sellerConsent: false, legalConsent: false, ghanaPostGpsAddress: "", shopLocation: "", townCity: "", storeName: "", description: "", country: "Ghana", region: "", businessCertificateNumber: "" });
   const [signupAccountType, setSignupAccountType] = useState<"buyer" | "seller">("buyer");
   const [sellerDetails, setSellerDetails] = useState({ ghanaCardNumber: "", ghanaPostGpsAddress: "", townCity: "", shopLocation: "", storeName: "", description: "", region: "", businessType: "retail", businessCertificateNumber: "", sellerConsent: false });
-  const [sellerDocuments, setSellerDocuments] = useState<{ cardFront: File | null; cardBack: File | null; passportPhoto: File | null }>({ cardFront: null, cardBack: null, passportPhoto: null });
-  const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", dateOfBirth: "", ghanaCardNumber: "", legalConsent: false });
+  const [, setSellerDocuments] = useState<SellerDocuments>({ cardFront: null, cardBack: null, passportPhoto: null });
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -89,7 +92,7 @@ export default function AccountPage() {
       setMessage("Could not sync saved cart items. Your local cart is preserved.");
     }
   }
-  function selectSellerDocument(field: keyof typeof sellerDocuments, event: ChangeEvent<HTMLInputElement>) {
+  function selectSellerDocument(field: keyof SellerDocuments, event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0] || null;
     if (file && (file.size <= 0 || file.size > 15 * 1024 * 1024)) {
       event.target.value = "";
@@ -101,30 +104,78 @@ export default function AccountPage() {
     setMessage("");
   }
 
-  async function submit(event: FormEvent) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setMessage("");
+
     try {
       const endpoint = mode === "signin" ? "/api/auth/signin" : "/api/auth/signup";
-      const isSellerSignup = mode === "signup" && signupAccountType === "seller";
       let requestBody: BodyInit;
       const headers: HeadersInit = {};
+
       if (mode === "signin") {
         headers["Content-Type"] = "application/json";
         requestBody = JSON.stringify({ identifier: form.identifier, password: form.password });
-      } else if (isSellerSignup) {
-        const data = new FormData();
-        Object.entries({ firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, dateOfBirth: form.dateOfBirth, accountType: "seller", legalConsent: String(form.legalConsent), legalVersion: "2026-10-27", ...sellerDetails, sellerConsent: String(sellerDetails.sellerConsent) }).forEach(([key, value]) => data.append(key, String(value)));
-        if (sellerDocuments.cardFront) data.append("cardFront", sellerDocuments.cardFront);
-        if (sellerDocuments.cardBack) data.append("cardBack", sellerDocuments.cardBack);
-        if (sellerDocuments.passportPhoto) data.append("passportPhoto", sellerDocuments.passportPhoto);
-        requestBody = data;
+      } else if (signupAccountType === "seller") {
+        const payload = new FormData();
+        Object.entries({
+          firstName: form.firstName,
+          surname: form.surname,
+          email: form.email,
+          phone: form.phone,
+          password: form.password,
+          accountType: "seller",
+          businessType: sellerDetails.businessType,
+          dateOfBirth: form.dateOfBirth,
+          ghanaCardNumber: sellerDetails.ghanaCardNumber,
+          sellerConsent: String(sellerDetails.sellerConsent),
+          legalConsent: String(form.legalConsent),
+          legalVersion: "2026-10-27",
+          ghanaPostGpsAddress: sellerDetails.ghanaPostGpsAddress,
+          shopLocation: sellerDetails.shopLocation,
+          townCity: sellerDetails.townCity,
+          storeName: sellerDetails.storeName,
+          description: sellerDetails.description,
+          country: "Ghana",
+          region: sellerDetails.region,
+          businessCertificateNumber: sellerDetails.businessCertificateNumber,
+        }).forEach(([key, value]) => payload.append(key, String(value)));
+
+        const selectedFiles = new FormData(event.currentTarget);
+        ["cardFront", "cardBack", "passportPhoto"].forEach((name) => {
+          const file = selectedFiles.get(name);
+          if (file instanceof File && file.size > 0) {
+            const targetName = name === "cardFront" ? "ghanaCardFront" : name === "cardBack" ? "ghanaCardBack" : name;
+            payload.append(targetName, file);
+          }
+        });
+        selectedFiles.getAll("businessDocuments").forEach((file) => {
+          if (file instanceof File && file.size > 0) payload.append("businessDocuments", file);
+        });
+        requestBody = payload;
       } else {
         headers["Content-Type"] = "application/json";
-        requestBody = JSON.stringify({ firstName: form.firstName, surname: form.surname, email: form.email, phone: form.phone, password: form.password, dateOfBirth: form.dateOfBirth, accountType: "buyer", legalConsent: form.legalConsent, legalVersion: "2026-10-27" });
+        requestBody = JSON.stringify({
+          firstName: form.firstName,
+          surname: form.surname,
+          email: form.email,
+          phone: form.phone,
+          password: form.password,
+          dateOfBirth: form.dateOfBirth,
+          accountType: "buyer",
+          legalConsent: form.legalConsent,
+          legalVersion: "2026-10-27",
+        });
       }
-      const response = await fetch(endpoint, { method: "POST", headers, credentials: "same-origin", cache: "no-store", body: requestBody });
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers,
+        credentials: "same-origin",
+        cache: "no-store",
+        body: requestBody,
+      });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         setMessage(data.error || "Unable to complete the request.");
@@ -134,11 +185,12 @@ export default function AccountPage() {
       if (data.requiresSignIn === true) {
         setUser(null);
         setAuthLoading(false);
-        setForm(current => ({ ...current, identifier: current.email || current.phone }));
+        setForm((current) => ({ ...current, identifier: current.email || current.phone }));
         setMode("signin");
         setMessage(data.message || "Your account was created. Please sign in.");
         return;
       }
+
       setUser(data.user);
       setAuthLoading(false);
       await syncGuestCart();
@@ -311,9 +363,11 @@ export default function AccountPage() {
                 <label>Surname<input value={form.surname} onChange={e => setForm({...form, surname:e.target.value})} autoComplete="family-name" required /></label>
               </div>}
               {mode === "signin" ? <label>Email or phone<input value={form.identifier} onChange={e => setForm({...form, identifier:e.target.value})} autoComplete="username" required /></label> : <div className="form-grid">
-                <label>Email<input value={form.email} onChange={e => setForm({...form, email:e.target.value})} type="email" autoComplete="email" required={!form.phone} /></label>
-                <label>Phone<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} autoComplete="tel" required={signupAccountType === "seller" || !form.email} /></label>
+                <label>Email<input value={form.email} onChange={e => setForm({...form, email:e.target.value})} type="email" autoComplete="email" /></label>
+                <label>Phone<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} autoComplete="tel" required={signupAccountType === "seller"} /></label>
               </div>}
+              <label>Password<input value={form.password} onChange={e => setForm({...form, password:e.target.value})} type="password" minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} required /></label>
+
               {mode === "signup" && <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} max={new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10)} required /><small className="muted">You must be at least 18 to register online. Under-18 registration requires a parent or legal guardian consent process that is not currently available online. Your date of birth is private and will not appear on your public profile.</small></label>}
               {mode === "signup" && signupAccountType === "seller" && <section className="form-stack seller-signup-details">
                 <h3>Seller application — complete all required fields</h3><p className="muted">Your seller account and application are created together. Selling tools remain locked until Super Admin approves your application.</p>

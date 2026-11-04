@@ -8,22 +8,38 @@ export async function GET() {
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
  if(!canAccessSellerOnboarding(user.role)) return NextResponse.json({error:"Seller onboarding is available to buyer and seller accounts only."},{status:403,headers:{"Cache-Control":"no-store"}});
  const db=await getDatabase();
- const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,storeName:1,businessCertificateNumber:1,businessType:1,updatedAt:1}});
- const statuses = [user.sellerStatus, profile?.status];
- const status = statuses.includes("suspended")
-  ? "suspended"
-  : statuses.includes("approved")
-    ? "approved"
-    : statuses.includes("pending")
-      ? "pending"
-      : user.sellerStatus || profile?.status || "not_applied";
- return NextResponse.json({status,storeName:profile?.storeName||"",businessCertificateNumber:profile?.businessCertificateNumber||"",businessType:profile?.businessType||user.businessType||"",role:user.role},{headers:{"Cache-Control":"no-store"}});
+ const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,phone:1,ghanaPostGpsAddress:1,shopLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
+ return NextResponse.json({
+  status:user.sellerStatus||profile?.status||"not_applied",
+  storeName:profile?.storeName||"",
+  businessCertificateNumber:profile?.businessCertificateNumber||"",
+  businessType:profile?.businessType||user.businessType||"",
+  legalFirstName:profile?.legalFirstName||user.firstName||"",
+  legalSurname:profile?.legalSurname||user.surname||"",
+  dateOfBirth:profile?.dateOfBirth||"",
+  ghanaCardNumber:profile?.ghanaCardNumber||"",
+  phone:profile?.phone||user.phone||"",
+  ghanaPostGpsAddress:profile?.ghanaPostGpsAddress||"",
+  shopLocation:profile?.shopLocation||"",
+  townCity:profile?.townCity||"",
+  description:profile?.description||"",
+  country:profile?.country||"Ghana",
+  region:profile?.region||"",
+  businessDocumentCount:Array.isArray(profile?.businessDocumentKeys)?profile.businessDocumentKeys.length:0,
+  identityDocuments:{
+   ghanaCardFront:typeof profile?.ghanaCardFrontKey==="string"&&Boolean(profile.ghanaCardFrontKey),
+   ghanaCardBack:typeof profile?.ghanaCardBackKey==="string"&&Boolean(profile.ghanaCardBackKey),
+   passportPhoto:typeof profile?.passportPhotoKey==="string"&&Boolean(profile.passportPhotoKey)
+  },
+  role:user.role
+ },{headers:{"Cache-Control":"no-store"}});
 }
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   if (!canStartSellerOnboarding(user.role, user.sellerStatus)) return NextResponse.json({ error: "This account is not eligible to start seller onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   if (user.role === "seller" && user.sellerStatus === "approved") return NextResponse.json({ error: "Your seller account is already approved. Use the Seller Centre to manage your store; this endpoint cannot restart or downgrade your approval." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  if (user.role === "seller" && user.sellerStatus === "pending") return NextResponse.json({ error: "Your seller registration has already been submitted and is awaiting review. You do not need to register again." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   if (user.role === "seller" && user.sellerStatus === "suspended") return NextResponse.json({ error: "Your seller account is suspended. Contact support for review instead of submitting a new application." }, { status: 403, headers: { "Cache-Control": "no-store" } });
 
   const db = await getDatabase();
@@ -88,6 +104,25 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "This account is not eligible to start seller onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
+  const uploadedIdentity = await db.collection("seller_profiles").findOne(
+    { userId: user._id },
+    { projection: { ghanaCardFrontKey: 1, ghanaCardBackKey: 1, passportPhotoKey: 1 } }
+  );
+  if (!uploadedIdentity?.ghanaCardFrontKey || !uploadedIdentity?.ghanaCardBackKey || !uploadedIdentity?.passportPhotoKey) {
+    return NextResponse.json({ error: "Upload the front and back of your Ghana Card and your passport-size photo before submitting your seller application." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  await db.collection("seller_profiles").updateOne(
+    { userId: user._id },
+    {
+      $set: { userId: user._id, legalFirstName, legalSurname, dateOfBirth, ghanaCardNumber, phone, ghanaPostGpsAddress, townCity, shopLocation, businessCertificateNumber, storeName, description, country, region, businessType, consentGivenAt: new Date(), status: "pending", updatedAt: new Date() },
+      $setOnInsert: { createdAt: new Date() }
+    },
+    { upsert: true }
+  );
+  await db.collection("users").updateOne(
+    { _id: user._id },
+    { $set: { role: "seller", sellerStatus: "pending", businessType, updatedAt: new Date() } }
+  );
   const client = await getMongoClient();
   const session = client.startSession();
   const submittedAt = new Date();
