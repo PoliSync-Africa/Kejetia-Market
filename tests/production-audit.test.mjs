@@ -104,14 +104,38 @@ test("checkout prevents stale order summaries from being displayed or paid", () 
 });
 
 
+test("authentication JSON endpoints enforce bounded request bodies", () => {
+  const authRoutes = [
+    "../src/app/api/auth/signin/route.ts",
+    "../src/app/api/auth/forgot-password/route.ts",
+    "../src/app/api/auth/reset-password/route.ts",
+    "../src/app/api/auth/verify-email/route.ts",
+    "../src/app/api/auth/resend-verification/route.ts",
+  ].map(read);
+  for (const route of authRoutes) {
+    assert.match(route, /readJsonBodyLimited\(request, 16 \* 1024\)/);
+    assert.match(route, /parsedBody\.kind === "too_large"/);
+    assert.match(route, /status: 413/);
+    assert.match(route, /parsedBody\.kind !== "ok"/);
+    assert.doesNotMatch(route, /request\.json\(\)/);
+  }
+  const limitedJson = read("../src/lib/limited-json.ts");
+  assert.match(limitedJson, /content-length/);
+  assert.match(limitedJson, /request\.body\?\.getReader\(\)/);
+  assert.match(limitedJson, /totalBytes \+= value\.byteLength/);
+  assert.match(limitedJson, /totalBytes > maxBytes/);
+  assert.match(limitedJson, /JSON\.parse/);
+});
+
+
 test("signup enforces streaming request-size limits for JSON and multipart forms", () => {
-  assert.match(signup, /MAX_SIGNUP_JSON_BYTES = 16 \* 1024/);
-  assert.match(signup, /MAX_SIGNUP_MULTIPART_BYTES = 128 \* 1024 \* 1024/);
-  assert.match(signup, /request\.body\.getReader\(\)/);
-  assert.match(signup, /totalBytes \+= value\.byteLength/);
-  assert.match(signup, /if \(totalBytes > maxBytes\)/);
-  assert.match(signup, /return jsonError\("Registration request is too large\.", 413\)/);
-  assert.match(signup, /boundedRequest\.formData\(\)/);
-  assert.match(signup, /boundedRequest\.json\(\)/);
-  assert.doesNotMatch(signup, /await request\.formData\(\)|await request\.json\(\)/);
+  assert.match(signup, /MAX_SIGNUP_JSON_BYTES = 16 \\* 1024/);
+  assert.match(signup, /MAX_SIGNUP_MULTIPART_BYTES = 128 \\* 1024 \\* 1024/);
+  assert.match(signup, /request\\.body\\.getReader\\(\\)/);
+  assert.match(signup, /totalBytes \\+= value\\.byteLength/);
+  assert.match(signup, /if \\(totalBytes > maxBytes\\)/);
+  assert.match(signup, /return jsonError\\("Registration request is too large\\.", 413\\)/);
+  assert.match(signup, /boundedRequest\\.formData\\(\\)/);
+  assert.match(signup, /boundedRequest\\.json\\(\\)/);
+  assert.doesNotMatch(signup, /await request\\.formData\\(\\)|await request\\.json\\(\\)/);
 });
