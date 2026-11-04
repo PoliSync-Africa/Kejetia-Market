@@ -273,18 +273,6 @@ export default function SellerPage() {
         return;
       }
 
-      const status = statusData.status || "not_applied";
-      setSellerStatus(status);
-      setProfile((current) => ({ ...current, businessCertificateNumber: statusData.businessCertificateNumber || current.businessCertificateNumber, businessType: statusData.businessType || current.businessType }));
-
-      if (status !== "approved") {
-        setProducts([]);
-        return;
-      }
-
-      await loadSellerOrders(1);
-      }
-
       await loadSellerOrders(1);
       const response = await fetch("/api/seller/products", { cache: "no-store" });
       const data = await response.json().catch(() => ({}));
