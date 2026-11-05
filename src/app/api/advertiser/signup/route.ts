@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { cleanEmail, cleanPhone, createSession, getCurrentUser, hashPassword } from "@/lib/auth";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { getDatabase } from "@/lib/mongodb";
+import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 
 export const dynamic = "force-dynamic";
 const LEGAL_VERSION = "2026-10-29";
@@ -72,10 +73,10 @@ export async function POST(request: Request) {
   if (!currentUser) {
     const now = new Date();
     const identifierKey = createHash("sha256").update(`advertiser-signup-email:${email}`).digest("hex");
-    const rawIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-    const ipKey = rawIp ? createHash("sha256").update(`advertiser-signup-ip:${rawIp}`).digest("hex") : "";
+    const clientIp = getTrustedClientIp(request) || "unknown";
+    const ipKey = createHash("sha256").update(`advertiser-signup-ip:${clientIp}`).digest("hex");
     const emailAllowed = await consumeSignupAttempt(db, identifierKey, 3, now);
-    const ipAllowed = ipKey ? await consumeSignupAttempt(db, ipKey, 10, now) : true;
+    const ipAllowed = await consumeSignupAttempt(db, ipKey, 10, now);
     if (!emailAllowed || !ipAllowed) return fail("Too many business-account registration attempts. Please wait one hour before trying again.", 429);
   }
   if (currentUser && !canUseAdvertiserSelfService(currentUser.role, currentUser.sellerStatus)) {

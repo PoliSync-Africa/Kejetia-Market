@@ -7,6 +7,8 @@ const resolver = read("../src/lib/trusted-client-ip.ts");
 const signin = read("../src/app/api/auth/signin/route.ts");
 const forgotPassword = read("../src/app/api/auth/forgot-password/route.ts");
 const aiLimiter = read("../src/lib/ai-rate-limit.ts");
+const advertiserSignup = read("../src/app/api/advertiser/signup/route.ts");
+const resetPassword = read("../src/app/api/auth/reset-password/route.ts");
 
 test("trusted client IP resolver uses Cloudflare's visitor-IP header and validates it", () => {
   assert.match(resolver, /headers\.get\("cf-connecting-ip"\)/);
@@ -22,6 +24,8 @@ test("sign-in, password recovery, and AI rate limits share the trusted IP resolv
     ["sign-in", signin],
     ["password recovery", forgotPassword],
     ["AI rate limiting", aiLimiter],
+    ["advertiser signup", advertiserSignup],
+    ["password reset verification", resetPassword],
   ]) {
     assert.match(source, /getTrustedClientIp\(request\)/, name);
     assert.match(source, /\|\| "unknown"/, name + " must fail closed when IP cannot be resolved");
@@ -34,4 +38,9 @@ test("missing or malformed trusted IP cannot disable IP rate limiting", () => {
   assert.match(signin, /const ipKey = createHash/);
   assert.match(forgotPassword, /const ipKey = createHash/);
   assert.match(aiLimiter, /const key = createHash/);
+  assert.match(advertiserSignup, /const ipKey = createHash/);
+  assert.match(resetPassword, /const ipKey = createHash/);
+  assert.match(advertiserSignup, /const clientIp = getTrustedClientIp\(request\) \|\| "unknown"/);
+  assert.match(resetPassword, /const clientIp = getTrustedClientIp\(request\) \|\| "unknown"/);
+  assert.doesNotMatch(advertiserSignup, /ipKey \? await consumeSignupAttempt/);
 });
