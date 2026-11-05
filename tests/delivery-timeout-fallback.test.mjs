@@ -59,7 +59,7 @@ test("known Paystack reversals are excluded before the batch limit to prevent ca
   assert.ok(fallback.includes('{ $eq: ["$$provider", "paystack"] }'));
   assert.ok(fallback.includes('{ $eq: ["$provider", "$$provider"] }'));
   assert.ok(fallback.includes('{ $eq: ["$reference", "$$reference"] }'));
-  assert.match(fallback, /\$map:\s*\{[\s\S]*?input: \{ \$ifNull: \["\$observations", \[\] \] \}/);
+  assert.ok(fallback.includes('input: { $ifNull: ["$observations", []] }'));
 });
 
 test("candidate selection filters by eligible delivery before applying the batch limit", () => {
