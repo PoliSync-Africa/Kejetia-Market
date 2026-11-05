@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonBodyLimited } from "@/lib/limited-json";
 import { calculateProductPricing, getPromotionLabel } from "@/lib/product-pricing";
 import { ObjectId, type Document, type UpdateFilter } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
@@ -99,7 +100,14 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonBodyLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok" || !parsedBody.value || typeof parsedBody.value !== "object" || Array.isArray(parsedBody.value)) {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value as Record<string, unknown>;
   const productId = typeof body?.productId === "string" ? body.productId : "";
   const quantity = assertQuantity(body?.quantity);
   if (!ObjectId.isValid(productId) || !quantity) return NextResponse.json({ error: "Valid productId and quantity are required." }, { status: 400 });

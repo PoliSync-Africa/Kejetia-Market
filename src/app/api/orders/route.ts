@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonBodyLimited } from "@/lib/limited-json";
 import { calculateProductPricing, getPromotionLabel } from "@/lib/product-pricing";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
@@ -173,17 +174,27 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
-  const body = await request.json().catch(() => null);
-  const shipping = body?.shipping;
-  if (!shipping || typeof shipping !== "object") return NextResponse.json({ error: "Complete shipping details are required." }, { status: 400 });
+  const parsedBody = await readJsonBodyLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok" || !parsedBody.value || typeof parsedBody.value !== "object" || Array.isArray(parsedBody.value)) {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value as Record<string, unknown>;
+  const shipping = body.shipping;
+  if (!shipping || typeof shipping !== "object" || Array.isArray(shipping)) {
+    return NextResponse.json({ error: "Complete shipping details are required." }, { status: 400 });
+  }
+  const shippingDetails = shipping as Record<string, unknown>;
   const required = ["fullName", "phone", "addressLine1", "city", "region", "country"] as const;
-  if (required.some((key) => !cleanText(shipping[key], key === "phone" ? 40 : 160))) {
+  if (required.some((key) => !cleanText(shippingDetails[key], key === "phone" ? 40 : 160))) {
     return NextResponse.json({ error: "Complete shipping details are required." }, { status: 400 });
   }
 
   const ghanaRegions = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"];
-  const shippingCountry = cleanText(shipping.country, 80);
-  const shippingRegion = cleanText(shipping.region, 80);
+  const shippingCountry = cleanText(shippingDetails.country, 80);
+  const shippingRegion = cleanText(shippingDetails.region, 80);
   if (shippingCountry.toLowerCase() === "ghana" && !ghanaRegions.some((region) => region.toLowerCase() === shippingRegion.toLowerCase())) {
     return NextResponse.json({ error: "Select one of Ghana’s 16 regions." }, { status: 400 });
   }
@@ -330,13 +341,13 @@ export async function POST(request: Request) {
         status: "pending_payment",
         payment: { status: "unpaid", provider: null, reference: null },
         shipping: {
-          fullName: cleanText(shipping.fullName, 120),
-          phone: cleanText(shipping.phone, 40),
-          addressLine1: cleanText(shipping.addressLine1, 200),
-          addressLine2: cleanText(shipping.addressLine2, 200),
-          city: cleanText(shipping.city, 80),
-          region: cleanText(shipping.region, 80),
-          country: cleanText(shipping.country, 80)
+          fullName: cleanText(shippingDetails.fullName, 120),
+          phone: cleanText(shippingDetails.phone, 40),
+          addressLine1: cleanText(shippingDetails.addressLine1, 200),
+          addressLine2: cleanText(shippingDetails.addressLine2, 200),
+          city: cleanText(shippingDetails.city, 80),
+          region: cleanText(shippingDetails.region, 80),
+          country: cleanText(shippingDetails.country, 80)
         },
         inventoryRestored: false,
         createdAt: new Date(),
