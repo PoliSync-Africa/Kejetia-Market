@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { calculateProductPricing } from "@/lib/product-pricing";
 import { getDatabase } from "@/lib/mongodb";
 import { products as previewProducts } from "@/data/products";
+import { toPublicProduct } from "@/lib/public-product";
 
 export const dynamic = "force-dynamic";
 
@@ -119,24 +120,16 @@ export async function GET(request: NextRequest) {
       const promotionLabel = pricing.promotionWindowActive && typeof item.promotion?.type === "string"
         ? promotionLabels[item.promotion.type] || null
         : null;
-      return {
-        ...item,
-        seller: sellerStoreNames.get(String(item.sellerId)) || "",
-        sellerName: undefined,
-        sellerBusinessType: undefined,
-        sellerEmail: undefined,
-        sellerPhone: undefined,
-        sellerContact: undefined,
-        vendorName: undefined,
-        vendorEmail: undefined,
-        vendorPhone: undefined,
+      const storeName = sellerStoreNames.get(String(item.sellerId)) || "";
+      return toPublicProduct(item, {
+        seller: storeName,
         price: displayPrice,
         previousPrice: displayPrice < listPrice ? listPrice : undefined,
         discountPercent,
         promotionLabel,
-        sellerStoreName: sellerStoreNames.get(String(item.sellerId)) || "",
+        sellerStoreName: storeName,
         sellerBusinessVerified: sellerBusinessVerified.get(String(item.sellerId)) === true
-      };
+      });
     });
 
     // Preview products are never mixed into the configured production catalogue.
