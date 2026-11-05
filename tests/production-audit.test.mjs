@@ -211,3 +211,27 @@ test("verified Paystack reversals are excluded from eligible seller payout balan
   assert.match(payoutAccount, /ACTIVE_DISPUTE_STATES/);
 });
 
+
+const publicProduct = read("../src/lib/public-product.ts");
+const publicCatalogue = read("../src/app/api/products/route.ts");
+const publicProductDetails = read("../src/app/api/products/[id]/route.ts");
+
+test("public product responses use an explicit allowlist", () => {
+  assert.match(publicProduct, /const PUBLIC_PRODUCT_FIELDS = \[/);
+  assert.match(publicProduct, /"name"/);
+  assert.match(publicProduct, /"price"/);
+  assert.match(publicProduct, /"images"/);
+  assert.match(publicProduct, /hasOwnProperty\.call\(product, field\)/);
+  assert.doesNotMatch(publicProduct, /sellerId|sellerEmail|sellerPhone|vendorEmail|vendorPhone|sku|lowStockThreshold/);
+  assert.match(publicCatalogue, /toPublicProduct\(item,/);
+  assert.match(publicProductDetails, /toPublicProduct\(product,/);
+  assert.doesNotMatch(publicCatalogue, /return \{\s*\.\.\.item/);
+  assert.doesNotMatch(publicProductDetails, /const publicItem = \{\s*\.\.\.product/);
+});
+
+test("public product routes retain approved-seller eligibility checks", () => {
+  assert.match(publicCatalogue, /sellerStatus: "approved"/);
+  assert.match(publicCatalogue, /filter\.sellerId = \{ \$in: approvedSellerIds \}/);
+  assert.match(publicProductDetails, /sellerStatus: "approved"/);
+  assert.match(publicProductDetails, /!sellerUser \|\| !sellerProfile/);
+});
