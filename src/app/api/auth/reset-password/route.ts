@@ -46,9 +46,30 @@ export async function POST(request: Request) {
   if (!record) {
     const candidate = await db.collection("password_reset_codes").findOne({ email, expiresAt: { $gt: now } });
     if (candidate) {
-      const attempts = Number(candidate.attempts || 0) + 1;
-      if (attempts >= 5) await db.collection("password_reset_codes").deleteOne({ _id: candidate._id });
-      else await db.collection("password_reset_codes").updateOne({ _id: candidate._id }, { $set: { attempts } });
+      // Atomic increment prevents parallel guesses from losing attempt updates.
+      const attemptUpdate = await db.collection("password_reset_codes").updateOne(
+        {
+          _id: candidate._id,
+          expiresAt: { $gt: now },
+          $or: [
+            { attempts: { $lt: 5 } },
+            { attempts: { $exists: false } },
+            { attempts: null }
+          ]
+        },
+        { $inc: { attempts: 1 } }
+      );
+      if (attemptUpdate.modifiedCount) {
+        const updatedRecord = await db.collection("password_reset_codes").findOne(
+          { _id: candidate._id },
+          { projection: { attempts: 1 } }
+        );
+        if (Number(updatedRecord?.attempts || 0) >= 5) {
+          await db.collection("password_reset_codes").deleteOne({ _id: candidate._id, attempts: { $gte: 5 } });
+        }
+      } else {
+        await db.collection("password_reset_codes").deleteOne({ _id: candidate._id, attempts: { $gte: 5 } });
+      }
     }
     return NextResponse.json({ error: "The recovery code is invalid or expired. Request a new code if needed." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
