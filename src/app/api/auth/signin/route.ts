@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
 import { cleanEmail, cleanPhone, createSession, verifyPassword } from "@/lib/auth";
+import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 
 export const dynamic = "force-dynamic";
 
@@ -50,8 +51,8 @@ export async function POST(request: Request) {
   const db = await getDatabase();
   const now = new Date();
   const identifierKey = createHash("sha256").update(`identifier:${email || phone}`).digest("hex");
-  const forwardedIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const ipKey = forwardedIp ? createHash("sha256").update(`ip:${forwardedIp}`).digest("hex") : "";
+  const clientIp = getTrustedClientIp(request) || "unknown";
+  const ipKey = createHash("sha256").update(`ip:${clientIp}`).digest("hex");
   const identifierAllowed = await consumeSigninAttempt(db, identifierKey, 10, now);
   const ipAllowed = ipKey ? await consumeSigninAttempt(db, ipKey, 30, now) : true;
   if (!identifierAllowed || !ipAllowed) {
