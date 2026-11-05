@@ -115,6 +115,7 @@ export async function POST(request: Request) {
       $project: {
         _id: 1,
         updatedAt: 1,
+        payment: 1,
         allocations: {
           $cond: [
             { $gt: [{ $size: { $ifNull: ["$financial.itemAllocations", []] } }, 0] },
@@ -191,7 +192,52 @@ export async function POST(request: Request) {
         }
       }
     },
-    { $group: { _id: "$_id", updatedAt: { $first: "$updatedAt" } } },
+    { $group: { _id: "$_id", updatedAt: { $first: "$updatedAt" }, payment: { $first: "$payment" } } },
+    // Exclude known Paystack reversals before the batch limit. Otherwise a
+    // persistent run of 100 reversed orders can occupy every batch forever.
+    {
+      $lookup: {
+        from: "payment_reconciliation",
+        let: { provider: "$payment.provider", reference: "$payment.reference" },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $and: [
+                  { $eq: ["$provider", "paystack"] },
+                  { $ne: ["$reference", null] },
+                  { $ne: ["$reference", ""] },
+                  { $eq: ["$provider", "$provider"] },
+                  { $eq: ["$reference", "$reference"] },
+                  {
+                    $or: [
+                      { $eq: ["$reversalAfterOrderPaid", true] },
+                      { $eq: ["$reason", "webhook_verified_terminal_status_reversed"] },
+                      {
+                        $in: [
+                          "reversed",
+                          {
+                            $map: {
+                              input: { $ifNull: ["$observations", []] },
+                              as: "observation",
+                              in: "$observation.status"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          { $limit: 1 },
+          { $project: { _id: 1 } }
+        ],
+        as: "blockingReversals"
+      }
+    },
+    { $match: { blockingReversals: { $size: 0 } } },
     { $sort: { updatedAt: 1, _id: 1 } },
     { $limit: 100 },
     { $project: { _id: 1 } }
