@@ -97,8 +97,30 @@ export async function GET() {
         }
       },
       { $set: { hasVerifiedPaymentReversal: { $gt: [{ $size: "$verifiedReversal" }, 0] } } },
-      { $unwind: "$financial.itemAllocations" },
-      { $match: { "financial.itemAllocations.sellerId": user._id.toString() } },
+      {
+        $set: {
+          payoutAllocations: {
+            $cond: [
+              {
+                $and: [
+                  { $isArray: "$financial.itemAllocations" },
+                  { $gt: [{ $size: "$financial.itemAllocations" }, 0] }
+                ]
+              },
+              "$financial.itemAllocations",
+              {
+                $cond: [
+                  { $isArray: "$financial.allocations.items" },
+                  "$financial.allocations.items",
+                  []
+                ]
+              }
+            ]
+          }
+        }
+      },
+      { $unwind: "$payoutAllocations" },
+      { $match: { "payoutAllocations.sellerId": user._id.toString() } },
       {
         $group: {
           _id: null,
@@ -107,13 +129,13 @@ export async function GET() {
               $cond: [
                 {
                   $and: [
-                    { $eq: ["$financial.itemAllocations.payoutStatus", "eligible_pending_settlement"] },
+                    { $eq: ["$payoutAllocations.payoutStatus", "eligible_pending_settlement"] },
                     { $ne: ["$hasVerifiedPaymentReversal", true] },
                     { $not: [{ $in: ["$dispute.status", ACTIVE_DISPUTE_STATES] }] },
                     { $not: [{ $in: ["$disputeStatus", ACTIVE_DISPUTE_STATES] }] }
                   ]
                 },
-                { $convert: { input: "$financial.itemAllocations.sellerNet", to: "double", onError: 0, onNull: 0 } },
+                { $convert: { input: "$payoutAllocations.sellerNet", to: "double", onError: 0, onNull: 0 } },
                 0
               ]
             }
@@ -123,10 +145,10 @@ export async function GET() {
               $cond: [
                 {
                   $and: [
-                    { $not: [{ $in: ["$financial.itemAllocations.payoutStatus", ["released", "transferred", "cancelled"]] }] },
+                    { $not: [{ $in: ["$payoutAllocations.payoutStatus", ["released", "transferred", "cancelled"]] }] },
                     {
                       $or: [
-                        { $ne: ["$financial.itemAllocations.payoutStatus", "eligible_pending_settlement"] },
+                        { $ne: ["$payoutAllocations.payoutStatus", "eligible_pending_settlement"] },
                         { $in: ["$dispute.status", ACTIVE_DISPUTE_STATES] },
                         { $in: ["$disputeStatus", ACTIVE_DISPUTE_STATES] },
                         { $eq: ["$hasVerifiedPaymentReversal", true] }
@@ -134,7 +156,7 @@ export async function GET() {
                     }
                   ]
                 },
-                { $convert: { input: "$financial.itemAllocations.sellerNet", to: "double", onError: 0, onNull: 0 } },
+                { $convert: { input: "$payoutAllocations.sellerNet", to: "double", onError: 0, onNull: 0 } },
                 0
               ]
             }
@@ -142,8 +164,8 @@ export async function GET() {
           settledAmount: {
             $sum: {
               $cond: [
-                { $in: ["$financial.itemAllocations.payoutStatus", ["released", "transferred"]] },
-                { $convert: { input: "$financial.itemAllocations.sellerNet", to: "double", onError: 0, onNull: 0 } },
+                { $in: ["$payoutAllocations.payoutStatus", ["released", "transferred"]] },
+                { $convert: { input: "$payoutAllocations.sellerNet", to: "double", onError: 0, onNull: 0 } },
                 0
               ]
             }
