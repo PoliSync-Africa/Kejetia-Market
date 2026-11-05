@@ -1,0 +1,86 @@
+# Cloudflare-to-Render origin protection
+
+## Purpose
+
+The production Render service is directly addressable at
+`https://kejetia-market.onrender.com`. Cloudflare proxying for the public
+custom domain does not, by itself, prevent clients from calling that Render
+hostname directly. This setup uses a Cloudflare Worker to attach a shared
+origin-verification secret and Next.js middleware to reject requests that do
+not carry the secret.
+
+**Do not enable the Render secret until the Worker is deployed and routed to
+both public hostnames.** Do not merge or deploy this change until the rollout
+has been explicitly approved and the configuration is ready.
+
+## 1. Generate a secret
+
+Generate at least 32 random bytes (64 hexadecimal characters), for example:
+
+```sh
+openssl rand -hex 32
+```
+
+Use the same value in Render and Cloudflare Worker Secrets. Never commit the
+value, paste it into source control, or put it in a `NEXT_PUBLIC_*` variable.
+
+## 2. Configure the Cloudflare Worker
+
+Create a Worker using `cloudflare/kejetia-origin-proxy.js`.
+
+Set these Worker variables/secrets:
+
+- `ORIGIN_URL`: `https://kejetia-market.onrender.com`
+- `ORIGIN_VERIFY_SECRET`: the generated secret, stored as a Worker secret
+
+Attach routes for both:
+
+- `kejetiaonlinemall.com/*`
+- `www.kejetiaonlinemall.com/*`
+
+Confirm both DNS records are proxied through Cloudflare and that the Worker
+route is active. Keep the Render hostname as the upstream origin; do not point
+the Worker back at the public custom domain, which would create a proxy loop.
+
+## 3. Configure Render
+
+Add `ORIGIN_VERIFY_SECRET` to the **production** `kejetia-market` web service
+as a secret environment variable, using exactly the same value as the Worker.
+Do not set it on unrelated services unless they are intentionally routed
+through the same Worker.
+
+The middleware fails closed for production application routes if the secret is
+missing or shorter than 32 characters. The Render health-check endpoint
+`/api/health`, Next.js static assets, and `/favicon.ico` are exempt. Keep
+`/api/health` limited to non-sensitive liveness/readiness information; it
+must not disclose secrets, credentials, or detailed configuration.
+
+## 4. Validate before calling the rollout complete
+
+After an explicitly approved deployment:
+
+1. Load the home page and key account, product, cart, checkout, and payment
+   flows through both public hostnames.
+2. Confirm requests through Cloudflare reach the app normally.
+3. Request a protected path directly on `https://kejetia-market.onrender.com`
+   without the verification header; it should return HTTP 403.
+4. Send a wrong verification header to the same protected path; it should
+   return HTTP 403.
+5. Confirm `/api/health` still returns the expected health response for Render.
+6. Confirm no redirects expose the Render hostname to customers and review
+   Worker/Render logs for upstream errors.
+7. Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`.
+
+A passing CI run validates repository checks, not the live Cloudflare route or
+the direct-origin rejection test. Those require post-deployment verification.
+
+## Operational notes
+
+- Rotate the secret by updating the Worker and Render values in a coordinated
+  change. Plan the order to avoid an outage; old and new values are not accepted
+  simultaneously by this implementation.
+- The health endpoint and public static files remain reachable on the Render
+  hostname by design. Do not put private data in those responses or assets.
+- This shared-secret control is defense in depth, not a substitute for
+  application authentication, authorization, rate limits, or payment webhook
+  signature verification.

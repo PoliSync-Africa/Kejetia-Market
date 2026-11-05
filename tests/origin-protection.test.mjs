@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const middleware = read("../middleware.ts");
+const worker = read("../cloudflare/kejetia-origin-proxy.js");
+const docs = read("../docs/CLOUDFLARE_ORIGIN_PROTECTION.md");
+const envExample = read("../.env.example");
+
+test("production middleware fails closed when origin verification is not configured", () => {
+  assert.match(middleware, /process\.env\.NODE_ENV !== "production"/);
+  assert.match(middleware, /process\.env\.ORIGIN_VERIFY_SECRET/);
+  assert.match(middleware, /MIN_SECRET_LENGTH = 32/);
+  assert.match(middleware, /status: 503/);
+  assert.match(middleware, /status: 403/);
+  assert.match(middleware, /x-kejetia-origin-verify/);
+  assert.match(middleware, /crypto\.subtle\.digest/);
+});
+
+test("health checks and public framework assets are the only middleware bypasses", () => {
+  assert.match(middleware, /pathname === "\/api\/health"/);
+  assert.match(middleware, /pathname\.startsWith\("\/_next\/static\/"\)/);
+  assert.match(middleware, /pathname\.startsWith\("\/_next\/image\/"\)/);
+  assert.match(middleware, /pathname === "\/favicon\.ico"/);
+});
+
+test("Cloudflare Worker overwrites caller-provided verification headers and restricts origin hosts", () => {
+  assert.match(worker, /headers\.set\("x-kejetia-origin-verify", env\.ORIGIN_VERIFY_SECRET\)/);
+  assert.match(worker, /origin\.protocol !== "https:"/);
+  assert.match(worker, /origin\.hostname\.endsWith\("\.onrender\.com"\)/);
+  assert.match(worker, /headers\.set\("x-forwarded-host", incomingUrl\.host\)/);
+  assert.doesNotMatch(worker, /headers\.append\("x-kejetia-origin-verify"/);
+});
+
+test("deployment guide documents the rollout dependency and live verification", () => {
+  assert.match(docs, /Do not enable the Render secret until the Worker is deployed/);
+  assert.match(docs, /HTTP 403/);
+  assert.match(docs, /npm test/);
+  assert.match(docs, /kejetiaonlinemall\.com\/\*/);
+  assert.match(envExample, /ORIGIN_VERIFY_SECRET=/);
+});
