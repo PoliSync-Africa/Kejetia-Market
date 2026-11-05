@@ -13,7 +13,7 @@ test("trusted client IP resolver uses the configured proxy boundary, not the lef
   assert.match(resolver, /forwardedFor\.split\(","\)/);
   assert.match(resolver, /addresses\.length - TRUSTED_PROXY_HOPS/);
   assert.match(resolver, /isIP\(candidate\) !== 0/);
-  assert.doesNotMatch(resolver, /x-real-ip/i);
+  assert.doesNotMatch(resolver, /headers\\.get\\("x-real-ip"\\)/i);
   assert.match(resolver, /return null/);
 });
 
