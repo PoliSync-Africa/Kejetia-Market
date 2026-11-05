@@ -88,6 +88,9 @@ async function main() {
   if (stagingUri && dbName !== "kejetia_mfa_staging") {
     throw new Error("Staging bootstrap is restricted to kejetia_mfa_staging.");
   }
+  if (explicitBootstrapUri && dbName === "kejetia_mfa_staging") {
+    throw new Error("Use MFA_STAGING_MONGODB_URI for the isolated staging database.");
+  }
   if (explicitBootstrapUri && !allowProductionBootstrap) {
     throw new Error("Explicit bootstrap target refused. Set SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION=true only for an approved production provisioning window.");
   }
