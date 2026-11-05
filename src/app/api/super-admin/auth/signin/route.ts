@@ -17,7 +17,7 @@ import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 
 const MAX_SIGN_IN_BODY_BYTES = 16 * 1024;
 
-async function readBoundedJson(request: Request): Promise<unknown> {
+async function readBoundedJson(request: Request): Promise<Record<string, unknown> | null> {
   const declaredLength = Number(request.headers.get("content-length"));
   if (Number.isFinite(declaredLength) && declaredLength > MAX_SIGN_IN_BODY_BYTES) return null;
   if (!request.body) return null;
