@@ -205,9 +205,10 @@ async function postWebhook(request: Request) {
             { orderId: matchedOrder._id, type: "sale" },
             {
               $set: { sellerPayoutStatus: "held_pending_manual_review", updatedAt: detectedAt },
-              $unset: { sellerPayoutEligibleAt: "" }
+              $unset: { sellerPayoutEligibleAt: "" },
+              $setOnInsert: { orderId: matchedOrder._id, type: "sale", createdAt: detectedAt }
             },
-            { session: holdSession }
+            { upsert: true, session: holdSession }
           );
         });
       } finally {
