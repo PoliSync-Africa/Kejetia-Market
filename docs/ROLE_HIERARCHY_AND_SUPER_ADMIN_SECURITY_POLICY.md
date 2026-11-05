@@ -75,14 +75,15 @@ A legacy `admin` role is not equivalent to Super Admin. It must not be automatic
 
 Initial provisioning must be performed only through the restricted server-shell script. Browser-based bootstrap API routes and forms are not permitted.
 
-1. Confirm that the operator has authorized access to the correct production Render service and database.
-2. Configure `SUPER_ADMIN_MFA_ENCRYPTION_KEY` and a one-time `SUPER_ADMIN_BOOTSTRAP_SECRET` in the server environment. Never commit or share either value.
-3. Open the service's restricted Render Shell and run `npm run super-admin:bootstrap`.
-4. Enter the bootstrap authorization key and new Super Admin password only in the script's hidden terminal prompts. They must not be sent to the browser, included in command-line arguments, or written to logs.
-5. The script validates the server environment, verifies the authorization key in constant time, hashes the password with the same scrypt format used by application authentication, and creates the separate identity plus audit event inside a MongoDB transaction.
-6. The script must refuse to create an account if any Super Admin account already exists. It must not create a full Super Admin session.
-7. Sign in through the normal Super Admin login page and complete TOTP enrollment before dashboard access.
-8. Remove `SUPER_ADMIN_BOOTSTRAP_SECRET` from the Render environment after successful provisioning. Keep the MFA encryption key securely backed up.
+1. Confirm that the operator has authorized access to the intended Render service and database. Staging provisioning must use the isolated `kejetia_mfa_staging` database only.
+2. For staging, set `MFA_STAGING_MONGODB_URI` and `SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME=kejetia_mfa_staging`. For a production provisioning window, use the explicit `SUPER_ADMIN_BOOTSTRAP_MONGODB_URI`, set `SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME` to the exact database named in that URI, and set `SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION=true` only after independently verifying the target. The script never falls back to `MONGODB_URI`.
+3. Configure `SUPER_ADMIN_MFA_ENCRYPTION_KEY` and a one-time `SUPER_ADMIN_BOOTSTRAP_SECRET` in the intended server environment. Never commit or share either value.
+4. Open the authorized service's restricted Render Shell and run `npm run super-admin:bootstrap`.
+5. Enter the bootstrap authorization key and new Super Admin password only in the script's hidden terminal prompts. They must not be sent to the browser, included in command-line arguments, or written to logs.
+6. The script validates the selected explicit database target, verifies the authorization key in constant time, hashes the password with the same scrypt format used by application authentication, and creates the separate identity plus audit event inside a MongoDB transaction.
+7. The script must refuse to create an account if any Super Admin account already exists. It must not create a full Super Admin session.
+8. Sign in through the normal Super Admin login page and complete TOTP enrollment before dashboard access.
+9. Remove `SUPER_ADMIN_BOOTSTRAP_SECRET` and disable the explicit production bootstrap flag after successful provisioning. Keep the MFA encryption key securely backed up.
 
 Do not use a browser form, URL token, query parameter, client-side header, or public API endpoint to transport the bootstrap secret. Do not delete existing accounts as part of bootstrap. Any separate deletion requires a reviewed scope, dependency/retention assessment, and explicit approval.
 
