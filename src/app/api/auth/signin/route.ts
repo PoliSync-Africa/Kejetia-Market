@@ -51,10 +51,17 @@ export async function POST(request: Request) {
   const db = await getDatabase();
   const now = new Date();
   const identifierKey = createHash("sha256").update(`identifier:${email || phone}`).digest("hex");
-  const clientIp = getTrustedClientIp(request) || "unknown";
-  const ipKey = createHash("sha256").update(`ip:${clientIp}`).digest("hex");
+  const clientIp = getTrustedClientIp(request);
+  // Production sign-in must arrive with a valid Cloudflare visitor IP. This avoids
+  // putting unrelated visitors into one shared "unknown" bucket or silently
+  // disabling the IP limit when the edge header is absent or malformed.
+  if (process.env.NODE_ENV === "production" && !clientIp) {
+    return NextResponse.json({ error: "Sign-in is temporarily unavailable. Please try again shortly." }, { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } });
+  }
   const identifierAllowed = await consumeSigninAttempt(db, identifierKey, 10, now);
-  const ipAllowed = ipKey ? await consumeSigninAttempt(db, ipKey, 30, now) : true;
+  const ipAllowed = clientIp
+    ? await consumeSigninAttempt(db, createHash("sha256").update(`ip:${clientIp}`).digest("hex"), 30, now)
+    : true;
   if (!identifierAllowed || !ipAllowed) {
     return NextResponse.json({ error: "Too many sign-in attempts. Please wait 15 minutes before trying again." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "900" } });
   }
