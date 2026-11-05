@@ -37,6 +37,8 @@ test("verified Paystack reversal invalidates stale confirmations and holds eligi
   assert.ok(reversalHandler >= 0, "paid orders with verified reversals need a dedicated hold path");
   const handler = webhook.slice(reversalHandler, webhook.indexOf("if (matchedOrder) {\n      const orderId", reversalHandler));
   assert.match(handler, /updatedAt: detectedAt/);
+  assert.match(webhook, /"payment\.status": 1/);
+  assert.match(handler, /matchedOrder\?\.payment\?\.status === "paid"/);
   assert.match(handler, /financial\.sellerPayoutStatus.*held_pending_manual_review/);
   assert.match(handler, /financial\.sellerPayoutEligibleAt/);
   assert.match(handler, /financial_ledger/);
