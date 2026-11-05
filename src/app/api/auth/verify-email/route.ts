@@ -35,10 +35,33 @@ export async function POST(request: Request) {
   }
   const codeHash = hashEmailVerificationCode(code);
   if (codeHash !== record.codeHash) {
-    const attempts = Number(record.attempts || 0) + 1;
-    await db.collection("email_verification_codes").updateOne({ _id: record._id }, { $set: { attempts } });
-    if (attempts >= 5) await db.collection("email_verification_codes").deleteOne({ _id: record._id });
-    return NextResponse.json({ error: attempts >= 5 ? "Too many incorrect attempts. Request a new code." : "That verification code is incorrect." }, { status: attempts >= 5 ? 429 : 400, headers: { "Cache-Control": "no-store" } });
+    // Increment attempts atomically so concurrent guesses cannot overwrite one
+    // another's count or bypass the five-attempt limit.
+    const attemptUpdate = await db.collection("email_verification_codes").updateOne(
+      {
+        _id: record._id,
+        codeHash: record.codeHash,
+        expiresAt: { $gt: now },
+        $or: [
+          { attempts: { $lt: 5 } },
+          { attempts: { $exists: false } },
+          { attempts: null }
+        ]
+      },
+      { $inc: { attempts: 1 } }
+    );
+    if (!attemptUpdate.modifiedCount) {
+      return NextResponse.json({ error: "This code is invalid, expired, or already used. Request a new code if needed." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    }
+    const updatedRecord = await db.collection("email_verification_codes").findOne(
+      { _id: record._id },
+      { projection: { attempts: 1 } }
+    );
+    const attempts = Number(updatedRecord?.attempts || 0);
+    if (attempts >= 5) {
+      await db.collection("email_verification_codes").deleteOne({ _id: record._id, attempts: { $gte: 5 } });
+    }
+    return NextResponse.json({ error: attempts >= 5 ? "Too many incorrect attempts. Request a new code." : "That verification code is incorrect." }, { status: attempts >= 5 ? 429 : 400, headers: { "Cache-Control": "no-store", ...(attempts >= 5 ? { "Retry-After": "600" } : {}) } });
   }
 
   const consumed = await db.collection("email_verification_codes").deleteOne({ _id: record._id, codeHash, expiresAt: { $gt: now } });
