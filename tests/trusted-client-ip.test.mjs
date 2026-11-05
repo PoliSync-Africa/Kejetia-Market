@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isIP } from "node:net";
+import { runInNewContext } from "node:vm";
 import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -14,8 +15,12 @@ const resetPassword = read("../src/app/api/auth/reset-password/route.ts");
 const executableResolverSource = resolver
   .replace('import { isIP } from "node:net";', "")
   .replace("export function getTrustedClientIp(request: Request): string | null {", "function getTrustedClientIp(request) {");
-const getTrustedClientIp = new Function("isIP", executableResolverSource + "\nreturn getTrustedClientIp;")(isIP);
-const requestWithHeaders = (headers) => ({ headers: { get: (name) => headers[name.toLowerCase()] ?? null } });
+const resolverSandbox = { isIP };
+runInNewContext(executableResolverSource + "\nglobalThis.getTrustedClientIp = getTrustedClientIp;", resolverSandbox);
+const getTrustedClientIp = resolverSandbox.getTrustedClientIp;
+const requestWithHeaders = (headers) => ({
+  headers: { get: (name) => headers[name.toLowerCase()] ?? null },
+});
 
 test("trusted client IP resolver accepts valid IPv4 and IPv6 at runtime", () => {
   assert.equal(getTrustedClientIp(requestWithHeaders({ "cf-connecting-ip": "203.0.113.7" })), "203.0.113.7");
@@ -57,7 +62,11 @@ test("sign-in, password recovery, and AI rate limits share the trusted IP resolv
   assert.match(signin, /status:\s*503/);
   assert.match(signin, /"Cache-Control":\s*"no-store"/);
   assert.match(signin, /"Retry-After":\s*"60"/);
-  assert.ok(signin.indexOf('process.env.NODE_ENV === "production" && !clientIp') < signin.indexOf("consumeSigninAttempt(db, identifierKey, 10, now)"), "production must reject missing trusted IP before consuming rate-limit buckets");
+  assert.ok(
+    signin.indexOf('process.env.NODE_ENV === "production" && !clientIp') <
+      signin.indexOf("consumeSigninAttempt(db, identifierKey, 10, now)"),
+    "production must reject missing trusted IP before consuming rate-limit buckets"
+  );
 });
 
 test("missing or malformed trusted IP cannot disable IP rate limiting", () => {
