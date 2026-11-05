@@ -13,6 +13,45 @@ import {
 } from "@/lib/super-admin-mfa";
 import { getDatabase } from "@/lib/mongodb";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
+import { getTrustedClientIp } from "@/lib/trusted-client-ip";
+
+const MAX_SIGN_IN_BODY_BYTES = 16 * 1024;
+
+async function readBoundedJson(request: Request): Promise<unknown> {
+  const declaredLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_SIGN_IN_BODY_BYTES) return null;
+  if (!request.body) return null;
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_SIGN_IN_BODY_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +74,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Super Admin authentication is not configured." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 
-  const body = await request.json().catch(() => null);
+  const body = await readBoundedJson(request);
   const email = cleanEmail(body?.email || body?.identifier);
   const password = typeof body?.password === "string" ? body.password : "";
   const mfaCode = typeof body?.mfaCode === "string" ? body.mfaCode.trim() : "";
@@ -45,7 +84,7 @@ export async function POST(request: Request) {
 
   const db = await getDatabase();
   const now = new Date();
-  const ip = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = getTrustedClientIp(request) || "unknown";
   const emailKey = createHash("sha256").update("super-admin-email:" + email).digest("hex");
   const ipKey = createHash("sha256").update("super-admin-ip:" + ip).digest("hex");
   const [emailAllowed, ipAllowed] = await Promise.all([
