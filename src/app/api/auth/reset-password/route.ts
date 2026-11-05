@@ -4,6 +4,7 @@ import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
 import { hashPassword } from "@/lib/auth";
 import { hashEmailVerificationCode } from "@/lib/brevo-email";
+import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -26,8 +27,7 @@ export async function POST(request: Request) {
 
   const db = await getDatabase();
   const now = new Date();
-  const forwardedFor = request.headers.get("x-forwarded-for")?.split(",").map((value) => value.trim()).filter(Boolean) || [];
-  const clientIp = request.headers.get("x-real-ip")?.trim() || forwardedFor[forwardedFor.length - 1] || "unknown";
+  const clientIp = getTrustedClientIp(request) || "unknown";
   const ipKey = createHash("sha256").update("password-reset-verify-ip:" + clientIp).digest("hex");
   const windowMs = 60 * 60 * 1000;
   const cutoff = new Date(now.getTime() - windowMs);
