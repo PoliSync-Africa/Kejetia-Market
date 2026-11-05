@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
 import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
+import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -44,8 +45,8 @@ export async function POST(request: Request) {
   const db = await getDatabase();
   const now = new Date();
   const emailKey = createHash("sha256").update(`password-reset-email:${email}`).digest("hex");
-  const forwardedIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const ipKey = forwardedIp ? createHash("sha256").update(`password-reset-ip:${forwardedIp}`).digest("hex") : "";
+  const clientIp = getTrustedClientIp(request) || "unknown";
+  const ipKey = createHash("sha256").update(`password-reset-ip:${clientIp}`).digest("hex");
   const emailAllowed = await consumeResetAttempt(db, emailKey, 3, now);
   const ipAllowed = ipKey ? await consumeResetAttempt(db, ipKey, 10, now) : true;
   if (!emailAllowed || !ipAllowed) return NextResponse.json({ message: genericMessage }, { status: 200, headers: { "Cache-Control": "no-store" } });

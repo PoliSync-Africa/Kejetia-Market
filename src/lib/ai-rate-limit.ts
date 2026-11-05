@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import { getDatabase } from "@/lib/mongodb";
+import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 
 type AiLimitResult = { allowed: boolean; retryAfterSeconds: number };
 
 let aiRateLimitIndexPromise: Promise<string> | null = null;
 
 export async function consumeAiRateLimit(request: Request, route: string, limit: number, windowMs = 60 * 60 * 1000): Promise<AiLimitResult> {
-  const forwarded = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const ip = forwarded.slice(0, 128);
+  const ip = getTrustedClientIp(request) || "unknown";
   const key = createHash("sha256").update(`kejetia-ai:${route}:${ip}`).digest("hex");
   const now = new Date();
   const cutoff = new Date(now.getTime() - windowMs);
