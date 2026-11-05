@@ -102,7 +102,7 @@ async function postWebhook(request: Request) {
     const terminalStatus = String(data.status).toLowerCase();
     const reason = `webhook_verified_terminal_status_${terminalStatus}`;
     const [matchedOrder, matchedCampaign] = await Promise.all([
-      db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1, status: 1, buyerId: 1, items: 1 } }),
+      db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1, status: 1, buyerId: 1, items: 1, "financial.itemAllocations": 1, "financial.allocations.items": 1 } }),
       db.collection("advertising_campaigns").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1 } })
     ]);
     const detectedAt = new Date();
@@ -168,6 +168,44 @@ async function postWebhook(request: Request) {
       ],
       { upsert: true }
     );
+    if (terminalStatus === "reversed" && matchedOrder?.status === "paid") {
+      // Persist the reversal on the order itself as well as in reconciliation.
+      // Updating orders.updatedAt invalidates any buyer-confirmation request
+      // that read the order before this webhook recorded the reversal.
+      const payoutHoldUpdate: Document = {
+        $set: {
+          "financial.sellerPayoutStatus": "held_pending_manual_review",
+          updatedAt: detectedAt
+        },
+        $unset: { "financial.sellerPayoutEligibleAt": "" }
+      };
+      const payoutHoldOptions: { arrayFilters?: Document[] } = {};
+      if (Array.isArray(matchedOrder.financial?.itemAllocations) && matchedOrder.financial.itemAllocations.length) {
+        (payoutHoldUpdate.$set as Document)["financial.itemAllocations.$[allocation].payoutStatus"] = "held_pending_manual_review";
+        payoutHoldOptions.arrayFilters = [{
+          "allocation.payoutStatus": { $in: ["eligible_pending_settlement", "held_pending_delivery_confirmation"] }
+        }];
+      } else if (Array.isArray(matchedOrder.financial?.allocations?.items)) {
+        (payoutHoldUpdate.$set as Document)["financial.allocations.items.$[allocation].payoutStatus"] = "held_pending_manual_review";
+        payoutHoldOptions.arrayFilters = [{
+          "allocation.payoutStatus": { $in: ["eligible_pending_settlement", "held_pending_delivery_confirmation"] }
+        }];
+      }
+      const heldOrder = await db.collection("orders").updateOne(
+        { _id: matchedOrder._id, "payment.status": "paid" },
+        payoutHoldUpdate,
+        payoutHoldOptions
+      );
+      if (heldOrder.matchedCount === 1) {
+        await db.collection("financial_ledger").updateOne(
+          { orderId: matchedOrder._id, type: "sale" },
+          {
+            $set: { sellerPayoutStatus: "held_pending_manual_review", updatedAt: detectedAt },
+            $unset: { sellerPayoutEligibleAt: "" }
+          }
+        );
+      }
+    }
     if (matchedOrder) {
       const orderId = matchedOrder._id.toString();
       const buyerMessage = terminalStatus === "reversed"
