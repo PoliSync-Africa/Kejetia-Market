@@ -10,7 +10,7 @@ export async function GET() {
 
   const db = await getDatabase();
   const [paid, pending, cancelled, ledger] = await Promise.all([
-    db.collection("orders").countDocuments({ status: { $in: ["paid", "processing", "packed", "shipped", "out_for_delivery", "delivered"] } }),
+    db.collection("orders").countDocuments({ status: { $in: ["paid", "processing", "packed", "shipped", "out_for_delivery", "partially_fulfilled", "delivered"] } }),
     db.collection("orders").countDocuments({ status: "pending_payment" }),
     db.collection("orders").countDocuments({ status: "cancelled" }),
     db.collection("financial_ledger").aggregate([
