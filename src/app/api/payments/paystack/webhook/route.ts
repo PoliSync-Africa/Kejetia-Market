@@ -103,7 +103,7 @@ async function postWebhook(request: Request) {
     const terminalStatus = String(data.status).toLowerCase();
     const reason = `webhook_verified_terminal_status_${terminalStatus}`;
     const [matchedOrder, matchedCampaign] = await Promise.all([
-      db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1, status: 1, buyerId: 1, items: 1, "financial.itemAllocations": 1, "financial.allocations.items": 1 } }),
+      db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1, status: 1, buyerId: 1, items: 1, "payment.status": 1, "financial.itemAllocations": 1, "financial.allocations.items": 1 } }),
       db.collection("advertising_campaigns").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1 } })
     ]);
     const detectedAt = new Date();
@@ -132,7 +132,7 @@ async function postWebhook(request: Request) {
             lastDetectedAt: detectedAt,
             ...(matchedOrder ? { orderId: matchedOrder._id } : {}),
             ...(matchedCampaign ? { campaignId: matchedCampaign._id } : {}),
-            ...(terminalStatus === "reversed" && matchedOrder?.status === "paid"
+            ...(terminalStatus === "reversed" && matchedOrder?.payment?.status === "paid"
               ? { reversalAfterOrderPaid: true }
               : {})
           }
@@ -169,7 +169,7 @@ async function postWebhook(request: Request) {
       ],
       { upsert: true }
     );
-    if (terminalStatus === "reversed" && matchedOrder?.status === "paid") {
+    if (terminalStatus === "reversed" && matchedOrder?.payment?.status === "paid") {
       // Persist the reversal on the order itself as well as in reconciliation.
       // Updating orders.updatedAt invalidates any buyer-confirmation request
       // that read the order before this webhook recorded the reversal.
@@ -230,7 +230,7 @@ async function postWebhook(request: Request) {
           metadata: { provider: "paystack", status: terminalStatus }
         });
       }
-      if (terminalStatus === "reversed" && matchedOrder.status === "paid") {
+      if (terminalStatus === "reversed" && matchedOrder.payment?.status === "paid") {
         const sellerIds = new Map<string, string>();
         for (const item of (Array.isArray(matchedOrder.items) ? matchedOrder.items : [])) {
           const sellerId = String(item?.sellerId || "");
