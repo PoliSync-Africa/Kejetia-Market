@@ -110,3 +110,53 @@ jobs:
         run: npm run lint
       - name: Production build
         run: npm run build
+
+  delivery-timeout-api-integration:
+    name: Delivery timeout API integration (isolated MongoDB)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
+      MONGODB_DB: kejetia_delivery_api_test
+      CRON_SECRET: isolated-integration-test-secret
+      RUN_DELIVERY_INTEGRATION: "true"
+      DELIVERY_TEST_BASE_URL: http://127.0.0.1:3000
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Prepare reproducible lockfile and install dependencies
+        run: |
+          npm run prepare:lockfile
+          npm ci
+      - name: Start isolated MongoDB replica set
+        uses: supercharge/mongodb-github-action@1.12.0
+        with:
+          mongodb-version: "7.0"
+          mongodb-replica-set: rs0
+      - name: Build application
+        run: npm run build
+      - name: Start application against isolated database
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run start -- --hostname 127.0.0.1 > /tmp/kejetia-next-start.log 2>&1 &
+          echo $! > /tmp/kejetia-next-start.pid
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:3000/api/health >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/kejetia-next-start.log
+          echo "Application did not start" >&2
+          exit 1
+      - name: Run API authentication, transaction, rollback, and persistence tests
+        run: node --test tests/delivery-timeout-fallback.integration.test.mjs
+      - name: Show application logs on failure
+        if: failure()
+        run: cat /tmp/kejetia-next-start.log || true
