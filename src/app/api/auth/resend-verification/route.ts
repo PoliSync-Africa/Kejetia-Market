@@ -22,7 +22,13 @@ export async function POST(request: Request) {
 
   const db = await getDatabase();
   const now = new Date();
-  const user = await db.collection("users").findOne({ email, emailVerificationRequired: true }, { projection: { _id: 1, firstName: 1 } });
+  const user = await db.collection("users").findOne({
+    email,
+    $or: [
+      { emailVerificationRequired: true },
+      { advertiserAccount: true, verified: { $ne: true }, emailVerifiedAt: { $exists: false } }
+    ]
+  }, { projection: { _id: 1, firstName: 1 } });
   if (!user) return NextResponse.json({ message: "If the account needs verification, a new code will be sent." }, { headers: { "Cache-Control": "no-store" } });
 
   const prior = await db.collection("email_verification_codes").findOne({ email });

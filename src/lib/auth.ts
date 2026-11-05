@@ -110,6 +110,15 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   let user = await db.collection("users").findOne({ _id: session.userId });
   if (!user || user.disabledAt || !["buyer", "seller", "staff", "super_admin"].includes(user.role)) return null;
 
+  // Do not let sessions created by the former advertiser-signup bypass remain
+  // authenticated. These legacy records predate emailVerificationRequired.
+  const legacyUnverifiedAdvertiser =
+    user.advertiserAccount === true &&
+    typeof user.email === "string" &&
+    user.verified !== true &&
+    !user.emailVerifiedAt;
+  if ((user.emailVerificationRequired === true && !user.emailVerifiedAt) || legacyUnverifiedAdvertiser) return null;
+
   // Older signup builds recorded seller intent in legalAcceptance but incorrectly
   // persisted the account as a buyer. Recover only that explicit seller selection.
   if (user.role === "buyer" && user.legalAcceptance?.accountType === "seller") {

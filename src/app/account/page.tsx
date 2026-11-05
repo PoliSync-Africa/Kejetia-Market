@@ -180,13 +180,13 @@ export default function AccountPage() {
         body: requestBody,
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setMessage(data.error || "Unable to complete the request.");
+      if (data.requiresEmailVerification === true) {
+        window.location.assign(`/verify-email?email=${encodeURIComponent(data.email || form.email || form.identifier)}`);
         return;
       }
 
-      if (data.requiresEmailVerification === true) {
-        window.location.assign(`/verify-email?email=${encodeURIComponent(data.email || form.email)}`);
+      if (!response.ok) {
+        setMessage(data.error || "Unable to complete the request.");
         return;
       }
 

@@ -65,8 +65,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
   }
 
-  if (user.emailVerificationRequired === true && !user.emailVerifiedAt) {
-    return NextResponse.json({ error: "Verify your email before signing in. Check your inbox for the six-digit code." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  const legacyUnverifiedAdvertiser =
+    user.advertiserAccount === true &&
+    typeof user.email === "string" &&
+    user.verified !== true &&
+    !user.emailVerifiedAt;
+  if ((user.emailVerificationRequired === true && !user.emailVerifiedAt) || legacyUnverifiedAdvertiser) {
+    return NextResponse.json({
+      requiresEmailVerification: true,
+      email: user.email || null,
+      error: "Verify your email before signing in. Check your inbox for the six-digit code."
+    }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   if (requiredRole === "super_admin" && user.role !== "super_admin") {
