@@ -19,6 +19,19 @@ test("buyer confirmation and sale-ledger eligibility commit in the same MongoDB 
   assert.match(confirmation.slice(ledgerWrite, transactionEnd), /upsert: true, session/);
 });
 
+test("idempotent ledger repair is guarded by an order revision and reversal check", () => {
+  const syncStart = confirmation.indexOf("await syncSession.withTransaction");
+  const reversalCheck = confirmation.indexOf('collection("payment_reconciliation").findOne', syncStart);
+  const orderGuard = confirmation.indexOf("orders.updateOne(", syncStart);
+  const ledgerWrite = confirmation.indexOf('collection("financial_ledger").updateOne', orderGuard);
+  const transactionEnd = confirmation.indexOf("});", ledgerWrite);
+  assert.ok(syncStart >= 0 && reversalCheck > syncStart, "idempotent repair checks reversals inside a transaction");
+  assert.ok(orderGuard > reversalCheck, "repair conditionally writes the order revision");
+  assert.ok(ledgerWrite > orderGuard && transactionEnd > ledgerWrite, "ledger repair commits with the order revision");
+  assert.match(confirmation.slice(orderGuard, ledgerWrite), /updatedAt: order\.updatedAt/);
+  assert.match(confirmation.slice(ledgerWrite, transactionEnd), /upsert: true, session: syncSession/);
+});
+
 test("verified Paystack reversal invalidates stale confirmations and holds eligible payouts", () => {
   const reversalHandler = webhook.indexOf('if (terminalStatus === "reversed" && matchedOrder?.status === "paid")');
   assert.ok(reversalHandler >= 0, "paid orders with verified reversals need a dedicated hold path");
