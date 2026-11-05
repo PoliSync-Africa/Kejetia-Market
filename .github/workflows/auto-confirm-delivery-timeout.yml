@@ -29,4 +29,4 @@ jobs:
             --max-time 120 \
             --request POST \
             --header "Authorization: Bearer $CRON_SECRET" \
-            https://kejetia-market.onrender.com/api/cron/auto-confirm-delivery
+            https://kejetiaonlinemall.com/api/cron/auto-confirm-delivery
