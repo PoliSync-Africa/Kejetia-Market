@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { getCurrentUser, hasPermission } from "@/lib/auth";
 import { getMongoClient } from "@/lib/mongodb";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,14 @@ export async function POST(request: Request) {
   if (!admin || !hasPermission(admin, "advertising:review")) {
     return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
   }
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok") {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value;
   const applicationId = typeof body?.applicationId === "string" ? body.applicationId : "";
   if (!ObjectId.isValid(applicationId)) {
     return NextResponse.json({ error: "A valid application ID is required." }, { status: 400 });

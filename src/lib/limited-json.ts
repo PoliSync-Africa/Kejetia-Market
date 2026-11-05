@@ -48,3 +48,25 @@ export async function readJsonBodyLimited(request: Request, maxBytes: number): P
     return { kind: "invalid" };
   }
 }
+
+
+export type LimitedJsonObjectResult =
+  | { kind: "ok"; value: Record<string, unknown> }
+  | { kind: "too_large" }
+  | { kind: "invalid" };
+
+/**
+ * Parse a bounded JSON request that must contain a plain object.
+ * Use this for API handlers whose inputs are small structured payloads.
+ */
+export async function readJsonObjectLimited(
+  request: Request,
+  maxBytes: number
+): Promise<LimitedJsonObjectResult> {
+  const parsed = await readJsonBodyLimited(request, maxBytes);
+  if (parsed.kind !== "ok") return parsed;
+  if (!parsed.value || typeof parsed.value !== "object" || Array.isArray(parsed.value)) {
+    return { kind: "invalid" };
+  }
+  return { kind: "ok", value: parsed.value as Record<string, unknown> };
+}

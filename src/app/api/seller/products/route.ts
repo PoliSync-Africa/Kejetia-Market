@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 
@@ -31,14 +32,21 @@ export async function POST(request: Request) {
   if (!user || user.role !== "seller") return NextResponse.json({ error: "Seller access required." }, { status: 403 });
   if (user.role === "seller" && user.sellerStatus !== "approved") return NextResponse.json({ error: "Seller approval is required before publishing inventory." }, { status: 403 });
 
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok") {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value;
   const name = typeof body?.name === "string" ? body.name.trim().slice(0, 160) : "";
   const description = typeof body?.description === "string" ? body.description.trim().slice(0, 4000) : "";
   const allowedCategories = ["Electronics","Phones & Tablets","Computing","Fashion","Home & Living","Beauty & Personal Care","Health","Groceries","Baby & Kids","Sports & Outdoors","Automotive","Books & Stationery","Toys & Games","Jewellery & Accessories","Tools & Hardware","Other"];
   const category = typeof body?.category === "string" ? body.category.trim() : "";
   const price = Number(body?.price);
   const discountPercent = Number(body?.discountPercent ?? 0);
-  const rawPromotion = body?.promotion && typeof body.promotion === "object" && !Array.isArray(body.promotion) ? body.promotion : null;
+  const rawPromotion = body.promotion && typeof body.promotion === "object" && !Array.isArray(body.promotion) ? body.promotion as Record<string, unknown> : null;
   const promotionProvided = body?.promotion !== undefined && body?.promotion !== null;
   const allowedPromotions = ["flash_sale", "limited_time_discount", "percentage_off_sale", "akwasidae", "bronya_akyedɛ", "otekokooso", "opemsuo", "black_friday", "lucky_day_sales", "akwaaba_promo", "new_arrivals"];
   const promotionType = typeof rawPromotion?.type === "string" && allowedPromotions.includes(rawPromotion.type) ? rawPromotion.type : "";

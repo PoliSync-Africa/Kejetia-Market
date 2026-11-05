@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 import {
   ImageProcessingError,
   MAX_IMAGE_UPLOAD_BYTES,
@@ -65,8 +66,15 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "The prepared profile photo is too large. Prepare it again and retry." }, { status: 413, headers: { "Cache-Control": "no-store" } });
   }
 
-  const body = await request.json().catch(() => null);
-  const photo = body && typeof body.profilePhoto === "string" ? body.profilePhoto : "";
+  const parsedBody = await readJsonObjectLimited(request, 1_000_000);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "The prepared profile photo is too large. Prepare it again and retry." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok") {
+    return NextResponse.json({ error: "Prepare a valid profile photo before saving." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value;
+  const photo = typeof body.profilePhoto === "string" ? body.profilePhoto : "";
   if (!photo) return NextResponse.json({ error: "Prepare a valid profile photo before saving." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   if (photo.length > 900_000) {
     return NextResponse.json({ error: "Photo is too large after processing. Choose a smaller image." }, { status: 413, headers: { "Cache-Control": "no-store" } });

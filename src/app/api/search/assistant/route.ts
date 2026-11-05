@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 import { consumeAiRateLimit } from "@/lib/ai-rate-limit";
 import { getDatabase } from "@/lib/mongodb";
 import { products as previewProducts } from "@/data/products";
@@ -86,9 +87,16 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = await request.json().catch(() => ({}));
+    const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+    if (parsedBody.kind === "too_large") {
+      return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+    }
+    if (parsedBody.kind !== "ok") {
+      return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    }
+    const body = parsedBody.value;
     const query = typeof body.query === "string" ? body.query.trim().slice(0, 600) : "";
-    const language = (["en", "tw", "fr"].includes(body.language) ? body.language : "en") as Language;
+    const language = (typeof body.language === "string" && ["en", "tw", "fr"].includes(body.language) ? body.language : "en") as Language;
     if (query.length < 2) return NextResponse.json({ error: "Enter a question or request for the shopping assistant." }, { status: 400 });
 
     const rawHistory: unknown[] = Array.isArray(body.history) ? body.history : [];

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
@@ -34,7 +35,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!(await consumeRatingIpLimit(db, forwardedIp, new Date()))) {
     return NextResponse.json({ error: "Too many ratings have been submitted from this network. Please try again in an hour." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "3600" } });
   }
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok") {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value;
   const type = body?.type;
   const rating = Number(body?.rating);
   if (type !== "seller" && type !== "platform") return NextResponse.json({ error: "Choose seller or platform rating." }, { status: 400 });

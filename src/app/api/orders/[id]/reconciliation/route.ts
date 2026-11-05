@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getMongoClient } from "@/lib/mongodb";
@@ -26,7 +27,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const { id } = await context.params;
   if (!ObjectId.isValid(id)) return NextResponse.json({ error: "Order not found." }, { status: 404 });
 
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok") {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value;
   const rawItemIds: unknown[] = Array.isArray(body?.itemIds) ? body.itemIds : [];
   if (!rawItemIds.length || rawItemIds.length > 50 || rawItemIds.some((v) => typeof v !== "string" || !v.trim() || v.trim().length > 100)) {
     return NextResponse.json({ error: "Select between 1 and 50 valid item allocations." }, { status: 400 });
