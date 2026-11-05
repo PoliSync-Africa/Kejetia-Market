@@ -72,7 +72,10 @@ export async function POST(request: Request) {
       status: "pending_payment",
       createdAt: { $lte: cutoff },
       inventoryRestored: { $ne: true },
-      "payment.status": { $ne: "paid" }
+      "payment.status": { $ne: "paid" },
+      // Keep unresolved references in the manual-review queue instead of letting
+      // them monopolize every bounded automatic-expiry batch.
+      "payment.expiryReviewRequired": { $ne: true }
     })
     .sort({ createdAt: 1 })
     .limit(100)
