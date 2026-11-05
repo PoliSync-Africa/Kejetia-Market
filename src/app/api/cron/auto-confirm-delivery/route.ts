@@ -173,7 +173,7 @@ export async function POST(request: Request) {
                       },
                       ...REQUIRED_DELIVERY_FIELDS.map((field) => ({
                         $ne: [
-                          { $trim: { input: { $convert: { input: { $ifNull: [`$entry.v.${field}`, ""] }, to: "string", onError: "", onNull: "" } } } },
+                          { $trim: { input: { $convert: { input: { $ifNull: [`$$entry.v.${field}`, ""] }, to: "string", onError: "", onNull: "" } } } },
                           ""
                         ]
                       }))
