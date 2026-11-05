@@ -23,6 +23,7 @@ const authSource = await readFile(new URL("../src/lib/super-admin-auth.ts", impo
 const bootstrapPageSource = await readFile(new URL("../src/app/super-admin/setup/page.tsx", import.meta.url), "utf8");
 const bootstrapScriptSource = await readFile(new URL("../scripts/bootstrap-super-admin.mjs", import.meta.url), "utf8");
 const mongoSource = await readFile(new URL("../src/lib/mongodb.ts", import.meta.url), "utf8");
+const trustedIpSource = await readFile(new URL("../src/lib/trusted-client-ip.ts", import.meta.url), "utf8");
 
 test.after(() => {
   if (originalEncryptionKey === undefined) delete process.env.SUPER_ADMIN_MFA_ENCRYPTION_KEY;
@@ -141,6 +142,20 @@ test("MFA staging URI takes precedence and bootstrap cannot fall back to the mar
   assert.ok(mongoSource.includes('usesMfaStagingDatabase ? "kejetia_mfa_staging"'));
   assert.ok(mongoSource.includes('databaseName !== "kejetia_mfa_staging"'));
   assert.ok(bootstrapScriptSource.includes("process.env.MFA_STAGING_MONGODB_URI"));
-  assert.ok(bootstrapScriptSource.includes('const dbName = "kejetia_mfa_staging"'));
+  assert.ok(bootstrapScriptSource.includes("process.env.SUPER_ADMIN_BOOTSTRAP_MONGODB_URI"));
+  assert.ok(bootstrapScriptSource.includes("SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME"));
+  assert.ok(bootstrapScriptSource.includes("SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION === \"true\""));
+  assert.ok(bootstrapScriptSource.includes('dbName !== "kejetia_mfa_staging"'));
   assert.equal(bootstrapScriptSource.includes("process.env.MONGODB_URI"), false);
+});
+
+
+test("Super Admin sign-in bounds JSON request bodies and uses only trusted edge IPs", () => {
+  assert.match(signInSource, /MAX_SIGN_IN_BODY_BYTES = 16 \* 1024/);
+  assert.match(signInSource, /request\.body\.getReader\(\)/);
+  assert.match(signInSource, /total > MAX_SIGN_IN_BODY_BYTES/);
+  assert.match(signInSource, /getTrustedClientIp\(request\)/);
+  assert.doesNotMatch(signInSource, /headers\.get\("x-forwarded-for"\)|headers\.get\("x-real-ip"\)/);
+  assert.match(trustedIpSource, /cf-connecting-ip/);
+  assert.doesNotMatch(trustedIpSource, /headers\.get\("x-forwarded-for"\)|headers\.get\("x-real-ip"\)/);
 });
