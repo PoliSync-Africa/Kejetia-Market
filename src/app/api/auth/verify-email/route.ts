@@ -68,7 +68,14 @@ export async function POST(request: Request) {
   if (!consumed.deletedCount) return NextResponse.json({ error: "This code has already been used. Request a new code if needed." }, { status: 400, headers: { "Cache-Control": "no-store" } });
 
   const user = await db.collection("users").findOneAndUpdate(
-    { _id: record.userId, email, emailVerificationRequired: true },
+    {
+      _id: record.userId,
+      email,
+      $or: [
+        { emailVerificationRequired: true },
+        { advertiserAccount: true, verified: { $ne: true }, emailVerifiedAt: { $exists: false } }
+      ]
+    },
     { $set: { emailVerificationRequired: false, emailVerifiedAt: now, updatedAt: now } },
     { returnDocument: "after" }
   );

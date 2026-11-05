@@ -71,6 +71,10 @@ export default function AdvertiserSignupPage() {
         setError(data.error || "We could not create your Business Account. Please review your details and try again.");
         return;
       }
+      if (data.requiresEmailVerification === true) {
+        router.replace(`/verify-email?email=${encodeURIComponent(data.email || form.email)}`);
+        return;
+      }
       setMessage(data.message || "Business Account created. Opening your advertising dashboard…");
       router.replace(data.redirectTo || "/advertise");
       router.refresh();

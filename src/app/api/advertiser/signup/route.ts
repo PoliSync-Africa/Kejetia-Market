@@ -1,6 +1,7 @@
-import { createHash } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
+import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
 import { NextResponse } from "next/server";
-import { cleanEmail, cleanPhone, createSession, getCurrentUser, hashPassword } from "@/lib/auth";
+import { cleanEmail, cleanPhone, getCurrentUser, hashPassword } from "@/lib/auth";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { getDatabase } from "@/lib/mongodb";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
@@ -108,7 +109,7 @@ export async function POST(request: Request) {
     if (duplicate) return fail("An account already exists with this email or phone. Sign in first, then create your business profile using that login.", 409);
     const userResult = await db.collection("users").insertOne({
       firstName, surname, email, phone, passwordHash: await hashPassword(password),
-      role: "buyer", sellerStatus: "not_seller", verified: false,
+      role: "buyer", sellerStatus: "not_seller", verified: false, emailVerificationRequired: true,
       accountProfiles: [{ type: "personal", key: "personal", label: "Personal profile" }],
       advertiserAccount: true,
       legalAcceptance: { accepted: true, policyVersion: LEGAL_VERSION, acceptedAt: now, accountType: "advertiser" },
@@ -131,11 +132,43 @@ export async function POST(request: Request) {
       country, category, website, registrationNumber,
       status: "pending", createdAt: now, updatedAt: now
     });
-    if (createdAccount && accountId) await createSession(accountId);
+
+    if (createdAccount && accountId) {
+      const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+      await db.collection("email_verification_codes").deleteMany({ email });
+      await db.collection("email_verification_codes").insertOne({
+        userId: accountId,
+        email,
+        codeHash: hashEmailVerificationCode(code),
+        createdAt: now,
+        expiresAt: new Date(now.getTime() + 10 * 60_000),
+        attempts: 0,
+        lastSentAt: now,
+        windowStart: now,
+        resendCount: 0
+      });
+      await sendBrevoEmail({
+        to: email,
+        subject: "Your Kejetia Market verification code",
+        textContent: `Your Kejetia Market verification code is ${code}. It expires in 10 minutes. Do not share this code with anyone.`,
+        htmlContent: `<p>Hello ${firstName.replace(/[&<>"]/g, "")},</p><p>Your Kejetia Market verification code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>This code expires in 10 minutes. Do not share it with anyone.</p>`
+      });
+    }
   } catch {
     await db.collection("advertiser_applications").deleteOne({ userId: accountId, status: "pending" });
-    if (createdAccount && accountId) await db.collection("users").deleteOne({ _id: accountId });
+    if (createdAccount && accountId) {
+      await db.collection("email_verification_codes").deleteMany({ email, userId: accountId });
+      await db.collection("users").deleteOne({ _id: accountId });
+    }
     return fail("We could not finish setting up your company account. Please try again.", 500);
+  }
+
+  if (createdAccount) {
+    return NextResponse.json({
+      requiresEmailVerification: true,
+      email,
+      message: "Your business account and company application have been saved. Enter the verification code sent to your email to finish registration."
+    }, { status: 201, headers: { "Cache-Control": "no-store" } });
   }
 
   return NextResponse.json({
