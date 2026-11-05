@@ -44,8 +44,8 @@ test("fallback uses transactions, conditional updates, and never releases disput
   assert.match(fallback, /session\.withTransaction/);
   assert.match(fallback, /arrayFilters/);
   assert.match(fallback, /status: \{ \$nin: TERMINAL_ORDER_STATES \}/);
-  assert.match(fallback, /"dispute\\.status": \\{ \\$nin: BLOCKING_DISPUTE_STATES \\}/);
-  assert.match(fallback, /disputeStatus: \\{ \\$nin: BLOCKING_DISPUTE_STATES \\}/);
+  assert.match(fallback, /"dispute\\.status": \{ \$nin: BLOCKING_DISPUTE_STATES \}/);
+  assert.match(fallback, /disputeStatus: \{ \$nin: BLOCKING_DISPUTE_STATES \}/);
   assert.match(fallback, /payoutStatus: "held_pending_delivery_confirmation"/);
 });
 
@@ -57,7 +57,7 @@ test("candidate selection filters by eligible delivery before applying the batch
   assert.match(fallback, /FALLBACK_HOURS \* 60 \* 60 \* 1000/);
   assert.match(fallback, /\$limit: 100/);
   assert.doesNotMatch(fallback, /orders\.find\(\{[\s\S]*?\}\)\.sort\(\{ updatedAt: 1 \}\)\.limit\(100\)/);
-  assert.match(fallback, /disputeStatus: \\{ \\$nin: BLOCKING_DISPUTE_STATES \\}/);
+  assert.match(fallback, /disputeStatus: \{ \$nin: BLOCKING_DISPUTE_STATES \}/);
   const eligibleFilter = fallback.indexOf("input: \"$trackingEntries\"");
   const batchLimit = fallback.indexOf("$limit: 100");
   assert.ok(eligibleFilter >= 0 && batchLimit > eligibleFilter,
