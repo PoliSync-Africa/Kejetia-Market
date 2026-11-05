@@ -92,7 +92,8 @@ async function postWebhook(request: Request) {
     return new NextResponse("Paystack returned an inconclusive verification response", { status: 503 });
   }
 
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const client = await getMongoClient();
+  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
 
 
   // Terminal statuses must be reconciled against any existing order or campaign.
@@ -191,19 +192,26 @@ async function postWebhook(request: Request) {
           "allocation.payoutStatus": { $in: ["eligible_pending_settlement", "held_pending_delivery_confirmation"] }
         }];
       }
-      const heldOrder = await db.collection("orders").updateOne(
-        { _id: matchedOrder._id, "payment.status": "paid" },
-        payoutHoldUpdate,
-        payoutHoldOptions
-      );
-      if (heldOrder.matchedCount === 1) {
-        await db.collection("financial_ledger").updateOne(
-          { orderId: matchedOrder._id, type: "sale" },
-          {
-            $set: { sellerPayoutStatus: "held_pending_manual_review", updatedAt: detectedAt },
-            $unset: { sellerPayoutEligibleAt: "" }
-          }
-        );
+      const holdSession = client.startSession();
+      try {
+        await holdSession.withTransaction(async () => {
+          const heldOrder = await db.collection("orders").updateOne(
+            { _id: matchedOrder._id, "payment.status": "paid" },
+            payoutHoldUpdate,
+            { ...payoutHoldOptions, session: holdSession }
+          );
+          if (heldOrder.matchedCount !== 1) return;
+          await db.collection("financial_ledger").updateOne(
+            { orderId: matchedOrder._id, type: "sale" },
+            {
+              $set: { sellerPayoutStatus: "held_pending_manual_review", updatedAt: detectedAt },
+              $unset: { sellerPayoutEligibleAt: "" }
+            },
+            { session: holdSession }
+          );
+        });
+      } finally {
+        await holdSession.endSession();
       }
     }
     if (matchedOrder) {
