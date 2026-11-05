@@ -213,7 +213,27 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     confirmationFields[`deliveryConfirmation.items.${itemId}.confirmedBy`] = user._id;
   }
 
-  const updateResult = await orders.updateOne(
+  type DeliveryConfirmationEntry = {
+    itemIds: string[];
+    confirmedAt: Date;
+    confirmedBy: ObjectId;
+    payoutStatus: string;
+  };
+  type DeliveryConfirmationLedger = {
+    orderId: ObjectId;
+    type: string;
+    sellerPayoutStatus?: string;
+    sellerPayoutEligibleAt?: Date;
+    updatedAt?: Date;
+    createdAt?: Date;
+    deliveryConfirmations?: DeliveryConfirmationEntry[];
+  };
+
+  let updateResult: { matchedCount: number } | null = null;
+  const session = client.startSession();
+  try {
+    await session.withTransaction(async () => {
+    updateResult = await orders.updateOne(
     {
       _id: orderId,
       buyerId: user._id,
@@ -244,50 +264,15 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         : {})
     },
     {
+      session,
       arrayFilters: [{
         "allocation.itemId": { $in: pendingStoredItemIds },
         "allocation.payoutStatus": "held_pending_delivery_confirmation"
       }]
     }
   );
-
-  if (updateResult.matchedCount !== 1) {
-    const latest = await orders.findOne({ _id: orderId, buyerId: user._id });
-    const latestAllocations = latest?.financial?.itemAllocations?.length
-      ? latest.financial.itemAllocations
-      : latest?.financial?.allocations?.items || [];
-    if (latest && requestedItemIds.every((itemId) =>
-      latestAllocations.some((allocation) =>
-        String(allocation.itemId).trim().toLowerCase() === itemId &&
-        ["eligible_pending_settlement", "released", "transferred"].includes(String(allocation.payoutStatus || ""))
-      )
-    )) {
-      return NextResponse.json({
-        ok: true,
-        confirmedItemIds: requestedItemIds,
-        payoutStatus: latest.financial?.sellerPayoutStatus || aggregatePayoutStatus,
-        message: "These items were already confirmed. No payment transfer was initiated."
-      });
-    }
-    return NextResponse.json({ error: "The order changed or the selected allocations are not eligible for confirmation. Refresh and try again." }, { status: 409 });
-  }
-
-  type DeliveryConfirmationEntry = {
-    itemIds: string[];
-    confirmedAt: Date;
-    confirmedBy: ObjectId;
-    payoutStatus: string;
-  };
-  type DeliveryConfirmationLedger = {
-    orderId: ObjectId;
-    type: string;
-    sellerPayoutStatus?: string;
-    sellerPayoutEligibleAt?: Date;
-    updatedAt?: Date;
-    createdAt?: Date;
-    deliveryConfirmations?: DeliveryConfirmationEntry[];
-  };
-  await db.collection<DeliveryConfirmationLedger>("financial_ledger").updateOne(
+      if (!updateResult || updateResult.matchedCount !== 1) return;
+    await db.collection<DeliveryConfirmationLedger>("financial_ledger").updateOne(
     { orderId, type: "sale" },
     {
       $set: {
@@ -306,8 +291,17 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         }
       }
     },
-    { upsert: true }
-  );
+    { upsert: true, session }
+    );
+    });
+  } catch (error) {
+    console.error("Delivery confirmation transaction failed:", error);
+    return NextResponse.json({
+      error: "Receipt confirmation could not be committed safely. No payment transfer was initiated; please retry."
+    }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  } finally {
+    await session.endSession();
+  }
 
   const notifiedSellers = new Map<string, { sellerId: string; sellerName: string; itemIds: string[] }>();
   for (const allocation of pendingSelected) {
