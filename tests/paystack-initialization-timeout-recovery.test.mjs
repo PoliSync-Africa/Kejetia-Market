@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const route = readFileSync(
+  new URL("../src/app/api/payments/paystack/initialize/route.ts", import.meta.url),
+  "utf8"
+);
+
+test("an initialization timeout preserves the Paystack reference for safe recovery", () => {
+  const providerCall = route.indexOf('fetch("https://api.paystack.co/transaction/initialize"');
+  const catchStart = route.indexOf("} catch {", providerCall);
+  const nextResponse = route.indexOf("return NextResponse.json(", catchStart);
+  const catchEnd = route.indexOf("\n  }", nextResponse);
+  assert.notEqual(providerCall, -1);
+  assert.notEqual(catchStart, -1);
+  assert.notEqual(nextResponse, -1);
+  const timeoutBlock = route.slice(catchStart, catchEnd);
+
+  assert.match(timeoutBlock, /status:\s*502/);
+  assert.match(timeoutBlock, /reference has been preserved/i);
+  assert.doesNotMatch(timeoutBlock, /\$unset/);
+  assert.doesNotMatch(timeoutBlock, /payment\.reference.*undefined/);
+});
+
+test("a retry returns the saved checkout URL before attempting another provider initialization", () => {
+  const existingReferenceBranch = route.indexOf("if (existingReference)");
+  const savedUrlBranch = route.indexOf("order.payment.authorizationUrl.startsWith(\"https://\")", existingReferenceBranch);
+  const claim = route.indexOf("const claim = await db.collection(\"orders\").updateOne(");
+  const providerCall = route.indexOf('fetch("https://api.paystack.co/transaction/initialize"');
+
+  assert.notEqual(existingReferenceBranch, -1);
+  assert.notEqual(savedUrlBranch, -1);
+  assert.notEqual(claim, -1);
+  assert.notEqual(providerCall, -1);
+  assert.ok(existingReferenceBranch < savedUrlBranch);
+  assert.ok(savedUrlBranch < claim, "existing checkout sessions must be considered before a new claim");
+  assert.ok(claim < providerCall);
+
+  const recoveryBlock = route.slice(savedUrlBranch, claim);
+  assert.match(recoveryBlock, /return NextResponse\.json\(\{/);
+  assert.match(recoveryBlock, /reference:\s*existingReference/);
+  assert.match(recoveryBlock, /authorizationUrl:\s*order\.payment\.authorizationUrl/);
+});
+
+test("the authorization URL is persisted before the successful initialization response is returned", () => {
+  const save = route.indexOf('const savedCheckout = await db.collection("orders").updateOne(');
+  const guard = route.indexOf("if (savedCheckout.modifiedCount !== 1)", save);
+  const successResponse = route.indexOf('return NextResponse.json({ provider: "paystack", reference, authorizationUrl: checkoutUrl', guard);
+
+  assert.notEqual(save, -1);
+  assert.notEqual(guard, -1);
+  assert.notEqual(successResponse, -1);
+  assert.ok(save < guard);
+  assert.ok(guard < successResponse);
+  const saveBlock = route.slice(save, guard);
+  assert.match(saveBlock, /"payment\.authorizationUrl":\s*checkoutUrl/);
+  assert.match(saveBlock, /"payment\.reference":\s*reference/);
+});
