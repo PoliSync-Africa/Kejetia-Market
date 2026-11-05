@@ -57,7 +57,7 @@ test("known Paystack reversals are excluded before the batch limit to prevent ca
   assert.ok(reversalFilter > reversalLookup, "reversed candidates are excluded in the pipeline");
   assert.ok(batchLimit > reversalFilter, "reversal filtering must occur before the batch limit");
   assert.ok(fallback.includes('{ $eq: ["$$provider", "paystack"] }'));
-  assert.ok(fallback.includes('{ $eq: ["$$provider", "paystack"] }'));
+  assert.ok(fallback.includes('{ $eq: ["$provider", "$$provider"] }'));
   assert.ok(fallback.includes('{ $eq: ["$reference", "$$reference"] }'));
   assert.match(fallback, /\$map:\s*\{[\s\S]*?input: \{ \$ifNull: \["\$observations", \[\] \] \}/);
 });
