@@ -11,7 +11,7 @@ const aiLimiter = read("../src/lib/ai-rate-limit.ts");
 test("trusted client IP resolver uses Cloudflare's visitor-IP header and validates it", () => {
   assert.match(resolver, /headers\.get\("cf-connecting-ip"\)/);
   assert.match(resolver, /isIP\(candidate\) !== 0/);
-  assert.match(resolver, /return null/);
+  assert.match(resolver, /:\s*null/);
   assert.doesNotMatch(resolver, /headers\.get\("x-forwarded-for"\)/);
   assert.doesNotMatch(resolver, /headers\.get\("x-real-ip"\)/);
   assert.doesNotMatch(resolver, /TRUSTED_PROXY_HOPS/);
