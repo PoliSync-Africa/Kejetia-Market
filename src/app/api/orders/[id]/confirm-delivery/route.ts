@@ -118,38 +118,80 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return NextResponse.json({ error: "A cancelled seller allocation cannot be confirmed for payout. Contact support for reconciliation." }, { status: 409 });
   }
   if (selected.every((allocation) => ["eligible_pending_settlement", "released", "transferred"].includes(String(allocation.payoutStatus || "")))) {
-    // A prior request may have updated the order but failed before synchronizing
-    // the ledger. Retry the aggregate ledger sync without initiating a transfer.
+    // Repair a missing ledger entry only while atomically touching the same order
+    // revision. This makes a concurrent reversal webhook conflict with this repair.
     const aggregateStatus = order.financial?.sellerPayoutStatus || "partially_eligible_pending_settlement";
+    const syncTime = new Date();
+    let syncResult: "synced" | "reversal" | "stale" = "stale";
+    const syncSession = client.startSession();
     try {
-      await db.collection("financial_ledger").updateOne(
-        { orderId, type: "sale" },
-        {
-          $set: {
-            sellerPayoutStatus: aggregateStatus,
-            updatedAt: new Date(),
-            ...(aggregateStatus === "eligible_pending_settlement" && order.financial?.sellerPayoutEligibleAt
-              ? { sellerPayoutEligibleAt: order.financial.sellerPayoutEligibleAt }
-              : {})
+      await syncSession.withTransaction(async () => {
+        if (order.payment?.provider === "paystack" && typeof order.payment.reference === "string" && order.payment.reference) {
+          const reversal = await db.collection("payment_reconciliation").findOne({
+            reference: order.payment.reference,
+            provider: "paystack",
+            $or: [
+              { reversalAfterOrderPaid: true },
+              { reason: "webhook_verified_terminal_status_reversed" },
+              { observations: { $elemMatch: { status: "reversed" } } }
+            ]
+          }, { session: syncSession, projection: { _id: 1 } });
+          if (reversal) {
+            syncResult = "reversal";
+            return;
+          }
+        }
+        const revisionGuard = await orders.updateOne(
+          { _id: orderId, buyerId: user._id, updatedAt: order.updatedAt ?? null, "payment.status": "paid" },
+          { $set: { updatedAt: syncTime } },
+          { session: syncSession }
+        );
+        if (revisionGuard.matchedCount !== 1) {
+          syncResult = "stale";
+          return;
+        }
+        await db.collection("financial_ledger").updateOne(
+          { orderId, type: "sale" },
+          {
+            $set: {
+              sellerPayoutStatus: aggregateStatus,
+              updatedAt: syncTime,
+              ...(aggregateStatus === "eligible_pending_settlement" && order.financial?.sellerPayoutEligibleAt
+                ? { sellerPayoutEligibleAt: order.financial.sellerPayoutEligibleAt }
+                : {})
+            },
+            ...(aggregateStatus !== "eligible_pending_settlement" || !order.financial?.sellerPayoutEligibleAt
+              ? { $unset: { sellerPayoutEligibleAt: "" } }
+              : {}),
+            $setOnInsert: { orderId, type: "sale", createdAt: syncTime }
           },
-          ...(aggregateStatus !== "eligible_pending_settlement" || !order.financial?.sellerPayoutEligibleAt
-            ? { $unset: { sellerPayoutEligibleAt: "" } }
-            : {}),
-          $setOnInsert: { orderId, type: "sale", createdAt: new Date() }
-        },
-        { upsert: true }
-      );
+          { upsert: true, session: syncSession }
+        );
+        syncResult = "synced";
+      });
     } catch (error) {
       console.error("Failed to reconcile delivery-confirmation ledger state:", error);
       return NextResponse.json({
-        error: "The items are already confirmed, but the financial ledger could not be synchronized. Retry safely or contact support. No payment transfer was initiated."
+        error: "The items are already confirmed, but the financial ledger could not be synchronized safely. Retry or contact support. No payment transfer was initiated."
       }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    } finally {
+      await syncSession.endSession();
+    }
+    if (syncResult === "reversal") {
+      return NextResponse.json({
+        error: "This payment has a verified reversal flagged for manual reconciliation. Seller payout eligibility is blocked until a Super Admin resolves the reversal.",
+        payoutStatus: "held_pending_manual_review",
+        manualReviewRequired: true
+      }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
+    if (syncResult !== "synced") {
+      return NextResponse.json({ error: "The order changed during reconciliation. Refresh and try again." }, { status: 409, headers: { "Cache-Control": "no-store" } });
     }
     return NextResponse.json({
       ok: true,
       confirmedItemIds: requestedItemIds,
       payoutStatus: aggregateStatus,
-      message: "These item allocations are already confirmed or settled. Financial ledger status was synchronized; no payment transfer was initiated."
+      message: "These item allocations are already confirmed or settled. Financial ledger status was synchronized safely; no payment transfer was initiated."
     });
   }
   const alreadyEligibleStates = ["eligible_pending_settlement", "released", "transferred"];
