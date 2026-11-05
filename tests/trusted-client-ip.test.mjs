@@ -8,13 +8,13 @@ const signin = read("../src/app/api/auth/signin/route.ts");
 const forgotPassword = read("../src/app/api/auth/forgot-password/route.ts");
 const aiLimiter = read("../src/lib/ai-rate-limit.ts");
 
-test("trusted client IP resolver uses the configured proxy boundary, not the leftmost forwarded value", () => {
-  assert.match(resolver, /const TRUSTED_PROXY_HOPS = 3/);
-  assert.match(resolver, /forwardedFor\.split\(","\)/);
-  assert.match(resolver, /addresses\.length - TRUSTED_PROXY_HOPS/);
+test("trusted client IP resolver uses Cloudflare's visitor-IP header and validates it", () => {
+  assert.match(resolver, /headers\.get\("cf-connecting-ip"\)/);
   assert.match(resolver, /isIP\(candidate\) !== 0/);
-  assert.equal(resolver.includes('request.headers.get("x-real-ip")'), false);
   assert.match(resolver, /return null/);
+  assert.doesNotMatch(resolver, /headers\.get\("x-forwarded-for"\)/);
+  assert.doesNotMatch(resolver, /headers\.get\("x-real-ip"\)/);
+  assert.doesNotMatch(resolver, /TRUSTED_PROXY_HOPS/);
 });
 
 test("sign-in, password recovery, and AI rate limits share the trusted IP resolver", () => {
@@ -25,12 +25,12 @@ test("sign-in, password recovery, and AI rate limits share the trusted IP resolv
   ]) {
     assert.match(source, /getTrustedClientIp\(request\)/, name);
     assert.match(source, /\|\| "unknown"/, name + " must fail closed when IP cannot be resolved");
-    assert.doesNotMatch(source, /x-forwarded-for.*split\(","\)\[0\]/, name + " must not trust the leftmost forwarded value");
+    assert.doesNotMatch(source, /headers\.get\("x-forwarded-for"\)/, name + " must not parse caller-controlled X-Forwarded-For");
     assert.doesNotMatch(source, /headers\.get\("x-real-ip"\)/, name + " must not trust X-Real-IP directly");
   }
 });
 
-test("unknown or malformed proxy chains cannot disable IP rate limiting", () => {
+test("missing or malformed trusted IP cannot disable IP rate limiting", () => {
   assert.match(signin, /const ipKey = createHash/);
   assert.match(forgotPassword, /const ipKey = createHash/);
   assert.match(aiLimiter, /const key = createHash/);
