@@ -43,6 +43,15 @@ test("verified Paystack reversal invalidates stale confirmations and holds eligi
   assert.match(handler, /sellerPayoutStatus: "held_pending_manual_review"/);
   assert.match(handler, /eligible_pending_settlement/);
   assert.match(handler, /held_pending_delivery_confirmation/);
+  const transactionStart = handler.indexOf("await holdSession.withTransaction");
+  const orderWrite = handler.indexOf('collection("orders").updateOne', transactionStart);
+  const ledgerWrite = handler.indexOf('collection("financial_ledger").updateOne', orderWrite);
+  const transactionEnd = handler.indexOf("});", ledgerWrite);
+  assert.ok(transactionStart >= 0 && orderWrite > transactionStart, "reversal order hold runs transactionally");
+  assert.ok(ledgerWrite > orderWrite && transactionEnd > ledgerWrite,
+    "order and ledger holds commit together");
+  assert.match(handler.slice(orderWrite, ledgerWrite), /session: holdSession/);
+  assert.match(handler.slice(ledgerWrite, transactionEnd), /session: holdSession/);
 });
 
 test("confirmation rejects a stale order revision after concurrent reversal handling", () => {
