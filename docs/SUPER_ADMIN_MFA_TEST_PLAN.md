@@ -8,7 +8,8 @@
 
 - A staging deployment running the PR branch.
 - A disposable MongoDB staging database with transaction support (replica set or compatible cluster).
-- Set `MFA_STAGING_MONGODB_URI` on the isolated staging Render service to a MongoDB URI targeting `kejetia_mfa_staging`. When present, it takes precedence over `MONGODB_URI` for that service and selects the dedicated staging database; leave the existing `MONGODB_URI` untouched and do not add this staging variable to production.
+- For staging, set `MFA_STAGING_MONGODB_URI` and `SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME=kejetia_mfa_staging` on the isolated staging Render service. Do not add these staging settings to production.
+- For an explicitly approved production provisioning window only, use `SUPER_ADMIN_BOOTSTRAP_MONGODB_URI`, set `SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME` to the exact database named in that URI, and set `SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION=true`. Never use the application `MONGODB_URI` implicitly. Verify the service and database target independently before enabling this path.
 - `SUPER_ADMIN_MFA_ENCRYPTION_KEY` configured as a base64-encoded 32-byte random key.
 - A temporary `SUPER_ADMIN_BOOTSTRAP_SECRET` of at least 32 characters, stored only in the staging server environment.
 - Access to a TOTP-compatible authenticator app.
@@ -18,7 +19,7 @@ Do not copy production account data, cookies, passwords, MFA keys, recovery code
 
 ## 2. First-time provisioning and enrollment
 
-1. Confirm `MFA_STAGING_MONGODB_URI` is configured and targets `kejetia_mfa_staging`. In the staging service shell, run `npm run super-admin:bootstrap`. The script refuses to run without that explicit staging URI. Enter the authorization key and password only at hidden terminal prompts.
+1. Confirm `MFA_STAGING_MONGODB_URI` and `SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME=kejetia_mfa_staging` are configured on the isolated staging service. In the staging service shell, run `npm run super-admin:bootstrap`. The script refuses to run unless exactly one explicit URI is set and the database name matches the URI. Enter the authorization key and password only at hidden terminal prompts.
 2. Confirm the script refuses provisioning if a Super Admin account already exists.
 3. Remove the temporary bootstrap secret from the staging environment after successful provisioning.
 4. Open `/super-admin/login` and sign in with the staging account's password.
@@ -60,6 +61,8 @@ Run this only in staging with a disposable test account/session fixture.
 
 - Let an MFA setup session expire (10 minutes); setup endpoints must reject it.
 - Submit more than the configured number of invalid enrollment attempts; subsequent attempts must be rate-limited.
+- Send an oversized sign-in JSON request both with and without a Content-Length header; it must be rejected without reading an unbounded body.
+- Supply spoofed `X-Forwarded-For` and `X-Real-IP` values while omitting `CF-Connecting-IP`; confirm requests share the fallback `unknown` IP bucket rather than trusting the spoofed values.
 - Remove or misconfigure `SUPER_ADMIN_MFA_ENCRYPTION_KEY` in an isolated test deployment; enrollment/sign-in must fail closed rather than issuing a full session.
 - Tamper with an encrypted TOTP secret in a disposable database; sign-in must fail closed.
 - Verify setup and sign-in API responses use `Cache-Control: no-store`.
