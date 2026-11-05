@@ -148,7 +148,7 @@ export async function POST(request: Request) {
                           {
                             $type: {
                               $convert: {
-                                input: "$entry.v.updatedAt",
+                                input: "$$entry.v.updatedAt",
                                 to: "date",
                                 onError: null,
                                 onNull: null
@@ -162,7 +162,7 @@ export async function POST(request: Request) {
                         $lte: [
                           {
                             $convert: {
-                              input: "$entry.v.updatedAt",
+                              input: "$$entry.v.updatedAt",
                               to: "date",
                               onError: null,
                               onNull: null
@@ -173,7 +173,7 @@ export async function POST(request: Request) {
                       },
                       ...REQUIRED_DELIVERY_FIELDS.map((field) => ({
                         $ne: [
-                          { $trim: { input: { $ifNull: [`$entry.v.${field}`, ""] } } },
+                          { $trim: { input: { $ifNull: [`$$entry.v.${field}`, ""] } } },
                           ""
                         ]
                       }))
