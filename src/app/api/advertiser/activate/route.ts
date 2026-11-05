@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
 import { cleanEmail, createSession, hashPassword } from "@/lib/auth";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
 
@@ -27,11 +28,14 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   if (!process.env.MONGODB_URI) return fail("Account service is not configured.", 503);
-  const body = await request.json().catch(() => null);
-  const token = typeof body?.token === "string" ? body.token : "";
-  const firstName = typeof body?.firstName === "string" ? body.firstName.trim().slice(0, 60) : "";
-  const surname = typeof body?.surname === "string" ? body.surname.trim().slice(0, 60) : "";
-  const password = typeof body?.password === "string" ? body.password : "";
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") return fail("Request body is too large.", 413);
+  if (parsedBody.kind !== "ok") return fail("Invalid request body.");
+  const body = parsedBody.value;
+  const token = typeof body.token === "string" ? body.token : "";
+  const firstName = typeof body.firstName === "string" ? body.firstName.trim().slice(0, 60) : "";
+  const surname = typeof body.surname === "string" ? body.surname.trim().slice(0, 60) : "";
+  const password = typeof body.password === "string" ? body.password : "";
   if (!token || token.length > 200 || !firstName || !surname) return fail("Invitation, first name and surname are required.");
   if (password.length < 8 || password.length > 128) return fail("Password must be 8–128 characters.");
 

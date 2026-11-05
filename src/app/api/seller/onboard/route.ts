@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { canAccessSellerOnboarding, canStartSellerOnboarding } from "@/lib/role-permissions.mjs";
@@ -60,7 +61,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Your seller account is suspended. Contact support for review." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok") {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value;
   const legalFirstName = typeof body?.legalFirstName === "string" ? body.legalFirstName.trim().slice(0, 100) : "";
   const legalSurname = typeof body?.legalSurname === "string" ? body.legalSurname.trim().slice(0, 100) : "";
   const dateOfBirth = typeof body?.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
@@ -201,7 +209,14 @@ export async function PATCH(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   if (!canAccessSellerOnboarding(user.role)) return NextResponse.json({ error: "Seller onboarding is available to buyer and seller accounts only." }, { status: 403, headers: { "Cache-Control": "no-store" } });
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok") {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value;
   if (!body || typeof body.businessCertificateNumber !== "string") {
     return NextResponse.json({ error: "Enter a valid business registration certificate number, or leave it blank." }, { status: 400 });
   }

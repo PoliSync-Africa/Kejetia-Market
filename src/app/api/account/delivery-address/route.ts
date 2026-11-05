@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getMongoClient } from "@/lib/mongodb";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +31,10 @@ export async function GET() {
 export async function PUT(request: Request) {
   const user = await getCurrentUser();
   if (!user) return noStore({ error: "Authentication required." }, 401);
-  const body = await request.json().catch(() => null);
-  if (!body || typeof body !== "object" || Array.isArray(body)) return noStore({ error: "Valid delivery information is required." }, 400);
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") return noStore({ error: "Request body is too large." }, 413);
+  if (parsedBody.kind !== "ok") return noStore({ error: "Valid delivery information is required." }, 400);
+  const body = parsedBody.value;
   const address: DeliveryAddress = {
     fullName: clean(body.fullName, 120),
     phone: clean(body.phone, 40),

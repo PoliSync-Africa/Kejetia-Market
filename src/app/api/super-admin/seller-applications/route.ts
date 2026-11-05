@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
@@ -119,7 +120,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Super-admin access required." }, { status: 403, headers: NO_STORE });
   }
 
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok") {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400, headers: NO_STORE });
   }

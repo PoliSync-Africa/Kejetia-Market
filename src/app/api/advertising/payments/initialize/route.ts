@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getMongoClient } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,14 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Sign in to pay for a campaign." }, { status: 401 });
   if (!canUseAdvertiserSelfService(user.role, user.sellerStatus)) return NextResponse.json({ error: "This account cannot pay for advertiser campaigns." }, { status: 403 });
 
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok") {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value;
   const campaignId = typeof body?.campaignId === "string" ? body.campaignId : "";
   if (!ObjectId.isValid(campaignId)) return NextResponse.json({ error: "A valid campaignId is required." }, { status: 400 });
   if (body?.provider && body.provider !== "paystack") return NextResponse.json({ error: "Paystack is the only supported payment provider." }, { status: 400 });

@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { destroySession, getCurrentUser, verifyPassword } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { randomBytes } from "node:crypto";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
 
@@ -10,10 +11,13 @@ export async function POST(request: Request) {
   const current = await getCurrentUser();
   if (!current) return NextResponse.json({ error: "Sign in to manage your account." }, { status: 401, headers: { "Cache-Control": "no-store" } });
 
-  const body = await request.json().catch(() => null);
-  const action = body?.action;
-  const password = typeof body?.password === "string" ? body.password : "";
-  if (!["deactivate", "delete"].includes(action)) return NextResponse.json({ error: "Choose a valid account action." }, { status: 400 });
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  if (parsedBody.kind !== "ok") return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  const body = parsedBody.value;
+  const action = body.action;
+  const password = typeof body.password === "string" ? body.password : "";
+  if (typeof action !== "string" || !["deactivate", "delete"].includes(action)) return NextResponse.json({ error: "Choose a valid account action." }, { status: 400 });
   if (!password || password.length > 128) return NextResponse.json({ error: "Enter your current password to continue." }, { status: 400 });
 
   const db = await getDatabase();

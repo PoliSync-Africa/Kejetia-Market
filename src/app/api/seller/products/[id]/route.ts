@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
@@ -29,7 +30,14 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Invalid product identifier." }, { status: 400 });
   }
 
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok") {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "A valid product update is required." }, { status: 400 });
   }
@@ -41,16 +49,18 @@ export async function PATCH(request: Request, context: RouteContext) {
   const endPromotion = body.endPromotion === true;
 
   if (hasStock) {
-    if (!Number.isSafeInteger(body.stock) || body.stock < 0 || body.stock > 100000000) {
+    const stockValue = body.stock;
+    if (typeof stockValue !== "number" || !Number.isSafeInteger(stockValue) || stockValue < 0 || stockValue > 100000000) {
       return NextResponse.json({ error: "Stock must be a whole number between 0 and 100,000,000." }, { status: 400 });
     }
-    updates.stock = body.stock;
+    updates.stock = stockValue;
   }
   if (hasThreshold) {
-    if (!Number.isSafeInteger(body.lowStockThreshold) || body.lowStockThreshold < 1 || body.lowStockThreshold > 1000000) {
+    const thresholdValue = body.lowStockThreshold;
+    if (typeof thresholdValue !== "number" || !Number.isSafeInteger(thresholdValue) || thresholdValue < 1 || thresholdValue > 1000000) {
       return NextResponse.json({ error: "Low-stock threshold must be a whole number between 1 and 1,000,000." }, { status: 400 });
     }
-    updates.lowStockThreshold = body.lowStockThreshold;
+    updates.lowStockThreshold = thresholdValue;
   }
 
   const db = await getDatabase();
@@ -73,11 +83,13 @@ export async function PATCH(request: Request, context: RouteContext) {
       updates.__clearPromotion = true;
     } else {
       const promotion = body.promotion;
-      if (!promotion || typeof promotion !== "object" || Array.isArray(promotion) ||
-          typeof promotion.type !== "string" || !allowedPromotions.includes(promotion.type)) {
+      const promotionObject = promotion && typeof promotion === "object" && !Array.isArray(promotion)
+        ? promotion as Record<string, unknown>
+        : null;
+      if (!promotionObject || typeof promotionObject.type !== "string" || !allowedPromotions.includes(promotionObject.type)) {
         return NextResponse.json({ error: "Choose a valid promotion type." }, { status: 400 });
       }
-      const type = promotion.type;
+      const type = promotionObject.type;
       const isDiscount = discountPromotions.includes(type);
       const listPrice = Math.round(Number(existing.price) * 100) / 100;
       const discountPercent = Number(body.discountPercent ?? 0);
@@ -94,8 +106,8 @@ export async function PATCH(request: Request, context: RouteContext) {
         startsAt = now;
         endsAt = new Date(now.getTime() + maxPromotionDuration);
       } else {
-        startsAt = typeof promotion.startsAt === "string" ? new Date(promotion.startsAt) : new Date(Number.NaN);
-        endsAt = typeof promotion.endsAt === "string" ? new Date(promotion.endsAt) : new Date(Number.NaN);
+        startsAt = typeof promotionObject.startsAt === "string" ? new Date(promotionObject.startsAt) : new Date(Number.NaN);
+        endsAt = typeof promotionObject.endsAt === "string" ? new Date(promotionObject.endsAt) : new Date(Number.NaN);
         if (!Number.isFinite(startsAt.getTime()) || !Number.isFinite(endsAt.getTime()) ||
             endsAt <= now || endsAt <= startsAt || endsAt.getTime() - startsAt.getTime() > maxPromotionDuration) {
           return NextResponse.json({ error: "Enter valid promotion start and end dates. The end must be in the future, after the start, and within 14 days." }, { status: 400 });

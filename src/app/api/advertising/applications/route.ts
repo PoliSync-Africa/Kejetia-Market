@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Only customer or seller accounts may apply to advertise. Staff and Super Admin accounts cannot use advertiser self-service." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok") {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value;
   const businessName = textField(body?.businessName, 160);
   const contactName = textField(body?.contactName, 120);
   const email = textField(body?.email, 254).toLowerCase();
@@ -68,7 +76,14 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Only eligible customer or seller accounts may update advertiser applications." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok") {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value;
   const businessName = textField(body?.businessName, 160);
   const contactName = textField(body?.contactName, 120);
   const email = textField(body?.email, 254).toLowerCase();

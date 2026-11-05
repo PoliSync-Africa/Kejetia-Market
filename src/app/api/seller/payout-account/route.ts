@@ -2,6 +2,7 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -192,16 +193,14 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Approved seller access required." }, { status: 403, headers: NO_STORE });
   }
 
-  const raw = await request.text();
-  if (raw.length > 4096) return NextResponse.json({ error: "Request too large." }, { status: 413, headers: NO_STORE });
-  let body: Record<string, unknown>;
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid payload");
-    body = parsed as Record<string, unknown>;
-  } catch {
+  const parsedBody = await readJsonObjectLimited(request, 4 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request too large." }, { status: 413, headers: NO_STORE });
+  }
+  if (parsedBody.kind !== "ok") {
     return NextResponse.json({ error: "Invalid payout account details." }, { status: 400, headers: NO_STORE });
   }
+  const body = parsedBody.value;
 
   const method = body.method === "mobile_money" || body.method === "bank" ? body.method : "";
   const provider = method === "bank" ? "Bank transfer" : typeof body.provider === "string" ? body.provider.trim() : "";

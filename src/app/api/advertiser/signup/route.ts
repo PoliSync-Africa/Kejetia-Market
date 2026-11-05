@@ -4,6 +4,7 @@ import { cleanEmail, cleanPhone, createSession, getCurrentUser, hashPassword } f
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { getDatabase } from "@/lib/mongodb";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
 const LEGAL_VERSION = "2026-10-29";
@@ -35,8 +36,10 @@ function fail(error: string, status = 400) {
 
 export async function POST(request: Request) {
   if (!process.env.MONGODB_URI) return fail("Account service is not configured.", 503);
-  const body = await request.json().catch(() => null);
-  if (!body || typeof body !== "object") return fail("Invalid request.");
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") return fail("Request body is too large.", 413);
+  if (parsedBody.kind !== "ok") return fail("Invalid request.");
+  const body = parsedBody.value;
   const currentUser = await getCurrentUser();
 
   const firstName = typeof body.firstName === "string" ? body.firstName.trim().slice(0, 60) : "";

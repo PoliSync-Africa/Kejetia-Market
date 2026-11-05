@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 import { consumeAiRateLimit } from "@/lib/ai-rate-limit";
 
 export const runtime = "nodejs";
@@ -16,9 +17,16 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = await request.json().catch(() => ({}));
+    const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+    if (parsedBody.kind === "too_large") {
+      return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+    }
+    if (parsedBody.kind !== "ok") {
+      return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    }
+    const body = parsedBody.value;
     const text = typeof body.text === "string" ? body.text.trim().slice(0, 1400) : "";
-    const language = (["en", "tw", "fr"].includes(body.language) ? body.language : "en") as Language;
+    const language = (typeof body.language === "string" && ["en", "tw", "fr"].includes(body.language) ? body.language : "en") as Language;
     if (text.length < 1) return NextResponse.json({ error: "There is no response text to speak." }, { status: 400 });
 
     const style = language === "tw"
