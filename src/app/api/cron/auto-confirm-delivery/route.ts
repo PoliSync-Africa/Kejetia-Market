@@ -101,6 +101,10 @@ export async function POST(request: Request) {
       $match: {
         "payment.status": "paid",
         status: { $nin: TERMINAL_ORDER_STATES },
+        $and: [
+          { $or: [{ "dispute.status": { $exists: false } }, { "dispute.status": { $nin: BLOCKING_DISPUTE_STATES } }] },
+          { $or: [{ disputeStatus: { $exists: false } }, { disputeStatus: { $nin: BLOCKING_DISPUTE_STATES } }] }
+        ],
         $or: [
           { "financial.itemAllocations.payoutStatus": "held_pending_delivery_confirmation" },
           { "financial.allocations.items.payoutStatus": "held_pending_delivery_confirmation" }
