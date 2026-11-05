@@ -44,7 +44,7 @@ test("fallback uses transactions, conditional updates, and never releases disput
   assert.match(fallback, /session\.withTransaction/);
   assert.match(fallback, /arrayFilters/);
   assert.match(fallback, /status: \{ \$nin: TERMINAL_ORDER_STATES \}/);
-  assert.match(fallback, /"dispute\\.status": \{ \$nin: BLOCKING_DISPUTE_STATES \}/);
+  assert.match(fallback, /"dispute\.status": \{ \$nin: BLOCKING_DISPUTE_STATES \}/);
   assert.match(fallback, /disputeStatus: \{ \$nin: BLOCKING_DISPUTE_STATES \}/);
   assert.match(fallback, /payoutStatus: "held_pending_delivery_confirmation"/);
 });
