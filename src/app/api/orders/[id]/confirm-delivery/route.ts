@@ -303,6 +303,27 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     await session.endSession();
   }
 
+  if (!updateResult || updateResult.matchedCount !== 1) {
+    const latest = await orders.findOne({ _id: orderId, buyerId: user._id });
+    const latestAllocations = latest?.financial?.itemAllocations?.length
+      ? latest.financial.itemAllocations
+      : latest?.financial?.allocations?.items || [];
+    if (latest && requestedItemIds.every((itemId) =>
+      latestAllocations.some((allocation) =>
+        String(allocation.itemId).trim().toLowerCase() === itemId &&
+        ["eligible_pending_settlement", "released", "transferred"].includes(String(allocation.payoutStatus || ""))
+      )
+    )) {
+      return NextResponse.json({
+        ok: true,
+        confirmedItemIds: requestedItemIds,
+        payoutStatus: latest.financial?.sellerPayoutStatus || aggregatePayoutStatus,
+        message: "These items were already confirmed. No payment transfer was initiated."
+      });
+    }
+    return NextResponse.json({ error: "The order changed or the selected allocations are not eligible for confirmation. Refresh and try again." }, { status: 409 });
+  }
+
   const notifiedSellers = new Map<string, { sellerId: string; sellerName: string; itemIds: string[] }>();
   for (const allocation of pendingSelected) {
     const sellerId = String(allocation.sellerId || "");
