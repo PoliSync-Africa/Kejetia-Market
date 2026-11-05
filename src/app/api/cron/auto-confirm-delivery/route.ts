@@ -204,11 +204,11 @@ export async function POST(request: Request) {
             $match: {
               $expr: {
                 $and: [
-                  { $eq: ["$provider", "paystack"] },
-                  { $ne: ["$reference", null] },
-                  { $ne: ["$reference", ""] },
-                  { $eq: ["$provider", "$provider"] },
-                  { $eq: ["$reference", "$reference"] },
+                  { $eq: ["$$provider", "paystack"] },
+                  { $ne: ["$$reference", null] },
+                  { $ne: ["$$reference", ""] },
+                  { $eq: ["$provider", "$$provider"] },
+                  { $eq: ["$reference", "$$reference"] },
                   {
                     $or: [
                       { $eq: ["$reversalAfterOrderPaid", true] },
@@ -220,7 +220,7 @@ export async function POST(request: Request) {
                             $map: {
                               input: { $ifNull: ["$observations", []] },
                               as: "observation",
-                              in: "$observation.status"
+                              in: "$$observation.status"
                             }
                           }
                         ]
