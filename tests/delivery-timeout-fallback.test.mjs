@@ -49,6 +49,16 @@ test("fallback uses transactions, conditional updates, and never releases disput
   assert.match(fallback, /payoutStatus: "held_pending_delivery_confirmation"/);
 });
 
+test("known Paystack reversals are excluded before the batch limit to prevent candidate starvation", () => {
+  const reversalLookup = fallback.indexOf('from: "payment_reconciliation"');
+  const reversalFilter = fallback.indexOf('blockingReversals: { $size: 0 }');
+  const batchLimit = fallback.indexOf("$limit: 100");
+  assert.ok(reversalLookup >= 0, "candidate pipeline joins known payment reversals");
+  assert.ok(reversalFilter > reversalLookup, "reversed candidates are excluded in the pipeline");
+  assert.ok(batchLimit > reversalFilter, "reversal filtering must occur before the batch limit");
+  assert.match(fallback, /\$map:\s*\{[\s\S]*?input: \{ \$ifNull: \["\$observations", \[\] \] \}/);
+});
+
 test("candidate selection filters by eligible delivery before applying the batch limit", () => {
   assert.match(fallback, /const candidates = await orders\.aggregate/);
   assert.match(fallback, /trackingEntries: \{ \$objectToArray:/);
