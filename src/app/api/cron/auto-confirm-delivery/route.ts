@@ -141,8 +141,23 @@ export async function POST(request: Request) {
                   as: "entry",
                   cond: {
                     $and: [
-                      { $eq: ["$entry.k", "$allocations.sellerId"] },
-                      { $eq: ["$entry.v.status", "delivered"] },
+                      { $eq: ["$$entry.k", "$allocations.sellerId"] },
+                      { $eq: ["$$entry.v.status", "delivered"] },
+                      {
+                        $eq: [
+                          {
+                            $type: {
+                              $convert: {
+                                input: "$entry.v.updatedAt",
+                                to: "date",
+                                onError: null,
+                                onNull: null
+                              }
+                            }
+                          },
+                          "date"
+                        ]
+                      },
                       {
                         $lte: [
                           {
