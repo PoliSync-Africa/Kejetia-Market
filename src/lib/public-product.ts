@@ -24,6 +24,15 @@ const PUBLIC_PRODUCT_FIELDS = [
   "promotion",
 ] as const;
 
+const PUBLIC_DERIVED_FIELDS = new Set([
+  "seller",
+  "previousPrice",
+  "promotionLabel",
+  "sellerStoreName",
+  "sellerBusinessVerified",
+  "storeName",
+]);
+
 /**
  * Build a public catalogue response from an untrusted database document.
  * Keep this allowlist explicit so future internal fields are not exposed by
@@ -41,7 +50,7 @@ export function toPublicProduct(
   }
 
   for (const [field, value] of Object.entries(publicFields)) {
-    if (value !== undefined) result[field] = value;
+    if (PUBLIC_DERIVED_FIELDS.has(field) && value !== undefined) result[field] = value;
   }
 
   return result;
