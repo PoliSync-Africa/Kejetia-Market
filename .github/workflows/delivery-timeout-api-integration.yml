@@ -49,14 +49,16 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Prepare reproducible lockfile and install dependencies
+        run: |
+          npm run prepare:lockfile
+          npm ci
 
       - name: Initialize isolated MongoDB replica set
         shell: bash
         run: |
           set -euo pipefail
-          mongosh "$MONGODB_URI" --quiet --eval '
+          mongosh "mongodb://127.0.0.1:27017/admin?directConnection=true" --quiet --eval '
             try {
               const status = rs.status();
               if (status.ok !== 1) throw new Error("replica set status not healthy");
