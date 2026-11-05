@@ -1,24 +1,15 @@
 import { isIP } from "node:net";
 
 /**
- * Render's public ingress is behind a fixed three-hop proxy chain.
- * X-Forwarded-For can contain client-supplied values on its left; select
- * only the address at the configured trusted-proxy boundary, never the
- * leftmost value and never the independently supplied X-Real-IP header.
+ * Render documents that all public inbound traffic passes through Cloudflare.
+ * Cloudflare supplies CF-Connecting-IP with the visitor address; unlike
+ * X-Forwarded-For, this header is set by the edge rather than selected from a
+ * caller-controlled address chain.
  *
- * If the expected chain is absent or malformed, return null so callers can
- * use a shared "unknown" rate-limit bucket rather than disabling IP limits.
+ * Do not fall back to X-Forwarded-For or X-Real-IP: if the expected header is
+ * missing or malformed, callers use the shared "unknown" rate-limit bucket.
  */
-const TRUSTED_PROXY_HOPS = 3;
-
 export function getTrustedClientIp(request: Request): string | null {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  if (!forwardedFor) return null;
-
-  const addresses = forwardedFor.split(",").map((value) => value.trim());
-  const clientIndex = addresses.length - TRUSTED_PROXY_HOPS;
-  if (clientIndex < 0) return null;
-
-  const candidate = addresses[clientIndex];
+  const candidate = request.headers.get("cf-connecting-ip")?.trim();
   return candidate && isIP(candidate) !== 0 ? candidate : null;
 }
