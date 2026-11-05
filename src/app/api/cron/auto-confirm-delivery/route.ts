@@ -93,14 +93,90 @@ export async function POST(request: Request) {
   const client = await getMongoClient();
   const db = client.db(process.env.MONGODB_DB || "kejetia_market");
   const orders = db.collection<OrderRecord>("orders");
-  const candidates = await orders.find({
-    "payment.status": "paid",
-    status: { $nin: TERMINAL_ORDER_STATES },
-    $or: [
-      { "financial.itemAllocations.payoutStatus": "held_pending_delivery_confirmation" },
-      { "financial.allocations.items.payoutStatus": "held_pending_delivery_confirmation" }
-    ]
-  }).sort({ updatedAt: 1 }).limit(100).toArray();
+  // Select only orders that already have at least one allocation whose seller
+  // delivery record has passed the 24-hour threshold. Filtering before the
+  // limit prevents old, not-yet-eligible orders from starving eligible orders.
+  const candidates = await orders.aggregate<{ _id: ObjectId }>([
+    {
+      $match: {
+        "payment.status": "paid",
+        status: { $nin: TERMINAL_ORDER_STATES },
+        $or: [
+          { "financial.itemAllocations.payoutStatus": "held_pending_delivery_confirmation" },
+          { "financial.allocations.items.payoutStatus": "held_pending_delivery_confirmation" }
+        ]
+      }
+    },
+    {
+      $project: {
+        _id: 1,
+        updatedAt: 1,
+        allocations: {
+          $cond: [
+            { $gt: [{ $size: { $ifNull: ["$financial.itemAllocations", []] } }, 0] },
+            "$financial.itemAllocations",
+            { $ifNull: ["$financial.allocations.items", []] }
+          ]
+        },
+        trackingEntries: { $objectToArray: { $ifNull: ["$sellerDeliveryTracking", {}] } }
+      }
+    },
+    { $unwind: "$allocations" },
+    {
+      $match: {
+        "allocations.payoutStatus": "held_pending_delivery_confirmation",
+        "allocations.deliveryStatus": { $ne: "buyer_confirmed" },
+        "allocations.itemId": { $type: "string" },
+        "allocations.sellerId": { $type: "string" }
+      }
+    },
+    {
+      $match: {
+        $expr: {
+          $gt: [
+            {
+              $size: {
+                $filter: {
+                  input: "$trackingEntries",
+                  as: "entry",
+                  cond: {
+                    $and: [
+                      { $eq: ["$entry.k", "$allocations.sellerId"] },
+                      { $eq: ["$entry.v.status", "delivered"] },
+                      {
+                        $lte: [
+                          {
+                            $convert: {
+                              input: "$entry.v.updatedAt",
+                              to: "date",
+                              onError: null,
+                              onNull: null
+                            }
+                          },
+                          cutoff
+                        ]
+                      },
+                      ...REQUIRED_DELIVERY_FIELDS.map((field) => ({
+                        $ne: [
+                          { $trim: { input: { $ifNull: [`$entry.v.${field}`, ""] } } },
+                          ""
+                        ]
+                      }))
+                    ]
+                  }
+                }
+              }
+            },
+            0
+          ]
+        }
+      }
+    },
+    { $group: { _id: "$_id", updatedAt: { $first: "$updatedAt" } } },
+    { $sort: { updatedAt: 1, _id: 1 } },
+    { $limit: 100 },
+    { $project: { _id: 1 } }
+  ]).toArray();
 
   let eligibleAllocations = 0;
   let skippedOrders = 0;
