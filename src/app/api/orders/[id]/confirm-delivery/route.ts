@@ -60,7 +60,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return NextResponse.json({ error: "Select between 1 and 50 valid item IDs to confirm receipt." }, { status: 400 });
   }
 
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const client = await getMongoClient();
+  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
   const orders = db.collection<OrderForConfirmation>("orders");
   const orderId = new ObjectId(id);
   const order = await orders.findOne({ _id: orderId, buyerId: user._id });
@@ -271,7 +272,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     deliveryConfirmations?: DeliveryConfirmationEntry[];
   };
 
-  let updateResult: { matchedCount: number } | null = null;
+  let updateResult: { matchedCount: number } = { matchedCount: 0 };
   const session = client.startSession();
   try {
     await session.withTransaction(async () => {
@@ -313,7 +314,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       }]
     }
   );
-      if (!updateResult || updateResult.matchedCount !== 1) return;
+      if (updateResult.matchedCount !== 1) return;
     await db.collection<DeliveryConfirmationLedger>("financial_ledger").updateOne(
     { orderId, type: "sale" },
     {
@@ -345,7 +346,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     await session.endSession();
   }
 
-  if (!updateResult || updateResult.matchedCount !== 1) {
+  if (updateResult.matchedCount !== 1) {
     const latest = await orders.findOne({ _id: orderId, buyerId: user._id });
     const latestAllocations = latest?.financial?.itemAllocations?.length
       ? latest.financial.itemAllocations
