@@ -21,7 +21,6 @@ test("trusted client IP resolver uses Cloudflare's visitor-IP header and validat
 
 test("sign-in, password recovery, and AI rate limits share the trusted IP resolver", () => {
   for (const [name, source] of [
-    ["sign-in", signin],
     ["password recovery", forgotPassword],
     ["AI rate limiting", aiLimiter],
     ["advertiser signup", advertiserSignup],
@@ -32,10 +31,15 @@ test("sign-in, password recovery, and AI rate limits share the trusted IP resolv
     assert.doesNotMatch(source, /headers\.get\("x-forwarded-for"\)/, name + " must not parse caller-controlled X-Forwarded-For");
     assert.doesNotMatch(source, /headers\.get\("x-real-ip"\)/, name + " must not trust X-Real-IP directly");
   }
+  assert.match(signin, /const clientIp = getTrustedClientIp\\(request\\);/);
+  assert.match(signin, /process\\.env\\.NODE_ENV === "production" && !clientIp/);
+  assert.match(signin, /consumeSigninAttempt\\(db, identifierKey, 10, now\\)/);
+  assert.match(signin, /30, now/);
+  assert.doesNotMatch(signin, /getTrustedClientIp\\(request\\) \\|\\| "unknown"/);
 });
 
 test("missing or malformed trusted IP cannot disable IP rate limiting", () => {
-  assert.match(signin, /const ipKey = createHash/);
+  assert.match(signin, /const clientIp = getTrustedClientIp/);
   assert.match(forgotPassword, /const ipKey = createHash/);
   assert.match(aiLimiter, /const key = createHash/);
   assert.match(advertiserSignup, /const ipKey = createHash/);
