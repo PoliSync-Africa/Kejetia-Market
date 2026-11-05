@@ -71,22 +71,34 @@ function promptHidden(promptText) {
 }
 
 async function main() {
-  const uri = process.env.MFA_STAGING_MONGODB_URI || "";
-  const dbName = "kejetia_mfa_staging";
+  const stagingUri = process.env.MFA_STAGING_MONGODB_URI || "";
+  const explicitBootstrapUri = process.env.SUPER_ADMIN_BOOTSTRAP_MONGODB_URI || "";
+  const dbName = process.env.SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME || "";
+  const allowProductionBootstrap = process.env.SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION === "true";
   const configuredBootstrapSecret = process.env.SUPER_ADMIN_BOOTSTRAP_SECRET || "";
   const configuredMfaKey = process.env.SUPER_ADMIN_MFA_ENCRYPTION_KEY || "";
 
-  if (!uri) {
-    throw new Error("MFA_STAGING_MONGODB_URI is missing. Refusing to bootstrap through MONGODB_URI.");
+  if (Boolean(stagingUri) === Boolean(explicitBootstrapUri)) {
+    throw new Error("Set exactly one of MFA_STAGING_MONGODB_URI (staging) or SUPER_ADMIN_BOOTSTRAP_MONGODB_URI (explicit authorized target).");
+  }
+  const uri = stagingUri || explicitBootstrapUri;
+  if (!dbName) {
+    throw new Error("Set SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME to the exact database name in the selected MongoDB URI.");
+  }
+  if (stagingUri && dbName !== "kejetia_mfa_staging") {
+    throw new Error("Staging bootstrap is restricted to kejetia_mfa_staging.");
+  }
+  if (explicitBootstrapUri && !allowProductionBootstrap) {
+    throw new Error("Explicit bootstrap target refused. Set SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION=true only for an approved production provisioning window.");
   }
   try {
     const parsed = new URL(uri);
-    const targetDatabase = decodeURIComponent(parsed.pathname.replace(/^\/+/, ""));
-    if (!["mongodb:", "mongodb+srv:"].includes(parsed.protocol) || targetDatabase !== dbName) {
-      throw new Error("Invalid staging database target.");
+    const targetDatabase = decodeURIComponent(parsed.pathname.replace(/^\\/+/, ""));
+    if (!["mongodb:", "mongodb+srv:"].includes(parsed.protocol) || !targetDatabase || targetDatabase !== dbName) {
+      throw new Error("Invalid bootstrap database target.");
     }
   } catch {
-    throw new Error("MFA_STAGING_MONGODB_URI must be a valid MongoDB URI targeting kejetia_mfa_staging.");
+    throw new Error("The selected bootstrap MongoDB URI must be valid and target SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME exactly.");
   }
   if (configuredBootstrapSecret.length < 32) {
     throw new Error("Set SUPER_ADMIN_BOOTSTRAP_SECRET (at least 32 characters) in the server environment first.");
