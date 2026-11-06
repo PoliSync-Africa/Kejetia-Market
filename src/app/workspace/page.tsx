@@ -16,7 +16,7 @@ const groups = [
  ]},
  { title: "Shopping & orders", subtitle: "Shopping tools remain separate from profile and account settings.", links: [
   { title: "Cart & checkout", description: "Review cart items and proceed through checkout.", href: "/cart", icon: ShoppingCart },
-  { title: "Saved items", description: "Return to products you saved for later.", href: "/workspace#saved-items", icon: ShoppingBag }
+  { title: "Saved items", description: "Return to products you saved for later.", href: "/?saved=1", icon: ShoppingBag }
  ]},
  { title: "Sell with us", subtitle: "Seller operations, guidance, and advertising have their own destinations.", links: [
   { title: "Company advertising", description: "Create and manage advertising campaigns and placements.", href: "/advertise", icon: Megaphone },
