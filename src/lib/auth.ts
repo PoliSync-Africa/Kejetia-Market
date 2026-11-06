@@ -8,7 +8,7 @@ const scrypt = promisify(nodeScrypt);
 const SESSION_COOKIE = "kejetia_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 
-export type UserRole = "buyer" | "seller" | "staff" | "super_admin";
+export type UserRole = "buyer" | "seller" | "staff";
 export const STAFF_PERMISSIONS = ["advertising:review"] as const;
 export type StaffPermission = (typeof STAFF_PERMISSIONS)[number];
 
