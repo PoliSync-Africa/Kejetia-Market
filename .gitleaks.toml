@@ -22,12 +22,7 @@ id = "generic-api-key"
   condition = "AND"
   regexTarget = "line"
   regexes = [
-    '''^CRON_SECRET=\s*UNPAID_ORDER_EXPIRY_HOURS=\d+,
-  ]
-  paths = [
-    '''^\.env\.example$''',
-  ]
-'',
+    '''^CRON_SECRET=\s*UNPAID_ORDER_EXPIRY_HOURS=\d+$''',
   ]
   paths = [
     '''^\.env\.example$''',
