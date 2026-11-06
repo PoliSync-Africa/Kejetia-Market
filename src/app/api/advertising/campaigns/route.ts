@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
-import { ImageProcessingError, MAX_IMAGE_DATA_URL_CHARS, normalizeImageDataUrl } from "@/lib/image-processing";
+import { validateCampaignCreativeUrl } from "@/lib/campaign-media";
 import { readJsonBodyLimited } from "@/lib/request-body";
 
 export const dynamic = "force-dynamic";
@@ -72,18 +72,11 @@ export async function POST(request: Request) {
     if (creativeUrl) return NextResponse.json({ error: "The homepage top carousel supports text only." }, { status: 400 });
   } else {
     if (!creativeUrl) return NextResponse.json({ error: "Upload a campaign image before submitting." }, { status: 400 });
-    if (creativeUrl.length > MAX_IMAGE_DATA_URL_CHARS) return NextResponse.json({ error: "Campaign image source must be 15 MB or smaller." }, { status: 413 });
-    try {
-      const normalized = await normalizeImageDataUrl(creativeUrl, "campaign");
-      storedCreativeUrl = `data:${normalized.contentType};base64,${normalized.buffer.toString("base64")}`;
-    } catch (error) {
-      const tooLarge = error instanceof ImageProcessingError && error.code === "too_large";
-      return NextResponse.json({
-        error: tooLarge
-          ? "Campaign image source must be 15 MB or smaller."
-          : "This campaign image could not be decoded. Choose a readable raster photo; supported formats are converted to WebP automatically."
-      }, { status: tooLarge ? 413 : 415 });
+    const validatedUrl = validateCampaignCreativeUrl(creativeUrl, user._id.toString());
+    if (!validatedUrl) {
+      return NextResponse.json({ error: "Upload a campaign image with the secure image uploader before submitting." }, { status: 415, headers: { "Cache-Control": "no-store" } });
     }
+    storedCreativeUrl = validatedUrl;
   }
 
   const startAt = validDate(body.startAt);
