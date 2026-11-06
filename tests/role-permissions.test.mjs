@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   canUseAdvertiserSelfService,
   canStartSellerOnboarding,
@@ -66,4 +67,19 @@ test("different ObjectId values do not match", () => {
   const expectedId = new ObjectId("65a000000000000000000001");
   const persistedId = new ObjectId("65a000000000000000000002");
   assert.equal(sameObjectId(expectedId, persistedId), false);
+});
+
+
+test("Super Admin is a separate platform identity, never a normal user role", () => {
+  const authSource = readFileSync(new URL("../src/lib/auth.ts", import.meta.url), "utf8");
+  const signInSource = readFileSync(new URL("../src/app/api/auth/signin/route.ts", import.meta.url), "utf8");
+  const signUpSource = readFileSync(new URL("../src/app/api/auth/signup/route.ts", import.meta.url), "utf8");
+
+  assert.match(authSource, /export type UserRole = "buyer" \| "seller" \| "staff";/);
+  assert.doesNotMatch(authSource, /export type UserRole[^\\n]*super_admin/);
+  assert.match(signInSource, /hasOwnProperty\.call\(body, "requiredRole"\)/);
+  assert.match(signInSource, /hasOwnProperty\.call\(body, "role"\)/);
+  assert.match(signInSource, /\["buyer", "seller", "staff"\]\.includes\(user\.role\)/);
+  assert.match(signUpSource, /body\.accountType === "seller"/);
+  assert.doesNotMatch(signUpSource, /role:\s*body\.role/);
 });
