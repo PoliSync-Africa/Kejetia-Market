@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { MongoClient, ObjectId } from "mongodb";
-import { ensureSellerPayoutAccounting } from "../src/lib/seller-payout-accounting.ts";
+import { ensureSellerPayoutAccounting, markSellerPayoutsEligibleForSettlement } from "../src/lib/seller-payout-accounting.ts";
 
 const uri = process.env.PAYOUT_TEST_MONGODB_URI;
 const dbName = process.env.PAYOUT_TEST_MONGODB_DB;
@@ -57,8 +57,26 @@ test("real MongoDB payout accounting integration (explicit opt-in)", async (t) =
       .find({ orderId }).toArray();
     assert.equal(payoutRecords.length, 1, "exactly one payout entitlement should exist");
     assert.equal(payoutEvents.length, 1, "exactly one entitlement event should exist");
-    assert.equal(payoutRecords[0].status, "held", "integration test must not release a payout");
+    assert.equal(payoutRecords[0].status, "held_pending_delivery_confirmation",
+      "payment verification must hold the entitlement until delivery is confirmed");
     assert.equal(payoutRecords[0].sellerNet, 96.3);
+
+    const now = new Date("2026-11-06T12:00:00.000Z");
+    const eligibility = await markSellerPayoutsEligibleForSettlement(
+      db, orderId, [split.sellerId], now, undefined, "timeout_fallback"
+    );
+    const eligibilityRetry = await markSellerPayoutsEligibleForSettlement(
+      db, orderId, [split.sellerId], now, undefined, "timeout_fallback"
+    );
+    assert.deepEqual(eligibility, { transitioned: 1, reconciled: true });
+    assert.deepEqual(eligibilityRetry, { transitioned: 0, reconciled: true });
+
+    const eligibleRecord = await db.collection("seller_payouts").findOne({ orderId });
+    const allEvents = await db.collection("seller_payout_events").find({ orderId }).toArray();
+    assert.equal(eligibleRecord?.status, "eligible_pending_settlement");
+    assert.equal(allEvents.length, 2, "one entitlement event and one eligibility event should exist");
+    assert.equal(allEvents.filter((event) => event.eventType === "eligibility_recorded").length, 1);
+    assert.equal(allEvents.find((event) => event.eventType === "eligibility_recorded")?.source, "timeout_fallback");
   } finally {
     // Delete only records keyed by this run's random ObjectId.
     if (client.topology?.isConnected?.() || client.topology) {

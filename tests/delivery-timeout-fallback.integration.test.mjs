@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { MongoClient, ObjectId } from "mongodb";
+import { ensureSellerPayoutAccounting } from "../src/lib/seller-payout-accounting.ts";
 
 const enabled = process.env.RUN_DELIVERY_INTEGRATION === "true";
 const baseUrl = process.env.DELIVERY_TEST_BASE_URL || "http://127.0.0.1:3000";
@@ -77,6 +78,15 @@ test("auto-confirm-delivery route authenticates, guards payouts, commits, and ro
       makeOrder("recent"),
       makeOrder("unpaid")
     ]);
+    for (const key of ["eligible", "disputed", "reversed", "recent", "unpaid"]) {
+      await ensureSellerPayoutAccounting(db, ids[key], [{
+        sellerId: `seller-${key}`,
+        sellerName: `Synthetic Seller ${key}`,
+        gross: 100,
+        platformFee: 3.7,
+        sellerNet: 96.3
+      }], "GHS");
+    }
     await reconciliation.insertOne({
       provider: "paystack",
       reference: "TEST-REVERSAL-INTEGRATION",
@@ -114,6 +124,9 @@ test("auto-confirm-delivery route authenticates, guards payouts, commits, and ro
       "order update must roll back when ledger persistence fails");
     assert.equal(await ledger.countDocuments({ orderId: ids.eligible }), 0,
       "failed transaction must not leave a ledger row");
+    const payoutAfterRollback = await db.collection("seller_payouts").findOne({ orderId: ids.eligible });
+    assert.equal(payoutAfterRollback?.status, "held_pending_delivery_confirmation",
+      "payout accounting must roll back with the order and financial ledger");
 
     await db.dropCollection("financial_ledger");
     const successResponse = await fetch(`${baseUrl}/api/cron/auto-confirm-delivery`, {
@@ -134,6 +147,12 @@ test("auto-confirm-delivery route authenticates, guards payouts, commits, and ro
     assert.equal(committed?.financial?.sellerPayoutStatus, "eligible_pending_settlement");
     assert.equal(await ledger.countDocuments({ orderId: ids.eligible, type: "sale", sellerPayoutStatus: "eligible_pending_settlement" }), 1,
       "successful transaction must persist one eligible sale ledger row");
+    const eligiblePayout = await db.collection("seller_payouts").findOne({ orderId: ids.eligible });
+    assert.equal(eligiblePayout?.status, "eligible_pending_settlement",
+      "timeout fallback must synchronize the seller payout accounting record in the same transaction");
+    assert.equal(await db.collection("seller_payout_events").countDocuments({
+      orderId: ids.eligible, eventType: "eligibility_recorded", source: "timeout_fallback"
+    }), 1, "timeout fallback must write one idempotent eligibility event");
 
     for (const key of ["disputed", "reversed", "recent", "unpaid"]) {
       const unchanged = await orders.findOne({ _id: ids[key] });
@@ -141,6 +160,9 @@ test("auto-confirm-delivery route authenticates, guards payouts, commits, and ro
         `${key} fixture must remain ineligible`);
       assert.equal(await ledger.countDocuments({ orderId: ids[key] }), 0,
         `${key} fixture must not receive a ledger eligibility row`);
+      const payout = await db.collection("seller_payouts").findOne({ orderId: ids[key] });
+      assert.equal(payout?.status, "held_pending_delivery_confirmation",
+        `${key} fixture payout must remain held`);
     }
     assert.equal(await reconciliation.countDocuments({ reference: "TEST-REVERSAL-INTEGRATION" }), 1,
       "reversal fixture remains present during verification");

@@ -4,6 +4,7 @@ import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getMongoClient } from "@/lib/mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
+import { getFullyEligibleSellerIdsAfterConfirmation, markSellerPayoutsEligibleForSettlement } from "@/lib/seller-payout-accounting";
 
 type SellerTracking = { status?: string };
 type ItemAllocation = {
@@ -161,6 +162,15 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
             $setOnInsert: { orderId, type: "sale", createdAt: syncTime }
           },
           { upsert: true, session: syncSession }
+        );
+        const eligibleSellerIds = getFullyEligibleSellerIdsAfterConfirmation(allocations, []);
+        await markSellerPayoutsEligibleForSettlement(
+          db,
+          orderId,
+          eligibleSellerIds,
+          syncTime,
+          syncSession,
+          "buyer_confirmation"
         );
         return "synced";
       });
@@ -329,6 +339,15 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       }
     },
     { upsert: true, session }
+    );
+    const eligibleSellerIds = getFullyEligibleSellerIdsAfterConfirmation(allocations, pendingStoredItemIds);
+    await markSellerPayoutsEligibleForSettlement(
+      db,
+      orderId,
+      eligibleSellerIds,
+      now,
+      session,
+      "buyer_confirmation"
     );
     });
   } catch (error) {

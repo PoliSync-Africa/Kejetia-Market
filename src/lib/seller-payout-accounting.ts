@@ -1,11 +1,17 @@
-import type { Db, ObjectId } from "mongodb";
+import type { ClientSession, Db, ObjectId } from "mongodb";
 
 export type SellerPayoutStatus =
   | "held"
+  | "held_pending_delivery_confirmation"
+  | "held_pending_manual_review"
   | "eligible"
+  | "eligible_pending_settlement"
   | "processing"
   | "paid"
   | "disputed"
+  | "released"
+  | "transferred"
+  | "cancelled"
   | "failed"
   | "blocked"
   | "adjusted";
@@ -23,6 +29,7 @@ export type SellerPayoutRecord = SellerPayoutSplit & {
   currency: string;
   status: SellerPayoutStatus;
   blockedReason?: string;
+  payoutEligibleAt?: Date;
   paidAmount: number;
   createdAt: Date;
   updatedAt: Date;
@@ -30,7 +37,8 @@ export type SellerPayoutRecord = SellerPayoutSplit & {
 
 export type SellerPayoutEvent = {
   eventKey: string;
-  eventType: "entitlement_recorded";
+  eventType: "entitlement_recorded" | "eligibility_recorded";
+  source?: "buyer_confirmation" | "timeout_fallback";
   orderId: ObjectId;
   sellerId: string;
   currency: string;
@@ -47,6 +55,120 @@ function money(value: number) {
 
 export function sellerPayoutEventKey(orderId: ObjectId | string, sellerId: string) {
   return `entitlement-recorded:${String(orderId)}:${sellerId}`;
+}
+
+const PAYOUT_ELIGIBLE_STATES = new Set([
+  "eligible_pending_settlement",
+  "released",
+  "transferred"
+]);
+
+export type DeliveryPayoutAllocation = {
+  itemId?: unknown;
+  sellerId?: unknown;
+  payoutStatus?: unknown;
+};
+
+/**
+ * Returns sellers whose every allocation will be eligible after the selected
+ * delivery confirmations commit. One seller with any still-held, cancelled,
+ * ambiguous, or otherwise non-eligible item stays held as a whole.
+ */
+export function getFullyEligibleSellerIdsAfterConfirmation(
+  allocations: DeliveryPayoutAllocation[],
+  transitioningItemIds: Iterable<string>
+) {
+  const transitioning = new Set(
+    Array.from(transitioningItemIds, (value) => String(value).trim().toLowerCase()).filter(Boolean)
+  );
+  const bySeller = new Map<string, DeliveryPayoutAllocation[]>();
+  for (const allocation of allocations) {
+    const sellerId = String(allocation.sellerId || "").trim();
+    if (!sellerId || sellerId === "unknown") continue;
+    const rows = bySeller.get(sellerId) || [];
+    rows.push(allocation);
+    bySeller.set(sellerId, rows);
+  }
+
+  return Array.from(bySeller.entries())
+    .filter(([, rows]) => rows.length > 0 && rows.every((allocation) => {
+      const itemId = String(allocation.itemId || "").trim().toLowerCase();
+      const movesToEligible =
+        Boolean(itemId && transitioning.has(itemId)) &&
+        String(allocation.payoutStatus || "") === "held_pending_delivery_confirmation";
+      const effectiveStatus = movesToEligible
+        ? "eligible_pending_settlement"
+        : String(allocation.payoutStatus || "");
+      return PAYOUT_ELIGIBLE_STATES.has(effectiveStatus);
+    }))
+    .map(([sellerId]) => sellerId)
+    .sort();
+}
+
+/**
+ * Synchronize accounting eligibility only after a buyer confirmation or timeout
+ * fallback has updated the corresponding order allocations in the same MongoDB
+ * transaction. This never initiates a transfer. Existing terminal or disputed
+ * states are not overwritten, and a missing record is ignored for legacy orders.
+ */
+export async function markSellerPayoutsEligibleForSettlement(
+  db: Db,
+  orderId: ObjectId,
+  sellerIds: string[],
+  now = new Date(),
+  session?: ClientSession,
+  source: "buyer_confirmation" | "timeout_fallback" = "buyer_confirmation"
+) {
+  const payouts = db.collection<SellerPayoutRecord>("seller_payouts");
+  const events = db.collection<SellerPayoutEvent>("seller_payout_events");
+  let transitioned = 0;
+  const uniqueSellerIds = [...new Set(sellerIds.map((sellerId) => String(sellerId || "").trim()))]
+    .filter((sellerId) => sellerId && sellerId !== "unknown");
+
+  for (const sellerId of uniqueSellerIds) {
+    const options = session ? { session } : {};
+    let update = await payouts.updateOne(
+      { orderId, sellerId, status: "held_pending_delivery_confirmation" },
+      { $set: { status: "eligible_pending_settlement", payoutEligibleAt: now, updatedAt: now } },
+      options
+    );
+    if (update.modifiedCount !== 1) {
+      // Compatibility for records created during the brief initial rollout.
+      update = await payouts.updateOne(
+        { orderId, sellerId, status: "held" },
+        { $set: { status: "eligible_pending_settlement", payoutEligibleAt: now, updatedAt: now } },
+        options
+      );
+    }
+    if (update.modifiedCount === 1) transitioned += 1;
+
+    const saved = await payouts.findOne({ orderId, sellerId }, options);
+    if (!saved || saved.status !== "eligible_pending_settlement") continue;
+
+    // One event per seller/order preserves a compact, idempotent audit trail.
+    // A retry can repair a missing event without emitting duplicate history.
+    const eventKey = `eligibility-recorded:${String(orderId)}:${sellerId}`;
+    const event: SellerPayoutEvent = {
+      eventKey,
+      eventType: "eligibility_recorded",
+      source,
+      orderId,
+      sellerId,
+      currency: saved.currency,
+      grossAmount: saved.gross,
+      platformFee: saved.platformFee,
+      sellerNet: saved.sellerNet,
+      payoutStatus: "eligible_pending_settlement",
+      occurredAt: now
+    };
+    await events.updateOne(
+      { eventKey },
+      { $setOnInsert: event },
+      { upsert: true, ...(session ? { session } : {}) }
+    );
+  }
+
+  return { transitioned, reconciled: true as const };
 }
 
 export function buildSellerPayoutRecord(
@@ -74,7 +196,7 @@ export function buildSellerPayoutRecord(
     platformFee,
     sellerNet,
     currency: String(currency || "GHS").toUpperCase(),
-    status: missingSeller ? "blocked" : "held",
+    status: missingSeller ? "blocked" : "held_pending_delivery_confirmation",
     ...(missingSeller ? { blockedReason: "seller_id_missing" } : {}),
     paidAmount: 0,
     createdAt: now,

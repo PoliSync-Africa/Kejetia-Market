@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getMongoClient } from "@/lib/mongodb";
+import { getFullyEligibleSellerIdsAfterConfirmation, markSellerPayoutsEligibleForSettlement } from "@/lib/seller-payout-accounting";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -357,6 +358,15 @@ export async function POST(request: Request) {
             $setOnInsert: { orderId: order._id, type: "sale", createdAt: now }
           },
           { session, upsert: true }
+        );
+        const eligibleSellerIds = getFullyEligibleSellerIdsAfterConfirmation(allocationSet.items, itemIds);
+        await markSellerPayoutsEligibleForSettlement(
+          db,
+          order._id,
+          eligibleSellerIds,
+          now,
+          session,
+          "timeout_fallback"
         );
         changedCount = eligible.length;
       });
