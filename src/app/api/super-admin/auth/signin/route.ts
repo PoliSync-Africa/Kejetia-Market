@@ -1,0 +1,167 @@
+import { createHash } from "node:crypto";
+import { NextResponse } from "next/server";
+import { cleanEmail, verifyPassword } from "@/lib/auth";
+import {
+  createSuperAdminMfaSetupSession,
+  createSuperAdminSession
+} from "@/lib/super-admin-auth";
+import {
+  assertSuperAdminMfaEncryptionConfigured,
+  decryptSuperAdminMfaSecret,
+  hashSuperAdminRecoveryCode,
+  verifySuperAdminTotp
+} from "@/lib/super-admin-mfa";
+import { getDatabase } from "@/lib/mongodb";
+import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
+import { getTrustedClientIp } from "@/lib/trusted-client-ip";
+
+const MAX_SIGN_IN_BODY_BYTES = 16 * 1024;
+
+async function readBoundedJson(request: Request): Promise<Record<string, unknown> | null> {
+  const declaredLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_SIGN_IN_BODY_BYTES) {
+    await request.body?.cancel().catch(() => undefined);
+    return null;
+  }
+  if (!request.body) return null;
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_SIGN_IN_BODY_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
+
+export const dynamic = "force-dynamic";
+
+type SuperAdminAccountRecord = {
+  _id: "primary";
+  email: string;
+  status: string;
+  passwordHash?: string;
+  firstName?: string;
+  surname?: string;
+  mfaEnabled?: boolean;
+  mfaSecretEncrypted?: string;
+  mfaRecoveryCodeHashes?: string[];
+};
+
+const WINDOW_MS = 15 * 60 * 1000;
+
+export async function POST(request: Request) {
+  if (!process.env.MONGODB_URI) {
+    return NextResponse.json({ error: "Super Admin authentication is not configured." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
+
+  const body = await readBoundedJson(request);
+  const email = cleanEmail(body?.email || body?.identifier);
+  const password = typeof body?.password === "string" ? body.password : "";
+  const mfaCode = typeof body?.mfaCode === "string" ? body.mfaCode.trim() : "";
+  if (!email || !password || password.length > 128 || mfaCode.length > 64) {
+    return NextResponse.json({ error: "Invalid credentials." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+  }
+
+  const db = await getDatabase();
+  const now = new Date();
+  const ip = getTrustedClientIp(request) || "unknown";
+  const emailKey = createHash("sha256").update("super-admin-email:" + email).digest("hex");
+  const ipKey = createHash("sha256").update("super-admin-ip:" + ip).digest("hex");
+  const [emailAllowed, ipAllowed] = await Promise.all([
+    consumeAuthRateLimit(db, emailKey, 8, WINDOW_MS, now),
+    consumeAuthRateLimit(db, ipKey, 20, WINDOW_MS, now)
+  ]);
+  if (!emailAllowed || !ipAllowed) {
+    return NextResponse.json({ error: "Too many sign-in attempts. Please wait 15 minutes before trying again." }, {
+      status: 429,
+      headers: { "Cache-Control": "no-store", "Retry-After": "900" }
+    });
+  }
+
+  const accounts = db.collection<SuperAdminAccountRecord>("super_admin_accounts");
+  const account = await accounts.findOne({ _id: "primary", email, status: "active" });
+  if (!account || typeof account.passwordHash !== "string" || !(await verifyPassword(password, account.passwordHash))) {
+    return NextResponse.json({ error: "Invalid credentials." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+  }
+
+  if (account.mfaEnabled === true) {
+    if (!mfaCode) {
+      return NextResponse.json({ mfaRequired: true }, { headers: { "Cache-Control": "no-store" } });
+    }
+
+    let verified = false;
+    if (/^\d{6}$/.test(mfaCode)) {
+      try {
+        if (typeof account.mfaSecretEncrypted !== "string") throw new Error("MFA secret is missing.");
+        verified = verifySuperAdminTotp(decryptSuperAdminMfaSecret(account.mfaSecretEncrypted), mfaCode);
+      } catch {
+        return NextResponse.json({ error: "Super Admin MFA is temporarily unavailable. Contact the platform owner." }, {
+          status: 503,
+          headers: { "Cache-Control": "no-store" }
+        });
+      }
+    } else {
+      const normalizedRecoveryCode = mfaCode.replace(/[\s-]/g, "").toUpperCase();
+      if (/^[A-F0-9]{24}$/.test(normalizedRecoveryCode)) {
+        const recoveryHash = hashSuperAdminRecoveryCode(normalizedRecoveryCode);
+        const consumed = await accounts.updateOne(
+          { _id: "primary", status: "active", mfaRecoveryCodeHashes: recoveryHash },
+          { $pull: { mfaRecoveryCodeHashes: recoveryHash } }
+        );
+        verified = consumed.modifiedCount === 1;
+      }
+    }
+
+    if (!verified) {
+      return NextResponse.json({ error: "The authenticator code or recovery code is invalid." }, {
+        status: 401,
+        headers: { "Cache-Control": "no-store" }
+      });
+    }
+
+    await createSuperAdminSession("primary");
+    return NextResponse.json({
+      authenticated: true,
+      superAdmin: {
+        firstName: String(account.firstName || ""),
+        surname: String(account.surname || ""),
+        email: String(account.email || "")
+      }
+    }, { headers: { "Cache-Control": "no-store" } });
+  }
+
+  try {
+    assertSuperAdminMfaEncryptionConfigured();
+    await createSuperAdminMfaSetupSession();
+  } catch {
+    return NextResponse.json({ error: "Super Admin MFA is not configured securely on the server. Contact the platform owner." }, {
+      status: 503,
+      headers: { "Cache-Control": "no-store" }
+    });
+  }
+
+  return NextResponse.json({ mfaSetupRequired: true }, { headers: { "Cache-Control": "no-store" } });
+}
