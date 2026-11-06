@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { consumeAiRateLimit } from "@/lib/ai-rate-limit";
 import { getDatabase } from "@/lib/mongodb";
-import { products as previewProducts } from "@/data/products";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -57,24 +56,12 @@ async function getCatalogueContext(query: string): Promise<Array<Record<string, 
         seller: String(product.sellerStoreName || product.sellerName || product.seller || "Marketplace seller")
       }));
     } catch {
-      // Use the small local preview catalogue if the live catalogue cannot be queried.
+      // Never substitute fabricated preview listings for the live catalogue.
+      return [];
     }
   }
 
-  return previewProducts.filter(product => {
-    const haystack = [product.name, product.category, product.seller].join(" ").toLowerCase();
-    return terms.some(term => haystack.includes(term));
-  }).slice(0, 8).map(product => ({
-    name: product.name,
-    category: product.category,
-    description: "",
-    price: Number(product.price),
-    previousPrice: typeof product.previousPrice === "number" ? product.previousPrice : null,
-    currency: "GHS",
-    brand: "",
-    stock: null,
-    seller: product.seller
-  }));
+  return [];
 }
 
 export async function POST(request: Request) {
