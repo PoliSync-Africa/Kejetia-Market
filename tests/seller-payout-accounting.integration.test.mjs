@@ -19,9 +19,10 @@ test("real MongoDB payout accounting integration (explicit opt-in)", async (t) =
   } catch {
     throw new Error("PAYOUT_TEST_MONGODB_URI must be a valid MongoDB connection URI.");
   }
-  if (!parsed.hostname.toLowerCase().includes("payouttestcluster") ||
+  const allowedHosts = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
+  if (!allowedHosts.has(parsed.hostname.toLowerCase()) ||
       dbName !== "kejetia_payout_test") {
-    throw new Error("Refusing database integration test: only PayoutTestCluster / kejetia_payout_test is allowed.");
+    throw new Error("Refusing database integration test: only loopback MongoDB / kejetia_payout_test is allowed.");
   }
 
   const client = new MongoClient(uri, {
