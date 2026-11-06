@@ -196,7 +196,8 @@ export async function holdSellerPayoutsForManualReview(
     "held",
     "held_pending_delivery_confirmation",
     "eligible",
-    "eligible_pending_settlement"
+    "eligible_pending_settlement",
+    "processing"
   ]);
 
   for (const record of records) {
