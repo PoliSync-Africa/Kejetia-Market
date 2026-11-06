@@ -8,6 +8,7 @@ import { prepareImageFileForUpload } from "@/lib/image-client";
 type Product = {
   _id: string;
   name: string;
+  description?: string;
   price: number;
   discountPercent?: number;
   stock: number;
@@ -15,8 +16,14 @@ type Product = {
   status: string;
   category: string;
   images?: string[];
+  image?: string;
   sizes?: string[];
   colors?: string[];
+  brand?: string;
+  sku?: string;
+  condition?: string;
+  warranty?: string;
+  shippingInfo?: string;
   promotion?: { type?: string; status?: string; startsAt?: string | Date; endsAt?: string | Date; discountPrice?: number } | null;
 };
 
@@ -114,6 +121,7 @@ type ProductForm = {
 };
 
 type PromotionEdit = { type: string; startsAt: string; endsAt: string; discountPercent: string };
+type ProductDetailsEdit = { name: string; description: string; price: string; images: string };
 
 function toLocalDateTime(value: string | Date | undefined) {
   if (!value) return "";
@@ -149,6 +157,11 @@ export default function SellerPage() {
   const [inventoryBusyId, setInventoryBusyId] = useState<string | null>(null);
   const [promotionEdits, setPromotionEdits] = useState<Record<string, PromotionEdit>>({});
   const [promotionBusyId, setPromotionBusyId] = useState<string | null>(null);
+  const [productDetailsEdits, setProductDetailsEdits] = useState<Record<string, ProductDetailsEdit>>({});
+  const [productDetailsEditId, setProductDetailsEditId] = useState<string | null>(null);
+  const [productDetailsBusyId, setProductDetailsBusyId] = useState<string | null>(null);
+  const [productStatusBusyId, setProductStatusBusyId] = useState<string | null>(null);
+  const [productArchiveBusyId, setProductArchiveBusyId] = useState<string | null>(null);
   const [sellerOrders, setSellerOrders] = useState<SellerOrder[]>([]);
   const [trackingDrafts, setTrackingDrafts] = useState<Record<string, { status: string; senderName: string; senderPhone: string; vehicle: string; deliveryTime: string; from: string; to: string; note: string }>>({});
   const [trackingBusyId, setTrackingBusyId] = useState<string | null>(null);
@@ -514,6 +527,155 @@ export default function SellerPage() {
       setMessage("Unable to update inventory. Please try again.");
     } finally {
       setInventoryBusyId(null);
+    }
+  }
+
+  function beginProductDetailsEdit(item: Product) {
+    setProductDetailsEditId(item._id);
+    setProductDetailsEdits((current) => ({
+      ...current,
+      [item._id]: {
+        name: item.name || "",
+        description: item.description || "",
+        price: String(item.price ?? ""),
+        images: (Array.isArray(item.images) && item.images.length ? item.images : item.image ? [item.image] : []).join("\n"),
+      },
+    }));
+    setMessage("");
+  }
+
+  async function saveProductDetails(item: Product) {
+    const draft = productDetailsEdits[item._id];
+    if (!draft) return;
+    const name = draft.name.trim();
+    const description = draft.description.trim();
+    const price = Number(draft.price);
+    const images = draft.images.split(/\\r?\\n/).map((url) => url.trim()).filter(Boolean);
+    if (!name || name.length > 160 || !description || description.length > 4000) {
+      setMessage("Enter a product name (up to 160 characters) and description (up to 4,000 characters).");
+      return;
+    }
+    if (!Number.isFinite(price) || price <= 0) {
+      setMessage("Enter a positive product price in Ghanaian cedis.");
+      return;
+    }
+    if (images.length > 5 || images.some((url) => !/^https?:\\/\\//i.test(url))) {
+      setMessage("Use up to five valid image URLs or upload replacement photos.");
+      return;
+    }
+
+    setProductDetailsBusyId(item._id);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/seller/products/${encodeURIComponent(item._id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, description, price, images }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(data.error || "Unable to update product details.");
+        return;
+      }
+      setProducts((current) => current.map((productItem) =>
+        productItem._id === item._id
+          ? { ...productItem, name, description, price: Math.round(price * 100) / 100, images, image: images[0] || "" }
+          : productItem
+      ));
+      setProductDetailsEditId(null);
+      setMessage(data.message || "Product details updated.");
+    } catch {
+      setMessage("Unable to update product details. Please try again.");
+    } finally {
+      setProductDetailsBusyId(null);
+    }
+  }
+
+  async function uploadExistingProductPhoto(item: Product, index: number, file?: File) {
+    if (!file) return;
+    if (file.size <= 0 || file.size > 15 * 1024 * 1024) {
+      setMessage("Choose an image smaller than 15 MB.");
+      return;
+    }
+    setUploadingPhoto(index);
+    setMessage("");
+    try {
+      async function sendImage(source: File) {
+        const body = new FormData();
+        body.append("file", source);
+        const response = await fetch("/api/uploads", { method: "POST", body });
+        const data = await response.json().catch(() => ({}));
+        return { response, data };
+      }
+      let result = await sendImage(file);
+      if (!result.response.ok && result.response.status === 415) {
+        result = await sendImage(await prepareImageFileForUpload(file, "product"));
+      }
+      if (!result.response.ok || typeof result.data.url !== "string") {
+        setMessage(result.data.error || "Image upload failed.");
+        return;
+      }
+      setProductDetailsEdits((current) => {
+        const draft = current[item._id] || {
+          name: item.name || "",
+          description: item.description || "",
+          price: String(item.price ?? ""),
+          images: (Array.isArray(item.images) && item.images.length ? item.images : item.image ? [item.image] : []).join("\n"),
+        };
+        const images = draft.images.split(/\\r?\\n/).map((url) => url.trim());
+        while (images.length <= index) images.push("");
+        images[index] = result.data.url;
+        return { ...current, [item._id]: { ...draft, images: images.join("\n") } };
+      });
+      setMessage("Replacement photo uploaded and optimized.");
+    } catch {
+      setMessage("Image upload service is unavailable. Please try again.");
+    } finally {
+      setUploadingPhoto(null);
+    }
+  }
+
+  async function changeProductStatus(item: Product, status: "active" | "paused") {
+    setProductStatusBusyId(item._id);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/seller/products/${encodeURIComponent(item._id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(data.error || "Unable to change product visibility.");
+        return;
+      }
+      setProducts((current) => current.map((productItem) => productItem._id === item._id ? { ...productItem, status } : productItem));
+      setMessage(data.message || "Product visibility updated.");
+    } catch {
+      setMessage("Unable to change product visibility. Please try again.");
+    } finally {
+      setProductStatusBusyId(null);
+    }
+  }
+
+  async function archiveProduct(item: Product) {
+    if (!window.confirm(`Archive “${item.name}”? It will disappear from the marketplace, while existing order history remains available.`)) return;
+    setProductArchiveBusyId(item._id);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/seller/products/${encodeURIComponent(item._id)}`, { method: "DELETE" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(data.error || "Unable to archive product.");
+        return;
+      }
+      setProducts((current) => current.map((productItem) => productItem._id === item._id ? { ...productItem, status: "archived" } : productItem));
+      if (productDetailsEditId === item._id) setProductDetailsEditId(null);
+      setMessage(data.message || "Product archived.");
+    } catch {
+      setMessage("Unable to archive product. Please try again.");
+    } finally {
+      setProductArchiveBusyId(null);
     }
   }
 
@@ -1439,6 +1601,50 @@ export default function SellerPage() {
                     <small>{item.stock <= 0 ? "Out of stock" : item.stock <= (item.lowStockThreshold ?? 20) ? "Low stock" : "Stock healthy"}</small>
                   </span>
                   <b>GHS {item.price.toFixed(2)}</b>
+                  {item.status !== "archived" && (
+                    <div className="form-grid">
+                      <button type="button" className="button button-soft" onClick={() => beginProductDetailsEdit(item)} disabled={productDetailsBusyId === item._id}>
+                        Edit details
+                      </button>
+                      <button type="button" className="button button-soft" disabled={productStatusBusyId === item._id} onClick={() => void changeProductStatus(item, item.status === "paused" ? "active" : "paused")}>
+                        {productStatusBusyId === item._id ? "Updating…" : item.status === "paused" ? "Resume listing" : "Pause listing"}
+                      </button>
+                      <button type="button" className="button button-soft" disabled={productArchiveBusyId === item._id} onClick={() => void archiveProduct(item)}>
+                        {productArchiveBusyId === item._id ? "Archiving…" : "Archive product"}
+                      </button>
+                    </div>
+                  )}
+                  {item.status === "archived" && <p className="checkout-note">Archived — hidden from the marketplace; order history is preserved.</p>}
+                  {productDetailsEditId === item._id && productDetailsEdits[item._id] && item.status !== "archived" && (
+                    <div className="form-stack">
+                      <label className="field-label">Product name
+                        <input maxLength={160} value={productDetailsEdits[item._id].name} onChange={(event) => setProductDetailsEdits((current) => ({ ...current, [item._id]: { ...current[item._id], name: event.target.value } }))} />
+                      </label>
+                      <label className="field-label">Description
+                        <textarea rows={4} maxLength={4000} value={productDetailsEdits[item._id].description} onChange={(event) => setProductDetailsEdits((current) => ({ ...current, [item._id]: { ...current[item._id], description: event.target.value } }))} />
+                      </label>
+                      <label className="field-label">Price (GHS)
+                        <input type="number" min="0.01" step="0.01" value={productDetailsEdits[item._id].price} onChange={(event) => setProductDetailsEdits((current) => ({ ...current, [item._id]: { ...current[item._id], price: event.target.value } }))} />
+                      </label>
+                      <label className="field-label">Product photo URLs (one per line, up to five)
+                        <textarea rows={3} value={productDetailsEdits[item._id].images} onChange={(event) => setProductDetailsEdits((current) => ({ ...current, [item._id]: { ...current[item._id], images: event.target.value } }))} placeholder="https://…" />
+                      </label>
+                      <div className="form-grid">
+                        {[0, 1, 2, 3, 4].map((photoIndex) => (
+                          <label className="field-label" key={photoIndex}>Upload/replace photo {photoIndex + 1}
+                            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" onChange={(event) => { void uploadExistingProductPhoto(item, photoIndex, event.target.files?.[0]); event.currentTarget.value = ""; }} disabled={uploadingPhoto === photoIndex} />
+                          </label>
+                        ))}
+                      </div>
+                      <div className="form-grid">
+                        <button type="button" className="button button-primary" disabled={productDetailsBusyId === item._id || uploadingPhoto !== null} onClick={() => void saveProductDetails(item)}>
+                          {productDetailsBusyId === item._id ? "Saving…" : "Save product details"}
+                        </button>
+                        <button type="button" className="button button-soft" onClick={() => setProductDetailsEditId(null)} disabled={productDetailsBusyId === item._id}>Cancel</button>
+                      </div>
+                      <small className="checkout-note">Photo uploads are optimized on the server. Price changes preserve a valid active discount or ask you to end the existing promotion first.</small>
+                    </div>
+                  )}
                   <div className="form-grid">
                     <label className="field-label">Available stock
                       <input
