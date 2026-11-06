@@ -47,6 +47,31 @@ export async function POST(request: Request) {
 
   if (existingReference) {
     const savedAuthorizationUrl = order.payment?.authorizationUrl;
+    const startedAtMs = initializationStartedAt
+      ? new Date(initializationStartedAt).getTime()
+      : Number.NaN;
+    const savedSessionAgeMs = Date.now() - startedAtMs;
+    const recentSavedSession =
+      Number.isFinite(startedAtMs) &&
+      savedSessionAgeMs >= 0 &&
+      savedSessionAgeMs <= recoveryAgeMs;
+
+    // Fresh initialization responses may not be visible to the verify endpoint yet.
+    // Resume the trusted, locally saved Paystack URL during this short grace period.
+    if (
+      order.payment?.provider === "paystack" &&
+      isPaystackAuthorizationUrl(savedAuthorizationUrl) &&
+      recentSavedSession
+    ) {
+      return NextResponse.json({
+        provider: "paystack",
+        reference: existingReference,
+        authorizationUrl: savedAuthorizationUrl,
+        ...(typeof order.payment?.accessCode === "string" ? { accessCode: order.payment.accessCode } : {}),
+        resumed: true
+      });
+    }
+
     if (order.payment?.provider === "paystack" && isPaystackAuthorizationUrl(savedAuthorizationUrl)) {
       let sessionVerifyResponse: Response;
       let sessionVerifyPayload: {
@@ -107,47 +132,51 @@ export async function POST(request: Request) {
         sessionVerifiedAmount === sessionExpectedAmount &&
         String(verifiedSession?.currency || "").toUpperCase() === "GHS";
 
-      if (!sessionMatchesOrder) {
+      const sessionNotFoundConfirmed =
+        sessionVerifyResponse.status === 404 &&
+        sessionVerifyPayload?.status === false &&
+        typeof sessionVerifyPayload?.message === "string" &&
+        /transaction reference not found/i.test(sessionVerifyPayload.message);
+
+      if (!sessionMatchesOrder && !sessionNotFoundConfirmed) {
         return NextResponse.json(
           { error: "The existing Paystack checkout could not be verified against this order. Its reference has been preserved; do not start another payment." },
           { status: 409 }
         );
       }
 
-      const sessionStatus = String(verifiedSession?.status || "").toLowerCase();
-      if (sessionStatus === "success") {
-        return NextResponse.json(
-          { error: "Paystack reports this transaction as successful. Verify the payment status before attempting checkout again.", verificationRequired: true },
-          { status: 409 }
-        );
-      }
+      if (sessionMatchesOrder) {
+        const sessionStatus = String(verifiedSession?.status || "").toLowerCase();
+        if (sessionStatus === "success") {
+          return NextResponse.json(
+            { error: "Paystack reports this transaction as successful. Verify the payment status before attempting checkout again.", verificationRequired: true },
+            { status: 409 }
+          );
+        }
 
-      if (["failed", "abandoned", "cancelled", "expired"].includes(sessionStatus)) {
-        return NextResponse.json(
-          { error: "Paystack reports that this checkout is no longer active. The existing reference was preserved for safe reconciliation; do not pay through an old checkout link." },
-          { status: 409 }
-        );
-      }
+        if (["failed", "abandoned", "cancelled", "expired"].includes(sessionStatus)) {
+          return NextResponse.json(
+            { error: "Paystack reports that this checkout is no longer active. The existing reference was preserved for safe reconciliation; do not pay through an old checkout link." },
+            { status: 409 }
+          );
+        }
 
-      if (!["pending", "ongoing", "queued"].includes(sessionStatus)) {
-        return NextResponse.json(
-          { error: "Paystack returned an unrecognized transaction status. The existing checkout was not resumed; please try again later." },
-          { status: 409 }
-        );
-      }
+        if (!["pending", "ongoing", "queued"].includes(sessionStatus)) {
+          return NextResponse.json(
+            { error: "Paystack returned an unrecognized transaction status. The existing checkout was not resumed; please try again later." },
+            { status: 409 }
+          );
+        }
 
-      return NextResponse.json({
-        provider: "paystack",
-        reference: existingReference,
-        authorizationUrl: savedAuthorizationUrl,
-        ...(typeof order.payment?.accessCode === "string" ? { accessCode: order.payment.accessCode } : {}),
-        resumed: true
-      });
+        return NextResponse.json({
+          provider: "paystack",
+          reference: existingReference,
+          authorizationUrl: savedAuthorizationUrl,
+          ...(typeof order.payment?.accessCode === "string" ? { accessCode: order.payment.accessCode } : {}),
+          resumed: true
+        });
+      }
     }
-
-    const startedAtMs = initializationStartedAt
-      ? new Date(initializationStartedAt).getTime()
-      : Number.NaN;
 
     // Legacy payment references may predate initializationStartedAt. Verify them with Paystack
     // before allowing a new checkout so an old transaction cannot be charged twice.
