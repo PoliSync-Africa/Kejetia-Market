@@ -16,6 +16,6 @@ export function canReviewAdvertising(role, staffPermissions = []) {
   return role === "staff" && Array.isArray(staffPermissions) && staffPermissions.includes("advertising:review");
 }
 
-export function canManageStaff(_role) {
+export function canManageStaff() {
   return false;
 }
