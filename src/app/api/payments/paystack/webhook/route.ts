@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getMongoClient } from "@/lib/mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
+import { holdSellerPayoutsForManualReview } from "@/lib/seller-payout-accounting";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 import type { Db, Document } from "mongodb";
 
@@ -210,6 +211,7 @@ async function postWebhook(request: Request) {
             },
             { upsert: true, session: holdSession }
           );
+          await holdSellerPayoutsForManualReview(db, matchedOrder._id, detectedAt, holdSession);
         });
       } finally {
         await holdSession.endSession();
