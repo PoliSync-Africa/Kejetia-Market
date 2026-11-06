@@ -22,11 +22,11 @@ test("lockfile keeps glob on a version patched for abort-signal traversal", () =
     .filter(([path]) => /(?:^|\/)node_modules\/glob$/.test(path));
   assert.ok(globPackages.length > 0, "glob should be present in the committed lockfile");
 
-  const vulnerable = globPackages.filter(([, metadata]) => !atLeast(metadata.version, "14.0.2"));
+  const vulnerable = globPackages.filter(([, metadata]) => !atLeast(metadata.version, "14.0.4"));
   assert.deepEqual(
     vulnerable.map(([path, metadata]) => ({ path, version: metadata.version })),
     [],
-    "glob versions before 14.0.2 are affected by GHSA-3g3m-2fjr-6pw4"
+    "glob versions before 14.0.4 are affected by GHSA-3g3m-2fjr-6pw4"
   );
 });
 
@@ -44,4 +44,10 @@ test("lockfile keeps minimatch on a version patched for pattern amplification", 
     [],
     "minimatch versions >=7 and below 11.0.1 are affected by GHSA-g3hv-75wg-m249"
   );
+});
+
+test("lockfile preserves the ESLint-compatible root minimatch while scoping patched versions", () => {
+  assert.equal(lock.packages["node_modules/minimatch"]?.version, "3.1.5");
+  assert.equal(lock.packages["node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch"]?.version, "11.0.5");
+  assert.equal(lock.packages["node_modules/glob/node_modules/minimatch"]?.version, "11.0.5");
 });
