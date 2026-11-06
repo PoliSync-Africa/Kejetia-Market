@@ -175,9 +175,9 @@ export async function markSellerPayoutsEligibleForSettlement(
 /**
  * A verified Paystack reversal must invalidate any not-yet-transferred
  * entitlement in the accounting ledger within the same transaction as the
- * order/financial-ledger hold. Already processing or transferred records are
- * not rewritten, but receive an idempotent reversal audit event for manual
- * investigation.
+ * order/financial-ledger hold. Held, eligible, and in-flight states move to
+ * manual review. Already paid/released/transferred states preserve their
+ * terminal history but still receive an idempotent reversal audit event.
  */
 export async function holdSellerPayoutsForManualReview(
   db: Db,
