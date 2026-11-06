@@ -16,6 +16,7 @@
     "mobile:build": "npm run build && npx cap sync",
     "prepare:lockfile": "npm install --package-lock-only --ignore-scripts",
     "test": "node --test tests/*.test.mjs",
+    "super-admin:bootstrap": "node scripts/bootstrap-super-admin.mjs",
     "test:payout-accounting": "node --experimental-strip-types --test tests/seller-payout-accounting.test.mjs",
     "test:payout-accounting:integration": "node --experimental-strip-types --test tests/seller-payout-accounting.integration.test.mjs"
   },
