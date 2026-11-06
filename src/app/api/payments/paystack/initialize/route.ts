@@ -251,7 +251,7 @@ export async function POST(request: Request) {
       }
     } else if (
       typeof order.payment?.authorizationUrl === "string" &&
-      order.payment.authorizationUrl.startsWith("https://")
+      isPaystackAuthorizationUrl(order.payment.authorizationUrl)
     ) {
       return NextResponse.json({
         provider: "paystack",
