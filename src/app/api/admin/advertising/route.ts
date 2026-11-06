@@ -1,13 +1,15 @@
 import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { getCurrentUser, hasPermission } from "@/lib/auth";
+import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
 
 async function requireAdmin() {
-  const user = await getCurrentUser();
+  const [user, superAdmin] = await Promise.all([getCurrentUser(), getCurrentSuperAdmin()]);
+  if (superAdmin) return { _id: superAdmin._id, role: "super_admin" as const, email: superAdmin.email };
   if (!hasPermission(user, "advertising:review")) return null;
   return user;
 }

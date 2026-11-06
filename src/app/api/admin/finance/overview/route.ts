@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const user = await getCurrentUser();
-  if (!user || user.role !== "super_admin") return NextResponse.json({ error: "Super-admin access required." }, { status: 403 });
+  const user = await getCurrentSuperAdmin();
+  if (!user || false) return NextResponse.json({ error: "Super-admin access required." }, { status: 403 });
 
   const db = await getDatabase();
   const [paid, pending, cancelled, ledger] = await Promise.all([

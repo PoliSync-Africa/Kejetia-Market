@@ -13,10 +13,9 @@ export function canStartSellerOnboarding(role, sellerStatus) {
 }
 
 export function canReviewAdvertising(role, staffPermissions = []) {
-  return role === "super_admin" ||
-    (role === "staff" && Array.isArray(staffPermissions) && staffPermissions.includes("advertising:review"));
+  return role === "staff" && Array.isArray(staffPermissions) && staffPermissions.includes("advertising:review");
 }
 
-export function canManageStaff(role) {
-  return role === "super_admin";
+export function canManageStaff() {
+  return false;
 }
