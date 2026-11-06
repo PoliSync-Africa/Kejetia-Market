@@ -26,7 +26,7 @@ function isAllowedProductImageUrl(value: string, publicUrl: string): boolean {
         imageUrl.search || imageUrl.hash) {
       return false;
     }
-    const basePath = storageUrl.pathname.replace(/\\/+$/, "");
+    const basePath = storageUrl.pathname.endsWith("/") ? storageUrl.pathname.slice(0, -1) : storageUrl.pathname;
     return imageUrl.pathname.startsWith(`${basePath}/`) &&
       !imageUrl.pathname.split("/").some((segment) => {
         try { return decodeURIComponent(segment) === ".."; } catch { return true; }
