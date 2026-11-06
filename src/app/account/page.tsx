@@ -206,6 +206,10 @@ export default function AccountPage() {
         window.location.assign("/seller");
         return;
       }
+      if (mode === "signup") {
+        window.location.assign("/");
+        return;
+      }
       if (mode === "signin" && data.user?.advertiserAccount) {
         window.location.assign("/advertise");
         return;
