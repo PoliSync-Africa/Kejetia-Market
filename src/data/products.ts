@@ -33,4 +33,3 @@ export const categories = [
   { name: "Food & drinks", icon: "food-drinks", color: "peach" }
 ];
 
-export const products: Product[] = []; 
