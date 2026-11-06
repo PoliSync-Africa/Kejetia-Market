@@ -18,11 +18,16 @@ id = "generic-api-key"
   ]
 
   [[rules.allowlists]]
-  description = "Intentionally blank CRON_SECRET placeholder in the example environment file; allow this exact line only"
+  description = "Ignore only the historical blank CRON_SECRET example when its generic-key match spans into the following numeric expiry setting"
   condition = "AND"
   regexTarget = "line"
   regexes = [
-    '''^CRON_SECRET=\s*$''',
+    '''^CRON_SECRET=\s*UNPAID_ORDER_EXPIRY_HOURS=\d+,
+  ]
+  paths = [
+    '''^\.env\.example$''',
+  ]
+'',
   ]
   paths = [
     '''^\.env\.example$''',
