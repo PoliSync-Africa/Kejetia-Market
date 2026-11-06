@@ -9,7 +9,7 @@ test("saved-items links open the actual saved-items panel", () => {
   assert.match(workspacePage, /href:\s*"\/?\?saved=1"/);
   assert.match(homePage, /params\.get\("saved"\) === "1"/);
   assert.match(homePage, /setSavedOpen\(true\)/);
-  assert.match(homePage, /Saved items \(\$\{wishlist\.length\}\)/);
+  assert.match(homePage, /Saved items \(\{wishlist\.length\}\)/);
 });
 
 test("mobile workspace menu exposes saved items without category or profile shortcuts", () => {
