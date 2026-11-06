@@ -17,7 +17,7 @@ The normal user account roles are:
 
 **Super Admin is not a normal user role.** It is a separate platform identity with its own account collection, authentication endpoints, session collection and cookie. It must never be represented by `users.role = "super_admin"`.
 
-No role may grant itself a higher role or broader permissions. Unknown, invalid, legacy, or missing roles must be denied privileged access by default.
+No role may grant itself a higher role or broader permissions. Unknown, invalid, legacy, or missing roles must be denied privileged access by default. Standard account types must be limited to `buyer`, `seller`, and `staff` at the type, registration, sign-in, session, and authorization layers. The `super_admin` string is reserved for rejecting legacy user records and must never be a valid `UserRole`, public registration option, or normal sign-in selector. Legacy records found in `users` with a privileged role must remain denied and be reviewed separately; do not automatically promote or destructively delete them during deployment.
 
 ## 2. Super Admin authority
 
@@ -109,7 +109,7 @@ Report precisely which checks were run and their results. Source review or a suc
 
 ## 9. Current implementation notes
 
-The normal user role values are `buyer`, `seller`, and `staff`. Public registration offers Buyer and Seller choices; seller registration must create the account and pending seller profile together, while seller capabilities remain locked until Super Admin approval. The staff-management API requires a separate Super Admin session, and the currently implemented staff permission is `advertising:review`. Super Admin authentication uses a separate account collection and session cookie and must never rely on a normal user role. Its first account is created only through the restricted one-time bootstrap process.
+The normal user role values are `buyer`, `seller`, and `staff`; the application `UserRole` type excludes `super_admin`, and standard sign-in rejects role selectors. Public registration offers Buyer and Seller choices; seller registration must create the account and pending seller profile together, while seller capabilities remain locked until Super Admin approval. The staff-management API requires a separate Super Admin session, and the currently implemented staff permission is `advertising:review`. Super Admin authentication uses a separate account collection and session cookie and must never rely on a normal user role. Its first account is created only through the restricted one-time bootstrap process.
 
 The Super Admin MFA implementation uses a six-digit TOTP authenticator code (30-second time step with a one-step clock-drift allowance) and ten single-use recovery codes. TOTP secrets are encrypted at rest using AES-256-GCM. Recovery codes are stored only as SHA-256 hashes. A short-lived, HTTP-only setup cookie is scoped to the MFA API path; it does not authorize access to the Super Admin dashboard. A full Super Admin session is created only after successful MFA enrollment or successful verification at sign-in. Existing Super Admin sessions are not accepted unless the account has MFA enabled.
 
