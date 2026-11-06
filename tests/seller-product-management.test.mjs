@@ -33,6 +33,10 @@ test("seller delete is a soft archive and preserves order history", () => {
   assert.match(productRoute, /sellerId: user\._id\.toString\(\), status: \{ \$ne: "archived" \}/);
 });
 
+test("seller photo URL lists split on real newlines", () => {
+  assert.equal((sellerPage.match(/draft\.images\.split\(\/\\r\?\\n\/\)/g) || []).length, 2);
+});
+
 test("seller workspace exposes editing, photo replacement, pause/resume, and archive actions", () => {
   assert.match(sellerPage, /Edit details/);
   assert.match(sellerPage, /Save product details/);
