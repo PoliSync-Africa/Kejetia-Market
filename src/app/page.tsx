@@ -903,15 +903,6 @@ export default function HomePage() {
       {(voiceListening || voiceTranscribing || visualSearchLoading) && <p className="search-status" role="status">{voiceListening ? (language === "tw" ? "Listening for Asante Twi…" : language === "fr" ? "Listening in French…" : "Listening in English…") : voiceTranscribing ? "Transcribing your voice search…" : "Finding visually similar products…"}</p>}
 
 
-      <section className="commercial-demo container" aria-label="Commercial advertising carousel">
-        <div className="commercial-demo-heading"><div><span>SPONSORED</span><h2>Brands you may love</h2></div><Link href="/advertiser/signup">Advertise with us <ArrowUpRight size={14}/></Link></div>
-        <div className="commercial-demo-track">
-          <article className="commercial-ad commercial-ad-mtn"><div className="commercial-ad-top"><span className="commercial-ad-brand">MTN</span><span className="commercial-ad-label">SPONSORED</span></div><div className="commercial-ad-copy"><small>STAY CONNECTED</small><h3>More connection.<br/>More possibilities.</h3></div></article>
-          <article className="commercial-ad commercial-ad-nasco"><div className="commercial-ad-top"><span className="commercial-ad-brand">NASCO</span><span className="commercial-ad-label">SPONSORED</span></div><div className="commercial-ad-copy"><small>MADE FOR YOUR HOME</small><h3>Everyday living,<br/>made better.</h3></div></article>
-          <article className="commercial-ad commercial-ad-kabfam"><div className="commercial-ad-top"><span className="commercial-ad-brand">KABFAM</span><span className="commercial-ad-label">SPONSORED</span></div><div className="commercial-ad-copy"><small>YOUR BRAND. YOUR MOMENT.</small><h3>Bring your next<br/>big idea to market.</h3></div></article>
-        </div>
-      </section>
-
       <section className="category-rail" aria-label="Quick shop by category">
         <div className="category-rail-inner">
           <span className="category-rail-title">Shop by category</span>
