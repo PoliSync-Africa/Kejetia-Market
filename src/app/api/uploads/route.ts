@@ -9,7 +9,8 @@ import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } fr
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const CAMPAIGN_UPLOAD_WINDOW_MS = 60 * 60 * 1000;
+const UPLOAD_WINDOW_MS = 60 * 60 * 1000;
+const PRODUCT_UPLOAD_LIMIT = 30;
 const CAMPAIGN_UPLOAD_LIMIT = 10;
 
 export async function POST(request: Request) {
@@ -42,31 +43,35 @@ export async function POST(request: Request) {
     }, { status: 503 });
   }
 
-  if (purpose === "campaign") {
-    // A small per-account upload quota limits orphaned campaign assets while allowing
-    // first-time applicants to upload creative before submitting the paired form.
-    const now = new Date();
-    const cutoff = new Date(now.getTime() - CAMPAIGN_UPLOAD_WINDOW_MS);
-    const key = `campaign:${user._id.toString()}`;
-    const limits = (await getDatabase()).collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("upload_rate_limits");
-    await limits.updateOne(
-      { key },
-      [{
-        $set: {
-          windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
-          count: { $cond: [{ $gt: ["$windowStart", cutoff] }, { $add: [{ $ifNull: ["$count", 0] }, 1] }, 1] },
-          expiresAt: new Date(now.getTime() + CAMPAIGN_UPLOAD_WINDOW_MS)
-        }
-      }],
-      { upsert: true }
-    );
-    const record = await limits.findOne({ key }, { projection: { count: 1 } });
-    if (Number(record?.count || 0) > CAMPAIGN_UPLOAD_LIMIT) {
-      return NextResponse.json({ error: "Campaign image upload limit reached. Try again in an hour." }, {
-        status: 429,
-        headers: { "Cache-Control": "no-store", "Retry-After": "3600" }
-      });
-    }
+  // Apply a per-account quota to every upload purpose. Product uploads were
+  // previously unlimited, allowing an approved account to consume R2/storage CPU.
+  const now = new Date();
+  const cutoff = new Date(now.getTime() - UPLOAD_WINDOW_MS);
+  const isCampaign = purpose === "campaign";
+  const limit = isCampaign ? CAMPAIGN_UPLOAD_LIMIT : PRODUCT_UPLOAD_LIMIT;
+  const key = `${purpose}:${user._id.toString()}`;
+  const limits = (await getDatabase()).collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("upload_rate_limits");
+  await limits.updateOne(
+    { key },
+    [{
+      $set: {
+        windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
+        count: { $cond: [{ $gt: ["$windowStart", cutoff] }, { $add: [{ $ifNull: ["$count", 0] }, 1] }, 1] },
+        expiresAt: new Date(now.getTime() + UPLOAD_WINDOW_MS)
+      }
+    }],
+    { upsert: true }
+  );
+  const record = await limits.findOne({ key }, { projection: { count: 1 } });
+  if (Number(record?.count || 0) > limit) {
+    return NextResponse.json({
+      error: isCampaign
+        ? "Campaign image upload limit reached. Try again in an hour."
+        : "Product image upload limit reached. Try again in an hour."
+    }, {
+      status: 429,
+      headers: { "Cache-Control": "no-store", "Retry-After": "3600" }
+    });
   }
 
   // Bound the complete multipart body before parsing it. Content-Length is optional
