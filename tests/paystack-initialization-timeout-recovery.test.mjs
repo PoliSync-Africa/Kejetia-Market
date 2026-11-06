@@ -23,33 +23,32 @@ test("an initialization timeout preserves the Paystack reference for safe recove
   assert.doesNotMatch(timeoutBlock, /payment\.reference.*undefined/);
 });
 
-test("a retry verifies the saved checkout session before resuming or initializing another", () => {
+test("recent saved Paystack sessions resume, while stale sessions are verified before reuse", () => {
   const existingReferenceBranch = route.indexOf("if (existingReference)");
   const savedSession = route.indexOf("const savedAuthorizationUrl = order.payment?.authorizationUrl", existingReferenceBranch);
+  const recentGuard = route.indexOf("if (recentSavedSession)", savedSession);
+  const recentResume = route.indexOf("authorizationUrl: savedAuthorizationUrl", recentGuard);
   const providerVerification = route.indexOf("transaction/verify/${encodeURIComponent(existingReference)}", savedSession);
   const verifiedResume = route.indexOf("authorizationUrl: savedAuthorizationUrl", providerVerification);
   const claim = route.indexOf('const claim = await db.collection("orders").updateOne(');
   const providerCall = route.indexOf('fetch("https://api.paystack.co/transaction/initialize"');
 
-  assert.notEqual(existingReferenceBranch, -1);
-  assert.notEqual(savedSession, -1);
-  assert.notEqual(providerVerification, -1);
-  assert.notEqual(verifiedResume, -1);
-  assert.notEqual(claim, -1);
-  assert.notEqual(providerCall, -1);
-  assert.ok(existingReferenceBranch < savedSession);
-  assert.ok(savedSession < providerVerification);
-  assert.ok(providerVerification < verifiedResume);
-  assert.ok(verifiedResume < claim, "verified saved sessions must be handled before a new initialization claim");
-  assert.ok(claim < providerCall);
+  assert.ok(existingReferenceBranch >= 0 && savedSession > existingReferenceBranch);
+  assert.ok(recentGuard > savedSession && recentResume > recentGuard);
+  assert.ok(providerVerification > recentResume, "fresh sessions must remain resumable before provider verification is visible");
+  assert.ok(verifiedResume > providerVerification);
+  assert.ok(claim > verifiedResume && providerCall > claim);
 
-  const verificationBlock = route.slice(savedSession, verifiedResume);
-  assert.match(verificationBlock, /isPaystackAuthorizationUrl\(savedAuthorizationUrl\)/);
+  const recentBlock = route.slice(savedSession, providerVerification);
+  assert.match(recentBlock, /isPaystackAuthorizationUrl\(savedAuthorizationUrl\)/);
+  assert.match(recentBlock, /savedSessionAgeMs <= recoveryAgeMs/);
+
+  const verificationBlock = route.slice(providerVerification, verifiedResume);
   assert.match(verificationBlock, /sessionMatchesOrder/);
   assert.match(verificationBlock, /sessionVerifiedAmount === sessionExpectedAmount/);
   assert.match(verificationBlock, /currency.*GHS/);
   assert.match(verificationBlock, /sessionStatus === "success"/);
-  assert.match(verificationBlock, /reference:\s*existingReference/);
+  assert.match(verificationBlock, /transaction reference not found/i);
 });
 
 test("the authorization URL is persisted before the successful initialization response is returned", () => {
