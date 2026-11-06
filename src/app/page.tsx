@@ -1052,6 +1052,19 @@ export default function HomePage() {
       <span className="footer-social-icon footer-social-instagram" role="img" aria-label="Instagram" title="Instagram">
         <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="kejetia-instagram-gradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stopColor="#FFDC80"/><stop offset="48%" stopColor="#F77737"/><stop offset="75%" stopColor="#C13584"/><stop offset="100%" stopColor="#5851DB"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="url(#kejetia-instagram-gradient)" strokeWidth="2.4"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="url(#kejetia-instagram-gradient)" strokeWidth="2.2"/><circle cx="17.8" cy="6.4" r="1.3" fill="#F77737"/></svg>
       </span>
+      <a
+        className="footer-social-icon footer-social-whatsapp"
+        href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with Kejetia Market Support on WhatsApp"
+        title="WhatsApp Support"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path fill="#25D366" d="M12.04 2A9.92 9.92 0 0 0 3.5 17l-1.2 4.4 4.5-1.18A10 10 0 1 0 12.04 2Zm0 18.1a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-2.67.7.71-2.6-.2-.32A8.1 8.1 0 1 1 12.04 20.1Z"/>
+          <path fill="#25D366" d="M16.47 13.8c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.1-.1.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.4h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.31.98 2.47c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.1.15 1.51.09.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"/>
+        </svg>
+      </a>
     </div>
   </div>
   <div className="container footer-bottom footer-temu-bottom footer-premium-bottom"><span>© {new Date().getFullYear()} Kejetia Market Online Shopping Mall. All rights reserved.</span><Link href="/policies">Legal &amp; policies</Link></div>
