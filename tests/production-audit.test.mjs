@@ -34,6 +34,16 @@ test("legacy Paystack references without initialization timestamps are verified 
   assert.match(paystackInitialize, /notFoundConfirmed/);
 });
 
+test("saved Paystack checkout sessions are verified against the matching order before resume", () => {
+  assert.match(paystackInitialize, /function isPaystackAuthorizationUrl/);
+  assert.ok(paystackInitialize.includes('url.hostname.toLowerCase() === "checkout.paystack.com"'));
+  assert.ok(paystackInitialize.includes("sessionExpectedAmount"));
+  assert.ok(paystackInitialize.includes("sessionVerifiedAmount === sessionExpectedAmount"));
+  assert.ok(paystackInitialize.includes('String(verifiedSession?.currency || "").toUpperCase() === "GHS"'));
+  assert.ok(paystackInitialize.includes("sessionStatus === \"success\""));
+  assert.ok(paystackInitialize.includes("resumed: true"));
+});
+
 test("Paystack verification and webhook require the exact provider reference", () => {
   assert.match(paystackVerify, /String\(data\.reference\)\s*!==\s*reference/);
   assert.match(paystackWebhook, /String\(data\.reference\)\s*!==\s*reference/);
