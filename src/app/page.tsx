@@ -904,6 +904,11 @@ export default function HomePage() {
           <div className="hero-proof"><span><ShieldCheck size={17} /> Shop with confidence</span><span><CreditCard size={17} /> Convenient checkout</span></div>
         </div>
         <div className="hero-art">
+          <div className="hero-live-ad" aria-label="Animated Kejetia Market advertisement">
+            <div className="hero-live-ad-brand"><span className="hero-live-ad-mark"><ShoppingBag size={17} strokeWidth={2.6} /></span><span><b><span>KEJETIA</span> MARKET</b><small>ONLINE SHOPPING MALL</small></span></div>
+            <div className="hero-live-ad-message" aria-live="off"><span>Discover more.</span><span>Shop with confidence.</span><span>Find great prices.</span></div>
+            <div className="hero-live-ad-bottom"><span className="hero-live-ad-dot" /> Ghanaian sellers. One marketplace.</div>
+          </div>
           <div className="hero-stamp">MADE FOR<br /><b>EVERYDAY</b><br />DISCOVERY <Sparkles size={15} /></div>
           <div className="hero-photo hero-photo-main"><Image src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=90" alt="Bright modern retail shop" width={1200} height={800} unoptimized /></div>
           <div className="hero-photo hero-photo-small"><Image src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=85" alt="Fresh market produce" width={600} height={400} unoptimized /></div>
