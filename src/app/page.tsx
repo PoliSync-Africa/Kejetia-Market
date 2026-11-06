@@ -1047,8 +1047,8 @@ export default function HomePage() {
         <Link href="/cookies">Cookie preferences</Link>
       </div>
     </details>
-    <div className="footer-social-row" aria-label="Kejetia Market social media">
-      <span aria-label="Instagram" title="Instagram">◎</span><span aria-label="Facebook" title="Facebook">f</span><span aria-label="X" title="X">𝕏</span><span aria-label="TikTok" title="TikTok">♪</span><span aria-label="YouTube" title="YouTube">▶</span><span aria-label="Pinterest" title="Pinterest">℗</span>
+    <div className="footer-social-row" role="group" aria-label="Social media icons">
+      <span role="img" aria-label="Instagram" title="Instagram">◎</span><span role="img" aria-label="Facebook" title="Facebook">f</span><span role="img" aria-label="X" title="X">𝕏</span><span role="img" aria-label="TikTok" title="TikTok">♪</span><span role="img" aria-label="YouTube" title="YouTube">▶</span><span role="img" aria-label="Pinterest" title="Pinterest">℗</span>
     </div>
   </div>
   <div className="container footer-bottom footer-temu-bottom"><span>© {new Date().getFullYear()} Kejetia Market Online Shopping Mall. All rights reserved.</span><Link href="/policies">Legal &amp; policies</Link></div>
