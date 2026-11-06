@@ -550,7 +550,7 @@ export default function SellerPage() {
     const name = draft.name.trim();
     const description = draft.description.trim();
     const price = Number(draft.price);
-    const images = draft.images.split(/\\r?\\n/).map((url) => url.trim()).filter(Boolean);
+    const images = draft.images.split(/\r?\n/).map((url) => url.trim()).filter(Boolean);
     if (!name || name.length > 160 || !description || description.length > 4000) {
       setMessage("Enter a product name (up to 160 characters) and description (up to 4,000 characters).");
       return;
@@ -622,7 +622,7 @@ export default function SellerPage() {
           price: String(item.price ?? ""),
           images: (Array.isArray(item.images) && item.images.length ? item.images : item.image ? [item.image] : []).join("\n"),
         };
-        const images = draft.images.split(/\\r?\\n/).map((url) => url.trim());
+        const images = draft.images.split(/\r?\n/).map((url) => url.trim());
         while (images.length <= index) images.push("");
         images[index] = result.data.url;
         return { ...current, [item._id]: { ...draft, images: images.join("\n") } };
