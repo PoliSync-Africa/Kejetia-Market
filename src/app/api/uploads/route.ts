@@ -2,18 +2,32 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getCurrentUser } from "@/lib/auth";
+import { getDatabase } from "@/lib/mongodb";
+import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const CAMPAIGN_UPLOAD_WINDOW_MS = 60 * 60 * 1000;
+const CAMPAIGN_UPLOAD_LIMIT = 10;
+
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user || user.role !== "seller") {
-    return NextResponse.json({ error: "Sign in with a seller account to upload product images." }, { status: 403 });
+  if (!user) {
+    return NextResponse.json({ error: "Sign in before uploading images." }, { status: 401 });
   }
-  if (user.role === "seller" && user.sellerStatus !== "approved") {
-    return NextResponse.json({ error: "Seller approval is required before uploading product images." }, { status: 403 });
+
+  const purposeHeader = request.headers.get("x-upload-purpose")?.trim() || "product";
+  if (purposeHeader !== "product" && purposeHeader !== "campaign") {
+    return NextResponse.json({ error: "Unsupported image upload purpose." }, { status: 400 });
+  }
+  const purpose = purposeHeader;
+  if (purpose === "product" && (user.role !== "seller" || user.sellerStatus !== "approved")) {
+    return NextResponse.json({ error: "Approved seller access is required to upload product images." }, { status: 403 });
+  }
+  if (purpose === "campaign" && !canUseAdvertiserSelfService(user.role, user.sellerStatus)) {
+    return NextResponse.json({ error: "Eligible buyer or seller access is required to upload campaign images." }, { status: 403 });
   }
 
   const accountId = process.env.R2_ACCOUNT_ID;
@@ -26,6 +40,33 @@ export async function POST(request: Request) {
     return NextResponse.json({
       error: "R2 storage is not fully configured. Add R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY to the Render environment."
     }, { status: 503 });
+  }
+
+  if (purpose === "campaign") {
+    // A small per-account upload quota limits orphaned campaign assets while allowing
+    // first-time applicants to upload creative before submitting the paired form.
+    const now = new Date();
+    const cutoff = new Date(now.getTime() - CAMPAIGN_UPLOAD_WINDOW_MS);
+    const key = `campaign:${user._id.toString()}`;
+    const limits = (await getDatabase()).collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("upload_rate_limits");
+    await limits.updateOne(
+      { key },
+      [{
+        $set: {
+          windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
+          count: { $cond: [{ $gt: ["$windowStart", cutoff] }, { $add: [{ $ifNull: ["$count", 0] }, 1] }, 1] },
+          expiresAt: new Date(now.getTime() + CAMPAIGN_UPLOAD_WINDOW_MS)
+        }
+      }],
+      { upsert: true }
+    );
+    const record = await limits.findOne({ key }, { projection: { count: 1 } });
+    if (Number(record?.count || 0) > CAMPAIGN_UPLOAD_LIMIT) {
+      return NextResponse.json({ error: "Campaign image upload limit reached. Try again in an hour." }, {
+        status: 429,
+        headers: { "Cache-Control": "no-store", "Retry-After": "3600" }
+      });
+    }
   }
 
   // Bound the complete multipart body before parsing it. Content-Length is optional
@@ -85,7 +126,7 @@ export async function POST(request: Request) {
   }
   let normalized;
   try {
-    normalized = await normalizeImageBuffer(Buffer.from(await file.arrayBuffer()), "product");
+    normalized = await normalizeImageBuffer(Buffer.from(await file.arrayBuffer()), purpose);
   } catch (error) {
     const tooLarge = error instanceof ImageProcessingError && error.code === "too_large";
     return NextResponse.json({
@@ -95,7 +136,7 @@ export async function POST(request: Request) {
     }, { status: tooLarge ? 413 : 415 });
   }
 
-  const key = `products/${user._id.toString()}/${new Date().toISOString().slice(0, 10)}/${randomUUID()}.${normalized.extension}`;
+  const key = `${purpose === "campaign" ? "campaigns" : "products"}/${user._id.toString()}/${new Date().toISOString().slice(0, 10)}/${randomUUID()}.${normalized.extension}`;
   const client = new S3Client({
     region: "auto",
     endpoint,

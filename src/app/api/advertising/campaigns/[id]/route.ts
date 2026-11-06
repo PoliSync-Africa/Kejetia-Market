@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
-import { ImageProcessingError, MAX_IMAGE_DATA_URL_CHARS, normalizeImageDataUrl } from "@/lib/image-processing";
+import { validateCampaignCreativeUrl } from "@/lib/campaign-media";
 import { readJsonBodyLimited } from "@/lib/request-body";
 
 export const dynamic = "force-dynamic";
@@ -72,25 +72,6 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Provide a campaign name, valid placement, objective and valid start/end dates." }, { status: 400 });
   }
   if (startAt.getTime() < Date.now() - 60_000) return NextResponse.json({ error: "Campaign start time cannot be in the past." }, { status: 400 });
-  let storedCreativeUrl = "";
-  if (placement === "top_strip") {
-    if (!creativeText) return NextResponse.json({ error: "Enter the text to display in the homepage top carousel." }, { status: 400 });
-    if (creativeUrl) return NextResponse.json({ error: "The homepage top carousel supports text only." }, { status: 400 });
-  } else {
-    if (!creativeUrl) return NextResponse.json({ error: "Upload a campaign image before submitting." }, { status: 400 });
-    if (creativeUrl.length > MAX_IMAGE_DATA_URL_CHARS) return NextResponse.json({ error: "Campaign image source must be 15 MB or smaller." }, { status: 413 });
-    try {
-      const normalized = await normalizeImageDataUrl(creativeUrl, "campaign");
-      storedCreativeUrl = `data:${normalized.contentType};base64,${normalized.buffer.toString("base64")}`;
-    } catch (error) {
-      const tooLarge = error instanceof ImageProcessingError && error.code === "too_large";
-      return NextResponse.json({
-        error: tooLarge
-          ? "Campaign image source must be 15 MB or smaller."
-          : "This campaign image could not be decoded. Choose a readable raster photo; supported formats are converted to WebP automatically."
-      }, { status: tooLarge ? 413 : 415 });
-    }
-  }
   if (budget !== null && (!Number.isFinite(budget) || budget < 0)) return NextResponse.json({ error: "Budget must be a valid non-negative amount." }, { status: 400 });
 
   const db = await getDatabase();
@@ -102,6 +83,28 @@ export async function PATCH(request: Request) {
   }
   if (campaign.billingStatus === "payment_pending" || campaign.billingStatus === "paid") {
     return NextResponse.json({ error: "This campaign cannot be edited while payment is in progress or after payment has been recorded. Contact advertising support if a correction is needed." }, { status: 409 });
+  }
+
+  let storedCreativeUrl = "";
+  if (placement === "top_strip") {
+    if (!creativeText) return NextResponse.json({ error: "Enter the text to display in the homepage top carousel." }, { status: 400 });
+    if (creativeUrl) return NextResponse.json({ error: "The homepage top carousel supports text only." }, { status: 400 });
+  } else {
+    if (!creativeUrl) return NextResponse.json({ error: "Upload a campaign image before submitting." }, { status: 400 });
+    if (creativeUrl.startsWith("data:")) {
+      // Preserve legacy base64 creatives only when the existing value is unchanged.
+      // Any replacement must use the secure R2 uploader to avoid further DB bloat.
+      if (campaign.creativeUrl !== creativeUrl) {
+        return NextResponse.json({ error: "Upload a replacement campaign image with the secure image uploader." }, { status: 415, headers: { "Cache-Control": "no-store" } });
+      }
+      storedCreativeUrl = campaign.creativeUrl;
+    } else {
+      const validatedUrl = validateCampaignCreativeUrl(creativeUrl, user._id.toString());
+      if (!validatedUrl) {
+        return NextResponse.json({ error: "Upload a campaign image with the secure image uploader before saving." }, { status: 415, headers: { "Cache-Control": "no-store" } });
+      }
+      storedCreativeUrl = validatedUrl;
+    }
   }
 
   // Ensure the version always advances, even when two writes happen in the same millisecond.
