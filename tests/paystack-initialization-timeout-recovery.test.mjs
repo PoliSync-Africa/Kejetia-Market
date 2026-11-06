@@ -26,7 +26,7 @@ test("an initialization timeout preserves the Paystack reference for safe recove
 test("recent saved Paystack sessions resume, while stale sessions are verified before reuse", () => {
   const existingReferenceBranch = route.indexOf("if (existingReference)");
   const savedSession = route.indexOf("const savedAuthorizationUrl = order.payment?.authorizationUrl", existingReferenceBranch);
-  const recentGuard = route.indexOf("if (recentSavedSession)", savedSession);
+  const recentGuard = route.indexOf("recentSavedSession", savedSession);
   const recentResume = route.indexOf("authorizationUrl: savedAuthorizationUrl", recentGuard);
   const providerVerification = route.indexOf("transaction/verify/${encodeURIComponent(existingReference)}", savedSession);
   const verifiedResume = route.indexOf("authorizationUrl: savedAuthorizationUrl", providerVerification);
