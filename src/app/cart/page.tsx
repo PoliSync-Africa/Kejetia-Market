@@ -84,7 +84,7 @@ export default function CartPage(){
     const serverProductIds=new Set(remoteItems.map(item=>item.productId));
     const reconciledLocalCart=Object.fromEntries(
       Object.entries(localCart).filter(([productId])=>
-        !/^[a-f\d]{24}$/i.test(productId) || serverProductIds.has(productId)
+        serverProductIds.has(productId)
       )
     ) as Record<string,number>;
     localCart=reconciledLocalCart;
