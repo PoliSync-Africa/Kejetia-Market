@@ -138,7 +138,8 @@ test("bootstrap credentials are not collected by the browser setup page", () => 
 
 test("MFA staging URI takes precedence and bootstrap cannot fall back to the marketplace URI", () => {
   assert.ok(mongoSource.includes("process.env.MFA_STAGING_MONGODB_URI"));
-  assert.ok(mongoSource.includes('const uri = mfaStagingUri || process.env.MONGODB_URI;'));
+  assert.ok(mongoSource.includes('process.env.SUPER_ADMIN_MFA_STAGING_MODE === "true"'));
+  assert.ok(mongoSource.includes('const uri = usesMfaStagingDatabase ? mfaStagingUri : process.env.MONGODB_URI;'));
   assert.ok(mongoSource.includes('usesMfaStagingDatabase ? "kejetia_mfa_staging"'));
   assert.ok(mongoSource.includes('databaseName !== "kejetia_mfa_staging"'));
   assert.ok(bootstrapScriptSource.includes("process.env.MFA_STAGING_MONGODB_URI"));
