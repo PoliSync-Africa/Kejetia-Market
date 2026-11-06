@@ -60,7 +60,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return NextResponse.json({ error: "Select between 1 and 50 valid item IDs to confirm receipt." }, { status: 400 });
   }
 
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const client = await getMongoClient();
+  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
   const orders = db.collection<OrderForConfirmation>("orders");
   const orderId = new ObjectId(id);
   const order = await orders.findOne({ _id: orderId, buyerId: user._id });
@@ -118,38 +119,74 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return NextResponse.json({ error: "A cancelled seller allocation cannot be confirmed for payout. Contact support for reconciliation." }, { status: 409 });
   }
   if (selected.every((allocation) => ["eligible_pending_settlement", "released", "transferred"].includes(String(allocation.payoutStatus || "")))) {
-    // A prior request may have updated the order but failed before synchronizing
-    // the ledger. Retry the aggregate ledger sync without initiating a transfer.
+    // Repair a missing ledger entry only while atomically touching the same order
+    // revision. This makes a concurrent reversal webhook conflict with this repair.
     const aggregateStatus = order.financial?.sellerPayoutStatus || "partially_eligible_pending_settlement";
+    const syncTime = new Date();
+    let syncResult: "synced" | "reversal" | "stale";
+    const syncSession = client.startSession();
     try {
-      await db.collection("financial_ledger").updateOne(
-        { orderId, type: "sale" },
-        {
-          $set: {
-            sellerPayoutStatus: aggregateStatus,
-            updatedAt: new Date(),
-            ...(aggregateStatus === "eligible_pending_settlement" && order.financial?.sellerPayoutEligibleAt
-              ? { sellerPayoutEligibleAt: order.financial.sellerPayoutEligibleAt }
-              : {})
+      syncResult = await syncSession.withTransaction<"synced" | "reversal" | "stale">(async () => {
+        if (order.payment?.provider === "paystack" && typeof order.payment.reference === "string" && order.payment.reference) {
+          const reversal = await db.collection("payment_reconciliation").findOne({
+            reference: order.payment.reference,
+            provider: "paystack",
+            $or: [
+              { reversalAfterOrderPaid: true },
+              { reason: "webhook_verified_terminal_status_reversed" },
+              { observations: { $elemMatch: { status: "reversed" } } }
+            ]
+          }, { session: syncSession, projection: { _id: 1 } });
+          if (reversal) return "reversal";
+        }
+        const revisionGuard = await orders.updateOne(
+          { _id: orderId, buyerId: user._id, updatedAt: order.updatedAt ?? null, "payment.status": "paid" },
+          { $set: { updatedAt: syncTime } },
+          { session: syncSession }
+        );
+        if (revisionGuard.matchedCount !== 1) return "stale";
+        await db.collection("financial_ledger").updateOne(
+          { orderId, type: "sale" },
+          {
+            $set: {
+              sellerPayoutStatus: aggregateStatus,
+              updatedAt: syncTime,
+              ...(aggregateStatus === "eligible_pending_settlement" && order.financial?.sellerPayoutEligibleAt
+                ? { sellerPayoutEligibleAt: order.financial.sellerPayoutEligibleAt }
+                : {})
+            },
+            ...(aggregateStatus !== "eligible_pending_settlement" || !order.financial?.sellerPayoutEligibleAt
+              ? { $unset: { sellerPayoutEligibleAt: "" } }
+              : {}),
+            $setOnInsert: { orderId, type: "sale", createdAt: syncTime }
           },
-          ...(aggregateStatus !== "eligible_pending_settlement" || !order.financial?.sellerPayoutEligibleAt
-            ? { $unset: { sellerPayoutEligibleAt: "" } }
-            : {}),
-          $setOnInsert: { orderId, type: "sale", createdAt: new Date() }
-        },
-        { upsert: true }
-      );
+          { upsert: true, session: syncSession }
+        );
+        return "synced";
+      });
     } catch (error) {
       console.error("Failed to reconcile delivery-confirmation ledger state:", error);
       return NextResponse.json({
-        error: "The items are already confirmed, but the financial ledger could not be synchronized. Retry safely or contact support. No payment transfer was initiated."
+        error: "The items are already confirmed, but the financial ledger could not be synchronized safely. Retry or contact support. No payment transfer was initiated."
       }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    } finally {
+      await syncSession.endSession();
+    }
+    if (syncResult === "reversal") {
+      return NextResponse.json({
+        error: "This payment has a verified reversal flagged for manual reconciliation. Seller payout eligibility is blocked until a Super Admin resolves the reversal.",
+        payoutStatus: "held_pending_manual_review",
+        manualReviewRequired: true
+      }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
+    if (syncResult !== "synced") {
+      return NextResponse.json({ error: "The order changed during reconciliation. Refresh and try again." }, { status: 409, headers: { "Cache-Control": "no-store" } });
     }
     return NextResponse.json({
       ok: true,
       confirmedItemIds: requestedItemIds,
       payoutStatus: aggregateStatus,
-      message: "These item allocations are already confirmed or settled. Financial ledger status was synchronized; no payment transfer was initiated."
+      message: "These item allocations are already confirmed or settled. Financial ledger status was synchronized safely; no payment transfer was initiated."
     });
   }
   const alreadyEligibleStates = ["eligible_pending_settlement", "released", "transferred"];
@@ -213,7 +250,27 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     confirmationFields[`deliveryConfirmation.items.${itemId}.confirmedBy`] = user._id;
   }
 
-  const updateResult = await orders.updateOne(
+  type DeliveryConfirmationEntry = {
+    itemIds: string[];
+    confirmedAt: Date;
+    confirmedBy: ObjectId;
+    payoutStatus: string;
+  };
+  type DeliveryConfirmationLedger = {
+    orderId: ObjectId;
+    type: string;
+    sellerPayoutStatus?: string;
+    sellerPayoutEligibleAt?: Date;
+    updatedAt?: Date;
+    createdAt?: Date;
+    deliveryConfirmations?: DeliveryConfirmationEntry[];
+  };
+
+  let updateResult: { matchedCount: number } = { matchedCount: 0 };
+  const session = client.startSession();
+  try {
+    await session.withTransaction(async () => {
+    updateResult = await orders.updateOne(
     {
       _id: orderId,
       buyerId: user._id,
@@ -244,12 +301,44 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         : {})
     },
     {
+      session,
       arrayFilters: [{
         "allocation.itemId": { $in: pendingStoredItemIds },
         "allocation.payoutStatus": "held_pending_delivery_confirmation"
       }]
     }
   );
+      if (updateResult.matchedCount !== 1) return;
+    await db.collection<DeliveryConfirmationLedger>("financial_ledger").updateOne(
+    { orderId, type: "sale" },
+    {
+      $set: {
+        sellerPayoutStatus: aggregatePayoutStatus,
+        ...(allEligibleAfterConfirmation ? { sellerPayoutEligibleAt: now } : {}),
+        updatedAt: now
+      },
+      ...(!allEligibleAfterConfirmation ? { $unset: { sellerPayoutEligibleAt: "" } } : {}),
+      $setOnInsert: { orderId, type: "sale", createdAt: now },
+      $push: {
+        deliveryConfirmations: {
+          itemIds: pendingItemIds,
+          confirmedAt: now,
+          confirmedBy: user._id,
+          payoutStatus: aggregatePayoutStatus
+        }
+      }
+    },
+    { upsert: true, session }
+    );
+    });
+  } catch (error) {
+    console.error("Delivery confirmation transaction failed:", error);
+    return NextResponse.json({
+      error: "Receipt confirmation could not be committed safely. No payment transfer was initiated; please retry."
+    }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  } finally {
+    await session.endSession();
+  }
 
   if (updateResult.matchedCount !== 1) {
     const latest = await orders.findOne({ _id: orderId, buyerId: user._id });
@@ -271,43 +360,6 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     }
     return NextResponse.json({ error: "The order changed or the selected allocations are not eligible for confirmation. Refresh and try again." }, { status: 409 });
   }
-
-  type DeliveryConfirmationEntry = {
-    itemIds: string[];
-    confirmedAt: Date;
-    confirmedBy: ObjectId;
-    payoutStatus: string;
-  };
-  type DeliveryConfirmationLedger = {
-    orderId: ObjectId;
-    type: string;
-    sellerPayoutStatus?: string;
-    sellerPayoutEligibleAt?: Date;
-    updatedAt?: Date;
-    createdAt?: Date;
-    deliveryConfirmations?: DeliveryConfirmationEntry[];
-  };
-  await db.collection<DeliveryConfirmationLedger>("financial_ledger").updateOne(
-    { orderId, type: "sale" },
-    {
-      $set: {
-        sellerPayoutStatus: aggregatePayoutStatus,
-        ...(allEligibleAfterConfirmation ? { sellerPayoutEligibleAt: now } : {}),
-        updatedAt: now
-      },
-      ...(!allEligibleAfterConfirmation ? { $unset: { sellerPayoutEligibleAt: "" } } : {}),
-      $setOnInsert: { orderId, type: "sale", createdAt: now },
-      $push: {
-        deliveryConfirmations: {
-          itemIds: pendingItemIds,
-          confirmedAt: now,
-          confirmedBy: user._id,
-          payoutStatus: aggregatePayoutStatus
-        }
-      }
-    },
-    { upsert: true }
-  );
 
   const notifiedSellers = new Map<string, { sellerId: string; sellerName: string; itemIds: string[] }>();
   for (const allocation of pendingSelected) {

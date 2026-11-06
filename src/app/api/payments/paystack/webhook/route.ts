@@ -92,7 +92,8 @@ async function postWebhook(request: Request) {
     return new NextResponse("Paystack returned an inconclusive verification response", { status: 503 });
   }
 
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const client = await getMongoClient();
+  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
 
 
   // Terminal statuses must be reconciled against any existing order or campaign.
@@ -102,7 +103,7 @@ async function postWebhook(request: Request) {
     const terminalStatus = String(data.status).toLowerCase();
     const reason = `webhook_verified_terminal_status_${terminalStatus}`;
     const [matchedOrder, matchedCampaign] = await Promise.all([
-      db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1, status: 1, buyerId: 1, items: 1 } }),
+      db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1, status: 1, buyerId: 1, items: 1, "payment.status": 1, "financial.itemAllocations": 1, "financial.allocations.items": 1 } }),
       db.collection("advertising_campaigns").findOne({ "payment.reference": reference, "payment.provider": "paystack" }, { projection: { _id: 1 } })
     ]);
     const detectedAt = new Date();
@@ -131,7 +132,7 @@ async function postWebhook(request: Request) {
             lastDetectedAt: detectedAt,
             ...(matchedOrder ? { orderId: matchedOrder._id } : {}),
             ...(matchedCampaign ? { campaignId: matchedCampaign._id } : {}),
-            ...(terminalStatus === "reversed" && matchedOrder?.status === "paid"
+            ...(terminalStatus === "reversed" && matchedOrder?.payment?.status === "paid"
               ? { reversalAfterOrderPaid: true }
               : {})
           }
@@ -168,6 +169,52 @@ async function postWebhook(request: Request) {
       ],
       { upsert: true }
     );
+    if (terminalStatus === "reversed" && matchedOrder?.payment?.status === "paid") {
+      // Persist the reversal on the order itself as well as in reconciliation.
+      // Updating orders.updatedAt invalidates any buyer-confirmation request
+      // that read the order before this webhook recorded the reversal.
+      const payoutHoldUpdate: Document = {
+        $set: {
+          "financial.sellerPayoutStatus": "held_pending_manual_review",
+          updatedAt: detectedAt
+        },
+        $unset: { "financial.sellerPayoutEligibleAt": "" }
+      };
+      const payoutHoldOptions: { arrayFilters?: Document[] } = {};
+      if (Array.isArray(matchedOrder.financial?.itemAllocations) && matchedOrder.financial.itemAllocations.length) {
+        (payoutHoldUpdate.$set as Document)["financial.itemAllocations.$[allocation].payoutStatus"] = "held_pending_manual_review";
+        payoutHoldOptions.arrayFilters = [{
+          "allocation.payoutStatus": { $in: ["eligible_pending_settlement", "held_pending_delivery_confirmation"] }
+        }];
+      } else if (Array.isArray(matchedOrder.financial?.allocations?.items)) {
+        (payoutHoldUpdate.$set as Document)["financial.allocations.items.$[allocation].payoutStatus"] = "held_pending_manual_review";
+        payoutHoldOptions.arrayFilters = [{
+          "allocation.payoutStatus": { $in: ["eligible_pending_settlement", "held_pending_delivery_confirmation"] }
+        }];
+      }
+      const holdSession = client.startSession();
+      try {
+        await holdSession.withTransaction(async () => {
+          const heldOrder = await db.collection("orders").updateOne(
+            { _id: matchedOrder._id, "payment.status": "paid" },
+            payoutHoldUpdate,
+            { ...payoutHoldOptions, session: holdSession }
+          );
+          if (heldOrder.matchedCount !== 1) return;
+          await db.collection("financial_ledger").updateOne(
+            { orderId: matchedOrder._id, type: "sale" },
+            {
+              $set: { sellerPayoutStatus: "held_pending_manual_review", updatedAt: detectedAt },
+              $unset: { sellerPayoutEligibleAt: "" },
+              $setOnInsert: { orderId: matchedOrder._id, type: "sale", createdAt: detectedAt }
+            },
+            { upsert: true, session: holdSession }
+          );
+        });
+      } finally {
+        await holdSession.endSession();
+      }
+    }
     if (matchedOrder) {
       const orderId = matchedOrder._id.toString();
       const buyerMessage = terminalStatus === "reversed"
@@ -183,7 +230,7 @@ async function postWebhook(request: Request) {
           metadata: { provider: "paystack", status: terminalStatus }
         });
       }
-      if (terminalStatus === "reversed" && matchedOrder.status === "paid") {
+      if (terminalStatus === "reversed" && matchedOrder.payment?.status === "paid") {
         const sellerIds = new Map<string, string>();
         for (const item of (Array.isArray(matchedOrder.items) ? matchedOrder.items : [])) {
           const sellerId = String(item?.sellerId || "");
