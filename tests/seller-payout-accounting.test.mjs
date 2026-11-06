@@ -5,6 +5,7 @@ import {
   buildSellerPayoutRecord,
   ensureSellerPayoutAccounting,
   getFullyEligibleSellerIdsAfterConfirmation,
+  holdSellerPayoutsForManualReview,
   markSellerPayoutsEligibleForSettlement,
   sellerPayoutEventKey
 } from "../src/lib/seller-payout-accounting.ts";
@@ -46,6 +47,12 @@ function makeFakeDb({ failFirstEventWrite = false } = {}) {
             for (const [key, value] of Object.entries(update.$set)) {
               if (doc[key] !== value) {
                 doc[key] = value;
+                changed = true;
+              }
+            }
+            for (const key of Object.keys(update.$unset || {})) {
+              if (Object.prototype.hasOwnProperty.call(doc, key)) {
+                delete doc[key];
                 changed = true;
               }
             }
@@ -193,6 +200,35 @@ test("delivery eligibility updates a held payout once and writes one audit event
   assert.equal(events.length, 2);
   assert.equal(events.filter((event) => event.eventType === "eligibility_recorded").length, 1);
   assert.equal(events.find((event) => event.eventType === "eligibility_recorded").source, "buyer_confirmation");
+});
+
+test("verified payment reversal holds eligible payout records and records one audit event", async () => {
+  const { db, stores } = makeFakeDb();
+  const orderId = new ObjectId();
+  await ensureSellerPayoutAccounting(db, orderId, [split], "GHS");
+  await markSellerPayoutsEligibleForSettlement(
+    db, orderId, ["seller-1"], new Date("2026-11-06T12:00:00.000Z"), undefined, "timeout_fallback"
+  );
+
+  const first = await holdSellerPayoutsForManualReview(
+    db, orderId, new Date("2026-11-06T12:05:00.000Z")
+  );
+  const retry = await holdSellerPayoutsForManualReview(
+    db, orderId, new Date("2026-11-06T12:06:00.000Z")
+  );
+  const payout = stores.get("seller_payouts")[0];
+  const events = stores.get("seller_payout_events");
+  const reversalEvents = events.filter((event) => event.eventType === "reversal_hold_recorded");
+
+  assert.deepEqual(first, { heldCount: 1, auditedCount: 1 });
+  assert.deepEqual(retry, { heldCount: 0, auditedCount: 0 });
+  assert.equal(payout.status, "held_pending_manual_review");
+  assert.equal(payout.blockedReason, "verified_payment_reversal");
+  assert.equal(payout.payoutEligibleAt, undefined);
+  assert.equal(reversalEvents.length, 1);
+  assert.equal(reversalEvents[0].previousPayoutStatus, "eligible_pending_settlement");
+  assert.equal(reversalEvents[0].payoutStatus, "held_pending_manual_review");
+  assert.equal(reversalEvents[0].source, "paystack_reversal_webhook");
 });
 
 test("retry repairs an event write failure without duplicating payout accounting", async () => {
