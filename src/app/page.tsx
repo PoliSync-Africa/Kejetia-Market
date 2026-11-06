@@ -1013,7 +1013,7 @@ export default function HomePage() {
       <p>Discover more. Shop with confidence. Find great products from businesses across Ghana.</p>
       <div className="footer-region"><span aria-hidden="true">●</span> Proudly serving Ghana</div>
     </div>
-    <section className="footer-column footer-premium-column" aria-labelledby="footer-customer-title">
+    <section className="footer-column footer-premium-column footer-premium-customer" aria-labelledby="footer-customer-title">
       <h2 id="footer-customer-title">Customer care</h2>
       <Link href="/help">Help centre</Link>
       <Link href="/legal/support-policy">Customer support</Link>
@@ -1026,13 +1026,13 @@ export default function HomePage() {
       <a href="mailto:dispute@kejetiaonlinemall.com"><span className="footer-contact-label">Disputes</span><span className="footer-contact-email">dispute@kejetiaonlinemall.com</span></a>
       <a href="mailto:support@kejetiaonlinemall.com"><span className="footer-contact-label">Support</span><span className="footer-contact-email">support@kejetiaonlinemall.com</span></a>
     </section>
-    <section className="footer-column footer-premium-column" aria-labelledby="footer-business-title">
+    <section className="footer-column footer-premium-column footer-premium-business" aria-labelledby="footer-business-title">
       <h2 id="footer-business-title">For business</h2>
       <Link href="/advertiser/signup">Advertise with us</Link>
       <Link href="/seller-guide">Seller guide</Link>
       <Link href="/seller-policies">Seller policies</Link>
     </section>
-    <section className="footer-column footer-premium-column" aria-labelledby="footer-legal-title">
+    <section className="footer-column footer-premium-column footer-premium-legal" aria-labelledby="footer-legal-title">
       <h2 id="footer-legal-title">Legal</h2>
       <Link href="/policies">Terms &amp; conditions</Link>
       <Link href="/privacy">Privacy policy</Link>

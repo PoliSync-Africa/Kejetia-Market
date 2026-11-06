@@ -237,3 +237,63 @@
   .footer-premium .footer-premium-column > a,
   .footer-premium .footer-social-row > span { transition: none; }
 }
+
+
+/* Balanced three-column footer: brand left, useful links center, contact/legal right. */
+.footer-premium .footer-premium-main {
+  grid-template-columns: minmax(240px, 1.15fr) minmax(210px, .9fr) minmax(280px, 1fr);
+  grid-template-areas:
+    "brand customer contact"
+    "brand business legal"
+    "brand social social";
+  column-gap: clamp(28px, 4vw, 64px);
+  row-gap: 34px;
+}
+.footer-premium .footer-premium-brand { grid-area: brand; }
+.footer-premium .footer-premium-main > section[aria-labelledby="footer-customer-title"] { grid-area: customer; }
+.footer-premium .footer-premium-main > section[aria-labelledby="footer-contact-title"] { grid-area: contact; }
+.footer-premium .footer-premium-main > section[aria-labelledby="footer-business-title"] { grid-area: business; }
+.footer-premium .footer-premium-main > section[aria-labelledby="footer-legal-title"] { grid-area: legal; }
+.footer-premium .footer-social-row {
+  grid-area: social;
+  grid-column: auto;
+  align-self: end;
+  padding-top: 20px;
+}
+@media (max-width: 1100px) {
+  .footer-premium .footer-premium-main {
+    grid-template-columns: minmax(220px, 1fr) minmax(190px, .9fr) minmax(240px, 1fr);
+    grid-template-areas:
+      "brand customer contact"
+      "brand business legal"
+      "social social social";
+    column-gap: 28px;
+    row-gap: 30px;
+  }
+}
+@media (max-width: 760px) {
+  .footer-premium .footer-premium-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "brand brand"
+      "customer business"
+      "contact legal"
+      "social social";
+    gap: 30px 22px;
+  }
+  .footer-premium .footer-premium-brand { grid-column: auto; }
+  .footer-premium .footer-social-row { grid-column: auto; }
+}
+@media (max-width: 420px) {
+  .footer-premium .footer-premium-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "brand"
+      "customer"
+      "business"
+      "contact"
+      "legal"
+      "social";
+    gap: 26px;
+  }
+}
