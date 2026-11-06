@@ -359,7 +359,14 @@ export async function POST(request: Request) {
           },
           { session, upsert: true }
         );
-        const eligibleSellerIds = getFullyEligibleSellerIdsAfterConfirmation(allocationSet.items, itemIds);
+        // Normalize untrusted MongoDB values to the payout helper's typed contract.
+        // Invalid IDs are omitted rather than stringified into accidental matches.
+        const payoutAllocations = allocationSet.items.map((allocation) => ({
+          ...(typeof allocation.itemId === "string" ? { itemId: allocation.itemId } : {}),
+          ...(typeof allocation.sellerId === "string" ? { sellerId: allocation.sellerId } : {}),
+          ...(typeof allocation.payoutStatus === "string" ? { payoutStatus: allocation.payoutStatus } : {})
+        }));
+        const eligibleSellerIds = getFullyEligibleSellerIdsAfterConfirmation(payoutAllocations, itemIds);
         await markSellerPayoutsEligibleForSettlement(
           db,
           order._id,
