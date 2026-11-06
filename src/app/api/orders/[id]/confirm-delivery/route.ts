@@ -123,10 +123,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     // revision. This makes a concurrent reversal webhook conflict with this repair.
     const aggregateStatus = order.financial?.sellerPayoutStatus || "partially_eligible_pending_settlement";
     const syncTime = new Date();
-    let syncResult: "synced" | "reversal" | "stale" = "stale";
+    let syncResult: "synced" | "reversal" | "stale";
     const syncSession = client.startSession();
     try {
-      await syncSession.withTransaction(async () => {
+      syncResult = await syncSession.withTransaction<"synced" | "reversal" | "stale">(async () => {
         if (order.payment?.provider === "paystack" && typeof order.payment.reference === "string" && order.payment.reference) {
           const reversal = await db.collection("payment_reconciliation").findOne({
             reference: order.payment.reference,
@@ -137,20 +137,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
               { observations: { $elemMatch: { status: "reversed" } } }
             ]
           }, { session: syncSession, projection: { _id: 1 } });
-          if (reversal) {
-            syncResult = "reversal";
-            return;
-          }
+          if (reversal) return "reversal";
         }
         const revisionGuard = await orders.updateOne(
           { _id: orderId, buyerId: user._id, updatedAt: order.updatedAt ?? null, "payment.status": "paid" },
           { $set: { updatedAt: syncTime } },
           { session: syncSession }
         );
-        if (revisionGuard.matchedCount !== 1) {
-          syncResult = "stale";
-          return;
-        }
+        if (revisionGuard.matchedCount !== 1) return "stale";
         await db.collection("financial_ledger").updateOne(
           { orderId, type: "sale" },
           {
@@ -168,7 +162,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
           },
           { upsert: true, session: syncSession }
         );
-        syncResult = "synced";
+        return "synced";
       });
     } catch (error) {
       console.error("Failed to reconcile delivery-confirmation ledger state:", error);
