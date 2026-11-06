@@ -29,6 +29,7 @@ export type SellerPayoutRecord = SellerPayoutSplit & {
   currency: string;
   status: SellerPayoutStatus;
   blockedReason?: string;
+  payoutEligibleAt?: Date;
   paidAmount: number;
   createdAt: Date;
   updatedAt: Date;
