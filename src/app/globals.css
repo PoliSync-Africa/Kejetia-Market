@@ -5964,3 +5964,93 @@ body main .promo-ad-panel .promo-grid-empty {
     text-shadow: 0 1px 3px rgba(0, 0, 0, .58) !important;
   }
 }
+
+
+/* Vivid orange brand pass: make key text, links, prices and interactive states consistent. */
+:root {
+  --kejetia-orange: #ff6a00;
+  --kejetia-orange-text: #d94700;
+  --kejetia-orange-hover: #b83a00;
+}
+a:not(.button):not([class*="button-"]):not(.product-card-add):not(.quick-add):not(.spotlight-add):hover {
+  color: var(--kejetia-orange-text);
+}
+.brand-name > span,
+.brand-name span,
+.nav-catalog,
+.sell-nav,
+.text-link,
+.section-link,
+.hero-copy .section-kicker,
+.section-kicker,
+.hero h1 em,
+.deal-inner h2 em,
+.category-tile .category-icon,
+.benefit-icon,
+.deal-tag,
+.product-card .product-price,
+.product-price-current,
+.price-current,
+.sale-price,
+.promo-price,
+.product-detail-price,
+.cart-item-price,
+.checkout-total,
+.rating-count,
+.form-link,
+.auth-link,
+.breadcrumb a,
+.pagination .active,
+.tab-button[aria-selected="true"],
+.filter-chip[aria-pressed="true"] {
+  color: var(--kejetia-orange-text) !important;
+}
+.button-primary,
+.button-orange,
+.btn-primary,
+.search-bar > button[type="submit"],
+.product-card-add,
+.quick-add,
+.spotlight-add,
+.promo-cta,
+.advertise-cta,
+.checkout-button {
+  background-color: var(--kejetia-orange) !important;
+  border-color: var(--kejetia-orange) !important;
+}
+.button-primary:hover,
+.button-orange:hover,
+.btn-primary:hover,
+.search-bar > button[type="submit"]:hover,
+.product-card-add:hover,
+.quick-add:hover,
+.spotlight-add:hover,
+.promo-cta:hover,
+.advertise-cta:hover,
+.checkout-button:hover {
+  background-color: var(--kejetia-orange-hover) !important;
+  border-color: var(--kejetia-orange-hover) !important;
+}
+.badge-sale,
+.sale-badge,
+.discount-badge,
+.promo-badge,
+.notification-badge,
+.cart-count,
+.nav-count {
+  background-color: var(--kejetia-orange) !important;
+  border-color: var(--kejetia-orange) !important;
+  color: #ffffff !important;
+}
+input:focus,
+textarea:focus,
+select:focus,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible,
+[role="tab"]:focus-visible {
+  outline-color: var(--kejetia-orange) !important;
+  border-color: var(--kejetia-orange) !important;
+}
