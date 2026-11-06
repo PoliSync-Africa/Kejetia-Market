@@ -76,7 +76,7 @@ test("Super Admin is a separate platform identity, never a normal user role", ()
   const signUpSource = readFileSync(new URL("../src/app/api/auth/signup/route.ts", import.meta.url), "utf8");
 
   assert.match(authSource, /export type UserRole = "buyer" \| "seller" \| "staff";/);
-  assert.doesNotMatch(authSource, /export type UserRole[^\\n]*super_admin/);
+  assert.doesNotMatch(authSource, /UserRole = .*super_admin/);
   assert.match(signInSource, /hasOwnProperty\.call\(body, "requiredRole"\)/);
   assert.match(signInSource, /hasOwnProperty\.call\(body, "role"\)/);
   assert.match(signInSource, /\["buyer", "seller", "staff"\]\.includes\(user\.role\)/);
