@@ -22,3 +22,13 @@ regexes = [
 paths = [
   '''\.env\.example''',
 ]
+
+[[allowlists]]
+description = "Intentionally empty optional provider API key placeholder in the example environment file"
+regexTarget = "line"
+regexes = [
+  '''^EMAIL_PROVIDER_API_KEY=$'''
+]
+paths = [
+  '''\.env\.example'''
+]
