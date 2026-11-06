@@ -7,6 +7,19 @@ import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
+function isPaystackAuthorizationUrl(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" &&
+      url.hostname.toLowerCase() === "checkout.paystack.com" &&
+      !url.username &&
+      !url.password;
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
@@ -33,6 +46,105 @@ export async function POST(request: Request) {
   const recoveryAgeMs = 10 * 60 * 1000;
 
   if (existingReference) {
+    const savedAuthorizationUrl = order.payment?.authorizationUrl;
+    if (order.payment?.provider === "paystack" && isPaystackAuthorizationUrl(savedAuthorizationUrl)) {
+      let sessionVerifyResponse: Response;
+      let sessionVerifyPayload: {
+        status?: boolean;
+        message?: string;
+        data?: {
+          status?: string;
+          reference?: string;
+          amount?: number | string;
+          currency?: string;
+        };
+      } | null;
+
+      try {
+        sessionVerifyResponse = await fetch(
+          `https://api.paystack.co/transaction/verify/${encodeURIComponent(existingReference)}`,
+          {
+            method: "GET",
+            headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
+            cache: "no-store",
+            signal: AbortSignal.timeout(10_000)
+          }
+        );
+        sessionVerifyPayload = await sessionVerifyResponse.json().catch(() => null);
+      } catch {
+        return NextResponse.json(
+          { error: "Paystack could not be reached to verify the existing checkout. The reference has been preserved; please try again later." },
+          { status: 502 }
+        );
+      }
+
+      const verifiedSession = sessionVerifyPayload?.data;
+      let sessionExpectedTotal: number;
+      try {
+        sessionExpectedTotal = calculateOrderPayableTotal({
+          subtotal: Number(order.subtotal),
+          shippingFee: Number(order.shippingFee || 0),
+          deliveryFee: Number(order.deliveryFee || 0),
+          tax: Number(order.tax || 0),
+          discount: Number(order.discount || 0)
+        });
+      } catch {
+        return NextResponse.json(
+          { error: "Order totals are invalid. The existing checkout was not resumed." },
+          { status: 409 }
+        );
+      }
+
+      const sessionExpectedAmount = amountToSubunit(sessionExpectedTotal);
+      const sessionVerifiedAmount = Number(verifiedSession?.amount);
+      const sessionMatchesOrder =
+        sessionVerifyResponse.ok &&
+        sessionVerifyPayload?.status === true &&
+        String(verifiedSession?.reference || "") === existingReference &&
+        Number.isSafeInteger(sessionExpectedAmount) &&
+        sessionExpectedAmount > 0 &&
+        Number.isSafeInteger(sessionVerifiedAmount) &&
+        sessionVerifiedAmount === sessionExpectedAmount &&
+        String(verifiedSession?.currency || "").toUpperCase() === "GHS";
+
+      if (!sessionMatchesOrder) {
+        return NextResponse.json(
+          { error: "The existing Paystack checkout could not be verified against this order. Its reference has been preserved; do not start another payment." },
+          { status: 409 }
+        );
+      }
+
+      const sessionStatus = String(verifiedSession?.status || "").toLowerCase();
+      if (sessionStatus === "success") {
+        return NextResponse.json(
+          { error: "Paystack reports this transaction as successful. Verify the payment status before attempting checkout again.", verificationRequired: true },
+          { status: 409 }
+        );
+      }
+
+      if (["failed", "abandoned", "cancelled", "expired"].includes(sessionStatus)) {
+        return NextResponse.json(
+          { error: "Paystack reports that this checkout is no longer active. The existing reference was preserved for safe reconciliation; do not pay through an old checkout link." },
+          { status: 409 }
+        );
+      }
+
+      if (!["pending", "ongoing", "queued"].includes(sessionStatus)) {
+        return NextResponse.json(
+          { error: "Paystack returned an unrecognized transaction status. The existing checkout was not resumed; please try again later." },
+          { status: 409 }
+        );
+      }
+
+      return NextResponse.json({
+        provider: "paystack",
+        reference: existingReference,
+        authorizationUrl: savedAuthorizationUrl,
+        ...(typeof order.payment?.accessCode === "string" ? { accessCode: order.payment.accessCode } : {}),
+        resumed: true
+      });
+    }
+
     const startedAtMs = initializationStartedAt
       ? new Date(initializationStartedAt).getTime()
       : Number.NaN;
@@ -81,7 +193,7 @@ export async function POST(request: Request) {
         referenceMatches &&
         (transactionStatus === "ongoing" || transactionStatus === "pending") &&
         typeof order.payment?.authorizationUrl === "string" &&
-        order.payment.authorizationUrl.startsWith("https://")
+        isPaystackAuthorizationUrl(order.payment.authorizationUrl)
       ) {
         return NextResponse.json({
           provider: "paystack",
@@ -237,6 +349,12 @@ export async function POST(request: Request) {
   }
 
   const checkoutUrl = payload.data.authorization_url;
+  if (!isPaystackAuthorizationUrl(checkoutUrl)) {
+    return NextResponse.json(
+      { error: "Paystack returned an invalid checkout URL. The payment reference has been preserved; contact support before retrying." },
+      { status: 502 }
+    );
+  }
   const accessCode = typeof payload.data.access_code === "string" ? payload.data.access_code : undefined;
   const savedCheckout = await db.collection("orders").updateOne(
     {
