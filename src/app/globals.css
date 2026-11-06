@@ -6054,3 +6054,7 @@ a:focus-visible,
   outline-color: var(--kejetia-orange) !important;
   border-color: var(--kejetia-orange) !important;
 }
+
+
+/* Keep contact labels off-white while email addresses retain the footer link color. */
+.footer-column>a .footer-contact-label{color:#f3f3eb}
