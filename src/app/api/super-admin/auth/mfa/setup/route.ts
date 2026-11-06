@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import {
   createSuperAdminSession,
@@ -71,7 +72,14 @@ export async function POST(request: Request) {
     });
   }
 
-  const body = await request.json().catch(() => null);
+  const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsedBody.kind === "too_large") {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  if (parsedBody.kind !== "ok") {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody.value;
   const code = typeof body?.code === "string" ? body.code.trim() : "";
   if (!/^\d{6}$/.test(code) || !verifySuperAdminTotp(setup.secret, code)) {
     return NextResponse.json({ error: "That authenticator code is invalid. Check the code and try again." }, {

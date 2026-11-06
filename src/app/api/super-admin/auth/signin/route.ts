@@ -87,7 +87,14 @@ export async function POST(request: Request) {
 
   const db = await getDatabase();
   const now = new Date();
-  const ip = getTrustedClientIp(request) || "unknown";
+  const trustedIp = getTrustedClientIp(request);
+  if (process.env.NODE_ENV === "production" && !trustedIp) {
+    return NextResponse.json({ error: "Super Admin sign-in is temporarily unavailable. Please try again shortly." }, {
+      status: 503,
+      headers: { "Cache-Control": "no-store", "Retry-After": "60" }
+    });
+  }
+  const ip = trustedIp || "development";
   const emailKey = createHash("sha256").update("super-admin-email:" + email).digest("hex");
   const ipKey = createHash("sha256").update("super-admin-ip:" + ip).digest("hex");
   const [emailAllowed, ipAllowed] = await Promise.all([
