@@ -33,7 +33,7 @@ test("idempotent ledger repair is guarded by an order revision and reversal chec
 });
 
 test("verified Paystack reversal invalidates stale confirmations and holds eligible payouts", () => {
-  const reversalHandler = webhook.indexOf('if (terminalStatus === "reversed" && matchedOrder?.status === "paid")');
+  const reversalHandler = webhook.indexOf('if (terminalStatus === "reversed" && matchedOrder?.payment?.status === "paid")');
   assert.ok(reversalHandler >= 0, "paid orders with verified reversals need a dedicated hold path");
   const handler = webhook.slice(reversalHandler, webhook.indexOf("if (matchedOrder) {\n      const orderId", reversalHandler));
   assert.match(handler, /updatedAt: detectedAt/);
