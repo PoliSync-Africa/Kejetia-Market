@@ -9,7 +9,7 @@ const productRoute = read("../src/app/api/seller/products/[id]/route.ts");
 test("product and campaign image uploads have per-account hourly quotas", () => {
   assert.match(uploadRoute, /const PRODUCT_UPLOAD_LIMIT = 30/);
   assert.match(uploadRoute, /const CAMPAIGN_UPLOAD_LIMIT = 10/);
-  assert.match(uploadRoute, /const key = `\$\{purpose\}:\$\{user\._id\.toString\(\)\}`/);
+  assert.match(uploadRoute, /const quotaKey = `\$\{purpose\}:\$\{user\._id\.toString\(\)\}`/);
   assert.match(uploadRoute, /status: 429/);
   assert.match(uploadRoute, /Retry-After/);
 });
