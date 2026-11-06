@@ -1,0 +1,24 @@
+title = "Kejetia Market Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "RFC 6238 public TOTP test vector used only by the Super Admin MFA unit test"
+regexTarget = "secret"
+regexes = [
+  '''GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ''',
+]
+paths = [
+  '''tests/super-admin-mfa\.test\.mjs''',
+]
+
+[[allowlists]]
+description = "Intentionally empty CRON_SECRET placeholder in the example environment file"
+regexTarget = "line"
+regexes = [
+  '''^CRON_SECRET=$''',
+]
+paths = [
+  '''\.env\.example''',
+]
