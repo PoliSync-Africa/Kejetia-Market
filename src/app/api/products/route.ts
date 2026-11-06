@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
     // Never expose active product records from unapproved, suspended, or profile-less sellers.
     if (!approvedSellerIds.length) {
       return NextResponse.json(
-        { items: [], source: "database", configured: true, demoCount: 0 },
+        { items: [], source: "database", configured: true },
         { headers: { "Cache-Control": "no-store" } },
       );
     }
@@ -107,7 +107,6 @@ export async function GET(request: NextRequest) {
       });
     });
 
-    // Preview products are never mixed into the configured production catalogue.
     return NextResponse.json(
       { items: enrichedItems, source: "database", configured: true, demoCount: 0 },
       { headers: { "Cache-Control": "no-store" } },
