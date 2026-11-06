@@ -290,16 +290,16 @@ body main .promo-ad-panel {
 }
 
 
-/* Final brand refinement: deep forest-green footer with high-contrast white content. */
+/* Final brand refinement: darker evergreen footer with high-contrast white content. */
 :root {
-  --brand-footer-green: #064e3b;
+  --brand-footer-green: #022c22;
 }
 footer,
 footer.footer-modern,
 .footer-modern,
 .footer-modern footer {
-  background: #064e3b !important;
-  background-image: linear-gradient(135deg, #065f46 0%, #064e3b 52%, #022c22 100%) !important;
+  background: #022c22 !important;
+  background-image: linear-gradient(135deg, #034b38 0%, #022c22 52%, #011b16 100%) !important;
   color: #ffffff !important;
   border-top: 4px solid #ff6a00 !important;
 }
