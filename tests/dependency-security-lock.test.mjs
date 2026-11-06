@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+const lock = JSON.parse(
+  readFileSync(new URL("../package-lock.json", import.meta.url), "utf8")
+);
+
+function atLeast(version, target) {
+  const parse = (value) => value.split(".").slice(0, 3).map((part) => Number.parseInt(part, 10) || 0);
+  const left = parse(version);
+  const right = parse(target);
+  for (let i = 0; i < 3; i += 1) {
+    if (left[i] > right[i]) return true;
+    if (left[i] < right[i]) return false;
+  }
+  return true;
+}
+
+test("lockfile keeps glob on a version patched for abort-signal traversal", () => {
+  const globPackages = Object.entries(lock.packages)
+    .filter(([path]) => /(?:^|\/)node_modules\/glob$/.test(path));
+  assert.ok(globPackages.length > 0, "glob should be present in the committed lockfile");
+
+  const vulnerable = globPackages.filter(([, metadata]) => !atLeast(metadata.version, "14.0.2"));
+  assert.deepEqual(
+    vulnerable.map(([path, metadata]) => ({ path, version: metadata.version })),
+    [],
+    "glob versions before 14.0.2 are affected by GHSA-3g3m-2fjr-6pw4"
+  );
+});
+
+test("lockfile keeps minimatch on a version patched for pattern amplification", () => {
+  const minimatchPackages = Object.entries(lock.packages)
+    .filter(([path]) => /(?:^|\/)node_modules\/minimatch$/.test(path));
+  assert.ok(minimatchPackages.length > 0, "minimatch should be present in the committed lockfile");
+
+  const vulnerable = minimatchPackages.filter(([, metadata]) => {
+    const major = Number.parseInt(String(metadata.version).split(".")[0], 10);
+    return major >= 7 && !atLeast(metadata.version, "11.0.1");
+  });
+  assert.deepEqual(
+    vulnerable.map(([path, metadata]) => ({ path, version: metadata.version })),
+    [],
+    "minimatch versions >=7 and below 11.0.1 are affected by GHSA-g3hv-75wg-m249"
+  );
+});
