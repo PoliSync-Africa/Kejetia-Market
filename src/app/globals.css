@@ -6321,3 +6321,17 @@ footer.footer,
 .footer-temu-style .footer-temu-bottom {
   border-color: rgba(247, 246, 239, .18) !important;
 }
+
+/* Trust and marketplace benefit symbols use the same deep green as the reference icons. */
+.benefit-row .benefit-icon,
+.benefit-row .benefit-icon svg,
+.trust-strip .trust-inner > div > svg {
+  color: #176b43 !important;
+}
+.benefit-row .benefit-icon {
+  background: #e9f5eb !important;
+}
+.benefit-row .benefit-icon svg,
+.trust-strip .trust-inner > div > svg {
+  stroke: currentColor !important;
+}
