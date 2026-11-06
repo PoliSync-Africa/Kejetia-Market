@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { ObjectId, type Db } from "mongodb";
+import { ensureSellerPayoutAccounting } from "@/lib/seller-payout-accounting";
 import { createOrderNotification } from "@/lib/order-notifications";
 import { sameObjectId } from "./object-id-equality.mjs";
 
@@ -269,6 +270,15 @@ export async function markOrderPaid(
   if (!ledgerFieldsMatch) {
     throw new Error("LEDGER_RECONCILIATION_MISMATCH");
   }
+
+  // Reconcile the verified seller shares as held accounting entitlements only.
+  // No transfers are initiated here; retries repair partial writes idempotently.
+  await ensureSellerPayoutAccounting(
+    db,
+    orderId,
+    sellerSplits,
+    String(order.currency || currency).toUpperCase()
+  );
 
   // Only mark the order's ledger as recorded after the idempotent ledger write succeeds
   // and the persisted entry matches the verified payment calculations.

@@ -1,0 +1,168 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { ObjectId } from "mongodb";
+import {
+  buildSellerPayoutRecord,
+  ensureSellerPayoutAccounting,
+  sellerPayoutEventKey
+} from "../src/lib/seller-payout-accounting.ts";
+
+function makeFakeDb({ failFirstEventWrite = false } = {}) {
+  const stores = new Map();
+  let eventWriteFailuresRemaining = failFirstEventWrite ? 1 : 0;
+  const indexes = [];
+  const getStore = (name) => {
+    if (!stores.has(name)) stores.set(name, []);
+    return stores.get(name);
+  };
+  const matches = (doc, filter) => Object.entries(filter).every(([key, value]) => {
+    if (key === "orderId" && doc[key]?.toString) return doc[key].toString() === value.toString();
+    return doc[key] === value;
+  });
+  const db = {
+    collection(name) {
+      const rows = getStore(name);
+      return {
+        async createIndex(spec, options) {
+          indexes.push({ name, spec, options });
+          return options?.name || "index";
+        },
+        async updateOne(filter, update, options = {}) {
+          if (name === "seller_payout_events" && eventWriteFailuresRemaining > 0) {
+            eventWriteFailuresRemaining -= 1;
+            throw new Error("SIMULATED_EVENT_WRITE_FAILURE");
+          }
+          let doc = rows.find((item) => matches(item, filter));
+          if (!doc && options.upsert) {
+            doc = { ...filter };
+            if (update.$setOnInsert) Object.assign(doc, update.$setOnInsert);
+            rows.push(doc);
+            return { upsertedCount: 1, modifiedCount: 0 };
+          }
+          if (doc && update.$setOnInsert && !doc.__neverSetOnInsert) {
+            // Mongo's $setOnInsert does not update an existing record.
+          }
+          return { upsertedCount: 0, modifiedCount: 0 };
+        },
+        async findOne(filter) {
+          return rows.find((item) => matches(item, filter)) || null;
+        },
+        find(filter) {
+          return { toArray: async () => rows.filter((item) => matches(item, filter)) };
+        }
+      };
+    }
+  };
+  return { db, stores, indexes };
+}
+
+const split = {
+  sellerId: "seller-1",
+  sellerName: "Seller One",
+  gross: 100,
+  platformFee: 3.7,
+  sellerNet: 96.3
+};
+
+test("creates a held seller payout with correct immutable accounting amounts", () => {
+  const orderId = new ObjectId();
+  const record = buildSellerPayoutRecord(orderId, split, "GHS", new Date("2026-01-01T00:00:00Z"));
+  assert.equal(record.orderId.toString(), orderId.toString());
+  assert.equal(record.status, "held");
+  assert.equal(record.currency, "GHS");
+  assert.equal(record.gross, 100);
+  assert.equal(record.platformFee, 3.7);
+  assert.equal(record.sellerNet, 96.3);
+  assert.equal(record.paidAmount, 0);
+});
+
+test("blocks payout accounting when seller identity is missing", () => {
+  const record = buildSellerPayoutRecord(new ObjectId(), { ...split, sellerId: "unknown" }, "GHS");
+  assert.equal(record.status, "blocked");
+  assert.equal(record.blockedReason, "seller_id_missing");
+});
+
+test("rejects inconsistent seller split amounts", () => {
+  assert.throws(
+    () => buildSellerPayoutRecord(new ObjectId(), { ...split, sellerNet: 99 }, "GHS"),
+    /INVALID_SELLER_PAYOUT_SPLIT/
+  );
+});
+
+test("uses deterministic entitlement event keys", () => {
+  const orderId = new ObjectId("507f1f77bcf86cd799439011");
+  assert.equal(
+    sellerPayoutEventKey(orderId, "seller-1"),
+    "entitlement-recorded:507f1f77bcf86cd799439011:seller-1"
+  );
+});
+
+test("payment retries are idempotent and preserve a later payout status", async () => {
+  const { db, stores } = makeFakeDb();
+  const orderId = new ObjectId();
+  const first = await ensureSellerPayoutAccounting(db, orderId, [split], "GHS");
+  assert.deepEqual(first, { records: 1, reconciled: true });
+
+  const payouts = stores.get("seller_payouts");
+  payouts[0].status = "eligible";
+  const second = await ensureSellerPayoutAccounting(db, orderId, [split], "GHS");
+  assert.deepEqual(second, { records: 1, reconciled: true });
+  assert.equal(payouts.length, 1);
+  assert.equal(payouts[0].status, "eligible");
+  assert.equal(stores.get("seller_payout_events").length, 1);
+});
+
+test("reconciliation detects a mismatch against an existing entitlement", async () => {
+  const { db } = makeFakeDb();
+  const orderId = new ObjectId();
+  await ensureSellerPayoutAccounting(db, orderId, [split], "GHS");
+  await assert.rejects(
+    ensureSellerPayoutAccounting(db, orderId, [{ ...split, gross: 110, platformFee: 4.07, sellerNet: 105.93 }], "GHS"),
+    /SELLER_PAYOUT_RECONCILIATION_MISMATCH/
+  );
+});
+
+test("rejects duplicate seller IDs before writing payout or event records", async () => {
+  const { db, stores } = makeFakeDb();
+  const orderId = new ObjectId();
+  const duplicateSplit = { ...split, gross: 50, platformFee: 1.85, sellerNet: 48.15 };
+
+  await assert.rejects(
+    ensureSellerPayoutAccounting(db, orderId, [split, duplicateSplit], "GHS"),
+    /DUPLICATE_SELLER_ID_IN_PAYOUT_SPLITS/
+  );
+  assert.equal((stores.get("seller_payouts") || []).length, 0);
+  assert.equal((stores.get("seller_payout_events") || []).length, 0);
+});
+
+test("rejects multiple missing seller identities before they can collide as unknown", async () => {
+  const { db, stores } = makeFakeDb();
+  const orderId = new ObjectId();
+  const missingOne = { ...split, sellerId: "", sellerName: "Unknown seller A" };
+  const missingTwo = { ...split, sellerId: "   ", sellerName: "Unknown seller B" };
+
+  await assert.rejects(
+    ensureSellerPayoutAccounting(db, orderId, [missingOne, missingTwo], "GHS"),
+    /DUPLICATE_SELLER_ID_IN_PAYOUT_SPLITS/
+  );
+  assert.equal((stores.get("seller_payouts") || []).length, 0);
+  assert.equal((stores.get("seller_payout_events") || []).length, 0);
+});
+
+test("retry repairs an event write failure without duplicating payout accounting", async () => {
+  const { db, stores } = makeFakeDb({ failFirstEventWrite: true });
+  const orderId = new ObjectId();
+
+  await assert.rejects(
+    ensureSellerPayoutAccounting(db, orderId, [split], "GHS"),
+    /SIMULATED_EVENT_WRITE_FAILURE/
+  );
+  assert.equal(stores.get("seller_payouts").length, 1);
+  assert.equal(stores.get("seller_payout_events").length, 0);
+
+  const retry = await ensureSellerPayoutAccounting(db, orderId, [split], "GHS");
+  assert.deepEqual(retry, { records: 1, reconciled: true });
+  assert.equal(stores.get("seller_payouts").length, 1);
+  assert.equal(stores.get("seller_payout_events").length, 1);
+  assert.equal(stores.get("seller_payouts")[0].status, "held");
+});

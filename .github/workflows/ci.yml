@@ -129,6 +129,11 @@ jobs:
           exit 1
       - name: Run API authentication, transaction, rollback, and persistence tests
         run: node --test tests/delivery-timeout-fallback.integration.test.mjs
+      - name: Run seller payout accounting integration tests against isolated MongoDB
+        env:
+          PAYOUT_TEST_MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
+          PAYOUT_TEST_MONGODB_DB: kejetia_payout_test
+        run: npm run test:payout-accounting:integration
       - name: Show application logs on failure
         if: failure()
         run: cat /tmp/kejetia-next-start.log || true
