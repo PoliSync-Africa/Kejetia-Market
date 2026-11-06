@@ -6340,3 +6340,48 @@ footer.footer,
 @keyframes kejetia-ad-pulse{0%{box-shadow:0 0 0 0 rgba(232,107,22,.35)}100%{box-shadow:0 0 0 7px rgba(232,107,22,0)}}
 @media(max-width:760px){.hero-live-ad{left:1%;top:8px;width:min(235px,67%);padding:10px 11px 9px;border-radius:12px}.hero-live-ad-brand{max-width:150px;height:32px}.hero-live-ad-logo{height:32px}.hero-live-ad-message{font-size:11px;min-height:25px;margin-top:8px}.hero-live-ad-bottom{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.hero-live-ad,.hero-live-ad:after,.hero-live-ad-message span,.hero-live-ad-dot{animation:none}.hero-live-ad-message span{position:static;display:none;opacity:1}.hero-live-ad-message span:first-child{display:inline}}
+
+
+/* Compact, professional homepage sizing and a reserved sponsored carousel slot. */
+.hero{padding-top:clamp(24px,3vw,42px)!important;padding-bottom:clamp(22px,3vw,38px)!important;gap:clamp(20px,3vw,42px)!important;min-height:0!important}
+.hero-copy{padding:8px 0 12px!important}
+.hero h1{font-size:clamp(40px,4.2vw,62px)!important;line-height:1.02!important;letter-spacing:-.055em!important;margin:16px 0 13px!important}
+.hero-copy>p{font-size:clamp(14px,1.2vw,17px)!important;line-height:1.65!important;margin-bottom:19px!important;max-width:430px!important}
+.hero-art{min-height:clamp(270px,29vw,350px)!important}
+.hero-photo-main{height:clamp(250px,28vw,330px)!important}
+.hero-photo-small{height:clamp(115px,13vw,160px)!important}
+.hero-stamp{width:clamp(70px,7.5vw,88px)!important;height:clamp(70px,7.5vw,88px)!important}
+.hero-buttons{gap:14px!important}
+.hero-buttons .button{min-height:46px!important;font-size:13px!important;padding-inline:18px!important}
+.hero-proof{margin-top:18px!important;gap:18px!important;font-size:11px!important}
+.promo-ad-panel{margin:12px auto 18px!important;width:calc(100% - 48px)!important;max-width:1440px!important;border-radius:12px!important;overflow:hidden!important}
+.promo-ad-panel>.promo-ad-topline{min-height:34px!important;padding:7px 14px!important;font-size:11px!important;letter-spacing:.7px!important}
+.promo-ad-panel>.promo-ad-stage{height:clamp(90px,11vw,135px)!important;min-height:clamp(90px,11vw,135px)!important;background:#fff!important;box-shadow:none!important}
+.promo-ad-panel>.promo-ad-stage:before,.promo-ad-panel>.promo-ad-stage:after{display:none!important}
+.promo-ad-panel>.promo-ad-stage>.promo-grid-empty{display:block!important;width:100%!important;height:100%!important;min-height:0!important;background:#fff!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important}
+.promo-ad-panel>.promo-ad-dots{display:none!important}
+.hero-live-ad{display:none!important}
+@media(max-width:760px){
+ .hero{padding-top:18px!important;padding-bottom:18px!important;grid-template-columns:minmax(0,1fr)!important;gap:2px!important}
+ .hero-copy{padding:5px 0 0!important}
+ .eyebrow{font-size:10px!important;letter-spacing:1.15px!important;gap:8px!important}
+ .hero h1{font-size:clamp(37px,10.5vw,48px)!important;line-height:1.03!important;letter-spacing:-.06em!important;margin:13px 0 11px!important}
+ .hero-copy>p{font-size:14px!important;line-height:1.65!important;max-width:100%!important;margin-bottom:16px!important}
+ .hero-buttons{gap:12px!important;flex-wrap:wrap!important}
+ .hero-buttons .button{min-height:42px!important;font-size:12px!important;padding-inline:14px!important}
+ .text-link{font-size:12px!important}
+ .hero-proof{margin-top:16px!important;gap:12px!important;font-size:10px!important;flex-wrap:wrap!important}
+ .hero-art{min-height:clamp(205px,62vw,270px)!important;margin-top:9px!important}
+ .hero-photo-main{right:5%!important;width:69%!important;height:clamp(195px,58vw,255px)!important;top:2px!important}
+ .hero-photo-small{height:clamp(95px,30vw,125px)!important;width:37%!important;bottom:2px!important;border-width:3px!important}
+ .hero-stamp{width:62px!important;height:62px!important;right:1%!important;top:2px!important;font-size:6px!important}
+ .hero-stamp b{font-size:8px!important}
+ .hero-note{right:0!important;bottom:8px!important;padding:7px 9px!important;gap:7px!important}
+ .note-check{width:25px!important;height:25px!important}
+ .hero-note b{font-size:8px!important}
+ .hero-note small{font-size:7px!important}
+ .promo-ad-panel{width:calc(100% - 32px)!important;margin:9px auto 12px!important;border-radius:9px!important}
+ .promo-ad-panel>.promo-ad-topline{min-height:32px!important;padding:7px 10px!important;font-size:9px!important}
+ .promo-ad-panel>.promo-ad-stage{height:76px!important;min-height:76px!important}
+ .promo-ad-panel>.promo-ad-topline>a{font-size:9px!important;gap:4px!important}
+}
