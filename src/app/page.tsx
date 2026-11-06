@@ -772,12 +772,12 @@ export default function HomePage() {
 
       <section className="promo-ad-panel" aria-label="Kejetia Market Online Shopping Mall promotional advertising" aria-live="polite">
         <div className="promo-ad-topline">
-          <span><Sparkles size={13} /> KEJETIA MARKET PROMOTIONS</span>
+          <span><Sparkles size={13} /> SPONSORED PROMOTIONS</span>
           <Link href="/advertiser/signup">Advertise your product <ArrowUpRight size={13} /></Link>
         </div>
         <div
           className="promo-ad-stage"
-          aria-label="Featured product promotions. Swipe horizontally to browse."
+          aria-label={orderedPromoProducts.length ? "Sponsored promotional carousel. Swipe horizontally to browse active promotions." : "Sponsored promotional carousel space. No active promotions currently."}
           onTouchStart={(event) => { promoTouchStartX.current = event.touches[0]?.clientX ?? null; }}
           onTouchEnd={(event) => {
             const startX = promoTouchStartX.current;
@@ -838,7 +838,7 @@ export default function HomePage() {
                 </span>
               </button>
             );
-          }) : <div className="promo-grid-empty">Discover promoted products from Kejetia sellers as they become available.</div>}
+          }) : <div className="promo-grid-empty" aria-hidden="true" />}
         </div>
         <div className="promo-ad-dots" aria-label="Promotion slides">
           {promoDotTargets.map((targetIndex, dotIndex) => {
@@ -904,11 +904,6 @@ export default function HomePage() {
           <div className="hero-proof"><span><ShieldCheck size={17} /> Shop with confidence</span><span><CreditCard size={17} /> Convenient checkout</span></div>
         </div>
         <div className="hero-art">
-          <div className="hero-live-ad" aria-label="Animated Kejetia Market advertisement">
-            <div className="hero-live-ad-brand"><Image src="/kejetia-footer-logo.svg" alt="Kejetia Market Online Shopping Mall" width={204} height={102} unoptimized className="hero-live-ad-logo" /></div>
-            <div className="hero-live-ad-message" aria-live="off"><span>Discover more.</span><span>Shop with confidence.</span><span>Find great prices.</span></div>
-            <div className="hero-live-ad-bottom"><span className="hero-live-ad-dot" /> Ghanaian sellers. One marketplace.</div>
-          </div>
           <div className="hero-stamp">MADE FOR<br /><b>EVERYDAY</b><br />DISCOVERY <Sparkles size={15} /></div>
           <div className="hero-photo hero-photo-main"><Image src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=90" alt="Bright modern retail shop" width={1200} height={800} unoptimized /></div>
           <div className="hero-photo hero-photo-small"><Image src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=85" alt="Fresh market produce" width={600} height={400} unoptimized /></div>
