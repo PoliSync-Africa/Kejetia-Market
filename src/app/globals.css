@@ -5958,3 +5958,63 @@ footer { border-top-color: #ededed !important; }
 @media (prefers-reduced-motion: reduce) {
   .product-card, .product-image img, .button, .category-tile { transition: none !important; }
 }
+
+
+/* Follow-up fix: keep the homepage promotion carousel compact and readable on desktop and mobile. */
+@media (min-width: 761px) {
+  body main .promo-ad-panel > .promo-ad-stage {
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    align-items: stretch !important;
+  }
+  body main .promo-ad-panel > .promo-ad-stage > .promo-ad-slide {
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+  }
+  body main .promo-ad-panel > .promo-ad-stage > .promo-grid-empty {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 220px !important;
+    height: 220px !important;
+    max-height: 220px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 20px clamp(16px, 4vw, 48px) !important;
+    color: #fff !important;
+    font-size: clamp(15px, 1.35vw, 19px) !important;
+    line-height: 1.5 !important;
+    text-align: center !important;
+  }
+}
+
+/* High-contrast white copy for the dark promotional carousel at every viewport size. */
+body main .promo-ad-panel .promo-ad-copy,
+body main .promo-ad-panel .promo-ad-copy small,
+body main .promo-ad-panel .promo-ad-copy strong,
+body main .promo-ad-panel .promo-ad-copy > b,
+body main .promo-ad-panel .promo-ad-copy > span,
+body main .promo-ad-panel .promo-ad-copy em,
+body main .promo-ad-panel .promo-ad-copy i,
+body main .promo-ad-panel .promo-ad-copy del,
+body main .promo-ad-panel .promo-grid-empty {
+  color: #fff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .58) !important;
+}
+
+@media (max-width: 760px) {
+  body main .promo-ad-panel > .promo-ad-stage,
+  body main .promo-ad-panel > .promo-ad-stage > .promo-ad-slide {
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+  }
+  body main .promo-ad-panel > .promo-ad-stage > .promo-grid-empty {
+    min-height: 220px !important;
+    color: #fff !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .58) !important;
+  }
+}
