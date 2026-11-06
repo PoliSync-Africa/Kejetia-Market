@@ -64,9 +64,9 @@ const PAYOUT_ELIGIBLE_STATES = new Set([
 ]);
 
 export type DeliveryPayoutAllocation = {
-  itemId?: string;
-  sellerId?: string;
-  payoutStatus?: string;
+  itemId?: unknown;
+  sellerId?: unknown;
+  payoutStatus?: unknown;
 };
 
 /**
