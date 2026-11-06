@@ -13,6 +13,7 @@ export async function POST(request: Request) {
   if (!superAdmin && (!admin || !hasPermission(admin, "advertising:review"))) {
     return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
   }
+  const actorId = superAdmin ? superAdmin._id : admin!._id;
   const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
   if (parsedBody.kind === "too_large") {
     return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
@@ -69,12 +70,12 @@ export async function POST(request: Request) {
         applicationId: applicationObjectId,
         email,
         tokenHash,
-        createdBy: admin._id,
+        createdBy: actorId,
         createdAt: now,
         expiresAt
       }, { session });
       await db.collection("admin_audit_log").insertOne({
-        actorId: admin._id,
+        actorId,
         action: "advertiser_invitation_created",
         targetId: applicationObjectId,
         createdAt: now
