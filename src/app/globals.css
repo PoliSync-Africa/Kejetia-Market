@@ -6062,3 +6062,34 @@ a:focus-visible,
 
 /* Keep contact labels off-white while email addresses retain the footer link color. */
 .footer-column>a .footer-contact-label{color:#ff0000}
+
+
+/* Footer contact color fix: override generic and hover link rules on every viewport. */
+footer.footer,
+.footer,
+.footer-modern {
+  background-color: #14291e !important;
+}
+.footer-modern .footer-column > a:has(.footer-contact-label),
+.footer-modern .footer-column > a:has(.footer-contact-label):hover,
+.footer-modern .footer-column > a:has(.footer-contact-label):focus-visible {
+  color: #f7f6ef !important;
+}
+.footer-modern .footer-column > a .footer-contact-symbol,
+.footer-modern .footer-column > a:hover .footer-contact-symbol,
+.footer-modern .footer-column > a:focus-visible .footer-contact-symbol {
+  color: #ff6a00 !important;
+  -webkit-text-fill-color: #ff6a00 !important;
+}
+.footer-modern .footer-column > a .footer-contact-label,
+.footer-modern .footer-column > a:hover .footer-contact-label,
+.footer-modern .footer-column > a:focus-visible .footer-contact-label {
+  color: #ff0000 !important;
+  -webkit-text-fill-color: #ff0000 !important;
+}
+.footer-modern .footer-column > a .footer-contact-email,
+.footer-modern .footer-column > a:hover .footer-contact-email,
+.footer-modern .footer-column > a:focus-visible .footer-contact-email {
+  color: #f7f6ef !important;
+  -webkit-text-fill-color: #f7f6ef !important;
+}
