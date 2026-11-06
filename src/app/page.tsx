@@ -905,7 +905,7 @@ export default function HomePage() {
         </div>
         <div className="hero-art">
           <div className="hero-live-ad" aria-label="Animated Kejetia Market advertisement">
-            <div className="hero-live-ad-brand"><span className="hero-live-ad-mark"><ShoppingBag size={17} strokeWidth={2.6} /></span><span><b><span>KEJETIA</span> MARKET</b><small>ONLINE SHOPPING MALL</small></span></div>
+            <div className="hero-live-ad-brand"><Image src="/kejetia-footer-logo.svg" alt="Kejetia Market Online Shopping Mall" width={204} height={102} unoptimized className="hero-live-ad-logo" /></div>
             <div className="hero-live-ad-message" aria-live="off"><span>Discover more.</span><span>Shop with confidence.</span><span>Find great prices.</span></div>
             <div className="hero-live-ad-bottom"><span className="hero-live-ad-dot" /> Ghanaian sellers. One marketplace.</div>
           </div>
