@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { MongoClient, ObjectId } from "mongodb";
-import { ensureSellerPayoutAccounting, markSellerPayoutsEligibleForSettlement } from "../src/lib/seller-payout-accounting.ts";
+import { ensureSellerPayoutAccounting, holdSellerPayoutsForManualReview, markSellerPayoutsEligibleForSettlement } from "../src/lib/seller-payout-accounting.ts";
 
 const uri = process.env.PAYOUT_TEST_MONGODB_URI;
 const dbName = process.env.PAYOUT_TEST_MONGODB_DB;
@@ -77,6 +77,49 @@ test("real MongoDB payout accounting integration (explicit opt-in)", async (t) =
     assert.equal(allEvents.length, 2, "one entitlement event and one eligibility event should exist");
     assert.equal(allEvents.filter((event) => event.eventType === "eligibility_recorded").length, 1);
     assert.equal(allEvents.find((event) => event.eventType === "eligibility_recorded")?.source, "timeout_fallback");
+
+    const reversalAt = new Date("2026-11-06T12:05:00.000Z");
+    const reversalSession = client.startSession();
+    try {
+      let reversalResult;
+      await reversalSession.withTransaction(async () => {
+        reversalResult = await holdSellerPayoutsForManualReview(
+          db, orderId, reversalAt, reversalSession
+        );
+      });
+      assert.deepEqual(reversalResult, { heldCount: 1, auditedCount: 1 });
+    } finally {
+      await reversalSession.endSession();
+    }
+
+    const heldPayout = await db.collection("seller_payouts").findOne({ orderId });
+    const reversalEvents = await db.collection("seller_payout_events").find({
+      orderId, eventType: "reversal_hold_recorded"
+    }).toArray();
+    assert.equal(heldPayout?.status, "held_pending_manual_review");
+    assert.equal(heldPayout?.blockedReason, "verified_payment_reversal");
+    assert.equal(heldPayout?.payoutEligibleAt, undefined);
+    assert.equal(reversalEvents.length, 1);
+    assert.equal(reversalEvents[0].previousPayoutStatus, "eligible_pending_settlement");
+    assert.equal(reversalEvents[0].source, "paystack_reversal_webhook");
+
+    const retrySession = client.startSession();
+    try {
+      let retryResult;
+      await retrySession.withTransaction(async () => {
+        retryResult = await holdSellerPayoutsForManualReview(
+          db, orderId, new Date("2026-11-06T12:06:00.000Z"), retrySession
+        );
+      });
+      assert.deepEqual(retryResult, { heldCount: 0, auditedCount: 0 });
+    } finally {
+      await retrySession.endSession();
+    }
+    assert.equal(
+      await db.collection("seller_payout_events").countDocuments({ orderId, eventType: "reversal_hold_recorded" }),
+      1,
+      "repeated reversal callbacks must not duplicate the reversal audit event"
+    );
   } finally {
     // Delete only records keyed by this run's random ObjectId.
     if (client.topology?.isConnected?.() || client.topology) {

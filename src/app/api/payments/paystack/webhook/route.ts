@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getMongoClient } from "@/lib/mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
+import { holdSellerPayoutsForManualReview } from "@/lib/seller-payout-accounting";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 import type { Db, Document } from "mongodb";
 
@@ -183,11 +184,13 @@ async function postWebhook(request: Request) {
       const payoutHoldOptions: { arrayFilters?: Document[] } = {};
       if (Array.isArray(matchedOrder.financial?.itemAllocations) && matchedOrder.financial.itemAllocations.length) {
         (payoutHoldUpdate.$set as Document)["financial.itemAllocations.$[allocation].payoutStatus"] = "held_pending_manual_review";
+        (payoutHoldUpdate.$unset as Document)["financial.itemAllocations.$[allocation].payoutEligibleAt"] = "";
         payoutHoldOptions.arrayFilters = [{
           "allocation.payoutStatus": { $in: ["eligible_pending_settlement", "held_pending_delivery_confirmation"] }
         }];
       } else if (Array.isArray(matchedOrder.financial?.allocations?.items)) {
         (payoutHoldUpdate.$set as Document)["financial.allocations.items.$[allocation].payoutStatus"] = "held_pending_manual_review";
+        (payoutHoldUpdate.$unset as Document)["financial.allocations.items.$[allocation].payoutEligibleAt"] = "";
         payoutHoldOptions.arrayFilters = [{
           "allocation.payoutStatus": { $in: ["eligible_pending_settlement", "held_pending_delivery_confirmation"] }
         }];
@@ -210,6 +213,7 @@ async function postWebhook(request: Request) {
             },
             { upsert: true, session: holdSession }
           );
+          await holdSellerPayoutsForManualReview(db, matchedOrder._id, detectedAt, holdSession);
         });
       } finally {
         await holdSession.endSession();

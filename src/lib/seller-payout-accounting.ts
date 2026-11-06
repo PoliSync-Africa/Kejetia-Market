@@ -37,8 +37,9 @@ export type SellerPayoutRecord = SellerPayoutSplit & {
 
 export type SellerPayoutEvent = {
   eventKey: string;
-  eventType: "entitlement_recorded" | "eligibility_recorded";
-  source?: "buyer_confirmation" | "timeout_fallback";
+  eventType: "entitlement_recorded" | "eligibility_recorded" | "reversal_hold_recorded";
+  source?: "buyer_confirmation" | "timeout_fallback" | "paystack_reversal_webhook";
+  previousPayoutStatus?: SellerPayoutStatus;
   orderId: ObjectId;
   sellerId: string;
   currency: string;
@@ -169,6 +170,81 @@ export async function markSellerPayoutsEligibleForSettlement(
   }
 
   return { transitioned, reconciled: true as const };
+}
+
+/**
+ * A verified Paystack reversal must invalidate any not-yet-transferred
+ * entitlement in the accounting ledger within the same transaction as the
+ * order/financial-ledger hold. Held, eligible, and in-flight states move to
+ * manual review. Already paid/released/transferred states preserve their
+ * terminal history but still receive an idempotent reversal audit event.
+ */
+export async function holdSellerPayoutsForManualReview(
+  db: Db,
+  orderId: ObjectId,
+  now = new Date(),
+  session?: ClientSession
+) {
+  const payouts = db.collection<SellerPayoutRecord>("seller_payouts");
+  const events = db.collection<SellerPayoutEvent>("seller_payout_events");
+  const options = session ? { session } : {};
+  const records = await payouts.find({ orderId }, options).toArray();
+  let heldCount = 0;
+  let auditedCount = 0;
+
+  const reversibleEntitlementStatuses = new Set<SellerPayoutStatus>([
+    "held",
+    "held_pending_delivery_confirmation",
+    "eligible",
+    "eligible_pending_settlement",
+    "processing"
+  ]);
+
+  for (const record of records) {
+    const previousStatus = record.status;
+    if (reversibleEntitlementStatuses.has(previousStatus)) {
+      const update = await payouts.updateOne(
+        { orderId, sellerId: record.sellerId, status: previousStatus },
+        {
+          $set: {
+            status: "held_pending_manual_review",
+            blockedReason: "verified_payment_reversal",
+            updatedAt: now
+          },
+          $unset: { payoutEligibleAt: "" }
+        },
+        options
+      );
+      if (update.modifiedCount === 1) heldCount += 1;
+    }
+
+    const saved = await payouts.findOne({ orderId, sellerId: record.sellerId }, options);
+    if (!saved) continue;
+
+    const eventKey = `reversal-hold-recorded:${String(orderId)}:${saved.sellerId}`;
+    const event: SellerPayoutEvent = {
+      eventKey,
+      eventType: "reversal_hold_recorded",
+      source: "paystack_reversal_webhook",
+      orderId,
+      sellerId: saved.sellerId,
+      currency: saved.currency,
+      grossAmount: saved.gross,
+      platformFee: saved.platformFee,
+      sellerNet: saved.sellerNet,
+      payoutStatus: saved.status,
+      previousPayoutStatus: previousStatus,
+      occurredAt: now
+    };
+    const eventResult = await events.updateOne(
+      { eventKey },
+      { $setOnInsert: event },
+      { upsert: true, ...(session ? { session } : {}) }
+    );
+    if (eventResult.upsertedCount === 1) auditedCount += 1;
+  }
+
+  return { heldCount, auditedCount };
 }
 
 export function buildSellerPayoutRecord(
