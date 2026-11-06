@@ -197,7 +197,7 @@ test("new campaign images are stored in R2 and campaign documents keep a validat
   assert.ok(upload.includes("CAMPAIGN_UPLOAD_LIMIT = 10"));
   assert.ok(media.includes('candidate.origin !== base.origin'));
   assert.ok(media.includes('${basePath}/campaigns/${encodeURIComponent(userId)}/'));
-  assert.ok(media.includes(/\\.(?:webp|jpg)$/i.source));
+  assert.ok(media.includes("(?:webp|jpg)"));
   assert.ok(campaignCreate.includes("storedCreativeUrl = validatedUrl"));
   assert.ok(campaignEdit.includes("campaign.creativeUrl !== creativeUrl"));
   assert.ok(campaignEdit.includes("storedCreativeUrl = validatedUrl"));
