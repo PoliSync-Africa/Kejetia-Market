@@ -559,7 +559,7 @@ export default function SellerPage() {
       setMessage("Enter a positive product price in Ghanaian cedis.");
       return;
     }
-    if (images.length > 5 || images.some((url) => !/^https?:\\/\\//i.test(url))) {
+    if (images.length > 5 || images.some((url) => !/^https?:\/\//i.test(url))) {
       setMessage("Use up to five valid image URLs or upload replacement photos.");
       return;
     }
