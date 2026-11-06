@@ -48,12 +48,16 @@ test("verified Paystack reversal invalidates stale confirmations and holds eligi
   const transactionStart = handler.indexOf("await holdSession.withTransaction");
   const orderWrite = handler.indexOf('collection("orders").updateOne', transactionStart);
   const ledgerWrite = handler.indexOf('collection("financial_ledger").updateOne', orderWrite);
+  const payoutLedgerSync = handler.indexOf("holdSellerPayoutsForManualReview(db, matchedOrder._id, detectedAt, holdSession)", ledgerWrite);
   const transactionEnd = handler.indexOf("});", ledgerWrite);
   assert.ok(transactionStart >= 0 && orderWrite > transactionStart, "reversal order hold runs transactionally");
   assert.ok(ledgerWrite > orderWrite && transactionEnd > ledgerWrite,
     "order and ledger holds commit together");
+  assert.ok(payoutLedgerSync > ledgerWrite && transactionEnd > payoutLedgerSync,
+    "seller payout records and reversal audit are synchronized in the same transaction");
   assert.match(handler.slice(orderWrite, ledgerWrite), /session: holdSession/);
-  assert.match(handler.slice(ledgerWrite, transactionEnd), /session: holdSession/);
+  assert.match(handler.slice(ledgerWrite, payoutLedgerSync), /session: holdSession/);
+  assert.match(webhook, /import \{ holdSellerPayoutsForManualReview \} from "@\/lib\/seller-payout-accounting"/);
 });
 
 test("confirmation rejects a stale order revision after concurrent reversal handling", () => {
