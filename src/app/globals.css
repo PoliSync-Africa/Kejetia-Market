@@ -6349,3 +6349,116 @@ footer.footer,
 .sponsored-promo-empty{min-height:28px}
 @media(max-width:760px){.hero{padding-top:20px;padding-bottom:18px;gap:0}.hero-copy{padding-top:2px}.hero h1{font-size:clamp(34px,10.4vw,43px);line-height:1.04;letter-spacing:-2.1px;margin:13px 0 10px}.hero-copy>p{font-size:12px;line-height:1.55;max-width:340px;margin-bottom:14px}.hero-buttons{gap:12px}.button{min-height:39px;padding-inline:12px;font-size:10px}.text-link{font-size:9px}.hero-proof{margin-top:16px;gap:12px;font-size:8px}.hero-proof svg{width:15px;height:15px}.hero-art{min-height:228px;margin-top:9px}.hero-photo-main{height:210px;right:5%;width:68%;top:0}.hero-photo-small{height:100px;width:35%;bottom:3px}.hero-stamp{width:61px;height:61px;font-size:6px;right:0;top:1px}.hero-stamp b{font-size:8px}.hero-note{bottom:9px;padding:7px 8px;gap:7px}.note-check{width:25px;height:25px}.hero-note b{font-size:8px}.hero-note small{font-size:7px}.sponsored-promo-slot{margin:0 auto 17px;padding:9px 11px 7px;min-height:47px;border-radius:9px}.sponsored-promo-label{font-size:8px;letter-spacing:1.1px}.sponsored-promo-empty{min-height:15px}}
 @media(min-width:761px){.hero h1{font-size:clamp(46px,5.2vw,64px);line-height:1.03;letter-spacing:-2.7px}.sponsored-promo-slot{max-width:1180px}}
+
+
+/* Persistent sign-in prompt for signed-out marketplace visitors. */
+.visitor-signin-prompt {
+  position: fixed;
+  z-index: 230;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(1000px, calc(100% - 32px));
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  color: #fff;
+  background: rgba(25, 25, 25, .94);
+  border: 1px solid rgba(240, 120, 22, .8);
+  border-radius: 18px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .24);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.visitor-signin-brand {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+}
+.visitor-signin-brand img {
+  display: block;
+  width: 44px;
+  height: auto;
+  max-height: 30px;
+  object-fit: contain;
+}
+.visitor-signin-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: grid;
+  gap: 4px;
+}
+.visitor-signin-copy strong {
+  font-size: clamp(16px, 2.2vw, 22px);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  font-weight: 750;
+}
+.visitor-signin-copy span {
+  color: rgba(255, 255, 255, .78);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.visitor-signin-cta {
+  flex: 0 0 auto;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 22px;
+  border: 1px solid #ff861c;
+  border-radius: 999px;
+  background: #f07816;
+  color: #fff !important;
+  font-size: 16px;
+  font-weight: 750;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: background .18s ease, transform .18s ease;
+}
+.visitor-signin-cta:hover { background: #d85d08; transform: translateY(-1px); }
+.visitor-signin-cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.visitor-signin-mobile-icon { display: none; }
+@media (max-width: 640px) {
+  .visitor-signin-prompt {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    width: calc(100% - 20px);
+    min-height: 68px;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 15px;
+  }
+  .visitor-signin-brand {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+  .visitor-signin-brand img { width: 34px; max-height: 24px; }
+  .visitor-signin-copy { gap: 3px; }
+  .visitor-signin-copy strong { font-size: 14px; line-height: 1.2; }
+  .visitor-signin-copy span { font-size: 10px; line-height: 1.25; }
+  .visitor-signin-cta {
+    min-height: 40px;
+    gap: 0;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+  .visitor-signin-cta > svg:first-of-type { display: none; }
+  .visitor-signin-mobile-icon { display: block; }
+}
+@media (max-width: 360px) {
+  .visitor-signin-prompt { gap: 7px; padding: 8px; }
+  .visitor-signin-brand { display: none; }
+  .visitor-signin-copy strong { font-size: 13px; }
+  .visitor-signin-copy span { font-size: 9px; }
+  .visitor-signin-cta { padding: 0 10px; }
+}
