@@ -15,6 +15,27 @@ const allowedPromotions = [
 ];
 const discountPromotions = ["flash_sale", "limited_time_discount", "percentage_off_sale"];
 const maxPromotionDuration = 14 * 24 * 60 * 60 * 1000;
+
+function isAllowedProductImageUrl(value: string, publicUrl: string): boolean {
+  try {
+    const imageUrl = new URL(value);
+    const storageUrl = new URL(publicUrl);
+    if (imageUrl.protocol !== storageUrl.protocol ||
+        imageUrl.origin !== storageUrl.origin ||
+        imageUrl.username || imageUrl.password ||
+        imageUrl.search || imageUrl.hash) {
+      return false;
+    }
+    const basePath = storageUrl.pathname.replace(/\\/+$/, "");
+    return imageUrl.pathname.startsWith(`${basePath}/`) &&
+      !imageUrl.pathname.split("/").some((segment) => {
+        try { return decodeURIComponent(segment) === ".."; } catch { return true; }
+      });
+  } catch {
+    return false;
+  }
+}
+
 const allowedCategories = [
   "Electronics", "Phones & Tablets", "Computing", "Fashion", "Home & Living",
   "Beauty & Personal Care", "Health", "Groceries", "Baby & Kids",
@@ -101,10 +122,17 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
   if (hasImages) {
     if (!Array.isArray(body.images) || body.images.length > 5 ||
-        body.images.some((image: unknown) => typeof image !== "string" || (image.trim() !== "" && !/^https?:\/\//i.test(image.trim())))) {
+        body.images.some((image: unknown) => typeof image !== "string" || image.trim().length > 2048)) {
       return NextResponse.json({ error: "Provide up to five valid image URLs." }, { status: 400 });
     }
     const images = body.images.map((image: string) => image.trim()).filter(Boolean);
+    const publicUrl = process.env.R2_PUBLIC_URL;
+    if (images.length > 0 && !publicUrl) {
+      return NextResponse.json({ error: "Image storage is not configured. Contact support before changing product photos." }, { status: 503 });
+    }
+    if (publicUrl && images.some((image: string) => !isAllowedProductImageUrl(image, publicUrl))) {
+      return NextResponse.json({ error: "Product photos must use the approved Kejetia image storage URL." }, { status: 400 });
+    }
     updates.images = images;
     updates.image = images[0] || "";
   }
