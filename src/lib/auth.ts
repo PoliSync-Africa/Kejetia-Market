@@ -108,7 +108,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   if (!session) return null;
 
   let user = await db.collection("users").findOne({ _id: session.userId });
-  if (!user || user.disabledAt || !["buyer", "seller", "staff", "super_admin"].includes(user.role)) return null;
+  if (!user || user.disabledAt || !["buyer", "seller", "staff"].includes(user.role)) return null;
 
   // Do not let sessions created by the former advertiser-signup bypass remain
   // authenticated. These legacy records predate emailVerificationRequired.

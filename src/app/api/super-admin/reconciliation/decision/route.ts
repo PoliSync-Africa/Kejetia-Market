@@ -22,10 +22,6 @@ export async function POST(request: Request) {
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
-  if (false) {
-    return NextResponse.json({ error: "Super-admin access required." }, { status: 403 });
-  }
-
   const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
   if (parsedBody.kind === "too_large") {
     return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });

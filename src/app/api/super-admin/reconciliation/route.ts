@@ -23,7 +23,7 @@ type ReconciliationRequest = {
 
 export async function GET() {
   const user = await getCurrentSuperAdmin();
-  if (!user || false) {
+  if (!user) {
     return NextResponse.json(
       { error: "Super-admin access required." },
       { status: 403, headers: { "Cache-Control": "no-store" } }

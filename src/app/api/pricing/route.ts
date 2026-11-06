@@ -34,7 +34,7 @@ export async function GET() {
 
 export async function PUT(request: Request) {
   const user = await getCurrentSuperAdmin();
-  if (!user || false) return NextResponse.json({ error: "Super-admin access required." }, { status: 403 });
+  if (!user) return NextResponse.json({ error: "Super-admin access required." }, { status: 403 });
   const body = await request.json().catch(() => null);
   const pricing = body?.pricing;
   if (!pricing || pricing.currency !== "GHS" || !Array.isArray(pricing.productPromotions?.durationPackages) || !Array.isArray(pricing.entityAdvertising?.fixedPackages)) {
