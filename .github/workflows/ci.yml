@@ -150,7 +150,12 @@ jobs:
           set -euo pipefail
           if [ "$EVENT_NAME" = "pull_request" ]; then
             git fetch origin main
-            log_opts="origin/main..HEAD"
+            if git diff --name-only origin/main...HEAD | grep -Fxq ".gitleaks.toml"; then
+              echo "Gitleaks configuration changed; scan full first-parent history."
+              log_opts="--first-parent HEAD"
+            else
+              log_opts="origin/main..HEAD"
+            fi
           else
             log_opts="--first-parent HEAD"
           fi

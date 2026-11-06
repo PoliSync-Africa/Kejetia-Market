@@ -3,32 +3,27 @@ title = "Kejetia Market Gitleaks configuration"
 [extend]
 useDefault = true
 
-[[allowlists]]
-description = "RFC 6238 public TOTP test vector used only by the Super Admin MFA unit test"
-regexTarget = "secret"
-regexes = [
-  '''GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ''',
-]
-paths = [
-  '''tests/super-admin-mfa\.test\.mjs''',
-]
+[[rules]]
+id = "generic-api-key"
 
-[[allowlists]]
-description = "Intentionally empty CRON_SECRET placeholder in the example environment file"
-regexTarget = "line"
-regexes = [
-  '''^CRON_SECRET=$''',
-]
-paths = [
-  '''\.env\.example''',
-]
+  [[rules.allowlists]]
+  description = "RFC 6238 public TOTP test vector used only by the Super Admin MFA unit test"
+  condition = "AND"
+  regexTarget = "secret"
+  regexes = [
+    '''GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ''',
+  ]
+  paths = [
+    '''^tests/super-admin-mfa\.test\.mjs$''',
+  ]
 
-[[allowlists]]
-description = "Intentionally empty optional provider API key placeholder in the example environment file"
-regexTarget = "line"
-regexes = [
-  '''^EMAIL_PROVIDER_API_KEY=$'''
-]
-paths = [
-  '''\.env\.example'''
-]
+  [[rules.allowlists]]
+  description = "Ignore only the historical blank CRON_SECRET example when its generic-key match spans into the following numeric expiry setting"
+  condition = "AND"
+  regexTarget = "line"
+  regexes = [
+    '''^CRON_SECRET=\s*UNPAID_ORDER_EXPIRY_HOURS=\d+$''',
+  ]
+  paths = [
+    '''^\.env\.example$''',
+  ]
