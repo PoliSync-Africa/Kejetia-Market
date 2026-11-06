@@ -65,7 +65,7 @@ export default function CartPage(){
   try {
     const raw=window.localStorage.getItem("kejetia-market-cart");
     const parsed:unknown=raw?JSON.parse(raw):{};
-    if(parsed && typeof parsed==="object" && !Array.isArray(parsed)) localCart=Object.fromEntries(Object.entries(parsed).filter(([id,q])=>/^[a-f\\d]{24}$/i.test(id)&&Number.isInteger(q)&&Number(q)>0)) as Record<string,number>;
+    if(parsed && typeof parsed==="object" && !Array.isArray(parsed)) localCart=Object.fromEntries(Object.entries(parsed).filter(([id,q])=>/^[a-f\d]{24}$/i.test(id)&&Number.isInteger(q)&&Number(q)>0)) as Record<string,number>;
   } catch { localCart={}; }
   let remoteItems:CartItem[]=[];
   let authenticatedCartLoaded=false;
@@ -98,14 +98,11 @@ export default function CartPage(){
     try { const r=await fetch("/api/products?limit=100",{cache:"no-store"}); const d=await r.json().catch(()=>({})); if(r.ok&&Array.isArray(d.items)) products=d.items; } catch { /* Keep remote cart items visible. */ }
   }
   const byId=new Map<string,{_id:string;name:string;price:number;previousPrice?:number;discountPercent?:number;image?:string;images?:string[];sellerName?:string;seller?:string}>(products.map(product=>[product._id,product]));
-  for (const product of previewProducts) {
-    if (!byId.has(product.id)) byId.set(product.id,{_id:product.id,name:product.name,price:product.price,previousPrice:product.previousPrice,discountPercent:product.previousPrice && product.previousPrice > product.price ? Math.round((1-product.price/product.previousPrice)*10000)/100 : 0,image:product.image,seller:product.seller});
-  }
   const combined=new Map<string,CartItem>();
   for(const item of remoteItems) combined.set(item.productId,{...item,listPrice:Number(item.listPrice ?? item.price),discountPercent:Number(item.discountPercent)||0,isPreview:false});
   for(const [productId,quantity] of Object.entries(localCart)) {
     const product=byId.get(productId);
-    if(product && !combined.has(productId)) { const listedPrice=Number(product.price)||0; const isPreview=!/^[a-f\d]{24}$/i.test(product._id); const previewSalePrice=isPreview && Number(product.previousPrice)>listedPrice; const sellerDiscount=Math.max(0,Math.min(99.99,Number(product.discountPercent)||0)); const price=Math.round((previewSalePrice?listedPrice:listedPrice*(1-sellerDiscount/100))*100)/100; const effectiveListPrice=previewSalePrice?Number(product.previousPrice):listedPrice; const effectiveDiscount=effectiveListPrice>price?Math.round((1-price/effectiveListPrice)*10000)/100:0; combined.set(productId,{productId,name:product.name,image:product.image||product.images?.[0]||"",sellerName:product.sellerName||product.seller||"Marketplace seller",price,listPrice:effectiveListPrice,discountPercent:effectiveDiscount,quantity,lineTotal:Math.round(price*quantity*100)/100,isPreview:! /^[a-f\d]{24}$/i.test(productId)}); }
+    if(product && !combined.has(productId)) { const listedPrice=Number(product.price)||0; const sellerDiscount=Math.max(0,Math.min(99.99,Number(product.discountPercent)||0)); const price=Math.round((listedPrice*(1-sellerDiscount/100))*100)/100; const effectiveListPrice=listedPrice; const effectiveDiscount=effectiveListPrice>price?Math.round((1-price/effectiveListPrice)*10000)/100:0; combined.set(productId,{productId,name:product.name,image:product.image||product.images?.[0]||"",sellerName:product.sellerName||product.seller||"Marketplace seller",price,listPrice:effectiveListPrice,discountPercent:effectiveDiscount,quantity,lineTotal:Math.round(price*quantity*100)/100,isPreview:false}); }
     else if(combined.has(productId)) {
       const item=combined.get(productId)!;
       const mergedQuantity=Math.max(item.quantity,quantity);
