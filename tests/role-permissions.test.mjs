@@ -29,6 +29,7 @@ test("seller onboarding is limited to buyers and sellers who may apply", () => {
 
 test("normal user roles cannot impersonate the separate Super Admin reviewer", () => {
   assert.equal(canReviewAdvertising("super_admin"), false);
+  assert.equal(canManageStaff("super_admin"), false);
   assert.equal(canReviewAdvertising("staff", ["advertising:review"]), true);
   assert.equal(canReviewAdvertising("staff", []), false);
   assert.equal(canReviewAdvertising("staff", ["other:permission"]), false);

@@ -14,7 +14,6 @@ export type StaffPermission = (typeof STAFF_PERMISSIONS)[number];
 
 export function hasPermission(user: { role: UserRole; staffPermissions?: StaffPermission[] } | null, permission: StaffPermission) {
   if (!user) return false;
-  if (user.role === "super_admin") return true;
   return user.role === "staff" && Array.isArray(user.staffPermissions) && user.staffPermissions.includes(permission);
 }
 
