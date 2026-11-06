@@ -192,6 +192,7 @@ export async function POST(request: Request) {
         verifiedTransactionExists &&
         referenceMatches &&
         (transactionStatus === "ongoing" || transactionStatus === "pending") &&
+        order.payment?.provider === "paystack" &&
         typeof order.payment?.authorizationUrl === "string" &&
         isPaystackAuthorizationUrl(order.payment.authorizationUrl)
       ) {
@@ -250,6 +251,7 @@ export async function POST(request: Request) {
         );
       }
     } else if (
+      order.payment?.provider === "paystack" &&
       typeof order.payment?.authorizationUrl === "string" &&
       isPaystackAuthorizationUrl(order.payment.authorizationUrl)
     ) {
