@@ -6258,3 +6258,66 @@ footer.footer,
 @media (prefers-reduced-motion: reduce) {
   .footer-temu-style .footer-accordion > summary::after { transition: none; }
 }
+
+
+/* Final footer palette: deep green panels, off-white links, vivid orange headings. */
+.footer-temu-style,
+.footer-temu-style .footer-temu-main,
+.footer-temu-style .footer-temu-brand,
+.footer-temu-style .footer-accordion,
+.footer-temu-style .footer-accordion-content,
+.footer-temu-style .footer-temu-bottom {
+  background: #14291e !important;
+  background-image: none !important;
+  color: #f7f6ef !important;
+}
+.footer-temu-style .footer-accordion {
+  border-bottom-color: rgba(247, 246, 239, .18) !important;
+}
+.footer-temu-style .footer-accordion > summary,
+.footer-temu-style .footer-accordion > summary:focus-visible,
+.footer-temu-style .footer-brand-name,
+.footer-temu-style .footer-brand-market,
+.footer-temu-style .footer-brand-tagline,
+.footer-temu-style .footer-brand > p,
+.footer-temu-style .footer-region,
+.footer-temu-style .footer-temu-bottom {
+  color: #ff6a00 !important;
+}
+.footer-temu-style .footer-brand-kejetia,
+.footer-temu-style .footer-contact-label {
+  color: #ff6a00 !important;
+}
+.footer-temu-style .footer-accordion > summary::after {
+  border-right-color: #ff6a00 !important;
+  border-bottom-color: #ff6a00 !important;
+}
+.footer-temu-style .footer-accordion-content > a,
+.footer-temu-style .footer-accordion-content > a:visited,
+.footer-temu-style .footer-accordion-content > a:hover,
+.footer-temu-style .footer-accordion-content > a:focus-visible,
+.footer-temu-style .footer-contact-email,
+.footer-temu-style .footer-temu-bottom > a,
+.footer-temu-style .footer-temu-bottom > a:visited {
+  color: #f7f6ef !important;
+}
+.footer-temu-style .footer-accordion-content > a:hover,
+.footer-temu-style .footer-accordion-content > a:focus-visible,
+.footer-temu-style .footer-temu-bottom > a:hover,
+.footer-temu-style .footer-temu-bottom > a:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: #ff6a00;
+  text-underline-offset: 3px;
+}
+.footer-temu-style .footer-contact-symbol,
+.footer-temu-style .footer-region span {
+  color: #ff6a00 !important;
+}
+.footer-temu-style .footer-social-row,
+.footer-temu-style .footer-social-row > span {
+  color: #f7f6ef !important;
+}
+.footer-temu-style .footer-temu-brand,
+.footer-temu-style .footer-temu-bottom {
+  border-color: rgba(247, 246, 239, .18) !important;
+}
