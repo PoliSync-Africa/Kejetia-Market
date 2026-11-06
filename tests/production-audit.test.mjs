@@ -170,15 +170,40 @@ test("campaign create and edit enforce bounded streaming request bodies", () => 
   assert.ok(boundedBody.includes('reason: "invalid_json"'));
 });
 
-test("campaign image-specific 15 MB limits remain distinct from 22 MB request limits", () => {
+test("campaign image uploads enforce their own 15 MB limit while campaign APIs bound JSON bodies", () => {
   for (const path of ["../src/app/api/advertising/campaigns/route.ts", "../src/app/api/advertising/campaigns/[id]/route.ts"]) {
     const route = read(path);
     assert.ok(route.includes("Campaign request must be 22 MB or smaller"));
-    assert.ok(route.includes("Campaign image source must be 15 MB or smaller"));
-    assert.ok(route.includes("MAX_IMAGE_DATA_URL_CHARS"));
+    assert.ok(route.includes("validateCampaignCreativeUrl"));
+    assert.doesNotMatch(route, /normalizeImageDataUrl|data:${normalized\.contentType};base64/);
   }
+  const upload = read("../src/app/api/uploads/route.ts");
+  assert.ok(upload.includes("Each source image must be 15 MB or smaller"));
+  assert.ok(upload.includes("MAX_IMAGE_UPLOAD_BYTES + 1024 * 1024"));
   const imageProcessing = read("../src/lib/image-processing.ts");
   assert.ok(imageProcessing.includes("bytes.length > MAX_IMAGE_UPLOAD_BYTES"));
+});
+
+test("new campaign images are stored in R2 and campaign documents keep a validated URL", () => {
+  const upload = read("../src/app/api/uploads/route.ts");
+  const media = read("../src/lib/campaign-media.ts");
+  const campaignCreate = read("../src/app/api/advertising/campaigns/route.ts");
+  const campaignEdit = read("../src/app/api/advertising/campaigns/[id]/route.ts");
+  const advertisePage = read("../src/app/advertise/page.tsx");
+
+  assert.ok(upload.includes('request.headers.get("x-upload-purpose")'));
+  assert.ok(upload.includes('purpose === "campaign" ? "campaigns" : "products"'));
+  assert.ok(upload.includes("canUseAdvertiserSelfService(user.role, user.sellerStatus)"));
+  assert.ok(upload.includes("CAMPAIGN_UPLOAD_LIMIT = 10"));
+  assert.ok(media.includes('candidate.origin !== base.origin'));
+  assert.ok(media.includes('${basePath}/campaigns/${encodeURIComponent(userId)}/'));
+  assert.ok(media.includes(/\\.(?:webp|jpg)$/i.source));
+  assert.ok(campaignCreate.includes("storedCreativeUrl = validatedUrl"));
+  assert.ok(campaignEdit.includes("campaign.creativeUrl !== creativeUrl"));
+  assert.ok(campaignEdit.includes("storedCreativeUrl = validatedUrl"));
+  assert.ok(advertisePage.includes('"x-upload-purpose": "campaign"'));
+  assert.ok(advertisePage.includes('setCampaign(current => ({ ...current, creativeUrl: result.payload.url }))'));
+  assert.doesNotMatch(advertisePage, /new FileReader\(\)/);
 });
 
 const campaignEditRoute = read("../src/app/api/advertising/campaigns/[id]/route.ts");
