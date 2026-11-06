@@ -5,6 +5,7 @@ import "./ad-strip.css";
 import "./pro-storefront.css";
 import PwaRegister from "@/components/PwaRegister";
 import SupportButton from "@/components/SupportButton";
+import VisitorSignInPrompt from "@/components/VisitorSignInPrompt";
 import GlobalWorkspaceMenu from "@/components/GlobalWorkspaceMenu";
 
 // Brand files in /public are trimmed, centred and resized copies of the exact
@@ -74,7 +75,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props;
   return (
     <html lang="en">
-      <body><PwaRegister /><GlobalWorkspaceMenu />{children}<SupportButton /></body>
+      <body><PwaRegister /><GlobalWorkspaceMenu />{children}<SupportButton /><VisitorSignInPrompt /></body>
     </html>
   );
 }
