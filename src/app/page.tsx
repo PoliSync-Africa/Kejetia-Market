@@ -1006,7 +1006,53 @@ export default function HomePage() {
       })()}
       <section className="trust-strip"><div className="container trust-inner"><div><PackageCheck /><span><b>Clear product details</b><small>Know what you&apos;re buying</small></span></div><div><BadgeCheck /><span><b>Seller transparency</b><small>Shop with more context</small></span></div><div><ShieldCheck /><span><b>Safety by design</b><small>Trust and security matter</small></span></div></div></section>
 
-      <footer id="help" className="footer"><div className="container footer-main footer-modern"><div className="footer-brand"><div className="footer-brand-name" aria-label="Kejetia Market Online Shopping Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">MARKET</span><span className="footer-brand-tagline">ONLINE SHOPPING MALL</span></div><p>Kejetia Market Online Shopping Mall — good finds, great prices and new discoveries.</p><div className="footer-region">Proudly serving shoppers and businesses <span>✳</span> Ghana</div></div><nav className="footer-column" aria-label="Customer care"><b>Customer care</b><Link href="/help">Help Centre</Link><Link href="/legal/support-policy">Customer support</Link></nav><nav className="footer-column" aria-label="Contact emails"><b>Contact us</b><a href="mailto:info@kejetiaonlinemall.com"><span className="footer-contact-symbol">✉︎</span> <span className="footer-contact-label">Enquiry:</span> <span className="footer-contact-email">info@kejetiaonlinemall.com</span></a><a href="mailto:dispute@kejetiaonlinemall.com"><span className="footer-contact-symbol">⚖︎</span> <span className="footer-contact-label">Disputes:</span> <span className="footer-contact-email">dispute@kejetiaonlinemall.com</span></a><a href="mailto:support@kejetiaonlinemall.com"><span className="footer-contact-symbol">🎧︎</span> <span className="footer-contact-label">Support:</span> <span className="footer-contact-email">support@kejetiaonlinemall.com</span></a></nav><nav className="footer-column" aria-label="Business information"><b>Business information</b><Link href="/advertiser/signup">Business advertising</Link><Link href="/seller-guide">Seller guide</Link></nav><nav className="footer-column" aria-label="Legal and policies"><b>Legal &amp; policies</b><Link href="/policies">Terms and conditions</Link><Link href="/privacy">Privacy policy</Link><Link href="/policies">View all policies <span aria-hidden="true">↗</span></Link></nav></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kejetia Market Online Shopping Mall. All rights reserved.</span><div className="footer-bottom-links"><Link href="/policies">Legal &amp; policies</Link></div></div></footer>
+      <footer id="help" className="footer footer-temu-style">
+  <div className="container footer-main footer-temu-main">
+    <div className="footer-brand footer-temu-brand">
+      <div className="footer-brand-name" aria-label="Kejetia Market Online Shopping Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">MARKET</span><span className="footer-brand-tagline">ONLINE SHOPPING MALL</span></div>
+      <p>Kejetia Market Online Shopping Mall — good finds, great prices and new discoveries.</p>
+      <div className="footer-region">Proudly serving shoppers and businesses <span>✳</span> Ghana</div>
+    </div>
+    <details className="footer-accordion">
+      <summary>Customer service</summary>
+      <div className="footer-accordion-content">
+        <Link href="/help">Help Centre</Link>
+        <Link href="/legal/support-policy">Customer support</Link>
+        <Link href="/orders">Track my orders</Link>
+        <Link href="/returns">Returns &amp; refunds</Link>
+      </div>
+    </details>
+    <details className="footer-accordion">
+      <summary>Contact us</summary>
+      <div className="footer-accordion-content footer-contact-list">
+        <a href="mailto:info@kejetiaonlinemall.com"><span className="footer-contact-symbol" aria-hidden="true">✉</span><span><span className="footer-contact-label">Enquiry</span><span className="footer-contact-email">info@kejetiaonlinemall.com</span></span></a>
+        <a href="mailto:dispute@kejetiaonlinemall.com"><span className="footer-contact-symbol" aria-hidden="true">⚖</span><span><span className="footer-contact-label">Disputes</span><span className="footer-contact-email">dispute@kejetiaonlinemall.com</span></span></a>
+        <a href="mailto:support@kejetiaonlinemall.com"><span className="footer-contact-symbol" aria-hidden="true">🎧</span><span><span className="footer-contact-label">Support</span><span className="footer-contact-email">support@kejetiaonlinemall.com</span></span></a>
+      </div>
+    </details>
+    <details className="footer-accordion">
+      <summary>Business information</summary>
+      <div className="footer-accordion-content">
+        <Link href="/advertiser/signup">Business advertising</Link>
+        <Link href="/seller-guide">Seller guide</Link>
+        <Link href="/seller-policies">Seller policies</Link>
+      </div>
+    </details>
+    <details className="footer-accordion">
+      <summary>Legal &amp; policies</summary>
+      <div className="footer-accordion-content">
+        <Link href="/policies">Terms and conditions</Link>
+        <Link href="/privacy">Privacy policy</Link>
+        <Link href="/policies">View all policies <span aria-hidden="true">↗</span></Link>
+        <Link href="/cookies">Cookie preferences</Link>
+      </div>
+    </details>
+    <div className="footer-social-row" aria-label="Kejetia Market social media">
+      <span aria-label="Instagram" title="Instagram">◎</span><span aria-label="Facebook" title="Facebook">f</span><span aria-label="X" title="X">𝕏</span><span aria-label="TikTok" title="TikTok">♪</span><span aria-label="YouTube" title="YouTube">▶</span><span aria-label="Pinterest" title="Pinterest">℗</span>
+    </div>
+  </div>
+  <div className="container footer-bottom footer-temu-bottom"><span>© {new Date().getFullYear()} Kejetia Market Online Shopping Mall. All rights reserved.</span><Link href="/policies">Legal &amp; policies</Link></div>
+</footer>
 
       <Link href="/cart" className={`floating-cart-summary ${cartCount > 0 ? "has-items" : ""}`} aria-label={`Open cart: ${cartCount} items, total ${ghanaCedis(cartTotal)}`}><span className="floating-cart-icon"><ShoppingCart size={22}/><i>{cartCount}</i></span><span className="floating-cart-total">{ghanaCedis(cartTotal)}</span><span className="floating-cart-label">View cart</span></Link>
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice("")}><X size={16} /></button></div>}
