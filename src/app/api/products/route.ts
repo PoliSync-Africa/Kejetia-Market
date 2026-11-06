@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { calculateProductPricing } from "@/lib/product-pricing";
 import { getDatabase } from "@/lib/mongodb";
-import { products as previewProducts } from "@/data/products";
 import { toPublicProduct } from "@/lib/public-product";
 
 export const dynamic = "force-dynamic";
@@ -10,22 +9,6 @@ export const dynamic = "force-dynamic";
 function escapeRegex(value: string) {
   return Array.from(value, (character) => ".^$*+?()[]{}|\\".includes(character) ? `\\${character}` : character).join("");
 }
-
-const fallbackProducts = previewProducts.map((product) => ({
-  _id: product.id,
-  name: product.name,
-  category: product.category,
-  price: product.price,
-  previousPrice: product.previousPrice,
-  discountPercent: product.previousPrice && product.previousPrice > product.price ? Math.round((1 - product.price / product.previousPrice) * 10000) / 100 : 0,
-  rating: product.rating,
-  reviews: product.reviews,
-  badge: product.badge,
-  currency: "GHS",
-  image: product.image,
-  sellerName: product.seller,
-  source: "catalogue-preview"
-}));
 
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q")?.trim().slice(0, 100) || "";
@@ -37,18 +20,10 @@ export async function GET(request: NextRequest) {
   const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(60, Math.floor(rawLimit))) : 24;
 
   if (!process.env.MONGODB_URI) {
-    if (process.env.NODE_ENV === "production") {
-      return NextResponse.json(
-        { error: "Catalogue is temporarily unavailable because the database is not configured." },
-        { status: 503, headers: { "Cache-Control": "no-store" } },
-      );
-    }
-    return NextResponse.json({
-      items: fallbackProducts.filter((product) => !businessType && (!query || product.name.toLowerCase().includes(query.toLowerCase())) && (!category || product.category.toLowerCase() === category.toLowerCase())).slice(0, limit),
-      source: "preview",
-      configured: false,
-      message: "Catalogue preview only. Connect MongoDB to enable persistent products."
-    }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json(
+      { error: "Catalogue is temporarily unavailable because the database is not configured." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
   }
 
   try {
