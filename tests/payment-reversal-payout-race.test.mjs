@@ -41,6 +41,8 @@ test("verified Paystack reversal invalidates stale confirmations and holds eligi
   assert.match(handler, /matchedOrder\?\.payment\?\.status === "paid"/);
   assert.match(handler, /financial\.sellerPayoutStatus.*held_pending_manual_review/);
   assert.match(handler, /financial\.sellerPayoutEligibleAt/);
+  assert.match(handler, /financial\.itemAllocations\.\$\[allocation\]\.payoutEligibleAt/);
+  assert.match(handler, /financial\.allocations\.items\.\$\[allocation\]\.payoutEligibleAt/);
   assert.match(handler, /financial_ledger/);
   assert.match(handler, /sellerPayoutStatus: "held_pending_manual_review"/);
   assert.match(handler, /eligible_pending_settlement/);
