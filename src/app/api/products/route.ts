@@ -108,7 +108,7 @@ export async function GET(request: NextRequest) {
     });
 
     return NextResponse.json(
-      { items: enrichedItems, source: "database", configured: true, demoCount: 0 },
+      { items: enrichedItems, source: "database", configured: true },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {
