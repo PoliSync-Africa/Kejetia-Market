@@ -40,9 +40,10 @@ export async function POST(request: Request) {
   const body = parsedBody.value as Record<string, unknown>;
   const identifier = typeof body?.identifier === "string" ? body.identifier.trim() : "";
   const password = typeof body?.password === "string" ? body.password : "";
-  const requiredRole = body?.requiredRole === undefined ? null : body.requiredRole;
-  if (requiredRole !== null && requiredRole !== "super_admin") {
-    return NextResponse.json({ error: "Invalid sign-in request." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  // Super Admin has a separate privileged identity and login route. The normal
+  // user endpoint must not accept role selectors or privileged-account hints.
+  if (Object.prototype.hasOwnProperty.call(body, "requiredRole") || Object.prototype.hasOwnProperty.call(body, "role")) {
+    return NextResponse.json({ error: "Role selection is not supported on standard sign-in." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   if (!identifier || !password) return NextResponse.json({ error: "Identifier and password are required." }, { status: 400 });
 
@@ -83,14 +84,6 @@ export async function POST(request: Request) {
       email: user.email || null,
       error: "Verify your email before signing in. Check your inbox for the six-digit code."
     }, { status: 403, headers: { "Cache-Control": "no-store" } });
-  }
-
-  if (user.role === "super_admin") {
-    return NextResponse.json({ error: "Use the separate Super Admin sign-in page." }, { status: 403, headers: { "Cache-Control": "no-store" } });
-  }
-
-  if (requiredRole === "super_admin" && user.role !== "super_admin") {
-    return NextResponse.json({ error: "Invalid credentials or insufficient access." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   if (!["buyer", "seller", "staff"].includes(user.role)) {
