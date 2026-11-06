@@ -12,12 +12,12 @@ test("public catalogue restricts listings to active products from approved selle
   assert.match(route, /if \(!approvedSellerIds\.length\)/);
 });
 
-test("preview products are never mixed into a configured production catalogue", () => {
+test("catalogue never serves preview products and fails closed without MongoDB", () => {
   const route = read("../src/app/api/products/route.ts");
-  assert.match(route, /process\.env\.NODE_ENV === "production"/);
+  assert.match(route, /if \(!process\.env\.MONGODB_URI\)/);
   assert.match(route, /status: 503/);
-  assert.match(route, /items: enrichedItems, source: "database", configured: true, demoCount: 0/);
-  assert.doesNotMatch(route, /const combined = \[\.\.\.demoItems, \.\.\.enrichedItems\]/);
+  assert.match(route, /items: enrichedItems, source: "database", configured: true/);
+  assert.doesNotMatch(route, /previewProducts|fallbackProducts|catalogue-preview|source: "preview"|demoCount/);
   assert.match(route, /Catalogue is temporarily unavailable/);
 });
 
