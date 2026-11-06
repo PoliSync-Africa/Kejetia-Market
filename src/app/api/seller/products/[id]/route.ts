@@ -15,6 +15,16 @@ const allowedPromotions = [
 ];
 const discountPromotions = ["flash_sale", "limited_time_discount", "percentage_off_sale"];
 const maxPromotionDuration = 14 * 24 * 60 * 60 * 1000;
+const allowedCategories = [
+  "Electronics", "Phones & Tablets", "Computing", "Fashion", "Home & Living",
+  "Beauty & Personal Care", "Health", "Groceries", "Baby & Kids",
+  "Sports & Outdoors", "Automotive", "Books & Stationery", "Toys & Games",
+  "Jewellery & Accessories", "Tools & Hardware", "Other"
+];
+
+function slugify(value: string) {
+  return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 80);
+}
 
 export async function PATCH(request: Request, context: RouteContext) {
   const user = await getCurrentUser();
@@ -46,7 +56,85 @@ export async function PATCH(request: Request, context: RouteContext) {
   const hasStock = Object.prototype.hasOwnProperty.call(body, "stock");
   const hasThreshold = Object.prototype.hasOwnProperty.call(body, "lowStockThreshold");
   const hasPromotion = Object.prototype.hasOwnProperty.call(body, "promotion");
+  const hasName = Object.prototype.hasOwnProperty.call(body, "name");
+  const hasDescription = Object.prototype.hasOwnProperty.call(body, "description");
+  const hasCategory = Object.prototype.hasOwnProperty.call(body, "category");
+  const hasPrice = Object.prototype.hasOwnProperty.call(body, "price");
+  const hasImages = Object.prototype.hasOwnProperty.call(body, "images");
+  const hasSizes = Object.prototype.hasOwnProperty.call(body, "sizes");
+  const hasColors = Object.prototype.hasOwnProperty.call(body, "colors");
+  const hasBrand = Object.prototype.hasOwnProperty.call(body, "brand");
+  const hasSku = Object.prototype.hasOwnProperty.call(body, "sku");
+  const hasCondition = Object.prototype.hasOwnProperty.call(body, "condition");
+  const hasWarranty = Object.prototype.hasOwnProperty.call(body, "warranty");
+  const hasShippingInfo = Object.prototype.hasOwnProperty.call(body, "shippingInfo");
+  const hasStatus = Object.prototype.hasOwnProperty.call(body, "status");
   const endPromotion = body.endPromotion === true;
+
+  if (hasName) {
+    if (typeof body.name !== "string" || !body.name.trim() || body.name.trim().length > 160) {
+      return NextResponse.json({ error: "Product name must be between 1 and 160 characters." }, { status: 400 });
+    }
+    updates.name = body.name.trim();
+  }
+  if (hasDescription) {
+    if (typeof body.description !== "string" || !body.description.trim() || body.description.trim().length > 4000) {
+      return NextResponse.json({ error: "Product description must be between 1 and 4,000 characters." }, { status: 400 });
+    }
+    updates.description = body.description.trim();
+  }
+  if (hasCategory) {
+    if (typeof body.category !== "string" || !allowedCategories.includes(body.category.trim())) {
+      return NextResponse.json({ error: "Choose a valid system product category." }, { status: 400 });
+    }
+    updates.category = body.category.trim();
+  }
+  if (hasPrice) {
+    if (typeof body.price !== "number" || !Number.isFinite(body.price) || body.price <= 0) {
+      return NextResponse.json({ error: "Product price must be a positive amount in GHS." }, { status: 400 });
+    }
+    const roundedPrice = Math.round(body.price * 100) / 100;
+    if (!Number.isFinite(roundedPrice) || roundedPrice <= 0) {
+      return NextResponse.json({ error: "Product price must be a positive amount in GHS." }, { status: 400 });
+    }
+    updates.price = roundedPrice;
+  }
+  if (hasImages) {
+    if (!Array.isArray(body.images) || body.images.length > 5 ||
+        body.images.some((image: unknown) => typeof image !== "string" || (image.trim() !== "" && !/^https?:\/\//i.test(image.trim())))) {
+      return NextResponse.json({ error: "Provide up to five valid image URLs." }, { status: 400 });
+    }
+    const images = body.images.map((image: string) => image.trim()).filter(Boolean);
+    updates.images = images;
+    updates.image = images[0] || "";
+  }
+  for (const [field, label] of [["sizes", "sizes"], ["colors", "colors"]] as const) {
+    if (Object.prototype.hasOwnProperty.call(body, field)) {
+      const value = body[field];
+      if (!Array.isArray(value) || value.length > 40 || value.some((item: unknown) => typeof item !== "string" || item.length > 100)) {
+        return NextResponse.json({ error: `Provide up to 40 valid ${label} values.` }, { status: 400 });
+      }
+      updates[field] = value.map((item: string) => item.trim()).filter(Boolean);
+    }
+  }
+  for (const [field, label, maxLength] of [
+    ["brand", "Brand", 100], ["sku", "SKU", 100], ["condition", "Condition", 40],
+    ["warranty", "Warranty", 300], ["shippingInfo", "Shipping information", 300]
+  ] as const) {
+    if (Object.prototype.hasOwnProperty.call(body, field)) {
+      const value = body[field];
+      if (typeof value !== "string" || value.trim().length > maxLength) {
+        return NextResponse.json({ error: `${label} must be text of at most ${maxLength} characters.` }, { status: 400 });
+      }
+      updates[field] = value.trim();
+    }
+  }
+  if (hasStatus) {
+    if (body.status !== "active" && body.status !== "paused") {
+      return NextResponse.json({ error: "Product status must be active or paused." }, { status: 400 });
+    }
+    updates.status = body.status;
+  }
 
   if (hasStock) {
     const stockValue = body.stock;
@@ -70,6 +158,39 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (!existing) {
     return NextResponse.json({ error: "Product not found in your inventory." }, { status: 404 });
   }
+  if (existing.status === "archived") {
+    return NextResponse.json({ error: "Archived products cannot be edited. Create a new listing if you need to relist this item." }, { status: 409 });
+  }
+
+  if (hasName) {
+    const baseSlug = slugify(String(updates.name)) || `product-${id.slice(-8)}`;
+    let nextSlug = "";
+    for (let suffix = 1; suffix <= 100; suffix++) {
+      const candidate = suffix === 1 ? baseSlug : `${baseSlug}-${suffix}`;
+      if (!(await products.findOne({ slug: candidate, _id: { $ne: new ObjectId(id) } }, { projection: { _id: 1 } }))) {
+        nextSlug = candidate;
+        break;
+      }
+    }
+    if (!nextSlug) {
+      return NextResponse.json({ error: "Unable to create a unique product URL. Please try a different name." }, { status: 409 });
+    }
+    updates.slug = nextSlug;
+  }
+
+  if (hasPrice && !hasPromotion && !endPromotion && existing.promotion?.status === "active" &&
+      discountPromotions.includes(existing.promotion?.type)) {
+    const discountPercent = Number(existing.discountPercent ?? 0);
+    const newPrice = Number(updates.price);
+    const discountPrice = Math.round(newPrice * (1 - discountPercent / 100) * 100) / 100;
+    if (!Number.isFinite(discountPercent) || discountPercent <= 0 || discountPercent >= 100 ||
+        discountPrice <= 0 || discountPrice >= newPrice) {
+      return NextResponse.json({
+        error: "End the current discount promotion before changing this price; the new price would make the saved discount invalid."
+      }, { status: 409 });
+    }
+    updates.promotion = { ...existing.promotion, discountPrice };
+  }
 
   if (endPromotion) {
     if (!existing.promotion) {
@@ -91,7 +212,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       }
       const type = promotionObject.type;
       const isDiscount = discountPromotions.includes(type);
-      const listPrice = Math.round(Number(existing.price) * 100) / 100;
+      const listPrice = Math.round(Number(updates.price ?? existing.price) * 100) / 100;
       const discountPercent = Number(body.discountPercent ?? 0);
       const roundedDiscountPercent = Math.round(discountPercent * 100) / 100;
       if (!Number.isFinite(discountPercent) || roundedDiscountPercent < 0 || roundedDiscountPercent >= 100) {
@@ -149,10 +270,67 @@ export async function PATCH(request: Request, context: RouteContext) {
     updateDocument.$unset = { promotion: "" };
   }
 
-  await products.updateOne(
-    { _id: new ObjectId(id), sellerId: user._id.toString() },
+  const updateResult = await products.updateOne(
+    { _id: new ObjectId(id), sellerId: user._id.toString(), status: { $ne: "archived" } },
     updateDocument,
   );
+  if (updateResult.matchedCount !== 1) {
+    return NextResponse.json({ error: "This product changed while you were editing it. Refresh your inventory and try again." }, { status: 409 });
+  }
 
-  return NextResponse.json({ message: endPromotion ? "Promotion ended successfully." : hasPromotion ? "Product promotion updated successfully." : "Inventory updated successfully." }, { headers: { "Cache-Control": "no-store" } });
+  const hasProductDetails = hasName || hasDescription || hasCategory || hasPrice || hasImages ||
+    hasSizes || hasColors || hasBrand || hasSku || hasCondition || hasWarranty || hasShippingInfo;
+  const message = endPromotion
+    ? "Promotion ended successfully."
+    : hasPromotion
+      ? "Product promotion updated successfully."
+      : hasStatus
+        ? (body.status === "paused" ? "Product paused and hidden from the marketplace." : "Product reactivated and visible on the marketplace.")
+        : hasProductDetails
+          ? "Product details updated successfully."
+          : "Inventory updated successfully.";
+  return NextResponse.json({ message }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function DELETE(_request: Request, context: RouteContext) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  }
+  if (user.role !== "seller" || user.sellerStatus !== "approved") {
+    return NextResponse.json({ error: "Approved seller access required." }, { status: 403 });
+  }
+
+  const { id } = await context.params;
+  if (!ObjectId.isValid(id)) {
+    return NextResponse.json({ error: "Invalid product identifier." }, { status: 400 });
+  }
+
+  const db = await getDatabase();
+  const products = db.collection("products");
+  const productId = new ObjectId(id);
+  const existing = await products.findOne({ _id: productId, sellerId: user._id.toString() });
+  if (!existing) {
+    return NextResponse.json({ error: "Product not found in your inventory." }, { status: 404 });
+  }
+  if (existing.status === "archived") {
+    return NextResponse.json({ message: "Product is already archived." }, { headers: { "Cache-Control": "no-store" } });
+  }
+
+  // Soft-archive instead of hard deletion so historical orders and financial records remain auditable.
+  const set: Record<string, unknown> = {
+    status: "archived",
+    archivedAt: new Date(),
+    updatedAt: new Date(),
+    discountPercent: 0
+  };
+  if (existing.promotion) set["promotion.status"] = "ended";
+  const result = await products.updateOne(
+    { _id: productId, sellerId: user._id.toString(), status: { $ne: "archived" } },
+    { $set: set }
+  );
+  if (result.matchedCount !== 1) {
+    return NextResponse.json({ error: "This product changed while it was being archived. Refresh inventory and try again." }, { status: 409 });
+  }
+  return NextResponse.json({ message: "Product archived. Its order history has been preserved." }, { headers: { "Cache-Control": "no-store" } });
 }
