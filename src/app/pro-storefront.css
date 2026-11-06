@@ -290,16 +290,17 @@ body main .promo-ad-panel {
 }
 
 
-/* Final brand refinement: darker evergreen footer with high-contrast white content. */
+/* Final brand refinement: near-black footer with vivid orange branding and white text. */
 :root {
-  --brand-footer-green: #022c22;
+  --brand-footer-green: #080808;
+  --brand-footer-orange: #ff6a00;
 }
 footer,
 footer.footer-modern,
 .footer-modern,
 .footer-modern footer {
-  background: #022c22 !important;
-  background-image: linear-gradient(135deg, #034b38 0%, #022c22 52%, #011b16 100%) !important;
+  background: #080808 !important;
+  background-image: linear-gradient(135deg, #161616 0%, #080808 55%, #000000 100%) !important;
   color: #ffffff !important;
   border-top: 4px solid #ff6a00 !important;
 }
@@ -308,10 +309,17 @@ footer *,
 .footer-modern footer * {
   color: #ffffff !important;
 }
-.footer-modern .footer-bottom {
-  border-top-color: rgba(255, 255, 255, .38) !important;
+footer .footer-column > a,
+.footer-modern .footer-column > a,
+footer .footer-brand-name,
+.footer-modern .footer-brand-name,
+.footer-modern .footer-brand-kejetia {
+  color: #ff6a00 !important;
 }
-.footer-modern .footer-column > a:hover,
-footer a:hover {
-  color: #ffd7b8 !important;
+footer a:hover,
+.footer-modern .footer-column > a:hover {
+  color: #ffb27d !important;
+}
+.footer-modern .footer-bottom {
+  border-top-color: rgba(255, 106, 0, .55) !important;
 }
