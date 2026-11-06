@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { consumeAiRateLimit } from "@/lib/ai-rate-limit";
 import { getDatabase } from "@/lib/mongodb";
 import { normalizeImageBuffer, ImageProcessingError } from "@/lib/image-processing";
-import { products as previewProducts } from "@/data/products";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,6 +14,9 @@ export async function POST(request: Request) {
   const rateLimit = await consumeAiRateLimit(request, "image-search", 8).catch(() => null);
   if (!rateLimit) return NextResponse.json({ error: "AI service is temporarily unavailable. Please try again." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   if (!rateLimit.allowed) return NextResponse.json({ error: "You have reached the temporary request limit. Please try again later." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": String(rateLimit.retryAfterSeconds) } });
+  if (!process.env.MONGODB_URI) {
+    return NextResponse.json({ error: "Product catalogue is temporarily unavailable because the database is not configured." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ error: "AI image search is not configured yet. The marketplace administrator must add GEMINI_API_KEY in Render." }, { status: 503 });
@@ -120,35 +122,25 @@ export async function POST(request: Request) {
       return normalizedTerms.reduce((score, term) => score + (searchable.includes(term) ? (term.includes(" ") ? 3 : 1) : 0), 0);
     };
 
-    let items: Record<string, unknown>[] = [];
-    if (process.env.MONGODB_URI) {
-      const db = await getDatabase();
-      const clauses = normalizedTerms.map(term => {
-        const regex = { $regex: escapeRegex(term), $options: "i" };
-        return { $or: ["name", "description", "category", "brand", "sku"].map(field => ({ [field]: regex })) };
-      });
-      const found = await db.collection("products").find({ status: "active", $or: clauses }).sort({ featured: -1, createdAt: -1 }).limit(100).toArray();
-      const databaseItems: Record<string, unknown>[] = found.map(item => ({ ...item, _id: String(item._id), sellerName: item.sellerName || item.seller || "Marketplace seller" }));
-      databaseItems.sort((a, b) => scoreProduct([b.name, b.description, b.category, b.brand, b.sku]) - scoreProduct([a.name, a.description, a.category, a.brand, a.sku]));
-
-      // Keep the shared preview catalogue searchable even when MongoDB is connected.
-      const previewItems = previewProducts.filter(product =>
-        scoreProduct([product.name, product.category, product.seller]) > 0
-      ).map(product => ({
-        _id: product.id, name: product.name, category: product.category, price: product.price,
-        rating: product.rating, reviews: product.reviews, image: product.image, sellerName: product.seller
-      }));
-      previewItems.sort((a, b) => scoreProduct([b.name, b.category, b.sellerName]) - scoreProduct([a.name, a.category, a.sellerName]));
-      const databaseIds = new Set(databaseItems.map(item => String(item._id)));
-      items = [...databaseItems, ...previewItems.filter(item => !databaseIds.has(String(item._id)))].slice(0, 30);
-    } else {
-      items = previewProducts.filter(product =>
-        scoreProduct([product.name, product.category, product.seller]) > 0
-      ).map(product => ({
-        _id: product.id, name: product.name, category: product.category, price: product.price,
-        rating: product.rating, reviews: product.reviews, image: product.image, sellerName: product.seller
-      })).sort((a, b) => scoreProduct([b.name, b.category, b.sellerName]) - scoreProduct([a.name, a.category, a.sellerName])).slice(0, 30);
-    }
+    const db = await getDatabase();
+    const clauses = normalizedTerms.map(term => {
+      const regex = { $regex: escapeRegex(term), $options: "i" };
+      return { $or: ["name", "description", "category", "brand", "sku"].map(field => ({ [field]: regex })) };
+    });
+    const found = await db.collection("products")
+      .find({ status: "active", $or: clauses })
+      .sort({ featured: -1, createdAt: -1 })
+      .limit(100)
+      .toArray();
+    const items: Record<string, unknown>[] = found.map(item => ({
+      ...item,
+      _id: String(item._id),
+      sellerName: item.sellerName || item.seller || "Marketplace seller"
+    }));
+    items.sort((a, b) =>
+      scoreProduct([b.name, b.description, b.category, b.brand, b.sku]) -
+      scoreProduct([a.name, a.description, a.category, a.brand, a.sku])
+    );
     return NextResponse.json({ query: analysis.query || terms[0], terms, items, matchType: "visual-description" }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof ImageProcessingError) {
