@@ -1006,52 +1006,44 @@ export default function HomePage() {
       })()}
       <section className="trust-strip"><div className="container trust-inner"><div><PackageCheck /><span><b>Clear product details</b><small>Know what you&apos;re buying</small></span></div><div><BadgeCheck /><span><b>Seller transparency</b><small>Shop with more context</small></span></div><div><ShieldCheck /><span><b>Safety by design</b><small>Trust and security matter</small></span></div></div></section>
 
-      <footer id="help" className="footer footer-temu-style">
-  <div className="container footer-main footer-temu-main">
-    <div className="footer-brand footer-temu-brand">
+      <footer id="help" className="footer footer-temu-style footer-premium">
+  <div className="container footer-main footer-temu-main footer-premium-main">
+    <div className="footer-brand footer-temu-brand footer-premium-brand">
       <div className="footer-brand-name" aria-label="Kejetia Market Online Shopping Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">MARKET</span><span className="footer-brand-tagline">ONLINE SHOPPING MALL</span></div>
-      <p>Kejetia Market Online Shopping Mall — good finds, great prices and new discoveries.</p>
-      <div className="footer-region">Proudly serving shoppers and businesses <span>✳</span> Ghana</div>
+      <p>Discover more. Shop with confidence. Find great products from businesses across Ghana.</p>
+      <div className="footer-region"><span aria-hidden="true">●</span> Proudly serving Ghana</div>
     </div>
-    <details className="footer-accordion">
-      <summary>Customer service</summary>
-      <div className="footer-accordion-content">
-        <Link href="/help">Help Centre</Link>
-        <Link href="/legal/support-policy">Customer support</Link>
-        <Link href="/orders">Track my orders</Link>
-        <Link href="/returns">Returns &amp; refunds</Link>
-      </div>
-    </details>
-    <details className="footer-accordion">
-      <summary>Contact us</summary>
-      <div className="footer-accordion-content footer-contact-list">
-        <a href="mailto:info@kejetiaonlinemall.com"><span className="footer-contact-symbol" aria-hidden="true">✉</span><span><span className="footer-contact-label">Enquiry</span><span className="footer-contact-email">info@kejetiaonlinemall.com</span></span></a>
-        <a href="mailto:dispute@kejetiaonlinemall.com"><span className="footer-contact-symbol" aria-hidden="true">⚖</span><span><span className="footer-contact-label">Disputes</span><span className="footer-contact-email">dispute@kejetiaonlinemall.com</span></span></a>
-        <a href="mailto:support@kejetiaonlinemall.com"><span className="footer-contact-symbol" aria-hidden="true">🎧</span><span><span className="footer-contact-label">Support</span><span className="footer-contact-email">support@kejetiaonlinemall.com</span></span></a>
-      </div>
-    </details>
-    <details className="footer-accordion">
-      <summary>Business information</summary>
-      <div className="footer-accordion-content">
-        <Link href="/advertiser/signup">Business advertising</Link>
-        <Link href="/seller-guide">Seller guide</Link>
-        <Link href="/seller-policies">Seller policies</Link>
-      </div>
-    </details>
-    <details className="footer-accordion">
-      <summary>Legal &amp; policies</summary>
-      <div className="footer-accordion-content">
-        <Link href="/policies">Terms and conditions</Link>
-        <Link href="/privacy">Privacy policy</Link>
-        <Link href="/policies">View all policies <span aria-hidden="true">↗</span></Link>
-        <Link href="/cookies">Cookie preferences</Link>
-      </div>
-    </details>
-    <div className="footer-social-row" role="group" aria-label="Social media icons">
+    <section className="footer-column footer-premium-column" aria-labelledby="footer-customer-title">
+      <h2 id="footer-customer-title">Customer care</h2>
+      <Link href="/help">Help centre</Link>
+      <Link href="/legal/support-policy">Customer support</Link>
+      <Link href="/orders">Track an order</Link>
+      <Link href="/returns">Returns &amp; refunds</Link>
+    </section>
+    <section className="footer-column footer-premium-column footer-premium-contact" aria-labelledby="footer-contact-title">
+      <h2 id="footer-contact-title">Get in touch</h2>
+      <a href="mailto:info@kejetiaonlinemall.com"><span className="footer-contact-label">Enquiries</span><span className="footer-contact-email">info@kejetiaonlinemall.com</span></a>
+      <a href="mailto:dispute@kejetiaonlinemall.com"><span className="footer-contact-label">Disputes</span><span className="footer-contact-email">dispute@kejetiaonlinemall.com</span></a>
+      <a href="mailto:support@kejetiaonlinemall.com"><span className="footer-contact-label">Support</span><span className="footer-contact-email">support@kejetiaonlinemall.com</span></a>
+    </section>
+    <section className="footer-column footer-premium-column" aria-labelledby="footer-business-title">
+      <h2 id="footer-business-title">For business</h2>
+      <Link href="/advertiser/signup">Advertise with us</Link>
+      <Link href="/seller-guide">Seller guide</Link>
+      <Link href="/seller-policies">Seller policies</Link>
+    </section>
+    <section className="footer-column footer-premium-column" aria-labelledby="footer-legal-title">
+      <h2 id="footer-legal-title">Legal</h2>
+      <Link href="/policies">Terms &amp; conditions</Link>
+      <Link href="/privacy">Privacy policy</Link>
+      <Link href="/cookies">Cookie preferences</Link>
+      <Link href="/policies">All policies</Link>
+    </section>
+    <div className="footer-social-row" role="group" aria-label="Social media">
       <span role="img" aria-label="Instagram" title="Instagram">◎</span><span role="img" aria-label="Facebook" title="Facebook">f</span><span role="img" aria-label="X" title="X">𝕏</span><span role="img" aria-label="TikTok" title="TikTok">♪</span><span role="img" aria-label="YouTube" title="YouTube">▶</span><span role="img" aria-label="Pinterest" title="Pinterest">℗</span>
     </div>
   </div>
-  <div className="container footer-bottom footer-temu-bottom"><span>© {new Date().getFullYear()} Kejetia Market Online Shopping Mall. All rights reserved.</span><Link href="/policies">Legal &amp; policies</Link></div>
+  <div className="container footer-bottom footer-temu-bottom footer-premium-bottom"><span>© {new Date().getFullYear()} Kejetia Market Online Shopping Mall. All rights reserved.</span><Link href="/policies">Legal &amp; policies</Link></div>
 </footer>
 
       <Link href="/cart" className={`floating-cart-summary ${cartCount > 0 ? "has-items" : ""}`} aria-label={`Open cart: ${cartCount} items, total ${ghanaCedis(cartTotal)}`}><span className="floating-cart-icon"><ShoppingCart size={22}/><i>{cartCount}</i></span><span className="floating-cart-total">{ghanaCedis(cartTotal)}</span><span className="floating-cart-label">View cart</span></Link>
