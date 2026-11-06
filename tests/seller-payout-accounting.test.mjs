@@ -231,6 +231,25 @@ test("verified payment reversal holds eligible payout records and records one au
   assert.equal(reversalEvents[0].source, "paystack_reversal_webhook");
 });
 
+test("reversal audit preserves a payout already marked transferred", async () => {
+  const { db, stores } = makeFakeDb();
+  const orderId = new ObjectId();
+  await ensureSellerPayoutAccounting(db, orderId, [split], "GHS");
+  const payout = stores.get("seller_payouts")[0];
+  payout.status = "transferred";
+  payout.paidAmount = payout.sellerNet;
+
+  const result = await holdSellerPayoutsForManualReview(
+    db, orderId, new Date("2026-11-06T12:10:00.000Z")
+  );
+  const event = stores.get("seller_payout_events").find((entry) => entry.eventType === "reversal_hold_recorded");
+
+  assert.deepEqual(result, { heldCount: 0, auditedCount: 1 });
+  assert.equal(payout.status, "transferred", "a verified reversal must not falsely erase a completed transfer");
+  assert.equal(event?.previousPayoutStatus, "transferred");
+  assert.equal(event?.payoutStatus, "transferred");
+});
+
 test("retry repairs an event write failure without duplicating payout accounting", async () => {
   const { db, stores } = makeFakeDb({ failFirstEventWrite: true });
   const orderId = new ObjectId();
