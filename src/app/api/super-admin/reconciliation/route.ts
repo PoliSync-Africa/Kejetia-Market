@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
+import { getCurrentUser } from "@/lib/auth";
 import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -22,8 +22,8 @@ type ReconciliationRequest = {
 };
 
 export async function GET() {
-  const user = await getCurrentSuperAdmin();
-  if (!user || false) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "super_admin") {
     return NextResponse.json(
       { error: "Super-admin access required." },
       { status: 403, headers: { "Cache-Control": "no-store" } }

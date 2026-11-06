@@ -48,8 +48,8 @@ async function readLimitedJson(request: Request): Promise<{ body: unknown; error
 }
 
 async function requireSuperAdmin() {
-  const user = await getCurrentSuperAdmin();
-  return user;
+  const user = await getCurrentUser();
+  return user?.role === "super_admin" ? user : null;
 }
 
 function validPermissions(value: unknown): StaffPermission[] | null {

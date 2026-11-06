@@ -2,14 +2,15 @@ import { createHash, randomBytes } from "node:crypto";
 import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { getCurrentUser, hasPermission } from "@/lib/auth";
+import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
-  const admin = await getCurrentUser();
-  if (!admin || !hasPermission(admin, "advertising:review")) {
+  const [admin, superAdmin] = await Promise.all([getCurrentUser(), getCurrentSuperAdmin()]);
+  if (!superAdmin && (!admin || !hasPermission(admin, "advertising:review"))) {
     return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
   }
   const parsedBody = await readJsonObjectLimited(request, 16 * 1024);

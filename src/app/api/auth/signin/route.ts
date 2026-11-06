@@ -85,11 +85,15 @@ export async function POST(request: Request) {
     }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
+  if (user.role === "super_admin") {
+    return NextResponse.json({ error: "Use the separate Super Admin sign-in page." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
+
   if (requiredRole === "super_admin" && user.role !== "super_admin") {
     return NextResponse.json({ error: "Invalid credentials or insufficient access." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
-  if (!["buyer", "seller", "staff", "super_admin"].includes(user.role)) {
+  if (!["buyer", "seller", "staff"].includes(user.role)) {
     return NextResponse.json({ error: "This account requires administrator review before access can be restored." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { ObjectId } from "mongodb";
-import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
+import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -10,8 +10,8 @@ export const runtime = "nodejs";
 const NO_STORE = { "Cache-Control": "no-store" };
 
 async function requireSuperAdmin() {
-  const user = await getCurrentSuperAdmin();
-  return user;
+  const user = await getCurrentUser();
+  return user?.role === "super_admin" ? user : null;
 }
 
 function maskGhanaCardNumber(value: unknown) {
