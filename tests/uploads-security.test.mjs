@@ -27,5 +27,5 @@ test("product image updates are restricted to the configured R2 public origin an
   assert.match(productRoute, /imageUrl\.protocol !== storageUrl\.protocol/);
   assert.match(productRoute, /const publicUrl = process\.env\.R2_PUBLIC_URL/);
   assert.match(productRoute, /approved Kejetia image storage URL/);
-  assert.doesNotMatch(productRoute, /!\/^https\?:\\\/\\\//i\.test\(image\.trim\(\)\)/);
+  assert.doesNotMatch(productRoute, /!\/\^https/);
 });
