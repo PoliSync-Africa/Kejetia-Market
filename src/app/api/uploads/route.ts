@@ -49,10 +49,10 @@ export async function POST(request: Request) {
   const cutoff = new Date(now.getTime() - UPLOAD_WINDOW_MS);
   const isCampaign = purpose === "campaign";
   const limit = isCampaign ? CAMPAIGN_UPLOAD_LIMIT : PRODUCT_UPLOAD_LIMIT;
-  const key = `${purpose}:${user._id.toString()}`;
+  const quotaKey = `${purpose}:${user._id.toString()}`;
   const limits = (await getDatabase()).collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("upload_rate_limits");
   await limits.updateOne(
-    { key },
+    { key: quotaKey },
     [{
       $set: {
         windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     }],
     { upsert: true }
   );
-  const record = await limits.findOne({ key }, { projection: { count: 1 } });
+  const record = await limits.findOne({ key: quotaKey }, { projection: { count: 1 } });
   if (Number(record?.count || 0) > limit) {
     return NextResponse.json({
       error: isCampaign
