@@ -6093,3 +6093,22 @@ footer.footer,
   color: #f7f6ef !important;
   -webkit-text-fill-color: #f7f6ef !important;
 }
+
+
+/* Vivid orange hamburger icon for the marketplace menu button */
+.header-main > .workspace-menu-row .workspace-menu-toggle,
+.header .workspace-menu-toggle {
+  color: #ff5a00 !important;
+  border-color: #ff5a00 !important;
+}
+.header-main > .workspace-menu-row .workspace-menu-toggle svg,
+.header .workspace-menu-toggle svg {
+  color: #ff5a00 !important;
+  stroke: #ff5a00 !important;
+}
+.header-main > .workspace-menu-row .workspace-menu-toggle:hover,
+.header .workspace-menu-toggle:hover {
+  color: #ff5a00 !important;
+  border-color: #ff5a00 !important;
+  background: #fff1e8 !important;
+}
