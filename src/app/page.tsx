@@ -9,7 +9,8 @@ import {
   PackageCheck, Search, SlidersHorizontal, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, ShoppingCart, Settings, CircleHelp, Flag, Accessibility, LogOut
 } from "lucide-react";
-import { categories, products as previewProducts } from "@/data/products";
+import { categories } from "@/data/products";
+import type { Product } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import { getPromotionLabel } from "@/lib/product-pricing";
 
@@ -69,7 +70,7 @@ const categoryTranslations: Record<Language, Record<string, string>> = {
 type SellerBusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
 const businessTypeLabels: Record<SellerBusinessType, string> = { retail: "Retail", wholesale: "Wholesale", suppliers: "Suppliers", manufacturers: "Manufacturers" };
 type MarketplacePromotion = { type?: string; status?: string; startsAt?: string | Date | null; endsAt?: string | Date | null };
-type MarketplaceProduct = (typeof previewProducts)[number] & { brand?: string; businessType?: string; stock?: number; storeName?: string; discountPercent?: number; promotion?: MarketplacePromotion; sellerBusinessVerified?: boolean };
+type MarketplaceProduct = Product & { brand?: string; businessType?: string; stock?: number; storeName?: string; discountPercent?: number; promotion?: MarketplacePromotion; sellerBusinessVerified?: boolean };
 
 type ProductPricing = { price: number; listPrice: number; discountPercent: number; hasDiscount: boolean };
 
@@ -204,8 +205,8 @@ export default function HomePage() {
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
-  const [catalogue, setCatalogue] = useState<MarketplaceProduct[]>(previewProducts);
-  const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "preview" | "database" | "error">("loading");
+  const [catalogue, setCatalogue] = useState<MarketplaceProduct[]>([]);
+  const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "loaded" | "error">("loading");
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeBusinessType, setActiveBusinessType] = useState("");
   const [activeBrand, setActiveBrand] = useState("");
@@ -220,7 +221,7 @@ export default function HomePage() {
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [wishlistReady, setWishlistReady] = useState(false);
   const [notice, setNotice] = useState("");
-  const [selectedProduct, setSelectedProduct] = useState<((typeof previewProducts)[number] & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; promotion?: MarketplacePromotion }) | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<(Product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; promotion?: MarketplacePromotion }) | null>(null);
   const [activePhoto, setActivePhoto] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
@@ -342,7 +343,7 @@ export default function HomePage() {
             promoVideoUrl: item.promoVideoUrl || item.videoUrl
           })));
         }
-        setCatalogueStatus(payload.source === "database" ? "database" : "preview");
+        setCatalogueStatus("loaded");
       })
       .catch(() => { if (active) setCatalogueStatus("error"); });
     return () => { active = false; };
@@ -452,14 +453,6 @@ export default function HomePage() {
 
   async function addToCart(id: string) {
     const quantity = (cart[id] || 0) + 1;
-    // Preview/sample products do not have MongoDB ObjectIds and should remain usable
-    // in the device cart without being sent to the authenticated database API.
-    if (!/^[a-f\d]{24}$/i.test(id)) {
-      setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
-      setNotice("Added to your cart on this device.");
-      window.setTimeout(() => setNotice(""), 3000);
-      return;
-    }
     try {
       const response = await fetch("/api/cart", {
         method: "POST",
@@ -661,19 +654,6 @@ export default function HomePage() {
   function toggleWishlist(id: string) {
     setWishlist((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   }
-
-  useEffect(() => {
-    const track = document.querySelector<HTMLElement>(".commercial-demo-track");
-    if (!track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => {
-      const firstCard = track.querySelector<HTMLElement>(".commercial-ad");
-      if (!firstCard) return;
-      const step = firstCard.getBoundingClientRect().width + 8;
-      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
-      track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + step, behavior: "smooth" });
-    }, 3200);
-    return () => window.clearInterval(timer);
-  }, []);
 
   return (
     <main>
