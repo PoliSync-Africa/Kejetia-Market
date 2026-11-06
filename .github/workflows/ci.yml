@@ -76,29 +76,6 @@ jobs:
             npm-audit-fix-dry-run.stderr
           if-no-files-found: warn
           retention-days: 7
-      - name: Apply non-forced dependency fixes (candidate only)
-        shell: bash
-        run: |
-          set +e
-          npm audit fix
-          audit_fix_exit_code=$?
-          set -e
-          echo "$audit_fix_exit_code" > npm-audit-fix-exit-code.txt
-          npm audit --json > npm-audit-after-fix.json 2> npm-audit-after-fix.stderr || true
-          node -e 'const fs=require("node:fs"); try { const r=JSON.parse(fs.readFileSync("npm-audit-after-fix.json","utf8")); console.log("Post-fix audit summary:", JSON.stringify(r.metadata?.vulnerabilities ?? r.audit?.metadata?.vulnerabilities ?? {}, null, 2)); } catch { console.log("Audit output was not valid JSON; see artifact."); }'
-      - name: Upload candidate dependency changes
-        if: always() && hashFiles('package-lock.json') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: dependency-fix-candidate
-          path: |
-            package.json
-            package-lock.json
-            npm-audit-after-fix.json
-            npm-audit-after-fix.stderr
-            npm-audit-fix-exit-code.txt
-          if-no-files-found: warn
-          retention-days: 7
       - name: Role permission tests
         run: npm test
       - name: Type-check
