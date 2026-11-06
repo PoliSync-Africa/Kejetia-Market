@@ -132,16 +132,7 @@ export default function CartPage(){
       : current);
   setItems(nextItems);
   setTotal(Math.round(nextItems.filter(current=>!current.isPreview).reduce((sum,current)=>sum+current.lineTotal,0)*100)/100);
-  const localOnly=!/^[a-f\d]{24}$/i.test(item.productId);
   try {
-    if(localOnly) {
-      const raw=window.localStorage.getItem("kejetia-market-cart");
-      const parsed=raw?JSON.parse(raw):{};
-      const next={...(parsed&&typeof parsed==="object"&&!Array.isArray(parsed)?parsed:{})} as Record<string,number>;
-      if(quantity<1) delete next[item.productId]; else next[item.productId]=quantity;
-      window.localStorage.setItem("kejetia-market-cart",JSON.stringify(next));
-      return;
-    }
     const response=quantity<1
       ? await fetch(`/api/cart?productId=${encodeURIComponent(item.productId)}`,{method:"DELETE"})
       : await fetch("/api/cart",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId:item.productId,quantity})});
