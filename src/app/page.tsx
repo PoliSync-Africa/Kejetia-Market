@@ -1040,7 +1040,18 @@ export default function HomePage() {
       <Link href="/policies">All policies</Link>
     </section>
     <div className="footer-social-row" role="group" aria-label="Social media">
-      <span role="img" aria-label="Instagram" title="Instagram">◎</span><span role="img" aria-label="Facebook" title="Facebook">f</span><span role="img" aria-label="X" title="X">𝕏</span><span role="img" aria-label="TikTok" title="TikTok">♪</span><span role="img" aria-label="YouTube" title="YouTube">▶</span><span role="img" aria-label="Pinterest" title="Pinterest">℗</span>
+      <span className="footer-social-icon footer-social-facebook" role="img" aria-label="Facebook" title="Facebook">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.5 20v-7h2.35l.35-2.73H13.5V8.53c0-.79.22-1.33 1.36-1.33h1.45V4.76c-.25-.03-1.12-.11-2.13-.11-2.1 0-3.54 1.28-3.54 3.64v1.98H8.27V13h2.37v7h2.86Z" fill="#fff"/></svg>
+      </span>
+      <span className="footer-social-icon footer-social-x" role="img" aria-label="X" title="X">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.78 7.75L23.2 22h-6.25l-4.9-7.35L5.62 22H2.5l7.25-8.28L1.8 2h6.4l4.43 6.75L18.9 2Zm-1.1 18h1.73L7.27 3.9H5.41L17.8 20Z" fill="#fff"/></svg>
+      </span>
+      <span className="footer-social-icon footer-social-tiktok" role="img" aria-label="TikTok" title="TikTok">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.7 2h-3.6v13.2a3.1 3.1 0 1 1-2.7-3.07V8.5a6.8 6.8 0 1 0 6.3 6.77V8.55a8.2 8.2 0 0 0 4.8 1.55V6.5A4.8 4.8 0 0 1 16.7 2Z" fill="#25F4EE" transform="translate(-1 0)"/><path d="M17.3 2h-3.6v13.2a3.1 3.1 0 1 1-2.7-3.07V8.5a6.8 6.8 0 1 0 6.3 6.77V8.55a8.2 8.2 0 0 0 4.8 1.55V6.5A4.8 4.8 0 0 1 17.3 2Z" fill="#FE2C55" transform="translate(-1 0)"/><path d="M16.9 2h-3.6v13.2a3.1 3.1 0 1 1-2.7-3.07V8.5a6.8 6.8 0 1 0 6.3 6.77V8.55a8.2 8.2 0 0 0 4.8 1.55V6.5A4.8 4.8 0 0 1 16.9 2Z" fill="#fff" transform="translate(-1 0)"/></svg>
+      </span>
+      <span className="footer-social-icon footer-social-instagram" role="img" aria-label="Instagram" title="Instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="kejetia-instagram-gradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stopColor="#FFDC80"/><stop offset="48%" stopColor="#F77737"/><stop offset="75%" stopColor="#C13584"/><stop offset="100%" stopColor="#5851DB"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="url(#kejetia-instagram-gradient)" strokeWidth="2.4"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="url(#kejetia-instagram-gradient)" strokeWidth="2.2"/><circle cx="17.8" cy="6.4" r="1.3" fill="#F77737"/></svg>
+      </span>
     </div>
   </div>
   <div className="container footer-bottom footer-temu-bottom footer-premium-bottom"><span>© {new Date().getFullYear()} Kejetia Market Online Shopping Mall. All rights reserved.</span><Link href="/policies">Legal &amp; policies</Link></div>
