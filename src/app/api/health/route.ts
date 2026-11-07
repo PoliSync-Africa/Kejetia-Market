@@ -30,7 +30,6 @@ export async function GET() {
       service: "kejetia-market",
       timestamp: new Date().toISOString(),
       checks: { database: "unreachable" },
-      configuration: { databaseConfigured, paymentProviderConfigured: paymentConfigured, authenticationConfigured }
     }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }
