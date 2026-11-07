@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ObjectId } from "mongodb";
-import { calculatePlatformFee, DEFAULT_PLATFORM_FEE_BPS } from "../src/lib/payments.ts";
+import { calculateOrderPlatformFee, calculatePlatformFee, DEFAULT_PLATFORM_FEE_BPS } from "../src/lib/payments.ts";
 import {
   buildSellerPayoutRecord,
   ensureSellerPayoutAccounting,
@@ -78,6 +78,9 @@ test("uses a uniform 5% platform commission for new orders", () => {
   assert.equal(DEFAULT_PLATFORM_FEE_BPS, 500);
   assert.equal(calculatePlatformFee(100), 5);
   assert.equal(calculatePlatformFee(1000), 50);
+  assert.equal(calculateOrderPlatformFee([{ unitPrice: 100, quantity: 1 }]), 5);
+  // Legacy pending orders without line snapshots retain their saved order-level rate.
+  assert.equal(calculateOrderPlatformFee([{ unitPrice: 100, quantity: 1 }], 370), 3.7);
 });
 
 const split = {
