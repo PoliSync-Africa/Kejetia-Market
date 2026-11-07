@@ -81,8 +81,24 @@ const INITIAL_FORM: SellerForm = {
 
 function normalizeGhanaMobile(value: string) {
   const raw = value.trim().replace(/[\s().-]/g, "");
-  const normalized = raw.startsWith("+") ? raw : raw.startsWith("0") ? "+233" + raw.slice(1) : raw.startsWith("233") ? "+" + raw : "";
+  const normalized = raw.startsWith("+")
+    ? raw
+    : raw.startsWith("0")
+      ? "+233" + raw.slice(1)
+      : raw.startsWith("233")
+        ? "+" + raw
+        : /^[25]\d{8}$/.test(raw)
+          ? "+233" + raw
+          : "";
   return /^\+233[25]\d{8}$/.test(normalized) ? normalized : "";
+}
+
+function formatGhanaMobileInput(value: string) {
+  const raw = value.trim().replace(/[\s().-]/g, "");
+  if (raw.startsWith("+233")) return raw.slice(4);
+  if (raw.startsWith("233") && raw.length > 3) return raw.slice(3);
+  if (raw.startsWith("0") && raw.length === 10) return raw.slice(1);
+  return raw;
 }
 
 function isAdultDate(value: string) {
@@ -784,8 +800,8 @@ export default function SellerRegistrationPage() {
               {emailVerificationToken && <p className="seller-verified-line"><Check size={16} /> Email address verified and locked.</p>}
             </div>
             <label className="field-label"><span><Phone size={15} /> Ghana Phone number <strong>Required</strong></span>
-              <div className="seller-phone-number-field"><span className="seller-phone-country" aria-label="Ghana country code"><span aria-hidden="true">🇬🇭</span> +233</span><input type="tel" value={form.phone} onChange={(event) => changePhone(event.target.value)} autoComplete="tel" placeholder="024 123 4567" required readOnly={Boolean(phoneVerificationToken)} /></div>
-              <small className="muted">Ghana mobile numbers only. Landline numbers are not accepted. Your phone number cannot be changed after verification.</small>
+              <div className="seller-phone-number-field"><span className="seller-phone-country" aria-label="Ghana country code"><span aria-hidden="true">🇬🇭</span> +233</span><input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(event.target.value)} autoComplete="tel-national" inputMode="tel" placeholder="24 123 4567" required readOnly={Boolean(phoneVerificationToken)} /></div>
+              <small className="muted">Enter the 9-digit Ghana mobile number without the leading zero. Landline numbers are not accepted. Your phone number cannot be changed after verification.</small>
             </label>
             <div className="seller-phone-verification">
               <div><h3>Verify your phone number</h3><p className="muted">We’ll text a one-time code to {normalizeGhanaMobile(form.phone) || "your Ghana mobile number"}. Codes expire after 10 minutes and allow at most five incorrect attempts.</p></div>

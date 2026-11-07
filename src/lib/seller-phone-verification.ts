@@ -33,7 +33,9 @@ export function normalizeGhanaMobilePhone(value: unknown): string | null {
       ? "+233" + raw.slice(1)
       : raw.startsWith("233")
         ? "+" + raw
-        : "";
+        : /^[25]\d{8}$/.test(raw)
+          ? "+233" + raw
+          : "";
   return /^\+233[25]\d{8}$/.test(e164) ? e164 : null;
 }
 
