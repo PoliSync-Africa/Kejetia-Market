@@ -108,7 +108,7 @@ export async function markOrderPaid(
   // Keep the order-level snapshot in the ledger too. Legacy orders may have an
   // order-level rate but no line-level rates; preserve that rate during payment
   // verification and allocation rather than applying the new default retroactively.
-  const savedOrderFeeBps = Number(order.platformFeeBps);
+  const savedOrderFeeBps = order.platformFeeBps == null ? Number.NaN : Number(order.platformFeeBps);
   const platformFeeBps = Number.isSafeInteger(savedOrderFeeBps) && savedOrderFeeBps >= 0 && savedOrderFeeBps <= 10000
     ? savedOrderFeeBps
     : DEFAULT_PLATFORM_FEE_BPS;
