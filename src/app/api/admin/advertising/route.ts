@@ -7,8 +7,8 @@ import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
 
-async function requireAdmin() {
-  const [user, superAdmin] = await Promise.all([getCurrentUser(), getCurrentSuperAdmin()]);
+async function requireAdmin(requireRecentMfa = false) {
+  const [user, superAdmin] = await Promise.all([getCurrentUser(), getCurrentSuperAdmin({ requireRecentMfa })]);
   if (superAdmin) return { _id: superAdmin._id, role: "super_admin" as const, email: superAdmin.email };
   if (!hasPermission(user, "advertising:review")) return null;
   return user;
@@ -28,7 +28,7 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin(true);
   if (!admin) return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
 
   const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
