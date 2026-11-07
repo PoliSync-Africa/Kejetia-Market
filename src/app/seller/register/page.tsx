@@ -127,6 +127,7 @@ function safeDraftFromForm(form: SellerForm) {
 export default function SellerRegistrationPage() {
   const [form, setForm] = useState<SellerForm>(INITIAL_FORM);
   const [files, setFiles] = useState<Files>({ cardFront: null, cardBack: null, passportPhoto: null, companyDocument: null });
+  const [existingIdentityDocuments, setExistingIdentityDocuments] = useState({ cardFront: false, cardBack: false, passportPhoto: false, companyDocument: false });
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -190,6 +191,12 @@ export default function SellerRegistrationPage() {
         const profileData = await profileResponse.json().catch(() => ({}));
         if (!active || !profileResponse.ok) return;
         setProfilePhoneVerified(profileData.phoneVerified === true);
+        setExistingIdentityDocuments({
+          cardFront: profileData.identityDocuments?.ghanaCardFront === true,
+          cardBack: profileData.identityDocuments?.ghanaCardBack === true,
+          passportPhoto: profileData.identityDocuments?.passportPhoto === true,
+          companyDocument: Number(profileData.businessDocumentCount || 0) > 0,
+        });
         setForm((current) => ({
           ...current,
           firstName: user.firstName || profileData.legalFirstName || current.firstName,
@@ -369,11 +376,15 @@ export default function SellerRegistrationPage() {
       }
     }
     if (step === 4) {
-      if (!files.cardFront || !files.cardBack || !files.passportPhoto) {
-        setMessage("Upload the front and back of your Ghana Card and a passport-size photo.");
+      if (
+        (!files.cardFront && !(isExistingAccount && existingIdentityDocuments.cardFront)) ||
+        (!files.cardBack && !(isExistingAccount && existingIdentityDocuments.cardBack)) ||
+        (!files.passportPhoto && !(isExistingAccount && existingIdentityDocuments.passportPhoto))
+      ) {
+        setMessage("Upload any missing Ghana Card images and passport-size photo before submitting.");
         return false;
       }
-      if (form.ownershipType === "company" && !files.companyDocument) {
+      if (form.ownershipType === "company" && !files.companyDocument && !(isExistingAccount && existingIdentityDocuments.companyDocument)) {
         setMessage("Upload the registered company's business document.");
         return false;
       }
@@ -761,10 +772,10 @@ export default function SellerRegistrationPage() {
               <input value={form.ghanaCardNumber} onChange={(event) => update("ghanaCardNumber", event.target.value.toUpperCase())} pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" placeholder="GHA-XXXXXXXXX-X" required />
             </label>
             <div className="seller-document-grid">
-              <label className="seller-document-upload"><UploadCloud size={22} /><strong>Ghana Card — front</strong><span>{files.cardFront?.name || "Choose JPG, PNG or WebP"}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => chooseFile("cardFront", event.target.files?.[0] || null)} required={!files.cardFront} /><small>Required · max 15 MB</small></label>
-              <label className="seller-document-upload"><UploadCloud size={22} /><strong>Ghana Card — back</strong><span>{files.cardBack?.name || "Choose JPG, PNG or WebP"}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => chooseFile("cardBack", event.target.files?.[0] || null)} required={!files.cardBack} /><small>Required · max 15 MB</small></label>
-              <label className="seller-document-upload"><UploadCloud size={22} /><strong>Passport-size photo</strong><span>{files.passportPhoto?.name || "Choose a recent photo"}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => chooseFile("passportPhoto", event.target.files?.[0] || null)} required={!files.passportPhoto} /><small>Required · max 15 MB</small></label>
-              {form.ownershipType === "company" && <label className="seller-document-upload"><UploadCloud size={22} /><strong>Company registration document</strong><span>{files.companyDocument?.name || "Choose business certificate / registration record"}</span><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" onChange={(event) => chooseFile("companyDocument", event.target.files?.[0] || null)} required={!files.companyDocument} /><small>Required for Company accounts · max 15 MB</small></label>}
+              <label className="seller-document-upload"><UploadCloud size={22} /><strong>Ghana Card — front</strong><span>{files.cardFront?.name || (isExistingAccount && existingIdentityDocuments.cardFront ? "Already on file" : "Choose JPG, PNG or WebP")}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => chooseFile("cardFront", event.target.files?.[0] || null)} required={!files.cardFront && !(isExistingAccount && existingIdentityDocuments.cardFront)} /><small>Required · max 15 MB</small></label>
+              <label className="seller-document-upload"><UploadCloud size={22} /><strong>Ghana Card — back</strong><span>{files.cardBack?.name || (isExistingAccount && existingIdentityDocuments.cardBack ? "Already on file" : "Choose JPG, PNG or WebP")}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => chooseFile("cardBack", event.target.files?.[0] || null)} required={!files.cardBack && !(isExistingAccount && existingIdentityDocuments.cardBack)} /><small>Required · max 15 MB</small></label>
+              <label className="seller-document-upload"><UploadCloud size={22} /><strong>Passport-size photo</strong><span>{files.passportPhoto?.name || (isExistingAccount && existingIdentityDocuments.passportPhoto ? "Already on file" : "Choose a recent photo")}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => chooseFile("passportPhoto", event.target.files?.[0] || null)} required={!files.passportPhoto && !(isExistingAccount && existingIdentityDocuments.passportPhoto)} /><small>Required · max 15 MB</small></label>
+              {form.ownershipType === "company" && <label className="seller-document-upload"><UploadCloud size={22} /><strong>Company registration document</strong><span>{files.companyDocument?.name || (isExistingAccount && existingIdentityDocuments.companyDocument ? "Already on file" : "Choose business certificate / registration record")}</span><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" onChange={(event) => chooseFile("companyDocument", event.target.files?.[0] || null)} required={!files.companyDocument && !(isExistingAccount && existingIdentityDocuments.companyDocument)} /><small>Required for Company accounts · max 15 MB</small></label>}
             </div>
             <div className="seller-document-security"><LockKeyhole size={18} /><span>Documents are uploaded to private storage for verification. We do not publish identity documents on your storefront.</span></div>
             <section className="legal-consent-panel" aria-labelledby="seller-legal-heading">
