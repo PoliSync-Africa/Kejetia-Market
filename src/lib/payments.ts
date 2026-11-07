@@ -24,15 +24,19 @@ export function calculatePlatformFee(subtotal: number, feeBps = DEFAULT_PLATFORM
 }
 
 type CommissionItem = { unitPrice: number; quantity: number; platformFeeBps?: number };
-export function calculateOrderPlatformFee(items: CommissionItem[]) {
-  // Each order line snapshots its commission rate at order creation. Always use
-  // that saved rate during verification and settlement so changing the global
-  // default cannot invalidate a payment for an existing order.
+export function calculateOrderPlatformFee(items: CommissionItem[], fallbackFeeBps = DEFAULT_PLATFORM_FEE_BPS) {
+  // Prefer each line's immutable snapshot. For legacy orders without line-level
+  // snapshots, use the order-level snapshot supplied by the caller; only truly
+  // unsnapshotted new data falls back to today's default.
+  const savedFallback = Number(fallbackFeeBps);
+  const defaultRate = Number.isSafeInteger(savedFallback) && savedFallback >= 0 && savedFallback <= 10000
+    ? savedFallback
+    : DEFAULT_PLATFORM_FEE_BPS;
   return Math.round(items.reduce((sum, item) => {
     const savedRate = Number(item.platformFeeBps);
     const feeBps = Number.isSafeInteger(savedRate) && savedRate >= 0 && savedRate <= 10000
       ? savedRate
-      : DEFAULT_PLATFORM_FEE_BPS;
+      : defaultRate;
     return sum + calculatePlatformFee(
       Math.max(0, Number(item.unitPrice) || 0) * Math.max(0, Number(item.quantity) || 0),
       feeBps
@@ -101,13 +105,14 @@ export async function markOrderPaid(
 
   const subtotal = Math.round(Number(order.subtotal) * 100) / 100;
   const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
-  const platformFee = calculateOrderPlatformFee(orderItems);
-  // Keep the order-level snapshot in the ledger too. Do not replace it with
-  // today's global default when a pending order is paid later.
+  // Keep the order-level snapshot in the ledger too. Legacy orders may have an
+  // order-level rate but no line-level rates; preserve that rate during payment
+  // verification and allocation rather than applying the new default retroactively.
   const savedOrderFeeBps = Number(order.platformFeeBps);
   const platformFeeBps = Number.isSafeInteger(savedOrderFeeBps) && savedOrderFeeBps >= 0 && savedOrderFeeBps <= 10000
     ? savedOrderFeeBps
     : DEFAULT_PLATFORM_FEE_BPS;
+  const platformFee = calculateOrderPlatformFee(orderItems, platformFeeBps);
   const shippingFee = Math.round(Number(order.shippingFee || 0) * 100) / 100;
   const deliveryFee = Math.round(Number(order.deliveryFee || 0) * 100) / 100;
   const tax = Math.round(Number(order.tax || 0) * 100) / 100;
@@ -126,7 +131,7 @@ export async function markOrderPaid(
   const itemAllocations = (Array.isArray(order.items) ? order.items : []).map((item, index) => {
     const sellerId = String(item.sellerId || "unknown");
     const gross = Math.round((Number(item.unitPrice || 0) * Number(item.quantity || 0)) * 100) / 100;
-    const commission = calculateOrderPlatformFee([item]);
+    const commission = calculateOrderPlatformFee([item], platformFeeBps);
     const productId = item.productId?.toString?.() || String(item.productId || "");
     // Deterministic, order-line-specific ID: repeated product lines must remain distinct,
     // and payment retries must reconstruct the same IDs for ledger repair.
@@ -151,7 +156,7 @@ export async function markOrderPaid(
   const sellerSplits = Array.from(sellerTotals.values()).map((seller) => {
     const gross = Math.round(seller.gross * 100) / 100;
     const sellerItems = (Array.isArray(order.items) ? order.items : []).filter((item) => String(item.sellerId || "unknown") === seller.sellerId);
-    const fee = calculateOrderPlatformFee(sellerItems);
+    const fee = calculateOrderPlatformFee(sellerItems, platformFeeBps);
     return {
       ...seller,
       gross,
