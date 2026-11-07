@@ -3,6 +3,7 @@ import "./globals.css";
 import "./footer-fixes.css";
 import "./ad-strip.css";
 import "./pro-storefront.css";
+import "./typography.css";
 import PwaRegister from "@/components/PwaRegister";
 import SupportButton from "@/components/SupportButton";
 import VisitorSignInPrompt from "@/components/VisitorSignInPrompt";
