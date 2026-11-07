@@ -647,7 +647,7 @@ export default function SellerRegistrationPage() {
           {step === 0 && <section className="form-stack" aria-labelledby="seller-country-heading">
             <h3 id="seller-country-heading">Where is your business located?</h3>
             <label className="field-label">Country / region of operation
-              <select value={form.country} onChange={(event) => update("country", "Ghana")} required>
+              <select value={form.country} onChange={() => update("country", "Ghana")} required>
                 <option value="Ghana">Ghana</option>
               </select>
             </label>
