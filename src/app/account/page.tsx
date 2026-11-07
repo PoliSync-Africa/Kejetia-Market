@@ -30,8 +30,11 @@ export default function AccountPage() {
   const photoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const requestedMode = new URLSearchParams(window.location.search).get("mode");
-    if (requestedMode === "signup") setMode("signup");
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "signup") setMode("signup");
+    if (params.get("accountType") === "seller" || params.get("continue") === "seller") {
+      setSignupAccountType("seller");
+    }
   }, []);
 
   useEffect(() => {
@@ -128,6 +131,10 @@ export default function AccountPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (mode === "signup") {
+      if (!form.email.trim() && !form.phone.trim()) {
+        setMessage("Enter an email address, a phone number, or both to create your account.");
+        return;
+      }
       if (form.password.length < 8 || form.password.length > 128) {
         setMessage("Use a password between 8 and 128 characters.");
         return;
@@ -401,9 +408,9 @@ export default function AccountPage() {
               <button className="button button-dark" onClick={signOut}><LogOut size={16} /> Sign out</button>
             </div>
           </> : <>
-            <div className="auth-switch">
-              <button className={mode === "signin" ? "active" : ""} onClick={() => setMode("signin")}>Sign in</button>
-              <button className={mode === "signup" ? "active" : ""} onClick={() => setMode("signup")}>Create account</button>
+            <div className="auth-switch" role="group" aria-label="Account access">
+              <button type="button" className={mode === "signin" ? "active" : ""} aria-pressed={mode === "signin"} onClick={() => { setMode("signin"); setMessage(""); }}>Sign in</button>
+              <button type="button" className={mode === "signup" ? "active" : ""} aria-pressed={mode === "signup"} onClick={() => { setMode("signup"); setMessage(""); }}>Create account</button>
             </div>
             <h2>{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
             <p className="muted">{mode === "signin" ? "Sign in securely with your email address or phone number." : "Create one secure account to shop, save products and track your orders. Seller applications are completed separately."}</p>
@@ -412,18 +419,19 @@ export default function AccountPage() {
               {mode === "signup" && <fieldset className="form-stack" style={{ border: 0, padding: 0, margin: 0 }}>
                 <legend className="field-label">Account type</legend>
                 <div className="form-grid">
-                  <button type="button" className={`button ${signupAccountType === "buyer" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "buyer"} onClick={() => setSignupAccountType("buyer")}><ShoppingBag size={16} /> Buyer</button>
-                  <Link className="button button-soft" href="/seller/register"><Store size={16} /> Sell on Kejetia</Link>
+                  <button type="button" className={`button ${signupAccountType === "buyer" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "buyer"} onClick={() => { setSignupAccountType("buyer"); setMessage(""); }}><ShoppingBag size={16} /> Buyer account</button>
+                  <button type="button" className={`button ${signupAccountType === "seller" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "seller"} onClick={() => { setSignupAccountType("seller"); setMessage(""); }}><Store size={16} /> Vendor account</button>
                 </div>
-                <small className="muted">{signupAccountType === "seller" ? "Seller applications are reviewed before selling access is enabled." : "Your cart and saved products stay available when you sign in to your account."}</small>
+                <small className="muted">{signupAccountType === "seller" ? "Complete the vendor application and identity verification. Selling access remains disabled until your application is reviewed." : "Create a buyer account to shop, save products, keep your cart and track orders. You can apply to sell later."}</small>
               </fieldset>}
               {mode === "signup" && <div className="form-grid">
                 <label>First name<input value={form.firstName} onChange={e => setForm({...form, firstName:e.target.value})} autoComplete="given-name" required /></label>
                 <label>Surname<input value={form.surname} onChange={e => setForm({...form, surname:e.target.value})} autoComplete="family-name" required /></label>
               </div>}
               {mode === "signin" ? <label>Email or phone<input value={form.identifier} onChange={e => setForm({...form, identifier:e.target.value})} autoComplete="username" required /></label> : <div className="form-grid">
-                <label>Email<input value={form.email} onChange={e => setForm({...form, email:e.target.value})} type="email" autoComplete="email" /></label>
-                <label>Phone<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} autoComplete="tel" required={signupAccountType === "seller"} /></label>
+                <label>Email address<input value={form.email} onChange={e => setForm({...form, email:e.target.value})} type="email" autoComplete="email" inputMode="email" maxLength={254} aria-describedby="signup-contact-guidance" required={signupAccountType === "seller"} /></label>
+                <label>Phone number<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} type="tel" autoComplete="tel" inputMode="tel" maxLength={20} aria-describedby="signup-contact-guidance" required={signupAccountType === "seller"} /></label>
+                <small id="signup-contact-guidance" className="muted form-grid-full">{signupAccountType === "seller" ? "Vendor accounts require both an email address and a Ghana mobile number for verification." : "Enter at least one contact method. Use an email address, a phone number, or both. Any required verification must be completed before account access."}</small>
               </div>}
               <label>Password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.password} onChange={e => setForm({...form, password:e.target.value})} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} aria-describedby={mode === "signup" ? "password-guidance" : undefined} required /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div>{mode === "signup" && <small id="password-guidance" className="muted">Use at least 8 characters, including an uppercase letter (A-Z), a lowercase letter (a-z), a number (0-9) and a special character (such as !, @ or #). Avoid common or reused passwords.</small>}</label>
               {mode === "signin" ? <p className="muted" style={{ margin: 0 }}><Link href="/forgot-password">Forgot password?</Link></p> : <label>Confirm password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.confirmPassword} onChange={e => setForm({...form, confirmPassword:e.target.value})} type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" aria-describedby="confirm-password-guidance" required /><button type="button" className="button button-soft" aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"} aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword(value => !value)}>{showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div><small id="confirm-password-guidance" className="muted">Re-enter the exact same password. Both entries must match before your account can be created. Use the eye button to check each field.</small></label>}
