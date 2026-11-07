@@ -218,8 +218,8 @@ export async function POST(request: Request) {
   if (phone && !/^\+?[0-9]{7,15}$/.test(phone)) return jsonError("Enter a valid phone number, including the country code when needed.");
   if (wantsSeller && (!email || !phone)) return jsonError("Seller accounts require an email address and a verified Ghana mobile number.");
   if (password.length < 8 || password.length > 128) return jsonError("Password must be 8–128 characters.");
-  if (wantsSeller && (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password))) {
-    return jsonError("Seller passwords must include an uppercase letter, a lowercase letter, a number and a special character.");
+  if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+    return jsonError("Password must include an uppercase letter, a lowercase letter, a number and a special character.");
   }
 
   const sellerDetails = {

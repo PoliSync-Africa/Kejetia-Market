@@ -74,7 +74,7 @@ test("seller signup enforces Ghana phone OTP and the documented password policy 
   assert.match(signup, /phoneVerificationToken/);
   assert.match(signup, /emailVerificationChallengeId/);
   assert.match(signup, /emailVerificationToken/);
-  assert.match(signup, /Seller passwords must include an uppercase letter, a lowercase letter, a number and a special character/);
+  assert.match(signup, /(?:Seller )?passwords? must include an uppercase letter, a lowercase letter, a number and a special character/i);
   assert.match(signup, /seller_phone_verification_challenges/);
   assert.match(signup, /seller_email_verification_challenges/);
   assert.match(signup, /verificationTokenHash: tokenHash/);
