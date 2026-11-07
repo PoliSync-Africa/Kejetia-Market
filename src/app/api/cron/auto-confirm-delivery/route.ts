@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 export const maxDuration = 120;
 
 const FALLBACK_HOURS = 24;
-const BLOCKING_DISPUTE_STATES = ["open", "pending", "under_review", "escalated"];
+const BLOCKING_DISPUTE_STATES = ["open", "pending", "under_review", "escalated", "resolved_buyer"];
 const TERMINAL_ORDER_STATES = ["cancelled", "refunded"];
 const TERMINAL_PAYOUT_STATES = ["released", "transferred", "cancelled"];
 const REQUIRED_DELIVERY_FIELDS = ["senderName", "senderPhone", "vehicle", "deliveryTime", "from", "to"] as const;
