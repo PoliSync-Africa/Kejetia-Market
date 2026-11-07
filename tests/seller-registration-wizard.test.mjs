@@ -60,20 +60,13 @@ test("seller onboarding uses five form pages and a separate Kejetia confirmation
   assert.match(accountPage, /href="\/seller\/register"/);
   assert.match(accountPage, /accountType: "buyer"/);
 });
-test("seller sign-in is separate from vendor onboarding and signup launches the five-stage wizard", () => {
-  assert.match(authPage, /Sign in to continue/);
-  assert.match(authPage, /Create account/);
-  assert.match(authPage, /Start seller registration/);
-  assert.match(authPage, /Applicants must be at least 21/);
-  assert.doesNotMatch(authPage, /Applicants must be at least 18/);
-  assert.match(authPage, /href="\/seller\/onboarding"/);
-  assert.doesNotMatch(authPage, /accountType: "buyer"/);
+test("seller entry uses the shared Kejetia account page and keeps seller onboarding separate", () => {
+  assert.match(authPage, /redirect\("\/account\?mode=signin&continue=seller"\)/);
+  assert.match(accountPage, /Create one Kejetia account/);
+  assert.match(accountPage, /continueToSeller/);
+  assert.match(accountPage, /window\.location\.assign\(data\.user\?\.role === "seller" \? "\/seller" : "\/seller\/onboarding"\)/);
   assert.match(wizard, /fetch\("\/api\/auth\/me"/);
   assert.match(wizard, /fetch\("\/api\/seller\/onboard"/);
-  assert.match(authPage, /fetch\("\/api\/auth\/me"/);
-  assert.match(authPage, /existing sign-in—including a Google-authenticated buyer session/i);
-  assert.match(authPage, /window\.location\.assign\("\/seller\/onboarding"\)/);
-  assert.match(authPage, /Forgot password\?/);
 });
 test("seller signup enforces Ghana phone OTP and the documented password policy server-side", () => {
   assert.match(signup, /normalizeGhanaMobilePhone\(body\.phone\)/);
