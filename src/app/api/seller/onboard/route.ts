@@ -89,6 +89,9 @@ export async function POST(request: Request) {
   const storeName = typeof body?.storeName === "string" ? body.storeName.trim().slice(0, 100) : "";
   const description = typeof body?.description === "string" ? body.description.trim().slice(0, 1000) : "";
   const country = typeof body?.country === "string" ? body.country.trim().slice(0, 80) : "";
+  if (country !== "Ghana") {
+    return NextResponse.json({ error: "Seller registration is currently available in Ghana only." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
   const region = typeof body?.region === "string" ? body.region.trim().slice(0, 80) : "";
   const businessCertificateNumber = typeof body?.businessCertificateNumber === "string" ? body.businessCertificateNumber.trim().slice(0, 100) : "";
   const ownershipType = typeof body?.ownershipType === "string" ? body.ownershipType.trim().toLowerCase() : "";
