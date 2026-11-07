@@ -24,6 +24,15 @@ export default function AccountPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [contactVerificationBusy, setContactVerificationBusy] = useState(false);
+  const [emailVerificationCode, setEmailVerificationCode] = useState("");
+  const [phoneVerificationCode, setPhoneVerificationCode] = useState("");
+  const [emailVerificationChallengeId, setEmailVerificationChallengeId] = useState("");
+  const [emailVerificationToken, setEmailVerificationToken] = useState("");
+  const [phoneVerificationChallengeId, setPhoneVerificationChallengeId] = useState("");
+  const [phoneVerificationToken, setPhoneVerificationToken] = useState("");
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [phoneVerified, setPhoneVerified] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [profileLinkMessage, setProfileLinkMessage] = useState("");
   const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
