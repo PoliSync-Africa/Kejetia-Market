@@ -152,6 +152,8 @@ test("seller application writes are inside one transaction and phone challenge i
 
 test("seller approval is blocked until email, mobile and applicable company document are verified", () => {
   assert.match(reviewApi, /email_not_verified/);
+  assert.match(reviewApi, /isEligibleSellerAge/);
+  assert.match(reviewApi, /age_not_eligible/);
   assert.match(reviewApi, /pendingSeller\.emailVerifiedAt \|\| pendingSeller\.verified === true/);
   assert.match(reviewApi, /phone_not_verified/);
   assert.match(reviewApi, /company_document_missing/);

@@ -36,7 +36,7 @@ Seller registration remains Ghana-only. Both the interface and server restrict s
 - Identity files remain in private storage and are never served as public product images.
 - Age eligibility is checked by the client and by the seller APIs. Page 5 records the explicit 21+ confirmation with the seller agreement acceptance.
 - Seller application data, account status changes and challenge consumption are kept within the existing transactional flow for signed-in users; duplicate or already-submitted applications remain blocked.
-- Super Admin approval remains required before product publishing. Existing email and phone verification checks and applicable company-document review remain part of seller approval.
+- Super Admin approval remains required before product publishing. Approval also re-checks the recorded date of birth and blocks invalid dates or applicants under 21, in addition to email/phone verification and applicable company-document checks.
 
 ## Confirmation email
 
