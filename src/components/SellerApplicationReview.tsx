@@ -24,6 +24,11 @@ type SellerApplication = {
     country: string;
     region: string;
     businessCertificateNumber: string;
+    ownershipType: string;
+    companyName: string;
+    dispatchLocation: string;
+    referralSource: string;
+    phoneVerified: boolean;
     businessDocumentCount: number;
     identityDocuments?: { ghanaCardFront: boolean; ghanaCardBack: boolean; passportPhoto: boolean };
     identityDocumentsAvailable?: { cardFront: boolean; cardBack: boolean; passportPhoto: boolean };
@@ -153,16 +158,20 @@ export default function SellerApplicationReview() {
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: 10 }}>
+                <div><small>Account type</small><p style={{ margin: "3px 0" }}><strong>{details.ownershipType === "company" ? "Company" : "Individual"}</strong></p></div>
+                {details.ownershipType === "company" && <div><small>Registered company</small><p style={{ margin: "3px 0" }}><strong>{details.companyName || "Not supplied"}</strong></p></div>}
                 <div><small>Store name</small><p style={{ margin: "3px 0" }}><strong>{details.storeName || "Not supplied"}</strong></p></div>
                 <div><small>Business type</small><p style={{ margin: "3px 0" }}>{businessTypeLabels[details.businessType] || details.businessType || "Not supplied"}</p></div>
                 <div><small>Location</small><p style={{ margin: "3px 0" }}>{[details.townCity, details.region, details.country].filter(Boolean).join(", ") || "Not supplied"}</p></div>
                 <div><small>Shop location</small><p style={{ margin: "3px 0" }}>{details.shopLocation || "Not supplied"}</p></div>
+                <div><small>Stock / dispatch location</small><p style={{ margin: "3px 0" }}>{details.dispatchLocation || "Not supplied"}</p></div>
                 <div><small>Ghana Post GPS</small><p style={{ margin: "3px 0" }}>{details.ghanaPostGpsAddress || "Not supplied"}</p></div>
-                <div><small>Contact phone</small><p style={{ margin: "3px 0" }}>{entry.applicant.phone || "Not supplied"}</p></div>
+                <div><small>Contact phone</small><p style={{ margin: "3px 0" }}>{entry.applicant.phone || "Not supplied"} · {details.phoneVerified ? "Verified" : "Not verified"}</p></div>
+                <div><small>Referral source</small><p style={{ margin: "3px 0" }}>{details.referralSource || "Not supplied"}</p></div>
                 <div><small>Date of birth</small><p style={{ margin: "3px 0" }}>{details.dateOfBirth || "Not supplied"}</p></div>
                 <div><small>Ghana Card</small><p style={{ margin: "3px 0" }}>{details.ghanaCardNumberMasked || "Not supplied"}</p></div>
                 <div><small>Business certificate</small><p style={{ margin: "3px 0" }}>{details.businessCertificateNumber || "Not provided"}</p></div>
-                <div><small>Business certificate documents</small><p style={{ margin: "3px 0", display: "flex", gap: 10, flexWrap: "wrap" }}>{details.businessDocumentCount > 0 ? Array.from({ length: Math.min(details.businessDocumentCount, 5) }, (_, index) => <a key={index} href={`/api/super-admin/seller-applications/${entry.id}/documents?kind=businessDocument&index=${index}`} target="_blank" rel="noreferrer">View certificate {index + 1}</a>) : "Not provided (optional)"}</p></div>
+                <div><small>Business certificate documents</small><p style={{ margin: "3px 0", display: "flex", gap: 10, flexWrap: "wrap" }}>{details.businessDocumentCount > 0 ? Array.from({ length: Math.min(details.businessDocumentCount, 5) }, (_, index) => <a key={index} href={`/api/super-admin/seller-applications/${entry.id}/documents?kind=businessDocument&index=${index}`} target="_blank" rel="noreferrer">View certificate {index + 1}</a>) : details.ownershipType === "company" ? "Required — not received" : "Not provided (optional)"}</p></div>
                 <div><small>Identity documents</small><p style={{ margin: "3px 0", display: "flex", gap: 10, flexWrap: "wrap" }}>
                   {([
                     ["cardFront", "Ghana Card front"],
