@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
 
   const db = await getDatabase();
   await ensureEphemeralCodeIndexes(db);
-  const rateKey = (await import("node:crypto")).createHash("sha256").update("seller-phone-verify:" + (trustedIp || "development") + ":" + challengeId).digest("hex");
+  const rateKey = createHash("sha256").update("seller-phone-verify:" + (trustedIp || "development") + ":" + challengeId).digest("hex");
   if (!(await consumeAuthRateLimit(db, rateKey, 10, 60 * 60 * 1000, now))) {
     return NextResponse.json({ error: "Too many verification attempts. Request a new code." }, { status: 429, headers: { ...NO_STORE, "Retry-After": "3600" } });
   }
@@ -94,6 +94,16 @@ export async function POST(request: Request) {
     },
   );
   if (consumed.modifiedCount !== 1) return errorResponse("This code has expired or was already used. Request a new code.", 400);
+
+  // Legacy pending applications can finish phone verification without creating
+  // another application. For new buyer accounts, the profile is created only
+  // when the application is submitted, so the later submit handler records it.
+  if (record.userId) {
+    await db.collection("seller_profiles").updateOne(
+      { userId: record.userId },
+      { $set: { phone: record.phone, phoneVerifiedAt: now, updatedAt: now } },
+    );
+  }
 
   return NextResponse.json({
     verified: true,
