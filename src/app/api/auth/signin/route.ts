@@ -83,7 +83,7 @@ export async function POST(request: Request) {
 
   const deletionPending = Boolean(user?.deletionRequestedAt && user?.scheduledDeletionAt && new Date(user.scheduledDeletionAt).getTime() > Date.now());
   const passwordValid = Boolean(user && typeof user.passwordHash === "string" && await verifyPassword(password, user.passwordHash));
-  if (!passwordValid) {
+  if (!user || !passwordValid) {
     await recordAccountAuthFailure(db, accountLockoutKey, now);
     const updatedLockout = await getAccountLockout(db, accountLockoutKey, now);
     if (updatedLockout.locked) {
