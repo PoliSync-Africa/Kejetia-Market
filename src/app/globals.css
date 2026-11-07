@@ -6638,3 +6638,33 @@ footer.footer,
  .seller-auth-name-grid{grid-template-columns:1fr}
  .seller-auth-footer{padding:0 8px}
 }
+
+
+/* Jumia-inspired seller registration flow using Kejetia's supported market and verification rules. */
+.seller-region-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.seller-region-choice{display:grid;justify-items:start;align-content:start;gap:8px;min-height:140px;padding:18px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:#202a24;text-align:left;font:inherit}
+.seller-region-choice svg{color:#d9650e}
+.seller-region-choice strong{font-size:15px;font-weight:800}
+.seller-region-choice span{font-size:12px;line-height:1.45;color:#6b756a}
+.seller-region-choice small{padding:4px 8px;border-radius:999px;background:#fff0e3;color:#9a4a12;font-size:10px;font-weight:800}
+.seller-region-choice.is-selected{border-color:#f07816;background:#fff8f1;box-shadow:0 0 0 2px rgba(240,120,22,.1)}
+.seller-region-choice.is-unavailable{opacity:.62;cursor:not-allowed}
+.seller-onboarding-policy-note{margin:0;padding:12px 14px;border:1px solid #fed7aa;border-radius:10px;background:#fff7ed;color:#9a3412;font-size:12px;line-height:1.55}
+.seller-onboarding-kyc-panel{display:grid;gap:14px;margin-top:20px;padding:16px;border:1px solid #e5e7eb;border-radius:14px;background:#fbfaf7}
+.seller-onboarding-kyc-panel>h3{margin-top:0}
+.seller-auth-stage-list{display:grid;gap:10px;margin:16px 0}
+.seller-auth-stage{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid #e8e4dc;border-radius:11px;background:#fff}
+.seller-auth-stage-number{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:#fff0e3;color:#c65b15;font-weight:800;font-size:13px}
+.seller-auth-stage>div{min-width:0;display:grid;gap:4px}
+.seller-auth-stage strong{font-size:13px;color:#202a24}
+.seller-auth-stage small{font-size:11px;color:#6c7569;line-height:1.45}
+.seller-auth-requirements{display:flex;align-items:flex-start;gap:10px;margin:16px 0;padding:13px;border:1px solid #dce7d8;border-radius:11px;background:#f7faf5;color:#2d4a32}
+.seller-auth-requirements svg{flex:0 0 auto;margin-top:2px}
+.seller-auth-requirements strong{display:block;font-size:12px}
+.seller-auth-requirements p{margin:5px 0 0;color:#566455;font-size:11px;line-height:1.55}
+@media(max-width:640px){
+  .seller-region-choice-grid{grid-template-columns:1fr}
+  .seller-region-choice{min-height:0;padding:14px}
+  .seller-onboarding-kyc-panel{padding:12px}
+  .seller-auth-stage{padding:10px}
+}
