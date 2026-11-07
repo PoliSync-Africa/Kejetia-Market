@@ -36,8 +36,8 @@ test("real MongoDB payout accounting integration (explicit opt-in)", async (t) =
     sellerId: `integration-seller-${orderId.toString()}`,
     sellerName: "Payout Integration Test Seller",
     gross: 100,
-    platformFee: 3.7,
-    sellerNet: 96.3
+    platformFee: 5,
+    sellerNet: 95
   };
 
   try {
