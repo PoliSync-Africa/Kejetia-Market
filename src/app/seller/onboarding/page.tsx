@@ -350,10 +350,6 @@ export default function SellerRegistrationPage() {
   function validateStep() {
     setMessage("");
     if (!formRef.current?.reportValidity()) return false;
-    if (step === 1 && !isAdultDate(form.dateOfBirth)) {
-      setMessage("Seller applicants must be at least 18. Enter a valid date of birth.");
-      return false;
-    }
     if (step === 1) {
       if (!isAdultDate(form.dateOfBirth)) {
         setMessage("Seller applicants must be at least 18. Enter a valid date of birth.");
@@ -646,7 +642,7 @@ export default function SellerRegistrationPage() {
         <form ref={formRef} className="form-stack seller-wizard-form" onSubmit={handleSubmit} noValidate>
           <div className="seller-step-title">
             <span className="seller-step-icon">{step === 0 ? <MapPin /> : step === 1 ? <Mail /> : step === 2 ? <LockKeyhole /> : <Store />}</span>
-            <div><h2>{isExistingAccount && step === 1 ? "Verify your mobile number" : STEPS[step].title}</h2><p className="muted">{STEPS[step].description}</p></div>
+            <div><h2>{STEPS[step].title}</h2><p className="muted">{STEPS[step].description}</p></div>
           </div>
 
           {step === 0 && <section className="form-stack" aria-labelledby="seller-country-heading">
@@ -674,6 +670,7 @@ export default function SellerRegistrationPage() {
           </section>}
 
           {step === 1 && <section className="form-stack" aria-label="Email and phone details">
+
             <div className="form-grid">
               <label className="field-label">Legal first name
                 <input value={form.firstName} onChange={(event) => update("firstName", event.target.value)} autoComplete="given-name" maxLength={60} required />
@@ -696,18 +693,6 @@ export default function SellerRegistrationPage() {
                 <small className="muted">A Ghana mobile number is required. Landline numbers are not accepted.</small>
               </label>
             </div>
-          </section>}
-
-          {step === 1 && <section className="form-stack" aria-label="Account security and mobile verification">
-            {!isExistingAccount ? <>
-              <label className="field-label">Create password
-                <span className="seller-password-input"><input type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required /><button type="button" className="button button-soft" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "Hide" : "Show"}</button></span>
-              </label>
-              {renderPasswordChecklist()}
-              <label className="field-label">Confirm password
-                <input type={showPassword ? "text" : "password"} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required />
-              </label>
-            </> : <div className="seller-existing-account-note"><ShieldCheck size={18} /><span>You are already signed in. No new password or duplicate buyer account is needed.</span></div>}
             <div className="seller-phone-verification">
               <div><h3>Verify your mobile number</h3><p className="muted">We’ll text a one-time code to {normalizeGhanaMobile(form.phone) || "your Ghana mobile number"}. Codes expire after 10 minutes and are limited to five incorrect attempts.</p></div>
               <button type="button" className="button button-soft" onClick={() => void requestPhoneCode()} disabled={otpBusy || !form.phone || !form.email}>{otpBusy ? "Sending…" : phoneChallengeId ? "Resend code" : "Send verification code"}</button>
@@ -720,6 +705,20 @@ export default function SellerRegistrationPage() {
               {otpMessage && <p className={phoneVerificationToken ? "form-message is-success" : "form-message"} role="status" aria-live="polite">{otpMessage}</p>}
               {phoneVerificationToken && <p className="seller-verified-line"><Check size={16} /> Mobile number verified for this application.</p>}
             </div>
+          </section>}
+
+          {step === 2 && <section className="form-stack" aria-label="Password">
+            <h3>Set up your account password</h3>
+            <p className="muted">Use at least 8 characters, including an uppercase letter, a lowercase letter, a number and a special character.</p>
+            {!isExistingAccount ? <>
+              <label className="field-label">Create password
+                <span className="seller-password-input"><input type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required /><button type="button" className="button button-soft" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "Hide" : "Show"}</button></span>
+              </label>
+              {renderPasswordChecklist()}
+              <label className="field-label">Confirm password
+                <input type={showPassword ? "text" : "password"} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required />
+              </label>
+            </> : <div className="seller-existing-account-note"><ShieldCheck size={18} /><span>You are already signed in. No new password or duplicate buyer account is needed.</span></div>}
           </section>}
 
           {step === 2 && <section className="form-stack" aria-label="Shop and dispatch details">
@@ -812,7 +811,7 @@ export default function SellerRegistrationPage() {
                 if (!enabled) { try { window.sessionStorage.removeItem(DRAFT_KEY); } catch { /* Ignore unavailable session storage. */ } }
               }} /> Save shop details in this tab</label>}
               {step < STEPS.length - 1
-                ? <button type="submit" className="button button-primary" disabled={busy}>{step === 1 && !isExistingAccount ? "Continue securely" : "Continue"} <ArrowRight size={16} /></button>
+                ? <button type="submit" className="button button-primary" disabled={busy}>{step === 2 && !isExistingAccount ? "Continue securely" : "Continue"} <ArrowRight size={16} /></button>
                 : <button type="submit" className="button button-primary" disabled={busy || !phoneVerificationToken}>{busy ? "Submitting…" : "Submit seller application"} <ArrowRight size={16} /></button>}
             </div>
           </div>
