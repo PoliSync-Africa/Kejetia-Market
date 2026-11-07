@@ -120,7 +120,24 @@ export default function CartPage(){
   catch{/* A new address can still be entered if saved details cannot load. */}
   finally{setDeliveryLoading(false);}
  }
- useEffect(()=>{void load();void loadSavedDelivery()},[]);
+ useEffect(()=>{
+  let active=true;
+  async function requireAuthenticatedAccount(){
+   try{
+    const response=await fetch("/api/auth/me",{cache:"no-store",credentials:"same-origin"});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||data?.authenticated!==true){
+     window.location.replace("/account?returnTo=%2Fcart");
+     return;
+    }
+    if(active){void load();void loadSavedDelivery();}
+   }catch{
+    window.location.replace("/account?returnTo=%2Fcart");
+   }
+  }
+  void requireAuthenticatedAccount();
+  return ()=>{active=false;};
+ },[]);
 
  async function change(item:CartItem,quantity:number){
   if(loading) return;
