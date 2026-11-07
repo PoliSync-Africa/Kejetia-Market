@@ -9,7 +9,7 @@ import {
   assertSuperAdminMfaEncryptionConfigured,
   decryptSuperAdminMfaSecret,
   hashSuperAdminRecoveryCode,
-  verifySuperAdminTotp
+  matchingSuperAdminTotpCounter
 } from "@/lib/super-admin-mfa";
 import { getDatabase } from "@/lib/mongodb";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
@@ -68,6 +68,7 @@ type SuperAdminAccountRecord = {
   mfaEnabled?: boolean;
   mfaSecretEncrypted?: string;
   mfaRecoveryCodeHashes?: string[];
+  mfaLastUsedCounter?: number;
 };
 
 const WINDOW_MS = 15 * 60 * 1000;
@@ -123,7 +124,24 @@ export async function POST(request: Request) {
     if (/^\d{6}$/.test(mfaCode)) {
       try {
         if (typeof account.mfaSecretEncrypted !== "string") throw new Error("MFA secret is missing.");
-        verified = verifySuperAdminTotp(decryptSuperAdminMfaSecret(account.mfaSecretEncrypted), mfaCode);
+        const counter = matchingSuperAdminTotpCounter(decryptSuperAdminMfaSecret(account.mfaSecretEncrypted), mfaCode);
+        if (counter !== null) {
+          // Atomically consume the TOTP counter: concurrent requests or replayed
+          // codes from the same 30-second step cannot create another session.
+          const consumedCounter = await accounts.updateOne(
+            {
+              _id: "primary",
+              status: "active",
+              mfaEnabled: true,
+              $or: [
+                { mfaLastUsedCounter: { $exists: false } },
+                { mfaLastUsedCounter: { $lt: counter } }
+              ]
+            },
+            { $set: { mfaLastUsedCounter: counter, mfaLastUsedAt: new Date() } }
+          );
+          verified = consumedCounter.modifiedCount === 1;
+        }
       } catch {
         return NextResponse.json({ error: "Super Admin MFA is temporarily unavailable. Contact the platform owner." }, {
           status: 503,
