@@ -22,6 +22,24 @@ async function matchesSecret(actual: string, expected: string): Promise<boolean>
   return difference === 0;
 }
 
+function isUnsafeMethod(method: string) {
+  return !["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase());
+}
+
+function hasValidRequestOrigin(request: NextRequest) {
+  // Browser-originated state changes must be same-origin. Requests without an
+  // Origin header remain supported for server-to-server webhooks and clients;
+  // browser form/fetch requests carry Origin, which lets us reject CSRF attempts.
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  if (origin === "null") return false;
+  try {
+    return new URL(origin).origin === request.nextUrl.origin;
+  } catch {
+    return false;
+  }
+}
+
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
@@ -54,6 +72,16 @@ export async function middleware(request: NextRequest) {
   if (!providedSecret || !(await matchesSecret(providedSecret, expectedSecret))) {
     return NextResponse.json(
       { error: "Forbidden." },
+      { status: 403, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  // Reject cross-origin browser requests that can change state. This is an
+  // additional CSRF defense alongside HttpOnly/SameSite session cookies. Do
+  // not require Origin to exist: server-to-server webhooks commonly omit it.
+  if (isUnsafeMethod(request.method) && !hasValidRequestOrigin(request)) {
+    return NextResponse.json(
+      { error: "Cross-origin request rejected." },
       { status: 403, headers: { "Cache-Control": "no-store" } },
     );
   }
