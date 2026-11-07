@@ -308,7 +308,8 @@ async function postWebhook(request: Request) {
       );
       return NextResponse.json({ ok: true });
     }
-    const expectedFee = calculateOrderPlatformFee(items);
+    const savedOrderFeeBps = order.platformFeeBps == null ? undefined : Number(order.platformFeeBps);
+    const expectedFee = calculateOrderPlatformFee(items, savedOrderFeeBps);
     const expectedAmount = amountToSubunit(expectedTotal);
     const verifiedAmount = Number(data.amount);
     if (Math.round(Number(order.platformFee) * 100) / 100 !== expectedFee ||
