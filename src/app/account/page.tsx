@@ -127,7 +127,20 @@ export default function AccountPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (mode === "signup" && form.password !== form.confirmPassword) { setMessage("Passwords do not match."); return; }
+    if (mode === "signup") {
+      if (form.password.length < 8 || form.password.length > 128) {
+        setMessage("Use a password between 8 and 128 characters.");
+        return;
+      }
+      if (!/[A-Z]/.test(form.password) || !/[a-z]/.test(form.password) || !/[0-9]/.test(form.password) || !/[^A-Za-z0-9]/.test(form.password)) {
+        setMessage("Choose a password with an uppercase letter, a lowercase letter, a number and a special character.");
+        return;
+      }
+      if (form.password !== form.confirmPassword) {
+        setMessage("Passwords do not match. Re-enter the same password in both fields.");
+        return;
+      }
+    }
     setBusy(true);
     setMessage("");
 
@@ -412,8 +425,8 @@ export default function AccountPage() {
                 <label>Email<input value={form.email} onChange={e => setForm({...form, email:e.target.value})} type="email" autoComplete="email" /></label>
                 <label>Phone<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} autoComplete="tel" required={signupAccountType === "seller"} /></label>
               </div>}
-              <label>Password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.password} onChange={e => setForm({...form, password:e.target.value})} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} aria-describedby={mode === "signup" ? "password-guidance" : undefined} required /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div>{mode === "signup" && <small id="password-guidance" className="muted">For stronger security, use 12 or more characters with a mix of uppercase and lowercase letters, numbers and symbols. Avoid names, common words and passwords used on other sites.</small>}</label>
-              {mode === "signin" ? <p className="muted" style={{ margin: 0 }}><Link href="/forgot-password">Forgot password?</Link></p> : <label>Confirm password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.confirmPassword} onChange={e => setForm({...form, confirmPassword:e.target.value})} type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" aria-describedby="confirm-password-guidance" required /><button type="button" className="button button-soft" aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"} aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword(value => !value)}>{showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div><small id="confirm-password-guidance" className="muted">Re-enter the same password to confirm it. You can use the eye button to check each field before submitting.</small></label>}
+              <label>Password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.password} onChange={e => setForm({...form, password:e.target.value})} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} aria-describedby={mode === "signup" ? "password-guidance" : undefined} required /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div>{mode === "signup" && <small id="password-guidance" className="muted">Use at least 8 characters, including an uppercase letter (A-Z), a lowercase letter (a-z), a number (0-9) and a special character (such as !, @ or #). Avoid common or reused passwords.</small>}</label>
+              {mode === "signin" ? <p className="muted" style={{ margin: 0 }}><Link href="/forgot-password">Forgot password?</Link></p> : <label>Confirm password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.confirmPassword} onChange={e => setForm({...form, confirmPassword:e.target.value})} type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" aria-describedby="confirm-password-guidance" required /><button type="button" className="button button-soft" aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"} aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword(value => !value)}>{showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div><small id="confirm-password-guidance" className="muted">Re-enter the exact same password. Both entries must match before your account can be created. Use the eye button to check each field.</small></label>}
 
               {mode === "signup" && <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} max={new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10)} required /><small className="muted">You must be at least 18 to register online. Under-18 registration requires a parent or legal guardian consent process that is not currently available online. Your date of birth is private and will not appear on your public profile.</small></label>}
               {mode === "signup" && signupAccountType === "seller" && <section className="form-stack seller-signup-details">
