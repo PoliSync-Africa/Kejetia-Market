@@ -16,39 +16,47 @@ const reviewApi = read("../src/app/api/super-admin/seller-applications/route.ts"
 const reviewUi = read("../src/components/SellerApplicationReview.tsx");
 const verifyEmail = read("../src/app/verify-email/page.tsx");
 
-test("seller registration uses four guided stages separate from buyer signup", () => {
+test("seller onboarding follows the Jumia-style four-stage sequence while keeping Kejetia validation", () => {
   const stages = wizard.match(/const STEPS = \[([\s\S]*?)\];/)?.[1];
   assert.ok(stages, "the stage configuration must be declared");
   assert.equal((stages.match(/\{ title:/g) || []).length, 4, "seller onboarding must have exactly four stages");
-  assert.match(wizard, /Personal & seller details/);
-  assert.match(wizard, /Account security & mobile verification/);
-  assert.match(wizard, /Shop & dispatch details/);
-  assert.match(wizard, /Identity documents & agreements/);
+  assert.match(wizard, /title: "Country"/);
+  assert.match(wizard, /title: "Email & Phone"/);
+  assert.match(wizard, /title: "Password"/);
+  assert.match(wizard, /title: "Shop"/);
   assert.match(wizard, /step === 0 && <section className="form-stack" aria-labelledby="seller-country-heading">/);
-  assert.match(wizard, /step === 0 && <section className="form-stack" aria-label="Personal details">/);
-  assert.match(wizard, /step === 1 && <section className="form-stack" aria-label="Account security and mobile verification">/);
-  assert.match(wizard, /step === 2 && <section className="form-stack" aria-label="Shop and dispatch details">/);
-  assert.match(wizard, /step === 3 && <section className="form-stack" aria-label="Identity documents and agreements">/);
+  assert.match(wizard, /seller-region-choice-grid/);
+  assert.match(wizard, /International seller registration is not currently supported/);
+  assert.match(wizard, /step === 1 && <section className="form-stack" aria-label="Email and phone details">/);
+  assert.match(wizard, /seller-phone-verification/);
+  assert.match(wizard, /step === 2 && <section className="form-stack" aria-label="Password">/);
+  assert.match(wizard, /step === 3 && <section className="form-stack" aria-label="Shop, identity verification and agreements">/);
+  assert.match(wizard, /Seller applicants must be at least 18/);
+  assert.match(wizard, /Ghana Card — front/);
+  assert.match(wizard, /Ghana Card — back/);
+  assert.match(wizard, /seller-account-type/);
   assert.match(wizard, /Stage \{step \+ 1\} of \{STEPS.length\}/);
+  assert.match(wizard, /const stepPercent = Math.round\(\(step \/ STEPS.length\) \* 100\)/);
   assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(styles, /\.seller-region-choice-grid/);
   assert.match(wizard, /setStep\(\(current\) => Math\.min\(STEPS\.length - 1, current \+ 1\)\)/);
-  assert.doesNotMatch(wizard, /Complete five guided steps|Country & account type|KYC documents & agreements/);
+  assert.doesNotMatch(wizard, /Complete five guided steps|Personal & seller details|KYC documents & agreements/);
   assert.match(accountPage, /href="\/seller\/register"/);
   assert.match(accountPage, /accountType: "buyer"/);
 });
-test("seller sign-up and sign-in interface is separate from shop requirements", () => {
+test("seller sign-in is separate from vendor onboarding and signup launches the four-stage wizard", () => {
   assert.match(authPage, /Sign in to continue/);
   assert.match(authPage, /Create account/);
-  assert.match(authPage, /shop details and seller verification come in the next step/i);
-  assert.match(authPage, /accountType: "buyer"/);
-  assert.doesNotMatch(authPage, /Ghana Card number|GhanaPostGPS|Passport-size photo|businessDocuments/);
+  assert.match(authPage, /Start seller registration/);
+  assert.match(authPage, /href="\/seller\/onboarding"/);
+  assert.doesNotMatch(authPage, /accountType: "buyer"/);
   assert.match(wizard, /fetch\("\/api\/auth\/me"/);
   assert.match(wizard, /fetch\("\/api\/seller\/onboard"/);
   assert.match(authPage, /fetch\("\/api\/auth\/me"/);
   assert.match(authPage, /existing sign-in—including a Google-authenticated buyer session/i);
   assert.match(authPage, /window\.location\.assign\("\/seller\/onboarding"\)/);
+  assert.match(authPage, /Forgot password\?/);
 });
-
 test("seller signup enforces Ghana phone OTP and the documented password policy server-side", () => {
   assert.match(signup, /normalizeGhanaMobilePhone\(body\.phone\)/);
   assert.match(signup, /phoneVerificationChallengeId/);
