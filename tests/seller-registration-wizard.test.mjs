@@ -29,7 +29,7 @@ test("seller registration is a five-step flow separate from buyer signup", () =>
 test("seller sign-up and sign-in interface is separate from shop requirements", () => {
   assert.match(authPage, /Sign in to continue/);
   assert.match(authPage, /Create account/);
-  assert.match(authPage, /Your shop details and seller verification come in the next step|shop details and seller verification come in the next step/);
+  assert.match(authPage, /shop details and seller verification come in the next step/i);
   assert.match(authPage, /accountType: "buyer"/);
   assert.doesNotMatch(authPage, /Ghana Card number|GhanaPostGPS|Passport-size photo|businessDocuments/);
   assert.match(wizard, /fetch\("\/api\/auth\/me"/);
