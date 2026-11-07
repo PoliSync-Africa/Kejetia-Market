@@ -16,7 +16,13 @@ export default function VerifyEmailPage() {
         ? "/seller"
         : requestedReturnTo === "/seller/register?continue=seller"
           ? "/seller/register?continue=seller"
-          : "/account",
+          : requestedReturnTo === "/cart"
+            ? "/cart"
+            : requestedReturnTo === "/?saved=1"
+              ? "/?saved=1"
+              : requestedReturnTo === "/?notifications=1"
+                ? "/?notifications=1"
+                : "/account",
     );
   }, []);
   const [code, setCode] = useState("");
