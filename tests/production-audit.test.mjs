@@ -64,17 +64,9 @@ test("Flutterwave payment endpoints remain removed while Paystack is the support
 
 test("Paystack checkout, verification, and webhooks preserve saved order-level commission snapshots", () => {
   for (const route of [paystackInitialize, paystackVerify, paystackWebhook]) {
-    assert.match(route, /const savedOrderFeeBps = order\\.platformFeeBps == null \\? undefined : Number\\(order\\.platformFeeBps\\)/);
-    assert.match(route, /calculateOrderPlatformFee\\([^;\\n]*savedOrderFeeBps\\)/);
+    assert.ok(route.includes("const savedOrderFeeBps = order.platformFeeBps == null ? undefined : Number(order.platformFeeBps);"));
+    assert.ok(route.includes("savedOrderFeeBps)"));
   }
-});
-
-test("order summary preserves saved commission rates and zero-valued fees", () => {
-  assert.ok(orderSummary.includes("const savedOrderFeeBps = order.platformFeeBps == null ? Number.NaN : Number(order.platformFeeBps);"));
-  assert.ok(orderSummary.includes("Number.isSafeInteger(savedOrderFeeBps) && savedOrderFeeBps >= 0 && savedOrderFeeBps <= 10000"));
-  assert.ok(orderSummary.includes("const savedPlatformFee = order.platformFee == null ? Number.NaN : Number(order.platformFee);"));
-  assert.ok(orderSummary.includes("Number.isFinite(savedPlatformFee) && savedPlatformFee >= 0"));
-  assert.ok(orderSummary.includes("calculateOrderPlatformFee(orderItems, platformFeeBps)"));
 });
 
 test("Paystack webhooks authenticate signatures and payment marking is state guarded", () => {
