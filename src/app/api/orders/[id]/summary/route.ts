@@ -23,8 +23,14 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
   const subtotal = Math.round(Number(order.subtotal || 0) * 100) / 100;
   const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
-  const platformFeeBps = Number(order.platformFeeBps || DEFAULT_PLATFORM_FEE_BPS);
-  const platformFee = Math.round(Number(order.platformFee || calculateOrderPlatformFee(orderItems)) * 100) / 100;
+  const savedOrderFeeBps = order.platformFeeBps == null ? Number.NaN : Number(order.platformFeeBps);
+  const platformFeeBps = Number.isSafeInteger(savedOrderFeeBps) && savedOrderFeeBps >= 0 && savedOrderFeeBps <= 10000
+    ? savedOrderFeeBps
+    : DEFAULT_PLATFORM_FEE_BPS;
+  const savedPlatformFee = order.platformFee == null ? Number.NaN : Number(order.platformFee);
+  const platformFee = Math.round((Number.isFinite(savedPlatformFee) && savedPlatformFee >= 0
+    ? savedPlatformFee
+    : calculateOrderPlatformFee(orderItems, platformFeeBps)) * 100) / 100;
   const shippingFee = Math.round(Number(order.shippingFee || 0) * 100) / 100;
   const deliveryFee = Math.round(Number(order.deliveryFee || 0) * 100) / 100;
   const tax = Math.round(Number(order.tax || 0) * 100) / 100;
