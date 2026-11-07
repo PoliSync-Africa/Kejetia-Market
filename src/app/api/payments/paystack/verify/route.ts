@@ -66,7 +66,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Paystack returned an invalid transaction ID. Payment needs verification before the order can be marked paid." }, { status: 409 });
   }
 
-  const expectedFee = calculateOrderPlatformFee(Array.isArray(order.items) ? order.items : []);
+  const savedOrderFeeBps = order.platformFeeBps == null ? undefined : Number(order.platformFeeBps);
+  const expectedFee = calculateOrderPlatformFee(Array.isArray(order.items) ? order.items : [], savedOrderFeeBps);
   let expectedTotal: number;
   try { expectedTotal = calculateOrderPayableTotal(order as unknown as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); } catch { return NextResponse.json({ error: "Order totals are invalid." }, { status: 409 }); }
   const expectedAmount = amountToSubunit(expectedTotal);
