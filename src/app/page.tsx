@@ -1034,6 +1034,7 @@ export default function HomePage() {
     <section className="footer-column footer-premium-column" aria-labelledby="footer-business-title">
       <h2 id="footer-business-title">For business</h2>
       <Link href="/advertiser/signup">Advertise with us</Link>
+      <Link href="/seller/register">Sell on Kejetia</Link>
       <Link href="/seller-guide">Seller guide</Link>
       <Link href="/seller-policies">Seller policies</Link>
     </section>
