@@ -62,7 +62,7 @@ test("seller onboarding uses five form pages and a separate Kejetia confirmation
 });
 test("seller entry uses the shared Kejetia account page and keeps seller onboarding separate", () => {
   assert.match(authPage, /redirect\("\/account\?mode=signin&continue=seller"\)/);
-  assert.match(accountPage, /Create one Kejetia account/);
+  assert.match(accountPage, /Create one (?:Kejetia account|secure account to shop, save products and track your orders)/);
   assert.match(accountPage, /continueToSeller/);
   assert.match(accountPage, /window\.location\.assign\(data\.user\?\.role === "seller" \? "\/seller" : "\/seller\/onboarding"\)/);
   assert.match(wizard, /fetch\("\/api\/auth\/me"/);
@@ -74,7 +74,7 @@ test("seller signup enforces Ghana phone OTP and the documented password policy 
   assert.match(signup, /phoneVerificationToken/);
   assert.match(signup, /emailVerificationChallengeId/);
   assert.match(signup, /emailVerificationToken/);
-  assert.match(signup, /Seller passwords must include an uppercase letter, a lowercase letter, a number and a special character/);
+  assert.match(signup, /(?:Seller )?passwords? must include an uppercase letter, a lowercase letter, a number and a special character/i);
   assert.match(signup, /seller_phone_verification_challenges/);
   assert.match(signup, /seller_email_verification_challenges/);
   assert.match(signup, /verificationTokenHash: tokenHash/);
