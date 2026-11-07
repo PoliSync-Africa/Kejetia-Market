@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, LogIn } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -68,19 +67,6 @@ export default function VisitorSignInPrompt() {
 
   return (
     <aside className="visitor-signin-prompt" aria-label="Sign in to Kejetia Market">
-      <div className="visitor-signin-brand">
-        <Image
-          src="/kejetia-market-original-logo.PNG"
-          alt=""
-          width={44}
-          height={24}
-          unoptimized
-        />
-      </div>
-      <div className="visitor-signin-copy">
-        <strong>Sign in for the best experience</strong>
-        <span>Save favourites, follow orders and check out with confidence.</span>
-      </div>
       <Link className="visitor-signin-cta" href="/account" aria-label="Sign in to Kejetia Market">
         <span>Sign in</span>
         <ArrowRight size={18} aria-hidden="true" />
