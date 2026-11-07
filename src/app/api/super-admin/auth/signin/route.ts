@@ -96,7 +96,7 @@ export async function POST(request: Request) {
     });
   }
   const ip = trustedIp || "development";
-  const emailKey = createHash("sha256").update("super-admin-email:" + email).digest("hex");
+  const emailKey = createHash("sha256").update("super-admin-email:" + email + ":ip:" + ip).digest("hex");
   const ipKey = createHash("sha256").update("super-admin-ip:" + ip).digest("hex");
   const [emailAllowed, ipAllowed] = await Promise.all([
     consumeAuthRateLimit(db, emailKey, 8, WINDOW_MS, now),
