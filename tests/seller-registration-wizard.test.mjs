@@ -15,13 +15,22 @@ const reviewApi = read("../src/app/api/super-admin/seller-applications/route.ts"
 const reviewUi = read("../src/components/SellerApplicationReview.tsx");
 const verifyEmail = read("../src/app/verify-email/page.tsx");
 
-test("seller registration is a five-step flow separate from buyer signup", () => {
-  assert.match(wizard, /const STEPS = \[/);
-  assert.match(wizard, /Country & account type/);
-  assert.match(wizard, /Personal information/);
-  assert.match(wizard, /Password & mobile verification/);
+test("seller registration uses four guided stages separate from buyer signup", () => {
+  const stages = wizard.match(/const STEPS = \[([\\s\\S]*?)\\];/)?.[1];
+  assert.ok(stages, "the stage configuration must be declared");
+  assert.equal((stages.match(/\{ title:/g) || []).length, 4, "seller onboarding must have exactly four stages");
+  assert.match(wizard, /Personal & seller details/);
+  assert.match(wizard, /Account security & mobile verification/);
   assert.match(wizard, /Shop & dispatch details/);
-  assert.match(wizard, /KYC documents & agreements/);
+  assert.match(wizard, /Identity documents & agreements/);
+  assert.match(wizard, /step === 0 && <section className="form-stack" aria-labelledby="seller-country-heading">/);
+  assert.match(wizard, /step === 0 && <section className="form-stack" aria-label="Personal details">/);
+  assert.match(wizard, /step === 1 && <section className="form-stack" aria-label="Account security and mobile verification">/);
+  assert.match(wizard, /step === 2 && <section className="form-stack" aria-label="Shop and dispatch details">/);
+  assert.match(wizard, /step === 3 && <section className="form-stack" aria-label="Identity documents and agreements">/);
+  assert.match(wizard, /Stage \\{step \\+ 1\\} of \\{STEPS.length\\}/);
+  assert.match(wizard, /setStep\\(\\(current\\) => Math\\.min\\(STEPS\\.length - 1, current \\+ 1\\)\\)/);
+  assert.doesNotMatch(wizard, /Complete five guided steps|Country & account type|KYC documents & agreements/);
   assert.match(accountPage, /href="\/seller\/register"/);
   assert.match(accountPage, /accountType: "buyer"/);
 });
