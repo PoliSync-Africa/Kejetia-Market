@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ObjectId } from "mongodb";
+import { readFile } from "node:fs/promises";
 import {
   buildSellerPayoutRecord,
   ensureSellerPayoutAccounting,
@@ -73,12 +74,20 @@ function makeFakeDb({ failFirstEventWrite = false } = {}) {
   return { db, stores, indexes };
 }
 
+test("documents the 5% default and preserves legacy order-level commission snapshots", async () => {
+  const source = await readFile(new URL("../src/lib/payments.ts", import.meta.url), "utf8");
+  assert.match(source, /DEFAULT_PLATFORM_FEE_BPS = 500/);
+  assert.match(source, /calculateOrderPlatformFee\(items: CommissionItem\[\], fallbackFeeBps = DEFAULT_PLATFORM_FEE_BPS\)/);
+  assert.match(source, /calculateOrderPlatformFee\(orderItems, platformFeeBps\)/);
+  assert.match(source, /calculateOrderPlatformFee\(\[item\], platformFeeBps\)/);
+});
+
 const split = {
   sellerId: "seller-1",
   sellerName: "Seller One",
   gross: 100,
-  platformFee: 3.7,
-  sellerNet: 96.3
+  platformFee: 5,
+  sellerNet: 95
 };
 
 test("creates a held seller payout with correct immutable accounting amounts", () => {
@@ -88,8 +97,8 @@ test("creates a held seller payout with correct immutable accounting amounts", (
   assert.equal(record.status, "held_pending_delivery_confirmation");
   assert.equal(record.currency, "GHS");
   assert.equal(record.gross, 100);
-  assert.equal(record.platformFee, 3.7);
-  assert.equal(record.sellerNet, 96.3);
+  assert.equal(record.platformFee, 5);
+  assert.equal(record.sellerNet, 95);
   assert.equal(record.paidAmount, 0);
 });
 
@@ -134,7 +143,7 @@ test("reconciliation detects a mismatch against an existing entitlement", async 
   const orderId = new ObjectId();
   await ensureSellerPayoutAccounting(db, orderId, [split], "GHS");
   await assert.rejects(
-    ensureSellerPayoutAccounting(db, orderId, [{ ...split, gross: 110, platformFee: 4.07, sellerNet: 105.93 }], "GHS"),
+    ensureSellerPayoutAccounting(db, orderId, [{ ...split, gross: 110, platformFee: 5.5, sellerNet: 104.5 }], "GHS"),
     /SELLER_PAYOUT_RECONCILIATION_MISMATCH/
   );
 });

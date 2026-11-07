@@ -39,7 +39,7 @@ export default function FinancePage() {
           <div>
             <span className="section-kicker">SUPER ADMIN / FINANCE</span>
             <h1>Marketplace finance</h1>
-            <p>Read-only financial overview based on verified paid orders and the internal ledger. Kejetia Market charges a fixed 3.7% platform fee on each successful purchase.</p>
+            <p>Read-only financial overview based on verified paid orders and the internal ledger. Kejetia Market charges a fixed 5% platform fee on each successful purchase.</p>
           </div>
         </div>
         {data ? (
