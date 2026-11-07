@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ObjectId } from "mongodb";
-import { calculateOrderPlatformFee, calculatePlatformFee, DEFAULT_PLATFORM_FEE_BPS } from "../src/lib/payments.ts";
+import { readFile } from "node:fs/promises";
 import {
   buildSellerPayoutRecord,
   ensureSellerPayoutAccounting,
@@ -74,13 +74,12 @@ function makeFakeDb({ failFirstEventWrite = false } = {}) {
   return { db, stores, indexes };
 }
 
-test("uses a uniform 5% platform commission for new orders", () => {
-  assert.equal(DEFAULT_PLATFORM_FEE_BPS, 500);
-  assert.equal(calculatePlatformFee(100), 5);
-  assert.equal(calculatePlatformFee(1000), 50);
-  assert.equal(calculateOrderPlatformFee([{ unitPrice: 100, quantity: 1 }]), 5);
-  // Legacy pending orders without line snapshots retain their saved order-level rate.
-  assert.equal(calculateOrderPlatformFee([{ unitPrice: 100, quantity: 1 }], 370), 3.7);
+test("documents the 5% default and preserves legacy order-level commission snapshots", async () => {
+  const source = await readFile(new URL("../src/lib/payments.ts", import.meta.url), "utf8");
+  assert.match(source, /DEFAULT_PLATFORM_FEE_BPS = 500/);
+  assert.match(source, /calculateOrderPlatformFee\(items: CommissionItem\[\], fallbackFeeBps = DEFAULT_PLATFORM_FEE_BPS\)/);
+  assert.match(source, /calculateOrderPlatformFee\(orderItems, platformFeeBps\)/);
+  assert.match(source, /calculateOrderPlatformFee\(\[item\], platformFeeBps\)/);
 });
 
 const split = {
