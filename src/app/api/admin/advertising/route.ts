@@ -48,7 +48,7 @@ export async function PATCH(request: Request) {
   const approvedBudgetSubunits = Math.round(approvedBudget * 100);
   if (!kind || !ObjectId.isValid(id) || !decision) return NextResponse.json({ error: "Valid item type, id and decision are required." }, { status: 400 });
   if (kind === "campaign" && decision === "approve" &&
-      (!Number.isFinite(approvedBudget) || approvedBudget <= 0 || !Number.isSafeInteger(approvedBudgetSubunits) || approvedBudgetSubunits <= 0)) {
+      (!Number.isFinite(approvedBudget) || approvedBudget <= 0 || Math.abs(approvedBudget * 100 - approvedBudgetSubunits) > 1e-7 || !Number.isSafeInteger(approvedBudgetSubunits) || approvedBudgetSubunits <= 0)) {
     return NextResponse.json({ error: "Enter the final approved campaign price in GHS (a positive amount with no more than two decimal places)." }, { status: 400 });
   }
   if (priceOnly && (kind !== "campaign" || decision !== "approve")) {
