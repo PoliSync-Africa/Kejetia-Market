@@ -7,7 +7,7 @@ import { createOrderNotification } from "@/lib/order-notifications";
 
 export const dynamic = "force-dynamic";
 
-const ACTIVE_DISPUTES = ["open", "pending", "under_review", "escalated"];
+const ACTIVE_DISPUTES = ["open", "pending", "under_review", "escalated", "resolved_buyer"];
 const REVIEWABLE_STATUSES = ["pending_manual_review", "under_review"];
 
 type ReconciliationRequest = {
