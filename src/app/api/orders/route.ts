@@ -212,6 +212,23 @@ export async function POST(request: Request) {
   try {
     let createdOrder: Record<string, unknown> | null = null;
     await session.withTransaction(async () => {
+      // Serialize concurrent checkout attempts for this buyer, then cap the
+      // number of active unpaid orders so abandoned checkouts cannot reserve
+      // unlimited inventory. The guard write is part of this transaction.
+      const guard = await db.collection("users").updateOne(
+        { _id: user._id, disabledAt: { $exists: false } },
+        { $inc: { pendingOrderGuardVersion: 1 } },
+        { session }
+      );
+      if (guard.modifiedCount !== 1) throw new Error("USER_NOT_AVAILABLE");
+      const activePendingOrders = await db.collection("orders").countDocuments({
+        buyerId: user._id,
+        status: "pending_payment",
+        "payment.status": { $ne: "paid" },
+        createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) }
+      }, { session });
+      if (activePendingOrders >= 5) throw new Error("PENDING_ORDER_LIMIT");
+
       const cart = await db.collection("carts").findOne({ userId: user._id }, { session });
       type StoredCartItem = { productId?: unknown; quantity?: unknown; [key: string]: unknown };
       const storedCartItems = (Array.isArray(cart?.items) ? cart.items : []) as unknown as StoredCartItem[];
@@ -397,6 +414,8 @@ export async function POST(request: Request) {
     const code = error instanceof Error ? error.message : "ORDER_FAILED";
     const messages: Record<string, string> = {
       CART_EMPTY: "Your cart is empty.",
+      PENDING_ORDER_LIMIT: "You have five unpaid orders awaiting payment. Complete payment or wait for an order to expire before creating another order.",
+      USER_NOT_AVAILABLE: "This account is not available to place an order.",
       INVALID_CART: "Your cart contains an invalid item. Please remove it and try again.",
       PRODUCT_UNAVAILABLE: "One of the products is no longer available.",
       INVALID_PRODUCT_SELLER: "One of the products has an invalid seller record. Please contact support before placing the order.",
@@ -406,7 +425,7 @@ export async function POST(request: Request) {
       INVALID_PRODUCT_PRICE: "One of the products has an invalid price. Please contact the seller.",
       INVALID_ORDER_TOTAL: "The order total is outside the supported price range. Please contact support."
     };
-    return NextResponse.json({ error: messages[code] || "Unable to create the order." }, { status: code === "INSUFFICIENT_STOCK" || code === "MIXED_CURRENCIES" || code === "UNSUPPORTED_CURRENCY" || code === "INVALID_PRODUCT_PRICE" || code === "INVALID_ORDER_TOTAL" ? 409 : 400 });
+    return NextResponse.json({ error: messages[code] || "Unable to create the order." }, { status: code === "PENDING_ORDER_LIMIT" ? 429 : code === "INSUFFICIENT_STOCK" || code === "MIXED_CURRENCIES" || code === "UNSUPPORTED_CURRENCY" || code === "INVALID_PRODUCT_PRICE" || code === "INVALID_ORDER_TOTAL" ? 409 : 400 });
   } finally {
     await session.endSession();
   }
