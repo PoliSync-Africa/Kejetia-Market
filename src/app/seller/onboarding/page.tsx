@@ -50,10 +50,11 @@ const LEGAL_VERSION = "2026-11-07";
 const DRAFT_KEY = "kejetia-seller-registration-draft-v1";
 const REGIONS = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
 const STEPS = [
-  { title: "Country", description: "Choose where your business is based. Kejetia currently supports Ghana-based sellers." },
-  { title: "Email & Phone", description: "Enter your legal details and verify the Ghana mobile number you control." },
+  { title: "Personal Data", description: "Enter your legal identity details as shown on your Ghana Card." },
+  { title: "Email & Phone", description: "Provide your contact details and verify your Ghana mobile number." },
   { title: "Password", description: "Create a strong password for your seller account." },
-  { title: "Shop", description: "Set up your shop and submit the identity documents required by Kejetia Market." },
+  { title: "Shop", description: "Choose your seller type and provide shop and dispatch details." },
+  { title: "Ghana Card & Documents", description: "Upload identity documents and accept Kejetia's seller agreements." },
 ];
 
 const INITIAL_FORM: SellerForm = {
@@ -351,7 +352,7 @@ export default function SellerRegistrationPage() {
   function validateStep() {
     setMessage("");
     if (!formRef.current?.reportValidity()) return false;
-    if (step === 1) {
+    if (step === 0) {
       if (!isAdultDate(form.dateOfBirth)) {
         setMessage("Seller applicants must be at least 18. Enter a valid date of birth.");
         return false;
@@ -377,7 +378,7 @@ export default function SellerRegistrationPage() {
         return false;
       }
     }
-    if (step === 3) {
+    if (step === 4) {
       if (
         (!files.cardFront && !(isExistingAccount && existingIdentityDocuments.cardFront)) ||
         (!files.cardBack && !(isExistingAccount && existingIdentityDocuments.cardBack)) ||
@@ -644,37 +645,13 @@ export default function SellerRegistrationPage() {
 
         <form ref={formRef} className="form-stack seller-wizard-form" onSubmit={handleSubmit} noValidate>
           <div className="seller-step-title">
-            <span className="seller-step-icon">{step === 0 ? <MapPin /> : step === 1 ? <Mail /> : step === 2 ? <LockKeyhole /> : <Store />}</span>
+            <span className="seller-step-icon">{step === 0 ? <UserRound /> : step === 1 ? <Mail /> : step === 2 ? <LockKeyhole /> : step === 3 ? <Store /> : <ShieldCheck />}</span>
             <div><h2>{STEPS[step].title}</h2><p className="muted">{STEPS[step].description}</p></div>
           </div>
 
-          {step === 0 && <section className="form-stack" aria-labelledby="seller-country-heading">
-            <h3 id="seller-country-heading">Select the country or region where your business is located.</h3>
-            <div className="seller-region-choice-grid" role="group" aria-label="Business location">
-              <div className="seller-region-choice is-selected" aria-label="Local business based in Ghana">
-                <MapPin size={23} />
-                <strong>Local</strong>
-                <span>Business based in Ghana</span>
-                <small>Available</small>
-              </div>
-              <button type="button" className="seller-region-choice is-unavailable" disabled aria-disabled="true" title="International seller registration is not currently supported">
-                <Globe2 size={23} />
-                <strong>International</strong>
-                <span>Business based outside Ghana</span>
-                <small>Not currently supported</small>
-              </button>
-            </div>
-            <label className="field-label">Country / region of operation
-              <select value={form.country} onChange={() => update("country", "Ghana")} required>
-                <option value="Ghana">Ghana</option>
-              </select>
-            </label>
-            <p className="seller-onboarding-policy-note">Kejetia currently accepts Ghana-based sellers. Seller registration requires a Ghana mobile number, GhanaPostGPS address, Ghana Card and identity verification.</p>
-          </section>}
-
-          {step === 1 && <section className="form-stack" aria-label="Email and phone details">
-
-            <div className="form-grid">
+          {step === 0 && <section className="form-stack" aria-label="Personal data">
+            <div className="seller-onboarding-policy-note">Country: Ghana. Kejetia currently registers Ghana-based sellers only; country selection is fixed to Ghana.</div>
+                        <div className="form-grid">
               <label className="field-label">Legal first name
                 <input value={form.firstName} onChange={(event) => update("firstName", event.target.value)} autoComplete="given-name" maxLength={60} required />
               </label>
@@ -686,16 +663,17 @@ export default function SellerRegistrationPage() {
               <input type="date" value={form.dateOfBirth} onChange={(event) => update("dateOfBirth", event.target.value)} max={maxBirthDate} required />
               <small className="muted">Seller applicants must be at least 18. Your date of birth is private and is not shown on public listings.</small>
             </label>
-            <div className="form-grid">
-              <label className="field-label"><span><Mail size={15} /> Email address</span>
-                <input type="email" value={form.email} onChange={(event) => changeEmail(event.target.value)} autoComplete="email" maxLength={254} required readOnly={isExistingAccount} />
-                {isExistingAccount && <small className="muted">This is your existing account email and cannot be changed in seller registration.</small>}
-              </label>
-              <label className="field-label"><span><Phone size={15} /> Mobile phone</span>
-                <input type="tel" value={form.phone} onChange={(event) => changePhone(event.target.value)} autoComplete="tel" placeholder="024 123 4567 or +233 24 123 4567" required />
-                <small className="muted">A Ghana mobile number is required. Landline numbers are not accepted.</small>
-              </label>
-            </div>
+          </section>}
+
+          {step === 1 && <section className="form-stack" aria-label="Email and phone details">
+            <label className="field-label"><span><Mail size={15} /> Email address</span>
+              <input type="email" value={form.email} onChange={(event) => changeEmail(event.target.value)} autoComplete="email" maxLength={254} required readOnly={isExistingAccount} />
+              {isExistingAccount && <small className="muted">This is your existing account email and cannot be changed in seller registration.</small>}
+            </label>
+            <label className="field-label"><span><Phone size={15} /> Ghana mobile phone</span>
+              <input type="tel" value={form.phone} onChange={(event) => changePhone(event.target.value)} autoComplete="tel" placeholder="024 123 4567 or +233 24 123 4567" required />
+              <small className="muted">Ghana mobile numbers only. Landline numbers are not accepted.</small>
+            </label>
             <div className="seller-phone-verification">
               <div><h3>Verify your mobile number</h3><p className="muted">We’ll text a one-time code to {normalizeGhanaMobile(form.phone) || "your Ghana mobile number"}. Codes expire after 10 minutes and are limited to five incorrect attempts.</p></div>
               <button type="button" className="button button-soft" onClick={() => void requestPhoneCode()} disabled={otpBusy || !form.phone || !form.email}>{otpBusy ? "Sending…" : phoneChallengeId ? "Resend code" : "Send verification code"}</button>
@@ -724,7 +702,8 @@ export default function SellerRegistrationPage() {
             </> : <div className="seller-existing-account-note"><ShieldCheck size={18} /><span>You are already signed in. No new password or duplicate buyer account is needed.</span></div>}
           </section>}
 
-          {step === 3 && <section className="form-stack" aria-label="Shop, identity verification and agreements">
+          {step === 3 && <section className="form-stack" aria-label="Shop and dispatch details">
+
             <h3>Set up your shop</h3>
             <fieldset className="seller-account-type">
               <legend className="field-label">Seller account type</legend>
@@ -787,6 +766,9 @@ export default function SellerRegistrationPage() {
               </select>
             </label>
             <label className="legal-consent"><input type="checkbox" checked={form.publishStoreName} onChange={(event) => update("publishStoreName", event.target.checked)} /><span>Show my shop name on my product listings. If unchecked, the shop name will not be displayed publicly where this setting applies.</span></label>
+          </section>}
+
+          {step === 4 && <section className="form-stack" aria-label="Ghana Card, identity documents and agreements">
             <div className="seller-onboarding-kyc-panel" aria-label="Identity documents and agreements">
            <h3>Identity verification</h3>
             <p className="muted">Upload clear, readable documents. Each file must be 15 MB or smaller. Identity documents are stored privately for seller review and must never be uploaded as public product images.</p>
