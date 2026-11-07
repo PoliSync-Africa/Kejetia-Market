@@ -10,17 +10,17 @@ The `/seller/register` page uses two tabs: **Sign in** and **Create account**. S
 
 An existing authenticated buyer—including a buyer with an active Google-authenticated session—is recognized and can continue with that same account. The flow does not create a duplicate account. New seller accounts are submitted through the existing seller-signup API after the seller completes the wizard and the required identity checks.
 
-## Seller onboarding stages (Jumia-style four-screen sequence)
+## Seller onboarding stages (Jumia-style five-screen sequence)
 
-The onboarding interface shows only the fields for the current stage. **Continue** validates that page before advancing, and **Back** returns to the prior page. The progress indicator follows the supplied Jumia pattern: Stage 1 = 0%, Stage 2 = 25%, Stage 3 = 50%, and Stage 4 = 75%; after successful submission, the application is 100% complete and awaiting review.
+The onboarding interface shows one group of fields per page. **Continue** validates the current page before advancing, and **Back** returns to the previous page. The progress indicator follows the five-stage flow: Stage 1 = 0%, Stage 2 = 20%, Stage 3 = 40%, Stage 4 = 60%, and Stage 5 = 80%; after successful submission, the completion page shows 100%.
 
-1. **Country** — choose the country/region. Kejetia currently supports Ghana-based sellers only, so Local (Ghana) is available and International sellers are visibly marked as not currently supported. The form does not offer an unsupported country choice.
-2. **Email & Phone** — legal first name and surname, date of birth, email address and Ghana mobile number. The current Kejetia minimum age is **18**, not Jumia's different age rule. Seller applicants must verify their Ghana mobile by one-time SMS code; landline numbers are not accepted.
-3. **Password** — new applicants create and confirm a password of 8–128 characters including uppercase and lowercase letters, a number and a special character. An already authenticated buyer reuses the existing account and is not asked to create another password.
-4. **Shop** — choose Individual or Company; supply any applicable registered company name and registration number, shop name, business type, description, Ghana region, town/city, shop address, GhanaPostGPS, dispatch location and optional referral source. The same final stage also preserves Kejetia's mandatory Ghana Card number and front/back images, passport-size photo, company registration document when applicable, verification consent, and platform-agreement acceptance. These checks must complete before the seller application is submitted.
+1. **Personal Data** — legal first name, surname and date of birth. Applicants must be at least **18**, consistent with Kejetia's existing client and server validation.
+2. **Email & Phone** — email address and Ghana mobile number. Applicants must verify the mobile number by one-time SMS code; landline numbers are not accepted.
+3. **Password** — new applicants create and confirm a password of 8–128 characters including uppercase and lowercase letters, a number and a special character. An authenticated buyer reuses the existing account and is not asked to create another password.
+4. **Shop** — choose Individual or Company; supply any applicable registered company name and registration number, shop name, business type, description, Ghana region, town/city, shop address, GhanaPostGPS, dispatch location and optional referral source.
+5. **Ghana Card & Documents** — provide Ghana Card number and front/back images, passport-size photo, company registration document for Company accounts, required verification consent and platform-agreement acceptance. These checks must complete before the seller application is submitted.
 
-The current flow deliberately does not claim support for international vendors because the seller APIs require Ghana-specific mobile verification, Ghana Card identity checks, GhanaPostGPS and one of the supported Ghana regions.
-
+Seller country is **fixed to Ghana** in the user interface and payload; there is no country selector or international-vendor option. This reflects the current API requirements for Ghana mobile verification, Ghana Card identity checks, GhanaPostGPS and supported Ghana regions. The account-access page's sign-up overview also lists these same five stages.
 ## Existing accounts and buyer flow
 
 - Buyer registration remains available at `/account` and retains the buyer account type.
