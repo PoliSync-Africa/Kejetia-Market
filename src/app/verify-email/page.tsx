@@ -5,7 +5,13 @@ import { FormEvent, useEffect, useState } from "react";
 
 export default function VerifyEmailPage() {
   const [email, setEmail] = useState("");
-  useEffect(() => { setEmail(new URLSearchParams(window.location.search).get("email") || ""); }, []);
+  const [returnTo, setReturnTo] = useState("/account");
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setEmail(params.get("email") || "");
+    // Whitelist same-origin destinations; do not allow open redirects.
+    setReturnTo(params.get("returnTo") === "/seller" ? "/seller" : "/account");
+  }, []);
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -17,7 +23,7 @@ export default function VerifyEmailPage() {
       const response = await fetch("/api/auth/verify-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code }), cache: "no-store" });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) { setMessage(data.error || "Unable to verify this email."); return; }
-      window.location.assign("/account");
+      window.location.assign(returnTo);
     } catch { setMessage("We could not reach the verification service. Try again."); }
     finally { setBusy(false); }
   }
@@ -42,6 +48,6 @@ export default function VerifyEmailPage() {
       <button type="button" className="button button-soft full" disabled={busy || !email} onClick={resend}>Resend code</button>
       {message && <p className="form-message" role="status">{message}</p>}
     </form>
-    <p className="muted"><Link href="/account">Return to sign in</Link></p>
+    <p className="muted"><Link href={returnTo}>Continue</Link> · <Link href="/account">Return to sign in</Link></p>
   </section></div></main>;
 }
