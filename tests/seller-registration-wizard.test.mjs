@@ -89,9 +89,10 @@ test("seller approval is blocked until email, mobile and applicable company docu
 
 test("registration draft excludes passwords, contact details, identity numbers and uploaded documents", () => {
   const start = wizard.indexOf("function safeDraftFromForm");
-  const end = wizard.indexOf("\n}\n", start);
-  assert.ok(start >= 0 && end > start);
-  const draft = wizard.slice(start, end);
+  const returnStart = wizard.indexOf("return {", start);
+  const end = wizard.indexOf("\n  };", returnStart);
+  assert.ok(start >= 0 && returnStart > start && end > returnStart);
+  const draft = wizard.slice(returnStart, end);
   assert.match(draft, /storeName/);
   assert.match(draft, /dispatchLocation/);
   assert.doesNotMatch(draft, /firstName|surname|email|phone|password|ghanaCardNumber|companyName|businessCertificateNumber|File/);
