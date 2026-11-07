@@ -260,6 +260,7 @@ export default function SellerRegistrationPage() {
 
   function changeEmail(value: string) {
     setForm((current) => ({ ...current, email: value }));
+    setProfilePhoneVerified(false);
     setPhoneVerificationToken("");
     setPhoneChallengeId("");
     setPhoneCode("");
@@ -604,6 +605,8 @@ export default function SellerRegistrationPage() {
 
   if (success) {
     return <main className="app-page"><div className="app-shell"><section className="account-card seller-registration-success">
+      <div className="seller-progress-meta"><span>Registration complete</span><span>100% complete</span></div>
+      <div className="seller-progress-track" role="progressbar" aria-label="Seller registration complete" aria-valuemin={0} aria-valuemax={100} aria-valuenow={100}><span style={{ width: "100%" }} /></div>
       <div className="seller-success-icon"><Check size={30} /></div>
       <span className="section-kicker">APPLICATION RECEIVED</span>
       <h1>Your seller application has been submitted</h1>
