@@ -96,16 +96,22 @@ function totpAtCounter(secret: string, counter: number) {
   return String(binary % 1_000_000).padStart(6, "0");
 }
 
-export function verifySuperAdminTotp(secret: string, suppliedCode: string, now = Date.now()) {
+export function matchingSuperAdminTotpCounter(secret: string, suppliedCode: string, now = Date.now()): number | null {
   const code = suppliedCode.trim();
-  if (!/^\d{6}$/.test(code)) return false;
+  if (!/^\d{6}$/.test(code)) return null;
   const currentCounter = Math.floor(now / 1000 / TOTP_STEP_SECONDS);
   const supplied = Buffer.from(code, "utf8");
   for (let drift = -TOTP_WINDOW_STEPS; drift <= TOTP_WINDOW_STEPS; drift += 1) {
-    const expected = Buffer.from(totpAtCounter(secret, currentCounter + drift), "utf8");
-    if (expected.length === supplied.length && timingSafeEqual(expected, supplied)) return true;
+    const counter = currentCounter + drift;
+    if (counter < 0) continue;
+    const expected = Buffer.from(totpAtCounter(secret, counter), "utf8");
+    if (expected.length === supplied.length && timingSafeEqual(expected, supplied)) return counter;
   }
-  return false;
+  return null;
+}
+
+export function verifySuperAdminTotp(secret: string, suppliedCode: string, now = Date.now()) {
+  return matchingSuperAdminTotpCounter(secret, suppliedCode, now) !== null;
 }
 
 export function createSuperAdminOtpAuthUri(secret: string, email: string) {
