@@ -6462,3 +6462,102 @@ footer.footer,
   .visitor-signin-copy span { font-size: 9px; }
   .visitor-signin-cta { padding: 0 10px; }
 }
+
+
+/* Guided seller registration: desktop and mobile-first layout. */
+.seller-registration-shell{max-width:1040px}
+.seller-registration-heading{max-width:790px;margin:24px auto 22px}
+.seller-registration-heading h1{font-size:clamp(30px,4vw,42px);line-height:1.08;letter-spacing:-.035em;margin:8px 0 10px}
+.seller-registration-heading>p{color:var(--muted,#6b7280);line-height:1.55;margin:0}
+.seller-registration-heading .section-kicker{font-size:12px;font-weight:800;letter-spacing:.12em;color:#d9650e}
+.seller-existing-account-note{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;margin-top:16px;border:1px solid #bfdbfe;background:#eff6ff;color:#1e3a8a;border-radius:12px;line-height:1.45}
+.seller-existing-account-note svg{flex:0 0 auto;margin-top:2px}
+.seller-wizard-card{max-width:790px;margin:0 auto;background:var(--card,#fff);border:1px solid var(--border,#e5e7eb);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 14px 44px rgba(15,23,42,.06)}
+.seller-stepper{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.seller-stepper-item{min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;color:#6b7280;font-size:11px;line-height:1.25}
+.seller-stepper-number{width:32px;height:32px;border-radius:50%;border:1px solid #d1d5db;display:grid;place-items:center;background:#fff;color:#6b7280;font-size:13px;font-weight:800}
+.seller-stepper-item.is-current{color:#b45309;font-weight:800}
+.seller-stepper-item.is-current .seller-stepper-number{background:#f07816;color:#fff;border-color:#f07816;box-shadow:0 0 0 4px rgba(240,120,22,.13)}
+.seller-stepper-item.is-complete{color:#166534}
+.seller-stepper-item.is-complete .seller-stepper-number{background:#dcfce7;border-color:#86efac;color:#166534}
+.seller-progress-meta{display:flex;justify-content:space-between;gap:12px;color:#6b7280;font-size:12px;font-weight:700;margin-bottom:7px}
+.seller-progress-track{height:6px;background:#f3f4f6;border-radius:999px;overflow:hidden;margin-bottom:24px}
+.seller-progress-track span{display:block;height:100%;background:#f07816;border-radius:999px;transition:width .2s ease}
+.seller-wizard-form{gap:20px}
+.seller-step-title{display:flex;align-items:flex-start;gap:12px;padding-bottom:16px;border-bottom:1px solid #e5e7eb}
+.seller-step-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:13px;background:#fff2e6;color:#d9650e}
+.seller-step-title h2{font-size:clamp(20px,3vw,25px);line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
+.seller-step-title p{margin:0;line-height:1.45}
+.seller-wizard-form h3{font-size:16px;line-height:1.35;margin:4px 0 0}
+.seller-wizard-form .field-label{display:grid;gap:7px;font-weight:700;font-size:13px}
+.seller-wizard-form .field-label>span{display:flex;align-items:center;gap:6px}
+.seller-wizard-form input:not([type=checkbox]):not([type=file]),.seller-wizard-form select,.seller-wizard-form textarea{width:100%;min-height:44px;border:1px solid #d1d5db;border-radius:10px;padding:10px 12px;background:#fff;color:#111827;font:inherit;font-size:14px;box-sizing:border-box}
+.seller-wizard-form input:focus-visible,.seller-wizard-form select:focus-visible,.seller-wizard-form textarea:focus-visible{outline:3px solid rgba(240,120,22,.25);border-color:#f07816}
+.seller-wizard-form input[readonly]{background:#f9fafb;color:#4b5563}
+.seller-wizard-form .muted,.seller-wizard-form small{line-height:1.45}
+.seller-account-type{border:0;padding:0;margin:8px 0 0;min-width:0}
+.seller-account-type legend{margin-bottom:10px}
+.seller-account-type-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.seller-type-card{display:flex;min-height:166px;flex-direction:column;align-items:flex-start;gap:9px;text-align:left;padding:17px;border:1px solid #d1d5db;border-radius:14px;background:#fff;color:#111827;cursor:pointer}
+.seller-type-card svg{color:#d9650e}
+.seller-type-card strong{font-size:16px}
+.seller-type-card span{font-size:13px;line-height:1.45;color:#6b7280}
+.seller-type-card.is-selected{border:2px solid #f07816;background:#fff7ed;padding:16px;box-shadow:0 0 0 3px rgba(240,120,22,.09)}
+.seller-password-input{display:flex;align-items:stretch;gap:8px}
+.seller-password-input input{flex:1;min-width:0}
+.seller-password-input .button{align-self:stretch}
+.seller-password-checklist{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;margin:-6px 0 0;padding:0;font-size:12px;color:#6b7280}
+.seller-password-checklist li{display:flex;gap:7px;align-items:center}
+.seller-password-checklist li.is-valid{color:#166534;font-weight:700}
+.seller-phone-verification{display:grid;gap:12px;padding:16px;border:1px solid #fed7aa;background:#fffaf5;border-radius:14px}
+.seller-phone-verification p{margin:6px 0 0}
+.seller-phone-verification>.button{justify-self:start}
+.seller-code-actions{display:flex;align-items:flex-end}
+.seller-verified-line{display:flex!important;align-items:center;gap:7px;color:#166534;font-size:13px;font-weight:750}
+.seller-document-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.seller-document-upload{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:15px;border:1px dashed #cbd5e1;background:#f8fafc;border-radius:13px;cursor:pointer}
+.seller-document-upload>svg{color:#d9650e}
+.seller-document-upload strong{font-size:13px;line-height:1.35}
+.seller-document-upload span{font-size:12px;line-height:1.35;overflow-wrap:anywhere;color:#4b5563}
+.seller-document-upload input[type=file]{width:100%;max-width:100%;font-size:11px}
+.seller-document-upload small{color:#6b7280}
+.seller-document-security{display:flex;align-items:flex-start;gap:9px;padding:12px 13px;background:#f8fafc;border-radius:11px;color:#374151;font-size:12px;line-height:1.5}
+.seller-document-security svg{flex:0 0 auto;color:#d9650e}
+.seller-wizard-form .legal-consent{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5}
+.seller-wizard-form .legal-consent input[type=checkbox]{width:17px;height:17px;flex:0 0 17px;margin-top:2px;accent-color:#f07816}
+.seller-wizard-form .legal-consent-panel{display:grid;gap:12px;border:1px solid #e5e7eb;border-radius:13px;padding:15px}
+.seller-wizard-form .legal-document-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;font-size:13px;margin:0;padding-left:19px}
+.seller-wizard-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid #e5e7eb;padding-top:17px}
+.seller-wizard-footer-right{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+.seller-save-draft{display:flex;align-items:center;gap:7px;font-size:11px;line-height:1.3;color:#4b5563;max-width:145px}
+.seller-save-draft input{accent-color:#f07816}
+.seller-draft-note{font-size:12px;line-height:1.45;color:#6b7280;margin:0}
+.seller-upload-progress{display:flex;align-items:center;gap:8px;padding:11px 13px;border:1px solid #fed7aa;background:#fff7ed;color:#9a3412;border-radius:10px;font-size:13px}
+.seller-upload-progress svg{flex:0 0 auto}
+.seller-registration-footnote{display:flex;align-items:flex-start;gap:8px;max-width:790px;margin:18px auto 0;color:#6b7280;font-size:12px;line-height:1.5}
+.seller-registration-footnote svg{flex:0 0 auto;color:#d9650e}
+.seller-registration-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:14px auto 36px;font-size:12px}
+.seller-registration-success{max-width:720px;margin:38px auto;display:grid;gap:15px}
+.seller-success-icon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:#dcfce7;color:#166534}
+.seller-registration-success h1{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0}
+.seller-registration-success .seller-review-steps{display:flex;gap:10px;flex-wrap:wrap}
+.seller-registration-success .seller-review-step{font-size:12px;padding:8px 10px;border:1px solid #e5e7eb;border-radius:999px;color:#6b7280}
+.seller-registration-success .seller-review-step.is-complete{background:#dcfce7;color:#166534;border-color:#86efac}
+.seller-registration-success .seller-review-step.is-current{background:#fff7ed;color:#9a3412;border-color:#fdba74}
+.form-message.is-success{color:#166534}
+@media(max-width:640px){
+ .seller-registration-heading{margin-top:16px}
+ .seller-wizard-card{border-radius:15px;padding:15px}
+ .seller-stepper{gap:4px}
+ .seller-stepper-item{font-size:9px;gap:5px}
+ .seller-stepper-number{width:27px;height:27px;font-size:11px}
+ .seller-step-title{gap:9px}
+ .seller-step-icon{width:38px;height:38px;flex-basis:38px;border-radius:11px}
+ .seller-account-type-grid,.seller-document-grid,.seller-password-checklist,.seller-wizard-form .legal-document-links{grid-template-columns:1fr}
+ .seller-type-card{min-height:0}
+ .seller-wizard-footer{align-items:stretch}
+ .seller-wizard-footer>.button{align-self:flex-end}
+ .seller-wizard-footer-right{flex-direction:column;align-items:flex-end}
+ .seller-save-draft{max-width:190px;text-align:right}
+ .seller-registration-success{margin:18px auto}
+}
