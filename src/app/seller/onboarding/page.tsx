@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, ArrowRight, Building2, Check, CircleAlert, Clock3, FileCheck2,
+  ArrowLeft, ArrowRight, Building2, Check, CircleAlert, Clock3,
   Globe2, LockKeyhole, Mail, MapPin, Phone, ShieldCheck, Store, UploadCloud, UserRound,
 } from "lucide-react";
 
