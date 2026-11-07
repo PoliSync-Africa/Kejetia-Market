@@ -286,7 +286,7 @@ export async function POST(request: Request) {
     } catch {
       return jsonError("Mobile verification is not configured securely. Please contact support.", 503);
     }
-    phoneVerificationRecord = await db.collection("seller_phone_verification_challenges").findOne({
+    phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
       _id: phoneVerificationChallengeId,
       phone,
       email,
@@ -376,7 +376,7 @@ export async function POST(request: Request) {
       } catch {
         throw new Error("Mobile verification could not be completed. Request a new code.");
       }
-      const consumedPhoneChallenge = await db.collection("seller_phone_verification_challenges").deleteOne({
+      const consumedPhoneChallenge = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").deleteOne({
         _id: phoneVerificationChallengeId,
         phone,
         email,
