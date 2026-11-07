@@ -72,7 +72,7 @@ test("seller application writes are inside one transaction and phone challenge i
   assert.ok(clientStart >= 0 && transactionStart > clientStart);
   assert.ok(profileWrite > transactionStart, "profile mutation must be inside the transaction");
   assert.ok(userWrite > transactionStart, "user status transition must be inside the transaction");
-  assert.match(onboard, /phoneChallenge = await db\.collection\("seller_phone_verification_challenges"\)\.deleteOne/);
+  assert.match(onboard, /phoneChallenge = await db\.collection(?:<SellerPhoneVerificationChallenge>)?\("seller_phone_verification_challenges"\)\.deleteOne/);
   assert.match(onboard, /SELLER_APPLICATION_ACCOUNT_CONFLICT/);
   assert.match(onboard, /SELLER_APPLICATION_PROFILE_CONFLICT/);
 });
