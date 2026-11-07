@@ -1,4 +1,18 @@
 import { createHmac } from "node:crypto";
+import type { ObjectId } from "mongodb";
+
+export type SellerPhoneVerificationChallenge = {
+  _id: string;
+  phone: string;
+  email: string;
+  userId?: ObjectId;
+  codeHash?: string;
+  attempts: number;
+  createdAt: Date;
+  expiresAt: Date;
+  verifiedAt?: Date;
+  verificationTokenHash?: string;
+};
 
 type SmsSendResult = { ok: true } | { ok: false; reason: "not_configured" | "provider_error" };
 
