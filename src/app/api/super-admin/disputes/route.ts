@@ -53,7 +53,7 @@ export async function PATCH(request: Request) {
       if (!dispute) { outcome.value = "not_found"; return; }
       if (!ACTIVE_STATES.includes(String(dispute.status))) { outcome.value = "conflict"; return; }
       const order = await db.collection("orders").findOne({ _id: dispute.orderId }, { session });
-      if (!order) { result = "not_found"; return; }
+      if (!order) { outcome.value = "not_found"; return; }
       const update = await db.collection("orders").updateOne(
         {
           _id: dispute.orderId,
@@ -79,7 +79,7 @@ export async function PATCH(request: Request) {
         },
         { session }
       );
-      if (update.modifiedCount !== 1) { result = "conflict"; return; }
+      if (update.modifiedCount !== 1) { outcome.value = "conflict"; return; }
       await disputes.updateOne(
         { _id: id, status: { $in: ACTIVE_STATES } },
         {
