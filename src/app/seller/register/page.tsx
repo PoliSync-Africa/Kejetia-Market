@@ -377,7 +377,7 @@ export default function SellerRegistrationPage() {
         setMessage("Upload the registered company's business document.");
         return false;
       }
-      if (!form.sellerConsent || !form.legalConsent) {
+      if (!sellerConsent || !legalConsent) {
         setMessage("Accept the seller verification consent and platform agreements to submit.");
         return false;
       }
