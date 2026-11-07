@@ -82,3 +82,17 @@ test("baseline security headers are present", () => {
     "Cross-Origin-Opener-Policy"
   ]) assert.ok(config.includes(header), `Missing security header: ${header}`);
 });
+
+
+test("private resources are scoped to the authenticated owner", () => {
+  const checks = [
+    ["../src/app/api/cart/route.ts", /findOne\(\{ userId: user\._id \}/],
+    ["../src/app/api/orders/route.ts", /buyerId: user\._id/],
+    ["../src/app/api/seller/products/route.ts", /sellerId: user\._id\.toString\(\)/],
+    ["../src/app/api/notifications/route.ts", /recipientId: user\._id/],
+    ["../src/app/api/seller/payout-account/route.ts", /userId: user\._id/]
+  ];
+  for (const [path, pattern] of checks) {
+    assert.match(read(path), pattern, `Expected owner-scoped database access in ${path}`);
+  }
+});
