@@ -105,10 +105,17 @@ test("password-only Super Admin sign-in does not issue a full session", () => {
 });
 
 test("TOTP sign-in atomically consumes a time counter and rejects replay", () => {
-  assert.match(signInSource, /mfaLastUsedCounter: \\{ \\$exists: false \\}/);
-  assert.match(signInSource, /mfaLastUsedCounter: \\{ \\$lt: counter \\}/);
+  assert.match(signInSource, /mfaLastUsedCounter: \{ \$exists: false \}/);
+  assert.match(signInSource, /mfaLastUsedCounter: \{ \$lt: counter \}/);
   assert.match(signInSource, /mfaLastUsedCounter: counter/);
   assert.match(setupRouteSource, /mfaLastUsedCounter: setupCounter/);
+});
+
+test("Super Admin sessions enforce an idle timeout in addition to absolute expiry", () => {
+  const idleTimeoutSource = authSource.slice(authSource.indexOf("export async function getCurrentSuperAdmin()"));
+  assert.match(authSource, /SUPER_ADMIN_IDLE_TIMEOUT_MS = 1000 \* 60 \* 30/);
+  assert.match(idleTimeoutSource, /lastSeenAt: \{ \$gt: idleCutoff \}/);
+  assert.match(idleTimeoutSource, /createdAt: \{ \$gt: idleCutoff \}/);
 });
 
 test("recovery code verification uses a conditional atomic single-use update", () => {
