@@ -79,7 +79,7 @@ export async function POST(request: Request) {
   }
 
   const challengeId = randomUUID();
-  const collection = db.collection("seller_phone_verification_challenges");
+  const collection = db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges");
   await collection.insertOne({
     _id: challengeId,
     phone,
