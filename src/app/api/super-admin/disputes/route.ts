@@ -21,7 +21,7 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  const admin = await getCurrentSuperAdmin();
+  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!admin) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   const parsed = await readJsonObjectLimited(request, 16 * 1024);
   if (parsed.kind === "too_large") return NextResponse.json({ error: "Request body is too large." }, { status: 413 });
