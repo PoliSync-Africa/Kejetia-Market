@@ -6,20 +6,20 @@
 
 ## Account sign-up and sign-in
 
-The `/seller/register` page contains only the sign-in and basic account-creation interface. It has a familiar two-tab marketplace layout. An existing signed-in buyer—including a buyer who already has a Google-authenticated session—is recognized and can continue without creating a duplicate account.
+The `/seller/register` page uses two tabs: **Sign in** and **Create account**. Sign in uses the existing Kejetia account system; the Create account tab starts the dedicated seller-registration wizard at `/seller/onboarding` rather than creating a buyer account first. Buyer registration remains separate at `/account`.
 
-New users create their basic Kejetia account and verify their email before signing in. Shop details, identity documents and seller-verification requirements are intentionally collected after sign-in at `/seller/onboarding`, not on the account-access screen. The basic account uses the existing buyer account system until the seller application is submitted and reviewed.
+An existing authenticated buyer—including a buyer with an active Google-authenticated session—is recognized and can continue with that same account. The flow does not create a duplicate account. New seller accounts are submitted through the existing seller-signup API after the seller completes the wizard and the required identity checks.
 
-## Seller onboarding stages (four separate screens after sign-in)
+## Seller onboarding stages (Jumia-style four-screen sequence)
 
-The onboarding interface shows one stage at a time. Completing the current page with **Continue** validates that stage and advances to the next page; **Back** returns to the previous stage. The progress indicator shows the current stage out of four and its percentage (25%, 50%, 75% or 100%). The final stage submits the application.
+The onboarding interface shows only the fields for the current stage. **Continue** validates that page before advancing, and **Back** returns to the prior page. The progress indicator follows the supplied Jumia pattern: Stage 1 = 0%, Stage 2 = 25%, Stage 3 = 50%, and Stage 4 = 75%; after successful submission, the application is 100% complete and awaiting review.
 
-1. **Personal and seller details** — choose Ghana and Individual or Company, then enter the applicant's legal name and date of birth, account email and Ghana mobile number.
-2. **Account security and mobile verification** — new/guest registration paths create a password meeting the seller password policy; all applicants verify phone ownership using a one-time SMS code. Existing authenticated buyers reuse their account and do not create a duplicate.
-3. **Shop and dispatch details** — registered company name and certificate number when applicable, store name, business type, description, region, town/city, street or market address, GhanaPostGPS, stock dispatch location and optional referral source.
-4. **Identity documents and agreements** — Ghana Card number, front/back images, passport-size photo, and (for Company accounts) a business registration document. Required privacy/verification consent and agreement acceptance are recorded.
+1. **Country** — choose the country/region. Kejetia currently supports Ghana-based sellers only, so Local (Ghana) is available and International sellers are visibly marked as not currently supported. The form does not offer an unsupported country choice.
+2. **Email & Phone** — legal first name and surname, date of birth, email address and Ghana mobile number. The current Kejetia minimum age is **18**, not Jumia's different age rule. Seller applicants must verify their Ghana mobile by one-time SMS code; landline numbers are not accepted.
+3. **Password** — new applicants create and confirm a password of 8–128 characters including uppercase and lowercase letters, a number and a special character. An already authenticated buyer reuses the existing account and is not asked to create another password.
+4. **Shop** — choose Individual or Company; supply any applicable registered company name and registration number, shop name, business type, description, Ghana region, town/city, shop address, GhanaPostGPS, dispatch location and optional referral source. The same final stage also preserves Kejetia's mandatory Ghana Card number and front/back images, passport-size photo, company registration document when applicable, verification consent, and platform-agreement acceptance. These checks must complete before the seller application is submitted.
 
-Only the fields for the current stage are displayed; the first stage combines the former country/account-type and personal-information sections. Sensitive personal details, passwords, OTPs and document uploads are not automatically stored in the browser draft.
+The current flow deliberately does not claim support for international vendors because the seller APIs require Ghana-specific mobile verification, Ghana Card identity checks, GhanaPostGPS and one of the supported Ghana regions.
 
 ## Existing accounts and buyer flow
 
