@@ -19,3 +19,18 @@ Security reports should be acknowledged promptly, assessed for severity and impa
 - Verify payment webhooks cryptographically and make payment/order processing idempotent.
 - Keep dependencies and GitHub Actions updated; run dependency and secret scans in CI.
 - Do not log passwords, OTPs, session tokens, payment credentials, or unnecessary personal data.
+
+
+## Privileged account operations
+
+- Super Admin is a separate privileged identity, not a buyer/seller role in the normal user collection.
+- MFA encryption keys must be generated as 32 random bytes and stored as base64 in the hosting secret manager. Never commit them or copy them into issue reports.
+- Keep `SUPER_ADMIN_MFA_ENCRYPTION_KEY` stable. Newly encrypted MFA secrets use authenticated v2 ciphertext bound to the privileged account context. Existing v1 ciphertext remains readable for migration compatibility.
+- To rotate the MFA encryption key, schedule a controlled migration: pause privileged sign-in, decrypt each existing MFA secret with the old key, re-encrypt with the new key, verify recovery codes and sign-in in staging, then atomically update the hosting secret. Do not simply replace the key in production; that can lock out the Super Admin.
+- Sensitive Super Admin actions require password plus a fresh, single-use authenticator or recovery code. Step-up verification lasts 10 minutes; idle sessions expire after 30 minutes and absolute sessions after 8 hours.
+- Account deletion uses a 30-day cancellation period. Scheduled cleanup anonymizes personal account data but preserves transaction/audit records needed for financial reconciliation and legal obligations. Cleanup is deferred while an order dispute or seller payout remains unresolved.
+- The scheduled cleanup workflow requires the existing GitHub Actions secret `CRON_SECRET`, matching the Render service configuration. Never log or expose its value.
+
+## Security headers
+
+The production middleware adds a nonce-based Content Security Policy. Validate critical user journeys after deployment, especially payment redirects, product media, and any third-party scripts. Avoid weakening the policy globally to fix an isolated integration; add only the required origin after verifying it.
