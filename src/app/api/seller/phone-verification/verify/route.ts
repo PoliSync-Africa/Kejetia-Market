@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
-import { hashSellerPhoneCode, hashSellerPhoneToken } from "@/lib/seller-phone-verification";
+import { hashSellerPhoneCode, hashSellerPhoneToken, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Too many verification attempts. Request a new code." }, { status: 429, headers: { ...NO_STORE, "Retry-After": "3600" } });
   }
 
-  const collection = db.collection("seller_phone_verification_challenges");
+  const collection = db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges");
   const record = await collection.findOne({ _id: challengeId, expiresAt: { $gt: now } });
   if (!record) return errorResponse("This code has expired or is invalid. Request a new code.", 400);
   if (record.verifiedAt || record.verificationTokenHash) {
