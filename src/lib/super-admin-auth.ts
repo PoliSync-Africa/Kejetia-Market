@@ -4,7 +4,8 @@ import { getDatabase } from "@/lib/mongodb";
 import { decryptSuperAdminMfaSecret, encryptSuperAdminMfaSecret, generateSuperAdminMfaSecret } from "@/lib/super-admin-mfa";
 
 const SUPER_ADMIN_SESSION_COOKIE = "kejetia_super_admin_session";
-const SUPER_ADMIN_SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 12;
+// Keep the absolute lifetime short; the independent 30-minute idle timeout remains enforced.
+const SUPER_ADMIN_SESSION_TTL_MS = 1000 * 60 * 60 * 8;
 const SUPER_ADMIN_IDLE_TIMEOUT_MS = 1000 * 60 * 30;
 const SUPER_ADMIN_MFA_SETUP_COOKIE = "kejetia_super_admin_mfa_setup";
 const SUPER_ADMIN_MFA_SETUP_TTL_MS = 10 * 60 * 1000;
