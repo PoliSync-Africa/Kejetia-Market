@@ -29,6 +29,11 @@ function getCodePepper() {
   return pepper;
 }
 
+export function isSellerPhoneVerificationConfigured() {
+  const pepper = process.env.EMAIL_VERIFICATION_CODE_PEPPER || process.env.AUTH_SECRET;
+  return Boolean(process.env.ARKESEL_API_KEY && process.env.ARKESEL_SENDER_ID && pepper && pepper.length >= 32);
+}
+
 export function hashSellerPhoneCode(code: string) {
   return createHmac("sha256", getCodePepper())
     .update("kejetia:seller-phone-code:v1:" + code)
