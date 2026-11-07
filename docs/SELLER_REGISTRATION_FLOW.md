@@ -1,9 +1,16 @@
 # Kejetia Market seller registration and verification
 
-**Route:** `/seller/register`  
-**Status:** implementation reference for the five-step seller onboarding flow.
+**Account access:** `/seller/register`  
+**Seller details and KYC:** `/seller/onboarding`  
+**Status:** implementation reference for the account-access and seller-onboarding flow.
 
-## Guided steps
+## Account sign-up and sign-in
+
+The `/seller/register` page contains only the sign-in and basic account-creation interface. It has a familiar two-tab marketplace layout. An existing signed-in buyer—including a buyer who already has a Google-authenticated session—is recognized and can continue without creating a duplicate account.
+
+New users create their basic Kejetia account and verify their email before signing in. Shop details, identity documents and seller-verification requirements are intentionally collected after sign-in at `/seller/onboarding`, not on the account-access screen. The basic account uses the existing buyer account system until the seller application is submitted and reviewed.
+
+## Seller onboarding steps (after sign-in)
 
 1. **Country and account type** — Ghana, Individual or Company.
 2. **Personal information** — legal name, date of birth, account email and Ghana mobile number.
