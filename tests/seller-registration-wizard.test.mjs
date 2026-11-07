@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const wizard = read("../src/app/seller/register/page.tsx");
+const wizard = read("../src/app/seller/onboarding/page.tsx");
+const authPage = read("../src/app/seller/register/page.tsx");
 const accountPage = read("../src/app/account/page.tsx");
 const signup = read("../src/app/api/auth/signup/route.ts");
 const onboard = read("../src/app/api/seller/onboard/route.ts");
@@ -25,11 +26,17 @@ test("seller registration is a five-step flow separate from buyer signup", () =>
   assert.match(accountPage, /accountType: "buyer"/);
 });
 
-test("seller flow reuses an existing authenticated buyer account and does not create a duplicate", () => {
+test("seller sign-up and sign-in interface is separate from shop requirements", () => {
+  assert.match(authPage, /Sign in to continue/);
+  assert.match(authPage, /Create account/);
+  assert.match(authPage, /Your shop details and seller verification come in the next step|shop details and seller verification come in the next step/);
+  assert.match(authPage, /accountType: "buyer"/);
+  assert.doesNotMatch(authPage, /Ghana Card number|GhanaPostGPS|Passport-size photo|businessDocuments/);
   assert.match(wizard, /fetch\("\/api\/auth\/me"/);
-  assert.match(wizard, /You are already signed in\. No new password or duplicate buyer account is needed\./);
   assert.match(wizard, /fetch\("\/api\/seller\/onboard"/);
-  assert.match(wizard, /isExistingAccount/);
+  assert.match(authPage, /fetch\("\/api\/auth\/me"/);
+  assert.match(authPage, /existing sign-in—including a Google-authenticated buyer session/i);
+  assert.match(authPage, /window\.location\.assign\("\/seller\/onboarding"\)/);
 });
 
 test("seller signup enforces Ghana phone OTP and the documented password policy server-side", () => {
@@ -99,7 +106,8 @@ test("registration draft excludes passwords, contact details, identity numbers a
   assert.match(wizard, /sessionStorage\.setItem\(DRAFT_KEY/);
 });
 
-test("email verification return target is restricted to the seller centre or account page", () => {
-  assert.match(verifyEmail, /params\.get\("returnTo"\) === "\/seller" \? "\/seller" : "\/account"/);
+test("email verification return target is a whitelisted same-origin seller or account destination", () => {
+  assert.match(verifyEmail, /requestedReturnTo === "\/seller\/register\?continue=seller"/);
+  assert.match(verifyEmail, /requestedReturnTo === "\/seller"/);
   assert.match(verifyEmail, /window\.location\.assign\(returnTo\)/);
 });
