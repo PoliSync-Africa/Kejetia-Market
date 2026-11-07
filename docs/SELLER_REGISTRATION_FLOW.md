@@ -1,0 +1,55 @@
+# Kejetia Market seller registration and verification
+
+**Route:** `/seller/register`  
+**Status:** implementation reference for the five-step seller onboarding flow.
+
+## Guided steps
+
+1. **Country and account type** — Ghana, Individual or Company.
+2. **Personal information** — legal name, date of birth, account email and Ghana mobile number.
+3. **Password and mobile verification** — new sellers create a password meeting the seller password policy; all applicants verify phone ownership with a one-time SMS code.
+4. **Shop and dispatch details** — store name, business type, description, region, town/city, street or market address, GhanaPostGPS, stock dispatch location and optional referral source.
+5. **KYC documents and agreements** — Ghana Card number, front/back images, passport-size photo, and (for Company accounts) registered business details and a business document. Required privacy/verification consent and agreement acceptance are recorded.
+
+## Existing accounts and buyer flow
+
+- Buyer registration remains available at `/account` and retains the buyer account type.
+- A signed-in buyer can open `/seller/register` to apply using the existing session; the seller wizard does not ask them to create a duplicate account or a new password.
+- Existing seller profiles can reuse identity documents already in private storage. A changed email or phone invalidates the client-held OTP token and requires mobile verification again.
+- New seller accounts must verify their email before signing in. The email verification page accepts only `/seller` or `/account` as its return destination.
+
+## Verification and review controls
+
+- SMS codes expire after 10 minutes; verification has attempt limits and request rate limits.
+- Phone codes and verification tokens are stored as HMAC hashes, not plaintext. Verified challenge tokens are bound to the requested account/email/phone and expire.
+- Seller application updates, the account status change, and the challenge consumption occur in one MongoDB transaction.
+- Super Admin approval is blocked until email and phone are verified. Company applicants must have a business registration document on file before approval.
+- Approval/rejection sends a status email when a contact email exists; notification failure does not reverse a committed review decision.
+- Seller status remains pending until review. Public product APIs continue to require approved seller status.
+
+## Draft recovery and privacy
+
+The optional “Save shop details in this tab” control saves a small set of non-account shop fields in session storage. It deliberately excludes personal names, date of birth, email, phone, passwords, OTPs, Ghana Card numbers, company registration numbers and document files. It is tab-scoped and can be disabled by the applicant.
+
+KYC files must be stored in the private document bucket and must not be exposed through public product-image URLs. Admin document-viewing endpoints should remain permission-gated and auditable.
+
+## Required production configuration
+
+Set these values in Render before enabling seller SMS verification:
+
+- `ARKESEL_API_KEY` — a server-side Arkesel API key.
+- `ARKESEL_SENDER_ID` — a sender ID registered and approved with Arkesel.
+- `AUTH_SECRET` or `EMAIL_VERIFICATION_CODE_PEPPER` — a strong, stable secret of at least 32 characters used to hash phone verification codes and tokens.
+
+Do not commit live credentials. The SMS endpoint intentionally returns a configuration error and refuses registration if the provider or pepper is missing. Test SMS delivery using a controlled test number before production rollout, and verify the sender ID and provider balance in the Arkesel dashboard.
+
+## Status and release checklist
+
+- [ ] Configure and test production SMS credentials and registered sender ID.
+- [ ] Confirm email provider delivery for new seller verification and review-decision emails.
+- [ ] Run CI (type-check, lint, production build and isolated MongoDB integration tests).
+- [ ] Manually test new seller registration with email + phone OTP.
+- [ ] Manually test a logged-in Google/buyer account applying without creating a second account.
+- [ ] Test expired/wrong OTP, throttling, missing document, Company document, rejection/re-application and approval gates.
+- [ ] Confirm KYC documents stay private and all seller product APIs reject pending sellers.
+- [ ] Merge and production deployment require separate approval.
