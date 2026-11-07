@@ -174,7 +174,7 @@ export async function POST(request: Request) {
   const submittedAt = new Date();
   try {
     await session.withTransaction(async () => {
-      const phoneChallenge = await db.collection("seller_phone_verification_challenges").deleteOne({
+      const phoneChallenge = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").deleteOne({
         _id: phoneVerificationChallengeId,
         userId: user._id,
         phone,
