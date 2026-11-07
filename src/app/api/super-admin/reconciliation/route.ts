@@ -22,7 +22,7 @@ type ReconciliationRequest = {
 };
 
 export async function GET() {
-  const user = await getCurrentSuperAdmin();
+  const user = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!user) {
     return NextResponse.json(
       { error: "Super-admin access required." },
