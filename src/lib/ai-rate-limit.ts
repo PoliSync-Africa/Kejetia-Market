@@ -4,7 +4,7 @@ import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 
 type AiLimitResult = { allowed: boolean; retryAfterSeconds: number };
 
-let aiRateLimitIndexPromise: Promise<string> | null = null;
+let aiRateLimitIndexPromise: Promise<void> | null = null;
 
 export async function consumeAiRateLimit(request: Request, route: string, limit: number, windowMs = 60 * 60 * 1000): Promise<AiLimitResult> {
   const ip = getTrustedClientIp(request) || "unknown";
