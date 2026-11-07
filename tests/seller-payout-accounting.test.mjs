@@ -76,9 +76,10 @@ function makeFakeDb({ failFirstEventWrite = false } = {}) {
 
 test("commission calculation prefers line snapshots, then saved order rate, then the 5% default", async () => {
   const source = await readFile(new URL("../src/lib/payments.ts", import.meta.url), "utf8");
-  assert.match(source, /const savedFallback = fallbackFeeBps == null \\? DEFAULT_PLATFORM_FEE_BPS : Number\\(fallbackFeeBps\\)/);
-  assert.match(source, /const savedRate = item\\.platformFeeBps == null \\? Number\\.NaN : Number\\(item\\.platformFeeBps\\)/);
-  assert.match(source, /const feeBps = Number\\.isSafeInteger\\(savedRate\\)[\\s\\S]*?\\? savedRate\\s+: defaultRate/);
+  assert.ok(source.includes("const savedFallback = fallbackFeeBps == null ? DEFAULT_PLATFORM_FEE_BPS : Number(fallbackFeeBps);"));
+  assert.ok(source.includes("const savedRate = item.platformFeeBps == null ? Number.NaN : Number(item.platformFeeBps);"));
+  assert.ok(source.includes("const feeBps = Number.isSafeInteger(savedRate)"));
+  assert.ok(source.includes("? savedRate\n      : defaultRate;"));
 });
 
 test("documents the 5% default and preserves legacy order-level commission snapshots", async () => {
