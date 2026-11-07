@@ -60,7 +60,7 @@ function validPermissions(value: unknown): StaffPermission[] | null {
 }
 
 export async function GET() {
-  const actor = await requireSuperAdmin();
+  const actor = await requireSuperAdmin(true);
   if (!actor) return NextResponse.json({ error: "Super-admin access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const db = await getDatabase();
   const staff = await db.collection("users").find({ role: { $in: ["staff", "admin"] } }, {
