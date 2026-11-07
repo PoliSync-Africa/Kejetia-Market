@@ -70,6 +70,7 @@ export async function POST(request: Request) {
   }
 
   const scope = signedInUser ? { userId: signedInUser._id } : { userId: { $exists: false } };
+  const userBinding = signedInUser ? { userId: signedInUser._id } : {};
   const recent = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({
     email, ...scope, createdAt: { $gt: new Date(now.getTime() - 60_000) }
   }, { projection: { _id: 1 } });
@@ -84,7 +85,7 @@ export async function POST(request: Request) {
   const collection = db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges");
   await collection.deleteMany({ email, ...scope });
   await collection.insertOne({
-    _id: challengeId, email, ...scope, codeHash, attempts: 0,
+    _id: challengeId, email, ...userBinding, codeHash, attempts: 0,
     createdAt: now, expiresAt: new Date(now.getTime() + 10 * 60_000)
   });
 
