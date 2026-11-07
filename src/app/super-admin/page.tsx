@@ -9,6 +9,7 @@ const panels = [
   { title: "Marketplace finance", description: "Review paid orders, platform fees and seller net totals.", href: "/admin/finance", icon: WalletCards, status: "Read-only" },
   { title: "Advertising", description: "Review advertising submissions and campaign operations.", href: "/admin/advertising", icon: Megaphone, status: "Existing panel" },
   { title: "Order disputes", description: "Review buyer disputes, record decisions and keep unsafe payouts on hold.", href: "/super-admin/disputes", icon: Scale, status: "Existing panel" },
+  { title: "Verify sensitive actions", description: "Refresh your password and MFA verification before privileged changes.", href: "/super-admin/step-up", icon: LockKeyhole, status: "Security control" },
   { title: "Orders", description: "Monitor order processing, fulfilment and exceptions.", href: "/admin/orders", icon: ShoppingCart, status: "Panel planned" },
   { title: "Seller applications", description: "Review seller onboarding details and approve or reject applications.", href: "/admin/accounts", icon: Store, status: "Existing panel" },
   { title: "Products & inventory", description: "Oversee listings, categories, discounts and moderation.", href: "/admin/products", icon: Package, status: "Panel planned" },
