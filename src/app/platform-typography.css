@@ -1,0 +1,221 @@
+/*
+ * Kejetia Market platform typography
+ * A readable, restrained marketplace type scale inspired by large retail
+ * storefronts: familiar sans-serif text, clear hierarchy, and consistent
+ * form/table/product readability across storefront, seller, buyer and staff UI.
+ */
+:root {
+  --km-font-sans: Arial, Helvetica, "Segoe UI", sans-serif;
+  --km-text-xs: 0.75rem;
+  --km-text-sm: 0.875rem;
+  --km-text-base: 1rem;
+  --km-text-lg: 1.125rem;
+  --km-heading-sm: 1.25rem;
+  --km-heading-md: 1.5rem;
+  --km-heading-lg: 2rem;
+  --km-heading-xl: clamp(2rem, 3.4vw, 2.75rem);
+  --km-leading-body: 1.5;
+  --km-leading-heading: 1.25;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--km-font-sans);
+  font-size: var(--km-text-base);
+  line-height: var(--km-leading-body);
+  font-weight: 400;
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--km-font-sans);
+  font-size: var(--km-text-sm);
+  line-height: 1.4;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--km-font-sans);
+  line-height: var(--km-leading-heading);
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+h1 { font-size: var(--km-heading-xl); }
+h2 { font-size: var(--km-heading-lg); }
+h3 { font-size: var(--km-heading-md); }
+h4 { font-size: var(--km-heading-sm); }
+h5 { font-size: var(--km-text-base); }
+h6 { font-size: var(--km-text-sm); }
+
+p, li, dd, dt {
+  line-height: var(--km-leading-body);
+}
+
+small, .text-xs, [data-text-size="xs"] {
+  font-size: var(--km-text-xs);
+  line-height: 1.45;
+}
+
+label,
+legend,
+.form-label,
+.field-label {
+  font-size: var(--km-text-sm);
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  min-height: 42px;
+  padding-block: 0.625rem;
+}
+
+textarea {
+  min-height: 100px;
+  padding: 0.75rem;
+}
+
+button,
+[role="button"],
+.button,
+.btn {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+table {
+  font-size: var(--km-text-sm);
+  line-height: 1.5;
+}
+
+th {
+  font-size: var(--km-text-xs);
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+td {
+  font-size: var(--km-text-sm);
+  line-height: 1.5;
+}
+
+input::placeholder,
+textarea::placeholder {
+  font-size: var(--km-text-sm);
+  opacity: 1;
+}
+
+/* Main shopping header, navigation and search controls */
+.top-strip { font-size: var(--km-text-xs); }
+.search-bar input { font-size: var(--km-text-sm); }
+.header-action { font-size: var(--km-text-xs); }
+.category-nav { font-size: var(--km-text-sm); }
+.button { font-size: var(--km-text-sm); }
+.text-link, .section-link { font-size: var(--km-text-sm); }
+.hero-copy > p { font-size: var(--km-text-lg); line-height: 1.65; }
+.section-head h2 { font-size: var(--km-heading-lg); line-height: 1.25; }
+.section-head p { font-size: var(--km-text-sm); line-height: 1.5; }
+.category-tile { font-size: var(--km-text-sm); }
+.product-controls { font-size: var(--km-text-sm); }
+.product-controls select { font-size: var(--km-text-sm); }
+.product-info h3 {
+  font-family: var(--km-font-sans);
+  font-size: var(--km-text-sm);
+  line-height: 1.45;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.product-category, .seller-name { font-size: var(--km-text-xs); }
+.product-price b { font-family: var(--km-font-sans); font-size: 1.125rem; letter-spacing: 0; }
+.product-price del { font-size: var(--km-text-xs); }
+.quick-add { font-size: var(--km-text-sm); }
+.product-badge { font-size: var(--km-text-xs); }
+.rating { font-size: var(--km-text-xs); }
+.benefit-row b, .trust-inner b { font-size: var(--km-text-sm); }
+.benefit-row small, .trust-inner small { font-size: var(--km-text-xs); }
+.footer-column > b { font-size: var(--km-text-sm); }
+.footer-column > a, .footer-brand > p { font-size: var(--km-text-xs); line-height: 1.6; }
+
+/* Consistent readability for dashboards, settings, account and operations pages. */
+main :is(.page-title, .page-heading, .dashboard-title, .workspace-title, .settings-title) {
+  font-family: var(--km-font-sans);
+  font-size: var(--km-heading-lg);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+main :is(.page-description, .page-subtitle, .dashboard-subtitle, .workspace-subtitle) {
+  font-size: var(--km-text-sm);
+  line-height: 1.6;
+}
+main :is(.card-title, .panel-title, .section-title, .form-title) {
+  font-family: var(--km-font-sans);
+  font-size: var(--km-text-lg);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+main :is(.help-text, .field-hint, .form-hint, .helper-text, .description-text) {
+  font-size: var(--km-text-xs);
+  line-height: 1.55;
+}
+main :is(.status-badge, .badge, .chip, .tag) {
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+main :is(input, select, textarea, [role="textbox"]) {
+  font-size: var(--km-text-sm);
+}
+main :is(table, [role="table"]) :is(th, [role="columnheader"]) {
+  font-size: var(--km-text-xs);
+  font-weight: 700;
+}
+main :is(table, [role="table"]) :is(td, [role="cell"]) {
+  font-size: var(--km-text-sm);
+}
+
+/* Keep long account names, prices and table values from becoming cramped. */
+main :is(.price, .amount, .currency, [data-currency]) {
+  font-variant-numeric: tabular-nums;
+}
+main :is(.error-message, .success-message, .notice, .alert) {
+  font-size: var(--km-text-sm);
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  html { font-size: 16px; }
+  body { font-size: var(--km-text-sm); }
+  h1 { font-size: clamp(1.75rem, 7vw, 2.25rem); }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.25rem; }
+  .hero-copy > p { font-size: var(--km-text-sm); }
+  .section-head h2 { font-size: 1.5rem; }
+  .category-tile { font-size: var(--km-text-sm); }
+  .product-info h3 { font-size: var(--km-text-sm); }
+  .product-price b { font-size: 1rem; }
+  .header-action { font-size: 0.6875rem; }
+  .mobile-bottom-nav > a,
+  .mobile-bottom-nav > button { font-size: 0.6875rem; }
+  main :is(.page-title, .page-heading, .dashboard-title, .workspace-title, .settings-title) {
+    font-size: 1.5rem;
+  }
+  main :is(table, [role="table"]) {
+    font-size: var(--km-text-xs);
+  }
+  main :is(table, [role="table"]) :is(td, [role="cell"]) {
+    font-size: var(--km-text-xs);
+  }
+}
