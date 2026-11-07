@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
-import { hashSellerPhoneCode, normalizeGhanaMobilePhone, sendSellerPhoneVerificationSms } from "@/lib/seller-phone-verification";
+import { hashSellerPhoneCode, isSellerPhoneVerificationConfigured, normalizeGhanaMobilePhone, sendSellerPhoneVerificationSms } from "@/lib/seller-phone-verification";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -45,11 +45,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Mobile verification is temporarily unavailable. Please retry shortly." }, { status: 503, headers: { ...NO_STORE, "Retry-After": "60" } });
   }
 
-  let codeHash: string;
-  try {
-    codeHash = hashSellerPhoneCode("000000");
-  } catch {
-    return errorResponse("Mobile verification is not configured securely. Please contact support.", 503);
+  if (!isSellerPhoneVerificationConfigured()) {
+    return errorResponse("Mobile verification is not configured yet. Add ARKESEL_API_KEY, ARKESEL_SENDER_ID and a strong AUTH_SECRET / EMAIL_VERIFICATION_CODE_PEPPER before enabling seller registration.", 503);
   }
 
   const db = await getDatabase();
@@ -74,6 +71,7 @@ export async function POST(request: Request) {
   }
 
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  let codeHash: string;
   try {
     codeHash = hashSellerPhoneCode(code);
   } catch {
