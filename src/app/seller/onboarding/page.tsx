@@ -50,10 +50,10 @@ const LEGAL_VERSION = "2026-11-07";
 const DRAFT_KEY = "kejetia-seller-registration-draft-v1";
 const REGIONS = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
 const STEPS = [
-  { title: "Personal & seller details", description: "Choose your seller type and provide the legal details needed to start your application." },
-  { title: "Account security & mobile verification", description: "Secure your account and verify the Ghana mobile number you control." },
-  { title: "Shop & dispatch details", description: "Tell customers and delivery partners where products are held and shipped from." },
-  { title: "Identity documents & agreements", description: "Upload identity evidence and review the agreements before submitting." },
+  { title: "Country", description: "Choose where your business is based. Kejetia currently supports Ghana-based sellers." },
+  { title: "Email & Phone", description: "Enter your legal details and verify the Ghana mobile number you control." },
+  { title: "Password", description: "Create a strong password for your seller account." },
+  { title: "Shop", description: "Set up your shop and submit the identity documents required by Kejetia Market." },
 ];
 
 const INITIAL_FORM: SellerForm = {
@@ -149,7 +149,7 @@ export default function SellerRegistrationPage() {
 
   const isExistingAccount = authState === "existing" && Boolean(accountUser);
   const sellerStatus = String(accountUser?.sellerStatus || "not_applied").toLowerCase();
-  const stepPercent = Math.round(((step + 1) / STEPS.length) * 100);
+  const stepPercent = Math.round((step / STEPS.length) * 100);
   const passwordChecks = useMemo(() => [
     { label: "At least 8 characters", ok: password.length >= 8 },
     { label: "An uppercase letter", ok: /[A-Z]/.test(password) },
@@ -350,11 +350,15 @@ export default function SellerRegistrationPage() {
   function validateStep() {
     setMessage("");
     if (!formRef.current?.reportValidity()) return false;
-    if (step === 0 && !isAdultDate(form.dateOfBirth)) {
+    if (step === 1 && !isAdultDate(form.dateOfBirth)) {
       setMessage("Seller applicants must be at least 18. Enter a valid date of birth.");
       return false;
     }
     if (step === 1) {
+      if (!isAdultDate(form.dateOfBirth)) {
+        setMessage("Seller applicants must be at least 18. Enter a valid date of birth.");
+        return false;
+      }
       if (!normalizeGhanaMobile(form.phone)) {
         setOtpMessage("Enter a valid Ghana mobile number.");
         setMessage("Check the mobile number before continuing.");
@@ -365,6 +369,8 @@ export default function SellerRegistrationPage() {
         setMessage("Mobile verification is required for seller registration.");
         return false;
       }
+    }
+    if (step === 2) {
       if (!isExistingAccount && !passwordValid) {
         setMessage("Complete all five password requirements before continuing.");
         return false;
