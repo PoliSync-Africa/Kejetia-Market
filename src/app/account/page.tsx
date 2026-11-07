@@ -22,6 +22,7 @@ export default function AccountPage() {
   const [authLoading, setAuthLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [profileLinkMessage, setProfileLinkMessage] = useState("");
@@ -392,7 +393,7 @@ export default function AccountPage() {
               <button className={mode === "signup" ? "active" : ""} onClick={() => setMode("signup")}>Create account</button>
             </div>
             <h2>{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
-            <p className="muted">{mode === "signin" ? "Use your email or phone and password." : "Create one Kejetia account. Sellers complete their shop registration and verification after signing in."}</p>
+            <p className="muted">{mode === "signin" ? "Sign in securely with your email address or phone number." : "Create one secure account to shop, save products and track your orders. Seller applications are completed separately."}</p>
 
             <form className="form-stack" onSubmit={submit}>
               {mode === "signup" && <fieldset className="form-stack" style={{ border: 0, padding: 0, margin: 0 }}>
@@ -401,7 +402,7 @@ export default function AccountPage() {
                   <button type="button" className={`button ${signupAccountType === "buyer" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "buyer"} onClick={() => setSignupAccountType("buyer")}><ShoppingBag size={16} /> Buyer</button>
                   <Link className="button button-soft" href="/seller/register"><Store size={16} /> Sell on Kejetia</Link>
                 </div>
-                <small className="muted">{signupAccountType === "seller" ? "Your vendor account will be reviewed for approval once you submit your application and meet all requirements." : "Shop, place orders, save products and manage your cart."}</small>
+                <small className="muted">{signupAccountType === "seller" ? "Seller applications are reviewed before selling access is enabled." : "Your cart and saved products stay available when you sign in to your account."}</small>
               </fieldset>}
               {mode === "signup" && <div className="form-grid">
                 <label>First name<input value={form.firstName} onChange={e => setForm({...form, firstName:e.target.value})} autoComplete="given-name" required /></label>
@@ -411,8 +412,8 @@ export default function AccountPage() {
                 <label>Email<input value={form.email} onChange={e => setForm({...form, email:e.target.value})} type="email" autoComplete="email" /></label>
                 <label>Phone<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} autoComplete="tel" required={signupAccountType === "seller"} /></label>
               </div>}
-              <label>Password<div style={{ display: "flex", gap: 8 }}><input style={{ flex: 1, minWidth: 0 }} value={form.password} onChange={e => setForm({...form, password:e.target.value})} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} required /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div></label>
-              {mode === "signin" ? <p className="muted" style={{ margin: 0 }}><Link href="/forgot-password">Forgot password?</Link></p> : <label>Confirm password<input value={form.confirmPassword} onChange={e => setForm({...form, confirmPassword:e.target.value})} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" required /></label>}
+              <label>Password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.password} onChange={e => setForm({...form, password:e.target.value})} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} aria-describedby={mode === "signup" ? "password-guidance" : undefined} required /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div>{mode === "signup" && <small id="password-guidance" className="muted">For stronger security, use 12 or more characters with a mix of uppercase and lowercase letters, numbers and symbols. Avoid names, common words and passwords used on other sites.</small>}</label>
+              {mode === "signin" ? <p className="muted" style={{ margin: 0 }}><Link href="/forgot-password">Forgot password?</Link></p> : <label>Confirm password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.confirmPassword} onChange={e => setForm({...form, confirmPassword:e.target.value})} type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" aria-describedby="confirm-password-guidance" required /><button type="button" className="button button-soft" aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"} aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword(value => !value)}>{showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div><small id="confirm-password-guidance" className="muted">Re-enter the same password to confirm it. You can use the eye button to check each field before submitting.</small></label>}
 
               {mode === "signup" && <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} max={new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10)} required /><small className="muted">You must be at least 18 to register online. Under-18 registration requires a parent or legal guardian consent process that is not currently available online. Your date of birth is private and will not appear on your public profile.</small></label>}
               {mode === "signup" && signupAccountType === "seller" && <section className="form-stack seller-signup-details">
