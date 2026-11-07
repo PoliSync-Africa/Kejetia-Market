@@ -61,6 +61,13 @@ test("Flutterwave payment endpoints remain removed while Paystack is the support
   assert.equal(existsSync(new URL("../src/app/api/payments/flutterwave/initialize/route.ts", import.meta.url)), false);
 });
 
+test("Paystack checkout, verification, and webhooks preserve saved order-level commission snapshots", () => {
+  for (const route of [paystackInitialize, paystackVerify, paystackWebhook]) {
+    assert.match(route, /const savedOrderFeeBps = order\\.platformFeeBps == null \\? undefined : Number\\(order\\.platformFeeBps\\)/);
+    assert.match(route, /calculateOrderPlatformFee\\([^;\\n]*savedOrderFeeBps\\)/);
+  }
+});
+
 test("Paystack webhooks authenticate signatures and payment marking is state guarded", () => {
   assert.ok(paystackWebhook.includes("verifyPaystackSignature(rawBody"));
   assert.ok(payments.includes('status: "pending_payment"'));
