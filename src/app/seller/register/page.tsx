@@ -233,7 +233,7 @@ export default function SellerRegisterPage() {
                 </div>
                 <div className="seller-auth-requirements">
                   <ShieldCheck size={19} />
-                  <div><strong>Kejetia seller requirements</strong><p>Applicants must be at least 18. A valid email, Ghana mobile number, GhanaPostGPS address, Ghana Card front and back, and a passport-size photo are required. Company accounts must also provide their business registration document. Applications are reviewed before selling is enabled.</p></div>
+                  <div><strong>Kejetia seller requirements</strong><p>Applicants must be at least 21. A valid email, Ghana mobile number, GhanaPostGPS address, Ghana Card front and back, and a passport-size photo are required. Company accounts must also provide their business registration document. Applications are reviewed before selling is enabled.</p></div>
                 </div>
                 <Link className="button button-primary full seller-auth-submit" href="/seller/onboarding">Start seller registration <ArrowRight size={17} /></Link>
                 <p className="seller-auth-switch-copy">Already have an account? <button type="button" onClick={() => switchMode("signin")}>Sign in</button></p>
