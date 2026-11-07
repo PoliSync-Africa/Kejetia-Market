@@ -78,6 +78,7 @@ test("commission calculation prefers line snapshots, then saved order rate, then
   const source = await readFile(new URL("../src/lib/payments.ts", import.meta.url), "utf8");
   assert.ok(source.includes("const savedFallback = fallbackFeeBps == null ? DEFAULT_PLATFORM_FEE_BPS : Number(fallbackFeeBps);"));
   assert.ok(source.includes("const savedRate = item.platformFeeBps == null ? Number.NaN : Number(item.platformFeeBps);"));
+  assert.ok(source.includes("const savedOrderFeeBps = order.platformFeeBps == null ? Number.NaN : Number(order.platformFeeBps);"));
   assert.ok(source.includes("const feeBps = Number.isSafeInteger(savedRate)"));
   assert.ok(source.includes("? savedRate\n      : defaultRate;"));
 });
