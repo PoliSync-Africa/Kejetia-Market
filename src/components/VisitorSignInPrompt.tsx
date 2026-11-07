@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, LogIn } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 type SessionState = "checking" | "signed-in" | "signed-out";
@@ -21,7 +21,6 @@ export default function VisitorSignInPrompt() {
       const data = await response.json().catch(() => ({}));
       setSessionState(response.ok && data?.authenticated === true ? "signed-in" : "signed-out");
     } catch {
-      // Do not show a sign-in prompt while authentication status is unknown.
       setSessionState("checking");
     }
   }, []);
@@ -67,24 +66,20 @@ export default function VisitorSignInPrompt() {
   if (sessionState !== "signed-out" || excludedRoute) return null;
 
   return (
-    <aside className="visitor-signin-prompt" aria-label="Sign in to Kejetia Market">
-      <div className="visitor-signin-brand">
+    <aside className="visitor-signin-prompt" aria-label="Kejetia Market sign-in shortcut">
+      <span className="visitor-signin-brand" aria-hidden="true">
         <Image
           src="/kejetia-market-original-logo.PNG"
           alt=""
-          width={44}
-          height={24}
+          width={28}
+          height={16}
           unoptimized
         />
-      </div>
-      <div className="visitor-signin-copy">
-        <strong>Sign in for the best experience</strong>
-        <span>Save favourites, follow orders and check out with confidence.</span>
-      </div>
-      <Link className="visitor-signin-cta" href="/account" aria-label="Sign in to Kejetia Market">
-        <span>Sign in</span>
-        <ArrowRight size={18} aria-hidden="true" />
-        <LogIn className="visitor-signin-mobile-icon" size={17} aria-hidden="true" />
+      </span>
+      <span className="visitor-signin-copy">New to Kejetia?</span>
+      <Link className="visitor-signin-cta" href="/account" aria-label="Sign in or sign up to Kejetia Market">
+        <span>Sign in / Sign up</span>
+        <ArrowRight size={15} aria-hidden="true" />
       </Link>
     </aside>
   );
