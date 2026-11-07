@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
+import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,7 @@ export async function POST(request: Request) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400, headers: { "Cache-Control": "no-store" } });
 
   const db = await getDatabase();
+  await ensureEphemeralCodeIndexes(db);
   const now = new Date();
   const user = await db.collection("users").findOne({
     email,
