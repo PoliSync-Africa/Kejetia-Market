@@ -5,6 +5,7 @@ import { decryptSuperAdminMfaSecret, encryptSuperAdminMfaSecret, generateSuperAd
 
 const SUPER_ADMIN_SESSION_COOKIE = "kejetia_super_admin_session";
 const SUPER_ADMIN_SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 12;
+const SUPER_ADMIN_IDLE_TIMEOUT_MS = 1000 * 60 * 30;
 const SUPER_ADMIN_MFA_SETUP_COOKIE = "kejetia_super_admin_mfa_setup";
 const SUPER_ADMIN_MFA_SETUP_TTL_MS = 10 * 60 * 1000;
 let sessionIndexesPromise: Promise<void> | null = null;
@@ -186,10 +187,17 @@ export async function getCurrentSuperAdmin(): Promise<SuperAdminAuthUser | null>
 
   await ensureSuperAdminSessionIndexes();
   const db = await getDatabase();
+  const now = new Date();
+  const idleCutoff = new Date(now.getTime() - SUPER_ADMIN_IDLE_TIMEOUT_MS);
+  const tokenHash = hashSessionToken(token);
   const session = await db.collection("super_admin_sessions").findOne({
-    tokenHash: hashSessionToken(token),
+    tokenHash,
     accountId: "primary",
-    expiresAt: { $gt: new Date() }
+    expiresAt: { $gt: now },
+    $or: [
+      { lastSeenAt: { $gt: idleCutoff } },
+      { lastSeenAt: { $exists: false }, createdAt: { $gt: idleCutoff } }
+    ]
   });
   if (!session) return null;
 
@@ -200,8 +208,8 @@ export async function getCurrentSuperAdmin(): Promise<SuperAdminAuthUser | null>
   if (!account || account.mfaEnabled !== true) return null;
 
   await db.collection("super_admin_sessions").updateOne(
-    { _id: session._id },
-    { $set: { lastSeenAt: new Date() } }
+    { _id: session._id, expiresAt: { $gt: now } },
+    { $set: { lastSeenAt: now } }
   );
 
   return {
