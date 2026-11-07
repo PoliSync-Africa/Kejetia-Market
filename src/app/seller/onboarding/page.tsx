@@ -631,7 +631,7 @@ export default function SellerRegistrationPage() {
       <div className="seller-registration-heading">
         <span className="section-kicker">SELL ON KEJETIA MARKET</span>
         <h1>Create your seller account</h1>
-        <p>Complete four guided stages, one page at a time. Continue moves you forward; Back lets you review earlier details.</p>
+        <p>Complete five guided stages, one page at a time. Continue moves you forward; Back lets you review earlier details.</p>
         {isExistingAccount && <div className="seller-existing-account-note"><ShieldCheck size={18} /><span>Signed in as <strong>{accountUser?.email || accountUser?.firstName}</strong>. We’ll use this account, including your existing Google sign-in, rather than create a duplicate account.</span></div>}
       </div>
 
