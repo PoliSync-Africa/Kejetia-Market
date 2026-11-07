@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
+import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { createSession } from "@/lib/auth";
 import { hashEmailVerificationCode } from "@/lib/brevo-email";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
   }
 
   const db = await getDatabase();
+  await ensureEphemeralCodeIndexes(db);
   const now = new Date();
   const trustedIp = getTrustedClientIp(request);
   if (process.env.NODE_ENV === "production" && !trustedIp) {
