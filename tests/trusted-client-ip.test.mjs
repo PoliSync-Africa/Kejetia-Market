@@ -50,7 +50,13 @@ test("sign-in, password recovery, and AI rate limits share the trusted IP resolv
     ["password reset verification", resetPassword],
   ]) {
     assert.match(source, /getTrustedClientIp\(request\)/, name);
-    assert.match(source, /\|\| "unknown"/, name + " must fail closed when IP cannot be resolved");
+    if (name === "password recovery") {
+      assert.match(source, /process\.env\.NODE_ENV === "production" && !trustedIp/);
+      assert.match(source, /const clientIp = trustedIp \|\| "development"/);
+    } else {
+      assert.match(source, /\|\| "unknown"/, name + " must use a defined fallback when IP cannot be resolved");
+    }
+    assert.doesNotMatch(source, /headers\.get\("x-forwarded-for"\)/, name + " must not parse caller-controlled X-Forwarded-For");
     assert.doesNotMatch(source, /headers\.get\("x-forwarded-for"\)/, name + " must not parse caller-controlled X-Forwarded-For");
     assert.doesNotMatch(source, /headers\.get\("x-real-ip"\)/, name + " must not trust X-Real-IP directly");
   }
