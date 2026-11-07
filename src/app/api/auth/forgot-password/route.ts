@@ -43,11 +43,15 @@ export async function POST(request: Request) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400, headers: { "Cache-Control": "no-store" } });
 
   const genericMessage = "If an account with that email exists, password recovery instructions will be sent shortly.";
+  const trustedIp = getTrustedClientIp(request);
+  if (process.env.NODE_ENV === "production" && !trustedIp) {
+    return NextResponse.json({ message: genericMessage }, { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } });
+  }
   const db = await getDatabase();
   await ensureEphemeralCodeIndexes(db);
   const now = new Date();
   const emailKey = createHash("sha256").update(`password-reset-email:${email}`).digest("hex");
-  const clientIp = getTrustedClientIp(request) || "unknown";
+  const clientIp = trustedIp || "development";
   const ipKey = createHash("sha256").update(`password-reset-ip:${clientIp}`).digest("hex");
   const emailAllowed = await consumeResetAttempt(db, emailKey, 3, now);
   const ipAllowed = ipKey ? await consumeResetAttempt(db, ipKey, 10, now) : true;
