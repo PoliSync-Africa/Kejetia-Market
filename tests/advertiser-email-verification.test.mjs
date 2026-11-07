@@ -45,3 +45,12 @@ test("email resend and verification can recover legacy unverified advertiser acc
   assert.match(resendVerificationRoute, /advertiserAccount: true, verified: \{ \$ne: true \}, emailVerifiedAt: \{ \$exists: false \}/);
   assert.match(resendVerificationRoute, /hashEmailVerificationCode\(code\)/);
 });
+
+test("verification resends are rate-limited by normalized email and trusted client IP before account lookup", () => {
+  assert.match(resendVerificationRoute, /consumeAuthRateLimit\(db, emailKey, 5, 60 \* 60 \* 1000, now\)/);
+  assert.match(resendVerificationRoute, /consumeAuthRateLimit\(db, ipKey, 20, 60 \* 60 \* 1000, now\)/);
+  assert.match(resendVerificationRoute, /getTrustedClientIp\(request\)/);
+  assert.ok(resendVerificationRoute.indexOf("const emailAllowed") < resendVerificationRoute.indexOf('const user = await db.collection("users").findOne'));
+  assert.match(resendVerificationRoute, /verification-resend:email:/);
+  assert.match(resendVerificationRoute, /verification-resend:ip:/);
+});
