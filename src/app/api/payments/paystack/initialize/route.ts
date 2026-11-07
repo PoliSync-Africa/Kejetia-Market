@@ -300,7 +300,8 @@ export async function POST(request: Request) {
 
   const subtotal = Number(order.subtotal);
   const orderItems = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
-  const platformFee = calculateOrderPlatformFee(orderItems);
+  const savedOrderFeeBps = order.platformFeeBps == null ? undefined : Number(order.platformFeeBps);
+  const platformFee = calculateOrderPlatformFee(orderItems, savedOrderFeeBps);
   let expectedTotal: number;
   try {
     expectedTotal = calculateOrderPayableTotal({
