@@ -37,6 +37,9 @@ test("seller onboarding follows the Jumia-style five-stage sequence with Ghana f
   assert.match(wizard, /passport-size photo/);
   assert.match(wizard, /seller-account-type/);
   assert.match(wizard, /country: "Ghana"/);
+  assert.match(signup, /submittedCountry !== "Ghana"/);
+  assert.match(signup, /country: wantsSeller \? "Ghana"/);
+  assert.match(onboard, /country !== "Ghana"/);
   assert.doesNotMatch(wizard, /seller-region-choice-grid|International seller registration is not currently supported|value=\{form\.country\}/);
   assert.match(wizard, /Stage \{step \+ 1\} of \{STEPS.length\}/);
   assert.match(wizard, /const stepPercent = Math.round\(\(step \/ STEPS.length\) \* 100\)/);
