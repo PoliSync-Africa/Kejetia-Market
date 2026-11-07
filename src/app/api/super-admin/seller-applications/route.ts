@@ -33,7 +33,8 @@ function isEligibleSellerAge(value: unknown, now: Date) {
 }
 
 export async function GET() {
-  const actor = await requireSuperAdmin();
+  // The application list includes personal identifiers and residential/business location data.
+  const actor = await requireSuperAdmin(true);
   if (!actor) {
     return NextResponse.json({ error: "Super-admin access required." }, { status: 403, headers: NO_STORE });
   }

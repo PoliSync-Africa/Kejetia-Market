@@ -191,3 +191,13 @@ test("Super Admin sign-in bounds JSON request bodies and uses only trusted edge 
   assert.match(trustedIpSource, /cf-connecting-ip/);
   assert.doesNotMatch(trustedIpSource, /headers\.get\("x-forwarded-for"\)|headers\.get\("x-real-ip"\)/);
 });
+
+
+test("seller application PII listing requires fresh Super Admin MFA", async () => {
+  const route = await readFile(new URL("../src/app/api/super-admin/seller-applications/route.ts", import.meta.url), "utf8");
+  const getHandler = route.slice(route.indexOf("export async function GET()"), route.indexOf("export async function POST("));
+  assert.match(getHandler, /requireSuperAdmin\(true\)/);
+  assert.match(route, /dateOfBirth:/);
+  assert.match(route, /ghanaPostGpsAddress:/);
+  assert.match(route, /ghanaCardNumberMasked:/);
+});
