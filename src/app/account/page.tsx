@@ -447,7 +447,7 @@ export default function AccountPage() {
         </section>
 
         <section className="account-card">
-          {authLoading ? <div className="account-loading" role="status" aria-live="polite"><h2>Checking your account…</h2><p className="muted">Please wait while we securely verify your sign-in status.</p></div> : user ? <>
+          {authLoading ? <div className="account-loading" role="status" aria-live="polite"><h2>Checking your account…</h2><p className="muted">Please wait.</p></div> : user ? <>
             <div className="signed-in-badge">Signed in</div>
             <div className="profile-photo-editor"><div className="profile-photo-preview">{(pendingPhoto || user.profilePhotoUrl) ? <MarketplaceImage src={pendingPhoto || user.profilePhotoUrl || ""} alt={pendingPhoto ? "Selected profile photo preview" : "Profile photo"} fallbackSrc="/icons/icon-192.svg" /> : <UserRound size={34} />}</div><div className="profile-photo-copy"><h2>Hello, {user.firstName}</h2><p className="muted">{pendingPhoto ? "Previewing a new photo. Your current photo stays active until you save." : "Your saved photo stays on your account until you choose and save a replacement."}</p><input ref={photoInput} className="profile-photo-input" type="file" accept="image/*" onChange={selectProfilePhoto} /><button type="button" className="button button-soft" disabled={photoBusy} onClick={() => photoInput.current?.click()}><Camera size={16}/>{photoBusy ? "Preparing preview…" : pendingPhoto ? "Choose a different photo" : user.profilePhotoUrl ? "Change profile photo" : "Add profile photo"}</button>{pendingPhoto && <div className="profile-photo-actions"><button type="button" className="button button-primary" disabled={photoBusy} onClick={saveProfilePhoto}>{photoBusy ? "Saving…" : "Save photo"}</button><button type="button" className="button button-soft" disabled={photoBusy} onClick={cancelProfilePhoto}>Cancel</button></div>}</div></div>
             <p className="muted">Role: {user.role}{user.sellerStatus && user.sellerStatus !== "not_seller" ? ` · Seller: ${user.sellerStatus}` : ""}{user.businessType ? ` · Business: ${user.businessType}` : ""}</p>
@@ -473,7 +473,7 @@ export default function AccountPage() {
               <button type="button" className={mode === "signup" ? "active" : ""} aria-pressed={mode === "signup"} onClick={() => { setMode("signup"); setMessage(""); }}>Create account</button>
             </div>
             <h2>{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
-            <p className="muted">{mode === "signin" ? "Sign in securely with your email address or phone number." : "Create one secure account to shop, save products and track your orders. Seller applications are completed separately."}</p>
+            <p className="muted">{mode === "signin" ? "Use your email address or phone number to sign in." : "Shop, save products and track orders with one account."}</p>
 
             <form className="form-stack" onSubmit={submit}>
               {mode === "signup" && <fieldset className="form-stack" style={{ border: 0, padding: 0, margin: 0 }}>
@@ -482,7 +482,7 @@ export default function AccountPage() {
                   <button type="button" className={`button ${signupAccountType === "buyer" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "buyer"} onClick={() => { setSignupAccountType("buyer"); setMessage(""); }}><ShoppingBag size={16} /> Buyer account</button>
                   <button type="button" className={`button ${signupAccountType === "seller" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "seller"} onClick={() => { setSignupAccountType("seller"); setMessage(""); }}><Store size={16} /> Vendor account</button>
                 </div>
-                <small className="muted">{signupAccountType === "seller" ? "Complete the vendor application and identity verification. Selling access remains disabled until your application is reviewed." : "Create a buyer account to shop, save products, keep your cart and track orders. You can apply to sell later."}</small>
+                <small className="muted">{signupAccountType === "seller" ? "Submit your details for review. Selling starts after approval." : "Shop, save products and track orders. You can apply to sell later."}</small>
               </fieldset>}
               {mode === "signup" && <div className="form-grid">
                 <label>First name<input value={form.firstName} onChange={e => setForm({...form, firstName:e.target.value})} autoComplete="given-name" required /></label>
@@ -527,8 +527,8 @@ export default function AccountPage() {
                   </label>
                   <small id="signup-contact-guidance" className="muted form-grid-full">
                     {signupAccountType === "seller"
-                      ? "Verify both contact methods before continuing. Once verified, each value is locked so it cannot be changed without restarting verification."
-                      : "Enter at least one contact method. Use an email address, a phone number, or both. Any required verification must be completed before account access."}
+                      ? "Verify both contacts. Verified details cannot be changed here."
+                      : "Enter an email address, phone number or both."}
                   </small>
                   {signupAccountType === "seller" && (
                     <div className="contact-verification-panel form-grid-full">
@@ -568,12 +568,12 @@ export default function AccountPage() {
                   )}
                 </div>
               )}
-              <label>Password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.password} onChange={e => setForm({...form, password:e.target.value})} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} aria-describedby={mode === "signup" ? "password-guidance" : undefined} required /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div>{mode === "signup" && <small id="password-guidance" className="muted">Use at least 8 characters, including an uppercase letter (A-Z), a lowercase letter (a-z), a number (0-9) and a special character (such as !, @ or #). Avoid common or reused passwords.</small>}</label>
-              {mode === "signin" ? <p className="muted" style={{ margin: 0 }}><Link href="/forgot-password">Forgot password?</Link></p> : <label>Confirm password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.confirmPassword} onChange={e => setForm({...form, confirmPassword:e.target.value})} type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" aria-describedby="confirm-password-guidance" required /><button type="button" className="button button-soft" aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"} aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword(value => !value)}>{showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div><small id="confirm-password-guidance" className="muted">Re-enter the exact same password. Both entries must match before your account can be created. Use the eye button to check each field.</small></label>}
+              <label>Password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.password} onChange={e => setForm({...form, password:e.target.value})} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} aria-describedby={mode === "signup" ? "password-guidance" : undefined} required /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div>{mode === "signup" && <small id="password-guidance" className="muted">Use 8–128 characters, including uppercase and lowercase letters, a number and a special character.</small>}</label>
+              {mode === "signin" ? <p className="muted" style={{ margin: 0 }}><Link href="/forgot-password">Forgot password?</Link></p> : <label>Confirm password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.confirmPassword} onChange={e => setForm({...form, confirmPassword:e.target.value})} type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" aria-describedby="confirm-password-guidance" required /><button type="button" className="button button-soft" aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"} aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword(value => !value)}>{showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div><small id="confirm-password-guidance" className="muted">Enter the same password again.</small></label>}
 
-              {mode === "signup" && <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} max={new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10)} required /><small className="muted">You must be at least 18 to register online. Under-18 registration requires a parent or legal guardian consent process that is not currently available online. Your date of birth is private and will not appear on your public profile.</small></label>}
+              {mode === "signup" && <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} max={new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10)} required /><small className="muted">You must be 18 or older. Your date of birth is private.</small></label>}
               {mode === "signup" && signupAccountType === "seller" && <section className="form-stack seller-signup-details">
-                <h3>Vendor application — complete all required fields</h3><p className="muted">Your vendor account will be reviewed for approval once you submit your application and meet all requirements.</p>
+                <h3>Vendor details</h3><p className="muted">Your application must be approved before you can sell.</p>
                 <label>Ghana Card number<input value={sellerDetails.ghanaCardNumber} onChange={e => setSellerDetails({...sellerDetails, ghanaCardNumber:e.target.value.toUpperCase()})} placeholder="GHA-XXXXXXXXX-X" pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" required /></label>
                 <div className="form-grid">
                   <label>GhanaPostGPS digital address<input value={sellerDetails.ghanaPostGpsAddress} onChange={e => setSellerDetails({...sellerDetails, ghanaPostGpsAddress:e.target.value.toUpperCase()})} required /></label><label>Town / city<input value={sellerDetails.townCity} onChange={e => setSellerDetails({...sellerDetails, townCity:e.target.value})} required /></label>
@@ -581,21 +581,21 @@ export default function AccountPage() {
                   <label>Shop / store name<input value={sellerDetails.storeName} onChange={e => setSellerDetails({...sellerDetails, storeName:e.target.value})} maxLength={100} required /></label><label>Business type<select value={sellerDetails.businessType} onChange={e => setSellerDetails({...sellerDetails, businessType:e.target.value})} required><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
                 </div>
                 <label className="legal-consent"><input type="checkbox" checked={sellerDetails.publishStoreName} onChange={e => setSellerDetails({...sellerDetails, publishStoreName:e.target.checked})} /><span>Publish my shop / store name on my product listings (optional)</span></label>
-                <small className="muted">When enabled, buyers can see the shop name you provided. When disabled, your shop name and personal name will not be shown on public product listings.</small>
+                <small className="muted">If enabled, your shop name appears on listings. Otherwise, it remains hidden.</small>
                 <label>Store description<textarea value={sellerDetails.description} onChange={e => setSellerDetails({...sellerDetails, description:e.target.value})} maxLength={1000} rows={3} required /></label>
                 <label>Business registration certificate number (optional)<input value={sellerDetails.businessCertificateNumber} onChange={e => setSellerDetails({...sellerDetails, businessCertificateNumber:e.target.value})} maxLength={100} /></label>
                 <label>Business certificate document (optional)<input type="file" name="businessDocuments" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" onChange={e => { const file = e.target.files?.[0]; if (file && (file.size <= 0 || file.size > 15 * 1024 * 1024)) { e.target.value = ""; setMessage("Business certificate must be 15 MB or smaller."); } else { setMessage(""); } }} /></label>
-                <small className="muted">Submit a photo or PDF of your business certificate for review. Approved certificates earn a verification badge to help build trust with buyers. Optional; maximum 15 MB.</small>
-                <h3>Identity documents</h3><p className="muted">Required for vendor verification. Stored privately, not as public product images. Maximum 15 MB per file.</p>
+                <small className="muted">Optional. Upload a PDF or image (max 15 MB) for review.</small>
+                <h3>Identity documents</h3><p className="muted">Required for verification. Files stay private. Maximum 15 MB each.</p>
                 <label>Ghana Card — front<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("cardFront", e)} /></label>
                 <label>Ghana Card — back<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("cardBack", e)} /></label>
                 <label>Passport-size photo<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("passportPhoto", e)} /></label>
-                <label className="legal-consent"><input type="checkbox" checked={sellerDetails.sellerConsent} onChange={e => setSellerDetails({...sellerDetails, sellerConsent:e.target.checked})} required /><span>I consent to Kejetia Market using my identity and contact information for vendor verification. I understand my vendor application will be reviewed before selling is enabled.</span></label>
+                <label className="legal-consent"><input type="checkbox" checked={sellerDetails.sellerConsent} onChange={e => setSellerDetails({...sellerDetails, sellerConsent:e.target.checked})} required /><span>I consent to identity and contact verification. Selling requires approval.</span></label>
               </section>}
               
                             {mode === "signup" && <section className="legal-consent-panel" aria-labelledby="legal-consent-heading">
-                <h3 id="legal-consent-heading">Platform agreements — required</h3>
-                <p>Read the full documents before creating your account. The links below open the complete legal information; the key terms are not hidden behind this checkbox.</p>
+                <h3 id="legal-consent-heading">Required agreements</h3>
+                <p>Review the applicable policies before creating your account.</p>
                 <ul className="legal-document-links">
                   <li><Link href="/legal#terms">Read Terms and Conditions</Link> — rules for using Kejetia Market Online Shopping Mall.</li>
                   <li><Link href="/legal#buyer-agreement">Buyer Agreement</Link> — orders, payments, delivery, cancellations and returns.</li>
@@ -608,7 +608,7 @@ export default function AccountPage() {
                 </ul>
                 <label className="legal-consent">
                   <input type="checkbox" checked={form.legalConsent} onChange={e => setForm({...form, legalConsent:e.target.checked})} required />
-                  <span>I confirm that I have read the Terms and Conditions and agree to them and the agreements and policies applicable to my account type. I understand that my acceptance will be recorded with the policy version and time.</span>
+                  <span>I agree to the Terms and Conditions and policies for my account type.</span>
                 </label>
               </section>}
               <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : signupAccountType === "seller" ? "Create vendor account & submit application" : "Create buyer account"}</button>
