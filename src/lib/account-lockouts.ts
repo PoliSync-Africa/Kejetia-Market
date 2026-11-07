@@ -7,16 +7,11 @@ type AccountLockoutRecord = {
   lockedUntil?: Date;
   lockoutCount?: number;
   updatedAt?: Date;
+  expiresAt?: Date;
 };
 
 const FAILURE_WINDOW_MS = 15 * 60 * 1000;
 const FAILURE_THRESHOLD = 5;
-
-function lockoutDuration(lockoutCount: number): number {
-  if (lockoutCount <= 0) return 15 * 60 * 1000;
-  if (lockoutCount === 1) return 30 * 60 * 1000;
-  return 60 * 60 * 1000;
-}
 
 export async function getAccountLockout(db: Db, key: string, now = new Date()) {
   await ensureAccountLockoutIndexes(db);
