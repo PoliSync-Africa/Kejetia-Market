@@ -242,6 +242,8 @@ export async function POST(request: Request) {
         { $set: {
           role: "seller",
           sellerStatus: "pending",
+          phone,
+          phoneVerifiedAt: submittedAt,
           businessType,
           ownershipType,
           ...(companyName ? { companyName } : {}),
