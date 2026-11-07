@@ -18,7 +18,7 @@ type ReconciliationRequest = {
 };
 
 export async function POST(request: Request) {
-  const user = await getCurrentSuperAdmin();
+  const user = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
