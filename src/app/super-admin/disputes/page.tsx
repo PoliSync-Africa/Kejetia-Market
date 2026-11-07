@@ -76,14 +76,18 @@ export default function SuperAdminDisputesPage() {
         <div className="card-heading"><ShieldCheck /><div><h2>Order {String(item.orderId || "").slice(-8).toUpperCase()}</h2><p>{label(item.reason)} · {label(item.status)}</p></div></div>
         <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{item.description}</p>
         <small>Opened {item.createdAt ? new Date(item.createdAt).toLocaleString("en-GH") : "time unavailable"} · Case {item._id}</small>
-        <label style={{ display: "block", marginTop: 14 }}>Decision note (10–1,000 characters)
-          <textarea value={reasons[item._id] || ""} onChange={(event) => setReasons((current) => ({ ...current, [item._id]: event.target.value.slice(0, 1000) }))} minLength={10} maxLength={1000} rows={3} placeholder="Record the evidence reviewed and the reason for this decision." />
-        </label>
-        <div className="advertise-review-actions" style={{ marginTop: 12, flexWrap: "wrap" }}>
-          <button className="button button-soft" type="button" disabled={!!busy} onClick={() => void decide(item, "under_review")}>Keep under review</button>
-          <button className="button button-primary" type="button" disabled={!!busy} onClick={() => void decide(item, "resolved_buyer")}>Resolve for buyer · keep funds held</button>
-          <button className="button button-soft" type="button" disabled={!!busy} onClick={() => void decide(item, "resolved_seller")}>Resolve for seller</button>
-        </div>
+        {item.status === "resolved_buyer" ? (
+          <p role="status" style={{ marginTop: 14 }}>This case is resolved for the buyer. Funds remain held pending a separately authorized refund or financial reconciliation.</p>
+        ) : <>
+          <label style={{ display: "block", marginTop: 14 }}>Decision note (10–1,000 characters)
+            <textarea value={reasons[item._id] || ""} onChange={(event) => setReasons((current) => ({ ...current, [item._id]: event.target.value.slice(0, 1000) }))} minLength={10} maxLength={1000} rows={3} placeholder="Record the evidence reviewed and the reason for this decision." />
+          </label>
+          <div className="advertise-review-actions" style={{ marginTop: 12, flexWrap: "wrap" }}>
+            <button className="button button-soft" type="button" disabled={!!busy} onClick={() => void decide(item, "under_review")}>Keep under review</button>
+            <button className="button button-primary" type="button" disabled={!!busy} onClick={() => void decide(item, "resolved_buyer")}>Resolve for buyer · keep funds held</button>
+            <button className="button button-soft" type="button" disabled={!!busy} onClick={() => void decide(item, "resolved_seller")}>Resolve for seller</button>
+          </div>
+        </>}
       </article>)}</div>}
   </div></main>;
 }
