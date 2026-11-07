@@ -172,7 +172,7 @@ export default function SellerRegistrationPage() {
 
   const isExistingAccount = authState === "existing" && Boolean(accountUser);
   const sellerStatus = String(accountUser?.sellerStatus || "not_applied").toLowerCase();
-  const stepPercent = Math.round((step / STEPS.length) * 100);
+  const stepPercent = Math.round(((step + 1) / STEPS.length) * 100);
   const passwordChecks = useMemo(() => [
     { label: "At least 8 characters", ok: password.length >= 8 },
     { label: "An uppercase letter", ok: /[A-Z]/.test(password) },
