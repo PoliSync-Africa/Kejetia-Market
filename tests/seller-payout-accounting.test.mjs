@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ObjectId } from "mongodb";
+import { calculateOrderPlatformFee } from "../src/lib/payments.ts";
 import { readFile } from "node:fs/promises";
 import {
   buildSellerPayoutRecord,
@@ -73,6 +74,13 @@ function makeFakeDb({ failFirstEventWrite = false } = {}) {
   };
   return { db, stores, indexes };
 }
+
+test("commission calculation prefers line snapshots, then saved order rate, then the 5% default", () => {
+  assert.equal(calculateOrderPlatformFee([{ unitPrice: 100, quantity: 1 }], 370), 3.7);
+  assert.equal(calculateOrderPlatformFee([{ unitPrice: 100, quantity: 1, platformFeeBps: 500 }], 370), 5);
+  assert.equal(calculateOrderPlatformFee([{ unitPrice: 100, quantity: 1, platformFeeBps: null }], 370), 3.7);
+  assert.equal(calculateOrderPlatformFee([{ unitPrice: 100, quantity: 1 }], 500), 5);
+});
 
 test("documents the 5% default and preserves legacy order-level commission snapshots", async () => {
   const source = await readFile(new URL("../src/lib/payments.ts", import.meta.url), "utf8");
