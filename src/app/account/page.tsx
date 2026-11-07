@@ -488,15 +488,86 @@ export default function AccountPage() {
                 <label>First name<input value={form.firstName} onChange={e => setForm({...form, firstName:e.target.value})} autoComplete="given-name" required /></label>
                 <label>Surname<input value={form.surname} onChange={e => setForm({...form, surname:e.target.value})} autoComplete="family-name" required /></label>
               </div>}
-              {mode === "signin" ? <label>Email or phone<input value={form.identifier} onChange={e => setForm({...form, identifier:e.target.value})} autoComplete="username" required /></label> : <div className="form-grid">
-                <label>Email address<input value={form.email} onChange={e => { setForm({...form, email:e.target.value}); setEmailVerified(false); setEmailVerificationChallengeId(""); setEmailVerificationToken(""); setPhoneVerified(false); setPhoneVerificationChallengeId(""); setPhoneVerificationToken(""); }} type="email" autoComplete="email" inputMode="email" maxLength={254} aria-describedby="signup-contact-guidance" required={signupAccountType === "seller"} readOnly={signupAccountType === "seller" && emailVerified} /></label>
-                <label>Phone number<input value={form.phone} onChange={e => { setForm({...form, phone:e.target.value}); setPhoneVerified(false); setPhoneVerificationChallengeId(""); setPhoneVerificationToken(""); }} type="tel" autoComplete="tel" inputMode="tel" maxLength={20} aria-describedby="signup-contact-guidance" required={signupAccountType === "seller"} readOnly={signupAccountType === "seller" && phoneVerified} /></label>
-                <small id="signup-contact-guidance" className="muted form-grid-full">{signupAccountType === "seller" ? "Verify both contact methods before continuing. Once verified, each value is locked so it cannot be changed without restarting verification." : "Enter at least one contact method. Use an email address, a phone number, or both. Any required verification must be completed before account access."}</small>
-                {signupAccountType === "seller" && <div className="contact-verification-panel form-grid-full">
-                  <div className="contact-verification-item"><strong>{emailVerified ? "Email verified" : "Verify email address"}</strong>{!emailVerified && <><button type="button" className="button button-soft" disabled={contactVerificationBusy || !form.email.includes("@")} onClick={requestEmailCode}>{contactVerificationBusy ? "Please wait…" : emailVerificationChallengeId ? "Resend email code" : "Send email code"}</button>{emailVerificationChallengeId && <div className="verification-code-row"><input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={emailVerificationCode} onChange={e => setEmailVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={contactVerificationBusy || emailVerificationCode.length !== 6} onClick={verifyEmailCode}>Verify email</button></div>}</>}</div>
-                  <div className="contact-verification-item"><strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile number"}</strong>{!phoneVerified && <><button type="button" className="button button-soft" disabled={contactVerificationBusy || !emailVerified || !form.phone.trim()} onClick={requestPhoneCode}>{contactVerificationBusy ? "Please wait…" : phoneVerificationChallengeId ? "Resend mobile code" : "Send mobile code"}</button>{phoneVerificationChallengeId && <div className="verification-code-row"><input aria-label="Mobile verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={phoneVerificationCode} onChange={e => setPhoneVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={contactVerificationBusy || phoneVerificationCode.length !== 6} onClick={verifyPhoneCode}>Verify mobile</button></div>}</>}</div>
+              {mode === "signin" ? (
+                <label>Email or phone
+                  <input value={form.identifier} onChange={e => setForm({...form, identifier:e.target.value})} autoComplete="username" required />
+                </label>
+              ) : (
+                <div className="form-grid">
+                  <label>Email address
+                    <input
+                      value={form.email}
+                      onChange={e => {
+                        setForm({...form, email:e.target.value});
+                        setEmailVerified(false);
+                        setEmailVerificationChallengeId("");
+                        setEmailVerificationToken("");
+                        setPhoneVerified(false);
+                        setPhoneVerificationChallengeId("");
+                        setPhoneVerificationToken("");
+                      }}
+                      type="email" autoComplete="email" inputMode="email" maxLength={254}
+                      aria-describedby="signup-contact-guidance" required={signupAccountType === "seller"}
+                      readOnly={signupAccountType === "seller" && emailVerified}
+                    />
+                  </label>
+                  <label>Phone number
+                    <input
+                      value={form.phone}
+                      onChange={e => {
+                        setForm({...form, phone:e.target.value});
+                        setPhoneVerified(false);
+                        setPhoneVerificationChallengeId("");
+                        setPhoneVerificationToken("");
+                      }}
+                      type="tel" autoComplete="tel" inputMode="tel" maxLength={20}
+                      aria-describedby="signup-contact-guidance" required={signupAccountType === "seller"}
+                      readOnly={signupAccountType === "seller" && phoneVerified}
+                    />
+                  </label>
+                  <small id="signup-contact-guidance" className="muted form-grid-full">
+                    {signupAccountType === "seller"
+                      ? "Verify both contact methods before continuing. Once verified, each value is locked so it cannot be changed without restarting verification."
+                      : "Enter at least one contact method. Use an email address, a phone number, or both. Any required verification must be completed before account access."}
+                  </small>
+                  {signupAccountType === "seller" && (
+                    <div className="contact-verification-panel form-grid-full">
+                      <div className="contact-verification-item">
+                        <strong>{emailVerified ? "Email verified" : "Verify email address"}</strong>
+                        {!emailVerified && (
+                          <>
+                            <button type="button" className="button button-soft" disabled={contactVerificationBusy || !form.email.includes("@")} onClick={requestEmailCode}>
+                              {contactVerificationBusy ? "Please wait…" : emailVerificationChallengeId ? "Resend email code" : "Send email code"}
+                            </button>
+                            {emailVerificationChallengeId && (
+                              <div className="verification-code-row">
+                                <input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={emailVerificationCode} onChange={e => setEmailVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" />
+                                <button type="button" className="button button-primary" disabled={contactVerificationBusy || emailVerificationCode.length !== 6} onClick={verifyEmailCode}>Verify email</button>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                      <div className="contact-verification-item">
+                        <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile number"}</strong>
+                        {!phoneVerified && (
+                          <>
+                            <button type="button" className="button button-soft" disabled={contactVerificationBusy || !emailVerified || !form.phone.trim()} onClick={requestPhoneCode}>
+                              {contactVerificationBusy ? "Please wait…" : phoneVerificationChallengeId ? "Resend mobile code" : "Send mobile code"}
+                            </button>
+                            {phoneVerificationChallengeId && (
+                              <div className="verification-code-row">
+                                <input aria-label="Mobile verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={phoneVerificationCode} onChange={e => setPhoneVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" />
+                                <button type="button" className="button button-primary" disabled={contactVerificationBusy || phoneVerificationCode.length !== 6} onClick={verifyPhoneCode}>Verify mobile</button>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>}
+              )}
               <label>Password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.password} onChange={e => setForm({...form, password:e.target.value})} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} aria-describedby={mode === "signup" ? "password-guidance" : undefined} required /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div>{mode === "signup" && <small id="password-guidance" className="muted">Use at least 8 characters, including an uppercase letter (A-Z), a lowercase letter (a-z), a number (0-9) and a special character (such as !, @ or #). Avoid common or reused passwords.</small>}</label>
               {mode === "signin" ? <p className="muted" style={{ margin: 0 }}><Link href="/forgot-password">Forgot password?</Link></p> : <label>Confirm password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.confirmPassword} onChange={e => setForm({...form, confirmPassword:e.target.value})} type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" aria-describedby="confirm-password-guidance" required /><button type="button" className="button button-soft" aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"} aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword(value => !value)}>{showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div><small id="confirm-password-guidance" className="muted">Re-enter the exact same password. Both entries must match before your account can be created. Use the eye button to check each field.</small></label>}
 
