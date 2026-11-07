@@ -111,7 +111,6 @@ function safeDraftFromForm(form: SellerForm) {
   // passwords, OTPs and files. Only non-account shop setup fields are retained.
   return {
     ownershipType: form.ownershipType,
-    companyName: form.companyName,
     country: form.country,
     region: form.region,
     townCity: form.townCity,
@@ -120,7 +119,6 @@ function safeDraftFromForm(form: SellerForm) {
     storeName: form.storeName,
     description: form.description,
     businessType: form.businessType,
-    businessCertificateNumber: form.businessCertificateNumber,
     publishStoreName: form.publishStoreName,
     referralSource: form.referralSource,
   };
@@ -223,6 +221,7 @@ export default function SellerRegistrationPage() {
   }, []);
 
   useEffect(() => {
+    if (authState !== "guest") return;
     try {
       const stored = window.sessionStorage.getItem(DRAFT_KEY);
       if (!stored) return;
@@ -233,7 +232,7 @@ export default function SellerRegistrationPage() {
     } catch {
       try { window.sessionStorage.removeItem(DRAFT_KEY); } catch { /* Session storage may be disabled. */ }
     }
-  }, []);
+  }, [authState]);
 
   useEffect(() => {
     if (!saveDraft) return;
@@ -251,6 +250,14 @@ export default function SellerRegistrationPage() {
     setPhoneChallengeId("");
     setPhoneCode("");
     setOtpMessage(value ? "Verify this mobile number before continuing." : "");
+  }
+
+  function changeEmail(value: string) {
+    setForm((current) => ({ ...current, email: value }));
+    setPhoneVerificationToken("");
+    setPhoneChallengeId("");
+    setPhoneCode("");
+    setOtpMessage(value ? "Changing the email address requires verifying the mobile number again." : "");
   }
 
   function chooseFile(key: keyof Files, file: File | null) {
@@ -662,7 +669,7 @@ export default function SellerRegistrationPage() {
             </label>
             <div className="form-grid">
               <label className="field-label"><span><Mail size={15} /> Email address</span>
-                <input type="email" value={form.email} onChange={(event) => update("email", event.target.value)} autoComplete="email" maxLength={254} required readOnly={isExistingAccount} />
+                <input type="email" value={form.email} onChange={(event) => changeEmail(event.target.value)} autoComplete="email" maxLength={254} required readOnly={isExistingAccount} />
                 {isExistingAccount && <small className="muted">This is your existing account email and cannot be changed in seller registration.</small>}
               </label>
               <label className="field-label"><span><Phone size={15} /> Mobile phone</span>
@@ -790,7 +797,7 @@ export default function SellerRegistrationPage() {
                 : <button type="submit" className="button button-primary" disabled={busy || !phoneVerificationToken}>{busy ? "Submitting…" : "Submit seller application"} <ArrowRight size={16} /></button>}
             </div>
           </div>
-          {draftRestored && <p className="seller-draft-note" role="status">Saved shop details were restored for this browser tab. Passwords, phone codes, identity numbers and uploaded files are never saved in the draft.</p>}
+          {draftRestored && <p className="seller-draft-note" role="status">Saved shop details were restored for this browser tab. Passwords, contact details, registration numbers, identity numbers, OTPs and uploaded files are never saved in the draft.</p>}
         </form>
       </section>
       <p className="seller-registration-footnote"><ShieldCheck size={16} /> Your seller application is reviewed before products can be published. New accounts must verify email; all seller accounts must complete mobile verification and KYC.</p>
