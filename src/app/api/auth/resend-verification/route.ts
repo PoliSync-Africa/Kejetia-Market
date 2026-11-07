@@ -1,9 +1,11 @@
-import { randomInt } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
 import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
+import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
+import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -24,6 +26,19 @@ export async function POST(request: Request) {
   const db = await getDatabase();
   await ensureEphemeralCodeIndexes(db);
   const now = new Date();
+  const trustedIp = getTrustedClientIp(request);
+  if (process.env.NODE_ENV === "production" && !trustedIp) {
+    return NextResponse.json({ error: "Verification email service is temporarily unavailable. Please retry shortly." }, { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } });
+  }
+  // Enforce limits before account lookup to reduce email-bombing and avoid
+  // leaking whether an address is registered or awaiting verification.
+  const emailKey = createHash("sha256").update("verification-resend:email:" + email).digest("hex");
+  const emailAllowed = await consumeAuthRateLimit(db, emailKey, 5, 60 * 60 * 1000, now);
+  const ipKey = createHash("sha256").update("verification-resend:ip:" + (trustedIp || "development")).digest("hex");
+  const ipAllowed = await consumeAuthRateLimit(db, ipKey, 20, 60 * 60 * 1000, now);
+  if (!emailAllowed || !ipAllowed) {
+    return NextResponse.json({ message: "If the account needs verification, a new code will be sent." }, { status: 202, headers: { "Cache-Control": "no-store", "Retry-After": "3600" } });
+  }
   const user = await db.collection("users").findOne({
     email,
     $or: [
