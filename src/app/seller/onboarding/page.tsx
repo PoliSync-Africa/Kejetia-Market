@@ -357,6 +357,8 @@ export default function SellerRegistrationPage() {
         setMessage("Seller applicants must be at least 18. Enter a valid date of birth.");
         return false;
       }
+    }
+    if (step === 1) {
       if (!normalizeGhanaMobile(form.phone)) {
         setOtpMessage("Enter a valid Ghana mobile number.");
         setMessage("Check the mobile number before continuing.");
