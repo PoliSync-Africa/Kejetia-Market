@@ -9,8 +9,15 @@ export default function VerifyEmailPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setEmail(params.get("email") || "");
-    // Whitelist same-origin destinations; do not allow open redirects.
-    setReturnTo(params.get("returnTo") === "/seller" ? "/seller" : "/account");
+    // Whitelist known same-origin destinations; do not allow open redirects.
+    const requestedReturnTo = params.get("returnTo");
+    setReturnTo(
+      requestedReturnTo === "/seller"
+        ? "/seller"
+        : requestedReturnTo === "/seller/register?continue=seller"
+          ? "/seller/register?continue=seller"
+          : "/account",
+    );
   }, []);
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
