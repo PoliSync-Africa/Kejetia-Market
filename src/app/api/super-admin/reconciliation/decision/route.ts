@@ -7,7 +7,7 @@ import { createOrderNotification } from "@/lib/order-notifications";
 
 export const dynamic = "force-dynamic";
 
-const ACTIVE_DISPUTES = ["open", "pending", "under_review", "escalated"];
+const ACTIVE_DISPUTES = ["open", "pending", "under_review", "escalated", "resolved_buyer"];
 const REVIEWABLE_STATUSES = ["pending_manual_review", "under_review"];
 
 type ReconciliationRequest = {
@@ -18,7 +18,7 @@ type ReconciliationRequest = {
 };
 
 export async function POST(request: Request) {
-  const user = await getCurrentSuperAdmin();
+  const user = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }

@@ -14,7 +14,7 @@ import {
   encryptSuperAdminMfaSecret,
   generateSuperAdminRecoveryCodes,
   hashSuperAdminRecoveryCode,
-  verifySuperAdminTotp
+  matchingSuperAdminTotpCounter
 } from "@/lib/super-admin-mfa";
 
 export const dynamic = "force-dynamic";
@@ -81,7 +81,8 @@ export async function POST(request: Request) {
   }
   const body = parsedBody.value;
   const code = typeof body?.code === "string" ? body.code.trim() : "";
-  if (!/^\d{6}$/.test(code) || !verifySuperAdminTotp(setup.secret, code)) {
+  const setupCounter = matchingSuperAdminTotpCounter(setup.secret, code);
+  if (setupCounter === null) {
     return NextResponse.json({ error: "That authenticator code is invalid. Check the code and try again." }, {
       status: 401,
       headers: { "Cache-Control": "no-store" }
@@ -116,7 +117,9 @@ export async function POST(request: Request) {
             mfaEnabled: true,
             mfaSecretEncrypted: encryptSuperAdminMfaSecret(setup.secret),
             mfaRecoveryCodeHashes: recoveryCodes.map(hashSuperAdminRecoveryCode),
-            mfaEnabledAt: new Date()
+            mfaEnabledAt: new Date(),
+            mfaLastUsedCounter: setupCounter,
+            mfaLastUsedAt: new Date()
           }
         },
         { session }

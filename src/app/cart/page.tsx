@@ -75,6 +75,7 @@ export default function CartPage(){
     if(r.ok && Array.isArray(d.items)) {
       remoteItems=d.items;
       authenticatedCartLoaded=true;
+      if(typeof d.warning==="string" && d.warning) setMessage(d.warning);
     }
   } catch { /* Continue with the locally saved cart when the server is unavailable. */ }
 

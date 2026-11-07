@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { destroySession, getCurrentUser, verifyPassword } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
-import { randomBytes } from "node:crypto";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
@@ -34,15 +33,29 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, message: "Your account is temporarily deactivated. Sign in again when you are ready to reactivate it." }, { headers: { "Cache-Control": "no-store" } });
   }
 
-  const anonymizedEmail = `deleted+${user._id.toString()}@account.invalid`;
+  // Keep all deletion requests on the same 30-day grace period as account
+  // settings. This prevents a legacy endpoint from bypassing the user's
+  // cancellation window or immediately destroying data needed for open claims.
+  const scheduledDeletionAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
   await db.collection("users").updateOne({ _id: user._id }, { $set: {
-    firstName: "Deleted", surname: "Account", email: anonymizedEmail,
-    profilePhotoUrl: null, passwordHash: `deleted:${randomBytes(32).toString("hex")}`,
-    disabledAt: now, deletedAt: now, updatedAt: now, role: "buyer", sellerStatus: "not_seller"
-  }, $unset: { phone: "", dateOfBirth: "", ghanaCardNumber: "" } });
+    deletionRequestedAt: now,
+    scheduledDeletionAt,
+    deactivatedAt: now,
+    disabledAt: true,
+    updatedAt: now
+  } });
+  await db.collection("account_lifecycle_events").insertOne({
+    userId: user._id,
+    action: "deletion_requested",
+    createdAt: now,
+    scheduledDeletionAt,
+    source: "legacy_lifecycle_endpoint"
+  });
   await db.collection("sessions").deleteMany({ userId: user._id });
-  await db.collection("seller_profiles").deleteMany({ userId: user._id });
-  await db.collection("account_settings").deleteMany({ userId: user._id });
   await destroySession();
-  return NextResponse.json({ ok: true, message: "Your account has been deleted and personal profile details have been anonymized. Some order and payment records may be retained where legally required." }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({
+    ok: true,
+    scheduledDeletionAt: scheduledDeletionAt.toISOString(),
+    message: "Your account is deactivated and deletion is scheduled in 30 days. Signing in during this period cancels the request. Transaction records and unresolved claims may be retained where legally required."
+  }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -34,6 +34,7 @@ export async function POST(request: Request) {
   // Never collect advertising money until both the company and campaign have
   // completed human approval. Pending review is not payment eligibility.
   if (campaign.status !== "approved") return NextResponse.json({ error: "This campaign must be approved by Kejetia Market before payment can be accepted." }, { status: 409 });
+  if (!(campaign.pricingApprovedAt instanceof Date || (typeof campaign.pricingApprovedAt === "string" && !Number.isNaN(new Date(campaign.pricingApprovedAt).getTime()))) || !campaign.pricingApprovedBy) return NextResponse.json({ error: "Kejetia Market must approve the final campaign price before payment can be accepted." }, { status: 409 });
   const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: "approved" });
   if (!application) return NextResponse.json({ error: "Your company application must be approved before campaign payment can be accepted." }, { status: 409 });
   if (campaign.billingStatus === "paid") return NextResponse.json({ error: "This campaign has already been paid." }, { status: 409 });

@@ -4,6 +4,7 @@ import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
+import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
 import { cleanEmail, cleanPhone, createSession, hashPassword } from "@/lib/auth";
 
@@ -233,6 +234,7 @@ export async function POST(request: Request) {
     if (!form) return jsonError("Seller registration must include the required identity documents.");
   }
   const db = await getDatabase();
+  await ensureEphemeralCodeIndexes(db);
   const signupIdentifier = email || phone;
   const identifierKey = createHash("sha256").update(`signup-identifier:${signupIdentifier}`).digest("hex");
   const forwardedIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();

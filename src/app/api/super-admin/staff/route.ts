@@ -48,8 +48,8 @@ async function readLimitedJson(request: Request): Promise<{ body: unknown; error
   }
 }
 
-async function requireSuperAdmin() {
-  const user = await getCurrentSuperAdmin();
+async function requireSuperAdmin(requireRecentMfa = false) {
+  const user = await getCurrentSuperAdmin({ requireRecentMfa });
   return user;
 }
 
@@ -75,7 +75,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const actor = await requireSuperAdmin();
+  const actor = await requireSuperAdmin(true);
   if (!actor) return NextResponse.json({ error: "Super-admin access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const parsed = await readLimitedJson(request);
   if (parsed.errorStatus === 413) return NextResponse.json({ error: "Request body exceeds the 256 KiB limit." }, { status: 413 });
@@ -135,7 +135,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const actor = await requireSuperAdmin();
+  const actor = await requireSuperAdmin(true);
   if (!actor) return NextResponse.json({ error: "Super-admin access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const parsed = await readLimitedJson(request);
   if (parsed.errorStatus === 413) return NextResponse.json({ error: "Request body exceeds the 256 KiB limit." }, { status: 413 });

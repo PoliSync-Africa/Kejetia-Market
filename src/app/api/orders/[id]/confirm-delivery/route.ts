@@ -35,7 +35,7 @@ type OrderForConfirmation = {
 
 export const dynamic = "force-dynamic";
 
-const BLOCKING_DISPUTE_STATES = new Set(["open", "pending", "under_review", "escalated"]);
+const BLOCKING_DISPUTE_STATES = new Set(["open", "pending", "under_review", "escalated", "resolved_buyer"]);
 const TERMINAL_PAYOUT_STATES = ["released", "transferred", "cancelled"];
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {

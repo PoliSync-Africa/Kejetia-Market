@@ -1,9 +1,13 @@
 
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
+import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { createSession } from "@/lib/auth";
 import { hashEmailVerificationCode } from "@/lib/brevo-email";
+import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
+import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -25,7 +29,16 @@ export async function POST(request: Request) {
   }
 
   const db = await getDatabase();
+  await ensureEphemeralCodeIndexes(db);
   const now = new Date();
+  const trustedIp = getTrustedClientIp(request);
+  if (process.env.NODE_ENV === "production" && !trustedIp) {
+    return NextResponse.json({ error: "Email verification is temporarily unavailable. Please retry shortly." }, { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } });
+  }
+  const rateKey = createHash("sha256").update("email-verification:" + email + ":ip:" + (trustedIp || "development")).digest("hex");
+  if (!(await consumeAuthRateLimit(db, rateKey, 10, 60 * 60 * 1000, now))) {
+    return NextResponse.json({ error: "Too many verification attempts from this network. Try again later." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "3600" } });
+  }
   const record = await db.collection("email_verification_codes").findOne({ email, expiresAt: { $gt: now } });
   if (!record) return NextResponse.json({ error: "This code has expired or is invalid. Request a new verification code." }, { status: 400, headers: { "Cache-Control": "no-store" } });
 

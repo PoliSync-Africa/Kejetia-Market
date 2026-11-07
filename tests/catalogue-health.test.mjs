@@ -31,10 +31,10 @@ test("health endpoint performs a read-only MongoDB ping and returns degraded sta
   assert.match(route, /status: 503/);
 });
 
-test("health check only reports the supported Paystack provider as configured", () => {
+test("public health endpoint does not disclose provider or authentication configuration", () => {
   const route = read("../src/app/api/health/route.ts");
-  assert.match(route, /Boolean\(process\.env\.PAYSTACK_SECRET_KEY\)/);
-  assert.doesNotMatch(route, /PAYSTACK_SECRET_KEY\s*\|\|\s*process\.env\.FLUTTERWAVE_SECRET_KEY/);
+  assert.doesNotMatch(route, /PAYSTACK_SECRET_KEY|AUTH_SECRET|paymentProviderConfigured|authenticationConfigured|configuration:\s*\{/);
+  assert.match(route, /checks: \{ database: "reachable" \}/);
 });
 
 test("direct product details enforce approved seller and business-type eligibility", () => {

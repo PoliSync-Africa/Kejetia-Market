@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
+import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { hashPassword } from "@/lib/auth";
 import { hashEmailVerificationCode } from "@/lib/brevo-email";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
@@ -26,6 +27,7 @@ export async function POST(request: Request) {
   if (password.length < 8 || password.length > 128) return NextResponse.json({ error: "Password must be 8–128 characters." }, { status: 400, headers: { "Cache-Control": "no-store" } });
 
   const db = await getDatabase();
+  await ensureEphemeralCodeIndexes(db);
   const now = new Date();
   const clientIp = getTrustedClientIp(request) || "unknown";
   const ipKey = createHash("sha256").update("password-reset-verify-ip:" + clientIp).digest("hex");

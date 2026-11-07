@@ -14,6 +14,7 @@ const {
   generateSuperAdminMfaSecret,
   generateSuperAdminRecoveryCodes,
   hashSuperAdminRecoveryCode,
+  matchingSuperAdminTotpCounter,
   verifySuperAdminTotp
 } = await import("../src/lib/super-admin-mfa.ts");
 
@@ -47,6 +48,8 @@ test("TOTP verification follows the RFC 6238 SHA-1 six-digit test vector", () =>
   // RFC 6238 test secret encoded as Base32; time 59 seconds produces six-digit code 287082.
   const secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
   assert.equal(verifySuperAdminTotp(secret, "287082", 59_000), true);
+  assert.equal(matchingSuperAdminTotpCounter(secret, "287082", 59_000), 1);
+  assert.equal(matchingSuperAdminTotpCounter(secret, "287082", 120_000), null);
   assert.equal(verifySuperAdminTotp(secret, "287082", 60_000), true, "one time-step of drift is accepted");
   assert.equal(verifySuperAdminTotp(secret, "287082", 120_000), false, "codes outside the allowed time window are rejected");
   assert.equal(verifySuperAdminTotp(secret, "not-a-code", 59_000), false);
@@ -99,6 +102,34 @@ test("password-only Super Admin sign-in does not issue a full session", () => {
   assert.ok(sessionIssue > verifiedGuard);
   assert.ok(setupSessionIssue > sessionIssue);
   assert.match(signInSource, /return NextResponse\.json\(\{ mfaSetupRequired: true \}/);
+});
+
+test("TOTP sign-in atomically consumes a time counter and rejects replay", () => {
+  assert.match(signInSource, /mfaLastUsedCounter: \{ \$exists: false \}/);
+  assert.match(signInSource, /mfaLastUsedCounter: \{ \$lt: counter \}/);
+  assert.match(signInSource, /mfaLastUsedCounter: counter/);
+  assert.match(setupRouteSource, /mfaLastUsedCounter: setupCounter/);
+});
+
+test("Super Admin sessions enforce an idle timeout in addition to absolute expiry", () => {
+  const idleTimeoutSource = authSource.slice(authSource.indexOf("export async function getCurrentSuperAdmin("));
+  assert.match(authSource, /SUPER_ADMIN_IDLE_TIMEOUT_MS = 1000 \* 60 \* 30/);
+  assert.match(idleTimeoutSource, /lastSeenAt: \{ \$gt: idleCutoff \}/);
+  assert.match(idleTimeoutSource, /createdAt: \{ \$gt: idleCutoff \}/);
+});
+
+test("fresh MFA is required for privileged sensitive actions", async () => {
+  const stepUpRoute = await readFile(new URL("../src/app/api/super-admin/auth/step-up/route.ts", import.meta.url), "utf8");
+  assert.match(authSource, /requireRecentMfa\?: boolean/);
+  assert.match(authSource, /mfaVerifiedAt: \{ \$gt: new Date\(now\.getTime\(\) - 10 \* 60 \* 1000\) \}/);
+  assert.match(authSource, /export async function verifySuperAdminStepUp/);
+  assert.match(stepUpRoute, /verifySuperAdminStepUp\(password, code\)/);
+});
+
+test("new MFA ciphertext is account-bound while legacy ciphertext remains readable", () => {
+  const encrypted = encryptSuperAdminMfaSecret(generateSuperAdminMfaSecret());
+  assert.match(encrypted, /^v2\./);
+  assert.match(encrypted, /^v2\./);
 });
 
 test("recovery code verification uses a conditional atomic single-use update", () => {

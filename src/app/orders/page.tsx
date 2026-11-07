@@ -56,6 +56,8 @@ type Order = {
   reviews?: { seller?: unknown; platform?: unknown };
   deliveryTracking?: DeliveryTracking;
   sellerDeliveryTracking?: Record<string, DeliveryTracking>;
+  dispute?: { status?: string; reason?: string; openedAt?: string };
+  disputeStatus?: string;
 };
 
 const FILTERS = [
@@ -106,6 +108,8 @@ export default function OrdersPage() {
   const [copied, setCopied] = useState("");
   const [ratings, setRatings] = useState<Record<string, { seller?: number; platform?: number }>>({});
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
+  const [disputeDrafts, setDisputeDrafts] = useState<Record<string, { reason: string; description: string }>>({});
+  const [disputeBusy, setDisputeBusy] = useState("");
 
   const load = useCallback(async (pageNumber: number, silent = false) => {
     if (silent) setRefreshing(true);
@@ -169,6 +173,30 @@ export default function OrdersPage() {
     if (!response.ok) { setMessage(data.error || "Unable to cancel this order."); return; }
     setMessage("Order cancelled.");
     await load(currentPage, true);
+  }
+
+  async function submitDispute(orderId: string) {
+    const draft = disputeDrafts[orderId];
+    if (!draft?.reason) { setMessage("Choose a reason for the dispute."); return; }
+    if ((draft.description || "").trim().length < 20) { setMessage("Describe the issue in at least 20 characters."); return; }
+    setDisputeBusy(orderId);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/orders/${orderId}/dispute`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(draft)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) { setMessage(data.error || "Unable to open a dispute."); return; }
+      setMessage("Dispute opened. Seller payout eligibility is paused while the case is reviewed.");
+      setDisputeDrafts((current) => ({ ...current, [orderId]: { reason: "", description: "" } }));
+      await load(currentPage, true);
+    } catch {
+      setMessage("The dispute could not be submitted. Check your connection and retry.");
+    } finally {
+      setDisputeBusy("");
+    }
   }
 
   async function copyTracking(id: string) {
@@ -318,6 +346,38 @@ export default function OrdersPage() {
                       <Link className="button button-soft" href="/help">Get help <ExternalLink size={14} /></Link>
                     </div>
                   </footer>
+
+                  {order.payment?.status === "paid" && !cancelled && (
+                    <section className="tracking-dispute" aria-label="Order dispute">
+                      {["open", "pending", "under_review", "escalated"].includes(String(order.dispute?.status || order.disputeStatus || "").toLowerCase()) ? (
+                        <div className="tracking-dispute-open">
+                          <strong>Dispute in progress</strong>
+                          <p>This order is under review. Seller payout eligibility is paused while the case remains active.</p>
+                          <small>Case reason: {labelStatus(order.dispute?.reason)}</small>
+                        </div>
+                      ) : (
+                        <details className="tracking-dispute-details">
+                          <summary>Report a problem with this order</summary>
+                          <p>If something is wrong, open a case so Kejetia Market can review it before seller settlement.</p>
+                          <label>Reason
+                            <select value={disputeDrafts[order._id]?.reason || ""} onChange={(event) => setDisputeDrafts((current) => ({ ...current, [order._id]: { reason: event.target.value, description: current[order._id]?.description || "" } }))}>
+                              <option value="">Select a reason</option>
+                              <option value="item_not_received">Item not received</option>
+                              <option value="damaged_or_defective">Damaged or defective item</option>
+                              <option value="wrong_item">Wrong item received</option>
+                              <option value="seller_issue">Seller or delivery issue</option>
+                              <option value="payment_or_refund">Payment or refund issue</option>
+                              <option value="other">Other</option>
+                            </select>
+                          </label>
+                          <label>Describe the issue
+                            <textarea value={disputeDrafts[order._id]?.description || ""} onChange={(event) => setDisputeDrafts((current) => ({ ...current, [order._id]: { reason: current[order._id]?.reason || "", description: event.target.value.slice(0, 2000) } }))} minLength={20} maxLength={2000} rows={3} placeholder="Explain what happened (20–2,000 characters)." />
+                          </label>
+                          <button type="button" className="button button-soft" disabled={disputeBusy === order._id} onClick={() => void submitDispute(order._id)}>{disputeBusy === order._id ? "Opening case…" : "Open a dispute"}</button>
+                        </details>
+                      )}
+                    </section>
+                  )}
 
                   {delivery?.status === "delivered" && <div className="tracking-review">
                     <div><strong>How was your experience?</strong><p>Rate the seller first, then share your experience with Kejetia Market Online Shopping Mall.</p></div>

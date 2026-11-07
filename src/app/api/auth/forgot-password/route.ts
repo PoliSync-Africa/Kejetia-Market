@@ -2,6 +2,7 @@ import { createHash, randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
+import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 
@@ -43,6 +44,7 @@ export async function POST(request: Request) {
 
   const genericMessage = "If an account with that email exists, password recovery instructions will be sent shortly.";
   const db = await getDatabase();
+  await ensureEphemeralCodeIndexes(db);
   const now = new Date();
   const emailKey = createHash("sha256").update(`password-reset-email:${email}`).digest("hex");
   const clientIp = getTrustedClientIp(request) || "unknown";

@@ -35,7 +35,7 @@ export function escapeHtml(value: string) {
 }
 
 export function hashEmailVerificationCode(code: string) {
-  const key = process.env.BREVO_API_KEY;
-  if (!key) throw new Error("Email delivery is not configured.");
+  const key = process.env.EMAIL_VERIFICATION_CODE_PEPPER || process.env.AUTH_SECRET;
+  if (!key) throw new Error("Email verification hashing is not configured.");
   return createHmac("sha256", key).update(code).digest("hex");
 }

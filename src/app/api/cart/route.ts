@@ -34,7 +34,7 @@ export async function GET() {
     uniqueItems.set(item.productId.toString(), item);
   }
   // Avoid showing or charging legacy duplicate lines while the cart is read.
-  const rawItems = [...uniqueItems.values()];
+  let rawItems = [...uniqueItems.values()];
   if (rawItems.some((item) => !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 999)) {
     return NextResponse.json(
       { error: "Your cart contains an invalid quantity. Remove the affected item and add it again." },
@@ -44,11 +44,17 @@ export async function GET() {
   const ids = rawItems.map((item) => item.productId);
   const products = await db.collection("products").find({ _id: { $in: ids }, status: "active" }).toArray();
   const byId = new Map(products.map((product) => [product._id.toString(), product]));
-  if (rawItems.some((item) => !byId.has(item.productId.toString()))) {
-    return NextResponse.json(
-      { error: "A product in your cart is no longer available. Remove it and try again." },
-      { status: 409, headers: { "Cache-Control": "no-store" } }
-    );
+  const unavailableItems = rawItems.filter((item) => !byId.has(item.productId.toString()));
+  if (unavailableItems.length) {
+    // Delisted/deleted products should not trap a buyer in a permanent 409.
+    // Remove only unavailable lines from this buyer's cart; order history is untouched.
+    const unavailableIds = unavailableItems.flatMap((item) => [item.productId, item.productId.toString()]);
+    const removeUnavailableItems = {
+      $pull: { items: { productId: { $in: unavailableIds } } },
+      $set: { updatedAt: new Date() }
+    } as unknown as UpdateFilter<Document>;
+    await db.collection<Document>("carts").updateOne({ userId: user._id }, removeUnavailableItems);
+    rawItems = rawItems.filter((item) => byId.has(item.productId.toString()));
   }
   if (products.some((product) => !Number.isFinite(Number(product.price)) || Number(product.price) <= 0)) {
     return NextResponse.json(
@@ -93,7 +99,7 @@ export async function GET() {
 
   const total = items.reduce((sum, item) => sum + (item?.lineTotal || 0), 0);
   const savings = items.reduce((sum, item) => sum + (item?.savings || 0), 0);
-  return NextResponse.json({ items, total: Math.round(total * 100) / 100, savings: Math.round(savings * 100) / 100, currency: "GHS" }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ items, total: Math.round(total * 100) / 100, savings: Math.round(savings * 100) / 100, currency: "GHS", ...(unavailableItems.length ? { warning: `${unavailableItems.length} unavailable product(s) were removed from your cart. Review your updated cart before checkout.` } : {}) }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {

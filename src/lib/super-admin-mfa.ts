@@ -62,20 +62,28 @@ export function generateSuperAdminMfaSecret() {
   return encodeBase32(randomBytes(20));
 }
 
+const SUPER_ADMIN_MFA_AAD_V2 = Buffer.from("kejetia-market:super-admin:primary:mfa:v2", "utf8");
+
 export function encryptSuperAdminMfaSecret(secret: string) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", encryptionKey(), iv);
+  // Bind ciphertext to this privileged account and schema version. A ciphertext
+  // copied from another context cannot be silently accepted as this account's MFA secret.
+  cipher.setAAD(SUPER_ADMIN_MFA_AAD_V2);
   const encrypted = Buffer.concat([cipher.update(secret, "utf8"), cipher.final()]);
   const tag = cipher.getAuthTag();
-  return ["v1", iv.toString("base64url"), tag.toString("base64url"), encrypted.toString("base64url")].join(".");
+  return ["v2", iv.toString("base64url"), tag.toString("base64url"), encrypted.toString("base64url")].join(".");
 }
 
 export function decryptSuperAdminMfaSecret(value: string) {
   const [version, ivValue, tagValue, encryptedValue] = value.split(".");
-  if (version !== "v1" || !ivValue || !tagValue || !encryptedValue) {
+  if ((version !== "v1" && version !== "v2") || !ivValue || !tagValue || !encryptedValue) {
     throw new Error("Invalid encrypted Super Admin MFA secret.");
   }
   const decipher = createDecipheriv("aes-256-gcm", encryptionKey(), Buffer.from(ivValue, "base64url"));
+  if (version === "v2") decipher.setAAD(SUPER_ADMIN_MFA_AAD_V2);
+  // Continue to read legacy v1 records so this hardening change does not lock
+  // out an enrolled administrator; newly encrypted secrets use authenticated v2.
   decipher.setAuthTag(Buffer.from(tagValue, "base64url"));
   return Buffer.concat([
     decipher.update(Buffer.from(encryptedValue, "base64url")),
@@ -96,16 +104,22 @@ function totpAtCounter(secret: string, counter: number) {
   return String(binary % 1_000_000).padStart(6, "0");
 }
 
-export function verifySuperAdminTotp(secret: string, suppliedCode: string, now = Date.now()) {
+export function matchingSuperAdminTotpCounter(secret: string, suppliedCode: string, now = Date.now()): number | null {
   const code = suppliedCode.trim();
-  if (!/^\d{6}$/.test(code)) return false;
+  if (!/^\d{6}$/.test(code)) return null;
   const currentCounter = Math.floor(now / 1000 / TOTP_STEP_SECONDS);
   const supplied = Buffer.from(code, "utf8");
   for (let drift = -TOTP_WINDOW_STEPS; drift <= TOTP_WINDOW_STEPS; drift += 1) {
-    const expected = Buffer.from(totpAtCounter(secret, currentCounter + drift), "utf8");
-    if (expected.length === supplied.length && timingSafeEqual(expected, supplied)) return true;
+    const counter = currentCounter + drift;
+    if (counter < 0) continue;
+    const expected = Buffer.from(totpAtCounter(secret, counter), "utf8");
+    if (expected.length === supplied.length && timingSafeEqual(expected, supplied)) return counter;
   }
-  return false;
+  return null;
+}
+
+export function verifySuperAdminTotp(secret: string, suppliedCode: string, now = Date.now()) {
+  return matchingSuperAdminTotpCounter(secret, suppliedCode, now) !== null;
 }
 
 export function createSuperAdminOtpAuthUri(secret: string, email: string) {

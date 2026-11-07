@@ -9,8 +9,8 @@ export const runtime = "nodejs";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
-async function requireSuperAdmin() {
-  const user = await getCurrentSuperAdmin();
+async function requireSuperAdmin(requireRecentMfa = false) {
+  const user = await getCurrentSuperAdmin({ requireRecentMfa });
   return user;
 }
 
@@ -115,7 +115,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const actor = await requireSuperAdmin();
+  const actor = await requireSuperAdmin(true);
   if (!actor) {
     return NextResponse.json({ error: "Super-admin access required." }, { status: 403, headers: NO_STORE });
   }

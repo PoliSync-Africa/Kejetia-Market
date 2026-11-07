@@ -12,7 +12,7 @@ const ALLOWED_DOCUMENTS = ["cardFront", "cardBack", "passportPhoto", "businessDo
 type DocumentKind = (typeof ALLOWED_DOCUMENTS)[number];
 
 export async function GET(request: Request, context: { params: Promise<{ applicationId: string }> }) {
-  const user = await getCurrentSuperAdmin();
+  const user = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!user) {
     return NextResponse.json({ error: "Super-admin access required." }, { status: 403, headers: NO_STORE });
   }

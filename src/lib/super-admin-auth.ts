@@ -1,10 +1,14 @@
 import { cookies } from "next/headers";
 import { createHash, randomBytes } from "node:crypto";
 import { getDatabase } from "@/lib/mongodb";
+import { verifyPassword } from "@/lib/auth";
+import { hashSuperAdminRecoveryCode, matchingSuperAdminTotpCounter } from "@/lib/super-admin-mfa";
 import { decryptSuperAdminMfaSecret, encryptSuperAdminMfaSecret, generateSuperAdminMfaSecret } from "@/lib/super-admin-mfa";
 
 const SUPER_ADMIN_SESSION_COOKIE = "kejetia_super_admin_session";
-const SUPER_ADMIN_SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 12;
+// Keep the absolute lifetime short; the independent 30-minute idle timeout remains enforced.
+const SUPER_ADMIN_SESSION_TTL_MS = 1000 * 60 * 60 * 8;
+const SUPER_ADMIN_IDLE_TIMEOUT_MS = 1000 * 60 * 30;
 const SUPER_ADMIN_MFA_SETUP_COOKIE = "kejetia_super_admin_mfa_setup";
 const SUPER_ADMIN_MFA_SETUP_TTL_MS = 10 * 60 * 1000;
 let sessionIndexesPromise: Promise<void> | null = null;
@@ -150,7 +154,8 @@ export async function createSuperAdminSession(accountId: "primary" = "primary") 
     tokenHash: hashSessionToken(token),
     accountId,
     createdAt: new Date(),
-    expiresAt: new Date(Date.now() + SUPER_ADMIN_SESSION_TTL_MS)
+    expiresAt: new Date(Date.now() + SUPER_ADMIN_SESSION_TTL_MS),
+    mfaVerifiedAt: new Date()
   });
 
   const store = await cookies();
@@ -178,7 +183,7 @@ export async function destroySuperAdminSession() {
   await destroySuperAdminMfaSetupSession();
 }
 
-export async function getCurrentSuperAdmin(): Promise<SuperAdminAuthUser | null> {
+export async function getCurrentSuperAdmin(options: { requireRecentMfa?: boolean } = {}): Promise<SuperAdminAuthUser | null> {
   if (!process.env.MONGODB_URI) return null;
   const store = await cookies();
   const token = store.get(SUPER_ADMIN_SESSION_COOKIE)?.value;
@@ -186,10 +191,18 @@ export async function getCurrentSuperAdmin(): Promise<SuperAdminAuthUser | null>
 
   await ensureSuperAdminSessionIndexes();
   const db = await getDatabase();
+  const now = new Date();
+  const idleCutoff = new Date(now.getTime() - SUPER_ADMIN_IDLE_TIMEOUT_MS);
+  const tokenHash = hashSessionToken(token);
   const session = await db.collection("super_admin_sessions").findOne({
-    tokenHash: hashSessionToken(token),
+    tokenHash,
     accountId: "primary",
-    expiresAt: { $gt: new Date() }
+    expiresAt: { $gt: now },
+    ...(options.requireRecentMfa ? { mfaVerifiedAt: { $gt: new Date(now.getTime() - 10 * 60 * 1000) } } : {}),
+    $or: [
+      { lastSeenAt: { $gt: idleCutoff } },
+      { lastSeenAt: { $exists: false }, createdAt: { $gt: idleCutoff } }
+    ]
   });
   if (!session) return null;
 
@@ -200,8 +213,8 @@ export async function getCurrentSuperAdmin(): Promise<SuperAdminAuthUser | null>
   if (!account || account.mfaEnabled !== true) return null;
 
   await db.collection("super_admin_sessions").updateOne(
-    { _id: session._id },
-    { $set: { lastSeenAt: new Date() } }
+    { _id: session._id, expiresAt: { $gt: now } },
+    { $set: { lastSeenAt: now } }
   );
 
   return {
@@ -210,4 +223,66 @@ export async function getCurrentSuperAdmin(): Promise<SuperAdminAuthUser | null>
     surname: String(account.surname || ""),
     email: String(account.email || "")
   };
+}
+
+
+/**
+ * Require the current privileged session, current password, and a fresh
+ * single-use TOTP or recovery code before allowing sensitive control actions.
+ */
+export async function verifySuperAdminStepUp(password: string, suppliedCode: string): Promise<boolean> {
+  if (!process.env.MONGODB_URI || !password || password.length > 128 || suppliedCode.length > 64) return false;
+  const store = await cookies();
+  const token = store.get(SUPER_ADMIN_SESSION_COOKIE)?.value;
+  if (!token) return false;
+  await ensureSuperAdminSessionIndexes();
+  const db = await getDatabase();
+  const now = new Date();
+  const session = await db.collection("super_admin_sessions").findOne({
+    tokenHash: hashSessionToken(token),
+    accountId: "primary",
+    expiresAt: { $gt: now },
+    $or: [
+      { lastSeenAt: { $gt: new Date(now.getTime() - SUPER_ADMIN_IDLE_TIMEOUT_MS) } },
+      { lastSeenAt: { $exists: false }, createdAt: { $gt: new Date(now.getTime() - SUPER_ADMIN_IDLE_TIMEOUT_MS) } }
+    ]
+  });
+  if (!session) return false;
+  const accounts = db.collection<SuperAdminAccountRecord & { passwordHash?: string; mfaSecretEncrypted?: string; mfaRecoveryCodeHashes?: string[]; mfaLastUsedCounter?: number }>("super_admin_accounts");
+  const account = await accounts.findOne({ _id: "primary", status: "active", mfaEnabled: true });
+  if (!account || typeof account.passwordHash !== "string" || !(await verifyPassword(password, account.passwordHash))) return false;
+
+  let verified = false;
+  if (/^\\d{6}$/.test(suppliedCode)) {
+    if (!account.mfaSecretEncrypted) return false;
+    const counter = matchingSuperAdminTotpCounter(decryptSuperAdminMfaSecret(account.mfaSecretEncrypted), suppliedCode);
+    if (counter !== null) {
+      const consumed = await accounts.updateOne({
+        _id: "primary",
+        status: "active",
+        mfaEnabled: true,
+        $or: [
+          { mfaLastUsedCounter: { $exists: false } },
+          { mfaLastUsedCounter: { $lt: counter } }
+        ]
+      }, { $set: { mfaLastUsedCounter: counter, mfaLastUsedAt: now } });
+      verified = consumed.modifiedCount === 1;
+    }
+  } else {
+    const normalized = suppliedCode.replace(/[\\s-]/g, "").toUpperCase();
+    if (/^[A-F0-9]{24}$/.test(normalized)) {
+      const recoveryHash = hashSuperAdminRecoveryCode(normalized);
+      const consumed = await accounts.updateOne(
+        { _id: "primary", status: "active", mfaRecoveryCodeHashes: recoveryHash },
+        { $pull: { mfaRecoveryCodeHashes: recoveryHash } }
+      );
+      verified = consumed.modifiedCount === 1;
+    }
+  }
+  if (!verified) return false;
+  await db.collection("super_admin_sessions").updateOne(
+    { _id: session._id, expiresAt: { $gt: now } },
+    { $set: { mfaVerifiedAt: now, lastSeenAt: now } }
+  );
+  return true;
 }
