@@ -483,7 +483,9 @@ export default function HomePage() {
       setNotice("Added to your cart");
       window.setTimeout(() => setNotice(""), 2400);
     } catch {
-      setNotice("The shopping service is temporarily unavailable.");
+      setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
+      setNotice("Added to your cart on this device. Sign in to sync across devices.");
+      window.setTimeout(() => setNotice(""), 3000);
     }
   }
 
