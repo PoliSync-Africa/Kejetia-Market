@@ -19,6 +19,7 @@ function lockoutDuration(lockoutCount: number): number {
 }
 
 export async function getAccountLockout(db: Db, key: string, now = new Date()) {
+  await ensureAccountLockoutIndexes(db);
   const record = await db.collection<AccountLockoutRecord>("auth_account_lockouts").findOne(
     { key },
     { projection: { lockedUntil: 1 } }
@@ -31,6 +32,7 @@ export async function getAccountLockout(db: Db, key: string, now = new Date()) {
 }
 
 export async function recordAccountAuthFailure(db: Db, key: string, now = new Date()) {
+  await ensureAccountLockoutIndexes(db);
   const collection = db.collection<AccountLockoutRecord>("auth_account_lockouts");
   const cutoff = new Date(now.getTime() - FAILURE_WINDOW_MS);
   // One atomic pipeline update prevents concurrent failures from losing increments.
@@ -53,7 +55,8 @@ export async function recordAccountAuthFailure(db: Db, key: string, now = new Da
             1
           ]
         },
-        updatedAt: now
+        updatedAt: now,
+        expiresAt: new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000)
       }
     }, {
       $set: {
@@ -99,5 +102,6 @@ export async function recordAccountAuthFailure(db: Db, key: string, now = new Da
 }
 
 export async function clearAccountAuthFailures(db: Db, key: string) {
+  await ensureAccountLockoutIndexes(db);
   await db.collection("auth_account_lockouts").deleteOne({ key });
 }
