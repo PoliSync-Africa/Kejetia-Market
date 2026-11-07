@@ -64,6 +64,8 @@ test("seller sign-in is separate from vendor onboarding and signup launches the 
   assert.match(authPage, /Sign in to continue/);
   assert.match(authPage, /Create account/);
   assert.match(authPage, /Start seller registration/);
+  assert.match(authPage, /Applicants must be at least 21/);
+  assert.doesNotMatch(authPage, /Applicants must be at least 18/);
   assert.match(authPage, /href="\/seller\/onboarding"/);
   assert.doesNotMatch(authPage, /accountType: "buyer"/);
   assert.match(wizard, /fetch\("\/api\/auth\/me"/);
