@@ -721,7 +721,21 @@ export default function SellerRegistrationPage() {
             </> : <div className="seller-existing-account-note"><ShieldCheck size={18} /><span>You are already signed in. No new password or duplicate buyer account is needed.</span></div>}
           </section>}
 
-          {step === 2 && <section className="form-stack" aria-label="Shop and dispatch details">
+          {step === 3 && <section className="form-stack" aria-label="Shop, identity verification and agreements">
+            <h3>Set up your shop</h3>
+            <fieldset className="seller-account-type">
+              <legend className="field-label">Seller account type</legend>
+              <div className="seller-account-type-grid">
+                <button type="button" className={form.ownershipType === "individual" ? "seller-type-card is-selected" : "seller-type-card"} aria-pressed={form.ownershipType === "individual"} onClick={() => update("ownershipType", "individual")}>
+                  <UserRound size={24} /><strong>Individual</strong><span>For a seller without a registered business or incorporated company.</span>
+                </button>
+                <button type="button" className={form.ownershipType === "company" ? "seller-type-card is-selected" : "seller-type-card"} aria-pressed={form.ownershipType === "company"} onClick={() => update("ownershipType", "company")}>
+                  <Building2 size={24} /><strong>Company</strong><span>For a registered business or incorporated company with supporting documents.</span>
+                </button>
+              </div>
+              <p className="muted">Choose carefully. This choice will be recorded with your application. Corrections after submission require a support review.</p>
+            </fieldset>
+
             {form.ownershipType === "company" && <>
               <h3>Registered company details</h3>
               <label className="field-label">Registered company / business name
@@ -770,10 +784,8 @@ export default function SellerRegistrationPage() {
               </select>
             </label>
             <label className="legal-consent"><input type="checkbox" checked={form.publishStoreName} onChange={(event) => update("publishStoreName", event.target.checked)} /><span>Show my shop name on my product listings. If unchecked, the shop name will not be displayed publicly where this setting applies.</span></label>
-          </section>}
-
-          {step === 3 && <section className="form-stack" aria-label="Identity documents and agreements">
-            <h3>Identity verification</h3>
+            <div className="seller-onboarding-kyc-panel" aria-label="Identity documents and agreements">
+           <h3>Identity verification</h3>
             <p className="muted">Upload clear, readable documents. Each file must be 15 MB or smaller. Identity documents are stored privately for seller review and must never be uploaded as public product images.</p>
             <label className="field-label">Ghana Card number
               <input value={form.ghanaCardNumber} onChange={(event) => update("ghanaCardNumber", event.target.value.toUpperCase())} pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" placeholder="GHA-XXXXXXXXX-X" required />
@@ -798,6 +810,7 @@ export default function SellerRegistrationPage() {
               <label className="legal-consent"><input type="checkbox" checked={sellerConsent} onChange={(event) => setSellerConsent(event.target.checked)} required /><span>I consent to Kejetia Market processing my identity and contact details for seller verification and review.</span></label>
               <label className="legal-consent"><input type="checkbox" checked={legalConsent} onChange={(event) => setLegalConsent(event.target.checked)} required /><span>I confirm that I have read and agree to the applicable terms, Seller Agreement, policies and Privacy Notice. Kejetia Market will record this acceptance and policy version.</span></label>
             </section>
+            </div>
           </section>}
 
           {message && <div className="form-message" role="alert" aria-live="assertive"><CircleAlert size={17} /> {message}</div>}
@@ -805,7 +818,7 @@ export default function SellerRegistrationPage() {
           <div className="seller-wizard-footer">
             <button type="button" className="button button-soft" onClick={() => { setMessage(""); setStep((current) => Math.max(0, current - 1)); }} disabled={step === 0 || busy}><ArrowLeft size={16} /> Back</button>
             <div className="seller-wizard-footer-right">
-              {step === 2 && <label className="seller-save-draft"><input type="checkbox" checked={saveDraft} onChange={(event) => {
+              {step === 3 && <label className="seller-save-draft"><input type="checkbox" checked={saveDraft} onChange={(event) => {
                 const enabled = event.target.checked;
                 setSaveDraft(enabled);
                 if (!enabled) { try { window.sessionStorage.removeItem(DRAFT_KEY); } catch { /* Ignore unavailable session storage. */ } }
