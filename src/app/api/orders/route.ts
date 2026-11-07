@@ -153,7 +153,13 @@ export async function GET(request: Request) {
       to: order.deliveryTracking.to,
       note: order.deliveryTracking.note,
       updatedAt: order.deliveryTracking.updatedAt
-    } : undefined
+    } : undefined,
+    dispute: order.dispute ? {
+      status: order.dispute.status,
+      reason: order.dispute.reason,
+      openedAt: order.dispute.openedAt
+    } : undefined,
+    disputeStatus: order.disputeStatus
   }));
 
   const totalPages = Math.ceil(totalItems / pageSize);
