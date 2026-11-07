@@ -329,6 +329,15 @@ export default function SellerPage() {
     void load();
   }, [load]);
 
+  // Keep seller onboarding in the dedicated guided flow. Approved and pending
+  // sellers remain in this workspace; unsubmitted or rejected applications use
+  // the same five-step registration experience regardless of entry point.
+  useEffect(() => {
+    if (["not_applied", "not_seller", "rejected"].includes(sellerStatus)) {
+      window.location.replace("/seller/onboarding");
+    }
+  }, [sellerStatus]);
+
   async function uploadPhoto(index: number, file?: File) {
     if (!file) return;
     if (file.size <= 0 || file.size > 15 * 1024 * 1024) {

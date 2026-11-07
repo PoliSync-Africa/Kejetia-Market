@@ -3,16 +3,22 @@ import { readJsonObjectLimited } from "@/lib/limited-json";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { canAccessSellerOnboarding, canStartSellerOnboarding } from "@/lib/role-permissions.mjs";
+import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
 export const dynamic = "force-dynamic";
 export async function GET() {
  const user=await getCurrentUser();
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
  if(!canAccessSellerOnboarding(user.role)) return NextResponse.json({error:"Seller onboarding is available to buyer and seller accounts only."},{status:403,headers:{"Cache-Control":"no-store"}});
  const db=await getDatabase();
- const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,phone:1,ghanaPostGpsAddress:1,shopLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
+ const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,phone:1,phoneVerifiedAt:1,ghanaPostGpsAddress:1,shopLocation:1,dispatchLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,ownershipType:1,companyName:1,referralSource:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
  return NextResponse.json({
   status:user.sellerStatus||profile?.status||"not_applied",
   storeName:profile?.storeName||"",
+  dispatchLocation:profile?.dispatchLocation||"",
+  companyName:profile?.companyName||"",
+  ownershipType:profile?.ownershipType||"individual",
+  referralSource:profile?.referralSource||"",
+  phoneVerified:Boolean(profile?.phoneVerifiedAt),
   businessCertificateNumber:profile?.businessCertificateNumber||"",
   businessType:profile?.businessType||user.businessType||"",
   legalFirstName:profile?.legalFirstName||user.firstName||"",
@@ -73,22 +79,41 @@ export async function POST(request: Request) {
   const legalSurname = typeof body?.legalSurname === "string" ? body.legalSurname.trim().slice(0, 100) : "";
   const dateOfBirth = typeof body?.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
   const ghanaCardNumber = typeof body?.ghanaCardNumber === "string" ? body.ghanaCardNumber.trim().toUpperCase() : "";
-  const phone = typeof body?.phone === "string" ? body.phone.trim().slice(0, 40) : "";
+  const phone = normalizeGhanaMobilePhone(body?.phone) || "";
+  const phoneVerificationChallengeId = typeof body?.phoneVerificationChallengeId === "string" ? body.phoneVerificationChallengeId.trim() : "";
+  const phoneVerificationToken = typeof body?.phoneVerificationToken === "string" ? body.phoneVerificationToken.trim() : "";
   const ghanaPostGpsAddress = typeof body?.ghanaPostGpsAddress === "string" ? body.ghanaPostGpsAddress.trim().toUpperCase().slice(0, 30) : "";
   const shopLocation = typeof body?.shopLocation === "string" ? body.shopLocation.trim().slice(0, 200) : "";
+  const dispatchLocation = typeof body?.dispatchLocation === "string" ? body.dispatchLocation.trim().slice(0, 200) : "";
   const townCity = typeof body?.townCity === "string" ? body.townCity.trim().slice(0, 100) : "";
   const storeName = typeof body?.storeName === "string" ? body.storeName.trim().slice(0, 100) : "";
   const description = typeof body?.description === "string" ? body.description.trim().slice(0, 1000) : "";
   const country = typeof body?.country === "string" ? body.country.trim().slice(0, 80) : "";
   const region = typeof body?.region === "string" ? body.region.trim().slice(0, 80) : "";
   const businessCertificateNumber = typeof body?.businessCertificateNumber === "string" ? body.businessCertificateNumber.trim().slice(0, 100) : "";
+  const ownershipType = typeof body?.ownershipType === "string" ? body.ownershipType.trim().toLowerCase() : "";
+  const companyName = typeof body?.companyName === "string" ? body.companyName.trim().slice(0, 150) : "";
+  const referralSource = typeof body?.referralSource === "string" ? body.referralSource.trim().toLowerCase() : "";
+  const legalConsent = body?.legalConsent === true;
+  const legalVersion = typeof body?.legalVersion === "string" ? body.legalVersion.trim() : "";
   const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
+  const allowedOwnershipTypes = ["individual", "company"];
+  const allowedReferralSources = ["facebook", "tiktok", "instagram", "google", "friend", "whatsapp", "advertisement", "other"];
   const allowedGhanaRegions = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
   const businessType = typeof body?.businessType === "string" ? body.businessType.trim().toLowerCase() : "";
   const consent = body?.consent === true;
 
-  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !townCity || !shopLocation || !storeName || !country || !allowedGhanaRegions.includes(region) || !allowedBusinessTypes.includes(businessType)) {
-    return NextResponse.json({ error: "Complete all required identity, contact and store fields, and choose one of Ghana’s 16 regions." }, { status: 400 });
+  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !townCity || !shopLocation || !dispatchLocation || !storeName || !country || !allowedGhanaRegions.includes(region) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
+    return NextResponse.json({ error: "Complete all required identity, contact and store fields, and choose a valid account type and Ghana region." }, { status: 400 });
+  }
+  if (referralSource && !allowedReferralSources.includes(referralSource)) {
+    return NextResponse.json({ error: "Choose a valid referral source." }, { status: 400 });
+  }
+  if (ownershipType === "company" && (!companyName || !businessCertificateNumber)) {
+    return NextResponse.json({ error: "Company accounts require the registered company name and business registration / certificate number." }, { status: 400 });
+  }
+  if (!legalConsent || legalVersion !== "2026-11-07") {
+    return NextResponse.json({ error: "Review and accept the current seller agreements before submitting the application." }, { status: 400 });
   }
   if (!/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) {
     return NextResponse.json({ error: "Enter a valid Ghana Card number in the format GHA-XXXXXXXXX-X." }, { status: 400 });
@@ -97,9 +122,31 @@ export async function POST(request: Request) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || Number.isNaN(birthDate.getTime()) || birthDate.toISOString().slice(0, 10) !== dateOfBirth) {
     return NextResponse.json({ error: "Enter a valid date of birth." }, { status: 400 });
   }
-  const account = await db.collection("users").findOne({ _id: user._id }, { projection: { dateOfBirth: 1 } });
-  if (!account || account.dateOfBirth !== dateOfBirth) {
+  const account = await db.collection("users").findOne({ _id: user._id }, { projection: { dateOfBirth: 1, email: 1, phone: 1 } });
+  if (!account) return NextResponse.json({ error: "Your account could not be found. Sign in again and retry." }, { status: 401 });
+  if (account.dateOfBirth && account.dateOfBirth !== dateOfBirth) {
     return NextResponse.json({ error: "Use the date of birth already recorded on your account. Contact support if it needs correction." }, { status: 400 });
+  }
+  if (!user.email || (account.email && String(account.email).toLowerCase() !== user.email.toLowerCase())) {
+    return NextResponse.json({ error: "Seller applications require a valid email address on your account." }, { status: 400 });
+  }
+  let phoneTokenHash: string;
+  try {
+    phoneTokenHash = hashSellerPhoneToken(phoneVerificationToken);
+  } catch {
+    return NextResponse.json({ error: "Mobile verification is not configured securely. Please contact support." }, { status: 503 });
+  }
+  const verifiedPhoneChallenge = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
+    _id: phoneVerificationChallengeId,
+    userId: user._id,
+    phone,
+    email: user.email.toLowerCase(),
+    verifiedAt: { $type: "date" },
+    verificationTokenHash: phoneTokenHash,
+    expiresAt: { $gt: new Date() }
+  });
+  if (!verifiedPhoneChallenge) {
+    return NextResponse.json({ error: "Your mobile verification has expired or does not match this account. Verify your phone again." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const nowUtc = new Date();
   const todayUtc = new Date(Date.UTC(nowUtc.getUTCFullYear(), nowUtc.getUTCMonth(), nowUtc.getUTCDate()));
@@ -114,28 +161,30 @@ export async function POST(request: Request) {
 
   const uploadedIdentity = await db.collection("seller_profiles").findOne(
     { userId: user._id },
-    { projection: { ghanaCardFrontKey: 1, ghanaCardBackKey: 1, passportPhotoKey: 1 } }
+    { projection: { ghanaCardFrontKey: 1, ghanaCardBackKey: 1, passportPhotoKey: 1, businessDocumentKeys: 1 } }
   );
   if (!uploadedIdentity?.ghanaCardFrontKey || !uploadedIdentity?.ghanaCardBackKey || !uploadedIdentity?.passportPhotoKey) {
     return NextResponse.json({ error: "Upload the front and back of your Ghana Card and your passport-size photo before submitting your seller application." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
-  await db.collection("seller_profiles").updateOne(
-    { userId: user._id },
-    {
-      $set: { userId: user._id, legalFirstName, legalSurname, dateOfBirth, ghanaCardNumber, phone, ghanaPostGpsAddress, townCity, shopLocation, businessCertificateNumber, storeName, description, country, region, businessType, consentGivenAt: new Date(), status: "pending", updatedAt: new Date() },
-      $setOnInsert: { createdAt: new Date() }
-    },
-    { upsert: true }
-  );
-  await db.collection("users").updateOne(
-    { _id: user._id },
-    { $set: { role: "seller", sellerStatus: "pending", businessType, updatedAt: new Date() } }
-  );
+  if (ownershipType === "company" && (!Array.isArray(uploadedIdentity.businessDocumentKeys) || uploadedIdentity.businessDocumentKeys.length === 0)) {
+    return NextResponse.json({ error: "Upload the registered company’s business document before submitting." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
   const client = await getMongoClient();
   const session = client.startSession();
   const submittedAt = new Date();
   try {
     await session.withTransaction(async () => {
+      const phoneChallenge = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").deleteOne({
+        _id: phoneVerificationChallengeId,
+        userId: user._id,
+        phone,
+        email: user.email!.toLowerCase(),
+        verifiedAt: { $type: "date" },
+        verificationTokenHash: phoneTokenHash,
+        expiresAt: { $gt: submittedAt }
+      }, { session });
+      if (phoneChallenge.deletedCount !== 1) throw new Error("SELLER_PHONE_VERIFICATION_CONFLICT");
+
       const currentUser = await db.collection("users").findOne(
         { _id: user._id, role: { $in: ["buyer", "seller"] }, sellerStatus: { $nin: ["pending", "approved", "suspended"] } },
         { session, projection: { _id: 1 } }
@@ -163,12 +212,17 @@ export async function POST(request: Request) {
             ghanaPostGpsAddress,
             townCity,
             shopLocation,
+            dispatchLocation,
             businessCertificateNumber,
             storeName,
             description,
             country,
             region,
             businessType,
+            ownershipType,
+            companyName,
+            referralSource,
+            phoneVerifiedAt: submittedAt,
             consentGivenAt: submittedAt,
             submittedAt,
             status: "pending",
@@ -185,7 +239,18 @@ export async function POST(request: Request) {
 
       const userUpdate = await db.collection("users").updateOne(
         { _id: user._id, role: { $in: ["buyer", "seller"] }, sellerStatus: { $nin: ["pending", "approved", "suspended"] } },
-        { $set: { role: "seller", sellerStatus: "pending", businessType, updatedAt: submittedAt } },
+        { $set: {
+          role: "seller",
+          sellerStatus: "pending",
+          phone,
+          phoneVerifiedAt: submittedAt,
+          businessType,
+          ownershipType,
+          ...(companyName ? { companyName } : {}),
+          ...(account.dateOfBirth ? {} : { dateOfBirth }),
+          legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: submittedAt, accountType: "seller" },
+          updatedAt: submittedAt
+        } },
         { session }
       );
       if (userUpdate.modifiedCount !== 1) throw new Error("SELLER_APPLICATION_ACCOUNT_CONFLICT");
@@ -198,6 +263,9 @@ export async function POST(request: Request) {
     }
     if (error instanceof Error && error.message === "SELLER_APPLICATION_PROFILE_CONFLICT") {
       return NextResponse.json({ error: "A seller application already exists or changed while you were submitting. Refresh the page and check its status." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
+    if (error instanceof Error && error.message === "SELLER_PHONE_VERIFICATION_CONFLICT") {
+      return NextResponse.json({ error: "Your mobile verification was already used or expired. Verify your mobile number again." }, { status: 409, headers: { "Cache-Control": "no-store" } });
     }
     console.error("Seller application submission failed:", error instanceof Error ? error.message : "unknown error");
     return NextResponse.json({ error: "Could not safely save your seller application. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });

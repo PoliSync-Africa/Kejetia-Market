@@ -345,7 +345,7 @@ export default function AccountPage() {
             <div className="account-actions">
               <Link className="button button-primary" href="/cart">Open my cart</Link>
               <Link className="button button-soft" href="/orders">My orders</Link>
-              {user.role === "buyer" && <Link className="button button-soft" href="/seller">Apply to become a seller</Link>}
+              {user.role === "buyer" && <Link className="button button-soft" href="/seller/register"><Store size={16} /> Apply to become a seller</Link>}
               <Link className="button button-soft" href="/settings">Settings</Link>
               {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/advertise"><Megaphone size={16} /> Business &amp; advertising portal</Link>}
               {canManageStaff(user.role) && <><Link className="button button-soft" href="/admin/staff"><ShieldCheck size={16} /> Staff access</Link><Link className="button button-soft" href="/admin/advertising"><Megaphone size={16} /> Advertising review</Link></>}
@@ -366,7 +366,7 @@ export default function AccountPage() {
                 <legend className="field-label">I want to join as</legend>
                 <div className="form-grid">
                   <button type="button" className={`button ${signupAccountType === "buyer" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "buyer"} onClick={() => setSignupAccountType("buyer")}><ShoppingBag size={16} /> Buyer</button>
-                  <button type="button" className={`button ${signupAccountType === "seller" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "seller"} onClick={() => setSignupAccountType("seller")}><Store size={16} /> Vendor</button>
+                  <Link className="button button-soft" href="/seller/register"><Store size={16} /> Vendor</Link>
                 </div>
                 <small className="muted">{signupAccountType === "seller" ? "Your vendor account will be reviewed for approval once you submit your application and meet all requirements." : "Shop, place orders, save products and manage your cart."}</small>
               </fieldset>}
