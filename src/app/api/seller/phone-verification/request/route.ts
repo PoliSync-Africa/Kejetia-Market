@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
-import { hashSellerPhoneCode, isSellerPhoneVerificationConfigured, normalizeGhanaMobilePhone, sendSellerPhoneVerificationSms } from "@/lib/seller-phone-verification";
+import { hashSellerPhoneCode, isSellerPhoneVerificationConfigured, normalizeGhanaMobilePhone, sendSellerPhoneVerificationSms, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     createdAt: { $gt: new Date(now.getTime() - 60_000) },
     ...(signedInUser ? { userId: signedInUser._id } : { userId: { $exists: false } }),
   };
-  const recent = await db.collection("seller_phone_verification_challenges").findOne(priorQuery, { projection: { _id: 1 } });
+  const recent = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne(priorQuery, { projection: { _id: 1 } });
   if (recent) {
     return NextResponse.json({ error: "Please wait one minute before requesting another code." }, { status: 429, headers: { ...NO_STORE, "Retry-After": "60" } });
   }
