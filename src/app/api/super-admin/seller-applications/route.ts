@@ -3,6 +3,7 @@ import { readJsonObjectLimited } from "@/lib/limited-json";
 import { ObjectId } from "mongodb";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
+import { sendBrevoEmail } from "@/lib/brevo-email";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -36,14 +37,19 @@ export async function GET() {
         dateOfBirth: 1,
         ghanaCardNumber: 1,
         phone: 1,
+        phoneVerifiedAt: 1,
         ghanaPostGpsAddress: 1,
         shopLocation: 1,
+        dispatchLocation: 1,
         townCity: 1,
         storeName: 1,
         description: 1,
         country: 1,
         region: 1,
         businessCertificateNumber: 1,
+        ownershipType: 1,
+        companyName: 1,
+        referralSource: 1,
         businessDocumentKeys: 1,
         ghanaCardFrontKey: 1,
         ghanaCardBackKey: 1,
@@ -106,6 +112,11 @@ export async function GET() {
           passportPhoto: typeof profile.identityDocuments?.passportPhoto === "string"
         },
         businessType: typeof profile.businessType === "string" ? profile.businessType : "",
+        ownershipType: typeof profile.ownershipType === "string" ? profile.ownershipType : "individual",
+        companyName: typeof profile.companyName === "string" ? profile.companyName : "",
+        dispatchLocation: typeof profile.dispatchLocation === "string" ? profile.dispatchLocation : "",
+        referralSource: typeof profile.referralSource === "string" ? profile.referralSource : "",
+        phoneVerified: Boolean(profile.phoneVerifiedAt),
         submittedAt: profile.submittedAt || profile.createdAt || profile.updatedAt || null
       }
     };
@@ -156,26 +167,40 @@ export async function POST(request: Request) {
   const nextStatus = decision === "approve" ? "approved" : "rejected";
   const session = client.startSession();
 
-  let outcome: "saved" | "not_found" | "conflict" = "conflict";
-  const getOutcome = (): "saved" | "not_found" | "conflict" => outcome;
+  let outcome: "saved" | "not_found" | "conflict" | "phone_not_verified" | "company_document_missing" = "conflict";
+  let notificationEmail = "";
+  let notificationName = "";
+  let notificationStoreName = "";
+  const getOutcome = (): "saved" | "not_found" | "conflict" | "phone_not_verified" | "company_document_missing" => outcome;
   try {
     await session.withTransaction(async () => {
       outcome = "conflict";
       const profile = await db.collection("seller_profiles").findOne(
         { _id: profileId, status: "pending" },
-        { session, projection: { userId: 1, businessType: 1, businessDocumentKeys: 1 } }
+        { session, projection: { userId: 1, businessType: 1, businessDocumentKeys: 1, ownershipType: 1, phoneVerifiedAt: 1, storeName: 1 } }
       );
       if (!profile) {
         outcome = "not_found";
         return;
       }
       if (!(profile.userId instanceof ObjectId)) return;
+      if (decision === "approve" && !profile.phoneVerifiedAt) {
+        outcome = "phone_not_verified";
+        return;
+      }
+      if (decision === "approve" && profile.ownershipType === "company" && (!Array.isArray(profile.businessDocumentKeys) || profile.businessDocumentKeys.length === 0)) {
+        outcome = "company_document_missing";
+        return;
+      }
 
       const pendingSeller = await db.collection("users").findOne(
         { _id: profile.userId, role: "seller", sellerStatus: "pending" },
-        { session, projection: { _id: 1 } }
+        { session, projection: { _id: 1, email: 1, firstName: 1 } }
       );
       if (!pendingSeller) return;
+      notificationEmail = typeof pendingSeller.email === "string" ? pendingSeller.email : "";
+      notificationName = typeof pendingSeller.firstName === "string" ? pendingSeller.firstName : "";
+      notificationStoreName = typeof profile.storeName === "string" ? profile.storeName : "";
 
       const userUpdate = decision === "approve"
         ? await db.collection("users").updateOne(
@@ -233,10 +258,35 @@ export async function POST(request: Request) {
     if (committedOutcome === "not_found") {
       return NextResponse.json({ error: "This seller application is no longer pending or could not be found." }, { status: 404, headers: NO_STORE });
     }
+    if (committedOutcome === "phone_not_verified") {
+      return NextResponse.json({ error: "Mobile verification is required before approving this seller. Ask the applicant to verify the application phone number, then refresh the review list." }, { status: 409, headers: NO_STORE });
+    }
+    if (committedOutcome === "company_document_missing") {
+      return NextResponse.json({ error: "A Company seller must provide a business registration document before approval." }, { status: 409, headers: NO_STORE });
+    }
     if (committedOutcome !== "saved") {
       return NextResponse.json({
         error: "The application could not be reviewed because the linked account is not in pending seller status. Refresh the list and check the account state."
       }, { status: 409, headers: NO_STORE });
+    }
+
+    if (notificationEmail) {
+      const safeName = notificationName.replace(/[&<>"]/g, "");
+      const approved = decision === "approve";
+      const messageText = approved
+        ? "Your Kejetia Market seller application has been approved. You can sign in and open Seller Centre to start preparing your product listings."
+        : "Your Kejetia Market seller application was not approved. Sign in to review the application status and contact support if you need clarification.";
+      try {
+        await sendBrevoEmail({
+          to: notificationEmail,
+          subject: approved ? "Kejetia Market seller application approved" : "Kejetia Market seller application update",
+          textContent: "Hello " + notificationName + ",\n\n" + messageText + "\n\nKejetia Market Online Shopping Mall",
+          htmlContent: "<p>Hello " + safeName + ",</p><p>" + messageText + "</p><p>Kejetia Market Online Shopping Mall</p>"
+        });
+      } catch {
+        // A notification delivery problem must not roll back a committed review decision.
+        console.error("Seller application decision notification could not be sent.");
+      }
     }
 
     return NextResponse.json({
