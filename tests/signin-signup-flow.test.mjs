@@ -5,15 +5,22 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const accountPage = read("../src/app/account/page.tsx");
 const sellerRegisterPage = read("../src/app/seller/register/page.tsx");
+const sellerOnboardingPage = read("../src/app/seller/onboarding/page.tsx");
 const signupRoute = read("../src/app/api/auth/signup/route.ts");
 
-test("buyer and vendor registration share the same account page", () => {
+test("buyer signup is concise and vendor registration uses the five-step onboarding flow", () => {
   assert.match(accountPage, /setSignupAccountType\("buyer"\)/);
-  assert.match(accountPage, /setSignupAccountType\("seller"\)/);
   assert.match(accountPage, /params\.get\("accountType"\) === "seller"/);
-  assert.match(sellerRegisterPage, /\/account\?mode=signup&accountType=seller&continue=seller/);
+  assert.match(accountPage, /window\.location\.replace\("\/seller\/onboarding"\)/);
+  assert.match(accountPage, /href="\/seller\/onboarding"/);
+  assert.match(sellerRegisterPage, /redirect\("\/seller\/onboarding"\)/);
+  assert.match(sellerOnboardingPage, /const STEPS = \[/);
+  assert.match(sellerOnboardingPage, /title: "Personal Data"/);
+  assert.match(sellerOnboardingPage, /title: "Email & Phone"/);
+  assert.match(sellerOnboardingPage, /title: "Password"/);
+  assert.match(sellerOnboardingPage, /title: "Shop"/);
+  assert.match(sellerOnboardingPage, /title: "Biodata & Documents"/);
 });
-
 test("vendor registration requires email and mobile OTP verification before submit", () => {
   assert.match(accountPage, /\/api\/seller\/email-verification\/request/);
   assert.match(accountPage, /\/api\/seller\/email-verification\/verify/);
