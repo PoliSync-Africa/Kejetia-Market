@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole,
-  Mail, ShieldCheck, ShoppingBag, Store, UserRound,
+  Mail, ShieldCheck, Store, UserRound,
 } from "lucide-react";
 
 type Mode = "signin" | "signup";
