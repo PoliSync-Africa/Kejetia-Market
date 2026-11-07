@@ -238,17 +238,16 @@ export default function SellerRegistrationPage() {
     try { window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(safeDraftFromForm(form))); } catch { /* The form remains usable when storage is unavailable. */ }
   }, [form, saveDraft]);
 
-  useEffect(() => {
-    if (form.phone.trim() && phoneVerificationToken) {
-      setPhoneVerificationToken("");
-      setPhoneChallengeId("");
-      setPhoneCode("");
-      setOtpMessage("The phone number changed. Verify the new number before continuing.");
-    }
-  }, [form.phone]);
-
   function update<K extends keyof SellerForm>(key: K, value: SellerForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  function changePhone(value: string) {
+    setForm((current) => ({ ...current, phone: value }));
+    setPhoneVerificationToken("");
+    setPhoneChallengeId("");
+    setPhoneCode("");
+    setOtpMessage(value ? "Verify this mobile number before continuing." : "");
   }
 
   function chooseFile(key: keyof Files, file: File | null) {
@@ -274,6 +273,7 @@ export default function SellerRegistrationPage() {
       setOtpMessage("Enter a valid email address before verifying your mobile number.");
       return;
     }
+    if (form.phone !== phone) setForm((current) => ({ ...current, phone }));
     setOtpBusy(true);
     try {
       const response = await fetch("/api/seller/phone-verification/request", {
@@ -290,7 +290,6 @@ export default function SellerRegistrationPage() {
       }
       setPhoneChallengeId(String(data.challengeId || ""));
       setPhoneVerificationToken("");
-      setForm((current) => ({ ...current, phone }));
       setOtpMessage(data.message || "Verification code sent. It expires in 10 minutes.");
     } catch {
       setOtpMessage("We could not reach the mobile verification service. Try again.");
@@ -640,7 +639,7 @@ export default function SellerRegistrationPage() {
                 {isExistingAccount && <small className="muted">This is your existing account email and cannot be changed in seller registration.</small>}
               </label>
               <label className="field-label"><span><Phone size={15} /> Mobile phone</span>
-                <input type="tel" value={form.phone} onChange={(event) => update("phone", event.target.value)} autoComplete="tel" placeholder="024 123 4567 or +233 24 123 4567" required />
+                <input type="tel" value={form.phone} onChange={(event) => changePhone(event.target.value)} autoComplete="tel" placeholder="024 123 4567 or +233 24 123 4567" required />
                 <small className="muted">A Ghana mobile number is required. Landline numbers are not accepted.</small>
               </label>
             </div>
