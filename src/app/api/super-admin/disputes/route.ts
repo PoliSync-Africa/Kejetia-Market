@@ -9,7 +9,7 @@ const ACTIVE_STATES = ["open", "pending", "under_review", "escalated"];
 const REVIEW_DECISIONS = ["under_review", "resolved_seller", "resolved_buyer"];
 
 export async function GET() {
-  const admin = await getCurrentSuperAdmin();
+  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!admin) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
   const items = await db.collection("order_disputes")
