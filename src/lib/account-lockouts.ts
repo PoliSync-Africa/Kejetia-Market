@@ -10,6 +10,21 @@ type AccountLockoutRecord = {
   expiresAt?: Date;
 };
 
+const indexSetupByDatabase = new WeakMap<Db, Promise<void>>();
+
+async function ensureAccountLockoutIndexes(db: Db) {
+  let setup = indexSetupByDatabase.get(db);
+  if (!setup) {
+    setup = (async () => {
+      const collection = db.collection<AccountLockoutRecord>("auth_account_lockouts");
+      await collection.createIndex({ key: 1 }, { unique: true });
+      await collection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+    })();
+    indexSetupByDatabase.set(db, setup);
+  }
+  await setup;
+}
+
 const FAILURE_WINDOW_MS = 15 * 60 * 1000;
 const FAILURE_THRESHOLD = 5;
 
