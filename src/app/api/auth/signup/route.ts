@@ -7,13 +7,17 @@ import { getDatabase } from "@/lib/mongodb";
 import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
 import { cleanEmail, cleanPhone, createSession, hashPassword } from "@/lib/auth";
+import { hashSellerPhoneToken, normalizeGhanaMobilePhone } from "@/lib/seller-phone-verification";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const LEGAL_VERSION = "2026-10-27";
+const SELLER_LEGAL_VERSION = "2026-11-07";
 const GHANA_REGIONS = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
 const BUSINESS_TYPES = ["retail", "wholesale", "suppliers", "manufacturers"] as const;
+const OWNERSHIP_TYPES = ["individual", "company"] as const;
+const REFERRAL_SOURCES = ["facebook", "tiktok", "instagram", "google", "friend", "whatsapp", "advertisement", "other"] as const;
 
 const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
 
@@ -159,19 +163,25 @@ export async function POST(request: Request) {
 
   const firstName = textValue(body.firstName).slice(0, 60);
   const surname = textValue(body.surname).slice(0, 60);
-  const email = cleanEmail(body.email);
-  const phone = cleanPhone(body.phone);
-  const password = typeof body.password === "string" ? body.password : "";
   const wantsSeller = body.accountType === "seller";
+  const email = cleanEmail(body.email);
+  const phone = wantsSeller ? (normalizeGhanaMobilePhone(body.phone) || "") : cleanPhone(body.phone);
+  const password = typeof body.password === "string" ? body.password : "";
   const businessType = textValue(body.businessType).toLowerCase();
+  const ownershipType = textValue(body.ownershipType).toLowerCase();
+  const companyName = textValue(body.companyName).slice(0, 150);
+  const referralSource = textValue(body.referralSource).toLowerCase();
+  const phoneVerificationChallengeId = textValue(body.phoneVerificationChallengeId);
+  const phoneVerificationToken = textValue(body.phoneVerificationToken);
   const dateOfBirth = textValue(body.dateOfBirth);
   const ghanaCardNumber = textValue(body.ghanaCardNumber).toUpperCase();
   const sellerConsent = body.sellerConsent === true || body.sellerConsent === "true";
   const legalConsent = body.legalConsent === true || body.legalConsent === "true";
   const legalVersion = textValue(body.legalVersion);
+  const expectedLegalVersion = wantsSeller ? SELLER_LEGAL_VERSION : LEGAL_VERSION;
 
   if (!firstName || !surname) return jsonError("First name and surname are required.");
-  if (!legalConsent || legalVersion !== LEGAL_VERSION) {
+  if (!legalConsent || legalVersion !== expectedLegalVersion) {
     return jsonError("You must review and agree to the current Terms and Conditions and applicable platform policies before creating an account.");
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) return jsonError("Date of birth is required.");
@@ -194,9 +204,17 @@ export async function POST(request: Request) {
   if (!email && !phone) return jsonError("Provide an email address or phone number.");
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Enter a valid email address.");
   if (phone && !/^\+?[0-9]{7,15}$/.test(phone)) return jsonError("Enter a valid phone number, including the country code when needed.");
+  if (wantsSeller && (!email || !phone)) return jsonError("Seller accounts require an email address and a verified Ghana mobile number.");
   if (password.length < 8 || password.length > 128) return jsonError("Password must be 8–128 characters.");
+  if (wantsSeller && (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password))) {
+    return jsonError("Seller passwords must include an uppercase letter, a lowercase letter, a number and a special character.");
+  }
 
   const sellerDetails = {
+    ownershipType,
+    companyName,
+    dispatchLocation: textValue(body.dispatchLocation).slice(0, 200),
+    referralSource: REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number]) ? referralSource : "",
     ghanaPostGpsAddress: textValue(body.ghanaPostGpsAddress).toUpperCase().slice(0, 30),
     shopLocation: textValue(body.shopLocation).slice(0, 200),
     townCity: textValue(body.townCity).slice(0, 100),
@@ -215,7 +233,12 @@ export async function POST(request: Request) {
   };
 
   if (wantsSeller) {
+    if (!OWNERSHIP_TYPES.includes(ownershipType as (typeof OWNERSHIP_TYPES)[number])) return jsonError("Choose Individual or Company as your seller account type.");
+    if (ownershipType === "company" && (!companyName || !sellerDetails.businessCertificateNumber)) {
+      return jsonError("Company accounts require a registered company name and business registration / certificate number.");
+    }
     if (!BUSINESS_TYPES.includes(businessType as (typeof BUSINESS_TYPES)[number])) return jsonError("Choose a valid business type.");
+    if (referralSource && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose a valid referral source.");
     if (!/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) return jsonError("Enter a valid Ghana Card number in the format GHA-XXXXXXXXX-X.");
     const birth = new Date(dateOfBirth);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || Number.isNaN(birth.getTime()) || birth.toISOString().slice(0, 10) !== dateOfBirth) return jsonError("Enter a valid date of birth.");
@@ -224,14 +247,19 @@ export async function POST(request: Request) {
     if (today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) age--;
     if (birth >= today || age < 18) return jsonError("Seller accounts are available to adults aged 18 or older.");
     if (!phone) return jsonError("A phone number is required for seller verification.");
-    if (!sellerDetails.ghanaPostGpsAddress || !sellerDetails.shopLocation || !sellerDetails.townCity || !sellerDetails.storeName || !sellerDetails.country || !GHANA_REGIONS.includes(sellerDetails.region)) {
-      return jsonError("Complete your GhanaPostGPS address, shop address, town or city, store name and region.");
+    if (!sellerDetails.ghanaPostGpsAddress || !sellerDetails.shopLocation || !sellerDetails.dispatchLocation || !sellerDetails.townCity || !sellerDetails.storeName || !sellerDetails.country || !GHANA_REGIONS.includes(sellerDetails.region)) {
+      return jsonError("Complete your GhanaPostGPS address, shop address, stock/dispatch location, town or city, store name and region.");
     }
     if (!sellerConsent) return jsonError("Consent to seller identity verification is required.");
     if (!(identityFiles.ghanaCardFront instanceof File) || !(identityFiles.ghanaCardBack instanceof File) || !(identityFiles.passportPhoto instanceof File)) {
       return jsonError("Upload the front and back of your Ghana Card and a passport-size photo to complete seller registration.");
     }
     if (!form) return jsonError("Seller registration must include the required identity documents.");
+    if (!phoneVerificationChallengeId || !phoneVerificationToken) return jsonError("Verify your mobile number before submitting your seller registration.");
+    const businessDocumentFiles = (form.getAll("businessDocuments") || []).filter((value): value is File => value instanceof File && value.size > 0).slice(0, 5);
+    if (ownershipType === "company" && businessDocumentFiles.length === 0) {
+      return jsonError("Company accounts must upload a business registration document.");
+    }
   }
   const db = await getDatabase();
   await ensureEphemeralCodeIndexes(db);
@@ -248,7 +276,27 @@ export async function POST(request: Request) {
   const duplicate = await db.collection("users").findOne({
     $or: [...(email ? [{ email }] : []), ...(phone ? [{ phone }] : [])]
   });
-  if (duplicate) return jsonError("An account already exists with those details.", 409);
+  if (duplicate) return jsonError("An account already exists with those details. Sign in instead of creating a duplicate account.", 409);
+
+  let phoneVerificationRecord: Record<string, unknown> | null = null;
+  if (wantsSeller) {
+    let tokenHash: string;
+    try {
+      tokenHash = hashSellerPhoneToken(phoneVerificationToken);
+    } catch {
+      return jsonError("Mobile verification is not configured securely. Please contact support.", 503);
+    }
+    phoneVerificationRecord = await db.collection("seller_phone_verification_challenges").findOne({
+      _id: phoneVerificationChallengeId,
+      phone,
+      email,
+      userId: { $exists: false },
+      verifiedAt: { $type: "date" },
+      verificationTokenHash: tokenHash,
+      expiresAt: { $gt: now }
+    });
+    if (!phoneVerificationRecord) return jsonError("Your mobile verification has expired or does not match this email and number. Verify your phone again.", 400);
+  }
 
   const userId = new ObjectId();
   const passwordHash = await hashPassword(password);
@@ -292,7 +340,8 @@ export async function POST(request: Request) {
       passwordHash,
       role: wantsSeller ? "seller" : "buyer",
       sellerStatus: wantsSeller ? "pending" : "not_seller",
-      ...(wantsSeller ? { businessType } : {}),
+      ...(dateOfBirth ? { dateOfBirth } : {}),
+      ...(wantsSeller ? { businessType, ownershipType, ...(companyName ? { companyName } : {}), phoneVerifiedAt: now } : {}),
       verified: false,
       emailVerificationRequired: Boolean(email),
       legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: wantsSeller ? "seller" : "buyer" },
@@ -308,6 +357,7 @@ export async function POST(request: Request) {
         dateOfBirth,
         ghanaCardNumber,
         phone,
+        phoneVerifiedAt: now,
         ...sellerDetails,
         businessType,
         ...identityDocumentKeys,
@@ -317,6 +367,25 @@ export async function POST(request: Request) {
         createdAt: now,
         updatedAt: now
       });
+    }
+
+    if (wantsSeller) {
+      let tokenHash: string;
+      try {
+        tokenHash = hashSellerPhoneToken(phoneVerificationToken);
+      } catch {
+        throw new Error("Mobile verification could not be completed. Request a new code.");
+      }
+      const consumedPhoneChallenge = await db.collection("seller_phone_verification_challenges").deleteOne({
+        _id: phoneVerificationChallengeId,
+        phone,
+        email,
+        userId: { $exists: false },
+        verifiedAt: { $type: "date" },
+        verificationTokenHash: tokenHash,
+        expiresAt: { $gt: new Date() }
+      });
+      if (consumedPhoneChallenge.deletedCount !== 1) throw new Error("Mobile verification expired. Request a new code and submit again.");
     }
 
     if (email) {
