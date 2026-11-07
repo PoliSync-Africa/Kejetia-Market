@@ -10,13 +10,16 @@ The `/seller/register` page contains only the sign-in and basic account-creation
 
 New users create their basic Kejetia account and verify their email before signing in. Shop details, identity documents and seller-verification requirements are intentionally collected after sign-in at `/seller/onboarding`, not on the account-access screen. The basic account uses the existing buyer account system until the seller application is submitted and reviewed.
 
-## Seller onboarding steps (after sign-in)
+## Seller onboarding stages (four separate screens after sign-in)
 
-1. **Country and account type** — Ghana, Individual or Company.
-2. **Personal information** — legal name, date of birth, account email and Ghana mobile number.
-3. **Password and mobile verification** — new sellers create a password meeting the seller password policy; all applicants verify phone ownership with a one-time SMS code.
-4. **Shop and dispatch details** — store name, business type, description, region, town/city, street or market address, GhanaPostGPS, stock dispatch location and optional referral source.
-5. **KYC documents and agreements** — Ghana Card number, front/back images, passport-size photo, and (for Company accounts) registered business details and a business document. Required privacy/verification consent and agreement acceptance are recorded.
+The onboarding interface shows one stage at a time. Completing the current page with **Continue** validates that stage and advances to the next page; **Back** returns to the previous stage. The progress indicator shows the current stage out of four and its percentage (25%, 50%, 75% or 100%). The final stage submits the application.
+
+1. **Personal and seller details** — choose Ghana and Individual or Company, then enter the applicant's legal name and date of birth, account email and Ghana mobile number.
+2. **Account security and mobile verification** — new/guest registration paths create a password meeting the seller password policy; all applicants verify phone ownership using a one-time SMS code. Existing authenticated buyers reuse their account and do not create a duplicate.
+3. **Shop and dispatch details** — registered company name and certificate number when applicable, store name, business type, description, region, town/city, street or market address, GhanaPostGPS, stock dispatch location and optional referral source.
+4. **Identity documents and agreements** — Ghana Card number, front/back images, passport-size photo, and (for Company accounts) a business registration document. Required privacy/verification consent and agreement acceptance are recorded.
+
+Only the fields for the current stage are displayed; the first stage combines the former country/account-type and personal-information sections. Sensitive personal details, passwords, OTPs and document uploads are not automatically stored in the browser draft.
 
 ## Existing accounts and buyer flow
 
