@@ -46,11 +46,31 @@ export async function hashPassword(password: string) {
 }
 
 export async function verifyPassword(password: string, encoded: string) {
-  const [scheme, salt, digest] = encoded.split(":");
-  if (scheme !== "scrypt" || !salt || !digest) return false;
-  const derived = (await scrypt(password, salt, 64)) as Buffer;
-  const expected = Buffer.from(digest, "hex");
-  return expected.length === derived.length && timingSafeEqual(expected, derived);
+  // Treat malformed or legacy database values as failed authentication, not
+  // as an exception that can turn a login attempt into a server error.
+  if (
+    typeof password !== "string" ||
+    password.length === 0 ||
+    password.length > 128 ||
+    typeof encoded !== "string"
+  ) return false;
+
+  const parts = encoded.split(":");
+  if (parts.length !== 3) return false;
+  const [scheme, salt, digest] = parts;
+  if (
+    scheme !== "scrypt" ||
+    !salt || !/^[a-f0-9]{32}$/i.test(salt) ||
+    !digest || !/^[a-f0-9]{128}$/i.test(digest)
+  ) return false;
+
+  try {
+    const derived = (await scrypt(password, salt, 64)) as Buffer;
+    const expected = Buffer.from(digest, "hex");
+    return expected.length === derived.length && timingSafeEqual(expected, derived);
+  } catch {
+    return false;
+  }
 }
 
 function hashSessionToken(token: string) {
