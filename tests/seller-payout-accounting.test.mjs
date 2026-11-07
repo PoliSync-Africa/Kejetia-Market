@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ObjectId } from "mongodb";
+import { calculatePlatformFee, DEFAULT_PLATFORM_FEE_BPS } from "../src/lib/payments.ts";
 import {
   buildSellerPayoutRecord,
   ensureSellerPayoutAccounting,
@@ -73,6 +74,12 @@ function makeFakeDb({ failFirstEventWrite = false } = {}) {
   return { db, stores, indexes };
 }
 
+test("uses a uniform 5% platform commission for new orders", () => {
+  assert.equal(DEFAULT_PLATFORM_FEE_BPS, 500);
+  assert.equal(calculatePlatformFee(100), 5);
+  assert.equal(calculatePlatformFee(1000), 50);
+});
+
 const split = {
   sellerId: "seller-1",
   sellerName: "Seller One",
@@ -89,7 +96,7 @@ test("creates a held seller payout with correct immutable accounting amounts", (
   assert.equal(record.currency, "GHS");
   assert.equal(record.gross, 100);
   assert.equal(record.platformFee, 5);
-  assert.equal(record.sellerNet, 96.3);
+  assert.equal(record.sellerNet, 95);
   assert.equal(record.paidAmount, 0);
 });
 
