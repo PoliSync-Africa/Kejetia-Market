@@ -69,6 +69,14 @@ test("Paystack checkout, verification, and webhooks preserve saved order-level c
   }
 });
 
+test("order summary preserves saved commission rates and zero-valued fees", () => {
+  assert.ok(orderSummary.includes("const savedOrderFeeBps = order.platformFeeBps == null ? Number.NaN : Number(order.platformFeeBps);"));
+  assert.ok(orderSummary.includes("Number.isSafeInteger(savedOrderFeeBps) && savedOrderFeeBps >= 0 && savedOrderFeeBps <= 10000"));
+  assert.ok(orderSummary.includes("const savedPlatformFee = order.platformFee == null ? Number.NaN : Number(order.platformFee);"));
+  assert.ok(orderSummary.includes("Number.isFinite(savedPlatformFee) && savedPlatformFee >= 0"));
+  assert.ok(orderSummary.includes("calculateOrderPlatformFee(orderItems, platformFeeBps)"));
+});
+
 test("Paystack webhooks authenticate signatures and payment marking is state guarded", () => {
   assert.ok(paystackWebhook.includes("verifyPaystackSignature(rawBody"));
   assert.ok(payments.includes('status: "pending_payment"'));
