@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, ArrowRight, Building2, Check, CircleAlert, Clock3, FileCheck2,
-  LockKeyhole, Mail, Phone, ShieldCheck, Store, UploadCloud, UserRound,
+  Globe2, LockKeyhole, Mail, MapPin, Phone, ShieldCheck, Store, UploadCloud, UserRound,
 } from "lucide-react";
 
 type OwnershipType = "individual" | "company";
@@ -645,32 +645,35 @@ export default function SellerRegistrationPage() {
 
         <form ref={formRef} className="form-stack seller-wizard-form" onSubmit={handleSubmit} noValidate>
           <div className="seller-step-title">
-            <span className="seller-step-icon">{step === 0 ? <UserRound /> : step === 1 ? <LockKeyhole /> : step === 2 ? <Store /> : <FileCheck2 />}</span>
+            <span className="seller-step-icon">{step === 0 ? <MapPin /> : step === 1 ? <Mail /> : step === 2 ? <LockKeyhole /> : <Store />}</span>
             <div><h2>{isExistingAccount && step === 1 ? "Verify your mobile number" : STEPS[step].title}</h2><p className="muted">{STEPS[step].description}</p></div>
           </div>
 
           {step === 0 && <section className="form-stack" aria-labelledby="seller-country-heading">
-            <h3 id="seller-country-heading">Where is your business located?</h3>
+            <h3 id="seller-country-heading">Select the country or region where your business is located.</h3>
+            <div className="seller-region-choice-grid" role="group" aria-label="Business location">
+              <div className="seller-region-choice is-selected" aria-label="Local business based in Ghana">
+                <MapPin size={23} />
+                <strong>Local</strong>
+                <span>Business based in Ghana</span>
+                <small>Available</small>
+              </div>
+              <button type="button" className="seller-region-choice is-unavailable" disabled aria-disabled="true" title="International seller registration is not currently supported">
+                <Globe2 size={23} />
+                <strong>International</strong>
+                <span>Business based outside Ghana</span>
+                <small>Not currently supported</small>
+              </button>
+            </div>
             <label className="field-label">Country / region of operation
               <select value={form.country} onChange={() => update("country", "Ghana")} required>
                 <option value="Ghana">Ghana</option>
               </select>
             </label>
-            <fieldset className="seller-account-type">
-              <legend className="field-label">Seller account type</legend>
-              <div className="seller-account-type-grid">
-                <button type="button" className={form.ownershipType === "individual" ? "seller-type-card is-selected" : "seller-type-card"} aria-pressed={form.ownershipType === "individual"} onClick={() => update("ownershipType", "individual")}>
-                  <UserRound size={24} /><strong>Individual</strong><span>For a seller without a registered business or incorporated company.</span>
-                </button>
-                <button type="button" className={form.ownershipType === "company" ? "seller-type-card is-selected" : "seller-type-card"} aria-pressed={form.ownershipType === "company"} onClick={() => update("ownershipType", "company")}>
-                  <Building2 size={24} /><strong>Company</strong><span>For a registered business or incorporated company with supporting documents.</span>
-                </button>
-              </div>
-              <p className="muted">Choose carefully. This choice will be recorded with your application. Corrections after submission require a support review.</p>
-            </fieldset>
+            <p className="seller-onboarding-policy-note">Kejetia currently accepts Ghana-based sellers. Seller registration requires a Ghana mobile number, GhanaPostGPS address, Ghana Card and identity verification.</p>
           </section>}
 
-          {step === 0 && <section className="form-stack" aria-label="Personal details">
+          {step === 1 && <section className="form-stack" aria-label="Email and phone details">
             <div className="form-grid">
               <label className="field-label">Legal first name
                 <input value={form.firstName} onChange={(event) => update("firstName", event.target.value)} autoComplete="given-name" maxLength={60} required />
