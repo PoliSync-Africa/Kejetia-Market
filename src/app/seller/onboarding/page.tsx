@@ -50,11 +50,10 @@ const LEGAL_VERSION = "2026-11-07";
 const DRAFT_KEY = "kejetia-seller-registration-draft-v1";
 const REGIONS = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
 const STEPS = [
-  { title: "Country & account type", description: "Tell us where you operate and whether you sell as an individual or company." },
-  { title: "Personal information", description: "Provide accurate contact details for seller verification." },
-  { title: "Password & mobile verification", description: "Secure the account and verify the mobile number you control." },
+  { title: "Personal & seller details", description: "Choose your seller type and provide the legal details needed to start your application." },
+  { title: "Account security & mobile verification", description: "Secure your account and verify the Ghana mobile number you control." },
   { title: "Shop & dispatch details", description: "Tell customers and delivery partners where products are held and shipped from." },
-  { title: "KYC documents & agreements", description: "Upload identity evidence and submit your application for review." },
+  { title: "Identity documents & agreements", description: "Upload identity evidence and review the agreements before submitting." },
 ];
 
 const INITIAL_FORM: SellerForm = {
@@ -351,11 +350,11 @@ export default function SellerRegistrationPage() {
   function validateStep() {
     setMessage("");
     if (!formRef.current?.reportValidity()) return false;
-    if (step === 1 && !isAdultDate(form.dateOfBirth)) {
+    if (step === 0 && !isAdultDate(form.dateOfBirth)) {
       setMessage("Seller applicants must be at least 18. Enter a valid date of birth.");
       return false;
     }
-    if (step === 2) {
+    if (step === 1) {
       if (!normalizeGhanaMobile(form.phone)) {
         setOtpMessage("Enter a valid Ghana mobile number.");
         setMessage("Check the mobile number before continuing.");
@@ -375,7 +374,7 @@ export default function SellerRegistrationPage() {
         return false;
       }
     }
-    if (step === 4) {
+    if (step === 3) {
       if (
         (!files.cardFront && !(isExistingAccount && existingIdentityDocuments.cardFront)) ||
         (!files.cardBack && !(isExistingAccount && existingIdentityDocuments.cardBack)) ||
@@ -624,7 +623,7 @@ export default function SellerRegistrationPage() {
       <div className="seller-registration-heading">
         <span className="section-kicker">SELL ON KEJETIA MARKET</span>
         <h1>Create your seller account</h1>
-        <p>Complete five guided steps. Your application will be reviewed before product publication is enabled.</p>
+        <p>Complete four guided stages, one page at a time. Continue moves you forward; Back lets you review earlier details.</p>
         {isExistingAccount && <div className="seller-existing-account-note"><ShieldCheck size={18} /><span>Signed in as <strong>{accountUser?.email || accountUser?.firstName}</strong>. We’ll use this account, including your existing Google sign-in, rather than create a duplicate account.</span></div>}
       </div>
 
@@ -635,13 +634,13 @@ export default function SellerRegistrationPage() {
             <span>{item.title}</span>
           </div>)}
         </div>
-        <div className="seller-progress-meta"><span>Step {step + 1} of {STEPS.length}</span><span>{stepPercent}% complete</span></div>
+        <div className="seller-progress-meta"><span>Stage {step + 1} of {STEPS.length}</span><span>{stepPercent}% complete</span></div>
         <div className="seller-progress-track" role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={stepPercent}><span style={{ width: stepPercent + "%" }} /></div>
 
         <form ref={formRef} className="form-stack seller-wizard-form" onSubmit={handleSubmit} noValidate>
           <div className="seller-step-title">
-            <span className="seller-step-icon">{step === 0 ? <MapPin /> : step === 1 ? <UserRound /> : step === 2 ? <LockKeyhole /> : step === 3 ? <Store /> : <FileCheck2 />}</span>
-            <div><h2>{isExistingAccount && step === 2 ? "Verify your mobile number" : STEPS[step].title}</h2><p className="muted">{STEPS[step].description}</p></div>
+            <span className="seller-step-icon">{step === 0 ? <UserRound /> : step === 1 ? <LockKeyhole /> : step === 2 ? <Store /> : <FileCheck2 />}</span>
+            <div><h2>{isExistingAccount && step === 1 ? "Verify your mobile number" : STEPS[step].title}</h2><p className="muted">{STEPS[step].description}</p></div>
           </div>
 
           {step === 0 && <section className="form-stack" aria-labelledby="seller-country-heading">
@@ -665,7 +664,7 @@ export default function SellerRegistrationPage() {
             </fieldset>
           </section>}
 
-          {step === 1 && <section className="form-stack" aria-label="Personal details">
+          {step === 0 && <section className="form-stack" aria-label="Personal details">
             <div className="form-grid">
               <label className="field-label">Legal first name
                 <input value={form.firstName} onChange={(event) => update("firstName", event.target.value)} autoComplete="given-name" maxLength={60} required />
@@ -690,7 +689,7 @@ export default function SellerRegistrationPage() {
             </div>
           </section>}
 
-          {step === 2 && <section className="form-stack" aria-label="Account security and mobile verification">
+          {step === 1 && <section className="form-stack" aria-label="Account security and mobile verification">
             {!isExistingAccount ? <>
               <label className="field-label">Create password
                 <span className="seller-password-input"><input type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required /><button type="button" className="button button-soft" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "Hide" : "Show"}</button></span>
@@ -714,7 +713,7 @@ export default function SellerRegistrationPage() {
             </div>
           </section>}
 
-          {step === 3 && <section className="form-stack" aria-label="Shop and dispatch details">
+          {step === 2 && <section className="form-stack" aria-label="Shop and dispatch details">
             {form.ownershipType === "company" && <>
               <h3>Registered company details</h3>
               <label className="field-label">Registered company / business name
@@ -765,7 +764,7 @@ export default function SellerRegistrationPage() {
             <label className="legal-consent"><input type="checkbox" checked={form.publishStoreName} onChange={(event) => update("publishStoreName", event.target.checked)} /><span>Show my shop name on my product listings. If unchecked, the shop name will not be displayed publicly where this setting applies.</span></label>
           </section>}
 
-          {step === 4 && <section className="form-stack" aria-label="Identity documents and agreements">
+          {step === 3 && <section className="form-stack" aria-label="Identity documents and agreements">
             <h3>Identity verification</h3>
             <p className="muted">Upload clear, readable documents. Each file must be 15 MB or smaller. Identity documents are stored privately for seller review and must never be uploaded as public product images.</p>
             <label className="field-label">Ghana Card number
@@ -798,13 +797,13 @@ export default function SellerRegistrationPage() {
           <div className="seller-wizard-footer">
             <button type="button" className="button button-soft" onClick={() => { setMessage(""); setStep((current) => Math.max(0, current - 1)); }} disabled={step === 0 || busy}><ArrowLeft size={16} /> Back</button>
             <div className="seller-wizard-footer-right">
-              {step === 3 && <label className="seller-save-draft"><input type="checkbox" checked={saveDraft} onChange={(event) => {
+              {step === 2 && <label className="seller-save-draft"><input type="checkbox" checked={saveDraft} onChange={(event) => {
                 const enabled = event.target.checked;
                 setSaveDraft(enabled);
                 if (!enabled) { try { window.sessionStorage.removeItem(DRAFT_KEY); } catch { /* Ignore unavailable session storage. */ } }
               }} /> Save shop details in this tab</label>}
               {step < STEPS.length - 1
-                ? <button type="submit" className="button button-primary" disabled={busy}>{step === 2 && !isExistingAccount ? "Continue securely" : "Continue"} <ArrowRight size={16} /></button>
+                ? <button type="submit" className="button button-primary" disabled={busy}>{step === 1 && !isExistingAccount ? "Continue securely" : "Continue"} <ArrowRight size={16} /></button>
                 : <button type="submit" className="button button-primary" disabled={busy || !phoneVerificationToken}>{busy ? "Submitting…" : "Submit seller application"} <ArrowRight size={16} /></button>}
             </div>
           </div>
