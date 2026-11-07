@@ -67,10 +67,6 @@ export default function VisitorSignInPrompt() {
 
   return (
     <aside className="visitor-signin-prompt" aria-label="Sign in to Kejetia Market">
-      <div className="visitor-signin-copy">
-        <strong>Sign in for the best experience</strong>
-        <span>Save favourites, follow orders and check out with confidence.</span>
-      </div>
       <Link className="visitor-signin-cta" href="/account" aria-label="Sign in to Kejetia Market">
         <span>Sign in</span>
         <ArrowRight size={18} aria-hidden="true" />
