@@ -334,7 +334,7 @@ export default function SellerPage() {
   // the same five-step registration experience regardless of entry point.
   useEffect(() => {
     if (["not_applied", "not_seller", "rejected"].includes(sellerStatus)) {
-      window.location.replace("/seller/register");
+      window.location.replace("/seller/onboarding");
     }
   }, [sellerStatus]);
 
