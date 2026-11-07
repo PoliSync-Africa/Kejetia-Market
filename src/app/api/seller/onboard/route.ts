@@ -146,7 +146,7 @@ export async function POST(request: Request) {
     expiresAt: { $gt: new Date() }
   });
   if (!verifiedPhoneChallenge) {
-    return NextResponse.json({ error: "Your mobile verification has expired or does not match this account. Verify your phone again." }, { status: 400, headers: { "Cache-Control": "no-store" });
+    return NextResponse.json({ error: "Your mobile verification has expired or does not match this account. Verify your phone again." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const nowUtc = new Date();
   const todayUtc = new Date(Date.UTC(nowUtc.getUTCFullYear(), nowUtc.getUTCMonth(), nowUtc.getUTCDate()));
