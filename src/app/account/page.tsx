@@ -187,6 +187,10 @@ export default function AccountPage() {
         setMessage("Enter an email address, a phone number, or both to create your account.");
         return;
       }
+      if (signupAccountType === "seller" && (!emailVerified || !phoneVerified || !emailVerificationChallengeId || !emailVerificationToken || !phoneVerificationChallengeId || !phoneVerificationToken)) {
+        setMessage("Verify both your email address and Ghana mobile number before submitting your vendor application.");
+        return;
+      }
       if (form.password.length < 8 || form.password.length > 128) {
         setMessage("Use a password between 8 and 128 characters.");
         return;
@@ -218,6 +222,10 @@ export default function AccountPage() {
           surname: form.surname,
           email: form.email,
           phone: form.phone,
+          emailVerificationChallengeId,
+          emailVerificationToken,
+          phoneVerificationChallengeId,
+          phoneVerificationToken,
           password: form.password,
           accountType: "seller",
           businessType: sellerDetails.businessType,
