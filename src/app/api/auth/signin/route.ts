@@ -4,6 +4,7 @@ import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
 import { cleanEmail, cleanPhone, createSession, verifyPassword } from "@/lib/auth";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
+import { clearAccountAuthFailures, getAccountLockout, recordAccountAuthFailure } from "@/lib/account-lockouts";
 
 export const dynamic = "force-dynamic";
 
@@ -67,11 +68,36 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Too many sign-in attempts. Please wait 15 minutes before trying again." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "900" } });
   }
   const user = await db.collection("users").findOne({ $or: [{ email }, { phone }] });
+  // Key by immutable account ID when it exists, so switching between verified
+  // email and phone cannot bypass the same account's lockout.
+  const accountLockoutKey = createHash("sha256")
+    .update(user ? `user-account:${String(user._id)}` : `unknown-identifier:${email || phone}`)
+    .digest("hex");
+  const lockout = await getAccountLockout(db, accountLockoutKey, now);
+  if (lockout.locked) {
+    return NextResponse.json(
+      { error: "Too many failed sign-in attempts. Try again after the temporary account lockout expires." },
+      { status: 423, headers: { "Cache-Control": "no-store", "Retry-After": String(lockout.retryAfterSeconds) } }
+    );
+  }
 
   const deletionPending = Boolean(user?.deletionRequestedAt && user?.scheduledDeletionAt && new Date(user.scheduledDeletionAt).getTime() > Date.now());
-  if (!user || (user.disabledAt && !deletionPending) || typeof user.passwordHash !== "string" || !(await verifyPassword(password, user.passwordHash))) {
-    return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
+  const passwordValid = Boolean(user && typeof user.passwordHash === "string" && await verifyPassword(password, user.passwordHash));
+  if (!user || !passwordValid) {
+    await recordAccountAuthFailure(db, accountLockoutKey, now);
+    const updatedLockout = await getAccountLockout(db, accountLockoutKey, now);
+    if (updatedLockout.locked) {
+      return NextResponse.json(
+        { error: "Too many failed sign-in attempts. Your account is temporarily locked." },
+        { status: 423, headers: { "Cache-Control": "no-store", "Retry-After": String(updatedLockout.retryAfterSeconds) } }
+      );
+    }
+    return NextResponse.json({ error: "Invalid credentials." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   }
+  if (user && user.disabledAt && !deletionPending) {
+    return NextResponse.json({ error: "Invalid credentials." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+  }
+  await clearAccountAuthFailures(db, accountLockoutKey);
 
   const legacyUnverifiedAdvertiser =
     user.advertiserAccount === true &&
