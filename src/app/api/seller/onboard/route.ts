@@ -3,7 +3,7 @@ import { readJsonObjectLimited } from "@/lib/limited-json";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { canAccessSellerOnboarding, canStartSellerOnboarding } from "@/lib/role-permissions.mjs";
-import { hashSellerPhoneToken, normalizeGhanaMobilePhone } from "@/lib/seller-phone-verification";
+import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
 export const dynamic = "force-dynamic";
 export async function GET() {
  const user=await getCurrentUser();
@@ -136,7 +136,7 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Mobile verification is not configured securely. Please contact support." }, { status: 503 });
   }
-  const verifiedPhoneChallenge = await db.collection("seller_phone_verification_challenges").findOne({
+  const verifiedPhoneChallenge = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
     _id: phoneVerificationChallengeId,
     userId: user._id,
     phone,
