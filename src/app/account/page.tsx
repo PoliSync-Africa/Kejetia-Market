@@ -81,20 +81,35 @@ export default function AccountPage() {
       const raw = window.localStorage.getItem("kejetia-market-cart");
       const parsed: unknown = raw ? JSON.parse(raw) : {};
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
-      for (const [productId, quantity] of Object.entries(parsed as Record<string, unknown>)) {
-        if (!/^[a-f\d]{24}$/i.test(productId) || !Number.isInteger(quantity) || Number(quantity) < 1) continue;
+      const guestCart = Object.fromEntries(Object.entries(parsed as Record<string, unknown>).filter(
+        ([productId, quantity]) => /^[a-f\d]{24}$/i.test(productId) && Number.isInteger(quantity) && Number(quantity) > 0
+      )) as Record<string, number>;
+      const currentResponse = await fetch("/api/cart", { cache: "no-store", credentials: "same-origin" });
+      const currentData = currentResponse.ok ? await currentResponse.json().catch(() => ({})) : {};
+      const accountQuantities = new Map<string, number>(
+        (Array.isArray(currentData.items) ? currentData.items : [])
+          .filter((item: { productId?: unknown; quantity?: unknown }) => typeof item.productId === "string" && Number.isInteger(item.quantity) && Number(item.quantity) > 0)
+          .map((item: { productId: string; quantity: number }) => [item.productId, item.quantity])
+      );
+      const mergedCart = { ...guestCart };
+      for (const [productId, quantity] of Object.entries(guestCart)) {
+        const mergedQuantity = Math.max(quantity, accountQuantities.get(productId) || 0);
         const response = await fetch("/api/cart", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ productId, quantity }),
+          credentials: "same-origin",
+          body: JSON.stringify({ productId, quantity: mergedQuantity }),
         });
         if (!response.ok) {
           const data = await response.json().catch(() => ({}));
-          setMessage(data.error || "Some saved items could not be synced. Your local cart is preserved.");
+          setMessage(data.error || "Some cart items could not be synced. Your local cart is preserved.");
+          continue;
         }
+        mergedCart[productId] = mergedQuantity;
       }
+      window.localStorage.setItem("kejetia-market-cart", JSON.stringify(mergedCart));
     } catch {
-      setMessage("Could not sync saved cart items. Your local cart is preserved.");
+      setMessage("Could not sync cart items. Your local cart is preserved.");
     }
   }
   function selectSellerDocument(field: keyof SellerDocuments, event: ChangeEvent<HTMLInputElement>) {
@@ -185,7 +200,9 @@ export default function AccountPage() {
       });
       const data = await response.json().catch(() => ({}));
       if (data.requiresEmailVerification === true) {
-        window.location.assign(`/verify-email?email=${encodeURIComponent(data.email || form.email || form.identifier)}`);
+        const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
+        const safeReturnTo = ["/cart", "/?saved=1", "/?notifications=1"].includes(requestedReturnTo || "") ? requestedReturnTo : null;
+        window.location.assign(`/verify-email?email=${encodeURIComponent(data.email || form.email || form.identifier)}${safeReturnTo ? `&returnTo=${encodeURIComponent(safeReturnTo)}` : ""}`);
         return;
       }
 
@@ -210,6 +227,12 @@ export default function AccountPage() {
       const continueToSeller = new URLSearchParams(window.location.search).get("continue") === "seller";
       if (continueToSeller && (mode === "signin" || mode === "signup")) {
         window.location.assign(data.user?.role === "seller" ? "/seller" : "/seller/onboarding");
+        return;
+      }
+      const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
+      const safeReturnTo = ["/cart", "/?saved=1", "/?notifications=1"].includes(requestedReturnTo || "") ? requestedReturnTo : null;
+      if (safeReturnTo) {
+        window.location.assign(safeReturnTo);
         return;
       }
       if (mode === "signup" && signupAccountType === "seller") {
