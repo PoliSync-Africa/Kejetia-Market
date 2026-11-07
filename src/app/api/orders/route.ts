@@ -216,7 +216,7 @@ export async function POST(request: Request) {
       // number of active unpaid orders so abandoned checkouts cannot reserve
       // unlimited inventory. The guard write is part of this transaction.
       const guard = await db.collection("users").updateOne(
-        { _id: user._id, disabledAt: { $exists: false } },
+        { _id: user._id, disabledAt: { $in: [null] } },
         { $inc: { pendingOrderGuardVersion: 1 } },
         { session }
       );
