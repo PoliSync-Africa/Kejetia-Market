@@ -138,6 +138,7 @@ export default function SellerRegistrationPage() {
   const [phoneChallengeId, setPhoneChallengeId] = useState("");
   const [phoneCode, setPhoneCode] = useState("");
   const [phoneVerificationToken, setPhoneVerificationToken] = useState("");
+  const [profilePhoneVerified, setProfilePhoneVerified] = useState(false);
   const [otpBusy, setOtpBusy] = useState(false);
   const [otpMessage, setOtpMessage] = useState("");
   const [saveDraft, setSaveDraft] = useState(false);
@@ -190,6 +191,7 @@ export default function SellerRegistrationPage() {
         const profileResponse = await fetch("/api/seller/onboard", { cache: "no-store", credentials: "same-origin" });
         const profileData = await profileResponse.json().catch(() => ({}));
         if (!active || !profileResponse.ok) return;
+        setProfilePhoneVerified(profileData.phoneVerified === true);
         setForm((current) => ({
           ...current,
           firstName: user.firstName || profileData.legalFirstName || current.firstName,
@@ -244,6 +246,7 @@ export default function SellerRegistrationPage() {
 
   function changePhone(value: string) {
     setForm((current) => ({ ...current, phone: value }));
+    setProfilePhoneVerified(false);
     setPhoneVerificationToken("");
     setPhoneChallengeId("");
     setPhoneCode("");
@@ -544,14 +547,38 @@ export default function SellerRegistrationPage() {
     return <main className="app-page"><div className="app-shell"><section className="account-card"><h1>Seller registration unavailable</h1><p className="muted">Sign in with a buyer or seller account to continue. Staff and privileged accounts cannot be converted into seller accounts.</p><Link className="button button-primary" href="/account">Go to account</Link></section></div></main>;
   }
 
-  if (isExistingAccount && accountUser?.role === "seller" && ["pending", "approved", "suspended"].includes(sellerStatus)) {
-    const pending = sellerStatus === "pending";
+  if (isExistingAccount && accountUser?.role === "seller" && ["approved", "suspended"].includes(sellerStatus)) {
     const approved = sellerStatus === "approved";
     return <main className="app-page"><div className="app-shell"><Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market</Link><section className="account-card">
-      <div className="signed-in-badge">{pending ? "Application under review" : approved ? "Seller approved" : "Seller access restricted"}</div>
-      <h1>{pending ? "Your seller application is being reviewed" : approved ? "Your shop is ready" : "Contact seller support"}</h1>
-      <p className="muted">{pending ? "You do not need to register again. You can check your Seller Centre for status updates." : approved ? "Your seller account is approved. Continue to the Seller Centre to manage products and orders." : "Your seller account is suspended. Contact support for help with the review."}</p>
+      <div className="signed-in-badge">{approved ? "Seller approved" : "Seller access restricted"}</div>
+      <h1>{approved ? "Your shop is ready" : "Contact seller support"}</h1>
+      <p className="muted">{approved ? "Your seller account is approved. Continue to the Seller Centre to manage products and orders." : "Your seller account is suspended. Contact support for help with the review."}</p>
       <Link className="button button-primary" href="/seller">{approved ? "Open Seller Centre" : "Check seller status"}</Link>
+      <Link className="button button-soft" href="/account">Account</Link>
+    </section></div></main>;
+  }
+
+  if (isExistingAccount && accountUser?.role === "seller" && sellerStatus === "pending") {
+    return <main className="app-page"><div className="app-shell"><Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market</Link><section className="account-card">
+      <div className="signed-in-badge">Application under review</div>
+      <h1>Your seller application is being reviewed</h1>
+      <p className="muted">You do not need to register again. You can track your status in Seller Centre. If your application was submitted before mobile verification was introduced, verify the number on your application below.</p>
+      {profilePhoneVerified && !phoneVerificationToken ? <p className="seller-verified-line"><Check size={16} /> A verified mobile number is already recorded for your application.</p> : <div className="form-stack">
+        <label className="field-label">Seller mobile number
+          <input type="tel" value={form.phone} onChange={(event) => changePhone(event.target.value)} autoComplete="tel" placeholder="024 123 4567 or +233 24 123 4567" required />
+        </label>
+        <div className="seller-phone-verification">
+          <button type="button" className="button button-soft" onClick={() => void requestPhoneCode()} disabled={otpBusy || !form.phone || !form.email}>{otpBusy ? "Sending…" : phoneChallengeId ? "Resend code" : "Send verification code"}</button>
+          {phoneChallengeId && <div className="form-grid">
+            <label className="field-label">Six-digit SMS code
+              <input value={phoneCode} onChange={(event) => setPhoneCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" required />
+            </label>
+            <div className="seller-code-actions"><button type="button" className="button button-primary" onClick={() => void verifyPhoneCode()} disabled={otpBusy || phoneVerificationToken.length > 0}>{phoneVerificationToken ? "Verified" : otpBusy ? "Checking…" : "Verify code"}</button></div>
+          </div>}
+          {otpMessage && <p className={phoneVerificationToken ? "form-message is-success" : "form-message"} role="status" aria-live="polite">{otpMessage}</p>}
+        </div>
+      </div>}
+      <Link className="button button-primary" href="/seller">Continue to Seller Centre</Link>
       <Link className="button button-soft" href="/account">Account</Link>
     </section></div></main>;
   }
