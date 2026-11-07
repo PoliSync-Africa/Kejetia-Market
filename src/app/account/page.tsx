@@ -47,7 +47,11 @@ export default function AccountPage() {
         });
         const data = await response.json().catch(() => ({}));
         if (!active || requestId !== latestRequest) return;
-        setUser(response.ok && data.authenticated === true && data.user ? data.user : null);
+        const authenticatedUser = response.ok && data.authenticated === true && data.user ? data.user : null;
+        setUser(authenticatedUser);
+        if (authenticatedUser && new URLSearchParams(window.location.search).get("continue") === "seller") {
+          window.location.replace(authenticatedUser.role === "seller" ? "/seller" : "/seller/onboarding");
+        }
       } catch {
         if (active && requestId === latestRequest) setUser(null);
       } finally {
