@@ -17,6 +17,10 @@ export async function ensureEphemeralCodeIndexes(db: Db) {
         { expiresAt: 1 },
         { expireAfterSeconds: 0, name: "password_reset_codes_expiry" }
       ),
+      db.collection("seller_phone_verification_challenges").createIndex(
+        { expiresAt: 1 },
+        { expireAfterSeconds: 0, name: "seller_phone_verification_challenges_expiry" }
+      ),
       db.collection("ai_rate_limits").createIndex(
         { expiresAt: 1 },
         { expireAfterSeconds: 0, name: "ai_rate_limits_expiry" }
