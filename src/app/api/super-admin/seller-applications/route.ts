@@ -71,7 +71,7 @@ export async function GET() {
     .filter((id): id is ObjectId => id instanceof ObjectId);
   const users = userIds.length
     ? await db.collection("users").find({ _id: { $in: userIds } }, {
-        projection: { firstName: 1, surname: 1, email: 1, phone: 1, role: 1, sellerStatus: 1 }
+        projection: { firstName: 1, surname: 1, email: 1, phone: 1, role: 1, sellerStatus: 1, emailVerifiedAt: 1, verified: 1, emailVerificationRequired: 1 }
       }).toArray()
     : [];
   const usersById = new Map(users.map((user) => [user._id.toString(), user]));
@@ -117,6 +117,7 @@ export async function GET() {
         dispatchLocation: typeof profile.dispatchLocation === "string" ? profile.dispatchLocation : "",
         referralSource: typeof profile.referralSource === "string" ? profile.referralSource : "",
         phoneVerified: Boolean(profile.phoneVerifiedAt),
+        emailVerified: Boolean(user?.emailVerifiedAt || user?.verified === true),
         submittedAt: profile.submittedAt || profile.createdAt || profile.updatedAt || null
       }
     };
@@ -167,11 +168,11 @@ export async function POST(request: Request) {
   const nextStatus = decision === "approve" ? "approved" : "rejected";
   const session = client.startSession();
 
-  let outcome: "saved" | "not_found" | "conflict" | "phone_not_verified" | "company_document_missing" = "conflict";
+  let outcome: "saved" | "not_found" | "conflict" | "phone_not_verified" | "email_not_verified" | "company_document_missing" = "conflict";
   let notificationEmail = "";
   let notificationName = "";
   let notificationStoreName = "";
-  const getOutcome = (): "saved" | "not_found" | "conflict" | "phone_not_verified" | "company_document_missing" => outcome;
+  const getOutcome = (): "saved" | "not_found" | "conflict" | "phone_not_verified" | "email_not_verified" | "company_document_missing" => outcome;
   try {
     await session.withTransaction(async () => {
       outcome = "conflict";
@@ -195,9 +196,13 @@ export async function POST(request: Request) {
 
       const pendingSeller = await db.collection("users").findOne(
         { _id: profile.userId, role: "seller", sellerStatus: "pending" },
-        { session, projection: { _id: 1, email: 1, firstName: 1 } }
+        { session, projection: { _id: 1, email: 1, firstName: 1, emailVerifiedAt: 1, verified: 1, emailVerificationRequired: 1 } }
       );
       if (!pendingSeller) return;
+      if (decision === "approve" && !(pendingSeller.emailVerifiedAt || pendingSeller.verified === true)) {
+        outcome = "email_not_verified";
+        return;
+      }
       notificationEmail = typeof pendingSeller.email === "string" ? pendingSeller.email : "";
       notificationName = typeof pendingSeller.firstName === "string" ? pendingSeller.firstName : "";
       notificationStoreName = typeof profile.storeName === "string" ? profile.storeName : "";
@@ -260,6 +265,9 @@ export async function POST(request: Request) {
     }
     if (committedOutcome === "phone_not_verified") {
       return NextResponse.json({ error: "Mobile verification is required before approving this seller. Ask the applicant to verify the application phone number, then refresh the review list." }, { status: 409, headers: NO_STORE });
+    }
+    if (committedOutcome === "email_not_verified") {
+      return NextResponse.json({ error: "Email verification is required before approving this seller. Ask the applicant to verify the application email, then refresh the review list." }, { status: 409, headers: NO_STORE });
     }
     if (committedOutcome === "company_document_missing") {
       return NextResponse.json({ error: "A Company seller must provide a business registration document before approval." }, { status: 409, headers: NO_STORE });
