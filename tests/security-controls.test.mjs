@@ -41,6 +41,16 @@ test("origin verification fails closed and response CSP blocks framing and unsaf
   assert.match(middleware, /"upgrade-insecure-requests"/);
 });
 
+test("unsafe browser requests reject cross-origin and null origins", () => {
+  const middleware = read("../middleware.ts");
+  assert.match(middleware, /isUnsafeMethod\(request\.method\)/);
+  assert.match(middleware, /hasValidRequestOrigin\(request\)/);
+  assert.match(middleware, /origin === "null"/);
+  assert.match(middleware, /new URL\(origin\)\.origin === request\.nextUrl\.origin/);
+  assert.match(middleware, /Cross-origin request rejected/);
+  assert.match(middleware, /\["GET", "HEAD", "OPTIONS"\]/);
+});
+
 test("browser-facing source never embeds private server credentials", () => {
   const forbidden = /process\.env\.(?:MONGODB_URI|PAYSTACK_SECRET_KEY|R2_SECRET_ACCESS_KEY|ORIGIN_VERIFY_SECRET|CRON_SECRET|EMAIL_VERIFICATION_CODE_PEPPER)/;
   const files = [
@@ -49,7 +59,7 @@ test("browser-facing source never embeds private server credentials", () => {
   ];
   for (const path of files) {
     const source = readFileSync(path, "utf8");
-    assert.doesNotMatch(source, forbidden, `Private environment variable referenced in browser-facing source: ${path}`);
+    assert.doesNotMatch(source, forbidden, "Private environment variable referenced in browser-facing source: " + path);
   }
 });
 
@@ -59,7 +69,7 @@ test("user-provided content is not injected as raw HTML in TSX", () => {
     ...sourceFiles("src/components", new Set([".tsx"]))
   ];
   for (const path of files) {
-    assert.doesNotMatch(readFileSync(path, "utf8"), /dangerouslySetInnerHTML/, `Review raw HTML injection in ${path}`);
+    assert.doesNotMatch(readFileSync(path, "utf8"), /dangerouslySetInnerHTML/, "Review raw HTML injection in " + path);
   }
 });
 
@@ -67,8 +77,31 @@ test("MongoDB API handlers do not accept entire request bodies as query filters"
   const files = sourceFiles("src/app/api", new Set([".ts"]));
   for (const path of files) {
     const source = readFileSync(path, "utf8");
-    assert.doesNotMatch(source, /\.find(?:One)?\(\s*(?:body|parsedBody\.value|request\.body)\s*[,)]/, `Untrusted object used as a database filter in ${path}`);
+    assert.doesNotMatch(source, /\.find(?:One)?\(\s*(?:body|parsedBody\.value|request\.body)\s*[,)]/, "Untrusted object used as a database filter in " + path);
   }
+});
+
+test("password recovery codes expire, have bounded guesses, and are consumed once", () => {
+  const forgot = read("../src/app/api/auth/forgot-password/route.ts");
+  const reset = read("../src/app/api/auth/reset-password/route.ts");
+  assert.match(forgot, /expiresAt: new Date\(now\.getTime\(\) \+ 10 \* 60_000\)/);
+  assert.match(forgot, /hashEmailVerificationCode\(code\)/);
+  assert.match(reset, /expiresAt: \{ \$gt: now \}/);
+  assert.match(reset, /attempts: \{ \$lt: 5 \}/);
+  assert.match(reset, /deleteOne\(\{ _id: record\._id, codeHash, expiresAt: \{ \$gt: now \} \}\)/);
+  assert.match(reset, /deleteMany\(\{ userId: record\.userId \}\)/);
+});
+
+test("uploads enforce bounded body size, account quotas, and image normalization", () => {
+  const uploads = read("../src/app/api/uploads/route.ts");
+  const imageProcessing = read("../src/lib/image-processing.ts");
+  assert.match(uploads, /MAX_IMAGE_UPLOAD_BYTES/);
+  assert.match(uploads, /maxRequestBodyBytes/);
+  assert.match(uploads, /status: 413/);
+  assert.match(uploads, /status: 429/);
+  assert.match(uploads, /normalizeImageBuffer/);
+  assert.match(imageProcessing, /sharp/);
+  assert.match(imageProcessing, /webp/);
 });
 
 test("baseline security headers are present", () => {
@@ -80,9 +113,8 @@ test("baseline security headers are present", () => {
     "X-Frame-Options",
     "X-Permitted-Cross-Domain-Policies",
     "Cross-Origin-Opener-Policy"
-  ]) assert.ok(config.includes(header), `Missing security header: ${header}`);
+  ]) assert.ok(config.includes(header), "Missing security header: " + header);
 });
-
 
 test("private resources are scoped to the authenticated owner", () => {
   const checks = [
@@ -93,6 +125,6 @@ test("private resources are scoped to the authenticated owner", () => {
     ["../src/app/api/seller/payout-account/route.ts", /userId: user\._id/]
   ];
   for (const [path, pattern] of checks) {
-    assert.match(read(path), pattern, `Expected owner-scoped database access in ${path}`);
+    assert.match(read(path), pattern, "Expected owner-scoped database access in " + path);
   }
 });
