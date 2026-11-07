@@ -89,7 +89,7 @@ export async function POST(request: Request) {
   const consumed = await collection.updateOne(
     { _id: challengeId, codeHash: submittedHash, expiresAt: { $gt: now }, verifiedAt: { $exists: false } },
     {
-      $set: { verifiedAt: now, verificationTokenHash: tokenHash, expiresAt: new Date(now.getTime() + 20 * 60_000) },
+      $set: { verifiedAt: now, verificationTokenHash: tokenHash, expiresAt: new Date(now.getTime() + 2 * 60 * 60_000) },
       $unset: { codeHash: "" },
     },
   );
