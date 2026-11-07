@@ -83,8 +83,8 @@ test("auto-confirm-delivery route authenticates, guards payouts, commits, and ro
         sellerId: `seller-${key}`,
         sellerName: `Synthetic Seller ${key}`,
         gross: 100,
-        platformFee: 3.7,
-        sellerNet: 96.3
+        platformFee: 5,
+        sellerNet: 95
       }], "GHS");
     }
     await reconciliation.insertOne({
