@@ -427,6 +427,9 @@ export default function SellerRegistrationPage() {
         return;
       }
       setPhoneVerificationToken(data.verificationToken);
+      if (isExistingAccount && accountUser?.role === "seller" && sellerStatus === "pending") {
+        setProfilePhoneVerified(true);
+      }
       setOtpMessage("Mobile number verified. You can continue registration.");
     } catch {
       setOtpMessage("We could not verify the code. Check your connection and try again.");
@@ -683,21 +686,39 @@ export default function SellerRegistrationPage() {
       <div className="signed-in-badge">Application under review</div>
       <h1>Your seller application is being reviewed</h1>
       <p className="muted">You do not need to register again. You can track your status in Seller Centre. If your application was submitted before mobile verification was introduced, verify the number on your application below.</p>
-      {profilePhoneVerified && !phoneVerificationToken ? <p className="seller-verified-line"><Check size={16} /> A verified mobile number is already recorded for your application.</p> : <div className="form-stack">
-        <label className="field-label">Seller mobile number
-          <input type="tel" value={form.phone} onChange={(event) => changePhone(event.target.value)} autoComplete="tel" placeholder="024 123 4567 or +233 24 123 4567" required />
+      <div className="form-stack">
+        <label className="field-label">Account email address
+          <input type="email" value={form.email} autoComplete="email" readOnly required />
         </label>
         <div className="seller-phone-verification">
-          <button type="button" className="button button-soft" onClick={() => void requestPhoneCode()} disabled={otpBusy || !form.phone || !form.email}>{otpBusy ? "Sending…" : phoneChallengeId ? "Resend code" : "Send verification code"}</button>
-          {phoneChallengeId && <div className="form-grid">
-            <label className="field-label">Six-digit SMS code
+          <h3>Verify your account email</h3>
+          <p className="muted">Email verification is required before a pending seller account can pass the approval checks.</p>
+          <button type="button" className="button button-soft" onClick={() => void requestEmailCode()} disabled={otpBusy || !form.email || Boolean(emailVerificationToken)}>{otpBusy ? "Sending…" : emailVerificationToken ? "Email verified" : emailChallengeId ? "Resend email code" : "Send email verification code"}</button>
+          {emailChallengeId && !emailVerificationToken && <div className="form-grid">
+            <label className="field-label">Email verification code
+              <input value={emailCode} onChange={(event) => setEmailCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" required />
+            </label>
+            <div className="seller-code-actions"><button type="button" className="button button-primary" onClick={() => void verifyEmailCode()} disabled={otpBusy}>{otpBusy ? "Checking…" : "Verify email"}</button></div>
+          </div>}
+          {emailOtpMessage && <p className={emailVerificationToken ? "form-message is-success" : "form-message"} role="status" aria-live="polite">{emailOtpMessage}</p>}
+          {emailVerificationToken && <p className="seller-verified-line"><Check size={16} /> Email address verified.</p>}
+        </div>
+        {profilePhoneVerified ? <p className="seller-verified-line"><Check size={16} /> A verified mobile number is already recorded for your application.</p> : <div className="seller-phone-verification">
+          <h3>Verify your Ghana mobile number</h3>
+          <label className="field-label">Seller mobile number
+            <input type="tel" value={form.phone} onChange={(event) => changePhone(event.target.value)} autoComplete="tel" placeholder="024 123 4567" required readOnly={Boolean(phoneVerificationToken)} />
+          </label>
+          <small className="muted">Landline numbers are not accepted. Verify this number after verifying your email.</small>
+          <button type="button" className="button button-soft" onClick={() => void requestPhoneCode()} disabled={otpBusy || !form.phone || !emailVerificationToken || Boolean(phoneVerificationToken)}>{otpBusy ? "Sending…" : phoneVerificationToken ? "Phone verified" : phoneChallengeId ? "Resend SMS code" : "Send SMS verification code"}</button>
+          {phoneChallengeId && !phoneVerificationToken && <div className="form-grid">
+            <label className="field-label">SMS verification code
               <input value={phoneCode} onChange={(event) => setPhoneCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" required />
             </label>
-            <div className="seller-code-actions"><button type="button" className="button button-primary" onClick={() => void verifyPhoneCode()} disabled={otpBusy || phoneVerificationToken.length > 0}>{phoneVerificationToken ? "Verified" : otpBusy ? "Checking…" : "Verify code"}</button></div>
+            <div className="seller-code-actions"><button type="button" className="button button-primary" onClick={() => void verifyPhoneCode()} disabled={otpBusy}>{otpBusy ? "Checking…" : "Verify phone"}</button></div>
           </div>}
           {otpMessage && <p className={phoneVerificationToken ? "form-message is-success" : "form-message"} role="status" aria-live="polite">{otpMessage}</p>}
-        </div>
-      </div>}
+        </div>}
+      </div>
       <Link className="button button-primary" href="/seller">Continue to Seller Centre</Link>
       <Link className="button button-soft" href="/account">Account</Link>
     </section></div></main>;
