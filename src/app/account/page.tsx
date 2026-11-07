@@ -89,7 +89,7 @@ export default function AccountPage() {
       const accountQuantities = new Map<string, number>(
         (Array.isArray(currentData.items) ? currentData.items : [])
           .filter((item: { productId?: unknown; quantity?: unknown }) => typeof item.productId === "string" && Number.isInteger(item.quantity) && Number(item.quantity) > 0)
-          .map((item: { productId: string; quantity: number }) => [item.productId, item.quantity])
+          .map((item: { productId: string; quantity: number }): [string, number] => [item.productId, item.quantity])
       );
       const mergedCart = { ...guestCart };
       for (const [productId, quantity] of Object.entries(guestCart)) {
