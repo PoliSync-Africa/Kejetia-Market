@@ -1,0 +1,271 @@
+/* Seller registration: polished, mobile-first account creation and onboarding. */
+.seller-registration-shell {
+  width: min(100% - 32px, 1040px);
+  margin-inline: auto;
+}
+.seller-registration-heading {
+  width: 100%;
+  max-width: 790px;
+  margin: clamp(18px, 4vw, 32px) auto 24px;
+}
+.seller-registration-heading h1 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.seller-registration-heading > p {
+  max-width: 65ch;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.seller-wizard-card {
+  width: 100%;
+  max-width: 790px;
+  margin-inline: auto;
+  min-width: 0;
+  padding: clamp(16px, 3.5vw, 30px);
+  border-radius: 18px;
+  box-shadow: 0 10px 36px rgba(15, 23, 42, 0.07);
+}
+.seller-stepper {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(4px, 1.4vw, 12px);
+}
+.seller-stepper-item {
+  min-width: 0;
+  font-size: clamp(0.625rem, 1.4vw, 0.75rem);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.seller-stepper-item > span {
+  max-width: 100%;
+}
+.seller-stepper-number {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+.seller-progress-meta {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.seller-step-title {
+  min-width: 0;
+}
+.seller-step-title > div {
+  min-width: 0;
+}
+.seller-step-title h2 {
+  font-size: clamp(1.25rem, 3vw, 1.6rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.seller-step-title p {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.seller-wizard-form,
+.seller-wizard-form section,
+.seller-wizard-form label,
+.seller-phone-verification,
+.seller-onboarding-kyc-panel {
+  min-width: 0;
+}
+.seller-wizard-form input:not([type="checkbox"]):not([type="file"]),
+.seller-wizard-form select,
+.seller-wizard-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  border-radius: 10px;
+}
+.seller-wizard-form input[type="file"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 0.8125rem;
+}
+.seller-wizard-form input:focus-visible,
+.seller-wizard-form select:focus-visible,
+.seller-wizard-form textarea:focus-visible,
+.seller-wizard-form button:focus-visible,
+.seller-wizard-form a:focus-visible,
+.seller-wizard-card a:focus-visible {
+  outline: 3px solid rgba(240, 120, 22, 0.4);
+  outline-offset: 2px;
+}
+.seller-account-type-grid,
+.seller-document-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.seller-type-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+.seller-phone-number-field {
+  width: 100%;
+  min-width: 0;
+}
+.seller-phone-country {
+  flex: 0 0 auto;
+  padding-inline: 12px;
+}
+.seller-phone-number-field input {
+  min-width: 0;
+  width: 100%;
+}
+.seller-phone-verification > .button,
+.seller-wizard-footer .button {
+  min-height: 44px;
+}
+.seller-wizard-footer {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.seller-wizard-footer-right {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.seller-save-draft {
+  overflow-wrap: anywhere;
+}
+.seller-registration-shell .form-message,
+.seller-registration-shell .seller-onboarding-policy-note,
+.seller-registration-shell .seller-document-security {
+  overflow-wrap: anywhere;
+}
+.seller-registration-shell .seller-document-upload {
+  min-width: 0;
+}
+.seller-registration-shell .seller-document-upload span {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .seller-registration-shell {
+    width: min(100% - 24px, 1040px);
+  }
+  .seller-registration-heading {
+    margin: 16px auto 18px;
+  }
+  .seller-registration-heading h1 {
+    font-size: clamp(1.6rem, 7vw, 2rem);
+    line-height: 1.2;
+  }
+  .seller-registration-heading > p {
+    font-size: 0.9375rem;
+  }
+  .seller-wizard-card {
+    padding: 16px 13px;
+    border-radius: 14px;
+  }
+  .seller-stepper {
+    gap: 3px;
+    margin-bottom: 16px;
+  }
+  .seller-stepper-item {
+    gap: 5px;
+    font-size: 0.625rem;
+    line-height: 1.25;
+  }
+  .seller-stepper-number {
+    width: 28px;
+    height: 28px;
+    font-size: 0.6875rem;
+  }
+  .seller-progress-track {
+    margin-bottom: 20px;
+  }
+  .seller-step-title {
+    gap: 10px;
+    padding-bottom: 13px;
+  }
+  .seller-step-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+  .seller-step-title h2 {
+    font-size: 1.25rem;
+  }
+  .seller-step-title p {
+    font-size: 0.875rem;
+  }
+  .seller-account-type-grid,
+  .seller-document-grid,
+  .seller-wizard-form .legal-document-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .seller-type-card {
+    min-height: 0;
+    padding: 14px;
+  }
+  .seller-type-card.is-selected {
+    padding: 13px;
+  }
+  .seller-phone-verification {
+    padding: 12px;
+  }
+  .seller-phone-verification > .button,
+  .seller-wizard-footer > .button,
+  .seller-wizard-footer-right > .button {
+    width: 100%;
+    justify-content: center;
+  }
+  .seller-wizard-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .seller-wizard-footer-right {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .seller-save-draft {
+    max-width: none;
+    text-align: left;
+  }
+  .seller-code-actions {
+    align-items: stretch;
+  }
+  .seller-code-actions .button {
+    width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  .seller-registration-shell {
+    width: calc(100% - 18px);
+  }
+  .seller-wizard-card {
+    padding: 13px 10px;
+  }
+  .seller-stepper-item {
+    font-size: 0.5625rem;
+  }
+  .seller-stepper-number {
+    width: 26px;
+    height: 26px;
+  }
+  .seller-phone-country {
+    padding-inline: 8px;
+    font-size: 0.8125rem;
+  }
+  .seller-wizard-form input:not([type="checkbox"]):not([type="file"]),
+  .seller-wizard-form select,
+  .seller-wizard-form textarea {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seller-type-card {
+    transition: none;
+  }
+  .seller-progress-track span {
+    transition: none;
+  }
+}
