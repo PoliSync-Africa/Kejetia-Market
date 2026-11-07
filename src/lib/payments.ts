@@ -28,12 +28,12 @@ export function calculateOrderPlatformFee(items: CommissionItem[], fallbackFeeBp
   // Prefer each line's immutable snapshot. For legacy orders without line-level
   // snapshots, use the order-level snapshot supplied by the caller; only truly
   // unsnapshotted new data falls back to today's default.
-  const savedFallback = Number(fallbackFeeBps);
+  const savedFallback = fallbackFeeBps == null ? DEFAULT_PLATFORM_FEE_BPS : Number(fallbackFeeBps);
   const defaultRate = Number.isSafeInteger(savedFallback) && savedFallback >= 0 && savedFallback <= 10000
     ? savedFallback
     : DEFAULT_PLATFORM_FEE_BPS;
   return Math.round(items.reduce((sum, item) => {
-    const savedRate = Number(item.platformFeeBps);
+    const savedRate = item.platformFeeBps == null ? Number.NaN : Number(item.platformFeeBps);
     const feeBps = Number.isSafeInteger(savedRate) && savedRate >= 0 && savedRate <= 10000
       ? savedRate
       : defaultRate;
