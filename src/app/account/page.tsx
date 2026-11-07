@@ -597,14 +597,14 @@ export default function AccountPage() {
                 <h3 id="legal-consent-heading">Required agreements</h3>
                 <p>Review the applicable policies before creating your account.</p>
                 <ul className="legal-document-links">
-                  <li><Link href="/legal#terms">Read Terms and Conditions</Link> — rules for using Kejetia Market Online Shopping Mall.</li>
-                  <li><Link href="/legal#buyer-agreement">Buyer Agreement</Link> — orders, payments, delivery, cancellations and returns.</li>
-                  <li><Link href="/legal#seller-agreement">Seller Agreement</Link> — listings, fees, fulfilment, prohibited items and seller responsibilities.</li>
-                  <li><Link href="/legal#refunds">Refunds, Returns and Cancellations Policy</Link>.</li>
-                  <li><Link href="/legal#privacy">Privacy and Personal Data Policy</Link> — what data is collected and why.</li>
-                  <li><Link href="/legal#security">Account and Platform Security Policy</Link>.</li>
-                  <li><Link href="/legal#delivery">Delivery and Order Tracking Policy</Link>.</li>
-                  <li><Link href="/legal#advertising">Advertising and Promotions Policy</Link>.</li>
+                  <li><Link href="/legal#terms">Terms and Conditions</Link></li>
+                  <li><Link href="/legal#buyer-agreement">Buyer Agreement</Link></li>
+                  <li><Link href="/legal#seller-agreement">Seller Agreement</Link></li>
+                  <li><Link href="/legal#refunds">Refunds, Returns and Cancellations</Link></li>
+                  <li><Link href="/legal#privacy">Privacy and Personal Data</Link></li>
+                  <li><Link href="/legal#security">Account and Platform Security</Link></li>
+                  <li><Link href="/legal#delivery">Delivery and Order Tracking</Link></li>
+                  <li><Link href="/legal#advertising">Advertising and Promotions</Link></li>
                 </ul>
                 <label className="legal-consent">
                   <input type="checkbox" checked={form.legalConsent} onChange={e => setForm({...form, legalConsent:e.target.checked})} required />
