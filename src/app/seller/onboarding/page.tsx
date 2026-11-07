@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, ArrowRight, Building2, Check, CircleAlert, Clock3, FileCheck2,
-  LockKeyhole, Mail, MapPin, Phone, ShieldCheck, Store, UploadCloud, UserRound,
+  LockKeyhole, Mail, Phone, ShieldCheck, Store, UploadCloud, UserRound,
 } from "lucide-react";
 
 type OwnershipType = "individual" | "company";
