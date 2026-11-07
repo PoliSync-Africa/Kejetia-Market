@@ -81,14 +81,13 @@ export async function POST(request: Request) {
 
   const startAt = validDate(body.startAt);
   const endAt = validDate(body.endAt);
-  const budget = body.budget === null || body.budget === undefined || body.budget === "" ? null : Number(body.budget);
+  // Advertiser-supplied budgets are informational only; final prices are set by an authorized reviewer.
 
   const placements = ["top_strip", "homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
   if (!name || !placements.includes(placement) || !objective || !startAt || !endAt || endAt <= startAt) {
     return NextResponse.json({ error: "Provide a campaign name, valid placement, objective and valid start/end dates." }, { status: 400 });
   }
   if (startAt.getTime() < Date.now() - 60_000) return NextResponse.json({ error: "Campaign start time cannot be in the past." }, { status: 400 });
-  if (budget !== null && (!Number.isFinite(budget) || budget < 0)) return NextResponse.json({ error: "Budget must be a valid non-negative amount." }, { status: 400 });
 
   const now = new Date();
   const result = await db.collection("advertising_campaigns").insertOne({
@@ -97,8 +96,10 @@ export async function POST(request: Request) {
     businessName: application.businessName,
     name, placement, objective, creativeUrl: storedCreativeUrl, creativeText, destinationUrl,
     startAt, endAt,
-    budget: budget === null ? null : Math.round(budget * 100) / 100,
+    budget: null,
     currency: "GHS",
+    pricingApprovedAt: null,
+    pricingApprovedBy: null,
     billingStatus: "not_configured",
     status: "pending_review",
     createdAt: now, updatedAt: now
@@ -109,7 +110,7 @@ export async function POST(request: Request) {
     id: result.insertedId.toString(),
     status: "pending_review",
     billingStatus: "not_configured",
-    message: "Campaign submitted for review. Payment becomes available only after your company, campaign, and final price are approved."
+    message: "Campaign submitted for review. Any submitted budget is not binding; Kejetia Market will set and approve the final price before payment becomes available."
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
 
@@ -120,7 +121,7 @@ export async function GET() {
   const db = await getDatabase();
   const items = await db.collection("advertising_campaigns")
     .find({ advertiserUserId: user._id })
-    .project({ name: 1, placement: 1, objective: 1, creativeUrl: 1, creativeText: 1, destinationUrl: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
+    .project({ name: 1, placement: 1, objective: 1, creativeUrl: 1, creativeText: 1, destinationUrl: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, pricingApprovedAt: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
     .sort({ updatedAt: -1 }).limit(50).toArray();
   return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
 }
