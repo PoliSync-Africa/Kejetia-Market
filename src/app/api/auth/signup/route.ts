@@ -7,7 +7,7 @@ import { getDatabase } from "@/lib/mongodb";
 import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
 import { cleanEmail, cleanPhone, createSession, hashPassword } from "@/lib/auth";
-import { hashSellerPhoneToken, normalizeGhanaMobilePhone } from "@/lib/seller-phone-verification";
+import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -278,7 +278,7 @@ export async function POST(request: Request) {
   });
   if (duplicate) return jsonError("An account already exists with those details. Sign in instead of creating a duplicate account.", 409);
 
-  let phoneVerificationRecord: Record<string, unknown> | null = null;
+  let phoneVerificationRecord: SellerPhoneVerificationChallenge | null = null;
   if (wantsSeller) {
     let tokenHash: string;
     try {
