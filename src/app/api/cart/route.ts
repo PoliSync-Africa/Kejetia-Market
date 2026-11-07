@@ -49,10 +49,11 @@ export async function GET() {
     // Delisted/deleted products should not trap a buyer in a permanent 409.
     // Remove only unavailable lines from this buyer's cart; order history is untouched.
     const unavailableIds = unavailableItems.flatMap((item) => [item.productId, item.productId.toString()]);
-    await db.collection("carts").updateOne(
-      { userId: user._id },
-      { $pull: { items: { productId: { $in: unavailableIds } } }, $set: { updatedAt: new Date() } }
-    );
+    const removeUnavailableItems = {
+      $pull: { items: { productId: { $in: unavailableIds } } },
+      $set: { updatedAt: new Date() }
+    } as unknown as UpdateFilter<Document>;
+    await db.collection<Document>("carts").updateOne({ userId: user._id }, removeUnavailableItems);
     rawItems = rawItems.filter((item) => byId.has(item.productId.toString()));
   }
   if (products.some((product) => !Number.isFinite(Number(product.price)) || Number(product.price) <= 0)) {
