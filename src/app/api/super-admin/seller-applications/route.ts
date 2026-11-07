@@ -171,7 +171,6 @@ export async function POST(request: Request) {
   let outcome: "saved" | "not_found" | "conflict" | "phone_not_verified" | "email_not_verified" | "company_document_missing" = "conflict";
   let notificationEmail = "";
   let notificationName = "";
-  let notificationStoreName = "";
   const getOutcome = (): "saved" | "not_found" | "conflict" | "phone_not_verified" | "email_not_verified" | "company_document_missing" => outcome;
   try {
     await session.withTransaction(async () => {
@@ -205,7 +204,6 @@ export async function POST(request: Request) {
       }
       notificationEmail = typeof pendingSeller.email === "string" ? pendingSeller.email : "";
       notificationName = typeof pendingSeller.firstName === "string" ? pendingSeller.firstName : "";
-      notificationStoreName = typeof profile.storeName === "string" ? profile.storeName : "";
 
       const userUpdate = decision === "approve"
         ? await db.collection("users").updateOne(
