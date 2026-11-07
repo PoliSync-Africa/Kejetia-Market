@@ -202,6 +202,12 @@ export default function AccountPage() {
       setUser(data.user);
       setAuthLoading(false);
       await syncGuestCart();
+
+      const continueToSeller = new URLSearchParams(window.location.search).get("continue") === "seller";
+      if (continueToSeller && (mode === "signin" || mode === "signup")) {
+        window.location.assign(data.user?.role === "seller" ? "/seller" : "/seller/onboarding");
+        return;
+      }
       if (mode === "signup" && signupAccountType === "seller") {
         window.location.assign("/seller");
         return;
@@ -359,14 +365,14 @@ export default function AccountPage() {
               <button className={mode === "signup" ? "active" : ""} onClick={() => setMode("signup")}>Create account</button>
             </div>
             <h2>{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
-            <p className="muted">{mode === "signin" ? "Use your email or phone and password." : "Choose whether you’re joining as a buyer or vendor. Your vendor account will be reviewed for approval once you submit your application and meet all requirements."}</p>
+            <p className="muted">{mode === "signin" ? "Use your email or phone and password." : "Create one Kejetia account. Sellers complete their shop registration and verification after signing in."}</p>
 
             <form className="form-stack" onSubmit={submit}>
               {mode === "signup" && <fieldset className="form-stack" style={{ border: 0, padding: 0, margin: 0 }}>
-                <legend className="field-label">I want to join as</legend>
+                <legend className="field-label">Account type</legend>
                 <div className="form-grid">
                   <button type="button" className={`button ${signupAccountType === "buyer" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "buyer"} onClick={() => setSignupAccountType("buyer")}><ShoppingBag size={16} /> Buyer</button>
-                  <Link className="button button-soft" href="/seller/register"><Store size={16} /> Vendor</Link>
+                  <Link className="button button-soft" href="/seller/register"><Store size={16} /> Sell on Kejetia</Link>
                 </div>
                 <small className="muted">{signupAccountType === "seller" ? "Your vendor account will be reviewed for approval once you submit your application and meet all requirements." : "Shop, place orders, save products and manage your cart."}</small>
               </fieldset>}
