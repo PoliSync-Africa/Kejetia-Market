@@ -311,37 +311,65 @@ export default function HomePage() {
       })
       .then((payload: { items?: Array<{ _id: string; name: string; category?: string; price: number; previousPrice?: number; discountPercent?: number; currency?: string; rating?: number; reviews?: number; image?: string; images?: string[]; sellerName?: string; seller?: string; sellerBusinessType?: string; sellerStoreName?: string; sellerBusinessVerified?: boolean; badge?: string; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; videoUrl?: string; promoVideoUrl?: string; promotion?: MarketplacePromotion }>; source?: string }) => {
         if (!active || !Array.isArray(payload.items)) return;
-        const validItems = payload.items.filter((item) => item && typeof item.name === "string" && typeof item.price === "number");
+        // Treat API/database records as untrusted input. One malformed optional
+        // field must never crash the entire client-rendered storefront.
+        const validItems = payload.items.filter((item) =>
+          item &&
+          typeof item.name === "string" &&
+          item.name.trim().length > 0 &&
+          typeof item.price === "number" &&
+          Number.isFinite(item.price)
+        );
         if (validItems.length) {
-          setCatalogue(validItems.map((item) => ({
-            id: item._id,
-            name: item.name,
-            category: item.category || "General",
-            price: item.price,
-            rating: item.rating || 0,
-            reviews: item.reviews || 0,
-            image: item.image || (Array.isArray(item.images) ? item.images.find((image) => typeof image === "string" && image.trim()) : undefined) || "/assets/product-image-placeholder.svg",
-            seller: item.sellerName || item.seller || "Marketplace seller",
-            storeName: item.sellerStoreName || "",
-            sellerBusinessVerified: item.sellerBusinessVerified === true,
-            businessType: item.sellerBusinessType || "",
-            badge: item.badge,
-            previousPrice: item.previousPrice,
-            discountPercent: item.discountPercent,
-            promotion: item.promotion,
-            images: Array.isArray(item.images) ? item.images.slice(0, 5) : undefined,
-            description: item.description,
-            sizes: Array.isArray(item.sizes) ? item.sizes : undefined,
-            colors: Array.isArray(item.colors) ? item.colors : undefined,
-            options: item.options,
-            stock: item.stock,
-            sku: item.sku,
-            brand: item.brand,
-            warranty: item.warranty,
-            shippingInfo: item.shippingInfo,
-            condition: item.condition,
-            promoVideoUrl: item.promoVideoUrl || item.videoUrl
-          })));
+          setCatalogue(validItems.map((item) => {
+            const images = Array.isArray(item.images)
+              ? item.images.filter((image): image is string => typeof image === "string" && image.trim().length > 0).slice(0, 5)
+              : [];
+            const category = typeof item.category === "string" && item.category.trim()
+              ? item.category.trim()
+              : "General";
+            const sellerName = typeof item.sellerName === "string" && item.sellerName.trim()
+              ? item.sellerName.trim()
+              : typeof item.seller === "string" && item.seller.trim()
+                ? item.seller.trim()
+                : "Marketplace seller";
+            const storeName = typeof item.sellerStoreName === "string" ? item.sellerStoreName.trim() : "";
+            const businessType = typeof item.sellerBusinessType === "string" ? item.sellerBusinessType.trim() : "";
+            const brand = typeof item.brand === "string" ? item.brand.trim() : "";
+            const image = typeof item.image === "string" && item.image.trim()
+              ? item.image.trim()
+              : images[0] || "/assets/product-image-placeholder.svg";
+
+            return {
+              id: typeof item._id === "string" ? item._id : "",
+              name: item.name.trim(),
+              category,
+              price: item.price,
+              rating: typeof item.rating === "number" && Number.isFinite(item.rating) ? item.rating : 0,
+              reviews: typeof item.reviews === "number" && Number.isFinite(item.reviews) ? item.reviews : 0,
+              image,
+              seller: sellerName,
+              storeName,
+              sellerBusinessVerified: item.sellerBusinessVerified === true,
+              businessType,
+              badge: typeof item.badge === "string" ? item.badge : undefined,
+              previousPrice: typeof item.previousPrice === "number" && Number.isFinite(item.previousPrice) ? item.previousPrice : undefined,
+              discountPercent: typeof item.discountPercent === "number" && Number.isFinite(item.discountPercent) ? item.discountPercent : undefined,
+              promotion: item.promotion,
+              images: images.length ? images : undefined,
+              description: typeof item.description === "string" ? item.description : undefined,
+              sizes: Array.isArray(item.sizes) ? item.sizes.filter((value): value is string => typeof value === "string") : undefined,
+              colors: Array.isArray(item.colors) ? item.colors.filter((value): value is string => typeof value === "string") : undefined,
+              options: item.options && typeof item.options === "object" && !Array.isArray(item.options) ? item.options : undefined,
+              stock: typeof item.stock === "number" && Number.isFinite(item.stock) ? item.stock : undefined,
+              sku: typeof item.sku === "string" ? item.sku : undefined,
+              brand,
+              warranty: typeof item.warranty === "string" ? item.warranty : undefined,
+              shippingInfo: typeof item.shippingInfo === "string" ? item.shippingInfo : undefined,
+              condition: typeof item.condition === "string" ? item.condition : undefined,
+              promoVideoUrl: typeof item.promoVideoUrl === "string" ? item.promoVideoUrl : typeof item.videoUrl === "string" ? item.videoUrl : undefined
+            };
+          }));
         }
         setCatalogueStatus("loaded");
       })
