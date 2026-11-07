@@ -12,7 +12,7 @@ test("buyer signup is concise and vendor registration uses the five-step onboard
   assert.match(accountPage, /setSignupAccountType\("buyer"\)/);
   assert.match(accountPage, /params\.get\("accountType"\) === "seller"/);
   assert.match(accountPage, /window\.location\.replace\("\/seller\/onboarding"\)/);
-  assert.match(accountPage, /href="\/seller\/onboarding"/);
+  assert.match(accountPage, /window\.location\.assign\("\/seller\/onboarding"\)/);
   assert.match(sellerRegisterPage, /redirect\("\/seller\/onboarding"\)/);
   assert.match(sellerOnboardingPage, /const STEPS = \[/);
   assert.match(sellerOnboardingPage, /title: "Personal Data"/);
