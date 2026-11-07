@@ -164,6 +164,8 @@ export async function POST(request: Request) {
   const firstName = textValue(body.firstName).slice(0, 60);
   const surname = textValue(body.surname).slice(0, 60);
   const wantsSeller = body.accountType === "seller";
+  const submittedCountry = textValue(body.country || "Ghana").trim();
+  if (wantsSeller && submittedCountry !== "Ghana") return jsonError("Seller registration is currently available in Ghana only.", 400);
   const email = cleanEmail(body.email);
   const phone = wantsSeller ? (normalizeGhanaMobilePhone(body.phone) || "") : cleanPhone(body.phone);
   const password = typeof body.password === "string" ? body.password : "";
@@ -221,7 +223,7 @@ export async function POST(request: Request) {
     storeName: textValue(body.storeName).slice(0, 100),
     publishStoreName: body.publishStoreName === true || body.publishStoreName === "true",
     description: textValue(body.description).slice(0, 1000),
-    country: textValue(body.country || "Ghana").slice(0, 80),
+    country: wantsSeller ? "Ghana" : submittedCountry.slice(0, 80),
     region: textValue(body.region).slice(0, 80),
     businessCertificateNumber: textValue(body.businessCertificateNumber).slice(0, 100)
   };
