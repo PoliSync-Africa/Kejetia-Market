@@ -137,6 +137,49 @@ export default function AccountPage() {
     setMessage("");
   }
 
+  async function requestEmailCode() {
+    setContactVerificationBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/seller/email-verification/request", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ email: form.email.trim() }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || typeof data.challengeId !== "string") throw new Error(data.error || "Could not send the email verification code.");
+      setEmailVerificationChallengeId(data.challengeId); setEmailVerificationToken(""); setEmailVerificationCode(""); setEmailVerified(false); setMessage(data.message || "Email verification code sent.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not send the email verification code."); }
+    finally { setContactVerificationBusy(false); }
+  }
+
+  async function verifyEmailCode() {
+    setContactVerificationBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/seller/email-verification/verify", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ email: form.email.trim(), challengeId: emailVerificationChallengeId, code: emailVerificationCode }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.verified !== true || typeof data.verificationToken !== "string") throw new Error(data.error || "Email verification failed.");
+      setEmailVerificationToken(data.verificationToken); setEmailVerified(true); setPhoneVerified(false); setPhoneVerificationToken(""); setPhoneVerificationChallengeId(""); setMessage("Email address verified successfully.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Email verification failed."); }
+    finally { setContactVerificationBusy(false); }
+  }
+
+  async function requestPhoneCode() {
+    setContactVerificationBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/seller/phone-verification/request", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ email: form.email.trim(), phone: form.phone.trim(), emailVerificationChallengeId, emailVerificationToken }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || typeof data.challengeId !== "string") throw new Error(data.error || "Could not send the mobile verification code.");
+      setPhoneVerificationChallengeId(data.challengeId); setPhoneVerificationToken(""); setPhoneVerificationCode(""); setPhoneVerified(false); setMessage(data.message || "Mobile verification code sent.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not send the mobile verification code."); }
+    finally { setContactVerificationBusy(false); }
+  }
+
+  async function verifyPhoneCode() {
+    setContactVerificationBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/seller/phone-verification/verify", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ challengeId: phoneVerificationChallengeId, code: phoneVerificationCode }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.verified !== true || typeof data.verificationToken !== "string") throw new Error(data.error || "Mobile verification failed.");
+      setPhoneVerificationToken(data.verificationToken); setPhoneVerified(true); setMessage("Mobile number verified successfully.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Mobile verification failed."); }
+    finally { setContactVerificationBusy(false); }
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (mode === "signup") {
