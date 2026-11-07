@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { createHash, randomBytes } from "node:crypto";
 import { getDatabase } from "@/lib/mongodb";
 import { verifyPassword } from "@/lib/auth";
-import { hashSuperAdminRecoveryCode, decryptSuperAdminMfaSecret, matchingSuperAdminTotpCounter } from "@/lib/super-admin-mfa";
+import { hashSuperAdminRecoveryCode, matchingSuperAdminTotpCounter } from "@/lib/super-admin-mfa";
 import { decryptSuperAdminMfaSecret, encryptSuperAdminMfaSecret, generateSuperAdminMfaSecret } from "@/lib/super-admin-mfa";
 
 const SUPER_ADMIN_SESSION_COOKIE = "kejetia_super_admin_session";
