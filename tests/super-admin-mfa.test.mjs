@@ -201,3 +201,19 @@ test("seller application PII listing requires fresh Super Admin MFA", async () =
   assert.match(route, /ghanaPostGpsAddress:/);
   assert.match(route, /ghanaCardNumberMasked:/);
 });
+
+
+test("sensitive Super Admin list endpoints require fresh MFA", async () => {
+  const routes = [
+    ["../src/app/api/super-admin/disputes/route.ts", "export async function GET()", "getCurrentSuperAdmin({ requireRecentMfa: true })"],
+    ["../src/app/api/super-admin/reconciliation/route.ts", "export async function GET()", "getCurrentSuperAdmin({ requireRecentMfa: true })"],
+    ["../src/app/api/super-admin/staff/route.ts", "export async function GET()", "requireSuperAdmin(true)"]
+  ];
+  for (const [path, marker, guard] of routes) {
+    const source = await readFile(new URL(path, import.meta.url), "utf8");
+    const start = source.indexOf(marker);
+    assert.ok(start >= 0, `Expected GET handler in ${path}`);
+    const body = source.slice(start, source.indexOf("\n}", start) + 2);
+    assert.ok(body.includes(guard), `${path} GET must require fresh MFA`);
+  }
+});

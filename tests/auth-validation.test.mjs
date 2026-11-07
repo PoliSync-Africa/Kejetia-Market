@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const resetPasswordRoute = read("../src/app/api/auth/reset-password/route.ts");
+const forgotPasswordRoute = read("../src/app/api/auth/forgot-password/route.ts");
 const resetPasswordPage = read("../src/app/reset-password/page.tsx");
 
 function extractValidationPattern(source, field) {
@@ -45,4 +46,14 @@ test("password reset API enforces the supported password length and one-time cod
   assert.match(resetPasswordRoute, /password\.length < 8 \|\| password\.length > 128/);
   assert.match(resetPasswordRoute, /deleteOne\(\{ _id: record\._id, codeHash, expiresAt: \{ \$gt: now \} \}\)/);
   assert.match(resetPasswordRoute, /if \(!consumed\.deletedCount\)/);
+});
+
+
+test("password recovery fails closed in production when a trusted client IP is unavailable", () => {
+  const trustedIpCheck = forgotPasswordRoute.indexOf('if (process.env.NODE_ENV === "production" && !trustedIp)');
+  const databaseAccess = forgotPasswordRoute.indexOf("const db = await getDatabase()");
+  assert.ok(trustedIpCheck >= 0, "password recovery must reject requests without a trusted client IP in production");
+  assert.ok(databaseAccess > trustedIpCheck, "the fail-closed IP check must run before database access");
+  assert.match(forgotPasswordRoute, /const clientIp = trustedIp \\|\\| "development"/);
+  assert.match(forgotPasswordRoute, /"Retry-After": "60"/);
 });
