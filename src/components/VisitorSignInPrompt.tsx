@@ -77,14 +77,23 @@ export default function VisitorSignInPrompt() {
           unoptimized
         />
       </div>
-      <div className="visitor-signin-copy">
-        <strong>Sign in for the best experience</strong>
-        <span>Save favourites, follow orders and check out with confidence.</span>
+      <div className="visitor-signin-copy" aria-live="off">
+        <div className="visitor-signin-marquee">
+          <div className="visitor-signin-marquee-track">
+            <span>Sign in or create an account</span>
+            <span aria-hidden="true"> • </span>
+            <span>Save favourites</span>
+            <span aria-hidden="true"> • </span>
+            <span>Track your orders</span>
+            <span aria-hidden="true"> • </span>
+            <span>Sign in or create an account</span>
+          </div>
+        </div>
       </div>
-      <Link className="visitor-signin-cta" href="/account" aria-label="Sign in to Kejetia Market">
-        <span>Sign in</span>
-        <ArrowRight size={18} aria-hidden="true" />
-        <LogIn className="visitor-signin-mobile-icon" size={17} aria-hidden="true" />
+      <Link className="visitor-signin-cta" href="/account" aria-label="Sign in or sign up to Kejetia Market">
+        <span>Sign in / Sign up</span>
+        <ArrowRight size={16} aria-hidden="true" />
+        <LogIn className="visitor-signin-mobile-icon" size={15} aria-hidden="true" />
       </Link>
     </aside>
   );
