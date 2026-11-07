@@ -54,7 +54,7 @@ test("seller onboarding uses five form pages and a separate Kejetia confirmation
   assert.match(onboard, /country !== "Ghana"/);
   assert.doesNotMatch(wizard, /seller-region-choice-grid|International seller registration is not currently supported|value=\{form\.country\}/);
   assert.match(wizard, /Stage \{step \+ 1\} of \{STEPS.length\}/);
-  assert.match(wizard, /const stepPercent = Math.round\(\(step \/ STEPS.length\) \* 100\)/);
+  assert.match(wizard, /const stepPercent = Math.round\(\(\(step \+ 1\) \/ STEPS.length\) \* 100\)/);
   assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   assert.match(wizard, /setStep\(\(current\) => Math\.min\(STEPS\.length - 1, current \+ 1\)\)/);
   assert.match(accountPage, /href="\/seller\/register"/);
