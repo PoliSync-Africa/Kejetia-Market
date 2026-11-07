@@ -14,7 +14,10 @@ export async function consumeAiRateLimit(request: Request, route: string, limit:
   const collection = (await getDatabase()).collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("ai_rate_limits");
   // Create the unique index once per server process, not on every AI request.
   if (!aiRateLimitIndexPromise) {
-    aiRateLimitIndexPromise = collection.createIndex({ key: 1 }, { unique: true, name: "ai_rate_limits_key_unique" }).catch((error) => {
+    aiRateLimitIndexPromise = Promise.all([
+      collection.createIndex({ key: 1 }, { unique: true, name: "ai_rate_limits_key_unique" }),
+      collection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, name: "ai_rate_limits_expiry" })
+    ]).then(() => undefined).catch((error) => {
       aiRateLimitIndexPromise = null;
       throw error;
     });
