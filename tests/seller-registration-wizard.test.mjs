@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const wizard = read("../src/app/seller/onboarding/page.tsx");
+const styles = read("../src/app/globals.css");
 const authPage = read("../src/app/seller/register/page.tsx");
 const accountPage = read("../src/app/account/page.tsx");
 const signup = read("../src/app/api/auth/signup/route.ts");
@@ -29,6 +30,7 @@ test("seller registration uses four guided stages separate from buyer signup", (
   assert.match(wizard, /step === 2 && <section className="form-stack" aria-label="Shop and dispatch details">/);
   assert.match(wizard, /step === 3 && <section className="form-stack" aria-label="Identity documents and agreements">/);
   assert.match(wizard, /Stage \{step \+ 1\} of \{STEPS.length\}/);
+  assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(wizard, /setStep\(\(current\) => Math\.min\(STEPS\.length - 1, current \+ 1\)\)/);
   assert.doesNotMatch(wizard, /Complete five guided steps|Country & account type|KYC documents & agreements/);
   assert.match(accountPage, /href="\/seller\/register"/);
