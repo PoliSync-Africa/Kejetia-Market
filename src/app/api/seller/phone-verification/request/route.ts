@@ -75,7 +75,7 @@ export async function POST(request: Request) {
   if (!verifiedEmail) return errorResponse("Verify your email address before requesting a mobile verification code.", 400);
 
   const emailPattern = new RegExp("^" + escapeRegex(email) + "$", "i");
-  const phoneVariants = [...new Set([phone, phone.replace(/^\\+/, ""), "0" + phone.slice(4), phone.slice(4)])];
+  const phoneVariants = [...new Set([phone, phone.replace(/^\+/, ""), "0" + phone.slice(4), phone.slice(4)])];
   const duplicateAccount = await db.collection("users").findOne({
     ...(signedInUser ? { _id: { $ne: signedInUser._id } } : {}),
     $or: [{ email: { $regex: emailPattern } }, { phone: { $in: phoneVariants } }]

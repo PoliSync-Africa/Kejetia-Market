@@ -1,65 +1,66 @@
 # Kejetia Market seller registration and verification
 
 **Account access:** `/seller/register`  
-**Seller details and KYC:** `/seller/onboarding`  
-**Status:** implementation reference for the account-access and seller-onboarding flow.
+**Seller registration:** `/seller/onboarding`  
+**Confirmation:** `/seller/registration-complete`  
+**Release status:** draft pull request; merging and production deployment require separate approval.
 
-## Account sign-up and sign-in
+## Account access
 
-The `/seller/register` page uses two tabs: **Sign in** and **Create account**. Sign in uses the existing Kejetia account system; the Create account tab starts the dedicated seller-registration wizard at `/seller/onboarding` rather than creating a buyer account first. Buyer registration remains separate at `/account`.
+The `/seller/register` page separates sign-in from seller registration. Existing authenticated buyers, including Google-authenticated users, continue with their current account rather than creating a duplicate buyer account. New sellers complete the five-page registration form, followed by a distinct confirmation page.
 
-An existing authenticated buyer—including a buyer with an active Google-authenticated session—is recognized and can continue with that same account. The flow does not create a duplicate account. New seller accounts are submitted through the existing seller-signup API after the seller completes the wizard and the required identity checks.
+## Five registration pages and a separate confirmation page
 
-## Seller onboarding stages (Jumia-style five-screen sequence)
+The wizard shows one page at a time. The progress indicator reaches 80% on the fifth form page; a successful submission opens the separate confirmation page at 100%.
 
-The onboarding interface shows one group of fields per page. **Continue** validates the current page before advancing, and **Back** returns to the previous page. The progress indicator follows the five-stage flow: Stage 1 = 0%, Stage 2 = 20%, Stage 3 = 40%, Stage 4 = 60%, and Stage 5 = 80%; after successful submission, the completion page shows 100%.
+1. **Page 1 — Personal Data:** legal first name, surname and date of birth. Seller applicants must be at least **21 years old**.
+2. **Page 2 — Email Address & Phone Number:** enter a unique email address and Ghana mobile number. Verify each with a one-time code on this page before proceeding. Email and phone fields lock after their respective verification. Landline numbers are not accepted.
+3. **Page 3 — Password:** create and confirm a password of 8–128 characters with uppercase and lowercase letters, a number and a special character. The create and confirm password fields have separate show/hide controls. An existing signed-in buyer keeps their current account password.
+4. **Page 4 — Shop:** choose Individual or Company; provide the shop name, applicable business details, shop address, GhanaPostGPS digital address and dispatch address. Shop city is restricted to **Accra** or **Kumasi**, with region mapped automatically. The business certificate number is optional; the registered company name and applicable company documents are handled separately.
+5. **Page 5 — Biodata & Documents:** provide Ghana Card number and front/back images, a passport-size photo, applicable company registration documents, age-eligibility confirmation, identity-processing consent and agreement to applicable Kejetia policies.
+6. **Page 6 — Confirmation:** a separate completion page says the shop has been successfully created, identifies the shop name, gives an **average review time of five business days**, and explains that product publishing remains unavailable until seller approval.
 
-1. **Personal Data** — legal first name, surname and date of birth. Applicants must be at least **18**, consistent with Kejetia's existing client and server validation.
-2. **Email & Phone** — email address and Ghana mobile number. Applicants must verify the mobile number by one-time SMS code; landline numbers are not accepted.
-3. **Password** — new applicants create and confirm a password of 8–128 characters including uppercase and lowercase letters, a number and a special character. An authenticated buyer reuses the existing account and is not asked to create another password.
-4. **Shop** — choose Individual or Company; supply any applicable registered company name and registration number, shop name, business type, description, Ghana region, town/city, shop address, GhanaPostGPS, dispatch location and optional referral source.
-5. **Ghana Card & Documents** — provide Ghana Card number and front/back images, passport-size photo, company registration document for Company accounts, required verification consent and platform-agreement acceptance. These checks must complete before the seller application is submitted.
+Seller registration remains Ghana-only. Both the interface and server restrict supported shop locations to Accra (Greater Accra Region) or Kumasi (Ashanti Region). The server does not trust a modified browser's city, region, age or consent values.
 
-Seller country is **fixed to Ghana** in the user interface and payload; there is no country selector or international-vendor option. This reflects the current API requirements for Ghana mobile verification, Ghana Card identity checks, GhanaPostGPS and supported Ghana regions. The account-access page's sign-up overview also lists these same five stages.
-## Existing accounts and buyer flow
+## OTP and duplicate-account protections
 
-- Buyer registration remains available at `/account` and retains the buyer account type.
-- A signed-in buyer can open `/seller/register` to apply using the existing session; the seller wizard does not ask them to create a duplicate account or a new password.
-- Existing seller profiles can reuse identity documents already in private storage. A changed email or phone invalidates the client-held OTP token and requires mobile verification again.
-- New seller accounts must verify their email before signing in. The email verification page accepts only `/seller` or `/account` as its return destination.
+- Email verification and mobile verification are both mandatory before the user advances from page 2.
+- Each email and phone value is checked against existing accounts before OTP issuance and again at final submission. Ghana phone values are compared in common local and international formats.
+- Once verified, the UI locks the value; the server binds each proof token to the challenge, contact value and (when applicable) existing signed-in account.
+- OTP codes are stored as HMAC hashes, expire after 10 minutes, have rate limits and bounded failed attempts. Verification tokens are random, stored as hashes, expire, and are consumed when the seller application is submitted.
+- Email and SMS provider configuration is required. Email OTP uses Brevo; SMS OTP uses Arkesel. Missing provider configuration fails closed rather than pretending a verification succeeded.
 
-## Verification and review controls
+## Verification, documents and review controls
 
-- SMS codes expire after 10 minutes; verification has attempt limits and request rate limits.
-- Phone codes and verification tokens are stored as HMAC hashes, not plaintext. Verified challenge tokens are bound to the requested account/email/phone and expire.
-- Seller application updates, the account status change, and the challenge consumption occur in one MongoDB transaction.
-- Super Admin approval is blocked until email and phone are verified. Company applicants must have a business registration document on file before approval.
-- Approval/rejection sends a status email when a contact email exists; notification failure does not reverse a committed review decision.
-- Seller status remains pending until review. Public product APIs continue to require approved seller status.
+- Ghana Card number/front/back and passport-size photo are required. Company applicants must supply the applicable company registration document; the business certificate number field on page 4 is optional.
+- Identity files remain in private storage and are never served as public product images.
+- Age eligibility is checked by the client and by the seller APIs. Page 5 records the explicit 21+ confirmation with the seller agreement acceptance.
+- Seller application data, account status changes and challenge consumption are kept within the existing transactional flow for signed-in users; duplicate or already-submitted applications remain blocked.
+- Super Admin approval remains required before product publishing. Existing email and phone verification checks and applicable company-document review remain part of seller approval.
+
+## Confirmation email
+
+After a seller profile is successfully submitted, Kejetia Market sends a professionally branded confirmation email, when the email provider is available. It confirms the shop has been created, gives the five-business-day average review time, explains that approval is required before product listings can be published, and uses Kejetia Market branding and Seller Centre links—not Jumia branding or domains.
 
 ## Draft recovery and privacy
 
-The optional “Save shop details in this tab” control saves a small set of non-account shop fields in session storage. It deliberately excludes personal names, date of birth, email, phone, passwords, OTPs, Ghana Card numbers, company registration numbers and document files. It is tab-scoped and can be disabled by the applicant.
+The optional “Save shop details in this tab” setting saves a limited set of shop-only fields in session storage. It excludes names, date of birth, email, phone, passwords, OTPs, Ghana Card data, company details and uploaded files. Identity documents remain private and must be handled through permission-gated, auditable review flows.
 
-KYC files must be stored in the private document bucket and must not be exposed through public product-image URLs. Admin document-viewing endpoints should remain permission-gated and auditable.
+## Required configuration before production
 
-## Required production configuration
+- `ARKESEL_API_KEY` and `ARKESEL_SENDER_ID` for SMS OTP delivery.
+- `BREVO_API_KEY` and a verified `BREVO_SENDER_EMAIL` for email OTP and confirmation messages.
+- `AUTH_SECRET` or `EMAIL_VERIFICATION_CODE_PEPPER`, a stable secret of at least 32 characters, for hashing verification codes and tokens.
+- Existing private document storage credentials and MongoDB configuration needed by the seller signup flow.
 
-Set these values in Render before enabling seller SMS verification:
+Do not commit credentials. Before production rollout, test each delivery service with controlled test accounts and verify sender identity, expiry, throttling and recovery behavior.
 
-- `ARKESEL_API_KEY` — a server-side Arkesel API key.
-- `ARKESEL_SENDER_ID` — a sender ID registered and approved with Arkesel.
-- `AUTH_SECRET` or `EMAIL_VERIFICATION_CODE_PEPPER` — a strong, stable secret of at least 32 characters used to hash phone verification codes and tokens.
+## Release checklist
 
-Do not commit live credentials. The SMS endpoint intentionally returns a configuration error and refuses registration if the provider or pepper is missing. Test SMS delivery using a controlled test number before production rollout, and verify the sender ID and provider balance in the Arkesel dashboard.
-
-## Status and release checklist
-
-- [ ] Configure and test production SMS credentials and registered sender ID.
-- [ ] Confirm email provider delivery for new seller verification and review-decision emails.
-- [ ] Run CI (type-check, lint, production build and isolated MongoDB integration tests).
-- [ ] Manually test new seller registration with email + phone OTP.
-- [ ] Manually test a logged-in Google/buyer account applying without creating a second account.
-- [ ] Test expired/wrong OTP, throttling, missing document, Company document, rejection/re-application and approval gates.
-- [ ] Confirm KYC documents stay private and all seller product APIs reject pending sellers.
-- [ ] Merge and production deployment require separate approval.
+- [ ] CI type-check, lint, production build, secret scan and isolated MongoDB integration tests pass on the final commit.
+- [ ] Verify email OTP and SMS OTP delivery, expiry, wrong-code limits and resend throttling.
+- [ ] Test duplicate email/phone rejection and confirm verified values cannot be changed or reused.
+- [ ] Test the age boundary (under 21 and 21+), Accra/Kumasi-only rule, optional certificate number and applicable Company document validation.
+- [ ] Test both new seller signup and a signed-in buyer applying without creating a duplicate account.
+- [ ] Confirm KYC files stay private and product APIs reject pending sellers.
+- [ ] Keep this PR in draft until review; merging and production deployment require separate approval.

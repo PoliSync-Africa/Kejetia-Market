@@ -290,7 +290,7 @@ export async function POST(request: Request) {
 
   const emailPattern = email ? new RegExp("^" + email.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&") + "$", "i") : null;
   const phoneVariants = wantsSeller && phone
-    ? [...new Set([phone, phone.replace(/^\\+/, ""), "0" + phone.slice(4), phone.slice(4)])]
+    ? [...new Set([phone, phone.replace(/^\+/, ""), "0" + phone.slice(4), phone.slice(4)])]
     : phone ? [phone] : [];
   const duplicate = await db.collection("users").findOne({
     $or: [...(emailPattern ? [{ email: { $regex: emailPattern } }] : []), ...(phoneVariants.length ? [{ phone: { $in: phoneVariants } }] : [])]
