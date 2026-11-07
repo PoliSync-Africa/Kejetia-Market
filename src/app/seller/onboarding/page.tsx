@@ -49,11 +49,11 @@ type Files = { cardFront: File | null; cardBack: File | null; passportPhoto: Fil
 const LEGAL_VERSION = "2026-11-07";
 const DRAFT_KEY = "kejetia-seller-registration-draft-v1";
 const STEPS = [
-  { title: "Personal Data", description: "Enter your legal identity details as shown on your Ghana Card." },
-  { title: "Email & Phone", description: "Verify your unique email address and Ghana mobile number before continuing." },
-  { title: "Password", description: "Create a strong password for your seller account." },
-  { title: "Shop", description: "Choose your seller type and provide shop and dispatch details." },
-  { title: "Biodata & Documents", description: "Provide Ghana Card details, identity photo and required seller agreements." },
+  { title: "Personal Data", description: "Enter your legal name and date of birth." },
+  { title: "Email & Phone", description: "Verify your email address and Ghana mobile number." },
+  { title: "Password", description: "Create a secure password." },
+  { title: "Shop", description: "Add your shop and dispatch details." },
+  { title: "Biodata & Documents", description: "Upload identity documents and accept the required agreements." },
 ];
 
 const INITIAL_FORM: SellerForm = {
@@ -788,7 +788,7 @@ export default function SellerRegistrationPage() {
               <small className="muted">Every account needs a unique email address. Once verified, the email cannot be changed for this registration.</small>
             </label>
             <div className="seller-phone-verification">
-              <div><h3>Verify your email address</h3><p className="muted">We’ll email a six-digit one-time code. It expires after 10 minutes. Verify your email before requesting an SMS code.</p></div>
+              <div><h3>Verify your email address</h3><p className="muted">Enter the six-digit code sent to your email. It expires in 10 minutes.</p></div>
               <button type="button" className="button button-soft" onClick={() => void requestEmailCode()} disabled={otpBusy || !form.email || Boolean(emailVerificationToken)}>{otpBusy ? "Sending…" : emailVerificationToken ? "Email verified" : emailChallengeId ? "Resend email code" : "Send email verification code"}</button>
               {emailChallengeId && !emailVerificationToken && <div className="form-grid">
                 <label className="field-label">Email verification code
@@ -801,10 +801,10 @@ export default function SellerRegistrationPage() {
             </div>
             <label className="field-label"><span><Phone size={15} /> Ghana Phone number <strong>Required</strong></span>
               <div className="seller-phone-number-field"><span className="seller-phone-country" aria-label="Ghana country code"><span aria-hidden="true">🇬🇭</span> +233</span><input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(event.target.value)} autoComplete="tel-national" inputMode="tel" placeholder="24 123 4567" required readOnly={Boolean(phoneVerificationToken)} /></div>
-              <small className="muted">Enter the 9-digit Ghana mobile number without the leading zero. Landline numbers are not accepted. Your phone number cannot be changed after verification.</small>
+              <small className="muted">Enter your 9-digit Ghana mobile number. You cannot change it after verification.</small>
             </label>
             <div className="seller-phone-verification">
-              <div><h3>Verify your phone number</h3><p className="muted">We’ll text a one-time code to {normalizeGhanaMobile(form.phone) || "your Ghana mobile number"}. Codes expire after 10 minutes and allow at most five incorrect attempts.</p></div>
+              <div><h3>Verify your phone number</h3><p className="muted">Enter the six-digit SMS code sent to {normalizeGhanaMobile(form.phone) || "your mobile number"}. It expires in 10 minutes.</p></div>
               <button type="button" className="button button-soft" onClick={() => void requestPhoneCode()} disabled={otpBusy || !form.phone || !emailVerificationToken || Boolean(phoneVerificationToken)}>{otpBusy ? "Sending…" : phoneVerificationToken ? "Phone verified" : phoneChallengeId ? "Resend SMS code" : "Send SMS verification code"}</button>
               {phoneChallengeId && !phoneVerificationToken && <div className="form-grid">
                 <label className="field-label">SMS verification code
@@ -844,7 +844,7 @@ export default function SellerRegistrationPage() {
                   <Building2 size={24} /><strong>Company</strong><span>For a registered business or incorporated company with supporting documents.</span>
                 </button>
               </div>
-              <p className="muted">Choose carefully. This choice will be recorded with your application. Corrections after submission require a support review.</p>
+              <p className="muted">Select the seller account type for your application.</p>
             </fieldset>
 
             {form.ownershipType === "company" && <>
@@ -869,7 +869,7 @@ export default function SellerRegistrationPage() {
               <textarea value={form.description} onChange={(event) => update("description", event.target.value)} maxLength={1000} rows={3} required placeholder="Describe the products you sell and what customers can expect." />
             </label>
             <h3>Shop and dispatch location</h3>
-            <p className="muted">Tell us where the shop is located and where products will be stored and shipped from. These may be different locations.</p>
+            <p className="muted">Enter your shop address and dispatch location.</p>
             <div className="form-grid">
               <label className="field-label">Shop city <strong>Required</strong>
                 <select value={form.townCity} onChange={(event) => {
@@ -904,7 +904,7 @@ export default function SellerRegistrationPage() {
           {step === 4 && <section className="form-stack" aria-label="Ghana Card, identity documents and agreements">
             <div className="seller-onboarding-kyc-panel" aria-label="Identity documents and agreements">
            <h3>Identity verification</h3>
-            <p className="muted">Upload clear, readable documents. Each file must be 15 MB or smaller. Identity documents are stored privately for seller review and must never be uploaded as public product images.</p>
+            <p className="muted">Upload clear documents (maximum 15 MB each). They are stored privately for verification.</p>
             <label className="field-label">Ghana Card number
               <input value={form.ghanaCardNumber} onChange={(event) => update("ghanaCardNumber", event.target.value.toUpperCase())} pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" placeholder="GHA-XXXXXXXXX-X" required />
             </label>
@@ -914,7 +914,7 @@ export default function SellerRegistrationPage() {
               <label className="seller-document-upload"><UploadCloud size={22} /><strong>Passport-size photo</strong><span>{files.passportPhoto?.name || (isExistingAccount && existingIdentityDocuments.passportPhoto ? "Already on file" : "Choose a recent photo")}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => chooseFile("passportPhoto", event.target.files?.[0] || null)} required={!files.passportPhoto && !(isExistingAccount && existingIdentityDocuments.passportPhoto)} /><small>Required · max 15 MB</small></label>
               {form.ownershipType === "company" && <label className="seller-document-upload"><UploadCloud size={22} /><strong>Company registration document</strong><span>{files.companyDocument?.name || (isExistingAccount && existingIdentityDocuments.companyDocument ? "Already on file" : "Choose business certificate / registration record")}</span><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" onChange={(event) => chooseFile("companyDocument", event.target.files?.[0] || null)} required={!files.companyDocument && !(isExistingAccount && existingIdentityDocuments.companyDocument)} /><small>Required for Company accounts · max 15 MB</small></label>}
             </div>
-            <div className="seller-document-security"><LockKeyhole size={18} /><span>Documents are uploaded to private storage for verification. We do not publish identity documents on your storefront.</span></div>
+            <div className="seller-document-security"><LockKeyhole size={18} /><span>Your identity documents are private and are not shown on your storefront.</span></div>
             <section className="legal-consent-panel" aria-labelledby="seller-legal-heading">
               <h3 id="seller-legal-heading">Review and accept the agreements</h3>
               <ul className="legal-document-links">
