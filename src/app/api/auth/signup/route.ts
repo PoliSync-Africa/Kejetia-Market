@@ -1,5 +1,7 @@
 import { createHash, randomInt, randomUUID } from "node:crypto";
 import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
+import { hashSellerEmailToken, type SellerEmailVerificationChallenge } from "@/lib/seller-email-verification";
+import { sendSellerRegistrationConfirmationEmail } from "@/lib/seller-confirmation-email";
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
@@ -175,6 +177,9 @@ export async function POST(request: Request) {
   const referralSource = textValue(body.referralSource).toLowerCase();
   const phoneVerificationChallengeId = textValue(body.phoneVerificationChallengeId);
   const phoneVerificationToken = textValue(body.phoneVerificationToken);
+  const emailVerificationChallengeId = textValue(body.emailVerificationChallengeId);
+  const emailVerificationToken = textValue(body.emailVerificationToken);
+  const ageEligibilityConsent = body.ageEligibilityConsent === true || body.ageEligibilityConsent === "true";
   const dateOfBirth = textValue(body.dateOfBirth);
   const ghanaCardNumber = textValue(body.ghanaCardNumber).toUpperCase();
   const sellerConsent = body.sellerConsent === true || body.sellerConsent === "true";
@@ -200,8 +205,13 @@ export async function POST(request: Request) {
   let age = todayUtc.getUTCFullYear() - birthDate.getUTCFullYear();
   if (todayUtc.getUTCMonth() < birthDate.getUTCMonth() || (todayUtc.getUTCMonth() === birthDate.getUTCMonth() && todayUtc.getUTCDate() < birthDate.getUTCDate())) age--;
 
-  if (age < 18) {
-    return jsonError("A parent or legal guardian must complete the required consent process before a person under 18 can create an account. Please contact Kejetia Market support for guidance.", 403);
+  if (age < (wantsSeller ? 21 : 18)) {
+    return jsonError(
+      wantsSeller
+        ? "Seller registration is available only to applicants aged 21 or older."
+        : "A parent or legal guardian must complete the required consent process before a person under 18 can create an account. Please contact Kejetia Market support for guidance.",
+      403
+    );
   }
   if (!email && !phone) return jsonError("Provide an email address or phone number.");
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Enter a valid email address.");
@@ -236,8 +246,8 @@ export async function POST(request: Request) {
 
   if (wantsSeller) {
     if (!OWNERSHIP_TYPES.includes(ownershipType as (typeof OWNERSHIP_TYPES)[number])) return jsonError("Choose Individual or Company as your seller account type.");
-    if (ownershipType === "company" && (!companyName || !sellerDetails.businessCertificateNumber)) {
-      return jsonError("Company accounts require a registered company name and business registration / certificate number.");
+    if (ownershipType === "company" && !companyName) {
+      return jsonError("Company accounts require the registered company name. The business certificate number is optional.");
     }
     if (!BUSINESS_TYPES.includes(businessType as (typeof BUSINESS_TYPES)[number])) return jsonError("Choose a valid business type.");
     if (referralSource && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose a valid referral source.");
@@ -247,16 +257,19 @@ export async function POST(request: Request) {
     const today = new Date();
     let age = today.getFullYear() - birth.getFullYear();
     if (today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) age--;
-    if (birth >= today || age < 18) return jsonError("Seller accounts are available to adults aged 18 or older.");
+    if (birth >= today || age < 21) return jsonError("Seller registration is available only to applicants aged 21 or older.");
     if (!phone) return jsonError("A phone number is required for seller verification.");
-    if (!sellerDetails.ghanaPostGpsAddress || !sellerDetails.shopLocation || !sellerDetails.dispatchLocation || !sellerDetails.townCity || !sellerDetails.storeName || !sellerDetails.country || !GHANA_REGIONS.includes(sellerDetails.region)) {
-      return jsonError("Complete your GhanaPostGPS address, shop address, stock/dispatch location, town or city, store name and region.");
+    const supportedRegionByCity: Record<string, string> = { Accra: "Greater Accra", Kumasi: "Ashanti" };
+    if (!sellerDetails.ghanaPostGpsAddress || !sellerDetails.shopLocation || !sellerDetails.dispatchLocation || !sellerDetails.storeName || !sellerDetails.country || !Object.prototype.hasOwnProperty.call(supportedRegionByCity, sellerDetails.townCity) || sellerDetails.region !== supportedRegionByCity[sellerDetails.townCity]) {
+      return jsonError("Complete your GhanaPostGPS address, shop address, dispatch address and shop name. Seller locations are currently limited to Accra or Kumasi.");
     }
     if (!sellerConsent) return jsonError("Consent to seller identity verification is required.");
+    if (!ageEligibilityConsent) return jsonError("Only applicants aged 21 or older are eligible. Confirm your age eligibility before submitting.");
     if (!(identityFiles.ghanaCardFront instanceof File) || !(identityFiles.ghanaCardBack instanceof File) || !(identityFiles.passportPhoto instanceof File)) {
       return jsonError("Upload the front and back of your Ghana Card and a passport-size photo to complete seller registration.");
     }
     if (!form) return jsonError("Seller registration must include the required identity documents.");
+    if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before submitting your seller registration.");
     if (!phoneVerificationChallengeId || !phoneVerificationToken) return jsonError("Verify your mobile number before submitting your seller registration.");
     const businessDocumentFiles = (form.getAll("businessDocuments") || []).filter((value): value is File => value instanceof File && value.size > 0).slice(0, 5);
     if (ownershipType === "company" && businessDocumentFiles.length === 0) {
@@ -275,13 +288,31 @@ export async function POST(request: Request) {
     return jsonError("Too many account creation attempts. Please wait one hour before trying again.", 429);
   }
 
+  const emailPattern = email ? new RegExp("^" + email.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&") + "$", "i") : null;
+  const phoneVariants = wantsSeller && phone
+    ? [...new Set([phone, phone.replace(/^\\+/, ""), "0" + phone.slice(4), phone.slice(4)])]
+    : phone ? [phone] : [];
   const duplicate = await db.collection("users").findOne({
-    $or: [...(email ? [{ email }] : []), ...(phone ? [{ phone }] : [])]
+    $or: [...(emailPattern ? [{ email: { $regex: emailPattern } }] : []), ...(phoneVariants.length ? [{ phone: { $in: phoneVariants } }] : [])]
   });
   if (duplicate) return jsonError("An account already exists with those details. Sign in instead of creating a duplicate account.", 409);
 
   let phoneVerificationRecord: SellerPhoneVerificationChallenge | null = null;
+  let emailVerificationRecord: SellerEmailVerificationChallenge | null = null;
+  let emailVerificationTokenHash = "";
   if (wantsSeller) {
+    try { emailVerificationTokenHash = hashSellerEmailToken(emailVerificationToken); }
+    catch { return jsonError("Email verification is not configured securely. Please contact support.", 503); }
+    emailVerificationRecord = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({
+      _id: emailVerificationChallengeId,
+      email,
+      userId: { $exists: false },
+      verifiedAt: { $type: "date" },
+      verificationTokenHash: emailVerificationTokenHash,
+      expiresAt: { $gt: now }
+    });
+    if (!emailVerificationRecord) return jsonError("Your email verification has expired or does not match this email address. Verify your email again.", 400);
+
     let tokenHash: string;
     try {
       tokenHash = hashSellerPhoneToken(phoneVerificationToken);
@@ -344,9 +375,10 @@ export async function POST(request: Request) {
       sellerStatus: wantsSeller ? "pending" : "not_seller",
       ...(dateOfBirth ? { dateOfBirth } : {}),
       ...(wantsSeller ? { businessType, ownershipType, ...(companyName ? { companyName } : {}), phoneVerifiedAt: now } : {}),
-      verified: false,
-      emailVerificationRequired: Boolean(email),
-      legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: wantsSeller ? "seller" : "buyer" },
+      verified: wantsSeller ? true : false,
+      emailVerificationRequired: Boolean(email) && !wantsSeller,
+      ...(wantsSeller && email ? { emailVerifiedAt: now } : {}),
+      legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: wantsSeller ? "seller" : "buyer", ...(wantsSeller ? { ageEligibilityMinimum: 21, ageEligibilityConfirmed: true } : {}) },
       createdAt: now,
       updatedAt: now
     });
@@ -365,6 +397,7 @@ export async function POST(request: Request) {
         ...identityDocumentKeys,
         businessDocumentKeys,
         consentGivenAt: now,
+        ageEligibilityConfirmedAt: now,
         status: "pending",
         createdAt: now,
         updatedAt: now
@@ -388,9 +421,18 @@ export async function POST(request: Request) {
         expiresAt: { $gt: new Date() }
       });
       if (consumedPhoneChallenge.deletedCount !== 1) throw new Error("Mobile verification expired. Request a new code and submit again.");
+      const consumedEmailChallenge = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").deleteOne({
+        _id: emailVerificationChallengeId,
+        email,
+        userId: { $exists: false },
+        verifiedAt: { $type: "date" },
+        verificationTokenHash: emailVerificationTokenHash,
+        expiresAt: { $gt: new Date() }
+      });
+      if (consumedEmailChallenge.deletedCount !== 1) throw new Error("Email verification expired. Request a new code and submit again.");
     }
 
-    if (email) {
+    if (email && !wantsSeller) {
       const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
       await db.collection("email_verification_codes").deleteMany({ email });
       await db.collection("email_verification_codes").insertOne({
@@ -408,6 +450,20 @@ export async function POST(request: Request) {
         requiresEmailVerification: true,
         email,
         message: "Your account details have been saved. Enter the verification code sent to your email to finish registration."
+      }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    }
+
+    if (wantsSeller && email) {
+      try {
+        await sendSellerRegistrationConfirmationEmail(email, sellerDetails.storeName || (firstName + " " + surname));
+      } catch {
+        // Keep the successful registration if the notification provider is temporarily unavailable.
+        console.error("Seller confirmation email delivery failed.");
+      }
+      await createSession(userId);
+      return NextResponse.json({
+        user: { _id: userId.toString(), firstName, surname, email, phone: phone || null, role: "seller", sellerStatus: "pending", businessType },
+        message: "Your shop profile has been created and submitted for seller review."
       }, { status: 201, headers: { "Cache-Control": "no-store" } });
     }
 
