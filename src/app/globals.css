@@ -6638,3 +6638,13 @@ footer.footer,
 }
 
 .seller-phone-number-field{display:flex;align-items:stretch;gap:0}.seller-phone-country{display:inline-flex;align-items:center;gap:7px;padding:0 13px;border:1px solid var(--border,#d1d5db);border-right:0;border-radius:10px 0 0 10px;background:#f8fafc;color:#334155;font-weight:700;white-space:nowrap}.seller-phone-number-field input{min-width:0;flex:1;border-radius:0 10px 10px 0}
+
+
+/* Sign-in and registration contact verification */
+.contact-verification-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:4px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.contact-verification-item{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+.contact-verification-item strong{font-size:13px;font-weight:700}
+.verification-code-row{display:flex;gap:8px;width:100%;align-items:center}
+.verification-code-row input{width:100%;min-width:0;flex:1}
+.form-grid-full{grid-column:1/-1}
+@media(max-width:560px){.contact-verification-panel{grid-template-columns:minmax(0,1fr);padding:12px}.verification-code-row{align-items:stretch;flex-direction:column}.verification-code-row .button{width:100%;justify-content:center}}
