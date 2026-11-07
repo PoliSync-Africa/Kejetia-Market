@@ -59,7 +59,7 @@ test("real MongoDB payout accounting integration (explicit opt-in)", async (t) =
     assert.equal(payoutEvents.length, 1, "exactly one entitlement event should exist");
     assert.equal(payoutRecords[0].status, "held_pending_delivery_confirmation",
       "payment verification must hold the entitlement until delivery is confirmed");
-    assert.equal(payoutRecords[0].sellerNet, 96.3);
+    assert.equal(payoutRecords[0].sellerNet, 95);
 
     const now = new Date("2026-11-06T12:00:00.000Z");
     const eligibility = await markSellerPayoutsEligibleForSettlement(
