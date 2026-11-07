@@ -96,14 +96,14 @@ export async function POST(request: Request) {
     });
   }
   const ip = trustedIp || "development";
-  const emailKey = createHash("sha256").update("super-admin-email:" + email + ":ip:" + ip).digest("hex");
+  const emailKey = createHash("sha256").update("super-admin-email-failures:" + email + ":ip:" + ip).digest("hex");
   const ipKey = createHash("sha256").update("super-admin-ip:" + ip).digest("hex");
-  const [emailAllowed, ipAllowed] = await Promise.all([
-    consumeAuthRateLimit(db, emailKey, 8, WINDOW_MS, now),
-    consumeAuthRateLimit(db, ipKey, 20, WINDOW_MS, now)
-  ]);
-  if (!emailAllowed || !ipAllowed) {
-    return NextResponse.json({ error: "Too many sign-in attempts. Please wait 15 minutes before trying again." }, {
+  // Keep a coarse IP ceiling on every request, but count the email bucket only
+  // after a failed credential/MFA check. A visitor who merely knows the admin
+  // email can no longer lock out the real administrator with unauthenticated spam.
+  const ipAllowed = await consumeAuthRateLimit(db, ipKey, 30, WINDOW_MS, now);
+  if (!ipAllowed) {
+    return NextResponse.json({ error: "Too many sign-in requests from this network. Please wait 15 minutes before trying again." }, {
       status: 429,
       headers: { "Cache-Control": "no-store", "Retry-After": "900" }
     });
@@ -111,9 +111,17 @@ export async function POST(request: Request) {
 
   const accounts = db.collection<SuperAdminAccountRecord>("super_admin_accounts");
   const account = await accounts.findOne({ _id: "primary", email, status: "active" });
-  if (!account || typeof account.passwordHash !== "string" || !(await verifyPassword(password, account.passwordHash))) {
+  const passwordValid = account && typeof account.passwordHash === "string"
+    ? await verifyPassword(password, account.passwordHash)
+    : await verifyPassword(password, "scrypt:" + "0".repeat(32) + ":" + "0".repeat(128));
+  if (!account || !passwordValid) {
+    const emailAllowed = await consumeAuthRateLimit(db, emailKey, 8, WINDOW_MS, now);
+    if (!emailAllowed) return NextResponse.json({ error: "Too many failed sign-in attempts. Please wait 15 minutes before trying again." }, {
+      status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "900" }
+    });
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   }
+  await db.collection("auth_rate_limits").deleteOne({ key: emailKey });
 
   if (account.mfaEnabled === true) {
     if (!mfaCode) {
@@ -161,11 +169,19 @@ export async function POST(request: Request) {
     }
 
     if (!verified) {
+      const mfaFailureKey = createHash("sha256").update("super-admin-mfa-failures:" + email + ":ip:" + ip).digest("hex");
+      const mfaAllowed = await consumeAuthRateLimit(db, mfaFailureKey, 8, WINDOW_MS, new Date());
+      if (!mfaAllowed) return NextResponse.json({ error: "Too many failed MFA attempts. Please wait 15 minutes before trying again." }, {
+        status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "900" }
+      });
       return NextResponse.json({ error: "The authenticator code or recovery code is invalid." }, {
         status: 401,
         headers: { "Cache-Control": "no-store" }
       });
     }
+    await db.collection("auth_rate_limits").deleteOne({
+      key: createHash("sha256").update("super-admin-mfa-failures:" + email + ":ip:" + ip).digest("hex")
+    });
 
     await createSuperAdminSession("primary");
     return NextResponse.json({
