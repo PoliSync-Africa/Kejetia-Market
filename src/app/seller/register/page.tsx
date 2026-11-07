@@ -252,7 +252,7 @@ export default function SellerRegisterPage() {
                 {sellerAlreadyStarted ? "Open Seller Centre" : "Continue to seller setup"} <ArrowRight size={17} />
               </button>
               <button className="button button-soft full" type="button" disabled={busy} onClick={useDifferentAccount}>Use a different account</button>
-              <p className="seller-auth-small">Your existing sign-in—including a Google-authenticated buyer session—will be reused. We won't create a duplicate account.</p>
+              <p className="seller-auth-small">Your existing sign-in—including a Google-authenticated buyer session—will be reused. We will not create a duplicate account.</p>
               {message && <p className={messageType === "error" ? "form-message" : "seller-auth-message"} role="status">{message}</p>}
             </section>
           </div>
@@ -270,7 +270,7 @@ export default function SellerRegisterPage() {
             <span className="seller-auth-logo"><Store size={25} /></span>
             <span className="seller-auth-kicker">SELL ON KEJETIA</span>
             <h1>Reach more customers with your shop.</h1>
-            <p>Sign in or create your Kejetia account first. Once you're in, we'll guide you through setting up your shop.</p>
+            <p>Sign in or create your Kejetia account first. Once you are signed in, we will guide you through setting up your shop.</p>
             <div className="seller-auth-benefit"><CheckCircle2 size={18} /><span>One account for your Kejetia experience</span></div>
             <div className="seller-auth-benefit"><CheckCircle2 size={18} /><span>A guided seller setup after sign-in</span></div>
             <div className="seller-auth-benefit"><CheckCircle2 size={18} /><span>Track the status of your seller application</span></div>
@@ -310,7 +310,7 @@ export default function SellerRegisterPage() {
                   </label>
                   <label>Date of birth
                     <input type="date" value={dateOfBirth} onChange={event => setDateOfBirth(event.target.value)} max={new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10)} required />
-                    <small>You'll need to be 18 or older to create an account.</small>
+                    <small>You must be 18 or older to create an account.</small>
                   </label>
                 </>
               )}
