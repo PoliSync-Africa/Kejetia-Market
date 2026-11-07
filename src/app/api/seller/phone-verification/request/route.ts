@@ -7,6 +7,7 @@ import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { hashSellerPhoneCode, isSellerPhoneVerificationConfigured, normalizeGhanaMobilePhone, sendSellerPhoneVerificationSms, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
+import { hashSellerEmailToken, type SellerEmailVerificationChallenge } from "@/lib/seller-email-verification";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -14,6 +15,10 @@ const NO_STORE = { "Cache-Control": "no-store" };
 
 function errorResponse(error: string, status: number) {
   return NextResponse.json({ error }, { status, headers: NO_STORE });
+}
+
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&");
 }
 
 export async function POST(request: Request) {
@@ -25,6 +30,8 @@ export async function POST(request: Request) {
   if (!body || typeof body !== "object" || Array.isArray(body)) return errorResponse("Invalid request.", 400);
 
   const phone = normalizeGhanaMobilePhone(body.phone);
+  const emailVerificationChallengeId = typeof body.emailVerificationChallengeId === "string" ? body.emailVerificationChallengeId.trim() : "";
+  const emailVerificationToken = typeof body.emailVerificationToken === "string" ? body.emailVerificationToken.trim() : "";
   const requestedEmail = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const signedInUser = await getCurrentUser();
   const email = signedInUser?.email?.trim().toLowerCase() || requestedEmail;
@@ -51,6 +58,30 @@ export async function POST(request: Request) {
 
   const db = await getDatabase();
   await ensureEphemeralCodeIndexes(db);
+  let emailTokenHash: string;
+  try {
+    emailTokenHash = hashSellerEmailToken(emailVerificationToken);
+  } catch {
+    return errorResponse("Email verification is not configured securely. Please contact support.", 503);
+  }
+  const verifiedEmail = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({
+    _id: emailVerificationChallengeId,
+    email,
+    ...(signedInUser ? { userId: signedInUser._id } : { userId: { $exists: false } }),
+    verifiedAt: { $type: "date" },
+    verificationTokenHash: emailTokenHash,
+    expiresAt: { $gt: now }
+  });
+  if (!verifiedEmail) return errorResponse("Verify your email address before requesting a mobile verification code.", 400);
+
+  const emailPattern = new RegExp("^" + escapeRegex(email) + "$", "i");
+  const phoneVariants = [...new Set([phone, phone.replace(/^\+/, ""), "0" + phone.slice(4), phone.slice(4)])];
+  const duplicateAccount = await db.collection("users").findOne({
+    ...(signedInUser ? { _id: { $ne: signedInUser._id } } : {}),
+    $or: [{ email: { $regex: emailPattern } }, { phone: { $in: phoneVariants } }]
+  }, { projection: { _id: 1 } });
+  if (duplicateAccount) return errorResponse("This email address or phone number is already linked to another account. Sign in instead of creating a duplicate account.", 409);
+
   const phoneRateKey = createHash("sha256").update("seller-phone-otp:" + phone).digest("hex");
   const phoneAllowed = await consumeAuthRateLimit(db, phoneRateKey, 4, 60 * 60 * 1000, now);
   const ipRateKey = createHash("sha256").update("seller-phone-otp-ip:" + (trustedIp || "development")).digest("hex");

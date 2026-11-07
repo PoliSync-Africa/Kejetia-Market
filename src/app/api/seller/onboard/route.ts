@@ -4,6 +4,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { canAccessSellerOnboarding, canStartSellerOnboarding } from "@/lib/role-permissions.mjs";
 import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
+import { hashSellerEmailToken, type SellerEmailVerificationChallenge } from "@/lib/seller-email-verification";
+import { sendSellerRegistrationConfirmationEmail } from "@/lib/seller-confirmation-email";
 export const dynamic = "force-dynamic";
 export async function GET() {
  const user=await getCurrentUser();
@@ -82,6 +84,9 @@ export async function POST(request: Request) {
   const phone = normalizeGhanaMobilePhone(body?.phone) || "";
   const phoneVerificationChallengeId = typeof body?.phoneVerificationChallengeId === "string" ? body.phoneVerificationChallengeId.trim() : "";
   const phoneVerificationToken = typeof body?.phoneVerificationToken === "string" ? body.phoneVerificationToken.trim() : "";
+  const emailVerificationChallengeId = typeof body?.emailVerificationChallengeId === "string" ? body.emailVerificationChallengeId.trim() : "";
+  const emailVerificationToken = typeof body?.emailVerificationToken === "string" ? body.emailVerificationToken.trim() : "";
+  const ageEligibilityConsent = body?.ageEligibilityConsent === true;
   const ghanaPostGpsAddress = typeof body?.ghanaPostGpsAddress === "string" ? body.ghanaPostGpsAddress.trim().toUpperCase().slice(0, 30) : "";
   const shopLocation = typeof body?.shopLocation === "string" ? body.shopLocation.trim().slice(0, 200) : "";
   const dispatchLocation = typeof body?.dispatchLocation === "string" ? body.dispatchLocation.trim().slice(0, 200) : "";
@@ -89,6 +94,9 @@ export async function POST(request: Request) {
   const storeName = typeof body?.storeName === "string" ? body.storeName.trim().slice(0, 100) : "";
   const description = typeof body?.description === "string" ? body.description.trim().slice(0, 1000) : "";
   const country = typeof body?.country === "string" ? body.country.trim().slice(0, 80) : "";
+  if (country !== "Ghana") {
+    return NextResponse.json({ error: "Seller registration is currently available in Ghana only." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
   const region = typeof body?.region === "string" ? body.region.trim().slice(0, 80) : "";
   const businessCertificateNumber = typeof body?.businessCertificateNumber === "string" ? body.businessCertificateNumber.trim().slice(0, 100) : "";
   const ownershipType = typeof body?.ownershipType === "string" ? body.ownershipType.trim().toLowerCase() : "";
@@ -102,18 +110,22 @@ export async function POST(request: Request) {
   const allowedGhanaRegions = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
   const businessType = typeof body?.businessType === "string" ? body.businessType.trim().toLowerCase() : "";
   const consent = body?.consent === true;
+  const supportedRegionByCity: Record<string, string> = { Accra: "Greater Accra", Kumasi: "Ashanti" };
 
-  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !townCity || !shopLocation || !dispatchLocation || !storeName || !country || !allowedGhanaRegions.includes(region) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
-    return NextResponse.json({ error: "Complete all required identity, contact and store fields, and choose a valid account type and Ghana region." }, { status: 400 });
+  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !shopLocation || !dispatchLocation || !storeName || !country || !Object.prototype.hasOwnProperty.call(supportedRegionByCity, townCity) || region !== supportedRegionByCity[townCity] || !allowedGhanaRegions.includes(region) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
+    return NextResponse.json({ error: "Complete all required identity, contact and store fields. Seller locations are currently limited to Accra or Kumasi." }, { status: 400 });
   }
   if (referralSource && !allowedReferralSources.includes(referralSource)) {
     return NextResponse.json({ error: "Choose a valid referral source." }, { status: 400 });
   }
-  if (ownershipType === "company" && (!companyName || !businessCertificateNumber)) {
-    return NextResponse.json({ error: "Company accounts require the registered company name and business registration / certificate number." }, { status: 400 });
+  if (ownershipType === "company" && !companyName) {
+    return NextResponse.json({ error: "Company accounts require the registered company name. The business certificate number is optional." }, { status: 400 });
   }
   if (!legalConsent || legalVersion !== "2026-11-07") {
     return NextResponse.json({ error: "Review and accept the current seller agreements before submitting the application." }, { status: 400 });
+  }
+  if (!ageEligibilityConsent) {
+    return NextResponse.json({ error: "Only applicants aged 21 or older are eligible. Confirm your age eligibility before submitting." }, { status: 400 });
   }
   if (!/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) {
     return NextResponse.json({ error: "Enter a valid Ghana Card number in the format GHA-XXXXXXXXX-X." }, { status: 400 });
@@ -131,10 +143,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Seller applications require a valid email address on your account." }, { status: 400 });
   }
   let phoneTokenHash: string;
+  let emailTokenHash: string;
   try {
     phoneTokenHash = hashSellerPhoneToken(phoneVerificationToken);
+    emailTokenHash = hashSellerEmailToken(emailVerificationToken);
   } catch {
-    return NextResponse.json({ error: "Mobile verification is not configured securely. Please contact support." }, { status: 503 });
+    return NextResponse.json({ error: "Email or mobile verification is not configured securely. Please contact support." }, { status: 503 });
+  }
+  const verifiedEmailChallenge = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({
+    _id: emailVerificationChallengeId,
+    userId: user._id,
+    email: user.email.toLowerCase(),
+    verifiedAt: { $type: "date" },
+    verificationTokenHash: emailTokenHash,
+    expiresAt: { $gt: new Date() }
+  });
+  if (!verifiedEmailChallenge) {
+    return NextResponse.json({ error: "Your email verification has expired or does not match this account. Verify your email again." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const verifiedPhoneChallenge = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
     _id: phoneVerificationChallengeId,
@@ -153,7 +178,7 @@ export async function POST(request: Request) {
   if (birthDate >= todayUtc) return NextResponse.json({ error: "Date of birth must be in the past." }, { status: 400 });
   let age = todayUtc.getUTCFullYear() - birthDate.getUTCFullYear();
   if (todayUtc.getUTCMonth() < birthDate.getUTCMonth() || (todayUtc.getUTCMonth() === birthDate.getUTCMonth() && todayUtc.getUTCDate() < birthDate.getUTCDate())) age--;
-  if (age < 18) return NextResponse.json({ error: "Seller accounts are available to adults aged 18 or older." }, { status: 403 });
+  if (age < 21) return NextResponse.json({ error: "Seller registration is available only to applicants aged 21 or older." }, { status: 403 });
   if (!consent) return NextResponse.json({ error: "Consent to seller identity verification is required." }, { status: 400 });
   if (!canStartSellerOnboarding(user.role, user.sellerStatus)) {
     return NextResponse.json({ error: "This account is not eligible to start seller onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
@@ -184,6 +209,16 @@ export async function POST(request: Request) {
         expiresAt: { $gt: submittedAt }
       }, { session });
       if (phoneChallenge.deletedCount !== 1) throw new Error("SELLER_PHONE_VERIFICATION_CONFLICT");
+
+      const emailChallenge = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").deleteOne({
+        _id: emailVerificationChallengeId,
+        userId: user._id,
+        email: user.email!.toLowerCase(),
+        verifiedAt: { $type: "date" },
+        verificationTokenHash: emailTokenHash,
+        expiresAt: { $gt: submittedAt }
+      }, { session });
+      if (emailChallenge.deletedCount !== 1) throw new Error("SELLER_EMAIL_VERIFICATION_CONFLICT");
 
       const currentUser = await db.collection("users").findOne(
         { _id: user._id, role: { $in: ["buyer", "seller"] }, sellerStatus: { $nin: ["pending", "approved", "suspended"] } },
@@ -224,6 +259,7 @@ export async function POST(request: Request) {
             referralSource,
             phoneVerifiedAt: submittedAt,
             consentGivenAt: submittedAt,
+            ageEligibilityConfirmedAt: submittedAt,
             submittedAt,
             status: "pending",
             updatedAt: submittedAt
@@ -248,7 +284,10 @@ export async function POST(request: Request) {
           ownershipType,
           ...(companyName ? { companyName } : {}),
           ...(account.dateOfBirth ? {} : { dateOfBirth }),
-          legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: submittedAt, accountType: "seller" },
+          verified: true,
+          emailVerifiedAt: submittedAt,
+          emailVerificationRequired: false,
+          legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: submittedAt, accountType: "seller", ageEligibilityMinimum: 21, ageEligibilityConfirmed: true },
           updatedAt: submittedAt
         } },
         { session }
@@ -256,7 +295,13 @@ export async function POST(request: Request) {
       if (userUpdate.modifiedCount !== 1) throw new Error("SELLER_APPLICATION_ACCOUNT_CONFLICT");
     });
 
-    return NextResponse.json({ ok: true, status: "pending", message: "Seller application submitted for review." }, { headers: { "Cache-Control": "no-store" } });
+    try {
+      if (user.email) await sendSellerRegistrationConfirmationEmail(user.email, storeName);
+    } catch {
+      // Keep the submitted application if the notification provider is temporarily unavailable.
+      console.error("Seller confirmation email delivery failed.");
+    }
+    return NextResponse.json({ ok: true, status: "pending", message: "Your shop profile has been created and submitted for seller review." }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof Error && error.message === "SELLER_APPLICATION_ACCOUNT_CONFLICT") {
       return NextResponse.json({ error: "Your account changed while the application was being submitted. Refresh the page and check your seller status." }, { status: 409, headers: { "Cache-Control": "no-store" } });
@@ -266,6 +311,9 @@ export async function POST(request: Request) {
     }
     if (error instanceof Error && error.message === "SELLER_PHONE_VERIFICATION_CONFLICT") {
       return NextResponse.json({ error: "Your mobile verification was already used or expired. Verify your mobile number again." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
+    if (error instanceof Error && error.message === "SELLER_EMAIL_VERIFICATION_CONFLICT") {
+      return NextResponse.json({ error: "Your email verification was already used or expired. Verify your email address again." }, { status: 409, headers: { "Cache-Control": "no-store" } });
     }
     console.error("Seller application submission failed:", error instanceof Error ? error.message : "unknown error");
     return NextResponse.json({ error: "Could not safely save your seller application. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });

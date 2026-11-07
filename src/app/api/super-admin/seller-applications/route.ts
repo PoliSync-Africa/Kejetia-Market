@@ -21,6 +21,17 @@ function maskGhanaCardNumber(value: unknown) {
   return match ? `GHA-•••••••••-${match[1]}` : null;
 }
 
+function isEligibleSellerAge(value: unknown, now: Date) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const birthDate = new Date(value + "T00:00:00.000Z");
+  if (Number.isNaN(birthDate.getTime()) || birthDate.toISOString().slice(0, 10) !== value) return false;
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  if (birthDate >= today) return false;
+  let age = today.getUTCFullYear() - birthDate.getUTCFullYear();
+  if (today.getUTCMonth() < birthDate.getUTCMonth() || (today.getUTCMonth() === birthDate.getUTCMonth() && today.getUTCDate() < birthDate.getUTCDate())) age--;
+  return age >= 21;
+}
+
 export async function GET() {
   const actor = await requireSuperAdmin();
   if (!actor) {
@@ -168,22 +179,26 @@ export async function POST(request: Request) {
   const nextStatus = decision === "approve" ? "approved" : "rejected";
   const session = client.startSession();
 
-  let outcome: "saved" | "not_found" | "conflict" | "phone_not_verified" | "email_not_verified" | "company_document_missing" = "conflict";
+  let outcome: "saved" | "not_found" | "conflict" | "phone_not_verified" | "email_not_verified" | "company_document_missing" | "age_not_eligible" = "conflict";
   let notificationEmail = "";
   let notificationName = "";
-  const getOutcome = (): "saved" | "not_found" | "conflict" | "phone_not_verified" | "email_not_verified" | "company_document_missing" => outcome;
+  const getOutcome = (): "saved" | "not_found" | "conflict" | "phone_not_verified" | "email_not_verified" | "company_document_missing" | "age_not_eligible" => outcome;
   try {
     await session.withTransaction(async () => {
       outcome = "conflict";
       const profile = await db.collection("seller_profiles").findOne(
         { _id: profileId, status: "pending" },
-        { session, projection: { userId: 1, businessType: 1, businessDocumentKeys: 1, ownershipType: 1, phoneVerifiedAt: 1, storeName: 1 } }
+        { session, projection: { userId: 1, businessType: 1, businessDocumentKeys: 1, ownershipType: 1, phoneVerifiedAt: 1, storeName: 1, dateOfBirth: 1 } }
       );
       if (!profile) {
         outcome = "not_found";
         return;
       }
       if (!(profile.userId instanceof ObjectId)) return;
+      if (decision === "approve" && !isEligibleSellerAge(profile.dateOfBirth, reviewedAt)) {
+        outcome = "age_not_eligible";
+        return;
+      }
       if (decision === "approve" && !profile.phoneVerifiedAt) {
         outcome = "phone_not_verified";
         return;
@@ -266,6 +281,9 @@ export async function POST(request: Request) {
     }
     if (committedOutcome === "email_not_verified") {
       return NextResponse.json({ error: "Email verification is required before approving this seller. Ask the applicant to verify the application email, then refresh the review list." }, { status: 409, headers: NO_STORE });
+    }
+    if (committedOutcome === "age_not_eligible") {
+      return NextResponse.json({ error: "Seller approval is limited to applicants aged 21 or older. Verify the recorded date of birth or reject the application if the applicant is under 21." }, { status: 409, headers: NO_STORE });
     }
     if (committedOutcome === "company_document_missing") {
       return NextResponse.json({ error: "A Company seller must provide a business registration document before approval." }, { status: 409, headers: NO_STORE });
