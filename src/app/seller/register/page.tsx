@@ -223,12 +223,13 @@ export default function SellerRegisterPage() {
               <>
                 <span className="seller-auth-kicker">START SELLING ON KEJETIA</span>
                 <h2>Create your seller account</h2>
-                <p className="seller-auth-subtitle">Follow four guided stages. Each page collects one group of information before moving to the next.</p>
+                <p className="seller-auth-subtitle">Follow five guided stages. Each page collects one group of information before moving to the next. Seller country is fixed to Ghana.</p>
                 <div className="seller-auth-stage-list" aria-label="Seller registration stages">
-                  <div className="seller-auth-stage"><span className="seller-auth-stage-number">1</span><div><strong>Country</strong><small>Choose your business location. Ghana-based sellers are currently supported.</small></div></div>
-                  <div className="seller-auth-stage"><span className="seller-auth-stage-number">2</span><div><strong>Email &amp; Phone</strong><small>Provide your legal details and verify your Ghana mobile number.</small></div></div>
+                  <div className="seller-auth-stage"><span className="seller-auth-stage-number">1</span><div><strong>Personal Data</strong><small>Legal first name, surname and date of birth.</small></div></div>
+                  <div className="seller-auth-stage"><span className="seller-auth-stage-number">2</span><div><strong>Email &amp; Phone</strong><small>Email address, Ghana mobile number and SMS verification.</small></div></div>
                   <div className="seller-auth-stage"><span className="seller-auth-stage-number">3</span><div><strong>Password</strong><small>Create a strong password that meets Kejetia’s security rules.</small></div></div>
-                  <div className="seller-auth-stage"><span className="seller-auth-stage-number">4</span><div><strong>Shop</strong><small>Enter shop details and complete Kejetia’s identity checks and agreements.</small></div></div>
+                  <div className="seller-auth-stage"><span className="seller-auth-stage-number">4</span><div><strong>Shop</strong><small>Individual or Company details, shop and dispatch address.</small></div></div>
+                  <div className="seller-auth-stage"><span className="seller-auth-stage-number">5</span><div><strong>Ghana Card &amp; Documents</strong><small>Ghana Card front and back, passport photo, company documents where required, and agreements.</small></div></div>
                 </div>
                 <div className="seller-auth-requirements">
                   <ShieldCheck size={19} />
