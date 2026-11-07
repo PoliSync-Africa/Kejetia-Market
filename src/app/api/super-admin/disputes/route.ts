@@ -44,13 +44,14 @@ export async function PATCH(request: Request) {
   const session = client.startSession();
   const id = new ObjectId(caseId);
   const now = new Date();
-  let result: "saved" | "not_found" | "conflict" = "conflict";
+  const outcome: { value: "saved" | "not_found" | "conflict" } = { value: "conflict" };
+  const disputes = db.collection<{ _id: ObjectId; orderId: ObjectId; status: string; history?: Array<{ status: string; actorId: string; note: string; createdAt: Date }> }>("order_disputes");
   try {
     await session.withTransaction(async () => {
-      result = "conflict";
-      const dispute = await db.collection("order_disputes").findOne({ _id: id }, { session });
-      if (!dispute) { result = "not_found"; return; }
-      if (!ACTIVE_STATES.includes(String(dispute.status))) { result = "conflict"; return; }
+      outcome.value = "conflict";
+      const dispute = await disputes.findOne({ _id: id }, { session });
+      if (!dispute) { outcome.value = "not_found"; return; }
+      if (!ACTIVE_STATES.includes(String(dispute.status))) { outcome.value = "conflict"; return; }
       const order = await db.collection("orders").findOne({ _id: dispute.orderId }, { session });
       if (!order) { result = "not_found"; return; }
       const update = await db.collection("orders").updateOne(
@@ -79,7 +80,7 @@ export async function PATCH(request: Request) {
         { session }
       );
       if (update.modifiedCount !== 1) { result = "conflict"; return; }
-      await db.collection("order_disputes").updateOne(
+      await disputes.updateOne(
         { _id: id, status: { $in: ACTIVE_STATES } },
         {
           $set: { status: decision, reviewedBy: admin._id, reviewedAt: now, resolutionNote: reason, updatedAt: now },
@@ -106,7 +107,7 @@ export async function PATCH(request: Request) {
         createdAt: now,
         financialTransferInitiated: false
       }, { session });
-      result = "saved";
+      outcome.value = "saved";
     });
   } catch (error) {
     console.error("Super Admin dispute decision failed:", error);
@@ -114,8 +115,8 @@ export async function PATCH(request: Request) {
   } finally {
     await session.endSession();
   }
-  if (result === "not_found") return NextResponse.json({ error: "Dispute or order not found." }, { status: 404 });
-  if (result !== "saved") return NextResponse.json({ error: "The dispute changed or already has a decision. Refresh the queue." }, { status: 409 });
+  if (outcome.value === "not_found") return NextResponse.json({ error: "Dispute or order not found." }, { status: 404 });
+  if (outcome.value !== "saved") return NextResponse.json({ error: "The dispute changed or already has a decision. Refresh the queue." }, { status: 409 });
   return NextResponse.json({
     ok: true,
     status: decision,
