@@ -7,6 +7,7 @@ const paystackVerify = read("../src/app/api/payments/paystack/verify/route.ts");
 const paystackInitialize = read("../src/app/api/payments/paystack/initialize/route.ts");
 const paystackWebhook = read("../src/app/api/payments/paystack/webhook/route.ts");
 const orders = read("../src/app/api/orders/route.ts");
+const orderSummary = read("../src/app/api/orders/[id]/summary/route.ts");
 const cart = read("../src/app/api/cart/route.ts");
 const tracking = read("../src/app/api/orders/[id]/tracking/route.ts");
 const expiry = read("../src/app/api/cron/expire-unpaid-orders/route.ts");
@@ -66,6 +67,14 @@ test("Paystack checkout, verification, and webhooks preserve saved order-level c
     assert.match(route, /const savedOrderFeeBps = order\\.platformFeeBps == null \\? undefined : Number\\(order\\.platformFeeBps\\)/);
     assert.match(route, /calculateOrderPlatformFee\\([^;\\n]*savedOrderFeeBps\\)/);
   }
+});
+
+test("order summary preserves saved commission rates and zero-valued fees", () => {
+  assert.ok(orderSummary.includes("const savedOrderFeeBps = order.platformFeeBps == null ? Number.NaN : Number(order.platformFeeBps);"));
+  assert.ok(orderSummary.includes("Number.isSafeInteger(savedOrderFeeBps) && savedOrderFeeBps >= 0 && savedOrderFeeBps <= 10000"));
+  assert.ok(orderSummary.includes("const savedPlatformFee = order.platformFee == null ? Number.NaN : Number(order.platformFee);"));
+  assert.ok(orderSummary.includes("Number.isFinite(savedPlatformFee) && savedPlatformFee >= 0"));
+  assert.ok(orderSummary.includes("calculateOrderPlatformFee(orderItems, platformFeeBps)"));
 });
 
 test("Paystack webhooks authenticate signatures and payment marking is state guarded", () => {
