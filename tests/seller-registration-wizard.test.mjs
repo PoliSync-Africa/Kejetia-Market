@@ -16,35 +16,36 @@ const reviewApi = read("../src/app/api/super-admin/seller-applications/route.ts"
 const reviewUi = read("../src/components/SellerApplicationReview.tsx");
 const verifyEmail = read("../src/app/verify-email/page.tsx");
 
-test("seller onboarding follows the Jumia-style four-stage sequence while keeping Kejetia validation", () => {
+test("seller onboarding follows the Jumia-style five-stage sequence with Ghana fixed", () => {
   const stages = wizard.match(/const STEPS = \[([\s\S]*?)\];/)?.[1];
   assert.ok(stages, "the stage configuration must be declared");
-  assert.equal((stages.match(/\{ title:/g) || []).length, 4, "seller onboarding must have exactly four stages");
-  assert.match(wizard, /title: "Country"/);
+  assert.equal((stages.match(/\{ title:/g) || []).length, 5, "seller onboarding must have exactly five stages");
+  assert.match(wizard, /title: "Personal Data"/);
   assert.match(wizard, /title: "Email & Phone"/);
   assert.match(wizard, /title: "Password"/);
   assert.match(wizard, /title: "Shop"/);
-  assert.match(wizard, /step === 0 && <section className="form-stack" aria-labelledby="seller-country-heading">/);
-  assert.match(wizard, /seller-region-choice-grid/);
-  assert.match(wizard, /International seller registration is not currently supported/);
+  assert.match(wizard, /title: "Ghana Card & Documents"/);
+  assert.match(wizard, /step === 0 && <section className="form-stack" aria-label="Personal data">/);
+  assert.match(wizard, /Seller applicants must be at least 18/);
   assert.match(wizard, /step === 1 && <section className="form-stack" aria-label="Email and phone details">/);
   assert.match(wizard, /seller-phone-verification/);
   assert.match(wizard, /step === 2 && <section className="form-stack" aria-label="Password">/);
-  assert.match(wizard, /step === 3 && <section className="form-stack" aria-label="Shop, identity verification and agreements">/);
-  assert.match(wizard, /Seller applicants must be at least 18/);
+  assert.match(wizard, /step === 3 && <section className="form-stack" aria-label="Shop and dispatch details">/);
+  assert.match(wizard, /step === 4 && <section className="form-stack" aria-label="Ghana Card, identity documents and agreements">/);
   assert.match(wizard, /Ghana Card — front/);
   assert.match(wizard, /Ghana Card — back/);
+  assert.match(wizard, /passport-size photo/);
   assert.match(wizard, /seller-account-type/);
+  assert.match(wizard, /country: "Ghana"/);
+  assert.doesNotMatch(wizard, /seller-region-choice-grid|International seller registration is not currently supported|value=\{form\.country\}/);
   assert.match(wizard, /Stage \{step \+ 1\} of \{STEPS.length\}/);
   assert.match(wizard, /const stepPercent = Math.round\(\(step \/ STEPS.length\) \* 100\)/);
-  assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
-  assert.match(styles, /\.seller-region-choice-grid/);
+  assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   assert.match(wizard, /setStep\(\(current\) => Math\.min\(STEPS\.length - 1, current \+ 1\)\)/);
-  assert.doesNotMatch(wizard, /Complete five guided steps|Personal & seller details|KYC documents & agreements/);
   assert.match(accountPage, /href="\/seller\/register"/);
   assert.match(accountPage, /accountType: "buyer"/);
 });
-test("seller sign-in is separate from vendor onboarding and signup launches the four-stage wizard", () => {
+test("seller sign-in is separate from vendor onboarding and signup launches the five-stage wizard", () => {
   assert.match(authPage, /Sign in to continue/);
   assert.match(authPage, /Create account/);
   assert.match(authPage, /Start seller registration/);
