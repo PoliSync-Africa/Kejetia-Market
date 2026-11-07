@@ -17,7 +17,7 @@ export async function GET(
   _request: Request,
   context: { params: Promise<{ applicationId: string; documentType: string }> }
 ) {
-  const actor = await getCurrentSuperAdmin();
+  const actor = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!actor) {
     return NextResponse.json({ error: "Super-admin access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
