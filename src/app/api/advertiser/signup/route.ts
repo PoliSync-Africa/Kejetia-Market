@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   const submittedPhone = typeof body.phone === "string" ? body.phone.trim() : "";
   const phoneDigits = submittedPhone.replace(/\D/g, "");
   if (!/^0[25]\d{8}$/.test(phoneDigits) || !/^0[25]\d{8}$/.test(submittedPhone.replace(/[\s().-]/g, ""))) return fail("Enter a Ghana mobile number using exactly 10 digits, for example 0241234567.");
-  const phone = cleanPhone(phoneDigits);
+  const phone = "+233" + phoneDigits.slice(1);
   const password = typeof body.password === "string" ? body.password : "";
   const country = typeof body.country === "string" ? body.country.trim().slice(0, 80) : "";
   const category = typeof body.category === "string" ? body.category.trim().slice(0, 100) : "";
