@@ -210,3 +210,117 @@
     max-height: 70px;
   }
 }
+
+
+/* Non-homepage brand: favicon mark + accessible two-colour wordmark.
+   Do not use the horizontal logo asset here; it contains a black background. */
+.kejetia-global-brandbar {
+  background: #ffffff !important;
+  border-top: 4px solid #303030 !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  box-shadow: none !important;
+}
+.kejetia-global-brandbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center !important;
+  width: min(calc(100% - 40px), 1440px);
+  min-height: 124px;
+  margin: 0 auto;
+  padding: 14px 0;
+}
+.kejetia-global-brand-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  max-width: 100%;
+  color: inherit;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.kejetia-global-brand-link .kejetia-favicon-mark {
+  display: block;
+  width: clamp(64px, 8vw, 112px);
+  height: clamp(64px, 8vw, 112px);
+  flex: 0 0 auto;
+  object-fit: contain;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.kejetia-global-brand-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  gap: 5px;
+  text-align: center;
+}
+.kejetia-global-wordmark {
+  display: block;
+  color: #171717;
+  font-family: Manrope, "DM Sans", Arial, sans-serif;
+  font-size: clamp(30px, 4.2vw, 58px);
+  font-weight: 850;
+  line-height: 1.02;
+  letter-spacing: -1.5px;
+  white-space: nowrap;
+}
+.kejetia-global-wordmark-kejetia {
+  color: #F07816 !important;
+}
+.kejetia-global-wordmark-market {
+  color: #171717 !important;
+}
+.kejetia-global-tagline {
+  display: block;
+  color: #171717 !important;
+  font-family: Manrope, "DM Sans", Arial, sans-serif;
+  font-size: clamp(14px, 1.9vw, 27px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .kejetia-global-brandbar-inner {
+    width: calc(100% - 24px);
+    min-height: 88px;
+    padding: 10px 0;
+  }
+  .kejetia-global-brand-link {
+    gap: 10px;
+    width: 100%;
+  }
+  .kejetia-global-brand-link .kejetia-favicon-mark {
+    width: clamp(48px, 15vw, 68px);
+    height: clamp(48px, 15vw, 68px);
+  }
+  .kejetia-global-brand-copy {
+    gap: 3px;
+    flex: 0 1 auto;
+  }
+  .kejetia-global-wordmark {
+    font-size: clamp(20px, 6.1vw, 31px);
+    letter-spacing: -.7px;
+  }
+  .kejetia-global-tagline {
+    font-size: clamp(9px, 2.7vw, 13px);
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 360px) {
+  .kejetia-global-brand-link { gap: 7px; }
+  .kejetia-global-brand-link .kejetia-favicon-mark {
+    width: 44px;
+    height: 44px;
+  }
+  .kejetia-global-wordmark { font-size: 19px; }
+  .kejetia-global-tagline { font-size: 8.5px; }
+}
