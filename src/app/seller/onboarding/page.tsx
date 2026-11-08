@@ -804,7 +804,7 @@ export default function SellerRegistrationPage() {
             </div>
             <label className="field-label"><span><Phone size={15} /> Ghana Phone number <strong>Required</strong></span>
               <div className="seller-phone-number-field"><span className="seller-phone-country" aria-label="Ghana country code"><span aria-hidden="true">🇬🇭</span> +233</span><input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(event.target.value)} autoComplete="tel-national" inputMode="tel" placeholder="24 123 4567" required readOnly={Boolean(phoneVerificationToken)} /></div>
-              <small className="muted">Enter your 9-digit Ghana mobile number. You cannot change it after verification.</small>
+              <small className="muted">Enter the 9-digit Ghana mobile number without the leading zero. You cannot change it after verification.</small>
             </label>
             <div className="seller-phone-verification">
               <div><h3>Verify your phone number</h3><p className="muted">Enter the six-digit SMS code sent to {normalizeGhanaMobile(form.phone) || "your mobile number"}. It expires in 10 minutes.</p></div>
