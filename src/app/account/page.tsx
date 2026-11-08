@@ -516,7 +516,7 @@ export default function AccountPage() {
                     <input
                       value={form.phone}
                       onChange={e => {
-                        setForm({...form, phone:e.target.value.replace(/\\D/g, "").slice(0, 10)});
+                        setForm({...form, phone:e.target.value.replace(/\D/g, "").slice(0, 10)});
                         setPhoneVerified(false);
                         setPhoneVerificationChallengeId("");
                         setPhoneVerificationToken("");
