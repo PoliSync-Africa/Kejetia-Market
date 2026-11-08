@@ -118,9 +118,9 @@
 .kejetia-official-logo {
   display: block;
   width: 100%;
-  max-width: 290px;
+  max-width: 380px;
   height: auto;
-  max-height: 112px;
+  max-height: 140px;
   object-fit: contain;
   border: 0 !important;
   border-radius: 0 !important;
@@ -128,8 +128,8 @@
   box-shadow: none !important;
 }
 .header-main > .brand-logo-link {
-  flex: 0 1 290px;
-  width: 290px;
+  flex: 0 1 380px;
+  width: 380px;
   min-width: 0;
   justify-content: center;
   background: transparent !important;
@@ -137,21 +137,21 @@
   box-shadow: none !important;
 }
 .kejetia-global-brandbar .kejetia-official-logo {
-  max-width: 320px;
-  max-height: 120px;
+  max-width: 380px;
+  max-height: 140px;
 }
 @media (max-width: 760px) {
   .header-main > .brand-logo-link {
-    flex: 0 1 180px;
-    width: 180px;
-    max-width: calc(100vw - 180px);
+    flex: 0 1 220px;
+    width: 220px;
+    max-width: calc(100vw - 150px);
   }
   .header-main > .brand-logo-link .kejetia-official-logo {
     max-width: 100%;
-    max-height: 76px;
+    max-height: 88px;
   }
   .kejetia-global-brandbar .kejetia-official-logo {
-    max-width: 270px;
-    max-height: 100px;
+    max-width: 320px;
+    max-height: 120px;
   }
 }
