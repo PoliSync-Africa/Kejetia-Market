@@ -6780,3 +6780,25 @@ footer.footer,
 .seller-password-checklist li.is-valid .seller-password-check-icon{color:#fff;background:#16a34a}
 .seller-password-checklist li.is-valid{color:#166534}
 
+/* Homepage only: keep the storefront header logo compact on mobile so its wordmark
+   cannot collide with the search bar. Other routes retain the full brand lockup. */
+@media (max-width: 760px) {
+  .header-main > .brand-logo-link .kejetia-brand-copy {
+    display: none !important;
+  }
+  .header-main > .brand-logo-link {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 0 !important;
+  }
+  .header-main > .brand-logo-link .kejetia-brand-frame {
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    height: 48px !important;
+  }
+}
+
