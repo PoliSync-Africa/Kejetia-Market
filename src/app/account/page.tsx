@@ -204,8 +204,12 @@ export default function AccountPage() {
         setMessage("Enter a Ghana mobile number using exactly 10 digits, for example 0241234567.");
         return;
       }
-      if (!emailVerified || !phoneVerified || !emailVerificationChallengeId || !emailVerificationToken || !phoneVerificationChallengeId || !phoneVerificationToken) {
-        setMessage("Verify both your email address and Ghana mobile number with OTP codes before creating your account.");
+      if (!emailVerified || !emailVerificationChallengeId || !emailVerificationToken) {
+        setMessage("Verify your email address with the code before creating your account.");
+        return;
+      }
+      if (signupAccountType === "seller" && (!phoneVerified || !phoneVerificationChallengeId || !phoneVerificationToken)) {
+        setMessage("Seller registration requires a verified Ghana mobile number. Verify your phone with the code before continuing.");
         return;
       }
       if (form.password.length < 8 || form.password.length > 128) {
@@ -250,7 +254,7 @@ export default function AccountPage() {
           ghanaCardNumber: sellerDetails.ghanaCardNumber,
           sellerConsent: String(sellerDetails.sellerConsent),
           legalConsent: String(form.legalConsent),
-          legalVersion: "2026-10-27",
+          legalVersion: "2026-11-07",
           ghanaPostGpsAddress: sellerDetails.ghanaPostGpsAddress,
           shopLocation: sellerDetails.shopLocation,
           townCity: sellerDetails.townCity,
@@ -283,8 +287,7 @@ export default function AccountPage() {
           phone: form.phone,
           emailVerificationChallengeId,
           emailVerificationToken,
-          phoneVerificationChallengeId,
-          phoneVerificationToken,
+          ...(phoneVerified && phoneVerificationChallengeId && phoneVerificationToken ? { phoneVerificationChallengeId, phoneVerificationToken } : {}),
           password: form.password,
           dateOfBirth: form.dateOfBirth,
           accountType: "buyer",
@@ -555,7 +558,7 @@ export default function AccountPage() {
                         )}
                       </div>
                       <div className="contact-verification-item">
-                        <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile number"}</strong>
+                        <strong>{phoneVerified ? "Mobile number verified" : signupAccountType === "seller" ? "Verify Ghana mobile number (required)" : "Verify Ghana mobile number (optional)"}</strong>
                         {!phoneVerified && (
                           <>
                             <button type="button" className={`button ${isValidSignupPhone ? "button-primary" : "button-soft"}`} disabled={contactVerificationBusy || !emailVerified || !isValidSignupPhone} onClick={requestPhoneCode}>
