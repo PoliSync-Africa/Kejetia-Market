@@ -8,7 +8,7 @@ import { ObjectId } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
 import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
-import { cleanEmail, cleanPhone, createSession, hashPassword } from "@/lib/auth";
+import { cleanEmail, createSession, hashPassword } from "@/lib/auth";
 import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
 
 export const dynamic = "force-dynamic";
@@ -292,9 +292,9 @@ export async function POST(request: Request) {
   }
 
   const emailPattern = email ? new RegExp("^" + email.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&") + "$", "i") : null;
-  const phoneVariants = wantsSeller && phone
+  const phoneVariants = phone
     ? [...new Set([phone, phone.replace(/^\+/, ""), "0" + phone.slice(4), phone.slice(4)])]
-    : phone ? [phone] : [];
+    : [];
   const duplicate = await db.collection("users").findOne({
     $or: [...(emailPattern ? [{ email: { $regex: emailPattern } }] : []), ...(phoneVariants.length ? [{ phone: { $in: phoneVariants } }] : [])]
   });
@@ -454,7 +454,7 @@ export async function POST(request: Request) {
 
     await createSession(userId);
     return NextResponse.json({
-      user: { _id: userId.toString(), firstName, surname, email: null, phone: phone || null, role: wantsSeller ? "seller" : "buyer", sellerStatus: wantsSeller ? "pending" : "not_seller", businessType: wantsSeller ? businessType : null },
+      user: { _id: userId.toString(), firstName, surname, email, phone, role: wantsSeller ? "seller" : "buyer", sellerStatus: wantsSeller ? "pending" : "not_seller", businessType: wantsSeller ? businessType : null },
       message: wantsSeller ? "Seller account created. Your complete application is securely submitted and awaiting review." : "Account created."
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
