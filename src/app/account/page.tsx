@@ -312,7 +312,10 @@ export default function AccountPage() {
       }
 
       if (!response.ok) {
-        setMessage(data.error || "Unable to complete the request.");
+        const serverMessage = typeof data.error === "string" ? data.error : "Unable to complete the request.";
+        setMessage(serverMessage.includes("current Terms and Conditions")
+          ? "The terms changed while this page was open. Reload this page, review the latest Terms and Conditions, and accept them before submitting again."
+          : serverMessage);
         return;
       }
 
