@@ -13,7 +13,7 @@ const categories = [
 ];
 
 function formatGhanaLocalPhone(value: string) {
-  const digits = value.replace(/\\D/g, "");
+  const digits = value.replace(/\D/g, "");
   if (digits.length === 12 && digits.startsWith("233")) return "0" + digits.slice(3);
   return digits.slice(0, 10);
 }
@@ -123,7 +123,7 @@ export default function AdvertiserSignupPage() {
               <label className="field-label">Registered or trading business name *<input value={form.businessName} onChange={e => update("businessName", e.target.value)} autoComplete="organization" maxLength={160} required disabled={busy} /></label>
               <div className="form-grid">
                 <label className="field-label">{signedInUser ? "Business email *" : "Business email / login username *"}<input type="email" value={form.email} onChange={e => update("email", e.target.value)} autoComplete="email" maxLength={254} required disabled={busy} /></label>
-                <label className="field-label">Contact phone *<input type="tel" value={form.phone} onChange={e => update("phone", e.target.value.replace(/\\D/g, "").slice(0, 10))} autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10} placeholder="024 123 4567" aria-describedby="advertiser-phone-help" required disabled={busy} /><small id="advertiser-phone-help" className="muted-copy">Enter all 10 digits, including the leading zero (e.g. 0241234567).</small></label>
+                <label className="field-label">Contact phone *<input type="tel" value={form.phone} onChange={e => update("phone", e.target.value.replace(/\D/g, "").slice(0, 10))} autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10} placeholder="024 123 4567" aria-describedby="advertiser-phone-help" required disabled={busy} /><small id="advertiser-phone-help" className="muted-copy">Enter all 10 digits, including the leading zero (e.g. 0241234567).</small></label>
               </div>
               <div className="form-grid">
                 <label className="field-label">Country *<select value={form.country} onChange={e => update("country", e.target.value)} required disabled={busy}><option>Ghana</option><option>Nigeria</option><option>Kenya</option><option>South Africa</option><option>Uganda</option><option>Tanzania</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>India</option><option>Other</option></select></label>
