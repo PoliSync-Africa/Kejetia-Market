@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import BrandLogo from "@/components/BrandLogo";
 import { ArrowLeft, Check, CheckCircle2, ChevronDown, ChevronUp, Clock3, Copy, ExternalLink, MapPin, Package, PackageCheck, Phone, RefreshCcw, Search, ShieldCheck, Truck, XCircle } from "lucide-react";
 
 type DeliveryTracking = {
@@ -215,6 +216,7 @@ export default function OrdersPage() {
   return (
     <main className={`app-page orders-tracking-page ${receiptOrderId ? "print-receipt-only" : ""}`}>
       <div className="app-shell orders-print-area">
+        <BrandLogo priority />
         <Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market Online Shopping Mall</Link>
 
         <section className="tracking-hero">
