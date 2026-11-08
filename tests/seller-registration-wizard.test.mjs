@@ -21,6 +21,12 @@ const reviewApi = read("../src/app/api/super-admin/seller-applications/route.ts"
 const reviewUi = read("../src/components/SellerApplicationReview.tsx");
 const verifyEmail = read("../src/app/verify-email/page.tsx");
 
+test("seller registration does not repeat the global header logo", () => {
+  assert.doesNotMatch(wizard, /className="seller-brand-lockup"/);
+  assert.doesNotMatch(wizard, /src="\/icon-192\.png"/);
+  assert.match(wizard, /Vendor Account Registration/);
+});
+
 test("seller onboarding uses six form pages and a separate Kejetia confirmation page", () => {
   const stages = wizard.match(/const STEPS = \[([\s\S]*?)\];/)?.[1];
   assert.ok(stages, "the stage configuration must be declared");
