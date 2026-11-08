@@ -607,7 +607,7 @@ export default function AccountPage() {
               <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : "Create account"}</button>
               {message && <div className="form-message" role="status">{message}</div>}
               <p className="muted" style={{ margin: 0, textAlign: "center" }}>
-                {mode === "signin" ? <>Don't have an account? <Link href="/account?mode=signup">Sign up</Link></> : <>Already have an account? <Link href="/account">Sign in</Link></>}
+                {mode === "signin" ? <>&apos;Don't have an account? <Link href="/account?mode=signup" onClick={() => setSignupAccountType("buyer")}>Sign up</Link></> : <>Already have an account? <Link href="/account">Sign in</Link></>}
               </p>
               {mode === "signup" && <section className="seller-invitation" aria-labelledby="seller-invitation-heading" style={{ marginTop: 20, padding: 16, border: "1px solid var(--border-color, #e5e7eb)", borderRadius: 12, textAlign: "center" }}>
                 <h3 id="seller-invitation-heading">Want to sell on Kejetia Market Online Shopping Mall?</h3>
