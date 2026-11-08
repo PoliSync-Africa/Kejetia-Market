@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowLeft, ArrowRight, Building2, Check, CircleAlert, Clock3, Eye, EyeOff,
   LockKeyhole, Mail, Phone, ShieldCheck, Store, UploadCloud, UserRound,
@@ -744,7 +745,7 @@ export default function SellerRegistrationPage() {
   return <main className="app-page">
     <div className="app-shell seller-registration-shell">
       <Link className="seller-brand-lockup" href="/" aria-label="Kejetia Market Online Shopping Mall home">
-        <span className="seller-brand-mark"><Store size={23} aria-hidden="true" /></span>
+        <span className="seller-brand-mark"><Image src="/icon-192.png" alt="" width={48} height={48} priority className="seller-brand-icon" /></span>
         <span className="seller-brand-copy"><strong>Kejetia <em>Market</em></strong><small>Online Shopping Mall</small></span>
       </Link>
       <div className="seller-registration-heading">
