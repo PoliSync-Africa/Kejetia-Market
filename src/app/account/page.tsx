@@ -191,6 +191,10 @@ export default function AccountPage() {
         setMessage("Both an email address and a Ghana mobile number are required.");
         return;
       }
+      if (!/^0[25]\\d{8}$/.test(form.phone.replace(/\\D/g, ""))) {
+        setMessage("Enter a Ghana mobile number using exactly 10 digits, for example 0241234567.");
+        return;
+      }
       if (!emailVerified || !phoneVerified || !emailVerificationChallengeId || !emailVerificationToken || !phoneVerificationChallengeId || !phoneVerificationToken) {
         setMessage("Verify both your email address and Ghana mobile number with OTP codes before creating your account.");
         return;
@@ -512,18 +516,18 @@ export default function AccountPage() {
                     <input
                       value={form.phone}
                       onChange={e => {
-                        setForm({...form, phone:e.target.value});
+                        setForm({...form, phone:e.target.value.replace(/\\D/g, "").slice(0, 10)});
                         setPhoneVerified(false);
                         setPhoneVerificationChallengeId("");
                         setPhoneVerificationToken("");
                       }}
-                      type="tel" autoComplete="tel" inputMode="tel" maxLength={20}
-                      aria-describedby="signup-contact-guidance" required
+                      type="tel" autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10}
+                      placeholder="024 123 4567" aria-describedby="signup-contact-guidance" required
                       readOnly={phoneVerified}
                     />
                   </label>
                   <small id="signup-contact-guidance" className="muted form-grid-full">
-                    Enter both your email address and Ghana mobile number. Verify each one with its own OTP before creating your account.
+                    Enter a 10-digit Ghana mobile number starting with 0 (e.g. 0241234567). Verify your email and phone with separate OTP codes before creating your account.
                   </small>
                   <div className="contact-verification-panel form-grid-full">
                       <div className="contact-verification-item">
