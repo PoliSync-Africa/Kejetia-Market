@@ -6802,3 +6802,20 @@ footer.footer,
   }
 }
 
+
+
+/* Approved compact branding integrated with the workspace hamburger; no header shell. */
+.global-workspace{position:relative;top:auto;left:auto;z-index:1100;display:flex;align-items:flex-start;gap:14px;width:100%;padding:18px 28px 0;margin:0;background:transparent;border:0;box-shadow:none}
+.global-workspace-toggle{flex:0 0 42px;width:42px;height:42px;margin-top:1px;background:#fff;color:#285944}
+.global-workspace-brand-stack{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:5px}
+.global-workspace-brand{display:inline-flex;align-items:center;gap:8px;max-width:100%;color:inherit;text-decoration:none}
+.global-workspace-favicon{display:block;flex:0 0 auto;width:40px;height:40px;object-fit:contain}
+.global-workspace-brand-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:2px}
+.global-workspace-wordmark{display:block;color:#171717;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:clamp(16px,1.65vw,22px);font-weight:850;line-height:1.05;letter-spacing:-.45px;white-space:nowrap}
+.global-workspace-wordmark span{color:#F07816}.global-workspace-wordmark b{color:#171717;font-weight:850}
+.global-workspace-tagline{display:block;width:100%;color:#171717;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:clamp(8px,.9vw,11px);font-weight:500;line-height:1.15;letter-spacing:.105em;white-space:nowrap}
+.global-workspace-back{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;align-self:flex-start;padding:1px 0;margin:0;border:0;background:transparent;color:#C85B17;font-size:12px;font-weight:700;line-height:1.3;cursor:pointer}
+.global-workspace-back span{font-size:17px;line-height:1}
+.global-workspace-panel{position:absolute;top:54px;left:28px}
+@media(max-width:760px){.global-workspace{gap:10px;padding:12px 14px 0}.global-workspace-toggle{flex-basis:38px;width:38px;height:38px}.global-workspace-favicon{width:34px;height:34px}.global-workspace-wordmark{font-size:clamp(14px,4vw,18px);letter-spacing:-.35px}.global-workspace-tagline{font-size:clamp(7px,2.1vw,9px);letter-spacing:.08em}.global-workspace-panel{top:48px;left:14px}}
+@media(max-width:360px){.global-workspace{gap:7px;padding-inline:10px}.global-workspace-toggle{flex-basis:34px;width:34px;height:34px}.global-workspace-favicon{width:30px;height:30px}.global-workspace-wordmark{font-size:13px;letter-spacing:-.3px}.global-workspace-tagline{font-size:6.7px;letter-spacing:.06em}.global-workspace-panel{left:10px}}
