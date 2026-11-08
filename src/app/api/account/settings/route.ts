@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   let scheduledDeletionAt: Date | undefined;
   if (action === "delete") {
     scheduledDeletionAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-    await db.collection("users").updateOne({ _id: user._id }, { $set: { deletionRequestedAt: now, scheduledDeletionAt, deactivatedAt: now, disabledAt: true, updatedAt: now } });
+    await db.collection("users").updateOne({ _id: user._id }, { $set: { deletionRequestedAt: now, scheduledDeletionAt, deactivatedAt: now, disabledAt: true, disabledByAccountDeletion: true, updatedAt: now } });
     await db.collection("account_lifecycle_events").insertOne({ userId: user._id, action: "deletion_requested", createdAt: now, scheduledDeletionAt });
   } else {
     await db.collection("users").updateOne({ _id: user._id }, { $set: { deactivatedAt: now, updatedAt: now } });
