@@ -37,6 +37,8 @@ export default function AccountPage() {
   const [profileLinkMessage, setProfileLinkMessage] = useState("");
   const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
+  const isValidSignupEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(form.email.trim());
+  const isValidSignupPhone = /^0[25][0-9]{8}$/.test(form.phone.replace(/\\D/g, ""));
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -534,7 +536,7 @@ export default function AccountPage() {
                         <strong>{emailVerified ? "Email verified" : "Verify email address"}</strong>
                         {!emailVerified && (
                           <>
-                            <button type="button" className="button button-soft" disabled={contactVerificationBusy || !form.email.includes("@")} onClick={requestEmailCode}>
+                            <button type="button" className={`button ${isValidSignupEmail ? "button-primary" : "button-soft"}`} disabled={contactVerificationBusy || !isValidSignupEmail} onClick={requestEmailCode}>
                               {contactVerificationBusy ? "Please wait…" : emailVerificationChallengeId ? "Resend email code" : "Send email code"}
                             </button>
                             {emailVerificationChallengeId && (
@@ -550,7 +552,7 @@ export default function AccountPage() {
                         <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile number"}</strong>
                         {!phoneVerified && (
                           <>
-                            <button type="button" className="button button-soft" disabled={contactVerificationBusy || !emailVerified || !form.phone.trim()} onClick={requestPhoneCode}>
+                            <button type="button" className={`button ${isValidSignupPhone ? "button-primary" : "button-soft"}`} disabled={contactVerificationBusy || !emailVerified || !isValidSignupPhone} onClick={requestPhoneCode}>
                               {contactVerificationBusy ? "Please wait…" : phoneVerificationChallengeId ? "Resend mobile code" : "Send mobile code"}
                             </button>
                             {phoneVerificationChallengeId && (
@@ -615,7 +617,7 @@ export default function AccountPage() {
               <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : "Create account"}</button>
               {message && <div className="form-message" role="status">{message}</div>}
               <p className="muted" style={{ margin: 0, textAlign: "center" }}>
-                {mode === "signin" ? <>Don&apos;t have an account? <Link href="/account?mode=signup" onClick={() => { setSignupAccountType("buyer"); setMode("signup"); setMessage(""); }}>Sign up</Link></> : <>Already have an account? <Link href="/account" onClick={() => { setMode("signin"); setMessage(""); }}>Sign in</Link></>}
+                {mode === "signin" ? <>Don&apos;t have an account? <Link href="/account?mode=signup" style={{ color: "#F58220", fontWeight: 600 }} onClick={() => { setSignupAccountType("buyer"); setMode("signup"); setMessage(""); }}>Sign up</Link></> : <>Already have an account? <Link href="/account" style={{ color: "#F58220", fontWeight: 600 }} onClick={() => { setMode("signin"); setMessage(""); }}>Sign in</Link></>}
               </p>
               {mode === "signup" && <section className="seller-invitation" aria-labelledby="seller-invitation-heading" style={{ marginTop: 20, padding: 16, border: "1px solid var(--border-color, #e5e7eb)", borderRadius: 12, textAlign: "center" }}>
                 <h3 id="seller-invitation-heading">Want to sell on Kejetia Market Online Shopping Mall?</h3>
