@@ -6769,3 +6769,14 @@ footer.footer,
   .kejetia-brand-wordmark,.brand-logo-link .kejetia-brand-wordmark{font-size:clamp(22px,6vw,29px);letter-spacing:-1px}
   .kejetia-brand-tagline{font-size:clamp(11px,3.1vw,15px)}
 }
+
+/* Seller registration: keep all six stages in one horizontal row at every viewport width. */
+.seller-stepper-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;padding:4px 4px 10px;margin:-4px -4px 8px;scrollbar-width:thin}
+.seller-stepper-scroll .seller-stepper{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;min-width:680px;margin-bottom:0}
+.seller-stepper-scroll .seller-stepper-item{white-space:normal;overflow-wrap:anywhere}
+.seller-password-checklist{grid-template-columns:1fr!important;gap:9px;margin-top:0}
+.seller-password-checklist li{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:9px;line-height:1.4}
+.seller-password-check-icon{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:13px;font-weight:900;color:#6b7280;background:#f3f4f6}
+.seller-password-checklist li.is-valid .seller-password-check-icon{color:#fff;background:#16a34a}
+.seller-password-checklist li.is-valid{color:#166534}
+

@@ -174,7 +174,7 @@ export default function SellerRegistrationPage() {
   const sellerStatus = String(accountUser?.sellerStatus || "not_applied").toLowerCase();
   const stepPercent = Math.round((step / (STEPS.length - 1)) * 100);
   const passwordChecks = useMemo(() => [
-    { label: "At least 8 characters", ok: password.length >= 8 },
+    { label: "8–128 characters", ok: password.length >= 8 && password.length <= 128 },
     { label: "An uppercase letter", ok: /[A-Z]/.test(password) },
     { label: "A lowercase letter", ok: /[a-z]/.test(password) },
     { label: "A number", ok: /\d/.test(password) },
@@ -674,7 +674,7 @@ export default function SellerRegistrationPage() {
 
   function renderPasswordChecklist() {
     return <ul className="seller-password-checklist" aria-label="Password requirements">
-      {passwordChecks.map((item) => <li key={item.label} className={item.ok ? "is-valid" : ""}><span aria-hidden="true">{item.ok ? "✓" : "○"}</span> {item.label}</li>)}
+      {passwordChecks.map((item) => <li key={item.label} className={item.ok ? "is-valid" : "is-pending"}><span className="seller-password-check-icon" aria-hidden="true">{item.ok ? "✓" : "○"}</span><span>{item.label}</span></li>)}
     </ul>;
   }
 
@@ -750,11 +750,13 @@ export default function SellerRegistrationPage() {
       </div>
 
       <section className="seller-wizard-card">
-        <div className="seller-stepper" aria-label="Vendor account registration progress">
-          {STEPS.map((item, index) => <div className={index < step ? "seller-stepper-item is-complete" : index === step ? "seller-stepper-item is-current" : "seller-stepper-item"} key={item.title}>
-            <div className="seller-stepper-number">{index < step ? <Check size={16} /> : index + 1}</div>
-            <span>{item.title}</span>
-          </div>)}
+        <div className="seller-stepper-scroll">
+          <div className="seller-stepper" aria-label="Vendor account registration progress">
+            {STEPS.map((item, index) => <div className={index < step ? "seller-stepper-item is-complete" : index === step ? "seller-stepper-item is-current" : "seller-stepper-item"} key={item.title}>
+              <div className="seller-stepper-number">{index < step ? <Check size={16} /> : index + 1}</div>
+              <span>{item.title}</span>
+            </div>)}
+          </div>
         </div>
         <div className="seller-progress-meta"><span>Stage {step + 1} of {STEPS.length}</span><span>{stepPercent}% complete</span></div>
         <div className="seller-progress-track" role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={stepPercent}><span style={{ width: stepPercent + "%" }} /></div>
