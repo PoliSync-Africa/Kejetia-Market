@@ -468,7 +468,7 @@ export default function AccountPage() {
               <button className="button button-dark" onClick={signOut}><LogOut size={16} /> Sign out</button>
             </div>
           </> : <>
-            <h2>{mode === "signin" ? "Sign in" : "Create your account"}</h2>
+            <h2>{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
             <p className="muted">{mode === "signin" ? "Enter your email or phone number and password." : "Create an account to shop and manage orders."}</p>
 
             <form className="form-stack" onSubmit={submit}>
@@ -607,7 +607,7 @@ export default function AccountPage() {
               <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : "Create account"}</button>
               {message && <div className="form-message" role="status">{message}</div>}
               <p className="muted" style={{ margin: 0, textAlign: "center" }}>
-                {mode === "signin" ? <>Don&apos;t have an account? <Link href="/account?mode=signup" onClick={() => setSignupAccountType("buyer")}>Sign up</Link></> : <>Already have an account? <Link href="/account">Sign in</Link></>}
+                {mode === "signin" ? <>Don&apos;t have an account? <Link href="/account?mode=signup" onClick={() => { setSignupAccountType("buyer"); setMode("signup"); setMessage(""); }}>Sign up</Link></> : <>Already have an account? <Link href="/account" onClick={() => { setMode("signin"); setMessage(""); }}>Sign in</Link></>}
               </p>
               {mode === "signup" && <section className="seller-invitation" aria-labelledby="seller-invitation-heading" style={{ marginTop: 20, padding: 16, border: "1px solid var(--border-color, #e5e7eb)", borderRadius: 12, textAlign: "center" }}>
                 <h3 id="seller-invitation-heading">Want to sell on Kejetia Market Online Shopping Mall?</h3>
