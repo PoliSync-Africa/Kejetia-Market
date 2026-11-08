@@ -5,7 +5,7 @@ import MarketplaceImage from "@/components/MarketplaceImage";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import Link from "next/link";
 import { canReviewAdvertising, canManageStaff } from "@/lib/role-permissions.mjs";
-import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, Megaphone, Eye, EyeOff, CheckCircle2, Circle } from "lucide-react";
+import { Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, Megaphone, Eye, EyeOff, CheckCircle2, Circle } from "lucide-react";
 
 type User = { _id?: string; id?: string; firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; staffPermissions?: string[]; sellerStatus?: string; advertiserAccount?: boolean; businessType?: string | null; profilePhotoUrl?: string | null };
 
@@ -454,7 +454,6 @@ export default function AccountPage() {
 
   return <main className="app-page">
     <div className="app-shell">
-      <Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market Online Shopping Mall</Link>
       <div className="account-layout">
         <section className="account-intro">
           <span className="section-kicker">YOUR MARKETPLACE ACCOUNT</span>
