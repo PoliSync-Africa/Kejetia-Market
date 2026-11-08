@@ -7,8 +7,7 @@ import { usePathname } from "next/navigation";
 export default function KejetiaBrandHeader() {
   const pathname = usePathname();
 
-  // The homepage already has its own full navigation header and official logo.
-  // On every other route, provide a consistent, accessible brand lockup.
+  // Keep the homepage's dedicated navigation header unchanged.
   if (!pathname || pathname === "/") return null;
 
   return (
@@ -20,13 +19,21 @@ export default function KejetiaBrandHeader() {
           aria-label="Kejetia Market Online Shopping Mall home"
         >
           <Image
-            className="kejetia-official-logo"
-            src="/kejetia-market-full-logo.png"
-            alt="Kejetia Market Online Shopping Mall"
-            width={600}
-            height={300}
+            className="kejetia-favicon-mark"
+            src="/kejetia-logo-square-512.png"
+            alt=""
+            aria-hidden="true"
+            width={112}
+            height={112}
             priority
           />
+          <span className="kejetia-global-brand-copy">
+            <span className="kejetia-global-wordmark">
+              <span className="kejetia-global-wordmark-kejetia">KEJETIA</span>{" "}
+              <span className="kejetia-global-wordmark-market">MARKET</span>
+            </span>
+            <span className="kejetia-global-tagline">ONLINE SHOPPING MALL</span>
+          </span>
         </Link>
       </div>
     </header>
