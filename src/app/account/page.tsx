@@ -5,7 +5,7 @@ import MarketplaceImage from "@/components/MarketplaceImage";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import Link from "next/link";
 import { canReviewAdvertising, canManageStaff } from "@/lib/role-permissions.mjs";
-import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, Megaphone, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, Megaphone, Eye, EyeOff, CheckCircle2, Circle } from "lucide-react";
 
 type User = { _id?: string; id?: string; firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; staffPermissions?: string[]; sellerStatus?: string; advertiserAccount?: boolean; businessType?: string | null; profilePhotoUrl?: string | null };
 
@@ -39,6 +39,13 @@ export default function AccountPage() {
   const photoInput = useRef<HTMLInputElement>(null);
   const isValidSignupEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
   const isValidSignupPhone = /^0[25][0-9]{8}$/.test(form.phone.replace(/\D/g, ""));
+  const passwordRequirements = [
+    { label: "8–128 characters", met: form.password.length >= 8 && form.password.length <= 128 },
+    { label: "At least one uppercase letter (A–Z)", met: /[A-Z]/.test(form.password) },
+    { label: "At least one lowercase letter (a–z)", met: /[a-z]/.test(form.password) },
+    { label: "At least one number (0–9)", met: /[0-9]/.test(form.password) },
+    { label: "At least one symbol (e.g. ! @ # $ %)", met: /[^A-Za-z0-9]/.test(form.password) }
+  ];
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -570,7 +577,7 @@ export default function AccountPage() {
               <label>Password
                 <input style={{ width: "100%" }} value={form.password} onChange={e => setForm({...form, password:e.target.value})} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} aria-describedby={mode === "signup" ? "password-guidance" : undefined} required />
                 <button type="button" className="button button-soft" style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 6 }} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />} {showPassword ? "Hide password" : "Show password"}</button>
-                {mode === "signup" && <small id="password-guidance" className="muted">Use 8–128 characters with uppercase and lowercase letters, a number and a symbol.</small>}
+                {mode === "signup" && <div id="password-guidance" className="password-requirements" aria-label="Password requirements" style={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap: 9, marginTop: 8 }}><strong style={{ fontSize: 14 }}>Password requirements</strong><p className="muted" style={{ margin: 0 }}>Your password must meet all of the following:</p><ul style={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap: 9, listStyle: "none", padding: 0, margin: 0 }}>{passwordRequirements.map(requirement => <li key={requirement.label} style={{ display: "flex", alignItems: "flex-start", gap: 9, lineHeight: 1.45, color: requirement.met ? "#16803d" : "var(--text-color, #4b5563)" }}>{requirement.met ? <CheckCircle2 size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} /> : <Circle size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2, color: "#8b9298" }} />}<span>{requirement.label}</span></li>)}</ul></div>}
               </label>
               {mode === "signin" ? <p className="muted" style={{ margin: 0 }}><Link href="/forgot-password">Forgot password?</Link></p> : <label>Confirm password
                 <input style={{ width: "100%" }} value={form.confirmPassword} onChange={e => setForm({...form, confirmPassword:e.target.value})} type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" aria-describedby="confirm-password-guidance" required />
@@ -619,10 +626,10 @@ export default function AccountPage() {
               <p className="muted" style={{ margin: 0, textAlign: "center" }}>
                 {mode === "signin" ? <>Don&apos;t have an account? <Link href="/account?mode=signup" style={{ color: "#F58220", fontWeight: 600 }} onClick={() => { setSignupAccountType("buyer"); setMode("signup"); setMessage(""); }}>Sign up</Link></> : <>Already have an account? <Link href="/account" style={{ color: "#F58220", fontWeight: 600 }} onClick={() => { setMode("signin"); setMessage(""); }}>Sign in</Link></>}
               </p>
-              {mode === "signup" && <section className="seller-invitation" aria-labelledby="seller-invitation-heading" style={{ marginTop: 20, padding: 16, border: "1px solid var(--border-color, #e5e7eb)", borderRadius: 12, textAlign: "center" }}>
+              {mode === "signup" && <section className="seller-invitation" aria-labelledby="seller-invitation-heading" style={{ marginTop: 20, padding: 20, border: "2px solid #F58220", borderRadius: 16, textAlign: "center" }}>
                 <h3 id="seller-invitation-heading">Want to sell on Kejetia Market Online Shopping Mall?</h3>
                 <p className="muted">Join our marketplace and start selling your products to customers.</p>
-                <Link className="button button-soft" href="/seller/onboarding"><Store size={16} /> Sign up as a vendor</Link>
+                <Link className="button button-primary" href="/seller/onboarding" style={{ background: "#F58220", border: "2px solid #F58220", color: "#ffffff", justifyContent: "center" }}><Store size={16} /> Sign up as a vendor</Link>
               </section>}
             </form>
           </>}
