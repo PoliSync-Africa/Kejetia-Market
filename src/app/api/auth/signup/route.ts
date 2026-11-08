@@ -169,7 +169,12 @@ export async function POST(request: Request) {
   const submittedCountry = textValue(body.country || "Ghana").trim();
   if (wantsSeller && submittedCountry !== "Ghana") return jsonError("Seller registration is currently available in Ghana only.", 400);
   const email = cleanEmail(body.email);
-  const phone = normalizeGhanaMobilePhone(body.phone) || "";
+  const submittedPhone = textValue(body.phone);
+  const phoneDigits = submittedPhone.replace(/\D/g, "");
+  if (!/^0[25]\d{8}$/.test(phoneDigits) || !/^0[25]\d{8}$/.test(submittedPhone.replace(/[\s().-]/g, ""))) {
+    return jsonError("Enter a Ghana mobile number using exactly 10 digits, for example 0241234567.");
+  }
+  const phone = normalizeGhanaMobilePhone(phoneDigits) || "";
   const password = typeof body.password === "string" ? body.password : "";
   const businessType = textValue(body.businessType).toLowerCase();
   const ownershipType = textValue(body.ownershipType).toLowerCase();
