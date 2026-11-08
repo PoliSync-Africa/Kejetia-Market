@@ -173,7 +173,7 @@ export default function SellerRegistrationPage() {
 
   const isExistingAccount = authState === "existing" && Boolean(accountUser);
   const sellerStatus = String(accountUser?.sellerStatus || "not_applied").toLowerCase();
-  const stepPercent = Math.round(((step + 1) / STEPS.length) * 100);
+  const stepPercent = Math.round((step / STEPS.length) * 100);
   const passwordChecks = useMemo(() => [
     { label: "At least 8 characters", ok: password.length >= 8 },
     { label: "An uppercase letter", ok: /[A-Z]/.test(password) },
@@ -749,13 +749,13 @@ export default function SellerRegistrationPage() {
       </Link>
       <div className="seller-registration-heading">
         <span className="section-kicker">SELL ON KEJETIA MARKET</span>
-        <h1>Seller Registration</h1>
-        <p>Create your seller account and start selling on Kejetia Market.</p>
+        <h1>Vendor Account Registration</h1>
+        <p>Create your vendor account and start selling on Kejetia Market.</p>
         {isExistingAccount && <div className="seller-existing-account-note"><ShieldCheck size={18} /><span>Signed in as <strong>{accountUser?.email || accountUser?.firstName}</strong>. We’ll use this account, including your existing Google sign-in, rather than create a duplicate account.</span></div>}
       </div>
 
       <section className="seller-wizard-card">
-        <div className="seller-stepper" aria-label="Seller registration progress">
+        <div className="seller-stepper" aria-label="Vendor account registration progress">
           {STEPS.map((item, index) => <div className={index < step ? "seller-stepper-item is-complete" : index === step ? "seller-stepper-item is-current" : "seller-stepper-item"} key={item.title}>
             <div className="seller-stepper-number">{index < step ? <Check size={16} /> : index + 1}</div>
             <span>{item.title}</span>
@@ -780,7 +780,7 @@ export default function SellerRegistrationPage() {
               </label>
             </div>
             <label className="field-label">Date of birth
-              <input type="date" value={form.dateOfBirth} onChange={(event) => update("dateOfBirth", event.target.value)} max={maxBirthDate} required />
+              <input type="date" value={form.dateOfBirth} onChange={(event) => update("dateOfBirth", event.target.value)} min="1900-01-01" max={maxBirthDate} required />
               <small className="muted">Only applicants aged 21 or older are eligible to register as sellers. Your date of birth is private and is not shown publicly.</small>
             </label>
           </section>}
@@ -838,7 +838,7 @@ export default function SellerRegistrationPage() {
 
             <h3>Set up your shop</h3>
             <fieldset className="seller-account-type">
-              <legend className="field-label">Seller account type</legend>
+              <legend className="field-label">Vendor Account type</legend>
               <div className="seller-account-type-grid">
                 <button type="button" className={form.ownershipType === "individual" ? "seller-type-card is-selected" : "seller-type-card"} aria-pressed={form.ownershipType === "individual"} onClick={() => update("ownershipType", "individual")}>
                   <UserRound size={24} /><strong>Individual</strong><span>For a seller without a registered business or incorporated company.</span>
@@ -847,7 +847,7 @@ export default function SellerRegistrationPage() {
                   <Building2 size={24} /><strong>Company</strong><span>For a registered business or incorporated company with supporting documents.</span>
                 </button>
               </div>
-              <p className="muted">Select the seller account type for your application.</p>
+              <p className="muted">Select the vendor account type for your application.</p>
             </fieldset>
 
             {form.ownershipType === "company" && <>
