@@ -191,7 +191,7 @@ export default function AccountPage() {
         setMessage("Both an email address and a Ghana mobile number are required.");
         return;
       }
-      if (!/^0[25]\\d{8}$/.test(form.phone.replace(/\\D/g, ""))) {
+      if (!/^0[25]\d{8}$/.test(form.phone.replace(/\D/g, ""))) {
         setMessage("Enter a Ghana mobile number using exactly 10 digits, for example 0241234567.");
         return;
       }
