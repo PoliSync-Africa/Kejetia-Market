@@ -9,6 +9,7 @@ import PwaRegister from "@/components/PwaRegister";
 import SupportButton from "@/components/SupportButton";
 import VisitorSignInPrompt from "@/components/VisitorSignInPrompt";
 import GlobalWorkspaceMenu from "@/components/GlobalWorkspaceMenu";
+import KejetiaBrandHeader from "@/components/KejetiaBrandHeader";
 
 // Brand files in /public are trimmed, centred and resized copies of the exact
 // original artwork in /public/kejetia-market-original-logo.PNG. The original
@@ -25,15 +26,15 @@ export const metadata: Metadata = {
   applicationName: "Kejetia Market Online Shopping Mall",
   icons: {
     icon: [
-      { url: "/kejetia-market-original-logo.PNG", type: "image/png" },
+      { url: "/kejetia-logo-square-512.png", sizes: "512x512", type: "image/png" },
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { url: "/icon-512.png", sizes: "512x512", type: "image/png" }
     ],
-    shortcut: [{ url: "/kejetia-market-original-logo.PNG", type: "image/png" }],
-    apple: [{ url: "/kejetia-market-original-logo.PNG", type: "image/png" }]
+    shortcut: [{ url: "/kejetia-logo-square-512.png", sizes: "512x512", type: "image/png" }],
+    apple: [{ url: "/kejetia-logo-square-512.png", sizes: "512x512", type: "image/png" }]
   },
   manifest: "/manifest.webmanifest",
   metadataBase: new URL(siteUrl),
@@ -77,7 +78,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props;
   return (
     <html lang="en">
-      <body><PwaRegister /><GlobalWorkspaceMenu />{children}<SupportButton /><VisitorSignInPrompt /></body>
+      <body><PwaRegister /><KejetiaBrandHeader /><GlobalWorkspaceMenu />{children}<SupportButton /><VisitorSignInPrompt /></body>
     </html>
   );
 }
