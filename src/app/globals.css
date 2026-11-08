@@ -6648,3 +6648,43 @@ footer.footer,
 .verification-code-row input{width:100%;min-width:0;flex:1}
 .form-grid-full{grid-column:1/-1}
 @media(max-width:560px){.contact-verification-panel{grid-template-columns:minmax(0,1fr);padding:12px}.verification-code-row{align-items:stretch;flex-direction:column}.verification-code-row .button{width:100%;justify-content:center}}
+
+
+/* Approved Kejetia Market orange seller registration UI — six-step layout */
+.seller-registration-shell{max-width:980px}
+.seller-brand-lockup{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;color:#111827;text-decoration:none}
+.seller-brand-mark{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:13px;background:#f07816;color:#fff;box-shadow:0 5px 16px rgba(240,120,22,.2)}
+.seller-brand-copy{display:grid;gap:1px}
+.seller-brand-copy strong{font-size:22px;font-weight:850;line-height:1.05;letter-spacing:-.04em}
+.seller-brand-copy em{font-style:normal;color:#f07816}
+.seller-brand-copy small{font-size:11px;color:#374151;letter-spacing:.01em}
+.seller-registration-heading{text-align:center;margin:0 auto 26px;max-width:720px}
+.seller-registration-heading .section-kicker{color:#c2410c}
+.seller-registration-heading h1{font-size:clamp(27px,4vw,36px);font-weight:850;letter-spacing:-.04em;color:#111827;margin:0 0 8px}
+.seller-registration-heading>p{font-size:15px;line-height:1.5;color:#374151;margin:0}
+.seller-wizard-card{max-width:920px;border-color:#fed7aa;box-shadow:0 12px 36px rgba(15,23,42,.07)}
+.seller-stepper{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.seller-stepper-item{font-size:12px;color:#374151}
+.seller-stepper-item.is-current{color:#c2410c}
+.seller-stepper-item.is-current .seller-stepper-number{background:#f07816;border-color:#f07816;box-shadow:0 0 0 4px rgba(240,120,22,.13)}
+.seller-stepper-item.is-complete{color:#c2410c}
+.seller-stepper-item.is-complete .seller-stepper-number{background:#fff7ed;border-color:#fdba74;color:#c2410c}
+.seller-registration-shell .button-primary{background:#f07816;border-color:#f07816;color:#fff}
+.seller-registration-shell .button-primary:hover{background:#d9650e;border-color:#d9650e}
+.seller-registration-shell .button-soft{border-color:#f07816;color:#c2410c}
+.seller-registration-shell .button-soft:hover{background:#fff7ed}
+.seller-registration-review{gap:14px}
+.seller-registration-review .seller-review-panel{display:block;margin:0;padding:16px;border:1px solid #fed7aa;border-radius:14px;background:#fffaf5;box-shadow:none}
+.seller-registration-review .seller-review-panel h3{margin:0 0 12px;color:#111827}
+.seller-registration-review .seller-review-panel dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:0}
+.seller-registration-review .seller-review-panel dl div{display:grid;gap:4px;min-width:0}
+.seller-registration-review .seller-review-panel dt{font-size:12px;color:#6b7280;font-weight:700}
+.seller-registration-review .seller-review-panel dd{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0;font-size:14px;font-weight:650;overflow-wrap:anywhere;color:#111827}
+.seller-registration-review .seller-review-panel p{font-size:13px;line-height:1.55;margin:8px 0 0;color:#374151}
+.seller-registration-review .seller-verified-line{display:inline-flex!important;color:#166534}
+@media(max-width:680px){
+  .seller-stepper{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
+  .seller-stepper-item{font-size:11px}
+  .seller-registration-review .seller-review-panel dl{grid-template-columns:1fr}
+  .seller-brand-copy strong{font-size:20px}
+}
