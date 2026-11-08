@@ -15,20 +15,14 @@ export default function KejetiaBrandHeader() {
     <div className="kejetia-global-brandbar">
       <div className="kejetia-global-brandbar-inner">
         <Link className="kejetia-brand-lockup" href="/" aria-label="Kejetia Market Online Shopping Mall home">
-          <span className="kejetia-brand-frame">
-            <Image
-              className="kejetia-brand-icon"
-              src="/kejetia-logo-square-512.png"
-              alt=""
-              width={512}
-              height={512}
-              priority
-            />
-          </span>
-          <span className="kejetia-brand-copy">
-            <span className="kejetia-brand-wordmark"><span>Kejetia</span> Market</span>
-            <span className="kejetia-brand-tagline">Online Shopping Mall</span>
-          </span>
+          <Image
+            className="kejetia-official-logo"
+            src="/kejetia-market-full-logo.png"
+            alt="Kejetia Market Online Shopping Mall"
+            width={600}
+            height={300}
+            priority
+          />
         </Link>
       </div>
     </div>
