@@ -83,7 +83,16 @@ const INITIAL_FORM: SellerForm = {
 
 function normalizeGhanaMobile(value: string) {
   const raw = value.trim().replace(/[\s().-]/g, "");
-  return /^0[25]\d{8}$/.test(raw) ? "+233" + raw.slice(1) : "";
+  const normalized = raw.startsWith("+")
+    ? raw
+    : raw.startsWith("0")
+      ? "+233" + raw.slice(1)
+      : raw.startsWith("233")
+        ? "+" + raw
+        : /^[25]\d{8}$/.test(raw)
+          ? "+233" + raw
+          : "";
+  return /^\+233[25]\d{8}$/.test(normalized) ? normalized : "";
 }
 
 function formatGhanaMobileInput(value: string) {
