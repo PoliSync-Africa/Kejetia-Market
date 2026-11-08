@@ -37,7 +37,7 @@ test("vendor registration requires email and mobile OTP verification before subm
   assert.match(accountPage, /\/api\/seller\/phone-verification\/verify/);
   assert.match(accountPage, /emailVerificationChallengeId/);
   assert.match(accountPage, /phoneVerificationChallengeId/);
-  assert.match(accountPage, /Verify both your email address and Ghana mobile number/);
+  assert.match(accountPage, /Seller registration requires a verified Ghana mobile number/);
   assert.match(signupRoute, /Verify your email address before submitting your seller registration/);
   assert.match(signupRoute, /Verify your mobile number before submitting your seller registration/);
 });
@@ -54,20 +54,40 @@ test("signup links use Kejetia brand orange and OTP buttons activate only for va
   assert.match(accountPage, /!emailVerified \|\| !isValidSignupPhone/);
 });
 
-test("all normal account signups require verified email and Ghana mobile OTPs", () => {
+test("all accounts require email OTP while buyer phone OTP is optional and seller phone OTP remains mandatory", () => {
   assert.match(accountPage, /Both an email address and a Ghana mobile number are required/);
-  assert.match(accountPage, /Verify both your email address and Ghana mobile number with OTP codes before creating your account/);
+  assert.match(accountPage, /Email verification is required for all accounts; phone verification is required for sellers and optional for buyers/);
+  assert.match(accountPage, /signupAccountType === "seller" && \(!phoneVerified/);
+  assert.match(accountPage, /phoneVerified && phoneVerificationChallengeId && phoneVerificationToken/);
   assert.match(accountPage, /<div className="contact-verification-panel form-grid-full">/);
-  assert.match(accountPage, /emailVerificationChallengeId,\s*emailVerificationToken,\s*phoneVerificationChallengeId,\s*phoneVerificationToken/);
+  assert.match(accountPage, /emailVerificationChallengeId,\s*emailVerificationToken/);
   assert.match(accountPage, /required\s+readOnly=\{emailVerified\}/);
   assert.match(accountPage, /required\s+readOnly=\{phoneVerified\}/);
   assert.match(signupRoute, /Both an email address and a Ghana mobile number are required/);
   assert.match(signupRoute, /Verify your email address before creating your account/);
-  assert.match(signupRoute, /Verify your Ghana mobile number before creating your account/);
+  assert.match(signupRoute, /Buyer phone verification is optional/);
+  assert.match(signupRoute, /if \(wantsSeller \|\| phoneVerificationChallengeId \|\| phoneVerificationToken\)/);
   assert.match(signupRoute, /verified: true,/);
   assert.match(signupRoute, /emailVerificationRequired: false/);
   assert.match(signupRoute, /verificationTokenHash: emailVerificationTokenHash/);
   assert.match(signupRoute, /verificationTokenHash: tokenHash/);
   assert.match(accountPage, /Choose a password with an uppercase letter, a lowercase letter, a number and a special character/);
   assert.match(accountPage, /form\.password !== form\.confirmPassword/);
+});
+
+test("signup rate limiting trusts only the Cloudflare client IP and production fails closed without it", () => {
+  assert.match(signupRoute, /getTrustedClientIp\(request\)/);
+  assert.match(signupRoute, /process\.env\.NODE_ENV === "production" && !trustedIp/);
+  assert.doesNotMatch(signupRoute, /request\.headers\.get\("x-forwarded-for"\)/);
+  assert.doesNotMatch(signupRoute, /request\.headers\.get\("x-real-ip"\)/);
+});
+
+test("deletion cancellation cannot clear a generic account suspension", () => {
+  const signinRoute = read("../src/app/api/auth/signin/route.ts");
+  const lifecycleRoute = read("../src/app/api/account/lifecycle/route.ts");
+  const settingsRoute = read("../src/app/api/account/settings/route.ts");
+  assert.match(signinRoute, /disabledByAccountDeletion === true/);
+  assert.match(signinRoute, /if \(user && user\.disabledAt && !cancellableDeletion\)/);
+  assert.match(lifecycleRoute, /disabledByAccountDeletion: true/);
+  assert.match(settingsRoute, /disabledByAccountDeletion: true/);
 });
