@@ -81,7 +81,12 @@ export async function POST(request: Request) {
   const legalSurname = typeof body?.legalSurname === "string" ? body.legalSurname.trim().slice(0, 100) : "";
   const dateOfBirth = typeof body?.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
   const ghanaCardNumber = typeof body?.ghanaCardNumber === "string" ? body.ghanaCardNumber.trim().toUpperCase() : "";
-  const phone = normalizeGhanaMobilePhone(body?.phone) || "";
+  const submittedPhone = typeof body?.phone === "string" ? body.phone.trim() : "";
+  const phoneDigits = submittedPhone.replace(/\D/g, "");
+  if (!/^0[25]\d{8}$/.test(phoneDigits) || !/^0[25]\d{8}$/.test(submittedPhone.replace(/[\s().-]/g, ""))) {
+    return NextResponse.json({ error: "Enter a Ghana mobile number using exactly 10 digits, for example 0241234567." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const phone = normalizeGhanaMobilePhone(phoneDigits) || "";
   const phoneVerificationChallengeId = typeof body?.phoneVerificationChallengeId === "string" ? body.phoneVerificationChallengeId.trim() : "";
   const phoneVerificationToken = typeof body?.phoneVerificationToken === "string" ? body.phoneVerificationToken.trim() : "";
   const emailVerificationChallengeId = typeof body?.emailVerificationChallengeId === "string" ? body.emailVerificationChallengeId.trim() : "";

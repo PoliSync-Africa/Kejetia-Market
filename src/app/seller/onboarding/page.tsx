@@ -96,11 +96,9 @@ function normalizeGhanaMobile(value: string) {
 }
 
 function formatGhanaMobileInput(value: string) {
-  const raw = value.trim().replace(/[\s().-]/g, "");
-  if (raw.startsWith("+233")) return raw.slice(4);
-  if (raw.startsWith("233") && raw.length > 3) return raw.slice(3);
-  if (raw.startsWith("0") && raw.length === 10) return raw.slice(1);
-  return raw;
+  const digits = value.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("233")) return "0" + digits.slice(3);
+  return digits.slice(0, 10);
 }
 
 function isAdultDate(value: string) {
@@ -390,7 +388,7 @@ export default function SellerRegistrationPage() {
       setOtpMessage("Enter a valid email address before verifying your mobile number.");
       return;
     }
-    if (form.phone !== phone) setForm((current) => ({ ...current, phone }));
+    if (form.phone !== phone) setForm((current) => ({ ...current, phone: formatGhanaMobileInput(current.phone) }));
     setOtpBusy(true);
     try {
       const response = await fetch("/api/seller/phone-verification/request", {
@@ -567,7 +565,7 @@ export default function SellerRegistrationPage() {
             legalSurname: form.surname,
             dateOfBirth: form.dateOfBirth,
             ghanaCardNumber: form.ghanaCardNumber,
-            phone: normalizeGhanaMobile(form.phone),
+            phone: formatGhanaMobileInput(form.phone),
             phoneVerificationChallengeId: phoneChallengeId,
             phoneVerificationToken,
             emailVerificationChallengeId: emailChallengeId,
@@ -605,7 +603,7 @@ export default function SellerRegistrationPage() {
         firstName: form.firstName.trim(),
         surname: form.surname.trim(),
         email: form.email.trim().toLowerCase(),
-        phone: normalizeGhanaMobile(form.phone),
+        phone: formatGhanaMobileInput(form.phone),
         password,
         accountType: "seller",
         ownershipType: form.ownershipType,
@@ -804,8 +802,8 @@ export default function SellerRegistrationPage() {
               {emailVerificationToken && <p className="seller-verified-line"><Check size={16} /> Email address verified and locked.</p>}
             </div>
             <label className="field-label"><span><Phone size={15} /> Ghana Phone number <strong>Required</strong></span>
-              <div className="seller-phone-number-field"><span className="seller-phone-country" aria-label="Ghana country code"><span aria-hidden="true">🇬🇭</span> +233</span><input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(event.target.value)} autoComplete="tel-national" inputMode="tel" placeholder="24 123 4567" required readOnly={Boolean(phoneVerificationToken)} /></div>
-              <small className="muted">Enter the 9-digit Ghana mobile number without the leading zero. You cannot change it after verification.</small>
+              <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(event.target.value.replace(/\D/g, "").slice(0, 10))} autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10} placeholder="024 123 4567" required readOnly={Boolean(phoneVerificationToken)} />
+              <small className="muted">Enter all 10 digits, including the leading zero (e.g. 0241234567). You cannot change it after verification.</small>
             </label>
             <div className="seller-phone-verification">
               <div><h3>Verify your phone number</h3><p className="muted">Enter the six-digit SMS code sent to {normalizeGhanaMobile(form.phone) || "your mobile number"}. It expires in 10 minutes.</p></div>

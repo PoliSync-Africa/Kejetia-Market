@@ -1,7 +1,7 @@
 import { createHash, randomInt } from "node:crypto";
 import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
 import { NextResponse } from "next/server";
-import { cleanEmail, cleanPhone, getCurrentUser, hashPassword } from "@/lib/auth";
+import { cleanEmail, getCurrentUser, hashPassword } from "@/lib/auth";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { getDatabase } from "@/lib/mongodb";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
@@ -47,7 +47,10 @@ export async function POST(request: Request) {
   const surname = typeof body.surname === "string" ? body.surname.trim().slice(0, 60) : "";
   const businessName = typeof body.businessName === "string" ? body.businessName.trim().slice(0, 160) : "";
   const email = cleanEmail(body.email);
-  const phone = cleanPhone(body.phone);
+  const submittedPhone = typeof body.phone === "string" ? body.phone.trim() : "";
+  const phoneDigits = submittedPhone.replace(/\D/g, "");
+  if (!/^0[25]\d{8}$/.test(phoneDigits) || !/^0[25]\d{8}$/.test(submittedPhone.replace(/[\s().-]/g, ""))) return fail("Enter a Ghana mobile number using exactly 10 digits, for example 0241234567.");
+  const phone = "+233" + phoneDigits.slice(1);
   const password = typeof body.password === "string" ? body.password : "";
   const country = typeof body.country === "string" ? body.country.trim().slice(0, 80) : "";
   const category = typeof body.category === "string" ? body.category.trim().slice(0, 100) : "";
@@ -57,7 +60,7 @@ export async function POST(request: Request) {
   const dateOfBirth = typeof body.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
   if (!firstName || !surname || !businessName || !country || !category) return fail("First name, surname, company name, country and business category are required.");
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid business email address. It will be your login username.");
-  if (!phone || phone.length < 7 || phone.length > 20) return fail("Enter a valid contact phone number, including the country code.");
+  if (!phone) return fail("Enter a valid 10-digit Ghana mobile number.");
   if (website && !/^https?:\/\//i.test(website)) return fail("Website must start with https:// or http://.");
   if (!currentUser && (password.length < 8 || password.length > 128)) return fail("Password must be 8–128 characters.");
   if (!currentUser) {
