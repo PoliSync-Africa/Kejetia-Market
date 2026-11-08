@@ -71,6 +71,20 @@ function promptHidden(promptText) {
 }
 
 async function main() {
+  const modeArgs = process.argv.slice(2);
+  if (
+    modeArgs.length !== 1 ||
+    !["--local", "--server-shell"].includes(modeArgs[0])
+  ) {
+    throw new Error(
+      "Specify exactly one provisioning mode: --local or --server-shell."
+    );
+  }
+  const provisioningMethod =
+    modeArgs[0] === "--local"
+      ? "restricted_local_cli"
+      : "restricted_server_shell";
+
   const stagingUri = process.env.MFA_STAGING_MONGODB_URI || "";
   const explicitBootstrapUri = process.env.SUPER_ADMIN_BOOTSTRAP_MONGODB_URI || "";
   const dbName = process.env.SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME || "";
@@ -179,7 +193,7 @@ async function main() {
           targetId: "primary",
           createdAt: new Date(),
           credentialsLogged: false,
-          provisioningMethod: "restricted_server_shell"
+          provisioningMethod
         }, { session });
         created = true;
       });
