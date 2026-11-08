@@ -21,16 +21,17 @@ const reviewApi = read("../src/app/api/super-admin/seller-applications/route.ts"
 const reviewUi = read("../src/components/SellerApplicationReview.tsx");
 const verifyEmail = read("../src/app/verify-email/page.tsx");
 
-test("seller onboarding uses five form pages and a separate Kejetia confirmation page", () => {
+test("seller onboarding uses six form pages and a separate Kejetia confirmation page", () => {
   const stages = wizard.match(/const STEPS = \[([\s\S]*?)\];/)?.[1];
   assert.ok(stages, "the stage configuration must be declared");
-  assert.equal((stages.match(/\{ title:/g) || []).length, 5, "seller onboarding must have exactly five stages");
-  assert.match(wizard, /title: "Personal Data"/);
-  assert.match(wizard, /title: "Email & Phone"/);
-  assert.match(wizard, /title: "Password"/);
-  assert.match(wizard, /title: "Shop"/);
-  assert.match(wizard, /title: "Biodata & Documents"/);
-  assert.match(wizard, /step === 0 && <section className="form-stack" aria-label="Personal data">/);
+  assert.equal((stages.match(/\{ title:/g) || []).length, 6, "seller onboarding must have exactly six stages");
+  assert.match(wizard, /title: "Personal Details"/);
+  assert.match(wizard, /title: "Verify Contact"/);
+  assert.match(wizard, /title: "Business Details"/);
+  assert.match(wizard, /title: "Ghana Card Verification"/);
+  assert.match(wizard, /title: "Eligibility Consent"/);
+  assert.match(wizard, /title: "Review & Submit"/);
+  assert.match(wizard, /step === 0 && <section className="form-stack" aria-label="Personal details">/);
   assert.match(wizard, /Only applicants aged 21 or older/);
   assert.match(wizard, /step === 1 && <section className="form-stack" aria-label="Email and phone details">/);
   assert.match(wizard, /seller-phone-verification/);
@@ -42,8 +43,10 @@ test("seller onboarding uses five form pages and a separate Kejetia confirmation
   assert.match(wizard, /ageEligibilityConsent/);
   assert.match(wizard, /seller\/registration-complete/);
   assert.match(wizard, /step === 2 && <section className="form-stack" aria-label="Password">/);
-  assert.match(wizard, /step === 3 && <section className="form-stack" aria-label="Shop and dispatch details">/);
-  assert.match(wizard, /step === 4 && <section className="form-stack" aria-label="Ghana Card, identity documents and agreements">/);
+  assert.match(wizard, /step === 2 && <section className="form-stack" aria-label="Shop and dispatch details">/);
+  assert.match(wizard, /step === 3 && <section className="form-stack" aria-label="Ghana Card verification and identity documents">/);
+  assert.match(wizard, /step === 4 && <section className="form-stack" aria-label="Eligibility consent and seller policies">/);
+  assert.match(wizard, /step === 5 && <section className="form-stack seller-registration-review" aria-label="Review and submit seller registration">/);
   assert.match(wizard, /Ghana Card — front/);
   assert.match(wizard, /Ghana Card — back/);
   assert.match(wizard, /passport-size photo/);
@@ -56,6 +59,7 @@ test("seller onboarding uses five form pages and a separate Kejetia confirmation
   assert.match(wizard, /Stage \{step \+ 1\} of \{STEPS.length\}/);
   assert.match(wizard, /const stepPercent = Math.round\(\(\(step \+ 1\) \/ STEPS.length\) \* 100\)/);
   assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(styles, /\.seller-stepper\{grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
   assert.match(wizard, /setStep\(\(current\) => Math\.min\(STEPS\.length - 1, current \+ 1\)\)/);
   assert.match(accountPage, /href="\/seller\/register"/);
   assert.match(accountPage, /accountType: "buyer"/);
