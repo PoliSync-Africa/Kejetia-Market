@@ -182,7 +182,7 @@ export default function SellerRegistrationPage() {
     { label: "A special character", ok: /[^A-Za-z0-9]/.test(password) },
   ], [password]);
   const passwordValid = passwordChecks.every((item) => item.ok);
-  const maxBirthDate = new Date(Date.UTC(new Date().getUTCFullYear() - 21, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10);
+  const maxBirthDate = new Date().toISOString().slice(0, 10);
 
   useEffect(() => {
     let active = true;
@@ -749,8 +749,8 @@ export default function SellerRegistrationPage() {
       </Link>
       <div className="seller-registration-heading">
         <span className="section-kicker">SELL ON KEJETIA MARKET</span>
-        <h1>Seller Registration</h1>
-        <p>Create your seller account and start selling on Kejetia Market.</p>
+        <h1>Vendor Account Registration</h1>
+        <p>Create your Vendor Account and start selling on Kejetia Market.</p>
         {isExistingAccount && <div className="seller-existing-account-note"><ShieldCheck size={18} /><span>Signed in as <strong>{accountUser?.email || accountUser?.firstName}</strong>. We’ll use this account, including your existing Google sign-in, rather than create a duplicate account.</span></div>}
       </div>
 
@@ -838,7 +838,7 @@ export default function SellerRegistrationPage() {
 
             <h3>Set up your shop</h3>
             <fieldset className="seller-account-type">
-              <legend className="field-label">Seller account type</legend>
+              <legend className="field-label">Vendor Account</legend>
               <div className="seller-account-type-grid">
                 <button type="button" className={form.ownershipType === "individual" ? "seller-type-card is-selected" : "seller-type-card"} aria-pressed={form.ownershipType === "individual"} onClick={() => update("ownershipType", "individual")}>
                   <UserRound size={24} /><strong>Individual</strong><span>For a seller without a registered business or incorporated company.</span>
@@ -847,7 +847,7 @@ export default function SellerRegistrationPage() {
                   <Building2 size={24} /><strong>Company</strong><span>For a registered business or incorporated company with supporting documents.</span>
                 </button>
               </div>
-              <p className="muted">Select the seller account type for your application.</p>
+              <p className="muted">Choose the type of Vendor Account you want to register.</p>
             </fieldset>
 
             {form.ownershipType === "company" && <>
