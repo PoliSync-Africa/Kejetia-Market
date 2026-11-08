@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import MarketplaceImage from "@/components/MarketplaceImage";
+import BrandLogo from "@/components/BrandLogo";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, CalendarDays, ShieldCheck, Store, UserRound } from "lucide-react";
@@ -41,6 +42,7 @@ export default function PublicProfilePage() {
 
   return <main className="app-page">
     <div className="app-shell" style={{ maxWidth: 760 }}>
+      <BrandLogo priority />
       <Link className="back-link" href="/"><ArrowLeft size={16}/> Kejetia Market</Link>
       <section className="account-card" style={{ marginTop: 24, textAlign: "center" }}>
         {loading ? <p className="muted">Loading profile…</p> : error ? <>
