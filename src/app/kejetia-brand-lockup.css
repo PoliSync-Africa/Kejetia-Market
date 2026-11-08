@@ -1,0 +1,114 @@
+/* Approved Kejetia Market brand lockup: transparent, borderless, orange and black. */
+.kejetia-brand-frame,
+.brand-logo-link .kejetia-brand-frame,
+.header-main > .brand-logo-link .kejetia-brand-frame {
+  width: 56px !important;
+  height: 56px !important;
+  flex: 0 0 56px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.kejetia-brand-icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  border-radius: 0 !important;
+}
+.kejetia-brand-lockup,
+.brand-logo-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center;
+  gap: 12px !important;
+  max-width: 100%;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.kejetia-brand-copy {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  gap: 4px;
+  text-align: center;
+}
+.kejetia-brand-wordmark,
+.brand-logo-link .kejetia-brand-wordmark {
+  color: #111111 !important;
+  font-family: Manrope, "DM Sans", sans-serif;
+  font-size: clamp(21px, 2.5vw, 34px) !important;
+  font-weight: 850;
+  line-height: 1.05;
+  letter-spacing: -.7px !important;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.kejetia-brand-wordmark > span,
+.brand-logo-link .kejetia-brand-wordmark > span {
+  color: #f07816 !important;
+}
+.kejetia-brand-tagline {
+  display: block;
+  color: #111111 !important;
+  font-size: clamp(10px, 1.25vw, 15px) !important;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.kejetia-global-brandbar {
+  background: transparent !important;
+  border-bottom: 0 !important;
+}
+.kejetia-global-brandbar-inner {
+  justify-content: center;
+}
+@media (max-width: 760px) {
+  .header-main > .brand-logo-link {
+    width: auto !important;
+    max-width: calc(100% - 48px) !important;
+    min-width: 0 !important;
+    flex: 0 1 auto !important;
+    gap: 8px !important;
+    justify-content: flex-start !important;
+  }
+  .header-main > .brand-logo-link .kejetia-brand-copy {
+    display: flex !important;
+  }
+  .header-main > .brand-logo-link .kejetia-brand-frame {
+    width: 42px !important;
+    height: 42px !important;
+    flex-basis: 42px !important;
+  }
+  .header-main > .brand-logo-link .kejetia-brand-wordmark {
+    font-size: clamp(15px, 4.1vw, 21px) !important;
+    letter-spacing: -.45px !important;
+  }
+  .header-main > .brand-logo-link .kejetia-brand-tagline {
+    font-size: clamp(8px, 2.3vw, 11px) !important;
+    letter-spacing: .025em;
+  }
+  .kejetia-global-brandbar-inner {
+    width: calc(100% - 24px);
+    min-height: 76px;
+    padding: 8px 0;
+  }
+  .kejetia-global-brandbar .kejetia-brand-frame {
+    width: 44px !important;
+    height: 44px !important;
+    flex-basis: 44px !important;
+  }
+  .kejetia-global-brandbar .kejetia-brand-wordmark {
+    font-size: clamp(20px, 6vw, 27px) !important;
+  }
+  .kejetia-global-brandbar .kejetia-brand-tagline {
+    font-size: clamp(10px, 3vw, 13px) !important;
+  }
+}
