@@ -27,7 +27,7 @@ async function hashPassword(password) {
 function promptHidden(promptText) {
   return new Promise((resolve, reject) => {
     if (!stdin.isTTY || typeof stdin.setRawMode !== "function") {
-      reject(new Error("Run this command from an interactive Render Shell terminal."));
+      reject(new Error("Interactive hidden prompts require a TTY."));
       return;
     }
 
@@ -74,21 +74,35 @@ async function main() {
   const modeArgs = process.argv.slice(2);
   if (
     modeArgs.length !== 1 ||
-    !["--local", "--server-shell"].includes(modeArgs[0])
+    !["--local", "--server-shell", "--github-actions"].includes(modeArgs[0])
   ) {
     throw new Error(
-      "Specify exactly one provisioning mode: --local or --server-shell."
+      "Specify exactly one provisioning mode: --local, --server-shell, or --github-actions."
     );
   }
-  const provisioningMethod =
-    modeArgs[0] === "--local"
+  const mode = modeArgs[0];
+  const githubActionsMode = mode === "--github-actions";
+  const provisioningMethod = githubActionsMode
+    ? "restricted_github_actions"
+    : mode === "--local"
       ? "restricted_local_cli"
       : "restricted_server_shell";
 
-  const stagingUri = process.env.MFA_STAGING_MONGODB_URI || "";
-  const explicitBootstrapUri = process.env.SUPER_ADMIN_BOOTSTRAP_MONGODB_URI || "";
+  const target = githubActionsMode
+    ? process.env.SUPER_ADMIN_BOOTSTRAP_TARGET || ""
+    : "";
+  if (githubActionsMode && !["staging", "production"].includes(target)) {
+    throw new Error("GitHub Actions bootstrap target must be staging or production.");
+  }
+  const stagingUri = githubActionsMode
+    ? (target === "staging" ? process.env.MFA_STAGING_MONGODB_URI || "" : "")
+    : process.env.MFA_STAGING_MONGODB_URI || "";
+  const explicitBootstrapUri = githubActionsMode
+    ? (target === "production" ? process.env.SUPER_ADMIN_BOOTSTRAP_MONGODB_URI || "" : "")
+    : process.env.SUPER_ADMIN_BOOTSTRAP_MONGODB_URI || "";
   const dbName = process.env.SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME || "";
-  const allowProductionBootstrap = process.env.SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION === "true";
+  const allowProductionBootstrap =
+    process.env.SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION === "true";
   const configuredBootstrapSecret = process.env.SUPER_ADMIN_BOOTSTRAP_SECRET || "";
   const configuredMfaKey = process.env.SUPER_ADMIN_MFA_ENCRYPTION_KEY || "";
 
@@ -124,33 +138,42 @@ async function main() {
     throw new Error("Set SUPER_ADMIN_MFA_ENCRYPTION_KEY to a base64-encoded 32-byte key before provisioning.");
   }
 
-  const rl = createInterface({ input: stdin, output: stdout });
   let firstName;
   let surname;
   let email;
-  try {
-    firstName = (await rl.question("Super Admin first name: ")).trim().slice(0, 60);
-    surname = (await rl.question("Super Admin surname: ")).trim().slice(0, 60);
-    email = normalizeEmail(await rl.question("Super Admin email: "));
-  } finally {
-    rl.close();
+  let suppliedBootstrapSecret;
+  let password;
+
+  if (githubActionsMode) {
+    firstName = (process.env.SUPER_ADMIN_BOOTSTRAP_FIRST_NAME || "").trim().slice(0, 60);
+    surname = (process.env.SUPER_ADMIN_BOOTSTRAP_SURNAME || "").trim().slice(0, 60);
+    email = normalizeEmail(process.env.SUPER_ADMIN_BOOTSTRAP_EMAIL || "");
+    suppliedBootstrapSecret = process.env.SUPER_ADMIN_BOOTSTRAP_AUTHORIZATION_KEY || "";
+    password = process.env.SUPER_ADMIN_BOOTSTRAP_PASSWORD || "";
+  } else {
+    const rl = createInterface({ input: stdin, output: stdout });
+    try {
+      firstName = (await rl.question("Super Admin first name: ")).trim().slice(0, 60);
+      surname = (await rl.question("Super Admin surname: ")).trim().slice(0, 60);
+      email = normalizeEmail(await rl.question("Super Admin email: "));
+    } finally {
+      rl.close();
+    }
+    suppliedBootstrapSecret = await promptHidden("One-time bootstrap authorization key (hidden): ");
+    password = await promptHidden("New Super Admin password (hidden): ");
+    const confirmPassword = await promptHidden("Confirm Super Admin password (hidden): ");
+    if (password !== confirmPassword) throw new Error("The passwords do not match.");
   }
 
   if (!firstName || !surname || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new Error("Enter a valid first name, surname, and email address.");
   }
-
-  const suppliedBootstrapSecret = await promptHidden("One-time bootstrap authorization key (hidden): ");
   if (!matchesSecret(suppliedBootstrapSecret, configuredBootstrapSecret)) {
     throw new Error("Bootstrap authorization failed.");
   }
-
-  const password = await promptHidden("New Super Admin password (hidden): ");
   if (password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
     throw new Error("Use a unique Super Admin password between 14 and 128 characters.");
   }
-  const confirmPassword = await promptHidden("Confirm Super Admin password (hidden): ");
-  if (password !== confirmPassword) throw new Error("The passwords do not match.");
 
   const passwordHash = await hashPassword(password);
   const client = new MongoClient(uri, {

@@ -1,0 +1,79 @@
+name: Staging-only Super Admin Bootstrap
+
+on:
+  workflow_dispatch:
+    inputs:
+      first_name:
+        description: "Super Admin first name (staging test only)"
+        required: true
+        type: string
+      surname:
+        description: "Super Admin surname (staging test only)"
+        required: true
+        type: string
+      email:
+        description: "Email address for the staging test account"
+        required: true
+        type: string
+      confirm_staging_bootstrap:
+        description: "Explicitly authorize creating a test account in staging only"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kejetia-super-admin-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    name: Provision staging test account only
+    # Require dispatch from main; this prevents running this privileged workflow from an arbitrary feature branch.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # This workflow is deliberately restricted to staging. Production provisioning requires a separately reviewed change and verified safeguards.
+    environment: super-admin-bootstrap
+    env:
+      SUPER_ADMIN_BOOTSTRAP_TARGET: staging
+      SUPER_ADMIN_BOOTSTRAP_FIRST_NAME: ${{ inputs.first_name }}
+      SUPER_ADMIN_BOOTSTRAP_SURNAME: ${{ inputs.surname }}
+      SUPER_ADMIN_BOOTSTRAP_EMAIL: ${{ inputs.email }}
+      SUPER_ADMIN_BOOTSTRAP_CONFIRM_STAGING: ${{ inputs.confirm_staging_bootstrap }}
+      SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME: kejetia_mfa_staging
+      SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION: "false"
+    steps:
+      - name: Checkout reviewed commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Validate non-secret staging configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Fail closed unless the operator explicitly confirms this staging-only action.
+          test "$SUPER_ADMIN_BOOTSTRAP_CONFIRM_STAGING" = "true"
+          test "$SUPER_ADMIN_BOOTSTRAP_TARGET" = "staging"
+          test "$SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME" = "kejetia_mfa_staging"
+          test "$SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION" = "false"
+          test -n "$SUPER_ADMIN_BOOTSTRAP_FIRST_NAME"
+          test -n "$SUPER_ADMIN_BOOTSTRAP_SURNAME"
+          test -n "$SUPER_ADMIN_BOOTSTRAP_EMAIL"
+          echo "Non-secret staging configuration is valid."
+      # Secrets are scoped only to this final step, after third-party actions and npm ci have completed.
+      - name: Run staging bootstrap
+        env:
+          SUPER_ADMIN_BOOTSTRAP_SECRET: ${{ secrets.SUPER_ADMIN_BOOTSTRAP_SECRET }}
+          SUPER_ADMIN_BOOTSTRAP_AUTHORIZATION_KEY: ${{ secrets.SUPER_ADMIN_BOOTSTRAP_SECRET }}
+          SUPER_ADMIN_BOOTSTRAP_PASSWORD: ${{ secrets.SUPER_ADMIN_BOOTSTRAP_PASSWORD }}
+          SUPER_ADMIN_MFA_ENCRYPTION_KEY: ${{ secrets.SUPER_ADMIN_MFA_ENCRYPTION_KEY }}
+          MFA_STAGING_MONGODB_URI: ${{ secrets.MFA_STAGING_MONGODB_URI }}
+        run: npm run super-admin:bootstrap -- --github-actions
