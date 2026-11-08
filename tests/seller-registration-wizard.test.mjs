@@ -135,7 +135,7 @@ test("mobile OTP is rate-limited, expires, uses hashed codes and fails closed wi
   assert.match(phoneHelper, /\^\[25\]\\d\{8\}\$/);
   assert.match(wizard, /function formatGhanaMobileInput/);
   assert.match(wizard, /placeholder="24 123 4567"/);
-  assert.match(wizard, /Enter the 9-digit Ghana mobile number without the leading zero/);
+  assert.match(wizard, /Landline numbers are not accepted\. Verify this number after verifying your email\./);
   assert.match(phoneHelper, /ARKESEL_API_KEY/);
   assert.match(phoneHelper, /ARKESEL_SENDER_ID/);
 });
