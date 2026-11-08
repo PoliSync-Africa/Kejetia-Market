@@ -742,10 +742,6 @@ export default function SellerRegistrationPage() {
 
   return <main className="app-page">
     <div className="app-shell seller-registration-shell">
-      <Link className="seller-brand-lockup" href="/" aria-label="Kejetia Market Online Shopping Mall home">
-        <span className="seller-brand-mark"><Image src="/icon-192.png" alt="" width={48} height={48} priority className="seller-brand-icon" /></span>
-        <span className="seller-brand-copy"><strong>Kejetia <em>Market</em></strong><small>Online Shopping Mall</small></span>
-      </Link>
       <div className="seller-registration-heading">
         <span className="section-kicker">SELL ON KEJETIA MARKET</span>
         <h1>Vendor Account Registration</h1>
