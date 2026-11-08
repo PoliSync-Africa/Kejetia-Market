@@ -87,7 +87,9 @@ function normalizeGhanaMobile(value: string) {
 }
 
 function formatGhanaMobileInput(value: string) {
-  return value.replace(/\D/g, "").slice(0, 10);
+  const digits = value.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("233")) return "0" + digits.slice(3);
+  return digits.slice(0, 10);
 }
 
 function isAdultDate(value: string) {
