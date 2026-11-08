@@ -82,6 +82,10 @@ export async function POST(request: Request) {
   }
 
   const deletionPending = Boolean(user?.deletionRequestedAt && user?.scheduledDeletionAt && new Date(user.scheduledDeletionAt).getTime() > Date.now());
+  // A pending deletion may be cancelled only when this flow explicitly marked
+  // the lock as deletion-related. A generic disabled/suspended account must
+  // never regain access merely because a deletion timestamp also exists.
+  const cancellableDeletion = Boolean(deletionPending && user?.disabledByAccountDeletion === true && !user?.suspendedAt);
   const passwordValid = Boolean(user && typeof user.passwordHash === "string" && await verifyPassword(password, user.passwordHash));
   if (!user || !passwordValid) {
     await recordAccountAuthFailure(db, accountLockoutKey, now);
@@ -94,7 +98,7 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   }
-  if (user && user.disabledAt && !deletionPending) {
+  if (user && user.disabledAt && !cancellableDeletion) {
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   }
   await clearAccountAuthFailures(db, accountLockoutKey);
@@ -116,13 +120,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "This account requires administrator review before access can be restored." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
-  if (user.deactivatedAt || deletionPending) {
+  if (user.deactivatedAt || cancellableDeletion) {
     const now = new Date();
+    const unsetFields: Record<string, ""> = { deactivatedAt: "" };
+    if (cancellableDeletion) {
+      unsetFields.deletionRequestedAt = "";
+      unsetFields.scheduledDeletionAt = "";
+      unsetFields.disabledAt = "";
+      unsetFields.disabledByAccountDeletion = "";
+    }
     await db.collection("users").updateOne(
       { _id: user._id },
-      { $unset: { deactivatedAt: "", deletionRequestedAt: "", scheduledDeletionAt: "", disabledAt: "" }, $set: { updatedAt: now } }
+      { $unset: unsetFields, $set: { updatedAt: now } }
     );
-    if (deletionPending) await db.collection("account_lifecycle_events").insertOne({ userId: user._id, action: "deletion_cancelled_by_signin", createdAt: now });
+    if (cancellableDeletion) await db.collection("account_lifecycle_events").insertOne({ userId: user._id, action: "deletion_cancelled_by_signin", createdAt: now });
   }
   await createSession(user._id);
   return NextResponse.json({
