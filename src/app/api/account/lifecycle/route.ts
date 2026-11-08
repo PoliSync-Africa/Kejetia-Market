@@ -42,6 +42,7 @@ export async function POST(request: Request) {
     scheduledDeletionAt,
     deactivatedAt: now,
     disabledAt: true,
+    disabledByAccountDeletion: true,
     updatedAt: now
   } });
   await db.collection("account_lifecycle_events").insertOne({
