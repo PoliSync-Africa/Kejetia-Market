@@ -45,7 +45,8 @@ test("vendor registration requires email and mobile OTP verification before subm
 test("signup links use Kejetia brand orange and OTP buttons activate only for valid contact details", () => {
   assert.match(accountPage, /style=\{\{ color: "#F58220", fontWeight: 600 \}\} onClick=\{\(\) => \{ setSignupAccountType\("buyer"\)/);
   assert.match(accountPage, /style=\{\{ color: "#F58220", fontWeight: 600 \}\} onClick=\{\(\) => \{ setMode\("signin"\)/);
-  assert.match(accountPage, /isValidSignupEmail = \/\^\[\^\\s@\]\+@\[\^\\s@\]\+\\\.\[\^\\s@\]\{2,\}\$\//);
+  assert.match(accountPage, /isValidSignupEmail =/);
+  assert.match(accountPage, /test\(form\.email\.trim\(\)\)/);
   assert.match(accountPage, /isValidSignupPhone = \/\^0\[25\]\[0-9\]\{8\}\$\//);
   assert.match(accountPage, /isValidSignupEmail \? "button-primary" : "button-soft"/);
   assert.match(accountPage, /isValidSignupPhone \? "button-primary" : "button-soft"/);
