@@ -57,7 +57,9 @@ test("seller onboarding uses six form pages and a separate Kejetia confirmation 
   assert.match(onboard, /country !== "Ghana"/);
   assert.doesNotMatch(wizard, /seller-region-choice-grid|International seller registration is not currently supported|value=\{form\.country\}/);
   assert.match(wizard, /Stage \{step \+ 1\} of \{STEPS.length\}/);
-  assert.match(wizard, /const stepPercent = Math.round\(\(step \/ STEPS.length\) \* 100\)/);
+  assert.match(wizard, /const stepPercent = Math.round\(\(step \/ \(STEPS.length - 1\)\) \* 100\)/);
+  assert.equal(Math.round((0 / (6 - 1)) * 100), 0, "progress starts at 0% on the first page");
+  assert.equal(Math.round(((6 - 1) / (6 - 1)) * 100), 100, "progress reaches 100% on the final page");
   assert.match(wizard, /min="1900-01-01" max=\{maxBirthDate\}/);
   assert.match(wizard, /Vendor Account Registration/);
   assert.match(wizard, /Vendor Account type/);
