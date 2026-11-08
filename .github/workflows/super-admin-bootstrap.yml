@@ -1,0 +1,82 @@
+name: One-time Super Admin Bootstrap
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Database target (staging first; production only after staging verification)"
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+      first_name:
+        description: "Super Admin first name"
+        required: true
+        type: string
+      surname:
+        description: "Super Admin surname"
+        required: true
+        type: string
+      email:
+        description: "Super Admin email address"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kejetia-super-admin-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    name: Provision one Super Admin account
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Configure this GitHub Environment with required reviewers and environment-scoped secrets.
+    environment: super-admin-bootstrap
+    env:
+      SUPER_ADMIN_BOOTSTRAP_TARGET: ${{ inputs.target }}
+      SUPER_ADMIN_BOOTSTRAP_FIRST_NAME: ${{ inputs.first_name }}
+      SUPER_ADMIN_BOOTSTRAP_SURNAME: ${{ inputs.surname }}
+      SUPER_ADMIN_BOOTSTRAP_EMAIL: ${{ inputs.email }}
+      SUPER_ADMIN_BOOTSTRAP_SECRET: ${{ secrets.SUPER_ADMIN_BOOTSTRAP_SECRET }}
+      SUPER_ADMIN_BOOTSTRAP_AUTHORIZATION_KEY: ${{ secrets.SUPER_ADMIN_BOOTSTRAP_SECRET }}
+      SUPER_ADMIN_BOOTSTRAP_PASSWORD: ${{ secrets.SUPER_ADMIN_BOOTSTRAP_PASSWORD }}
+      SUPER_ADMIN_MFA_ENCRYPTION_KEY: ${{ secrets.SUPER_ADMIN_MFA_ENCRYPTION_KEY }}
+      MFA_STAGING_MONGODB_URI: ${{ secrets.MFA_STAGING_MONGODB_URI }}
+      SUPER_ADMIN_BOOTSTRAP_MONGODB_URI: ${{ secrets.SUPER_ADMIN_BOOTSTRAP_MONGODB_URI }}
+      SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME: ${{ inputs.target == 'staging' && 'kejetia_mfa_staging' || secrets.SUPER_ADMIN_BOOTSTRAP_PRODUCTION_DATABASE_NAME }}
+      SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION: ${{ inputs.target == 'production' && 'true' || 'false' }}
+    steps:
+      - name: Checkout reviewed commit
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Validate required configuration without printing secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPER_ADMIN_BOOTSTRAP_SECRET"
+          test -n "$SUPER_ADMIN_BOOTSTRAP_AUTHORIZATION_KEY"
+          test -n "$SUPER_ADMIN_BOOTSTRAP_PASSWORD"
+          test -n "$SUPER_ADMIN_MFA_ENCRYPTION_KEY"
+          if [ "$SUPER_ADMIN_BOOTSTRAP_TARGET" = "staging" ]; then
+            test -n "$MFA_STAGING_MONGODB_URI"
+            test -z "$SUPER_ADMIN_BOOTSTRAP_MONGODB_URI"
+          else
+            test -n "$SUPER_ADMIN_BOOTSTRAP_MONGODB_URI"
+            test -z "$MFA_STAGING_MONGODB_URI"
+            test -n "$SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME"
+            test "$SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION" = "true"
+          fi
+          echo "Required configuration is present; secret values were not printed."
+      - name: Run one-time bootstrap
+        run: npm run super-admin:bootstrap -- --github-actions
