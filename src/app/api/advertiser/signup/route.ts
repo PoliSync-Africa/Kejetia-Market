@@ -1,7 +1,7 @@
 import { createHash, randomInt } from "node:crypto";
 import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
 import { NextResponse } from "next/server";
-import { cleanEmail, cleanPhone, getCurrentUser, hashPassword } from "@/lib/auth";
+import { cleanEmail, getCurrentUser, hashPassword } from "@/lib/auth";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { getDatabase } from "@/lib/mongodb";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
