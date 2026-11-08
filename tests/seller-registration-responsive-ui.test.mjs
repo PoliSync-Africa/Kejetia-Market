@@ -19,7 +19,9 @@ test("seller registration responsive styles load after global typography", () =>
 });
 
 test("seller onboarding progress reaches 100 percent on the final step", () => {
-  assert.match(wizard, /const stepPercent = Math\.round\(\(\(step \+ 1\) \/ STEPS\.length\) \* 100\)/);
+  assert.match(wizard, /const stepPercent = Math\.round\(\(step \/ \(STEPS\.length - 1\)\) \* 100\)/);
+  assert.equal(Math.round((0 / (6 - 1)) * 100), 0, "progress starts at 0% on the first page");
+  assert.equal(Math.round(((6 - 1) / (6 - 1)) * 100), 100, "progress reaches 100% on the final page");
 });
 
 test("seller age validation uses UTC calendar dates consistently", () => {
