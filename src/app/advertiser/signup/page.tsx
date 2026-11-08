@@ -12,6 +12,16 @@ const categories = [
   "Professional services", "Other"
 ];
 
+function formatGhanaLocalPhone(value: string) {
+  const digits = value.replace(/\\D/g, "");
+  if (digits.length === 12 && digits.startsWith("233")) return "0" + digits.slice(3);
+  return digits.slice(0, 10);
+}
+
+function isValidGhanaMobile(value: string) {
+  return /^0[25][0-9]{8}$/.test(value);
+}
+
 export default function AdvertiserSignupPage() {
   const router = useRouter();
   const [form, setForm] = useState({
@@ -33,7 +43,7 @@ export default function AdvertiserSignupPage() {
     }).then(async user => {
       if (!user) return;
       setSignedInUser(user);
-      setForm(current => ({ ...current, firstName: user.firstName || current.firstName, surname: user.surname || current.surname, email: user.email || current.email, phone: user.phone || current.phone }));
+      setForm(current => ({ ...current, firstName: user.firstName || current.firstName, surname: user.surname || current.surname, email: user.email || current.email, phone: formatGhanaLocalPhone(user.phone || current.phone) }));
       const applicationsResponse = await fetch("/api/advertising/applications", { cache: "no-store" }).catch(() => null);
       if (applicationsResponse?.ok) {
         const payload = await applicationsResponse.json().catch(() => ({}));
@@ -50,6 +60,10 @@ export default function AdvertiserSignupPage() {
     event.preventDefault();
     setError("");
     setMessage("");
+    if (!isValidGhanaMobile(form.phone)) {
+      setError("Enter a Ghana mobile number using exactly 10 digits, for example 0241234567.");
+      return;
+    }
     if (!signedInUser && form.password !== form.confirmPassword) {
       setError("Passwords do not match.");
       return;
@@ -109,7 +123,7 @@ export default function AdvertiserSignupPage() {
               <label className="field-label">Registered or trading business name *<input value={form.businessName} onChange={e => update("businessName", e.target.value)} autoComplete="organization" maxLength={160} required disabled={busy} /></label>
               <div className="form-grid">
                 <label className="field-label">{signedInUser ? "Business email *" : "Business email / login username *"}<input type="email" value={form.email} onChange={e => update("email", e.target.value)} autoComplete="email" maxLength={254} required disabled={busy} /></label>
-                <label className="field-label">Contact phone *<input type="tel" value={form.phone} onChange={e => update("phone", e.target.value)} autoComplete="tel" placeholder="+233 24 000 0000" maxLength={30} required disabled={busy} /></label>
+                <label className="field-label">Contact phone *<input type="tel" value={form.phone} onChange={e => update("phone", e.target.value.replace(/\\D/g, "").slice(0, 10))} autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10} placeholder="024 123 4567" aria-describedby="advertiser-phone-help" required disabled={busy} /><small id="advertiser-phone-help" className="muted-copy">Enter all 10 digits, including the leading zero (e.g. 0241234567).</small></label>
               </div>
               <div className="form-grid">
                 <label className="field-label">Country *<select value={form.country} onChange={e => update("country", e.target.value)} required disabled={busy}><option>Ghana</option><option>Nigeria</option><option>Kenya</option><option>South Africa</option><option>Uganda</option><option>Tanzania</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>India</option><option>Other</option></select></label>
