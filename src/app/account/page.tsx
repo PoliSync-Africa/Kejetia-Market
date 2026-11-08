@@ -2,6 +2,7 @@
 
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import MarketplaceImage from "@/components/MarketplaceImage";
+import BrandLogo from "@/components/BrandLogo";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import Link from "next/link";
 import { canReviewAdvertising, canManageStaff } from "@/lib/role-permissions.mjs";
@@ -441,6 +442,7 @@ export default function AccountPage() {
 
   return <main className="app-page">
     <div className="app-shell">
+      <BrandLogo priority />
       <Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market Online Shopping Mall</Link>
       <div className="account-layout">
         <section className="account-intro">
