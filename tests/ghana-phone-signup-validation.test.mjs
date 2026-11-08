@@ -26,7 +26,8 @@ test("normal customer signup validates ten digits in the browser and API", () =>
   assert.match(accountPage, /pattern="0\[25\]\[0-9\]\{8\}"/);
   assert.match(accountPage, /maxLength=\{10\}/);
   assert.match(accountPage, /exactly 10 digits, for example 0241234567/);
-  assert.match(signupRoute, /!\^0\[25\]\\d\{8\}\$/.source);
+  assert.match(signupRoute, /phoneDigits/);
+  assert.match(signupRoute, /0\\[25\\]\\\\d\\{8\\}/);
   assert.match(signupRoute, /exactly 10 digits, for example 0241234567/);
 });
 
