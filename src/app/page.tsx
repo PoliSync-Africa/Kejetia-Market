@@ -939,7 +939,7 @@ export default function HomePage() {
           <div className="eyebrow"><span className="eyebrow-dot" /> YOUR MARKETPLACE, REIMAGINED</div>
           <h1>{t("heroLine1")}<br /><em>{t("heroLine2")}</em><br />{t("heroLine3")}</h1>
           <p>Discover everyday essentials, new favourites and local brands — all in one place.</p>
-          <div className="hero-buttons"><a className="button button-primary" href="#products">{t("explore")} <ArrowRight size={17} /></a><a className="text-link" href="/account?mode=signup">{t("sellPrompt")} <ArrowUpRight size={15} /></a></div>
+          <div className="hero-buttons"><a className="button button-primary" href="#products">{t("explore")} <ArrowRight size={17} /></a><a className="text-link" href="/seller/onboarding">{t("sellPrompt")} <ArrowUpRight size={15} /></a></div>
           <div className="hero-proof"><span><ShieldCheck size={17} /> Shop with confidence</span><span><CreditCard size={17} /> Convenient checkout</span></div>
         </div>
         <div className="hero-art">
