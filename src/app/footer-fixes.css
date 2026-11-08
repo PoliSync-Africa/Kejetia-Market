@@ -456,3 +456,97 @@
     padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+
+/* Final footer grouping and high-contrast heading refinement. */
+.footer-premium .footer-premium-main {
+  grid-template-columns: minmax(190px, 1.15fr) repeat(4, minmax(0, 1fr));
+  grid-template-areas: "brand customer contact business legal" "brand social social social social";
+  column-gap: clamp(18px, 2.2vw, 32px);
+  row-gap: 22px;
+}
+.footer-premium .footer-premium-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.footer-premium .footer-premium-column h2 {
+  color: #ff3038 !important;
+  margin: 0 0 4px !important;
+  padding: 0;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.footer-premium .footer-premium-column > a {
+  margin: 0;
+  line-height: 1.45;
+}
+.footer-premium .footer-premium-contact > a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 0 0 7px;
+}
+.footer-premium .footer-premium-contact .footer-contact-label {
+  color: #ff3038 !important;
+  font-weight: 750;
+  line-height: 1.25;
+}
+.footer-premium .footer-premium-contact .footer-contact-email {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.footer-premium .footer-premium-main > .footer-social-row {
+  grid-area: social;
+  grid-column: auto;
+  padding-top: 4px;
+}
+@media (max-width: 1100px) {
+  .footer-premium .footer-premium-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "brand brand"
+      "customer business"
+      "contact legal"
+      "social social";
+    column-gap: 24px;
+    row-gap: 24px;
+  }
+  .footer-premium .footer-premium-brand { grid-area: brand; }
+  .footer-premium .footer-premium-main > section[aria-labelledby="footer-customer-title"] { grid-area: customer; }
+  .footer-premium .footer-premium-main > section[aria-labelledby="footer-contact-title"] { grid-area: contact; }
+  .footer-premium .footer-premium-main > section[aria-labelledby="footer-business-title"] { grid-area: business; }
+  .footer-premium .footer-premium-main > section[aria-labelledby="footer-legal-title"] { grid-area: legal; }
+  .footer-premium .footer-premium-main > .footer-social-row { grid-area: social; }
+}
+@media (max-width: 420px) {
+  .footer-premium .footer-premium-main {
+    width: calc(100% - 32px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "brand brand"
+      "customer business"
+      "contact legal"
+      "social social";
+    column-gap: 16px;
+    row-gap: 22px;
+    padding-top: 28px;
+    padding-bottom: 24px;
+  }
+  .footer-premium .footer-premium-column { gap: 8px; }
+  .footer-premium .footer-premium-column h2 {
+    font-size: 11px !important;
+    margin-bottom: 3px !important;
+  }
+  .footer-premium .footer-premium-column > a {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .footer-premium .footer-premium-contact > a { gap: 4px; margin-bottom: 5px; }
+  .footer-premium .footer-contact-label { font-size: 11px; }
+  .footer-premium .footer-contact-email { font-size: 11px; }
+}
