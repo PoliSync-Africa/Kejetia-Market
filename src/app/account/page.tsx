@@ -37,8 +37,8 @@ export default function AccountPage() {
   const [profileLinkMessage, setProfileLinkMessage] = useState("");
   const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
-  const isValidSignupEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(form.email.trim());
-  const isValidSignupPhone = /^0[25][0-9]{8}$/.test(form.phone.replace(/\\D/g, ""));
+  const isValidSignupEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
+  const isValidSignupPhone = /^0[25][0-9]{8}$/.test(form.phone.replace(/\D/g, ""));
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
