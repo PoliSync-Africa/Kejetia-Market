@@ -42,8 +42,20 @@ test("vendor registration requires email and mobile OTP verification before subm
   assert.match(signupRoute, /Verify your mobile number before submitting your seller registration/);
 });
 
-test("buyer signup asks for at least one contact method and uses strong password validation", () => {
-  assert.match(accountPage, /Enter an email address, a phone number, or both/);
+test("all normal account signups require verified email and Ghana mobile OTPs", () => {
+  assert.match(accountPage, /Both an email address and a Ghana mobile number are required/);
+  assert.match(accountPage, /Verify both your email address and Ghana mobile number with OTP codes before creating your account/);
+  assert.match(accountPage, /<div className="contact-verification-panel form-grid-full">/);
+  assert.match(accountPage, /emailVerificationChallengeId,\s*emailVerificationToken,\s*phoneVerificationChallengeId,\s*phoneVerificationToken/);
+  assert.match(accountPage, /required\s+readOnly=\{emailVerified\}/);
+  assert.match(accountPage, /required\s+readOnly=\{phoneVerified\}/);
+  assert.match(signupRoute, /Both an email address and a Ghana mobile number are required/);
+  assert.match(signupRoute, /Verify your email address before creating your account/);
+  assert.match(signupRoute, /Verify your Ghana mobile number before creating your account/);
+  assert.match(signupRoute, /verified: true,/);
+  assert.match(signupRoute, /emailVerificationRequired: false/);
+  assert.match(signupRoute, /verificationTokenHash: emailVerificationTokenHash/);
+  assert.match(signupRoute, /verificationTokenHash: tokenHash/);
   assert.match(accountPage, /Choose a password with an uppercase letter, a lowercase letter, a number and a special character/);
   assert.match(accountPage, /form\.password !== form\.confirmPassword/);
 });
