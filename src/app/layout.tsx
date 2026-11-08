@@ -10,7 +10,6 @@ import PwaRegister from "@/components/PwaRegister";
 import SupportButton from "@/components/SupportButton";
 import VisitorSignInPrompt from "@/components/VisitorSignInPrompt";
 import GlobalWorkspaceMenu from "@/components/GlobalWorkspaceMenu";
-import KejetiaBrandHeader from "@/components/KejetiaBrandHeader";
 
 // Brand files in /public are trimmed, centred and resized copies of the exact
 // original artwork in /public/kejetia-market-original-logo.PNG. The original
@@ -79,7 +78,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props;
   return (
     <html lang="en">
-      <body><PwaRegister /><KejetiaBrandHeader /><GlobalWorkspaceMenu />{children}<SupportButton /><VisitorSignInPrompt /></body>
+      <body><PwaRegister /><GlobalWorkspaceMenu />{children}<SupportButton /><VisitorSignInPrompt /></body>
     </html>
   );
 }

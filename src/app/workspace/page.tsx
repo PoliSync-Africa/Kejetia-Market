@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import "./workspace.css";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CircleHelp, FileText, LayoutDashboard, LockKeyhole, Megaphone, PackageCheck, Settings2, ShieldCheck, ShoppingBag, ShoppingCart, Store, Truck, UserRound, Workflow } from "lucide-react";
+import { ArrowRight, CircleHelp, FileText, LayoutDashboard, LockKeyhole, Megaphone, PackageCheck, Settings2, ShieldCheck, ShoppingBag, ShoppingCart, Store, Truck, UserRound, Workflow } from "lucide-react";
 
 type Account = { firstName?: string; email?: string; role?: string; sellerStatus?: string; profilePhotoUrl?: string | null };
 type SellerApplicationStatus = "not_applied" | "pending" | "approved" | "rejected" | "suspended" | "loading";
@@ -70,7 +70,7 @@ export default function WorkspacePage() {
  const signedIn = Boolean(user);
  const isApprovedSeller = sellerStatus === "approved";
  return <main className="workspace-page"><div className="workspace-shell">
-  <header className="workspace-topbar"><Link href="/" className="workspace-back"><ArrowLeft size={16}/> Kejetia Market Online Shopping Mall</Link><nav><Link href="/help" aria-label="Help centre"><CircleHelp size={18}/></Link><Link href="/settings" aria-label="Settings"><Settings2 size={18}/></Link><Link href="/account" className="workspace-account-link"><UserRound size={16}/> Account</Link></nav></header>
+  <header className="workspace-topbar"><nav><Link href="/help" aria-label="Help centre"><CircleHelp size={18}/></Link><Link href="/settings" aria-label="Settings"><Settings2 size={18}/></Link><Link href="/account" className="workspace-account-link"><UserRound size={16}/> Account</Link></nav></header>
   <section className="workspace-hero"><div><span className="workspace-eyebrow"><LayoutDashboard size={14}/> WORKSPACE OVERVIEW</span><h1>{user?.firstName ? "Welcome back, " + user.firstName : "Your Kejetia workspace"}</h1><p>A central workspace for customer care, shopping, seller operations, advertising, legal documents and preferences. Each feature opens separately.</p><div className="workspace-actions"><Link href="/account" className="workspace-primary">{signedIn ? "Manage account" : "Sign in to your account"} <ArrowRight size={16}/></Link><Link href="/orders" className="workspace-secondary">View orders</Link></div></div>
    <div className="workspace-profile"><div className="workspace-avatar">{user?.profilePhotoUrl ? <MarketplaceImage src={user.profilePhotoUrl} alt="Profile" fallbackSrc="/icons/icon-192.svg"/>  : <UserRound size={26}/>}</div><div><small>ACCOUNT STATUS</small><strong>{loading ? "Checking account…" : role}</strong><span>{loading ? "Loading profile" : signedIn ? (user?.email || "Account connected") : "Sign in for personalized tools"}</span></div><i className={signedIn ? "connected" : ""}/></div></section>
   {message && <p className="workspace-message" role="status">{message}</p>}
