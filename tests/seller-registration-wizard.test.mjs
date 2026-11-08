@@ -31,6 +31,10 @@ test("seller onboarding uses six form pages and a separate Kejetia confirmation 
   assert.match(wizard, /title: "Ghana Card Verification"/);
   assert.match(wizard, /title: "Eligibility Consent"/);
   assert.match(wizard, /title: "Review & Submit"/);
+  assert.match(wizard, /const maxBirthDate = new Date\(\)\.toISOString\(\)\.slice\(0, 10\)/, "the DOB calendar must use a current-date bound, not a fixed historical date");
+  assert.match(wizard, /max=\{maxBirthDate\}/);
+  assert.match(wizard, /<h1>Vendor Account Registration<\/h1>/);
+  assert.match(wizard, /<legend className="field-label">Vendor Account<\/legend>/);
   assert.match(wizard, /step === 0 && <section className="form-stack" aria-label="Personal details">/);
   assert.match(wizard, /Only applicants aged 21 or older/);
   assert.match(wizard, /step === 1 && <section className="form-stack" aria-label="Email and phone details">/);
