@@ -523,7 +523,7 @@ export default function AccountPage() {
                     />
                   </label>
                   <small id="signup-contact-guidance" className="muted form-grid-full">
-                    "Enter both your email address and Ghana mobile number. Verify each one with its own OTP before creating your account."
+                    Enter both your email address and Ghana mobile number. Verify each one with its own OTP before creating your account.
                   </small>
                   <div className="contact-verification-panel form-grid-full">
                       <div className="contact-verification-item">
