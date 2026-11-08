@@ -592,7 +592,7 @@ export default function SellerRegistrationPage() {
         firstName: form.firstName.trim(),
         surname: form.surname.trim(),
         email: form.email.trim().toLowerCase(),
-        phone: normalizeGhanaMobile(form.phone),
+        phone: formatGhanaMobileInput(form.phone),
         password,
         accountType: "seller",
         ownershipType: form.ownershipType,
