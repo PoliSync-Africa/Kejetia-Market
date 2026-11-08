@@ -9,6 +9,7 @@ import { getDatabase } from "@/lib/mongodb";
 import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
 import { cleanEmail, createSession, hashPassword } from "@/lib/auth";
+import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
 
 export const dynamic = "force-dynamic";
@@ -288,8 +289,17 @@ export async function POST(request: Request) {
   await ensureEphemeralCodeIndexes(db);
   const signupIdentifier = email || phone;
   const identifierKey = createHash("sha256").update(`signup-identifier:${signupIdentifier}`).digest("hex");
-  const forwardedIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const ipKey = forwardedIp ? createHash("sha256").update(`signup-ip:${forwardedIp}`).digest("hex") : "";
+  // Match sign-in: only trust Cloudflare's edge-provided visitor IP, never
+  // caller-controlled X-Forwarded-For / X-Real-IP headers. In production,
+  // fail closed if the request did not arrive with a valid Cloudflare address.
+  const trustedIp = getTrustedClientIp(request);
+  if (process.env.NODE_ENV === "production" && !trustedIp) {
+    return NextResponse.json(
+      { error: "Registration is temporarily unavailable. Please try again shortly." },
+      { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } }
+    );
+  }
+  const ipKey = trustedIp ? createHash("sha256").update(`signup-ip:${trustedIp}`).digest("hex") : "";
   const identifierAllowed = await consumeSignupAttempt(db, identifierKey, 3, now);
   const ipAllowed = ipKey ? await consumeSignupAttempt(db, ipKey, 15, now) : true;
   if (!identifierAllowed || !ipAllowed) {
