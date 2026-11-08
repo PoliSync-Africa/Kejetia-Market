@@ -15,6 +15,11 @@ on:
         description: "Email address for the staging test account"
         required: true
         type: string
+      confirm_staging_bootstrap:
+        description: "Explicitly authorize creating a test account in staging only"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -37,6 +42,7 @@ jobs:
       SUPER_ADMIN_BOOTSTRAP_FIRST_NAME: ${{ inputs.first_name }}
       SUPER_ADMIN_BOOTSTRAP_SURNAME: ${{ inputs.surname }}
       SUPER_ADMIN_BOOTSTRAP_EMAIL: ${{ inputs.email }}
+      SUPER_ADMIN_BOOTSTRAP_CONFIRM_STAGING: ${{ inputs.confirm_staging_bootstrap }}
       SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME: kejetia_mfa_staging
       SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION: "false"
     steps:
@@ -53,6 +59,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Fail closed unless the operator explicitly confirms this staging-only action.
+          test "$SUPER_ADMIN_BOOTSTRAP_CONFIRM_STAGING" = "true"
           test "$SUPER_ADMIN_BOOTSTRAP_TARGET" = "staging"
           test "$SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME" = "kejetia_mfa_staging"
           test "$SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION" = "false"
