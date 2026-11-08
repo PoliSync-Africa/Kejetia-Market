@@ -324,3 +324,117 @@
   .kejetia-global-wordmark { font-size: 19px; }
   .kejetia-global-tagline { font-size: 8.5px; }
 }
+
+
+/* Compact, top-left brand stack for non-homepage pages. */
+.kejetia-global-brandbar {
+  width: 100%;
+  background: #fff !important;
+  border-top: 3px solid #303030 !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  box-shadow: none !important;
+}
+.kejetia-global-brandbar-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start !important;
+  width: calc(100% - 32px);
+  max-width: 1440px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 8px 0 7px;
+}
+.kejetia-global-brand-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+.kejetia-global-brand-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.kejetia-global-brand-link .kejetia-favicon-mark {
+  display: block;
+  width: clamp(34px, 4vw, 44px);
+  height: clamp(34px, 4vw, 44px);
+  flex: 0 0 auto;
+  object-fit: contain;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.kejetia-global-brand-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  gap: 1px;
+  text-align: left;
+}
+.kejetia-global-wordmark {
+  display: block;
+  font-family: Manrope, "DM Sans", Arial, sans-serif;
+  font-size: clamp(16px, 1.8vw, 22px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -.45px;
+  white-space: nowrap;
+}
+.kejetia-global-wordmark-kejetia { color: #F07816 !important; }
+.kejetia-global-wordmark-market { color: #171717 !important; }
+.kejetia-global-tagline {
+  display: block;
+  color: #171717 !important;
+  font-family: Manrope, "DM Sans", Arial, sans-serif;
+  font-size: clamp(9px, 1.05vw, 12px);
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: left;
+  white-space: nowrap;
+}
+.kejetia-global-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 0;
+  color: #C85B17;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.kejetia-global-back-link span:first-child {
+  font-size: 18px;
+  line-height: 1;
+}
+@media (max-width: 600px) {
+  .kejetia-global-brandbar-inner {
+    width: calc(100% - 24px);
+    padding: 7px 0 6px;
+  }
+  .kejetia-global-brand-link { gap: 7px; }
+  .kejetia-global-brand-link .kejetia-favicon-mark {
+    width: 34px;
+    height: 34px;
+  }
+  .kejetia-global-wordmark { font-size: clamp(15px, 4.6vw, 19px); }
+  .kejetia-global-tagline { font-size: clamp(8px, 2.5vw, 10px); }
+  .kejetia-global-back-link { font-size: 11px; }
+}
