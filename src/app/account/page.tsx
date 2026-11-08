@@ -468,22 +468,11 @@ export default function AccountPage() {
               <button className="button button-dark" onClick={signOut}><LogOut size={16} /> Sign out</button>
             </div>
           </> : <>
-            <div className="auth-switch" role="group" aria-label="Account access">
-              <button type="button" className={mode === "signin" ? "active" : ""} aria-pressed={mode === "signin"} onClick={() => { setMode("signin"); setMessage(""); }}>Sign in</button>
-              <button type="button" className={mode === "signup" ? "active" : ""} aria-pressed={mode === "signup"} onClick={() => { setMode("signup"); setMessage(""); }}>Create account</button>
-            </div>
-            <h2>{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
+            <h2>{mode === "signin" ? "Sign in" : "Create your account"}</h2>
             <p className="muted">{mode === "signin" ? "Enter your email or phone number and password." : "Create an account to shop and manage orders."}</p>
 
             <form className="form-stack" onSubmit={submit}>
-              {mode === "signup" && <fieldset className="form-stack" style={{ border: 0, padding: 0, margin: 0 }}>
-                <legend className="field-label">Account type</legend>
-                <div className="form-grid">
-                  <button type="button" className={`button ${signupAccountType === "buyer" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "buyer"} onClick={() => { setSignupAccountType("buyer"); setMessage(""); }}><ShoppingBag size={16} /> Buyer account</button>
-                  <button type="button" className={`button ${signupAccountType === "seller" ? "button-primary" : "button-soft"}`} aria-pressed={signupAccountType === "seller"} onClick={() => { window.location.assign("/seller/onboarding"); }}><Store size={16} /> Vendor registration</button>
-                </div>
-                <small className="muted">Vendor registration uses a separate five-step application.</small>
-              </fieldset>}
+
               {mode === "signup" && <div className="form-grid">
                 <label>First name<input value={form.firstName} onChange={e => setForm({...form, firstName:e.target.value})} autoComplete="given-name" required /></label>
                 <label>Surname<input value={form.surname} onChange={e => setForm({...form, surname:e.target.value})} autoComplete="family-name" required /></label>
@@ -568,8 +557,16 @@ export default function AccountPage() {
                   )}
                 </div>
               )}
-              <label>Password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.password} onChange={e => setForm({...form, password:e.target.value})} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} aria-describedby={mode === "signup" ? "password-guidance" : undefined} required /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div>{mode === "signup" && <small id="password-guidance" className="muted">Use 8–128 characters with uppercase and lowercase letters, a number and a symbol.</small>}</label>
-              {mode === "signin" ? <p className="muted" style={{ margin: 0 }}><Link href="/forgot-password">Forgot password?</Link></p> : <label>Confirm password<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} value={form.confirmPassword} onChange={e => setForm({...form, confirmPassword:e.target.value})} type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" aria-describedby="confirm-password-guidance" required /><button type="button" className="button button-soft" aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"} aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword(value => !value)}>{showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div><small id="confirm-password-guidance" className="muted">Enter the same password again to confirm it.</small></label>}
+              <label>Password
+                <input style={{ width: "100%" }} value={form.password} onChange={e => setForm({...form, password:e.target.value})} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} aria-describedby={mode === "signup" ? "password-guidance" : undefined} required />
+                <button type="button" className="button button-soft" style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 6 }} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />} {showPassword ? "Hide password" : "Show password"}</button>
+                {mode === "signup" && <small id="password-guidance" className="muted">Use 8–128 characters with uppercase and lowercase letters, a number and a symbol.</small>}
+              </label>
+              {mode === "signin" ? <p className="muted" style={{ margin: 0 }}><Link href="/forgot-password">Forgot password?</Link></p> : <label>Confirm password
+                <input style={{ width: "100%" }} value={form.confirmPassword} onChange={e => setForm({...form, confirmPassword:e.target.value})} type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" aria-describedby="confirm-password-guidance" required />
+                <button type="button" className="button button-soft" style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 6 }} aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"} aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword(value => !value)}>{showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />} {showConfirmPassword ? "Hide password" : "Show password"}</button>
+                <small id="confirm-password-guidance" className="muted">Enter the same password again to confirm it.</small>
+              </label>}
 
               {mode === "signup" && <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} min="1900-01-01" max={new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10)} required /><small className="muted">You must be at least 18. Your date of birth is kept private.</small></label>}
               {mode === "signup" && signupAccountType === "seller" && <section className="form-stack seller-signup-details">
@@ -607,8 +604,16 @@ export default function AccountPage() {
                   <span>I agree to the Terms and Conditions and applicable policies.</span>
                 </label>
               </section>}
-              <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : signupAccountType === "seller" ? "Create vendor account & submit application" : "Create buyer account"}</button>
+              <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : "Create account"}</button>
               {message && <div className="form-message" role="status">{message}</div>}
+              <p className="muted" style={{ margin: 0, textAlign: "center" }}>
+                {mode === "signin" ? <>Don&apos;t have an account? <Link href="/account?mode=signup" onClick={() => setSignupAccountType("buyer")}>Sign up</Link></> : <>Already have an account? <Link href="/account">Sign in</Link></>}
+              </p>
+              {mode === "signup" && <section className="seller-invitation" aria-labelledby="seller-invitation-heading" style={{ marginTop: 20, padding: 16, border: "1px solid var(--border-color, #e5e7eb)", borderRadius: 12, textAlign: "center" }}>
+                <h3 id="seller-invitation-heading">Want to sell on Kejetia Market Online Shopping Mall?</h3>
+                <p className="muted">Join our marketplace and start selling your products to customers.</p>
+                <Link className="button button-soft" href="/seller/onboarding"><Store size={16} /> Sign up as a vendor</Link>
+              </section>}
             </form>
           </>}
         </section>
