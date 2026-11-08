@@ -66,7 +66,7 @@ test("seller onboarding uses six form pages and a separate Kejetia confirmation 
 });
 test("seller entry uses the shared Kejetia account page and keeps seller onboarding separate", () => {
   assert.match(authPage, /redirect\("\/seller\/onboarding"\)/);
-  assert.match(accountPage, /Create one secure account to shop, save products and track your orders/);
+  assert.match(accountPage, /Create an account to shop and manage orders/);
   assert.match(accountPage, /continueToSeller/);
   assert.match(accountPage, /window\.location\.assign\(data\.user\?\.role === "seller" \? "\/seller" : "\/seller\/onboarding"\)/);
   assert.match(wizard, /fetch\("\/api\/auth\/me"/);
