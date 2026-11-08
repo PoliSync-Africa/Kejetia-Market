@@ -184,11 +184,15 @@ export default function AccountPage() {
     event.preventDefault();
     if (mode === "signup") {
       if (!form.email.trim() && !form.phone.trim()) {
-        setMessage("Enter an email address, a phone number, or both to create your account.");
+        setMessage("Enter both an email address and a Ghana mobile number to create your account.");
         return;
       }
-      if (signupAccountType === "seller" && (!emailVerified || !phoneVerified || !emailVerificationChallengeId || !emailVerificationToken || !phoneVerificationChallengeId || !phoneVerificationToken)) {
-        setMessage("Verify both your email address and Ghana mobile number before submitting your vendor application.");
+      if (!form.email.trim() || !form.phone.trim()) {
+        setMessage("Both an email address and a Ghana mobile number are required.");
+        return;
+      }
+      if (!emailVerified || !phoneVerified || !emailVerificationChallengeId || !emailVerificationToken || !phoneVerificationChallengeId || !phoneVerificationToken) {
+        setMessage("Verify both your email address and Ghana mobile number with OTP codes before creating your account.");
         return;
       }
       if (form.password.length < 8 || form.password.length > 128) {
@@ -264,6 +268,10 @@ export default function AccountPage() {
           surname: form.surname,
           email: form.email,
           phone: form.phone,
+          emailVerificationChallengeId,
+          emailVerificationToken,
+          phoneVerificationChallengeId,
+          phoneVerificationToken,
           password: form.password,
           dateOfBirth: form.dateOfBirth,
           accountType: "buyer",
@@ -496,8 +504,8 @@ export default function AccountPage() {
                         setPhoneVerificationToken("");
                       }}
                       type="email" autoComplete="email" inputMode="email" maxLength={254}
-                      aria-describedby="signup-contact-guidance" required={signupAccountType === "seller"}
-                      readOnly={signupAccountType === "seller" && emailVerified}
+                      aria-describedby="signup-contact-guidance" required
+                      readOnly={emailVerified}
                     />
                   </label>
                   <label>Phone number
@@ -510,17 +518,14 @@ export default function AccountPage() {
                         setPhoneVerificationToken("");
                       }}
                       type="tel" autoComplete="tel" inputMode="tel" maxLength={20}
-                      aria-describedby="signup-contact-guidance" required={signupAccountType === "seller"}
-                      readOnly={signupAccountType === "seller" && phoneVerified}
+                      aria-describedby="signup-contact-guidance" required
+                      readOnly={phoneVerified}
                     />
                   </label>
                   <small id="signup-contact-guidance" className="muted form-grid-full">
-                    {signupAccountType === "seller"
-                      ? "Verify both contact methods before continuing."
-                      : "Enter an email address, phone number, or both."}
+                    "Enter both your email address and Ghana mobile number. Verify each one with its own OTP before creating your account."
                   </small>
-                  {signupAccountType === "seller" && (
-                    <div className="contact-verification-panel form-grid-full">
+                  <div className="contact-verification-panel form-grid-full">
                       <div className="contact-verification-item">
                         <strong>{emailVerified ? "Email verified" : "Verify email address"}</strong>
                         {!emailVerified && (
@@ -553,8 +558,7 @@ export default function AccountPage() {
                           </>
                         )}
                       </div>
-                    </div>
-                  )}
+                  </div>
                 </div>
               )}
               <label>Password
