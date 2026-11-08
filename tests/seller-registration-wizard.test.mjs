@@ -79,7 +79,8 @@ test("seller entry uses the shared Kejetia account page and keeps seller onboard
   assert.match(wizard, /fetch\("\/api\/seller\/onboard"/);
 });
 test("seller signup enforces Ghana phone OTP and the documented password policy server-side", () => {
-  assert.match(signup, /normalizeGhanaMobilePhone\(body\.phone\)/);
+  assert.match(signup, /normalizeGhanaMobilePhone\(phoneDigits\)/);
+  assert.match(signup, /exactly 10 digits, for example 0241234567/);
   assert.match(signup, /phoneVerificationChallengeId/);
   assert.match(signup, /phoneVerificationToken/);
   assert.match(signup, /emailVerificationChallengeId/);
@@ -140,7 +141,8 @@ test("mobile OTP is rate-limited, expires, uses hashed codes and fails closed wi
   assert.match(phoneHelper, /createHmac\("sha256"/);
   assert.match(phoneHelper, /\^\[25\]\\d\{8\}\$/);
   assert.match(wizard, /function formatGhanaMobileInput/);
-  assert.match(wizard, /placeholder="24 123 4567"/);
+  assert.match(wizard, /placeholder="024 123 4567"/);
+  assert.match(wizard, /pattern="0\[25\]\[0-9\]\{8\}"/);
   assert.match(wizard, /Landline numbers are not accepted\. Verify this number after verifying your email\./);
   assert.match(phoneHelper, /ARKESEL_API_KEY/);
   assert.match(phoneHelper, /ARKESEL_SENDER_ID/);
