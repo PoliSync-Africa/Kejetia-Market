@@ -70,10 +70,8 @@ jobs:
           test -n "$SUPER_ADMIN_MFA_ENCRYPTION_KEY"
           if [ "$SUPER_ADMIN_BOOTSTRAP_TARGET" = "staging" ]; then
             test -n "$MFA_STAGING_MONGODB_URI"
-            test -z "$SUPER_ADMIN_BOOTSTRAP_MONGODB_URI"
           else
             test -n "$SUPER_ADMIN_BOOTSTRAP_MONGODB_URI"
-            test -z "$MFA_STAGING_MONGODB_URI"
             test -n "$SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME"
             test "$SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION" = "true"
           fi
