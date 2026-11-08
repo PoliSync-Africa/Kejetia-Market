@@ -1,5 +1,5 @@
-import { createHash, randomInt, randomUUID } from "node:crypto";
-import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
+import { createHash, randomUUID } from "node:crypto";
+ 
 import { hashSellerEmailToken, type SellerEmailVerificationChallenge } from "@/lib/seller-email-verification";
 import { sendSellerRegistrationConfirmationEmail } from "@/lib/seller-confirmation-email";
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
@@ -169,7 +169,7 @@ export async function POST(request: Request) {
   const submittedCountry = textValue(body.country || "Ghana").trim();
   if (wantsSeller && submittedCountry !== "Ghana") return jsonError("Seller registration is currently available in Ghana only.", 400);
   const email = cleanEmail(body.email);
-  const phone = wantsSeller ? (normalizeGhanaMobilePhone(body.phone) || "") : cleanPhone(body.phone);
+  const phone = normalizeGhanaMobilePhone(body.phone) || "";
   const password = typeof body.password === "string" ? body.password : "";
   const businessType = textValue(body.businessType).toLowerCase();
   const ownershipType = textValue(body.ownershipType).toLowerCase();
@@ -213,7 +213,7 @@ export async function POST(request: Request) {
       403
     );
   }
-  if (!email && !phone) return jsonError("Provide an email address or phone number.");
+  if (!email || !phone) return jsonError("Both an email address and a Ghana mobile number are required.");
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Enter a valid email address.");
   if (phone && !/^\+?[0-9]{7,15}$/.test(phone)) return jsonError("Enter a valid phone number, including the country code when needed.");
   if (wantsSeller && (!email || !phone)) return jsonError("Seller accounts require an email address and a verified Ghana mobile number.");
@@ -303,7 +303,9 @@ export async function POST(request: Request) {
   let phoneVerificationRecord: SellerPhoneVerificationChallenge | null = null;
   let emailVerificationRecord: SellerEmailVerificationChallenge | null = null;
   let emailVerificationTokenHash = "";
-  if (wantsSeller) {
+  {
+    if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before creating your account.");
+    if (!phoneVerificationChallengeId || !phoneVerificationToken) return jsonError("Verify your Ghana mobile number before creating your account.");
     try { emailVerificationTokenHash = hashSellerEmailToken(emailVerificationToken); }
     catch { return jsonError("Email verification is not configured securely. Please contact support.", 503); }
     emailVerificationRecord = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({
@@ -378,9 +380,10 @@ export async function POST(request: Request) {
       sellerStatus: wantsSeller ? "pending" : "not_seller",
       ...(dateOfBirth ? { dateOfBirth } : {}),
       ...(wantsSeller ? { businessType, ownershipType, ...(companyName ? { companyName } : {}), phoneVerifiedAt: now } : {}),
-      verified: wantsSeller ? true : false,
-      emailVerificationRequired: Boolean(email) && !wantsSeller,
-      ...(wantsSeller && email ? { emailVerifiedAt: now } : {}),
+      verified: true,
+      emailVerificationRequired: false,
+      emailVerifiedAt: now,
+      phoneVerifiedAt: now,
       legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: wantsSeller ? "seller" : "buyer", ...(wantsSeller ? { ageEligibilityMinimum: 21, ageEligibilityConfirmed: true } : {}) },
       createdAt: now,
       updatedAt: now
@@ -407,7 +410,7 @@ export async function POST(request: Request) {
       });
     }
 
-    if (wantsSeller) {
+    {
       let tokenHash: string;
       try {
         tokenHash = hashSellerPhoneToken(phoneVerificationToken);
@@ -433,27 +436,6 @@ export async function POST(request: Request) {
         expiresAt: { $gt: new Date() }
       });
       if (consumedEmailChallenge.deletedCount !== 1) throw new Error("Email verification expired. Request a new code and submit again.");
-    }
-
-    if (email && !wantsSeller) {
-      const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
-      await db.collection("email_verification_codes").deleteMany({ email });
-      await db.collection("email_verification_codes").insertOne({
-        userId, email, codeHash: hashEmailVerificationCode(code),
-        createdAt: now, expiresAt: new Date(now.getTime() + 10 * 60_000), attempts: 0,
-        lastSentAt: now, windowStart: now, resendCount: 0
-      });
-      await sendBrevoEmail({
-        to: email,
-        subject: "Your Kejetia Market verification code",
-        textContent: `Your Kejetia Market verification code is ${code}. It expires in 10 minutes. Do not share this code with anyone.`,
-        htmlContent: `<p>Hello ${firstName.replace(/[&<>"]/g, "")},</p><p>Your Kejetia Market verification code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>This code expires in 10 minutes. Do not share it with anyone.</p>`
-      });
-      return NextResponse.json({
-        requiresEmailVerification: true,
-        email,
-        message: "Your account details have been saved. Enter the verification code sent to your email to finish registration."
-      }, { status: 201, headers: { "Cache-Control": "no-store" } });
     }
 
     if (wantsSeller && email) {
