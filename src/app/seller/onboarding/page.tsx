@@ -49,11 +49,12 @@ type Files = { cardFront: File | null; cardBack: File | null; passportPhoto: Fil
 const LEGAL_VERSION = "2026-11-07";
 const DRAFT_KEY = "kejetia-seller-registration-draft-v1";
 const STEPS = [
-  { title: "Personal Data", description: "Enter your legal name and date of birth." },
-  { title: "Email & Phone", description: "Verify your email address and Ghana mobile number." },
-  { title: "Password", description: "Create a secure password." },
-  { title: "Shop", description: "Add your shop and dispatch details." },
-  { title: "Biodata & Documents", description: "Upload identity documents and accept the required agreements." },
+  { title: "Personal Details", description: "Tell us about yourself. These details will be used to verify your identity." },
+  { title: "Verify Contact", description: "Confirm your email address and Ghana phone number with one-time passwords (OTP)." },
+  { title: "Business Details", description: "Create your secure account and add your shop information." },
+  { title: "Ghana Card Verification", description: "Provide your Ghana Card details and upload the required identity documents." },
+  { title: "Eligibility Consent", description: "Confirm your eligibility and review the seller policies." },
+  { title: "Review & Submit", description: "Review your seller registration details before submitting your application." },
 ];
 
 const INITIAL_FORM: SellerForm = {
@@ -495,23 +496,23 @@ export default function SellerRegistrationPage() {
         return false;
       }
     }
-    if (step === 4) {
+    if (step === 3) {
       if (
         (!files.cardFront && !(isExistingAccount && existingIdentityDocuments.cardFront)) ||
         (!files.cardBack && !(isExistingAccount && existingIdentityDocuments.cardBack)) ||
         (!files.passportPhoto && !(isExistingAccount && existingIdentityDocuments.passportPhoto))
       ) {
-        setMessage("Upload any missing Ghana Card images and passport-size photo before submitting.");
+        setMessage("Upload any missing Ghana Card images and passport-size photo before continuing.");
         return false;
       }
       if (form.ownershipType === "company" && !files.companyDocument && !(isExistingAccount && existingIdentityDocuments.companyDocument)) {
         setMessage("Upload the registered company's business document.");
         return false;
       }
-      if (!ageEligibilityConsent || !sellerConsent || !legalConsent) {
-        setMessage("Confirm you are at least 21 years old, consent to seller verification and accept the platform agreements.");
-        return false;
-      }
+    }
+    if (step === 4 && (!ageEligibilityConsent || !sellerConsent || !legalConsent)) {
+      setMessage("Confirm you are at least 21 years old, consent to seller verification and accept the platform agreements.");
+      return false;
     }
     return true;
   }
@@ -742,11 +743,14 @@ export default function SellerRegistrationPage() {
 
   return <main className="app-page">
     <div className="app-shell seller-registration-shell">
-      <Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market Online Shopping Mall</Link>
+      <Link className="seller-brand-lockup" href="/" aria-label="Kejetia Market Online Shopping Mall home">
+        <span className="seller-brand-mark"><Store size={23} aria-hidden="true" /></span>
+        <span className="seller-brand-copy"><strong>Kejetia <em>Market</em></strong><small>Online Shopping Mall</small></span>
+      </Link>
       <div className="seller-registration-heading">
         <span className="section-kicker">SELL ON KEJETIA MARKET</span>
-        <h1>Create your seller account</h1>
-        <p>Complete five fresh registration pages, one at a time. A separate confirmation page appears after submission.</p>
+        <h1>Seller Registration</h1>
+        <p>Create your seller account and start selling on Kejetia Market.</p>
         {isExistingAccount && <div className="seller-existing-account-note"><ShieldCheck size={18} /><span>Signed in as <strong>{accountUser?.email || accountUser?.firstName}</strong>. We’ll use this account, including your existing Google sign-in, rather than create a duplicate account.</span></div>}
       </div>
 
@@ -762,13 +766,12 @@ export default function SellerRegistrationPage() {
 
         <form ref={formRef} className="form-stack seller-wizard-form" onSubmit={handleSubmit} noValidate>
           <div className="seller-step-title">
-            <span className="seller-step-icon">{step === 0 ? <UserRound /> : step === 1 ? <Mail /> : step === 2 ? <LockKeyhole /> : step === 3 ? <Store /> : <ShieldCheck />}</span>
+            <span className="seller-step-icon">{step === 0 ? <UserRound /> : step === 1 ? <Mail /> : step === 2 ? <Building2 /> : step === 3 ? <ShieldCheck /> : <Check />}</span>
             <div><h2>{STEPS[step].title}</h2><p className="muted">{STEPS[step].description}</p></div>
           </div>
 
-          {step === 0 && <section className="form-stack" aria-label="Personal data">
-            <div className="seller-onboarding-policy-note">Country: Ghana. Kejetia currently registers Ghana-based sellers only; seller shop locations are limited to Accra or Kumasi.</div>
-                        <div className="form-grid">
+          {step === 0 && <section className="form-stack" aria-label="Personal details">
+            <div className="form-grid">
               <label className="field-label">Legal first name
                 <input value={form.firstName} onChange={(event) => update("firstName", event.target.value)} autoComplete="given-name" maxLength={60} required />
               </label>
@@ -831,7 +834,7 @@ export default function SellerRegistrationPage() {
             </> : <div className="seller-existing-account-note"><ShieldCheck size={18} /><span>You are already signed in. No new password or duplicate buyer account is needed.</span></div>}
           </section>}
 
-          {step === 3 && <section className="form-stack" aria-label="Shop and dispatch details">
+          {step === 2 && <section className="form-stack" aria-label="Shop and dispatch details">
 
             <h3>Set up your shop</h3>
             <fieldset className="seller-account-type">
@@ -901,7 +904,7 @@ export default function SellerRegistrationPage() {
             <label className="legal-consent"><input type="checkbox" checked={form.publishStoreName} onChange={(event) => update("publishStoreName", event.target.checked)} /><span>Show my shop name on my product listings. If unchecked, the shop name will not be displayed publicly where this setting applies.</span></label>
           </section>}
 
-          {step === 4 && <section className="form-stack" aria-label="Ghana Card, identity documents and agreements">
+          {step === 3 && <section className="form-stack" aria-label="Ghana Card verification and identity documents">
             <div className="seller-onboarding-kyc-panel" aria-label="Identity documents and agreements">
            <h3>Identity verification</h3>
             <p className="muted">Upload clear documents (maximum 15 MB each). They are stored privately for verification.</p>
@@ -915,8 +918,14 @@ export default function SellerRegistrationPage() {
               {form.ownershipType === "company" && <label className="seller-document-upload"><UploadCloud size={22} /><strong>Company registration document</strong><span>{files.companyDocument?.name || (isExistingAccount && existingIdentityDocuments.companyDocument ? "Already on file" : "Choose business certificate / registration record")}</span><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" onChange={(event) => chooseFile("companyDocument", event.target.files?.[0] || null)} required={!files.companyDocument && !(isExistingAccount && existingIdentityDocuments.companyDocument)} /><small>Required for Company accounts · max 15 MB</small></label>}
             </div>
             <div className="seller-document-security"><LockKeyhole size={18} /><span>Your identity documents are private and are not shown on your storefront.</span></div>
+
+            </div>
+          </section>}
+
+          {step === 4 && <section className="form-stack" aria-label="Eligibility consent and seller policies">
             <section className="legal-consent-panel" aria-labelledby="seller-legal-heading">
-              <h3 id="seller-legal-heading">Review and accept the agreements</h3>
+              <h3 id="seller-legal-heading">Eligibility and consent</h3>
+              <p className="muted">Review the documents below and confirm each statement to continue.</p>
               <ul className="legal-document-links">
                 <li><Link href="/legal#terms" target="_blank">Terms and Conditions</Link></li>
                 <li><Link href="/legal#seller-agreement" target="_blank">Seller Agreement</Link></li>
@@ -929,7 +938,40 @@ export default function SellerRegistrationPage() {
               <label className="legal-consent"><input type="checkbox" checked={sellerConsent} onChange={(event) => setSellerConsent(event.target.checked)} required /><span>I consent to Kejetia Market processing my identity and contact details for seller verification and review.</span></label>
               <label className="legal-consent"><input type="checkbox" checked={legalConsent} onChange={(event) => setLegalConsent(event.target.checked)} required /><span>I confirm that I have read and agree to the applicable terms, Seller Agreement, policies and Privacy Notice. Kejetia Market will record this acceptance and policy version.</span></label>
             </section>
-            </div>
+          </section>}
+
+
+          {step === 5 && <section className="form-stack seller-registration-review" aria-label="Review and submit seller registration">
+            <div className="seller-onboarding-policy-note">Please check your details carefully before submitting. Your personal information and identity documents are used for seller verification and are not displayed publicly.</div>
+            <section className="seller-review-panel">
+              <h3>Personal Details</h3>
+              <dl>
+                <div><dt>First name</dt><dd>{form.firstName || "Not provided"}</dd></div>
+                <div><dt>Surname</dt><dd>{form.surname || "Not provided"}</dd></div>
+                <div><dt>Date of birth</dt><dd>{form.dateOfBirth || "Not provided"}</dd></div>
+              </dl>
+            </section>
+            <section className="seller-review-panel">
+              <h3>Verified Contact</h3>
+              <dl>
+                <div><dt>Email address</dt><dd>{form.email || "Not provided"} {emailVerificationToken && <span className="seller-verified-line"><Check size={14} /> Verified</span>}</dd></div>
+                <div><dt>Ghana phone number</dt><dd>{normalizeGhanaMobile(form.phone) || form.phone || "Not provided"} {phoneVerificationToken && <span className="seller-verified-line"><Check size={14} /> Verified</span>}</dd></div>
+              </dl>
+            </section>
+            <section className="seller-review-panel">
+              <h3>Business Details</h3>
+              <dl>
+                <div><dt>Shop name</dt><dd>{form.storeName || "Not provided"}</dd></div>
+                <div><dt>Business type</dt><dd>{form.businessType}</dd></div>
+                <div><dt>Shop location</dt><dd>{[form.townCity, form.region].filter(Boolean).join(", ") || form.shopLocation || "Not provided"}</dd></div>
+                <div><dt>Dispatch location</dt><dd>{form.dispatchLocation || "Not provided"}</dd></div>
+              </dl>
+            </section>
+            <section className="seller-review-panel">
+              <h3>Verification and consent</h3>
+              <p>{form.ghanaCardNumber ? "Ghana Card number entered" : "Ghana Card number missing"} · {files.cardFront || existingIdentityDocuments.cardFront ? "Front image ready" : "Front image missing"} · {files.cardBack || existingIdentityDocuments.cardBack ? "Back image ready" : "Back image missing"} · {files.passportPhoto || existingIdentityDocuments.passportPhoto ? "Photo ready" : "Photo missing"}</p>
+              <p>{ageEligibilityConsent && sellerConsent && legalConsent ? "Eligibility and policy consent confirmed." : "Required consent is incomplete."}</p>
+            </section>
           </section>}
 
           {message && <div className="form-message" role="alert" aria-live="assertive"><CircleAlert size={17} /> {message}</div>}
@@ -937,7 +979,7 @@ export default function SellerRegistrationPage() {
           <div className="seller-wizard-footer">
             <button type="button" className="button button-soft" onClick={() => { setMessage(""); setStep((current) => Math.max(0, current - 1)); }} disabled={step === 0 || busy}><ArrowLeft size={16} /> Back</button>
             <div className="seller-wizard-footer-right">
-              {step === 3 && <label className="seller-save-draft"><input type="checkbox" checked={saveDraft} onChange={(event) => {
+              {step === 2 && <label className="seller-save-draft"><input type="checkbox" checked={saveDraft} onChange={(event) => {
                 const enabled = event.target.checked;
                 setSaveDraft(enabled);
                 if (!enabled) { try { window.sessionStorage.removeItem(DRAFT_KEY); } catch { /* Ignore unavailable session storage. */ } }
