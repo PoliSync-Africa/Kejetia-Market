@@ -16,6 +16,9 @@ test("customer signup is natural and vendor registration uses the six-step onboa
   assert.doesNotMatch(accountPage, /Buyer account|Create buyer account/);
   assert.match(accountPage, /Don&apos;t have an account\?/);
   assert.match(accountPage, /Already have an account\?/);
+  assert.match(accountPage, /mode === "signin" \? "Welcome back" : "Create your account"/);
+  assert.match(accountPage, /setSignupAccountType\("buyer"\); setMode\("signup"\)/);
+  assert.match(accountPage, /setMode\("signin"\); setMessage\(""/);
   assert.match(accountPage, /Want to sell on Kejetia Market Online Shopping Mall\?/);
   assert.match(accountPage, /href="\/seller\/onboarding"/);
   assert.match(sellerRegisterPage, /redirect\("\/seller\/onboarding"\)/);
