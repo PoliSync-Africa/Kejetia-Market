@@ -8,18 +8,19 @@ const sellerRegisterPage = read("../src/app/seller/register/page.tsx");
 const sellerOnboardingPage = read("../src/app/seller/onboarding/page.tsx");
 const signupRoute = read("../src/app/api/auth/signup/route.ts");
 
-test("buyer signup is concise and vendor registration uses the five-step onboarding flow", () => {
+test("buyer signup is concise and vendor registration uses the six-step onboarding flow", () => {
   assert.match(accountPage, /setSignupAccountType\("buyer"\)/);
   assert.match(accountPage, /params\.get\("accountType"\) === "seller"/);
   assert.match(accountPage, /window\.location\.replace\("\/seller\/onboarding"\)/);
   assert.match(accountPage, /window\.location\.assign\("\/seller\/onboarding"\)/);
   assert.match(sellerRegisterPage, /redirect\("\/seller\/onboarding"\)/);
   assert.match(sellerOnboardingPage, /const STEPS = \[/);
-  assert.match(sellerOnboardingPage, /title: "Personal Data"/);
-  assert.match(sellerOnboardingPage, /title: "Email & Phone"/);
-  assert.match(sellerOnboardingPage, /title: "Password"/);
-  assert.match(sellerOnboardingPage, /title: "Shop"/);
-  assert.match(sellerOnboardingPage, /title: "Biodata & Documents"/);
+  assert.match(sellerOnboardingPage, /title: "Personal Details"/);
+  assert.match(sellerOnboardingPage, /title: "Verify Contact"/);
+  assert.match(sellerOnboardingPage, /title: "Business Details"/);
+  assert.match(sellerOnboardingPage, /title: "Ghana Card Verification"/);
+  assert.match(sellerOnboardingPage, /title: "Eligibility Consent"/);
+  assert.match(sellerOnboardingPage, /title: "Review & Submit"/);
 });
 test("vendor registration requires email and mobile OTP verification before submit", () => {
   assert.match(accountPage, /\/api\/seller\/email-verification\/request/);
