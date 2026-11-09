@@ -56,7 +56,7 @@ test("signup links use Kejetia brand orange and OTP buttons activate only for va
 
 test("all accounts require email OTP while buyer phone OTP is optional and seller phone OTP remains mandatory", () => {
   assert.match(accountPage, /Both an email address and a Ghana mobile number are required/);
-  assert.match(accountPage, /Email verification is required for all accounts; phone verification is required for sellers and optional for buyers/);
+  assert.match(accountPage, /signupAccountType === "seller" \? "Verify Ghana mobile number \(required\)" : "Verify Ghana mobile number \(optional\)"/);
   assert.match(accountPage, /signupAccountType === "seller" && \(!phoneVerified/);
   assert.match(accountPage, /phoneVerified && phoneVerificationChallengeId && phoneVerificationToken/);
   assert.match(accountPage, /<div className="contact-verification-panel form-grid-full">/);
