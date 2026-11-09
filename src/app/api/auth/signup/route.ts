@@ -9,6 +9,7 @@ import { getDatabase } from "@/lib/mongodb";
 import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
 import { cleanEmail, createSession, hashPassword } from "@/lib/auth";
+import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
 
 export const dynamic = "force-dynamic";
@@ -288,8 +289,17 @@ export async function POST(request: Request) {
   await ensureEphemeralCodeIndexes(db);
   const signupIdentifier = email || phone;
   const identifierKey = createHash("sha256").update(`signup-identifier:${signupIdentifier}`).digest("hex");
-  const forwardedIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const ipKey = forwardedIp ? createHash("sha256").update(`signup-ip:${forwardedIp}`).digest("hex") : "";
+  // Match sign-in: only trust Cloudflare's edge-provided visitor IP, never
+  // caller-controlled X-Forwarded-For / X-Real-IP headers. In production,
+  // fail closed if the request did not arrive with a valid Cloudflare address.
+  const trustedIp = getTrustedClientIp(request);
+  if (process.env.NODE_ENV === "production" && !trustedIp) {
+    return NextResponse.json(
+      { error: "Registration is temporarily unavailable. Please try again shortly." },
+      { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } }
+    );
+  }
+  const ipKey = trustedIp ? createHash("sha256").update(`signup-ip:${trustedIp}`).digest("hex") : "";
   const identifierAllowed = await consumeSignupAttempt(db, identifierKey, 3, now);
   const ipAllowed = ipKey ? await consumeSignupAttempt(db, ipKey, 15, now) : true;
   if (!identifierAllowed || !ipAllowed) {
@@ -310,7 +320,6 @@ export async function POST(request: Request) {
   let emailVerificationTokenHash = "";
   {
     if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before creating your account.");
-    if (!phoneVerificationChallengeId || !phoneVerificationToken) return jsonError("Verify your Ghana mobile number before creating your account.");
     try { emailVerificationTokenHash = hashSellerEmailToken(emailVerificationToken); }
     catch { return jsonError("Email verification is not configured securely. Please contact support.", 503); }
     emailVerificationRecord = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({
@@ -323,22 +332,27 @@ export async function POST(request: Request) {
     });
     if (!emailVerificationRecord) return jsonError("Your email verification has expired or does not match this email address. Verify your email again.", 400);
 
-    let tokenHash: string;
-    try {
-      tokenHash = hashSellerPhoneToken(phoneVerificationToken);
-    } catch {
-      return jsonError("Mobile verification is not configured securely. Please contact support.", 503);
+    // Buyer phone verification is optional; seller identity checks still require
+    // a verified mobile number. If a buyer submits a phone challenge, validate it.
+    if (wantsSeller || phoneVerificationChallengeId || phoneVerificationToken) {
+      if (!phoneVerificationChallengeId || !phoneVerificationToken) return jsonError("Verify your Ghana mobile number before creating your account.");
+      let tokenHash: string;
+      try {
+        tokenHash = hashSellerPhoneToken(phoneVerificationToken);
+      } catch {
+        return jsonError("Mobile verification is not configured securely. Please contact support.", 503);
+      }
+      phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
+        _id: phoneVerificationChallengeId,
+        phone,
+        email,
+        userId: { $exists: false },
+        verifiedAt: { $type: "date" },
+        verificationTokenHash: tokenHash,
+        expiresAt: { $gt: now }
+      });
+      if (!phoneVerificationRecord) return jsonError("Your mobile verification has expired or does not match this email and number. Verify your phone again.", 400);
     }
-    phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
-      _id: phoneVerificationChallengeId,
-      phone,
-      email,
-      userId: { $exists: false },
-      verifiedAt: { $type: "date" },
-      verificationTokenHash: tokenHash,
-      expiresAt: { $gt: now }
-    });
-    if (!phoneVerificationRecord) return jsonError("Your mobile verification has expired or does not match this email and number. Verify your phone again.", 400);
   }
 
   const userId = new ObjectId();
@@ -388,7 +402,7 @@ export async function POST(request: Request) {
       verified: true,
       emailVerificationRequired: false,
       emailVerifiedAt: now,
-      phoneVerifiedAt: now,
+      ...(phoneVerificationRecord ? { phoneVerifiedAt: now } : {}),
       legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: wantsSeller ? "seller" : "buyer", ...(wantsSeller ? { ageEligibilityMinimum: 21, ageEligibilityConfirmed: true } : {}) },
       createdAt: now,
       updatedAt: now
@@ -416,22 +430,24 @@ export async function POST(request: Request) {
     }
 
     {
-      let tokenHash: string;
-      try {
-        tokenHash = hashSellerPhoneToken(phoneVerificationToken);
-      } catch {
-        throw new Error("Mobile verification could not be completed. Request a new code.");
+      if (phoneVerificationRecord) {
+        let tokenHash: string;
+        try {
+          tokenHash = hashSellerPhoneToken(phoneVerificationToken);
+        } catch {
+          throw new Error("Mobile verification could not be completed. Request a new code.");
+        }
+        const consumedPhoneChallenge = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").deleteOne({
+          _id: phoneVerificationChallengeId,
+          phone,
+          email,
+          userId: { $exists: false },
+          verifiedAt: { $type: "date" },
+          verificationTokenHash: tokenHash,
+          expiresAt: { $gt: new Date() }
+        });
+        if (consumedPhoneChallenge.deletedCount !== 1) throw new Error("Mobile verification expired. Request a new code and submit again.");
       }
-      const consumedPhoneChallenge = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").deleteOne({
-        _id: phoneVerificationChallengeId,
-        phone,
-        email,
-        userId: { $exists: false },
-        verifiedAt: { $type: "date" },
-        verificationTokenHash: tokenHash,
-        expiresAt: { $gt: new Date() }
-      });
-      if (consumedPhoneChallenge.deletedCount !== 1) throw new Error("Mobile verification expired. Request a new code and submit again.");
       const consumedEmailChallenge = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").deleteOne({
         _id: emailVerificationChallengeId,
         email,
