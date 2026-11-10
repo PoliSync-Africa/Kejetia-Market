@@ -93,6 +93,7 @@ jobs:
       MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
       MONGODB_DB: kejetia_delivery_api_test
       CRON_SECRET: isolated-integration-test-secret
+      ORIGIN_VERIFY_SECRET: isolated-origin-verification-secret-32-chars-minimum
       RUN_DELIVERY_INTEGRATION: "true"
       DELIVERY_TEST_BASE_URL: http://127.0.0.1:3000
     steps:
