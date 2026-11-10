@@ -9,7 +9,7 @@ permissions:
 jobs:
   verify-origin-protection:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 3
     steps:
       - name: Verify Cloudflare domain reaches the app
         shell: bash
@@ -24,7 +24,7 @@ jobs:
             exit 1
           fi
 
-      - name: Verify direct Render origin rejects requests without the secret
+      - name: Verify direct Render origin rejects ordinary requests without the secret
         shell: bash
         run: |
           set -euo pipefail
@@ -34,5 +34,19 @@ jobs:
           echo "Direct Render origin status: $status"
           if [ "$status" != "403" ]; then
             echo "Expected 403 from direct Render origin without the verification header; got $status." >&2
+            exit 1
+          fi
+
+      - name: Verify direct cron access is limited by its own Bearer secret
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=$(curl --silent --show-error --max-time 20 \
+            --output /dev/null --write-out '%{http_code}' \
+            --request POST \
+            https://kejetia-market.onrender.com/api/cron/retry-order-emails)
+          echo "Unauthenticated direct cron status: $status"
+          if [ "$status" != "401" ]; then
+            echo "Expected 401 from the cron handler without CRON_SECRET; got $status." >&2
             exit 1
           fi
