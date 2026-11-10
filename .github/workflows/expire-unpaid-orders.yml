@@ -34,7 +34,7 @@ jobs:
             --write-out '%{http_code}' \
             --request POST \
             --header "Authorization: Bearer $CRON_SECRET" \
-            https://kejetiaonlinemall.com/api/cron/expire-unpaid-orders)
+            https://kejetia-market.onrender.com/api/cron/expire-unpaid-orders)
           curl_exit=$?
           set -e
           echo "Cron HTTP status: ${status:-unknown}"
