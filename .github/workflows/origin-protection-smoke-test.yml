@@ -11,42 +11,64 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Verify Cloudflare domain reaches the app
+      - name: Probe origin protection and report safe response diagnostics
         shell: bash
         run: |
           set -euo pipefail
-          status=$(curl --silent --show-error --max-time 20 \
-            --output /dev/null --write-out '%{http_code}' \
-            https://kejetiaonlinemall.com/__origin-protection-smoke-check)
-          echo "Public domain status: $status"
-          if [ "$status" != "404" ]; then
-            echo "Expected 404 from the intentionally nonexistent route after origin verification; got $status." >&2
-            exit 1
-          fi
 
-      - name: Verify direct Render origin rejects ordinary requests without the secret
-        shell: bash
-        run: |
-          set -euo pipefail
-          status=$(curl --silent --show-error --max-time 20 \
-            --output /dev/null --write-out '%{http_code}' \
-            https://kejetia-market.onrender.com/__origin-protection-smoke-check)
-          echo "Direct Render origin status: $status"
-          if [ "$status" != "403" ]; then
-            echo "Expected 403 from direct Render origin without the verification header; got $status." >&2
-            exit 1
-          fi
+          failures=0
 
-      - name: Verify direct cron access is limited by its own Bearer secret
-        shell: bash
-        run: |
-          set -euo pipefail
-          status=$(curl --silent --show-error --max-time 20 \
-            --output /dev/null --write-out '%{http_code}' \
-            --request POST \
-            https://kejetia-market.onrender.com/api/cron/retry-order-emails)
-          echo "Unauthenticated direct cron status: $status"
-          if [ "$status" != "401" ]; then
-            echo "Expected 401 from the cron handler without CRON_SECRET; got $status." >&2
+          probe() {
+            local label="$1"
+            local expected="$2"
+            local method="$3"
+            local url="$4"
+            local headers_file="$RUNNER_TEMP/origin-smoke-${label}.headers"
+            local status="000"
+
+            echo "::group::${label}"
+            if [[ "$method" == "POST" ]]; then
+              status=$(curl --silent --show-error --max-time 20 \
+                --dump-header "$headers_file" \
+                --output /dev/null --write-out '%{http_code}' \
+                --request POST "$url") || status="000"
+            else
+              status=$(curl --silent --show-error --max-time 20 \
+                --dump-header "$headers_file" \
+                --output /dev/null --write-out '%{http_code}' \
+                "$url") || status="000"
+            fi
+
+            echo "HTTP status: $status"
+            echo "Expected status: $expected"
+            echo "Selected safe response headers (response body is not logged):"
+            if [[ -s "$headers_file" ]]; then
+              grep -iE '^(HTTP/[0-9.]+ [0-9]{3}([[:space:]].*)?$|server:|cf-ray:|retry-after:|cf-cache-status:|via:|x-request-id:|x-render-routing:)' "$headers_file" || true
+            else
+              echo "(no response headers captured)"
+            fi
+
+            if [[ "$status" != "$expected" ]]; then
+              echo "FAIL: ${label} expected $expected but received $status." >&2
+              failures=1
+            else
+              echo "PASS: ${label}"
+            fi
+            echo "::endgroup::"
+          }
+
+          # Continue through every probe even if one fails, so a 429 on the
+          # public hostname does not hide the direct-origin diagnostic result.
+          probe "public-domain" "404" "GET" \
+            "https://kejetiaonlinemall.com/__origin-protection-smoke-check"
+          probe "direct-origin" "403" "GET" \
+            "https://kejetia-market.onrender.com/__origin-protection-smoke-check"
+          # No Authorization header is sent. The handler must return 401 before
+          # database work or side effects; this does not execute the cron job.
+          probe "unauthenticated-cron" "401" "POST" \
+            "https://kejetia-market.onrender.com/api/cron/retry-order-emails"
+
+          if [[ "$failures" -ne 0 ]]; then
+            echo "One or more origin-protection probes failed. Review only the selected headers above; response bodies and credentials are intentionally withheld." >&2
             exit 1
           fi
