@@ -1,0 +1,38 @@
+name: Origin protection production smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-origin-protection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify Cloudflare domain reaches the app
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=$(curl --silent --show-error --max-time 20 \
+            --output /dev/null --write-out '%{http_code}' \
+            https://kejetiaonlinemall.com/__origin-protection-smoke-check)
+          echo "Public domain status: $status"
+          if [ "$status" != "404" ]; then
+            echo "Expected 404 from the intentionally nonexistent route after origin verification; got $status." >&2
+            exit 1
+          fi
+
+      - name: Verify direct Render origin rejects requests without the secret
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=$(curl --silent --show-error --max-time 20 \
+            --output /dev/null --write-out '%{http_code}' \
+            https://kejetia-market.onrender.com/__origin-protection-smoke-check)
+          echo "Direct Render origin status: $status"
+          if [ "$status" != "403" ]; then
+            echo "Expected 403 from direct Render origin without the verification header; got $status." >&2
+            exit 1
+          fi

@@ -102,7 +102,7 @@ test("delivery tracking is seller-scoped and requires verified payment", () => {
 });
 
 test("unpaid expiry is scheduled and restores inventory transactionally", () => {
-  assert.match(expiryWorkflow, /cron:\s*"\*\/15 \* \* \* \*"/);
+  assert.match(expiryWorkflow, /cron:\s*"2,17,32,47 \* \* \* \*"/);
   assert.match(expiryWorkflow, /secrets\.CRON_SECRET/);
   assert.match(expiryWorkflow, /Authorization: Bearer \$CRON_SECRET/);
   assert.match(expiry, /if \(!authorized\(request\)\)/);
