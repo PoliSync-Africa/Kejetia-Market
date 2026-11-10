@@ -2,7 +2,7 @@ name: Auto-confirm delivered Kejetia Market items after 24 hours
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "8,23,38,53 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   auto-confirm:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - name: Apply guarded delivery-timeout payout eligibility fallback
         env:
@@ -25,8 +25,23 @@ jobs:
             echo "Missing repository Actions secret: CRON_SECRET" >&2
             exit 1
           fi
-          curl --fail-with-body --silent --show-error \
+          set +e
+          status=$(curl --fail-with-body --silent --show-error \
             --max-time 120 \
+            --retry 3 --retry-delay 10 --retry-max-time 60 \
+            --dump-header "$RUNNER_TEMP/cron-response-headers.txt" \
+            --output "$RUNNER_TEMP/cron-response-body.txt" \
+            --write-out '%{http_code}' \
             --request POST \
             --header "Authorization: Bearer $CRON_SECRET" \
-            https://kejetiaonlinemall.com/api/cron/auto-confirm-delivery
+            https://kejetiaonlinemall.com/api/cron/auto-confirm-delivery)
+          curl_exit=$?
+          set -e
+          echo "Cron HTTP status: ${status:-unknown}"
+          if [ -f "$RUNNER_TEMP/cron-response-headers.txt" ]; then
+            grep -iE '^(HTTP/|retry-after:|cf-ray:|server:)' "$RUNNER_TEMP/cron-response-headers.txt" || true
+          fi
+          if [ "$curl_exit" -ne 0 ]; then
+            echo "Cron request failed after bounded retries (response body withheld from logs)." >&2
+            exit "$curl_exit"
+          fi
