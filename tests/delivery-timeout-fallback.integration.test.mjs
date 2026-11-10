@@ -6,6 +6,8 @@ import { ensureSellerPayoutAccounting } from "../src/lib/seller-payout-accountin
 const enabled = process.env.RUN_DELIVERY_INTEGRATION === "true";
 const baseUrl = process.env.DELIVERY_TEST_BASE_URL || "http://127.0.0.1:3000";
 const secret = process.env.CRON_SECRET;
+const originSecret = process.env.ORIGIN_VERIFY_SECRET;
+const originHeaders = { "x-kejetia-origin-verify": originSecret || "" };
 const uri = process.env.MONGODB_URI;
 const dbName = process.env.MONGODB_DB || "kejetia_delivery_api_test";
 
@@ -14,6 +16,7 @@ test("auto-confirm-delivery route authenticates, guards payouts, commits, and ro
   timeout: 90_000
 }, async () => {
   assert.ok(secret, "test-only CRON_SECRET is required");
+  assert.ok(originSecret && originSecret.length >= 32, "test-only ORIGIN_VERIFY_SECRET is required");
   assert.ok(uri, "isolated MONGODB_URI is required");
   assert.notEqual(dbName, "kejetia_market", "refusing to run against the production database name");
 
@@ -95,12 +98,12 @@ test("auto-confirm-delivery route authenticates, guards payouts, commits, and ro
       createdAt: new Date()
     });
 
-    const unauthorized = await fetch(`${baseUrl}/api/cron/auto-confirm-delivery`, { method: "POST" });
+    const unauthorized = await fetch(`${baseUrl}/api/cron/auto-confirm-delivery`, { method: "POST", headers: originHeaders });
     assert.equal(unauthorized.status, 401, "request without bearer token must be rejected");
 
     const wrongToken = await fetch(`${baseUrl}/api/cron/auto-confirm-delivery`, {
       method: "POST",
-      headers: { authorization: "Bearer wrong-test-secret" }
+      headers: { ...originHeaders, authorization: "Bearer wrong-test-secret" }
     });
     assert.equal(wrongToken.status, 401, "incorrect bearer token must be rejected");
 
@@ -114,7 +117,7 @@ test("auto-confirm-delivery route authenticates, guards payouts, commits, and ro
 
     const rollbackResponse = await fetch(`${baseUrl}/api/cron/auto-confirm-delivery`, {
       method: "POST",
-      headers: { authorization: `Bearer ${secret}` }
+      headers: { ...originHeaders, authorization: `Bearer ${secret}` }
     });
     assert.equal(rollbackResponse.status, 200);
     const rollbackBody = await rollbackResponse.json();
@@ -131,7 +134,7 @@ test("auto-confirm-delivery route authenticates, guards payouts, commits, and ro
     await db.dropCollection("financial_ledger");
     const successResponse = await fetch(`${baseUrl}/api/cron/auto-confirm-delivery`, {
       method: "POST",
-      headers: { authorization: `Bearer ${secret}` }
+      headers: { ...originHeaders, authorization: `Bearer ${secret}` }
     });
     assert.equal(successResponse.status, 200);
     const successBody = await successResponse.json();

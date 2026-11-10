@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const middleware = read("../middleware.ts");
+const middleware = read("../src/middleware.ts");
 const worker = read("../cloudflare/kejetia-origin-proxy.js");
 const docs = read("../docs/CLOUDFLARE_ORIGIN_PROTECTION.md");
 const envExample = read("../.env.example");

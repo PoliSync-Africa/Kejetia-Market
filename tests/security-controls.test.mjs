@@ -29,7 +29,7 @@ test("passwords are salted and hashed; session tokens are stored as hashes", () 
 });
 
 test("origin verification fails closed and response CSP blocks framing and unsafe script sources", () => {
-  const middleware = read("../middleware.ts");
+  const middleware = read("../src/middleware.ts");
   assert.match(middleware, /expectedSecret\.length < MIN_SECRET_LENGTH/);
   assert.match(middleware, /status: 503/);
   assert.match(middleware, /status: 403/);
@@ -42,7 +42,7 @@ test("origin verification fails closed and response CSP blocks framing and unsaf
 });
 
 test("unsafe browser requests reject cross-origin and null origins", () => {
-  const middleware = read("../middleware.ts");
+  const middleware = read("../src/middleware.ts");
   assert.match(middleware, /isUnsafeMethod\(request\.method\)/);
   assert.match(middleware, /hasValidRequestOrigin\(request\)/);
   assert.match(middleware, /origin === "null"/);
