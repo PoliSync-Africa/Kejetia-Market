@@ -3,6 +3,17 @@ import { NextRequest, NextResponse } from "next/server";
 const ORIGIN_HEADER = "x-kejetia-origin-verify";
 const MIN_SECRET_LENGTH = 32;
 
+// These exact POST endpoints enforce CRON_SECRET with a timing-safe Bearer
+// comparison before any database work. They may be called directly by GitHub
+// Actions so scheduled jobs do not depend on the public Cloudflare Worker path.
+// Never replace this allowlist with a broad /api/cron prefix.
+const CRON_ORIGIN_BYPASS_PATHS = new Set([
+  "/api/cron/expire-unpaid-orders",
+  "/api/cron/retry-order-emails",
+  "/api/cron/auto-confirm-delivery",
+  "/api/cron/purge-scheduled-account-deletions",
+]);
+
 async function matchesSecret(actual: string, expected: string): Promise<boolean> {
   // Hash both values so the comparison always processes fixed-length digests.
   const encoder = new TextEncoder();
@@ -51,6 +62,13 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/_next/image/") ||
     pathname === "/favicon.ico"
   ) {
+    return NextResponse.next();
+  }
+
+  // Only POST requests to the four explicitly reviewed cron handlers bypass
+  // origin verification. Each handler must validate CRON_SECRET before side
+  // effects; an unauthenticated direct-origin request must receive HTTP 401.
+  if (request.method.toUpperCase() === "POST" && CRON_ORIGIN_BYPASS_PATHS.has(pathname)) {
     return NextResponse.next();
   }
 

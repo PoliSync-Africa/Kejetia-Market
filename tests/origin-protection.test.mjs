@@ -8,6 +8,13 @@ const worker = read("../cloudflare/kejetia-origin-proxy.js");
 const docs = read("../docs/CLOUDFLARE_ORIGIN_PROTECTION.md");
 const envExample = read("../.env.example");
 
+const cronRoutes = [
+  ["/api/cron/expire-unpaid-orders", "../src/app/api/cron/expire-unpaid-orders/route.ts"],
+  ["/api/cron/retry-order-emails", "../src/app/api/cron/retry-order-emails/route.ts"],
+  ["/api/cron/auto-confirm-delivery", "../src/app/api/cron/auto-confirm-delivery/route.ts"],
+  ["/api/cron/purge-scheduled-account-deletions", "../src/app/api/cron/purge-scheduled-account-deletions/route.ts"],
+];
+
 test("production middleware fails closed when origin verification is not configured", () => {
   assert.match(middleware, /process\.env\.NODE_ENV !== "production"/);
   assert.match(middleware, /process\.env\.ORIGIN_VERIFY_SECRET/);
@@ -18,11 +25,25 @@ test("production middleware fails closed when origin verification is not configu
   assert.match(middleware, /crypto\.subtle\.digest/);
 });
 
-test("health checks and public framework assets are the only middleware bypasses", () => {
+test("health checks and public framework assets remain available", () => {
   assert.match(middleware, /pathname === "\/api\/health"/);
   assert.match(middleware, /pathname\.startsWith\("\/_next\/static\/"\)/);
   assert.match(middleware, /pathname\.startsWith\("\/_next\/image\/"\)/);
   assert.match(middleware, /pathname === "\/favicon\.ico"/);
+});
+
+test("only explicit POST cron routes bypass origin verification and each enforces CRON_SECRET", () => {
+  assert.match(middleware, /CRON_ORIGIN_BYPASS_PATHS = new Set\(\[/);
+  assert.match(middleware, /request\.method\.toUpperCase\(\) === "POST" && CRON_ORIGIN_BYPASS_PATHS\.has\(pathname\)/);
+  assert.doesNotMatch(middleware, /pathname\.startsWith\("\/api\/cron/);
+  for (const [route, file] of cronRoutes) {
+    assert.ok(middleware.includes(`"${route}"`), `origin bypass must explicitly list ${route}`);
+    const handler = read(file);
+    assert.match(handler, /process\.env\.CRON_SECRET/);
+    assert.match(handler, /function authorized\(request: Request\)/);
+    assert.match(handler, /timingSafeEqual/);
+    assert.match(handler, /if \(!authorized\(request\)\)/);
+  }
 });
 
 test("Cloudflare Worker overwrites caller-provided verification headers and restricts origin hosts", () => {
@@ -33,10 +54,12 @@ test("Cloudflare Worker overwrites caller-provided verification headers and rest
   assert.doesNotMatch(worker, /headers\.append\("x-kejetia-origin-verify"/);
 });
 
-test("deployment guide documents the rollout dependency and live verification", () => {
+test("deployment guide documents origin protection and authenticated direct cron calls", () => {
   assert.match(docs, /Do not enable the Render secret until the Worker is deployed/);
   assert.match(docs, /HTTP 403/);
   assert.match(docs, /npm test/);
   assert.match(docs, /kejetiaonlinemall\.com\/\*/);
+  assert.match(docs, /CRON_SECRET/);
+  assert.match(docs, /kejetia-market\.onrender\.com\/api\/cron/);
   assert.match(envExample, /ORIGIN_VERIFY_SECRET=/);
 });

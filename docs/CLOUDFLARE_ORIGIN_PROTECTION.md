@@ -55,7 +55,29 @@ missing or shorter than 32 characters. The Render health-check endpoint
 `/api/health` limited to non-sensitive liveness/readiness information; it
 must not disclose secrets, credentials, or detailed configuration.
 
-## 4. Validate before calling the rollout complete
+## 4. Authenticated scheduled jobs
+
+GitHub Actions calls the four scheduled endpoints directly on
+`https://kejetia-market.onrender.com/api/cron/...` rather than routing these
+server-to-server calls through the public Cloudflare Worker. This avoids making
+critical order, email, payout-eligibility, and account-cleanup jobs dependent on
+the public proxy path.
+
+The middleware bypass is limited to POST requests for these exact paths:
+
+- `/api/cron/expire-unpaid-orders`
+- `/api/cron/retry-order-emails`
+- `/api/cron/auto-confirm-delivery`
+- `/api/cron/purge-scheduled-account-deletions`
+
+Every listed handler must validate the existing `CRON_SECRET` Bearer token
+using a timing-safe comparison before any database work or side effects.
+Requests without the token must receive HTTP 401. Do not broaden this to all
+`/api/cron/*` paths without reviewing the authorization code of every handler.
+Keep `CRON_SECRET` configured in both Render and GitHub Actions; never log or
+commit its value.
+
+## 5. Validate before calling the rollout complete
 
 After an explicitly approved deployment:
 
@@ -66,19 +88,21 @@ After an explicitly approved deployment:
    without the verification header; it should return HTTP 403.
 4. Send a wrong verification header to the same protected path; it should
    return HTTP 403.
-5. Confirm `/api/health` still returns the expected health response for Render.
-6. Confirm no redirects expose the Render hostname to customers and review
+5. Confirm an unauthenticated POST to a cron endpoint on the direct Render
+   hostname returns HTTP 401, not a side effect.
+6. Confirm `/api/health` still returns the expected health response for Render.
+7. Confirm no redirects expose the Render hostname to customers and review
    Worker/Render logs for upstream errors.
-7. Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`.
+8. Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`.
 
 A passing CI run validates repository checks, not the live Cloudflare route or
 the direct-origin rejection test. Those require post-deployment verification.
 
 ## Operational notes
 
-- Rotate the secret by updating the Worker and Render values in a coordinated
-  change. Plan the order to avoid an outage; old and new values are not accepted
-  simultaneously by this implementation.
+- Rotate the origin secret by updating the Worker and Render values in a
+  coordinated change. Plan the order to avoid an outage; old and new values are
+  not accepted simultaneously by this implementation.
 - The health endpoint and public static files remain reachable on the Render
   hostname by design. Do not put private data in those responses or assets.
 - This shared-secret control is defense in depth, not a substitute for
