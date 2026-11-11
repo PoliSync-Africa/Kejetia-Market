@@ -5,7 +5,7 @@ import { getDatabase } from "@/lib/mongodb";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const user = await getCurrentSuperAdmin();
+  const user = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!user) return NextResponse.json({ error: "Super-admin access required." }, { status: 403 });
 
   const db = await getDatabase();
