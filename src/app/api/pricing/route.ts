@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
 
@@ -33,18 +34,39 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  const user = await getCurrentSuperAdmin();
+  const user = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!user) return NextResponse.json({ error: "Super-admin access required." }, { status: 403 });
-  const body = await request.json().catch(() => null);
-  const pricing = body?.pricing;
-  if (!pricing || pricing.currency !== "GHS" || !Array.isArray(pricing.productPromotions?.durationPackages) || !Array.isArray(pricing.entityAdvertising?.fixedPackages)) {
+  const parsed = await readJsonObjectLimited(request, 16 * 1024);
+  if (parsed.kind !== "ok") {
+    const status = parsed.kind === "too_large" ? 413 : 400;
+    return NextResponse.json({ error: parsed.kind === "too_large" ? "Pricing payload is too large." : "Invalid JSON request body." }, { status });
+  }
+  const pricing = parsed.value.pricing as Record<string, unknown> | undefined;
+  const productPromotions = pricing?.productPromotions as { durationPackages?: unknown[] } | undefined;
+  const entityAdvertising = pricing?.entityAdvertising as { fixedPackages?: unknown[] } | undefined;
+  const durationPackages = productPromotions?.durationPackages;
+  const fixedPackages = entityAdvertising?.fixedPackages;
+  if (
+    !pricing ||
+    pricing.currency !== "GHS" ||
+    !Array.isArray(durationPackages) ||
+    !Array.isArray(fixedPackages) ||
+    durationPackages.length > 100 ||
+    fixedPackages.length > 100
+  ) {
     return NextResponse.json({ error: "Invalid pricing configuration." }, { status: 400 });
   }
-  const numbers = [
-    ...pricing.productPromotions.durationPackages.map((item: {priceGHS?: number}) => item.priceGHS),
-    ...pricing.entityAdvertising.fixedPackages.map((item: {priceGHS?: number}) => item.priceGHS)
-  ];
-  if (numbers.some((value: unknown) => typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 10000000)) {
+  const items = [...durationPackages, ...fixedPackages];
+  const validItems = items.every((item) =>
+    item !== null &&
+    typeof item === "object" &&
+    !Array.isArray(item) &&
+    typeof (item as { priceGHS?: unknown }).priceGHS === "number" &&
+    Number.isFinite((item as { priceGHS: number }).priceGHS) &&
+    (item as { priceGHS: number }).priceGHS >= 0 &&
+    (item as { priceGHS: number }).priceGHS <= 10000000
+  );
+  if (!validItems) {
     return NextResponse.json({ error: "Prices must be valid non-negative GHS amounts." }, { status: 400 });
   }
   const db = await getDatabase();
