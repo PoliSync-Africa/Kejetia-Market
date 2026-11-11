@@ -104,6 +104,11 @@ test("password-only Super Admin sign-in does not issue a full session", () => {
   assert.match(signInSource, /return NextResponse\.json\(\{ mfaSetupRequired: true \}/);
 });
 
+test("step-up MFA accepts six-digit TOTP codes and normalizes recovery-code formatting", () => {
+  assert.match(authSource, /if \(\/\^\\d\{6\}\$\/\.test\(suppliedCode\)\)/);
+  assert.match(authSource, /suppliedCode\.replace\(\/\[\\s-\]\/g, ""\)\.toUpperCase\(\)/);
+});
+
 test("TOTP sign-in atomically consumes a time counter and rejects replay", () => {
   assert.match(signInSource, /mfaLastUsedCounter: \{ \$exists: false \}/);
   assert.match(signInSource, /mfaLastUsedCounter: \{ \$lt: counter \}/);
@@ -170,6 +175,7 @@ test("bootstrap credentials are not collected by the browser setup page", () => 
 test("MFA staging URI takes precedence and bootstrap cannot fall back to the marketplace URI", () => {
   assert.ok(mongoSource.includes("process.env.MFA_STAGING_MONGODB_URI"));
   assert.ok(mongoSource.includes('process.env.SUPER_ADMIN_MFA_STAGING_MODE === "true"'));
+  assert.match(mongoSource, /usesMfaStagingDatabase && process\.env\.NODE_ENV === "production"/);
   assert.ok(mongoSource.includes('const uri = usesMfaStagingDatabase ? mfaStagingUri : process.env.MONGODB_URI;'));
   assert.ok(mongoSource.includes('usesMfaStagingDatabase ? "kejetia_mfa_staging"'));
   assert.ok(mongoSource.includes('databaseName !== "kejetia_mfa_staging"'));

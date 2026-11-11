@@ -5,8 +5,8 @@ import { getDatabase } from "@/lib/mongodb";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const user = await getCurrentSuperAdmin();
-  if (!user || false) return NextResponse.json({ error: "Super-admin access required." }, { status: 403 });
+  const user = await getCurrentSuperAdmin({ requireRecentMfa: true });
+  if (!user) return NextResponse.json({ error: "Super-admin access required." }, { status: 403 });
 
   const db = await getDatabase();
   const [paid, pending, cancelled, ledger] = await Promise.all([

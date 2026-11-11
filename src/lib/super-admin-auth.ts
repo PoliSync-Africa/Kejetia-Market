@@ -253,7 +253,7 @@ export async function verifySuperAdminStepUp(password: string, suppliedCode: str
   if (!account || typeof account.passwordHash !== "string" || !(await verifyPassword(password, account.passwordHash))) return false;
 
   let verified = false;
-  if (/^\\d{6}$/.test(suppliedCode)) {
+  if (/^\d{6}$/.test(suppliedCode)) {
     if (!account.mfaSecretEncrypted) return false;
     const counter = matchingSuperAdminTotpCounter(decryptSuperAdminMfaSecret(account.mfaSecretEncrypted), suppliedCode);
     if (counter !== null) {
@@ -269,7 +269,7 @@ export async function verifySuperAdminStepUp(password: string, suppliedCode: str
       verified = consumed.modifiedCount === 1;
     }
   } else {
-    const normalized = suppliedCode.replace(/[\\s-]/g, "").toUpperCase();
+    const normalized = suppliedCode.replace(/[\s-]/g, "").toUpperCase();
     if (/^[A-F0-9]{24}$/.test(normalized)) {
       const recoveryHash = hashSuperAdminRecoveryCode(normalized);
       const consumed = await accounts.updateOne(
