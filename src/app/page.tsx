@@ -1,5 +1,9 @@
 "use client";
 
+// A per-request CSP nonce is required for the Next.js inline bootstrap scripts.
+// Nonce-based CSP pages cannot be served from the static Full Route Cache.
+export const dynamic = "force-dynamic";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
