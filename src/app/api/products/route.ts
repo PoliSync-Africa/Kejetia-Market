@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
     if (!approvedSellerIds.length) {
       return NextResponse.json(
         { items: [], source: "database", configured: true },
-        { headers: { "Cache-Control": "no-store" } },
+        { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120" } },
       );
     }
     filter.sellerId = { $in: approvedSellerIds };
