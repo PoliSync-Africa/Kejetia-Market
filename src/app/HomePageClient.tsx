@@ -499,7 +499,7 @@ export default function HomePage() {
       const payload = await response.json().catch(() => ({}));
       if (response.status === 401) {
         setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
-        setNotice("Added to your cart on this device. Sign in to sync across devices.");
+        setNotice("Added to your cart on this device. Guest checkout is available.");
         window.setTimeout(() => setNotice(""), 3000);
         return;
       }
@@ -512,7 +512,7 @@ export default function HomePage() {
       window.setTimeout(() => setNotice(""), 2400);
     } catch {
       setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
-      setNotice("Added to your cart on this device. Sign in to sync across devices.");
+      setNotice("Added to your cart on this device. Guest checkout is available.");
       window.setTimeout(() => setNotice(""), 3000);
     }
   }
