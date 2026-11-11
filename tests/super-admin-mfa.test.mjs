@@ -106,7 +106,7 @@ test("password-only Super Admin sign-in does not issue a full session", () => {
 
 test("step-up MFA accepts six-digit TOTP codes and normalizes recovery-code formatting", () => {
   assert.match(authSource, /if \(\/\^\\d\{6\}\$\/\.test\(suppliedCode\)\)/);
-  assert.match(authSource, /suppliedCode\.replace\(/\[\\s-\]\/g, ""\)\.toUpperCase\(\)/);
+  assert.match(authSource, /suppliedCode\.replace\(\/\[\\s-\]\/g, ""\)\.toUpperCase\(\)/);
 });
 
 test("TOTP sign-in atomically consumes a time counter and rejects replay", () => {
