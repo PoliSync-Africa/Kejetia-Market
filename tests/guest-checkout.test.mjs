@@ -6,6 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const guestSession = read("../src/lib/guest-session.ts");
 const guestSessionRoute = read("../src/app/api/guest/session/route.ts");
 const guestOrdersRoute = read("../src/app/api/guest/orders/route.ts");
+const productsRoute = read("../src/app/api/products/route.ts");
 const guestAccessRoute = read("../src/app/api/guest/orders/access/route.ts");
 const cartPage = read("../src/app/cart/page.tsx");
 const homePage = read("../src/app/HomePageClient.tsx");
@@ -41,6 +42,13 @@ test("guest checkout creates no permanent account and recalculates live prices, 
   assert.match(guestOrdersRoute, /session\.withTransaction/);
   assert.doesNotMatch(guestOrdersRoute, /collection\("users"\)\.insertOne/);
   assert.doesNotMatch(guestOrdersRoute, /body\.items\s*\|\|\s*\[\]/);
+});
+
+test("guest cart restoration fetches bounded product IDs through the approved public catalogue", () => {
+  assert.match(productsRoute, /rawIds.length > 60/);
+  assert.match(productsRoute, /filter\\._id = \\{ \\$in: requestedIds \\}/);
+  assert.match(productsRoute, /role: "seller", sellerStatus: "approved"/);
+  assert.match(cartPage, /\\/api\\/products\\?ids=/);
 });
 
 test("guest access token is not returned by the API and is exchanged for an expiring HttpOnly cookie", () => {
