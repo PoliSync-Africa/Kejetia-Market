@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const middleware = read("../src/middleware.ts");
+const rootLayout = read("../src/app/layout.tsx");
 const worker = read("../cloudflare/kejetia-origin-proxy.js");
 const docs = read("../docs/CLOUDFLARE_ORIGIN_PROTECTION.md");
 const envExample = read("../.env.example");
@@ -65,6 +66,8 @@ test("deployment guide documents origin protection and authenticated direct cron
 });
 
 test("nonce-based CSP is forwarded to Next.js and enforced by the browser", () => {
+  assert.match(rootLayout, /export const dynamic = "force-dynamic"/);
+  assert.match(rootLayout, /Middleware assigns a fresh CSP nonce to every HTML response/);
   const homepage = read("../src/app/page.tsx");
   assert.doesNotMatch(homepage, /^"use client"/);
   assert.match(homepage, /export const dynamic = "force-dynamic"/);

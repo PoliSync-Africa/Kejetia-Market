@@ -33,7 +33,7 @@ const translations: Record<Language, Record<string, string>> = {
     shopConfidence:"Shop with confidence", convenientCheckout:"Convenient checkout",
     categoryEyebrow:"FIND YOUR NEXT FAVOURITE", shopCategory:"Shop by category", categoryDescription:"A little bit of everything, all in one market.", browseAll:"Browse all products",
     productEyebrow:"CURATED FOR YOU", productHeading:"Worth a closer look", productDescription:"Discover interesting finds from marketplace sellers.", items:"items", sortBy:"Sort by", featured:"Featured", topRated:"Top rated", priceLow:"Price: low to high", priceHigh:"Price: high to low",
-    noMatches:"No matches just yet", tryAnother:"Try another search or explore all categories.", showAll:"Show all products"
+    loadingProducts:"Loading products…", loadingProductsDescription:"Please wait while we load active listings from approved sellers.", catalogueUnavailable:"Products are temporarily unavailable", catalogueUnavailableDescription:"We couldn’t load the marketplace catalogue. Please try again.", retry:"Try again", emptyCatalogueTitle:"No products listed yet", emptyCatalogueDescription:"There are no active listings from approved sellers right now. Please check back soon, or start selling on Kejetia Market.", startSelling:"Start selling", noMatches:"No matches just yet", tryAnother:"Try another search or explore all categories.", showAll:"Show all products"
   },
   tw: {
     searchPlaceholder:"Hwe nneɛma, brand ne afoforo...", search:"Hwe", account:"Akontaabu", saved:"Nneɛma a wɔakora so", bag:"Kɛntɛn", language:"Kasa",
@@ -43,7 +43,7 @@ const translations: Record<Language, Record<string, string>> = {
     shopConfidence:"Tɔ nneɛma wɔ ahotoso mu", convenientCheckout:"Tua ka wɔ ɔkwan a ɛyɛ mmerɛw so",
     categoryEyebrow:"HWE BIRIBI FOFORO A WOPƐ", shopCategory:"Tɔ nneɛma sɛnea wɔakuw wɔn", categoryDescription:"Nneɛma ahorow pii wɔ guadibea baako.", browseAll:"Hwe nneɛma nyinaa",
     productEyebrow:"WƆAPAW AMA WO", productHeading:"Hwe yiye", productDescription:"Hwe nneɛma a adetɔnfo wɔ wɔ guadibea yi so.", items:"nneɛma", sortBy:"Fa nhyehyɛe yi so", featured:"Wɔapaw", topRated:"Nneɛma a wɔkamfo kyerɛ", priceLow:"Boɔ: ketewa kɔ kɛse", priceHigh:"Boɔ: kɛse kɔ ketewa",
-    noMatches:"Yɛnhuu nea wohwehwɛ no", tryAnother:"Sesa wo nhwehwɛmu anaa hwe akuw no nyinaa.", showAll:"Kyerɛ nneɛma nyinaa"
+    loadingProducts:"Yɛreyi nneɛma a wɔtɔn no…", loadingProductsDescription:"Twɛn kakra bere a yɛrehwehwɛ nneɛma a adetɔnfo a wɔapene wɔn so tɔn.", catalogueUnavailable:"Nneɛma a wɔtɔn no nni hɔ seesei", catalogueUnavailableDescription:"Yentumi anyi nneɛma a wɔtɔn wɔ gua yi so. Sɔ bio.", retry:"Sɔ bio", emptyCatalogueTitle:"Wɔntɔn nneɛma biara ɛha seesei", emptyCatalogueDescription:"Seesei, nneɛma a adetɔnfo a wɔapene wɔn so tɔn no nni hɔ. San bɛhwɛ akyiri yi anaa fi ase tɔn wɔ Kejetia Market.", noMatches:"Yɛnhuu nea wohwehwɛ no", tryAnother:"Sesa wo nhwehwɛmu anaa hwe akuw no nyinaa.", showAll:"Kyerɛ nneɛma nyinaa"
   },
   fr: {
     searchPlaceholder:"Rechercher des produits, marques et plus...", search:"Rechercher", account:"Compte", saved:"Favoris", bag:"Panier", language:"Langue",
@@ -53,7 +53,7 @@ const translations: Record<Language, Record<string, string>> = {
     shopConfidence:"Achetez en confiance", convenientCheckout:"Paiement pratique",
     categoryEyebrow:"TROUVEZ VOTRE PROCHAIN COUP DE CŒUR", shopCategory:"Acheter par catégorie", categoryDescription:"Un peu de tout, dans un seul marché.", browseAll:"Voir tous les produits",
     productEyebrow:"SÉLECTIONNÉ POUR VOUS", productHeading:"À découvrir de plus près", productDescription:"Découvrez les trouvailles des vendeurs de la marketplace.", items:"articles", sortBy:"Trier par", featured:"À la une", topRated:"Les mieux notés", priceLow:"Prix : croissant", priceHigh:"Prix : décroissant",
-    noMatches:"Aucun résultat pour le moment", tryAnother:"Essayez une autre recherche ou explorez toutes les catégories.", showAll:"Afficher tous les produits"
+    loadingProducts:"Chargement des produits…", loadingProductsDescription:"Veuillez patienter pendant le chargement des annonces actives des vendeurs approuvés.", catalogueUnavailable:"Produits temporairement indisponibles", catalogueUnavailableDescription:"Nous ne pouvons pas charger le catalogue pour le moment. Veuillez réessayer.", retry:"Réessayer", emptyCatalogueTitle:"Aucun produit publié pour le moment", emptyCatalogueDescription:"Il n’y a actuellement aucune annonce active de vendeurs approuvés. Revenez bientôt ou commencez à vendre sur Kejetia Market.", noMatches:"Aucun résultat pour le moment", tryAnother:"Essayez une autre recherche ou explorez toutes les catégories.", showAll:"Afficher tous les produits"
   }
 };
 
@@ -714,6 +714,7 @@ export default function HomePage() {
             <Image
               className="kejetia-brand-frame kejetia-brand-icon"
               src="/kejetia-logo-square-512.png"
+              unoptimized
               alt=""
               aria-hidden="true"
               width={56}
@@ -995,7 +996,7 @@ export default function HomePage() {
       </section>
 
       <section id="products" className="section container product-section">
-        <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{t("productHeading")}</h2><p>{t("productDescription")}</p>{catalogueStatus === "error" && <small className="catalogue-note" role="status">We couldn’t load products right now. Please try again shortly.</small>}</div><div className="product-controls"><span>{filtered.length} {t("items")}</span></div></div>
+        <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{t("productHeading")}</h2><p>{t("productDescription")}</p>{catalogueStatus === "error" && <small className="catalogue-note" role="status">We couldn’t load products right now. Please try again shortly.</small>}</div><div className="product-controls"><span>{catalogueStatus === "loading" ? t("loadingProducts") : `${filtered.length} ${t("items")}`}</span></div></div>
         <div className="active-filters">{activeCategory !== "All" && <button onClick={() => setActiveCategory("All")}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => setActiveBusinessType("")}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{activeBrand && <button onClick={() => setActiveBrand("")}>Brand: {activeBrand} <X size={13} /></button>}{minPrice !== "" && <button onClick={() => setMinPrice("")}>From GH₵{minPrice} <X size={13} /></button>}{maxPrice !== "" && <button onClick={() => setMaxPrice("")}>To GH₵{maxPrice} <X size={13} /></button>}{minRating !== "" && <button onClick={() => setMinRating("")}>{minRating}+ stars <X size={13} /></button>}{stockStatus && <button onClick={() => setStockStatus("")}>{stockStatus === "in-stock" ? "In stock" : "Sold out"} <X size={13} /></button>}{dealsOnly && <button onClick={() => setDealsOnly(false)}>Discounted only <X size={13} /></button>}{search && <button onClick={() => setSearch("")}>Search: {search} <X size={13} /></button>}</div>
         {filtered.length ? <div className="product-grid">
           {filtered.map((product) => {
@@ -1006,7 +1007,29 @@ export default function HomePage() {
             <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3><div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div><div className="product-price"><b>{ghanaCedis(productPricing(product).price)}</b>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</div>{(product as MarketplaceProduct).storeName?.trim() && <button type="button" className="seller-name seller-store-search" onClick={(event) => { event.stopPropagation(); const store = (product as MarketplaceProduct).storeName?.trim(); if (store) { setSearch(store); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }} aria-label={`Find products from ${(product as MarketplaceProduct).storeName}`}><Store size={12} /> {(product as MarketplaceProduct).storeName}</button>}{(product as MarketplaceProduct).sellerBusinessVerified && <span title="Verified business" aria-label="Verified business" style={{ display: "inline-flex", alignItems: "center", gap: 3, margin: "4px 0", padding: "3px 7px", borderRadius: 999, background: "#e7f6ec", color: "#176b3a", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}><BadgeCheck size={12}/> Verified business</span>}<button type="button" className="product-card-add" disabled={typeof productRecord.stock === "number" && productRecord.stock < 1} onClick={(event) => { event.stopPropagation(); const hasVariants = Boolean((productRecord.sizes?.length || productRecord.options?.size?.length || productRecord.colors?.length || productRecord.options?.color?.length)); if (hasVariants) { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } else { void addToCart(product.id); } }}><ShoppingCart size={16} />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? "Sold out" : cart[product.id] ? `Add another · ${cart[product.id]} in cart` : "Add to cart"}</button></div>
           </article>;
         })}
-        </div> : <div className="empty-state"><Search size={30} /><h3>{t("noMatches")}</h3><p>{t("tryAnother")}</p>{search.trim() && <button className="button button-primary" onClick={() => void askAssistant(search)}><Sparkles size={16}/>{language === "fr" ? "Demander à l’IA de m’aider" : language === "tw" ? "Ma AI boa me" : "Ask AI to help me find it"}</button>}<button className="button button-primary" onClick={() => { setSearch(""); setVisualMatches(null); setActiveCategory("All"); setActiveBusinessType(""); setActiveBrand(""); }}>{t("showAll")}</button></div>}
+        </div> : <div className="empty-state">
+          {catalogueStatus === "loading" ? <>
+            <LoaderCircle size={30} className="search-spin" />
+            <h3>{t("loadingProducts")}</h3>
+            <p>{t("loadingProductsDescription")}</p>
+          </> : catalogueStatus === "error" ? <>
+            <CircleHelp size={30} />
+            <h3>{t("catalogueUnavailable")}</h3>
+            <p>{t("catalogueUnavailableDescription")}</p>
+            <button className="button button-primary" onClick={() => window.location.reload()}>{t("retry")}</button>
+          </> : catalogue.length === 0 ? <>
+            <Store size={30} />
+            <h3>{t("emptyCatalogueTitle")}</h3>
+            <p>{t("emptyCatalogueDescription")}</p>
+            <Link href="/seller/onboarding" className="button button-primary">{t("startSelling")}</Link>
+          </> : <>
+            <Search size={30} />
+            <h3>{t("noMatches")}</h3>
+            <p>{t("tryAnother")}</p>
+            {search.trim() && <button className="button button-primary" onClick={() => void askAssistant(search)}><Sparkles size={16}/>{language === "fr" ? "Demander à l’IA de m’aider" : language === "tw" ? "Ma AI boa me" : "Ask AI to help me find it"}</button>}
+            <button className="button button-primary" onClick={() => { setSearch(""); setVisualMatches(null); setActiveCategory("All"); setActiveBusinessType(""); setActiveBrand(""); }}>{t("showAll")}</button>
+          </>}
+        </div>}
       </section>
 
       {selectedProduct && (() => {
