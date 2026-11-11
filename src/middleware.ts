@@ -105,31 +105,32 @@ export async function middleware(request: NextRequest) {
   }
 
   // Apply a nonce-based Content Security Policy to application responses.
-  // Next.js reads x-nonce from the forwarded request and attaches it to its
-  // generated scripts, allowing inline framework bootstrapping without
-  // enabling arbitrary inline JavaScript.
+  // Next.js must receive the policy on the forwarded request so it can attach
+  // the same nonce to framework/bootstrap scripts during server rendering.
+  // Keep the policy on the response too so the browser enforces it.
   const nonceBytes = crypto.getRandomValues(new Uint8Array(16));
   const nonce = btoa(Array.from(nonceBytes, (byte) => String.fromCharCode(byte)).join(""));
+  const contentSecurityPolicy = [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    "style-src 'self' 'unsafe-inline' https:",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data: https:",
+    "connect-src 'self' https: wss:",
+    "media-src 'self' data: blob: https:",
+    "upgrade-insecure-requests"
+  ].join("; ");
+
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", contentSecurityPolicy);
+
   const response = NextResponse.next({ request: { headers: requestHeaders } });
-  response.headers.set(
-    "Content-Security-Policy",
-    [
-      "default-src 'self'",
-      "base-uri 'self'",
-      "object-src 'none'",
-      "frame-ancestors 'none'",
-      "form-action 'self'",
-      `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
-      "style-src 'self' 'unsafe-inline' https:",
-      "img-src 'self' data: blob: https:",
-      "font-src 'self' data: https:",
-      "connect-src 'self' https: wss:",
-      "media-src 'self' data: blob: https:",
-      "upgrade-insecure-requests"
-    ].join("; ")
-  );
+  response.headers.set("Content-Security-Policy", contentSecurityPolicy);
   return response;
 }
 
