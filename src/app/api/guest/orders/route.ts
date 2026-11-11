@@ -133,7 +133,7 @@ export async function POST(request: Request) {
     await session.withTransaction(async () => {
       // This shared session document serializes concurrent guest checkout attempts
       // and has a TTL so abandoned guest-session state is eventually removed.
-      await db.collection("guest_sessions").updateOne(
+      await db.collection<{ _id: string; pendingOrderGuardVersion: number; updatedAt: Date; expiresAt: Date; createdAt: Date }>("guest_sessions").updateOne(
         { _id: guestSessionHash },
         {
           $inc: { pendingOrderGuardVersion: 1 },
