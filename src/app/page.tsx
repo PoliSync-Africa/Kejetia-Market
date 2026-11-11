@@ -147,8 +147,7 @@ export default function HomePage() {
   const [savedOpen, setSavedOpen] = useState(false);
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
 
-  useEffect(() => {
-    function closeDropdownsOutside(event: PointerEvent) {
+  useEffect(() => {    function closeDropdownsOutside(event: PointerEvent) {
       const target = event.target;
       if (!(target instanceof Element)) return;
       if (!target.closest(".notification-wrap, .mobile-notification-panel")) setNotificationsOpen(false);
@@ -297,14 +296,13 @@ export default function HomePage() {
       return matchesSearch && matchesCategory && matchesBusinessType && matchesBrand && matchesMinPrice && matchesMaxPrice && matchesRating && matchesStock && matchesDeals;
     });
     if (sort === "price-low") result.sort((a, b) => a.price - b.price);
-    if (sort === "price-high") result.sort((a, b) => b.price - a.price);
-    if (sort === "rating") result.sort((a, b) => b.rating - a.rating);
+    if (sort === "price-high") result.sort((a, b) => b.price - a.price);    if (sort === "rating") result.sort((a, b) => b.rating - a.rating);
     return result;
   }, [catalogue, visualMatches, search, activeCategory, activeBusinessType, activeBrand, minPrice, maxPrice, minRating, stockStatus, dealsOnly, sort]);
 
   useEffect(() => {
     let active = true;
-    fetch("/api/products?limit=60", { cache: "no-store" })
+    fetch("/api/products?limit=24", { cache: "default" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Catalogue unavailable");
         return response.json();
@@ -448,7 +446,6 @@ export default function HomePage() {
       .map((id) => promoProducts.find((product) => product.id === id))
       .filter((product): product is (typeof promoProducts)[number] => Boolean(product));
   }, [promoProducts, promoOrder]);
-
   const promoDotCount = Math.min(5, orderedPromoProducts.length);
   const promoDotTargets = Array.from(
     { length: promoDotCount },
@@ -597,8 +594,7 @@ export default function HomePage() {
       setNotice(error instanceof Error ? error.message : "Spoken reply is not available right now.");
     } finally {
       setAssistantSpeechBusy(false);
-    }
-  }
+    }  }
 
   async function askAssistant(query: string = search) {
     const cleanQuery = query.trim();
@@ -747,8 +743,7 @@ export default function HomePage() {
               <label htmlFor="header-filter-stock">Availability<select id="header-filter-stock" value={stockStatus} onChange={event => setStockStatus(event.target.value)}><option value="">All availability</option><option value="in-stock">In stock</option><option value="sold-out">Sold out</option></select></label>
               <label className="filter-deals-toggle"><input type="checkbox" checked={dealsOnly} onChange={event => setDealsOnly(event.target.checked)} /> Discounted products only</label>
               <label htmlFor="header-sort-products">Sort products<select id="header-sort-products" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">{t("featured")}</option><option value="rating">{t("topRated")}</option><option value="price-low">{t("priceLow")}</option><option value="price-high">{t("priceHigh")}</option></select></label>
-              <button type="button" className="header-filter-reset" onClick={resetFilters}>Clear all filters</button>
-            </div>}
+              <button type="button" className="header-filter-reset" onClick={resetFilters}>Clear all filters</button>            </div>}
           </div>
           <div className="header-actions">
             <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>Notifications</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label="Notifications"><div className="notification-panel-heading"><strong>Notifications</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div><div className="notification-section-title">Messages</div><div className="notification-item"><span className="notification-dot"/><div><strong>Messages from Kejetia</strong><p>Seller and customer-service messages will appear here when available.</p><Link href="/help" onClick={() => setNotificationsOpen(false)}>Open help centre</Link></div></div><div className="notification-section-title">Order updates</div><div className="notification-item"><span className="notification-dot"/><div><strong>Payments and deliveries</strong><p>Order confirmations, payment status, dispatch details and delivery updates will appear here.</p><Link href="/orders" onClick={() => setNotificationsOpen(false)}>Track my orders</Link></div></div><div className="notification-section-title">System notifications</div><div className="notification-item"><span className="notification-dot system-dot"/><div><strong>Account and platform alerts</strong><p>Important account security notices, service announcements and platform updates will appear here.</p><Link href="/account" onClick={() => setNotificationsOpen(false)}>View account</Link></div></div><div className="notification-panel-footer">You will see updates here when notifications are available.</div></div>}</div>
@@ -897,8 +892,7 @@ export default function HomePage() {
             if (!product) return null;
             return <button type="button" key={`${product.id}-dot`} className={dotIndex === activePromoDotIndex ? "active" : ""} aria-label={`Show promotion ${targetIndex + 1}: ${product.name}`} aria-current={dotIndex === activePromoDotIndex ? "true" : undefined} onClick={() => {
               const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
-              const slide = stage?.querySelector<HTMLElement>(`[data-promo-index="${targetIndex}"]`);
-              if (stage && slide) stage.scrollTo({
+              const slide = stage?.querySelector<HTMLElement>(`[data-promo-index="${targetIndex}"]`);              if (stage && slide) stage.scrollTo({
                 left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2,
                 behavior: "smooth"
               });
@@ -976,7 +970,7 @@ export default function HomePage() {
         <div className="spotlight-viewport">
           <div className="spotlight-track">
             {[...catalogue.slice(0,8), ...catalogue.slice(0,8)].map((product,index) => <button className="spotlight-card" key={product.id+"-spotlight-"+index} onClick={()=>{setSelectedProduct(product as typeof product & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string});setActivePhoto(0);setSelectedSize("");setSelectedColor("");}} aria-label={`View ${product.name}`}>
-              <span className={`spotlight-image ${typeof product.stock === "number" && product.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt="" loading="lazy"/>{typeof product.stock === "number" && product.stock < 1 ? <i className="sold-out-badge">SOLD OUT</i> : <>{productPricing(product).hasDiscount && <i className="spotlight-discount">{productPricing(product).discountPercent}% OFF</i>}{activePromotionLabel((product as MarketplaceProduct).promotion) && <i>{activePromotionLabel((product as MarketplaceProduct).promotion)}</i>}{!productPricing(product).hasDiscount && !activePromotionLabel((product as MarketplaceProduct).promotion) && product.badge && <i>{product.badge}</i>}</>}{typeof product.stock === "number" && product.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">SOLD OUT</span>}</span>
+              <span className={`spotlight-image ${typeof product.stock === "number" && product.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt="" priority={index < 4} loading={index < 4 ? "eager" : "lazy"}/>{typeof product.stock === "number" && product.stock < 1 ? <i className="sold-out-badge">SOLD OUT</i> : <>{productPricing(product).hasDiscount && <i className="spotlight-discount">{productPricing(product).discountPercent}% OFF</i>}{activePromotionLabel((product as MarketplaceProduct).promotion) && <i>{activePromotionLabel((product as MarketplaceProduct).promotion)}</i>}{!productPricing(product).hasDiscount && !activePromotionLabel((product as MarketplaceProduct).promotion) && product.badge && <i>{product.badge}</i>}</>}{typeof product.stock === "number" && product.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">SOLD OUT</span>}</span>
               <span className="spotlight-card-info"><span className="spotlight-card-title"><b>{product.name}</b>{(product as MarketplaceProduct).sellerBusinessVerified && <span title="Verified business" aria-label="Verified business" style={{ display: "inline-flex", alignItems: "center", gap: 3, marginLeft: 6, padding: "2px 6px", borderRadius: 999, background: "#e7f6ec", color: "#176b3a", fontSize: 11, fontWeight: 700, verticalAlign: "middle", whiteSpace: "nowrap" }}><BadgeCheck size={12}/> Verified</span>}<button type="button" className={`spotlight-save ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? "Remove from saved items" : "Save product"} onClick={(event)=>{event.stopPropagation();toggleWishlist(product.id);}}><Heart size={15} fill={wishlist.includes(product.id) ? "currentColor" : "none"}/></button></span><span className="spotlight-rating"><Star size={13} fill="currentColor"/> {(product.rating||0).toFixed(1)} <small>({product.reviews||0})</small></span><span className="spotlight-price"><strong>{ghanaCedis(productPricing(product).price)}</strong>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</span><span className="spotlight-view">View product <ArrowRight size={13}/></span><span role="button" tabIndex={0} className="spotlight-add" onClick={(event)=>{event.stopPropagation();void addToCart(product.id);}} onKeyDown={(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();event.stopPropagation();void addToCart(product.id);}}}><ShoppingCart size={13}/> {cart[product.id] ? `Add to cart · ${cart[product.id]} in cart` : "Add to cart"}</span></span>
             </button>)}
           </div>
@@ -1047,8 +1041,7 @@ export default function HomePage() {
               <div className="similar-products-grid">
                 {catalogue.filter((candidate) => candidate.id !== detail.id).map((candidate) => ({
                   product: candidate,
-                  score: Number(candidate.category === detail.category) * 3 + Number(Boolean(candidate.brand && detail.brand && candidate.brand.toLowerCase() === detail.brand.toLowerCase())) * 2 + Number(Boolean(candidate.seller && detail.seller && candidate.seller === detail.seller))
-                })).sort((a,b) => b.score-a.score).slice(0,4).map(({product:candidate}) => {
+                  score: Number(candidate.category === detail.category) * 3 + Number(Boolean(candidate.brand && detail.brand && candidate.brand.toLowerCase() === detail.brand.toLowerCase())) * 2 + Number(Boolean(candidate.seller && detail.seller && candidate.seller === detail.seller))                })).sort((a,b) => b.score-a.score).slice(0,4).map(({product:candidate}) => {
                   const candidateDiscount = productPricing(candidate).discountPercent;
                   return <button type="button" className="similar-product-card" key={candidate.id} onClick={() => {setSelectedProduct(candidate as typeof selectedProduct);setActivePhoto(0);setSelectedSize("");setSelectedColor("");}}>
                     <span className="similar-product-image"><MarketplaceImage src={candidate.image} alt={candidate.name} loading="lazy"/>{candidateDiscount>0 && <span className="similar-product-discount">{candidateDiscount}% OFF</span>}</span>
