@@ -1,3 +1,4 @@
+import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { consumeAiRateLimit } from "@/lib/ai-rate-limit";
 import { getDatabase } from "@/lib/mongodb";
@@ -159,8 +160,8 @@ export async function POST(request: Request) {
     ]));
     const verifiedSellerIds = new Set(approvedUsers.filter(user => user.businessVerified === true).map(user => String(user._id)));
     const items: Record<string, unknown>[] = found.map(item => ({
-      _id: String(item._id),
       ...item,
+      _id: String(item._id),
       sellerName: storeNameBySeller.get(String(item.sellerId)) || "Marketplace seller",
       sellerBusinessVerified: verifiedSellerIds.has(String(item.sellerId)),
     }));
