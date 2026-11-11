@@ -14,6 +14,8 @@ export default function CartPage(){
  const [total,setTotal]=useState(0);
  const [loading,setLoading]=useState(true);
  const [message,setMessage]=useState("");
+ const [isGuest,setIsGuest]=useState(false);
+ const [guestEmail,setGuestEmail]=useState("");
  const GHANA_REGIONS=["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"] as const;
  const [shipping,setShipping]=useState<DeliveryAddress>({fullName:"",phone:"",addressLine1:"",addressLine2:"",city:"",region:"",country:"Ghana"});
  const [savedDelivery,setSavedDelivery]=useState<DeliveryAddress|null>(null);
@@ -122,20 +124,23 @@ export default function CartPage(){
  }
  useEffect(()=>{
   let active=true;
-  async function requireAuthenticatedAccount(){
+  async function initializeCart(){
    try{
     const response=await fetch("/api/auth/me",{cache:"no-store",credentials:"same-origin"});
     const data=await response.json().catch(()=>({}));
-    if(!response.ok||data?.authenticated!==true){
-     window.location.replace("/account?returnTo=%2Fcart");
+    if(response.status===401 || (response.ok&&data?.authenticated!==true)){
+     const guestResponse=await fetch("/api/guest/session",{cache:"no-store",credentials:"same-origin"});
+     if(!guestResponse.ok) throw new Error("Guest checkout could not be initialized. Please refresh and try again.");
+     if(active){setIsGuest(true);setDeliveryLoading(false);void load();}
      return;
     }
-    if(active){void load();void loadSavedDelivery();}
-   }catch{
-    window.location.replace("/account?returnTo=%2Fcart");
+    if(!response.ok) throw new Error(data?.error||"Could not check your account.");
+    if(active){setIsGuest(false);void load();void loadSavedDelivery();}
+   }catch(error){
+    if(active) setMessage(error instanceof Error?error.message:"Could not initialize your cart. Please refresh and try again.");
    }
   }
-  void requireAuthenticatedAccount();
+  void initializeCart();
   return ()=>{active=false;};
  },[]);
 
@@ -150,6 +155,15 @@ export default function CartPage(){
       : current);
   setItems(nextItems);
   setTotal(Math.round(nextItems.filter(current=>!current.isPreview).reduce((sum,current)=>sum+current.lineTotal,0)*100)/100);
+  if(isGuest){
+    try{
+      const guestCart=Object.fromEntries(nextItems.filter(current=>!current.isPreview).map(current=>[current.productId,current.quantity]));
+      window.localStorage.setItem("kejetia-market-cart",JSON.stringify(guestCart));
+    }catch{
+      setMessage("Your cart is available for this session, but this browser could not save it for later.");
+    }
+    return;
+  }
   try {
     const response=quantity<1
       ? await fetch(`/api/cart?productId=${encodeURIComponent(item.productId)}`,{method:"DELETE"})
@@ -177,7 +191,8 @@ export default function CartPage(){
    const validItems=items.filter(item=>!item.isPreview&&/^[a-f\d]{24}$/i.test(item.productId)&&Number.isInteger(item.quantity)&&item.quantity>0);
    const selectedShipping=deliveryMode==="saved"&&savedDelivery?savedDelivery:shipping;
    if(!selectedShipping.fullName.trim()||!selectedShipping.phone.trim()||!selectedShipping.addressLine1.trim()||!selectedShipping.city.trim()||!selectedShipping.region.trim()){setMessage("Complete your delivery information before continuing.");setPlacing(false);return;}
-   if(saveNewDelivery&&deliveryMode==="new"){
+   if(isGuest&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail.trim())){setMessage("Enter a valid email address to receive your receipt and secure order-access link.");setPlacing(false);return;}
+   if(!isGuest&&saveNewDelivery&&deliveryMode==="new"){
     const saveResponse=await fetch("/api/account/delivery-address",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(selectedShipping)});
     const saveData=await saveResponse.json().catch(()=>({}));if(!saveResponse.ok)throw new Error(saveData.error||"Your delivery information could not be saved.");setSavedDelivery(saveData.address as DeliveryAddress);
    }
@@ -186,16 +201,18 @@ export default function CartPage(){
     setPlacing(false);
     return;
    }
-   for(const item of validItems){
-    const sync=await fetch("/api/cart",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId:item.productId,quantity:item.quantity})});
-    const syncData=await sync.json().catch(()=>({}));
-    if(!sync.ok){
-     setMessage(syncData.error||"We couldn't sync your cart. Your items are still saved; please try again.");
-     setPlacing(false);
-     return;
+   if(!isGuest){
+    for(const item of validItems){
+     const sync=await fetch("/api/cart",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId:item.productId,quantity:item.quantity})});
+     const syncData=await sync.json().catch(()=>({}));
+     if(!sync.ok){
+      setMessage(syncData.error||"We couldn't sync your cart. Your items are still saved; please try again.");
+      setPlacing(false);
+      return;
+     }
     }
    }
-   const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shipping:selectedShipping,items:validItems.map(item=>({productId:item.productId,quantity:item.quantity}))})});
+   const r=await fetch(isGuest?"/api/guest/orders":"/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({shipping:selectedShipping,items:validItems.map(item=>({productId:item.productId,quantity:item.quantity})),...(isGuest?{email:guestEmail.trim().toLowerCase()}: {})})});
    const d=await r.json().catch(()=>({}));
    if(!r.ok){setMessage(d.error||"Unable to create order.");setPlacing(false);return;}
    const createdOrderId=d.order?._id;
@@ -204,7 +221,10 @@ export default function CartPage(){
     setPlacing(false);
     return;
    }
-   window.location.href=`/checkout?orderId=${encodeURIComponent(createdOrderId)}`;
+   if(isGuest){try{window.localStorage.removeItem("kejetia-market-cart");}catch{/* The order has already been created. */}}
+   window.location.href=isGuest
+    ? `/checkout?orderId=${encodeURIComponent(createdOrderId)}&guest=1&receiptEmail=${d.guestAccessEmailSent?"sent":"failed"}`
+    : `/checkout?orderId=${encodeURIComponent(createdOrderId)}`;
   } catch {
    setMessage("Unable to prepare your cart for checkout. Your saved items have not been removed; please try again.");
    setPlacing(false);
@@ -219,7 +239,7 @@ export default function CartPage(){
 
  return <main className="app-page"><div className="app-shell">
   <Link className="back-link" href="/"><ArrowLeft size={16}/> Continue shopping</Link>
-  <div className="page-title"><div><span className="section-kicker">YOUR SHOPPING CART</span><h1>Your cart, ready when you are.</h1><p>Discounted prices are calculated automatically and verified again when your order is created.</p></div><Link href="/orders" className="button button-soft">View orders</Link></div>
+  <div className="page-title"><div><span className="section-kicker">YOUR SHOPPING CART</span><h1>Your cart, ready when you are.</h1><p>Discounted prices are calculated automatically and verified again when your order is created.</p></div>{isGuest?<Link href="/account?returnTo=%2Fcart" className="button button-soft">Sign in or create account</Link>:<Link href="/orders" className="button button-soft">View orders</Link>}</div>
   {loading?<div className="loading-card">Loading your cart…</div>:items.length===0?<div className="empty-large"><ShoppingCart size={42}/><h2>Your cart is empty</h2><p>Add products from the marketplace to start checkout.</p><Link className="button button-primary" href="/">Explore products <ArrowRight size={16}/></Link></div>:
   <div className="cart-layout"><section className="cart-items">{items.map(item=><article className="cart-item" key={item.productId}>
     <button type="button" className="cart-product-image-link" aria-label={`View details for ${item.name}`} onClick={()=>void openProductDetails(item)}><MarketplaceImage src={item.image} alt={item.name} /></button><div className="cart-item-main"><span className="product-category">{item.sellerName}</span><h3><button type="button" className="cart-product-name-link" onClick={()=>void openProductDetails(item)}>{item.name}</button></h3><small className="checkout-note cart-product-detail-hint">Tap the product name or image to view full details</small>{item.promotionLabel&&<div className="product-category">{item.promotionLabel}</div>}{item.discountPercent>0&&<div className="cart-discount-pricing" style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:"8px",margin:"6px 0"}}><span style={{display:"inline-flex",alignItems:"center",borderRadius:"6px",padding:"4px 8px",background:"#ffebee",color:"#b42318",fontSize:"11px",fontWeight:800,letterSpacing:".04em"}}>{item.discountPercent}% OFF</span><s style={{color:"#737373",fontSize:"13px"}}>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.listPrice)}</s><span style={{color:"#176b43",fontSize:"12px",fontWeight:700}}>Save {new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(Math.max(0,item.listPrice-item.price))} per item</span></div>}<b>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.price)}</b>
@@ -227,7 +247,9 @@ export default function CartPage(){
     </div><strong>{new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(item.lineTotal)}</strong>
   </article>)}</section>
   <aside className="checkout-card"><span className="section-kicker">CHECKOUT</span><h2>Delivery details</h2>
-   {savedDelivery&&<div className="form-message" role="status">Your saved delivery information is available. Use it or enter a different address without changing the saved details.</div>}{savedDelivery&&<div className="form-stack"><label className="setting-row"><span><strong>Use my saved delivery information</strong><small>{savedDelivery.fullName} · {savedDelivery.city}, {savedDelivery.region}</small></span><input type="radio" name="deliveryMode" checked={deliveryMode==="saved"} onChange={()=>{setDeliveryMode("saved");setShipping(savedDelivery);setSaveNewDelivery(false);}}/></label><label className="setting-row"><span><strong>Use a different address</strong><small>Your saved address will remain unchanged.</small></span><input type="radio" name="deliveryMode" checked={deliveryMode==="new"} onChange={()=>{setDeliveryMode("new");setShipping({fullName:"",phone:"",addressLine1:"",addressLine2:"",city:"",region:"",country:"Ghana"});}}/></label></div>}{(deliveryMode==="new"||!savedDelivery)?<div className="form-stack"><input placeholder="Full name" value={shipping.fullName} onChange={e=>setShipping({...shipping,fullName:e.target.value})}/><input placeholder="Phone" value={shipping.phone} onChange={e=>setShipping({...shipping,phone:e.target.value})}/><input placeholder="Address line 1" value={shipping.addressLine1} onChange={e=>setShipping({...shipping,addressLine1:e.target.value})}/><input placeholder="Address line 2 (optional)" value={shipping.addressLine2} onChange={e=>setShipping({...shipping,addressLine2:e.target.value})}/><div className="form-grid"><input placeholder="Town / City" aria-label="Town or city" required value={shipping.city} onChange={e=>setShipping({...shipping,city:e.target.value})}/><select aria-label="Region of Ghana" required value={shipping.region} onChange={e=>setShipping({...shipping,region:e.target.value})}><option value="">Select region</option>{GHANA_REGIONS.map(region=><option key={region} value={region}>{region} Region</option>)}</select></div><input placeholder="Country" value="Ghana" readOnly aria-label="Country"/><label className="setting-row"><span><strong>Save this address for future orders</strong><small>This updates your saved default delivery information.</small></span><input type="checkbox" checked={saveNewDelivery} onChange={e=>setSaveNewDelivery(e.target.checked)}/></label></div>:<div className="form-message"><strong>{savedDelivery.fullName}</strong><br/>{savedDelivery.phone}<br/>{savedDelivery.addressLine1}{savedDelivery.addressLine2?`, ${savedDelivery.addressLine2}`:""}<br/>{savedDelivery.city}, {savedDelivery.region}, {savedDelivery.country}</div>}{deliveryLoading&&<small className="checkout-note">Checking for saved delivery information…</small>}
+   {isGuest&&<div className="form-message" role="status"><strong>Guest checkout</strong><br/>No permanent account is required. Enter an email address so we can send a secure order-access link and receipt.</div>}
+   {isGuest&&<div className="form-stack"><label className="field-label">Email address <strong>Required</strong><input type="email" autoComplete="email" required maxLength={254} value={guestEmail} onChange={event=>setGuestEmail(event.target.value)} placeholder="you@example.com"/></label></div>}
+   {savedDelivery&&<div className="form-message" role="status">Your saved delivery information is available. Use it or enter a different address without changing the saved details.</div>}{savedDelivery&&<div className="form-stack"><label className="setting-row"><span><strong>Use my saved delivery information</strong><small>{savedDelivery.fullName} · {savedDelivery.city}, {savedDelivery.region}</small></span><input type="radio" name="deliveryMode" checked={deliveryMode==="saved"} onChange={()=>{setDeliveryMode("saved");setShipping(savedDelivery);setSaveNewDelivery(false);}}/></label><label className="setting-row"><span><strong>Use a different address</strong><small>Your saved address will remain unchanged.</small></span><input type="radio" name="deliveryMode" checked={deliveryMode==="new"} onChange={()=>{setDeliveryMode("new");setShipping({fullName:"",phone:"",addressLine1:"",addressLine2:"",city:"",region:"",country:"Ghana"});}}/></label></div>}{(deliveryMode==="new"||!savedDelivery)?<div className="form-stack"><input placeholder="Full name" value={shipping.fullName} onChange={e=>setShipping({...shipping,fullName:e.target.value})}/><input placeholder="Phone" value={shipping.phone} onChange={e=>setShipping({...shipping,phone:e.target.value})}/><input placeholder="Address line 1" value={shipping.addressLine1} onChange={e=>setShipping({...shipping,addressLine1:e.target.value})}/><input placeholder="Address line 2 (optional)" value={shipping.addressLine2} onChange={e=>setShipping({...shipping,addressLine2:e.target.value})}/><div className="form-grid"><input placeholder="Town / City" aria-label="Town or city" required value={shipping.city} onChange={e=>setShipping({...shipping,city:e.target.value})}/><select aria-label="Region of Ghana" required value={shipping.region} onChange={e=>setShipping({...shipping,region:e.target.value})}><option value="">Select region</option>{GHANA_REGIONS.map(region=><option key={region} value={region}>{region} Region</option>)}</select></div><input placeholder="Country" value="Ghana" readOnly aria-label="Country"/>{!isGuest&&<label className="setting-row"><span><strong>Save this address for future orders</strong><small>This updates your saved default delivery information.</small></span><input type="checkbox" checked={saveNewDelivery} onChange={e=>setSaveNewDelivery(e.target.checked)}/></label>}</div>:<div className="form-message"><strong>{savedDelivery.fullName}</strong><br/>{savedDelivery.phone}<br/>{savedDelivery.addressLine1}{savedDelivery.addressLine2?`, ${savedDelivery.addressLine2}`:""}<br/>{savedDelivery.city}, {savedDelivery.region}, {savedDelivery.country}</div>}{deliveryLoading&&<small className="checkout-note">Checking for saved delivery information…</small>}
    <div className="total-line"><span>Live product total</span><strong>{money}</strong></div>{savings>0&&<div className="total-line"><span>Product savings</span><strong>− {estimateMoney(savings)}</strong></div>}<div className="total-line"><span>Estimated Standard Shipping Fee ({totalItems} items)</span><strong>{estimateMoney(shippingFee)}</strong></div><div className="total-line"><span>Delivery Fee (Pay on Delivery)</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Taxes</span><strong>{estimateMoney(0)}</strong></div><div className="total-line"><span>Estimated Total Due at Checkout</span><strong>{estimateMoney(total+shippingFee)}</strong></div><button className="button button-primary full" onClick={placeOrder} disabled={placing||payableItems.length===0}>{placing?"Creating order…":payableItems.length===0?"No live products to check out":"Continue to secure payment"} <ArrowRight size={16}/></button>
    {message&&<div className="form-message">{message}</div>}<small className="checkout-note">Product savings are already reflected in the product total. Final prices and stock are recalculated server-side when the order is created. Shipping fees are collected for Kejetia Market Online Shopping Mall.</small>
   </aside></div>}
