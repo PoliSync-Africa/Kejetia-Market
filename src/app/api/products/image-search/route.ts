@@ -123,19 +123,46 @@ export async function POST(request: Request) {
     };
 
     const db = await getDatabase();
+    // Match only active listings belonging to currently approved seller accounts.
+    // Use the same eligibility checks as the public catalogue so image search
+    // cannot leak unapproved listings.
+    const profiles = await db.collection("seller_profiles").find(
+      { businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] } },
+      { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } },
+    ).toArray();
+    const profileByUserId = new Map(profiles.map(profile => [String(profile.userId), profile]));
+    const validSellerIds = Array.from(profileByUserId.keys())
+      .filter(id => /^[a-f0-9]{24}$/i.test(id))
+      .map(id => new ObjectId(id));
+    const approvedUsers = validSellerIds.length
+      ? await db.collection("users").find(
+          { _id: { $in: validSellerIds }, role: "seller", sellerStatus: "approved" },
+          { projection: { _id: 1, businessVerified: 1 } },
+        ).toArray()
+      : [];
+    const approvedSellerIds = approvedUsers.map(user => String(user._id));
+    if (!approvedSellerIds.length) {
+      return NextResponse.json({ query: analysis.query || terms[0], terms, items: [], matchType: "visual-description" }, { headers: { "Cache-Control": "no-store" } });
+    }
     const clauses = normalizedTerms.map(term => {
       const regex = { $regex: escapeRegex(term), $options: "i" };
       return { $or: ["name", "description", "category", "brand", "sku"].map(field => ({ [field]: regex })) };
     });
     const found = await db.collection("products")
-      .find({ status: "active", $or: clauses })
+      .find({ status: "active", sellerId: { $in: approvedSellerIds }, $or: clauses })
       .sort({ featured: -1, createdAt: -1 })
       .limit(100)
       .toArray();
+    const storeNameBySeller = new Map(profiles.map(profile => [
+      String(profile.userId),
+      profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""
+    ]));
+    const verifiedSellerIds = new Set(approvedUsers.filter(user => user.businessVerified === true).map(user => String(user._id)));
     const items: Record<string, unknown>[] = found.map(item => ({
-      ...item,
       _id: String(item._id),
-      sellerName: item.sellerName || item.seller || "Marketplace seller"
+      ...item,
+      sellerName: storeNameBySeller.get(String(item.sellerId)) || "Marketplace seller",
+      sellerBusinessVerified: verifiedSellerIds.has(String(item.sellerId)),
     }));
     items.sort((a, b) =>
       scoreProduct([b.name, b.description, b.category, b.brand, b.sku]) -
