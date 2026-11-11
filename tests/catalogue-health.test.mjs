@@ -44,3 +44,18 @@ test("direct product details enforce approved seller and business-type eligibili
   assert.match(route, /if \(!sellerUser \|\| !sellerProfile \|\| !ALLOWED_BUSINESS_TYPES\.includes/);
   assert.match(route, /status: 404/);
 });
+
+
+test("AI image search restricts listings to active products from approved sellers", () => {
+  const route = read("../src/app/api/products/image-search/route.ts");
+  assert.match(route, /seller_profiles/);
+  assert.match(route, /role: "seller", sellerStatus: "approved"/);
+  assert.match(route, /sellerId: \{ \$in: approvedSellerIds \}/);
+  assert.doesNotMatch(route, /find\(\{ status: "active", \$or: clauses \}\)/);
+});
+
+test("display accessibility preview does not fabricate a product, rating, or price", () => {
+  const page = read("../src/app/settings/display-accessibility/page.tsx");
+  assert.doesNotMatch(page, /Everyday backpack|4\.8 \(320\)|GH₵ 249\.00/);
+  assert.match(page, /Real product cards will appear here once approved sellers publish listings/);
+});
