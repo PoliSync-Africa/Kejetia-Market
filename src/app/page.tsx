@@ -225,9 +225,6 @@ export default function HomePage() {
   const [activePhoto, setActivePhoto] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
-  const [reviewText, setReviewText] = useState("");
-  const [reviewRating, setReviewRating] = useState(5);
-  const [reviewsByProduct, setReviewsByProduct] = useState<Record<string, Array<{rating:number;text:string;date:string}>>>({});
   const [mobileMenu, setMobileMenu] = useState(false);
   const [headerFiltersOpen, setHeaderFiltersOpen] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
@@ -1000,7 +997,6 @@ export default function HomePage() {
       {selectedProduct && (() => {
         const detail = selectedProduct;
         const photos = (detail.images?.length ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
-        const reviewItems = reviewsByProduct[detail.id] || [];
         const sizes = detail.sizes || detail.options?.size || [];
         const colors = detail.colors || detail.options?.color || [];
         return <div className="product-modal-backdrop" role="presentation" onClick={() => setSelectedProduct(null)}>
@@ -1024,11 +1020,7 @@ export default function HomePage() {
               </div>
             </div>
             <div id="detail-reviews" className="detail-reviews"><div className="section-head"><div><span className="section-kicker">CUSTOMER FEEDBACK</span><h3>Ratings & reviews</h3><p>{(detail.rating||0).toFixed(1)} out of 5 · {detail.reviews||0} existing ratings/reviews</p></div></div>
-              {reviewItems.length===0 && <p className="review-note">No written reviews are available in this session yet. Product ratings shown above reflect the catalogue record.</p>}
-              {reviewItems.map((review,index)=><article className="review-entry" key={detail.id+"review"+index}><div><span className="review-stars">{"★".repeat(review.rating)}{"☆".repeat(5-review.rating)}</span><small>{review.date}</small></div><p>{review.text}</p></article>)}
-              <form className="review-form" onSubmit={(event)=>{event.preventDefault();if(!reviewText.trim())return;setReviewsByProduct(current=>({...current,[detail.id]:[{rating:reviewRating,text:reviewText.trim(),date:new Date().toLocaleDateString()},...(current[detail.id]||[])]}));setReviewText("");setReviewRating(5);}}>
-                <b>Share your feedback</b><label>Rating <select value={reviewRating} onChange={(event)=>setReviewRating(Number(event.target.value))}>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} star{n>1?"s":""}</option>)}</select></label><textarea rows={3} maxLength={1500} value={reviewText} onChange={(event)=>setReviewText(event.target.value)} placeholder="What should other shoppers know about this product?"/><button className="button button-primary" type="submit">Add review</button><small>Reviews added here are a local preview and are not yet saved to a customer account.</small>
-              </form>
+              <p className="review-note">Written reviews are not available yet. The rating above reflects the product listing record.</p>
             </div>
             <section className="similar-products" aria-label="Similar products">
               <div className="section-head"><div><span className="section-kicker">YOU MAY ALSO LIKE</span><h3>Similar products</h3><p>More finds from across the marketplace.</p></div></div>
