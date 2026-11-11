@@ -16,6 +16,12 @@ export async function GET(request: NextRequest) {
   const requestedBusinessType = request.nextUrl.searchParams.get("businessType")?.trim().toLowerCase() || "";
   const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
   const businessType = allowedBusinessTypes.includes(requestedBusinessType) ? requestedBusinessType : "";
+  const idsParam = request.nextUrl.searchParams.get("ids");
+  const rawIds = idsParam === null ? [] : idsParam.split(",").map((value) => value.trim()).filter(Boolean);
+  if (idsParam !== null && (!rawIds.length || rawIds.length > 60 || rawIds.some((id) => !ObjectId.isValid(id)))) {
+    return NextResponse.json({ error: "Provide up to 60 valid product IDs." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const requestedIds = [...new Set(rawIds)].map((id) => new ObjectId(id));
   const rawLimit = Number(request.nextUrl.searchParams.get("limit") || 24);
   const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(60, Math.floor(rawLimit))) : 24;
 
@@ -30,6 +36,7 @@ export async function GET(request: NextRequest) {
     const db = await getDatabase();
     const filter: Record<string, unknown> = { status: "active" };
     if (category) filter.category = category;
+    if (requestedIds.length) filter._id = { $in: requestedIds };
     if (query) {
       const safeQuery = escapeRegex(query);
       filter.$or = ["name", "description", "category", "brand", "sku"].map((field) => ({
@@ -72,7 +79,7 @@ export async function GET(request: NextRequest) {
       user.businessVerified === true
     ]));
 
-    const items = await db.collection("products").find(filter).sort({ featured: -1, createdAt: -1 }).limit(limit).toArray();
+    const items = await db.collection("products").find(filter).sort({ featured: -1, createdAt: -1 }).limit(requestedIds.length ? requestedIds.length : limit).toArray();
     const now = Date.now();
     const enrichedItems = items.map((item) => {
       const pricing = calculateProductPricing({ price: item.price, discountPercent: item.discountPercent, promotion: item.promotion }, now);
