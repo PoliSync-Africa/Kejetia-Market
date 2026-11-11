@@ -65,6 +65,8 @@ test("deployment guide documents origin protection and authenticated direct cron
 });
 
 test("nonce-based CSP is forwarded to Next.js and enforced by the browser", () => {
+  const homepage = read("../src/app/page.tsx");
+  assert.match(homepage, /export const dynamic = "force-dynamic"/);
   assert.match(middleware, /const contentSecurityPolicy = \[/);
   assert.match(middleware, /requestHeaders\.set\("x-nonce", nonce\)/);
   assert.match(middleware, /requestHeaders\.set\("Content-Security-Policy", contentSecurityPolicy\)/);
