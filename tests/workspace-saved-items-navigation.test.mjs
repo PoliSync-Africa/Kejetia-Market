@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+const homePage = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
 const workspacePage = readFileSync(new URL("../src/app/workspace/page.tsx", import.meta.url), "utf8");
 
 test("saved-items links open the actual saved-items panel", () => {
