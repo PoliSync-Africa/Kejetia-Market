@@ -120,8 +120,8 @@ export default function DisplayAccessibilityPage() {
     </section>
 
     <section className="display-card display-preview-card">
-      <h2>Preview</h2><p>Example product card with your current display settings.</p>
-      <div className="display-product-preview"><div className="display-product-art" aria-hidden="true">🎒</div><div className="display-product-copy"><strong>Everyday backpack</strong><span aria-label="Rated 4.8 out of 5">★★★★★ <small>4.8 (320)</small></span><b>GH₵ 249.00</b></div><Link href="/?search=backpack" className="button button-primary">View</Link></div>
+      <h2>Preview</h2>
+      <p>Use the text sample above to preview your display settings. Real product cards will appear here once approved sellers publish listings.</p>
     </section>
 
     {!signedIn && !loading && <p className="display-signin-note">You can preview preferences on this device. <Link href="/account">Sign in</Link> to sync them to your account.</p>}
