@@ -14,6 +14,23 @@ test("storefront validates catalogue fields before using string methods", () => 
   assert.match(homePage, /Number\.isFinite\(item\.price\)/);
 });
 
+test("storefront distinguishes loading, catalogue failure, empty approved catalogue, and filtered no-results", () => {
+  assert.match(homePage, /catalogueStatus === "loading" \? t\("loadingProducts"\)/);
+  assert.match(homePage, /catalogueStatus === "error" \?/);
+  assert.match(homePage, /catalogue.length === 0 \?/);
+  assert.match(homePage, /emptyCatalogueTitle:/);
+  assert.match(homePage, /emptyCatalogueDescription:/);
+  assert.ok(homePage.includes('href="/seller/onboarding"'));
+});
+
+test("header brand image bypasses the failing Next.js image optimizer", () => {
+  const imageStart = homePage.indexOf('className="kejetia-brand-frame kejetia-brand-icon"');
+  assert.notEqual(imageStart, -1);
+  const imageEnd = homePage.indexOf("/>", imageStart);
+  assert.notEqual(imageEnd, -1);
+  assert.ok(homePage.slice(imageStart, imageEnd).includes("unoptimized"));
+});
+
 test("storefront has a recoverable client error boundary", () => {
   assert.match(errorBoundary, /export default function GlobalErrorBoundary/);
   assert.match(errorBoundary, /onClick={reset}/);

@@ -11,6 +11,13 @@ import SupportButton from "@/components/SupportButton";
 import VisitorSignInPrompt from "@/components/VisitorSignInPrompt";
 import GlobalWorkspaceMenu from "@/components/GlobalWorkspaceMenu";
 
+// Middleware assigns a fresh CSP nonce to every HTML response. These shared
+// Client Components appear on every route, so Next.js must render each route
+// at request time to attach the matching nonce to its bootstrap scripts. Keep
+// this config in the Server Component layout; config exports in client pages
+// are ignored by Next.js.
+export const dynamic = "force-dynamic";
+
 // Brand files in /public are trimmed, centred and resized copies of the exact
 // original artwork in /public/kejetia-market-original-logo.PNG. The original
 // file is never edited, recoloured or redrawn.
