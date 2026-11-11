@@ -46,9 +46,9 @@ test("guest checkout creates no permanent account and recalculates live prices, 
 
 test("guest cart restoration fetches bounded product IDs through the approved public catalogue", () => {
   assert.match(productsRoute, /rawIds.length > 60/);
-  assert.match(productsRoute, /filter\\._id = \\{ \\$in: requestedIds \\}/);
+  assert.ok(productsRoute.includes("filter._id = { $in: requestedIds }"));
   assert.match(productsRoute, /role: "seller", sellerStatus: "approved"/);
-  assert.match(cartPage, /\\/api\\/products\\?ids=/);
+  assert.ok(cartPage.includes("/api/products?ids="));
 });
 
 test("guest access token is not returned by the API and is exchanged for an expiring HttpOnly cookie", () => {
