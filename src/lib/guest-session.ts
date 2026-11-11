@@ -5,6 +5,7 @@ export const GUEST_ORDER_ACCESS_COOKIE_PREFIX = "km_guest_order_";
 export const GUEST_SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 
 export type GuestOrderAccessRecord = {
+  [key: string]: unknown;
   guestSessionHash?: unknown;
   guestAccessTokenHash?: unknown;
   guestAccessExpiresAt?: unknown;
