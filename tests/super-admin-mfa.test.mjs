@@ -104,6 +104,13 @@ test("password-only Super Admin sign-in does not issue a full session", () => {
   assert.match(signInSource, /return NextResponse\.json\(\{ mfaSetupRequired: true \}/);
 });
 
+test("step-up MFA accepts six-digit TOTP codes and normalizes recovery-code formatting", () => {
+  assert.ok(authSource.includes('if (/^\d{6}$/.test(suppliedCode))'));
+  assert.ok(authSource.includes('suppliedCode.replace(/[\s-]/g, "").toUpperCase()'));
+  assert.ok(!authSource.includes('if (/^\\d{6}$/.test(suppliedCode))'));
+  assert.ok(!authSource.includes('suppliedCode.replace(/[\\s-]/g, "").toUpperCase()'));
+});
+
 test("TOTP sign-in atomically consumes a time counter and rejects replay", () => {
   assert.match(signInSource, /mfaLastUsedCounter: \{ \$exists: false \}/);
   assert.match(signInSource, /mfaLastUsedCounter: \{ \$lt: counter \}/);
