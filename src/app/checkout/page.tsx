@@ -116,6 +116,7 @@ function CheckoutContent() {
         <span className="section-kicker">SECURE CHECKOUT</span>
         <h1>Review your order and payment.</h1>
         <p>Review your order total before paying securely with Paystack. Standard shipping is based on the total number of items in your order. Delivery charges are paid upon delivery.</p>
+        {params.get("guest")==="1"&&<div className="form-message" role="status"><strong>Guest checkout</strong><br/>No permanent account was created. {params.get("receiptEmail")==="sent"?"A secure order-access link was sent to your email. Keep it to reopen this order on another device.":params.get("receiptEmail")==="failed"?"We could not confirm delivery of the secure order-access email. Keep this browser open and contact support if you lose access.":"You can review this order without signing in."}</div>}
 
         {summaryLoading ? <div className="loading-card">Loading your order total…</div> : summary && summaryOrderId === orderId ? (
           <section className="dashboard-card checkout-fee-summary" aria-label="Order total breakdown">
