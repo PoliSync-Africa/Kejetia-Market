@@ -2,6 +2,9 @@ name: Origin protection production smoke test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - diagnostics/origin-smoke-safe-headers
 
 permissions:
   contents: read
@@ -58,7 +61,7 @@ jobs:
           }
 
           # Continue through every probe even if one fails, so a 429 on the
-          # public hostname does not hide the direct-origin diagnostic result.
+          # public hostname does not hide the direct Render diagnostic result.
           probe "public-domain" "404" "GET" \
             "https://kejetiaonlinemall.com/__origin-protection-smoke-check"
           probe "direct-origin" "403" "GET" \
