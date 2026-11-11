@@ -711,7 +711,19 @@ export default function HomePage() {
             <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
           </div>
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Market Online Shopping Mall home">
-            <Image className="kejetia-official-logo" src="/kejetia-market-full-logo.png" alt="Kejetia Market Online Shopping Mall" width={600} height={300} priority />
+            <Image
+              className="kejetia-brand-frame kejetia-brand-icon"
+              src="/kejetia-logo-square-512.png"
+              alt=""
+              aria-hidden="true"
+              width={56}
+              height={56}
+              priority
+            />
+            <span className="kejetia-brand-copy">
+              <span className="kejetia-brand-wordmark"><span>KEJETIA</span> MARKET</span>
+              <span className="kejetia-brand-tagline">ONLINE SHOPPING MALL</span>
+            </span>
           </Link>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
