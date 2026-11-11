@@ -155,6 +155,30 @@ export async function POST(request: Request) {
         { session }
       ).toArray();
       const byId = new Map(products.map((product) => [product._id.toString(), product]));
+      const productSellerIds = [...new Set(products.map((product) =>
+        product.sellerId instanceof ObjectId
+          ? product.sellerId.toString()
+          : typeof product.sellerId === "string" ? product.sellerId.trim() : ""
+      ))].filter(Boolean);
+      const sellerObjectIds = productSellerIds.filter((id) => ObjectId.isValid(id)).map((id) => new ObjectId(id));
+      if (sellerObjectIds.length !== productSellerIds.length) throw new Error("PRODUCT_UNAVAILABLE");
+      const sellerProfiles = sellerObjectIds.length
+        ? await db.collection("seller_profiles").find(
+            {
+              userId: { $in: [...sellerObjectIds, ...productSellerIds] },
+              businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] }
+            },
+            { session, projection: { userId: 1 } }
+          ).toArray()
+        : [];
+      const sellerProfileIds = new Set(sellerProfiles.map((profile) => String(profile.userId)));
+      const approvedSellerUsers = sellerObjectIds.length
+        ? await db.collection("users").find(
+            { _id: { $in: sellerObjectIds }, role: "seller", sellerStatus: "approved" },
+            { session, projection: { _id: 1 } }
+          ).toArray()
+        : [];
+      const approvedSellerIds = new Set(approvedSellerUsers.map((seller) => String(seller._id)).filter((id) => sellerProfileIds.has(id)));
       const items = cartItems.map((cartItem) => {
         const product = byId.get(cartItem.productId.toString());
         if (!product) throw new Error("PRODUCT_UNAVAILABLE");
@@ -162,6 +186,7 @@ export async function POST(request: Request) {
           ? product.sellerId.toString()
           : typeof product.sellerId === "string" ? product.sellerId.trim() : "";
         if (!ObjectId.isValid(sellerId)) throw new Error("INVALID_PRODUCT_SELLER");
+        if (!approvedSellerIds.has(sellerId)) throw new Error("PRODUCT_UNAVAILABLE");
         if (typeof product.currency === "string" && product.currency.trim().toUpperCase() !== "GHS") throw new Error("UNSUPPORTED_CURRENCY");
         if (!Number.isSafeInteger(product.stock) || cartItem.quantity > product.stock) throw new Error("INSUFFICIENT_STOCK");
         const listPrice = Number(product.price);
