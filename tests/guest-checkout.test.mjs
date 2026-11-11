@@ -34,6 +34,8 @@ test("guest checkout creates no permanent account and recalculates live prices, 
   assert.match(guestOrdersRoute, /guestSessionHash/);
   assert.match(guestOrdersRoute, /calculateProductPricing/);
   assert.match(guestOrdersRoute, /calculateOrderPlatformFee/);
+  assert.match(guestOrdersRoute, /role: "seller", sellerStatus: "approved"/);
+  assert.match(guestOrdersRoute, /collection\("seller_profiles"\)/);
   assert.match(guestOrdersRoute, /calculateStandardShippingFee/);
   assert.match(guestOrdersRoute, /stock:\s*\{\s*\$gte:\s*item\.quantity\s*\}/);
   assert.match(guestOrdersRoute, /session\.withTransaction/);
