@@ -63,3 +63,12 @@ test("deployment guide documents origin protection and authenticated direct cron
   assert.match(docs, /kejetia-market\.onrender\.com\/api\/cron/);
   assert.match(envExample, /ORIGIN_VERIFY_SECRET=/);
 });
+
+test("nonce-based CSP is forwarded to Next.js and enforced by the browser", () => {
+  assert.match(middleware, /const contentSecurityPolicy = \[/);
+  assert.match(middleware, /requestHeaders\.set\("x-nonce", nonce\)/);
+  assert.match(middleware, /requestHeaders\.set\("Content-Security-Policy", contentSecurityPolicy\)/);
+  assert.match(middleware, /NextResponse\.next\(\{ request: \{ headers: requestHeaders \} \}\)/);
+  assert.match(middleware, /response\.headers\.set\("Content-Security-Policy", contentSecurityPolicy\)/);
+  assert.match(middleware, /script-src 'self' 'nonce-\$\{nonce\}' 'strict-dynamic'/);
+});
