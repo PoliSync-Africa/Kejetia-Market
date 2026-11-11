@@ -14,8 +14,8 @@ function GuestOrderAccessContent() {
   useEffect(() => {
     let active = true;
     const token = window.location.hash.slice(1);
-    window.history.replaceState(null, "", "/guest-order?orderId=" + encodeURIComponent(orderId));
     if (!/^[a-f\d]{24}$/i.test(orderId) || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
+      window.history.replaceState(null, "", "/guest-order?orderId=" + encodeURIComponent(orderId));
       setFailed(true);
       setMessage("This order-access link is invalid. Open the most recent Kejetia Market order email.");
       return () => { active = false; };
@@ -31,10 +31,12 @@ function GuestOrderAccessContent() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "This order-access link is invalid or expired.");
       if (!active) return;
+      window.history.replaceState(null, "", "/guest-order?orderId=" + encodeURIComponent(orderId));
       setMessage("Your order access is verified. Opening your order…");
       window.location.replace("/checkout?orderId=" + encodeURIComponent(orderId) + "&guest=1");
     }).catch((error: unknown) => {
       if (!active) return;
+      window.history.replaceState(null, "", "/guest-order?orderId=" + encodeURIComponent(orderId));
       setFailed(true);
       setMessage(error instanceof Error ? error.message : "This order-access link could not be verified.");
     });
