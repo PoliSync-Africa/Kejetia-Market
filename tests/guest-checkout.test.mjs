@@ -44,6 +44,17 @@ test("guest checkout creates no permanent account and recalculates live prices, 
   assert.doesNotMatch(guestOrdersRoute, /body\.items\s*\|\|\s*\[\]/);
 });
 
+test("ordinary guest checkout has no OTP gate and sends a secure email order-access link", () => {
+  assert.doesNotMatch(guestOrdersRoute, /\b(?:otp|verificationCode|emailVerified|phoneVerified)\b/i);
+  assert.match(guestOrdersRoute, /validEmail\(email\)/);
+  assert.match(guestOrdersRoute, /sendBrevoEmail/);
+  assert.match(guestOrdersRoute, /guestAccessEmailSent/);
+  assert.match(guestOrdersRoute, /accessUrl\.hash\s*=\s*accessToken/);
+  assert.match(guestAccessRoute, /guestAccessExpiresAt:\s*\{\s*\$gt:\s*now\s*\}/);
+  assert.match(guestAccessRoute, /httpOnly:\s*true/);
+  assert.match(guestAccessRoute, /timingSafeEqual/);
+});
+
 test("guest cart restoration fetches bounded product IDs through the approved public catalogue", () => {
   assert.match(productsRoute, /rawIds.length > 60/);
   assert.ok(productsRoute.includes("filter._id = { $in: requestedIds }"));
@@ -81,6 +92,15 @@ test("guest order summary and Paystack payment operations verify ownership rathe
   assert.match(paymentInitRoute, /typeof order\.guestEmail === "string"/);
   assert.match(paymentInitRoute, /callback\.searchParams\.set\("guest", "1"\)/);
   assert.match(paymentCallbackPage, /params\.get\("guest"\)/);
+});
+
+test("Paystack verification checks the server transaction, exact amount, currency, and status before marking paid", () => {
+  assert.match(paymentVerifyRoute, /api\.paystack\.co\/transaction\/verify/);
+  assert.match(paymentVerifyRoute, /data\?\.status !== "success"/);
+  assert.match(paymentVerifyRoute, /verifiedAmount !== expectedAmount/);
+  assert.match(paymentVerifyRoute, /String\(data\.currency\)\.toUpperCase\(\)/);
+  assert.match(paymentVerifyRoute, /String\(data\.reference\) !== reference/);
+  assert.match(paymentVerifyRoute, /markOrderPaid\(/);
 });
 
 test("unpaid guest orders continue to use inventory restoration without in-app notifications to a missing user", () => {
