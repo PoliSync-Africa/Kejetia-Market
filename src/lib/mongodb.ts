@@ -17,6 +17,10 @@ function assertMfaStagingUri(value: string) {
   }
 }
 
+if (usesMfaStagingDatabase && process.env.NODE_ENV === "production") {
+  throw new Error("MFA staging database mode must never be enabled in production. Set SUPER_ADMIN_MFA_STAGING_MODE=false.");
+}
+
 if (usesMfaStagingDatabase) assertMfaStagingUri(mfaStagingUri);
 
 if (!uri && process.env.NODE_ENV === "production") {
