@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
+import { isGuestOrderAuthorized } from "@/lib/guest-session";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid } from "@/lib/payments";
 import { getMongoClient } from "@/lib/mongodb";
 
@@ -9,7 +10,6 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   if (!process.env.PAYSTACK_SECRET_KEY) return NextResponse.json({ error: "Paystack is not configured." }, { status: 503 });
 
   const parsedBody = await readJsonBodyLimited(request, 16 * 1024);
@@ -25,8 +25,11 @@ export async function POST(request: Request) {
   if (!reference || !ObjectId.isValid(orderId)) return NextResponse.json({ error: "reference and orderId are required." }, { status: 400 });
 
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
-  const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId), buyerId: user._id });
+  const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId) });
   if (!order || order.payment?.reference !== reference) return NextResponse.json({ error: "Payment reference does not match the order." }, { status: 409 });
+  const accountOwnsOrder = Boolean(user && order.buyerId && String(order.buyerId) === String(user._id));
+  const guestOwnsOrder = !order.buyerId && isGuestOrderAuthorized(request, orderId, order);
+  if (!accountOwnsOrder && !guestOwnsOrder) return NextResponse.json({ error: "Payment reference does not match the order." }, { status: 409 });
 
   let response: Response;
   let payload: {
