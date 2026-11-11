@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+const homePage = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
 const errorBoundary = readFileSync(new URL("../src/app/error.tsx", import.meta.url), "utf8");
 
 test("storefront validates catalogue fields before using string methods", () => {
