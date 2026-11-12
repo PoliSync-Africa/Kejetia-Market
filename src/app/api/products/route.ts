@@ -126,8 +126,9 @@ export async function GET(request: NextRequest) {
       { $match: { $expr: { $gt: [{ $size: "$__approvedSeller" }, 0] } } }
     ];
 
-    // Evaluate effective promotion pricing before filtering, sorting, counting, or
-    // pagination. This keeps price/deal filters consistent with displayed prices.
+    // Price calculations are required before filtering or sorting only when the
+    // requested result depends on price. For ordinary featured/rating browsing,
+    // calculate pricing only for the page that will actually be returned.
     const nowMs = Date.now();
     const now = new Date(nowMs);
     const advancedConditions: Record<string, unknown>[] = [];
@@ -158,10 +159,14 @@ export async function GET(request: NextRequest) {
         : requestedSort === "rating"
           ? { rating: -1, createdAt: -1, _id: 1 }
           : { featured: -1, createdAt: -1, _id: 1 };
+    const requiresEffectivePriceBeforePagination =
+      requestedSort === "price-low" ||
+      requestedSort === "price-high" ||
+      minPrice !== null ||
+      maxPrice !== null ||
+      dealsOnly;
 
-    const pipeline: Record<string, unknown>[] = [
-      { $match: baseFilter },
-      ...sellerEligibilityStages,
+    const pricingStages: Record<string, unknown>[] = [
       {
         $addFields: {
           __listPrice: {
@@ -224,19 +229,30 @@ export async function GET(request: NextRequest) {
             }, 2]
           }
         }
+      },
+      // A separate stage is required because sibling fields created in one
+      // $addFields stage cannot reference one another.
+      { $addFields: { __hasDiscount: { $lt: ["$__effectivePrice", "$__listPrice"] } } }
+    ];
+
+    const pipeline: Record<string, unknown>[] = [
+      { $match: baseFilter },
+      ...sellerEligibilityStages,
+      ...(requiresEffectivePriceBeforePagination ? pricingStages : []),
+      ...(dealsOnly ? [{ $match: { __hasDiscount: true } }] : []),
+      ...(advancedConditions.length ? [{ $match: { $and: advancedConditions } }] : []),
+      {
+        $facet: {
+          items: [
+            { $sort: sortStage },
+            { $skip: offset },
+            { $limit: limit + 1 },
+            ...(!requiresEffectivePriceBeforePagination ? pricingStages : [])
+          ],
+          total: [{ $count: "total" }]
+        }
       }
     ];
-    // Compute the discount flag in a separate stage, since MongoDB expressions in
-    // one $addFields stage cannot refer to another field created in that stage.
-    pipeline.push({ $addFields: { __hasDiscount: { $lt: ["$__effectivePrice", "$__listPrice"] } } });
-    if (dealsOnly) pipeline.push({ $match: { __hasDiscount: true } });
-    if (advancedConditions.length) pipeline.push({ $match: { $and: advancedConditions } });
-    pipeline.push({
-      $facet: {
-        items: [{ $sort: sortStage }, { $skip: offset }, { $limit: limit + 1 }],
-        total: [{ $count: "total" }]
-      }
-    });
 
     const [aggregationRows, brandRows] = await Promise.all([
       db.collection("products").aggregate(pipeline, { allowDiskUse: true }).toArray(),
