@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import SuperAdminSignOutButton from "@/components/SuperAdminSignOutButton";
-import Image from "next/image";
 import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Scale, Activity, Sparkles } from "lucide-react";
 
 const panels = [
