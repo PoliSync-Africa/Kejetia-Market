@@ -13,11 +13,13 @@ export async function GET() {
     db.collection("products").countDocuments({ status: "active" }),
     db.collection("seller_profiles").countDocuments({ status: "pending" })
   ]);
+  const configuredThreshold = settings?.defaultLowStockThreshold;
+  const defaultLowStockThreshold = Number.isSafeInteger(configuredThreshold) && configuredThreshold >= 0 && configuredThreshold <= 100000 ? configuredThreshold : 20;
   return NextResponse.json({
     settings: {
       platformFeePercent: 5,
       currency: "GHS",
-      defaultLowStockThreshold: Number.isSafeInteger(settings?.defaultLowStockThreshold) && settings.defaultLowStockThreshold >= 0 && settings.defaultLowStockThreshold <= 100000 ? settings.defaultLowStockThreshold : 20,
+      defaultLowStockThreshold,
       sellerListingRequiresApproval: true,
       taxCollectionEnabled: false,
       writableConfigurationAvailable: false
