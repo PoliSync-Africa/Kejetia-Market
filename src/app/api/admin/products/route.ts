@@ -72,7 +72,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "A valid product ID, active/suspended status and a reason of at least 8 characters are required." }, { status: 400 });
   }
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const targetId = new ObjectId(id);
   const now = new Date();
   const session = client.startSession();

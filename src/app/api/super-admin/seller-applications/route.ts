@@ -174,7 +174,7 @@ export async function POST(request: Request) {
   }
 
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const profileId = new ObjectId(applicationId);
   const reviewedAt = new Date();
   const nextStatus = decision === "approve" ? "approved" : "rejected";

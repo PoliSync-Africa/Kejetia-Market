@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId, type Db } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ async function ensureNotificationIndexes(db: Db) {
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   await ensureNotificationIndexes(db);
   const notifications = await db.collection("notifications")
     .find({ recipientId: user._id })
@@ -58,7 +58,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Select between 1 and 100 valid notification IDs." }, { status: 400 });
   }
 
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   await ensureNotificationIndexes(db);
   const result = await db.collection("notifications").updateMany(
     { _id: { $in: ids.map((id) => new ObjectId(id)) }, recipientId: user._id, read: { $ne: true } },

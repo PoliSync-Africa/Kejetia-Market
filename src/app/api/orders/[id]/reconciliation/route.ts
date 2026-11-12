@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase } from "@/lib/mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
 
 type Allocation = { itemId: string; productName?: string; sellerId: string | ObjectId; sellerName?: string; payoutStatus?: string; deliveryStatus?: string };
@@ -49,7 +49,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     ? [...new Set<string>(body.evidence.filter((v: unknown): v is string => typeof v === "string" && v.trim().length > 0 && v.trim().length <= 500).map((v: string) => v.trim()))].slice(0, 10)
     : [];
 
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const orders = db.collection<Order>("orders");
   const orderId = new ObjectId(id);
   const order = await orders.findOne({ _id: orderId });
