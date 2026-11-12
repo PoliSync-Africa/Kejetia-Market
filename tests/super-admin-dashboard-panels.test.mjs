@@ -76,3 +76,20 @@ test("audit viewer exposes pagination and keeps API access protected", () => {
   assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
   assert.ok(route.includes("totalPages: Math.ceil(totalItems / pageSize)"));
 });
+
+
+test("audit API supports bounded date/actor filters and safe, bounded CSV exports", () => {
+  const route = read("../src/app/api/admin/audit-logs/route.ts");
+  const page = read("../src/app/admin/audit-logs/page.tsx");
+  assert.ok(route.includes('params.get("from")'));
+  assert.ok(route.includes('params.get("to")'));
+  assert.ok(route.includes('params.get("actorId")'));
+  assert.ok(route.includes('params.get("targetType")'));
+  assert.ok(route.includes('params.get("format") === "csv"'));
+  assert.ok(route.includes("CSV export is limited to 5,000 records"));
+  assert.ok(route.includes('Content-Type": "text/csv; charset=utf-8"'));
+  assert.ok(route.includes('^[\\t\\r ]*[=+\\-@]'));
+  assert.ok(page.includes("Apply filters"));
+  assert.ok(page.includes("Export filtered CSV"));
+  assert.ok(page.includes("setExportMessage"));
+});
