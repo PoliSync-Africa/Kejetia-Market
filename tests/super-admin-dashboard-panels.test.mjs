@@ -7,7 +7,7 @@ const dashboard = read("../src/app/super-admin/page.tsx");
 
 test("Super Admin dashboard exposes the existing sensitive-action security control", () => {
   assert.ok(dashboard.includes('href: "/super-admin/step-up"') && dashboard.includes('status: "Security control"'));
-  assert.ok(dashboard.includes('panel.status === "Security control"'));
+  assert.ok(dashboard.includes('["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access"]'));
 });
 
 test("all four operational panels link to implemented pages and protected APIs", () => {
