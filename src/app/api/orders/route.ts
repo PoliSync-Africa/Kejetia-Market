@@ -270,6 +270,35 @@ export async function POST(request: Request) {
       const products = await db.collection("products").find({ _id: { $in: productIds }, status: "active" }, { session }).toArray();
       const byId = new Map(products.map((product) => [product._id.toString(), product]));
 
+      // A product may remain marked active after its seller becomes pending or
+      // suspended. Revalidate seller eligibility during checkout, inside the
+      // same transaction that reserves stock and creates the order. Match the
+      // catalogue's rules: an approved seller user and a supported seller profile.
+      const candidateSellerIds = Array.from(new Set(products.map((product) => {
+        const value = product.sellerId instanceof ObjectId
+          ? product.sellerId.toString()
+          : typeof product.sellerId === "string"
+            ? product.sellerId.trim()
+            : "";
+        return ObjectId.isValid(value) ? value : "";
+      }).filter((value) => value.length > 0)));
+      const candidateSellerObjectIds = candidateSellerIds.map((sellerId) => new ObjectId(sellerId));
+      const approvedSellerUsers = candidateSellerObjectIds.length
+        ? await db.collection("users").find(
+            { _id: { $in: candidateSellerObjectIds }, role: "seller", sellerStatus: "approved" },
+            { session, projection: { _id: 1 } }
+          ).toArray()
+        : [];
+      const approvedUserIds = new Set(approvedSellerUsers.map((seller) => String(seller._id)));
+      const supportedSellerProfiles = candidateSellerIds.length
+        ? await db.collection("seller_profiles").find(
+            { userId: { $in: candidateSellerIds }, businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] } },
+            { session, projection: { userId: 1 } }
+          ).toArray()
+        : [];
+      const profiledSellerIds = new Set(supportedSellerProfiles.map((profile) => String(profile.userId)));
+      const eligibleSellerIds = new Set([...approvedUserIds].filter((sellerId) => profiledSellerIds.has(sellerId)));
+
       const items = cartItems.map((cartItem) => {
         const product = byId.get(cartItem.productId.toString());
         if (!product) throw new Error("PRODUCT_UNAVAILABLE");
@@ -281,6 +310,7 @@ export async function POST(request: Request) {
             ? product.sellerId.trim()
             : "";
         if (!ObjectId.isValid(sellerId)) throw new Error("INVALID_PRODUCT_SELLER");
+        if (!eligibleSellerIds.has(sellerId)) throw new Error("SELLER_NOT_APPROVED");
         if (typeof product.currency === "string" && product.currency.trim().toUpperCase() !== "GHS") throw new Error("UNSUPPORTED_CURRENCY");
         if (!Number.isSafeInteger(cartItem.quantity) || cartItem.quantity < 1 || !Number.isSafeInteger(product.stock) || cartItem.quantity > product.stock) throw new Error("INSUFFICIENT_STOCK");
         const listPrice = Number(product.price);
@@ -419,13 +449,14 @@ export async function POST(request: Request) {
       INVALID_CART: "Your cart contains an invalid item. Please remove it and try again.",
       PRODUCT_UNAVAILABLE: "One of the products is no longer available.",
       INVALID_PRODUCT_SELLER: "One of the products has an invalid seller record. Please contact support before placing the order.",
+      SELLER_NOT_APPROVED: "One of the products is no longer available from an approved seller. Remove it from your cart and try again.",
       INSUFFICIENT_STOCK: "One or more products no longer have enough stock.",
       MIXED_CURRENCIES: "Kejetia Market accepts Ghanaian cedis (GHS) only.",
       UNSUPPORTED_CURRENCY: "Kejetia Market accepts Ghanaian cedis (GHS) only. A product in your cart has an unsupported currency; contact the seller to correct its price.",
       INVALID_PRODUCT_PRICE: "One of the products has an invalid price. Please contact the seller.",
       INVALID_ORDER_TOTAL: "The order total is outside the supported price range. Please contact support."
     };
-    return NextResponse.json({ error: messages[code] || "Unable to create the order." }, { status: code === "PENDING_ORDER_LIMIT" ? 429 : code === "INSUFFICIENT_STOCK" || code === "MIXED_CURRENCIES" || code === "UNSUPPORTED_CURRENCY" || code === "INVALID_PRODUCT_PRICE" || code === "INVALID_ORDER_TOTAL" ? 409 : 400 });
+    return NextResponse.json({ error: messages[code] || "Unable to create the order." }, { status: code === "PENDING_ORDER_LIMIT" ? 429 : code === "SELLER_NOT_APPROVED" || code === "INSUFFICIENT_STOCK" || code === "MIXED_CURRENCIES" || code === "UNSUPPORTED_CURRENCY" || code === "INVALID_PRODUCT_PRICE" || code === "INVALID_ORDER_TOTAL" ? 409 : 400 });
   } finally {
     await session.endSession();
   }
