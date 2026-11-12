@@ -169,3 +169,14 @@ test("production-mode Render service with unknown branch fails closed", () => {
   assert.equal(result.status, 42, result.output);
   assert.match(result.output, /Cannot determine the Render branch/);
 });
+
+
+test("production-mode service with a non-main branch but missing Render service ID fails closed when staging is requested", () => {
+  const result = importMongoHelper({
+    RENDER_SERVICE_ID: "",
+    RENDER_GIT_BRANCH: "feature/test-isolation",
+    SUPER_ADMIN_MFA_STAGING_MODE: "true",
+  });
+  assert.equal(result.status, 42, result.output);
+  assert.match(result.output, /only allowed on an explicitly identified non-main Render branch/);
+});
