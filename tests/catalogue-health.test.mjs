@@ -16,7 +16,7 @@ test("catalogue never serves preview products and fails closed without MongoDB",
   const route = read("../src/app/api/products/route.ts");
   assert.match(route, /if \(!process\.env\.MONGODB_URI\)/);
   assert.match(route, /status: 503/);
-  assert.match(route, /const responsePayload: Record<string, unknown> = \\{/);
+  assert.match(route, /const responsePayload: Record<string, unknown> = \{/);
   assert.match(route, /items: enrichedItems/);
   assert.match(route, /source: "database"/);
   assert.match(route, /configured: true/);
