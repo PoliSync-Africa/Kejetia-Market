@@ -57,7 +57,7 @@ test("ordinary guest checkout has no OTP gate and sends a secure email order-acc
 
 test("guest cart restoration fetches bounded product IDs through the approved public catalogue", () => {
   assert.match(productsRoute, /rawIds.length > 60/);
-  assert.ok(productsRoute.includes("filter._id = { $in: requestedIds }"));
+  assert.ok(productsRoute.includes("baseFilter._id = { $in: requestedIds }"));
   assert.match(productsRoute, /role: "seller", sellerStatus: "approved"/);
   assert.ok(cartPage.includes("/api/products?ids="));
 });
