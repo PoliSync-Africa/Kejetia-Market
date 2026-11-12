@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
+import { DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
