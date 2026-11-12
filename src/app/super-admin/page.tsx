@@ -2,7 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import SuperAdminSignOutButton from "@/components/SuperAdminSignOutButton";
-import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Scale } from "lucide-react";
+import Image from "next/image";
+import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Scale, Activity, Sparkles } from "lucide-react";
 
 const panels = [
   { title: "Accounts & staff", description: "Manage staff access, approved permissions and account status.", href: "/admin/staff", icon: Users, status: "Existing panel" },
@@ -24,42 +25,64 @@ export default async function SuperAdminDashboardPage() {
   return (
     <main className="app-page">
       <div className="app-shell">
-        <div className="page-title" style={{ alignItems: "flex-start", gap: 20 }}>
-          <div>
-            <span className="section-kicker">KEJETIA MARKET / PLATFORM CONTROL</span>
-            <h1>Super Admin dashboard</h1>
-            <p>Central oversight for Kejetia Market Online Shopping Mall. Sensitive operations remain protected by the separate server-side Super Admin identity and session.</p>
+        <header className="admin-dashboard-hero super-admin-dashboard-hero">
+          <div className="admin-dashboard-hero-top">
+            <Link href="/" className="admin-dashboard-brand" aria-label="Kejetia Market homepage">
+              <Image src="/kejetia-logo-square-512.png" alt="" aria-hidden="true" width={48} height={48} priority />
+              <span className="admin-dashboard-brand-copy">
+                <strong><span>KEJETIA</span> MARKET</strong>
+                <small>ONLINE SHOPPING MALL</small>
+              </span>
+            </Link>
+            <span className="admin-dashboard-secure-label"><LockKeyhole size={14} /> Secure administration</span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <span className="account-role" style={{ display: "inline-flex", alignItems: "center", gap: 7, whiteSpace: "nowrap" }}><ShieldCheck size={15} /> Super Admin</span>
-            <SuperAdminSignOutButton />
+          <div className="admin-dashboard-hero-content">
+            <div className="admin-dashboard-hero-copy">
+              <span className="admin-dashboard-eyebrow"><Sparkles size={14} /> PLATFORM CONTROL CENTRE</span>
+              <h1>Super Admin <span>Dashboard</span></h1>
+              <p>Welcome back, ${superAdmin.firstName} ${superAdmin.surname}. Manage marketplace operations, privileged access and platform integrity from one secure workspace.</p>
+              <div className="admin-dashboard-hero-meta">
+                <span><ShieldCheck size={15} /> Super Admin access</span>
+                <span><Activity size={15} /> Server-verified session</span>
+              </div>
+            </div>
+            <div className="admin-dashboard-hero-actions">
+              <div className="admin-dashboard-role-card">
+                <span className="admin-dashboard-role-icon"><ShieldCheck size={21} /></span>
+                <span><small>ACTIVE ROLE</small><strong>Super Admin</strong><em>Privileged account</em></span>
+              </div>
+              <SuperAdminSignOutButton />
+            </div>
           </div>
-        </div>
-        <section aria-label="Security status" style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: 16, border: "1px solid #d8e6d9", background: "#f3f8f2", borderRadius: 12, marginBottom: 24 }}>
-          <LockKeyhole size={20} />
-          <div><strong>Privileged session</strong><p style={{ margin: "5px 0 0", color: "#59665b", lineHeight: 1.6 }}>Signed in as {superAdmin.firstName} {superAdmin.surname}. Dashboard access is checked on the server for every page request.</p></div>
+          <div className="admin-dashboard-brand-rule" aria-hidden="true"><span /></div>
+        </header>
+        <section aria-label="Security status" className="admin-dashboard-security-note">
+          <span className="admin-dashboard-security-icon"><LockKeyhole size={19} /></span>
+          <div><strong>Protected administrative session</strong><p>Access is verified on the server for every page request. Sensitive actions require the appropriate security checks.</p></div>
+          <span className="admin-dashboard-live"><i /> Session active</span>
         </section>
         <section aria-labelledby="control-panels-title">
-          <div style={{ display: "flex", alignItems: "end", justifyContent: "space-between", gap: 12, marginBottom: 14 }}>
-            <div><h2 id="control-panels-title" style={{ marginBottom: 5 }}>Platform control panels</h2><p style={{ margin: 0, color: "#70766f" }}>Open an available panel or review the planned areas.</p></div>
+          <div className="admin-dashboard-section-heading">
+            <div><span className="admin-dashboard-eyebrow">OPERATIONS & GOVERNANCE</span><h2 id="control-panels-title">Platform control panels</h2><p>Essential tools for secure marketplace oversight.</p></div>
+            <span className="admin-dashboard-section-count">{panels.filter(panel => panel.status === "Existing panel" || panel.status === "Read-only" || panel.status === "Security control").length} available tools</span>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 245px), 1fr))", gap: 14 }}>
             {panels.map(panel => {
               const Icon = panel.icon;
               const available = panel.status === "Existing panel" || panel.status === "Read-only" || panel.status === "Security control";
-              return <article key={panel.title} style={{ background: "#fff", border: "1px solid #e9e4da", borderRadius: 13, padding: 18, display: "flex", flexDirection: "column", minHeight: 185 }}>
-                <div style={{ width: 40, height: 40, borderRadius: 11, display: "grid", placeItems: "center", background: "#f2f5ef", color: "#285944", marginBottom: 14 }}><Icon size={20} /></div>
+              return <article key={panel.title} className={`admin-dashboard-panel-card${available ? " is-available" : " is-planned"}`}>
+                <div className="admin-dashboard-panel-icon"><Icon size={20} /></div>
                 <h3 style={{ marginBottom: 7 }}>{panel.title}</h3>
-                <p style={{ color: "#70766f", lineHeight: 1.6, marginBottom: 16, flex: 1 }}>{panel.description}</p>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: 11, color: available ? "#285944" : "#70766f", background: available ? "#edf5ed" : "#f3f1ed", padding: "5px 8px", borderRadius: 20 }}>{panel.status}</span>
-                  {available ? <Link href={panel.href} style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "#285944", fontWeight: 700, fontSize: 12 }}>Open <ArrowUpRight size={15} /></Link> : <span style={{ fontSize: 12, color: "#85897e" }}>Not enabled</span>}
+                <p className="admin-dashboard-panel-description">{panel.description}</p>
+                <div className="admin-dashboard-panel-footer">
+                  <span className={`admin-dashboard-panel-status${available ? " available" : ""}`}>{panel.status}</span>
+                  {available ? <Link href={panel.href} className="admin-dashboard-panel-link">Open panel <ArrowUpRight size={15} /></Link> : <span className="admin-dashboard-panel-disabled">Not enabled</span>}
                 </div>
               </article>;
             })}
           </div>
         </section>
-        <p style={{ marginTop: 22, color: "#70766f", fontSize: 12, lineHeight: 1.6 }}>Seller applications can now be reviewed from the dedicated panel. Other planned panels remain unavailable until their APIs, permissions and audit logging are implemented and tested.</p>
+        <p className="admin-dashboard-footnote">Seller applications can be reviewed from the dedicated panel. Planned panels remain unavailable until their APIs, permissions and audit logging are implemented and tested.</p>
       </div>
     </main>
   );
