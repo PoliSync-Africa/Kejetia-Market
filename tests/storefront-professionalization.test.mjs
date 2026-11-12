@@ -9,7 +9,7 @@ const storefrontStyles = read("../src/app/pro-storefront.css");
 
 test("public catalogue supports bounded deterministic pagination", () => {
   assert.match(catalogueRoute, /rawOffset = Number\(request\.nextUrl\.searchParams\.get\("offset"\)/);
-  assert.match(catalogueRoute, /Math\.min\(10_000, Math\.floor\(rawOffset\)\)/);
+  assert.match(catalogueRoute, /Math\.min\(MAX_CATALOGUE_OFFSET, Math\.floor\(rawOffset\)\)/);
   assert.match(catalogueRoute, /\.skip\(offset\)/);
   assert.match(catalogueRoute, /\.limit\(limit \+ 1\)/);
   assert.match(catalogueRoute, /const hasMore = pageItems\.length > limit/);
@@ -77,7 +77,7 @@ test("brand facets and result counts span the eligible catalogue, not only the v
 
 test("desktop and mobile filter panels submit filter values to the server", () => {
   for (const parameter of ["brand", "minPrice", "maxPrice", "minRating", "stockStatus", "dealsOnly", "sort"]) {
-    assert.match(storefront, new RegExp(`params\\.set\\("\${parameter}"`));
+    assert.match(storefront, new RegExp(`params\\.set\\("${parameter}"`));
   }
   assert.match(storefront, /Apply filters/);
   assert.match(storefront, /refreshCatalogueWithFilters\(\)/);
