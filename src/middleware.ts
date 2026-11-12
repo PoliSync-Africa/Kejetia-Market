@@ -37,6 +37,31 @@ function isUnsafeMethod(method: string) {
   return !["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase());
 }
 
+function isExplicitNonProductionRenderBranch() {
+  const serviceId = process.env.RENDER_SERVICE_ID?.trim() || "";
+  const branch = process.env.RENDER_GIT_BRANCH?.trim() || "";
+  return Boolean(serviceId) && Boolean(branch) && branch !== "main";
+}
+
+function hasValidDirectPreviewOrigin(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  if (!origin || origin === "null") return false;
+  const host = request.nextUrl.host.toLowerCase();
+  if (!host.endsWith(".onrender.com")) return false;
+
+  const forwardedHost = request.headers.get("x-forwarded-host")?.toLowerCase();
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.toLowerCase();
+  if (forwardedHost && forwardedHost !== host) return false;
+  if (forwardedProto && forwardedProto !== "https") return false;
+
+  const expectedOrigin = forwardedProto === "https" ? `https://${host}` : request.nextUrl.origin;
+  try {
+    return new URL(origin).origin === expectedOrigin;
+  } catch {
+    return false;
+  }
+}
+
 const PUBLIC_ORIGIN_HOSTS = new Set([
   "kejetiaonlinemall.com",
   "www.kejetiaonlinemall.com",
@@ -118,25 +143,40 @@ export async function middleware(request: NextRequest) {
   }
 
   const expectedSecret = process.env.ORIGIN_VERIFY_SECRET;
-  if (!expectedSecret || expectedSecret.length < MIN_SECRET_LENGTH) {
+  const secretConfigured = Boolean(expectedSecret && expectedSecret.length >= MIN_SECRET_LENGTH);
+  const previewBypassAllowed =
+    process.env.NODE_ENV === "production" && isExplicitNonProductionRenderBranch();
+  const providedSecret = request.headers.get(ORIGIN_HEADER);
+
+  if (!secretConfigured && !previewBypassAllowed) {
     return NextResponse.json(
       { error: "Service temporarily unavailable." },
       { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } },
     );
   }
 
-  const providedSecret = request.headers.get(ORIGIN_HEADER);
-  if (!providedSecret || !(await matchesSecret(providedSecret, expectedSecret))) {
+  if (providedSecret) {
+    if (!secretConfigured || !(await matchesSecret(providedSecret, expectedSecret!))) {
+      return NextResponse.json(
+        { error: "Forbidden." },
+        { status: 403, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+  } else if (!previewBypassAllowed) {
     return NextResponse.json(
       { error: "Forbidden." },
       { status: 403, headers: { "Cache-Control": "no-store" } },
     );
   }
 
-  // Reject cross-origin browser requests that can change state. This is an
-  // additional CSRF defense alongside HttpOnly/SameSite session cookies. Do
-  // not require Origin to exist: server-to-server webhooks commonly omit it.
-  if (isUnsafeMethod(request.method) && !hasValidRequestOrigin(request)) {
+  // Direct access without the Worker-injected secret is permitted only on an
+  // explicitly identified non-main Render preview, and unsafe methods must
+  // carry an exact same-origin Origin for that preview host. Main production
+  // continues to require the secret-injected Worker path.
+  const validOrigin = !providedSecret && previewBypassAllowed
+    ? !isUnsafeMethod(request.method) || hasValidDirectPreviewOrigin(request)
+    : !isUnsafeMethod(request.method) || hasValidRequestOrigin(request);
+  if (!validOrigin) {
     return NextResponse.json(
       { error: "Cross-origin request rejected." },
       { status: 403, headers: { "Cache-Control": "no-store" } },
