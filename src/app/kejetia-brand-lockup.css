@@ -438,3 +438,9 @@
   .kejetia-global-tagline { font-size: clamp(8px, 2.5vw, 10px); }
   .kejetia-global-back-link { font-size: 11px; }
 }
+
+/* Match the approved brand tagline to the footer green across all headers. */
+.kejetia-brand-tagline,
+.kejetia-global-tagline {
+  color: #087443 !important;
+}
