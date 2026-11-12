@@ -58,7 +58,7 @@ export default async function SuperAdminDashboardPage() {
         <section aria-labelledby="control-panels-title">
           <div className="admin-dashboard-section-heading">
             <div><span className="admin-dashboard-eyebrow">OPERATIONS & GOVERNANCE</span><h2 id="control-panels-title">Platform control panels</h2><p>Essential tools for secure marketplace oversight.</p></div>
-            <span className="admin-dashboard-section-count">{panels.filter(panel => panel.status === "Existing panel" || panel.status === "Read-only" || panel.status === "Security control").length} available tools</span>
+            <span className="admin-dashboard-section-count">{panels.length} available tools</span>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 245px), 1fr))", gap: 14 }}>
             {panels.map(panel => {
