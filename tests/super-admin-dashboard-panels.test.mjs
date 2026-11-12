@@ -23,7 +23,7 @@ test("all four operational panels link to implemented pages and protected APIs",
     assert.ok(line.includes(`status: "${panel.status}"`), `Expected status for ${panel.path}`);
     assert.doesNotThrow(() => read(panel.page), `Expected implemented page for ${panel.path}`);
     assert.doesNotThrow(() => read(panel.api), `Expected API route for ${panel.path}`);
-    assert.ok(read(panel.api).includes("getCurrentSuperAdmin({ requireRecentMfa: true })"), `${panel.path} API must require recent MFA`);
+    assert.ok(read(panel.api).includes("getCurrentAdminPanelViewer("), `${panel.path} API must enforce Super Admin MFA or an explicit staff read permission`);
   }
   assert.ok(dashboard.includes('panel.status === "Existing panel"') && dashboard.includes('panel.status === "Read-only"') && dashboard.includes('panel.status === "Security control"'));
 });
