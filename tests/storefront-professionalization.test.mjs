@@ -14,6 +14,8 @@ test("public catalogue supports bounded deterministic pagination", () => {
   assert.match(catalogueRoute, /\.limit\(limit \+ 1\)/);
   assert.match(catalogueRoute, /const hasMore = pageItems\.length > limit/);
   assert.match(catalogueRoute, /pagination:\s*\{\s*offset, limit, hasMore, nextOffset:/);
+  assert.match(catalogueRoute, /matchingPublicStoreIds/);
+  assert.match(catalogueRoute, /profile\.publishStoreName === true/);
 });
 
 test("storefront searches against the API and can progressively load more catalogue pages", () => {
