@@ -7,7 +7,9 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 test("public catalogue restricts listings to active products from approved seller accounts", () => {
   const route = read("../src/app/api/products/route.ts");
   assert.match(route, /status:\s*"active"/);
-  assert.match(route, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
+  assert.match(route, /from: "users"/);
+  assert.match(route, /\$eq: \["\$role", "seller"\]/);
+  assert.match(route, /\$eq: \["\$sellerStatus", "approved"\]/);
   assert.match(route, /baseFilter\.sellerId\s*=\s*\{\s*\$in:\s*approvedSellerIds\s*\}/);
   assert.match(route, /if \(!approvedSellerIds\.length\)/);
 });
