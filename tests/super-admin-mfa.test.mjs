@@ -178,7 +178,10 @@ test("MFA staging URI takes precedence and bootstrap cannot fall back to the mar
   assert.match(mongoSource, /const isExplicitNonProductionRenderBranch =/);
   assert.match(mongoSource, /RENDER_GIT_BRANCH !== "main"/);
   assert.match(mongoSource, /NODE_ENV === "production" && !isExplicitNonProductionRenderBranch/);
-  assert.match(mongoSource, /usesMfaStagingDatabase && isProductionDeployment/);
+  assert.match(mongoSource, /mfaStagingModeEnabled && isProductionDeployment/);
+  assert.match(mongoSource, /Non-main Render branches must set SUPER_ADMIN_MFA_STAGING_MODE=true/);
+  assert.match(mongoSource, /Non-main Render branches must configure MFA_STAGING_MONGODB_URI/);
+  assert.match(mongoSource, /Cannot determine the Render branch/);
   assert.ok(mongoSource.includes('const uri = usesMfaStagingDatabase ? mfaStagingUri : process.env.MONGODB_URI;'));
   assert.ok(mongoSource.includes('usesMfaStagingDatabase ? "kejetia_mfa_staging"'));
   assert.ok(mongoSource.includes('databaseName !== "kejetia_mfa_staging"'));
