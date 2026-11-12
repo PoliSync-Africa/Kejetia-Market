@@ -47,7 +47,7 @@ test("MongoDB helper forces the dedicated MFA staging database name", async () =
   );
   assert.match(
     source,
-    /RENDER_GIT_BRANCH !== "main"/,
+    /renderGitBranch !== "main"/,
     "only an explicitly identified non-main Render branch may use isolated staging",
   );
   assert.match(
