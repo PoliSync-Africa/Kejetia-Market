@@ -100,7 +100,9 @@ const productPricing = (product: MarketplaceProduct): ProductPricing => {
 };
 
 
-type CatalogueApiPayload = { items?: unknown; pagination?: { hasMore?: unknown; nextOffset?: unknown } };
+type CatalogueApiPayload = { items?: unknown; brands?: unknown; pagination?: { hasMore?: unknown; nextOffset?: unknown; total?: unknown } };
+
+type CatalogueQueryFilters = { brand?: string; minPrice?: string; maxPrice?: string; minRating?: string; stockStatus?: string; dealsOnly?: boolean; sort?: string };
 
 function mapCatalogueItems(rawItems: unknown): MarketplaceProduct[] {
   if (!Array.isArray(rawItems)) return [];
@@ -143,13 +145,24 @@ function mapCatalogueItems(rawItems: unknown): MarketplaceProduct[] {
   });
 }
 
-function buildCatalogueQuery(searchValue: string, category: string, businessType: string): string {
+function buildCatalogueQuery(searchValue: string, category: string, businessType: string, filters: CatalogueQueryFilters = {}): string {
   const params = new URLSearchParams();
   params.set("limit", "24");
   const query = searchValue.trim().slice(0, 100);
   if (query) params.set("q", query);
   if (category && category !== "All") params.set("category", category);
   if (businessType) params.set("businessType", businessType);
+  const brand = filters.brand?.trim().slice(0, 80);
+  if (brand) params.set("brand", brand);
+  const minPrice = filters.minPrice?.trim();
+  const maxPrice = filters.maxPrice?.trim();
+  const minRating = filters.minRating?.trim();
+  if (minPrice) params.set("minPrice", minPrice);
+  if (maxPrice) params.set("maxPrice", maxPrice);
+  if (minRating) params.set("minRating", minRating);
+  if (filters.stockStatus) params.set("stockStatus", filters.stockStatus);
+  if (filters.dealsOnly) params.set("dealsOnly", "true");
+  params.set("sort", filters.sort || "featured");
   return params.toString();
 }
 
@@ -266,6 +279,8 @@ export default function HomePage() {
   const [catalogueOffset, setCatalogueOffset] = useState(0);
   const [catalogueHasMore, setCatalogueHasMore] = useState(false);
   const [catalogueLoadingMore, setCatalogueLoadingMore] = useState(false);
+  const [catalogueBrands, setCatalogueBrands] = useState<string[]>([]);
+  const [catalogueTotal, setCatalogueTotal] = useState(0);
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeBusinessType, setActiveBusinessType] = useState("");
   const [activeBrand, setActiveBrand] = useState("");
@@ -299,6 +314,32 @@ export default function HomePage() {
     setVisualMatches(null);
     setCatalogueParams(params);
     setCatalogueQueryVersion((version) => version + 1);
+  };
+  const currentCatalogueFilters = (): CatalogueQueryFilters => ({
+    brand: activeBrand,
+    minPrice,
+    maxPrice,
+    minRating,
+    stockStatus,
+    dealsOnly,
+    sort
+  });
+  const refreshCatalogueWithFilters = (
+    overrides: Partial<CatalogueQueryFilters> = {},
+    searchValue = search,
+    category = activeCategory,
+    businessType = activeBusinessType
+  ): boolean => {
+    const filters = { ...currentCatalogueFilters(), ...overrides };
+    const min = filters.minPrice?.trim();
+    const max = filters.maxPrice?.trim();
+    if (min && max && Number.isFinite(Number(min)) && Number.isFinite(Number(max)) && Number(min) > Number(max)) {
+      setNotice("Minimum price cannot exceed maximum price.");
+      return false;
+    }
+    setNotice("");
+    refreshCatalogue(buildCatalogueQuery(searchValue, category, businessType, filters));
+    return true;
   };
 
   useEffect(() => {
@@ -335,25 +376,29 @@ export default function HomePage() {
   };
 
   const categoryName = (name: string) => categoryTranslations[language][name] || name;
-  const availableBrands = useMemo(() => Array.from(new Set(catalogue.map(product => (product as MarketplaceProduct).brand?.trim()).filter((brand): brand is string => Boolean(brand)))).sort((a, b) => a.localeCompare(b)), [catalogue]);
+  const availableBrands = catalogueBrands;
   const resetFilters = () => {
     setActiveCategory("All"); setActiveBusinessType(""); setActiveBrand("");
     setMinPrice(""); setMaxPrice(""); setMinRating(""); setStockStatus("");
-    setDealsOnly(false); setSort("featured"); setSearch(""); setVisualMatches(null);
-    refreshCatalogue(buildCatalogueQuery("", "All", ""));
+    setDealsOnly(false); setSort("featured"); setSearch(""); setVisualMatches(null); setNotice("");
+    refreshCatalogue(buildCatalogueQuery("", "All", "", { brand: "", minPrice: "", maxPrice: "", minRating: "", stockStatus: "", dealsOnly: false, sort: "featured" }));
   };
 
   const filtered = useMemo(() => {
+    // The normal catalogue has already been filtered, sorted, counted and paginated
+    // by the API. Only image-search results need local filtering because they come
+    // from a separate visual-search response.
+    if (visualMatches === null) return catalogue;
     const q = search.trim().toLowerCase();
-    const result = (visualMatches ?? catalogue).filter((p) => {
-      const matchesSearch = !q || [p.name, p.category, p.seller, (p as MarketplaceProduct).storeName || "", (p as MarketplaceProduct).description || "", (p as MarketplaceProduct).sku || "", (p as MarketplaceProduct).brand || ""].some((value) => value.toLowerCase().includes(q));
+    const result = visualMatches.filter((p) => {
+      const matchesSearch = !q || [p.name, p.category, p.seller, p.storeName || "", p.description || "", p.sku || "", p.brand || ""].some((value) => value.toLowerCase().includes(q));
       const matchesCategory = activeCategory === "All" || p.category.toLowerCase() === activeCategory.toLowerCase();
       const matchesBusinessType = !activeBusinessType || (p.businessType || "").toLowerCase() === activeBusinessType;
-      const matchesBrand = !activeBrand || ((p as MarketplaceProduct & { brand?: string }).brand || "").toLowerCase() === activeBrand.toLowerCase();
+      const matchesBrand = !activeBrand || (p.brand || "").toLowerCase() === activeBrand.toLowerCase();
       const matchesMinPrice = minPrice === "" || p.price >= Number(minPrice);
       const matchesMaxPrice = maxPrice === "" || p.price <= Number(maxPrice);
       const matchesRating = minRating === "" || p.rating >= Number(minRating);
-      const stock = (p as MarketplaceProduct).stock;
+      const stock = p.stock;
       const matchesStock = !stockStatus || (stockStatus === "in-stock" ? typeof stock !== "number" || stock > 0 : typeof stock === "number" && stock < 1);
       const matchesDeals = !dealsOnly || productPricing(p).hasDiscount;
       return matchesSearch && matchesCategory && matchesBusinessType && matchesBrand && matchesMinPrice && matchesMaxPrice && matchesRating && matchesStock && matchesDeals;
@@ -383,6 +428,10 @@ export default function HomePage() {
         if (!active) return;
         const items = mapCatalogueItems(payload.items);
         setCatalogue(items);
+        setCatalogueTotal(typeof payload.pagination?.total === "number" && Number.isFinite(payload.pagination.total) ? Math.max(0, payload.pagination.total) : items.length);
+        if (Array.isArray(payload.brands)) {
+          setCatalogueBrands(Array.from(new Set(payload.brands.filter((value): value is string => typeof value === "string" && value.trim().length > 0).map((value) => value.trim()))).sort((a, b) => a.localeCompare(b)));
+        }
         setCatalogueOffset(typeof payload.pagination?.nextOffset === "number" ? payload.pagination.nextOffset : items.length);
         setCatalogueHasMore(payload.pagination?.hasMore === true);
         setCatalogueStatus("loaded");
@@ -548,6 +597,7 @@ export default function HomePage() {
       });
       setCatalogueOffset(typeof payload.pagination?.nextOffset === "number" ? payload.pagination.nextOffset : catalogueOffset + rawCount);
       setCatalogueHasMore(payload.pagination?.hasMore === true);
+      if (typeof payload.pagination?.total === "number" && Number.isFinite(payload.pagination.total)) setCatalogueTotal(Math.max(0, payload.pagination.total));
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "More products are temporarily unavailable.");
     } finally {
@@ -764,9 +814,9 @@ export default function HomePage() {
               <span className="kejetia-brand-tagline">ONLINE SHOPPING MALL</span>
             </span>
           </Link>
-          <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); refreshCatalogue(buildCatalogueQuery(search, activeCategory, activeBusinessType)); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
+          <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); refreshCatalogueWithFilters(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
-            {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);refreshCatalogue(buildCatalogueQuery("", activeCategory, activeBusinessType));}}><X size={16} /></button>}
+            {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType);}}><X size={16} /></button>}
             <button type="button" className="search-tool-button" aria-label={voiceListening ? "Finish voice search" : "Start voice search"} title={voiceListening ? "Finish voice search" : `Voice search (${language === "tw" ? "Asante Twi" : language === "fr" ? "French" : "English"})`} disabled={voiceTranscribing} onClick={startOrStopVoiceSearch}>{voiceTranscribing ? <LoaderCircle size={18} className="search-spin" /> : <Mic size={18} fill={voiceListening ? "currentColor" : "none"} />}</button>
             <button type="button" className="search-tool-button" aria-label="Search by product image" title="Search by product image" disabled={visualSearchLoading} onClick={() => imageSearchInputRef.current?.click()}>{visualSearchLoading ? <LoaderCircle size={18} className="search-spin" /> : <ImagePlus size={18} />}</button>
             <input ref={imageSearchInputRef} className="visually-hidden" type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) void runVisualSearch(file); }} aria-label="Upload a product photo to search" />
@@ -778,14 +828,15 @@ export default function HomePage() {
             <button type="button" className="header-filter-button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => setHeaderFiltersOpen(open => !open)}><SlidersHorizontal size={17}/><span>Filter</span></button>
             {headerFiltersOpen && <div className="header-filter-panel" role="dialog" aria-label="Product filters">
               <div className="header-filter-panel-heading"><strong>Filter products</strong><button type="button" aria-label="Close product filters" onClick={() => setHeaderFiltersOpen(false)}><X size={16}/></button></div>
-              <label htmlFor="header-filter-category">Category<select id="header-filter-category" value={activeCategory} onChange={event => { const value = event.target.value; setActiveCategory(value); refreshCatalogue(buildCatalogueQuery(search, value, activeBusinessType)); }}><option value="All">All categories</option>{categories.map(category => <option key={category.name} value={category.name}>{categoryName(category.name)}</option>)}</select></label>
+              <label htmlFor="header-filter-category">Category<select id="header-filter-category" value={activeCategory} onChange={event => { const value = event.target.value; setActiveCategory(value); refreshCatalogueWithFilters({}, search, value, activeBusinessType); }}><option value="All">All categories</option>{categories.map(category => <option key={category.name} value={category.name}>{categoryName(category.name)}</option>)}</select></label>
               <label htmlFor="header-filter-brand">Brand<select id="header-filter-brand" value={activeBrand} onChange={event => setActiveBrand(event.target.value)}><option value="">All brands</option>{availableBrands.map(brand => <option key={brand} value={brand}>{brand}</option>)}</select></label>
-              <label htmlFor="header-filter-business-type">Seller type<select id="header-filter-business-type" value={activeBusinessType} onChange={(event) => { const value = event.target.value; setActiveBusinessType(value); refreshCatalogue(buildCatalogueQuery(search, activeCategory, value)); }}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
+              <label htmlFor="header-filter-business-type">Seller type<select id="header-filter-business-type" value={activeBusinessType} onChange={(event) => { const value = event.target.value; setActiveBusinessType(value); refreshCatalogueWithFilters({}, search, activeCategory, value); }}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
               <div className="filter-price-range"><span>Price range (GH₵)</span><div><input aria-label="Minimum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Min" value={minPrice} onChange={event => setMinPrice(event.target.value)} /><input aria-label="Maximum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Max" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} /></div></div>
               <label htmlFor="header-filter-rating">Minimum rating<select id="header-filter-rating" value={minRating} onChange={event => setMinRating(event.target.value)}><option value="">Any rating</option><option value="4">4 stars &amp; up</option><option value="3">3 stars &amp; up</option><option value="2">2 stars &amp; up</option></select></label>
               <label htmlFor="header-filter-stock">Availability<select id="header-filter-stock" value={stockStatus} onChange={event => setStockStatus(event.target.value)}><option value="">All availability</option><option value="in-stock">In stock</option><option value="sold-out">Sold out</option></select></label>
               <label className="filter-deals-toggle"><input type="checkbox" checked={dealsOnly} onChange={event => setDealsOnly(event.target.checked)} /> Discounted products only</label>
               <label htmlFor="header-sort-products">Sort products<select id="header-sort-products" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">{t("featured")}</option><option value="rating">{t("topRated")}</option><option value="price-low">{t("priceLow")}</option><option value="price-high">{t("priceHigh")}</option></select></label>
+              <button type="button" className="button button-primary" onClick={() => { if (refreshCatalogueWithFilters()) { setHeaderFiltersOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }}>Apply filters</button>
               <button type="button" className="header-filter-reset" onClick={resetFilters}>Clear all filters</button>
             </div>}
           </div>
@@ -978,8 +1029,8 @@ export default function HomePage() {
           <span className="category-rail-title">Shop by category</span>
           <button type="button" className="category-rail-arrow" aria-label="Scroll categories backward" onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:-240,behavior:"smooth"}); }}>‹</button>
           <div id="category-rail-track" ref={categoryRailRef} className="category-rail-track" onPointerDown={() => setCategoryRailPaused(true)} onPointerUp={pauseCategoryRailTemporarily} onPointerCancel={pauseCategoryRailTemporarily} onTouchStart={() => setCategoryRailPaused(true)} onTouchEnd={pauseCategoryRailTemporarily} onTouchCancel={pauseCategoryRailTemporarily} onMouseEnter={() => setCategoryRailPaused(true)} onMouseLeave={() => setCategoryRailPaused(false)} onFocus={() => setCategoryRailPaused(true)} onBlur={() => setCategoryRailPaused(false)}>
-            <button className={activeCategory === "All" ? "category-rail-card active" : "category-rail-card"} onClick={() => {setActiveCategory("All");refreshCatalogue(buildCatalogueQuery(search, "All", activeBusinessType));document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}>All products</button>
-            {categories.map((category) => { const Icon = iconMap[category.icon] || ShoppingBag; return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {const nextCategory = activeCategory === category.name ? "All" : category.name;setActiveCategory(nextCategory);refreshCatalogue(buildCatalogueQuery(search, nextCategory, activeBusinessType));document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><Icon size={17}/><span>{categoryName(category.name)}</span></button>; })}
+            <button className={activeCategory === "All" ? "category-rail-card active" : "category-rail-card"} onClick={() => {setActiveCategory("All");refreshCatalogueWithFilters({}, search, "All", activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}>All products</button>
+            {categories.map((category) => { const Icon = iconMap[category.icon] || ShoppingBag; return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {const nextCategory = activeCategory === category.name ? "All" : category.name;setActiveCategory(nextCategory);refreshCatalogueWithFilters({}, search, nextCategory, activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><Icon size={17}/><span>{categoryName(category.name)}</span></button>; })}
           </div>
           <button type="button" className="category-rail-arrow" aria-label="Scroll categories forward" onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:240,behavior:"smooth"}); }}>›</button>
         </div>
@@ -1034,8 +1085,8 @@ export default function HomePage() {
       </section>
 
       <section id="products" className="section container product-section">
-        <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{t("productHeading")}</h2><p>{t("productDescription")}</p>{catalogueStatus === "error" && <small className="catalogue-note" role="status">We couldn’t load products right now. Please try again shortly.</small>}</div><div className="product-controls"><span>{catalogueStatus === "loading" ? t("loadingProducts") : `${filtered.length} ${t("items")}`}</span></div></div>
-        <div className="active-filters">{activeCategory !== "All" && <button onClick={() => setActiveCategory("All")}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => setActiveBusinessType("")}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{activeBrand && <button onClick={() => setActiveBrand("")}>Brand: {activeBrand} <X size={13} /></button>}{minPrice !== "" && <button onClick={() => setMinPrice("")}>From GH₵{minPrice} <X size={13} /></button>}{maxPrice !== "" && <button onClick={() => setMaxPrice("")}>To GH₵{maxPrice} <X size={13} /></button>}{minRating !== "" && <button onClick={() => setMinRating("")}>{minRating}+ stars <X size={13} /></button>}{stockStatus && <button onClick={() => setStockStatus("")}>{stockStatus === "in-stock" ? "In stock" : "Sold out"} <X size={13} /></button>}{dealsOnly && <button onClick={() => setDealsOnly(false)}>Discounted only <X size={13} /></button>}{search && <button onClick={() => setSearch("")}>Search: {search} <X size={13} /></button>}</div>
+        <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{t("productHeading")}</h2><p>{t("productDescription")}</p>{catalogueStatus === "error" && <small className="catalogue-note" role="status">We couldn’t load products right now. Please try again shortly.</small>}</div><div className="product-controls"><span>{catalogueStatus === "loading" ? t("loadingProducts") : `${visualMatches !== null ? filtered.length : catalogueTotal} ${t("items")}`}</span></div></div>
+        <div className="active-filters">{activeCategory !== "All" && <button onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); }}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => { setActiveBusinessType(""); refreshCatalogueWithFilters({}, search, activeCategory, ""); }}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{activeBrand && <button onClick={() => { setActiveBrand(""); refreshCatalogueWithFilters({ brand: "" }); }}>Brand: {activeBrand} <X size={13} /></button>}{minPrice !== "" && <button onClick={() => { setMinPrice(""); refreshCatalogueWithFilters({ minPrice: "" }); }}>From GH₵{minPrice} <X size={13} /></button>}{maxPrice !== "" && <button onClick={() => { setMaxPrice(""); refreshCatalogueWithFilters({ maxPrice: "" }); }}>To GH₵{maxPrice} <X size={13} /></button>}{minRating !== "" && <button onClick={() => { setMinRating(""); refreshCatalogueWithFilters({ minRating: "" }); }}>{minRating}+ stars <X size={13} /></button>}{stockStatus && <button onClick={() => { setStockStatus(""); refreshCatalogueWithFilters({ stockStatus: "" }); }}>{stockStatus === "in-stock" ? "In stock" : "Sold out"} <X size={13} /></button>}{dealsOnly && <button onClick={() => { setDealsOnly(false); refreshCatalogueWithFilters({ dealsOnly: false }); }}>Discounted only <X size={13} /></button>}{search && <button onClick={() => { setSearch(""); refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType); }}>Search: {search} <X size={13} /></button>}</div>
         {filtered.length ? <><div className="product-grid">
           {filtered.map((product) => {
           const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
@@ -1206,15 +1257,15 @@ export default function HomePage() {
         </div>}
         {headerFiltersOpen && <div className="mobile-bottom-panel mobile-filter-panel" role="dialog" aria-label="Product filters">
           <div className="header-filter-panel-heading"><strong>Filter products</strong><button type="button" aria-label="Close filters" onClick={() => setHeaderFiltersOpen(false)}><X size={16}/></button></div>
-          <label htmlFor="mobile-filter-category">Category<select id="mobile-filter-category" value={activeCategory} onChange={event => { const value = event.target.value; setActiveCategory(value); refreshCatalogue(buildCatalogueQuery(search, value, activeBusinessType)); }}><option value="All">All categories</option>{categories.map(category => <option key={category.name} value={category.name}>{categoryName(category.name)}</option>)}</select></label>
+          <label htmlFor="mobile-filter-category">Category<select id="mobile-filter-category" value={activeCategory} onChange={event => { const value = event.target.value; setActiveCategory(value); refreshCatalogueWithFilters({}, search, value, activeBusinessType); }}><option value="All">All categories</option>{categories.map(category => <option key={category.name} value={category.name}>{categoryName(category.name)}</option>)}</select></label>
           <label htmlFor="mobile-filter-brand">Brand<select id="mobile-filter-brand" value={activeBrand} onChange={event => setActiveBrand(event.target.value)}><option value="">All brands</option>{availableBrands.map(brand => <option key={brand} value={brand}>{brand}</option>)}</select></label>
-          <label htmlFor="mobile-filter-business-type">Seller type<select id="mobile-filter-business-type" value={activeBusinessType} onChange={event => { const value = event.target.value; setActiveBusinessType(value); refreshCatalogue(buildCatalogueQuery(search, activeCategory, value)); }}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
+          <label htmlFor="mobile-filter-business-type">Seller type<select id="mobile-filter-business-type" value={activeBusinessType} onChange={event => { const value = event.target.value; setActiveBusinessType(value); refreshCatalogueWithFilters({}, search, activeCategory, value); }}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
           <div className="filter-price-range"><span>Price range (GH₵)</span><div><input aria-label="Minimum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Min" value={minPrice} onChange={event => setMinPrice(event.target.value)} /><input aria-label="Maximum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Max" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} /></div></div>
           <label htmlFor="mobile-filter-rating">Minimum rating<select id="mobile-filter-rating" value={minRating} onChange={event => setMinRating(event.target.value)}><option value="">Any rating</option><option value="4">4 stars &amp; up</option><option value="3">3 stars &amp; up</option><option value="2">2 stars &amp; up</option></select></label>
           <label htmlFor="mobile-filter-stock">Availability<select id="mobile-filter-stock" value={stockStatus} onChange={event => setStockStatus(event.target.value)}><option value="">All availability</option><option value="in-stock">In stock</option><option value="sold-out">Sold out</option></select></label>
           <label className="filter-deals-toggle"><input type="checkbox" checked={dealsOnly} onChange={event => setDealsOnly(event.target.checked)} /> Discounted products only</label>
           <label htmlFor="mobile-sort-products">Sort products<select id="mobile-sort-products" value={sort} onChange={event => setSort(event.target.value)}><option value="featured">{t("featured")}</option><option value="rating">{t("topRated")}</option><option value="price-low">{t("priceLow")}</option><option value="price-high">{t("priceHigh")}</option></select></label>
-          <div className="mobile-filter-actions"><button type="button" onClick={resetFilters}>Clear all</button><button type="button" onClick={() => { setHeaderFiltersOpen(false); document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"}); }}>Apply filters</button></div>
+          <div className="mobile-filter-actions"><button type="button" onClick={resetFilters}>Clear all</button><button type="button" onClick={() => { if (refreshCatalogueWithFilters()) { setHeaderFiltersOpen(false); document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"}); } }}>Apply filters</button></div>
         </div>}
       </nav>
     </main>
