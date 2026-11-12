@@ -81,7 +81,6 @@ export default function GlobalWorkspaceMenu() {
   if (pathname === "/") return null;
 
   const close = () => setOpen(false);
-  const isPrivilegedArea = accessMode === "super-admin" || accessMode === "staff";
   const superAdminItems = [
     { href: "/super-admin", label: "Dashboard overview", icon: LayoutDashboard },
     { href: "/admin/staff", label: "Accounts & staff", icon: ShieldCheck },
@@ -135,13 +134,10 @@ export default function GlobalWorkspaceMenu() {
               return <Link href={item.href} key={item.href} onClick={close}><Icon size={17} /> {item.label}</Link>;
             })
           ) : accessMode === "staff" ? (
-            <>
-              {staffItems.map(item => {
-                const Icon = item.icon;
-                return <Link href={item.href} key={item.href} onClick={close}><Icon size={17} /> {item.label}</Link>;
-              })}
-              <Link href="/account" onClick={close}><ShieldCheck size={17} /> Account &amp; sign out</Link>
-            </>
+            staffItems.length ? staffItems.map(item => {
+              const Icon = item.icon;
+              return <Link href={item.href} key={item.href} onClick={close}><Icon size={17} /> {item.label}</Link>;
+            }) : <p role="status" style={{ padding: "10px 14px", margin: 0 }}>No dashboard items are assigned to this staff account.</p>
           ) : (
             <>
               <Link href="/" onClick={close}><Home size={17} /> Home</Link>
