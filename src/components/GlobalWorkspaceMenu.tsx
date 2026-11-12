@@ -34,6 +34,15 @@ export default function GlobalWorkspaceMenu() {
 
   useEffect(() => {
     let active = true;
+    const isAdministrativeRoute = pathname.startsWith("/admin") || pathname.startsWith("/super-admin");
+    // Public pages do not need privileged-session introspection on every render.
+    // Resolve account mode only while the workspace menu is open, or when an
+    // administrative route needs it to choose the correct navigation.
+    if (!isAdministrativeRoute && !open) {
+      setAccessMode("general");
+      setStaffPermissions([]);
+      return () => { active = false; };
+    }
     async function resolveAccessMode() {
       try {
         const [privilegedResponse, standardResponse] = await Promise.all([
