@@ -58,6 +58,10 @@ export async function GET(request: Request) {
     db.collection("admin_audit_log").distinct("action")
   ]);
 
+  if (exportCsv && totalItems > 5000) {
+    return NextResponse.json({ error: "CSV export is limited to 5,000 records. Narrow the date range or add filters and try again." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+
   if (exportCsv) {
     const csvCell = (value: unknown) => {
       const raw = String(value ?? "");
@@ -81,7 +85,6 @@ export async function GET(request: Request) {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": "attachment; filename=kejetia-audit-log.csv",
       "Cache-Control": "no-store",
-      "X-Export-Truncated": totalItems > rows.length ? "true" : "false"
     } });
   }
   return NextResponse.json({
