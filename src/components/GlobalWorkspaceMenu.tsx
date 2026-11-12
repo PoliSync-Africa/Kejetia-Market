@@ -80,20 +80,20 @@ export default function GlobalWorkspaceMenu() {
 
   const close = () => setOpen(false);
   const superAdminItems = [
-    { href: "/super-admin", label: "Home", icon: Home },
-    { href: "/super-admin", label: "Dashboard overview", icon: LayoutDashboard },
-    { href: "/admin/staff", label: "Accounts & staff", icon: ShieldCheck },
-    { href: "/admin/finance", label: "Marketplace finance", icon: WalletCards },
-    { href: "/admin/advertising", label: "Advertising review", icon: Megaphone },
-    { href: "/super-admin/disputes", label: "Order disputes", icon: Scale },
-    { href: "/super-admin/step-up", label: "Verify sensitive actions", icon: LockKeyhole },
-    { href: "/admin/accounts", label: "Seller applications", icon: Store },
-    { href: "/admin/orders", label: "Orders", icon: PackageCheck },
-    { href: "/admin/audit-logs", label: "Audit & security", icon: ClipboardList }
+    { id: "super-admin-home", href: "/super-admin", label: "Home", icon: Home },
+    { id: "super-admin-overview", href: "/super-admin", label: "Dashboard overview", icon: LayoutDashboard },
+    { id: "super-admin-staff", href: "/admin/staff", label: "Accounts & staff", icon: ShieldCheck },
+    { id: "super-admin-finance", href: "/admin/finance", label: "Marketplace finance", icon: WalletCards },
+    { id: "super-admin-advertising", href: "/admin/advertising", label: "Advertising review", icon: Megaphone },
+    { id: "super-admin-disputes", href: "/super-admin/disputes", label: "Order disputes", icon: Scale },
+    { id: "super-admin-step-up", href: "/super-admin/step-up", label: "Verify sensitive actions", icon: LockKeyhole },
+    { id: "super-admin-sellers", href: "/admin/accounts", label: "Seller applications", icon: Store },
+    { id: "super-admin-orders", href: "/admin/orders", label: "Orders", icon: PackageCheck },
+    { id: "super-admin-audit-logs", href: "/admin/audit-logs", label: "Audit & security", icon: ClipboardList }
   ];
   const staffItems = [
-    { href: "/admin", label: "Home", icon: Home },
-    ...(staffPermissions.includes("advertising:review") ? [{ href: "/admin/advertising", label: "Advertising review", icon: Megaphone }] : [])
+    { id: "staff-home", href: "/admin", label: "Home", icon: Home },
+    ...(staffPermissions.includes("advertising:review") ? [{ id: "staff-advertising", href: "/admin/advertising", label: "Advertising review", icon: Megaphone }] : [])
   ];
   return (
     <div ref={root} className="global-workspace">
@@ -127,12 +127,12 @@ export default function GlobalWorkspaceMenu() {
           ) : accessMode === "super-admin" ? (
             superAdminItems.map(item => {
               const Icon = item.icon;
-              return <Link href={item.href} key={item.href} onClick={close}><Icon size={17} /> {item.label}</Link>;
+              return <Link href={item.href} key={item.id} onClick={close}><Icon size={17} /> {item.label}</Link>;
             })
           ) : accessMode === "staff" ? (
             staffItems.length ? staffItems.map(item => {
               const Icon = item.icon;
-              return <Link href={item.href} key={item.href} onClick={close}><Icon size={17} /> {item.label}</Link>;
+              return <Link href={item.href} key={item.id} onClick={close}><Icon size={17} /> {item.label}</Link>;
             }) : <p role="status" style={{ padding: "10px 14px", margin: 0 }}>No dashboard items are assigned to this staff account.</p>
           ) : (
             <>
