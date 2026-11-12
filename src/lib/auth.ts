@@ -9,7 +9,14 @@ const SESSION_COOKIE = "kejetia_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 
 export type UserRole = "buyer" | "seller" | "staff";
-export const STAFF_PERMISSIONS = ["advertising:review"] as const;
+export const STAFF_PERMISSIONS = [
+  "advertising:review",
+  "orders:read",
+  "products:read",
+  "settings:read",
+  "finance:read",
+  "audit:read"
+] as const;
 export type StaffPermission = (typeof STAFF_PERMISSIONS)[number];
 
 export function hasPermission(user: { role: UserRole; staffPermissions?: StaffPermission[] } | null, permission: StaffPermission) {
