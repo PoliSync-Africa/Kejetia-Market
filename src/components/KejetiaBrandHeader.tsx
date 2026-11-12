@@ -2,11 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 export default function KejetiaBrandHeader() {
   const pathname = usePathname();
-  const router = useRouter();
 
   // The homepage retains its existing navigation and branding.
   if (!pathname || pathname === "/") return null;
@@ -38,18 +37,6 @@ export default function KejetiaBrandHeader() {
               <span className="kejetia-global-tagline">ONLINE SHOPPING MALL</span>
             </span>
           </Link>
-          <button
-            className="kejetia-global-back-link"
-            type="button"
-            onClick={() => {
-              if (window.history.length > 1) router.back();
-              else router.push("/");
-            }}
-            aria-label="Go back to the previous page"
-          >
-            <span aria-hidden="true">←</span>
-            <span>Back</span>
-          </button>
         </div>
       </div>
     </header>
