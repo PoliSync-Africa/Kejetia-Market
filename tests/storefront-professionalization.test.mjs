@@ -84,3 +84,8 @@ test("desktop and mobile filter panels submit filter values to the server", () =
   assert.match(storefront, /if \(visualMatches === null\) return catalogue/);
   assert.match(storefront, /setSearch\(store\); refreshCatalogueWithFilters\(\{\}, store\)/);
 });
+
+test("homepage seller CTA directs prospective sellers to the dedicated onboarding workflow", () => {
+  assert.match(storefront, /<a className="text-link" href="\/seller\/onboarding">\{t\("sellPrompt"\)\}/);
+  assert.doesNotMatch(storefront, /<a className="text-link" href="\/seller\/register">\{t\("sellPrompt"\)\}/);
+});
