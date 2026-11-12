@@ -121,7 +121,7 @@ export default function GlobalWorkspaceMenu() {
         }} aria-label="Go back to the previous page"><span aria-hidden="true">←</span> Back</button>
       </div>
       {open && (
-        <nav id="global-workspace-panel" className="global-workspace-panel" aria-label={isPrivilegedArea ? "Administrative dashboard menu" : "Kejetia workspace"}>
+        <nav id="global-workspace-panel" className="global-workspace-panel" aria-label={accessMode === "super-admin" || accessMode === "staff" ? "Administrative dashboard menu" : "Kejetia workspace"}>
           <div className="global-workspace-heading">
             <span>{accessMode === "super-admin" ? "SUPER ADMIN DASHBOARD" : accessMode === "staff" ? "ADMIN DASHBOARD" : "KEJETIA WORKSPACE"}</span>
             <button type="button" aria-label="Close workspace menu" onClick={close}><X size={17} /></button>
