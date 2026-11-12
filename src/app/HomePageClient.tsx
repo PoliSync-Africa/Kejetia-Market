@@ -70,7 +70,7 @@ const categoryTranslations: Record<Language, Record<string, string>> = {
 type SellerBusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
 const businessTypeLabels: Record<SellerBusinessType, string> = { retail: "Retail", wholesale: "Wholesale", suppliers: "Suppliers", manufacturers: "Manufacturers" };
 type MarketplacePromotion = { type?: string; status?: string; startsAt?: string | Date | null; endsAt?: string | Date | null };
-type MarketplaceProduct = Product & { brand?: string; businessType?: string; stock?: number; storeName?: string; discountPercent?: number; promotion?: MarketplacePromotion; sellerBusinessVerified?: boolean };
+type MarketplaceProduct = Product & { brand?: string; businessType?: string; stock?: number; storeName?: string; description?: string; sku?: string; discountPercent?: number; promotion?: MarketplacePromotion; sellerBusinessVerified?: boolean };
 
 type ProductPricing = { price: number; listPrice: number; discountPercent: number; hasDiscount: boolean };
 
@@ -98,6 +98,60 @@ const productPricing = (product: MarketplaceProduct): ProductPricing => {
   const discountPercent = listPrice > price ? Math.round((1 - price / listPrice) * 100) : 0;
   return { price, listPrice, discountPercent, hasDiscount: discountPercent > 0 };
 };
+
+
+type CatalogueApiPayload = { items?: unknown; pagination?: { hasMore?: unknown; nextOffset?: unknown } };
+
+function mapCatalogueItems(rawItems: unknown): MarketplaceProduct[] {
+  if (!Array.isArray(rawItems)) return [];
+  const validItems = rawItems.filter((candidate): candidate is Record<string, unknown> => {
+    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return false;
+    const item = candidate as Record<string, unknown>;
+    return typeof item._id === "string" && typeof item.name === "string" &&
+      item.name.trim().length > 0 && typeof item.price === "number" && Number.isFinite(item.price);
+  });
+  return validItems.map((item) => {
+    const images = Array.isArray(item.images) ? item.images.filter((v): v is string => typeof v === "string" && v.trim().length > 0).slice(0, 5) : [];
+    const category = typeof item.category === "string" && item.category.trim() ? item.category.trim() : "General";
+    const sellerName = typeof item.sellerName === "string" && item.sellerName.trim()
+      ? item.sellerName.trim() : typeof item.seller === "string" && item.seller.trim() ? item.seller.trim() : "Marketplace seller";
+    const storeName = typeof item.sellerStoreName === "string" ? item.sellerStoreName.trim() : "";
+    const businessType = typeof item.sellerBusinessType === "string" ? item.sellerBusinessType.trim() : "";
+    const brand = typeof item.brand === "string" ? item.brand.trim() : "";
+    const image = typeof item.image === "string" && item.image.trim() ? item.image.trim() : images[0] || "/assets/product-image-placeholder.svg";
+    return {
+      id: item._id as string, name: (item.name as string).trim(), category, price: item.price as number,
+      rating: typeof item.rating === "number" && Number.isFinite(item.rating) ? item.rating : 0,
+      reviews: typeof item.reviews === "number" && Number.isFinite(item.reviews) ? item.reviews : 0,
+      image, seller: sellerName, storeName, sellerBusinessVerified: item.sellerBusinessVerified === true,
+      businessType, badge: typeof item.badge === "string" ? item.badge : undefined,
+      previousPrice: typeof item.previousPrice === "number" && Number.isFinite(item.previousPrice) ? item.previousPrice : undefined,
+      discountPercent: typeof item.discountPercent === "number" && Number.isFinite(item.discountPercent) ? item.discountPercent : undefined,
+      promotion: item.promotion && typeof item.promotion === "object" ? item.promotion as MarketplacePromotion : undefined,
+      images: images.length ? images : undefined,
+      description: typeof item.description === "string" ? item.description : undefined,
+      sizes: Array.isArray(item.sizes) ? item.sizes.filter((v): v is string => typeof v === "string").slice(0, 40) : undefined,
+      colors: Array.isArray(item.colors) ? item.colors.filter((v): v is string => typeof v === "string").slice(0, 40) : undefined,
+      options: item.options && typeof item.options === "object" && !Array.isArray(item.options) ? item.options as Record<string, string[]> : undefined,
+      stock: typeof item.stock === "number" && Number.isFinite(item.stock) ? item.stock : undefined,
+      sku: typeof item.sku === "string" ? item.sku : undefined, brand,
+      warranty: typeof item.warranty === "string" ? item.warranty : undefined,
+      shippingInfo: typeof item.shippingInfo === "string" ? item.shippingInfo : undefined,
+      condition: typeof item.condition === "string" ? item.condition : undefined,
+      promoVideoUrl: typeof item.promoVideoUrl === "string" ? item.promoVideoUrl : typeof item.videoUrl === "string" ? item.videoUrl : undefined
+    };
+  });
+}
+
+function buildCatalogueQuery(searchValue: string, category: string, businessType: string): string {
+  const params = new URLSearchParams();
+  params.set("limit", "24");
+  const query = searchValue.trim().slice(0, 100);
+  if (query) params.set("q", query);
+  if (category && category !== "All") params.set("category", category);
+  if (businessType) params.set("businessType", businessType);
+  return params.toString();
+}
 
 const ghanaCedis = (value: number) =>
   new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS", maximumFractionDigits: 2 }).format(value);
@@ -207,6 +261,11 @@ export default function HomePage() {
   }, []);
   const [catalogue, setCatalogue] = useState<MarketplaceProduct[]>([]);
   const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "loaded" | "error">("loading");
+  const [catalogueParams, setCatalogueParams] = useState("limit=24");
+  const [catalogueQueryVersion, setCatalogueQueryVersion] = useState(0);
+  const [catalogueOffset, setCatalogueOffset] = useState(0);
+  const [catalogueHasMore, setCatalogueHasMore] = useState(false);
+  const [catalogueLoadingMore, setCatalogueLoadingMore] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeBusinessType, setActiveBusinessType] = useState("");
   const [activeBrand, setActiveBrand] = useState("");
@@ -225,9 +284,6 @@ export default function HomePage() {
   const [activePhoto, setActivePhoto] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
-  const [reviewText, setReviewText] = useState("");
-  const [reviewRating, setReviewRating] = useState(5);
-  const [reviewsByProduct, setReviewsByProduct] = useState<Record<string, Array<{rating:number;text:string;date:string}>>>({});
   const [mobileMenu, setMobileMenu] = useState(false);
   const [headerFiltersOpen, setHeaderFiltersOpen] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
@@ -239,6 +295,11 @@ export default function HomePage() {
   const categoryRailRef = useRef<HTMLDivElement | null>(null);
   const [categoryRailPaused, setCategoryRailPaused] = useState(false);
   const t = (key: string) => translations[language][key] || translations.en[key] || key;
+  const refreshCatalogue = (params: string) => {
+    setVisualMatches(null);
+    setCatalogueParams(params);
+    setCatalogueQueryVersion((version) => version + 1);
+  };
 
   useEffect(() => {
     if (!assistantAudioUrl) return;
@@ -279,12 +340,13 @@ export default function HomePage() {
     setActiveCategory("All"); setActiveBusinessType(""); setActiveBrand("");
     setMinPrice(""); setMaxPrice(""); setMinRating(""); setStockStatus("");
     setDealsOnly(false); setSort("featured"); setSearch(""); setVisualMatches(null);
+    refreshCatalogue(buildCatalogueQuery("", "All", ""));
   };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const result = (visualMatches ?? catalogue).filter((p) => {
-      const matchesSearch = !q || [p.name, p.category, p.seller, (p as MarketplaceProduct).storeName || "", (p as MarketplaceProduct & { brand?: string }).brand || ""].some((value) => value.toLowerCase().includes(q));
+      const matchesSearch = !q || [p.name, p.category, p.seller, (p as MarketplaceProduct).storeName || "", (p as MarketplaceProduct).description || "", (p as MarketplaceProduct).sku || "", (p as MarketplaceProduct).brand || ""].some((value) => value.toLowerCase().includes(q));
       const matchesCategory = activeCategory === "All" || p.category.toLowerCase() === activeCategory.toLowerCase();
       const matchesBusinessType = !activeBusinessType || (p.businessType || "").toLowerCase() === activeBusinessType;
       const matchesBrand = !activeBrand || ((p as MarketplaceProduct & { brand?: string }).brand || "").toLowerCase() === activeBrand.toLowerCase();
@@ -304,78 +366,30 @@ export default function HomePage() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/products?limit=60", { cache: "no-store" })
+    const controller = new AbortController();
+    setCatalogueStatus("loading");
+    setCatalogue([]);
+    setCatalogueOffset(0);
+    setCatalogueHasMore(false);
+    const params = new URLSearchParams(catalogueParams);
+    params.set("limit", "24");
+    params.set("offset", "0");
+    fetch(`/api/products?${params.toString()}`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("Catalogue unavailable");
-        return response.json();
+        return await response.json() as CatalogueApiPayload;
       })
-      .then((payload: { items?: Array<{ _id: string; name: string; category?: string; price: number; previousPrice?: number; discountPercent?: number; currency?: string; rating?: number; reviews?: number; image?: string; images?: string[]; sellerName?: string; seller?: string; sellerBusinessType?: string; sellerStoreName?: string; sellerBusinessVerified?: boolean; badge?: string; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; videoUrl?: string; promoVideoUrl?: string; promotion?: MarketplacePromotion }>; source?: string }) => {
-        if (!active || !Array.isArray(payload.items)) return;
-        // Treat API/database records as untrusted input. One malformed optional
-        // field must never crash the entire client-rendered storefront.
-        const validItems = payload.items.filter((item) =>
-          item &&
-          typeof item.name === "string" &&
-          item.name.trim().length > 0 &&
-          typeof item.price === "number" &&
-          Number.isFinite(item.price)
-        );
-        if (validItems.length) {
-          setCatalogue(validItems.map((item) => {
-            const images = Array.isArray(item.images)
-              ? item.images.filter((image): image is string => typeof image === "string" && image.trim().length > 0).slice(0, 5)
-              : [];
-            const category = typeof item.category === "string" && item.category.trim()
-              ? item.category.trim()
-              : "General";
-            const sellerName = typeof item.sellerName === "string" && item.sellerName.trim()
-              ? item.sellerName.trim()
-              : typeof item.seller === "string" && item.seller.trim()
-                ? item.seller.trim()
-                : "Marketplace seller";
-            const storeName = typeof item.sellerStoreName === "string" ? item.sellerStoreName.trim() : "";
-            const businessType = typeof item.sellerBusinessType === "string" ? item.sellerBusinessType.trim() : "";
-            const brand = typeof item.brand === "string" ? item.brand.trim() : "";
-            const image = typeof item.image === "string" && item.image.trim()
-              ? item.image.trim()
-              : images[0] || "/assets/product-image-placeholder.svg";
-
-            return {
-              id: typeof item._id === "string" ? item._id : "",
-              name: item.name.trim(),
-              category,
-              price: item.price,
-              rating: typeof item.rating === "number" && Number.isFinite(item.rating) ? item.rating : 0,
-              reviews: typeof item.reviews === "number" && Number.isFinite(item.reviews) ? item.reviews : 0,
-              image,
-              seller: sellerName,
-              storeName,
-              sellerBusinessVerified: item.sellerBusinessVerified === true,
-              businessType,
-              badge: typeof item.badge === "string" ? item.badge : undefined,
-              previousPrice: typeof item.previousPrice === "number" && Number.isFinite(item.previousPrice) ? item.previousPrice : undefined,
-              discountPercent: typeof item.discountPercent === "number" && Number.isFinite(item.discountPercent) ? item.discountPercent : undefined,
-              promotion: item.promotion,
-              images: images.length ? images : undefined,
-              description: typeof item.description === "string" ? item.description : undefined,
-              sizes: Array.isArray(item.sizes) ? item.sizes.filter((value): value is string => typeof value === "string") : undefined,
-              colors: Array.isArray(item.colors) ? item.colors.filter((value): value is string => typeof value === "string") : undefined,
-              options: item.options && typeof item.options === "object" && !Array.isArray(item.options) ? item.options : undefined,
-              stock: typeof item.stock === "number" && Number.isFinite(item.stock) ? item.stock : undefined,
-              sku: typeof item.sku === "string" ? item.sku : undefined,
-              brand,
-              warranty: typeof item.warranty === "string" ? item.warranty : undefined,
-              shippingInfo: typeof item.shippingInfo === "string" ? item.shippingInfo : undefined,
-              condition: typeof item.condition === "string" ? item.condition : undefined,
-              promoVideoUrl: typeof item.promoVideoUrl === "string" ? item.promoVideoUrl : typeof item.videoUrl === "string" ? item.videoUrl : undefined
-            };
-          }));
-        }
+      .then((payload) => {
+        if (!active) return;
+        const items = mapCatalogueItems(payload.items);
+        setCatalogue(items);
+        setCatalogueOffset(typeof payload.pagination?.nextOffset === "number" ? payload.pagination.nextOffset : items.length);
+        setCatalogueHasMore(payload.pagination?.hasMore === true);
         setCatalogueStatus("loaded");
       })
       .catch(() => { if (active) setCatalogueStatus("error"); });
-    return () => { active = false; };
-  }, []);
+    return () => { active = false; controller.abort(); };
+  }, [catalogueParams, catalogueQueryVersion]);
 
   useEffect(() => {
     try {
@@ -420,7 +434,6 @@ export default function HomePage() {
     try { window.localStorage.setItem("kejetia-market-saved-products", JSON.stringify(wishlist)); } catch { /* Saved items remain in this session. */ }
   }, [wishlist, wishlistReady]);
   const cartCount = Object.values(cart).reduce((sum, count) => sum + count, 0);
-  const cartTotal = catalogue.reduce((sum, product) => sum + productPricing(product).price * (cart[product.id] || 0), 0);
 
   const promoProducts = useMemo(() => {
     const unique = new Map(catalogue.map((product) => [product.id, product]));
@@ -514,6 +527,31 @@ export default function HomePage() {
       setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
       setNotice("Added to your cart on this device. Sign in to sync across devices.");
       window.setTimeout(() => setNotice(""), 3000);
+    }
+  }
+
+  async function loadMoreProducts() {
+    if (catalogueLoadingMore || !catalogueHasMore) return;
+    setCatalogueLoadingMore(true);
+    try {
+      const params = new URLSearchParams(catalogueParams);
+      params.set("limit", "24");
+      params.set("offset", String(catalogueOffset));
+      const response = await fetch(`/api/products?${params.toString()}`, { cache: "no-store" });
+      const payload = await response.json().catch(() => ({})) as CatalogueApiPayload;
+      if (!response.ok) throw new Error("More products are temporarily unavailable.");
+      const items = mapCatalogueItems(payload.items);
+      const rawCount = Array.isArray(payload.items) ? payload.items.length : items.length;
+      setCatalogue((current) => {
+        const knownIds = new Set(current.map((product) => product.id));
+        return [...current, ...items.filter((product) => !knownIds.has(product.id))];
+      });
+      setCatalogueOffset(typeof payload.pagination?.nextOffset === "number" ? payload.pagination.nextOffset : catalogueOffset + rawCount);
+      setCatalogueHasMore(payload.pagination?.hasMore === true);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "More products are temporarily unavailable.");
+    } finally {
+      setCatalogueLoadingMore(false);
     }
   }
 
@@ -726,9 +764,9 @@ export default function HomePage() {
               <span className="kejetia-brand-tagline">ONLINE SHOPPING MALL</span>
             </span>
           </Link>
-          <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
+          <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); refreshCatalogue(buildCatalogueQuery(search, activeCategory, activeBusinessType)); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
-            {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);}}><X size={16} /></button>}
+            {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);refreshCatalogue(buildCatalogueQuery("", activeCategory, activeBusinessType));}}><X size={16} /></button>}
             <button type="button" className="search-tool-button" aria-label={voiceListening ? "Finish voice search" : "Start voice search"} title={voiceListening ? "Finish voice search" : `Voice search (${language === "tw" ? "Asante Twi" : language === "fr" ? "French" : "English"})`} disabled={voiceTranscribing} onClick={startOrStopVoiceSearch}>{voiceTranscribing ? <LoaderCircle size={18} className="search-spin" /> : <Mic size={18} fill={voiceListening ? "currentColor" : "none"} />}</button>
             <button type="button" className="search-tool-button" aria-label="Search by product image" title="Search by product image" disabled={visualSearchLoading} onClick={() => imageSearchInputRef.current?.click()}>{visualSearchLoading ? <LoaderCircle size={18} className="search-spin" /> : <ImagePlus size={18} />}</button>
             <input ref={imageSearchInputRef} className="visually-hidden" type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) void runVisualSearch(file); }} aria-label="Upload a product photo to search" />
@@ -740,9 +778,9 @@ export default function HomePage() {
             <button type="button" className="header-filter-button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => setHeaderFiltersOpen(open => !open)}><SlidersHorizontal size={17}/><span>Filter</span></button>
             {headerFiltersOpen && <div className="header-filter-panel" role="dialog" aria-label="Product filters">
               <div className="header-filter-panel-heading"><strong>Filter products</strong><button type="button" aria-label="Close product filters" onClick={() => setHeaderFiltersOpen(false)}><X size={16}/></button></div>
-              <label htmlFor="header-filter-category">Category<select id="header-filter-category" value={activeCategory} onChange={event => setActiveCategory(event.target.value)}><option value="All">All categories</option>{categories.map(category => <option key={category.name} value={category.name}>{categoryName(category.name)}</option>)}</select></label>
+              <label htmlFor="header-filter-category">Category<select id="header-filter-category" value={activeCategory} onChange={event => { const value = event.target.value; setActiveCategory(value); refreshCatalogue(buildCatalogueQuery(search, value, activeBusinessType)); }}><option value="All">All categories</option>{categories.map(category => <option key={category.name} value={category.name}>{categoryName(category.name)}</option>)}</select></label>
               <label htmlFor="header-filter-brand">Brand<select id="header-filter-brand" value={activeBrand} onChange={event => setActiveBrand(event.target.value)}><option value="">All brands</option>{availableBrands.map(brand => <option key={brand} value={brand}>{brand}</option>)}</select></label>
-              <label htmlFor="header-filter-business-type">Seller type<select id="header-filter-business-type" value={activeBusinessType} onChange={(event) => setActiveBusinessType(event.target.value)}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
+              <label htmlFor="header-filter-business-type">Seller type<select id="header-filter-business-type" value={activeBusinessType} onChange={(event) => { const value = event.target.value; setActiveBusinessType(value); refreshCatalogue(buildCatalogueQuery(search, activeCategory, value)); }}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
               <div className="filter-price-range"><span>Price range (GH₵)</span><div><input aria-label="Minimum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Min" value={minPrice} onChange={event => setMinPrice(event.target.value)} /><input aria-label="Maximum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Max" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} /></div></div>
               <label htmlFor="header-filter-rating">Minimum rating<select id="header-filter-rating" value={minRating} onChange={event => setMinRating(event.target.value)}><option value="">Any rating</option><option value="4">4 stars &amp; up</option><option value="3">3 stars &amp; up</option><option value="2">2 stars &amp; up</option></select></label>
               <label htmlFor="header-filter-stock">Availability<select id="header-filter-stock" value={stockStatus} onChange={event => setStockStatus(event.target.value)}><option value="">All availability</option><option value="in-stock">In stock</option><option value="sold-out">Sold out</option></select></label>
@@ -940,8 +978,8 @@ export default function HomePage() {
           <span className="category-rail-title">Shop by category</span>
           <button type="button" className="category-rail-arrow" aria-label="Scroll categories backward" onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:-240,behavior:"smooth"}); }}>‹</button>
           <div id="category-rail-track" ref={categoryRailRef} className="category-rail-track" onPointerDown={() => setCategoryRailPaused(true)} onPointerUp={pauseCategoryRailTemporarily} onPointerCancel={pauseCategoryRailTemporarily} onTouchStart={() => setCategoryRailPaused(true)} onTouchEnd={pauseCategoryRailTemporarily} onTouchCancel={pauseCategoryRailTemporarily} onMouseEnter={() => setCategoryRailPaused(true)} onMouseLeave={() => setCategoryRailPaused(false)} onFocus={() => setCategoryRailPaused(true)} onBlur={() => setCategoryRailPaused(false)}>
-            <button className={activeCategory === "All" ? "category-rail-card active" : "category-rail-card"} onClick={() => {setActiveCategory("All");document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}>All products</button>
-            {categories.map((category) => { const Icon = iconMap[category.icon] || ShoppingBag; return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {setActiveCategory(activeCategory === category.name ? "All" : category.name);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><Icon size={17}/><span>{categoryName(category.name)}</span></button>; })}
+            <button className={activeCategory === "All" ? "category-rail-card active" : "category-rail-card"} onClick={() => {setActiveCategory("All");refreshCatalogue(buildCatalogueQuery(search, "All", activeBusinessType));document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}>All products</button>
+            {categories.map((category) => { const Icon = iconMap[category.icon] || ShoppingBag; return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {const nextCategory = activeCategory === category.name ? "All" : category.name;setActiveCategory(nextCategory);refreshCatalogue(buildCatalogueQuery(search, nextCategory, activeBusinessType));document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><Icon size={17}/><span>{categoryName(category.name)}</span></button>; })}
           </div>
           <button type="button" className="category-rail-arrow" aria-label="Scroll categories forward" onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:240,behavior:"smooth"}); }}>›</button>
         </div>
@@ -978,7 +1016,7 @@ export default function HomePage() {
           <div className="spotlight-track">
             {[...catalogue.slice(0,8), ...catalogue.slice(0,8)].map((product,index) => <button className="spotlight-card" key={product.id+"-spotlight-"+index} onClick={()=>{setSelectedProduct(product as typeof product & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string});setActivePhoto(0);setSelectedSize("");setSelectedColor("");}} aria-label={`View ${product.name}`}>
               <span className={`spotlight-image ${typeof product.stock === "number" && product.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt="" loading="lazy"/>{typeof product.stock === "number" && product.stock < 1 ? <i className="sold-out-badge">SOLD OUT</i> : <>{productPricing(product).hasDiscount && <i className="spotlight-discount">{productPricing(product).discountPercent}% OFF</i>}{activePromotionLabel((product as MarketplaceProduct).promotion) && <i>{activePromotionLabel((product as MarketplaceProduct).promotion)}</i>}{!productPricing(product).hasDiscount && !activePromotionLabel((product as MarketplaceProduct).promotion) && product.badge && <i>{product.badge}</i>}</>}{typeof product.stock === "number" && product.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">SOLD OUT</span>}</span>
-              <span className="spotlight-card-info"><span className="spotlight-card-title"><b>{product.name}</b>{(product as MarketplaceProduct).sellerBusinessVerified && <span title="Verified business" aria-label="Verified business" style={{ display: "inline-flex", alignItems: "center", gap: 3, marginLeft: 6, padding: "2px 6px", borderRadius: 999, background: "#e7f6ec", color: "#176b3a", fontSize: 11, fontWeight: 700, verticalAlign: "middle", whiteSpace: "nowrap" }}><BadgeCheck size={12}/> Verified</span>}<button type="button" className={`spotlight-save ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? "Remove from saved items" : "Save product"} onClick={(event)=>{event.stopPropagation();toggleWishlist(product.id);}}><Heart size={15} fill={wishlist.includes(product.id) ? "currentColor" : "none"}/></button></span><span className="spotlight-rating"><Star size={13} fill="currentColor"/> {(product.rating||0).toFixed(1)} <small>({product.reviews||0})</small></span><span className="spotlight-price"><strong>{ghanaCedis(productPricing(product).price)}</strong>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</span><span className="spotlight-view">View product <ArrowRight size={13}/></span><span role="button" tabIndex={0} className="spotlight-add" onClick={(event)=>{event.stopPropagation();void addToCart(product.id);}} onKeyDown={(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();event.stopPropagation();void addToCart(product.id);}}}><ShoppingCart size={13}/> {cart[product.id] ? `Add to cart · ${cart[product.id]} in cart` : "Add to cart"}</span></span>
+              <span className="spotlight-card-info"><span className="spotlight-card-title"><b>{product.name}</b>{(product as MarketplaceProduct).sellerBusinessVerified && <span title="Verified business" aria-label="Verified business" style={{ display: "inline-flex", alignItems: "center", gap: 3, marginLeft: 6, padding: "2px 6px", borderRadius: 999, background: "#e7f6ec", color: "#176b3a", fontSize: 11, fontWeight: 700, verticalAlign: "middle", whiteSpace: "nowrap" }}><BadgeCheck size={12}/> Verified</span>}<button type="button" className={`spotlight-save ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? "Remove from saved items" : "Save product"} onClick={(event)=>{event.stopPropagation();toggleWishlist(product.id);}}><Heart size={15} fill={wishlist.includes(product.id) ? "currentColor" : "none"}/></button></span><span className="spotlight-rating">{(product.reviews || 0) > 0 && (product.rating || 0) > 0 ? <><Star size={13} fill="currentColor"/> {(product.rating || 0).toFixed(1)} <small>({product.reviews})</small></> : <small>New listing</small>}</span><span className="spotlight-price"><strong>{ghanaCedis(productPricing(product).price)}</strong>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</span><span className="spotlight-view">View product <ArrowRight size={13}/></span><span role="button" tabIndex={0} className="spotlight-add" onClick={(event)=>{event.stopPropagation();void addToCart(product.id);}} onKeyDown={(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();event.stopPropagation();void addToCart(product.id);}}}><ShoppingCart size={13}/> {cart[product.id] ? `Add to cart · ${cart[product.id]} in cart` : "Add to cart"}</span></span>
             </button>)}
           </div>
         </div>
@@ -998,16 +1036,16 @@ export default function HomePage() {
       <section id="products" className="section container product-section">
         <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{t("productHeading")}</h2><p>{t("productDescription")}</p>{catalogueStatus === "error" && <small className="catalogue-note" role="status">We couldn’t load products right now. Please try again shortly.</small>}</div><div className="product-controls"><span>{catalogueStatus === "loading" ? t("loadingProducts") : `${filtered.length} ${t("items")}`}</span></div></div>
         <div className="active-filters">{activeCategory !== "All" && <button onClick={() => setActiveCategory("All")}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => setActiveBusinessType("")}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{activeBrand && <button onClick={() => setActiveBrand("")}>Brand: {activeBrand} <X size={13} /></button>}{minPrice !== "" && <button onClick={() => setMinPrice("")}>From GH₵{minPrice} <X size={13} /></button>}{maxPrice !== "" && <button onClick={() => setMaxPrice("")}>To GH₵{maxPrice} <X size={13} /></button>}{minRating !== "" && <button onClick={() => setMinRating("")}>{minRating}+ stars <X size={13} /></button>}{stockStatus && <button onClick={() => setStockStatus("")}>{stockStatus === "in-stock" ? "In stock" : "Sold out"} <X size={13} /></button>}{dealsOnly && <button onClick={() => setDealsOnly(false)}>Discounted only <X size={13} /></button>}{search && <button onClick={() => setSearch("")}>Search: {search} <X size={13} /></button>}</div>
-        {filtered.length ? <div className="product-grid">
+        {filtered.length ? <><div className="product-grid">
           {filtered.map((product) => {
           const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
           
           return <article key={product.id} className="product-card" role="button" tabIndex={0} aria-label={`View details for ${product.name}`} onClick={() => { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} onKeyDown={(event) => { if(event.key === "Enter" || event.key === " "){ event.preventDefault(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } }}>
             <div className={`product-image ${typeof productRecord.stock === "number" && productRecord.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt={product.name} loading="lazy" />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? <span className="product-badge sold-out-badge">SOLD OUT</span> : <>{productPricing(product).hasDiscount && <span className="product-badge discount-percentage-badge">{productPricing(product).discountPercent}% OFF</span>}{activePromotionLabel(productRecord.promotion) && <span className="product-badge">{activePromotionLabel(productRecord.promotion)}</span>}{!productPricing(product).hasDiscount && !activePromotionLabel(productRecord.promotion) && product.badge && <span className="product-badge">{product.badge}</span>}</>}{typeof productRecord.stock === "number" && productRecord.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">SOLD OUT</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? "Remove from saved items" : "Save product"} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button></div>
-            <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3><div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div><div className="product-price"><b>{ghanaCedis(productPricing(product).price)}</b>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</div>{(product as MarketplaceProduct).storeName?.trim() && <button type="button" className="seller-name seller-store-search" onClick={(event) => { event.stopPropagation(); const store = (product as MarketplaceProduct).storeName?.trim(); if (store) { setSearch(store); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }} aria-label={`Find products from ${(product as MarketplaceProduct).storeName}`}><Store size={12} /> {(product as MarketplaceProduct).storeName}</button>}{(product as MarketplaceProduct).sellerBusinessVerified && <span title="Verified business" aria-label="Verified business" style={{ display: "inline-flex", alignItems: "center", gap: 3, margin: "4px 0", padding: "3px 7px", borderRadius: 999, background: "#e7f6ec", color: "#176b3a", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}><BadgeCheck size={12}/> Verified business</span>}<button type="button" className="product-card-add" disabled={typeof productRecord.stock === "number" && productRecord.stock < 1} onClick={(event) => { event.stopPropagation(); const hasVariants = Boolean((productRecord.sizes?.length || productRecord.options?.size?.length || productRecord.colors?.length || productRecord.options?.color?.length)); if (hasVariants) { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } else { void addToCart(product.id); } }}><ShoppingCart size={16} />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? "Sold out" : cart[product.id] ? `Add another · ${cart[product.id]} in cart` : "Add to cart"}</button></div>
+            <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3>{product.reviews > 0 && product.rating > 0 ? <div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div> : <div className="rating rating-unrated"><span>New listing</span></div>}<div className="product-price"><b>{ghanaCedis(productPricing(product).price)}</b>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</div>{(product as MarketplaceProduct).storeName?.trim() && <button type="button" className="seller-name seller-store-search" onClick={(event) => { event.stopPropagation(); const store = (product as MarketplaceProduct).storeName?.trim(); if (store) { setSearch(store); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }} aria-label={`Find products from ${(product as MarketplaceProduct).storeName}`}><Store size={12} /> {(product as MarketplaceProduct).storeName}</button>}{(product as MarketplaceProduct).sellerBusinessVerified && <span title="Verified business" aria-label="Verified business" style={{ display: "inline-flex", alignItems: "center", gap: 3, margin: "4px 0", padding: "3px 7px", borderRadius: 999, background: "#e7f6ec", color: "#176b3a", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}><BadgeCheck size={12}/> Verified business</span>}<button type="button" className="product-card-add" disabled={typeof productRecord.stock === "number" && productRecord.stock < 1} onClick={(event) => { event.stopPropagation(); const hasVariants = Boolean((productRecord.sizes?.length || productRecord.options?.size?.length || productRecord.colors?.length || productRecord.options?.color?.length)); if (hasVariants) { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } else { void addToCart(product.id); } }}><ShoppingCart size={16} />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? "Sold out" : cart[product.id] ? `Add another · ${cart[product.id]} in cart` : "Add to cart"}</button></div>
           </article>;
         })}
-        </div> : <div className="empty-state">
+        </div>{catalogueHasMore && <div className="catalogue-pagination"><button type="button" className="button button-primary" onClick={() => void loadMoreProducts()} disabled={catalogueLoadingMore} aria-busy={catalogueLoadingMore}>{catalogueLoadingMore ? <><LoaderCircle size={16} className="search-spin"/> Loading products…</> : "Load more products"}</button></div>}</> : <div className="empty-state">
           {catalogueStatus === "loading" ? <>
             <LoaderCircle size={30} className="search-spin" />
             <h3>{t("loadingProducts")}</h3>
@@ -1027,7 +1065,8 @@ export default function HomePage() {
             <h3>{t("noMatches")}</h3>
             <p>{t("tryAnother")}</p>
             {search.trim() && <button className="button button-primary" onClick={() => void askAssistant(search)}><Sparkles size={16}/>{language === "fr" ? "Demander à l’IA de m’aider" : language === "tw" ? "Ma AI boa me" : "Ask AI to help me find it"}</button>}
-            <button className="button button-primary" onClick={() => { setSearch(""); setVisualMatches(null); setActiveCategory("All"); setActiveBusinessType(""); setActiveBrand(""); }}>{t("showAll")}</button>
+            {catalogueHasMore && <button className="button button-primary" onClick={() => void loadMoreProducts()} disabled={catalogueLoadingMore}>{catalogueLoadingMore ? "Loading products…" : "Load more results"}</button>}
+            <button className="button button-primary" onClick={resetFilters}>{t("showAll")}</button>
           </>}
         </div>}
       </section>
@@ -1035,7 +1074,7 @@ export default function HomePage() {
       {selectedProduct && (() => {
         const detail = selectedProduct;
         const photos = (detail.images?.length ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
-        const reviewItems = reviewsByProduct[detail.id] || [];
+
         const sizes = detail.sizes || detail.options?.size || [];
         const colors = detail.colors || detail.options?.color || [];
         return <div className="product-modal-backdrop" role="presentation" onClick={() => setSelectedProduct(null)}>
@@ -1047,7 +1086,7 @@ export default function HomePage() {
                 <p className="detail-photo-caption">Photo {Math.min(activePhoto+1,photos.length)} of {photos.length} · Up to 5 product photos</p>
               </div>
               <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2>{(detail as typeof detail & { storeName?: string }).storeName?.trim() && <p className="detail-seller"><Store size={15}/> {(detail as typeof detail & { storeName?: string }).storeName}</p>}<p className="detail-market-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={28} height={28} unoptimized /> Listed on Kejetia Market Online Shopping Mall</p>
-                <div className="detail-rating"><Star size={18} fill="currentColor"/><b>{(detail.rating||0).toFixed(1)}/5</b><span>{detail.reviews||0} ratings/reviews</span><a href="#detail-reviews">Read reviews</a></div>
+                <div className="detail-rating">{(detail.reviews || 0) > 0 && (detail.rating || 0) > 0 ? <><Star size={18} fill="currentColor"/><b>{(detail.rating || 0).toFixed(1)}/5</b><span>{detail.reviews} ratings/reviews</span></> : <span>No customer reviews yet</span>}<a href="#detail-reviews">Read reviews</a></div>
                 <div className="detail-price">{ghanaCedis(productPricing(detail).price)} {productPricing(detail).hasDiscount && <del>{ghanaCedis(productPricing(detail).listPrice)}</del>} {productPricing(detail).hasDiscount && <span className="detail-discount-label">{productPricing(detail).discountPercent}% off</span>}</div>
                 {activePromotionLabel(detail.promotion) && <span className="detail-badge">{activePromotionLabel(detail.promotion)}</span>}{!activePromotionLabel(detail.promotion) && detail.badge && <span className="detail-badge">{detail.badge}</span>}
                 <p className="detail-description">{detail.description || "Product description has not been provided by the seller yet. Contact the seller for more product specifications before ordering."}</p>
@@ -1058,12 +1097,8 @@ export default function HomePage() {
                 <button className="detail-save" onClick={()=>toggleWishlist(detail.id)}><Heart size={16} fill={wishlist.includes(detail.id)?"currentColor":"none"}/>{wishlist.includes(detail.id)?"Saved to wishlist":"Save to wishlist"}</button>
               </div>
             </div>
-            <div id="detail-reviews" className="detail-reviews"><div className="section-head"><div><span className="section-kicker">CUSTOMER FEEDBACK</span><h3>Ratings & reviews</h3><p>{(detail.rating||0).toFixed(1)} out of 5 · {detail.reviews||0} existing ratings/reviews</p></div></div>
-              {reviewItems.length===0 && <p className="review-note">No written reviews are available in this session yet. Product ratings shown above reflect the catalogue record.</p>}
-              {reviewItems.map((review,index)=><article className="review-entry" key={detail.id+"review"+index}><div><span className="review-stars">{"★".repeat(review.rating)}{"☆".repeat(5-review.rating)}</span><small>{review.date}</small></div><p>{review.text}</p></article>)}
-              <form className="review-form" onSubmit={(event)=>{event.preventDefault();if(!reviewText.trim())return;setReviewsByProduct(current=>({...current,[detail.id]:[{rating:reviewRating,text:reviewText.trim(),date:new Date().toLocaleDateString()},...(current[detail.id]||[])]}));setReviewText("");setReviewRating(5);}}>
-                <b>Share your feedback</b><label>Rating <select value={reviewRating} onChange={(event)=>setReviewRating(Number(event.target.value))}>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} star{n>1?"s":""}</option>)}</select></label><textarea rows={3} maxLength={1500} value={reviewText} onChange={(event)=>setReviewText(event.target.value)} placeholder="What should other shoppers know about this product?"/><button className="button button-primary" type="submit">Add review</button><small>Reviews added here are a local preview and are not yet saved to a customer account.</small>
-              </form>
+            <div id="detail-reviews" className="detail-reviews"><div className="section-head"><div><span className="section-kicker">CUSTOMER FEEDBACK</span><h3>Ratings & reviews</h3><p>{(detail.reviews || 0) > 0 && (detail.rating || 0) > 0 ? `${(detail.rating || 0).toFixed(1)} out of 5 · ${detail.reviews} ratings/reviews` : "No customer reviews yet"}</p></div></div>
+              <p className="review-note">{(detail.reviews || 0) > 0 ? "This listing reports existing ratings, but written customer reviews are not currently available to display." : "No customer reviews have been published for this product yet."}</p>
             </div>
             <section className="similar-products" aria-label="Similar products">
               <div className="section-head"><div><span className="section-kicker">YOU MAY ALSO LIKE</span><h3>Similar products</h3><p>More finds from across the marketplace.</p></div></div>
@@ -1075,7 +1110,7 @@ export default function HomePage() {
                   const candidateDiscount = productPricing(candidate).discountPercent;
                   return <button type="button" className="similar-product-card" key={candidate.id} onClick={() => {setSelectedProduct(candidate as typeof selectedProduct);setActivePhoto(0);setSelectedSize("");setSelectedColor("");}}>
                     <span className="similar-product-image"><MarketplaceImage src={candidate.image} alt={candidate.name} loading="lazy"/>{candidateDiscount>0 && <span className="similar-product-discount">{candidateDiscount}% OFF</span>}</span>
-                    <span className="similar-product-info"><b>{candidate.name}</b><span className="similar-product-price">{ghanaCedis(productPricing(candidate).price)} {productPricing(candidate).hasDiscount && <del>{ghanaCedis(productPricing(candidate).listPrice)}</del>}</span><small><Star size={12} fill="currentColor"/> {(candidate.rating||0).toFixed(1)} · {candidate.reviews||0} reviews</small></span>
+                    <span className="similar-product-info"><b>{candidate.name}</b><span className="similar-product-price">{ghanaCedis(productPricing(candidate).price)} {productPricing(candidate).hasDiscount && <del>{ghanaCedis(productPricing(candidate).listPrice)}</del>}</span><small>{(candidate.reviews || 0) > 0 && (candidate.rating || 0) > 0 ? <><Star size={12} fill="currentColor"/> {(candidate.rating || 0).toFixed(1)} · {candidate.reviews} reviews</> : "New listing"}</small></span>
                   </button>;
                 })}
               </div>
@@ -1150,7 +1185,7 @@ export default function HomePage() {
   <div className="container footer-bottom footer-temu-bottom footer-premium-bottom"><span>© {new Date().getFullYear()} Kejetia Market Online Shopping Mall. All rights reserved.</span><Link href="/policies">Legal &amp; policies</Link></div>
 </footer>
 
-      <Link href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart"} className={`floating-cart-summary ${cartCount > 0 ? "has-items" : ""}`} aria-label={`Open cart: ${cartCount} items, total ${ghanaCedis(cartTotal)}`}><span className="floating-cart-icon"><ShoppingCart size={22}/><i>{cartCount}</i></span><span className="floating-cart-total">{ghanaCedis(cartTotal)}</span><span className="floating-cart-label">View cart</span></Link>
+      <Link href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart"} className={`floating-cart-summary ${cartCount > 0 ? "has-items" : ""}`} aria-label={`Open cart: ${cartCount} items`}><span className="floating-cart-icon"><ShoppingCart size={22}/><i>{cartCount}</i></span><span className="floating-cart-label">View cart</span></Link>
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice("")}><X size={16} /></button></div>}
       <nav className="mobile-bottom-nav" aria-label="Quick navigation">
         <Link href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart"} aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}><span className="mobile-nav-icon-wrap"><ShoppingCart />{cartCount > 0 && <i>{cartCount > 99 ? "99+" : cartCount}</i>}</span><span>Cart</span></Link>
@@ -1171,9 +1206,9 @@ export default function HomePage() {
         </div>}
         {headerFiltersOpen && <div className="mobile-bottom-panel mobile-filter-panel" role="dialog" aria-label="Product filters">
           <div className="header-filter-panel-heading"><strong>Filter products</strong><button type="button" aria-label="Close filters" onClick={() => setHeaderFiltersOpen(false)}><X size={16}/></button></div>
-          <label htmlFor="mobile-filter-category">Category<select id="mobile-filter-category" value={activeCategory} onChange={event => setActiveCategory(event.target.value)}><option value="All">All categories</option>{categories.map(category => <option key={category.name} value={category.name}>{categoryName(category.name)}</option>)}</select></label>
+          <label htmlFor="mobile-filter-category">Category<select id="mobile-filter-category" value={activeCategory} onChange={event => { const value = event.target.value; setActiveCategory(value); refreshCatalogue(buildCatalogueQuery(search, value, activeBusinessType)); }}><option value="All">All categories</option>{categories.map(category => <option key={category.name} value={category.name}>{categoryName(category.name)}</option>)}</select></label>
           <label htmlFor="mobile-filter-brand">Brand<select id="mobile-filter-brand" value={activeBrand} onChange={event => setActiveBrand(event.target.value)}><option value="">All brands</option>{availableBrands.map(brand => <option key={brand} value={brand}>{brand}</option>)}</select></label>
-          <label htmlFor="mobile-filter-business-type">Seller type<select id="mobile-filter-business-type" value={activeBusinessType} onChange={event => setActiveBusinessType(event.target.value)}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
+          <label htmlFor="mobile-filter-business-type">Seller type<select id="mobile-filter-business-type" value={activeBusinessType} onChange={event => { const value = event.target.value; setActiveBusinessType(value); refreshCatalogue(buildCatalogueQuery(search, activeCategory, value)); }}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
           <div className="filter-price-range"><span>Price range (GH₵)</span><div><input aria-label="Minimum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Min" value={minPrice} onChange={event => setMinPrice(event.target.value)} /><input aria-label="Maximum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Max" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} /></div></div>
           <label htmlFor="mobile-filter-rating">Minimum rating<select id="mobile-filter-rating" value={minRating} onChange={event => setMinRating(event.target.value)}><option value="">Any rating</option><option value="4">4 stars &amp; up</option><option value="3">3 stars &amp; up</option><option value="2">2 stars &amp; up</option></select></label>
           <label htmlFor="mobile-filter-stock">Availability<select id="mobile-filter-stock" value={stockStatus} onChange={event => setStockStatus(event.target.value)}><option value="">All availability</option><option value="in-stock">In stock</option><option value="sold-out">Sold out</option></select></label>

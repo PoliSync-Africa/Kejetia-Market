@@ -323,3 +323,34 @@ footer a:hover,
 .footer-modern .footer-bottom {
   border-top-color: rgba(255, 106, 0, .55) !important;
 }
+
+
+/* Professional catalogue pagination and truthful unrated listing states. */
+.catalogue-pagination {
+  display: flex;
+  justify-content: center;
+  padding: 28px 0 12px;
+}
+.catalogue-pagination .button {
+  min-width: 190px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.catalogue-pagination .button:disabled {
+  cursor: wait;
+  opacity: .72;
+}
+.rating-unrated {
+  color: var(--pro-muted) !important;
+  min-height: 16px;
+}
+
+/* The floating cart shows item count only; checkout owns the authoritative total. */
+.floating-cart-label {
+  border-left: 0 !important;
+  padding-left: 0 !important;
+}
