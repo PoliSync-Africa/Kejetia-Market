@@ -6441,7 +6441,7 @@ footer.footer,
 .seller-existing-account-note{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;margin-top:16px;border:1px solid #bfdbfe;background:#eff6ff;color:#1e3a8a;border-radius:12px;line-height:1.45}
 .seller-existing-account-note svg{flex:0 0 auto;margin-top:2px}
 .seller-wizard-card{max-width:790px;margin:0 auto;background:var(--card,#fff);border:1px solid var(--border,#e5e7eb);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 14px 44px rgba(15,23,42,.06)}
-.seller-stepper{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.seller-stepper{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:18px}
 .seller-stepper-item{min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;color:#6b7280;font-size:11px;line-height:1.25}
 .seller-stepper-number{width:32px;height:32px;border-radius:50%;border:1px solid #d1d5db;display:grid;place-items:center;background:#fff;color:#6b7280;font-size:13px;font-weight:800}
 .seller-stepper-item.is-current{color:#b45309;font-weight:800}
@@ -6683,7 +6683,7 @@ footer.footer,
 .seller-registration-review .seller-review-panel p{font-size:13px;line-height:1.55;margin:8px 0 0;color:#374151}
 .seller-registration-review .seller-verified-line{display:inline-flex!important;color:#166534}
 @media(max-width:680px){
-  .seller-stepper{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
+  .seller-stepper{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:14px}
   .seller-stepper-item{font-size:11px}
   .seller-registration-review .seller-review-panel dl{grid-template-columns:1fr}
   .seller-brand-copy strong{font-size:20px}

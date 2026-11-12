@@ -981,7 +981,7 @@ export default function SellerRegistrationPage() {
                 if (!enabled) { try { window.sessionStorage.removeItem(DRAFT_KEY); } catch { /* Ignore unavailable session storage. */ } }
               }} /> Save shop details in this tab</label>}
               {step < STEPS.length - 1
-                ? <button type="submit" className="button button-primary" disabled={busy}>{step === 2 && !isExistingAccount ? "Continue securely" : "Continue"} <ArrowRight size={16} /></button>
+                ? <button type="submit" className="button button-primary" disabled={busy}>{"Continue"} <ArrowRight size={16} /></button>
                 : <button type="submit" className="button button-primary" disabled={busy || !emailVerificationToken || !phoneVerificationToken}>{busy ? "Submitting…" : "Submit seller application"} <ArrowRight size={16} /></button>}
             </div>
           </div>
