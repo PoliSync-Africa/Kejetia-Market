@@ -3,12 +3,8 @@ import { MongoClient, type Db } from "mongodb";
 const mfaStagingUri = process.env.MFA_STAGING_MONGODB_URI?.trim() || "";
 const isDedicatedMfaStagingService = process.env.RENDER === "true" && process.env.RENDER_SERVICE_ID === "srv-dbkgdpt9el5s73ei5olg";
 
-if (isDedicatedMfaStagingService && !mfaStagingUri) {
-  throw new Error("MFA_STAGING_MONGODB_URI must be configured on the Super Admin staging service.");
-}
-
-const usesMfaStagingDatabase = Boolean(mfaStagingUri);
-const uri = mfaStagingUri || process.env.MONGODB_URI;
+const usesMfaStagingDatabase = isDedicatedMfaStagingService || Boolean(mfaStagingUri);
+const uri = isDedicatedMfaStagingService ? (mfaStagingUri || undefined) : mfaStagingUri || process.env.MONGODB_URI;
 const dbName = usesMfaStagingDatabase ? "kejetia_mfa_staging" : process.env.MONGODB_DB || "kejetia_market";
 
 function assertMfaStagingUri(value: string) {
@@ -27,7 +23,6 @@ function assertMfaStagingUri(value: string) {
   }
 }
 
-if (mfaStagingUri) assertMfaStagingUri(mfaStagingUri);
 
 if (!uri && process.env.NODE_ENV === "production") {
   // Defer the error until a database operation is requested, so health and
@@ -44,6 +39,10 @@ const cache = global.__kejetiaMongo ?? { client: null, promise: null };
 global.__kejetiaMongo = cache;
 
 export async function getMongoClient(): Promise<MongoClient> {
+  if (isDedicatedMfaStagingService && !mfaStagingUri) {
+    throw new Error("MFA_STAGING_MONGODB_URI must be configured on the Super Admin staging service.");
+  }
+  if (mfaStagingUri) assertMfaStagingUri(mfaStagingUri);
   if (!uri) throw new Error("Database is not configured. Set MONGODB_URI in the server environment.");
   if (cache.client) return cache.client;
   if (!cache.promise) {

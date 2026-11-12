@@ -27,8 +27,9 @@ const routePaths = [
 
 test("MongoDB helper selects the protected MFA staging database", async () => {
   const source = await readFile(new URL("../src/lib/mongodb.ts", import.meta.url), "utf8");
-  assert.match(source, /const usesMfaStagingDatabase = Boolean\(mfaStagingUri\);/);
+  assert.match(source, /const usesMfaStagingDatabase = isDedicatedMfaStagingService \|\| Boolean\(mfaStagingUri\);/);
   assert.match(source, /const isDedicatedMfaStagingService = process\.env\.RENDER === "true" && process\.env\.RENDER_SERVICE_ID === "srv-dbkgdpt9el5s73ei5olg";/);
+  assert.match(source, /const uri = isDedicatedMfaStagingService \? \(mfaStagingUri \|\| undefined\) : mfaStagingUri \|\| process\.env\.MONGODB_URI;/, "the dedicated staging service must never fall back to the generic production URI");
   assert.match(source, /if \(isDedicatedMfaStagingService && !mfaStagingUri\)/, "the deployed staging service must fail closed if its staging URI is missing");
   assert.match(source, /parsed\.hostname\.toLowerCase\(\) !== "mfastaging\.yxcqvh9\.mongodb\.net"/, "the staging URI must use the dedicated Atlas cluster host");
   assert.match(source, /const dbName = usesMfaStagingDatabase \? "kejetia_mfa_staging" : process\.env\.MONGODB_DB \|\| "kejetia_market";/);
