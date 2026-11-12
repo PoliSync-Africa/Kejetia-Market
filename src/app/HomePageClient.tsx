@@ -296,6 +296,7 @@ export default function HomePage() {
   const [categoryRailPaused, setCategoryRailPaused] = useState(false);
   const t = (key: string) => translations[language][key] || translations.en[key] || key;
   const refreshCatalogue = (params: string) => {
+    setVisualMatches(null);
     setCatalogueParams(params);
     setCatalogueQueryVersion((version) => version + 1);
   };
@@ -367,6 +368,7 @@ export default function HomePage() {
     let active = true;
     const controller = new AbortController();
     setCatalogueStatus("loading");
+    setCatalogue([]);
     setCatalogueOffset(0);
     setCatalogueHasMore(false);
     const params = new URLSearchParams(catalogueParams);
