@@ -1035,7 +1035,7 @@ export default function HomePage() {
       <section id="products" className="section container product-section">
         <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{t("productHeading")}</h2><p>{t("productDescription")}</p>{catalogueStatus === "error" && <small className="catalogue-note" role="status">We couldn’t load products right now. Please try again shortly.</small>}</div><div className="product-controls"><span>{catalogueStatus === "loading" ? t("loadingProducts") : `${filtered.length} ${t("items")}`}</span></div></div>
         <div className="active-filters">{activeCategory !== "All" && <button onClick={() => setActiveCategory("All")}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => setActiveBusinessType("")}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{activeBrand && <button onClick={() => setActiveBrand("")}>Brand: {activeBrand} <X size={13} /></button>}{minPrice !== "" && <button onClick={() => setMinPrice("")}>From GH₵{minPrice} <X size={13} /></button>}{maxPrice !== "" && <button onClick={() => setMaxPrice("")}>To GH₵{maxPrice} <X size={13} /></button>}{minRating !== "" && <button onClick={() => setMinRating("")}>{minRating}+ stars <X size={13} /></button>}{stockStatus && <button onClick={() => setStockStatus("")}>{stockStatus === "in-stock" ? "In stock" : "Sold out"} <X size={13} /></button>}{dealsOnly && <button onClick={() => setDealsOnly(false)}>Discounted only <X size={13} /></button>}{search && <button onClick={() => setSearch("")}>Search: {search} <X size={13} /></button>}</div>
-        {filtered.length ? <div className="product-grid">
+        {filtered.length ? <><div className="product-grid">
           {filtered.map((product) => {
           const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
           
@@ -1044,7 +1044,7 @@ export default function HomePage() {
             <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3>{product.reviews > 0 && product.rating > 0 ? <div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div> : <div className="rating rating-unrated"><span>New listing</span></div>}<div className="product-price"><b>{ghanaCedis(productPricing(product).price)}</b>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</div>{(product as MarketplaceProduct).storeName?.trim() && <button type="button" className="seller-name seller-store-search" onClick={(event) => { event.stopPropagation(); const store = (product as MarketplaceProduct).storeName?.trim(); if (store) { setSearch(store); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }} aria-label={`Find products from ${(product as MarketplaceProduct).storeName}`}><Store size={12} /> {(product as MarketplaceProduct).storeName}</button>}{(product as MarketplaceProduct).sellerBusinessVerified && <span title="Verified business" aria-label="Verified business" style={{ display: "inline-flex", alignItems: "center", gap: 3, margin: "4px 0", padding: "3px 7px", borderRadius: 999, background: "#e7f6ec", color: "#176b3a", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}><BadgeCheck size={12}/> Verified business</span>}<button type="button" className="product-card-add" disabled={typeof productRecord.stock === "number" && productRecord.stock < 1} onClick={(event) => { event.stopPropagation(); const hasVariants = Boolean((productRecord.sizes?.length || productRecord.options?.size?.length || productRecord.colors?.length || productRecord.options?.color?.length)); if (hasVariants) { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } else { void addToCart(product.id); } }}><ShoppingCart size={16} />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? "Sold out" : cart[product.id] ? `Add another · ${cart[product.id]} in cart` : "Add to cart"}</button></div>
           </article>;
         })}
-        </div> : <div className="empty-state">
+        </div>{catalogueHasMore && <div className="catalogue-pagination"><button type="button" className="button button-primary" onClick={() => void loadMoreProducts()} disabled={catalogueLoadingMore} aria-busy={catalogueLoadingMore}>{catalogueLoadingMore ? <><LoaderCircle size={16} className="search-spin"/> Loading products…</> : "Load more products"}</button></div>}</> : <div className="empty-state">
           {catalogueStatus === "loading" ? <>
             <LoaderCircle size={30} className="search-spin" />
             <h3>{t("loadingProducts")}</h3>
@@ -1064,7 +1064,8 @@ export default function HomePage() {
             <h3>{t("noMatches")}</h3>
             <p>{t("tryAnother")}</p>
             {search.trim() && <button className="button button-primary" onClick={() => void askAssistant(search)}><Sparkles size={16}/>{language === "fr" ? "Demander à l’IA de m’aider" : language === "tw" ? "Ma AI boa me" : "Ask AI to help me find it"}</button>}
-            <button className="button button-primary" onClick={() => { setSearch(""); setVisualMatches(null); setActiveCategory("All"); setActiveBusinessType(""); setActiveBrand(""); }}>{t("showAll")}</button>
+            {catalogueHasMore && <button className="button button-primary" onClick={() => void loadMoreProducts()} disabled={catalogueLoadingMore}>{catalogueLoadingMore ? "Loading products…" : "Load more results"}</button>}
+            <button className="button button-primary" onClick={resetFilters}>{t("showAll")}</button>
           </>}
         </div>}
       </section>
@@ -1072,7 +1073,7 @@ export default function HomePage() {
       {selectedProduct && (() => {
         const detail = selectedProduct;
         const photos = (detail.images?.length ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
-        const reviewItems = reviewsByProduct[detail.id] || [];
+
         const sizes = detail.sizes || detail.options?.size || [];
         const colors = detail.colors || detail.options?.color || [];
         return <div className="product-modal-backdrop" role="presentation" onClick={() => setSelectedProduct(null)}>
