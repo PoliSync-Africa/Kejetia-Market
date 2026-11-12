@@ -1,25 +1,34 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ensureMarketplaceIndexes } from "@/lib/marketplace";
 import { ensureProductIndexes } from "@/app/api/products/indexes";
 import { getDatabase } from "@/lib/mongodb";
+import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 
-function matchesSetupKey(providedKey: string, configuredKey: string): boolean {
-  // Hash both values to a fixed length so timingSafeEqual can compare them
-  // without exposing the secret's length through a direct string comparison.
-  const providedDigest = createHash("sha256").update(providedKey, "utf8").digest();
-  const configuredDigest = createHash("sha256").update(configuredKey, "utf8").digest();
-  return timingSafeEqual(providedDigest, configuredDigest);
-}
+export async function POST() {
+  // Index provisioning changes database state and must not rely on a shared
+  // environment secret alone. Require an authenticated Super Admin session
+  // with MFA verified within the last ten minutes.
+  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
+  if (!admin) {
+    return NextResponse.json(
+      { error: "Super Admin access with recent MFA is required." },
+      { status: 403, headers: { "Cache-Control": "no-store" } },
+    );
+  }
 
-export async function POST(request: Request) {
-  const configuredKey = process.env.MARKETPLACE_SETUP_KEY;
-  if (!configuredKey) return NextResponse.json({ error: "Setup key is not configured." }, { status: 503 });
-  const providedKey = request.headers.get("x-marketplace-setup-key") || "";
-  if (!matchesSetupKey(providedKey, configuredKey)) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
-
-  const db = await getDatabase();
-  await ensureMarketplaceIndexes(db);
-  await ensureProductIndexes(db);
-  return NextResponse.json({ ok: true, message: "Marketplace indexes are ready." });
+  try {
+    const db = await getDatabase();
+    await ensureMarketplaceIndexes(db);
+    await ensureProductIndexes(db);
+    return NextResponse.json(
+      { ok: true, message: "Marketplace indexes are ready." },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch {
+    // Avoid returning database or index details to the caller.
+    return NextResponse.json(
+      { error: "Marketplace index setup failed." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
+    );
+  }
 }
