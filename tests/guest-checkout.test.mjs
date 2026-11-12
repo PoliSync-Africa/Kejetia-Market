@@ -108,3 +108,19 @@ test("unpaid guest orders continue to use inventory restoration without in-app n
   assert.match(guestOrdersRoute, /inventoryRestored:\s*false/);
   assert.match(expiryRoute, /if \(expiredInCommittedTransaction && candidate\.buyerId\)/);
 });
+
+test("guest checkout validates the public app URL before committing orders or reserving stock", () => {
+  assert.match(guestOrdersRoute, /function getPublicAppBaseUrl\(request: Request\): URL \| null/);
+  assert.match(guestOrdersRoute, /process\.env\.NODE_ENV === "production" && url\.protocol !== "https:"/);
+  assert.match(guestOrdersRoute, /if \(!appBaseUrl\)[\s\S]*?status: 503/);
+  assert.ok(guestOrdersRoute.indexOf("if (!appBaseUrl)") < guestOrdersRoute.indexOf("session.withTransaction"));
+  assert.match(guestOrdersRoute, /new URL\("\/guest-order", appBaseUrl\)/);
+});
+
+test("Paystack initialization validates callback URL before claiming a payment reference", () => {
+  assert.match(paymentInitRoute, /function getPublicAppBaseUrl\(request: Request\): URL \| null/);
+  assert.match(paymentInitRoute, /if \(!appBaseUrl\)[\s\S]*?status: 503/);
+  assert.ok(paymentInitRoute.indexOf("if (!appBaseUrl)") < paymentInitRoute.indexOf('const claim = await db.collection("orders").updateOne'));
+  assert.ok(paymentInitRoute.indexOf('new URL("/checkout/callback", appBaseUrl)') < paymentInitRoute.indexOf('const claim = await db.collection("orders").updateOne'));
+  assert.match(paymentInitRoute, /callback\.searchParams\.set\("orderId"/);
+});
