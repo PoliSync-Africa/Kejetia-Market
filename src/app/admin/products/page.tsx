@@ -44,7 +44,7 @@ export default function AdminProductsPage() {
     <div className="page-title"><div><span className="section-kicker">SUPER ADMIN / CATALOGUE</span><h1>Products & inventory</h1><p>Review marketplace listings, stock levels and moderation. Suspension blocks the listing from normal active-product queries. Every moderation action requires recent MFA and a reason.</p></div><span className="account-role"><ShieldCheck size={15}/> Recent MFA required</span></div>
     <div className="dashboard-card" style={{marginBottom:18}}><div style={{display:"flex",gap:10,flexWrap:"wrap",alignItems:"center"}}>
       <label style={{display:"flex",gap:8,alignItems:"center",flex:1,minWidth:220}}><Search size={16}/><input aria-label="Search products" name="product-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search product, SKU, seller or category"/></label>
-      <select aria-label="Filter product status" name="product-status" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option></select>
+      <select aria-label="Filter product status" name="product-status" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="pending_review">Pending review</option><option value="removed">Removed</option></select>
       <button type="button" onClick={()=>setRefreshKey(v=>v+1)}><RefreshCw size={15}/> Refresh</button>
     </div></div>
     {message&&<div className="form-message" role="status">{message}</div>}
