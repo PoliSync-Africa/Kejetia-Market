@@ -1,5 +1,7 @@
 "use client";
 
+import AdminWorkspaceBrand from "@/components/AdminWorkspaceBrand";
+
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, UserPlus, UserX, UserCheck } from "lucide-react";
@@ -87,6 +89,7 @@ export default function StaffManagementPage() {
   }
 
   return <main className="app-page"><div className="app-shell">
+        <AdminWorkspaceBrand />
     <Link href="/account" className="back-link"><ArrowLeft size={16} /> Account</Link>
     <div className="page-title"><div><span className="section-kicker">SUPER ADMIN / ACCESS CONTROL</span><h1>Staff access management</h1><p>Create individual staff accounts and grant only the permissions required for their duties. Staff cannot create accounts or grant privileges.</p></div><span className="account-role"><ShieldCheck size={15} /> Super admin only</span></div>
     {message && <div className="form-message" role="status">{message}</div>}

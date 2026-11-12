@@ -1,5 +1,7 @@
 "use client";
 
+import AdminWorkspaceBrand from "@/components/AdminWorkspaceBrand";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BarChart3, Coins, ReceiptText, ShieldCheck } from "lucide-react";
@@ -34,6 +36,7 @@ export default function FinancePage() {
   return (
     <main className="app-page">
       <div className="app-shell">
+        <AdminWorkspaceBrand />
         <Link href="/account" className="back-link"><ArrowLeft size={16} /> Account</Link>
         <div className="page-title">
           <div>
