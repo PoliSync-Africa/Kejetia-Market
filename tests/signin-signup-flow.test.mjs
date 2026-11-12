@@ -25,11 +25,11 @@ test("customer signup is natural and vendor registration uses the six-step selle
   assert.match(sellerOnboardingPage, /const STEPS = \[/);
   assert.match(sellerOnboardingPage, /title: "Personal Details"/);
   assert.match(sellerOnboardingPage, /title: "Verify Contact"/);
-  assert.match(sellerOnboardingPage, /title: "Password"/);
   assert.match(sellerOnboardingPage, /title: "Business Details"/);
-  assert.match(sellerOnboardingPage, /title: "Identity & Consent"/);
-  
-  
+  assert.match(sellerOnboardingPage, /title: "Ghana Card Verification"/);
+  assert.match(sellerOnboardingPage, /title: "Eligibility Consent"/);
+  assert.match(sellerOnboardingPage, /title: "Review & Submit"/);
+  assert.match(sellerOnboardingPage, /step === 5 && <section className="form-stack seller-registration-review"/);
 });
 test("vendor registration requires email and mobile OTP verification before submit", () => {
   assert.match(accountPage, /\/api\/seller\/email-verification\/request/);
