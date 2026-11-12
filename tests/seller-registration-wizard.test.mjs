@@ -27,7 +27,7 @@ test("seller registration does not repeat the global header logo", () => {
   assert.match(wizard, /Vendor Account Registration/);
 });
 
-test("seller onboarding uses six form pages and a separate Kejetia confirmation page", () => {
+test("seller onboarding uses five guarded form steps and a separate Kejetia confirmation page", () => {
   const stages = wizard.match(/const STEPS = \[([\s\S]*?)\];/)?.[1];
   assert.ok(stages, "the stage configuration must be declared");
   assert.equal((stages.match(/\{ title:/g) || []).length, 5, "seller onboarding must have five form stages followed by the success screen");
