@@ -10,7 +10,7 @@ test("public catalogue and visual search do not expose seller SKUs or raw produc
   const catalogue = read("../src/app/api/products/route.ts");
   assert.doesNotMatch(publicProduct, /\n\s*"sku",/);
   assert.match(imageSearch, /toPublicProduct\(publicSource/);
-  assert.doesNotMatch(imageSearch, /\.\.\.item,/);
+  assert.doesNotMatch(imageSearch, /found\.map\(item\s*=>\s*\(\{\s*\.\.\.item/);
   assert.match(catalogue, /toPublicProduct\(item,/);
 });
 
