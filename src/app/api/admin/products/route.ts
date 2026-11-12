@@ -57,6 +57,7 @@ const viewer = await getCurrentAdminPanelViewer("products:read");
       image: typeof product.image === "string" ? product.image : Array.isArray(product.images) && typeof product.images[0] === "string" ? product.images[0] : ""
     })),
     counts: Object.fromEntries(counts),
+    accessLevel: viewer.kind,
     pagination: { page, pageSize, totalItems, totalPages: Math.ceil(totalItems / pageSize) }
   }, { headers: { "Cache-Control": "no-store" } });
 }
