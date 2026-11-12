@@ -64,7 +64,7 @@ export default function StaffManagementPage() {
   async function reassignLegacyAdmin(person: Staff) {
     const confirmed = window.confirm(`Reassign legacy admin account for ${person.firstName} ${person.surname} to a limited staff account? This will revoke existing sessions and will not grant super-admin access.`);
     if (!confirmed) return;
-    const raw = window.prompt("Assign the approved permission: advertising:review", "advertising:review");
+    const raw = window.prompt("Enter one or more approved permissions, separated by commas:", "advertising:review");
     if (raw === null) return;
     const chosen = raw.split(",").map(value => value.trim()).filter(Boolean) as Permission[];
     if (!chosen.length || chosen.some(value => !permissions.includes(value))) { setMessage("Choose only the approved permission."); return; }
