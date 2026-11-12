@@ -35,10 +35,17 @@ test("product moderation requires a reason and writes an audit record transactio
   assert.match(route, /collection\("admin_audit_log"\)\.insertOne/);
 });
 
-test("platform settings are explicitly read-only while policy dependencies remain code-enforced", () => {
+test("platform settings safely update the supported low-stock threshold and audit the change", () => {
   const route = read("../src/app/api/admin/settings/route.ts");
-  assert.match(route, /writableConfigurationAvailable: false/);
+  const sellerProducts = read("../src/app/api/seller/products/route.ts");
+  assert.match(route, /writableConfigurationAvailable: true/);
+  assert.match(route, /getCurrentSuperAdmin\\(\\{ requireRecentMfa: true \\}\\)/);
+  assert.match(route, /defaultLowStockThreshold/);
+  assert.match(route, /withTransaction/);
+  assert.match(route, /collection\\("admin_audit_log"\\)\\.insertOne/);
   assert.match(route, /enforced by application code/);
+  assert.match(sellerProducts, /platformSettings/);
+  assert.match(sellerProducts, /lowStockThreshold: defaultLowStockThreshold/);
 });
 
 test("dashboard requires a valid Super Admin session on the server", () => {
