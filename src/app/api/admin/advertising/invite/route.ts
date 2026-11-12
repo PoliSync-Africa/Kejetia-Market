@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { getCurrentUser, hasPermission } from "@/lib/auth";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   }
 
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const applicationObjectId = new ObjectId(applicationId);
   const now = new Date();
   const token = randomBytes(32).toString("base64url");

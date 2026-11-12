@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
 import { holdSellerPayoutsForManualReview } from "@/lib/seller-payout-accounting";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
@@ -94,7 +94,7 @@ async function postWebhook(request: Request) {
   }
 
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
 
 
   // Terminal statuses must be reconciled against any existing order or campaign.

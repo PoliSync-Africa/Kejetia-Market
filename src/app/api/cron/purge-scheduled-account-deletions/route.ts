@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -21,9 +21,7 @@ function authorized(request: Request) {
 export async function POST(request: Request) {
   if (!process.env.CRON_SECRET) return NextResponse.json({ error: "Scheduled account cleanup is not configured." }, { status: 503 });
   if (!authorized(request)) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
-
-  const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const now = new Date();
   const candidates = await db.collection("users").find({
     deletionRequestedAt: { $type: "date" },

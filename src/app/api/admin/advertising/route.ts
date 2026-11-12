@@ -56,7 +56,7 @@ export async function PATCH(request: Request) {
   }
 
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const collection = kind === "application" ? db.collection("advertiser_applications") : db.collection("advertising_campaigns");
   const pendingStatus = kind === "application" ? "pending" : "pending_review";
   const nextStatus = decision === "approve" ? "approved" : "rejected";

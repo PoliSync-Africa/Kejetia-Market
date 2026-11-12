@@ -47,7 +47,7 @@ export async function PATCH(request: Request) {
   }
 
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const session = client.startSession();
   const now = new Date();
   let previousThreshold = 20;
