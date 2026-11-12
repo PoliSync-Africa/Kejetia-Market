@@ -46,7 +46,8 @@ test("unsafe browser requests reject cross-origin and null origins", () => {
   assert.match(middleware, /isUnsafeMethod\(request\.method\)/);
   assert.match(middleware, /hasValidRequestOrigin\(request\)/);
   assert.match(middleware, /origin === "null"/);
-  assert.match(middleware, /new URL\(origin\)\.origin === request\.nextUrl\.origin/);
+  assert.match(middleware, /new URL\(origin\)\.origin === expectedOrigin/);
+  assert.match(middleware, /expectedOrigin = request\.nextUrl\.origin/);
   assert.match(middleware, /Cross-origin request rejected/);
   assert.match(middleware, /\["GET", "HEAD", "OPTIONS"\]/);
 });
