@@ -6819,3 +6819,123 @@ footer.footer,
 .global-workspace-panel{position:absolute;top:54px;left:28px}
 @media(max-width:760px){.global-workspace{gap:10px;padding:12px 14px 0}.global-workspace-toggle{flex-basis:38px;width:38px;height:38px}.global-workspace-favicon{width:34px;height:34px;border-radius:9px;padding:2px}.global-workspace-wordmark{font-size:clamp(14px,4vw,18px);letter-spacing:-.35px}.global-workspace-tagline{font-size:clamp(7px,2.1vw,9px);letter-spacing:.08em}.global-workspace-panel{top:48px;left:14px}}
 @media(max-width:360px){.global-workspace{gap:7px;padding-inline:10px}.global-workspace-toggle{flex-basis:34px;width:34px;height:34px}.global-workspace-favicon{width:30px;height:30px;border-radius:8px;padding:2px}.global-workspace-wordmark{font-size:13px;letter-spacing:-.3px}.global-workspace-tagline{font-size:6.7px;letter-spacing:.06em}.global-workspace-panel{left:10px}}
+
+
+/* Premium, brand-aligned administrative dashboard surfaces */
+.admin-dashboard-hero {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 24px;
+  padding: 24px 28px 0;
+  border: 1px solid #e7e0d4;
+  border-radius: 22px;
+  background: linear-gradient(118deg, #fff 0%, #fbf8f2 62%, #f3f6eb 100%);
+  box-shadow: 0 18px 48px rgba(32, 42, 36, .08);
+}
+.admin-dashboard-hero:before {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  right: -120px;
+  top: -180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(215,239,140,.42), rgba(215,239,140,0) 70%);
+  pointer-events: none;
+}
+.admin-dashboard-hero-top,
+.admin-dashboard-hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.admin-dashboard-hero-top { padding-bottom: 22px; border-bottom: 1px solid #e9e4da; }
+.admin-dashboard-brand { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
+.admin-dashboard-brand img { width: 46px; height: 46px; object-fit: contain; }
+.admin-dashboard-brand-copy { display: flex; flex-direction: column; gap: 5px; }
+.admin-dashboard-brand-copy strong { color: #171b18; font: 800 20px/1 Manrope, sans-serif; letter-spacing: -.65px; white-space: nowrap; }
+.admin-dashboard-brand-copy strong span { color: #f07816; }
+.admin-dashboard-brand-copy small { color: #285944; font-size: 9px; font-weight: 800; letter-spacing: 1.65px; }
+.admin-dashboard-secure-label { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #dfe8d7; border-radius: 999px; background: #f5f8f0; color: #285944; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.admin-dashboard-hero-content { align-items: flex-end; padding: 29px 0 28px; }
+.admin-dashboard-hero-copy { max-width: 720px; }
+.admin-dashboard-eyebrow { display: inline-flex; align-items: center; gap: 7px; color: #285944; font-size: 10px; font-weight: 800; letter-spacing: 1.7px; }
+.admin-dashboard-hero-copy h1 { margin: 14px 0 10px; color: #202a24; font: 800 clamp(30px, 3.4vw, 43px)/1.1 Manrope, sans-serif; letter-spacing: -1.7px; }
+.admin-dashboard-hero-copy h1 span { color: #285944; }
+.admin-dashboard-hero-copy > p { max-width: 650px; margin: 0; color: #687168; font-size: 13px; line-height: 1.8; }
+.admin-dashboard-hero-meta { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 20px; }
+.admin-dashboard-hero-meta span { display: inline-flex; align-items: center; gap: 7px; color: #526458; font-size: 11px; font-weight: 700; }
+.admin-dashboard-hero-meta svg { color: #285944; }
+.admin-dashboard-hero-actions { display: flex; align-items: flex-end; flex-direction: column; gap: 14px; flex-shrink: 0; }
+.admin-dashboard-role-card { display: flex; align-items: center; gap: 11px; min-width: 180px; padding: 12px 14px; border: 1px solid #e5e9dd; border-radius: 14px; background: rgba(255,255,255,.78); }
+.admin-dashboard-role-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #eaf1df; color: #285944; }
+.admin-dashboard-role-card > span:last-child { display: flex; flex-direction: column; gap: 3px; }
+.admin-dashboard-role-card small { color: #7c8678; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; }
+.admin-dashboard-role-card strong { color: #202a24; font-size: 13px; }
+.admin-dashboard-role-card em { color: #7b8277; font-size: 10px; font-style: normal; }
+.admin-dashboard-brand-rule { height: 4px; margin-inline: -28px; background: #285944; }
+.admin-dashboard-brand-rule span { display: block; width: 96px; height: 4px; background: #f07816; }
+.admin-dashboard-security-note { display: flex; align-items: center; gap: 13px; margin-bottom: 30px; padding: 15px 17px; border: 1px solid #dfe8d7; border-radius: 14px; background: linear-gradient(90deg, #f4f8ef, #fff); }
+.admin-dashboard-security-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px; background: #e5efda; color: #285944; }
+.admin-dashboard-security-note > div { min-width: 0; flex: 1; }
+.admin-dashboard-security-note strong { color: #25392d; font-size: 12px; }
+.admin-dashboard-security-note p { margin: 4px 0 0; color: #69766b; font-size: 11px; line-height: 1.6; }
+.admin-dashboard-live { display: inline-flex; align-items: center; gap: 7px; color: #285944; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.admin-dashboard-live i { width: 7px; height: 7px; border-radius: 50%; background: #3b8a52; box-shadow: 0 0 0 4px rgba(59,138,82,.12); }
+.admin-dashboard-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
+.admin-dashboard-section-heading h2 { margin: 8px 0 5px; color: #202a24; font: 800 25px/1.2 Manrope, sans-serif; letter-spacing: -.8px; }
+.admin-dashboard-section-heading p { margin: 0; color: #70766f; font-size: 12px; }
+.admin-dashboard-section-count { padding: 8px 11px; border: 1px solid #e5e8dc; border-radius: 999px; background: #fff; color: #526458; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.admin-dashboard-panel-card { display: flex; flex-direction: column; min-height: 205px; padding: 19px; border: 1px solid #e8e4db; border-radius: 16px; background: #fff; box-shadow: 0 5px 18px rgba(32,42,36,.025); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.admin-dashboard-panel-card.is-available:hover { transform: translateY(-3px); border-color: #c8d8bd; box-shadow: 0 14px 30px rgba(32,42,36,.08); }
+.admin-dashboard-panel-icon { display: grid; place-items: center; width: 43px; height: 43px; margin-bottom: 15px; border: 1px solid #e1e9d8; border-radius: 13px; background: linear-gradient(145deg, #f3f7ed, #e8efdf); color: #285944; }
+.admin-dashboard-panel-card h3 { margin: 0 0 7px; color: #27342b; font: 750 14px/1.4 Manrope, sans-serif; }
+.admin-dashboard-panel-description { flex: 1; margin: 0 0 17px; color: #70766f; font-size: 11px; line-height: 1.7; }
+.admin-dashboard-panel-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid #f0eee8; }
+.admin-dashboard-panel-status { padding: 5px 8px; border-radius: 999px; background: #f3f1ed; color: #70766f; font-size: 9px; font-weight: 700; }
+.admin-dashboard-panel-status.available { background: #edf5e8; color: #285944; }
+.admin-dashboard-panel-link { display: inline-flex; align-items: center; gap: 5px; color: #285944; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.admin-dashboard-panel-link:hover { color: #f07816; }
+.admin-dashboard-panel-disabled { color: #8b8f86; font-size: 10px; white-space: nowrap; }
+.admin-dashboard-footnote { margin: 22px 0 0; color: #7b8178; font-size: 11px; line-height: 1.7; }
+.global-workspace-brand-stack { display: flex; align-items: center; gap: 10px; }
+.global-workspace-brand { padding: 7px 11px 7px 7px; border: 1px solid rgba(40,89,68,.12); border-radius: 14px; background: rgba(255,255,255,.96); box-shadow: 0 6px 22px rgba(32,42,36,.07); }
+.global-workspace-wordmark { color: #171b18; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 850; letter-spacing: -.35px; }
+.global-workspace-wordmark > span { color: #f07816; }
+.global-workspace-wordmark b { color: #171b18; font-weight: 850; }
+.global-workspace-tagline { display: block; margin-top: 4px; color: #285944; font-size: 7px; font-weight: 800; letter-spacing: .9px; }
+.global-workspace-back { border: 1px solid #e8e4db; border-radius: 10px; background: rgba(255,255,255,.95); padding: 9px 11px; color: #526458; font-size: 11px; font-weight: 700; box-shadow: 0 4px 14px rgba(32,42,36,.05); }
+@media (max-width: 760px) {
+ .admin-dashboard-hero { padding: 17px 16px 0; border-radius: 17px; }
+ .admin-dashboard-hero-top { align-items: flex-start; gap: 10px; padding-bottom: 15px; }
+ .admin-dashboard-brand { gap: 8px; }
+ .admin-dashboard-brand img { width: 38px; height: 38px; }
+ .admin-dashboard-brand-copy strong { font-size: 16px; }
+ .admin-dashboard-brand-copy small { font-size: 7px; letter-spacing: .9px; }
+ .admin-dashboard-secure-label { padding: 7px 8px; font-size: 9px; gap: 5px; }
+ .admin-dashboard-hero-content { align-items: stretch; flex-direction: column; padding: 22px 0; gap: 20px; }
+ .admin-dashboard-hero-copy h1 { font-size: clamp(28px, 8vw, 36px); letter-spacing: -1.1px; }
+ .admin-dashboard-hero-copy > p { font-size: 12px; }
+ .admin-dashboard-hero-actions { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+ .admin-dashboard-role-card { min-width: 0; flex: 1; padding: 9px; }
+ .admin-dashboard-role-icon { width: 34px; height: 34px; flex-basis: 34px; }
+ .admin-dashboard-brand-rule { margin-inline: -16px; }
+ .admin-dashboard-security-note { align-items: flex-start; flex-wrap: wrap; padding: 12px; }
+ .admin-dashboard-security-note > div { flex-basis: calc(100% - 55px); }
+ .admin-dashboard-live { margin-left: 53px; }
+ .admin-dashboard-section-heading { align-items: flex-start; flex-direction: column; }
+ .admin-dashboard-section-heading h2 { font-size: 22px; }
+ .admin-dashboard-panel-card { min-height: 185px; padding: 15px; }
+ .global-workspace-brand-stack { gap: 7px; }
+ .global-workspace-brand { gap: 7px; padding: 6px 8px 6px 6px; }
+ .global-workspace-favicon { width: 34px; height: 34px; }
+ .global-workspace-back { padding: 8px 9px; }
+}
+
+.super-admin-dashboard-hero .admin-dashboard-hero-top { padding-left: 46px; }
+@media (max-width: 760px) {
+ .super-admin-dashboard-hero .admin-dashboard-hero-top { padding-left: 40px; }
+}
