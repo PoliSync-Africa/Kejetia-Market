@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
+import { DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
