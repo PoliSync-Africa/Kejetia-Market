@@ -43,7 +43,7 @@ test("platform settings safely update the supported low-stock threshold and audi
   assert.ok(route.includes("defaultLowStockThreshold"));
   assert.ok(route.includes("withTransaction"));
   assert.ok(route.includes('collection("admin_audit_log").insertOne'));
-  assert.ok(route.includes("platform fee, tax and seller-approval policy remain read-only"));
+  assert.ok(route.includes("Platform fee, tax and seller-approval policy remain read-only"));
   assert.ok(sellerProducts.includes("platformSettings"));
   assert.ok(sellerProducts.includes("lowStockThreshold: defaultLowStockThreshold"));
 });
