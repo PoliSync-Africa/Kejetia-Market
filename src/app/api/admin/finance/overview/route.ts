@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
 const viewer = await getCurrentAdminPanelViewer("finance:read");
-  if (!viewer) return NextResponse.json({ error: "Super Admin access with recent MFA or the required staff permission is needed." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!viewer) return NextResponse.json({ error: "This account is not authorized to view this panel." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   if (viewer.kind === "mfa-required") return NextResponse.json({ error: "Recent MFA verification is required. Verify again to continue.", code: "MFA_STEP_UP_REQUIRED" }, { status: 403, headers: { "Cache-Control": "no-store" } });
 
   const db = await getDatabase();
