@@ -46,7 +46,7 @@ export default async function SuperAdminDashboardPage() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 245px), 1fr))", gap: 14 }}>
             {panels.map(panel => {
               const Icon = panel.icon;
-              const available = panel.status === "Existing panel" || panel.status === "Read-only";
+              const available = panel.status === "Existing panel" || panel.status === "Read-only" || panel.status === "Security control";
               return <article key={panel.title} style={{ background: "#fff", border: "1px solid #e9e4da", borderRadius: 13, padding: 18, display: "flex", flexDirection: "column", minHeight: 185 }}>
                 <div style={{ width: 40, height: 40, borderRadius: 11, display: "grid", placeItems: "center", background: "#f2f5ef", color: "#285944", marginBottom: 14 }}><Icon size={20} /></div>
                 <h3 style={{ marginBottom: 7 }}>{panel.title}</h3>
