@@ -8,7 +8,7 @@ const dbName = usesMfaStagingDatabase ? "kejetia_mfa_staging" : process.env.MONG
 function assertMfaStagingUri(value: string) {
   try {
     const parsed = new URL(value);
-    const databaseName = decodeURIComponent(parsed.pathname.replace(/^\/+/, ""));
+    const databaseName = decodeURIComponent(parsed.pathname.replace(/^\\/+/, ""));
     if (!["mongodb:", "mongodb+srv:"].includes(parsed.protocol) || databaseName !== "kejetia_mfa_staging") {
       throw new Error("Invalid staging database target.");
     }
@@ -17,8 +17,19 @@ function assertMfaStagingUri(value: string) {
   }
 }
 
-if (usesMfaStagingDatabase && process.env.NODE_ENV === "production") {
-  throw new Error("MFA staging database mode must never be enabled in production. Set SUPER_ADMIN_MFA_STAGING_MODE=false.");
+// Render sets NODE_ENV=production for preview/staging services too. Only treat
+// a production runtime as the live production deployment when it is not an
+// explicitly identified non-main Render branch. Unknown production runtimes
+// fail closed, so the staging-only database mode cannot be enabled there.
+const isExplicitNonProductionRenderBranch =
+  Boolean(process.env.RENDER_SERVICE_ID) &&
+  Boolean(process.env.RENDER_GIT_BRANCH) &&
+  process.env.RENDER_GIT_BRANCH !== "main";
+const isProductionDeployment =
+  process.env.NODE_ENV === "production" && !isExplicitNonProductionRenderBranch;
+
+if (usesMfaStagingDatabase && isProductionDeployment) {
+  throw new Error("MFA staging database mode is only allowed on an explicitly identified non-main Render branch. Set SUPER_ADMIN_MFA_STAGING_MODE=false for production.");
 }
 
 if (usesMfaStagingDatabase) assertMfaStagingUri(mfaStagingUri);
