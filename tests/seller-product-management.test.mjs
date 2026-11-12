@@ -48,5 +48,5 @@ test("seller workspace exposes editing, photo replacement, pause/resume, and arc
 });
 
 test("paused and archived products are excluded from the public catalogue", () => {
-  assert.match(catalogueRoute, /const filter: Record<string, unknown> = \{ status: "active" \}/);
+  assert.match(catalogueRoute, /const baseFilter: Record<string, unknown> = \{ status: "active" \}/);
 });
