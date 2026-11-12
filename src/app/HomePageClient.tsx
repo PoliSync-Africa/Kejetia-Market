@@ -434,7 +434,6 @@ export default function HomePage() {
     try { window.localStorage.setItem("kejetia-market-saved-products", JSON.stringify(wishlist)); } catch { /* Saved items remain in this session. */ }
   }, [wishlist, wishlistReady]);
   const cartCount = Object.values(cart).reduce((sum, count) => sum + count, 0);
-  const cartTotal = catalogue.reduce((sum, product) => sum + productPricing(product).price * (cart[product.id] || 0), 0);
 
   const promoProducts = useMemo(() => {
     const unique = new Map(catalogue.map((product) => [product.id, product]));
@@ -1186,7 +1185,7 @@ export default function HomePage() {
   <div className="container footer-bottom footer-temu-bottom footer-premium-bottom"><span>© {new Date().getFullYear()} Kejetia Market Online Shopping Mall. All rights reserved.</span><Link href="/policies">Legal &amp; policies</Link></div>
 </footer>
 
-      <Link href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart"} className={`floating-cart-summary ${cartCount > 0 ? "has-items" : ""}`} aria-label={`Open cart: ${cartCount} items, total ${ghanaCedis(cartTotal)}`}><span className="floating-cart-icon"><ShoppingCart size={22}/><i>{cartCount}</i></span><span className="floating-cart-total">{ghanaCedis(cartTotal)}</span><span className="floating-cart-label">View cart</span></Link>
+      <Link href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart"} className={`floating-cart-summary ${cartCount > 0 ? "has-items" : ""}`} aria-label={`Open cart: ${cartCount} items`}><span className="floating-cart-icon"><ShoppingCart size={22}/><i>{cartCount}</i></span><span className="floating-cart-label">View cart</span></Link>
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice("")}><X size={16} /></button></div>}
       <nav className="mobile-bottom-nav" aria-label="Quick navigation">
         <Link href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart"} aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}><span className="mobile-nav-icon-wrap"><ShoppingCart />{cartCount > 0 && <i>{cartCount > 99 ? "99+" : cartCount}</i>}</span><span>Cart</span></Link>
