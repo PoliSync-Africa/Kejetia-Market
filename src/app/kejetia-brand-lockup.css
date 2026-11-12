@@ -444,3 +444,11 @@
 .kejetia-global-tagline {
   color: #087443 !important;
 }
+
+/* Final platform-wide tagline color override: keep all brand taglines footer green. */
+html body .kejetia-brand-tagline,
+html body .header-main .kejetia-brand-tagline,
+html body .kejetia-global-brandbar .kejetia-global-tagline,
+html body .kejetia-global-brand-copy .kejetia-global-tagline {
+  color: #087443 !important;
+}
