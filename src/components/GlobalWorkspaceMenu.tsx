@@ -113,7 +113,12 @@ export default function GlobalWorkspaceMenu() {
   ];
   const staffItems = [
     { id: "staff-home", href: "/admin", label: "Home", icon: Home },
-    ...(staffPermissions.includes("advertising:review") ? [{ id: "staff-advertising", href: "/admin/advertising", label: "Advertising review", icon: Megaphone }] : [])
+    ...(staffPermissions.includes("advertising:review") ? [{ id: "staff-advertising", href: "/admin/advertising", label: "Advertising review", icon: Megaphone }] : []),
+    ...(staffPermissions.includes("orders:read") ? [{ id: "staff-orders", href: "/admin/orders", label: "Orders & fulfilment", icon: PackageCheck }] : []),
+    ...(staffPermissions.includes("products:read") ? [{ id: "staff-products", href: "/admin/products", label: "Products & inventory", icon: Store }] : []),
+    ...(staffPermissions.includes("settings:read") ? [{ id: "staff-settings", href: "/admin/settings", label: "Platform settings", icon: LockKeyhole }] : []),
+    ...(staffPermissions.includes("finance:read") ? [{ id: "staff-finance", href: "/admin/finance", label: "Marketplace finance", icon: WalletCards }] : []),
+    ...(staffPermissions.includes("audit:read") ? [{ id: "staff-audit-logs", href: "/admin/audit-logs", label: "Audit & security", icon: ClipboardList }] : [])
   ];
   return (
     <div ref={root} className="global-workspace">
