@@ -38,7 +38,8 @@ test("product moderation requires a reason and writes an audit record transactio
 test("platform settings safely update the supported low-stock threshold and audit the change", () => {
   const route = read("../src/app/api/admin/settings/route.ts");
   const sellerProducts = read("../src/app/api/seller/products/route.ts");
-  assert.ok(route.includes("writableConfigurationAvailable: true"));
+  assert.ok(route.includes('writableConfigurationAvailable: viewer.kind === "super-admin"'));
+  assert.ok(route.includes('editableSettings: viewer.kind === "super-admin" ? ["defaultLowStockThreshold"] : []'));
   assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
   assert.ok(route.includes("defaultLowStockThreshold"));
   assert.ok(route.includes("withTransaction"));
