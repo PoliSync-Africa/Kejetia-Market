@@ -80,7 +80,7 @@ export default function GlobalWorkspaceMenu() {
 
   const close = () => setOpen(false);
   const superAdminItems = [
-    { href: "/", label: "Home", icon: Home },
+    { href: "/super-admin", label: "Home", icon: Home },
     { href: "/super-admin", label: "Dashboard overview", icon: LayoutDashboard },
     { href: "/admin/staff", label: "Accounts & staff", icon: ShieldCheck },
     { href: "/admin/finance", label: "Marketplace finance", icon: WalletCards },
@@ -92,7 +92,7 @@ export default function GlobalWorkspaceMenu() {
     { href: "/admin/audit-logs", label: "Audit & security", icon: ClipboardList }
   ];
   const staffItems = [
-    { href: "/", label: "Home", icon: Home },
+    { href: "/admin", label: "Home", icon: Home },
     ...(staffPermissions.includes("advertising:review") ? [{ href: "/admin/advertising", label: "Advertising review", icon: Megaphone }] : [])
   ];
   return (
