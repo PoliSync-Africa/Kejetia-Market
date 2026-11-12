@@ -1,3 +1,4 @@
+import AdminWorkspaceBrand from "@/components/AdminWorkspaceBrand";
 "use client";
 
 import { useEffect, useState } from "react";
@@ -34,6 +35,7 @@ export default function FinancePage() {
   return (
     <main className="app-page">
       <div className="app-shell">
+        <AdminWorkspaceBrand />
         <Link href="/account" className="back-link"><ArrowLeft size={16} /> Account</Link>
         <div className="page-title">
           <div>
