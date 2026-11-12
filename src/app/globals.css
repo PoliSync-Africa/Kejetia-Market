@@ -6663,7 +6663,7 @@ footer.footer,
 .seller-registration-heading h1{font-size:clamp(27px,4vw,36px);font-weight:850;letter-spacing:-.04em;color:#111827;margin:0 0 8px}
 .seller-registration-heading>p{font-size:15px;line-height:1.5;color:#374151;margin:0}
 .seller-wizard-card{max-width:920px;border-color:#fed7aa;box-shadow:0 12px 36px rgba(15,23,42,.07)}
-.seller-stepper{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.seller-stepper{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .seller-stepper-item{font-size:12px;color:#374151}
 .seller-stepper-item.is-current{color:#c2410c}
 .seller-stepper-item.is-current .seller-stepper-number{background:#f07816;border-color:#f07816;box-shadow:0 0 0 4px rgba(240,120,22,.13)}
@@ -6772,7 +6772,7 @@ footer.footer,
 
 /* Seller registration: keep all six stages in one horizontal row at every viewport width. */
 .seller-stepper-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;padding:4px 4px 10px;margin:-4px -4px 8px;scrollbar-width:thin}
-.seller-stepper-scroll .seller-stepper{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;min-width:680px;margin-bottom:0}
+.seller-stepper-scroll .seller-stepper{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;min-width:680px;margin-bottom:0}
 .seller-stepper-scroll .seller-stepper-item{white-space:normal;overflow-wrap:anywhere}
 .seller-password-checklist{grid-template-columns:1fr!important;gap:9px;margin-top:0}
 .seller-password-checklist li{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:9px;line-height:1.4}
