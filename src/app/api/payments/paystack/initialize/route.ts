@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, makeReference } from "@/lib/payments";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const orderId = typeof body?.orderId === "string" ? body.orderId : "";
   if (!ObjectId.isValid(orderId)) return NextResponse.json({ error: "Valid orderId is required." }, { status: 400 });
 
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId), buyerId: user._id });
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
   if (order.status !== "pending_payment" || order.payment?.status === "paid") return NextResponse.json({ error: "This order is not awaiting payment." }, { status: 409 });

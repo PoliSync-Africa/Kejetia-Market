@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   }
 
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const orders = db.collection("orders");
   const orderObjectId = new ObjectId(orderId);
   const reviewedAt = new Date();

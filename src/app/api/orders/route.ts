@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { calculateOrderTotal } from "@/lib/marketplace";
 import { calculateOrderPlatformFee, calculateStandardShippingFee, DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +40,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Invalid order filter." }, { status: 400 });
   }
 
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const baseFilter: Record<string, unknown> = { buyerId: user._id };
   if (query) {
     const expression = new RegExp(escapeRegex(query), "i");
@@ -129,7 +129,7 @@ export async function POST(request: Request) {
   }
 
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const session = client.startSession();
 
   try {

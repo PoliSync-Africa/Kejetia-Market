@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase } from "@/lib/mongodb";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 import type { Db, Document } from "mongodb";
 
@@ -52,7 +52,7 @@ async function postWebhook(request: Request) {
     return new NextResponse("Paystack returned an inconclusive verification response", { status: 503 });
   }
 
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
 
 
   // Terminal statuses must be reconciled against any existing order or campaign.

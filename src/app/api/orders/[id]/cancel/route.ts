@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { restoreOrderInventory } from "@/lib/marketplace";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +14,7 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
   if (!ObjectId.isValid(id)) return NextResponse.json({ error: "Order not found." }, { status: 404 });
 
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const session = client.startSession();
 
   try {

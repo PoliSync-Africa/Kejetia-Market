@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
 
 type DeliveryTracking = {
@@ -65,7 +65,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const session = client.startSession();
   const orderId = new ObjectId(id);
   const orders = db.collection<OrderRecord>("orders");

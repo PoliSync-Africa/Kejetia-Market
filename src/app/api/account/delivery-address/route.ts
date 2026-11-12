@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +19,7 @@ function noStore(data: Record<string, unknown>, status = 200) {
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return noStore({ error: "Authentication required." }, 401);
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const record = await db.collection("users").findOne({ _id: user._id }, { projection: { deliveryAddress: 1 } });
   const saved = record?.deliveryAddress;
   if (!saved || typeof saved !== "object") return noStore({ address: null });
@@ -48,7 +48,7 @@ export async function PUT(request: Request) {
     return noStore({ error: "Select one of Ghana’s 16 regions." }, 400);
   }
   address.region = GHANA_REGIONS.find((region) => region.toLowerCase() === address.region.toLowerCase())!;
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   await db.collection("users").updateOne({ _id: user._id }, { $set: { deliveryAddress: address, updatedAt: new Date() } });
   return noStore({ address });
 }
@@ -56,7 +56,7 @@ export async function PUT(request: Request) {
 export async function DELETE() {
   const user = await getCurrentUser();
   if (!user) return noStore({ error: "Authentication required." }, 401);
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   await db.collection("users").updateOne({ _id: user._id }, { $unset: { deliveryAddress: "" }, $set: { updatedAt: new Date() } });
   return noStore({ success: true });
 }

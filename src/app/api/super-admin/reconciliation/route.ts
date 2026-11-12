@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +30,7 @@ export async function GET() {
     );
   }
 
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const rows = await db.collection("orders").aggregate([
     { $match: { "payment.status": "paid", status: { $nin: ["cancelled", "refunded"] }, "dispute.status": { $nin: ["open", "pending", "under_review", "escalated"] }, disputeStatus: { $nin: ["open", "pending", "under_review", "escalated"] }, "reconciliationRequests.status": { $in: REVIEW_STATUSES } } },
     { $unwind: "$reconciliationRequests" },

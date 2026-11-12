@@ -202,7 +202,7 @@ export async function PUT(request: Request) {
     ...(method === "bank" ? { bankName } : {})
   }, key, user._id.toString());
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   await db.collection("seller_payout_accounts").createIndex({ userId: 1 }, { unique: true, name: "uniq_seller_payout_account_user" });
   const session = client.startSession();
 

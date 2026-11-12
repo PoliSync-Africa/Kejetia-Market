@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { amountToSubunit, calculateOrderPayableTotal } from "@/lib/payments";
 import { restoreOrderInventory } from "@/lib/marketplace";
 
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
 
   const expiryHours = Math.max(24, Number.parseInt(process.env.UNPAID_ORDER_EXPIRY_HOURS || "24", 10) || 24);
   const cutoff = new Date(Date.now() - expiryHours * 60 * 60 * 1000);
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const candidates = await db.collection("orders")
     .find({
       status: "pending_payment",

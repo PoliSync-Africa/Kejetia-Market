@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase } from "@/lib/mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
 
 type SellerTracking = { status?: string };
@@ -52,7 +52,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return NextResponse.json({ error: "Select between 1 and 50 valid item IDs to confirm receipt." }, { status: 400 });
   }
 
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const orders = db.collection<OrderForConfirmation>("orders");
   const orderId = new ObjectId(id);
   const order = await orders.findOne({ _id: orderId, buyerId: user._id });
