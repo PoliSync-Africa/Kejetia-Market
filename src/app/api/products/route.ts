@@ -269,7 +269,20 @@ export async function GET(request: NextRequest) {
       .map((brandResult) => String(brandResult._id || "").trim())
       .filter((value) => value.length > 0);
     const enrichedItems = items.map((item) => {
-      const pricing = calculateProductPricing({ price: item.price, discountPercent: item.discountPercent, promotion: item.promotion }, nowMs);
+      // A MongoDB record is intentionally treated as untrusted input here.
+      // Project only the supported promotion fields before pricing so malformed
+      // legacy records cannot leak arbitrary fields into the public response.
+      const rawPromotion = item.promotion && typeof item.promotion === "object" && !Array.isArray(item.promotion)
+        ? item.promotion as Record<string, unknown>
+        : null;
+      const promotion = rawPromotion ? {
+        status: rawPromotion.status,
+        startsAt: rawPromotion.startsAt,
+        endsAt: rawPromotion.endsAt,
+        discountPrice: rawPromotion.discountPrice,
+        label: rawPromotion.label
+      } : null;
+      const pricing = calculateProductPricing({ price: item.price, discountPercent: item.discountPercent, promotion }, nowMs);
       const listPrice = pricing.listPrice;
       const displayPrice = pricing.price;
       const discountPercent = pricing.discountPercent;
@@ -286,8 +299,9 @@ export async function GET(request: NextRequest) {
         akwaaba_promo: "Akwaaba Promo",
         new_arrivals: "New Arrivals"
       };
-      const promotionLabel = pricing.promotionWindowActive && typeof item.promotion?.type === "string"
-        ? promotionLabels[item.promotion.type] || null
+      const promotionType = rawPromotion?.type;
+      const promotionLabel = pricing.promotionWindowActive && typeof promotionType === "string"
+        ? promotionLabels[promotionType] || null
         : null;
       const storeName = sellerStoreNames.get(String(item.sellerId)) || "";
       return toPublicProduct(item, {
