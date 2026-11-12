@@ -25,6 +25,8 @@ test("catalogue and image search load seller profile details only for relevant m
   assert.doesNotMatch(imageSearch, /seller_profiles"\)\.distinct\(/);
   assert.match(catalogue, /calculateProductPricing/);
   assert.match(catalogue, /__effectivePrice/);
+  assert.match(catalogue, /requiresEffectivePriceBeforePagination/);
+  assert.match(catalogue, /\.\.\.\(!requiresEffectivePriceBeforePagination \? pricingStages : \[\]\)/);
 });
 
 test("public in-stock filtering requires a known positive stock quantity", () => {
