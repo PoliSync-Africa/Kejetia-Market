@@ -91,10 +91,15 @@ test("public browser origins are validated against trusted Cloudflare forwarding
   assert.match(middleware, /forwardedProto !== "https"/);
   assert.match(middleware, /new URL\(origin\)\.origin === expectedOrigin/);
   assert.match(middleware, /origin === "null"/);
-  assert.match(middleware, /!providedSecret \|\| !\(await matchesSecret\(providedSecret, expectedSecret\)\)/);
+  assert.match(middleware, /if \(providedSecret\)/);
+  assert.match(middleware, /!secretConfigured \|\| !\(await matchesSecret\(providedSecret, expectedSecret!\)\)/);
+  assert.match(middleware, /previewBypassAllowed/);
+  assert.match(middleware, /hasValidDirectPreviewOrigin\(request\)/);
 });
 
 test("origin validation does not broadly allow arbitrary forwarded hosts or protocols", () => {
-  assert.match(middleware, /if \(\s*!forwardedHost \|\|\s*!PUBLIC_ORIGIN_HOSTS\.has\(forwardedHost\) \|\|\s*forwardedProto !== "https"\s*\)/);
+  assert.match(middleware, /!forwardedHost \|\|\s*forwardedProto !== "https"/);
+  assert.match(middleware, /!PUBLIC_ORIGIN_HOSTS\.has\(forwardedHost\) && !isSameServicePreviewHost/);
+  assert.match(middleware, /forwardedHost === request\.nextUrl\.host\.toLowerCase\(\)/);
   assert.doesNotMatch(middleware, /expectedOrigin = `\$\{forwardedProto\}:\/\/\$\{forwardedHost\}`/);
 });
