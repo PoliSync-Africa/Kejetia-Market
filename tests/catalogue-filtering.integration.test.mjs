@@ -15,7 +15,11 @@ test("catalogue filters effective prices before pagination and respects seller p
 }, async () => {
   assert.ok(uri, "isolated MONGODB_URI is required");
   assert.ok(originSecret && originSecret.length >= 32, "test-only ORIGIN_VERIFY_SECRET is required");
-  assert.notEqual(dbName, "kejetia_market", "refusing to run against the production database name");
+  assert.equal(dbName, "kejetia_delivery_api_test", "tests must use the designated disposable integration database");
+  let mongoUrl;
+  try { mongoUrl = new URL(uri); } catch { throw new Error("MONGODB_URI must point to local isolated MongoDB."); }
+  assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(mongoUrl.hostname),
+    "refusing to connect to a remote MongoDB host from catalogue integration tests");
 
   const client = new MongoClient(uri, { serverSelectionTimeoutMS: 8_000 });
   await client.connect();
