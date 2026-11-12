@@ -83,7 +83,7 @@ export async function GET(request: NextRequest) {
     if (query) {
       const normalizedQuery = query.toLocaleLowerCase();
       const matchingPublicStoreIds = profiles
-        .baseFilter((profile) => profile.publishStoreName === true &&
+        .filter((profile) => profile.publishStoreName === true &&
           typeof profile.storeName === "string" &&
           profile.storeName.toLocaleLowerCase().includes(normalizedQuery))
         .map((profile) => String(profile.userId));
@@ -95,7 +95,7 @@ export async function GET(request: NextRequest) {
 
     const sellerProfiles = new Map(profiles.map((profile) => [String(profile.userId), profile]));
     const validSellerObjectIds = Array.from(sellerProfiles.keys())
-      .baseFilter((id) => /^[a-f0-9]{24}$/i.test(id))
+      .filter((id) => /^[a-f0-9]{24}$/i.test(id))
       .map((id) => new ObjectId(id));
 
     const approvedUsers = validSellerObjectIds.length
