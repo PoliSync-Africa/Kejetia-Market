@@ -10,8 +10,10 @@ test("public catalogue restricts listings to active products from approved selle
   assert.match(route, /from: "users"/);
   assert.match(route, /\$eq: \["\$role", "seller"\]/);
   assert.match(route, /\$eq: \["\$sellerStatus", "approved"\]/);
-  assert.match(route, /baseFilter\.sellerId\s*=\s*\{\s*\$in:\s*approvedSellerIds\s*\}/);
-  assert.match(route, /if \(!approvedSellerIds\.length\)/);
+  assert.match(route, /const sellerEligibilityStages: Record<string, unknown>\[\] = \[/);
+  assert.match(route, /\$lookup:\s*\{/);
+  assert.match(route, /\$match:\s*\{\s*\$expr:\s*\{\s*\$gt:/);
+  assert.doesNotMatch(route, /baseFilter\.sellerId\s*=\s*\{\s*\$in:/);
 });
 
 test("catalogue never serves preview products and fails closed without MongoDB", () => {
