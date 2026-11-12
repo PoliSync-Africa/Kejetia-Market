@@ -573,7 +573,7 @@ export default function HomePage() {
       const payload = await response.json().catch(() => ({}));
       if (response.status === 401) {
         setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
-        setNotice("Added to your cart on this device. Sign in to sync across devices.");
+        setNotice("Added to your cart on this device. Guest checkout is available.");
         window.setTimeout(() => setNotice(""), 3000);
         return;
       }
@@ -586,7 +586,7 @@ export default function HomePage() {
       window.setTimeout(() => setNotice(""), 2400);
     } catch {
       setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
-      setNotice("Added to your cart on this device. Sign in to sync across devices.");
+      setNotice("Added to your cart on this device. Guest checkout is available.");
       window.setTimeout(() => setNotice(""), 3000);
     }
   }
@@ -864,7 +864,7 @@ export default function HomePage() {
                 {wishlist.length > 0 && <div className="saved-panel-footer"><button type="button" onClick={() => {setSavedOpen(false);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>Continue shopping <ArrowRight size={14}/></button></div>}
               </div>}
             </div>
-            <Link className="header-action bag-action" href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart"} aria-label="Shopping cart"><span className="bag-icon"><ShoppingCart />{cartCount > 0 && <i>{cartCount}</i>}</span><span>{t("bag")}</span></Link>
+            <Link className="header-action bag-action" href="/cart" aria-label="Shopping cart"><span className="bag-icon"><ShoppingCart />{cartCount > 0 && <i>{cartCount}</i>}</span><span>{t("bag")}</span></Link>
             <div className="account-switcher-wrap">
               <button type="button" className="header-action account-header-action account-avatar-only" aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account"); return; } setAccountSwitcherOpen(open => !open); setNotificationsOpen(false); }}>
                 {isAuthenticated && profilePhotoUrl ? <Image className="header-profile-photo" src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
@@ -1248,7 +1248,7 @@ export default function HomePage() {
   <div className="container footer-bottom footer-temu-bottom footer-premium-bottom"><span>© {new Date().getFullYear()} Kejetia Market Online Shopping Mall. All rights reserved.</span><Link href="/policies">Legal &amp; policies</Link></div>
 </footer>
 
-      <Link href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart"} className={`floating-cart-summary ${cartCount > 0 ? "has-items" : ""}`} aria-label={`Open cart: ${cartCount} items`}><span className="floating-cart-icon"><ShoppingCart size={22}/><i>{cartCount}</i></span><span className="floating-cart-label">View cart</span></Link>
+      <Link href="/cart" className={`floating-cart-summary ${cartCount > 0 ? "has-items" : ""}`} aria-label={`Open cart: ${cartCount} items`}><span className="floating-cart-icon"><ShoppingCart size={22}/><i>{cartCount}</i></span><span className="floating-cart-label">View cart</span></Link>
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice("")}><X size={16} /></button></div>}
       <nav className="mobile-bottom-nav" aria-label="Quick navigation">
         <Link href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart"} aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}><span className="mobile-nav-icon-wrap"><ShoppingCart />{cartCount > 0 && <i>{cartCount > 99 ? "99+" : cartCount}</i>}</span><span>Cart</span></Link>
