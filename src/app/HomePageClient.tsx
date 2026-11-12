@@ -89,14 +89,15 @@ const activePromotionLabel = (promotion?: MarketplacePromotion): string | null =
 };
 
 const productPricing = (product: MarketplaceProduct): ProductPricing => {
-  const currentPrice = Number.isFinite(product.price) ? Math.max(0, product.price) : 0;
-  const previousPrice = typeof product.previousPrice === "number" && product.previousPrice > currentPrice ? product.previousPrice : currentPrice;
-  // Respect an already reduced catalogue/promotion price; otherwise apply the seller discount.
-  const sellerPercent = Number.isFinite(product.discountPercent) && (product.discountPercent || 0) > 0 && (product.discountPercent || 0) < 100 ? product.discountPercent || 0 : 0;
-  const price = previousPrice > currentPrice ? currentPrice : Math.round(currentPrice * (1 - sellerPercent / 100) * 100) / 100;
-  const listPrice = previousPrice > currentPrice ? previousPrice : currentPrice;
-  const discountPercent = listPrice > price ? Math.round((1 - price / listPrice) * 100) : 0;
-  return { price, listPrice, discountPercent, hasDiscount: discountPercent > 0 };
+  // The catalogue API returns the canonical effective price after evaluating
+  // seller discounts and promotion windows. Never apply a second discount in
+  // the browser: doing so can make cards disagree with server-side filters.
+  const price = Number.isFinite(product.price) ? Math.max(0, product.price) : 0;
+  const previousPrice = typeof product.previousPrice === "number" && Number.isFinite(product.previousPrice) && product.previousPrice > price
+    ? product.previousPrice
+    : price;
+  const discountPercent = previousPrice > price ? Math.round((1 - price / previousPrice) * 10000) / 100 : 0;
+  return { price, listPrice: previousPrice, discountPercent, hasDiscount: discountPercent > 0 };
 };
 
 
