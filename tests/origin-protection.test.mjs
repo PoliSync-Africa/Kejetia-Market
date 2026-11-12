@@ -79,3 +79,22 @@ test("nonce-based CSP is forwarded to Next.js and enforced by the browser", () =
   assert.match(middleware, /response\.headers\.set\("Content-Security-Policy", contentSecurityPolicy\)/);
   assert.match(middleware, /script-src 'self' 'nonce-\$\{nonce\}' 'strict-dynamic'/);
 });
+
+
+test("public browser origins are validated against trusted Cloudflare forwarding headers", () => {
+  assert.match(middleware, /const PUBLIC_ORIGIN_HOSTS = new Set\(\[/);
+  assert.match(middleware, /"kejetiaonlinemall\.com"/);
+  assert.match(middleware, /"www\.kejetiaonlinemall\.com"/);
+  assert.match(middleware, /request\.headers\.get\("x-forwarded-host"\)/);
+  assert.match(middleware, /request\.headers\.get\("x-forwarded-proto"\)/);
+  assert.match(middleware, /PUBLIC_ORIGIN_HOSTS\.has\(forwardedHost\)/);
+  assert.match(middleware, /forwardedProto !== "https"/);
+  assert.match(middleware, /new URL\(origin\)\.origin === expectedOrigin/);
+  assert.match(middleware, /origin === "null"/);
+  assert.match(middleware, /!providedSecret \|\| !\(await matchesSecret\(providedSecret, expectedSecret\)\)/);
+});
+
+test("origin validation does not broadly allow arbitrary forwarded hosts or protocols", () => {
+  assert.match(middleware, /if \(\s*!forwardedHost \|\|\s*!PUBLIC_ORIGIN_HOSTS\.has\(forwardedHost\) \|\|\s*forwardedProto !== "https"\s*\)/);
+  assert.doesNotMatch(middleware, /expectedOrigin = `\$\{forwardedProto\}:\/\/\$\{forwardedHost\}`/);
+});

@@ -37,15 +37,45 @@ function isUnsafeMethod(method: string) {
   return !["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase());
 }
 
+const PUBLIC_ORIGIN_HOSTS = new Set([
+  "kejetiaonlinemall.com",
+  "www.kejetiaonlinemall.com",
+]);
+
 function hasValidRequestOrigin(request: NextRequest) {
-  // Browser-originated state changes must be same-origin. Requests without an
-  // Origin header remain supported for server-to-server webhooks and clients;
-  // browser form/fetch requests carry Origin, which lets us reject CSRF attempts.
+  // The Cloudflare Worker forwards requests to Render's internal .onrender.com
+  // hostname. Comparing Origin to request.nextUrl.origin therefore rejects
+  // legitimate browser writes. The Worker overwrites x-forwarded-host/proto
+  // and injects the verification secret; after that secret is validated below,
+  // these forwarded values identify the public origin that reached the Worker.
+  //
+  // Restrict the forwarded host to the two configured public domains and HTTPS
+  // so this does not become a permissive host-header or origin-validation bypass.
   const origin = request.headers.get("origin");
   if (!origin) return true;
   if (origin === "null") return false;
+
+  const forwardedHost = request.headers.get("x-forwarded-host")?.toLowerCase();
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.toLowerCase();
+  let expectedOrigin: string;
+
+  if (forwardedHost || forwardedProto) {
+    if (
+      !forwardedHost ||
+      !PUBLIC_ORIGIN_HOSTS.has(forwardedHost) ||
+      forwardedProto !== "https"
+    ) {
+      return false;
+    }
+    expectedOrigin = `https://${forwardedHost}`;
+  } else {
+    // Preserve local/direct same-origin behavior where trusted proxy headers
+    // are absent. Production browser requests should normally use the Worker.
+    expectedOrigin = request.nextUrl.origin;
+  }
+
   try {
-    return new URL(origin).origin === request.nextUrl.origin;
+    return new URL(origin).origin === expectedOrigin;
   } catch {
     return false;
   }
