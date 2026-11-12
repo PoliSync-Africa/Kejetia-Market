@@ -79,7 +79,7 @@ export default function StaffManagementPage() {
   }
 
   async function savePermissions(person: Staff) {
-    const raw = window.prompt("Enter the approved permission: advertising:review", person.staffPermissions.join(", "));
+    const raw = window.prompt("Enter one or more approved permissions, separated by commas:", person.staffPermissions.join(", "));
     if (raw === null) return;
     const chosen = raw.split(",").map(value => value.trim()).filter(Boolean) as Permission[];
     if (!chosen.length || chosen.some(value => !permissions.includes(value))) { setMessage("Choose one or more permissions from the approved list."); return; }
