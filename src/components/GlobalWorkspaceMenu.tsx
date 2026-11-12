@@ -7,12 +7,15 @@ import { useRouter } from "next/navigation";
 import { usePathname } from "next/navigation";
 import {
   Menu, X, ShoppingBag, ShieldCheck, PackageCheck,
-  Store, Sparkles, Headphones, Building2, Home
+  Store, Sparkles, Headphones, Building2, Home, LayoutDashboard,
+  WalletCards, Megaphone, Scale, LockKeyhole, ClipboardList
 } from "lucide-react";
 
 export default function GlobalWorkspaceMenu() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [accessMode, setAccessMode] = useState<"checking" | "general" | "super-admin" | "staff">("checking");
+  const [staffPermissions, setStaffPermissions] = useState<string[]>([]);
   const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
 
@@ -31,10 +34,68 @@ export default function GlobalWorkspaceMenu() {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    async function resolveAccessMode() {
+      try {
+        const [privilegedResponse, standardResponse] = await Promise.all([
+          fetch("/api/super-admin/auth/me", { cache: "no-store" }),
+          fetch("/api/auth/me", { cache: "no-store" })
+        ]);
+        const privilegedData = privilegedResponse.ok ? await privilegedResponse.json().catch(() => ({})) : {};
+        const standardData = standardResponse.ok ? await standardResponse.json().catch(() => ({})) : {};
+        if (!active) return;
+        if (privilegedData.authenticated === true) {
+          setAccessMode("super-admin");
+          return;
+        }
+        const account = standardData.user;
+        if (account?.role === "staff") {
+          setStaffPermissions(Array.isArray(account.staffPermissions) ? account.staffPermissions : []);
+          setAccessMode("staff");
+          return;
+        }
+        // Keep administrative route menus dashboard-only even if an expired or
+        // legacy admin session cannot be resolved by the standard user endpoint.
+        if (pathname.startsWith("/super-admin")) {
+          setAccessMode("super-admin");
+          return;
+        }
+        if (pathname.startsWith("/admin")) {
+          setAccessMode("staff");
+          return;
+        }
+        setAccessMode("general");
+      } catch {
+        if (!active) return;
+        if (pathname.startsWith("/super-admin")) setAccessMode("super-admin");
+        else if (pathname.startsWith("/admin")) setAccessMode("staff");
+        else setAccessMode("general");
+      }
+    }
+    void resolveAccessMode();
+    return () => { active = false; };
+  }, [pathname]);
+
   // The storefront has its own hamburger in the header; use this one on internal routes.
   if (pathname === "/") return null;
 
   const close = () => setOpen(false);
+  const isPrivilegedArea = accessMode === "super-admin" || accessMode === "staff";
+  const superAdminItems = [
+    { href: "/super-admin", label: "Dashboard overview", icon: LayoutDashboard },
+    { href: "/admin/staff", label: "Accounts & staff", icon: ShieldCheck },
+    { href: "/admin/finance", label: "Marketplace finance", icon: WalletCards },
+    { href: "/admin/advertising", label: "Advertising review", icon: Megaphone },
+    { href: "/super-admin/disputes", label: "Order disputes", icon: Scale },
+    { href: "/super-admin/step-up", label: "Verify sensitive actions", icon: LockKeyhole },
+    { href: "/admin/accounts", label: "Seller applications", icon: Store },
+    { href: "/admin/orders", label: "Orders", icon: PackageCheck },
+    { href: "/admin/audit-logs", label: "Audit & security", icon: ClipboardList }
+  ];
+  const staffItems = [
+    ...(staffPermissions.includes("advertising:review") ? [{ href: "/admin/advertising", label: "Advertising review", icon: Megaphone }] : [])
+  ];
   return (
     <div ref={root} className="global-workspace">
       <button
@@ -61,21 +122,40 @@ export default function GlobalWorkspaceMenu() {
         }} aria-label="Go back to the previous page"><span aria-hidden="true">←</span> Back</button>
       </div>
       {open && (
-        <nav id="global-workspace-panel" className="global-workspace-panel" aria-label="Kejetia workspace">
+        <nav id="global-workspace-panel" className="global-workspace-panel" aria-label={isPrivilegedArea ? "Administrative dashboard menu" : "Kejetia workspace"}>
           <div className="global-workspace-heading">
-            <span>KEJETIA WORKSPACE</span>
+            <span>{accessMode === "super-admin" ? "SUPER ADMIN DASHBOARD" : accessMode === "staff" ? "ADMIN DASHBOARD" : "KEJETIA WORKSPACE"}</span>
             <button type="button" aria-label="Close workspace menu" onClick={close}><X size={17} /></button>
           </div>
-          <Link href="/" onClick={close}><Home size={17} /> Home</Link>
-          <Link href="/advertise" onClick={close}><Building2 size={17} /> Company account</Link>
-          <Link href="/seller" onClick={close}><Store size={17} /> Seller account</Link>
-          <Link href="/workspace" onClick={close}><ShoppingBag size={17} /> Workspace overview</Link>
-          <Link href="/settings" onClick={close}><ShieldCheck size={17} /> Settings &amp; security</Link>
-          <Link href="/orders" onClick={close}><PackageCheck size={17} /> Track my orders</Link>
-          <Link href="/advertiser/signup" onClick={close}><Sparkles size={17} /> Advertise with us</Link>
-          <Link href="/privacy" onClick={close}><ShieldCheck size={17} /> Privacy policy</Link>
-          <Link href="/terms" onClick={close}><PackageCheck size={17} /> Terms &amp; conditions</Link>
-          <Link href="/help" onClick={close}><Headphones size={17} /> Help centre &amp; support</Link>
+          {accessMode === "checking" ? (
+            <p role="status" style={{ padding: "10px 14px", margin: 0 }}>Checking account access…</p>
+          ) : accessMode === "super-admin" ? (
+            superAdminItems.map(item => {
+              const Icon = item.icon;
+              return <Link href={item.href} key={item.href} onClick={close}><Icon size={17} /> {item.label}</Link>;
+            })
+          ) : accessMode === "staff" ? (
+            <>
+              {staffItems.map(item => {
+                const Icon = item.icon;
+                return <Link href={item.href} key={item.href} onClick={close}><Icon size={17} /> {item.label}</Link>;
+              })}
+              <Link href="/account" onClick={close}><ShieldCheck size={17} /> Account &amp; sign out</Link>
+            </>
+          ) : (
+            <>
+              <Link href="/" onClick={close}><Home size={17} /> Home</Link>
+              <Link href="/advertise" onClick={close}><Building2 size={17} /> Company account</Link>
+              <Link href="/seller" onClick={close}><Store size={17} /> Seller account</Link>
+              <Link href="/workspace" onClick={close}><ShoppingBag size={17} /> Workspace overview</Link>
+              <Link href="/settings" onClick={close}><ShieldCheck size={17} /> Settings &amp; security</Link>
+              <Link href="/orders" onClick={close}><PackageCheck size={17} /> Track my orders</Link>
+              <Link href="/advertiser/signup" onClick={close}><Sparkles size={17} /> Advertise with us</Link>
+              <Link href="/privacy" onClick={close}><ShieldCheck size={17} /> Privacy policy</Link>
+              <Link href="/terms" onClick={close}><PackageCheck size={17} /> Terms &amp; conditions</Link>
+              <Link href="/help" onClick={close}><Headphones size={17} /> Help centre &amp; support</Link>
+            </>
+          )}
         </nav>
       )}
     </div>
