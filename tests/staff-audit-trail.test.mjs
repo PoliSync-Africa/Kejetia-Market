@@ -27,3 +27,24 @@ test("staff updates audit before-and-after role, permissions, and suspension sta
   assert.match(route, /const nextState = \{[\s\S]*?role: action === "reassign_legacy_admin" \? "staff" : target\.role[\s\S]*?permissions: permissions \?\? previousState\.permissions[\s\S]*?suspended:/);
   assert.match(route, /actorId: actor\._id, actorType: "super_admin", action: auditAction,[\s\S]*?targetType: "staff_user", targetId, reason,[\s\S]*?previousState, nextState/);
 });
+
+test("staff management UI sends operator reasons for every sensitive mutation", async () => {
+  const page = await readFile(new URL("../src/app/admin/staff/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /createReason/);
+  assert.match(page, /reason: createReason/);
+  assert.match(page, /Reason for suspending/);
+  assert.match(page, /Reason for legacy admin reassignment/);
+  assert.match(page, /Reason for changing staff permissions/);
+  assert.match(page, /reason: reason\.trim\(\)/);
+});
+
+test("security policies require transactional staff audit snapshots and reasoned changes", async () => {
+  const securityPolicy = await readFile(new URL("../docs/ROLE_HIERARCHY_AND_SUPER_ADMIN_SECURITY_POLICY.md", import.meta.url), "utf8");
+  const securityMd = await readFile(new URL("../SECURITY.md", import.meta.url), "utf8");
+  const rolesPolicy = await readFile(new URL("../docs/BUYER_SELLER_COMPANY_ADVERTISER_ROLES.md", import.meta.url), "utf8");
+  for (const policy of [securityPolicy, securityMd, rolesPolicy]) {
+    assert.match(policy, /meaningful reason/i);
+    assert.match(policy, /before-and-after/i);
+    assert.match(policy, /transaction/i);
+  }
+});
