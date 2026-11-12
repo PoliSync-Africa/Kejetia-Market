@@ -82,7 +82,7 @@ export default function GlobalWorkspaceMenu() {
     }
     void resolveAccessMode();
     return () => { active = false; };
-  }, [pathname]);
+  }, [pathname, open]);
 
   // The storefront has its own hamburger in the header; use this one on internal routes.
   if (pathname === "/") return null;
