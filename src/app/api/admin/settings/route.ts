@@ -58,7 +58,7 @@ export async function PATCH(request: Request) {
       previousThreshold = typeof raw === "number" && Number.isSafeInteger(raw) && raw >= 0 && raw <= 100000 ? raw : 20;
       await db.collection<PlatformSettingsRecord>("platform_settings").updateOne(
         { _id: "marketplace" },
-        { $set: { defaultLowStockThreshold: threshold, updatedAt: now, updatedBy: admin._id } },
+        { $set: { defaultLowStockThreshold: threshold as number, updatedAt: now, updatedBy: admin._id } },
         { upsert: true, session }
       );
       await db.collection("admin_audit_log").insertOne({
@@ -69,7 +69,7 @@ export async function PATCH(request: Request) {
         targetId: "marketplace",
         settingName: "defaultLowStockThreshold",
         previousValue: previousThreshold,
-        nextValue: threshold,
+        nextValue: threshold as number,
         reason,
         createdAt: now
       }, { session });
