@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 import { consumeAiRateLimit } from "@/lib/ai-rate-limit";
 import { getDatabase } from "@/lib/mongodb";
 import { calculateProductPricing } from "@/lib/product-pricing";
@@ -126,10 +127,19 @@ export async function POST(request: Request) {
 
     const db = await getDatabase();
     const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
-    const approvedUsers = await db.collection("users").find(
-      { role: "seller", sellerStatus: "approved" },
-      { projection: { _id: 1, businessVerified: 1 } },
-    ).toArray();
+    const profileUserIds = await db.collection("seller_profiles").distinct(
+      "userId",
+      { businessType: { $in: allowedBusinessTypes } },
+    );
+    const validSellerObjectIds = Array.from(new Set(profileUserIds.map(id => String(id)))
+      .filter(id => /^[a-f0-9]{24}$/i.test(id)))
+      .map(id => new ObjectId(id));
+    const approvedUsers = validSellerObjectIds.length
+      ? await db.collection("users").find(
+          { _id: { $in: validSellerObjectIds }, role: "seller", sellerStatus: "approved" },
+          { projection: { _id: 1, businessVerified: 1 } },
+        ).toArray()
+      : [];
     const approvedSellerIds = approvedUsers.map(user => String(user._id));
     if (!approvedSellerIds.length) {
       return NextResponse.json({ query: analysis.query || terms[0], terms, items: [], matchType: "visual-description" }, { headers: { "Cache-Control": "no-store" } });
