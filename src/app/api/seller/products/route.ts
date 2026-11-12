@@ -99,6 +99,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unable to create a unique product URL. Please try again." }, { status: 409 });
   }
 
+  const platformSettings = await db.collection("platform_settings").findOne({ _id: "marketplace" }, { projection: { defaultLowStockThreshold: 1 } });
+  const configuredThreshold = platformSettings?.defaultLowStockThreshold;
+  const defaultLowStockThreshold = Number.isSafeInteger(configuredThreshold) && configuredThreshold >= 0 && configuredThreshold <= 100000 ? configuredThreshold : 20;
   const now = new Date();
   const promotion = promotionType ? {
     type: promotionType,
@@ -109,7 +112,7 @@ export async function POST(request: Request) {
   } : undefined;
   const result = await db.collection("products").insertOne({
     name, slug, description, category, price: roundedPrice, discountPercent: discountPromotion ? roundedDiscountPercent : 0, ...(promotion ? { promotion } : {}), currency: "GHS",
-    images, image: images[0] || "", sizes, colors, brand, sku, condition, warranty, shippingInfo, stock, lowStockThreshold: 20, status: "active", sellerId: user._id.toString(),
+    images, image: images[0] || "", sizes, colors, brand, sku, condition, warranty, shippingInfo, stock, lowStockThreshold: defaultLowStockThreshold, status: "active", sellerId: user._id.toString(),
     sellerName: [user.firstName, user.surname].filter(Boolean).join(" "),
     storeName: (await db.collection("seller_profiles").findOne({ userId: user._id }, { projection: { storeName: 1 } }))?.storeName || "", featured: false,
     rating: 0, reviews: 0, createdAt: now, updatedAt: now
