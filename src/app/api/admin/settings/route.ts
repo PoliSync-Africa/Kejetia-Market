@@ -17,7 +17,7 @@ export async function GET() {
     db.collection("seller_profiles").countDocuments({ status: "pending" })
   ]);
   const configuredThreshold = settings?.defaultLowStockThreshold;
-  const defaultLowStockThreshold = Number.isSafeInteger(configuredThreshold) && configuredThreshold >= 0 && configuredThreshold <= 100000 ? configuredThreshold : 20;
+  const defaultLowStockThreshold = typeof configuredThreshold === "number" && Number.isSafeInteger(configuredThreshold) && configuredThreshold >= 0 && configuredThreshold <= 100000 ? configuredThreshold : 20;
   return NextResponse.json({
     settings: {
       platformFeePercent: 5,
@@ -55,7 +55,7 @@ export async function PATCH(request: Request) {
     await session.withTransaction(async () => {
       const current = await db.collection("platform_settings").findOne({ _id: "marketplace" }, { session, projection: { defaultLowStockThreshold: 1 } });
       const raw = current?.defaultLowStockThreshold;
-      previousThreshold = Number.isSafeInteger(raw) && raw >= 0 && raw <= 100000 ? raw : 20;
+      previousThreshold = typeof raw === "number" && Number.isSafeInteger(raw) && raw >= 0 && raw <= 100000 ? raw : 20;
       await db.collection("platform_settings").updateOne(
         { _id: "marketplace" },
         { $set: { defaultLowStockThreshold: threshold, updatedAt: now, updatedBy: admin._id } },
