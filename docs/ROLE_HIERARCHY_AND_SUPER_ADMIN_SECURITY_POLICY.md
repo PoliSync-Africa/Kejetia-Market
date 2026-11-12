@@ -43,7 +43,7 @@ These are intended policy privileges. Each action must be implemented in backend
 - Super Admin must be able to revoke permissions and suspend staff access.
 - Suspension, role reassignment, and other security-sensitive changes must revoke affected active sessions.
 
-The current implemented staff permission list includes `advertising:review`. Do not assume other staff permissions exist until added and tested. Super Admin authorization is checked only through the separate identity and session system, never through a normal user role.
+Staff permissions are explicitly assigned and include `advertising:review` plus read-only operational permissions (`orders:read`, `products:read`, `settings:read`, `finance:read`, and `audit:read`). Read-only staff access must be checked server-side on each API. Product moderation and platform-setting changes remain Super Admin-only and require fresh MFA. Super Admin authorization is checked only through the separate identity and session system, never through a normal user role.
 
 ## 4. Buyer and Seller boundaries
 
