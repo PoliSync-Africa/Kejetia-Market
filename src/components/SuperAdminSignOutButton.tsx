@@ -26,7 +26,7 @@ export default function SuperAdminSignOutButton() {
 
   return (
     <div style={{ display: "grid", justifyItems: "end", gap: 4 }}>
-      <button type="button" onClick={signOut} disabled={busy} style={{ display: "inline-flex", alignItems: "center", gap: 7, border: "1px solid #d9ded6", borderRadius: 9, background: "#fff", padding: "10px 13px", color: "#39443b", fontWeight: 700, cursor: busy ? "wait" : "pointer" }}>
+      <button type="button" onClick={signOut} disabled={busy} style={{ display: "inline-flex", alignItems: "center", gap: 7, border: "1px solid #c85b17", borderRadius: 9, background: "#c85b17", padding: "10px 13px", color: "#fff", fontWeight: 700, cursor: busy ? "wait" : "pointer" }}>
         <LogOut size={16} /> {busy ? "Signing out…" : "Sign out"}
       </button>
       {message && <span role="alert" style={{ color: "#a52b2b", fontSize: 11 }}>{message}</span>}
