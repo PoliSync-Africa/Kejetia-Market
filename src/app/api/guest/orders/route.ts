@@ -19,6 +19,19 @@ const MAX_GUEST_ITEMS = 50;
 const MAX_GUEST_ACTIVE_ORDERS = 5;
 let guestSessionIndexesPromise: Promise<void> | null = null;
 
+function getPublicAppBaseUrl(request: Request): URL | null {
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  try {
+    const url = new URL(configured || request.url);
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) return null;
+    if (process.env.NODE_ENV === "production" && url.protocol !== "https:") return null;
+    if (configured && url.pathname !== "/") return null;
+    return new URL(url.origin);
+  } catch {
+    return null;
+  }
+}
+
 function cleanText(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
@@ -106,6 +119,11 @@ export async function POST(request: Request) {
   const clientIp = getTrustedClientIp(request);
   if (process.env.NODE_ENV === "production" && !clientIp) {
     return NextResponse.json({ error: "Guest checkout is temporarily unavailable. Please refresh and try again." }, { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } });
+  }
+
+  const appBaseUrl = getPublicAppBaseUrl(request);
+  if (!appBaseUrl) {
+    return NextResponse.json({ error: "Guest checkout is temporarily unavailable because the application URL is not configured correctly." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 
   const client = await getMongoClient();
@@ -276,8 +294,9 @@ export async function POST(request: Request) {
     if (!publicOrder?._id) throw new Error("GUEST_ORDER_FAILED");
     let guestAccessEmailSent = false;
     const orderId = String(publicOrder._id);
-    const appBase = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
-    const accessUrl = new URL("/guest-order", appBase);
+    // Validate the public application URL before the order transaction commits, so
+    // access-link construction cannot turn a committed order into a false failure.
+    const accessUrl = new URL("/guest-order", appBaseUrl);
     accessUrl.searchParams.set("orderId", orderId);
     accessUrl.hash = accessToken;
     try {
