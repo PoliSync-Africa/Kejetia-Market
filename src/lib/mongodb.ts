@@ -1,6 +1,12 @@
 import { MongoClient, type Db } from "mongodb";
 
 const mfaStagingUri = process.env.MFA_STAGING_MONGODB_URI?.trim() || "";
+const isDedicatedMfaStagingService = process.env.RENDER === "true" && process.env.RENDER_SERVICE_ID === "srv-dbkgdpt9el5s73ei5olg";
+
+if (isDedicatedMfaStagingService && !mfaStagingUri) {
+  throw new Error("MFA_STAGING_MONGODB_URI must be configured on the Super Admin staging service.");
+}
+
 const usesMfaStagingDatabase = Boolean(mfaStagingUri);
 const uri = mfaStagingUri || process.env.MONGODB_URI;
 const dbName = usesMfaStagingDatabase ? "kejetia_mfa_staging" : process.env.MONGODB_DB || "kejetia_market";
@@ -9,11 +15,15 @@ function assertMfaStagingUri(value: string) {
   try {
     const parsed = new URL(value);
     const databaseName = decodeURIComponent(parsed.pathname.replace(/^\/+/, ""));
-    if (!["mongodb:", "mongodb+srv:"].includes(parsed.protocol) || databaseName !== "kejetia_mfa_staging") {
+    if (
+      !["mongodb:", "mongodb+srv:"].includes(parsed.protocol) ||
+      databaseName !== "kejetia_mfa_staging" ||
+      parsed.hostname.toLowerCase() !== "mfastaging.yxcqvh9.mongodb.net"
+    ) {
       throw new Error("Invalid staging database target.");
     }
   } catch {
-    throw new Error("MFA_STAGING_MONGODB_URI must be a valid MongoDB URI targeting kejetia_mfa_staging.");
+    throw new Error("MFA_STAGING_MONGODB_URI must target the dedicated MFA staging cluster and kejetia_mfa_staging database.");
   }
 }
 
