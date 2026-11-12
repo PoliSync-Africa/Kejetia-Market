@@ -171,13 +171,14 @@ test("catalogue filters effective prices before pagination and respects seller p
     const activeDeals = await getProducts("dealsOnly=true&sort=price-low");
     assert.equal(activeDeals.response.status, 200);
     assert.equal(activeDeals.payload.pagination.total, 1, `Unexpected deals filter response: ${JSON.stringify(activeDeals.payload)}`);
-    assert.equal(activeDeals.payload.items[0].sku, "ACME-200");
+    assert.equal(activeDeals.payload.items[0].sku, undefined, "Seller SKU must remain private in public catalogue responses");
     assert.equal(activeDeals.payload.items[0].price, 75);
     assert.equal(activeDeals.payload.items[0].previousPrice, 200);
 
     const soldOut = await getProducts("stockStatus=sold-out");
     assert.equal(soldOut.response.status, 200);
-    assert.deepEqual(soldOut.payload.items.map((item) => item.sku), ["GX-050"]);
+    assert.equal(soldOut.payload.items.length, 1);
+    assert.equal(soldOut.payload.items[0].sku, undefined, "Seller SKU must remain private in public catalogue responses");
 
     const hiddenStoreSearch = await getProducts("q=Hidden%20Wholesale");
     assert.equal(hiddenStoreSearch.response.status, 200);
