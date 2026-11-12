@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { usePathname } from "next/navigation";
 import {
   Menu, X, ShoppingBag, ShieldCheck, PackageCheck,
@@ -16,7 +15,6 @@ export default function GlobalWorkspaceMenu() {
   const [open, setOpen] = useState(false);
   const [accessMode, setAccessMode] = useState<"checking" | "general" | "super-admin" | "staff">("checking");
   const [staffPermissions, setStaffPermissions] = useState<string[]>([]);
-  const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -82,6 +80,7 @@ export default function GlobalWorkspaceMenu() {
 
   const close = () => setOpen(false);
   const superAdminItems = [
+    { href: "/", label: "Home", icon: Home },
     { href: "/super-admin", label: "Dashboard overview", icon: LayoutDashboard },
     { href: "/admin/staff", label: "Accounts & staff", icon: ShieldCheck },
     { href: "/admin/finance", label: "Marketplace finance", icon: WalletCards },
@@ -93,6 +92,7 @@ export default function GlobalWorkspaceMenu() {
     { href: "/admin/audit-logs", label: "Audit & security", icon: ClipboardList }
   ];
   const staffItems = [
+    { href: "/", label: "Home", icon: Home },
     ...(staffPermissions.includes("advertising:review") ? [{ href: "/admin/advertising", label: "Advertising review", icon: Megaphone }] : [])
   ];
   return (
@@ -115,10 +115,6 @@ export default function GlobalWorkspaceMenu() {
             <span className="global-workspace-tagline">ONLINE SHOPPING MALL</span>
           </span>
         </Link>
-        <button type="button" className="global-workspace-back" onClick={() => {
-          if (window.history.length > 1) router.back();
-          else router.push("/");
-        }} aria-label="Go back to the previous page"><span aria-hidden="true">←</span> Back</button>
       </div>
       {open && (
         <nav id="global-workspace-panel" className="global-workspace-panel" aria-label={accessMode === "super-admin" || accessMode === "staff" ? "Administrative dashboard menu" : "Kejetia workspace"}>
