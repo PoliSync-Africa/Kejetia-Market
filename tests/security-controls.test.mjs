@@ -30,7 +30,9 @@ test("passwords are salted and hashed; session tokens are stored as hashes", () 
 
 test("origin verification fails closed and response CSP blocks framing and unsafe script sources", () => {
   const middleware = read("../src/middleware.ts");
-  assert.match(middleware, /expectedSecret\.length < MIN_SECRET_LENGTH/);
+  assert.match(middleware, /secretConfigured = Boolean\(expectedSecret && expectedSecret\.length >= MIN_SECRET_LENGTH\)/);
+  assert.match(middleware, /if \(!secretConfigured && !previewBypassAllowed\)/);
+  assert.match(middleware, /isExplicitNonProductionRenderBranch\(\)/);
   assert.match(middleware, /status: 503/);
   assert.match(middleware, /status: 403/);
   assert.match(middleware, /"object-src 'none'"/);
