@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
     return NextResponse.json({ error: "Invalid pagination." }, { status: 400 });
   }
-  if (!["all", "active", "suspended"].includes(status)) return NextResponse.json({ error: "Invalid product status filter." }, { status: 400 });
+  if (!["all", "active", "suspended", "pending_review", "removed"].includes(status)) return NextResponse.json({ error: "Invalid product status filter." }, { status: 400 });
   const filter: Record<string, unknown> = {};
   if (status !== "all") filter.status = status;
   if (q) {
