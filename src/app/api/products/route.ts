@@ -82,9 +82,9 @@ export async function GET(request: NextRequest) {
       "userId",
       { businessType: { $in: businessType ? [businessType] : allowedBusinessTypes } },
     );
-    const validSellerObjectIds = Array.from(new Set(profileUserIds.map((id) => String(id)))
-      .filter((id) => /^[a-f0-9]{24}$/i.test(id)))
-      .map((id) => new ObjectId(id));
+    const validSellerObjectIds = Array.from(
+      new Set(profileUserIds.map((id) => String(id)).filter((id) => /^[a-f0-9]{24}$/i.test(id))),
+    ).map((id) => new ObjectId(id));
     const approvedUsers = validSellerObjectIds.length
       ? await db.collection("users").find(
           { _id: { $in: validSellerObjectIds }, role: "seller", sellerStatus: "approved" },
