@@ -78,6 +78,17 @@ export default function GlobalWorkspaceMenu() {
   // The storefront has its own hamburger in the header; use this one on internal routes.
   if (pathname === "/") return null;
 
+  const brandHref = accessMode === "super-admin" || pathname.startsWith("/super-admin")
+    ? "/super-admin"
+    : accessMode === "staff" || pathname.startsWith("/admin")
+      ? "/admin"
+      : "/";
+  const brandLabel = brandHref === "/super-admin"
+    ? "Super Admin dashboard home"
+    : brandHref === "/admin"
+      ? "Admin dashboard home"
+      : "Kejetia Market Online Shopping Mall home";
+
   const close = () => setOpen(false);
   const superAdminItems = [
     { id: "super-admin-home", href: "/super-admin", label: "Home", icon: Home },
@@ -108,7 +119,7 @@ export default function GlobalWorkspaceMenu() {
         <Menu size={24} strokeWidth={2.2} />
       </button>
       <div className="global-workspace-brand-stack">
-        <Link href="/" className="global-workspace-brand" aria-label="Kejetia Market Online Shopping Mall home">
+        <Link href={brandHref} className="global-workspace-brand" aria-label={brandLabel}>
           <Image src="/kejetia-logo-square-512.png" alt="" aria-hidden="true" width={40} height={40} unoptimized priority className="global-workspace-favicon" />
           <span className="global-workspace-brand-copy">
             <span className="global-workspace-wordmark"><span>KEJETIA</span> <b>MARKET</b></span>
