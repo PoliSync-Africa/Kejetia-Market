@@ -27,13 +27,6 @@ export default async function SuperAdminDashboardPage() {
       <div className="app-shell">
         <header className="admin-dashboard-hero super-admin-dashboard-hero">
           <div className="admin-dashboard-hero-top">
-            <Link href="/" className="admin-dashboard-brand" aria-label="Kejetia Market homepage">
-              <Image src="/kejetia-logo-square-512.png" alt="" aria-hidden="true" width={48} height={48} priority />
-              <span className="admin-dashboard-brand-copy">
-                <strong><span>KEJETIA</span> MARKET</strong>
-                <small>ONLINE SHOPPING MALL</small>
-              </span>
-            </Link>
             <span className="admin-dashboard-secure-label"><LockKeyhole size={14} /> Secure administration</span>
           </div>
           <div className="admin-dashboard-hero-content">
