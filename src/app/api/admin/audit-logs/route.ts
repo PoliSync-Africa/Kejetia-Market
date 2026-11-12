@@ -28,7 +28,7 @@ export async function GET(request: Request) {
   }
   const parseDate = (value: string, endOfDay = false) => {
     if (!value) return null;
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return new Date(Number.NaN);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return new Date(Number.NaN);
     const parsed = new Date(`${value}T00:00:00.000Z`);
     if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) return new Date(Number.NaN);
     if (endOfDay) parsed.setUTCDate(parsed.getUTCDate() + 1);
@@ -61,7 +61,7 @@ export async function GET(request: Request) {
   if (exportCsv) {
     const csvCell = (value: unknown) => {
       const raw = String(value ?? "");
-      const safe = /^[\\t\\r ]*[=+\\-@]/.test(raw) ? `\u0027${raw}` : raw;
+      const safe = /^[\t\r ]*[=+\-@]/.test(raw) ? `\u0027${raw}` : raw;
       return `"${safe.replace(/"/g, '""')}"`;
     };
     const csvRows = [
@@ -76,7 +76,7 @@ export async function GET(request: Request) {
         typeof row.previousStatus === "string" ? row.previousStatus : "",
         typeof row.nextStatus === "string" ? row.nextStatus : ""
       ])
-    ].map((row) => row.map(csvCell).join(",")).join("\\r\\n");
+    ].map((row) => row.map(csvCell).join(",")).join("\r\n");
     return new Response(csvRows, { status: 200, headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": "attachment; filename=kejetia-audit-log.csv",
