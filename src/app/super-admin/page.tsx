@@ -22,7 +22,7 @@ export default async function SuperAdminDashboardPage() {
   if (!superAdmin) redirect("/super-admin/login");
 
   return (
-    <main className="app-page">
+    <main className="app-page admin-dashboard-orange">
       <div className="app-shell">
         <header className="admin-dashboard-hero super-admin-dashboard-hero">
           <div className="admin-dashboard-hero-top">
