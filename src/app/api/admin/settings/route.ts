@@ -11,7 +11,7 @@ export async function GET() {
   const [settings, activeProducts, pendingSellerApplications] = await Promise.all([
     db.collection("platform_settings").findOne({ _id: "marketplace" }),
     db.collection("products").countDocuments({ status: "active" }),
-    db.collection("seller_applications").countDocuments({ status: { $in: ["pending", "submitted", "under_review"] } })
+    db.collection("seller_profiles").countDocuments({ status: "pending" })
   ]);
   return NextResponse.json({
     settings: {
