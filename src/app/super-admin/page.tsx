@@ -10,11 +10,11 @@ const panels = [
   { title: "Advertising", description: "Review advertising submissions and campaign operations.", href: "/admin/advertising", icon: Megaphone, status: "Existing panel" },
   { title: "Order disputes", description: "Review buyer disputes, record decisions and keep unsafe payouts on hold.", href: "/super-admin/disputes", icon: Scale, status: "Existing panel" },
   { title: "Verify sensitive actions", description: "Refresh your password and MFA verification before privileged changes.", href: "/super-admin/step-up", icon: LockKeyhole, status: "Security control" },
-  { title: "Orders", description: "Monitor order processing, fulfilment and exceptions.", href: "/admin/orders", icon: ShoppingCart, status: "Panel planned" },
+  { title: "Orders", description: "Monitor order processing, fulfilment and exceptions.", href: "/admin/orders", icon: ShoppingCart, status: "Read-only" },
   { title: "Seller applications", description: "Review seller onboarding details and approve or reject applications.", href: "/admin/accounts", icon: Store, status: "Existing panel" },
-  { title: "Products & inventory", description: "Oversee listings, categories, discounts and moderation.", href: "/admin/products", icon: Package, status: "Panel planned" },
-  { title: "Audit & security", description: "Review privileged actions and access-control events.", href: "/admin/audit-logs", icon: ClipboardList, status: "Panel planned" },
-  { title: "Platform settings", description: "Manage approved marketplace policies and configuration.", href: "/admin/settings", icon: Settings, status: "Panel planned" }
+  { title: "Products & inventory", description: "Oversee listings, categories, discounts and moderation.", href: "/admin/products", icon: Package, status: "Existing panel" },
+  { title: "Audit & security", description: "Review privileged actions and access-control events.", href: "/admin/audit-logs", icon: ClipboardList, status: "Read-only" },
+  { title: "Platform settings", description: "Manage approved marketplace policies and configuration.", href: "/admin/settings", icon: Settings, status: "Read-only" }
 ];
 
 export default async function SuperAdminDashboardPage() {
@@ -74,7 +74,7 @@ export default async function SuperAdminDashboardPage() {
             })}
           </div>
         </section>
-        <p className="admin-dashboard-footnote">Seller applications can be reviewed from the dedicated panel. Planned panels remain unavailable until their APIs, permissions and audit logging are implemented and tested.</p>
+        <p className="admin-dashboard-footnote">Seller applications can be reviewed from the dedicated panel. Orders, audit and platform settings are currently read-only. High-risk actions require recent MFA, and moderation changes are written to the audit log.</p>
       </div>
     </main>
   );
