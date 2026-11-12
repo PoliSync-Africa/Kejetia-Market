@@ -6,7 +6,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, UserPlus, UserX, UserCheck } from "lucide-react";
 
-type Permission = "advertising:review";
+type Permission = "advertising:review" | "orders:read" | "products:read" | "settings:read" | "finance:read" | "audit:read";
 type Staff = { id: string; firstName: string; surname: string; email: string | null; phone: string | null; staffPermissions: Permission[]; suspended: boolean; legacyAdmin?: boolean; createdAt?: string | null; lastSeenAt?: string | null };
 
 const permissionLabels: Record<Permission, string> = {
