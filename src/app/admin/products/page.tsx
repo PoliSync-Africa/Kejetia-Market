@@ -2,7 +2,7 @@
 
 import AdminWorkspaceBrand from "@/components/AdminWorkspaceBrand";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, RefreshCw, Search, ShieldCheck } from "lucide-react";
 
 type Product = { id: string; name: string; sku: string; category: string; price: number | null; currency: string; stock: number; lowStockThreshold: number; status: string; sellerName: string; storeName: string; updatedAt: string | null; image: string };
@@ -15,15 +15,15 @@ export default function AdminProductsPage() {
   const [query,setQuery] = useState("");
   const [refreshKey,setRefreshKey] = useState(0);
   const [busyId,setBusyId] = useState("");
-  async function load() {
+  const load = useCallback(async () => {
     const params = new URLSearchParams({ page:"1", pageSize:"100", status });
     if (query.trim()) params.set("q",query.trim());
     const response = await fetch("/api/admin/products?"+params.toString(),{cache:"no-store"});
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error||"Unable to load products.");
     setData(payload); setMessage("");
-  }
-  useEffect(()=>{ let cancelled=false; load().catch(error=>{if(!cancelled){setData(null);setMessage(error instanceof Error?error.message:"Unable to load products.");}}); return ()=>{cancelled=true;}; },[status,query,refreshKey]);
+  }, [status, query]);
+  useEffect(()=>{ let cancelled=false; load().catch(error=>{if(!cancelled){setData(null);setMessage(error instanceof Error?error.message:"Unable to load products.");}}); return ()=>{cancelled=true;}; },[load,refreshKey]);
   async function moderate(product:Product,nextStatus:"active"|"suspended") {
     const reason=window.prompt(nextStatus==="suspended"?"Explain why this listing should be suspended (minimum 8 characters):":"Explain why this listing is being restored (minimum 8 characters):");
     if(reason===null)return;
