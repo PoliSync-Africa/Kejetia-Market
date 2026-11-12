@@ -17,7 +17,6 @@ export const runtime = "nodejs";
 
 const LEGAL_VERSION = "2026-10-27";
 const SELLER_LEGAL_VERSION = "2026-11-07";
-const GHANA_REGIONS = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
 const BUSINESS_TYPES = ["retail", "wholesale", "suppliers", "manufacturers"] as const;
 const OWNERSHIP_TYPES = ["individual", "company"] as const;
 const REFERRAL_SOURCES = ["facebook", "tiktok", "instagram", "google", "friend", "whatsapp", "advertisement", "other"] as const;
