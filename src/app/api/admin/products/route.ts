@@ -94,7 +94,8 @@ export async function PATCH(request: Request) {
   } finally {
     await session.endSession();
   }
-  const finalOutcome = (() => outcome)();
+  const getOutcome = (): "updated" | "not_found" | "conflict" => outcome;
+  const finalOutcome = getOutcome();
   if (finalOutcome === "not_found") return NextResponse.json({ error: "Product not found." }, { status: 404 });
   if (finalOutcome !== "updated") return NextResponse.json({ error: "Product status changed or is not eligible for this action. Refresh and review it before retrying." }, { status: 409 });
   return NextResponse.json({ ok: true, id, status }, { headers: { "Cache-Control": "no-store" } });
