@@ -53,7 +53,9 @@ test("advanced catalogue filters are validated and applied before pagination", (
   assert.match(catalogueRoute, /Minimum rating must be between 0 and 5/);
   assert.match(catalogueRoute, /__effectivePrice/);
   assert.match(catalogueRoute, /__hasDiscount/);
-  assert.match(catalogueRoute, /pipeline\.push\(\{\s*\$facet:/);
+  assert.match(catalogueRoute, /\$facet:\s*\{/);
+  assert.match(catalogueRoute, /requiresEffectivePriceBeforePagination/);
+  assert.match(catalogueRoute, /\.\.\.\(!requiresEffectivePriceBeforePagination \? pricingStages : \[\]\)/);
   assert.match(catalogueRoute, /total:\s*\[\{\s*\$count:\s*"total"/);
   assert.match(catalogueRoute, /offset \+ limit < MAX_CATALOGUE_OFFSET/);
 });
