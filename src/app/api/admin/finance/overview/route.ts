@@ -25,7 +25,7 @@ export async function GET() {
     currency: "GHS",
     orders: { paid, pendingPayment: pending, cancelled },
     ledger: totals,
-    commissionBps: 500,
-    commissionRatePercent: 5
+    commissionBps: DEFAULT_PLATFORM_FEE_BPS,
+    commissionRatePercent: DEFAULT_PLATFORM_FEE_BPS / 100
   }, { headers: { "Cache-Control": "no-store" } });
 }
