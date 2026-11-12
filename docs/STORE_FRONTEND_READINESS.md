@@ -11,6 +11,7 @@
 - The UI handles loading, empty, error, and load-more states. Changing a normal search/filter clears stale image-search results so two different search modes are not mixed.
 - Listings without rating data appear as “New listing” rather than as artificial zero-star products.
 - Removed a review form that only stored temporary component state and could not persist a review. The UI now states clearly when customer reviews are not available to display.
+- The floating cart summary now shows an item count rather than estimating a monetary total from the currently loaded product page. The cart and checkout remain responsible for authoritative totals.
 
 ## Acceptance checks
 
