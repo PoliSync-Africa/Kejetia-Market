@@ -1,5 +1,6 @@
-import AdminWorkspaceBrand from "@/components/AdminWorkspaceBrand";
 "use client";
+
+import AdminWorkspaceBrand from "@/components/AdminWorkspaceBrand";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
