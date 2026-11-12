@@ -99,6 +99,60 @@ const productPricing = (product: MarketplaceProduct): ProductPricing => {
   return { price, listPrice, discountPercent, hasDiscount: discountPercent > 0 };
 };
 
+
+type CatalogueApiPayload = { items?: unknown; pagination?: { hasMore?: unknown; nextOffset?: unknown } };
+
+function mapCatalogueItems(rawItems: unknown): MarketplaceProduct[] {
+  if (!Array.isArray(rawItems)) return [];
+  const validItems = rawItems.filter((candidate): candidate is Record<string, unknown> => {
+    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return false;
+    const item = candidate as Record<string, unknown>;
+    return typeof item._id === "string" && typeof item.name === "string" &&
+      item.name.trim().length > 0 && typeof item.price === "number" && Number.isFinite(item.price);
+  });
+  return validItems.map((item) => {
+    const images = Array.isArray(item.images) ? item.images.filter((v): v is string => typeof v === "string" && v.trim().length > 0).slice(0, 5) : [];
+    const category = typeof item.category === "string" && item.category.trim() ? item.category.trim() : "General";
+    const sellerName = typeof item.sellerName === "string" && item.sellerName.trim()
+      ? item.sellerName.trim() : typeof item.seller === "string" && item.seller.trim() ? item.seller.trim() : "Marketplace seller";
+    const storeName = typeof item.sellerStoreName === "string" ? item.sellerStoreName.trim() : "";
+    const businessType = typeof item.sellerBusinessType === "string" ? item.sellerBusinessType.trim() : "";
+    const brand = typeof item.brand === "string" ? item.brand.trim() : "";
+    const image = typeof item.image === "string" && item.image.trim() ? item.image.trim() : images[0] || "/assets/product-image-placeholder.svg";
+    return {
+      id: item._id as string, name: (item.name as string).trim(), category, price: item.price as number,
+      rating: typeof item.rating === "number" && Number.isFinite(item.rating) ? item.rating : 0,
+      reviews: typeof item.reviews === "number" && Number.isFinite(item.reviews) ? item.reviews : 0,
+      image, seller: sellerName, storeName, sellerBusinessVerified: item.sellerBusinessVerified === true,
+      businessType, badge: typeof item.badge === "string" ? item.badge : undefined,
+      previousPrice: typeof item.previousPrice === "number" && Number.isFinite(item.previousPrice) ? item.previousPrice : undefined,
+      discountPercent: typeof item.discountPercent === "number" && Number.isFinite(item.discountPercent) ? item.discountPercent : undefined,
+      promotion: item.promotion && typeof item.promotion === "object" ? item.promotion as MarketplacePromotion : undefined,
+      images: images.length ? images : undefined,
+      description: typeof item.description === "string" ? item.description : undefined,
+      sizes: Array.isArray(item.sizes) ? item.sizes.filter((v): v is string => typeof v === "string").slice(0, 40) : undefined,
+      colors: Array.isArray(item.colors) ? item.colors.filter((v): v is string => typeof v === "string").slice(0, 40) : undefined,
+      options: item.options && typeof item.options === "object" && !Array.isArray(item.options) ? item.options as Record<string, string[]> : undefined,
+      stock: typeof item.stock === "number" && Number.isFinite(item.stock) ? item.stock : undefined,
+      sku: typeof item.sku === "string" ? item.sku : undefined, brand,
+      warranty: typeof item.warranty === "string" ? item.warranty : undefined,
+      shippingInfo: typeof item.shippingInfo === "string" ? item.shippingInfo : undefined,
+      condition: typeof item.condition === "string" ? item.condition : undefined,
+      promoVideoUrl: typeof item.promoVideoUrl === "string" ? item.promoVideoUrl : typeof item.videoUrl === "string" ? item.videoUrl : undefined
+    };
+  });
+}
+
+function buildCatalogueQuery(searchValue: string, category: string, businessType: string): string {
+  const params = new URLSearchParams();
+  params.set("limit", "24");
+  const query = searchValue.trim().slice(0, 100);
+  if (query) params.set("q", query);
+  if (category && category !== "All") params.set("category", category);
+  if (businessType) params.set("businessType", businessType);
+  return params.toString();
+}
+
 const ghanaCedis = (value: number) =>
   new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS", maximumFractionDigits: 2 }).format(value);
 
@@ -207,6 +261,11 @@ export default function HomePage() {
   }, []);
   const [catalogue, setCatalogue] = useState<MarketplaceProduct[]>([]);
   const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "loaded" | "error">("loading");
+  const [catalogueParams, setCatalogueParams] = useState("limit=24");
+  const [catalogueQueryVersion, setCatalogueQueryVersion] = useState(0);
+  const [catalogueOffset, setCatalogueOffset] = useState(0);
+  const [catalogueHasMore, setCatalogueHasMore] = useState(false);
+  const [catalogueLoadingMore, setCatalogueLoadingMore] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeBusinessType, setActiveBusinessType] = useState("");
   const [activeBrand, setActiveBrand] = useState("");
@@ -239,6 +298,10 @@ export default function HomePage() {
   const categoryRailRef = useRef<HTMLDivElement | null>(null);
   const [categoryRailPaused, setCategoryRailPaused] = useState(false);
   const t = (key: string) => translations[language][key] || translations.en[key] || key;
+  const refreshCatalogue = (params: string) => {
+    setCatalogueParams(params);
+    setCatalogueQueryVersion((version) => version + 1);
+  };
 
   useEffect(() => {
     if (!assistantAudioUrl) return;
@@ -304,78 +367,29 @@ export default function HomePage() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/products?limit=60", { cache: "no-store" })
+    const controller = new AbortController();
+    setCatalogueStatus("loading");
+    setCatalogueOffset(0);
+    setCatalogueHasMore(false);
+    const params = new URLSearchParams(catalogueParams);
+    params.set("limit", "24");
+    params.set("offset", "0");
+    fetch(`/api/products?${params.toString()}`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("Catalogue unavailable");
-        return response.json();
+        return await response.json() as CatalogueApiPayload;
       })
-      .then((payload: { items?: Array<{ _id: string; name: string; category?: string; price: number; previousPrice?: number; discountPercent?: number; currency?: string; rating?: number; reviews?: number; image?: string; images?: string[]; sellerName?: string; seller?: string; sellerBusinessType?: string; sellerStoreName?: string; sellerBusinessVerified?: boolean; badge?: string; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; videoUrl?: string; promoVideoUrl?: string; promotion?: MarketplacePromotion }>; source?: string }) => {
-        if (!active || !Array.isArray(payload.items)) return;
-        // Treat API/database records as untrusted input. One malformed optional
-        // field must never crash the entire client-rendered storefront.
-        const validItems = payload.items.filter((item) =>
-          item &&
-          typeof item.name === "string" &&
-          item.name.trim().length > 0 &&
-          typeof item.price === "number" &&
-          Number.isFinite(item.price)
-        );
-        if (validItems.length) {
-          setCatalogue(validItems.map((item) => {
-            const images = Array.isArray(item.images)
-              ? item.images.filter((image): image is string => typeof image === "string" && image.trim().length > 0).slice(0, 5)
-              : [];
-            const category = typeof item.category === "string" && item.category.trim()
-              ? item.category.trim()
-              : "General";
-            const sellerName = typeof item.sellerName === "string" && item.sellerName.trim()
-              ? item.sellerName.trim()
-              : typeof item.seller === "string" && item.seller.trim()
-                ? item.seller.trim()
-                : "Marketplace seller";
-            const storeName = typeof item.sellerStoreName === "string" ? item.sellerStoreName.trim() : "";
-            const businessType = typeof item.sellerBusinessType === "string" ? item.sellerBusinessType.trim() : "";
-            const brand = typeof item.brand === "string" ? item.brand.trim() : "";
-            const image = typeof item.image === "string" && item.image.trim()
-              ? item.image.trim()
-              : images[0] || "/assets/product-image-placeholder.svg";
-
-            return {
-              id: typeof item._id === "string" ? item._id : "",
-              name: item.name.trim(),
-              category,
-              price: item.price,
-              rating: typeof item.rating === "number" && Number.isFinite(item.rating) ? item.rating : 0,
-              reviews: typeof item.reviews === "number" && Number.isFinite(item.reviews) ? item.reviews : 0,
-              image,
-              seller: sellerName,
-              storeName,
-              sellerBusinessVerified: item.sellerBusinessVerified === true,
-              businessType,
-              badge: typeof item.badge === "string" ? item.badge : undefined,
-              previousPrice: typeof item.previousPrice === "number" && Number.isFinite(item.previousPrice) ? item.previousPrice : undefined,
-              discountPercent: typeof item.discountPercent === "number" && Number.isFinite(item.discountPercent) ? item.discountPercent : undefined,
-              promotion: item.promotion,
-              images: images.length ? images : undefined,
-              description: typeof item.description === "string" ? item.description : undefined,
-              sizes: Array.isArray(item.sizes) ? item.sizes.filter((value): value is string => typeof value === "string") : undefined,
-              colors: Array.isArray(item.colors) ? item.colors.filter((value): value is string => typeof value === "string") : undefined,
-              options: item.options && typeof item.options === "object" && !Array.isArray(item.options) ? item.options : undefined,
-              stock: typeof item.stock === "number" && Number.isFinite(item.stock) ? item.stock : undefined,
-              sku: typeof item.sku === "string" ? item.sku : undefined,
-              brand,
-              warranty: typeof item.warranty === "string" ? item.warranty : undefined,
-              shippingInfo: typeof item.shippingInfo === "string" ? item.shippingInfo : undefined,
-              condition: typeof item.condition === "string" ? item.condition : undefined,
-              promoVideoUrl: typeof item.promoVideoUrl === "string" ? item.promoVideoUrl : typeof item.videoUrl === "string" ? item.videoUrl : undefined
-            };
-          }));
-        }
+      .then((payload) => {
+        if (!active) return;
+        const items = mapCatalogueItems(payload.items);
+        setCatalogue(items);
+        setCatalogueOffset(typeof payload.pagination?.nextOffset === "number" ? payload.pagination.nextOffset : items.length);
+        setCatalogueHasMore(payload.pagination?.hasMore === true);
         setCatalogueStatus("loaded");
       })
       .catch(() => { if (active) setCatalogueStatus("error"); });
-    return () => { active = false; };
-  }, []);
+    return () => { active = false; controller.abort(); };
+  }, [catalogueParams, catalogueQueryVersion]);
 
   useEffect(() => {
     try {
