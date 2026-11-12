@@ -18,6 +18,9 @@ export async function GET(request: NextRequest) {
   const businessType = allowedBusinessTypes.includes(requestedBusinessType) ? requestedBusinessType : "";
   const rawLimit = Number(request.nextUrl.searchParams.get("limit") || 24);
   const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(60, Math.floor(rawLimit))) : 24;
+  const rawOffset = Number(request.nextUrl.searchParams.get("offset") || 0);
+  // Bound offsets to discourage expensive scans while allowing normal catalogue browsing.
+  const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.min(10_000, Math.floor(rawOffset))) : 0;
 
   if (!process.env.MONGODB_URI) {
     return NextResponse.json(
@@ -72,7 +75,14 @@ export async function GET(request: NextRequest) {
       user.businessVerified === true
     ]));
 
-    const items = await db.collection("products").find(filter).sort({ featured: -1, createdAt: -1 }).limit(limit).toArray();
+    const pageItems = await db.collection("products").find(filter)
+      .sort({ featured: -1, createdAt: -1, _id: 1 })
+      .skip(offset)
+      .limit(limit + 1)
+      .toArray();
+    const hasMore = pageItems.length > limit;
+    const items = pageItems.slice(0, limit);
+    const nextOffset = offset + items.length;
     const now = Date.now();
     const enrichedItems = items.map((item) => {
       const pricing = calculateProductPricing({ price: item.price, discountPercent: item.discountPercent, promotion: item.promotion }, now);
@@ -108,7 +118,7 @@ export async function GET(request: NextRequest) {
     });
 
     return NextResponse.json(
-      { items: enrichedItems, source: "database", configured: true },
+      { items: enrichedItems, source: "database", configured: true, pagination: { offset, limit, hasMore, nextOffset: hasMore ? nextOffset : null } },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {
