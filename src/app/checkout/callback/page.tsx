@@ -45,7 +45,7 @@ function PaymentCallbackContent() {
         <h1>{success ? "Payment confirmed" : "Payment verification"}</h1>
         <p>{state}</p>
         <div className="account-actions">
-          <Link href={params.get("campaignId") ? "/advertise" : "/orders"} className="button button-primary">{params.get("campaignId") ? "Open advertiser dashboard" : "View my orders"}</Link>
+          <Link href={params.get("campaignId") ? "/advertise" : params.get("guest")==="1" && params.get("orderId") ? `/checkout?orderId=${encodeURIComponent(params.get("orderId")||"")}&guest=1` : "/orders"} className="button button-primary">{params.get("campaignId") ? "Open advertiser dashboard" : params.get("guest")==="1" ? "View your order" : "View my orders"}</Link>
           <Link href="/" className="button button-soft">Continue shopping</Link>
         </div>
       </div>
