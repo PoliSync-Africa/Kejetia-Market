@@ -145,7 +145,6 @@ export async function GET(request: NextRequest) {
       advancedConditions.push({ __effectivePrice: priceRange });
     }
     if (minRating !== null) advancedConditions.push({ rating: { $gte: minRating } });
-    if (dealsOnly) advancedConditions.push({ __hasDiscount: true });
     if (stockStatus === "in-stock") {
       advancedConditions.push({
         $expr: { $or: [{ $not: [{ $isNumber: "$stock" }] }, { $gt: ["$stock", 0] }] }
@@ -226,11 +225,14 @@ export async function GET(request: NextRequest) {
                 }
               ]
             }, 2]
-          },
-          __hasDiscount: { $lt: ["$__effectivePrice", "$__listPrice"] }
+          }
         }
       }
     ];
+    // Compute the discount flag in a separate stage, since MongoDB expressions in
+    // one $addFields stage cannot refer to another field created in that stage.
+    pipeline.push({ $addFields: { __hasDiscount: { $lt: ["$__effectivePrice", "$__listPrice"] } } });
+    if (dealsOnly) pipeline.push({ $match: { __hasDiscount: true } });
     if (advancedConditions.length) pipeline.push({ $match: { $and: advancedConditions } });
     pipeline.push({
       $facet: {
