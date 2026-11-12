@@ -10,8 +10,8 @@ const storefrontStyles = read("../src/app/pro-storefront.css");
 test("public catalogue supports bounded deterministic pagination", () => {
   assert.match(catalogueRoute, /rawOffset = Number\(request\.nextUrl\.searchParams\.get\("offset"\)/);
   assert.match(catalogueRoute, /Math\.min\(MAX_CATALOGUE_OFFSET, Math\.floor\(rawOffset\)\)/);
-  assert.match(catalogueRoute, /\.skip\(offset\)/);
-  assert.match(catalogueRoute, /\.limit\(limit \+ 1\)/);
+  assert.match(catalogueRoute, /\\$skip:\\s*offset/);
+  assert.match(catalogueRoute, /\\$limit:\\s*limit \\+ 1/);
   assert.match(catalogueRoute, /const hasMore = pageItems\.length > limit/);
   assert.match(catalogueRoute, /pagination:\s*\{\s*offset, limit, hasMore, nextOffset:/);
   assert.match(catalogueRoute, /matchingPublicStoreIds/);
@@ -22,7 +22,7 @@ test("storefront searches against the API and can progressively load more catalo
   assert.match(storefront, /function buildCatalogueQuery\(/);
   assert.match(storefront, /params\.set\("q", query\)/);
   assert.match(storefront, /refreshCatalogueWithFilters\(\)/);
-  assert.match(storefront, /function buildCatalogueQuery\(searchValue, category, businessType, filters/);
+  assert.match(storefront, /function buildCatalogueQuery\\(searchValue: string, category: string, businessType: string, filters: CatalogueQueryFilters/);
   assert.match(storefront, /setCatalogueHasMore\(payload\.pagination\?\.hasMore === true\)/);
   assert.match(storefront, /async function loadMoreProducts\(\)/);
   assert.match(storefront, /params\.set\("offset", String\(catalogueOffset\)\)/);
