@@ -53,10 +53,11 @@ test("direct product details enforce approved seller and business-type eligibili
 
 test("AI image search restricts listings to active products from approved sellers", () => {
   const route = read("../src/app/api/products/image-search/route.ts");
-  assert.match(route, /import \{ ObjectId \} from "mongodb"/);
-  assert.match(route, /role: "seller", sellerStatus: "approved"/);
-  assert.match(route, /sellerId: \{ \$in: approvedSellerIds \}/);
-  assert.doesNotMatch(route, /find\(\{ status: "active", \$or: clauses \}\)/);
+  assert.match(route, /from: "users"/);
+  assert.match(route, /\$eq: \["\$role", "seller"\]/);
+  assert.match(route, /\$eq: \["\$sellerStatus", "approved"\]/);
+  assert.match(route, /\.aggregate\(\[/);
+  assert.doesNotMatch(route, /find\(\{ status: "active", sellerId:/);
 });
 
 test("display accessibility preview does not fabricate a product, rating, or price", () => {
