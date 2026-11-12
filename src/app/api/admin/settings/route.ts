@@ -5,12 +5,14 @@ import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
 
+type PlatformSettingsRecord = { _id: string; defaultLowStockThreshold?: number; updatedAt?: Date; updatedBy?: string };
+
 export async function GET() {
   const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const db = await getDatabase();
   const [settings, activeProducts, pendingSellerApplications] = await Promise.all([
-    db.collection("platform_settings").findOne({ _id: "marketplace" }),
+    db.collection<PlatformSettingsRecord>("platform_settings").findOne({ _id: "marketplace" }),
     db.collection("products").countDocuments({ status: "active" }),
     db.collection("seller_profiles").countDocuments({ status: "pending" })
   ]);
