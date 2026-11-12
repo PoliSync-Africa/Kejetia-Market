@@ -25,7 +25,8 @@ test("customer signup is natural and vendor registration uses the guided five-fo
   assert.match(sellerOnboardingPage, /const STEPS = \[/);
   assert.match(sellerOnboardingPage, /title: "Personal Details"/);
   assert.match(sellerOnboardingPage, /title: "Verify Contact"/);
-  assert.match(sellerOnboardingPage, /title: "Password"/);\n  assert.match(sellerOnboardingPage, /title: "Business Details"/);
+  assert.match(sellerOnboardingPage, /title: "Password"/);
+  assert.match(sellerOnboardingPage, /title: "Business Details"/);
   assert.match(sellerOnboardingPage, /title: "Identity & Consent"/);
   
   
