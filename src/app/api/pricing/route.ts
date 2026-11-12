@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
-import { getDatabase } from "@/lib/mongodb";
+import { getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
@@ -69,13 +69,30 @@ export async function PUT(request: Request) {
   if (!validItems) {
     return NextResponse.json({ error: "Prices must be valid non-negative GHS amounts." }, { status: 400 });
   }
-  const db = await getDatabase();
-  const nextPricing = { ...pricing, version: Number(pricing.version || 1) + 1, updatedAt: new Date(), updatedBy: user._id };
-  await db.collection("pricing_configs").updateOne(
-    { key: "marketplace-default" },
-    { $set: { key: "marketplace-default", pricing: nextPricing, updatedAt: new Date(), updatedBy: user._id }, $setOnInsert: { createdAt: new Date() } },
-    { upsert: true }
-  );
-  await db.collection("admin_audit_log").insertOne({ action: "marketplace_pricing_updated", actorId: user._id, createdAt: new Date(), pricingVersion: nextPricing.version });
-  return NextResponse.json({ pricing: nextPricing });
+  const client = await getMongoClient();
+  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const session = client.startSession();
+  const now = new Date();
+  const nextPricing = { ...pricing, version: Number(pricing.version || 1) + 1, updatedAt: now, updatedBy: user._id };
+  try {
+    await session.withTransaction(async () => {
+      await db.collection("pricing_configs").updateOne(
+        { key: "marketplace-default" },
+        { $set: { key: "marketplace-default", pricing: nextPricing, updatedAt: now, updatedBy: user._id }, $setOnInsert: { createdAt: now } },
+        { upsert: true, session }
+      );
+      await db.collection("admin_audit_log").insertOne({
+        action: "marketplace_pricing_updated",
+        actorId: user._id,
+        actorType: "super_admin",
+        targetType: "pricing_config",
+        targetId: "marketplace-default",
+        createdAt: now,
+        pricingVersion: nextPricing.version
+      }, { session });
+    });
+  } finally {
+    await session.endSession();
+  }
+  return NextResponse.json({ pricing: nextPricing }, { headers: { "Cache-Control": "no-store" } });
 }
