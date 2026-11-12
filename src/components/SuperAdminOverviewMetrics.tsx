@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Activity, AlertTriangle, BarChart3, CheckCircle2, Clock3, Coins, Package, RefreshCw, Scale, ShieldCheck, Store, Users } from "lucide-react";
+import { Activity, BarChart3, CheckCircle2, Clock3, Coins, Package, RefreshCw, Scale, ShieldCheck, Store, Users } from "lucide-react";
 
 type Overview = {
   currency: string;
@@ -49,6 +49,7 @@ export default function SuperAdminOverviewMetrics() {
           <div className="metric-card"><CheckCircle2 /><span>Paid / processing orders</span><strong>{data.orders.paid}</strong></div>
           <div className="metric-card"><Clock3 /><span>Awaiting payment</span><strong>{data.orders.pendingPayment}</strong></div>
           <div className="metric-card"><Package /><span>Active listings</span><strong>{data.catalogue.activeProducts}</strong></div>
+          <div className="metric-card"><Package /><span>Pending product review</span><strong>{data.catalogue.pendingProducts}</strong></div>
           <div className="metric-card"><Store /><span>Pending seller applications</span><strong>{data.queues.pendingSellers}</strong></div>
           <div className="metric-card"><Scale /><span>Active disputes</span><strong>{data.queues.activeDisputes}</strong></div>
           <div className="metric-card"><Users /><span>Pending advertiser applications</span><strong>{data.queues.pendingAdvertisers}</strong></div>
