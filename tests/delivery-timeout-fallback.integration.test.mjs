@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash, randomUUID } from "node:crypto";
 import { MongoClient, ObjectId } from "mongodb";
 import { ensureSellerPayoutAccounting } from "../src/lib/seller-payout-accounting.ts";
 
@@ -171,6 +172,134 @@ test("auto-confirm-delivery route authenticates, guards payouts, commits, and ro
       "reversal fixture remains present during verification");
   } finally {
     await db.dropDatabase().catch(() => {});
+    await client.close();
+  }
+});
+
+
+test("checkout rejects an active product from a seller who is not approved", {
+  skip: !enabled ? "Set RUN_DELIVERY_INTEGRATION=true to run against an isolated test database." : false,
+  timeout: 60_000
+}, async () => {
+  assert.ok(uri, "isolated MONGODB_URI is required");
+  assert.ok(originSecret && originSecret.length >= 32, "test-only ORIGIN_VERIFY_SECRET is required");
+  assert.notEqual(dbName, "kejetia_market", "refusing to run against the production database name");
+
+  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 8_000 });
+  await client.connect();
+  const db = client.db(dbName);
+  const buyerId = new ObjectId();
+  const sellerId = new ObjectId();
+  const productId = new ObjectId();
+  const now = new Date();
+  const token = randomUUID() + randomUUID();
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+
+  try {
+    await db.collection("users").insertMany([
+      {
+        _id: buyerId,
+        firstName: "Checkout",
+        surname: "Test Buyer",
+        role: "buyer",
+        verified: true,
+        createdAt: now,
+        updatedAt: now
+      },
+      {
+        _id: sellerId,
+        firstName: "Pending",
+        surname: "Seller",
+        role: "seller",
+        sellerStatus: "pending",
+        businessType: "retail",
+        verified: true,
+        createdAt: now,
+        updatedAt: now
+      }
+    ]);
+    await db.collection("sessions").insertOne({
+      tokenHash,
+      userId: buyerId,
+      createdAt: now,
+      expiresAt: new Date(now.getTime() + 60 * 60 * 1000)
+    });
+    await db.collection("seller_profiles").insertOne({
+      userId: sellerId.toString(),
+      businessType: "retail",
+      storeName: "Pending Seller Shop",
+      publishStoreName: true,
+      status: "pending",
+      createdAt: now,
+      updatedAt: now
+    });
+    await db.collection("products").insertOne({
+      _id: productId,
+      sellerId: sellerId.toString(),
+      status: "active",
+      name: "Pending Seller Product",
+      description: "Should not be purchasable while seller approval is pending.",
+      category: "Test",
+      brand: "Checkout Test",
+      sku: "PENDING-SELLER-TEST",
+      price: 50,
+      currency: "GHS",
+      stock: 5,
+      featured: false,
+      rating: 0,
+      reviews: 0,
+      discountPercent: 0,
+      images: [],
+      image: "",
+      sizes: [],
+      colors: [],
+      createdAt: now,
+      updatedAt: now
+    });
+    await db.collection("carts").insertOne({
+      userId: buyerId,
+      items: [{ productId, quantity: 1 }],
+      createdAt: now,
+      updatedAt: now
+    });
+
+    const response = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: {
+        ...originHeaders,
+        "content-type": "application/json",
+        cookie: `kejetia_session=${token}`
+      },
+      body: JSON.stringify({
+        shipping: {
+          fullName: "Checkout Test Buyer",
+          phone: "+233000000000",
+          addressLine1: "1 Test Road",
+          city: "Accra",
+          region: "Greater Accra",
+          country: "Ghana"
+        }
+      })
+    });
+    const payload = await response.json().catch(() => ({}));
+    assert.equal(response.status, 409, JSON.stringify(payload));
+    assert.match(payload.error, /approved seller/i);
+    assert.equal(await db.collection("orders").countDocuments({ buyerId }), 0,
+      "rejected checkout must not create an order");
+    assert.equal((await db.collection("products").findOne({ _id: productId }))?.stock, 5,
+      "rejected checkout must not reserve inventory");
+    assert.equal((await db.collection("carts").findOne({ userId: buyerId }))?.items?.length, 1,
+      "rejected checkout must keep the buyer's cart intact");
+  } finally {
+    await Promise.all([
+      db.collection("sessions").deleteOne({ tokenHash }),
+      db.collection("carts").deleteMany({ userId: buyerId }),
+      db.collection("orders").deleteMany({ buyerId }),
+      db.collection("notifications").deleteMany({ recipientId: buyerId }),
+      db.collection("seller_profiles").deleteMany({ userId: sellerId.toString() }),
+      db.collection("products").deleteOne({ _id: productId }),
+      db.collection("users").deleteMany({ _id: { $in: [buyerId, sellerId] } })
+    ]);
     await client.close();
   }
 });
