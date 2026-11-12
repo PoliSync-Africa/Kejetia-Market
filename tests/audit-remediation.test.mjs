@@ -17,10 +17,12 @@ test("public catalogue and visual search do not expose seller SKUs or raw produc
 test("catalogue and image search load seller profile details only for relevant matches or returned products", () => {
   const catalogue = read("../src/app/api/products/route.ts");
   const imageSearch = read("../src/app/api/products/image-search/route.ts");
-  assert.match(catalogue, /seller_profiles"\)\.distinct\(/);
+  assert.match(catalogue, /from: "users"/);
   assert.match(catalogue, /const pageSellerIds = \[\.\.\.new Set\(items\.map/);
-  assert.match(imageSearch, /seller_profiles"\)\.distinct\(/);
+  assert.match(imageSearch, /from: "users"/);
   assert.match(imageSearch, /const pageSellerIds = \[\.\.\.new Set\(found\.map/);
+  assert.doesNotMatch(catalogue, /seller_profiles"\)\.distinct\(/);
+  assert.doesNotMatch(imageSearch, /seller_profiles"\)\.distinct\(/);
   assert.match(catalogue, /calculateProductPricing/);
   assert.match(catalogue, /__effectivePrice/);
 });
