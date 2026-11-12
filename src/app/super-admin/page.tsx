@@ -40,7 +40,7 @@ export default async function SuperAdminDashboardPage() {
             <div className="admin-dashboard-hero-copy">
               <span className="admin-dashboard-eyebrow"><Sparkles size={14} /> PLATFORM CONTROL CENTRE</span>
               <h1>Super Admin <span>Dashboard</span></h1>
-              <p>Welcome back, ${superAdmin.firstName} ${superAdmin.surname}. Manage marketplace operations, privileged access and platform integrity from one secure workspace.</p>
+              <p>Welcome back, {superAdmin.firstName} {superAdmin.surname}. Manage marketplace operations, privileged access and platform integrity from one secure workspace.</p>
               <div className="admin-dashboard-hero-meta">
                 <span><ShieldCheck size={15} /> Super Admin access</span>
                 <span><Activity size={15} /> Server-verified session</span>
