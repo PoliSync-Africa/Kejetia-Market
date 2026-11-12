@@ -93,3 +93,18 @@ test("audit API supports bounded date/actor filters and safe, bounded CSV export
   assert.ok(page.includes("Export filtered CSV"));
   assert.ok(page.includes("setExportMessage"));
 });
+
+
+test("executive overview uses protected aggregate counts and ledger totals", () => {
+  const route = read("../src/app/api/super-admin/overview/route.ts");
+  const component = read("../src/components/SuperAdminOverviewMetrics.tsx");
+  assert.ok(route.includes("getCurrentSuperAdmin()"));
+  assert.ok(route.includes('collection("orders").countDocuments'));
+  assert.ok(route.includes('collection("order_disputes").countDocuments'));
+  assert.ok(route.includes('collection("financial_ledger").aggregate'));
+  assert.ok(route.includes('collection("seller_payouts").countDocuments'));
+  assert.ok(route.includes("commissionRatePercent: 5"));
+  assert.ok(component.includes('fetch("/api/super-admin/overview"'));
+  assert.ok(component.includes("Payout eligibility does not mean funds have been transferred"));
+  assert.ok(dashboard.includes("<SuperAdminOverviewMetrics />"));
+});
