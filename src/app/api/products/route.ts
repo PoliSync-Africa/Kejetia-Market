@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ObjectId } from "mongodb";
 import { calculateProductPricing } from "@/lib/product-pricing";
 import { getDatabase } from "@/lib/mongodb";
 import { toPublicProduct } from "@/lib/public-product";
@@ -76,37 +75,34 @@ export async function GET(request: NextRequest) {
       }));
     }
 
-    const profiles = await db.collection("seller_profiles").find(
-      { businessType: { $in: businessType ? [businessType] : allowedBusinessTypes } },
-      { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } },
+    // Load only approved seller identities up front. Seller profile documents are
+    // fetched only for store-name search matches and the current result page.
+    const approvedUsers = await db.collection("users").find(
+      { role: "seller", sellerStatus: "approved" },
+      { projection: { _id: 1, businessVerified: 1 } },
     ).toArray();
+    const approvedSellerIds = approvedUsers.map((user) => String(user._id));
+
     if (query) {
-      const normalizedQuery = query.toLocaleLowerCase();
-      const matchingPublicStoreIds = profiles
-        .filter((profile) => profile.publishStoreName === true &&
-          typeof profile.storeName === "string" &&
-          profile.storeName.toLocaleLowerCase().includes(normalizedQuery))
-        .map((profile) => String(profile.userId));
+      const matchingProfiles = await db.collection("seller_profiles").find(
+        {
+          businessType: { $in: businessType ? [businessType] : allowedBusinessTypes },
+          publishStoreName: true,
+          storeName: { $regex: escapeRegex(query), $options: "i" }
+        },
+        { projection: { userId: 1 } },
+      ).toArray();
+      const approvedIds = new Set(approvedSellerIds);
+      const matchingPublicStoreIds = matchingProfiles
+        .map((profile) => String(profile.userId))
+        .filter((id) => approvedIds.has(id));
       if (matchingPublicStoreIds.length) {
         const existingProductSearch = Array.isArray(baseFilter.$or) ? baseFilter.$or as Record<string, unknown>[] : [];
         baseFilter.$or = [...existingProductSearch, { sellerId: { $in: matchingPublicStoreIds } }];
       }
     }
 
-    const sellerProfiles = new Map(profiles.map((profile) => [String(profile.userId), profile]));
-    const validSellerObjectIds = Array.from(sellerProfiles.keys())
-      .filter((id) => /^[a-f0-9]{24}$/i.test(id))
-      .map((id) => new ObjectId(id));
-
-    const approvedUsers = validSellerObjectIds.length
-      ? await db.collection("users").find(
-          { _id: { $in: validSellerObjectIds }, role: "seller", sellerStatus: "approved" },
-          { projection: { _id: 1, businessVerified: 1 } },
-        ).toArray()
-      : [];
-    const approvedSellerIds = approvedUsers.map((user) => String(user._id));
-
-    // Never expose active product records from unapproved, suspended, or profile-less sellers.
+    // Never expose active product records from unapproved or suspended sellers.
     if (!approvedSellerIds.length) {
       return NextResponse.json(
         {
@@ -121,10 +117,6 @@ export async function GET(request: NextRequest) {
     }
     baseFilter.sellerId = { $in: approvedSellerIds };
 
-    const sellerStoreNames = new Map(profiles.map((profile) => [
-      String(profile.userId),
-      profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""
-    ]));
     const sellerBusinessVerified = new Map(approvedUsers.map((user) => [
       String(user._id),
       user.businessVerified === true
@@ -270,6 +262,22 @@ export async function GET(request: NextRequest) {
     const brands = brandRows
       .map((brandResult) => String(brandResult._id || "").trim())
       .filter((value) => value.length > 0);
+    const pageSellerIds = [...new Set(items.map((item) => String(item.sellerId)))];
+    const profiles = pageSellerIds.length
+      ? await db.collection("seller_profiles").find(
+          {
+            userId: { $in: pageSellerIds },
+            businessType: { $in: businessType ? [businessType] : allowedBusinessTypes }
+          },
+          { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } },
+        ).toArray()
+      : [];
+    const sellerProfiles = new Map(profiles.map((profile) => [String(profile.userId), profile]));
+    const sellerStoreNames = new Map(profiles.map((profile) => [
+      String(profile.userId),
+      profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""
+    ]));
+
     const enrichedItems = items.map((item) => {
       // A MongoDB record is intentionally treated as untrusted input here.
       // Project only the supported promotion fields before pricing so malformed
