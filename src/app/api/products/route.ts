@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 import { calculateProductPricing } from "@/lib/product-pricing";
 import { getDatabase } from "@/lib/mongodb";
 import { toPublicProduct } from "@/lib/public-product";
@@ -77,10 +78,19 @@ export async function GET(request: NextRequest) {
 
     // Load only approved seller identities up front. Seller profile documents are
     // fetched only for store-name search matches and the current result page.
-    const approvedUsers = await db.collection("users").find(
-      { role: "seller", sellerStatus: "approved" },
-      { projection: { _id: 1, businessVerified: 1 } },
-    ).toArray();
+    const profileUserIds = await db.collection("seller_profiles").distinct(
+      "userId",
+      { businessType: { $in: businessType ? [businessType] : allowedBusinessTypes } },
+    );
+    const validSellerObjectIds = Array.from(new Set(profileUserIds.map((id) => String(id)))
+      .filter((id) => /^[a-f0-9]{24}$/i.test(id)))
+      .map((id) => new ObjectId(id));
+    const approvedUsers = validSellerObjectIds.length
+      ? await db.collection("users").find(
+          { _id: { $in: validSellerObjectIds }, role: "seller", sellerStatus: "approved" },
+          { projection: { _id: 1, businessVerified: 1 } },
+        ).toArray()
+      : [];
     const approvedSellerIds = approvedUsers.map((user) => String(user._id));
 
     if (query) {
