@@ -60,10 +60,19 @@ function hasValidRequestOrigin(request: NextRequest) {
   let expectedOrigin: string;
 
   if (forwardedHost || forwardedProto) {
+    const renderServiceId = process.env.RENDER_SERVICE_ID?.trim() || "";
+    const renderGitBranch = process.env.RENDER_GIT_BRANCH?.trim() || "";
+    const isSameServicePreviewHost =
+      Boolean(renderServiceId) &&
+      Boolean(renderGitBranch) &&
+      renderGitBranch !== "main" &&
+      Boolean(forwardedHost) &&
+      forwardedHost === request.nextUrl.host.toLowerCase() &&
+      forwardedHost.endsWith(".onrender.com");
     if (
       !forwardedHost ||
-      !PUBLIC_ORIGIN_HOSTS.has(forwardedHost) ||
-      forwardedProto !== "https"
+      forwardedProto !== "https" ||
+      (!PUBLIC_ORIGIN_HOSTS.has(forwardedHost) && !isSameServicePreviewHost)
     ) {
       return false;
     }
