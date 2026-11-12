@@ -170,7 +170,7 @@ test("catalogue filters effective prices before pagination and respects seller p
 
     const activeDeals = await getProducts("dealsOnly=true&sort=price-low");
     assert.equal(activeDeals.response.status, 200);
-    assert.equal(activeDeals.payload.pagination.total, 1);
+    assert.equal(activeDeals.payload.pagination.total, 1, `Unexpected deals filter response: ${JSON.stringify(activeDeals.payload)}`);
     assert.equal(activeDeals.payload.items[0].sku, "ACME-200");
     assert.equal(activeDeals.payload.items[0].price, 75);
 
