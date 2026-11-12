@@ -1,0 +1,197 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { MongoClient, ObjectId } from "mongodb";
+
+const enabled = process.env.RUN_CATALOGUE_INTEGRATION === "true";
+const baseUrl = process.env.CATALOGUE_TEST_BASE_URL || process.env.DELIVERY_TEST_BASE_URL || "http://127.0.0.1:3000";
+const uri = process.env.MONGODB_URI;
+const dbName = process.env.MONGODB_DB || "kejetia_market";
+const originSecret = process.env.ORIGIN_VERIFY_SECRET;
+const originHeaders = { "x-kejetia-origin-verify": originSecret || "" };
+
+test("catalogue filters effective prices before pagination and respects seller privacy", {
+  skip: !enabled ? "Set RUN_CATALOGUE_INTEGRATION=true to run against an isolated test database." : false,
+  timeout: 60_000
+}, async () => {
+  assert.ok(uri, "isolated MONGODB_URI is required");
+  assert.ok(originSecret && originSecret.length >= 32, "test-only ORIGIN_VERIFY_SECRET is required");
+  assert.notEqual(dbName, "kejetia_market", "refusing to run against the production database name");
+  assert.notEqual(process.env.NODE_ENV, "production" && !enabled, false,
+    "catalogue integration tests must only run when explicitly enabled");
+
+  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 8_000 });
+  await client.connect();
+  const db = client.db(dbName);
+  const sellers = [
+    { id: new ObjectId(), businessType: "retail", storeName: "Acme Public Store", publishStoreName: true, status: "approved" },
+    { id: new ObjectId(), businessType: "wholesale", storeName: "Hidden Wholesale", publishStoreName: false, status: "approved" },
+    { id: new ObjectId(), businessType: "retail", storeName: "Pending Outlet", publishStoreName: true, status: "pending" }
+  ];
+  const now = Date.now();
+  const productIds = {
+    acmeRegular: new ObjectId(),
+    acmePromo: new ObjectId(),
+    globexSoldOut: new ObjectId(),
+    pendingSeller: new ObjectId()
+  };
+
+  const makeProduct = (overrides) => ({
+    status: "active",
+    featured: false,
+    currency: "GHS",
+    reviews: 0,
+    rating: 0,
+    stock: 5,
+    images: [],
+    image: "",
+    sizes: [],
+    colors: [],
+    discountPercent: 0,
+    createdAt: new Date(now),
+    updatedAt: new Date(now),
+    ...overrides
+  });
+
+  async function getProducts(params = "") {
+    const response = await fetch(`${baseUrl}/api/products${params ? `?${params}` : ""}`, {
+      headers: originHeaders,
+      cache: "no-store"
+    });
+    const payload = await response.json().catch(() => ({}));
+    return { response, payload };
+  }
+
+  try {
+    await db.dropDatabase();
+    await db.collection("users").insertMany(sellers.map((seller) => ({
+      _id: seller.id,
+      role: "seller",
+      sellerStatus: seller.status,
+      businessVerified: seller.status === "approved"
+    })));
+    await db.collection("seller_profiles").insertMany(sellers.map((seller) => ({
+      userId: seller.id.toString(),
+      businessType: seller.businessType,
+      storeName: seller.storeName,
+      publishStoreName: seller.publishStoreName,
+      status: seller.status
+    })));
+    await db.collection("products").insertMany([
+      makeProduct({
+        _id: productIds.acmeRegular,
+        sellerId: sellers[0].id.toString(),
+        name: "Classic Acme Tee",
+        description: "Cotton everyday tee",
+        category: "Fashion",
+        price: 100,
+        brand: "Acme",
+        sku: "ACME-100",
+        rating: 4.4,
+        reviews: 12,
+        stock: 5,
+        createdAt: new Date(now - 1_000)
+      }),
+      makeProduct({
+        _id: productIds.acmePromo,
+        sellerId: sellers[0].id.toString(),
+        name: "Acme Flash Sale Jacket",
+        description: "Lightweight outdoor jacket",
+        category: "Fashion",
+        price: 200,
+        brand: "Acme",
+        sku: "ACME-200",
+        rating: 4.8,
+        reviews: 4,
+        stock: 4,
+        discountPercent: 0,
+        promotion: {
+          type: "flash_sale",
+          status: "active",
+          startsAt: new Date(now - 60_000),
+          endsAt: new Date(now + 60 * 60_000),
+          discountPrice: 75
+        },
+        createdAt: new Date(now - 2_000)
+      }),
+      makeProduct({
+        _id: productIds.globexSoldOut,
+        sellerId: sellers[1].id.toString(),
+        name: "Globex Desk Chair",
+        description: "Comfortable ergonomic chair",
+        category: "Home & Living",
+        price: 50,
+        brand: "Globex",
+        sku: "GX-050",
+        rating: 3.5,
+        reviews: 2,
+        stock: 0,
+        createdAt: new Date(now - 3_000)
+      }),
+      makeProduct({
+        _id: productIds.pendingSeller,
+        sellerId: sellers[2].id.toString(),
+        name: "Pending Seller Lamp",
+        description: "Desk lamp listing should not be public",
+        category: "Home & Living",
+        price: 40,
+        brand: "Hidden Brand",
+        sku: "PENDING-040",
+        rating: 5,
+        reviews: 100,
+        stock: 10,
+        createdAt: new Date(now - 4_000)
+      })
+    ]);
+
+    const firstPage = await getProducts("limit=1&sort=featured");
+    assert.equal(firstPage.response.status, 200);
+    assert.equal(firstPage.payload.items.length, 1);
+    assert.equal(firstPage.payload.pagination.total, 3, "pending seller products must not be counted publicly");
+    assert.equal(firstPage.payload.pagination.hasMore, true);
+    assert.ok(firstPage.payload.brands.includes("Acme"));
+    assert.ok(firstPage.payload.brands.includes("Globex"));
+
+    const secondPage = await getProducts("limit=1&offset=1&sort=featured");
+    assert.equal(secondPage.response.status, 200);
+    assert.equal(secondPage.payload.items.length, 1);
+    assert.notEqual(secondPage.payload.items[0]._id, firstPage.payload.items[0]._id);
+    assert.equal(secondPage.payload.brands, undefined, "brand facet is only required on the first page");
+
+    const effectivePriceFilter = await getProducts("brand=Acme&minPrice=80&sort=price-low");
+    assert.equal(effectivePriceFilter.response.status, 200);
+    assert.equal(effectivePriceFilter.payload.pagination.total, 1,
+      "the promo jacket's effective price of GHS 75 must not pass a GHS 80 minimum");
+    assert.equal(effectivePriceFilter.payload.items[0].sku, "ACME-100",
+      "SKU should survive the public-product allowlist");
+    assert.equal(effectivePriceFilter.payload.items[0].sellerBusinessType, "retail");
+    assert.equal(effectivePriceFilter.payload.items[0].sellerStoreName, "Acme Public Store");
+
+    const activeDeals = await getProducts("dealsOnly=true&sort=price-low");
+    assert.equal(activeDeals.response.status, 200);
+    assert.equal(activeDeals.payload.pagination.total, 1);
+    assert.equal(activeDeals.payload.items[0].sku, "ACME-200");
+    assert.equal(activeDeals.payload.items[0].price, 75);
+
+    const soldOut = await getProducts("stockStatus=sold-out");
+    assert.equal(soldOut.response.status, 200);
+    assert.deepEqual(soldOut.payload.items.map((item) => item.sku), ["GX-050"]);
+
+    const hiddenStoreSearch = await getProducts("q=Hidden%20Wholesale");
+    assert.equal(hiddenStoreSearch.response.status, 200);
+    assert.equal(hiddenStoreSearch.payload.items.length, 0,
+      "unpublished seller store names must not be searchable");
+
+    const invalidPriceRange = await getProducts("minPrice=90&maxPrice=80");
+    assert.equal(invalidPriceRange.response.status, 400);
+
+    const allRemaining = await getProducts("limit=60&sort=price-low");
+    assert.equal(allRemaining.response.status, 200);
+    assert.equal(allRemaining.payload.pagination.total, 3);
+    assert.equal(allRemaining.payload.items.length, 3);
+    assert.ok(allRemaining.payload.items.every((item) => item.status === undefined),
+      "internal listing status must not leak into the public response");
+  } finally {
+    await db.dropDatabase().catch(() => {});
+    await client.close();
+  }
+});
