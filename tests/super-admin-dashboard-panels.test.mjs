@@ -105,6 +105,6 @@ test("executive overview uses protected aggregate counts and ledger totals", () 
   assert.ok(route.includes('collection("seller_payouts").countDocuments'));
   assert.ok(route.includes("commissionRatePercent: 5"));
   assert.ok(component.includes('fetch("/api/super-admin/overview"'));
-  assert.ok(component.includes("Payout eligibility does not mean funds have been transferred"));
+  assert.ok(component.includes("payout eligibility does not mean funds have been transferred"));
   assert.ok(dashboard.includes("<SuperAdminOverviewMetrics />"));
 });
