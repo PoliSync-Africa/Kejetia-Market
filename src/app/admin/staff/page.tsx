@@ -10,7 +10,12 @@ type Permission = "advertising:review" | "orders:read" | "products:read" | "sett
 type Staff = { id: string; firstName: string; surname: string; email: string | null; phone: string | null; staffPermissions: Permission[]; suspended: boolean; legacyAdmin?: boolean; createdAt?: string | null; lastSeenAt?: string | null };
 
 const permissionLabels: Record<Permission, string> = {
-  "advertising:review": "Advertising review"
+  "advertising:review": "Advertising review",
+  "orders:read": "Read orders & fulfilment",
+  "products:read": "Read products & inventory",
+  "settings:read": "Read platform settings",
+  "finance:read": "Read marketplace finance",
+  "audit:read": "Read audit & security logs"
 };
 
 export default function StaffManagementPage() {
