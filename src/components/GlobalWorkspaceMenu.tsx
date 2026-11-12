@@ -7,7 +7,8 @@ import { usePathname } from "next/navigation";
 import {
   Menu, X, ShoppingBag, ShieldCheck, PackageCheck,
   Store, Sparkles, Headphones, Building2, Home, LayoutDashboard,
-  WalletCards, Megaphone, Scale, LockKeyhole, ClipboardList
+  WalletCards, Megaphone, Scale, LockKeyhole, ClipboardList,
+  Package, Settings, Activity, ReceiptText
 } from "lucide-react";
 
 export default function GlobalWorkspaceMenu() {
@@ -53,8 +54,6 @@ export default function GlobalWorkspaceMenu() {
           setAccessMode("staff");
           return;
         }
-        // Keep administrative route menus dashboard-only even if an expired or
-        // legacy admin session cannot be resolved by the standard user endpoint.
         if (pathname.startsWith("/super-admin")) {
           setAccessMode("super-admin");
           return;
@@ -75,7 +74,6 @@ export default function GlobalWorkspaceMenu() {
     return () => { active = false; };
   }, [pathname]);
 
-  // The storefront has its own hamburger in the header; use this one on internal routes.
   if (pathname === "/") return null;
 
   const brandHref = accessMode === "super-admin" || pathname.startsWith("/super-admin")
@@ -91,15 +89,18 @@ export default function GlobalWorkspaceMenu() {
 
   const close = () => setOpen(false);
   const superAdminItems = [
-    { id: "super-admin-home", href: "/super-admin", label: "Home", icon: Home },
-    { id: "super-admin-overview", href: "/super-admin", label: "Dashboard overview", icon: LayoutDashboard },
+    { id: "super-admin-home", href: "/super-admin", label: "Dashboard overview", icon: LayoutDashboard },
     { id: "super-admin-staff", href: "/admin/staff", label: "Accounts & staff", icon: ShieldCheck },
     { id: "super-admin-finance", href: "/admin/finance", label: "Marketplace finance", icon: WalletCards },
+    { id: "super-admin-reconciliation", href: "/admin/reconciliation", label: "Seller reconciliation", icon: ReceiptText },
     { id: "super-admin-advertising", href: "/admin/advertising", label: "Advertising review", icon: Megaphone },
     { id: "super-admin-disputes", href: "/super-admin/disputes", label: "Order disputes", icon: Scale },
     { id: "super-admin-step-up", href: "/super-admin/step-up", label: "Verify sensitive actions", icon: LockKeyhole },
     { id: "super-admin-sellers", href: "/admin/accounts", label: "Seller applications", icon: Store },
-    { id: "super-admin-orders", href: "/admin/orders", label: "Orders", icon: PackageCheck },
+    { id: "super-admin-products", href: "/admin/products", label: "Products & inventory", icon: Package },
+    { id: "super-admin-orders", href: "/admin/orders", label: "Orders & fulfilment", icon: PackageCheck },
+    { id: "super-admin-settings", href: "/admin/settings", label: "Platform settings", icon: Settings },
+    { id: "super-admin-health", href: "/super-admin/system-health", label: "System health", icon: Activity },
     { id: "super-admin-audit-logs", href: "/admin/audit-logs", label: "Audit & security", icon: ClipboardList }
   ];
   const staffItems = [
