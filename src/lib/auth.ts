@@ -127,7 +127,14 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   if (!session) return null;
 
   let user = await db.collection("users").findOne({ _id: session.userId });
-  if (!user || user.disabledAt || !["buyer", "seller", "staff"].includes(user.role)) return null;
+  if (!user || user.disabledAt) return null;
+
+  // Privileged identities must never be interpreted as ordinary marketplace
+  // users. Super Admin uses the separate super_admin_accounts/session system;
+  // legacy admin records require explicit Super Admin-led migration to staff.
+  // Fail closed rather than coercing an unknown/privileged role into buyer.
+  if (user.role === "admin" || user.role === "super_admin") return null;
+  if (!["buyer", "seller", "staff"].includes(user.role)) return null;
 
   // Do not let sessions created by the former advertiser-signup bypass remain
   // authenticated. These legacy records predate emailVerificationRequired.
