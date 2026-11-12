@@ -59,17 +59,17 @@ export default function SuperAdminLoginPage() {
         <p style={{ color: "#70766f", lineHeight: 1.65, marginBottom: 24 }}>Sign in with the separately provisioned Super Admin identity. Buyer, seller and staff accounts cannot access this area.</p>
         <form onSubmit={submit} style={{ display: "grid", gap: 16 }}>
           <label style={{ display: "grid", gap: 7, fontWeight: 600 }}>Super Admin email
-            <input autoComplete="username" required value={identifier} onChange={event => setIdentifier(event.target.value)} placeholder="Enter your Super Admin email" style={{ width: "100%", minHeight: 46, padding: "10px 12px", border: "1px solid #d9ded6", borderRadius: 9, background: "#fff" }} />
+            <input id="super-admin-email" name="email" autoComplete="username" required value={identifier} onChange={event => setIdentifier(event.target.value)} placeholder="Enter your Super Admin email" style={{ width: "100%", minHeight: 46, padding: "10px 12px", border: "1px solid #d9ded6", borderRadius: 9, background: "#fff" }} />
           </label>
           <label style={{ display: "grid", gap: 7, fontWeight: 600 }}>Password
             <span style={{ display: "flex", alignItems: "center", gap: 8, border: "1px solid #d9ded6", borderRadius: 9, paddingRight: 10 }}>
-              <input autoComplete="current-password" required type={showPassword ? "text" : "password"} value={password} onChange={event => setPassword(event.target.value)} style={{ flex: 1, minWidth: 0, minHeight: 44, padding: "10px 12px", border: 0, outline: 0, background: "transparent" }} />
+              <input id="super-admin-password" name="password" autoComplete="current-password" required type={showPassword ? "text" : "password"} value={password} onChange={event => setPassword(event.target.value)} style={{ flex: 1, minWidth: 0, minHeight: 44, padding: "10px 12px", border: 0, outline: 0, background: "transparent" }} />
               <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(value => !value)} style={{ border: 0, background: "transparent", cursor: "pointer", display: "grid", placeItems: "center" }}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
             </span>
           </label>
           {mfaRequired && (
             <label style={{ display: "grid", gap: 7, fontWeight: 600 }}>Authenticator or recovery code
-              <input required autoComplete="one-time-code" inputMode="text" maxLength={32} value={mfaCode} onChange={event => setMfaCode(event.target.value)} placeholder="6-digit code or recovery code" style={{ width: "100%", minHeight: 46, padding: "10px 12px", border: "1px solid #d9ded6", borderRadius: 9, background: "#fff", letterSpacing: ".12em" }} />
+              <input id="super-admin-mfa-code" name="mfaCode" required autoComplete="one-time-code" inputMode="text" maxLength={32} value={mfaCode} onChange={event => setMfaCode(event.target.value)} placeholder="6-digit code or recovery code" style={{ width: "100%", minHeight: 46, padding: "10px 12px", border: "1px solid #d9ded6", borderRadius: 9, background: "#fff", letterSpacing: ".12em" }} />
               <span style={{ color: "#70766f", fontSize: 12, fontWeight: 400 }}>Recovery codes are single-use. Store unused codes somewhere secure.</span>
             </label>
           )}
