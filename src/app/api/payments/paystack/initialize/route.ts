@@ -8,6 +8,19 @@ import { getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
+function getPublicAppBaseUrl(request: Request): URL | null {
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  try {
+    const url = new URL(configured || request.url);
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) return null;
+    if (process.env.NODE_ENV === "production" && url.protocol !== "https:") return null;
+    if (configured && url.pathname !== "/") return null;
+    return new URL(url.origin);
+  } catch {
+    return null;
+  }
+}
+
 function isPaystackAuthorizationUrl(value: unknown): value is string {
   if (typeof value !== "string") return false;
   try {
@@ -33,6 +46,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const body = parsedBody.value as Record<string, unknown>;
+  // Validate callback configuration before reading or claiming a payment session.
+  const appBaseUrl = getPublicAppBaseUrl(request);
+  if (!appBaseUrl) {
+    return NextResponse.json({ error: "Payment checkout is temporarily unavailable because the application URL is not configured correctly." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
   const orderId = typeof body?.orderId === "string" ? body.orderId : "";
   if (!ObjectId.isValid(orderId)) return NextResponse.json({ error: "Valid orderId is required." }, { status: 400 });
 
@@ -338,6 +356,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Enter a valid email address for Paystack checkout." }, { status: 400 });
   }
 
+  // Construct the callback before claiming a reference so malformed configuration
+  // cannot strand an order in an apparent payment-initialization state.
+  const callback = new URL("/checkout/callback", appBaseUrl);
+  callback.searchParams.set("orderId", order._id.toString());
+  if (!order.buyerId) callback.searchParams.set("guest", "1");
+  const callbackUrl = callback.toString();
+
   const reference = makeReference("KMPS", order._id);
   const claim = await db.collection("orders").updateOne(
     { _id: order._id, ...ownerFilter, status: "pending_payment", "payment.status": { $ne: "paid" },
@@ -345,11 +370,6 @@ export async function POST(request: Request) {
     { $set: { "payment.provider": "paystack", "payment.reference": reference, "payment.initializationStartedAt": new Date(), updatedAt: new Date() } }
   );
   if (claim.modifiedCount !== 1) return NextResponse.json({ error: "Payment initialization is already in progress or a payment session already exists. Please refresh the order before trying again." }, { status: 409 });
-
-  const callback = new URL("/checkout/callback", process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin);
-  callback.searchParams.set("orderId", order._id.toString());
-  if (!order.buyerId) callback.searchParams.set("guest", "1");
-  const callbackUrl = callback.toString();
 
   let response: Response;
   let payload: { status?: boolean; data?: { authorization_url?: string; access_code?: string } } | null;
