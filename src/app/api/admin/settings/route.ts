@@ -10,8 +10,9 @@ export const dynamic = "force-dynamic";
 type PlatformSettingsRecord = { _id: string; defaultLowStockThreshold?: number; updatedAt?: Date; updatedBy?: string };
 
 export async function GET() {
-  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
-  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+const viewer = await getCurrentAdminPanelViewer("settings:read");
+  if (!viewer) return NextResponse.json({ error: "Super Admin access with recent MFA or the required staff permission is needed." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (viewer.kind === "mfa-required") return NextResponse.json({ error: "Recent MFA verification is required. Verify again to continue.", code: "MFA_STEP_UP_REQUIRED" }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const db = await getDatabase();
   const [settings, activeProducts, pendingSellerApplications] = await Promise.all([
     db.collection<PlatformSettingsRecord>("platform_settings").findOne({ _id: "marketplace" }),
