@@ -19,6 +19,12 @@ export async function GET(request: NextRequest) {
   const requestedBusinessType = request.nextUrl.searchParams.get("businessType")?.trim().toLowerCase() || "";
   const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
   const businessType = allowedBusinessTypes.includes(requestedBusinessType) ? requestedBusinessType : "";
+  const idsParam = request.nextUrl.searchParams.get("ids");
+  const rawIds = idsParam === null ? [] : idsParam.split(",").map((value) => value.trim()).filter(Boolean);
+  if (idsParam !== null && (!rawIds.length || rawIds.length > 60 || rawIds.some((id) => !ObjectId.isValid(id)))) {
+    return NextResponse.json({ error: "Provide up to 60 valid product IDs." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const requestedIds = [...new Set(rawIds)].map((id) => new ObjectId(id));
   const brand = request.nextUrl.searchParams.get("brand")?.trim().slice(0, 80) || "";
   const rawMinPrice = request.nextUrl.searchParams.get("minPrice");
   const rawMaxPrice = request.nextUrl.searchParams.get("maxPrice");
@@ -53,7 +59,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Product sort order is invalid." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const rawLimit = Number(request.nextUrl.searchParams.get("limit") || 24);
-  const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(60, Math.floor(rawLimit))) : 24;
+  const limit = requestedIds.length ? requestedIds.length : (Number.isFinite(rawLimit) ? Math.max(1, Math.min(60, Math.floor(rawLimit))) : 24);
   const rawOffset = Number(request.nextUrl.searchParams.get("offset") || 0);
   // Bound offsets to discourage expensive scans while allowing normal catalogue browsing.
   const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.min(MAX_CATALOGUE_OFFSET, Math.floor(rawOffset))) : 0;
@@ -68,6 +74,7 @@ export async function GET(request: NextRequest) {
   try {
     const db = await getDatabase();
     const baseFilter: Record<string, unknown> = { status: "active" };
+    if (requestedIds.length) baseFilter._id = { $in: requestedIds };
     if (category) baseFilter.category = category;
     if (query) {
       const safeQuery = escapeRegex(query);
