@@ -348,3 +348,9 @@ footer a:hover,
   color: var(--pro-muted) !important;
   min-height: 16px;
 }
+
+/* The floating cart shows item count only; checkout owns the authoritative total. */
+.floating-cart-label {
+  border-left: 0 !important;
+  padding-left: 0 !important;
+}
