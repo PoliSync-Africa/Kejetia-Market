@@ -27,6 +27,7 @@ export default function KejetiaBrandHeader() {
               aria-hidden="true"
               width={44}
               height={44}
+              unoptimized
               priority
             />
             <span className="kejetia-global-brand-copy">
