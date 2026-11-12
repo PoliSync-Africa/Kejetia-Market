@@ -11,6 +11,7 @@ const PUBLIC_PRODUCT_FIELDS = [
   "sizes",
   "colors",
   "brand",
+  "sku",
   "condition",
   "warranty",
   "shippingInfo",
@@ -29,6 +30,7 @@ const PUBLIC_DERIVED_FIELDS = new Set([
   "previousPrice",
   "promotionLabel",
   "sellerStoreName",
+  "sellerBusinessType",
   "sellerBusinessVerified",
   "storeName",
 ]);
