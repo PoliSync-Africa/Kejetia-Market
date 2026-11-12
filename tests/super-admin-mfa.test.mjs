@@ -176,7 +176,7 @@ test("MFA staging URI takes precedence and bootstrap cannot fall back to the mar
   assert.ok(mongoSource.includes("process.env.MFA_STAGING_MONGODB_URI"));
   assert.ok(mongoSource.includes('process.env.SUPER_ADMIN_MFA_STAGING_MODE === "true"'));
   assert.match(mongoSource, /const isExplicitNonProductionRenderBranch =/);
-  assert.match(mongoSource, /RENDER_GIT_BRANCH !== "main"/);
+  assert.match(mongoSource, /renderGitBranch !== "main"/);
   assert.match(mongoSource, /NODE_ENV === "production" && !isExplicitNonProductionRenderBranch/);
   assert.match(mongoSource, /mfaStagingModeEnabled && isProductionDeployment/);
   assert.match(mongoSource, /Non-main Render branches must set SUPER_ADMIN_MFA_STAGING_MODE=true/);
