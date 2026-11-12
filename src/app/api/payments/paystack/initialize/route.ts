@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
+import { isGuestOrderAuthorized } from "@/lib/guest-session";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, makeReference } from "@/lib/payments";
 import { getMongoClient } from "@/lib/mongodb";
 
@@ -22,7 +23,6 @@ function isPaystackAuthorizationUrl(value: unknown): value is string {
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   if (!process.env.PAYSTACK_SECRET_KEY) return NextResponse.json({ error: "Paystack is not configured." }, { status: 503 });
 
   const parsedBody = await readJsonBodyLimited(request, 16 * 1024);
@@ -37,8 +37,12 @@ export async function POST(request: Request) {
   if (!ObjectId.isValid(orderId)) return NextResponse.json({ error: "Valid orderId is required." }, { status: 400 });
 
   const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
-  const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId), buyerId: user._id });
+  const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId) });
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
+  const accountOwnsOrder = Boolean(user && order.buyerId && String(order.buyerId) === String(user._id));
+  const guestOwnsOrder = !order.buyerId && isGuestOrderAuthorized(request, orderId, order);
+  if (!accountOwnsOrder && !guestOwnsOrder) return NextResponse.json({ error: "Order not found." }, { status: 404 });
+  const ownerFilter = order.buyerId ? { buyerId: order.buyerId } : { guestSessionHash: order.guestSessionHash };
   if (order.status !== "pending_payment" || order.payment?.status === "paid") return NextResponse.json({ error: "This order is not awaiting payment." }, { status: 409 });
   if (String(order.currency || "GHS").toUpperCase() !== "GHS") return NextResponse.json({ error: "Only GHS orders are supported. Please recreate this order in Ghana cedis." }, { status: 409 });
   const existingReference = order.payment?.reference;
@@ -254,7 +258,7 @@ export async function POST(request: Request) {
       const release = await db.collection("orders").updateOne(
         {
           _id: order._id,
-          buyerId: user._id,
+          ...ownerFilter,
           status: "pending_payment",
           "payment.status": { $ne: "paid" },
           "payment.provider": "paystack",
@@ -324,9 +328,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Order totals are inconsistent or outside the supported payment range. Please recreate your order." }, { status: 409 });
   }
 
-  const email = (typeof user.email === "string" && user.email.trim()
+  const email = (typeof user?.email === "string" && user.email.trim()
     ? user.email.trim()
-    : typeof body?.email === "string" ? body.email.trim() : "").toLowerCase();
+    : typeof order.guestEmail === "string" && order.guestEmail.trim()
+      ? order.guestEmail.trim()
+      : typeof body?.email === "string" ? body.email.trim() : "").toLowerCase();
   if (!email) return NextResponse.json({ error: "A customer email is required for Paystack checkout." }, { status: 400 });
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Enter a valid email address for Paystack checkout." }, { status: 400 });
@@ -334,7 +340,7 @@ export async function POST(request: Request) {
 
   const reference = makeReference("KMPS", order._id);
   const claim = await db.collection("orders").updateOne(
-    { _id: order._id, buyerId: user._id, status: "pending_payment", "payment.status": { $ne: "paid" },
+    { _id: order._id, ...ownerFilter, status: "pending_payment", "payment.status": { $ne: "paid" },
       $or: [{ "payment.reference": { $exists: false } }, { "payment.reference": null }, { "payment.reference": "" }] },
     { $set: { "payment.provider": "paystack", "payment.reference": reference, "payment.initializationStartedAt": new Date(), updatedAt: new Date() } }
   );
@@ -342,6 +348,7 @@ export async function POST(request: Request) {
 
   const callback = new URL("/checkout/callback", process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin);
   callback.searchParams.set("orderId", order._id.toString());
+  if (!order.buyerId) callback.searchParams.set("guest", "1");
   const callbackUrl = callback.toString();
 
   let response: Response;
@@ -391,7 +398,7 @@ export async function POST(request: Request) {
   const savedCheckout = await db.collection("orders").updateOne(
     {
       _id: order._id,
-      buyerId: user._id,
+      ...ownerFilter,
       status: "pending_payment",
       "payment.status": { $ne: "paid" },
       "payment.provider": "paystack",
