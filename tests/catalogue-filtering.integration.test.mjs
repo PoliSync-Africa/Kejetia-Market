@@ -163,8 +163,8 @@ test("catalogue filters effective prices before pagination and respects seller p
     assert.equal(effectivePriceFilter.response.status, 200);
     assert.equal(effectivePriceFilter.payload.pagination.total, 1,
       "the promo jacket's effective price of GHS 75 must not pass a GHS 80 minimum");
-    assert.equal(effectivePriceFilter.payload.items[0].sku, "ACME-100",
-      "SKU should survive the public-product allowlist");
+    assert.equal(effectivePriceFilter.payload.items[0].sku, undefined,
+      "Seller SKU must remain private in public catalogue responses");
     assert.equal(effectivePriceFilter.payload.items[0].sellerBusinessType, "retail");
     assert.equal(effectivePriceFilter.payload.items[0].sellerStoreName, "Acme Public Store");
 
