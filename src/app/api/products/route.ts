@@ -40,11 +40,11 @@ export async function GET(request: NextRequest) {
   }
   const stockStatus = request.nextUrl.searchParams.get("stockStatus")?.trim() || "";
   if (stockStatus && !["in-stock", "sold-out"].includes(stockStatus)) {
-    return NextResponse.json({ error: "Availability baseFilter is invalid." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Availability filter is invalid." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const rawDealsOnly = request.nextUrl.searchParams.get("dealsOnly");
   if (rawDealsOnly !== null && rawDealsOnly !== "true" && rawDealsOnly !== "false") {
-    return NextResponse.json({ error: "Discount baseFilter is invalid." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Discount filter is invalid." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const dealsOnly = rawDealsOnly === "true";
   const requestedSort = request.nextUrl.searchParams.get("sort")?.trim() || "featured";
@@ -132,7 +132,8 @@ export async function GET(request: NextRequest) {
 
     // Evaluate effective promotion pricing before filtering, sorting, counting, or
     // pagination. This keeps price/deal filters consistent with displayed prices.
-    const now = new Date();
+    const nowMs = Date.now();
+    const now = new Date(nowMs);
     const advancedConditions: Record<string, unknown>[] = [];
     if (brand) {
       advancedConditions.push({ brand: { $regex: `^${escapeRegex(brand)}$`, $options: "i" } });
@@ -268,7 +269,7 @@ export async function GET(request: NextRequest) {
       .map((brandResult) => String(brandResult._id || "").trim())
       .filter((value) => value.length > 0);
     const enrichedItems = items.map((item) => {
-      const pricing = calculateProductPricing({ price: item.price, discountPercent: item.discountPercent, promotion: item.promotion }, now);
+      const pricing = calculateProductPricing({ price: item.price, discountPercent: item.discountPercent, promotion: item.promotion }, nowMs);
       const listPrice = pricing.listPrice;
       const displayPrice = pricing.price;
       const discountPercent = pricing.discountPercent;
