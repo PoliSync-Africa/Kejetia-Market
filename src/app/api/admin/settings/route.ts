@@ -28,8 +28,8 @@ const viewer = await getCurrentAdminPanelViewer("settings:read");
       defaultLowStockThreshold,
       sellerListingRequiresApproval: true,
       taxCollectionEnabled: false,
-      writableConfigurationAvailable: true,
-      editableSettings: ["defaultLowStockThreshold"]
+      writableConfigurationAvailable: viewer.kind === "super-admin",
+      editableSettings: viewer.kind === "super-admin" ? ["defaultLowStockThreshold"] : []
     },
     operationalCounts: { activeProducts, pendingSellerApplications },
     accessLevel: viewer.kind,
