@@ -70,7 +70,7 @@ test("seller onboarding uses six form pages and a separate Kejetia confirmation 
   assert.match(wizard, /Vendor Account Registration/);
   assert.match(wizard, /Vendor Account type/);
   assert.match(accountPage, /min="1900-01-01" max=\{new Date\(Date\.UTC/);
-  assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
   assert.match(styles, /\.seller-stepper\{grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
   assert.match(wizard, /setStep\(\(current\) => Math\.min\(STEPS\.length - 1, current \+ 1\)\)/);
   assert.match(accountPage, /href="\/seller\/register"/);
