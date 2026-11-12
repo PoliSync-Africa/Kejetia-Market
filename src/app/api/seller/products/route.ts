@@ -103,7 +103,7 @@ export async function POST(request: Request) {
 
   const platformSettings = await db.collection<PlatformSettingsRecord>("platform_settings").findOne({ _id: "marketplace" }, { projection: { defaultLowStockThreshold: 1 } });
   const configuredThreshold = platformSettings?.defaultLowStockThreshold;
-  const defaultLowStockThreshold = Number.isSafeInteger(configuredThreshold) && configuredThreshold >= 0 && configuredThreshold <= 100000 ? configuredThreshold : 20;
+  const defaultLowStockThreshold = typeof configuredThreshold === "number" && Number.isSafeInteger(configuredThreshold) && configuredThreshold >= 0 && configuredThreshold <= 100000 ? configuredThreshold : 20;
   const now = new Date();
   const promotion = promotionType ? {
     type: promotionType,
