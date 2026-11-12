@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
+import { getCurrentAdminPanelViewer } from "@/lib/admin-panel-auth";
 import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
