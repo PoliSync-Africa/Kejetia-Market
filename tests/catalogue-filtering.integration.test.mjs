@@ -16,8 +16,6 @@ test("catalogue filters effective prices before pagination and respects seller p
   assert.ok(uri, "isolated MONGODB_URI is required");
   assert.ok(originSecret && originSecret.length >= 32, "test-only ORIGIN_VERIFY_SECRET is required");
   assert.notEqual(dbName, "kejetia_market", "refusing to run against the production database name");
-  assert.notEqual(process.env.NODE_ENV, "production" && !enabled, false,
-    "catalogue integration tests must only run when explicitly enabled");
 
   const client = new MongoClient(uri, { serverSelectionTimeoutMS: 8_000 });
   await client.connect();
