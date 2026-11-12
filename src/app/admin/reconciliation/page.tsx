@@ -1,3 +1,4 @@
+import AdminWorkspaceBrand from "@/components/AdminWorkspaceBrand";
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -105,6 +106,7 @@ export default function ReconciliationReviewPage() {
   return (
     <main className="app-page">
       <div className="app-shell">
+        <AdminWorkspaceBrand />
         <Link href="/account" className="back-link"><ArrowLeft size={16} /> Account</Link>
         <div className="page-title">
           <div>
