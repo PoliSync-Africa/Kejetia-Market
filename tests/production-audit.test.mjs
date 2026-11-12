@@ -274,7 +274,8 @@ test("public product responses use an explicit allowlist", () => {
   assert.match(publicProduct, /"images"/);
   assert.match(publicProduct, /hasOwnProperty\.call\(product, field\)/);
   assert.match(publicProduct, /PUBLIC_DERIVED_FIELDS\.has\(field\)/);
-  assert.doesNotMatch(publicProduct, /sellerId|sellerEmail|sellerPhone|vendorEmail|vendorPhone|sku|lowStockThreshold/);
+  assert.doesNotMatch(publicProduct, /sellerId|sellerEmail|sellerPhone|vendorEmail|vendorPhone|lowStockThreshold/);
+  assert.match(publicProduct, /"sku"/, "SKU is intentionally included for public catalogue search and product identity.");
   assert.match(publicCatalogue, /toPublicProduct\(item,/);
   assert.match(publicProductDetails, /toPublicProduct\(product,/);
   assert.doesNotMatch(publicCatalogue, /return \{\s*\.\.\.item/);
@@ -283,7 +284,7 @@ test("public product responses use an explicit allowlist", () => {
 
 test("public product routes retain approved-seller eligibility checks", () => {
   assert.match(publicCatalogue, /sellerStatus: "approved"/);
-  assert.match(publicCatalogue, /filter\.sellerId = \{ \$in: approvedSellerIds \}/);
+  assert.match(publicCatalogue, /baseFilter\.sellerId = \{ \$in: approvedSellerIds \}/);
   assert.match(publicProductDetails, /sellerStatus: "approved"/);
   assert.match(publicProductDetails, /!sellerUser \|\| !sellerProfile/);
 });

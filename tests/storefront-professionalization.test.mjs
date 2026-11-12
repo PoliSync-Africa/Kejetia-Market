@@ -9,9 +9,9 @@ const storefrontStyles = read("../src/app/pro-storefront.css");
 
 test("public catalogue supports bounded deterministic pagination", () => {
   assert.match(catalogueRoute, /rawOffset = Number\(request\.nextUrl\.searchParams\.get\("offset"\)/);
-  assert.match(catalogueRoute, /Math\.min\(10_000, Math\.floor\(rawOffset\)\)/);
-  assert.match(catalogueRoute, /\.skip\(offset\)/);
-  assert.match(catalogueRoute, /\.limit\(limit \+ 1\)/);
+  assert.match(catalogueRoute, /Math\.min\(MAX_CATALOGUE_OFFSET, Math\.floor\(rawOffset\)\)/);
+  assert.match(catalogueRoute, /\$skip:\s*offset/);
+  assert.match(catalogueRoute, /\$limit:\s*limit \+ 1/);
   assert.match(catalogueRoute, /const hasMore = pageItems\.length > limit/);
   assert.match(catalogueRoute, /pagination:\s*\{\s*offset, limit, hasMore, nextOffset:/);
   assert.match(catalogueRoute, /matchingPublicStoreIds/);
@@ -21,7 +21,8 @@ test("public catalogue supports bounded deterministic pagination", () => {
 test("storefront searches against the API and can progressively load more catalogue pages", () => {
   assert.match(storefront, /function buildCatalogueQuery\(/);
   assert.match(storefront, /params\.set\("q", query\)/);
-  assert.match(storefront, /refreshCatalogue\(buildCatalogueQuery\(search, activeCategory, activeBusinessType\)\)/);
+  assert.match(storefront, /refreshCatalogueWithFilters\(\)/);
+  assert.match(storefront, /function buildCatalogueQuery\(searchValue: string, category: string, businessType: string, filters: CatalogueQueryFilters/);
   assert.match(storefront, /setCatalogueHasMore\(payload\.pagination\?\.hasMore === true\)/);
   assert.match(storefront, /async function loadMoreProducts\(\)/);
   assert.match(storefront, /params\.set\("offset", String\(catalogueOffset\)\)/);
@@ -39,4 +40,47 @@ test("products without reviews are not shown with artificial zero-star scores", 
   assert.doesNotMatch(storefront, /reviewsByProduct/);
   assert.doesNotMatch(storefront, /cartTotal/);
   assert.match(storefront, /aria-label=\{\`Open cart: \$\{cartCount\} items\`\}/);
+});
+
+
+const publicProduct = read("../src/lib/public-product.ts");
+
+test("advanced catalogue filters are validated and applied before pagination", () => {
+  for (const parameter of ["brand", "minPrice", "maxPrice", "minRating", "stockStatus", "dealsOnly", "sort"]) {
+    assert.ok(catalogueRoute.includes(`searchParams.get("${parameter}")`), `API should read ${parameter}`);
+  }
+  assert.match(catalogueRoute, /Minimum price cannot exceed maximum price/);
+  assert.match(catalogueRoute, /Minimum rating must be between 0 and 5/);
+  assert.match(catalogueRoute, /__effectivePrice/);
+  assert.match(catalogueRoute, /__hasDiscount/);
+  assert.match(catalogueRoute, /pipeline\.push\(\{\s*\$facet:/);
+  assert.match(catalogueRoute, /total:\s*\[\{\s*\$count:\s*"total"/);
+  assert.match(catalogueRoute, /offset \+ limit < MAX_CATALOGUE_OFFSET/);
+});
+
+test("catalogue options include SKU and approved seller type without leaking private store names", () => {
+  assert.match(publicProduct, /"sku"/);
+  assert.match(publicProduct, /"sellerBusinessType"/);
+  assert.match(catalogueRoute, /sellerBusinessType:\s*sellerProfiles\.get\(String\(item\.sellerId\)\)\?\.businessType/);
+  assert.match(catalogueRoute, /profile\.publishStoreName === true/);
+  assert.match(catalogueRoute, /seller: storeName/);
+});
+
+test("brand facets and result counts span the eligible catalogue, not only the visible page", () => {
+  assert.match(catalogueRoute, /responsePayload\.brands = brands/);
+  assert.match(catalogueRoute, /pagination:\s*\{\s*offset, limit, hasMore, nextOffset: hasMore \? nextOffset : null, total\s*\}/);
+  assert.match(storefront, /const \[catalogueBrands, setCatalogueBrands\] = useState<string\[]>\(\[\]\)/);
+  assert.match(storefront, /setCatalogueTotal\(Math\.max\(0, payload\.pagination\.total\)\)/);
+  assert.match(storefront, /const availableBrands = catalogueBrands/);
+  assert.match(storefront, /visualMatches !== null \? filtered\.length : catalogueTotal/);
+});
+
+test("desktop and mobile filter panels submit filter values to the server", () => {
+  for (const parameter of ["brand", "minPrice", "maxPrice", "minRating", "stockStatus", "dealsOnly", "sort"]) {
+    assert.match(storefront, new RegExp(`params\\.set\\("${parameter}"`));
+  }
+  assert.match(storefront, /Apply filters/);
+  assert.match(storefront, /refreshCatalogueWithFilters\(\)/);
+  assert.match(storefront, /if \(visualMatches === null\) return catalogue/);
+  assert.match(storefront, /setSearch\(store\); refreshCatalogueWithFilters\(\{\}, store\)/);
 });

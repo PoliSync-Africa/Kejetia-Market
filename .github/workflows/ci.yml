@@ -96,6 +96,7 @@ jobs:
       ORIGIN_VERIFY_SECRET: isolated-origin-verification-secret-32-chars-minimum
       RUN_DELIVERY_INTEGRATION: "true"
       DELIVERY_TEST_BASE_URL: http://127.0.0.1:3000
+      RUN_CATALOGUE_INTEGRATION: "true"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -130,6 +131,8 @@ jobs:
           exit 1
       - name: Run API authentication, transaction, rollback, and persistence tests
         run: node --test tests/delivery-timeout-fallback.integration.test.mjs
+      - name: Run catalogue filter and pagination integration tests
+        run: node --test tests/catalogue-filtering.integration.test.mjs
       - name: Run seller payout accounting integration tests against isolated MongoDB
         env:
           PAYOUT_TEST_MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
