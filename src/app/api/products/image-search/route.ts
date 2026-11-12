@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { ObjectId } from "mongodb";
 import { consumeAiRateLimit } from "@/lib/ai-rate-limit";
 import { getDatabase } from "@/lib/mongodb";
 import { calculateProductPricing } from "@/lib/product-pricing";
@@ -127,32 +126,47 @@ export async function POST(request: Request) {
 
     const db = await getDatabase();
     const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
-    const profileUserIds = await db.collection("seller_profiles").distinct(
-      "userId",
-      { businessType: { $in: allowedBusinessTypes } },
-    );
-    const validSellerObjectIds = Array.from(
-      new Set(profileUserIds.map(id => String(id)).filter(id => /^[a-f0-9]{24}$/i.test(id))),
-    ).map(id => new ObjectId(id));
-    const approvedUsers = validSellerObjectIds.length
-      ? await db.collection("users").find(
-          { _id: { $in: validSellerObjectIds }, role: "seller", sellerStatus: "approved" },
-          { projection: { _id: 1, businessVerified: 1 } },
-        ).toArray()
-      : [];
-    const approvedSellerIds = approvedUsers.map(user => String(user._id));
-    if (!approvedSellerIds.length) {
-      return NextResponse.json({ query: analysis.query || terms[0], terms, items: [], matchType: "visual-description" }, { headers: { "Cache-Control": "no-store" } });
-    }
+    const sellerEligibilityStages: Record<string, unknown>[] = [
+      {
+        $addFields: {
+          __sellerObjectId: {
+            $convert: { input: "$sellerId", to: "objectId", onError: null, onNull: null }
+          }
+        }
+      },
+      {
+        $lookup: {
+          from: "users",
+          let: { sellerObjectId: "$__sellerObjectId" },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    { $eq: ["$_id", "$$sellerObjectId"] },
+                    { $eq: ["$role", "seller"] },
+                    { $eq: ["$sellerStatus", "approved"] }
+                  ]
+                }
+              }
+            },
+            { $project: { _id: 1, businessVerified: 1 } }
+          ],
+          as: "__approvedSeller"
+        }
+      },
+      { $match: { $expr: { $gt: [{ $size: "$__approvedSeller" }, 0] } } }
+    ];
     const clauses = normalizedTerms.map(term => {
       const regex = { $regex: escapeRegex(term), $options: "i" };
       return { $or: ["name", "description", "category", "brand", "sku"].map(field => ({ [field]: regex })) };
     });
-    const found = await db.collection("products")
-      .find({ status: "active", sellerId: { $in: approvedSellerIds }, $or: clauses })
-      .sort({ featured: -1, createdAt: -1 })
-      .limit(100)
-      .toArray();
+    const found = await db.collection("products").aggregate([
+      { $match: { status: "active", $or: clauses } },
+      ...sellerEligibilityStages,
+      { $sort: { featured: -1, createdAt: -1 } },
+      { $limit: 100 }
+    ], { allowDiskUse: true }).toArray();
     const pageSellerIds = [...new Set(found.map(item => String(item.sellerId)))];
     const profiles = pageSellerIds.length
       ? await db.collection("seller_profiles").find(
@@ -161,7 +175,6 @@ export async function POST(request: Request) {
         ).toArray()
       : [];
     const profileByUserId = new Map(profiles.map(profile => [String(profile.userId), profile]));
-    const verifiedSellerIds = new Set(approvedUsers.filter(user => user.businessVerified === true).map(user => String(user._id)));
     const now = Date.now();
     const items: Record<string, unknown>[] = found.map(item => {
       const sellerId = String(item.sellerId);
@@ -188,7 +201,8 @@ export async function POST(request: Request) {
         discountPercent: pricing.discountPercent,
         sellerStoreName: storeName,
         sellerBusinessType: profile?.businessType,
-        sellerBusinessVerified: verifiedSellerIds.has(sellerId)
+        sellerBusinessVerified: Array.isArray(item.__approvedSeller) &&
+          (item.__approvedSeller[0] as Record<string, unknown> | undefined)?.businessVerified === true
       });
     });
     items.sort((a, b) =>
