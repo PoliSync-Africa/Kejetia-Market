@@ -5,6 +5,8 @@ import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
+type PlatformSettingsRecord = { _id: string; defaultLowStockThreshold?: number };
+
 function slugify(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 80);
 }
@@ -99,7 +101,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unable to create a unique product URL. Please try again." }, { status: 409 });
   }
 
-  const platformSettings = await db.collection("platform_settings").findOne({ _id: "marketplace" }, { projection: { defaultLowStockThreshold: 1 } });
+  const platformSettings = await db.collection<PlatformSettingsRecord>("platform_settings").findOne({ _id: "marketplace" }, { projection: { defaultLowStockThreshold: 1 } });
   const configuredThreshold = platformSettings?.defaultLowStockThreshold;
   const defaultLowStockThreshold = Number.isSafeInteger(configuredThreshold) && configuredThreshold >= 0 && configuredThreshold <= 100000 ? configuredThreshold : 20;
   const now = new Date();
