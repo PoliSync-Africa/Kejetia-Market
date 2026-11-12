@@ -49,7 +49,7 @@ export default function GlobalWorkspaceMenu() {
       </button>
       <div className="global-workspace-brand-stack">
         <Link href="/" className="global-workspace-brand" aria-label="Kejetia Market Online Shopping Mall home">
-          <Image src="/kejetia-logo-square-512.png" alt="" aria-hidden="true" width={40} height={40} priority className="global-workspace-favicon" />
+          <Image src="/kejetia-logo-square-512.png" alt="" aria-hidden="true" width={40} height={40} unoptimized priority className="global-workspace-favicon" />
           <span className="global-workspace-brand-copy">
             <span className="global-workspace-wordmark"><span>KEJETIA</span> <b>MARKET</b></span>
             <span className="global-workspace-tagline">ONLINE SHOPPING MALL</span>
