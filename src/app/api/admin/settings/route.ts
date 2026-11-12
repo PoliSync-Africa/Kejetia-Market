@@ -53,10 +53,10 @@ export async function PATCH(request: Request) {
   let previousThreshold = 20;
   try {
     await session.withTransaction(async () => {
-      const current = await db.collection("platform_settings").findOne({ _id: "marketplace" }, { session, projection: { defaultLowStockThreshold: 1 } });
+      const current = await db.collection<PlatformSettingsRecord>("platform_settings").findOne({ _id: "marketplace" }, { session, projection: { defaultLowStockThreshold: 1 } });
       const raw = current?.defaultLowStockThreshold;
       previousThreshold = typeof raw === "number" && Number.isSafeInteger(raw) && raw >= 0 && raw <= 100000 ? raw : 20;
-      await db.collection("platform_settings").updateOne(
+      await db.collection<PlatformSettingsRecord>("platform_settings").updateOne(
         { _id: "marketplace" },
         { $set: { defaultLowStockThreshold: threshold, updatedAt: now, updatedBy: admin._id } },
         { upsert: true, session }
