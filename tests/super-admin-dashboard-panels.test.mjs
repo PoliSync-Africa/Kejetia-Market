@@ -72,7 +72,7 @@ test("audit viewer exposes pagination and keeps API access protected", () => {
   const page = read("../src/app/admin/audit-logs/page.tsx");
   const route = read("../src/app/api/admin/audit-logs/route.ts");
   assert.ok(page.includes("ChevronLeft") && page.includes("ChevronRight"));
-  assert.ok(page.includes('pageSize:"25"'));
+  assert.ok(page.includes('pageSize: "25"'));
   assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
   assert.ok(route.includes("totalPages: Math.ceil(totalItems / pageSize)"));
 });
