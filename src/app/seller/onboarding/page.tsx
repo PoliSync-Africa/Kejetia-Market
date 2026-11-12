@@ -2,10 +2,9 @@
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowLeft, ArrowRight, Building2, Check, CircleAlert, Clock3, Eye, EyeOff,
-  LockKeyhole, Mail, Phone, ShieldCheck, Store, UploadCloud, UserRound,
+  LockKeyhole, Mail, Phone, ShieldCheck, UploadCloud, UserRound,
 } from "lucide-react";
 
 type OwnershipType = "individual" | "company";
