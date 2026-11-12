@@ -11,10 +11,8 @@ export async function updateMarketplacePricingWithAudit(
 ): Promise<Record<string, unknown>> {
   const session = client.startSession();
   const now = new Date();
-  let nextPricing: Record<string, unknown> | null = null;
-
   try {
-    await session.withTransaction(async () => {
+    const nextPricing = await session.withTransaction(async (): Promise<Record<string, unknown>> => {
       // Read the persisted version inside the same transaction. Never trust a
       // client-supplied version, and let MongoDB retry transaction conflicts.
       const saved = await db.collection("pricing_configs").findOne(
@@ -65,14 +63,10 @@ export async function updateMarketplacePricingWithAudit(
         { session },
       );
 
-      nextPricing = versionedPricing;
+      return versionedPricing;
     });
   } finally {
     await session.endSession();
-  }
-
-  if (!nextPricing) {
-    throw new Error("Marketplace pricing transaction completed without a result.");
   }
 
   return nextPricing;
