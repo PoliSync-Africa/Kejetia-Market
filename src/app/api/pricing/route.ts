@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
-import { getDatabase } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
+import { updateMarketplacePricingWithAudit } from "@/lib/pricing-config";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
@@ -69,13 +70,10 @@ export async function PUT(request: Request) {
   if (!validItems) {
     return NextResponse.json({ error: "Prices must be valid non-negative GHS amounts." }, { status: 400 });
   }
+  // Both helpers share the same environment-aware MongoDB client. Keep the Db
+  // returned by getDatabase() so staging mode cannot be bypassed by db-name overrides.
   const db = await getDatabase();
-  const nextPricing = { ...pricing, version: Number(pricing.version || 1) + 1, updatedAt: new Date(), updatedBy: user._id };
-  await db.collection("pricing_configs").updateOne(
-    { key: "marketplace-default" },
-    { $set: { key: "marketplace-default", pricing: nextPricing, updatedAt: new Date(), updatedBy: user._id }, $setOnInsert: { createdAt: new Date() } },
-    { upsert: true }
-  );
-  await db.collection("admin_audit_log").insertOne({ action: "marketplace_pricing_updated", actorId: user._id, createdAt: new Date(), pricingVersion: nextPricing.version });
-  return NextResponse.json({ pricing: nextPricing });
+  const client = await getMongoClient();
+  const nextPricing = await updateMarketplacePricingWithAudit(db, client, user._id, pricing);
+  return NextResponse.json({ pricing: nextPricing }, { headers: { "Cache-Control": "no-store" } });
 }
