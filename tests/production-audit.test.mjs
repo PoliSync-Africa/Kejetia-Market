@@ -283,8 +283,10 @@ test("public product responses use an explicit allowlist", () => {
 });
 
 test("public product routes retain approved-seller eligibility checks", () => {
-  assert.match(publicCatalogue, /sellerStatus: "approved"/);
-  assert.match(publicCatalogue, /baseFilter\.sellerId = \{ \$in: approvedSellerIds \}/);
+  assert.match(publicCatalogue, /from: "users"/);
+  assert.match(publicCatalogue, /\$eq: \["\$sellerStatus", "approved"\]/);
+  assert.match(publicCatalogue, /sellerEligibilityStages/);
+  assert.doesNotMatch(publicCatalogue, /baseFilter\.sellerId =/);
   assert.match(publicProductDetails, /sellerStatus: "approved"/);
   assert.match(publicProductDetails, /!sellerUser \|\| !sellerProfile/);
 });
