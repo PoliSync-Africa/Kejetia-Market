@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ObjectId } from "mongodb";
 import { calculateProductPricing } from "@/lib/product-pricing";
 import { getDatabase } from "@/lib/mongodb";
 import { toPublicProduct } from "@/lib/public-product";
@@ -76,23 +75,9 @@ export async function GET(request: NextRequest) {
       }));
     }
 
-    // Load only approved seller identities up front. Seller profile documents are
-    // fetched only for store-name search matches and the current result page.
-    const profileUserIds = await db.collection("seller_profiles").distinct(
-      "userId",
-      { businessType: { $in: businessType ? [businessType] : allowedBusinessTypes } },
-    );
-    const validSellerObjectIds = Array.from(
-      new Set(profileUserIds.map((id) => String(id)).filter((id) => /^[a-f0-9]{24}$/i.test(id))),
-    ).map((id) => new ObjectId(id));
-    const approvedUsers = validSellerObjectIds.length
-      ? await db.collection("users").find(
-          { _id: { $in: validSellerObjectIds }, role: "seller", sellerStatus: "approved" },
-          { projection: { _id: 1, businessVerified: 1 } },
-        ).toArray()
-      : [];
-    const approvedSellerIds = approvedUsers.map((user) => String(user._id));
-
+    // Store-name search reads only matching public profiles. Seller eligibility
+    // is enforced by a database lookup in the product aggregation, avoiding a
+    // full in-memory list of every seller profile or approved seller ID.
     if (query) {
       const matchingProfiles = await db.collection("seller_profiles").find(
         {
@@ -102,35 +87,44 @@ export async function GET(request: NextRequest) {
         },
         { projection: { userId: 1 } },
       ).toArray();
-      const approvedIds = new Set(approvedSellerIds);
-      const matchingPublicStoreIds = matchingProfiles
-        .map((profile) => String(profile.userId))
-        .filter((id) => approvedIds.has(id));
+      const matchingPublicStoreIds = matchingProfiles.map((profile) => String(profile.userId));
       if (matchingPublicStoreIds.length) {
         const existingProductSearch = Array.isArray(baseFilter.$or) ? baseFilter.$or as Record<string, unknown>[] : [];
         baseFilter.$or = [...existingProductSearch, { sellerId: { $in: matchingPublicStoreIds } }];
       }
     }
 
-    // Never expose active product records from unapproved or suspended sellers.
-    if (!approvedSellerIds.length) {
-      return NextResponse.json(
-        {
-          items: [],
-          brands: [],
-          source: "database",
-          configured: true,
-          pagination: { offset, limit, hasMore: false, nextOffset: null, total: 0 }
-        },
-        { headers: { "Cache-Control": "no-store" } },
-      );
-    }
-    baseFilter.sellerId = { $in: approvedSellerIds };
-
-    const sellerBusinessVerified = new Map(approvedUsers.map((user) => [
-      String(user._id),
-      user.businessVerified === true
-    ]));
+    const sellerEligibilityStages: Record<string, unknown>[] = [
+      {
+        $addFields: {
+          __sellerObjectId: {
+            $convert: { input: "$sellerId", to: "objectId", onError: null, onNull: null }
+          }
+        }
+      },
+      {
+        $lookup: {
+          from: "users",
+          let: { sellerObjectId: "$__sellerObjectId" },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    { $eq: ["$_id", "$$sellerObjectId"] },
+                    { $eq: ["$role", "seller"] },
+                    { $eq: ["$sellerStatus", "approved"] }
+                  ]
+                }
+              }
+            },
+            { $project: { _id: 1, businessVerified: 1 } }
+          ],
+          as: "__approvedSeller"
+        }
+      },
+      { $match: { $expr: { $gt: [{ $size: "$__approvedSeller" }, 0] } } }
+    ];
 
     // Evaluate effective promotion pricing before filtering, sorting, counting, or
     // pagination. This keeps price/deal filters consistent with displayed prices.
@@ -167,6 +161,7 @@ export async function GET(request: NextRequest) {
 
     const pipeline: Record<string, unknown>[] = [
       { $match: baseFilter },
+      ...sellerEligibilityStages,
       {
         $addFields: {
           __listPrice: {
@@ -248,6 +243,7 @@ export async function GET(request: NextRequest) {
       offset === 0
         ? db.collection("products").aggregate([
             { $match: baseFilter },
+            ...sellerEligibilityStages,
             { $match: { brand: { $type: "string", $ne: "" } } },
             { $project: { _id: 0, brand: { $trim: { input: "$brand" } } } },
             { $match: { brand: { $ne: "" } } },
@@ -332,7 +328,8 @@ export async function GET(request: NextRequest) {
         promotionLabel,
         sellerStoreName: storeName,
         sellerBusinessType: sellerProfiles.get(String(item.sellerId))?.businessType,
-        sellerBusinessVerified: sellerBusinessVerified.get(String(item.sellerId)) === true
+        sellerBusinessVerified: Array.isArray(item.__approvedSeller) &&
+          (item.__approvedSeller[0] as Record<string, unknown> | undefined)?.businessVerified === true
       });
     });
 
