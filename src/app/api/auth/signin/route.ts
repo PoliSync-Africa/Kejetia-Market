@@ -108,6 +108,14 @@ export async function POST(request: Request) {
     typeof user.email === "string" &&
     user.verified !== true &&
     !user.emailVerifiedAt;
+  // Do not create a normal marketplace session for a privileged or legacy
+  // admin identity, and never downgrade it to a buyer/seller role as a fallback.
+  if (user.role === "admin" || user.role === "super_admin") {
+    return NextResponse.json({
+      error: "This is a privileged account. Use the designated administrative sign-in; the account role has not been changed."
+    }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
+
   if ((user.emailVerificationRequired === true && !user.emailVerifiedAt) || legacyUnverifiedAdvertiser) {
     return NextResponse.json({
       requiresEmailVerification: true,

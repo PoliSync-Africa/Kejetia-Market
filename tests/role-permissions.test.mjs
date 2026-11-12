@@ -80,6 +80,21 @@ test("Super Admin is a separate platform identity, never a normal user role", ()
   assert.match(signInSource, /hasOwnProperty\.call\(body, "requiredRole"\)/);
   assert.match(signInSource, /hasOwnProperty\.call\(body, "role"\)/);
   assert.match(signInSource, /\["buyer", "seller", "staff"\]\.includes\(user\.role\)/);
+  assert.match(signInSource, /user\.role === "admin" \|\| user\.role === "super_admin"/);
+  assert.match(signInSource, /account role has not been changed/);
+  assert.match(authSource, /user\.role === "admin" \|\| user\.role === "super_admin"/);
+  assert.match(authSource, /if \(!\["buyer", "seller", "staff"\]\.includes\(user\.role\)\) return null/);
   assert.match(signUpSource, /body\.accountType === "seller"/);
   assert.doesNotMatch(signUpSource, /role:\s*body\.role/);
+});
+
+test("workspace hamburger uses dashboard-only links for privileged and staff sessions", () => {
+  const menuSource = readFileSync(new URL("../src/components/GlobalWorkspaceMenu.tsx", import.meta.url), "utf8");
+  assert.match(menuSource, /\/api\/super-admin\/auth\/me/);
+  assert.match(menuSource, /\/api\/auth\/me/);
+  assert.match(menuSource, /SUPER ADMIN DASHBOARD/);
+  assert.match(menuSource, /ADMIN DASHBOARD/);
+  assert.match(menuSource, /staffPermissions\.includes\("advertising:review"\)/);
+  assert.match(menuSource, /superAdminItems\.map/);
+  assert.doesNotMatch(menuSource.slice(menuSource.indexOf('accessMode === "super-admin" ?'), menuSource.indexOf('accessMode === "staff" ?')), /href="\/privacy"|href="\/terms"|href="\/help"/);
 });
