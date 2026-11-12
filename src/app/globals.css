@@ -6935,3 +6935,7 @@ footer.footer,
  .global-workspace-back { padding: 8px 9px; }
 }
 
+.super-admin-dashboard-hero .admin-dashboard-hero-top { padding-left: 46px; }
+@media (max-width: 760px) {
+ .super-admin-dashboard-hero .admin-dashboard-hero-top { padding-left: 40px; }
+}
