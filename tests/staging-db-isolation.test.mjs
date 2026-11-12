@@ -93,3 +93,79 @@ for (const path of routePaths) {
     }
   });
 }
+
+
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
+const stagingUri = "mongodb+srv://test:test@cluster.example.invalid/kejetia_mfa_staging";
+const productionUri = "mongodb+srv://test:test@cluster.example.invalid/kejetia_market";
+
+function importMongoHelper(overrides) {
+  const result = spawnSync(
+    process.execPath,
+    [
+      "--experimental-strip-types",
+      "--input-type=module",
+      "-e",
+      "import('./src/lib/mongodb.ts').then(() => process.exit(0)).catch((error) => { console.error(error.message); process.exit(42); })",
+    ],
+    {
+      cwd: repositoryRoot,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        NODE_ENV: "production",
+        RENDER_SERVICE_ID: "srv-preview-test",
+        RENDER_GIT_BRANCH: "feature/test-isolation",
+        MONGODB_URI: productionUri,
+        SUPER_ADMIN_MFA_STAGING_MODE: "true",
+        MFA_STAGING_MONGODB_URI: stagingUri,
+        ...overrides,
+      },
+    },
+  );
+  return { ...result, output: (result.stderr || "") + (result.stdout || "") };
+}
+
+test("preview refuses to fall back to MONGODB_URI when staging URI is missing", () => {
+  const result = importMongoHelper({ MFA_STAGING_MONGODB_URI: "" });
+  assert.equal(result.status, 42, result.output);
+  assert.match(result.output, /must configure MFA_STAGING_MONGODB_URI/);
+  assert.doesNotMatch(result.output, /cluster\.example\.invalid/);
+});
+
+test("preview refuses to use MONGODB_URI when staging mode is disabled", () => {
+  const result = importMongoHelper({ SUPER_ADMIN_MFA_STAGING_MODE: "false" });
+  assert.equal(result.status, 42, result.output);
+  assert.match(result.output, /must set SUPER_ADMIN_MFA_STAGING_MODE=true/);
+});
+
+test("preview refuses a staging URI targeting the wrong database", () => {
+  const result = importMongoHelper({
+    MFA_STAGING_MONGODB_URI: "mongodb+srv://test:test@cluster.example.invalid/kejetia_market",
+  });
+  assert.equal(result.status, 42, result.output);
+  assert.match(result.output, /MFA_STAGING_MONGODB_URI must target kejetia_mfa_staging/);
+});
+
+test("preview accepts a dedicated staging URI and never connects during module import", () => {
+  const result = importMongoHelper({});
+  assert.equal(result.status, 0, result.output);
+});
+
+test("main production refuses staging mode even if a staging URI is present", () => {
+  const result = importMongoHelper({
+    RENDER_GIT_BRANCH: "main",
+    SUPER_ADMIN_MFA_STAGING_MODE: "true",
+  });
+  assert.equal(result.status, 42, result.output);
+  assert.match(result.output, /only allowed on an explicitly identified non-main Render branch/);
+});
+
+test("production-mode Render service with unknown branch fails closed", () => {
+  const result = importMongoHelper({ RENDER_GIT_BRANCH: "" });
+  assert.equal(result.status, 42, result.output);
+  assert.match(result.output, /Cannot determine the Render branch/);
+});
