@@ -59,7 +59,7 @@ export default function AdminDashboardPage() {
   ];
 
   return (
-    <main className="app-page">
+    <main className="app-page admin-dashboard-orange">
       <div className="app-shell">
         <header className="admin-dashboard-hero">
           <div className="admin-dashboard-hero-top">
