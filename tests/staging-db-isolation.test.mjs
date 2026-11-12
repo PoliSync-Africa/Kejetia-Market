@@ -57,7 +57,7 @@ test("MongoDB helper forces the dedicated MFA staging database name", async () =
   );
   assert.match(
     source,
-    /if \(usesMfaStagingDatabase && isProductionDeployment\)/,
+    /if \(mfaStagingModeEnabled && isProductionDeployment\)/,
     "staging database mode must be forbidden in live/unknown production deployments",
   );
   assert.match(
