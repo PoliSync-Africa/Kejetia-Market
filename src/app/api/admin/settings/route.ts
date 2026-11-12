@@ -32,6 +32,7 @@ const viewer = await getCurrentAdminPanelViewer("settings:read");
       editableSettings: ["defaultLowStockThreshold"]
     },
     operationalCounts: { activeProducts, pendingSellerApplications },
+    accessLevel: viewer.kind,
     notice: "The default low-stock threshold is configurable here. Platform fee, tax and seller-approval policy remain read-only because changing them requires coordinated updates across checkout, payment and seller workflows."
   }, { headers: { "Cache-Control": "no-store" } });
 }
