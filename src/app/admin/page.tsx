@@ -63,12 +63,6 @@ export default function AdminDashboardPage() {
       <div className="app-shell">
         <header className="admin-dashboard-hero">
           <div className="admin-dashboard-hero-top">
-            <div className="admin-dashboard-brand" aria-label="Kejetia Market administration">
-              <span className="admin-dashboard-brand-copy">
-                <strong><span>KEJETIA</span> MARKET</strong>
-                <small>ONLINE SHOPPING MALL</small>
-              </span>
-            </div>
             <span className="admin-dashboard-secure-label"><ShieldCheck size={14} /> Secure administration</span>
           </div>
           <div className="admin-dashboard-hero-content">
