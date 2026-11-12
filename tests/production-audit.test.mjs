@@ -275,7 +275,7 @@ test("public product responses use an explicit allowlist", () => {
   assert.match(publicProduct, /hasOwnProperty\.call\(product, field\)/);
   assert.match(publicProduct, /PUBLIC_DERIVED_FIELDS\.has\(field\)/);
   assert.doesNotMatch(publicProduct, /sellerId|sellerEmail|sellerPhone|vendorEmail|vendorPhone|lowStockThreshold/);
-  assert.match(publicProduct, /"sku"/, "SKU is intentionally included for public catalogue search and product identity.");
+  assert.doesNotMatch(publicProduct, /"sku"/, "Seller SKUs must remain private in public product responses.");
   assert.match(publicCatalogue, /toPublicProduct\(item,/);
   assert.match(publicProductDetails, /toPublicProduct\(product,/);
   assert.doesNotMatch(publicCatalogue, /return \{\s*\.\.\.item/);
