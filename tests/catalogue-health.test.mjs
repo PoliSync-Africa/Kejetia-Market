@@ -8,7 +8,7 @@ test("public catalogue restricts listings to active products from approved selle
   const route = read("../src/app/api/products/route.ts");
   assert.match(route, /status:\s*"active"/);
   assert.match(route, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
-  assert.match(route, /filter\.sellerId\s*=\s*\{\s*\$in:\s*approvedSellerIds\s*\}/);
+  assert.match(route, /baseFilter\.sellerId\s*=\s*\{\s*\$in:\s*approvedSellerIds\s*\}/);
   assert.match(route, /if \(!approvedSellerIds\.length\)/);
 });
 
@@ -16,7 +16,10 @@ test("catalogue never serves preview products and fails closed without MongoDB",
   const route = read("../src/app/api/products/route.ts");
   assert.match(route, /if \(!process\.env\.MONGODB_URI\)/);
   assert.match(route, /status: 503/);
-  assert.match(route, /const responsePayload: Record<string, unknown> = \\{/);\n  assert.match(route, /items: enrichedItems/);\n  assert.match(route, /source: "database"/);\n  assert.match(route, /configured: true/);
+  assert.match(route, /const responsePayload: Record<string, unknown> = \\{/);
+  assert.match(route, /items: enrichedItems/);
+  assert.match(route, /source: "database"/);
+  assert.match(route, /configured: true/);
   assert.doesNotMatch(route, /previewProducts|fallbackProducts|catalogue-preview|source: "preview"|demoCount/);
   assert.match(route, /Catalogue is temporarily unavailable/);
 });
