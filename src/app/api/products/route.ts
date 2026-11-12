@@ -44,6 +44,19 @@ export async function GET(request: NextRequest) {
       { businessType: { $in: businessType ? [businessType] : allowedBusinessTypes } },
       { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } },
     ).toArray();
+    if (query) {
+      const normalizedQuery = query.toLocaleLowerCase();
+      const matchingPublicStoreIds = profiles
+        .filter((profile) => profile.publishStoreName === true &&
+          typeof profile.storeName === "string" &&
+          profile.storeName.toLocaleLowerCase().includes(normalizedQuery))
+        .map((profile) => String(profile.userId));
+      if (matchingPublicStoreIds.length) {
+        const existingProductSearch = Array.isArray(filter.$or) ? filter.$or as Record<string, unknown>[] : [];
+        filter.$or = [...existingProductSearch, { sellerId: { $in: matchingPublicStoreIds } }];
+      }
+    }
+
     const sellerProfiles = new Map(profiles.map((profile) => [String(profile.userId), profile]));
     const validSellerObjectIds = Array.from(sellerProfiles.keys())
       .filter((id) => /^[a-f0-9]{24}$/i.test(id))
