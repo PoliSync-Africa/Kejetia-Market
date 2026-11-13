@@ -32,7 +32,7 @@ test("staff management UI sends operator reasons for every sensitive mutation", 
   const page = await readFile(new URL("../src/app/admin/staff/page.tsx", import.meta.url), "utf8");
   assert.match(page, /createReason/);
   assert.match(page, /reason: createReason/);
-  assert.match(page, /Reason for suspending/);
+  assert.match(page, /Reason for \$\{action === "suspend" \? "suspending" : "restoring"\}/, "suspend and restore prompts must explain the action requiring justification");
   assert.match(page, /Reason for legacy admin reassignment/);
   assert.match(page, /Reason for changing staff permissions/);
   assert.match(page, /reason: reason\.trim\(\)/);
