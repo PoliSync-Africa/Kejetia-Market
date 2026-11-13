@@ -97,7 +97,7 @@ export async function POST(request: Request) {
   if (!permissions || permissions.length === 0) return NextResponse.json({ error: "Assign at least one approved staff permission." }, { status: 400 });
 
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const now = new Date();
   const passwordHash = await hashPassword(password);
   const session = client.startSession();
@@ -153,7 +153,7 @@ export async function PATCH(request: Request) {
   }
   if (reason.length < 10) return NextResponse.json({ error: "Provide a reason of at least 10 characters for this staff action." }, { status: 400 });
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const targetId = new ObjectId(id);
   const now = new Date();
   const session = client.startSession();
