@@ -7220,7 +7220,7 @@ footer.footer,
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   background-image: url("/%20Sign_in:up_Background_wallpaper.PNG");
   background-position: center;
@@ -7230,7 +7230,7 @@ footer.footer,
 }
 .account-auth-wallpaper > .app-shell {
   position: relative;
-  z-index: 0;
+  z-index: 1;
 }
 @media (max-width: 640px) {
   .account-auth-wallpaper::before {
