@@ -7232,6 +7232,14 @@ footer.footer,
   position: relative;
   z-index: 1;
 }
+
+/* Let the 50%-opaque wallpaper remain visible through the authentication panels. */
+.account-auth-wallpaper .account-intro,
+.account-auth-wallpaper .account-card {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
 @media (max-width: 640px) {
   .account-auth-wallpaper::before {
     background-position: center;
