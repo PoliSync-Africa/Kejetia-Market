@@ -458,7 +458,7 @@ export default function AccountPage() {
     }
   }
 
-  return <main className="app-page">
+  return <main className={`app-page ${!authLoading && !user ? "account-auth-wallpaper" : ""}`}>
     <div className="app-shell">
       <div className="account-layout">
         <section className="account-intro">
