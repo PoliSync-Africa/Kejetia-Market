@@ -12,6 +12,8 @@ test("staff mutations require recent MFA and a documented reason", async () => {
   assert.match(route, /nextState/);
   assert.match(route, /\{ session \}/, "staff writes and audit records must share a transaction");
   assert.match(route, /await session\.endSession\(\)/, "transaction session must be cleaned up");
+  assert.match(route, /const db = await getDatabase\(\)/, "staff writes must use the environment-aware database selector");
+  assert.doesNotMatch(route, /client\.db\(process\.env\.MONGODB_DB/, "staff writes must not bypass staging database isolation");
 });
 
 test("staff creation audit records actor, target, reason, and initial permissions", async () => {
