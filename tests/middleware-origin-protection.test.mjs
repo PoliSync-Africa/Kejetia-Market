@@ -14,7 +14,7 @@ test("origin protection middleware is registered alongside the src app directory
   );
 });
 
-test("registered middleware fails closed when the origin verification header is missing or invalid", () => {
+test("production origin protection fails closed when the origin verification header is missing or invalid", () => {
   const source = readFileSync(middlewarePath, "utf8");
 
   assert.match(source, /const ORIGIN_HEADER = ["']x-kejetia-origin-verify["']/);
@@ -23,4 +23,29 @@ test("registered middleware fails closed when the origin verification header is 
   assert.match(source, /status:\s*503/);
   assert.match(source, /matcher:\s*\[["']\/:path\*["']\]/);
   assert.match(source, /pathname === ["']\/api\/health["']/);
+});
+
+
+test("direct-origin bypass is restricted to the dedicated PR #371 staging service and branch", () => {
+  const source = readFileSync(middlewarePath, "utf8");
+
+  assert.match(source, /const STAGING_ORIGIN_BYPASS_SERVICE_ID = "srv-dbr3snojo6nc73elboo0";/);
+  assert.match(source, /const STAGING_ORIGIN_BYPASS_BRANCH = "fix\/fail-closed-preview-db-isolation";/);
+  assert.match(
+    source,
+    /process\.env\.NODE_ENV === "production" &&[\s\S]*?process\.env\.RENDER_SERVICE_ID === STAGING_ORIGIN_BYPASS_SERVICE_ID &&[\s\S]*?process\.env\.RENDER_GIT_BRANCH === STAGING_ORIGIN_BYPASS_BRANCH/,
+    "the bypass must require production runtime plus both exact staging identifiers",
+  );
+  assert.match(
+    source,
+    /if \(isDedicatedPr371StagingService\(\)\) \{\s*return NextResponse\.next\(\);\s*\}/,
+    "only the dedicated staging service may skip origin verification",
+  );
+
+  const bypassIndex = source.indexOf("if (isDedicatedPr371StagingService())");
+  const originSecretIndex = source.indexOf("const expectedSecret");
+  assert.ok(
+    bypassIndex >= 0 && originSecretIndex > bypassIndex,
+    "the exact staging bypass must occur before the origin-secret requirement",
+  );
 });

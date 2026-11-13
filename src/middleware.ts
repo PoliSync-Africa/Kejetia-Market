@@ -3,6 +3,19 @@ import { NextRequest, NextResponse } from "next/server";
 const ORIGIN_HEADER = "x-kejetia-origin-verify";
 const MIN_SECRET_LENGTH = 32;
 
+// Direct access is intentionally permitted only for this isolated PR #371 staging
+// service. Keep the service ID and branch exact so production cannot match this bypass.
+const STAGING_ORIGIN_BYPASS_SERVICE_ID = "srv-dbr3snojo6nc73elboo0";
+const STAGING_ORIGIN_BYPASS_BRANCH = "fix/fail-closed-preview-db-isolation";
+
+function isDedicatedPr371StagingService() {
+  return (
+    process.env.NODE_ENV === "production" &&
+    process.env.RENDER_SERVICE_ID === STAGING_ORIGIN_BYPASS_SERVICE_ID &&
+    process.env.RENDER_GIT_BRANCH === STAGING_ORIGIN_BYPASS_BRANCH
+  );
+}
+
 // These exact POST endpoints enforce CRON_SECRET with a timing-safe Bearer
 // comparison before any database work. They may be called directly by GitHub
 // Actions so scheduled jobs do not depend on the public Cloudflare Worker path.
@@ -99,6 +112,13 @@ export async function middleware(request: NextRequest) {
   // origin verification. Each handler must validate CRON_SECRET before side
   // effects; an unauthenticated direct-origin request must receive HTTP 401.
   if (request.method.toUpperCase() === "POST" && CRON_ORIGIN_BYPASS_PATHS.has(pathname)) {
+    return NextResponse.next();
+  }
+
+  // The dedicated PR #371 staging service is accessed directly for QA, not through
+  // the production Cloudflare Worker. Bypass origin verification only for that
+  // exact service and branch; production and all other services remain protected.
+  if (isDedicatedPr371StagingService()) {
     return NextResponse.next();
   }
 
