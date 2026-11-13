@@ -7214,34 +7214,23 @@ footer.footer,
   position: relative;
   isolation: isolate;
   min-height: 100vh;
-  background: #f8f8f8;
-}
-.account-auth-wallpaper::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: url("/%20Sign_in:up_Background_wallpaper.PNG");
+  background-color: #f8f8f8;
+  background-image:
+    linear-gradient(rgba(248, 248, 248, 0.5), rgba(248, 248, 248, 0.5)),
+    url("/%20Sign_in%3Aup_Background_wallpaper.PNG");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  opacity: 0.5;
 }
 .account-auth-wallpaper > .app-shell {
   position: relative;
   z-index: 1;
 }
 
-/* Let the 50%-opaque wallpaper remain visible through the authentication panels. */
+/* Keep the form readable while allowing the wallpaper to show through. */
 .account-auth-wallpaper .account-intro,
 .account-auth-wallpaper .account-card {
   background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
-}
-@media (max-width: 640px) {
-  .account-auth-wallpaper::before {
-    background-position: center;
-  }
 }
