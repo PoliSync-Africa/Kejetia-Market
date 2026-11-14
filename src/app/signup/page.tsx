@@ -104,6 +104,9 @@ export default function BuyerSignupPage() {
       if (!validPhone) {
         setError(true); setMessage("Enter a valid 10-digit Ghana mobile number."); return;
       }
+      if (!phoneVerified || !phoneChallengeId || !phoneToken) {
+        setError(true); setMessage("Verify your Ghana mobile number with the code before continuing."); return;
+      }
       setStep(1); return;
     }
     if (step === 1) {
@@ -125,8 +128,8 @@ export default function BuyerSignupPage() {
     if (!validPhone) {
       setError(true); setMessage("Enter a valid 10-digit Ghana mobile number, for example 0241234567."); return;
     }
-    if ((phoneChallengeId || phoneToken) && (!phoneVerified || !phoneChallengeId || !phoneToken)) {
-      setError(true); setMessage("Finish mobile verification or restart the form without submitting an incomplete code."); return;
+    if (!phoneVerified || !phoneChallengeId || !phoneToken) {
+      setError(true); setMessage("Verify your Ghana mobile number with the code before creating your account."); return;
     }
     if (form.password !== form.confirmPassword) {
       setError(true); setMessage("Your passwords do not match."); return;
@@ -141,7 +144,8 @@ export default function BuyerSignupPage() {
         body: JSON.stringify({
           firstName: form.firstName.trim(), surname: form.surname.trim(), email: form.email.trim(), phone: form.phone.trim(),
           emailVerificationChallengeId: emailChallengeId, emailVerificationToken: emailToken,
-          ...(phoneVerified && phoneChallengeId && phoneToken ? { phoneVerificationChallengeId: phoneChallengeId, phoneVerificationToken: phoneToken } : {}),
+          phoneVerificationChallengeId: phoneChallengeId,
+          phoneVerificationToken: phoneToken,
           password: form.password, dateOfBirth: form.dateOfBirth, accountType: "buyer",
           legalConsent: form.legalConsent, legalVersion: LEGAL_VERSION,
         }),
@@ -184,7 +188,7 @@ export default function BuyerSignupPage() {
             </div>
           </section>
           <label>Ghana mobile number<input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10} placeholder="024 123 4567" readOnly={phoneVerified} required /></label>
-          {form.phone && <section className="contact-verification-panel" aria-label="Optional mobile verification">
+          {form.phone && <section className="contact-verification-panel" aria-label="Mobile verification">
             <div className="contact-verification-item">
               <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile (optional)"}</strong><small className="muted">Mobile OTP is optional for buyer accounts.</small>
               {!phoneVerified && <button type="button" className={`button ${validPhone && emailVerified ? "button-primary" : "button-soft"}`} disabled={otpBusy || !validPhone || !emailVerified} onClick={() => void requestCode("phone")}>{otpBusy ? "Please wait…" : phoneChallengeId ? "Resend mobile code" : "Send mobile code"}</button>}
@@ -206,7 +210,7 @@ export default function BuyerSignupPage() {
             <label className="legal-consent"><input type="checkbox" checked={form.legalConsent} onChange={e => setForm(current => ({ ...current, legalConsent: e.target.checked }))} required /><span>I agree to the Terms and Conditions and applicable policies.</span></label>
           </section>}
           {step > 0 && <button type="button" className="button button-soft full" disabled={busy} onClick={() => { setStep(current => current - 1); setMessage(""); setError(false); }}>Back</button>}
-          <button className="button button-primary full" type="submit" disabled={busy || (step === 2 && (!form.legalConsent || !emailVerified))}>{busy ? "Creating your account…" : step === 0 ? "Continue to account security" : step === 1 ? "Continue to terms" : "Create account"}</button>
+          <button className="button button-primary full" type="submit" disabled={busy || (step === 2 && (!form.legalConsent || !emailVerified || !phoneVerified))>{busy ? "Creating your account…" : step === 0 ? "Continue to account security" : step === 1 ? "Continue to terms" : "Create account"}</button>
           {message && <div className={`form-message ${error ? "form-error" : ""}`} role={error ? "alert" : "status"}>{message}</div>}
           <p className="muted" style={{ textAlign: "center", margin: 0 }}>Already have an account? <Link href="/account" style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}>Sign in</Link></p>
         </form>
