@@ -21,6 +21,11 @@ const r2PublicImagePattern = (() => {
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // Reduce client bundle cost for icon imports by compiling only the icons
+  // referenced by application modules instead of pulling broad package entrypoints.
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
   // R2_PUBLIC_URL is a public media URL, not a credential. Expose only this
   // public base URL so the image component can optimize approved R2 images.
   env: {
