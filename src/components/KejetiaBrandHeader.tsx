@@ -27,6 +27,7 @@ export default function KejetiaBrandHeader() {
               width={44}
               height={44}
               sizes="44px"
+              quality={75}
               priority
             />
             <span className="kejetia-global-brand-copy">
