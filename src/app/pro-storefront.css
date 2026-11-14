@@ -833,4 +833,4 @@ a.support-float * {
 }
 
 /* The seller circle uses a dark foreground for legible icon contrast on orange. */
-.seller-circle { color: #202a24; }
+.seller-circle.seller-circle { color: #202a24; }
