@@ -7241,3 +7241,14 @@ footer.footer,
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
 }
+
+/* Reuse the sign-in wallpaper on the vendor registration wizard. Keep it fixed to the viewport while the long form scrolls. */
+.seller-registration-wallpaper {
+  background-attachment: fixed;
+}
+
+.account-auth-wallpaper .seller-wizard-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}

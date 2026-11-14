@@ -739,7 +739,7 @@ export default function SellerRegistrationPage() {
     </section></div></main>;
   }
 
-  return <main className="app-page">
+  return <main className="app-page account-auth-wallpaper seller-registration-wallpaper">
     <div className="app-shell seller-registration-shell">
       <div className="seller-registration-heading">
         <span className="section-kicker">SELL ON KEJETIA MARKET</span>
