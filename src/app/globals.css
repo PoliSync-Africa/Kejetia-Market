@@ -4427,12 +4427,10 @@ body main .promo-ad-panel {
   justify-content: center;
   gap: 5px;
   padding: 0 8px;
-  color: #FF1A1A;
-  font-weight: 750;
-  text-shadow: 0 0 7px rgba(255, 26, 26, 0.42);
+  color: #ffffff;
   font-size: 11px;
   line-height: 1;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: .015em;
   opacity: 0;
   white-space: nowrap;
@@ -4444,12 +4442,12 @@ body main .promo-ad-panel {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #FF1A1A;
+  color: #ffffff;
   font-weight: 750;
-  text-shadow: 0 0 7px rgba(255, 26, 26, 0.42);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
-.market-announcement-slide a:hover { color: #FF4D4D; text-decoration: underline; }
+.market-announcement-slide a:hover { color: #d7ef8c; text-decoration-thickness: 2px; }
 .announcement-slide-one { animation-delay: 0s; }
 .announcement-slide-two { animation-delay: 4s; }
 .announcement-slide-three { animation-delay: 8s; }
