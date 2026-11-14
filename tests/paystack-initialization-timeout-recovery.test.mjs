@@ -8,7 +8,7 @@ const route = readFileSync(
 );
 
 test("an initialization timeout preserves the Paystack reference for safe recovery", () => {
-  const providerCall = route.indexOf('fetch("https://api.paystack.co/transaction/initialize"');
+  const providerCall = route.indexOf('fetch(getPaystackApiUrl("/transaction/initialize")');
   const catchStart = route.indexOf("} catch {", providerCall);
   const nextResponse = route.indexOf("return NextResponse.json(", catchStart);
   const catchEnd = route.indexOf("\n  }", nextResponse);
@@ -31,7 +31,7 @@ test("recent saved Paystack sessions resume, while stale sessions are verified b
   const providerVerification = route.indexOf("transaction/verify/${encodeURIComponent(existingReference)}", savedSession);
   const verifiedResume = route.indexOf("authorizationUrl: savedAuthorizationUrl", providerVerification);
   const claim = route.indexOf('const claim = await db.collection("orders").updateOne(');
-  const providerCall = route.indexOf('fetch("https://api.paystack.co/transaction/initialize"');
+  const providerCall = route.indexOf('fetch(getPaystackApiUrl("/transaction/initialize")');
 
   assert.ok(existingReferenceBranch >= 0 && savedSession > existingReferenceBranch);
   assert.ok(recentGuard > savedSession && recentResume > recentGuard);

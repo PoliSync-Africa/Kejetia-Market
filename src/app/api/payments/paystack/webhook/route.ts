@@ -5,6 +5,7 @@ import { createOrderNotification } from "@/lib/order-notifications";
 import { holdSellerPayoutsForManualReview } from "@/lib/seller-payout-accounting";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 import type { Db, Document } from "mongodb";
+import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 
 async function postWebhook(request: Request) {
   // Bound the webhook body before buffering it for signature verification.
@@ -70,7 +71,7 @@ async function postWebhook(request: Request) {
     id?: number | string;
   } } | null;
   try {
-    verifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+    verifyResponse = await fetch(getPaystackApiUrl(`/transaction/verify/${encodeURIComponent(reference)}`), {
       headers: { Authorization: `Bearer ${secret}` },
       cache: "no-store",
       signal: AbortSignal.timeout(10000)
