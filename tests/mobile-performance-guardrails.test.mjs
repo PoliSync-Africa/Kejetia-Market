@@ -19,9 +19,15 @@ test("storefront does not eagerly render internal workspace UI", () => {
   assert.match(routeAwareUi, /if \(pathname === "\/"\) return null/);
 });
 
-test("global account UI avoids duplicate homepage session checks", () => {
-  assert.match(workspaceMenu, /if \(pathname === "\/"\) return/);
-  assert.match(visitorPrompt, /if \(pathname === "\/"\) return/);
+test("global account UI shares one session lookup and skips global checks on the homepage", () => {
+  assert.match(routeAwareUi, /if \(pathname === "\/"\) return/);
+  assert.match(routeAwareUi, /fetch\("\/api\/auth\/me"/);
+  assert.match(routeAwareUi, /fetch\("\/api\/super-admin\/auth\/me"/);
+  assert.match(routeAwareUi, /Promise\.all\(/);
+  assert.doesNotMatch(workspaceMenu, /fetch\(["']\/api\/auth\/me/);
+  assert.doesNotMatch(visitorPrompt, /fetch\(["']\/api\/auth\/me/);
+  assert.match(workspaceMenu, /accessMode: AccessMode; staffPermissions: string\[\]/);
+  assert.match(visitorPrompt, /sessionState: SessionState/);
 });
 
 test("category rail animation respects visibility and reduced motion", () => {
