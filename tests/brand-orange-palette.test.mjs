@@ -42,14 +42,15 @@ test("legacy duplicate orange literals are absent from the primary brand stylesh
   assert.doesNotMatch(brandStyles, /#(?:e05700|ee7623|f07822|ff6a00|ff6500|bd4b08|983b05)\b/i);
 });
 
-
 test("primary actions use the shared accessible orange across web and mobile surfaces", () => {
   assert.match(storefront, /Final cross-platform action palette/);
   const finalPalette = storefront.slice(storefront.indexOf("Final cross-platform action palette"));
   assert.match(finalPalette, /:is\(\.button-primary/);
   assert.match(finalPalette, /background-color: var\(--brand-orange-contrast\);/);
   assert.match(finalPalette, /background-color: var\(--brand-orange-hover\);/);
-  assert.doesNotMatch(finalPalette, /!important/);
+  // Ignore CSS comments: this assertion checks actual declarations, not explanatory prose.
+  const finalPaletteRules = finalPalette.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(finalPaletteRules, /!important/);
   assert.match(storefront, /accent-color: var\(--brand-orange-contrast\)/);
   assert.match(sellerConfirmationEmail, /background:#f07816;color:#202a24/i);
   assert.match(sellerConfirmationEmail, /background:#c44700;border-radius:9px;color:#ffffff/i);
