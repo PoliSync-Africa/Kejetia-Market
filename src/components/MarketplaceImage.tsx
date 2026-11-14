@@ -20,6 +20,7 @@ export default function MarketplaceImage({
   alt,
   width,
   height,
+  sizes = "(max-width: 640px) 45vw, 300px",
   ...props
 }: MarketplaceImageProps) {
   const preferredSrc = typeof src === "string" && src.trim() ? src.trim() : fallbackSrc;
@@ -46,6 +47,7 @@ export default function MarketplaceImage({
       alt={alt || ""}
       width={width ?? 300}
       height={height ?? 300}
+      sizes={sizes}
       unoptimized={isRemoteImage && !canOptimizeRemoteImage}
       onError={() => {
         if (currentSrc !== fallbackSrc) setFailedSrc(preferredSrc);
