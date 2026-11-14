@@ -28,7 +28,7 @@ test("new orders use the approved 5% commission as the central default", () => {
 
 test("seller-facing and public policy copy consistently states 5% on new orders", () => {
   assert.match(readme, /5% of eligible seller merchandise proceeds/);
-  assert.match(pricing, /3\.7% \(370 basis points\)/);
+  assert.match(pricing, /5% \(500 basis points\)/);
   assert.match(legal, /commission is 5% of eligible merchandise value on new successful orders/);
   assert.match(readme, /standard marketplace commission is \*\*5%/);
   assert.match(pricing, /5% \(500 basis points\)/);
