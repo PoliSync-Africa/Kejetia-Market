@@ -20,7 +20,7 @@ export async function GET() {
   const defaultLowStockThreshold = typeof configuredThreshold === "number" && Number.isSafeInteger(configuredThreshold) && configuredThreshold >= 0 && configuredThreshold <= 100000 ? configuredThreshold : 20;
   return NextResponse.json({
     settings: {
-      platformFeePercent: 5,
+      platformFeePercent: 3.7,
       currency: "GHS",
       defaultLowStockThreshold,
       sellerListingRequiresApproval: true,
