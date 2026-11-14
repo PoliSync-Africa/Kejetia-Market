@@ -3034,7 +3034,7 @@ html.km-large-targets .display-mode-choice,html.km-large-targets .display-prefer
  --kejetia-orange:#f07816;--kejetia-green:#176b43;--focus-ring:0 0 0 3px rgba(23,107,67,.18);
 }
 html{scroll-behavior:smooth}
-body{background:#f7f9f6;color:#17231c;font-family:'DM Sans',Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}
+body{background:#f7f9f6;color:#17231c;font-family:Arial,Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}
 ::selection{background:#d9f58b;color:#17231c}
 :focus-visible{outline:3px solid rgba(23,107,67,.7);outline-offset:3px}
 .container{width:min(1320px,calc(100% - 56px))}
@@ -3699,7 +3699,7 @@ textarea:focus-visible {
 .seller-review-content h2 {
   margin: 8px 0 10px;
   color: #182d22;
-  font-family: Manrope, sans-serif;
+  font-family: Arial, sans-serif;
   font-size: clamp(24px, 4vw, 34px);
   line-height: 1.15;
 }
@@ -3769,7 +3769,7 @@ textarea:focus-visible {
 }
 .seller-overview-card > strong {
   color: #1b3325;
-  font-family: Manrope, sans-serif;
+  font-family: Arial, sans-serif;
   font-size: 30px;
   line-height: 1.1;
 }
@@ -4650,8 +4650,8 @@ body main .promo-ad-panel {
 
 /* Typography system: clean, consistent marketplace text inspired by Jumia's readable storefront. */
 :root {
-  --type-body: 'DM Sans', Arial, sans-serif;
-  --type-display: 'Manrope', 'DM Sans', Arial, sans-serif;
+  --type-body: Arial, Arial, sans-serif;
+  --type-display: 'Arial', Arial, Arial, sans-serif;
   --type-muted: #666b70;
 }
 html, body {
@@ -4706,8 +4706,8 @@ button, input, select, textarea { font-family: var(--type-body) !important; }
    color overrides without deleting responsive layout rules.
    -------------------------------------------------------------------------- */
 :root {
-  --km-font-body: 'DM Sans', Arial, sans-serif;
-  --km-font-display: 'Manrope', 'DM Sans', Arial, sans-serif;
+  --km-font-body: Arial, Arial, sans-serif;
+  --km-font-display: 'Arial', Arial, Arial, sans-serif;
   --km-color-price: #111827;
   --km-color-text: #111827;
   --km-color-muted: #6B7280;
@@ -6717,7 +6717,7 @@ footer.footer,
 }
 .kejetia-brand-wordmark{
   color:#111827;
-  font-family:Manrope,Arial, Helvetica, sans-serif;
+  font-family:Arial,Arial, Helvetica, sans-serif;
   font-size:clamp(25px,3vw,39px);
   font-weight:800;
   line-height:1.05;
@@ -6809,9 +6809,9 @@ footer.footer,
 .global-workspace-brand{display:inline-flex;align-items:center;gap:8px;max-width:100%;color:inherit;text-decoration:none}
 .global-workspace-favicon{display:block;flex:0 0 auto;width:40px;height:40px;box-sizing:border-box;object-fit:contain;padding:3px;background:#fff;border:1px solid #F07816;border-radius:10px}
 .global-workspace-brand-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:2px}
-.global-workspace-wordmark{display:block;color:#171717;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:clamp(16px,1.65vw,22px);font-weight:850;line-height:1.05;letter-spacing:-.45px;white-space:nowrap}
+.global-workspace-wordmark{display:block;color:#171717;font-family:Arial,Arial,Arial,sans-serif;font-size:clamp(16px,1.65vw,22px);font-weight:850;line-height:1.05;letter-spacing:-.45px;white-space:nowrap}
 .global-workspace-wordmark span{color:#F07816}.global-workspace-wordmark b{color:#171717;font-weight:850}
-.global-workspace-tagline{display:block;width:100%;color:#171717;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:clamp(8px,.9vw,11px);font-weight:500;line-height:1.15;letter-spacing:.105em;white-space:nowrap}
+.global-workspace-tagline{display:block;width:100%;color:#171717;font-family:Arial,Arial,Arial,sans-serif;font-size:clamp(8px,.9vw,11px);font-weight:500;line-height:1.15;letter-spacing:.105em;white-space:nowrap}
 .global-workspace-back{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;align-self:flex-start;padding:1px 0;margin:0;border:0;background:transparent;color:#C85B17;font-size:12px;font-weight:700;line-height:1.3;cursor:pointer}
 .global-workspace-back span{font-size:17px;line-height:1}
 .global-workspace-panel{position:absolute;top:54px;left:28px}
@@ -6854,14 +6854,14 @@ footer.footer,
 .admin-dashboard-brand { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
 .admin-dashboard-brand img { width: 46px; height: 46px; object-fit: contain; }
 .admin-dashboard-brand-copy { display: flex; flex-direction: column; gap: 5px; }
-.admin-dashboard-brand-copy strong { color: #171b18; font: 800 20px/1 Manrope, sans-serif; letter-spacing: -.65px; white-space: nowrap; }
+.admin-dashboard-brand-copy strong { color: #171b18; font: 800 20px/1 Arial, sans-serif; letter-spacing: -.65px; white-space: nowrap; }
 .admin-dashboard-brand-copy strong span { color: #f07816; }
 .admin-dashboard-brand-copy small { color: #285944; font-size: 9px; font-weight: 800; letter-spacing: 1.65px; }
 .admin-dashboard-secure-label { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #dfe8d7; border-radius: 999px; background: #f5f8f0; color: #285944; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .admin-dashboard-hero-content { align-items: flex-end; padding: 29px 0 28px; }
 .admin-dashboard-hero-copy { max-width: 720px; }
 .admin-dashboard-eyebrow { display: inline-flex; align-items: center; gap: 7px; color: #285944; font-size: 10px; font-weight: 800; letter-spacing: 1.7px; }
-.admin-dashboard-hero-copy h1 { margin: 14px 0 10px; color: #202a24; font: 800 clamp(30px, 3.4vw, 43px)/1.1 Manrope, sans-serif; letter-spacing: -1.7px; }
+.admin-dashboard-hero-copy h1 { margin: 14px 0 10px; color: #202a24; font: 800 clamp(30px, 3.4vw, 43px)/1.1 Arial, sans-serif; letter-spacing: -1.7px; }
 .admin-dashboard-hero-copy h1 span { color: #285944; }
 .admin-dashboard-hero-copy > p { max-width: 650px; margin: 0; color: #687168; font-size: 13px; line-height: 1.8; }
 .admin-dashboard-hero-meta { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 20px; }
@@ -6884,13 +6884,13 @@ footer.footer,
 .admin-dashboard-live { display: inline-flex; align-items: center; gap: 7px; color: #285944; font-size: 10px; font-weight: 800; white-space: nowrap; }
 .admin-dashboard-live i { width: 7px; height: 7px; border-radius: 50%; background: #3b8a52; box-shadow: 0 0 0 4px rgba(59,138,82,.12); }
 .admin-dashboard-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
-.admin-dashboard-section-heading h2 { margin: 8px 0 5px; color: #202a24; font: 800 25px/1.2 Manrope, sans-serif; letter-spacing: -.8px; }
+.admin-dashboard-section-heading h2 { margin: 8px 0 5px; color: #202a24; font: 800 25px/1.2 Arial, sans-serif; letter-spacing: -.8px; }
 .admin-dashboard-section-heading p { margin: 0; color: #70766f; font-size: 12px; }
 .admin-dashboard-section-count { padding: 8px 11px; border: 1px solid #e5e8dc; border-radius: 999px; background: #fff; color: #526458; font-size: 10px; font-weight: 800; white-space: nowrap; }
 .admin-dashboard-panel-card { display: flex; flex-direction: column; min-height: 205px; padding: 19px; border: 1px solid #e8e4db; border-radius: 16px; background: #fff; box-shadow: 0 5px 18px rgba(32,42,36,.025); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
 .admin-dashboard-panel-card.is-available:hover { transform: translateY(-3px); border-color: #c8d8bd; box-shadow: 0 14px 30px rgba(32,42,36,.08); }
 .admin-dashboard-panel-icon { display: grid; place-items: center; width: 43px; height: 43px; margin-bottom: 15px; border: 1px solid #e1e9d8; border-radius: 13px; background: linear-gradient(145deg, #f3f7ed, #e8efdf); color: #285944; }
-.admin-dashboard-panel-card h3 { margin: 0 0 7px; color: #27342b; font: 750 14px/1.4 Manrope, sans-serif; }
+.admin-dashboard-panel-card h3 { margin: 0 0 7px; color: #27342b; font: 750 14px/1.4 Arial, sans-serif; }
 .admin-dashboard-panel-description { flex: 1; margin: 0 0 17px; color: #70766f; font-size: 11px; line-height: 1.7; }
 .admin-dashboard-panel-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid #f0eee8; }
 .admin-dashboard-panel-status { padding: 5px 8px; border-radius: 999px; background: #f3f1ed; color: #70766f; font-size: 9px; font-weight: 700; }
@@ -6901,7 +6901,7 @@ footer.footer,
 .admin-dashboard-footnote { margin: 22px 0 0; color: #7b8178; font-size: 11px; line-height: 1.7; }
 .global-workspace-brand-stack { display: flex; align-items: center; gap: 10px; }
 .global-workspace-brand { padding: 7px 11px 7px 7px; border: 1px solid rgba(40,89,68,.12); border-radius: 14px; background: rgba(255,255,255,.96); box-shadow: 0 6px 22px rgba(32,42,36,.07); }
-.global-workspace-wordmark { color: #171b18; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 850; letter-spacing: -.35px; }
+.global-workspace-wordmark { color: #171b18; font-family: Arial, sans-serif; font-size: 13px; font-weight: 850; letter-spacing: -.35px; }
 .global-workspace-wordmark > span { color: #f07816; }
 .global-workspace-wordmark b { color: #171b18; font-weight: 850; }
 .global-workspace-tagline { display: block; margin-top: 4px; color: #285944; font-size: 7px; font-weight: 800; letter-spacing: .9px; }
@@ -6970,7 +6970,7 @@ footer.footer,
 .admin-workspace-brand-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .admin-workspace-brand-copy strong {
   color: #171b18;
-  font: 850 19px/1 Manrope, 'DM Sans', sans-serif;
+  font: 850 19px/1 Arial, Arial, sans-serif;
   letter-spacing: -.6px;
   white-space: nowrap;
 }
