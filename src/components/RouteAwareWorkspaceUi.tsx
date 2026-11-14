@@ -23,16 +23,20 @@ export default function RouteAwareWorkspaceUi() {
     let active = true;
     let activeRequest: Promise<void> | null = null;
     let lastRefreshAt = 0;
+    const minimumRefreshIntervalMs = 10_000;
+    const isWorkspaceRoute = pathname.startsWith("/super-admin") || pathname.startsWith("/admin");
 
     async function resolveSharedSession() {
       try {
-        // Both global controls share this single standard-session lookup. Only
-        // the privileged session is checked separately for workspace routing.
-        const [privilegedResponse, standardResponse] = await Promise.all([
-          fetch("/api/super-admin/auth/me", { cache: "no-store", credentials: "same-origin" }),
+        // Every internal route needs the standard session once. The separate
+        // privileged-session endpoint is needed only on workspace routes.
+        const [standardResponse, privilegedResponse] = await Promise.all([
           fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" }),
+          isWorkspaceRoute
+            ? fetch("/api/super-admin/auth/me", { cache: "no-store", credentials: "same-origin" })
+            : Promise.resolve(null),
         ]);
-        const privilegedData = privilegedResponse.ok
+        const privilegedData = privilegedResponse?.ok
           ? await privilegedResponse.json().catch(() => ({}))
           : {};
         const standardData = standardResponse.ok
@@ -78,9 +82,9 @@ export default function RouteAwareWorkspaceUi() {
     function refreshSharedSession() {
       const now = Date.now();
       if (activeRequest) return;
-      // Focus and visibilitychange often fire together; a brief debounce avoids
-      // issuing the same pair of session requests twice for one tab activation.
-      if (now - lastRefreshAt < 500) return;
+      // Focus, pageshow and visibilitychange can fire repeatedly during one
+      // tab activation. Throttle session refreshes to avoid request bursts.
+      if (now - lastRefreshAt < minimumRefreshIntervalMs) return;
       lastRefreshAt = now;
       activeRequest = resolveSharedSession().finally(() => {
         activeRequest = null;
