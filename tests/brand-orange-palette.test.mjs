@@ -49,7 +49,9 @@ test("primary actions use the shared accessible orange across web and mobile sur
   assert.match(finalPalette, /:is\(\.button-primary/);
   assert.match(finalPalette, /background-color: var\(--brand-orange-contrast\);/);
   assert.match(finalPalette, /background-color: var\(--brand-orange-hover\);/);
-  assert.doesNotMatch(finalPalette, /!important/);
+  // Inspect CSS declarations only: comments may mention !important while documenting the intended rule.
+  const paletteDeclarations = finalPalette.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(paletteDeclarations, /!important/i);
   assert.match(storefront, /accent-color: var\(--brand-orange-contrast\)/);
   assert.match(sellerConfirmationEmail, /background:#f07816;color:#202a24/i);
   assert.match(sellerConfirmationEmail, /background:#c44700;border-radius:9px;color:#ffffff/i);
