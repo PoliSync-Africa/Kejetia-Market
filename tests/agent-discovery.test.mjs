@@ -12,15 +12,16 @@ test("llms.txt starts with an H1 and advertises the canonical ARD manifest", () 
   assert.match(route, /https:\/\/kejetiaonlinemall\.com\/\.well-known\/ard\.json/);
 });
 
-test("ARD route exposes a JSON manifest with the required discovery fields", () => {
+test("ARD manifest follows the ai-catalog envelope and entry requirements", () => {
   const route = read("../src/app/.well-known/ard.json/route.ts");
-  assert.match(route, /"@context": "https:\/\/agenticresourcediscovery\.org\/context\/v1"/);
+  assert.match(route, /specVersion: "1\.0"/);
+  assert.match(route, /host: \{/);
+  assert.match(route, /displayName: "Kejetia Market Online Shopping Mall"/);
   assert.match(route, /identifier: "urn:air:kejetiaonlinemall\.com:/);
-  assert.match(route, /displayName:/);
   assert.match(route, /type: "text\/html"/);
   assert.match(route, /url: "https:\/\/kejetiaonlinemall\.com\//);
   assert.match(route, /representativeQueries: \[/);
-  assert.match(route, /Content-Type": "application\/ard\+json; charset=utf-8/);
+  assert.match(route, /Content-Type": "application\/json; charset=utf-8/);
 });
 
 test("root layout advertises ARD and llms.txt using discovery links", () => {
