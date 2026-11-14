@@ -9,7 +9,7 @@ const sellerOnboardingPage = read("../src/app/seller/onboarding/page.tsx");
 const signupRoute = read("../src/app/api/auth/signup/route.ts");
 
 test("customer signup is natural and vendor registration uses the six-step seller onboarding flow", () => {
-  assert.match(accountPage, /href="\\/signup"/);
+  assert.ok(accountPage.includes('href="/signup"'));
   assert.match(accountPage, /params\.get\("accountType"\) === "seller"/);
   assert.match(accountPage, /window\.location\.replace\("\/seller\/onboarding"\)/);
   assert.doesNotMatch(accountPage, /className="auth-switch"/);
