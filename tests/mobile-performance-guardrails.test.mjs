@@ -48,7 +48,7 @@ test("remote product images bypass the app server's Next.js image optimizer", ()
 });
 
 test("homepage remote images are resized by the source CDN", () => {
-  assert.match(homepage, /photo-1441986300917-64674bd600d8\?auto=format&fit=crop&w=1200&q=75"[^>]*unoptimized/);
-  assert.match(homepage, /photo-1542838132-92c53300491e\?auto=format&fit=crop&w=440&q=60"[^>]*unoptimized/);
-  assert.match(homepage, /photo-1523275335684-37898b6baf30\?auto=format&fit=crop&w=640&q=60"[^>]*unoptimized/);
+  assert.match(homepage, /photo-1441986300917-64674bd600d8\?auto=format&fit=crop&w=1100&h=670&q=65"[^>]*unoptimized/);
+  assert.match(homepage, /photo-1542838132-92c53300491e\?auto=format&fit=crop&w=440&h=330&q=50"[^>]*unoptimized/);
+  assert.match(homepage, /photo-1523275335684-37898b6baf30\?auto=format&fit=crop&w=640&h=640&q=55"[^>]*unoptimized/);
 });
