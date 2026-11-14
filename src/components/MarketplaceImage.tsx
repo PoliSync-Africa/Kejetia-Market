@@ -12,8 +12,7 @@ type MarketplaceImageProps = Omit<ImageProps, "src" | "onError"> & {
  * Image wrapper for catalogue and cart thumbnails.
  * Recovers from stale, private, or unavailable image URLs without leaving a blank box.
  *
- * Keep remote images unoptimized because seller/R2 hosts are not configured as
- * trusted Next.js image hosts. Let Next.js optimize same-origin assets instead.
+ * Optimize only known public image origins; keep unknown external URLs unoptimized.
  */
 export default function MarketplaceImage({
   src,
