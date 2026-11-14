@@ -164,6 +164,19 @@ export async function POST(request: Request) {
         return;
       }
 
+      // Touch the order inside this transaction so simultaneous refund
+      // reservations for different cases on the same order conflict and retry
+      // against the latest reserved-refund total instead of overspending it.
+      const reservationGuard = await db.collection("orders").updateOne(
+        { _id: dispute.orderId, "payment.status": "paid", status: { $nin: ["cancelled", "refunded"] } },
+        { $inc: { "financial.refundReservationVersion": 1 } },
+        { session }
+      );
+      if (reservationGuard.modifiedCount !== 1) {
+        preflight = { kind: "error", status: 409, message: "The order changed while its refundable balance was being checked." };
+        return;
+      }
+
       const priorRefunds = await refundCollection.find(
         { orderId: dispute.orderId, status: { $nin: RESERVATION_EXCLUDED_STATES } },
         { session, projection: { amountMinor: 1 } }
