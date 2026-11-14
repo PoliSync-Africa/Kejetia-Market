@@ -8,6 +8,8 @@ const routeAwareUi = read("../src/components/RouteAwareWorkspaceUi.tsx");
 const workspaceMenu = read("../src/components/GlobalWorkspaceMenu.tsx");
 const visitorPrompt = read("../src/components/VisitorSignInPrompt.tsx");
 const homepage = read("../src/app/HomePageClient.tsx");
+const nextConfig = read("../next.config.ts");
+const marketplaceImage = read("../src/components/MarketplaceImage.tsx");
 
 test("storefront does not eagerly render internal workspace UI", () => {
   assert.match(layout, /RouteAwareWorkspaceUi/);
@@ -34,4 +36,12 @@ test("promotion carousel does not auto-rotate off-screen or for reduced motion",
   assert.match(homepage, /const stage = document\.querySelector<HTMLElement>\("\.promo-ad-stage"\)/);
   assert.match(homepage, /if \(motionPreference\.matches\) return/);
   assert.match(homepage, /if \(!visible \|\| document\.visibilityState !== "visible" \|\| motionPreference\.matches/);
+});
+
+test("approved public R2 product images can use Next.js image optimization", () => {
+  assert.match(nextConfig, /process\.env\.R2_PUBLIC_URL/);
+  assert.match(nextConfig, /remotePatterns/);
+  assert.match(nextConfig, /NEXT_PUBLIC_R2_PUBLIC_URL: process\.env\.R2_PUBLIC_URL/);
+  assert.match(marketplaceImage, /imageUrl\.origin === r2Origin/);
+  assert.match(marketplaceImage, /unoptimized=\{isRemoteImage && !canOptimizeRemoteImage\}/);
 });
