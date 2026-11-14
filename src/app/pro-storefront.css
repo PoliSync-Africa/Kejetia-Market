@@ -751,3 +751,36 @@ a.support-float * {
     gap: 10px 16px;
   }
 }
+
+/* Accessible authentication text highlights use the shared brand palette token. */
+html body .app-page.account-auth-wallpaper .account-card h1,
+html body .app-page.account-auth-wallpaper .account-card h2,
+html body .app-page.account-auth-wallpaper .account-card h3,
+html body .app-page.account-auth-wallpaper .account-card p,
+html body .app-page.account-auth-wallpaper .account-card .muted,
+html body .app-page.account-auth-wallpaper .account-card small,
+html body .app-page.account-auth-wallpaper .account-card label,
+html body .app-page.account-auth-wallpaper .account-card .form-message,
+html body .app-page.account-auth-wallpaper .seller-registration-highlight {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background: linear-gradient(transparent 8%, var(--brand-orange) 8%, var(--brand-orange) 94%, transparent 94%) !important;
+  color: #211006 !important;
+  border-radius: 3px;
+  padding: 2px 4px;
+  overflow-wrap: anywhere;
+}
+html body .app-page.account-auth-wallpaper .account-card a:not(.button):not([role="button"]) {
+  display: inline-block;
+  background: var(--brand-orange) !important;
+  color: #211006 !important;
+  border-radius: 3px;
+  padding: 3px 6px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html body .app-page.account-auth-wallpaper .account-card a:focus-visible,
+html body .app-page.account-auth-wallpaper .account-card button:focus-visible {
+  outline: 3px solid var(--brand-orange);
+  outline-offset: 3px;
+}
