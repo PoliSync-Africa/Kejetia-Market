@@ -41,6 +41,14 @@ test("remote product images bypass the app server's Next.js image optimizer", ()
   assert.match(marketplaceImage, /unoptimized=\{isRemoteImage\}/);
   assert.doesNotMatch(marketplaceImage, /canOptimizeRemoteImage/);
   assert.doesNotMatch(marketplaceImage, /NEXT_PUBLIC_R2_PUBLIC_URL/);
+  assert.match(marketplaceImage, /imageUrl\.hostname !== "images\.unsplash\.com"/);
+  assert.match(marketplaceImage, /imageUrl\.searchParams\.set\("w"/);
   assert.match(marketplaceImage, /sizes = "\(max-width: 640px\) 45vw, 300px"/);
   assert.match(marketplaceImage, /sizes=\{sizes\}/);
+});
+
+test("homepage remote images are resized by the source CDN", () => {
+  assert.match(homepage, /photo-1441986300917-64674bd600d8\?auto=format&fit=crop&w=1200&q=75"[^>]*unoptimized/);
+  assert.match(homepage, /photo-1542838132-92c53300491e\?auto=format&fit=crop&w=700&q=65"[^>]*unoptimized/);
+  assert.match(homepage, /photo-1523275335684-37898b6baf30\?auto=format&fit=crop&w=700&q=65"[^>]*unoptimized/);
 });
