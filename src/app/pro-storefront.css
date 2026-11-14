@@ -756,8 +756,10 @@ a.support-float * {
 .app-page.account-auth-wallpaper .account-card .button-primary,
 .app-page.account-auth-wallpaper .seller-wizard-card .button-primary,
 .app-page.account-auth-wallpaper .advertiser-signup-card .button-primary {
-  background: var(--brand-orange-contrast) !important;
-  border-color: var(--brand-orange-contrast) !important;
+  background: var(--brand-orange) !important;
+  border-color: var(--brand-orange) !important;
+  color: #171717 !important;
+  -webkit-text-fill-color: #171717 !important;
 }
 .app-page.account-auth-wallpaper :is(.account-card, .seller-wizard-card, .advertiser-signup-card) :is(a:not(.button), .seller-step-title, .seller-registration-highlight) {
   color: var(--brand-orange-contrast) !important;
@@ -789,22 +791,27 @@ a.support-float * {
 }
 
 
-/* Final cross-platform action palette. The selectors intentionally use :is()
-   so their specificity beats the legacy base rules without another !important layer. */
+/* Final cross-platform action palette: vivid orange with dark text for readable contrast. */
 :is(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
-  .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary) {
-  background-color: var(--brand-orange-contrast);
-  border-color: var(--brand-orange-contrast);
-  color: #fff;
+  .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary,
+  .btn-primary, button.primary, [data-variant="primary"]) {
+  background-color: var(--brand-orange) !important;
+  border-color: var(--brand-orange) !important;
+  color: #171717 !important;
+  -webkit-text-fill-color: #171717 !important;
 }
 :is(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
-  .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary):hover:not(:disabled) {
-  background-color: var(--brand-orange-hover);
-  border-color: var(--brand-orange-hover);
+  .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary,
+  .btn-primary, button.primary, [data-variant="primary"]):hover:not(:disabled) {
+  background-color: var(--brand-orange-hover) !important;
+  border-color: var(--brand-orange-hover) !important;
+  color: #171717 !important;
+  -webkit-text-fill-color: #171717 !important;
 }
 :is(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
-  .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary):focus-visible {
-  outline: 3px solid var(--brand-orange-ring);
+  .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary,
+  .btn-primary, button.primary, [data-variant="primary"]):focus-visible {
+  outline: 3px solid var(--brand-orange-ring) !important;
   outline-offset: 3px;
 }
 :where(input[type="checkbox"], input[type="radio"], progress) {
@@ -834,3 +841,14 @@ a.support-float * {
 
 /* The seller circle uses a dark foreground for legible icon contrast on orange. */
 .seller-circle.seller-circle { color: #202a24; }
+
+
+/* Keep brand accents vivid and consistent across storefront, seller, buyer, advertiser and workspace UI. */
+:is(.text-link, .section-link, .category-nav .nav-catalog, .category-nav .sell-nav,
+  .back-link, .brand-name > span, .kejetia-brand-wordmark > span, .kejetia-global-wordmark-kejetia) {
+  color: var(--brand-orange-contrast) !important;
+}
+:is(.category-tile.selected, .detail-thumbnails button.active, .variant-options button.selected) {
+  border-color: var(--brand-orange) !important;
+}
+:where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--brand-orange-contrast) !important; }

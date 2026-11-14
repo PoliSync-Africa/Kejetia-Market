@@ -29,7 +29,7 @@ test("storefront secondary copy and orange controls meet WCAG AA contrast", asyn
 
   assert.match(styles, /\.hero-copy\s*>\s*p,[\s\S]*?\.search-bar\s*\{\s*color:\s*#555b53\s*!important;/i);
   assert.match(styles, /\.search-bar input::placeholder\s*\{[^}]*color:\s*#595959\s*!important;[^}]*opacity:\s*1\s*!important;/i);
-  assert.match(styles, /\.button-primary,[\s\S]*?\.catalogue-pagination \.button\s*\{[^}]*background-color:\s*var\(--brand-orange-contrast\)\s*!important;[^}]*color:\s*#ffffff\s*!important;/i);
+  assert.match(styles, /Final cross-platform action palette:[\s\S]*?background-color:\s*var\(--brand-orange\)\s*!important;[^}]*color:\s*#171717\s*!important;/i);
 
   for (const [foreground, background] of [
     ["#555b53", "#ffffff"],
@@ -37,7 +37,7 @@ test("storefront secondary copy and orange controls meet WCAG AA contrast", asyn
     ["#595959", "#ffffff"],
     [orangeContrast, "#ffffff"],
     ["#ffffff", orangeContrast],
-    ["#ffffff", orangeHover],
+    ["#171717", orangeHover],
   ]) {
     assert.ok(
       contrastRatio(foreground, background) >= 4.5,
