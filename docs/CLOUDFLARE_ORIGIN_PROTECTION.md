@@ -32,6 +32,7 @@ Set these Worker variables/secrets:
 
 - `ORIGIN_URL`: `https://kejetia-market.onrender.com`
 - `ORIGIN_VERIFY_SECRET`: the generated secret, stored as a Worker secret
+- `DIRECT_STAGING_HOST`: optional exact preview hostname (for example `service-pr-123.onrender.com`), configured only on that preview service. It is not a wildcard and must never be set to the production hostname.
 
 Attach routes for both:
 
