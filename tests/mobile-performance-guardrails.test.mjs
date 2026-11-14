@@ -8,7 +8,6 @@ const routeAwareUi = read("../src/components/RouteAwareWorkspaceUi.tsx");
 const workspaceMenu = read("../src/components/GlobalWorkspaceMenu.tsx");
 const visitorPrompt = read("../src/components/VisitorSignInPrompt.tsx");
 const homepage = read("../src/app/HomePageClient.tsx");
-const nextConfig = read("../next.config.ts");
 const marketplaceImage = read("../src/components/MarketplaceImage.tsx");
 
 test("storefront does not eagerly render internal workspace UI", () => {
@@ -38,12 +37,15 @@ test("promotion carousel does not auto-rotate off-screen or for reduced motion",
   assert.match(homepage, /if \(!visible \|\| document\.visibilityState !== "visible" \|\| motionPreference\.matches/);
 });
 
-test("approved public R2 product images can use Next.js image optimization", () => {
-  assert.match(nextConfig, /process\.env\.R2_PUBLIC_URL/);
-  assert.match(nextConfig, /remotePatterns/);
-  assert.match(nextConfig, /NEXT_PUBLIC_R2_PUBLIC_URL: process\.env\.R2_PUBLIC_URL/);
-  assert.match(marketplaceImage, /imageUrl\.origin === r2Origin/);
-  assert.match(marketplaceImage, /unoptimized=\{isRemoteImage && !canOptimizeRemoteImage\}/);
-  assert.match(marketplaceImage, /sizes = "\(max-width: 640px\) 45vw, 300px"/);
-  assert.match(marketplaceImage, /sizes=\{sizes\}/);
+test("remote marketplace images bypass the Node image optimizer", () => {
+  assert.match(marketplaceImage, /unoptimized=\\{isRemoteImage\\}/);
+  assert.match(marketplaceImage, /imageUrl\\.hostname !== "images\\.unsplash\\.com"/);
+  assert.match(marketplaceImage, /imageUrl\\.searchParams\\.set\\("w"/);
+  assert.match(marketplaceImage, /sizes=\\{sizes\\}/);
+});
+
+test("homepage remote images are resized by the source CDN", () => {
+  assert.match(homepage, /photo-1441986300917-64674bd600d8\\?auto=format&fit=crop&w=1200&q=75"[^>]*unoptimized/);
+  assert.match(homepage, /photo-1542838132-92c53300491e\\?auto=format&fit=crop&w=700&q=65"[^>]*unoptimized/);
+  assert.match(homepage, /photo-1523275335684-37898b6baf30\\?auto=format&fit=crop&w=700&q=65"[^>]*unoptimized/);
 });
