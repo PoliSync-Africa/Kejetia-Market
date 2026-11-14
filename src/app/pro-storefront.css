@@ -619,3 +619,23 @@ a.support-float * {
     padding: 20px 16px;
   }
 }
+
+/* Dedicated buyer signup wizard: preserve the shared authentication wallpaper at 50% overlay opacity. */
+.app-page.account-auth-wallpaper.buyer-signup-page {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)),
+    url("/%20Sign_in%3Aup_Background_wallpaper.PNG") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+.app-page.account-auth-wallpaper.buyer-signup-page .account-card {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(224, 87, 0, 0.24);
+  box-shadow: 0 18px 48px rgba(46, 32, 20, 0.16), 0 2px 8px rgba(224, 87, 0, 0.08);
+}
+@media (max-width: 760px) {
+  .app-page.account-auth-wallpaper.buyer-signup-page {
+    background-position: center top !important;
+  }
+}
