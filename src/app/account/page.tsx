@@ -49,9 +49,14 @@ export default function AccountPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("mode") === "signup") setMode("signup");
     if (params.get("accountType") === "seller" || params.get("continue") === "seller") {
       window.location.replace("/seller/onboarding");
+      return;
+    }
+    if (params.get("mode") === "signup") {
+      const requestedReturnTo = params.get("returnTo");
+      const safeReturnTo = ["/cart", "/?saved=1", "/?notifications=1"].includes(requestedReturnTo || "") ? requestedReturnTo : null;
+      window.location.replace(safeReturnTo ? `/signup?returnTo=${encodeURIComponent(safeReturnTo)}` : "/signup");
     }
   }, []);
 
@@ -629,7 +634,7 @@ export default function AccountPage() {
               <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : "Create account"}</button>
               {message && <div className="form-message" role="status">{message}</div>}
               <p className="muted" style={{ margin: 0, textAlign: "center" }}>
-                {mode === "signin" ? <>Don&apos;t have an account? <Link href="/account?mode=signup" style={{ color: "#E05700", fontWeight: 600 }} onClick={() => { setSignupAccountType("buyer"); setMode("signup"); setMessage(""); }}>Sign up</Link></> : <>Already have an account? <Link href="/account" style={{ color: "#E05700", fontWeight: 600 }} onClick={() => { setMode("signin"); setMessage(""); }}>Sign in</Link></>}
+                {mode === "signin" ? <>Don&apos;t have an account? <Link href="/signup" style={{ color: "#E05700", fontWeight: 600 }}>Sign up</Link></> : <>Already have an account? <Link href="/account" style={{ color: "#E05700", fontWeight: 600 }} onClick={() => { setMode("signin"); setMessage(""); }}>Sign in</Link></>}
               </p>
               {mode === "signup" && <section className="seller-invitation" aria-labelledby="seller-invitation-heading" style={{ marginTop: 20, padding: 20, border: "2px solid #E05700", borderRadius: 16, textAlign: "center" }}>
                 <h3 id="seller-invitation-heading">Want to sell on Kejetia Market Online Shopping Mall?</h3>
