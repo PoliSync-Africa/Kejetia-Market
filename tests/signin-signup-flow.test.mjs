@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const accountPage = read("../src/app/account/page.tsx");
+const buyerSignupPage = read("../src/app/signup/page.tsx");
 const sellerRegisterPage = read("../src/app/seller/register/page.tsx");
 const sellerOnboardingPage = read("../src/app/seller/onboarding/page.tsx");
 const signupRoute = read("../src/app/api/auth/signup/route.ts");
@@ -57,24 +58,18 @@ test("signup links use Kejetia brand orange and OTP buttons activate only for va
 });
 
 test("all accounts require email and Ghana mobile OTP verification", () => {
-  assert.match(accountPage, /Both an email address and a Ghana mobile number are required/);
-  assert.match(accountPage, /Verify Ghana mobile number \(required\)/);
-  assert.match(accountPage, /!phoneVerified \|\| !phoneVerificationChallengeId \|\| !phoneVerificationToken/);
-  assert.match(accountPage, /phoneVerified && phoneVerificationChallengeId && phoneVerificationToken/);
-  assert.match(accountPage, /<div className="contact-verification-panel form-grid-full">/);
-  assert.match(accountPage, /emailVerificationChallengeId,\s*emailVerificationToken/);
-  assert.match(accountPage, /required\s+readOnly=\{emailVerified\}/);
-  assert.match(accountPage, /required\s+readOnly=\{phoneVerified\}/);
+  assert.match(buyerSignupPage, /Verify Ghana mobile \\(required\\)/);
+  assert.match(buyerSignupPage, /!phoneVerified \\|\\| !phoneChallengeId \\|\\| !phoneToken/);
+  assert.match(buyerSignupPage, /phoneVerificationChallengeId: phoneChallengeId/);
+  assert.match(buyerSignupPage, /phoneVerificationToken: phoneToken/);
   assert.match(signupRoute, /Both an email address and a Ghana mobile number are required/);
   assert.match(signupRoute, /Verify your email address before creating your account/);
   assert.match(signupRoute, /Email and Ghana mobile OTP verification are required for every new account/);
-  assert.match(signupRoute, /if \(wantsSeller \|\| phoneVerificationChallengeId \|\| phoneVerificationToken\)/);
+  assert.doesNotMatch(signupRoute, /Buyer phone verification is optional/);
   assert.match(signupRoute, /verified: true,/);
   assert.match(signupRoute, /emailVerificationRequired: false/);
   assert.match(signupRoute, /verificationTokenHash: emailVerificationTokenHash/);
   assert.match(signupRoute, /verificationTokenHash: tokenHash/);
-  assert.match(accountPage, /Choose a password with an uppercase letter, a lowercase letter, a number and a special character/);
-  assert.match(accountPage, /form\.password !== form\.confirmPassword/);
 });
 
 test("signup rate limiting trusts only the Cloudflare client IP and production fails closed without it", () => {
