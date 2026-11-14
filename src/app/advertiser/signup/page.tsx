@@ -100,7 +100,7 @@ export default function AdvertiserSignupPage() {
   }
 
   return (
-    <main className="app-page">
+    <main className="app-page account-auth-wallpaper">
       <div className="app-shell" style={{ maxWidth: 1120 }}>
         <Link className="back-link" href="/"><ArrowLeft size={16} /> Back to Kejetia Market Online Shopping Mall</Link>
         <div className="account-layout advertiser-signup-layout" style={{ display: "block", maxWidth: 760, margin: "0 auto" }}>
