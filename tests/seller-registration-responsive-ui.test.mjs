@@ -42,3 +42,11 @@ test("wallpaper-backed authentication pages use the preview orange without text 
   assert.match(globals, /--auth-preview-orange: #E05700/);
   assert.match(globals, /background: transparent !important/);
 });
+
+
+test("vendor registration wallpaper uses regular-weight bright white overlay text", () => {
+  assert.match(styles, /seller-registration-heading h1[\\s\\S]*?color: #fff !important/);
+  assert.match(styles, /seller-registration-heading h1[\\s\\S]*?font-weight: 400 !important/);
+  assert.match(styles, /seller-registration-footnote-copy[\\s\\S]*?text-shadow/);
+  assert.match(styles, /seller-registration-links a[\\s\\S]*?text-decoration-color: rgba\\(255, 255, 255, 0\\.95\\) !important/);
+});
