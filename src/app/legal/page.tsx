@@ -173,7 +173,7 @@ export default function LegalPage() {
       <footer className="legal-footer">
         <ShieldCheck size={18} />
         <p>When you are ready, return to signup and tick the required agreement box. The account cannot be created unless you actively agree.</p>
-        <Link className="button button-primary" href="/account">Return to signup</Link>
+        <Link className="button button-primary" href="/signup">Return to signup</Link>
       </footer>
     </div>
   </main>;
