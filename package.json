@@ -5,7 +5,7 @@
   "description": "Modern multi-vendor e-commerce marketplace",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/assert-csp-dynamic-rendering.mjs",
+    "build": "next build && node scripts/assert-csp-dynamic-rendering.mjs && node scripts/assert-brand-assets.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
