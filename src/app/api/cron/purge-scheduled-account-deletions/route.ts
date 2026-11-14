@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { DeleteObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
 
@@ -71,6 +72,68 @@ export async function POST(request: Request) {
       });
       deferred += 1;
       continue;
+    }
+
+    // Identity and business-verification files are stored in the private R2 bucket.
+    // Remove them before anonymising/deleting the profile. If storage cannot be
+    // reached, defer the purge rather than silently orphaning sensitive documents.
+    const profile = await db.collection("seller_profiles").findOne(
+      { userId: user._id },
+      { projection: { ghanaCardFrontKey: 1, ghanaCardBackKey: 1, passportPhotoKey: 1, businessDocumentKeys: 1 } }
+    );
+    const rawDocumentKeys: unknown[] = [
+      profile?.ghanaCardFrontKey,
+      profile?.ghanaCardBackKey,
+      profile?.passportPhotoKey,
+      ...(Array.isArray(profile?.businessDocumentKeys) ? profile.businessDocumentKeys : [])
+    ];
+    const documentKeys = [...new Set(rawDocumentKeys.filter((key): key is string =>
+      typeof key === "string" && key.trim().length > 0
+    ))];
+    if (documentKeys.length > 0) {
+      const bucket = process.env.R2_PRIVATE_BUCKET_NAME;
+      const endpoint = process.env.R2_ENDPOINT;
+      const accessKeyId = process.env.R2_ACCESS_KEY_ID;
+      const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
+      let deletionReason: string | null = null;
+
+      if (!bucket || !endpoint || !accessKeyId || !secretAccessKey) {
+        deletionReason = "identity_document_storage_unavailable";
+      } else {
+        const storage = new S3Client({
+          region: "auto",
+          endpoint,
+          credentials: { accessKeyId, secretAccessKey }
+        });
+        try {
+          for (const Key of documentKeys) {
+            await storage.send(new DeleteObjectCommand({ Bucket: bucket, Key }));
+          }
+        } catch {
+          deletionReason = "identity_document_storage_delete_failed";
+          console.error("Scheduled account purge deferred because private identity-document deletion failed.");
+        } finally {
+          storage.destroy();
+        }
+      }
+
+      if (deletionReason) {
+        const nextReview = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+        await db.collection("users").updateOne(
+          { _id: user._id, deletionRequestedAt: { $type: "date" }, scheduledDeletionAt: { $lte: now }, disabledAt: true },
+          { $set: { scheduledDeletionAt: nextReview, purgeDeferredReason: deletionReason, purgeDeferredAt: now, updatedAt: now } }
+        );
+        await db.collection("account_lifecycle_events").insertOne({
+          userId: user._id,
+          action: "deletion_purge_deferred",
+          reason: deletionReason,
+          createdAt: now,
+          nextReviewAt: nextReview,
+          identityDocumentCount: documentKeys.length
+        });
+        deferred += 1;
+        continue;
+      }
     }
 
     const anonymizedEmail = `deleted+${sellerId}@account.invalid`;
