@@ -577,31 +577,31 @@ a.support-float * {
 
 
 /* Authentication components use the exact orange from the approved preview. */
-.app-page.account-auth-wallpaper { --auth-preview-orange: #E05700; }
+.app-page.account-auth-wallpaper { --auth-preview-orange: var(--brand-orange-contrast); }
 .app-page.account-auth-wallpaper .account-card a:not(.button),
-.app-page.account-auth-wallpaper .seller-registration-links a { color: #E05700 !important; }
+.app-page.account-auth-wallpaper .seller-registration-links a { color: var(--auth-preview-orange) !important; }
 .app-page.account-auth-wallpaper .account-card .button-primary,
 .app-page.account-auth-wallpaper .seller-wizard-card .button-primary,
-.app-page.account-auth-wallpaper .advertiser-signup-card .button-primary { background: #E05700 !important; border-color: #E05700 !important; }
+.app-page.account-auth-wallpaper .advertiser-signup-card .button-primary { background: var(--auth-preview-orange) !important; border-color: var(--auth-preview-orange) !important; }
 .app-page.account-auth-wallpaper .account-card a:focus-visible,
-.app-page.account-auth-wallpaper .advertiser-signup-card a:focus-visible { outline-color: #E05700 !important; }
+.app-page.account-auth-wallpaper .advertiser-signup-card a:focus-visible { outline-color: var(--auth-preview-orange) !important; }
 
 
-/* Premium authentication surfaces use the approved #E05700 accent. */
+/* Premium authentication surfaces use the approved var(--auth-preview-orange) accent. */
 .app-page.account-auth-wallpaper .account-card,
 .app-page.account-auth-wallpaper .advertiser-signup-card,
 .app-page.account-auth-wallpaper .seller-wizard-card {
-  border: 1px solid rgba(224, 87, 0, .16);
+  border: 1px solid rgba(var(--brand-orange-contrast-rgb), .16);
   border-radius: 22px;
-  box-shadow: 0 24px 70px rgba(36, 24, 15, .16), 0 4px 14px rgba(224, 87, 0, .06);
+  box-shadow: 0 24px 70px rgba(36, 24, 15, .16), 0 4px 14px rgba(var(--brand-orange-contrast-rgb), .06);
 }
 .app-page.account-auth-wallpaper .account-card .button-primary,
 .app-page.account-auth-wallpaper .seller-wizard-card .button-primary,
 .app-page.account-auth-wallpaper .advertiser-signup-card .button-primary {
-  background: #E05700 !important;
-  border-color: #E05700 !important;
+  background: var(--auth-preview-orange) !important;
+  border-color: var(--auth-preview-orange) !important;
   border-radius: 12px;
-  box-shadow: 0 7px 18px rgba(224, 87, 0, .2);
+  box-shadow: 0 7px 18px rgba(var(--brand-orange-contrast-rgb), .2);
   font-weight: 750;
 }
 @media (max-width: 640px) {
@@ -624,8 +624,8 @@ a.support-float * {
 }
 .app-page.account-auth-wallpaper.buyer-signup-page .account-card {
   background: rgba(255, 255, 255, 0.78) !important;
-  border: 1px solid rgba(224, 87, 0, 0.24);
-  box-shadow: 0 18px 48px rgba(46, 32, 20, 0.16), 0 2px 8px rgba(224, 87, 0, 0.08);
+  border: 1px solid rgba(var(--brand-orange-contrast-rgb), 0.24);
+  box-shadow: 0 18px 48px rgba(46, 32, 20, 0.16), 0 2px 8px rgba(var(--brand-orange-contrast-rgb), 0.08);
 }
 @media (max-width: 760px) {
   .app-page.account-auth-wallpaper.buyer-signup-page {
