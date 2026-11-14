@@ -17,7 +17,43 @@ export async function GET() {
     .sort({ createdAt: -1 })
     .limit(100)
     .toArray();
-  return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
+
+  const orderIds = [...new Map(items
+    .filter((item) => item.orderId instanceof ObjectId)
+    .map((item) => [item.orderId.toString(), item.orderId])).values()];
+  const orders = orderIds.length
+    ? await db.collection("orders").find(
+      { _id: { $in: orderIds } },
+      { projection: { total: 1, currency: 1, payment: 1, "financial.refundStatus": 1, "financial.refundedAmountGhs": 1 } }
+    ).toArray()
+    : [];
+  const orderById = new Map(orders.map((order) => [order._id.toString(), order]));
+
+  const caseIds = items.map((item) => item._id).filter((id) => id instanceof ObjectId);
+  const refundRecords = caseIds.length
+    ? await db.collection("payment_refunds").find(
+      { caseId: { $in: caseIds } },
+      { projection: { caseId: 1, providerReference: 1, amountMinor: 1, amountGhs: 1, status: 1, updatedAt: 1 } }
+    ).toArray()
+    : [];
+  const refundByCaseId = new Map(refundRecords.map((record) => [record.caseId.toString(), record]));
+
+  const enrichedItems = items.map((item) => {
+    const order = item.orderId instanceof ObjectId ? orderById.get(item.orderId.toString()) : null;
+    const refund = item._id instanceof ObjectId ? refundByCaseId.get(item._id.toString()) : null;
+    const orderTotal = Number(order?.total);
+    return {
+      ...item,
+      orderTotal: Number.isFinite(orderTotal) && orderTotal > 0 ? orderTotal : null,
+      currency: String(order?.currency || "GHS"),
+      paymentProvider: String(order?.payment?.provider || ""),
+      refundStatus: refund?.status || item.refundStatus || order?.financial?.refundStatus || null,
+      refundAmountGhs: Number(refund?.amountGhs ?? item.refundAmountGhs ?? 0),
+      refundReference: refund?.providerReference || item.refundReference || null,
+      refundedAmountGhs: Number(order?.financial?.refundedAmountGhs || 0),
+    };
+  });
+  return NextResponse.json({ items: enrichedItems }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PATCH(request: Request) {
