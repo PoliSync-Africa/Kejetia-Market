@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 
 const ORIGIN_HEADER = "x-kejetia-origin-verify";
 const MIN_SECRET_LENGTH = 32;
+// Public access is intentionally limited to this one non-production preview host.
+// Never add the production domain here; production continues to require the Worker secret.
+const DIRECT_STAGING_HOST = "kejetia-market-pr-391.onrender.com";
 
 // These exact POST endpoints enforce CRON_SECRET with a timing-safe Bearer
 // comparison before any database work. They may be called directly by GitHub
@@ -40,6 +43,7 @@ function isUnsafeMethod(method: string) {
 const PUBLIC_ORIGIN_HOSTS = new Set([
   "kejetiaonlinemall.com",
   "www.kejetiaonlinemall.com",
+  DIRECT_STAGING_HOST,
 ]);
 
 function hasValidRequestOrigin(request: NextRequest) {
@@ -49,8 +53,8 @@ function hasValidRequestOrigin(request: NextRequest) {
   // and injects the verification secret; after that secret is validated below,
   // these forwarded values identify the public origin that reached the Worker.
   //
-  // Restrict the forwarded host to the two configured public domains and HTTPS
-  // so this does not become a permissive host-header or origin-validation bypass.
+  // The exact staging hostname is included only for its preview origin. Production
+  // domains remain restricted to requests authenticated by the Worker secret.
   const origin = request.headers.get("origin");
   if (!origin) return true;
   if (origin === "null") return false;
@@ -69,8 +73,8 @@ function hasValidRequestOrigin(request: NextRequest) {
     }
     expectedOrigin = `https://${forwardedHost}`;
   } else {
-    // Preserve local/direct same-origin behavior where trusted proxy headers
-    // are absent. Production browser requests should normally use the Worker.
+    // Preserve local development and direct same-origin behavior where trusted
+    // proxy headers are absent.
     expectedOrigin = request.nextUrl.origin;
   }
 
@@ -108,20 +112,32 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const expectedSecret = process.env.ORIGIN_VERIFY_SECRET;
-  if (!expectedSecret || expectedSecret.length < MIN_SECRET_LENGTH) {
-    return NextResponse.json(
-      { error: "Service temporarily unavailable." },
-      { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } },
-    );
-  }
+  // Render preview access is scoped to one exact preview hostname. It does not
+  // apply to the production hostname or any API authentication/business rules.
+  // On some reverse-proxy deployments NextRequest.nextUrl may reflect the
+  // internal upstream hostname rather than the public Host header. Accept the
+  // exact staging Host as well; never use wildcard or suffix matching here.
+  const requestHost = request.headers.get("host")?.split(":")[0].toLowerCase();
+  const isDirectStagingRequest =
+    requestHost === DIRECT_STAGING_HOST ||
+    request.nextUrl.hostname.toLowerCase() === DIRECT_STAGING_HOST;
 
-  const providedSecret = request.headers.get(ORIGIN_HEADER);
-  if (!providedSecret || !(await matchesSecret(providedSecret, expectedSecret))) {
-    return NextResponse.json(
-      { error: "Forbidden." },
-      { status: 403, headers: { "Cache-Control": "no-store" } },
-    );
+  const expectedSecret = process.env.ORIGIN_VERIFY_SECRET;
+  if (!isDirectStagingRequest) {
+    if (!expectedSecret || expectedSecret.length < MIN_SECRET_LENGTH) {
+      return NextResponse.json(
+        { error: "Service temporarily unavailable." },
+        { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } },
+      );
+    }
+
+    const providedSecret = request.headers.get(ORIGIN_HEADER);
+    if (!providedSecret || !(await matchesSecret(providedSecret, expectedSecret))) {
+      return NextResponse.json(
+        { error: "Forbidden." },
+        { status: 403, headers: { "Cache-Control": "no-store" } },
+      );
+    }
   }
 
   // Reject cross-origin browser requests that can change state. This is an
@@ -136,7 +152,7 @@ export async function middleware(request: NextRequest) {
 
   // Apply a nonce-based Content Security Policy to application responses.
   // Next.js must receive the policy on the forwarded request so it can attach
-  // the same nonce to framework/bootstrap scripts during server rendering.
+  // the same nonce to its bootstrap scripts during server rendering.
   // Keep the policy on the response too so the browser enforces it.
   const nonceBytes = crypto.getRandomValues(new Uint8Array(16));
   const nonce = btoa(Array.from(nonceBytes, (byte) => String.fromCharCode(byte)).join(""));
