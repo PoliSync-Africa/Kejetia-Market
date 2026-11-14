@@ -159,7 +159,7 @@ export default function BuyerSignupPage() {
     } finally { setBusy(false); }
   }
 
-  return <main className="app-page account-auth-wallpaper">
+  return <main className="app-page account-auth-wallpaper buyer-signup-page">
     <div className="app-shell" style={{ maxWidth: 760, paddingTop: 28, paddingBottom: 48 }}>
       <Link className="back-link" href="/"><ArrowLeft size={16}/> Back to shopping</Link>
       <section className="account-card" style={{ width: "100%", maxWidth: 620, margin: "20px auto 0", padding: "clamp(22px, 4vw, 36px)" }}>
