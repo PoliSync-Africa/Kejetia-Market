@@ -40,7 +40,10 @@ test("vendor registration requires email and mobile OTP verification before subm
   assert.match(accountPage, /\/api\/seller\/phone-verification\/verify/);
   assert.match(accountPage, /emailVerificationChallengeId/);
   assert.match(accountPage, /phoneVerificationChallengeId/);
-  assert.match(accountPage, /Seller registration requires a verified Ghana mobile number/);
+  assert.match(sellerOnboardingPage, /\/api\/seller\/email-verification\/request/);
+  assert.match(sellerOnboardingPage, /\/api\/seller\/phone-verification\/request/);
+  assert.match(sellerOnboardingPage, /Verify your mobile number before continuing/);
+  assert.match(sellerOnboardingPage, /disabled=\{busy \|\| !emailVerificationToken \|\| !phoneVerificationToken\}/);
   assert.match(signupRoute, /Verify your email address before submitting your seller registration/);
   assert.match(signupRoute, /Verify your mobile number before submitting your seller registration/);
 });
