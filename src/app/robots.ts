@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
+import { getPublicSiteUrl } from "../lib/site-url";
 
-const siteUrl = "https://kejetiaonlinemall.com";
+const siteUrl = getPublicSiteUrl();
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -20,6 +21,7 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
+    sitemap: `${siteUrl}/sitemap.xml`,
     host: siteUrl,
   };
 }
