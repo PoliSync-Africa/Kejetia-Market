@@ -295,3 +295,12 @@
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
 }
+
+
+/* Keep seller onboarding content translucent so the shared wallpaper remains clearly visible. */
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-wizard-card {
+  background: rgba(255, 255, 255, 0.64) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
