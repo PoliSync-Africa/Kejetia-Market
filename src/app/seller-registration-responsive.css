@@ -96,7 +96,7 @@
 .seller-wizard-form button:focus-visible,
 .seller-wizard-form a:focus-visible,
 .seller-wizard-card a:focus-visible {
-  outline: 3px solid rgba(240, 120, 22, 0.4);
+  outline: 3px solid rgba(224, 87, 0, 0.36);
   outline-offset: 2px;
 }
 .seller-account-type-grid,
