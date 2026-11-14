@@ -12,8 +12,7 @@ type MarketplaceImageProps = Omit<ImageProps, "src" | "onError"> & {
  * Image wrapper for catalogue and cart thumbnails.
  * Recovers from stale, private, or unavailable image URLs without leaving a blank box.
  *
- * Keep remote images unoptimized because seller/R2 hosts are not configured as
- * trusted Next.js image hosts. Let Next.js optimize same-origin assets instead.
+ * Optimize only known public image origins; keep unknown external URLs unoptimized.
  */
 export default function MarketplaceImage({
   src,
@@ -21,12 +20,25 @@ export default function MarketplaceImage({
   alt,
   width,
   height,
+  sizes = "(max-width: 640px) 45vw, 300px",
   ...props
 }: MarketplaceImageProps) {
   const preferredSrc = typeof src === "string" && src.trim() ? src.trim() : fallbackSrc;
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const currentSrc = failedSrc === preferredSrc ? fallbackSrc : preferredSrc;
   const isRemoteImage = /^https?:\/\//i.test(currentSrc);
+  const canOptimizeRemoteImage = (() => {
+    if (!isRemoteImage) return false;
+    try {
+      const imageUrl = new URL(currentSrc);
+      const publicR2Url = process.env.NEXT_PUBLIC_R2_PUBLIC_URL;
+      const r2Origin = publicR2Url ? new URL(publicR2Url).origin : null;
+      return imageUrl.protocol === "https:" &&
+        (imageUrl.hostname === "images.unsplash.com" || imageUrl.origin === r2Origin);
+    } catch {
+      return false;
+    }
+  })();
 
   return (
     <Image
@@ -35,7 +47,8 @@ export default function MarketplaceImage({
       alt={alt || ""}
       width={width ?? 300}
       height={height ?? 300}
-      unoptimized={isRemoteImage}
+      sizes={sizes}
+      unoptimized={isRemoteImage && !canOptimizeRemoteImage}
       onError={() => {
         if (currentSrc !== fallbackSrc) setFailedSrc(preferredSrc);
       }}

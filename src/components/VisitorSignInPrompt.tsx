@@ -26,6 +26,9 @@ export default function VisitorSignInPrompt() {
   }, []);
 
   useEffect(() => {
+    // The homepage already resolves account state in HomePageClient. Do not
+    // issue a duplicate /api/auth/me request for its global sign-in prompt.
+    if (pathname === "/") return;
     let active = true;
     const check = async () => {
       try {

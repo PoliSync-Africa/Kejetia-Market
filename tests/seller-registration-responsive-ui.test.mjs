@@ -7,11 +7,10 @@ const styles = readFileSync(new URL("../src/app/seller-registration-responsive.c
 const wizard = readFileSync(new URL("../src/app/seller/onboarding/page.tsx", import.meta.url), "utf8");
 const signup = readFileSync(new URL("../src/app/api/auth/signup/route.ts", import.meta.url), "utf8");
 
-test("seller registration responsive styles load after global typography", () => {
-  const typography = layout.indexOf('import "./platform-typography.css";');
-  const sellerStyles = layout.indexOf('import "./seller-registration-responsive.css";');
-  assert.ok(typography >= 0);
-  assert.ok(sellerStyles > typography);
+test("seller registration responsive styles are scoped to the onboarding route", () => {
+  assert.match(layout, /import "\.\/platform-typography\.css";/);
+  assert.doesNotMatch(layout, /seller-registration-responsive\.css/);
+  assert.match(wizard, /import "\.\.\/\.\.\/seller-registration-responsive\.css";/);
   assert.match(styles, /@media \(max-width: 640px\)/);
   assert.match(styles, /@media \(max-width: 380px\)/);
   assert.match(styles, /input:focus-visible/);

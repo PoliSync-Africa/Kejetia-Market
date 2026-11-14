@@ -1,10 +1,36 @@
 import type { NextConfig } from "next";
 
+const r2PublicImagePattern = (() => {
+  const configuredUrl = process.env.R2_PUBLIC_URL;
+  if (!configuredUrl) return null;
+  try {
+    const parsed = new URL(configuredUrl);
+    if (parsed.protocol !== "https:") return null;
+    const basePath = parsed.pathname.replace(/\/+$/, "");
+    return {
+      protocol: "https" as const,
+      hostname: parsed.hostname,
+      ...(parsed.port ? { port: parsed.port } : {}),
+      pathname: `${basePath}/**`,
+    };
+  } catch {
+    return null;
+  }
+})();
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // R2_PUBLIC_URL is a public media URL, not a credential. Expose only this
+  // public base URL so the image component can optimize approved R2 images.
+  env: {
+    NEXT_PUBLIC_R2_PUBLIC_URL: process.env.R2_PUBLIC_URL || "",
+  },
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com" },
+      ...(r2PublicImagePattern ? [r2PublicImagePattern] : []),
+    ],
   },
   async headers() {
     return [

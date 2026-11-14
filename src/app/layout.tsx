@@ -4,12 +4,10 @@ import "./footer-fixes.css";
 import "./ad-strip.css";
 import "./pro-storefront.css";
 import "./platform-typography.css";
-import "./seller-registration-responsive.css";
 import "./kejetia-brand-lockup.css";
 import PwaRegister from "@/components/PwaRegister";
 import SupportButton from "@/components/SupportButton";
-import VisitorSignInPrompt from "@/components/VisitorSignInPrompt";
-import GlobalWorkspaceMenu from "@/components/GlobalWorkspaceMenu";
+import RouteAwareWorkspaceUi from "@/components/RouteAwareWorkspaceUi";
 
 // Middleware assigns a fresh CSP nonce to every HTML response. These shared
 // Client Components appear on every route, so Next.js must render each route
@@ -88,7 +86,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
       <head>
         {/* Use the system font stack to avoid a render-blocking third-party font stylesheet. */}
       </head>
-      <body><PwaRegister /><GlobalWorkspaceMenu />{children}<SupportButton /><VisitorSignInPrompt /></body>
+      <body><PwaRegister /><RouteAwareWorkspaceUi />{children}<SupportButton /></body>
     </html>
   );
 }

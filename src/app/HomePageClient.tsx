@@ -371,15 +371,54 @@ export default function HomePage() {
 
 
   useEffect(() => {
-    if (categoryRailPaused) return;
-    const timer = window.setInterval(() => {
-      const track = categoryRailRef.current;
-      if (!track || track.scrollWidth <= track.clientWidth) return;
-      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
-      if (atEnd) track.scrollTo({ left: 0, behavior: "smooth" });
-      else track.scrollLeft += 0.45;
-    }, 30);
-    return () => window.clearInterval(timer);
+    const track = categoryRailRef.current;
+    if (!track || categoryRailPaused) return;
+
+    // Avoid spending CPU on an off-screen rail, hidden tab, or users who ask
+    // for reduced motion. A 50 ms cadence is sufficient for this slow marquee.
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motionPreference.matches || document.visibilityState !== "visible") return;
+
+    let inViewport = false;
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      inViewport = Boolean(entry?.isIntersecting);
+      if (!inViewport && timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      } else if (inViewport && timer === undefined) {
+        timer = window.setInterval(() => {
+          const currentTrack = categoryRailRef.current;
+          if (!currentTrack || currentTrack.scrollWidth <= currentTrack.clientWidth) return;
+          const atEnd = currentTrack.scrollLeft + currentTrack.clientWidth >= currentTrack.scrollWidth - 2;
+          if (atEnd) currentTrack.scrollTo({ left: 0, behavior: "auto" });
+          else currentTrack.scrollLeft += 0.75;
+        }, 50);
+      }
+    }, { threshold: 0.01 });
+
+    const stopWhenHidden = () => {
+      if (document.visibilityState !== "visible" && timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      } else if (document.visibilityState === "visible" && inViewport && !motionPreference.matches && timer === undefined) {
+        timer = window.setInterval(() => {
+          const currentTrack = categoryRailRef.current;
+          if (!currentTrack || currentTrack.scrollWidth <= currentTrack.clientWidth) return;
+          const atEnd = currentTrack.scrollLeft + currentTrack.clientWidth >= currentTrack.scrollWidth - 2;
+          if (atEnd) currentTrack.scrollTo({ left: 0, behavior: "auto" });
+          else currentTrack.scrollLeft += 0.75;
+        }, 50);
+      }
+    };
+
+    observer.observe(track);
+    document.addEventListener("visibilitychange", stopWhenHidden);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", stopWhenHidden);
+      if (timer !== undefined) window.clearInterval(timer);
+    };
   }, [categoryRailPaused]);
 
   const pauseCategoryRailTemporarily = () => {
@@ -536,19 +575,47 @@ export default function HomePage() {
 
   useEffect(() => {
     if (orderedPromoProducts.length < 2) return;
-    const timer = window.setInterval(() => {
-      const nextIndex = (promoIndex + 1) % orderedPromoProducts.length;
-      const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
-      const slide = stage?.querySelector<HTMLElement>(`[data-promo-index="${nextIndex}"]`);
-      if (stage && slide) {
-        stage.scrollTo({
-          left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2,
-          behavior: "smooth"
-        });
-      }
-      setPromoIndex(nextIndex);
-    }, 5200);
-    return () => window.clearInterval(timer);
+    const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
+    if (!stage) return;
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motionPreference.matches) return;
+
+    let visible = false;
+    let timer: number | undefined;
+    const stop = () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      timer = undefined;
+    };
+    const start = () => {
+      if (!visible || document.visibilityState !== "visible" || motionPreference.matches || timer !== undefined) return;
+      timer = window.setInterval(() => {
+        const nextIndex = (promoIndex + 1) % orderedPromoProducts.length;
+        const slide = stage.querySelector<HTMLElement>(`[data-promo-index="${nextIndex}"]`);
+        if (slide) {
+          stage.scrollTo({
+            left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2,
+            behavior: "auto"
+          });
+        }
+        setPromoIndex(nextIndex);
+      }, 5200);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting);
+      if (visible) start();
+      else stop();
+    }, { threshold: 0.01 });
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") start();
+      else stop();
+    };
+    observer.observe(stage);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      stop();
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [orderedPromoProducts, promoIndex]);
 
   useEffect(() => {
