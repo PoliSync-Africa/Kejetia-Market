@@ -4,7 +4,6 @@ import "./footer-fixes.css";
 import "./ad-strip.css";
 import "./pro-storefront.css";
 import "./platform-typography.css";
-import "./seller-registration-responsive.css";
 import "./kejetia-brand-lockup.css";
 import PwaRegister from "@/components/PwaRegister";
 import SupportButton from "@/components/SupportButton";
