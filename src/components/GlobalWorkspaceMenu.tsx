@@ -10,11 +10,12 @@ import {
   WalletCards, Megaphone, Scale, LockKeyhole, ClipboardList
 } from "lucide-react";
 
-export default function GlobalWorkspaceMenu() {
+type AccessMode = "checking" | "general" | "super-admin" | "staff";
+
+export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; staffPermissions: string[] }) {
   const pathname = usePathname();
+  const { accessMode, staffPermissions } = props;
   const [open, setOpen] = useState(false);
-  const [accessMode, setAccessMode] = useState<"checking" | "general" | "super-admin" | "staff">("checking");
-  const [staffPermissions, setStaffPermissions] = useState<string[]>([]);
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -32,51 +33,6 @@ export default function GlobalWorkspaceMenu() {
     };
   }, []);
 
-  useEffect(() => {
-    // The storefront has its own account UI. Avoid two session requests on the
-    // homepage; administrative menus are only needed on internal routes.
-    if (pathname === "/") return;
-    let active = true;
-    async function resolveAccessMode() {
-      try {
-        const [privilegedResponse, standardResponse] = await Promise.all([
-          fetch("/api/super-admin/auth/me", { cache: "no-store" }),
-          fetch("/api/auth/me", { cache: "no-store" })
-        ]);
-        const privilegedData = privilegedResponse.ok ? await privilegedResponse.json().catch(() => ({})) : {};
-        const standardData = standardResponse.ok ? await standardResponse.json().catch(() => ({})) : {};
-        if (!active) return;
-        if (privilegedData.authenticated === true) {
-          setAccessMode("super-admin");
-          return;
-        }
-        const account = standardData.user;
-        if (account?.role === "staff") {
-          setStaffPermissions(Array.isArray(account.staffPermissions) ? account.staffPermissions : []);
-          setAccessMode("staff");
-          return;
-        }
-        // Keep administrative route menus dashboard-only even if an expired or
-        // legacy admin session cannot be resolved by the standard user endpoint.
-        if (pathname.startsWith("/super-admin")) {
-          setAccessMode("super-admin");
-          return;
-        }
-        if (pathname.startsWith("/admin")) {
-          setAccessMode("staff");
-          return;
-        }
-        setAccessMode("general");
-      } catch {
-        if (!active) return;
-        if (pathname.startsWith("/super-admin")) setAccessMode("super-admin");
-        else if (pathname.startsWith("/admin")) setAccessMode("staff");
-        else setAccessMode("general");
-      }
-    }
-    void resolveAccessMode();
-    return () => { active = false; };
-  }, [pathname]);
 
   // The storefront has its own hamburger in the header; use this one on internal routes.
   if (pathname === "/") return null;
