@@ -1,6 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { DeleteObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import type { ObjectId } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
+import { collectPrivateSellerDocumentKeys } from "@/lib/seller-private-document-keys.mjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -16,6 +19,28 @@ function authorized(request: Request) {
   const expected = Buffer.from(secret);
   const actual = Buffer.from(supplied.slice(7).trim());
   return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
+async function deferScheduledDeletion(
+  db: Awaited<ReturnType<typeof getDatabase>>,
+  userId: ObjectId,
+  now: Date,
+  reason: string,
+) {
+  const nextReview = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  await db.collection("users").updateOne(
+    { _id: userId, deletionRequestedAt: { $type: "date" }, scheduledDeletionAt: { $lte: now }, disabledAt: true },
+    { $set: {
+      scheduledDeletionAt: nextReview,
+      purgeDeferredReason: reason,
+      purgeDeferredAt: now,
+      updatedAt: now
+    } }
+  );
+  await db.collection("account_lifecycle_events").insertOne({
+    userId, action: "deletion_purge_deferred", reason,
+    createdAt: now, nextReviewAt: nextReview
+  });
 }
 
 export async function POST(request: Request) {
@@ -54,23 +79,74 @@ export async function POST(request: Request) {
     }, { projection: { _id: 1 } }) : null;
 
     if (activeClaim || unsettledSellerPayout) {
-      const nextReview = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-      await db.collection("users").updateOne(
-        { _id: user._id, scheduledDeletionAt: { $lte: now } },
-        { $set: {
-          scheduledDeletionAt: nextReview,
-          purgeDeferredReason: activeClaim ? "active_order_dispute" : "unsettled_seller_payout",
-          purgeDeferredAt: now,
-          updatedAt: now
-        } }
+      await deferScheduledDeletion(
+        db,
+        user._id,
+        now,
+        activeClaim ? "active_order_dispute" : "unsettled_seller_payout",
       );
-      await db.collection("account_lifecycle_events").insertOne({
-        userId: user._id, action: "deletion_purge_deferred",
-        reason: activeClaim ? "active_order_dispute" : "unsettled_seller_payout",
-        createdAt: now, nextReviewAt: nextReview
-      });
       deferred += 1;
       continue;
+    }
+
+    // Read private object keys while the seller profile still exists. If older
+    // records contain unscoped legacy keys, retain the profile and defer: deleting
+    // a key without proving account ownership could erase another seller's KYC.
+    const sellerProfile = await db.collection("seller_profiles").findOne(
+      { userId: user._id },
+      { projection: {
+        ghanaCardFrontKey: 1,
+        ghanaCardBackKey: 1,
+        passportPhotoKey: 1,
+        businessDocumentKeys: 1,
+        identityDocumentKeys: 1,
+        identityDocuments: 1,
+      } }
+    );
+    const documentKeys = collectPrivateSellerDocumentKeys(sellerProfile, sellerId);
+
+    if (documentKeys.unsafeKeys.length > 0) {
+      await deferScheduledDeletion(db, user._id, now, "private_document_key_unscoped");
+      deferred += 1;
+      continue;
+    }
+
+    if (documentKeys.keys.length > 0) {
+      const bucket = process.env.R2_PRIVATE_BUCKET_NAME;
+      const endpoint = process.env.R2_ENDPOINT;
+      const accessKeyId = process.env.R2_ACCESS_KEY_ID;
+      const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
+
+      if (!bucket || !endpoint || !accessKeyId || !secretAccessKey) {
+        await deferScheduledDeletion(db, user._id, now, "private_document_storage_not_configured");
+        deferred += 1;
+        continue;
+      }
+
+      const storageClient = new S3Client({
+        region: "auto",
+        endpoint,
+        credentials: { accessKeyId, secretAccessKey },
+      });
+      let storageDeletionFailed = false;
+      try {
+        const results = await Promise.allSettled(
+          documentKeys.keys.map((Key) =>
+            storageClient.send(new DeleteObjectCommand({ Bucket: bucket, Key }))
+          )
+        );
+        storageDeletionFailed = results.some((result) => result.status === "rejected");
+      } catch {
+        storageDeletionFailed = true;
+      } finally {
+        storageClient.destroy();
+      }
+
+      if (storageDeletionFailed) {
+        await deferScheduledDeletion(db, user._id, now, "private_document_deletion_failed");
+        deferred += 1;
+        continue;
+      }
     }
 
     const anonymizedEmail = `deleted+${sellerId}@account.invalid`;
