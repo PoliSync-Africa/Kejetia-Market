@@ -11,6 +11,12 @@ type Dispute = {
   description?: string;
   status: string;
   createdAt?: string;
+  orderSummary?: { total?: number; currency?: string; paymentProvider?: string; paymentStatus?: string } | null;
+  refundStatus?: string | null;
+  refundReference?: string | null;
+  refundAmount?: number | null;
+  refundCurrency?: string | null;
+  providerRefundId?: string | null;
 };
 
 function label(value?: string) {
@@ -41,8 +47,11 @@ export default function SuperAdminDisputesPage() {
   async function decide(item: Dispute, decision: "under_review" | "resolved_seller" | "resolved_buyer") {
     const reason = (reasons[item._id] || "").trim();
     if (reason.length < 10) { setMessage("Add a decision note of at least 10 characters before continuing."); return; }
+    const amount = typeof item.orderSummary?.total === "number" && Number.isFinite(item.orderSummary.total)
+      ? new Intl.NumberFormat("en-GH", { style: "currency", currency: item.orderSummary.currency === "GHS" ? "GHS" : "GHS" }).format(item.orderSummary.total)
+      : "the full order total";
     const confirmation = decision === "resolved_buyer"
-      ? "Resolve for the buyer? Seller funds will remain held pending a separately authorized refund."
+      ? `Resolve for the buyer and submit a full Paystack refund for ${amount}? Seller payouts will remain held. The refund is not complete until Paystack confirms it as processed.`
       : decision === "resolved_seller"
         ? "Resolve for the seller? Normal delivery and settlement checks will still apply."
         : "Mark this case under review and keep payout eligibility blocked.";
@@ -77,14 +86,27 @@ export default function SuperAdminDisputesPage() {
         <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{item.description}</p>
         <small>Opened {item.createdAt ? new Date(item.createdAt).toLocaleString("en-GH") : "time unavailable"} · Case {item._id}</small>
         {item.status === "resolved_buyer" ? (
-          <p role="status" style={{ marginTop: 14 }}>This case is resolved for the buyer. Funds remain held pending a separately authorized refund or financial reconciliation.</p>
+          <div role="status" style={{ marginTop: 14 }}>
+            <p>This case is resolved for the buyer.</p>
+            <p><strong>Refund status:</strong> {label(item.refundStatus || "missing")}{item.refundAmount != null ? ` · ${new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS" }).format(item.refundAmount)}` : ""}</p>
+            {item.refundStatus === "processed" ? (
+              <p>Paystack confirmed the refund as processed. The buyer&apos;s bank may take up to 10 business days to post the funds.</p>
+            ) : item.refundStatus === "missing" ? (
+              <p>This case predates automatic refund tracking and has no matching refund record. Manual refund and seller-reconciliation review is required; do not assume the buyer has been refunded.</p>
+            ) : item.refundStatus === "failed" || item.refundStatus === "needs_attention" ? (
+              <p>Paystack did not complete the refund automatically. Seller funds remain held; Super Admin reconciliation is required.</p>
+            ) : (
+              <p>The refund is awaiting final confirmation from Paystack. Seller funds remain held and the buyer must not be told the refund is complete yet.</p>
+            )}
+            {item.refundReference && <small>Refund reference: {item.refundReference}</small>}
+          </div>
         ) : <>
           <label style={{ display: "block", marginTop: 14 }}>Decision note (10–1,000 characters)
             <textarea value={reasons[item._id] || ""} onChange={(event) => setReasons((current) => ({ ...current, [item._id]: event.target.value.slice(0, 1000) }))} minLength={10} maxLength={1000} rows={3} placeholder="Record the evidence reviewed and the reason for this decision." />
           </label>
           <div className="advertise-review-actions" style={{ marginTop: 12, flexWrap: "wrap" }}>
             <button className="button button-soft" type="button" disabled={!!busy} onClick={() => void decide(item, "under_review")}>Keep under review</button>
-            <button className="button button-primary" type="button" disabled={!!busy} onClick={() => void decide(item, "resolved_buyer")}>Resolve for buyer · keep funds held</button>
+            <button className="button button-primary" type="button" disabled={!!busy} onClick={() => void decide(item, "resolved_buyer")}>Resolve &amp; refund buyer</button>
             <button className="button button-soft" type="button" disabled={!!busy} onClick={() => void decide(item, "resolved_seller")}>Resolve for seller</button>
           </div>
         </>}
