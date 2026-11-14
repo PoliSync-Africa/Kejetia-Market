@@ -4,6 +4,7 @@ import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid } from "@/lib/payments";
 import { getDatabase } from "@/lib/mongodb";
+import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
   } | null;
 
   try {
-    response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+    response = await fetch(getPaystackApiUrl(`/transaction/verify/${encodeURIComponent(reference)}`), {
       headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
       cache: "no-store",
       signal: AbortSignal.timeout(10_000)
