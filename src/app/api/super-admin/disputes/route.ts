@@ -290,37 +290,61 @@ export async function PATCH(request: Request) {
     }
 
     const updatedAt = new Date();
-    await Promise.all([
-      db.collection("payment_refunds").updateOne(
-        { provider: "paystack", reference: refundRequest.reference, disputeId: id },
-        { $set: { status: refundStatus, providerRefundId, lastCheckedAt: updatedAt, updatedAt } }
-      ),
-      db.collection("orders").updateOne(
-        { _id: refundOrderId, "payment.provider": "paystack", "payment.reference": refundRequest.transactionReference },
-        { $set: { "financial.refundStatus": refundStatus, "financial.refundReference": refundRequest.reference, updatedAt } }
-      ),
-      db.collection("order_disputes").updateOne(
-        { _id: id },
-        { $set: { refundStatus, refundReference: refundRequest.reference, refundUpdatedAt: updatedAt, updatedAt } }
-      ),
-      db.collection("financial_ledger").updateOne(
-        { orderId: refundOrderId, type: "sale" },
-        { $set: { refundStatus, refundReference: refundRequest.reference, sellerPayoutStatus: "held_pending_manual_review", payoutHoldReason: "dispute_resolved_for_buyer_pending_refund", updatedAt } }
-      ),
-      db.collection("admin_audit_log").insertOne({
-        actorId: admin._id,
-        actorType: "super_admin",
-        action: "order_refund_status_recorded",
-        targetType: "order_dispute",
-        targetId: id,
-        orderId: refundOrderId,
-        refundReference: refundRequest.reference,
-        refundAmount: refundRequest.amountSubunit / 100,
-        refundStatus,
-        providerRefundId,
-        createdAt: updatedAt
-      })
-    ]);
+    const refundRecordFilter = { provider: "paystack", reference: refundRequest.reference, disputeId: id };
+    const savedBeforeUpdate = await db.collection("payment_refunds").findOne(refundRecordFilter);
+    const currentRefundStatus = String(savedBeforeUpdate?.status || "requested");
+    const refundStatusRank: Record<string, number> = {
+      requested: 0, pending_confirmation: 0, pending: 1, processing: 2, needs_attention: 2, failed: 3, processed: 4
+    };
+    // Webhooks may race the synchronous response; never let an older response
+    // downgrade a status already recorded by a signed provider webhook.
+    const effectiveRefundStatus = (refundStatusRank[currentRefundStatus] ?? 0) > (refundStatusRank[refundStatus] ?? 0)
+      ? currentRefundStatus
+      : refundStatus;
+    await db.collection("payment_refunds").updateOne(
+      { ...refundRecordFilter, status: currentRefundStatus },
+      { $set: {
+        status: effectiveRefundStatus,
+        ...(providerRefundId ? { providerRefundId } : {}),
+        lastCheckedAt: updatedAt,
+        updatedAt
+      } }
+    );
+    const savedAfterUpdate = await db.collection("payment_refunds").findOne(refundRecordFilter);
+    refundStatus = String(savedAfterUpdate?.status || effectiveRefundStatus);
+    providerRefundId = savedAfterUpdate?.providerRefundId == null ? providerRefundId : String(savedAfterUpdate.providerRefundId);
+
+    try {
+      await Promise.all([
+        db.collection("orders").updateOne(
+          { _id: refundOrderId, "payment.provider": "paystack", "payment.reference": refundRequest.transactionReference },
+          { $set: { "financial.refundStatus": refundStatus, "financial.refundReference": refundRequest.reference, updatedAt } }
+        ),
+        db.collection("order_disputes").updateOne(
+          { _id: id },
+          { $set: { refundStatus, refundReference: refundRequest.reference, refundUpdatedAt: updatedAt, updatedAt } }
+        ),
+        db.collection("financial_ledger").updateOne(
+          { orderId: refundOrderId, type: "sale" },
+          { $set: { refundStatus, refundReference: refundRequest.reference, sellerPayoutStatus: "held_pending_manual_review", payoutHoldReason: "dispute_resolved_for_buyer_pending_refund", updatedAt } }
+        ),
+        db.collection("admin_audit_log").insertOne({
+          actorId: admin._id,
+          actorType: "super_admin",
+          action: "order_refund_status_recorded",
+          targetType: "order_dispute",
+          targetId: id,
+          orderId: refundOrderId,
+          refundReference: refundRequest.reference,
+          refundAmount: refundRequest.amountSubunit / 100,
+          refundStatus,
+          providerRefundId,
+          createdAt: updatedAt
+        })
+      ]);
+    } catch {
+      return NextResponse.json({ error: "The refund request was sent or recovered, but some local status updates failed. Seller funds remain held; reconcile with Paystack by refund reference." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    }
 
     return NextResponse.json({
       ok: true,
