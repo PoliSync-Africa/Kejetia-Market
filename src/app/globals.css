@@ -7852,3 +7852,114 @@ html body a.support-float .support-float-label {
   color: #000 !important;
   background: #fff !important;
 }
+
+
+/* Premium vivid-orange cards: white foregrounds, clear contrast, and restrained elevation.
+   Applies only to explicitly orange-card surfaces and elements whose inline fill uses the
+   shared vivid-orange token, preserving text colors on ordinary white/neutral cards. */
+:is(
+  .orange-card,
+  .brand-orange-card,
+  .vivid-orange-card,
+  .card-orange,
+  .orange-panel,
+  .orange-banner,
+  [class*="orange-card"],
+  [class*="card-orange"],
+  [class*="orange-panel"],
+  [class*="orange-banner"],
+  [style*="background:var(--brand-orange)"],
+  [style*="background: var(--brand-orange)"],
+  [style*="background-color:var(--brand-orange)"],
+  [style*="background-color: var(--brand-orange)"],
+  [style*="background:#ff6a00"],
+  [style*="background: #ff6a00"],
+  [style*="background-color:#ff6a00"],
+  [style*="background-color: #ff6a00"]
+) {
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 12px 30px rgba(125, 48, 0, 0.16);
+  -webkit-font-smoothing: antialiased;
+}
+
+:is(
+  .orange-card,
+  .brand-orange-card,
+  .vivid-orange-card,
+  .card-orange,
+  .orange-panel,
+  .orange-banner,
+  [class*="orange-card"],
+  [class*="card-orange"],
+  [class*="orange-panel"],
+  [class*="orange-banner"],
+  [style*="background:var(--brand-orange)"],
+  [style*="background: var(--brand-orange)"],
+  [style*="background-color:var(--brand-orange)"],
+  [style*="background-color: var(--brand-orange)"],
+  [style*="background:#ff6a00"],
+  [style*="background: #ff6a00"],
+  [style*="background-color:#ff6a00"],
+  [style*="background-color: #ff6a00"]
+) :is(h1, h2, h3, h4, h5, h6, p, span, small, strong, b, em, label, li, a, svg, [class*="text-"]) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+:is(
+  .orange-card,
+  .brand-orange-card,
+  .vivid-orange-card,
+  .card-orange,
+  .orange-panel,
+  .orange-banner,
+  [class*="orange-card"],
+  [class*="card-orange"],
+  [class*="orange-panel"],
+  [class*="orange-banner"],
+  [style*="background:var(--brand-orange)"],
+  [style*="background: var(--brand-orange)"],
+  [style*="background-color:var(--brand-orange)"],
+  [style*="background-color: var(--brand-orange)"],
+  [style*="background:#ff6a00"],
+  [style*="background: #ff6a00"],
+  [style*="background-color:#ff6a00"],
+  [style*="background-color: #ff6a00"]
+) :is(a, button, [role="button"]) {
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+:is(
+  .orange-card,
+  .brand-orange-card,
+  .vivid-orange-card,
+  .card-orange,
+  .orange-panel,
+  .orange-banner,
+  [class*="orange-card"],
+  [class*="card-orange"],
+  [class*="orange-panel"],
+  [class*="orange-banner"]
+) {
+  border-radius: 18px;
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(
+    .orange-card,
+    .brand-orange-card,
+    .vivid-orange-card,
+    .card-orange,
+    .orange-panel,
+    .orange-banner,
+    [class*="orange-card"],
+    [class*="card-orange"],
+    [class*="orange-panel"],
+    [class*="orange-banner"]
+  ):hover {
+    box-shadow: 0 18px 38px rgba(125, 48, 0, 0.22);
+    transform: translateY(-2px);
+  }
+}
