@@ -8,6 +8,7 @@ const orders = read("../src/app/api/orders/route.ts");
 const adminSettings = read("../src/app/api/admin/settings/route.ts");
 const financeOverview = read("../src/app/api/admin/finance/overview/route.ts");
 const financePage = read("../src/app/admin/finance/page.tsx");
+const checkout = read("../src/app/checkout/page.tsx");
 const readme = read("../README.md");
 const pricing = read("../docs/KEJETIA_MARKET_PRICING.md");
 const legal = read("../src/app/legal/page.tsx");
@@ -21,6 +22,8 @@ test("new orders use the approved 3.7% commission as the central default", () =>
   assert.match(financeOverview, /commissionBps: DEFAULT_PLATFORM_FEE_BPS/);
   assert.match(financeOverview, /commissionRatePercent: DEFAULT_PLATFORM_FEE_BPS \/ 100/);
   assert.match(financePage, /data\.commissionBps \/ 100/);
+  assert.match(checkout, /The 3\.7% platform commission is deducted from seller proceeds/);
+  assert.doesNotMatch(checkout, /The 5% platform commission is deducted from seller proceeds/);
 });
 
 test("seller-facing and public policy copy consistently states 3.7% on new orders", () => {
