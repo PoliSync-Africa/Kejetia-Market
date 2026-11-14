@@ -91,7 +91,7 @@ test("public browser origins are validated against trusted Cloudflare forwarding
   assert.match(middleware, /forwardedProto !== "https"/);
   assert.match(middleware, /new URL\(origin\)\.origin === expectedOrigin/);
   assert.match(middleware, /origin === "null"/);
-  assert.match(middleware, /!providedSecret \|\| !\(await matchesSecret\(providedSecret, expectedSecret\)\)/);
+  assert.match(middleware, /!providedSecret\s*\|\|\s*!\(await matchesSecret\(providedSecret, expectedSecret!\)\)/);
 });
 
 test("origin validation does not broadly allow arbitrary forwarded hosts or protocols", () => {
