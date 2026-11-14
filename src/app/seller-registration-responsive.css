@@ -304,3 +304,56 @@
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
 }
+
+
+/* Highlight plain text on the wallpaper-backed seller onboarding wizard. */
+.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading h1,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading > p,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-step-title h2,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-step-title p,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-wizard-form h3,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-wizard-form .field-label > span,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-wizard-form small,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-wizard-form .form-message,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-wizard-form .seller-verified-line,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-highlight {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: #292524;
+  background: linear-gradient(transparent 12%, #ffedcf 12%, #ffedcf 92%, transparent 92%);
+  border-radius: 3px;
+  padding: 2px 4px;
+  overflow-wrap: anywhere;
+}
+
+.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading h1,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading > p,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-step-title h2,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-step-title p,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-wizard-form h3,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-wizard-form small,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-wizard-form .form-message,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-wizard-form .seller-verified-line {
+  display: table;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.account-auth-wallpaper.seller-registration-wallpaper .seller-wizard-form .field-label > span {
+  display: inline;
+}
+
+.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-links a {
+  background: #fff0d9;
+  color: #752700;
+  border-radius: 3px;
+  padding: 3px 5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-links a:focus-visible,
+.account-auth-wallpaper.seller-registration-wallpaper .seller-wizard-form a:focus-visible {
+  outline: 2px solid #a63800;
+  outline-offset: 3px;
+}

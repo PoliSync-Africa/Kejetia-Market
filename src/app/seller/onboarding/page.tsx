@@ -989,7 +989,7 @@ export default function SellerRegistrationPage() {
           {draftRestored && <p className="seller-draft-note" role="status">Saved shop details were restored for this browser tab. Passwords, contact details, registration numbers, identity numbers, OTPs and uploaded files are never saved in the draft.</p>}
         </form>
       </section>
-      <p className="seller-registration-footnote"><ShieldCheck size={16} /> Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a shop in Accra or Kumasi. Product publishing is available after seller approval.</p>
+      <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-highlight">Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a shop in Accra or Kumasi. Product publishing is available after seller approval.</span></p>
       <div className="seller-registration-links"><Link href="/account">Already have an account? Sign in</Link><Link href="/seller-guide">Seller guide</Link><Link href="/seller-policies">Seller policies</Link></div>
     </div>
   </main>;
