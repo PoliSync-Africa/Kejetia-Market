@@ -74,7 +74,7 @@ function makeFakeDb({ failFirstEventWrite = false } = {}) {
   return { db, stores, indexes };
 }
 
-test("commission calculation prefers line snapshots, then saved order rate, then the 5% default", async () => {
+test("commission calculation prefers line snapshots, then saved order rate, then the 3.7% default", async () => {
   const source = await readFile(new URL("../src/lib/payments.ts", import.meta.url), "utf8");
   assert.ok(source.includes("const savedFallback = fallbackFeeBps == null ? DEFAULT_PLATFORM_FEE_BPS : Number(fallbackFeeBps);"));
   assert.ok(source.includes("const savedRate = item.platformFeeBps == null ? Number.NaN : Number(item.platformFeeBps);"));
@@ -83,9 +83,9 @@ test("commission calculation prefers line snapshots, then saved order rate, then
   assert.ok(source.includes("? savedRate\n      : defaultRate;"));
 });
 
-test("documents the 5% default and preserves legacy order-level commission snapshots", async () => {
+test("documents the 3.7% default and preserves legacy order-level commission snapshots", async () => {
   const source = await readFile(new URL("../src/lib/payments.ts", import.meta.url), "utf8");
-  assert.match(source, /DEFAULT_PLATFORM_FEE_BPS = 500/);
+  assert.match(source, /DEFAULT_PLATFORM_FEE_BPS = 370/);
   assert.ok(source.includes("export function calculateOrderPlatformFee(items: CommissionItem[], fallbackFeeBps = DEFAULT_PLATFORM_FEE_BPS)"));
   assert.match(source, /calculateOrderPlatformFee\(orderItems, platformFeeBps\)/);
   assert.match(source, /calculateOrderPlatformFee\(\[item\], platformFeeBps\)/);
