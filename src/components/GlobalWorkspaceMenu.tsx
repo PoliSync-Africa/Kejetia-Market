@@ -37,6 +37,15 @@ export default function GlobalWorkspaceMenu() {
     // homepage; administrative menus are only needed on internal routes.
     if (pathname === "/") return;
     let active = true;
+    const isAdministrativeRoute = pathname.startsWith("/admin") || pathname.startsWith("/super-admin");
+    // Public pages do not need privileged-session introspection on every render.
+    // Resolve account mode only while the workspace menu is open, or when an
+    // administrative route needs it to choose the correct navigation.
+    if (!isAdministrativeRoute && !open) {
+      setAccessMode("general");
+      setStaffPermissions([]);
+      return () => { active = false; };
+    }
     async function resolveAccessMode() {
       try {
         const [privilegedResponse, standardResponse] = await Promise.all([
@@ -76,7 +85,7 @@ export default function GlobalWorkspaceMenu() {
     }
     void resolveAccessMode();
     return () => { active = false; };
-  }, [pathname]);
+  }, [pathname, open]);
 
   // The storefront has its own hamburger in the header; use this one on internal routes.
   if (pathname === "/") return null;
@@ -107,7 +116,12 @@ export default function GlobalWorkspaceMenu() {
   ];
   const staffItems = [
     { id: "staff-home", href: "/admin", label: "Home", icon: Home },
-    ...(staffPermissions.includes("advertising:review") ? [{ id: "staff-advertising", href: "/admin/advertising", label: "Advertising review", icon: Megaphone }] : [])
+    ...(staffPermissions.includes("advertising:review") ? [{ id: "staff-advertising", href: "/admin/advertising", label: "Advertising review", icon: Megaphone }] : []),
+    ...(staffPermissions.includes("orders:read") ? [{ id: "staff-orders", href: "/admin/orders", label: "Orders & fulfilment", icon: PackageCheck }] : []),
+    ...(staffPermissions.includes("products:read") ? [{ id: "staff-products", href: "/admin/products", label: "Products & inventory", icon: Store }] : []),
+    ...(staffPermissions.includes("settings:read") ? [{ id: "staff-settings", href: "/admin/settings", label: "Platform settings", icon: LockKeyhole }] : []),
+    ...(staffPermissions.includes("finance:read") ? [{ id: "staff-finance", href: "/admin/finance", label: "Marketplace finance", icon: WalletCards }] : []),
+    ...(staffPermissions.includes("audit:read") ? [{ id: "staff-audit-logs", href: "/admin/audit-logs", label: "Audit & security", icon: ClipboardList }] : [])
   ];
   return (
     <div ref={root} className="global-workspace">

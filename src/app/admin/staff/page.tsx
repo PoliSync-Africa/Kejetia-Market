@@ -6,11 +6,16 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, UserPlus, UserX, UserCheck } from "lucide-react";
 
-type Permission = "advertising:review";
+type Permission = "advertising:review" | "orders:read" | "products:read" | "settings:read" | "finance:read" | "audit:read";
 type Staff = { id: string; firstName: string; surname: string; email: string | null; phone: string | null; staffPermissions: Permission[]; suspended: boolean; legacyAdmin?: boolean; createdAt?: string | null; lastSeenAt?: string | null };
 
 const permissionLabels: Record<Permission, string> = {
-  "advertising:review": "Advertising review"
+  "advertising:review": "Advertising review",
+  "orders:read": "Read orders & fulfilment",
+  "products:read": "Read products & inventory",
+  "settings:read": "Read platform settings",
+  "finance:read": "Read marketplace finance",
+  "audit:read": "Read audit & security logs"
 };
 
 export default function StaffManagementPage() {
@@ -64,7 +69,7 @@ export default function StaffManagementPage() {
   async function reassignLegacyAdmin(person: Staff) {
     const confirmed = window.confirm(`Reassign legacy admin account for ${person.firstName} ${person.surname} to a limited staff account? This will revoke existing sessions and will not grant super-admin access.`);
     if (!confirmed) return;
-    const raw = window.prompt("Assign the approved permission: advertising:review", "advertising:review");
+    const raw = window.prompt("Enter one or more approved permissions, separated by commas:", "advertising:review");
     if (raw === null) return;
     const reason = window.prompt("Reason for legacy admin reassignment (at least 10 characters):");
     if (reason === null) return;
@@ -82,7 +87,7 @@ export default function StaffManagementPage() {
   }
 
   async function savePermissions(person: Staff) {
-    const raw = window.prompt("Enter the approved permission: advertising:review", person.staffPermissions.join(", "));
+    const raw = window.prompt("Enter one or more approved permissions, separated by commas:", person.staffPermissions.join(", "));
     if (raw === null) return;
     const chosen = raw.split(",").map(value => value.trim()).filter(Boolean) as Permission[];
     if (!chosen.length || chosen.some(value => !permissions.includes(value))) { setMessage("Choose one or more permissions from the approved list."); return; }

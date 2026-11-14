@@ -52,7 +52,7 @@ export default function FinancePage() {
             <div className="metric-card"><BarChart3 /><span>Platform fees</span><strong>{money(data.ledger.platformFee)}</strong></div>
             <div className="metric-card"><ShieldCheck /><span>Seller net</span><strong>{money(data.ledger.sellerNet)}</strong></div>
           </div>
-        ) : <div className="form-message">{message}</div>}
+        ) : <div className="form-message" role="status">{message}{message.toLowerCase().includes("recent mfa") && <> <Link href="/super-admin/step-up">Verify again</Link></>}</div>}
       </div>
     </main>
   );

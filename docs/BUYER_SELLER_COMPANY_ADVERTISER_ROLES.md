@@ -132,6 +132,7 @@ An advertiser is an authorized individual or organization paying to promote appr
 - Advertisers cannot access private buyer identities, personal contact information, payment credentials, or another advertiser's records.
 - Advertiser status does not grant listing approval, staff management, platform fee changes, financial administration, or Super Admin powers.
 - Only staff with the explicit `advertising:review` permission may perform advertising review. Advertisers must not approve their own campaigns.
+- Read-only operational panels may be granted separately using `orders:read`, `products:read`, `settings:read`, `finance:read`, and `audit:read`. These permissions do not grant product moderation, platform-setting writes, staff management, or Super Admin powers; those actions remain protected by Super Admin authorization and fresh MFA.
 
 ## 6. Role and capability matrix
 

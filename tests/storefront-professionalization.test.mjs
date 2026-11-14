@@ -53,13 +53,15 @@ test("advanced catalogue filters are validated and applied before pagination", (
   assert.match(catalogueRoute, /Minimum rating must be between 0 and 5/);
   assert.match(catalogueRoute, /__effectivePrice/);
   assert.match(catalogueRoute, /__hasDiscount/);
-  assert.match(catalogueRoute, /pipeline\.push\(\{\s*\$facet:/);
+  assert.match(catalogueRoute, /\$facet:\s*\{/);
+  assert.match(catalogueRoute, /requiresEffectivePriceBeforePagination/);
+  assert.match(catalogueRoute, /\.\.\.\(!requiresEffectivePriceBeforePagination \? pricingStages : \[\]\)/);
   assert.match(catalogueRoute, /total:\s*\[\{\s*\$count:\s*"total"/);
   assert.match(catalogueRoute, /offset \+ limit < MAX_CATALOGUE_OFFSET/);
 });
 
-test("catalogue options include SKU and approved seller type without leaking private store names", () => {
-  assert.match(publicProduct, /"sku"/);
+test("catalogue responses include approved seller type without leaking private store names or SKUs", () => {
+  assert.doesNotMatch(publicProduct, /"sku"/);
   assert.match(publicProduct, /"sellerBusinessType"/);
   assert.match(catalogueRoute, /sellerBusinessType:\s*sellerProfiles\.get\(String\(item\.sellerId\)\)\?\.businessType/);
   assert.match(catalogueRoute, /profile\.publishStoreName === true/);

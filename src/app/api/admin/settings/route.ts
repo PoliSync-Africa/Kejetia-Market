@@ -1,15 +1,18 @@
 import { NextResponse } from "next/server";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
+import { getCurrentAdminPanelViewer } from "@/lib/admin-panel-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
+import { DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
 type PlatformSettingsRecord = { _id: string; defaultLowStockThreshold?: number; updatedAt?: Date; updatedBy?: string };
 
 export async function GET() {
-  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
-  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+const viewer = await getCurrentAdminPanelViewer("settings:read");
+  if (!viewer) return NextResponse.json({ error: "This account is not authorized to view this panel." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (viewer.kind === "mfa-required") return NextResponse.json({ error: "Recent MFA verification is required. Verify again to continue.", code: "MFA_STEP_UP_REQUIRED" }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const db = await getDatabase();
   const [settings, activeProducts, pendingSellerApplications] = await Promise.all([
     db.collection<PlatformSettingsRecord>("platform_settings").findOne({ _id: "marketplace" }),
@@ -20,15 +23,16 @@ export async function GET() {
   const defaultLowStockThreshold = typeof configuredThreshold === "number" && Number.isSafeInteger(configuredThreshold) && configuredThreshold >= 0 && configuredThreshold <= 100000 ? configuredThreshold : 20;
   return NextResponse.json({
     settings: {
-      platformFeePercent: 5,
+      platformFeePercent: DEFAULT_PLATFORM_FEE_BPS / 100,
       currency: "GHS",
       defaultLowStockThreshold,
       sellerListingRequiresApproval: true,
       taxCollectionEnabled: false,
-      writableConfigurationAvailable: true,
-      editableSettings: ["defaultLowStockThreshold"]
+      writableConfigurationAvailable: viewer.kind === "super-admin",
+      editableSettings: viewer.kind === "super-admin" ? ["defaultLowStockThreshold"] : []
     },
     operationalCounts: { activeProducts, pendingSellerApplications },
+    accessLevel: viewer.kind,
     notice: "The default low-stock threshold is configurable here. Platform fee, tax and seller-approval policy remain read-only because changing them requires coordinated updates across checkout, payment and seller workflows."
   }, { headers: { "Cache-Control": "no-store" } });
 }

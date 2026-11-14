@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
+import { getCurrentAdminPanelViewer } from "@/lib/admin-panel-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 
@@ -13,8 +14,9 @@ function escapeRegex(value: string) {
 }
 
 export async function GET(request: Request) {
-  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
-  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+const viewer = await getCurrentAdminPanelViewer("products:read");
+  if (!viewer) return NextResponse.json({ error: "This account is not authorized to view this panel." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (viewer.kind === "mfa-required") return NextResponse.json({ error: "Recent MFA verification is required. Verify again to continue.", code: "MFA_STEP_UP_REQUIRED" }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const params = new URL(request.url).searchParams;
   const page = Number(params.get("page") || 1);
   const pageSize = Number(params.get("pageSize") || PAGE_SIZE);
@@ -23,7 +25,7 @@ export async function GET(request: Request) {
   if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
     return NextResponse.json({ error: "Invalid pagination." }, { status: 400 });
   }
-  if (!["all", "active", "suspended"].includes(status)) return NextResponse.json({ error: "Invalid product status filter." }, { status: 400 });
+  if (!["all", "active", "suspended", "pending_review", "removed"].includes(status)) return NextResponse.json({ error: "Invalid product status filter." }, { status: 400 });
   const filter: Record<string, unknown> = {};
   if (status !== "all") filter.status = status;
   if (q) {
@@ -55,6 +57,7 @@ export async function GET(request: Request) {
       image: typeof product.image === "string" ? product.image : Array.isArray(product.images) && typeof product.images[0] === "string" ? product.images[0] : ""
     })),
     counts: Object.fromEntries(counts),
+    accessLevel: viewer.kind,
     pagination: { page, pageSize, totalItems, totalPages: Math.ceil(totalItems / pageSize) }
   }, { headers: { "Cache-Control": "no-store" } });
 }

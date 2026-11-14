@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
-import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
+import { getCurrentAdminPanelViewer } from "@/lib/admin-panel-auth";
 import { getDatabase } from "@/lib/mongodb";
+import { DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const user = await getCurrentSuperAdmin({ requireRecentMfa: true });
-  if (!user) return NextResponse.json({ error: "Super-admin access required." }, { status: 403 });
+const viewer = await getCurrentAdminPanelViewer("finance:read");
+  if (!viewer) return NextResponse.json({ error: "This account is not authorized to view this panel." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (viewer.kind === "mfa-required") return NextResponse.json({ error: "Recent MFA verification is required. Verify again to continue.", code: "MFA_STEP_UP_REQUIRED" }, { status: 403, headers: { "Cache-Control": "no-store" } });
 
   const db = await getDatabase();
   const [paid, pending, cancelled, ledger] = await Promise.all([
@@ -24,7 +26,7 @@ export async function GET() {
     currency: "GHS",
     orders: { paid, pendingPayment: pending, cancelled },
     ledger: totals,
-    commissionBps: 500,
-    commissionRatePercent: 5
+    commissionBps: DEFAULT_PLATFORM_FEE_BPS,
+    commissionRatePercent: DEFAULT_PLATFORM_FEE_BPS / 100
   }, { headers: { "Cache-Control": "no-store" } });
 }

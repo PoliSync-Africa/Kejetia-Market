@@ -1,7 +1,8 @@
-import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { consumeAiRateLimit } from "@/lib/ai-rate-limit";
 import { getDatabase } from "@/lib/mongodb";
+import { calculateProductPricing } from "@/lib/product-pricing";
+import { toPublicProduct } from "@/lib/public-product";
 import { normalizeImageBuffer, ImageProcessingError } from "@/lib/image-processing";
 
 export const runtime = "nodejs";
@@ -125,44 +126,85 @@ export async function POST(request: Request) {
 
     const db = await getDatabase();
     const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
-    const profiles = await db.collection("seller_profiles").find(
-      { businessType: { $in: allowedBusinessTypes } },
-      { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } },
-    ).toArray();
-    const profileByUserId = new Map(profiles.map(profile => [String(profile.userId), profile]));
-    const validSellerIds = Array.from(profileByUserId.keys())
-      .filter(id => /^[a-f0-9]{24}$/i.test(id))
-      .map(id => new ObjectId(id));
-    const approvedUsers = validSellerIds.length
-      ? await db.collection("users").find(
-          { _id: { $in: validSellerIds }, role: "seller", sellerStatus: "approved" },
-          { projection: { _id: 1, businessVerified: 1 } },
-        ).toArray()
-      : [];
-    const approvedSellerIds = approvedUsers.map(user => String(user._id));
-    if (!approvedSellerIds.length) {
-      return NextResponse.json({ query: analysis.query || terms[0], terms, items: [], matchType: "visual-description" }, { headers: { "Cache-Control": "no-store" } });
-    }
+    const sellerEligibilityStages: Record<string, unknown>[] = [
+      {
+        $addFields: {
+          __sellerObjectId: {
+            $convert: { input: "$sellerId", to: "objectId", onError: null, onNull: null }
+          }
+        }
+      },
+      {
+        $lookup: {
+          from: "users",
+          let: { sellerObjectId: "$__sellerObjectId" },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    { $eq: ["$_id", "$$sellerObjectId"] },
+                    { $eq: ["$role", "seller"] },
+                    { $eq: ["$sellerStatus", "approved"] }
+                  ]
+                }
+              }
+            },
+            { $project: { _id: 1, businessVerified: 1 } }
+          ],
+          as: "__approvedSeller"
+        }
+      },
+      { $match: { $expr: { $gt: [{ $size: "$__approvedSeller" }, 0] } } }
+    ];
     const clauses = normalizedTerms.map(term => {
       const regex = { $regex: escapeRegex(term), $options: "i" };
       return { $or: ["name", "description", "category", "brand", "sku"].map(field => ({ [field]: regex })) };
     });
-    const found = await db.collection("products")
-      .find({ status: "active", sellerId: { $in: approvedSellerIds }, $or: clauses })
-      .sort({ featured: -1, createdAt: -1 })
-      .limit(100)
-      .toArray();
-    const storeNameBySeller = new Map(profiles.map(profile => [
-      String(profile.userId),
-      profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""
-    ]));
-    const verifiedSellerIds = new Set(approvedUsers.filter(user => user.businessVerified === true).map(user => String(user._id)));
-    const items: Record<string, unknown>[] = found.map(item => ({
-      ...item,
-      _id: String(item._id),
-      sellerName: storeNameBySeller.get(String(item.sellerId)) || "Marketplace seller",
-      sellerBusinessVerified: verifiedSellerIds.has(String(item.sellerId)),
-    }));
+    const found = await db.collection("products").aggregate([
+      { $match: { status: "active", $or: clauses } },
+      ...sellerEligibilityStages,
+      { $sort: { featured: -1, createdAt: -1 } },
+      { $limit: 100 }
+    ], { allowDiskUse: true }).toArray();
+    const pageSellerIds = [...new Set(found.map(item => String(item.sellerId)))];
+    const profiles = pageSellerIds.length
+      ? await db.collection("seller_profiles").find(
+          { userId: { $in: pageSellerIds }, businessType: { $in: allowedBusinessTypes } },
+          { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } },
+        ).toArray()
+      : [];
+    const profileByUserId = new Map(profiles.map(profile => [String(profile.userId), profile]));
+    const now = Date.now();
+    const items: Record<string, unknown>[] = found.map(item => {
+      const sellerId = String(item.sellerId);
+      const profile = profileByUserId.get(sellerId);
+      const storeName = profile?.publishStoreName === true && typeof profile.storeName === "string"
+        ? profile.storeName.trim()
+        : "";
+      const rawPromotion = item.promotion && typeof item.promotion === "object" && !Array.isArray(item.promotion)
+        ? item.promotion as Record<string, unknown>
+        : null;
+      const promotion = rawPromotion ? {
+        status: rawPromotion.status,
+        startsAt: rawPromotion.startsAt,
+        endsAt: rawPromotion.endsAt,
+        discountPrice: rawPromotion.discountPrice,
+        label: rawPromotion.label
+      } : null;
+      const pricing = calculateProductPricing({ price: item.price, discountPercent: item.discountPercent, promotion }, now);
+      const publicSource = { ...item, _id: String(item._id) };
+      return toPublicProduct(publicSource, {
+        seller: storeName || "Marketplace seller",
+        price: pricing.price,
+        previousPrice: pricing.price < pricing.listPrice ? pricing.listPrice : undefined,
+        discountPercent: pricing.discountPercent,
+        sellerStoreName: storeName,
+        sellerBusinessType: profile?.businessType,
+        sellerBusinessVerified: Array.isArray(item.__approvedSeller) &&
+          (item.__approvedSeller[0] as Record<string, unknown> | undefined)?.businessVerified === true
+      });
+    });
     items.sort((a, b) =>
       scoreProduct([b.name, b.description, b.category, b.brand, b.sku]) -
       scoreProduct([a.name, a.description, a.category, a.brand, a.sku])

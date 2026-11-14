@@ -24,3 +24,12 @@ test("registered middleware fails closed when the origin verification header is 
   assert.match(source, /matcher:\s*\[["']\/:path\*["']\]/);
   assert.match(source, /pathname === ["']\/api\/health["']/);
 });
+
+
+test("preview origin exception is restricted to the exact non-main Render service host", () => {
+  const source = readFileSync(middlewarePath, "utf8");
+  assert.match(source, /renderGitBranch !== "main"/);
+  assert.match(source, /forwardedHost === request\.nextUrl\.host\.toLowerCase\(\)/);
+  assert.match(source, /forwardedHost\.endsWith\("\.onrender\.com"\)/);
+  assert.match(source, /PUBLIC_ORIGIN_HOSTS\.has\(forwardedHost\)/);
+});

@@ -7,9 +7,13 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 test("public catalogue restricts listings to active products from approved seller accounts", () => {
   const route = read("../src/app/api/products/route.ts");
   assert.match(route, /status:\s*"active"/);
-  assert.match(route, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
-  assert.match(route, /baseFilter\.sellerId\s*=\s*\{\s*\$in:\s*approvedSellerIds\s*\}/);
-  assert.match(route, /if \(!approvedSellerIds\.length\)/);
+  assert.match(route, /from: "users"/);
+  assert.match(route, /\$eq: \["\$role", "seller"\]/);
+  assert.match(route, /\$eq: \["\$sellerStatus", "approved"\]/);
+  assert.match(route, /const sellerEligibilityStages: Record<string, unknown>\[\] = \[/);
+  assert.match(route, /\$lookup:\s*\{/);
+  assert.match(route, /\$match:\s*\{\s*\$expr:\s*\{\s*\$gt:/);
+  assert.doesNotMatch(route, /baseFilter\.sellerId\s*=\s*\{\s*\$in:/);
 });
 
 test("catalogue never serves preview products and fails closed without MongoDB", () => {
@@ -51,10 +55,11 @@ test("direct product details enforce approved seller and business-type eligibili
 
 test("AI image search restricts listings to active products from approved sellers", () => {
   const route = read("../src/app/api/products/image-search/route.ts");
-  assert.match(route, /import \{ ObjectId \} from "mongodb"/);
-  assert.match(route, /role: "seller", sellerStatus: "approved"/);
-  assert.match(route, /sellerId: \{ \$in: approvedSellerIds \}/);
-  assert.doesNotMatch(route, /find\(\{ status: "active", \$or: clauses \}\)/);
+  assert.match(route, /from: "users"/);
+  assert.match(route, /\$eq: \["\$role", "seller"\]/);
+  assert.match(route, /\$eq: \["\$sellerStatus", "approved"\]/);
+  assert.match(route, /\.aggregate\(\[/);
+  assert.doesNotMatch(route, /find\(\{ status: "active", sellerId:/);
 });
 
 test("display accessibility preview does not fabricate a product, rating, or price", () => {

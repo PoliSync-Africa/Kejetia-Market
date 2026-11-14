@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
+import { getCurrentAdminPanelViewer } from "@/lib/admin-panel-auth";
 import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -11,8 +11,9 @@ function escapeRegex(value: string) {
 }
 
 export async function GET(request: Request) {
-  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
-  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+const viewer = await getCurrentAdminPanelViewer("audit:read");
+  if (!viewer) return NextResponse.json({ error: "This account is not authorized to view this panel." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (viewer.kind === "mfa-required") return NextResponse.json({ error: "Recent MFA verification is required. Verify again to continue.", code: "MFA_STEP_UP_REQUIRED" }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const params = new URL(request.url).searchParams;
   const page = Number(params.get("page") || 1);
   const pageSize = Number(params.get("pageSize") || PAGE_SIZE);

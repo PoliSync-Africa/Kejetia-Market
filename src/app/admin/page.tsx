@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Activity, ArrowUpRight, Building2, ShieldCheck } from "lucide-react";
+import { Activity, ArrowUpRight, Building2, ShieldCheck, Package, ShoppingCart, WalletCards, Settings, ClipboardList } from "lucide-react";
 
 type AdminAccount = {
   firstName?: string;
@@ -55,6 +55,21 @@ export default function AdminDashboardPage() {
           href: "/admin/advertising",
           icon: Building2
         }]
+      : []),
+    ...(permissions.includes("orders:read")
+      ? [{ title: "Orders & fulfilment", description: "Review order status, fulfilment and delivery exceptions.", href: "/admin/orders", icon: ShoppingCart }]
+      : []),
+    ...(permissions.includes("products:read")
+      ? [{ title: "Products & inventory", description: "Review product listings, stock levels and moderation status.", href: "/admin/products", icon: Package }]
+      : []),
+    ...(permissions.includes("settings:read")
+      ? [{ title: "Platform settings", description: "View current marketplace policies and operational settings.", href: "/admin/settings", icon: Settings }]
+      : []),
+    ...(permissions.includes("finance:read")
+      ? [{ title: "Marketplace finance", description: "View ledger totals and the configured platform commission.", href: "/admin/finance", icon: WalletCards }]
+      : []),
+    ...(permissions.includes("audit:read")
+      ? [{ title: "Audit & security", description: "Review recorded privileged actions and security events.", href: "/admin/audit-logs", icon: ClipboardList }]
       : [])
   ];
 

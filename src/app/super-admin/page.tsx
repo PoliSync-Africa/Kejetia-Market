@@ -14,7 +14,7 @@ const panels = [
   { title: "Seller applications", description: "Review seller onboarding details and approve or reject applications.", href: "/admin/accounts", icon: Store, status: "Existing panel" },
   { title: "Products & inventory", description: "Oversee listings, categories, discounts and moderation.", href: "/admin/products", icon: Package, status: "Existing panel" },
   { title: "Audit & security", description: "Review privileged actions and access-control events.", href: "/admin/audit-logs", icon: ClipboardList, status: "Read-only" },
-  { title: "Platform settings", description: "Manage approved marketplace policies and configuration.", href: "/admin/settings", icon: Settings, status: "Read-only" }
+  { title: "Platform settings", description: "Review locked marketplace policies and change the default low-stock threshold.", href: "/admin/settings", icon: Settings, status: "Configurable" }
 ];
 
 export default async function SuperAdminDashboardPage() {

@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ObjectId } from "mongodb";
 import { calculateProductPricing } from "@/lib/product-pricing";
 import { getDatabase } from "@/lib/mongodb";
 import { toPublicProduct } from "@/lib/public-product";
@@ -76,62 +75,60 @@ export async function GET(request: NextRequest) {
       }));
     }
 
-    const profiles = await db.collection("seller_profiles").find(
-      { businessType: { $in: businessType ? [businessType] : allowedBusinessTypes } },
-      { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } },
-    ).toArray();
+    // Store-name search reads only matching public profiles. Seller eligibility
+    // is enforced by a database lookup in the product aggregation, avoiding a
+    // full in-memory list of every seller profile or approved seller ID.
     if (query) {
-      const normalizedQuery = query.toLocaleLowerCase();
-      const matchingPublicStoreIds = profiles
-        .filter((profile) => profile.publishStoreName === true &&
-          typeof profile.storeName === "string" &&
-          profile.storeName.toLocaleLowerCase().includes(normalizedQuery))
-        .map((profile) => String(profile.userId));
+      const matchingProfiles = await db.collection("seller_profiles").find(
+        {
+          businessType: { $in: businessType ? [businessType] : allowedBusinessTypes },
+          publishStoreName: true,
+          storeName: { $regex: escapeRegex(query), $options: "i" }
+        },
+        { projection: { userId: 1 } },
+      ).toArray();
+      const matchingPublicStoreIds = matchingProfiles.map((profile) => String(profile.userId));
       if (matchingPublicStoreIds.length) {
         const existingProductSearch = Array.isArray(baseFilter.$or) ? baseFilter.$or as Record<string, unknown>[] : [];
         baseFilter.$or = [...existingProductSearch, { sellerId: { $in: matchingPublicStoreIds } }];
       }
     }
 
-    const sellerProfiles = new Map(profiles.map((profile) => [String(profile.userId), profile]));
-    const validSellerObjectIds = Array.from(sellerProfiles.keys())
-      .filter((id) => /^[a-f0-9]{24}$/i.test(id))
-      .map((id) => new ObjectId(id));
+    const sellerEligibilityStages: Record<string, unknown>[] = [
+      {
+        $addFields: {
+          __sellerObjectId: {
+            $convert: { input: "$sellerId", to: "objectId", onError: null, onNull: null }
+          }
+        }
+      },
+      {
+        $lookup: {
+          from: "users",
+          let: { sellerObjectId: "$__sellerObjectId" },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    { $eq: ["$_id", "$$sellerObjectId"] },
+                    { $eq: ["$role", "seller"] },
+                    { $eq: ["$sellerStatus", "approved"] }
+                  ]
+                }
+              }
+            },
+            { $project: { _id: 1, businessVerified: 1 } }
+          ],
+          as: "__approvedSeller"
+        }
+      },
+      { $match: { $expr: { $gt: [{ $size: "$__approvedSeller" }, 0] } } }
+    ];
 
-    const approvedUsers = validSellerObjectIds.length
-      ? await db.collection("users").find(
-          { _id: { $in: validSellerObjectIds }, role: "seller", sellerStatus: "approved" },
-          { projection: { _id: 1, businessVerified: 1 } },
-        ).toArray()
-      : [];
-    const approvedSellerIds = approvedUsers.map((user) => String(user._id));
-
-    // Never expose active product records from unapproved, suspended, or profile-less sellers.
-    if (!approvedSellerIds.length) {
-      return NextResponse.json(
-        {
-          items: [],
-          brands: [],
-          source: "database",
-          configured: true,
-          pagination: { offset, limit, hasMore: false, nextOffset: null, total: 0 }
-        },
-        { headers: { "Cache-Control": "no-store" } },
-      );
-    }
-    baseFilter.sellerId = { $in: approvedSellerIds };
-
-    const sellerStoreNames = new Map(profiles.map((profile) => [
-      String(profile.userId),
-      profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""
-    ]));
-    const sellerBusinessVerified = new Map(approvedUsers.map((user) => [
-      String(user._id),
-      user.businessVerified === true
-    ]));
-
-    // Evaluate effective promotion pricing before filtering, sorting, counting, or
-    // pagination. This keeps price/deal filters consistent with displayed prices.
+    // Price calculations are required before filtering or sorting only when the
+    // requested result depends on price. For ordinary featured/rating browsing,
+    // calculate pricing only for the page that will actually be returned.
     const nowMs = Date.now();
     const now = new Date(nowMs);
     const advancedConditions: Record<string, unknown>[] = [];
@@ -147,7 +144,7 @@ export async function GET(request: NextRequest) {
     if (minRating !== null) advancedConditions.push({ rating: { $gte: minRating } });
     if (stockStatus === "in-stock") {
       advancedConditions.push({
-        $expr: { $or: [{ $not: [{ $isNumber: "$stock" }] }, { $gt: ["$stock", 0] }] }
+        $expr: { $and: [{ $isNumber: "$stock" }, { $gt: ["$stock", 0] }] }
       });
     } else if (stockStatus === "sold-out") {
       advancedConditions.push({
@@ -162,9 +159,14 @@ export async function GET(request: NextRequest) {
         : requestedSort === "rating"
           ? { rating: -1, createdAt: -1, _id: 1 }
           : { featured: -1, createdAt: -1, _id: 1 };
+    const requiresEffectivePriceBeforePagination =
+      requestedSort === "price-low" ||
+      requestedSort === "price-high" ||
+      minPrice !== null ||
+      maxPrice !== null ||
+      dealsOnly;
 
-    const pipeline: Record<string, unknown>[] = [
-      { $match: baseFilter },
+    const pricingStages: Record<string, unknown>[] = [
       {
         $addFields: {
           __listPrice: {
@@ -227,25 +229,37 @@ export async function GET(request: NextRequest) {
             }, 2]
           }
         }
+      },
+      // A separate stage is required because sibling fields created in one
+      // $addFields stage cannot reference one another.
+      { $addFields: { __hasDiscount: { $lt: ["$__effectivePrice", "$__listPrice"] } } }
+    ];
+
+    const pipeline: Record<string, unknown>[] = [
+      { $match: baseFilter },
+      ...sellerEligibilityStages,
+      ...(requiresEffectivePriceBeforePagination ? pricingStages : []),
+      ...(dealsOnly ? [{ $match: { __hasDiscount: true } }] : []),
+      ...(advancedConditions.length ? [{ $match: { $and: advancedConditions } }] : []),
+      {
+        $facet: {
+          items: [
+            { $sort: sortStage },
+            { $skip: offset },
+            { $limit: limit + 1 },
+            ...(!requiresEffectivePriceBeforePagination ? pricingStages : [])
+          ],
+          total: [{ $count: "total" }]
+        }
       }
     ];
-    // Compute the discount flag in a separate stage, since MongoDB expressions in
-    // one $addFields stage cannot refer to another field created in that stage.
-    pipeline.push({ $addFields: { __hasDiscount: { $lt: ["$__effectivePrice", "$__listPrice"] } } });
-    if (dealsOnly) pipeline.push({ $match: { __hasDiscount: true } });
-    if (advancedConditions.length) pipeline.push({ $match: { $and: advancedConditions } });
-    pipeline.push({
-      $facet: {
-        items: [{ $sort: sortStage }, { $skip: offset }, { $limit: limit + 1 }],
-        total: [{ $count: "total" }]
-      }
-    });
 
     const [aggregationRows, brandRows] = await Promise.all([
       db.collection("products").aggregate(pipeline, { allowDiskUse: true }).toArray(),
       offset === 0
         ? db.collection("products").aggregate([
             { $match: baseFilter },
+            ...sellerEligibilityStages,
             { $match: { brand: { $type: "string", $ne: "" } } },
             { $project: { _id: 0, brand: { $trim: { input: "$brand" } } } },
             { $match: { brand: { $ne: "" } } },
@@ -270,6 +284,22 @@ export async function GET(request: NextRequest) {
     const brands = brandRows
       .map((brandResult) => String(brandResult._id || "").trim())
       .filter((value) => value.length > 0);
+    const pageSellerIds = [...new Set(items.map((item) => String(item.sellerId)))];
+    const profiles = pageSellerIds.length
+      ? await db.collection("seller_profiles").find(
+          {
+            userId: { $in: pageSellerIds },
+            businessType: { $in: businessType ? [businessType] : allowedBusinessTypes }
+          },
+          { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } },
+        ).toArray()
+      : [];
+    const sellerProfiles = new Map(profiles.map((profile) => [String(profile.userId), profile]));
+    const sellerStoreNames = new Map(profiles.map((profile) => [
+      String(profile.userId),
+      profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""
+    ]));
+
     const enrichedItems = items.map((item) => {
       // A MongoDB record is intentionally treated as untrusted input here.
       // Project only the supported promotion fields before pricing so malformed
@@ -314,7 +344,8 @@ export async function GET(request: NextRequest) {
         promotionLabel,
         sellerStoreName: storeName,
         sellerBusinessType: sellerProfiles.get(String(item.sellerId))?.businessType,
-        sellerBusinessVerified: sellerBusinessVerified.get(String(item.sellerId)) === true
+        sellerBusinessVerified: Array.isArray(item.__approvedSeller) &&
+          (item.__approvedSeller[0] as Record<string, unknown> | undefined)?.businessVerified === true
       });
     });
 
