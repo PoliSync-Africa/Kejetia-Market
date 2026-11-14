@@ -44,6 +44,35 @@ export default function SuperAdminDisputesPage() {
 
   useEffect(() => { void load(); }, [load]);
 
+  async function retryRefund(item: Dispute) {
+    const amount = typeof item.refundAmount === "number" && Number.isFinite(item.refundAmount)
+      ? new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS" }).format(item.refundAmount)
+      : "the full order total";
+    const reason = window.prompt("Record why this refund is being initiated or reconciled (10–1,000 characters).");
+    if (!reason || reason.trim().length < 10 || reason.trim().length > 1000) {
+      setMessage("A reconciliation note between 10 and 1,000 characters is required.");
+      return;
+    }
+    if (!window.confirm(`Check the existing Paystack refund reference or submit a full refund for ${amount} if one has not already been accepted? Do not continue if a separate refund was processed outside Kejetia.`)) return;
+    setBusy(item._id);
+    setMessage("");
+    try {
+      const response = await fetch("/api/super-admin/disputes/refund/retry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ caseId: item._id, reason: reason.trim() })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) { setMessage(data.error || "Unable to reconcile the refund."); return; }
+      setMessage(data.message || "Refund status checked and recorded.");
+      await load();
+    } catch {
+      setMessage("Refund reconciliation could not be confirmed. Refresh the queue before trying again.");
+    } finally {
+      setBusy("");
+    }
+  }
+
   async function decide(item: Dispute, decision: "under_review" | "resolved_seller" | "resolved_buyer") {
     const reason = (reasons[item._id] || "").trim();
     if (reason.length < 10) { setMessage("Add a decision note of at least 10 characters before continuing."); return; }
@@ -99,6 +128,13 @@ export default function SuperAdminDisputesPage() {
               <p>The refund is awaiting final confirmation from Paystack. Seller funds remain held and the buyer must not be told the refund is complete yet.</p>
             )}
             {item.refundReference && <small>Refund reference: {item.refundReference}</small>}
+            {["missing", "requested", "pending_confirmation"].includes(String(item.refundStatus)) && (
+              <div style={{ marginTop: 12 }}>
+                <button className="button button-primary" type="button" disabled={!!busy} onClick={() => void retryRefund(item)}>
+                  {item.refundStatus === "missing" ? "Initiate legacy buyer refund" : "Check / retry refund safely"}
+                </button>
+              </div>
+            )}
           </div>
         ) : <>
           <label style={{ display: "block", marginTop: 14 }}>Decision note (10–1,000 characters)
