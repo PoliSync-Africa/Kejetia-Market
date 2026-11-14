@@ -18,7 +18,9 @@
     "test": "node --test tests/*.test.mjs",
     "super-admin:bootstrap": "node scripts/bootstrap-super-admin.mjs",
     "test:payout-accounting": "node --experimental-strip-types --test tests/seller-payout-accounting.test.mjs",
-    "test:payout-accounting:integration": "node --experimental-strip-types --test tests/seller-payout-accounting.integration.test.mjs"
+    "test:payout-accounting:integration": "node --experimental-strip-types --test tests/seller-payout-accounting.integration.test.mjs",
+    "predev": "node scripts/prepare-brand-assets.mjs",
+    "prebuild": "node scripts/prepare-brand-assets.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
