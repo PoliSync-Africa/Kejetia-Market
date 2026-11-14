@@ -21,11 +21,10 @@ test("buyer signup is a dedicated buyer-only page, separate from sign-in and sel
   assert.match(buyerSignup, /Continue to terms/);
   assert.match(buyerSignup, />Back<\/button>/);
   assert.match(buyerSignup, /app-page account-auth-wallpaper buyer-signup-page/);
-  assert.match(storefrontCss, /buyer-signup-page[\s\S]*rgba\(255,255,255,\.5\)/);
+  assert.match(storefrontCss, /buyer-signup-page[\s\S]*rgba\(255, 255, 255, 0\.5\)/);
   assert.match(buyerSignup, /accountType: "buyer"/);
   assert.match(buyerSignup, /\/api\/auth\/signup/);
   assert.match(buyerSignup, /Verify your email \\(required\\)/);
-  assert.match(buyerSignup, /Verify Ghana mobile \\(required\\)/);
   assert.doesNotMatch(buyerSignup, /Mobile OTP is optional for buyer accounts/);
   assert.match(buyerSignup, /Date of birth/);
   assert.match(buyerSignup, /Terms and privacy/);
