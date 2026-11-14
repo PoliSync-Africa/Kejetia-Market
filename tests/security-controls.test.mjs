@@ -49,12 +49,11 @@ test("unsafe browser requests reject cross-origin and null origins", () => {
   assert.match(middleware, /new URL\(origin\)\.origin === expectedOrigin/);
   assert.match(middleware, /const PUBLIC_ORIGIN_HOSTS = new Set\(\[/);
   assert.match(middleware, /PUBLIC_ORIGIN_HOSTS\.has\(forwardedHost\)/);
-  assert.match(middleware, /const DIRECT_STAGING_HOST = "kejetia-market-pr-\d+\.onrender\.com"/);
-  assert.match(middleware, /request\.headers\.get\("host"\)\?\.split\(":"\)/);
-  assert.match(middleware, /requestHost === DIRECT_STAGING_HOST/);
-  assert.match(middleware, /request\.nextUrl\.hostname\.toLowerCase\(\) === DIRECT_STAGING_HOST/);
+  assert.match(middleware, /getDirectPreviewHostname\(process\.env\.RENDER_EXTERNAL_HOSTNAME\)/);
+  assert.match(middleware, /isDirectPreviewRequest\(\{/);
+  assert.match(middleware, /renderExternalHostname: process\.env\.RENDER_EXTERNAL_HOSTNAME/);
+  assert.doesNotMatch(middleware, /kejetia-market-pr-\d+\.onrender\.com/);
   assert.match(middleware, /if \(!isDirectStagingRequest\)/);
-  assert.match(middleware, /  DIRECT_STAGING_HOST,/);
   assert.match(middleware, /forwardedProto !== "https"/);
   assert.match(middleware, /expectedOrigin = request\.nextUrl\.origin/);
   assert.match(middleware, /Cross-origin request rejected/);
