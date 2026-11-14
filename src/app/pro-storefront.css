@@ -795,3 +795,26 @@ a.support-float * {
 .seller-registration-success .seller-progress-track > span {
   background-color: var(--registration-accent) !important;
 }
+
+
+/* Final cross-platform action palette: storefront, account, seller, advertiser,
+   admin workspaces and the Capacitor mobile shell all share these tokens. */
+:where(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
+  .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary) {
+  background-color: var(--brand-orange-contrast) !important;
+  border-color: var(--brand-orange-contrast) !important;
+  color: #fff !important;
+}
+:where(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
+  .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary):hover:not(:disabled) {
+  background-color: var(--brand-orange-hover) !important;
+  border-color: var(--brand-orange-hover) !important;
+}
+:where(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
+  .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary):focus-visible {
+  outline: 3px solid var(--brand-orange-ring) !important;
+  outline-offset: 3px !important;
+}
+:where(input[type="checkbox"], input[type="radio"], progress) {
+  accent-color: var(--brand-orange-contrast);
+}
