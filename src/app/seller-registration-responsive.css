@@ -334,3 +334,51 @@
     width: calc(100% - 24px);
   }
 }
+
+/* Vendor registration hero and supporting links: high-contrast white, regular-weight text. */
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading .section-kicker,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading h1,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading > p,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-footnote,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-footnote-copy,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-links a {
+  color: #fff !important;
+  font-weight: 400 !important;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.82), 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading .section-kicker {
+  letter-spacing: 0.12em;
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading h1 {
+  letter-spacing: -0.02em;
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-footnote {
+  align-items: flex-start;
+  line-height: 1.55;
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-footnote > svg {
+  flex: 0 0 auto;
+  color: #fff;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.8));
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-links a {
+  text-decoration-color: rgba(255, 255, 255, 0.95) !important;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-links a:hover {
+  color: #fff !important;
+  text-decoration-thickness: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-links a {
+    transition: none !important;
+  }
+}
