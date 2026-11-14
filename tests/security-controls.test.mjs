@@ -52,7 +52,7 @@ test("unsafe browser requests reject cross-origin and null origins", () => {
   assert.match(middleware, /const DIRECT_STAGING_HOST = "kejetia-market-pr-391\.onrender\.com"/);
   assert.match(middleware, /request\.nextUrl\.hostname\.toLowerCase\(\) === DIRECT_STAGING_HOST/);
   assert.match(middleware, /if \(!isDirectStagingRequest\)/);
-  assert.match(middleware, /Production domains remain restricted/);
+  assert.match(middleware, /  DIRECT_STAGING_HOST,/);
   assert.match(middleware, /forwardedProto !== "https"/);
   assert.match(middleware, /expectedOrigin = request\.nextUrl\.origin/);
   assert.match(middleware, /Cross-origin request rejected/);
