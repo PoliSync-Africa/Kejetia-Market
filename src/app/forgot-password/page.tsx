@@ -18,7 +18,7 @@ export default function ForgotPasswordPage() {
     finally { setBusy(false); }
   }
 
-  return <main className="app-page account-auth-wallpaper"><div className="app-shell"><section className="account-card" style={{ maxWidth: 520, margin: "48px auto" }}>
+  return <main className="app-page account-auth-wallpaper"><div className="app-shell"><section className="account-card" style={{ maxWidth: 560, margin: "48px auto" }}>
     <h1>Forgot your password?</h1>
     <p className="muted">Enter the email address associated with your Kejetia Market account. If an account matches, we&apos;ll send a secure reset link.</p>
     <form className="form-stack" onSubmit={submit}>
