@@ -54,7 +54,7 @@ const STEPS = [
   { title: "Verify Contact", description: "Confirm your email address and Ghana phone number with one-time passwords (OTP)." },
   { title: "Business Details", description: "Create your secure account and add your shop information." },
   { title: "Ghana Card Verification", description: "Provide your Ghana Card details and upload the required identity documents." },
-  { title: "Eligibility Consent", description: "Confirm your eligibility and review the seller policies." },
+  { title: "Eligibility Consent", description: "Confirm your eligibility and review the vendor policies." },
   { title: "Review & Submit", description: "Review your vendor registration details before submitting your application." },
 ];
 
@@ -510,7 +510,7 @@ export default function SellerRegistrationPage() {
       }
     }
     if (step === 4 && (!ageEligibilityConsent || !sellerConsent || !legalConsent)) {
-      setMessage("Confirm you are at least 21 years old, consent to seller verification and accept the platform agreements.");
+      setMessage("Confirm you are at least 21 years old, consent to vendor verification and accept the platform agreements.");
       return false;
     }
     return true;
@@ -689,10 +689,10 @@ export default function SellerRegistrationPage() {
   if (isExistingAccount && accountUser?.role === "seller" && ["approved", "suspended"].includes(sellerStatus)) {
     const approved = sellerStatus === "approved";
     return <main className="app-page"><div className="app-shell"><Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market</Link><section className="account-card">
-      <div className="signed-in-badge">{approved ? "Seller approved" : "Seller access restricted"}</div>
-      <h1>{approved ? "Your shop is ready" : "Contact seller support"}</h1>
+      <div className="signed-in-badge">{approved ? "Vendor approved" : "Vendor access restricted"}</div>
+      <h1>{approved ? "Your shop is ready" : "Contact vendor support"}</h1>
       <p className="muted">{approved ? "Your vendor account is approved. Continue to the Vendor Centre to manage products and orders." : "Your vendor account is suspended. Contact support for help with the review."}</p>
-      <Link className="button button-primary" href="/seller">{approved ? "Open Vendor Centre" : "Check seller status"}</Link>
+      <Link className="button button-primary" href="/seller">{approved ? "Open Vendor Centre" : "Check vendor status"}</Link>
       <Link className="button button-soft" href="/account">Account</Link>
     </section></div></main>;
   }
@@ -919,7 +919,7 @@ export default function SellerRegistrationPage() {
             </div>
           </section>}
 
-          {step === 4 && <section className="form-stack" aria-label="Eligibility consent and seller policies">
+          {step === 4 && <section className="form-stack" aria-label="Eligibility consent and vendor policies">
             <section className="legal-consent-panel" aria-labelledby="seller-legal-heading">
               <h3 id="seller-legal-heading">Eligibility and consent</h3>
               <p className="muted">Review the documents below and confirm each statement to continue.</p>
@@ -932,14 +932,14 @@ export default function SellerRegistrationPage() {
                 <li><Link href="/seller-policies" target="_blank">Seller policies and guidelines</Link></li>
               </ul>
               <label className="legal-consent"><input type="checkbox" checked={ageEligibilityConsent} onChange={(event) => setAgeEligibilityConsent(event.target.checked)} required /><span>I confirm that I am at least 21 years old. Only applicants aged 21 or older are eligible to register as a Kejetia Market seller.</span></label>
-              <label className="legal-consent"><input type="checkbox" checked={sellerConsent} onChange={(event) => setSellerConsent(event.target.checked)} required /><span>I consent to Kejetia Market processing my identity and contact details for seller verification and review.</span></label>
+              <label className="legal-consent"><input type="checkbox" checked={sellerConsent} onChange={(event) => setSellerConsent(event.target.checked)} required /><span>I consent to Kejetia Market processing my identity and contact details for vendor verification and review.</span></label>
               <label className="legal-consent"><input type="checkbox" checked={legalConsent} onChange={(event) => setLegalConsent(event.target.checked)} required /><span>I confirm that I have read and agree to the applicable terms, Seller Agreement, policies and Privacy Notice. Kejetia Market will record this acceptance and policy version.</span></label>
             </section>
           </section>}
 
 
           {step === 5 && <section className="form-stack seller-registration-review" aria-label="Review and submit vendor registration">
-            <div className="seller-onboarding-policy-note">Please check your details carefully before submitting. Your personal information and identity documents are used for seller verification and are not displayed publicly.</div>
+            <div className="seller-onboarding-policy-note">Please check your details carefully before submitting. Your personal information and identity documents are used for vendor verification and are not displayed publicly.</div>
             <section className="seller-review-panel">
               <h3>Personal Details</h3>
               <dl>
