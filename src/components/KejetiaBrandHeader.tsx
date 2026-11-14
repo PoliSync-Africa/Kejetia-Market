@@ -21,13 +21,14 @@ export default function KejetiaBrandHeader() {
           >
             <Image
               className="kejetia-favicon-mark"
-              src="/kejetia-logo-square-512.png"
+              src="/kejetia-logo-square-112.webp"
               alt=""
               aria-hidden="true"
               width={44}
               height={44}
               sizes="44px"
               quality={75}
+              unoptimized
               priority
             />
             <span className="kejetia-global-brand-copy">
