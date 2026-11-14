@@ -56,10 +56,10 @@ test("signup links use Kejetia brand orange and OTP buttons activate only for va
   assert.match(accountPage, /!emailVerified \|\| !isValidSignupPhone/);
 });
 
-test("all accounts require email OTP while buyer phone OTP is optional and seller phone OTP remains mandatory", () => {
+test("all accounts require email and Ghana mobile OTP verification", () => {
   assert.match(accountPage, /Both an email address and a Ghana mobile number are required/);
-  assert.match(accountPage, /signupAccountType === "seller" \? "Verify Ghana mobile number \(required\)" : "Verify Ghana mobile number \(optional\)"/);
-  assert.match(accountPage, /signupAccountType === "seller" && \(!phoneVerified/);
+  assert.match(accountPage, /Verify Ghana mobile number \(required\)/);
+  assert.match(accountPage, /!phoneVerified \|\| !phoneVerificationChallengeId \|\| !phoneVerificationToken/);
   assert.match(accountPage, /phoneVerified && phoneVerificationChallengeId && phoneVerificationToken/);
   assert.match(accountPage, /<div className="contact-verification-panel form-grid-full">/);
   assert.match(accountPage, /emailVerificationChallengeId,\s*emailVerificationToken/);
@@ -67,7 +67,7 @@ test("all accounts require email OTP while buyer phone OTP is optional and selle
   assert.match(accountPage, /required\s+readOnly=\{phoneVerified\}/);
   assert.match(signupRoute, /Both an email address and a Ghana mobile number are required/);
   assert.match(signupRoute, /Verify your email address before creating your account/);
-  assert.match(signupRoute, /Buyer phone verification is optional/);
+  assert.match(signupRoute, /Email and Ghana mobile OTP verification are required for every new account/);
   assert.match(signupRoute, /if \(wantsSeller \|\| phoneVerificationChallengeId \|\| phoneVerificationToken\)/);
   assert.match(signupRoute, /verified: true,/);
   assert.match(signupRoute, /emailVerificationRequired: false/);
