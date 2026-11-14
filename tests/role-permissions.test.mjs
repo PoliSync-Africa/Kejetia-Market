@@ -88,10 +88,13 @@ test("Super Admin is a separate platform identity, never a normal user role", ()
   assert.doesNotMatch(signUpSource, /role:\s*body\.role/);
 });
 
-test("workspace hamburger uses dashboard-only links for privileged and staff sessions", () => {
+test("workspace hamburger uses shared authenticated access state for privileged and staff sessions", () => {
   const menuSource = readFileSync(new URL("../src/components/GlobalWorkspaceMenu.tsx", import.meta.url), "utf8");
-  assert.match(menuSource, /\/api\/super-admin\/auth\/me/);
-  assert.match(menuSource, /\/api\/auth\/me/);
+  const sessionHostSource = readFileSync(new URL("../src/components/RouteAwareWorkspaceUi.tsx", import.meta.url), "utf8");
+  assert.match(sessionHostSource, /\/api\/super-admin\/auth\/me/);
+  assert.match(sessionHostSource, /\/api\/auth\/me/);
+  assert.match(menuSource, /accessMode: AccessMode; staffPermissions: string\[\]/);
+  assert.doesNotMatch(menuSource, /fetch\(["']\/api\/auth\/me/);
   assert.match(menuSource, /SUPER ADMIN DASHBOARD/);
   assert.match(menuSource, /ADMIN DASHBOARD/);
   assert.match(menuSource, /staffPermissions\.includes\("advertising:review"\)/);
