@@ -10,7 +10,7 @@ const route = readFileSync(
 test("Paystack initialization claims an order atomically before contacting the provider", () => {
   const claimIndex = route.indexOf('const claim = await db.collection("orders").updateOne(');
   const claimGuardIndex = route.indexOf("if (claim.modifiedCount !== 1)", claimIndex);
-  const providerCallIndex = route.indexOf('fetch("https://api.paystack.co/transaction/initialize"', claimIndex);
+  const providerCallIndex = route.indexOf('fetch(getPaystackApiUrl("/transaction/initialize")', claimIndex);
 
   assert.notEqual(claimIndex, -1, "an atomic MongoDB claim must exist");
   assert.notEqual(claimGuardIndex, -1, "a failed claim must stop initialization");
@@ -29,7 +29,7 @@ test("Paystack initialization claims an order atomically before contacting the p
 
 test("a losing concurrent initialization request returns conflict without starting a second charge", () => {
   const guard = route.indexOf("if (claim.modifiedCount !== 1)");
-  const providerCall = route.indexOf('fetch("https://api.paystack.co/transaction/initialize"');
+  const providerCall = route.indexOf('fetch(getPaystackApiUrl("/transaction/initialize")');
 
   assert.notEqual(guard, -1);
   assert.notEqual(providerCall, -1);
