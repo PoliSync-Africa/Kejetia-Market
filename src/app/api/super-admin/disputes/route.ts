@@ -12,11 +12,20 @@ export async function GET() {
   const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!admin) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   const db = await getDatabase();
-  const items = await db.collection("order_disputes")
+  const disputes = await db.collection("order_disputes")
     .find({ status: { $in: [...ACTIVE_STATES, "resolved_buyer"] } })
     .sort({ createdAt: -1 })
     .limit(100)
     .toArray();
+  const items = await Promise.all(disputes.map(async (dispute) => {
+    const order = dispute.orderId instanceof ObjectId
+      ? await db.collection("orders").findOne(
+          { _id: dispute.orderId },
+          { projection: { refund: 1 } },
+        )
+      : null;
+    return { ...dispute, refundStatus: typeof order?.refund?.status === "string" ? order.refund.status : null };
+  }));
   return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
 }
 
