@@ -1,0 +1,48 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const buyerSignup = read("../src/app/signup/page.tsx");
+const account = read("../src/app/account/page.tsx");
+const home = read("../src/app/HomePageClient.tsx");
+const switcher = read("../src/components/AccountProfileSwitcher.tsx");
+const sellerOnboarding = read("../src/app/seller/onboarding/page.tsx");
+const signupApi = read("../src/app/api/auth/signup/route.ts");
+
+test("buyer signup is a dedicated buyer-only page, separate from sign-in and seller onboarding", () => {
+  assert.match(buyerSignup, /Create your Kejetia account/);
+  assert.match(buyerSignup, /accountType: "buyer"/);
+  assert.match(buyerSignup, /\/api\/auth\/signup/);
+  assert.match(buyerSignup, /Verify your email \(required\)/);
+  assert.match(buyerSignup, /Date of birth/);
+  assert.match(buyerSignup, /Terms and privacy/);
+  assert.match(buyerSignup, /\/seller\/onboarding/);
+  assert.doesNotMatch(buyerSignup, /accountType: "seller"/);
+  assert.doesNotMatch(buyerSignup, /Ghana Card number|passport-size photo|business certificate document/i);
+});
+
+test("legacy signup URLs route to the standalone buyer page while seller signup URLs route to onboarding", () => {
+  assert.match(account, /params\.get\("accountType"\) === "seller" \|\| params\.get\("continue"\) === "seller"/);
+  assert.match(account, /window\.location\.replace\("\/seller\/onboarding"\)/);
+  assert.match(account, /params\.get\("mode"\) === "signup"/);
+  assert.match(account, /window\.location\.replace\(safeReturnTo \? `\/signup\?returnTo=/);
+  assert.match(sellerOnboarding, /\/api\/auth\/signup/);
+});
+
+test("public account menus send ordinary signups to the dedicated buyer route", () => {
+  assert.match(home, /href="\/signup" role="menuitem"/);
+  assert.match(switcher, /href="\/signup"/);
+  assert.match(account, /href="\/signup"/);
+});
+
+test("buyer signup keeps email verification mandatory, phone verification optional, and server-side buyer role enforcement", () => {
+  assert.match(buyerSignup, /emailVerificationChallengeId: emailChallengeId/);
+  assert.match(buyerSignup, /emailVerificationToken: emailToken/);
+  assert.match(buyerSignup, /phoneVerified && phoneChallengeId && phoneToken/);
+  assert.match(buyerSignup, /legalVersion: LEGAL_VERSION/);
+  assert.match(signupApi, /Verify your email address before creating your account/);
+  assert.match(signupApi, /Buyer phone verification is optional/);
+  assert.match(signupApi, /role: wantsSeller \? "seller" : "buyer"/);
+  assert.match(signupApi, /sellerStatus: wantsSeller \? "pending" : "not_seller"/);
+});
