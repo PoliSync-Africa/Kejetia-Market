@@ -1,15 +1,17 @@
 const content = `# Kejetia Market Online Shopping Mall
 
-> Kejetia Market is an online marketplace for discovering products from independent sellers, local stores, and trusted brands.
+> Kejetia Market is an online marketplace for discovering products from independent sellers, local stores, and trusted brands, with a focus on shoppers and businesses in Ghana.
 
-## Public pages
-- Homepage: https://kejetiaonlinemall.com/
-- Seller onboarding: https://kejetiaonlinemall.com/seller/onboarding
+## Start here
+- [Homepage](https://kejetiaonlinemall.com/): Browse the public marketplace and discover products and sellers.
+- [Seller onboarding](https://kejetiaonlinemall.com/seller/onboarding): Learn how to start selling on Kejetia Market.
+- [Agentic Resource Discovery manifest](https://kejetiaonlinemall.com/.well-known/ard.json): Machine-readable description of this public website.
 
-## Guidance
+## Usage guidance
 - Use publicly accessible pages only.
-- Do not infer or expose private account, order, checkout, seller dashboard, or administrative information.
-- Product availability, prices, delivery terms, and seller details should be verified on the relevant live page.
+- Do not attempt to access private account, checkout, order, seller workspace, or administrative information.
+- Treat the live product page as the source of truth for current prices, availability, delivery terms, and seller details.
+- Do not infer or fabricate product details, policies, or capabilities that are not stated on the website.
 `;
 
 export function GET() {
@@ -18,6 +20,7 @@ export function GET() {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=3600",
+      "Access-Control-Allow-Origin": "*",
       "X-Content-Type-Options": "nosniff",
     },
   });

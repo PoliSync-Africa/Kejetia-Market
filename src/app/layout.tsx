@@ -85,6 +85,9 @@ export default function RootLayout(props: { children: React.ReactNode }) {
     <html lang="en">
       <head>
         {/* Use the system font stack to avoid a render-blocking third-party font stylesheet. */}
+        <link rel="ard" href="/.well-known/ard.json" type="application/json" />
+        <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/json" />
+        <link rel="alternate" href="/llms.txt" type="text/plain" title="LLM guidance" />
       </head>
       <body><PwaRegister /><RouteAwareWorkspaceUi />{children}<SupportButton /></body>
     </html>
