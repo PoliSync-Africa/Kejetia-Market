@@ -80,7 +80,7 @@ commit its value.
 The middleware never stores a specific PR preview URL in source. Its direct-preview
 exception is derived from Render's `RENDER_EXTERNAL_HOSTNAME` value only when the
 running web service identifies itself as a `kejetia-market-pr-<number>.onrender.com`
-preview. The configured Render hostname must match the request host exactly.
+preview. The request Host header or Next.js URL hostname must match the configured Render hostname exactly.
 Production's `kejetia-market.onrender.com` hostname does not qualify, so spoofing
 a preview `Host` header alone cannot bypass origin verification. If Render's
 service hostname is missing or does not identify a PR preview, the exception is
