@@ -2,7 +2,7 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Circle, Eye, EyeOff, ShieldCheck, ShoppingBag } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Circle, Eye, EyeOff, ShieldCheck, ShoppingBag, Store, ChevronRight } from "lucide-react";
 
 const LEGAL_VERSION = "2026-10-27";
 
@@ -211,8 +211,8 @@ export default function BuyerSignupPage() {
           <p className="muted" style={{ textAlign: "center", margin: 0 }}>Already have an account? <Link href="/account" style={{ color: "#E05700", fontWeight: 600 }}>Sign in</Link></p>
         </form>
       </section>
-      <p className="muted account-registration-footer" style={{ textAlign: "center", marginTop: 22 }}>Want to sell on Kejetia? <Link className="vendor-registration-cta" href="/seller/onboarding">Register as a vendor</Link></p>
-      <p className="registration-footer" style={{ textAlign: "center", fontSize: 13 }}><ShieldCheck size={14} style={{ display: "inline", verticalAlign: "middle", marginRight: 5 }}/> Your personal details are handled securely. Vendor approval is a separate process.</p>
+      <section className="buyer-signup-promo" aria-label="Vendor registration"><p className="buyer-signup-promo-title">Want to sell on Kejetia?</p><Link className="vendor-registration-cta" href="/seller/onboarding"><Store size={21} strokeWidth={2.4} /><span>Register as a vendor</span><ChevronRight size={19} strokeWidth={2.5} /></Link></section>
+      <p className="registration-footer"><ShieldCheck size={19} aria-hidden="true" /><span>Your personal details are handled securely. Vendor approval is a separate process.</span></p>
     </div>
   </main>;
 }
