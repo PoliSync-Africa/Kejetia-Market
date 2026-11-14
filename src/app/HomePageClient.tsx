@@ -450,7 +450,7 @@ export default function HomePage() {
       const matchesMaxPrice = maxPrice === "" || p.price <= Number(maxPrice);
       const matchesRating = minRating === "" || p.rating >= Number(minRating);
       const stock = p.stock;
-      const matchesStock = !stockStatus || (stockStatus === "in-stock" ? typeof stock !== "number" || stock > 0 : typeof stock === "number" && stock < 1);
+      const matchesStock = !stockStatus || (stockStatus === "in-stock" ? typeof stock === "number" && Number.isFinite(stock) && stock > 0 : typeof stock === "number" && Number.isFinite(stock) && stock < 1);
       const matchesDeals = !dealsOnly || productPricing(p).hasDiscount;
       return matchesSearch && matchesCategory && matchesBusinessType && matchesBrand && matchesMinPrice && matchesMaxPrice && matchesRating && matchesStock && matchesDeals;
     });

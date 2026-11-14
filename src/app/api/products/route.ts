@@ -147,7 +147,7 @@ export async function GET(request: NextRequest) {
     if (minRating !== null) advancedConditions.push({ rating: { $gte: minRating } });
     if (stockStatus === "in-stock") {
       advancedConditions.push({
-        $expr: { $or: [{ $not: [{ $isNumber: "$stock" }] }, { $gt: ["$stock", 0] }] }
+        $expr: { $and: [{ $isNumber: "$stock" }, { $gt: ["$stock", 0] }] }
       });
     } else if (stockStatus === "sold-out") {
       advancedConditions.push({
