@@ -1,7 +1,7 @@
 /* Kejetia Market PRO storefront — high-contrast visual system. UI-only; no behavior changes. */
 :root {
-  --pro-orange: #f07816;
-  --pro-orange-dark: #bd4b08;
+  --pro-orange: var(--brand-orange);
+  --pro-orange-dark: var(--brand-orange-contrast);
   --pro-ink: #171717;
   --pro-muted: #686868;
   --pro-line: #ece7e2;
@@ -11,7 +11,7 @@ body { background: #fff !important; color: var(--pro-ink) !important; }
 .header { box-shadow: 0 5px 24px rgba(33, 24, 17, .055) !important; }
 .header-main { min-height: 82px !important; }
 .brand-logo-link { gap: 11px !important; }
-.brand-logo { filter: drop-shadow(0 3px 6px rgba(240,120,22,.13)); }
+.brand-logo { filter: drop-shadow(0 3px 6px rgba(var(--brand-orange-rgb), .13)); }
 .header-actions .header-action { border-radius: 13px !important; transition: background .18s ease, transform .18s ease !important; }
 .header-actions .header-action:hover { background: var(--pro-cream) !important; transform: translateY(-1px); }
 .search-bar { border: 1px solid #e8e2dc !important; border-radius: 15px !important; box-shadow: 0 4px 15px rgba(30,20,10,.035) !important; overflow: hidden; }
@@ -37,7 +37,7 @@ body { background: #fff !important; color: var(--pro-ink) !important; }
   z-index: -1;
   width: 300px; height: 300px;
   right: -90px; bottom: -170px;
-  border: 42px solid rgba(240,120,22,.08);
+  border: 42px solid rgba(var(--brand-orange-rgb), .08);
   border-radius: 50%;
 }
 .hero-copy { max-width: 590px !important; }
@@ -59,13 +59,13 @@ body { background: #fff !important; color: var(--pro-ink) !important; }
   background: var(--pro-orange) !important;
   border: 1px solid var(--pro-orange) !important;
   border-radius: 12px !important;
-  box-shadow: 0 7px 18px rgba(240,120,22,.22) !important;
+  box-shadow: 0 7px 18px rgba(var(--brand-orange-rgb), .22) !important;
   font-weight: 750 !important;
   transition: transform .18s ease, box-shadow .18s ease, background .18s ease !important;
 }
 .hero-buttons .button-primary:hover, .button-primary:hover {
   background: var(--pro-orange-dark) !important;
-  box-shadow: 0 10px 23px rgba(189,75,8,.24) !important;
+  box-shadow: 0 10px 23px rgba(var(--brand-orange-contrast-rgb), .24) !important;
   transform: translateY(-2px);
 }
 .hero-art { filter: drop-shadow(0 15px 24px rgba(71,39,17,.10)); }
@@ -132,8 +132,8 @@ body { background: #fff !important; color: var(--pro-ink) !important; }
 .product-price, .price-current { color: var(--pro-ink) !important; font-weight: 800 !important; }
 .product-badge, .discount-badge, .promotion-badge, .promo-badge, .sale-label { border-radius: 7px !important; font-weight: 800 !important; }
 footer { background: #191715 !important; color: #f8f3ee !important; border-top: 4px solid var(--pro-orange) !important; }
-footer a:hover { color: #ffb574 !important; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(240,120,22,.45) !important; outline-offset: 3px !important; }
+footer a:hover { color: var(--brand-orange-soft) !important; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(var(--brand-orange-rgb), .45) !important; outline-offset: 3px !important; }
 @media (min-width: 761px) and (max-width: 1100px) {
   .hero.container { width: calc(100% - 36px) !important; }
   .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 14px !important; }
@@ -168,14 +168,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 
-/* Brand contrast refresh: restore green footer, bright whites and vivid orange accents. */
-:root {
-  --pro-orange: #ff6a00 !important;
-  --pro-orange-dark: #c44700 !important;
-  --brand-orange-bright: #ff6a00;
-  --brand-orange-contrast: #c44700;
-  --brand-footer-green: #087443;
-}
+/* Brand controls consume the shared palette defined in globals.css. */
 
 /* Green footer restored; every footer text/link remains crisp white. */
 footer,
@@ -185,7 +178,7 @@ footer.footer-modern,
   background: #087443 !important;
   background-image: linear-gradient(135deg, #087443 0%, #056337 100%) !important;
   color: #ffffff !important;
-  border-top: 4px solid #ff6a00 !important;
+  border-top: 4px solid var(--brand-orange) !important;
 }
 footer *,
 .footer-modern *,
@@ -205,7 +198,7 @@ footer *,
 }
 .footer-modern .footer-column > a:hover,
 footer a:hover {
-  color: #ffe0c7 !important;
+  color: var(--brand-orange-tint) !important;
 }
 .footer-modern .footer-bottom {
   border-top-color: rgba(255,255,255,.35) !important;
@@ -223,7 +216,7 @@ footer a:hover {
 .footer-modern .footer-brand-kejetia,
 .hero-copy .section-kicker,
 .section-kicker {
-  color: #c44700 !important;
+  color: var(--brand-orange-contrast) !important;
 }
 .brand-symbol,
 .search-bar > button[type="submit"],
@@ -233,8 +226,8 @@ footer a:hover {
 .quick-add,
 .spotlight-add,
 .category-tile.selected .category-icon {
-  background-color: #c44700 !important;
-  border-color: #c44700 !important;
+  background-color: var(--brand-orange-contrast) !important;
+  border-color: var(--brand-orange-contrast) !important;
   color: #ffffff !important;
 }
 .button-primary:hover,
@@ -243,27 +236,27 @@ footer a:hover {
 .product-card-add:hover,
 .quick-add:hover,
 .spotlight-add:hover {
-  background-color: #a83b00 !important;
-  border-color: #a83b00 !important;
+  background-color: var(--brand-orange-hover) !important;
+  border-color: var(--brand-orange-hover) !important;
   color: #ffffff !important;
 }
 .category-tile:hover,
 .category-tile.selected,
 .product-card:hover {
-  border-color: #ff6a00 !important;
+  border-color: var(--brand-orange) !important;
 }
 .search-bar:focus-within,
 input:focus-visible,
 select:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline-color: #ff6a00 !important;
+  outline-color: var(--brand-orange) !important;
 }
 .category-tile .category-icon,
 .benefit-icon,
 .deal-tag {
-  color: #c44700 !important;
-  border-color: #ffb27d !important;
+  color: var(--brand-orange-contrast) !important;
+  border-color: var(--brand-orange-soft) !important;
 }
 .top-strip,
 .promo-ad-panel,
@@ -282,18 +275,18 @@ body main .promo-ad-panel {
 }
 .strip-ad-label {
   color: #ffffff !important;
-  border-color: #ffb27d !important;
+  border-color: var(--brand-orange-soft) !important;
 }
 .strip-ad-dots button[aria-current="true"],
 .strip-ad-dots button[aria-current=true] {
-  background: #ff6a00 !important;
+  background: var(--brand-orange) !important;
 }
 
 
 /* Final brand refinement: near-black footer with vivid orange branding and white text. */
 :root {
   --brand-footer-green: #080808;
-  --brand-footer-orange: #ff6a00;
+  --brand-footer-orange: var(--brand-orange);
 }
 footer,
 footer.footer-modern,
@@ -302,7 +295,7 @@ footer.footer-modern,
   background: #080808 !important;
   background-image: linear-gradient(135deg, #161616 0%, #080808 55%, #000000 100%) !important;
   color: #ffffff !important;
-  border-top: 4px solid #ff6a00 !important;
+  border-top: 4px solid var(--brand-orange) !important;
 }
 footer *,
 .footer-modern *,
@@ -314,11 +307,11 @@ footer .footer-column > a,
 footer .footer-brand-name,
 .footer-modern .footer-brand-name,
 .footer-modern .footer-brand-kejetia {
-  color: #ff6a00 !important;
+  color: var(--brand-orange) !important;
 }
 footer a:hover,
 .footer-modern .footer-column > a:hover {
-  color: #ffb27d !important;
+  color: var(--brand-orange-soft) !important;
 }
 .footer-modern .footer-bottom {
   border-top-color: rgba(255, 106, 0, .55) !important;
@@ -427,7 +420,7 @@ footer a:hover,
 .benefit-icon,
 .deal-tag,
 .rating-unrated a {
-  color: #c44700 !important;
+  color: var(--brand-orange-contrast) !important;
 }
 /* Filled orange actions always pair the darker brand orange with white text. */
 .search-bar > button[type="submit"],
@@ -437,8 +430,8 @@ footer a:hover,
 .quick-add,
 .spotlight-add,
 .catalogue-pagination .button {
-  background-color: #c44700 !important;
-  border-color: #c44700 !important;
+  background-color: var(--brand-orange-contrast) !important;
+  border-color: var(--brand-orange-contrast) !important;
   color: #ffffff !important;
 }
 .search-bar > button[type="submit"]:hover,
@@ -448,8 +441,8 @@ footer a:hover,
 .quick-add:hover,
 .spotlight-add:hover,
 .catalogue-pagination .button:hover {
-  background-color: #a83b00 !important;
-  border-color: #a83b00 !important;
+  background-color: var(--brand-orange-hover) !important;
+  border-color: var(--brand-orange-hover) !important;
   color: #ffffff !important;
 }
 
@@ -536,7 +529,7 @@ a.support-float * {
 .app-page.account-auth-wallpaper .seller-registration-links a {
   background: transparent !important;
   background-image: none !important;
-  color: #c44700 !important;
+  color: var(--brand-orange-contrast) !important;
   padding: 0;
   font-weight: 700;
   text-decoration: underline;
