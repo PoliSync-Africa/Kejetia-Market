@@ -6,6 +6,165 @@ import { holdSellerPayoutsForManualReview } from "@/lib/seller-payout-accounting
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 import type { Db, Document } from "mongodb";
 
+type PaystackRefundWebhookStatus = "pending" | "processing" | "needs_attention" | "failed" | "processed";
+
+const REFUND_EVENT_STATUS: Record<string, PaystackRefundWebhookStatus> = {
+  "refund.pending": "pending",
+  "refund.processing": "processing",
+  "refund.needs-attention": "needs_attention",
+  "refund.failed": "failed",
+  "refund.processed": "processed"
+};
+
+const REFUND_STATUS_RANK: Record<string, number> = {
+  requested: 0,
+  pending_confirmation: 0,
+  pending: 1,
+  processing: 2,
+  needs_attention: 2,
+  failed: 3,
+  processed: 4
+};
+
+async function handleRefundWebhook(
+  eventName: string,
+  data: { transaction_reference?: string; refund_reference?: string | null; amount?: number | string; currency?: string },
+  db: Db
+) {
+  const nextStatus = REFUND_EVENT_STATUS[eventName];
+  if (!nextStatus) return NextResponse.json({ ok: true });
+
+  const transactionReference = typeof data.transaction_reference === "string" ? data.transaction_reference.trim() : "";
+  const amountSubunit = Number(data.amount);
+  const currency = String(data.currency || "").toUpperCase();
+  if (!transactionReference || !Number.isSafeInteger(amountSubunit) || amountSubunit <= 0 || currency !== "GHS") {
+    return new NextResponse("Invalid refund notification", { status: 400 });
+  }
+
+  const refunds = db.collection("payment_refunds");
+  let refund = null;
+  if (typeof data.refund_reference === "string" && data.refund_reference.trim()) {
+    refund = await refunds.findOne({
+      provider: "paystack",
+      $or: [
+        { reference: data.refund_reference.trim() },
+        { providerRefundId: data.refund_reference.trim() }
+      ]
+    });
+  }
+  if (!refund) {
+    const matches = await refunds.find({
+      provider: "paystack",
+      transactionReference,
+      amountSubunit,
+      currency
+    }).limit(2).toArray();
+    if (matches.length === 1) refund = matches[0];
+    else if (matches.length > 1) {
+      await db.collection("payment_events").updateOne(
+        { key: `paystack:refund-ambiguous:${transactionReference}:${amountSubunit}:${eventName}` },
+        { $setOnInsert: { key: `paystack:refund-ambiguous:${transactionReference}:${amountSubunit}:${eventName}`, provider: "paystack", transactionReference, amountSubunit, currency, event: eventName, manualReview: true, receivedAt: new Date() } },
+        { upsert: true }
+      );
+      return NextResponse.json({ ok: true, manualReview: true });
+    }
+  }
+
+  if (!refund) {
+    await db.collection("payment_events").updateOne(
+      { key: `paystack:refund-unmatched:${transactionReference}:${amountSubunit}:${eventName}` },
+      { $setOnInsert: { key: `paystack:refund-unmatched:${transactionReference}:${amountSubunit}:${eventName}`, provider: "paystack", transactionReference, amountSubunit, currency, event: eventName, manualReview: true, receivedAt: new Date() } },
+      { upsert: true }
+    );
+    return NextResponse.json({ ok: true, manualReview: true });
+  }
+
+  const currentStatus = String(refund.status || "requested");
+  const status = (REFUND_STATUS_RANK[currentStatus] ?? 0) > REFUND_STATUS_RANK[nextStatus] ? currentStatus : nextStatus;
+  const now = new Date();
+  await refunds.updateOne(
+    { _id: refund._id, status: currentStatus },
+    { $set: { status, providerRefundId: typeof data.refund_reference === "string" ? data.refund_reference : refund.providerRefundId ?? null, lastWebhookEvent: eventName, providerUpdatedAt: now, updatedAt: now } }
+  );
+  const persistedRefund = await refunds.findOne({ _id: refund._id });
+  const effectiveStatus = String(persistedRefund?.status || status);
+  const processed = effectiveStatus === "processed";
+  const payoutStatus = processed ? "cancelled" : "held_pending_manual_review";
+  const orderSet: Record<string, unknown> = {
+    "financial.refundStatus": effectiveStatus,
+    "financial.refundReference": refund.reference,
+    "financial.sellerPayoutStatus": payoutStatus,
+    "financial.payoutHoldReason": processed ? "order_refunded_to_buyer" : "dispute_refund_pending_provider",
+    updatedAt: now
+  };
+  const orderUpdate: { $set: Record<string, unknown>; $unset?: Record<string, ""> } = { $set: orderSet };
+  if (processed) {
+    orderSet.status = "refunded";
+    orderUpdate.$unset = { "financial.sellerPayoutEligibleAt": "" };
+  }
+  await db.collection("orders").updateOne(
+    { _id: refund.orderId, "payment.reference": transactionReference },
+    orderUpdate
+  );
+
+  await db.collection("order_disputes").updateOne(
+    { _id: refund.disputeId },
+    { $set: { refundStatus: effectiveStatus, refundReference: refund.reference, refundUpdatedAt: now, updatedAt: now } }
+  );
+
+  await db.collection("financial_ledger").updateOne(
+    { orderId: refund.orderId, type: "sale" },
+    { $set: { refundStatus: effectiveStatus, refundReference: refund.reference, sellerPayoutStatus: payoutStatus, payoutHoldReason: processed ? "order_refunded_to_buyer" : "dispute_refund_pending_provider", updatedAt: now } }
+  );
+
+  const reversibleStatuses = ["held", "held_pending_delivery_confirmation", "held_pending_manual_review", "eligible", "eligible_pending_settlement", "processing"];
+  await db.collection("seller_payouts").updateMany(
+    { orderId: refund.orderId, status: { $in: reversibleStatuses } },
+    {
+      $set: { status: payoutStatus, blockedReason: processed ? "order_refunded_to_buyer" : "dispute_refund_pending_provider", updatedAt: now },
+      $unset: { payoutEligibleAt: "" }
+    }
+  );
+
+  if (processed) {
+    const order = await db.collection("orders").findOne({ _id: refund.orderId }, { projection: { "financial.itemAllocations": 1, "financial.allocations.items": 1 } });
+    const allocationFilters = [{ "allocation.payoutStatus": { $in: reversibleStatuses } }];
+    if (Array.isArray(order?.financial?.itemAllocations) && order.financial.itemAllocations.length) {
+      await db.collection("orders").updateOne(
+        { _id: refund.orderId },
+        { $set: {
+          "financial.itemAllocations.$[allocation].payoutStatus": "cancelled",
+          "financial.itemAllocations.$[allocation].payoutHoldReason": "order_refunded_to_buyer"
+        }, $unset: { "financial.itemAllocations.$[allocation].payoutEligibleAt": "" } },
+        { arrayFilters: allocationFilters }
+      );
+    }
+    if (Array.isArray(order?.financial?.allocations?.items) && order.financial.allocations.items.length) {
+      await db.collection("orders").updateOne(
+        { _id: refund.orderId },
+        { $set: {
+          "financial.allocations.items.$[allocation].payoutStatus": "cancelled",
+          "financial.allocations.items.$[allocation].payoutHoldReason": "order_refunded_to_buyer"
+        }, $unset: { "financial.allocations.items.$[allocation].payoutEligibleAt": "" } },
+        { arrayFilters: allocationFilters }
+      );
+    }
+  }
+
+  await db.collection("admin_audit_log").updateOne(
+    { action: "provider_refund_status_updated", targetType: "order_dispute", targetId: refund.disputeId, refundReference: refund.reference, providerStatus: effectiveStatus },
+    { $setOnInsert: { action: "provider_refund_status_updated", actorType: "system", targetType: "order_dispute", targetId: refund.disputeId, orderId: refund.orderId, refundReference: refund.reference, providerStatus: effectiveStatus, providerEvent: eventName, createdAt: now } },
+    { upsert: true }
+  );
+  await db.collection("payment_events").updateOne(
+    { key: `paystack:${refund.reference}:${eventName}:${effectiveStatus}` },
+    { $setOnInsert: { key: `paystack:${refund.reference}:${eventName}:${effectiveStatus}`, provider: "paystack", reference: refund.reference, transactionReference, event: eventName, refundStatus: effectiveStatus, receivedAt: now } },
+    { upsert: true }
+  );
+
+  return NextResponse.json({ ok: true });
+}
+
 async function postWebhook(request: Request) {
   // Bound the webhook body before buffering it for signature verification.
   // Paystack charge events need only a small JSON payload; reject oversized
@@ -50,17 +209,30 @@ async function postWebhook(request: Request) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 
-  let payload: { event?: string; data?: { reference?: string; id?: number } };
+  type PaystackWebhookData = {
+    reference?: string;
+    id?: number | string;
+    transaction_reference?: string;
+    refund_reference?: string | null;
+    amount?: number | string;
+    currency?: string;
+  };
+  let payload: { event?: string; data?: PaystackWebhookData };
   try {
     payload = JSON.parse(rawBody) as typeof payload;
   } catch {
     return new NextResponse("Bad Request", { status: 400 });
   }
-  const reference = payload.data?.reference;
-  if (payload.event !== "charge.success" || !reference) return NextResponse.json({ ok: true });
-
+  const eventName = String(payload.event || "");
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return new NextResponse("Payment service not configured", { status: 503 });
+
+  if (eventName.startsWith("refund.")) {
+    return await handleRefundWebhook(eventName, payload.data || {}, await getDatabase());
+  }
+
+  const reference = payload.data?.reference;
+  if (eventName !== "charge.success" || !reference) return NextResponse.json({ ok: true });
   let verifyResponse: Response;
   let verifyPayload: { status?: boolean; message?: string; data?: {
     status?: string;
