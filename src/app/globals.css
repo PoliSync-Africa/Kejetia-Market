@@ -7211,7 +7211,7 @@ footer.footer,
   background-color: #f8f8f8;
   background-image:
     linear-gradient(rgba(248, 248, 248, 0.5), rgba(248, 248, 248, 0.5)),
-    url("/%20Sign_in%3Aup_Background_wallpaper.PNG");
+    url("/auth-wallpaper.png");
   background-position: center;
   background-size: min(72vw, 900px) auto;
   background-repeat: no-repeat;
