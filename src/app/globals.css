@@ -7963,3 +7963,27 @@ html body a.support-float .support-float-label {
     transform: translateY(-2px);
   }
 }
+
+
+/* Keep authentication links visible and consistently branded on account cards. */
+.app-page.account-auth-wallpaper .account-card a:not(.button):not(.vendor-registration-cta),
+.app-page.account-auth-wallpaper .advertiser-signup-card a:not(.button):not(.vendor-registration-cta),
+.app-page.account-auth-wallpaper .seller-wizard-card a:not(.button):not(.vendor-registration-cta) {
+  color: var(--brand-orange) !important;
+  -webkit-text-fill-color: var(--brand-orange) !important;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.app-page.account-auth-wallpaper .account-card a:not(.button):not(.vendor-registration-cta):hover,
+.app-page.account-auth-wallpaper .advertiser-signup-card a:not(.button):not(.vendor-registration-cta):hover,
+.app-page.account-auth-wallpaper .seller-wizard-card a:not(.button):not(.vendor-registration-cta):hover {
+  color: var(--brand-orange-hover) !important;
+  -webkit-text-fill-color: var(--brand-orange-hover) !important;
+  text-decoration: underline;
+}
+.app-page.account-auth-wallpaper .account-card,
+.app-page.account-auth-wallpaper .advertiser-signup-card,
+.app-page.account-auth-wallpaper .seller-wizard-card {
+  border-radius: 18px;
+  box-shadow: 0 20px 55px rgba(23, 23, 23, 0.12), 0 3px 10px rgba(23, 23, 23, 0.05);
+}
