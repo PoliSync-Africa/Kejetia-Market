@@ -77,6 +77,15 @@ Requests without the token must receive HTTP 401. Do not broaden this to all
 Keep `CRON_SECRET` configured in both Render and GitHub Actions; never log or
 commit its value.
 
+The middleware never stores a specific PR preview URL in source. Its direct-preview
+exception is derived from Render's `RENDER_EXTERNAL_HOSTNAME` value only when the
+running web service identifies itself as a `kejetia-market-pr-<number>.onrender.com`
+preview. The request Host header or Next.js URL hostname must match the configured Render hostname exactly.
+Production's `kejetia-market.onrender.com` hostname does not qualify, so spoofing
+a preview `Host` header alone cannot bypass origin verification. If Render's
+service hostname is missing or does not identify a PR preview, the exception is
+disabled and the origin verification secret is required as usual.
+
 ## 5. Validate before calling the rollout complete
 
 After an explicitly approved deployment:

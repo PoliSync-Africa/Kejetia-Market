@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getDirectPreviewHostname, isDirectPreviewRequest } from "@/lib/origin-staging-host.mjs";
 
 const ORIGIN_HEADER = "x-kejetia-origin-verify";
 const MIN_SECRET_LENGTH = 32;
-// Public access is intentionally limited to this one non-production preview host.
-// Never add the production domain here; production continues to require the Worker secret.
-const DIRECT_STAGING_HOST = "kejetia-market-pr-398.onrender.com";
+// Only the hostname Render assigns to this running PR-preview service can qualify
+// for the direct-preview exception. Production's Render hostname never matches.
+const directPreviewHost = getDirectPreviewHostname(process.env.RENDER_EXTERNAL_HOSTNAME);
 
 // These exact POST endpoints enforce CRON_SECRET with a timing-safe Bearer
 // comparison before any database work. They may be called directly by GitHub
@@ -51,7 +52,7 @@ const PUBLIC_DISCOVERY_PATHS = new Set([
 const PUBLIC_ORIGIN_HOSTS = new Set([
   "kejetiaonlinemall.com",
   "www.kejetiaonlinemall.com",
-  DIRECT_STAGING_HOST,
+  ...(directPreviewHost ? [directPreviewHost] : []),
 ]);
 
 function hasValidRequestOrigin(request: NextRequest) {
@@ -61,8 +62,8 @@ function hasValidRequestOrigin(request: NextRequest) {
   // and injects the verification secret; after that secret is validated below,
   // these forwarded values identify the public origin that reached the Worker.
   //
-  // The exact staging hostname is included only for its preview origin. Production
-  // domains remain restricted to requests authenticated by the Worker secret.
+  // Render's own preview hostname is included only for that service's preview origin.
+  // Production domains remain restricted to requests authenticated by the Worker secret.
   const origin = request.headers.get("origin");
   if (!origin) return true;
   if (origin === "null") return false;
@@ -127,15 +128,14 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Render preview access is scoped to one exact preview hostname. It does not
-  // apply to the production hostname or any API authentication/business rules.
-  // On some reverse-proxy deployments NextRequest.nextUrl may reflect the
-  // internal upstream hostname rather than the public Host header. Accept the
-  // exact staging Host as well; never use wildcard or suffix matching here.
-  const requestHost = request.headers.get("host")?.split(":")[0].toLowerCase();
-  const isDirectStagingRequest =
-    requestHost === DIRECT_STAGING_HOST ||
-    request.nextUrl.hostname.toLowerCase() === DIRECT_STAGING_HOST;
+  // Render preview access is available only when this running service identifies
+  // itself as a PR preview through RENDER_EXTERNAL_HOSTNAME. A spoofed request Host
+  // alone cannot enable the exception on the production Render service.
+  const isDirectStagingRequest = isDirectPreviewRequest({
+    requestHost: request.headers.get("host"),
+    nextUrlHostname: request.nextUrl.hostname,
+    renderExternalHostname: process.env.RENDER_EXTERNAL_HOSTNAME,
+  });
 
   const expectedSecret = process.env.ORIGIN_VERIFY_SECRET;
   if (!isDirectStagingRequest) {
