@@ -8,7 +8,6 @@ const disputesApi = read("../src/app/api/super-admin/disputes/route.ts");
 const disputesPage = read("../src/app/super-admin/disputes/page.tsx");
 const webhook = read("../src/app/api/payments/paystack/webhook/route.ts");
 const client = read("../src/lib/paystack-refunds.mjs");
-const endpoint = read("../src/app/api/super-admin/disputes/refund/route.ts");
 
 test("refund authorization requires recent Super Admin MFA and a buyer-favourable saved decision", () => {
   assert.match(endpoint, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
