@@ -8,8 +8,9 @@ test("homepage trust text uses explicit high-contrast foreground colors", async 
   assert.match(styles, /\.benefit-row small,[\s\S]*?\.trust-inner small\s*\{\s*color:\s*#555b53\s*!important/i);
 });
 
-test("homepage campaign button and floating support label have explicit contrast-safe colors", async () => {
+test("homepage campaign button and floating WhatsApp label keep explicit accessible colors", async () => {
   const styles = await readFile(new URL("../src/app/pro-storefront.css", import.meta.url), "utf8");
   assert.match(styles, /\.button-light\s*\{[^}]*background:\s*#285944\s*!important;[^}]*color:\s*#ffffff\s*!important;/i);
-  assert.match(styles, /\.support-float-label\s*\{[^}]*background:\s*#103d30;[^}]*color:\s*#ffffff\s*!important;/i);
+  assert.match(styles, /\.support-float-label\s*\{[^}]*background:\s*transparent\s*!important;[^}]*color:\s*#16803d\s*!important;/i);
+  assert.match(styles, /\.support-float-icon \.whatsapp-logo\s*\{[^}]*color:\s*#25D366\s*!important;[^}]*fill:\s*#25D366\s*!important;/i);
 });

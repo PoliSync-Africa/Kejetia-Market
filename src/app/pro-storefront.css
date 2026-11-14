@@ -333,8 +333,10 @@ footer a:hover,
   display: inline-block;
   padding: 2px 3px;
   border-radius: 3px;
-  background: #103d30;
-  color: #ffffff !important;
+  background: transparent !important;
+  color: #16803d !important;
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgba(255,255,255,.95);
 }
 
 
@@ -447,8 +449,23 @@ a.support-float * {
   color: #ffffff !important;
 }
 .support-float-label {
-  background: #103d30 !important;
-  color: #ffffff !important;
+  background: transparent !important;
+  color: #16803d !important;
+  -webkit-text-fill-color: #16803d !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.95) !important;
+  box-shadow: none !important;
+}
+.support-float-icon {
+  background: #ffffff !important;
+  border: 2px solid #25D366 !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.18);
+}
+.support-float-icon .whatsapp-logo {
+  color: #25D366 !important;
+  fill: #25D366 !important;
+}
+.support-float-icon .support-headset {
+  color: #16803d !important;
 }
 
 /* Shared authentication design: consistent responsive card sizing, no text highlights. */
@@ -594,5 +611,143 @@ a.support-float * {
 @media (max-width: 760px) {
   .app-page.account-auth-wallpaper.buyer-signup-page {
     background-position: center top !important;
+  }
+}
+
+
+/* Professional buyer/vendor registration footer hierarchy. */
+.app-page.account-auth-wallpaper .buyer-signup-promo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  margin: 24px auto 14px;
+  max-width: 900px;
+  text-align: center;
+}
+.app-page.account-auth-wallpaper .buyer-signup-promo-title {
+  margin: 0;
+  color: #ffffff !important;
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+  font-weight: 650;
+  line-height: 1.4;
+  text-shadow: 0 2px 5px rgba(0,0,0,.92), 0 1px 2px rgba(0,0,0,.9);
+}
+.app-page.account-auth-wallpaper .vendor-registration-cta {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 18px !important;
+  border: 2px solid #B94700 !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  color: #B94700 !important;
+  -webkit-text-fill-color: #B94700 !important;
+  font-size: clamp(.92rem, 1.5vw, 1.2rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.25;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  box-shadow: 0 5px 14px rgba(0,0,0,.16) !important;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.app-page.account-auth-wallpaper .vendor-registration-cta:hover {
+  background: #fff7f1 !important;
+  color: #9B3C00 !important;
+  -webkit-text-fill-color: #9B3C00 !important;
+  transform: translateY(-1px);
+}
+.app-page.account-auth-wallpaper .registration-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: min(94%, 850px);
+  margin: 14px auto 18px !important;
+  padding: 12px 18px;
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 18px;
+  background: rgba(0,0,0,.66) !important;
+  color: #ffffff !important;
+  font-size: clamp(.88rem, 1.35vw, 1.05rem) !important;
+  font-weight: 650;
+  line-height: 1.55;
+  text-align: left;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35) !important;
+  box-shadow: 0 6px 20px rgba(0,0,0,.12);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.app-page.account-auth-wallpaper .registration-footer svg {
+  flex: 0 0 auto;
+  color: #ffffff !important;
+}
+.app-page.account-auth-wallpaper .seller-registration-footnote {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 900px;
+  margin: 18px auto 12px !important;
+  padding: 12px 18px;
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 18px;
+  background: rgba(0,0,0,.66) !important;
+  color: #ffffff !important;
+  font-size: clamp(.85rem, 1.25vw, 1rem) !important;
+  font-weight: 600;
+  line-height: 1.55;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35) !important;
+  box-shadow: 0 6px 20px rgba(0,0,0,.12);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.app-page.account-auth-wallpaper .seller-registration-footnote svg {
+  flex: 0 0 auto;
+  color: #ffffff !important;
+  margin-top: 2px;
+}
+.app-page.account-auth-wallpaper .seller-registration-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  margin: 12px auto 24px;
+}
+.app-page.account-auth-wallpaper .seller-registration-links a {
+  color: #ffffff !important;
+  font-size: .92rem !important;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-shadow: 0 2px 5px rgba(0,0,0,.92), 0 1px 2px rgba(0,0,0,.9) !important;
+}
+@media (max-width: 640px) {
+  .app-page.account-auth-wallpaper .buyer-signup-promo {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .app-page.account-auth-wallpaper .vendor-registration-cta {
+    width: 100%;
+    max-width: 340px;
+    min-height: 46px;
+    padding: 10px 14px !important;
+    border-radius: 14px !important;
+    font-size: 1rem !important;
+  }
+  .app-page.account-auth-wallpaper .registration-footer,
+  .app-page.account-auth-wallpaper .seller-registration-footnote {
+    width: auto;
+    max-width: 94%;
+    padding: 11px 13px;
+    border-radius: 14px;
+    font-size: .85rem !important;
+  }
+  .app-page.account-auth-wallpaper .seller-registration-links {
+    gap: 10px 16px;
   }
 }
