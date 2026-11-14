@@ -4,6 +4,7 @@ import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, makeReference } from "@/lib/payments";
 import { getDatabase } from "@/lib/mongodb";
+import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -87,7 +88,7 @@ export async function POST(request: Request) {
 
       try {
         sessionVerifyResponse = await fetch(
-          `https://api.paystack.co/transaction/verify/${encodeURIComponent(existingReference)}`,
+          getPaystackApiUrl(`/transaction/verify/${encodeURIComponent(existingReference)}`),
           {
             method: "GET",
             headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
@@ -186,7 +187,7 @@ export async function POST(request: Request) {
 
       try {
         verifyResponse = await fetch(
-          `https://api.paystack.co/transaction/verify/${encodeURIComponent(existingReference)}`,
+          getPaystackApiUrl(`/transaction/verify/${encodeURIComponent(existingReference)}`),
           {
             method: "GET",
             headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
@@ -347,7 +348,7 @@ export async function POST(request: Request) {
   let response: Response;
   let payload: { status?: boolean; data?: { authorization_url?: string; access_code?: string } } | null;
   try {
-    response = await fetch("https://api.paystack.co/transaction/initialize", {
+    response = await fetch(getPaystackApiUrl("/transaction/initialize"), {
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
