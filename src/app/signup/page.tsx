@@ -120,7 +120,7 @@ export default function BuyerSignupPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setMessage(""); setError(false);
     if (!emailVerified || !emailChallengeId || !emailToken) {
-      setError(true); setMessage("Verify your email address before creating your buyer account."); return;
+      setError(true); setMessage("Verify your email address before creating your account."); return;
     }
     if (!validPhone) {
       setError(true); setMessage("Enter a valid 10-digit Ghana mobile number, for example 0241234567."); return;
@@ -161,7 +161,6 @@ export default function BuyerSignupPage() {
       <Link className="back-link" href="/"><ArrowLeft size={16}/> Back to shopping</Link>
       <section className="account-card" style={{ width: "100%", maxWidth: 620, margin: "20px auto 0", padding: "clamp(22px, 4vw, 36px)" }}>
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><span style={{ display: "grid", placeItems: "center", width: 52, height: 52, borderRadius: 16, color: "#E05700", background: "#fff1e8" }}><ShoppingBag size={26}/></span></div>
-        <p className="section-kicker" style={{ textAlign: "center", color: "#E05700" }}>BUYER ACCOUNT</p>
         <h1 style={{ textAlign: "center", marginBottom: 8 }}>Create your Kejetia account</h1>
         <p className="muted" style={{ textAlign: "center", margin: "0 auto 24px", maxWidth: 480 }}>Create a personal account to shop, save favourites, track orders and manage deliveries.</p>
         <div aria-label="Signup progress" style={{ marginBottom: 24 }}>
@@ -207,13 +206,13 @@ export default function BuyerSignupPage() {
             <label className="legal-consent"><input type="checkbox" checked={form.legalConsent} onChange={e => setForm(current => ({ ...current, legalConsent: e.target.checked }))} required /><span>I agree to the Terms and Conditions and applicable policies.</span></label>
           </section>}
           {step > 0 && <button type="button" className="button button-soft full" disabled={busy} onClick={() => { setStep(current => current - 1); setMessage(""); setError(false); }}>Back</button>}
-          <button className="button button-primary full" type="submit" disabled={busy || (step === 2 && (!form.legalConsent || !emailVerified))}>{busy ? "Creating your account…" : step === 0 ? "Continue to account security" : step === 1 ? "Continue to terms" : "Create buyer account"}</button>
+          <button className="button button-primary full" type="submit" disabled={busy || (step === 2 && (!form.legalConsent || !emailVerified))}>{busy ? "Creating your account…" : step === 0 ? "Continue to account security" : step === 1 ? "Continue to terms" : "Create account"}</button>
           {message && <div className={`form-message ${error ? "form-error" : ""}`} role={error ? "alert" : "status"}>{message}</div>}
           <p className="muted" style={{ textAlign: "center", margin: 0 }}>Already have an account? <Link href="/account" style={{ color: "#E05700", fontWeight: 600 }}>Sign in</Link></p>
         </form>
       </section>
-      <p className="muted account-registration-footer" style={{ textAlign: "center", marginTop: 22 }}>Want to sell on Kejetia? <Link className="vendor-registration-cta" href="/seller/onboarding">Register as a seller</Link></p>
-      <p className="registration-footer" style={{ textAlign: "center", fontSize: 13 }}><ShieldCheck size={14} style={{ display: "inline", verticalAlign: "middle", marginRight: 5 }}/> Your personal details are handled securely. Seller approval is a separate process.</p>
+      <p className="muted account-registration-footer" style={{ textAlign: "center", marginTop: 22 }}>Want to sell on Kejetia? <Link className="vendor-registration-cta" href="/seller/onboarding">Register as a vendor</Link></p>
+      <p className="registration-footer" style={{ textAlign: "center", fontSize: 13 }}><ShieldCheck size={14} style={{ display: "inline", verticalAlign: "middle", marginRight: 5 }}/> Your personal details are handled securely. Vendor approval is a separate process.</p>
     </div>
   </main>;
 }
