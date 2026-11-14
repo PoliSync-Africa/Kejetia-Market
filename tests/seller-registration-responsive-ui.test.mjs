@@ -10,7 +10,7 @@ const signup = readFileSync(new URL("../src/app/api/auth/signup/route.ts", impor
 test("seller registration responsive styles are scoped to the onboarding route", () => {
   assert.match(layout, /import "\.\/platform-typography\.css";/);
   assert.doesNotMatch(layout, /seller-registration-responsive\.css/);
-  assert.match(wizard, /import "\.\.\/seller-registration-responsive\.css";/);
+  assert.match(wizard, /import "\.\.\/\.\.\/seller-registration-responsive\.css";/);
   assert.match(styles, /@media \(max-width: 640px\)/);
   assert.match(styles, /@media \(max-width: 380px\)/);
   assert.match(styles, /input:focus-visible/);
