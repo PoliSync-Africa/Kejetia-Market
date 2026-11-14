@@ -63,6 +63,10 @@ export default function AdvertisePage() {
       ]);
       if (!me.ok) { router.replace("/advertiser/signup"); return; }
       const mePayload = await me.json();
+      if (mePayload?.authenticated !== true || !mePayload.user) {
+        router.replace("/advertiser/signup");
+        return;
+      }
       setUser(mePayload.user);
       if (apps.ok) { const payload=await apps.json(); const items:Application[]=payload.items||[]; setApplications(items); const current=items.find(app=>app.status==="pending"||app.status==="approved"); if(current){setForm({businessName:current.businessName||"",contactName:current.contactName||"",email:current.email||"",phone:current.phone||"",country:current.country||"Ghana",category:current.category||"Retail / Consumer brand",website:current.website||"",registrationNumber:current.registrationNumber||"",objective:current.objective||"Reach and brand awareness"});} }
       if (camps.ok) { const payload=await camps.json(); setCampaigns(payload.items||[]); }
