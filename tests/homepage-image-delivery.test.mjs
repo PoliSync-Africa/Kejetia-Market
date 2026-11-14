@@ -28,7 +28,7 @@ test("workspace menu logo uses responsive optimized delivery", () => {
 });
 
 test("homepage Unsplash feature images define responsive sizes and lower quality", () => {
-  assert.match(homepage, /alt="Bright modern retail shop"[^>]*sizes="\(max-width: 768px\) 90vw, 42vw" quality={75}/);
-  assert.match(homepage, /alt="Fresh market produce"[^>]*sizes="\(max-width: 768px\) 42vw, 18vw" quality={70}/);
-  assert.match(homepage, /alt="Minimal watch product"[^>]*sizes="\(max-width: 768px\) 45vw, 25vw" quality={70}/);
+  assert.match(homepage, /alt="Bright modern retail shop"[^>]*sizes="\(max-width: 768px\) 90vw, 551px" quality={75}/);
+  assert.match(homepage, /alt="Fresh market produce"[^>]*sizes="\(max-width: 768px\) 42vw, 215px" quality={70}/);
+  assert.match(homepage, /alt="Minimal watch product"[^>]*sizes="\(max-width: 768px\) 45vw, 200px" quality={70}/);
 });
