@@ -791,7 +791,6 @@ a.support-float * {
 .seller-registration-success .seller-success-icon,
 .seller-registration-success .seller-review-step.is-complete svg {
   color: var(--registration-accent) !important;
-  background-color: transparent;
 }
 .seller-registration-success .seller-progress-track > span {
   background-color: var(--registration-accent) !important;
