@@ -1,0 +1,185 @@
+"use client";
+
+import { FormEvent, useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, CheckCircle2, Circle, Eye, EyeOff, ShieldCheck, ShoppingBag } from "lucide-react";
+
+const LEGAL_VERSION = "2026-10-27";
+
+export default function BuyerSignupPage() {
+  const [form, setForm] = useState({ firstName: "", surname: "", email: "", phone: "", password: "", confirmPassword: "", dateOfBirth: "", legalConsent: false });
+  const [emailChallengeId, setEmailChallengeId] = useState("");
+  const [emailToken, setEmailToken] = useState("");
+  const [emailCode, setEmailCode] = useState("");
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [phoneChallengeId, setPhoneChallengeId] = useState("");
+  const [phoneToken, setPhoneToken] = useState("");
+  const [phoneCode, setPhoneCode] = useState("");
+  const [phoneVerified, setPhoneVerified] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [otpBusy, setOtpBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState(false);
+
+  const validEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(form.email.trim());
+  const validPhone = /^0[25][0-9]{8}$/.test(form.phone.replace(/\\D/g, ""));
+  const maxBirthDate = useMemo(() => new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10), []);
+  const passwordRules = [
+    { label: "8–128 characters", met: form.password.length >= 8 && form.password.length <= 128 },
+    { label: "One uppercase letter", met: /[A-Z]/.test(form.password) },
+    { label: "One lowercase letter", met: /[a-z]/.test(form.password) },
+    { label: "One number", met: /[0-9]/.test(form.password) },
+    { label: "One special character", met: /[^A-Za-z0-9]/.test(form.password) },
+  ];
+
+  function updateEmail(value: string) {
+    setForm(current => ({ ...current, email: value }));
+    setEmailChallengeId(""); setEmailToken(""); setEmailCode(""); setEmailVerified(false);
+    setPhoneChallengeId(""); setPhoneToken(""); setPhoneCode(""); setPhoneVerified(false);
+    setMessage("");
+  }
+  function updatePhone(value: string) {
+    setForm(current => ({ ...current, phone: value.replace(/\\D/g, "").slice(0, 10) }));
+    setPhoneChallengeId(""); setPhoneToken(""); setPhoneCode(""); setPhoneVerified(false);
+    setMessage("");
+  }
+
+  async function requestCode(kind: "email" | "phone") {
+    setOtpBusy(true); setMessage(""); setError(false);
+    try {
+      const emailEndpoint = "/api/seller/email-verification/request";
+      const phoneEndpoint = "/api/seller/phone-verification/request";
+      const response = await fetch(kind === "email" ? emailEndpoint : phoneEndpoint, {
+        method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store",
+        body: JSON.stringify(kind === "email" ? { email: form.email.trim() } : {
+          email: form.email.trim(), phone: form.phone.trim(), emailVerificationChallengeId: emailChallengeId, emailVerificationToken: emailToken,
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || typeof data.challengeId !== "string") throw new Error(data.error || "We couldn't send the verification code. Please try again.");
+      if (kind === "email") {
+        setEmailChallengeId(data.challengeId); setEmailToken(""); setEmailCode(""); setEmailVerified(false);
+        setPhoneChallengeId(""); setPhoneToken(""); setPhoneCode(""); setPhoneVerified(false);
+      } else {
+        setPhoneChallengeId(data.challengeId); setPhoneToken(""); setPhoneCode(""); setPhoneVerified(false);
+      }
+      setMessage(data.message || (kind === "email" ? "Email verification code sent." : "Mobile verification code sent."));
+    } catch (e) {
+      setError(true); setMessage(e instanceof Error ? e.message : "We couldn't send the verification code.");
+    } finally { setOtpBusy(false); }
+  }
+
+  async function verifyCode(kind: "email" | "phone") {
+    setOtpBusy(true); setMessage(""); setError(false);
+    try {
+      const response = await fetch(kind === "email" ? "/api/seller/email-verification/verify" : "/api/seller/phone-verification/verify", {
+        method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store",
+        body: JSON.stringify(kind === "email"
+          ? { email: form.email.trim(), challengeId: emailChallengeId, code: emailCode }
+          : { challengeId: phoneChallengeId, code: phoneCode }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.verified !== true || typeof data.verificationToken !== "string") throw new Error(data.error || "That code could not be verified. Check it and try again.");
+      if (kind === "email") {
+        setEmailToken(data.verificationToken); setEmailVerified(true);
+        setPhoneChallengeId(""); setPhoneToken(""); setPhoneCode(""); setPhoneVerified(false);
+        setMessage("Email address verified.");
+      } else {
+        setPhoneToken(data.verificationToken); setPhoneVerified(true); setMessage("Ghana mobile number verified.");
+      }
+    } catch (e) {
+      setError(true); setMessage(e instanceof Error ? e.message : "Verification failed.");
+    } finally { setOtpBusy(false); }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setMessage(""); setError(false);
+    if (!emailVerified || !emailChallengeId || !emailToken) {
+      setError(true); setMessage("Verify your email address before creating your buyer account."); return;
+    }
+    if (form.phone && !validPhone) {
+      setError(true); setMessage("Enter a valid 10-digit Ghana mobile number or leave the optional phone field blank."); return;
+    }
+    if (form.phone && (!phoneVerified || !phoneChallengeId || !phoneToken)) {
+      setError(true); setMessage("Verify your Ghana mobile number or clear the optional phone field to continue."); return;
+    }
+    if (form.password !== form.confirmPassword) {
+      setError(true); setMessage("Your passwords do not match."); return;
+    }
+    if (!passwordRules.every(rule => rule.met)) {
+      setError(true); setMessage("Your password does not meet all the requirements."); return;
+    }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/auth/signup", {
+        method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store",
+        body: JSON.stringify({
+          firstName: form.firstName.trim(), surname: form.surname.trim(), email: form.email.trim(), phone: form.phone.trim(),
+          emailVerificationChallengeId: emailChallengeId, emailVerificationToken: emailToken,
+          ...(form.phone ? { phoneVerificationChallengeId: phoneChallengeId, phoneVerificationToken: phoneToken } : {}),
+          password: form.password, dateOfBirth: form.dateOfBirth, accountType: "buyer",
+          legalConsent: form.legalConsent, legalVersion: LEGAL_VERSION,
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "We couldn't create your account. Please review the form and try again.");
+      const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
+      const safeReturnTo = ["/cart", "/?saved=1", "/?notifications=1"].includes(requestedReturnTo || "") ? requestedReturnTo : null;
+      window.location.assign(safeReturnTo || "/");
+    } catch (e) {
+      setError(true); setMessage(e instanceof Error ? e.message : "We couldn't reach the account service. Check your connection and try again.");
+    } finally { setBusy(false); }
+  }
+
+  return <main className="app-page">
+    <div className="app-shell" style={{ maxWidth: 760, paddingTop: 28, paddingBottom: 48 }}>
+      <Link className="back-link" href="/"><ArrowLeft size={16}/> Back to shopping</Link>
+      <section className="account-card" style={{ width: "100%", maxWidth: 620, margin: "20px auto 0", padding: "clamp(22px, 4vw, 36px)" }}>
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><span style={{ display: "grid", placeItems: "center", width: 52, height: 52, borderRadius: 16, color: "#E05700", background: "#fff1e8" }}><ShoppingBag size={26}/></span></div>
+        <p className="section-kicker" style={{ textAlign: "center", color: "#E05700" }}>BUYER ACCOUNT</p>
+        <h1 style={{ textAlign: "center", marginBottom: 8 }}>Create your Kejetia account</h1>
+        <p className="muted" style={{ textAlign: "center", margin: "0 auto 24px", maxWidth: 480 }}>Create a personal account to shop, save favourites, track orders and manage deliveries.</p>
+        <form className="form-stack" onSubmit={submit}>
+          <div className="form-grid">
+            <label>First name<input value={form.firstName} onChange={e => setForm(current => ({ ...current, firstName: e.target.value }))} autoComplete="given-name" maxLength={60} required /></label>
+            <label>Surname<input value={form.surname} onChange={e => setForm(current => ({ ...current, surname: e.target.value }))} autoComplete="family-name" maxLength={60} required /></label>
+          </div>
+          <label>Email address<input type="email" value={form.email} onChange={e => updateEmail(e.target.value)} autoComplete="email" inputMode="email" maxLength={254} readOnly={emailVerified} required /></label>
+          <section className="contact-verification-panel" aria-label="Email verification">
+            <div className="contact-verification-item">
+              <strong>{emailVerified ? "Email verified" : "Verify your email (required)"}</strong>
+              {!emailVerified && <button type="button" className={`button ${validEmail ? "button-primary" : "button-soft"}`} disabled={otpBusy || !validEmail} onClick={() => void requestCode("email")}>{otpBusy ? "Please wait…" : emailChallengeId ? "Resend email code" : "Send email code"}</button>}
+              {emailChallengeId && !emailVerified && <div className="verification-code-row"><input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={emailCode} onChange={e => setEmailCode(e.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || emailCode.length !== 6} onClick={() => void verifyCode("email")}>Verify email</button></div>}
+            </div>
+          </section>
+          <label>Ghana mobile number <span className="muted">(optional)</span><input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10} placeholder="024 123 4567" readOnly={phoneVerified} /></label>
+          {form.phone && <section className="contact-verification-panel" aria-label="Optional mobile verification">
+            <div className="contact-verification-item">
+              <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile (required when provided)"}</strong>
+              {!phoneVerified && <button type="button" className={`button ${validPhone && emailVerified ? "button-primary" : "button-soft"}`} disabled={otpBusy || !validPhone || !emailVerified} onClick={() => void requestCode("phone")}>{otpBusy ? "Please wait…" : phoneChallengeId ? "Resend mobile code" : "Send mobile code"}</button>}
+              {phoneChallengeId && !phoneVerified && <div className="verification-code-row"><input aria-label="Mobile verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={phoneCode} onChange={e => setPhoneCode(e.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || phoneCode.length !== 6} onClick={() => void verifyCode("phone")}>Verify mobile</button></div>}
+            </div>
+          </section>}
+          <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm(current => ({ ...current, dateOfBirth: e.target.value }))} min="1900-01-01" max={maxBirthDate} required /><small className="muted">You must be at least 18. Your date of birth is private and is not shown on your public profile.</small></label>
+          <label>Password<input value={form.password} onChange={e => setForm(current => ({ ...current, password: e.target.value }))} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" aria-describedby="buyer-password-rules" required /><button type="button" className="button button-soft" style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 6 }} aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(v => !v)}>{showPassword ? <EyeOff size={16}/> : <Eye size={16}/>} {showPassword ? "Hide password" : "Show password"}</button>
+            <div id="buyer-password-rules" className="password-requirements"><strong>Password requirements</strong><ul style={{ listStyle: "none", padding: 0, margin: "10px 0 0", display: "grid", gap: 8 }}>{passwordRules.map(rule => <li key={rule.label} style={{ display: "flex", alignItems: "center", gap: 8, color: rule.met ? "#16803d" : "var(--text-color, #4b5563)" }}>{rule.met ? <CheckCircle2 size={17}/> : <Circle size={17}/>}<span>{rule.label}</span></li>)}</ul></div>
+          </label>
+          <label>Confirm password<input value={form.confirmPassword} onChange={e => setForm(current => ({ ...current, confirmPassword: e.target.value }))} type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" required /><button type="button" className="button button-soft" style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 6 }} aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"} onClick={() => setShowConfirmPassword(v => !v)}>{showConfirmPassword ? <EyeOff size={16}/> : <Eye size={16}/>} {showConfirmPassword ? "Hide password" : "Show password"}</button></label>
+          <section className="legal-consent-panel" aria-labelledby="buyer-legal-heading">
+            <h2 id="buyer-legal-heading">Terms and privacy</h2>
+            <p>Review the policies that apply to your personal shopping account.</p>
+            <ul className="legal-document-links"><li><Link href="/legal#terms">Terms and Conditions</Link></li><li><Link href="/legal#buyer-agreement">Buyer Agreement</Link></li><li><Link href="/legal#privacy">Privacy Policy</Link></li><li><Link href="/legal#refunds">Refunds and Returns</Link></li></ul>
+            <label className="legal-consent"><input type="checkbox" checked={form.legalConsent} onChange={e => setForm(current => ({ ...current, legalConsent: e.target.checked }))} required /><span>I agree to the Terms and Conditions and applicable policies.</span></label>
+          </section>
+          <button className="button button-primary full" disabled={busy || !form.legalConsent || !emailVerified}>{busy ? "Creating your account…" : "Create buyer account"}</button>
+          {message && <div className={`form-message ${error ? "form-error" : ""}`} role={error ? "alert" : "status"}>{message}</div>}
+          <p className="muted" style={{ textAlign: "center", margin: 0 }}>Already have an account? <Link href="/account" style={{ color: "#E05700", fontWeight: 600 }}>Sign in</Link></p>
+        </form>
+      </section>
+      <p className="muted" style={{ textAlign: "center", marginTop: 22 }}>Want to sell on Kejetia? <Link href="/seller/onboarding" style={{ color: "#E05700", fontWeight: 600 }}>Register as a seller</Link></p>
+      <p style={{ textAlign: "center", color: "var(--muted-color, #6b7280)", fontSize: 13 }}><ShieldCheck size={14} style={{ display: "inline", verticalAlign: "middle", marginRight: 5 }}/> Your personal details are handled securely. Seller approval is a separate process.</p>
+    </div>
+  </main>;
+}
