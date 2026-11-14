@@ -810,3 +810,25 @@ a.support-float * {
 :where(input[type="checkbox"], input[type="radio"], progress) {
   accent-color: var(--brand-orange-contrast);
 }
+
+
+/* Brand accents across buyer, seller, advertiser, admin and mobile-responsive views.
+   Semantic success/error states and price data keep their own meaning colors. */
+:where(.hero h1 em, .deal-inner h2 em, .section-kicker, .eyebrow,
+  .text-link, .section-link, .category-nav .nav-catalog, .category-nav .sell-nav,
+  .back-link, .brand-name > span, .brand-name .brand-kejetia,
+  .kejetia-brand-wordmark > span, .kejetia-global-wordmark-kejetia,
+  .workspace-tool-icon, .benefit-icon, .category-icon, .seller-circle,
+  .trust-inner > div > svg) {
+  color: var(--brand-orange-contrast) !important;
+}
+:where(.eyebrow-dot, .seller-circle) {
+  background-color: var(--brand-orange) !important;
+}
+:where(.category-tile.selected, .detail-thumbnails button.active,
+  .variant-options button.selected) {
+  border-color: var(--brand-orange) !important;
+}
+:where(.category-tile.selected, .variant-options button.selected) {
+  box-shadow: 0 0 0 2px var(--brand-orange-ring) !important;
+}
