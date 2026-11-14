@@ -575,19 +575,47 @@ export default function HomePage() {
 
   useEffect(() => {
     if (orderedPromoProducts.length < 2) return;
-    const timer = window.setInterval(() => {
-      const nextIndex = (promoIndex + 1) % orderedPromoProducts.length;
-      const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
-      const slide = stage?.querySelector<HTMLElement>(`[data-promo-index="${nextIndex}"]`);
-      if (stage && slide) {
-        stage.scrollTo({
-          left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2,
-          behavior: "smooth"
-        });
-      }
-      setPromoIndex(nextIndex);
-    }, 5200);
-    return () => window.clearInterval(timer);
+    const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
+    if (!stage) return;
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motionPreference.matches) return;
+
+    let visible = false;
+    let timer: number | undefined;
+    const stop = () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      timer = undefined;
+    };
+    const start = () => {
+      if (!visible || document.visibilityState !== "visible" || motionPreference.matches || timer !== undefined) return;
+      timer = window.setInterval(() => {
+        const nextIndex = (promoIndex + 1) % orderedPromoProducts.length;
+        const slide = stage.querySelector<HTMLElement>(`[data-promo-index="${nextIndex}"]`);
+        if (slide) {
+          stage.scrollTo({
+            left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2,
+            behavior: "auto"
+          });
+        }
+        setPromoIndex(nextIndex);
+      }, 5200);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting);
+      if (visible) start();
+      else stop();
+    }, { threshold: 0.01 });
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") start();
+      else stop();
+    };
+    observer.observe(stage);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      stop();
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [orderedPromoProducts, promoIndex]);
 
   useEffect(() => {
