@@ -42,7 +42,7 @@ export default function MarketplaceImage({
       imageUrl.searchParams.set("auto", "format");
       imageUrl.searchParams.set("fit", "max");
       imageUrl.searchParams.set("w", String(cdnWidth));
-      imageUrl.searchParams.set("q", "75");
+      imageUrl.searchParams.set("q", "65");
       return imageUrl.toString();
     } catch {
       return currentSrc;
