@@ -104,9 +104,6 @@ export default function BuyerSignupPage() {
       if (!validPhone) {
         setError(true); setMessage("Enter a valid 10-digit Ghana mobile number."); return;
       }
-      if ((phoneChallengeId || phoneToken) && (!phoneVerified || !phoneChallengeId || !phoneToken)) {
-        setError(true); setMessage("Finish mobile verification or restart mobile verification before continuing."); return;
-      }
       setStep(1); return;
     }
     if (step === 1) {
@@ -190,7 +187,7 @@ export default function BuyerSignupPage() {
           <label>Ghana mobile number<input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10} placeholder="024 123 4567" readOnly={phoneVerified} required /></label>
           {form.phone && <section className="contact-verification-panel" aria-label="Optional mobile verification">
             <div className="contact-verification-item">
-              <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile (optional)"}</strong>
+              <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile (optional)"}</strong><small className="muted">Mobile OTP is optional for buyer accounts.</small>
               {!phoneVerified && <button type="button" className={`button ${validPhone && emailVerified ? "button-primary" : "button-soft"}`} disabled={otpBusy || !validPhone || !emailVerified} onClick={() => void requestCode("phone")}>{otpBusy ? "Please wait…" : phoneChallengeId ? "Resend mobile code" : "Send mobile code"}</button>}
               {phoneChallengeId && !phoneVerified && <div className="verification-code-row"><input aria-label="Mobile verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={phoneCode} onChange={e => setPhoneCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || phoneCode.length !== 6} onClick={() => void verifyCode("phone")}>Verify mobile</button></div>}
             </div>
