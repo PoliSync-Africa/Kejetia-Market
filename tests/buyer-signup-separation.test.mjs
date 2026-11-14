@@ -46,13 +46,16 @@ test("public account menus send ordinary signups to the dedicated buyer route", 
   assert.match(account, /href="\/signup"/);
 });
 
-test("buyer signup keeps email verification mandatory, phone verification optional, and server-side buyer role enforcement", () => {
+test("buyer signup requires email and mobile verification and enforces the buyer role server-side", () => {
   assert.match(buyerSignup, /emailVerificationChallengeId: emailChallengeId/);
   assert.match(buyerSignup, /emailVerificationToken: emailToken/);
-  assert.match(buyerSignup, /phoneVerified && phoneChallengeId && phoneToken/);
+  assert.match(buyerSignup, /!phoneVerified \|\| !phoneChallengeId \|\| !phoneToken/);
+  assert.match(buyerSignup, /phoneVerificationChallengeId: phoneChallengeId/);
+  assert.match(buyerSignup, /phoneVerificationToken: phoneToken/);
+  assert.match(buyerSignup, /Verify Ghana mobile \(required\)/);
   assert.match(buyerSignup, /legalVersion: LEGAL_VERSION/);
   assert.match(signupApi, /Verify your email address before creating your account/);
-  assert.match(signupApi, /Buyer phone verification is optional/);
+  assert.match(signupApi, /Email and Ghana mobile OTP verification are required for every new account/);
   assert.match(signupApi, /role: wantsSeller \? "seller" : "buyer"/);
   assert.match(signupApi, /sellerStatus: wantsSeller \? "pending" : "not_seller"/);
 });
