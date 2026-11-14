@@ -189,18 +189,18 @@ export default function AdvertiserSignupPage() {
         .advertiser-step{display:flex;min-width:0;align-items:center;gap:8px;color:#69615b}
         .advertiser-step>span{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #d9d2ca;border-radius:50%;font-size:13px;font-weight:800;background:#fff}
         .advertiser-step small{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
-        .advertiser-step.is-current{color:#E05700;font-weight:800}
-        .advertiser-step.is-current>span,.advertiser-step.is-complete>span{background:#E05700;border-color:#E05700;color:#fff}
+        .advertiser-step.is-current{color:var(--brand-orange-contrast);font-weight:800}
+        .advertiser-step.is-current>span,.advertiser-step.is-complete>span{background:var(--brand-orange-contrast);border-color:var(--brand-orange-contrast);color:#fff}
         .advertiser-form-step{display:flex;flex-direction:column;gap:14px;min-width:0}
         .advertiser-step-actions{display:flex;justify-content:space-between;gap:12px}
         .advertiser-step-actions .button{min-width:120px;justify-content:center}
         .advertiser-signup-card a{text-underline-offset:2px}
         .advertiser-legal-consent{width:100%;max-width:100%;min-width:0;box-sizing:border-box;border:1px solid #e7e2d8;border-radius:14px;background:#fbfaf7;padding:16px;margin:4px 0;overflow-wrap:anywhere}
         .advertiser-consent-check{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5;color:#273128}
-        .advertiser-consent-check input{margin:3px 0 0;flex:0 0 17px;width:17px;height:17px;accent-color:#ed7b20}
+        .advertiser-consent-check input{margin:3px 0 0;flex:0 0 17px;width:17px;height:17px;accent-color:var(--brand-orange)}
         .advertiser-policy-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:14px 0 0 27px}
-        .advertiser-policy-links a{display:block;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid #e8e1d7;background:#fff;border-radius:9px;padding:9px 10px;color:#a8490c;font-size:13px;font-weight:600;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
-        .advertiser-policy-links a:hover,.advertiser-policy-links a:focus-visible{border-color:#ed7b20;background:#fff4e9;text-decoration:underline;outline:none}
+        .advertiser-policy-links a{display:block;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid #e8e1d7;background:#fff;border-radius:9px;padding:9px 10px;color:var(--brand-orange-contrast);font-size:13px;font-weight:600;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
+        .advertiser-policy-links a:hover,.advertiser-policy-links a:focus-visible{border-color:var(--brand-orange);background:var(--brand-orange-tint);text-decoration:underline;outline:none}
         .advertiser-consent-note{font-size:12px;line-height:1.5;color:#70766f;margin:12px 0 0 27px}
         @media(max-width:640px){.advertiser-signup-card{padding:20px 16px!important}.advertiser-signup-card h2{font-size:24px;line-height:1.2}.advertiser-signup-card .form-grid{grid-template-columns:minmax(0,1fr)}.advertiser-signup-card .form-stack{gap:14px}.advertiser-policy-links{grid-template-columns:minmax(0,1fr);margin-left:0}.advertiser-consent-note{margin-left:0}.advertiser-legal-consent{padding:12px}.advertiser-stepper{gap:5px}.advertiser-step{flex-direction:column;align-items:center;text-align:center;gap:5px}.advertiser-step small{font-size:11px}.advertiser-step-actions{flex-direction:column-reverse}.advertiser-step-actions .button{width:100%}}
       `}</style>
