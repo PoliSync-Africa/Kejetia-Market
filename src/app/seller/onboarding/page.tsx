@@ -55,7 +55,7 @@ const STEPS = [
   { title: "Business Details", description: "Create your secure account and add your shop information." },
   { title: "Ghana Card Verification", description: "Provide your Ghana Card details and upload the required identity documents." },
   { title: "Eligibility Consent", description: "Confirm your eligibility and review the seller policies." },
-  { title: "Review & Submit", description: "Review your seller registration details before submitting your application." },
+  { title: "Review & Submit", description: "Review your vendor registration details before submitting your application." },
 ];
 
 const INITIAL_FORM: SellerForm = {
@@ -471,7 +471,7 @@ export default function SellerRegistrationPage() {
       }
       if (!emailChallengeId || !emailVerificationToken) {
         setEmailOtpMessage("Verify your email address before continuing.");
-        setMessage("Email verification is required for seller registration.");
+        setMessage("Email verification is required for vendor registration.");
         return false;
       }
       if (!normalizeGhanaMobile(form.phone)) {
@@ -481,7 +481,7 @@ export default function SellerRegistrationPage() {
       }
       if (!phoneVerificationToken) {
         setOtpMessage("Verify your mobile number before continuing.");
-        setMessage("Mobile verification is required for seller registration.");
+        setMessage("Mobile verification is required for vendor registration.");
         return false;
       }
     }
@@ -554,7 +554,7 @@ export default function SellerRegistrationPage() {
           await uploadExistingAccountFile(files.companyDocument, "business-document");
         }
 
-        setUploadProgress("Submitting seller application…");
+        setUploadProgress("Submitting vendor application…");
         const response = await fetch("/api/seller/onboard", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -591,7 +591,7 @@ export default function SellerRegistrationPage() {
           }),
         });
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || "Unable to submit your seller application.");
+        if (!response.ok) throw new Error(data.error || "Unable to submit your vendor application.");
         try { window.sessionStorage.removeItem(DRAFT_KEY); } catch { /* Ignore unavailable session storage. */ }
         setUploadProgress("");
         window.location.assign("/seller/registration-complete?shop=" + encodeURIComponent(form.storeName.trim()));
@@ -637,7 +637,7 @@ export default function SellerRegistrationPage() {
       if (files.passportPhoto) payload.append("passportPhoto", files.passportPhoto);
       if (form.ownershipType === "company" && files.companyDocument) payload.append("businessDocuments", files.companyDocument);
 
-      setUploadProgress("Creating your seller account and securely saving documents…");
+      setUploadProgress("Creating your vendor account and securely saving documents…");
       const response = await fetch("/api/auth/signup", {
         method: "POST",
         credentials: "same-origin",
@@ -645,10 +645,10 @@ export default function SellerRegistrationPage() {
         body: payload,
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Unable to create your seller account.");
+      if (!response.ok) throw new Error(data.error || "Unable to create your vendor account.");
       try { window.sessionStorage.removeItem(DRAFT_KEY); } catch { /* Ignore unavailable session storage. */ }
       if (data.requiresEmailVerification === true) {
-        throw new Error("Email verification must be completed on page 2 before seller registration can finish. Restart registration and verify your email first.");
+        throw new Error("Email verification must be completed on page 2 before vendor registration can finish. Restart registration and verify your email first.");
       }
       setUploadProgress("");
       window.location.assign("/seller/registration-complete?shop=" + encodeURIComponent(form.storeName.trim()));
@@ -683,7 +683,7 @@ export default function SellerRegistrationPage() {
   }
 
   if (authState === "blocked") {
-    return <main className="app-page"><div className="app-shell"><section className="account-card"><h1>Seller registration unavailable</h1><p className="muted">Sign in with a buyer or seller account to continue. Staff and privileged accounts cannot be converted into seller accounts.</p><Link className="button button-primary" href="/account">Go to account</Link></section></div></main>;
+    return <main className="app-page"><div className="app-shell"><section className="account-card"><h1>Vendor registration unavailable</h1><p className="muted">Sign in with a buyer or vendor account to continue. Staff and privileged accounts cannot be converted into vendor accounts.</p><Link className="button button-primary" href="/account">Go to account</Link></section></div></main>;
   }
 
   if (isExistingAccount && accountUser?.role === "seller" && ["approved", "suspended"].includes(sellerStatus)) {
@@ -691,8 +691,8 @@ export default function SellerRegistrationPage() {
     return <main className="app-page"><div className="app-shell"><Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market</Link><section className="account-card">
       <div className="signed-in-badge">{approved ? "Seller approved" : "Seller access restricted"}</div>
       <h1>{approved ? "Your shop is ready" : "Contact seller support"}</h1>
-      <p className="muted">{approved ? "Your seller account is approved. Continue to the Seller Centre to manage products and orders." : "Your seller account is suspended. Contact support for help with the review."}</p>
-      <Link className="button button-primary" href="/seller">{approved ? "Open Seller Centre" : "Check seller status"}</Link>
+      <p className="muted">{approved ? "Your vendor account is approved. Continue to the Vendor Centre to manage products and orders." : "Your vendor account is suspended. Contact support for help with the review."}</p>
+      <Link className="button button-primary" href="/seller">{approved ? "Open Vendor Centre" : "Check seller status"}</Link>
       <Link className="button button-soft" href="/account">Account</Link>
     </section></div></main>;
   }
@@ -700,15 +700,15 @@ export default function SellerRegistrationPage() {
   if (isExistingAccount && accountUser?.role === "seller" && sellerStatus === "pending") {
     return <main className="app-page"><div className="app-shell"><Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market</Link><section className="account-card">
       <div className="signed-in-badge">Application under review</div>
-      <h1>Your seller application is being reviewed</h1>
-      <p className="muted">You do not need to register again. You can track your status in Seller Centre. If your application was submitted before mobile verification was introduced, verify the number on your application below.</p>
+      <h1>Your vendor application is being reviewed</h1>
+      <p className="muted">You do not need to register again. You can track your status in Vendor Centre. If your application was submitted before mobile verification was introduced, verify the number on your application below.</p>
       <div className="form-stack">
         <label className="field-label">Account email address
           <input type="email" value={form.email} autoComplete="email" readOnly required />
         </label>
         <div className="seller-phone-verification">
           <h3>Verify your account email</h3>
-          <p className="muted">Email verification is required before a pending seller account can pass the approval checks.</p>
+          <p className="muted">Email verification is required before a pending vendor account can pass the approval checks.</p>
           <button type="button" className="button button-soft" onClick={() => void requestEmailCode()} disabled={otpBusy || !form.email || Boolean(emailVerificationToken)}>{otpBusy ? "Sending…" : emailVerificationToken ? "Email verified" : emailChallengeId ? "Resend email code" : "Send email verification code"}</button>
           {emailChallengeId && !emailVerificationToken && <div className="form-grid">
             <label className="field-label">Email verification code
@@ -735,7 +735,7 @@ export default function SellerRegistrationPage() {
           {otpMessage && <p className={phoneVerificationToken ? "form-message is-success" : "form-message"} role="status" aria-live="polite">{otpMessage}</p>}
         </div>}
       </div>
-      <Link className="button button-primary" href="/seller">Continue to Seller Centre</Link>
+      <Link className="button button-primary" href="/seller">Continue to Vendor Centre</Link>
       <Link className="button button-soft" href="/account">Account</Link>
     </section></div></main>;
   }
@@ -938,7 +938,7 @@ export default function SellerRegistrationPage() {
           </section>}
 
 
-          {step === 5 && <section className="form-stack seller-registration-review" aria-label="Review and submit seller registration">
+          {step === 5 && <section className="form-stack seller-registration-review" aria-label="Review and submit vendor registration">
             <div className="seller-onboarding-policy-note">Please check your details carefully before submitting. Your personal information and identity documents are used for seller verification and are not displayed publicly.</div>
             <section className="seller-review-panel">
               <h3>Personal Details</h3>
@@ -983,7 +983,7 @@ export default function SellerRegistrationPage() {
               }} /> Save shop details in this tab</label>}
               {step < STEPS.length - 1
                 ? <button type="submit" className="button button-primary" disabled={busy}>{"Continue"} <ArrowRight size={16} /></button>
-                : <button type="submit" className="button button-primary" disabled={busy || !emailVerificationToken || !phoneVerificationToken}>{busy ? "Submitting…" : "Submit seller application"} <ArrowRight size={16} /></button>}
+                : <button type="submit" className="button button-primary" disabled={busy || !emailVerificationToken || !phoneVerificationToken}>{busy ? "Submitting…" : "Submit vendor application"} <ArrowRight size={16} /></button>}
             </div>
           </div>
           {draftRestored && <p className="seller-draft-note" role="status">Saved shop details were restored for this browser tab. Passwords, contact details, registration numbers, identity numbers, OTPs and uploaded files are never saved in the draft.</p>}
