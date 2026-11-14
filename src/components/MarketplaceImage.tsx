@@ -28,7 +28,7 @@ export default function MarketplaceImage({
   const preferredSrc = typeof src === "string" && src.trim() ? src.trim() : fallbackSrc;
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const currentSrc = failedSrc === preferredSrc ? fallbackSrc : preferredSrc;
-  const isRemoteImage = /^https?:\/\//i.test(currentSrc);
+  const isRemoteImage = currentSrc.startsWith("http://") || currentSrc.startsWith("https://");
   const imageSrc = (() => {
     if (!isRemoteImage) return currentSrc;
     try {
