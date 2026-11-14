@@ -4,7 +4,7 @@ const ORIGIN_HEADER = "x-kejetia-origin-verify";
 const MIN_SECRET_LENGTH = 32;
 // Public access is intentionally limited to this one non-production preview host.
 // Never add the production domain here; production continues to require the Worker secret.
-const DIRECT_STAGING_HOST = "kejetia-market-pr-391.onrender.com";
+const DIRECT_STAGING_HOST = "kejetia-market-pr-398.onrender.com";
 
 // These exact POST endpoints enforce CRON_SECRET with a timing-safe Bearer
 // comparison before any database work. They may be called directly by GitHub
