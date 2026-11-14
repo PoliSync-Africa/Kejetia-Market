@@ -14,8 +14,8 @@ const pricing = read("../docs/KEJETIA_MARKET_PRICING.md");
 const legal = read("../src/app/legal/page.tsx");
 const payoutTests = read("../tests/seller-payout-accounting.test.mjs");
 
-test("new orders use the approved 3.7% commission as the central default", () => {
-  assert.match(payments, /DEFAULT_PLATFORM_FEE_BPS = 370/);
+test("new orders use the approved 5% commission as the central default", () => {
+  assert.match(payments, /DEFAULT_PLATFORM_FEE_BPS = 500/);
   assert.match(orders, /platformFeeBps: DEFAULT_PLATFORM_FEE_BPS/);
   assert.match(orders, /calculateOrderPlatformFee/);
   assert.match(adminSettings, /platformFeePercent: DEFAULT_PLATFORM_FEE_BPS \/ 100/);
@@ -26,13 +26,13 @@ test("new orders use the approved 3.7% commission as the central default", () =>
   assert.doesNotMatch(checkout, /The 5% platform commission is deducted from seller proceeds/);
 });
 
-test("seller-facing and public policy copy consistently states 3.7% on new orders", () => {
-  assert.match(readme, /3\.7% of eligible seller merchandise proceeds/);
+test("seller-facing and public policy copy consistently states 5% on new orders", () => {
+  assert.match(readme, /5% of eligible seller merchandise proceeds/);
   assert.match(pricing, /3\.7% \(370 basis points\)/);
-  assert.match(legal, /commission is 3\.7% of eligible merchandise value on new successful orders/);
-  assert.doesNotMatch(readme, /standard marketplace commission is \*\*5%/);
-  assert.doesNotMatch(pricing, /commission: \*\*5% \(500 basis points\)\*\*/);
-  assert.doesNotMatch(legal, /uniform marketplace commission is 5% of eligible merchandise value/);
+  assert.match(legal, /commission is 5% of eligible merchandise value on new successful orders/);
+  assert.match(readme, /standard marketplace commission is \*\*5%/);
+  assert.match(pricing, /5% \(500 basis points\)/);
+  assert.match(legal, /commission is 5% of eligible merchandise value on new successful orders/);
 });
 
 test("saved line/order rates still take precedence so existing orders are not repriced", () => {
