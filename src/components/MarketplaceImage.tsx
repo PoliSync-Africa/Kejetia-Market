@@ -46,7 +46,7 @@ export default function MarketplaceImage({
       alt={alt || ""}
       width={width ?? 300}
       height={height ?? 300}
-      // Optimize only allowlisted public origins; leave other remote URLs alone.\n      unoptimized={isRemoteImage && !canOptimizeRemoteImage}
+      unoptimized={isRemoteImage && !canOptimizeRemoteImage}
       onError={() => {
         if (currentSrc !== fallbackSrc) setFailedSrc(preferredSrc);
       }}
