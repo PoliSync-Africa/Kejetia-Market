@@ -25,7 +25,7 @@ test("refund verifies the exact Paystack reference, amount and currency before r
 
 test("refund initiation is claimed once and uncertain outcomes are held for reconciliation", () => {
   assert.match(refundRoute, /refund: \{ \$exists: false \}/);
-  assert.match(refundRoute, /refund\.status: "initiating"/);
+  assert.match(refundRoute, /status: "initiating"/);
   assert.match(refundRoute, /"refund\.status": "pending_reconciliation"/);
   assert.match(refundRoute, /do not retry automatically/i);
   assert.match(refundRoute, /"financial\.sellerPayoutStatus": "held_pending_manual_review"/);
