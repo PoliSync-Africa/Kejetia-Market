@@ -51,7 +51,7 @@
 }
 .kejetia-brand-wordmark > span,
 .brand-logo-link .kejetia-brand-wordmark > span {
-  color: #f07816 !important;
+  color: var(--brand-orange) !important;
 }
 .kejetia-brand-tagline {
   display: block;
@@ -272,7 +272,7 @@
   white-space: nowrap;
 }
 .kejetia-global-wordmark-kejetia {
-  color: #F07816 !important;
+  color: var(--brand-orange) !important;
 }
 .kejetia-global-wordmark-market {
   color: #171717 !important;
@@ -391,7 +391,7 @@
   letter-spacing: -.45px;
   white-space: nowrap;
 }
-.kejetia-global-wordmark-kejetia { color: #F07816 !important; }
+.kejetia-global-wordmark-kejetia { color: var(--brand-orange) !important; }
 .kejetia-global-wordmark-market { color: #171717 !important; }
 .kejetia-global-tagline {
   display: block;
@@ -410,7 +410,7 @@
   gap: 6px;
   margin: 0;
   padding: 2px 0;
-  color: #C85B17;
+  color: var(--brand-orange-contrast);
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -459,10 +459,7 @@ html body .kejetia-global-brand-copy .kejetia-global-tagline {
  * Keep the orange brand identity while using a darker accessible orange for
  * text and filled controls; darken low-contrast secondary copy on light cards.
  */
-:root {
-  --pro-orange: #bd4b08 !important;
-  --pro-orange-dark: #983b05 !important;
-}
+/* Orange text and controls use the shared brand palette from globals.css. */
 .hero-copy > p,
 .hero-note small,
 .benefit-row small,
@@ -489,5 +486,5 @@ html body .kejetia-global-brand-copy .kejetia-global-tagline {
 .kejetia-brand-wordmark > span,
 .brand-logo-link .kejetia-brand-wordmark > span,
 .kejetia-global-wordmark-kejetia {
-  color: #b84e00 !important;
+  color: var(--brand-orange-contrast) !important;
 }

@@ -160,13 +160,13 @@ export default function BuyerSignupPage() {
     <div className="app-shell" style={{ maxWidth: 760, paddingTop: 28, paddingBottom: 48 }}>
       <Link className="back-link" href="/"><ArrowLeft size={16}/> Back to shopping</Link>
       <section className="account-card" style={{ width: "100%", maxWidth: 620, margin: "20px auto 0", padding: "clamp(22px, 4vw, 36px)" }}>
-        <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><span style={{ display: "grid", placeItems: "center", width: 52, height: 52, borderRadius: 16, color: "#E05700", background: "#fff1e8" }}><ShoppingBag size={26}/></span></div>
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><span style={{ display: "grid", placeItems: "center", width: 52, height: 52, borderRadius: 16, color: "var(--brand-orange-contrast)", background: "var(--brand-orange-tint)" }}><ShoppingBag size={26}/></span></div>
         <h1 style={{ textAlign: "center", marginBottom: 8 }}>Create your Kejetia account</h1>
         <p className="muted" style={{ textAlign: "center", margin: "0 auto 24px", maxWidth: 480 }}>Create a personal account to shop, save favourites, track orders and manage deliveries.</p>
         <div aria-label="Signup progress" style={{ marginBottom: 24 }}>
           <p className="muted" style={{ textAlign: "center", fontWeight: 600 }}>Step {step + 1} of 3</p>
           <ol style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, padding: 0, margin: 0, listStyle: "none" }}>
-            {["Personal details", "Account security", "Terms & consent"].map((label, index) => <li key={label} aria-current={step === index ? "step" : undefined} style={{ minWidth: 0, textAlign: "center", padding: "10px 5px", borderRadius: 10, border: step === index ? "2px solid #E05700" : "1px solid rgba(224,87,0,.22)", background: step === index ? "#fff1e8" : "rgba(255,255,255,.68)", color: "#242424", fontSize: 12, fontWeight: step === index ? 600 : 400, overflowWrap: "anywhere" }}>{index + 1}. {label}</li>)}
+            {["Personal details", "Account security", "Terms & consent"].map((label, index) => <li key={label} aria-current={step === index ? "step" : undefined} style={{ minWidth: 0, textAlign: "center", padding: "10px 5px", borderRadius: 10, border: step === index ? "2px solid var(--brand-orange-contrast)" : "1px solid var(--brand-orange-tint-border)", background: step === index ? "var(--brand-orange-tint)" : "rgba(255,255,255,.68)", color: "#242424", fontSize: 12, fontWeight: step === index ? 600 : 400, overflowWrap: "anywhere" }}>{index + 1}. {label}</li>)}
           </ol>
         </div>
         <form className="form-stack" onSubmit={event => step < 2 ? continueStep(event) : submit(event)}>
@@ -208,7 +208,7 @@ export default function BuyerSignupPage() {
           {step > 0 && <button type="button" className="button button-soft full" disabled={busy} onClick={() => { setStep(current => current - 1); setMessage(""); setError(false); }}>Back</button>}
           <button className="button button-primary full" type="submit" disabled={busy || (step === 2 && (!form.legalConsent || !emailVerified))}>{busy ? "Creating your account…" : step === 0 ? "Continue to account security" : step === 1 ? "Continue to terms" : "Create account"}</button>
           {message && <div className={`form-message ${error ? "form-error" : ""}`} role={error ? "alert" : "status"}>{message}</div>}
-          <p className="muted" style={{ textAlign: "center", margin: 0 }}>Already have an account? <Link href="/account" style={{ color: "#E05700", fontWeight: 600 }}>Sign in</Link></p>
+          <p className="muted" style={{ textAlign: "center", margin: 0 }}>Already have an account? <Link href="/account" style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}>Sign in</Link></p>
         </form>
       </section>
       <p className="muted account-registration-footer" style={{ textAlign: "center", marginTop: 22 }}>Want to sell on Kejetia? <Link className="vendor-registration-cta" href="/seller/onboarding">Register as a vendor</Link></p>
