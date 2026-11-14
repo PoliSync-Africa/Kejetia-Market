@@ -331,8 +331,8 @@ export async function POST(request: Request) {
     });
     if (!emailVerificationRecord) return jsonError("Your email verification has expired or does not match this email address. Verify your email again.", 400);
 
-    // Buyer phone verification is optional; seller identity checks still require
-    // a verified mobile number. If a buyer submits a phone challenge, validate it.
+    // Email and Ghana mobile OTP verification are required for every new account.
+    if (!phoneVerificationChallengeId || !phoneVerificationToken) return jsonError("Verify your Ghana mobile number before creating your account.");
     if (wantsSeller || phoneVerificationChallengeId || phoneVerificationToken) {
       if (!phoneVerificationChallengeId || !phoneVerificationToken) return jsonError("Verify your Ghana mobile number before creating your account.");
       let tokenHash: string;
