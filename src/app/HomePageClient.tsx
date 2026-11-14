@@ -1067,7 +1067,7 @@ export default function HomePage() {
 
       <section className="sponsored-promo-slot container" aria-label="Sponsored promotional carousel">
         <div className="sponsored-promo-label"><span className="sponsored-promo-indicator" aria-hidden="true" /> SPONSORED PROMOTIONS</div>
-        <div className="sponsored-promo-empty" role="status" aria-label="No sponsored promotions currently available" />
+        <div className="sponsored-promo-empty" role="status"><span className="visually-hidden">No sponsored promotions currently available</span></div>
       </section>
 
       {catalogue.length > 0 && <section className="spotlight-section container" aria-label="Marketplace product spotlight">
