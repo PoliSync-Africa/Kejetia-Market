@@ -9,9 +9,19 @@ const home = read("../src/app/HomePageClient.tsx");
 const switcher = read("../src/components/AccountProfileSwitcher.tsx");
 const sellerOnboarding = read("../src/app/seller/onboarding/page.tsx");
 const signupApi = read("../src/app/api/auth/signup/route.ts");
+const storefrontCss = read("../src/app/pro-storefront.css");
 
 test("buyer signup is a dedicated buyer-only page, separate from sign-in and seller onboarding", () => {
   assert.match(buyerSignup, /Create your Kejetia account/);
+  assert.match(buyerSignup, /Step \{step \+ 1\} of 3/);
+  assert.match(buyerSignup, /Personal details/);
+  assert.match(buyerSignup, /Account security/);
+  assert.match(buyerSignup, /Terms & consent/);
+  assert.match(buyerSignup, /Continue to account security/);
+  assert.match(buyerSignup, /Continue to terms/);
+  assert.match(buyerSignup, />Back<\/button>/);
+  assert.match(buyerSignup, /app-page account-auth-wallpaper buyer-signup-page/);
+  assert.match(storefrontCss, /buyer-signup-page[\s\S]*rgba\(255, 255, 255, 0\.5\)/);
   assert.match(buyerSignup, /accountType: "buyer"/);
   assert.match(buyerSignup, /\/api\/auth\/signup/);
   assert.match(buyerSignup, /Verify your email \(required\)/);
