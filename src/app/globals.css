@@ -7462,3 +7462,55 @@ footer.footer,
     transform: none !important;
   }
 }
+
+
+/* Registration readability: pure white footer copy and maximum-contrast form values. */
+.account-auth-wallpaper .seller-registration-footnote,
+.account-auth-wallpaper .seller-registration-footnote-copy,
+.account-auth-wallpaper .seller-registration-links,
+.account-auth-wallpaper .seller-registration-links a,
+.account-auth-wallpaper .account-card footer,
+.account-auth-wallpaper .seller-wizard-card footer,
+.account-auth-wallpaper .advertiser-signup-card footer,
+.account-auth-wallpaper .registration-footer,
+.account-auth-wallpaper .registration-footer *,
+.account-auth-wallpaper .seller-wizard-footer,
+.account-auth-wallpaper .seller-wizard-footer .seller-save-draft {
+  color: #fff !important;
+}
+.account-auth-wallpaper .seller-registration-links a,
+.account-auth-wallpaper .seller-registration-footnote a {
+  color: #fff !important;
+  text-decoration-color: #fff !important;
+}
+.account-auth-wallpaper .account-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.account-auth-wallpaper .account-card select,
+.account-auth-wallpaper .account-card textarea,
+.account-auth-wallpaper .advertiser-signup-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.account-auth-wallpaper .advertiser-signup-card select,
+.account-auth-wallpaper .advertiser-signup-card textarea,
+.account-auth-wallpaper .seller-wizard-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.account-auth-wallpaper .seller-wizard-card select,
+.account-auth-wallpaper .seller-wizard-card textarea {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  caret-color: #000 !important;
+  background-color: #fff !important;
+  opacity: 1 !important;
+}
+.account-auth-wallpaper .account-card input::placeholder,
+.account-auth-wallpaper .advertiser-signup-card input::placeholder,
+.account-auth-wallpaper .seller-wizard-card input::placeholder,
+.account-auth-wallpaper .account-card textarea::placeholder,
+.account-auth-wallpaper .advertiser-signup-card textarea::placeholder,
+.account-auth-wallpaper .seller-wizard-card textarea::placeholder {
+  color: #333 !important;
+  -webkit-text-fill-color: #333 !important;
+  opacity: 1 !important;
+}
+.account-auth-wallpaper .account-card select option,
+.account-auth-wallpaper .advertiser-signup-card select option,
+.account-auth-wallpaper .seller-wizard-card select option {
+  color: #000 !important;
+  background: #fff !important;
+}
