@@ -210,9 +210,9 @@ test("seller stages stay on one horizontal row and password requirements show in
 
 
 test("all registration and recovery flows share one accessible vivid orange accent", () => {
-  assert.match(registrationStyles, /--registration-accent: #C44700/);
-  assert.match(registrationStyles, /accent-color: var\(--registration-accent\)/);
-  assert.match(registrationStyles, /background: var\(--registration-accent\) !important/);
+  assert.match(registrationStyles, /\.account-auth-wallpaper \.account-card \.button-primary[\s\S]*?background: var\(--brand-orange-contrast\) !important/);
+  assert.match(registrationStyles, /accent-color: var\(--brand-orange-contrast\) !important/);
+  assert.match(registrationStyles, /\.seller-progress-track > span[\s\S]*?background: var\(--brand-orange-contrast\) !important/);
   assert.match(advertiserSignupPage, /accent-color:var\(--brand-orange-contrast\)/);
   assert.match(confirmationPage, /color: "#C44700"/);
   assert.match(confirmationPage, /background: "#fff1e8"/);
