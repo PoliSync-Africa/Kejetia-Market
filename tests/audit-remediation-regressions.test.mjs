@@ -64,3 +64,27 @@ test("scheduled account deletion removes private identity files or defers the pu
   assert.match(purge, /action: "deletion_purge_deferred"/);
   assert.match(purge, /await storage\.send\(new DeleteObjectCommand\(\{ Bucket: bucket, Key \}\)\)/);
 });
+
+test("authentication wallpaper uses a portable asset path shared by the auth styles", () => {
+  const globalStyles = read("../src/app/globals.css");
+  const storefrontStyles = read("../src/app/pro-storefront.css");
+  const sellerStyles = read("../src/app/seller-registration-responsive.css");
+  assert.equal(existsSync(new URL("../public/auth-wallpaper.png", import.meta.url)), true);
+  assert.match(globalStyles, /url\("\/auth-wallpaper\.png"\)/);
+  assert.match(storefrontStyles, /url\("\/auth-wallpaper\.png"\)/);
+  assert.match(sellerStyles, /url\("\/auth-wallpaper\.png"\)/);
+  for (const source of [globalStyles, storefrontStyles, sellerStyles]) {
+    assert.doesNotMatch(source, /Sign_in%3Aup_Background_wallpaper/);
+  }
+});
+
+test("main orange controls and brand lockup use the shared brand token", () => {
+  const globalStyles = read("../src/app/globals.css");
+  const storefrontStyles = read("../src/app/pro-storefront.css");
+  const lockupStyles = read("../src/app/kejetia-brand-lockup.css");
+  assert.match(globalStyles, /--brand-orange:#E05700/);
+  assert.match(globalStyles, /--market-orange:var\(--brand-orange\)/);
+  assert.match(storefrontStyles, /--pro-orange: var\(--brand-orange\)/);
+  assert.match(storefrontStyles, /--brand-orange-bright: var\(--brand-orange\)/);
+  assert.match(lockupStyles, /color: var\(--brand-orange, #E05700\) !important/);
+});
