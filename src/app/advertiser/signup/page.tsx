@@ -197,7 +197,7 @@ export default function AdvertiserSignupPage() {
         .advertiser-signup-card a{text-underline-offset:2px}
         .advertiser-legal-consent{width:100%;max-width:100%;min-width:0;box-sizing:border-box;border:1px solid #e7e2d8;border-radius:14px;background:#fbfaf7;padding:16px;margin:4px 0;overflow-wrap:anywhere}
         .advertiser-consent-check{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5;color:#273128}
-        .advertiser-consent-check input{margin:3px 0 0;flex:0 0 17px;width:17px;height:17px;accent-color:var(--brand-orange)}
+        .advertiser-consent-check input{margin:3px 0 0;flex:0 0 17px;width:17px;height:17px;accent-color:var(--brand-orange-contrast)}
         .advertiser-policy-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:14px 0 0 27px}
         .advertiser-policy-links a{display:block;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid #e8e1d7;background:#fff;border-radius:9px;padding:9px 10px;color:var(--brand-orange-contrast);font-size:13px;font-weight:600;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
         .advertiser-policy-links a:hover,.advertiser-policy-links a:focus-visible{border-color:var(--brand-orange);background:var(--brand-orange-tint);text-decoration:underline;outline:none}
