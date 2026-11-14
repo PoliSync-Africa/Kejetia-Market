@@ -789,48 +789,48 @@ a.support-float * {
 }
 
 
-/* Final cross-platform action palette: storefront, account, seller, advertiser,
-   admin workspaces and the Capacitor mobile shell all share these tokens. */
-:where(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
+/* Final cross-platform action palette. The selectors intentionally use :is()
+   so their specificity beats the legacy base rules without another !important layer. */
+:is(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
   .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary) {
-  background-color: var(--brand-orange-contrast) !important;
-  border-color: var(--brand-orange-contrast) !important;
-  color: #fff !important;
+  background-color: var(--brand-orange-contrast);
+  border-color: var(--brand-orange-contrast);
+  color: #fff;
 }
-:where(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
+:is(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
   .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary):hover:not(:disabled) {
-  background-color: var(--brand-orange-hover) !important;
-  border-color: var(--brand-orange-hover) !important;
+  background-color: var(--brand-orange-hover);
+  border-color: var(--brand-orange-hover);
 }
-:where(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
+:is(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
   .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary):focus-visible {
-  outline: 3px solid var(--brand-orange-ring) !important;
-  outline-offset: 3px !important;
+  outline: 3px solid var(--brand-orange-ring);
+  outline-offset: 3px;
 }
 :where(input[type="checkbox"], input[type="radio"], progress) {
   accent-color: var(--brand-orange-contrast);
 }
 
-
 /* Brand accents across buyer, seller, advertiser, admin and mobile-responsive views.
    Semantic success/error states and price data keep their own meaning colors. */
-:where(.hero h1 em, .deal-inner h2 em, .section-kicker, .eyebrow,
+:is(.hero h1 em, .deal-inner h2 em, .section-kicker, .eyebrow,
   .text-link, .section-link, .category-nav .nav-catalog, .category-nav .sell-nav,
   .back-link, .brand-name > span, .brand-name .brand-kejetia,
   .kejetia-brand-wordmark > span, .kejetia-global-wordmark-kejetia,
   .workspace-tool-icon, .benefit-icon, .category-icon, .seller-circle,
   .trust-inner > div > svg) {
-  color: var(--brand-orange-contrast) !important;
+  color: var(--brand-orange-contrast);
 }
-:where(.eyebrow-dot, .seller-circle) {
-  background-color: var(--brand-orange) !important;
+:is(.eyebrow-dot, .seller-circle) {
+  background-color: var(--brand-orange);
 }
-:where(.category-tile.selected, .detail-thumbnails button.active,
+:is(.category-tile.selected, .detail-thumbnails button.active,
   .variant-options button.selected) {
-  border-color: var(--brand-orange) !important;
+  border-color: var(--brand-orange);
 }
-:where(.category-tile.selected, .variant-options button.selected) {
-  box-shadow: 0 0 0 2px var(--brand-orange-ring) !important;
+:is(.category-tile.selected, .variant-options button.selected) {
+  box-shadow: 0 0 0 2px var(--brand-orange-ring);
 }
 
-.seller-circle { color: #202a24 !important; }
+/* The seller circle uses a dark foreground for legible icon contrast on orange. */
+.seller-circle { color: #202a24; }
