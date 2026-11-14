@@ -20,6 +20,8 @@ test("production middleware fails closed when origin verification is not configu
   assert.match(middleware, /process\.env\.NODE_ENV !== "production"/);
   assert.match(middleware, /process\.env\.ORIGIN_VERIFY_SECRET/);
   assert.match(middleware, /MIN_SECRET_LENGTH = 32/);
+  assert.match(middleware, /process\\.env\\.DIRECT_STAGING_HOST\\?\\.trim\\(\\)\\.toLowerCase\\(\\)/);
+  assert.doesNotMatch(middleware, /DIRECT_STAGING_HOST = "[^\"]+"/);
   assert.match(middleware, /status: 503/);
   assert.match(middleware, /status: 403/);
   assert.match(middleware, /x-kejetia-origin-verify/);
