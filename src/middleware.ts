@@ -53,8 +53,8 @@ function hasValidRequestOrigin(request: NextRequest) {
   // and injects the verification secret; after that secret is validated below,
   // these forwarded values identify the public origin that reached the Worker.
   //
-  // The exact staging hostname is included only for its preview origin. Production
-  // domains remain restricted to requests authenticated by the Worker secret.
+  // The exact staging hostname is included only for its preview origin.
+  // Production domains remain restricted to requests authenticated by the Worker secret.
   const origin = request.headers.get("origin");
   if (!origin) return true;
   if (origin === "null") return false;
