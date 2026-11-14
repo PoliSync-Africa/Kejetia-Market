@@ -131,8 +131,6 @@ body { background: #fff !important; color: var(--pro-ink) !important; }
 .product-card-add:hover, .quick-add:hover, .spotlight-add:hover { background: var(--pro-orange-dark) !important; }
 .product-price, .price-current { color: var(--pro-ink) !important; font-weight: 800 !important; }
 .product-badge, .discount-badge, .promotion-badge, .promo-badge, .sale-label { border-radius: 7px !important; font-weight: 800 !important; }
-footer { background: #191715 !important; color: #f8f3ee !important; border-top: 4px solid var(--pro-orange) !important; }
-footer a:hover { color: var(--brand-orange-soft) !important; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(var(--brand-orange-rgb), .45) !important; outline-offset: 3px !important; }
 @media (min-width: 761px) and (max-width: 1100px) {
   .hero.container { width: calc(100% - 36px) !important; }
@@ -169,40 +167,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 
 /* Brand controls consume the shared palette defined in globals.css. */
-
-/* Green footer restored; every footer text/link remains crisp white. */
-footer,
-footer.footer-modern,
-.footer-modern,
-.footer-modern footer {
-  background: #087443 !important;
-  background-image: linear-gradient(135deg, #087443 0%, #056337 100%) !important;
-  color: #ffffff !important;
-  border-top: 4px solid var(--brand-orange) !important;
-}
-footer *,
-.footer-modern *,
-.footer-modern footer * {
-  color: #ffffff !important;
-}
-.footer-modern .footer-brand-name,
-.footer-modern .footer-brand-kejetia,
-.footer-modern .footer-brand-market,
-.footer-modern .footer-brand-tagline,
-.footer-modern .footer-brand > p,
-.footer-modern .footer-column > b,
-.footer-modern .footer-column > a,
-.footer-modern .footer-bottom,
-.footer-modern .footer-region {
-  color: #ffffff !important;
-}
-.footer-modern .footer-column > a:hover,
-footer a:hover {
-  color: var(--brand-orange-tint) !important;
-}
-.footer-modern .footer-bottom {
-  border-top-color: rgba(255,255,255,.35) !important;
-}
 
 /* Vivid orange accents and stronger contrast for orange text on light surfaces. */
 .brand-name > span,
