@@ -30,7 +30,7 @@ Eligible businesses may apply for company advertising access. Campaigns are subj
 
 ## Marketplace fees and payments
 
-- The standard marketplace commission is **5% of eligible seller merchandise proceeds** on successful purchases. It is deducted from seller proceeds and is not added as a separate buyer commission.
+- The standard marketplace commission is **3.7% of eligible seller merchandise proceeds** on new successful purchases. It is deducted from seller proceeds and is not added as a separate buyer commission. Existing orders retain their saved commission snapshots.
 - Product discounts are reflected in the merchandise amount shown at checkout.
 - Shipping and delivery charges, where applicable, are shown before the buyer confirms payment.
 - Any additional seller fee or paid service must be disclosed before the seller commits to it.
