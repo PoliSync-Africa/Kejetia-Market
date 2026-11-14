@@ -1,7 +1,31 @@
 import type { NextConfig } from "next";
 
+const configuredR2Url = process.env.R2_PUBLIC_URL;
+let r2ImagePattern: { protocol: "https"; hostname: string; pathname: string } | undefined;
+if (configuredR2Url) {
+  try {
+    const parsedR2Url = new URL(configuredR2Url);
+    if (parsedR2Url.protocol === "https:") {
+      r2ImagePattern = {
+        protocol: "https",
+        hostname: parsedR2Url.hostname,
+        pathname: `${parsedR2Url.pathname.replace(/\/$/, "")}/**`
+      };
+    }
+  } catch {
+    // Invalid public storage URLs are not added to the image optimizer allowlist.
+  }
+}
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  env: { NEXT_PUBLIC_R2_PUBLIC_URL: configuredR2Url ?? "" },
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com", pathname: "/**" },
+      ...(r2ImagePattern ? [r2ImagePattern] : [])
+    ]
+  },
   reactStrictMode: true,
   async headers() {
     return [

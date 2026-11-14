@@ -33,6 +33,8 @@ export default function GlobalWorkspaceMenu() {
   }, []);
 
   useEffect(() => {
+    // The storefront renders its own menu; avoid hidden workspace auth requests on the homepage.
+    if (pathname === "/") return;
     let active = true;
     async function resolveAccessMode() {
       try {

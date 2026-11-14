@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { DM_Sans, Manrope } from "next/font/google";
 import "./globals.css";
 import "./footer-fixes.css";
 import "./ad-strip.css";
@@ -10,6 +11,9 @@ import PwaRegister from "@/components/PwaRegister";
 import SupportButton from "@/components/SupportButton";
 import VisitorSignInPrompt from "@/components/VisitorSignInPrompt";
 import GlobalWorkspaceMenu from "@/components/GlobalWorkspaceMenu";
+
+const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap", weight: ["400", "500", "600", "700"] });
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap", weight: ["400", "500", "600", "700", "800"] });
 
 // Middleware assigns a fresh CSP nonce to every HTML response. These shared
 // Client Components appear on every route, so Next.js must render each route
@@ -84,7 +88,7 @@ export const viewport: Viewport = {
 export default function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props;
   return (
-    <html lang="en">
+    <html lang="en" className={`${dmSans.variable} ${manrope.variable}`}>
       <body><PwaRegister /><GlobalWorkspaceMenu />{children}<SupportButton /><VisitorSignInPrompt /></body>
     </html>
   );
