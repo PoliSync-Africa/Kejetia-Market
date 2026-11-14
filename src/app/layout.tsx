@@ -84,6 +84,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
+        <link rel="ard" href="/.well-known/ard.json" />
         {/* Use the system font stack to avoid a render-blocking third-party font stylesheet. */}
       </head>
       <body><PwaRegister /><RouteAwareWorkspaceUi />{children}<SupportButton /></body>
