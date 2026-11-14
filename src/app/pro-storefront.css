@@ -1,7 +1,7 @@
 /* Kejetia Market PRO storefront — high-contrast visual system. UI-only; no behavior changes. */
 :root {
-  --pro-orange: #f07816;
-  --pro-orange-dark: #bd4b08;
+  --pro-orange: var(--brand-orange);
+  --pro-orange-dark: color-mix(in srgb, var(--brand-orange), #000 18%);
   --pro-ink: #171717;
   --pro-muted: #686868;
   --pro-line: #ece7e2;
@@ -170,10 +170,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 /* Brand contrast refresh: restore green footer, bright whites and vivid orange accents. */
 :root {
-  --pro-orange: #ff6a00 !important;
-  --pro-orange-dark: #c44700 !important;
-  --brand-orange-bright: #ff6a00;
-  --brand-orange-contrast: #c44700;
+  --pro-orange: var(--brand-orange) !important;
+  --pro-orange-dark: color-mix(in srgb, var(--brand-orange), #000 18%) !important;
+  --brand-orange-bright: var(--brand-orange);
+  --brand-orange-contrast: color-mix(in srgb, var(--brand-orange), #000 18%);
   --brand-footer-green: #087443;
 }
 
@@ -293,7 +293,7 @@ body main .promo-ad-panel {
 /* Final brand refinement: near-black footer with vivid orange branding and white text. */
 :root {
   --brand-footer-green: #080808;
-  --brand-footer-orange: #ff6a00;
+  --brand-footer-orange: var(--brand-orange);
 }
 footer,
 footer.footer-modern,
