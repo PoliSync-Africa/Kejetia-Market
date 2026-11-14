@@ -31,13 +31,14 @@ test("seller age validation uses UTC calendar dates consistently", () => {
   assert.match(signup, /todayUtc\.getUTCFullYear\(\) - birth\.getUTCFullYear\(\)/);
 });
 
-test("wallpaper-backed sign-in and sign-up copy receives accessible highlights", () => {
+test("wallpaper-backed authentication pages use the preview orange without text highlights", () => {
   assert.match(globals, /\.account-auth-wallpaper \.account-intro h1/);
-  assert.match(globals, /linear-gradient\(transparent 12%, #ffedcf 12%, #ffedcf 92%, transparent 92%\)/);
-  assert.match(globals, /\.account-auth-wallpaper \.account-card a:focus-visible/);
+  assert.doesNotMatch(globals, /linear-gradient\(transparent 12%, #ffedcf 12%, #ffedcf 92%, transparent 92%\)/);
+  assert.match(globals, /\.account-auth-wallpaper a:focus-visible/);
   assert.match(account, /account-auth-wallpaper/);
   assert.match(advertiser, /<main className="app-page account-auth-wallpaper">/);
   assert.match(globals, /\.advertiser-signup-card \.advertiser-policy-links a/);
-  assert.match(wizard, /className="seller-registration-highlight"/);
-  assert.match(styles, /\.seller-registration-highlight/);
+  assert.doesNotMatch(wizard, /seller-registration-highlight/);
+  assert.match(globals, /--auth-preview-orange: #E05700/);
+  assert.match(globals, /background: transparent !important/);
 });
