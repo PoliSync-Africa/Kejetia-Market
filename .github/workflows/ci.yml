@@ -7,6 +7,12 @@ on:
     branches: [main, fix/payment-ledger-recovery-status]
   workflow_dispatch:
 
+# Avoid wasting runner minutes on obsolete runs after a newer commit is pushed.
+concurrency:
+  group: kejetia-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# Keep all workflow tokens read-only unless a job explicitly needs more access.
 permissions:
   contents: read
 
@@ -14,6 +20,7 @@ jobs:
   validate:
     name: Validate project
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,6 +28,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Install dependencies from committed lockfile
         run: npm ci
       - name: Generate dependency audit report (diagnostic only)
