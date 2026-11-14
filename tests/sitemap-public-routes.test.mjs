@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const sitemap = read("../src/app/sitemap.ts");
+const robots = read("../src/app/robots.ts");
+const siteUrl = read("../src/lib/site-url.ts");
+const middleware = read("../src/middleware.ts");
+
+test("sitemap emits absolute canonical URLs for a deliberate public-page allowlist", () => {
+  assert.match(sitemap, /export default function sitemap\(\): MetadataRoute\.Sitemap/);
+  assert.match(sitemap, /getPublicSiteUrl\(\)/);
+  assert.match(sitemap, /new URL\(path, siteUrl\)\.toString\(\)/);
+
+  const publicPaths = [
+    'path: "/"',
+    'path: "/advertise"',
+    'path: "/help"',
+    'path: "/legal"',
+    'path: "/legal/returns"',
+    'path: "/privacy"',
+    'path: "/seller-guide"',
+    'path: "/seller-policies"',
+    'path: "/terms"',
+  ];
+  for (const path of publicPaths) assert.ok(sitemap.includes(path), `Missing expected public sitemap entry: ${path}`);
+
+  for (const privatePath of [
+    'path: "/account"',
+    'path: "/cart"',
+    'path: "/checkout"',
+    'path: "/orders"',
+    'path: "/workspace"',
+    'path: "/admin"',
+    'path: "/super-admin"',
+    'path: "/seller/dashboard"',
+  ]) {
+    assert.ok(!sitemap.includes(privatePath), `Private path must not appear in sitemap: ${privatePath}`);
+  }
+});
+
+test("robots.txt points crawlers to the same canonical sitemap origin", () => {
+  assert.match(robots, /sitemap: `${siteUrl}\/sitemap\.xml`/);
+  assert.match(robots, /host: siteUrl/);
+  assert.match(robots, /disallow: \[/);
+  assert.match(robots, /"\/api\/"|\/api\//);
+  assert.match(siteUrl, /NEXT_PUBLIC_APP_URL/);
+  assert.match(siteUrl, /https:\/\/kejetiaonlinemall\.com/);
+});
+
+test("sitemap is an exact public read-only discovery route, not a general origin bypass", () => {
+  assert.match(middleware, /PUBLIC_DISCOVERY_PATHS = new Set\(\[/);
+  assert.match(middleware, /"\/sitemap\.xml"/);
+  assert.match(middleware, /\["GET", "HEAD"\]\.includes\(request\.method\.toUpperCase\(\)\)/);
+});
