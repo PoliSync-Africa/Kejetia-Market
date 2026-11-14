@@ -33,7 +33,9 @@ export default function SettingsPage() {
   useEffect(() => {
     fetch("/api/auth/me", { cache: "no-store" }).then(async r => {
       if (!r.ok) return null;
-      const data = await r.json(); setSignedIn(true); setPhoto(data.user?.profilePhotoUrl || null); setProfileId(String(data.user?._id || data.user?.id || "")); const profileName = [data.user?.firstName || data.user?.legalFirstName, data.user?.surname || data.user?.legalSurname || data.user?.lastName].filter(Boolean).join(" "); const username = typeof data.user?.username === "string" ? data.user.username.replace(/^@/, "") : ""; const slugSource = profileName || username; setProfileSlug(slugSource.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
+      const data = await r.json();
+      if (data?.authenticated !== true || !data.user) return null;
+      setSignedIn(true); setPhoto(data.user?.profilePhotoUrl || null); setProfileId(String(data.user?._id || data.user?.id || "")); const profileName = [data.user?.firstName || data.user?.legalFirstName, data.user?.surname || data.user?.legalSurname || data.user?.lastName].filter(Boolean).join(" "); const username = typeof data.user?.username === "string" ? data.user.username.replace(/^@/, "") : ""; const slugSource = profileName || username; setProfileSlug(slugSource.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
       if (data.user?.settings) setPrefs(p => ({ ...p, ...Object.fromEntries(Object.entries(data.user.settings).filter(([k]) => k in defaults && k !== "currency")), currency: "GHS" }));
       return data;
     }).catch(() => {}).finally(() => setLoading(false));
