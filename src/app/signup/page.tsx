@@ -213,7 +213,7 @@ export default function BuyerSignupPage() {
         </form>
       </section>
       <p className="muted account-registration-footer" style={{ textAlign: "center", marginTop: 22 }}>Want to sell on Kejetia? <Link className="vendor-registration-cta" href="/seller/onboarding">Register as a seller</Link></p>
-      <p style={{ textAlign: "center", color: "var(--muted-color, #6b7280)", fontSize: 13 }}><ShieldCheck size={14} style={{ display: "inline", verticalAlign: "middle", marginRight: 5 }}/> Your personal details are handled securely. Seller approval is a separate process.</p>
+      <p className="registration-footer" style={{ textAlign: "center", fontSize: 13 }}><ShieldCheck size={14} style={{ display: "inline", verticalAlign: "middle", marginRight: 5 }}/> Your personal details are handled securely. Seller approval is a separate process.</p>
     </div>
   </main>;
 }
