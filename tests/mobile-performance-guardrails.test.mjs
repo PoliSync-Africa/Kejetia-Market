@@ -44,4 +44,6 @@ test("approved public R2 product images can use Next.js image optimization", () 
   assert.match(nextConfig, /NEXT_PUBLIC_R2_PUBLIC_URL: process\.env\.R2_PUBLIC_URL/);
   assert.match(marketplaceImage, /imageUrl\.origin === r2Origin/);
   assert.match(marketplaceImage, /unoptimized=\{isRemoteImage && !canOptimizeRemoteImage\}/);
+  assert.match(marketplaceImage, /sizes = "\(max-width: 640px\) 45vw, 300px"/);
+  assert.match(marketplaceImage, /sizes=\{sizes\}/);
 });
