@@ -83,9 +83,9 @@ export default function SellerRegistrationCompletePage() {
             <span className="seller-review-step is-current"><Clock3 size={15} /> Verification in progress</span>
             <span className="seller-review-step"><ShieldCheck size={15} /> Seller access after approval</span>
           </div>
-          <div style={{ padding: "18px 20px", margin: "22px 0", background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 12, textAlign: "left" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 9, fontWeight: 800, color: "#9a3412" }}><Clock3 size={18} /> Estimated review time: 5 business days</div>
-            <p style={{ margin: "10px 0 0", color: "#7c2d12", lineHeight: 1.6 }}>Our team will review your seller details and identity documents. Your application remains pending until a reviewer makes a decision. You can publish products only after your seller account is approved.</p>
+          <div style={{ padding: "18px 20px", margin: "22px 0", background: "#fff1e8", border: "1px solid rgba(196, 71, 0, 0.24)", borderRadius: 12, textAlign: "left" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 9, fontWeight: 800, color: "#C44700" }}><Clock3 size={18} /> Estimated review time: 5 business days</div>
+            <p style={{ margin: "10px 0 0", color: "#202a24", lineHeight: 1.6 }}>Our team will review your seller details and identity documents. Your application remains pending until a reviewer makes a decision. You can publish products only after your seller account is approved.</p>
           </div>
           <p className="muted">A confirmation email will be sent to your verified email address. Check your inbox and spam folder for updates.</p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center", marginTop: 24 }}>

@@ -751,3 +751,86 @@ a.support-float * {
     gap: 10px 16px;
   }
 }
+
+/* Auth and registration surfaces use the shared accessible brand token from globals.css. */
+.app-page.account-auth-wallpaper .account-card .button-primary,
+.app-page.account-auth-wallpaper .seller-wizard-card .button-primary,
+.app-page.account-auth-wallpaper .advertiser-signup-card .button-primary {
+  background: var(--brand-orange-contrast) !important;
+  border-color: var(--brand-orange-contrast) !important;
+}
+.app-page.account-auth-wallpaper :is(.account-card, .seller-wizard-card, .advertiser-signup-card) :is(a:not(.button), .seller-step-title, .seller-registration-highlight) {
+  color: var(--brand-orange-contrast) !important;
+}
+.app-page.account-auth-wallpaper :is(.account-card, .seller-wizard-card, .advertiser-signup-card) :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--brand-orange-contrast) !important;
+}
+.app-page.account-auth-wallpaper :is(.account-card, .seller-wizard-card, .advertiser-signup-card) :is(input, select, textarea, button, a):focus-visible {
+  outline-color: var(--brand-orange-contrast) !important;
+}
+.app-page.account-auth-wallpaper .advertiser-step.is-current {
+  color: var(--brand-orange-contrast) !important;
+}
+.app-page.account-auth-wallpaper .advertiser-step.is-current > span,
+.app-page.account-auth-wallpaper .advertiser-step.is-complete > span {
+  background: var(--brand-orange-contrast) !important;
+  border-color: var(--brand-orange-contrast) !important;
+}
+.app-page.account-auth-wallpaper .seller-progress-track > span {
+  background: var(--brand-orange-contrast) !important;
+}
+.seller-registration-success .seller-progress-track > span,
+.seller-registration-success .seller-success-icon,
+.seller-registration-success .seller-review-step.is-complete svg {
+  color: var(--brand-orange-contrast) !important;
+}
+.seller-registration-success .seller-progress-track > span {
+  background-color: var(--brand-orange-contrast) !important;
+}
+
+
+/* Final cross-platform action palette. The selectors intentionally use :is()
+   so their specificity beats the legacy base rules without another !important layer. */
+:is(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
+  .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary) {
+  background-color: var(--brand-orange-contrast);
+  border-color: var(--brand-orange-contrast);
+  color: #fff;
+}
+:is(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
+  .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary):hover:not(:disabled) {
+  background-color: var(--brand-orange-hover);
+  border-color: var(--brand-orange-hover);
+}
+:is(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
+  .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary):focus-visible {
+  outline: 3px solid var(--brand-orange-ring);
+  outline-offset: 3px;
+}
+:where(input[type="checkbox"], input[type="radio"], progress) {
+  accent-color: var(--brand-orange-contrast);
+}
+
+/* Brand accents across buyer, seller, advertiser, admin and mobile-responsive views.
+   Semantic success/error states and price data keep their own meaning colors. */
+:is(.hero h1 em, .deal-inner h2 em, .section-kicker, .eyebrow,
+  .text-link, .section-link, .category-nav .nav-catalog, .category-nav .sell-nav,
+  .back-link, .brand-name > span, .brand-name .brand-kejetia,
+  .kejetia-brand-wordmark > span, .kejetia-global-wordmark-kejetia,
+  .workspace-tool-icon, .benefit-icon, .category-icon, .seller-circle,
+  .trust-inner > div > svg) {
+  color: var(--brand-orange-contrast);
+}
+:is(.eyebrow-dot, .seller-circle) {
+  background-color: var(--brand-orange);
+}
+:is(.category-tile.selected, .detail-thumbnails button.active,
+  .variant-options button.selected) {
+  border-color: var(--brand-orange);
+}
+:is(.category-tile.selected, .variant-options button.selected) {
+  box-shadow: 0 0 0 2px var(--brand-orange-ring);
+}
+
+/* The seller circle uses a dark foreground for legible icon contrast on orange. */
+.seller-circle.seller-circle { color: #202a24; }
