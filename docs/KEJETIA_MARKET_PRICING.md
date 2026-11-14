@@ -2,12 +2,12 @@
 
 ## Uniform marketplace sales commission
 
-- Platform commission: **3.7% (370 basis points)** on eligible merchandise value for every seller and product category for new orders.
+- Platform commission: **5% (500 basis points)** on eligible merchandise value for every seller and product category for new orders.
 - The commission is deducted from seller merchandise proceeds; it is not added as a separate buyer checkout fee.
 - Product listings remain free. Optional promotions and advertising are charged separately under the schedules below.
 - The commission is snapshotted on each order line at order creation. A future rate change applies only to new orders; do not rewrite existing order snapshots, payment totals, seller entitlements, or historical ledger entries.
 - Refunds, cancellations, discounts, delivery charges, taxes, and payment-provider costs must follow explicit server-side accounting rules and must not be silently charged outside the disclosed commission.
-- Review actual operating costs quarterly and maintain a separately tracked operating reserve. The 3.7% rate is gross commission revenue, not guaranteed net profit.
+- Review actual operating costs quarterly and maintain a separately tracked operating reserve. The 5% rate is gross commission revenue, not guaranteed net profit.
 
 
 All prices are introductory planning prices in Ghana cedis (GHS), before applicable taxes. These prices are configurable and are not market-performance guarantees.
