@@ -305,7 +305,7 @@ h1,h2,h3,p{margin-top:0}
 
 
 /* Kejetia orange marketplace theme */
-:root{--green:#ee7623;--green-dark:#bd4e14;--lime:#ffe0aa;--orange:var(--brand-orange)}
+:root{--green:var(--brand-orange);--green-dark:color-mix(in srgb, var(--brand-orange), #000 18%);--lime:#ffe0aa;--orange:var(--brand-orange)}
 .top-strip{background:#bd4e14}
 .brand-symbol{background:#ee7623}
 .brand-name>span{color:#ee7623}
@@ -394,7 +394,7 @@ h1,h2,h3,p{margin-top:0}
 
 
 /* Reference-inspired deal cards and promotion hierarchy */
-:root{--promo-red:#d82727;--promo-red-dark:#b91f1f;--market-orange:#ee7623;--market-black:#171717;--market-white:#fff}
+:root{--promo-red:#d82727;--promo-red-dark:#b91f1f;--market-orange:var(--brand-orange);--market-black:#171717;--market-white:#fff}
 .product-badge{background:var(--promo-red);color:#fff;border-radius:4px;font-size:10px;font-weight:800;letter-spacing:.15px;text-transform:uppercase;box-shadow:0 2px 7px rgba(155,20,20,.13)}
 .product-price b{color:var(--promo-red)}
 .product-price del{color:#888}
