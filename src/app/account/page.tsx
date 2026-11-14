@@ -213,8 +213,8 @@ export default function AccountPage() {
         setMessage("Verify your email address with the code before creating your account.");
         return;
       }
-      if (signupAccountType === "seller" && (!phoneVerified || !phoneVerificationChallengeId || !phoneVerificationToken)) {
-        setMessage("Seller registration requires a verified Ghana mobile number. Verify your phone with the code before continuing.");
+      if (!phoneVerified || !phoneVerificationChallengeId || !phoneVerificationToken) {
+        setMessage("Account registration requires a verified Ghana mobile number. Verify your phone with the code before continuing.");
         return;
       }
       if (form.password.length < 8 || form.password.length > 128) {
@@ -292,7 +292,8 @@ export default function AccountPage() {
           phone: form.phone,
           emailVerificationChallengeId,
           emailVerificationToken,
-          ...(phoneVerified && phoneVerificationChallengeId && phoneVerificationToken ? { phoneVerificationChallengeId, phoneVerificationToken } : {}),
+          phoneVerificationChallengeId,
+          phoneVerificationToken,
           password: form.password,
           dateOfBirth: form.dateOfBirth,
           accountType: "buyer",
@@ -566,7 +567,7 @@ export default function AccountPage() {
                         )}
                       </div>
                       <div className="contact-verification-item">
-                        <strong>{phoneVerified ? "Mobile number verified" : signupAccountType === "seller" ? "Verify Ghana mobile number (required)" : "Verify Ghana mobile number (optional)"}</strong>
+                        <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile number (required)"}</strong>
                         {!phoneVerified && (
                           <>
                             <button type="button" className={`button ${isValidSignupPhone ? "button-primary" : "button-soft"}`} disabled={contactVerificationBusy || !emailVerified || !isValidSignupPhone} onClick={requestPhoneCode}>
