@@ -8,6 +8,7 @@ const disputesApi = read("../src/app/api/super-admin/disputes/route.ts");
 const disputesPage = read("../src/app/super-admin/disputes/page.tsx");
 const webhook = read("../src/app/api/payments/paystack/webhook/route.ts");
 const client = read("../src/lib/paystack-refunds.mjs");
+const endpoint = read("../src/app/api/super-admin/disputes/refund/route.ts");
 
 test("refund authorization requires recent Super Admin MFA and a buyer-favourable saved decision", () => {
   assert.match(endpoint, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
@@ -32,7 +33,7 @@ test("refund reservation is written before Paystack is called and keeps the same
   assert.ok(saveIndex !== -1 && callIndex !== -1 && saveIndex < callIndex);
   assert.match(endpoint, /buildPaystackRefundReference\(caseId\)/);
   assert.match(client, /same refund reference/);
-  assert.match(client, /\/refund\?reference=/);
+  assert.match(client, /REFUND_API_URL\}\?reference=/);
   assert.match(endpoint, /provider_outcome_unknown/);
 });
 
@@ -41,7 +42,8 @@ test("dispute queue shows the original total and only offers explicit refunds fo
   assert.match(disputesApi, /paymentProvider:/);
   assert.match(disputesPage, /Approved refund amount \(GHS/);
   assert.match(disputesPage, /Initiate Paystack refund/);
-  assert.match(disputesPage, /The refund is not yet confirmed as processed/);
+  assert.match(disputesPage, /queued refund is not the same as a completed refund/);
+  assert.match(endpoint, /refund is not yet confirmed as processed/);
 });
 
 test("Paystack refund webhooks are signature-gated and update status without regressing processed refunds", () => {
