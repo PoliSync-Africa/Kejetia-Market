@@ -91,17 +91,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Refund tracking could not be prepared safely." }, { status: 503, headers: NO_STORE });
   }
 
-  let preflight: PreflightResult = { kind: "error", status: 503, message: "The refund could not be reserved safely." };
+  const preflightState: { value: PreflightResult } = { value: { kind: "error", status: 503, message: "The refund could not be reserved safely." } };
   const session = client.startSession();
   try {
     await session.withTransaction(async () => {
-      preflight = { kind: "error", status: 503, message: "The refund could not be reserved safely." };
+      preflightState.value = { kind: "error", status: 503, message: "The refund could not be reserved safely." };
       const dispute = await db.collection("order_disputes").findOne(
         { _id: caseObjectId, status: "resolved_buyer" },
         { session, projection: { _id: 1, orderId: 1, buyerId: 1, status: 1, resolutionNote: 1 } }
       );
       if (!dispute || !(dispute.orderId instanceof ObjectId)) {
-        preflight = { kind: "error", status: 409, message: "Only a saved buyer-favourable dispute decision can authorize a refund." };
+        preflightState.value = { kind: "error", status: 409, message: "Only a saved buyer-favourable dispute decision can authorize a refund." };
         return;
       }
 
@@ -110,7 +110,7 @@ export async function POST(request: Request) {
         { session, projection: { total: 1, currency: 1, status: 1, payment: 1, buyerId: 1 } }
       );
       if (!order) {
-        preflight = { kind: "error", status: 404, message: "The order for this dispute could not be found." };
+        preflightState.value = { kind: "error", status: 404, message: "The order for this dispute could not be found." };
         return;
       }
 
@@ -118,21 +118,21 @@ export async function POST(request: Request) {
       try {
         orderTotalMinor = toPaystackMinorUnits(Number(order.total));
       } catch {
-        preflight = { kind: "error", status: 409, message: "The order total is invalid; finance review is required before refunding." };
+        preflightState.value = { kind: "error", status: 409, message: "The order total is invalid; finance review is required before refunding." };
         return;
       }
       const existing = await refundCollection.findOne({ caseId: caseObjectId }, { session }) as Document | null;
       if (existing) {
         if (Number(existing.amountMinor) !== amountMinor) {
-          preflight = { kind: "error", status: 409, message: "This dispute already has a refund reservation for a different amount. Do not create a second refund." };
+          preflightState.value = { kind: "error", status: 409, message: "This dispute already has a refund reservation for a different amount. Do not create a second refund." };
           return;
         }
         if (REUSABLE_PROVIDER_STATES.includes(String(existing.status))) {
-          preflight = { kind: "existing", record: existing };
+          preflightState.value = { kind: "existing", record: existing };
           return;
         }
         if (["failed", "reversed"].includes(String(existing.status))) {
-          preflight = { kind: "error", status: 409, message: "A previous provider refund is terminal. Review the Paystack record before authorizing another payment action." };
+          preflightState.value = { kind: "error", status: 409, message: "A previous provider refund is terminal. Review the Paystack record before authorizing another payment action." };
           return;
         }
         if (
@@ -140,27 +140,27 @@ export async function POST(request: Request) {
           existing.paymentReference !== order.payment?.reference ||
           existing.orderId?.toString() !== dispute.orderId.toString()
         ) {
-          preflight = { kind: "error", status: 409, message: "The saved refund reservation does not match the current order and provider reference." };
+          preflightState.value = { kind: "error", status: 409, message: "The saved refund reservation does not match the current order and provider reference." };
           return;
         }
-        preflight = { kind: "ready", record: existing, orderTotalMinor, orderId: dispute.orderId };
+        preflightState.value = { kind: "ready", record: existing, orderTotalMinor, orderId: dispute.orderId };
         return;
       }
 
       if (order.payment?.status !== "paid" || order.status === "cancelled" || order.status === "refunded") {
-        preflight = { kind: "error", status: 409, message: "Only a paid, not-yet-refunded order can start a new Paystack refund." };
+        preflightState.value = { kind: "error", status: 409, message: "Only a paid, not-yet-refunded order can start a new Paystack refund." };
         return;
       }
       if (order.payment?.provider !== "paystack" || typeof order.payment?.reference !== "string" || !order.payment.reference.trim()) {
-        preflight = { kind: "error", status: 409, message: "This order has no supported Paystack transaction reference. Finance must review it manually." };
+        preflightState.value = { kind: "error", status: 409, message: "This order has no supported Paystack transaction reference. Finance must review it manually." };
         return;
       }
       if (String(order.currency || "").toUpperCase() !== "GHS") {
-        preflight = { kind: "error", status: 409, message: "Automatic dispute refunds currently support only GHS orders." };
+        preflightState.value = { kind: "error", status: 409, message: "Automatic dispute refunds currently support only GHS orders." };
         return;
       }
       if (amountMinor > orderTotalMinor) {
-        preflight = { kind: "error", status: 400, message: "The refund amount cannot exceed the original order total." };
+        preflightState.value = { kind: "error", status: 400, message: "The refund amount cannot exceed the original order total." };
         return;
       }
 
@@ -173,7 +173,7 @@ export async function POST(request: Request) {
         { session }
       );
       if (reservationGuard.modifiedCount !== 1) {
-        preflight = { kind: "error", status: 409, message: "The order changed while its refundable balance was being checked." };
+        preflightState.value = { kind: "error", status: 409, message: "The order changed while its refundable balance was being checked." };
         return;
       }
 
@@ -186,7 +186,7 @@ export async function POST(request: Request) {
         return Number.isSafeInteger(value) && value > 0 ? sum + value : Number.MAX_SAFE_INTEGER;
       }, 0);
       if (!Number.isSafeInteger(reservedMinor) || reservedMinor + amountMinor > orderTotalMinor) {
-        preflight = { kind: "error", status: 409, message: "This order already has pending or completed refunds that leave insufficient refundable balance." };
+        preflightState.value = { kind: "error", status: 409, message: "This order already has pending or completed refunds that leave insufficient refundable balance." };
         return;
       }
 
@@ -221,7 +221,7 @@ export async function POST(request: Request) {
         reason,
         createdAt: now,
       }, { session });
-      preflight = { kind: "ready", record, orderTotalMinor, orderId: dispute.orderId };
+      preflightState.value = { kind: "ready", record, orderTotalMinor, orderId: dispute.orderId };
     });
   } catch {
     return NextResponse.json({ error: "The refund reservation could not be saved safely." }, { status: 503, headers: NO_STORE });
@@ -229,6 +229,9 @@ export async function POST(request: Request) {
     await session.endSession();
   }
 
+  // Assignments inside withTransaction's callback are not visible to TypeScript's
+  // control-flow analysis. Read the mutable result after the transaction finishes.
+  const preflight = preflightState.value;
   if (preflight.kind === "error") {
     return NextResponse.json({ error: preflight.message }, { status: preflight.status, headers: NO_STORE });
   }
