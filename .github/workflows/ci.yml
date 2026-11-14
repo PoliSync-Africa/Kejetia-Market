@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, perf/homepage-image-delivery]
   pull_request:
-    branches: [main, fix/payment-ledger-recovery-status]
+    branches: [main, fix/payment-ledger-recovery-status, perf/mobile-pagespeed-optimization]
   workflow_dispatch:
 
 permissions:
