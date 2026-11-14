@@ -34,7 +34,7 @@ test("account, registration, error, and footer accents consume the shared palett
   assert.match(errorPage, /background: "var\(--brand-orange-contrast\)"/);
   assert.match(footer, /color: var\(--brand-orange\)/);
   // The browser theme-color metadata requires a literal color and stays aligned with the palette.
-  assert.match(layout, /themeColor:\s*"#F07816"/);
+  assert.match(layout, /export const viewport:\s*Viewport\s*=\s*\{[\s\S]*?themeColor:\s*"#F07816"/);
 });
 
 test("legacy duplicate orange literals are absent from the primary brand stylesheets", () => {
