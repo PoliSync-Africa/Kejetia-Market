@@ -751,3 +751,48 @@ a.support-float * {
     gap: 10px 16px;
   }
 }
+
+/* One vivid, accessible orange accent across buyer, seller, business and recovery flows. */
+.app-page.account-auth-wallpaper {
+  --registration-accent: #C44700;
+  --registration-accent-rgb: 196, 71, 0;
+}
+.app-page.account-auth-wallpaper .account-card .button-primary,
+.app-page.account-auth-wallpaper .seller-wizard-card .button-primary,
+.app-page.account-auth-wallpaper .advertiser-signup-card .button-primary {
+  background: var(--registration-accent) !important;
+  border-color: var(--registration-accent) !important;
+}
+.app-page.account-auth-wallpaper :is(.account-card, .seller-wizard-card, .advertiser-signup-card) :is(a:not(.button), .seller-step-title, .seller-registration-highlight) {
+  color: var(--registration-accent) !important;
+}
+.app-page.account-auth-wallpaper :is(.account-card, .seller-wizard-card, .advertiser-signup-card) :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--registration-accent) !important;
+}
+.app-page.account-auth-wallpaper :is(.account-card, .seller-wizard-card, .advertiser-signup-card) :is(input, select, textarea, button, a):focus-visible {
+  outline-color: var(--registration-accent) !important;
+}
+.app-page.account-auth-wallpaper .advertiser-step.is-current {
+  color: var(--registration-accent) !important;
+}
+.app-page.account-auth-wallpaper .advertiser-step.is-current > span,
+.app-page.account-auth-wallpaper .advertiser-step.is-complete > span {
+  background: var(--registration-accent) !important;
+  border-color: var(--registration-accent) !important;
+}
+.app-page.account-auth-wallpaper .seller-progress-track > span {
+  background: var(--registration-accent) !important;
+}
+.seller-registration-success {
+  --registration-accent: #C44700;
+  --registration-accent-rgb: 196, 71, 0;
+}
+.seller-registration-success .seller-progress-track > span,
+.seller-registration-success .seller-success-icon,
+.seller-registration-success .seller-review-step.is-complete svg {
+  color: var(--registration-accent) !important;
+  background-color: transparent;
+}
+.seller-registration-success .seller-progress-track > span {
+  background-color: var(--registration-accent) !important;
+}
