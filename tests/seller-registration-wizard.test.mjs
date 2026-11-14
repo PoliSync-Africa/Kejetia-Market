@@ -51,8 +51,8 @@ test("seller onboarding uses six form pages and a separate Kejetia confirmation 
   assert.match(wizard, /step === 2 && <section className="form-stack" aria-label="Password">/);
   assert.match(wizard, /step === 2 && <section className="form-stack" aria-label="Shop and dispatch details">/);
   assert.match(wizard, /step === 3 && <section className="form-stack" aria-label="Ghana Card verification and identity documents">/);
-  assert.match(wizard, /step === 4 && <section className="form-stack" aria-label="Eligibility consent and seller policies">/);
-  assert.match(wizard, /step === 5 && <section className="form-stack seller-registration-review" aria-label="Review and submit seller registration">/);
+  assert.match(wizard, /step === 4 && <section className="form-stack" aria-label="Eligibility consent and vendor policies">/);
+  assert.match(wizard, /step === 5 && <section className="form-stack seller-registration-review" aria-label="Review and submit vendor registration">/);
   assert.match(wizard, /Ghana Card — front/);
   assert.match(wizard, /Ghana Card — back/);
   assert.match(wizard, /passport-size photo/);
