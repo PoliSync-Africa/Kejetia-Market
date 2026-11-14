@@ -592,3 +592,30 @@ a.support-float * {
 .app-page.account-auth-wallpaper .advertiser-signup-card .button-primary { background: #E05700 !important; border-color: #E05700 !important; }
 .app-page.account-auth-wallpaper .account-card a:focus-visible,
 .app-page.account-auth-wallpaper .advertiser-signup-card a:focus-visible { outline-color: #E05700 !important; }
+
+
+/* Premium authentication surfaces use the approved #E05700 accent. */
+.app-page.account-auth-wallpaper .account-card,
+.app-page.account-auth-wallpaper .advertiser-signup-card,
+.app-page.account-auth-wallpaper .seller-wizard-card {
+  border: 1px solid rgba(224, 87, 0, .16);
+  border-radius: 22px;
+  box-shadow: 0 24px 70px rgba(36, 24, 15, .16), 0 4px 14px rgba(224, 87, 0, .06);
+}
+.app-page.account-auth-wallpaper .account-card .button-primary,
+.app-page.account-auth-wallpaper .seller-wizard-card .button-primary,
+.app-page.account-auth-wallpaper .advertiser-signup-card .button-primary {
+  background: #E05700 !important;
+  border-color: #E05700 !important;
+  border-radius: 12px;
+  box-shadow: 0 7px 18px rgba(224, 87, 0, .2);
+  font-weight: 750;
+}
+@media (max-width: 640px) {
+  .app-page.account-auth-wallpaper .account-card,
+  .app-page.account-auth-wallpaper .advertiser-signup-card,
+  .app-page.account-auth-wallpaper .seller-wizard-card {
+    border-radius: 18px;
+    padding: 20px 16px;
+  }
+}
