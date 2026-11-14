@@ -33,7 +33,37 @@ export async function GET() {
     .sort({ createdAt: -1 })
     .limit(100)
     .toArray();
-  return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
+  const [orders, refunds] = await Promise.all([
+    db.collection("orders").find(
+      { _id: { $in: items.map((item) => item.orderId).filter((value) => value instanceof ObjectId) } },
+      { projection: { total: 1, currency: 1, payment: 1 } }
+    ).toArray(),
+    db.collection("payment_refunds").find(
+      { disputeId: { $in: items.map((item) => item._id) } },
+      { projection: { disputeId: 1, reference: 1, status: 1, amount: 1, currency: 1, providerRefundId: 1 } }
+    ).toArray()
+  ]);
+  const ordersById = new Map(orders.map((order) => [String(order._id), order]));
+  const refundsByCase = new Map(refunds.map((refund) => [String(refund.disputeId), refund]));
+  const enrichedItems = items.map((item) => {
+    const order = ordersById.get(String(item.orderId));
+    const refund = refundsByCase.get(String(item._id));
+    return {
+      ...item,
+      orderSummary: order ? {
+        total: Number(order.total),
+        currency: String(order.currency || "GHS"),
+        paymentProvider: String(order.payment?.provider || ""),
+        paymentStatus: String(order.payment?.status || "")
+      } : null,
+      refundStatus: refund ? String(refund.status) : item.status === "resolved_buyer" ? "missing" : null,
+      refundReference: refund?.reference ?? item.refundReference ?? null,
+      refundAmount: refund ? Number(refund.amount) : order ? Number(order.total) : null,
+      refundCurrency: refund ? String(refund.currency || "GHS") : order ? String(order.currency || "GHS") : null,
+      providerRefundId: refund?.providerRefundId ?? null
+    };
+  });
+  return NextResponse.json({ items: enrichedItems }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PATCH(request: Request) {
