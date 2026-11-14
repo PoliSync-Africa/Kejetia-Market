@@ -821,6 +821,12 @@ export default function HomePage() {
               sizes="74px"
               quality={65}
               priority
+              onError={(event) => {
+                // If the Next.js optimizer is unavailable, fall back to the original local asset.
+                event.currentTarget.onerror = null;
+                event.currentTarget.srcset = "";
+                event.currentTarget.src = "/kejetia-logo-square-512.png";
+              }}
             />
             <span className="kejetia-brand-copy">
               <span className="kejetia-brand-wordmark"><span>KEJETIA</span> MARKET</span>
