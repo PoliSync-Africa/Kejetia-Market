@@ -452,3 +452,42 @@ html body .kejetia-global-brandbar .kejetia-global-tagline,
 html body .kejetia-global-brand-copy .kejetia-global-tagline {
   color: #087443 !important;
 }
+
+
+/*
+ * Lighthouse accessibility contrast corrections.
+ * Keep the orange brand identity while using a darker accessible orange for
+ * text and filled controls; darken low-contrast secondary copy on light cards.
+ */
+:root {
+  --pro-orange: #bd4b08 !important;
+  --pro-orange-dark: #983b05 !important;
+}
+.hero-copy > p,
+.hero-note small,
+.benefit-row small,
+.trust-inner small,
+.section-head p,
+.product-category,
+.product-price del,
+.rating span,
+.seller-name,
+.catalogue-note,
+.seller-copy p,
+.seller-copy > small,
+.product-controls,
+.search-bar,
+.search-bar input::placeholder,
+.clear-search,
+.icon-button,
+.category-nav {
+  color: #5d665d !important;
+}
+.brand-name small {
+  color: #62685e !important;
+}
+.kejetia-brand-wordmark > span,
+.brand-logo-link .kejetia-brand-wordmark > span,
+.kejetia-global-wordmark-kejetia {
+  color: #b84e00 !important;
+}
