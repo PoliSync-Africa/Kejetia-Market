@@ -39,5 +39,6 @@ test("wallpaper-backed authentication pages use the preview orange without text 
   assert.match(advertiser, /<main className="app-page account-auth-wallpaper">/);
   assert.match(globals, /\.advertiser-signup-card \.advertiser-policy-links a/);
   assert.doesNotMatch(wizard, /seller-registration-highlight/);
-  assert.match(globals, /--auth-preview-orange: #E05700/);\n  assert.match(globals, /background: transparent !important/);
+  assert.match(globals, /--auth-preview-orange: #E05700/);
+  assert.match(globals, /background: transparent !important/);
 });
