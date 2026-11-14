@@ -11,7 +11,8 @@ const account = read("../src/app/account/page.tsx");
 const signup = read("../src/app/signup/page.tsx");
 const advertiserSignup = read("../src/app/advertiser/signup/page.tsx");
 const errorPage = read("../src/app/error.tsx");
-const layout = read("../src/app/layout.tsx");\nconst sellerConfirmationEmail = read("../src/lib/seller-confirmation-email.ts");
+const layout = read("../src/app/layout.tsx");
+const sellerConfirmationEmail = read("../src/lib/seller-confirmation-email.ts");
 
 test("brand palette defines one shared orange and accessible action variants", () => {
   assert.match(globals, /--brand-orange:#f07816;/i);
