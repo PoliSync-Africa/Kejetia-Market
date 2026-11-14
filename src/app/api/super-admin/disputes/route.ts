@@ -74,12 +74,14 @@ export async function PATCH(request: Request) {
   const outcome: { value: "saved" | "not_found" | "conflict" | "refund_unavailable" } = { value: "conflict" };
   let refundRequest: PaystackRefundRequest | null = null;
   let refundOrderId: ObjectId | null = null;
+  let refundUnavailableMessage = "This order does not have a verified, eligible Paystack payment for an automatic refund. No dispute decision was saved; reconcile the payment manually.";
   const disputes = db.collection<{ _id: ObjectId; orderId: ObjectId; status: string; history?: Array<{ status: string; actorId: string; note: string; createdAt: Date }> }>("order_disputes");
   try {
     await session.withTransaction(async () => {
       outcome.value = "conflict";
       refundRequest = null;
       refundOrderId = null;
+      refundUnavailableMessage = "This order does not have a verified, eligible Paystack payment for an automatic refund. No dispute decision was saved; reconcile the payment manually.";
       const dispute = await disputes.findOne({ _id: id }, { session });
       if (!dispute) { outcome.value = "not_found"; return; }
       if (!ACTIVE_STATES.includes(String(dispute.status))) { outcome.value = "conflict"; return; }
@@ -104,6 +106,16 @@ export async function PATCH(request: Request) {
           !Number.isSafeInteger(amountSubunit) ||
           amountSubunit <= 0
         ) {
+          outcome.value = "refund_unavailable";
+          return;
+        }
+
+        const payoutAlreadySent = await db.collection("seller_payouts").countDocuments({
+          orderId: order._id,
+          status: { $in: ["paid", "released", "transferred", "settled"] }
+        }, { session });
+        if (payoutAlreadySent > 0) {
+          refundUnavailableMessage = "Seller payout funds have already been released. No automatic refund was submitted; reconcile seller recovery and the buyer refund together.";
           outcome.value = "refund_unavailable";
           return;
         }
@@ -176,6 +188,44 @@ export async function PATCH(request: Request) {
         { session }
       );
       if (update.modifiedCount !== 1) { outcome.value = "conflict"; return; }
+      if (decision === "resolved_buyer") {
+        const reversibleStatuses = ["held", "held_pending_delivery_confirmation", "eligible", "eligible_pending_settlement", "processing"];
+        await db.collection("seller_payouts").updateMany(
+          { orderId: dispute.orderId, status: { $in: reversibleStatuses } },
+          {
+            $set: { status: "held_pending_manual_review", blockedReason: "dispute_resolved_for_buyer_pending_refund", updatedAt: now },
+            $unset: { payoutEligibleAt: "" }
+          },
+          { session }
+        );
+        const allocationFilters = [{ "allocation.payoutStatus": { $in: ["held_pending_delivery_confirmation", "eligible_pending_settlement"] } }];
+        if (Array.isArray(order.financial?.itemAllocations) && order.financial.itemAllocations.length) {
+          await db.collection("orders").updateOne(
+            { _id: dispute.orderId },
+            {
+              $set: {
+                "financial.itemAllocations.$[allocation].payoutStatus": "held_pending_manual_review",
+                "financial.itemAllocations.$[allocation].payoutHoldReason": "dispute_resolved_for_buyer_pending_refund"
+              },
+              $unset: { "financial.itemAllocations.$[allocation].payoutEligibleAt": "" }
+            },
+            { session, arrayFilters: allocationFilters }
+          );
+        }
+        if (Array.isArray(order.financial?.allocations?.items) && order.financial.allocations.items.length) {
+          await db.collection("orders").updateOne(
+            { _id: dispute.orderId },
+            {
+              $set: {
+                "financial.allocations.items.$[allocation].payoutStatus": "held_pending_manual_review",
+                "financial.allocations.items.$[allocation].payoutHoldReason": "dispute_resolved_for_buyer_pending_refund"
+              },
+              $unset: { "financial.allocations.items.$[allocation].payoutEligibleAt": "" }
+            },
+            { session, arrayFilters: allocationFilters }
+          );
+        }
+      }
       await disputes.updateOne(
         { _id: id, status: { $in: ACTIVE_STATES } },
         {
@@ -216,7 +266,7 @@ export async function PATCH(request: Request) {
   }
   if (outcome.value === "not_found") return NextResponse.json({ error: "Dispute or order not found." }, { status: 404 });
   if (outcome.value === "refund_unavailable") {
-    return NextResponse.json({ error: "This order does not have a verified, eligible Paystack payment for an automatic refund. No dispute decision was saved; reconcile the payment manually." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: refundUnavailableMessage }, { status: 409, headers: { "Cache-Control": "no-store" } });
   }
   if (outcome.value !== "saved") return NextResponse.json({ error: "The dispute changed or already has a decision. Refresh the queue." }, { status: 409 });
 
