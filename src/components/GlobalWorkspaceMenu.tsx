@@ -33,6 +33,9 @@ export default function GlobalWorkspaceMenu() {
   }, []);
 
   useEffect(() => {
+    // The storefront has its own account UI. Avoid two session requests on the
+    // homepage; administrative menus are only needed on internal routes.
+    if (pathname === "/") return;
     let active = true;
     async function resolveAccessMode() {
       try {
