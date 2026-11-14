@@ -29,11 +29,30 @@ export default function MarketplaceImage({
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const currentSrc = failedSrc === preferredSrc ? fallbackSrc : preferredSrc;
   const isRemoteImage = /^https?:\/\//i.test(currentSrc);
+  const imageSrc = (() => {
+    if (!isRemoteImage) return currentSrc;
+    try {
+      const imageUrl = new URL(currentSrc);
+      if (imageUrl.hostname !== "images.unsplash.com") return currentSrc;
+
+      // Keep remote image transformations at the source CDN instead of the
+      // memory-constrained Next.js server image optimizer.
+      const requestedWidth = typeof width === "number" ? width : 300;
+      const cdnWidth = Math.min(1600, Math.max(320, Math.round(requestedWidth * 2)));
+      imageUrl.searchParams.set("auto", "format");
+      imageUrl.searchParams.set("fit", "max");
+      imageUrl.searchParams.set("w", String(cdnWidth));
+      imageUrl.searchParams.set("q", "75");
+      return imageUrl.toString();
+    } catch {
+      return currentSrc;
+    }
+  })();
 
   return (
     <Image
       {...props}
-      src={currentSrc}
+      src={imageSrc}
       alt={alt || ""}
       width={width ?? 300}
       height={height ?? 300}
