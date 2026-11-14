@@ -16,8 +16,8 @@ function contrastRatio(foreground, background) {
 }
 
 function sharedPaletteColor(styles, token) {
-  const match = styles.match(new RegExp(`--${token}:\\s*(#[0-9a-f]{6})\\s*;`, "i"));
-  assert.ok(match, `Expected shared palette token --${token} to define a six-digit color`);
+  const match = styles.match(new RegExp("--" + token + ":\\s*(#[0-9a-f]{6})\\s*;", "i"));
+  assert.ok(match, "Expected shared palette token --" + token + " to define a six-digit color");
   return match[1];
 }
 
@@ -27,9 +27,9 @@ test("storefront secondary copy and orange controls meet WCAG AA contrast", asyn
   const orangeContrast = sharedPaletteColor(globals, "brand-orange-contrast");
   const orangeHover = sharedPaletteColor(globals, "brand-orange-hover");
 
-  assert.match(styles, /\.hero-copy\\s*>\\s*p,[\\s\\S]*?\.search-bar\\s*\\{\\s*color:\\s*#555b53\\s*!important;/i);
-  assert.match(styles, /\.search-bar input::placeholder\\s*\\{[^}]*color:\\s*#595959\\s*!important;[^}]*opacity:\\s*1\\s*!important;/i);
-  assert.match(styles, /\.button-primary,[\\s\\S]*?\.catalogue-pagination \\.button\\s*\\{[^}]*background-color:\\s*var\\(--brand-orange-contrast\\)\\s*!important;[^}]*color:\\s*#ffffff\\s*!important;/i);
+  assert.match(styles, /\.hero-copy\s*>\s*p,[\s\S]*?\.search-bar\s*\{\s*color:\s*#555b53\s*!important;/i);
+  assert.match(styles, /\.search-bar input::placeholder\s*\{[^}]*color:\s*#595959\s*!important;[^}]*opacity:\s*1\s*!important;/i);
+  assert.match(styles, /\.button-primary,[\s\S]*?\.catalogue-pagination \.button\s*\{[^}]*background-color:\s*var\(--brand-orange-contrast\)\s*!important;[^}]*color:\s*#ffffff\s*!important;/i);
 
   for (const [foreground, background] of [
     ["#555b53", "#ffffff"],
@@ -41,7 +41,7 @@ test("storefront secondary copy and orange controls meet WCAG AA contrast", asyn
   ]) {
     assert.ok(
       contrastRatio(foreground, background) >= 4.5,
-      `Expected ${foreground} on ${background} to meet WCAG AA, got ${contrastRatio(foreground, background).toFixed(2)}:1`,
+      "Expected " + foreground + " on " + background + " to meet WCAG AA, got " + contrastRatio(foreground, background).toFixed(2) + ":1",
     );
   }
 });
