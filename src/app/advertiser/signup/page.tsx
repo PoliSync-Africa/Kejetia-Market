@@ -189,8 +189,8 @@ export default function AdvertiserSignupPage() {
         .advertiser-step{display:flex;min-width:0;align-items:center;gap:8px;color:#69615b}
         .advertiser-step>span{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #d9d2ca;border-radius:50%;font-size:13px;font-weight:800;background:#fff}
         .advertiser-step small{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
-        .advertiser-step.is-current{color:#c44700;font-weight:800}
-        .advertiser-step.is-current>span,.advertiser-step.is-complete>span{background:#ff6a00;border-color:#ff6a00;color:#fff}
+        .advertiser-step.is-current{color:#E05700;font-weight:800}
+        .advertiser-step.is-current>span,.advertiser-step.is-complete>span{background:#E05700;border-color:#E05700;color:#fff}
         .advertiser-form-step{display:flex;flex-direction:column;gap:14px;min-width:0}
         .advertiser-step-actions{display:flex;justify-content:space-between;gap:12px}
         .advertiser-step-actions .button{min-width:120px;justify-content:center}
