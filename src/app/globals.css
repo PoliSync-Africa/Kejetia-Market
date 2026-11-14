@@ -7278,3 +7278,90 @@ footer.footer,
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Warm marker highlights for plain text over the sign-in/sign-up wallpaper. */
+.account-auth-wallpaper .account-intro .section-kicker,
+.account-auth-wallpaper .account-intro h1,
+.account-auth-wallpaper .account-intro > p,
+.account-auth-wallpaper .account-intro .account-benefits > span,
+.account-auth-wallpaper .account-card h2,
+.account-auth-wallpaper .account-card h3,
+.account-auth-wallpaper .account-card .muted,
+.account-auth-wallpaper .account-card .form-section-title,
+.account-auth-wallpaper .account-card .field-label > span,
+.account-auth-wallpaper .account-card label > small,
+.account-auth-wallpaper .account-card .seller-registration-footnote,
+.account-auth-wallpaper .account-card .seller-existing-account-note,
+.account-auth-wallpaper .account-card .seller-verified-line,
+.account-auth-wallpaper .account-card .legal-document-links a,
+.account-auth-wallpaper .advertiser-signup-card h2,
+.account-auth-wallpaper .advertiser-signup-card .field-label > span,
+.account-auth-wallpaper .advertiser-signup-card .field-label > small,
+.account-auth-wallpaper .advertiser-signup-card .advertiser-consent-check span,
+.account-auth-wallpaper .advertiser-signup-card .advertiser-consent-note,
+.account-auth-wallpaper .advertiser-signup-card .advertiser-policy-links a {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+
+.account-auth-wallpaper .account-intro .section-kicker,
+.account-auth-wallpaper .account-intro h1,
+.account-auth-wallpaper .account-intro > p,
+.account-auth-wallpaper .account-intro .account-benefits > span,
+.account-auth-wallpaper .account-card h2,
+.account-auth-wallpaper .account-card h3,
+.account-auth-wallpaper .account-card .muted,
+.account-auth-wallpaper .account-card .form-section-title,
+.account-auth-wallpaper .account-card .field-label > span,
+.account-auth-wallpaper .account-card label > small,
+.account-auth-wallpaper .account-card .seller-registration-footnote,
+.account-auth-wallpaper .account-card .seller-existing-account-note,
+.account-auth-wallpaper .account-card .seller-verified-line,
+.account-auth-wallpaper .advertiser-signup-card h2,
+.account-auth-wallpaper .advertiser-signup-card .field-label > span,
+.account-auth-wallpaper .advertiser-signup-card .field-label > small,
+.account-auth-wallpaper .advertiser-signup-card .advertiser-consent-check span,
+.account-auth-wallpaper .advertiser-signup-card .advertiser-consent-note {
+  color: #292524;
+  background: linear-gradient(transparent 12%, #ffedcf 12%, #ffedcf 92%, transparent 92%);
+  padding: 2px 4px;
+}
+
+.account-auth-wallpaper .account-intro .section-kicker,
+.account-auth-wallpaper .account-intro h1,
+.account-auth-wallpaper .account-intro > p,
+.account-auth-wallpaper .account-card h2,
+.account-auth-wallpaper .account-card h3,
+.account-auth-wallpaper .account-card .muted,
+.account-auth-wallpaper .account-card label > small,
+.account-auth-wallpaper .account-card .seller-registration-footnote,
+.account-auth-wallpaper .advertiser-signup-card h2,
+.account-auth-wallpaper .advertiser-signup-card .field-label > small,
+.account-auth-wallpaper .advertiser-signup-card .advertiser-consent-note {
+  display: table;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.account-auth-wallpaper .account-card .field-label > span,
+.account-auth-wallpaper .advertiser-signup-card .field-label > span,
+.account-auth-wallpaper .advertiser-signup-card .advertiser-consent-check span {
+  display: inline;
+}
+
+.account-auth-wallpaper .account-card .legal-document-links a,
+.account-auth-wallpaper .advertiser-signup-card .advertiser-policy-links a {
+  background: #fff0d9;
+  color: #752700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.account-auth-wallpaper .account-card a:focus-visible,
+.account-auth-wallpaper .advertiser-signup-card a:focus-visible {
+  outline: 2px solid #a63800;
+  outline-offset: 3px;
+}
