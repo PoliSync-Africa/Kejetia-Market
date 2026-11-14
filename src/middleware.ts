@@ -114,7 +114,12 @@ export async function middleware(request: NextRequest) {
 
   // Render preview access is scoped to one exact preview hostname. It does not
   // apply to the production hostname or any API authentication/business rules.
+  // On some reverse-proxy deployments NextRequest.nextUrl may reflect the
+  // internal upstream hostname rather than the public Host header. Accept the
+  // exact staging Host as well; never use wildcard or suffix matching here.
+  const requestHost = request.headers.get("host")?.split(":")[0].toLowerCase();
   const isDirectStagingRequest =
+    requestHost === DIRECT_STAGING_HOST ||
     request.nextUrl.hostname.toLowerCase() === DIRECT_STAGING_HOST;
 
   const expectedSecret = process.env.ORIGIN_VERIFY_SECRET;
