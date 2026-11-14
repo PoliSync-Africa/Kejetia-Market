@@ -72,6 +72,18 @@ async function lookupRefund(secret: string, reference: string): Promise<Paystack
   return extractRecords(payload).find((record) => record.reference === reference) || null;
 }
 
+async function listTransactionRefunds(secret: string, transactionId: string): Promise<PaystackRefundRecord[]> {
+  const response = await fetch(`https://api.paystack.co/refund?transaction=${encodeURIComponent(transactionId)}&perPage=100&page=1`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${secret}`, "Cache-Control": "no-cache" },
+    cache: "no-store",
+    signal: AbortSignal.timeout(10000)
+  });
+  const payload = await response.json().catch(() => null) as PaystackRefundEnvelope | null;
+  if (!response.ok || !payload?.status) throw new Error("PAYSTACK_TRANSACTION_REFUND_LOOKUP_FAILED");
+  return extractRecords(payload);
+}
+
 function toResult(record: PaystackRefundRecord, request: PaystackRefundRequest, reusedExisting: boolean): PaystackRefundResult {
   if (!matchesExpectedRefund(record, request)) throw new Error("PAYSTACK_REFUND_IDENTITY_MISMATCH");
   return {
@@ -102,6 +114,17 @@ export async function initiateOrRecoverPaystackRefund(
 
   const existing = await lookupRefund(secret, request.reference);
   if (existing) return toResult(existing, request, true);
+
+  // Legacy/manual refunds may have been created with a different reference.
+  // Never submit a second full-amount refund for the same Paystack transaction
+  // until those existing records have been reconciled by a human.
+  const transactionRefunds = await listTransactionRefunds(secret, request.transactionId);
+  const priorRefund = transactionRefunds.find((record) =>
+    record.reference !== request.reference &&
+    Number(record.amount) === request.amountSubunit &&
+    String(record.currency || "").toUpperCase() === request.currency
+  );
+  if (priorRefund) throw new Error("PAYSTACK_EXISTING_REFUND_NEEDS_REVIEW");
 
   let response: Response;
   let payload: PaystackRefundEnvelope | null;
