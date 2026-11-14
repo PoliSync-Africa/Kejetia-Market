@@ -1126,8 +1126,8 @@ export default function HomePage() {
         </div>
         <div className="hero-art">
           <div className="hero-stamp">MADE FOR<br /><b>EVERYDAY</b><br />DISCOVERY <Sparkles size={15} /></div>
-          <div className="hero-photo hero-photo-main"><Image src="https://images.unsplash.com/photo-1441986300917-64674bd600d8" alt="Bright modern retail shop" width={1200} height={800} sizes="(max-width: 768px) 90vw, 551px" quality={75} priority fetchPriority="high" /></div>
-          <div className="hero-photo hero-photo-small"><Image src="https://images.unsplash.com/photo-1542838132-92c53300491e" alt="Fresh market produce" width={600} height={400} sizes="(max-width: 768px) 90vw, 360px" quality={65} loading="lazy" /></div>
+          <div className="hero-photo hero-photo-main"><Image src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=75" alt="Bright modern retail shop" width={1200} height={800} sizes="(max-width: 768px) 90vw, 551px" quality={75} priority fetchPriority="high" unoptimized /></div>
+          <div className="hero-photo hero-photo-small"><Image src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=65" alt="Fresh market produce" width={600} height={400} sizes="(max-width: 768px) 90vw, 360px" quality={65} loading="lazy" unoptimized /></div>
           <div className="hero-note"><span className="note-check"><BadgeCheck size={18} /></span><span><b>More choice, one place</b><small>From sellers near you</small></span></div>
           <div className="hero-sparkle sparkle-one">✳</div><div className="hero-sparkle sparkle-two">✳</div>
         </div>
@@ -1161,7 +1161,7 @@ export default function HomePage() {
       </section>
 
       <section id="deals" className="deal-banner">
-        <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> THE EVERYDAY EDIT</span><h2>Little upgrades.<br /><em>Lovely prices.</em></h2><p>Find something useful, beautiful or just a little unexpected.</p><a href="#products" className="button button-light">Shop the edit <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">GOOD<br />THINGS</span><Image src="https://images.unsplash.com/photo-1523275335684-37898b6baf30" alt="Minimal watch product" width={700} height={700} sizes="320px" quality={65} loading="lazy" /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
+        <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> THE EVERYDAY EDIT</span><h2>Little upgrades.<br /><em>Lovely prices.</em></h2><p>Find something useful, beautiful or just a little unexpected.</p><a href="#products" className="button button-light">Shop the edit <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">GOOD<br />THINGS</span><Image src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=65" alt="Minimal watch product" width={700} height={700} sizes="320px" quality={65} loading="lazy" unoptimized /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
       </section>
 
       <section id="products" className="section container product-section">
