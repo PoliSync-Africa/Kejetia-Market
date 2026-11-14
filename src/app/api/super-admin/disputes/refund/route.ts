@@ -62,6 +62,9 @@ export async function POST(request: Request) {
       refundStatus: order.refund.status || "unknown",
     }, { status: 409, headers: { "Cache-Control": "no-store" } });
   }
+  if (["cancelled", "refunded"].includes(String(order.status || ""))) {
+    return NextResponse.json({ error: "Cancelled or already-refunded orders cannot start another refund." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  }
   const reference = typeof order.payment?.reference === "string" ? order.payment.reference.trim() : "";
   const total = Number(order.total);
   if (order.payment?.provider !== "paystack" || order.payment?.status !== "paid" || !reference || !Number.isFinite(total) || total <= 0 || String(order.currency || "GHS").toUpperCase() !== "GHS") {
