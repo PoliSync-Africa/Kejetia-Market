@@ -128,15 +128,14 @@ export async function middleware(request: NextRequest) {
     );
   }
 
-  const providedSecret = request.headers.get(ORIGIN_HEADER);
-  if (
-    !isDirectStagingRequest &&
-    (!providedSecret || !(await matchesSecret(providedSecret, expectedSecret!)))
-  ) {
-    return NextResponse.json(
-      { error: "Forbidden." },
-      { status: 403, headers: { "Cache-Control": "no-store" } },
-    );
+  if (!isDirectStagingRequest) {
+    const providedSecret = request.headers.get(ORIGIN_HEADER);
+    if (!providedSecret || !(await matchesSecret(providedSecret, expectedSecret))) {
+      return NextResponse.json(
+        { error: "Forbidden." },
+        { status: 403, headers: { "Cache-Control": "no-store" } },
+      );
+    }
   }
 
   // Reject cross-origin browser requests that can change state. This is an
