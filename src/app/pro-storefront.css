@@ -493,3 +493,74 @@ a.support-float * {
   background: #103d30 !important;
   color: #ffffff !important;
 }
+
+/* Account sign-in, sign-up, and password recovery: vivid orange copy on soft off-white highlights. */
+.app-page.account-auth-wallpaper .account-card h1,
+.app-page.account-auth-wallpaper .account-card h2,
+.app-page.account-auth-wallpaper .account-card h3,
+.app-page.account-auth-wallpaper .account-card > p,
+.app-page.account-auth-wallpaper .account-card .muted,
+.app-page.account-auth-wallpaper .account-card .form-message,
+.app-page.account-auth-wallpaper .account-card .seller-invitation p,
+.app-page.account-auth-wallpaper .account-card .legal-consent-panel p,
+.app-page.account-auth-wallpaper .account-card .legal-document-links a,
+.app-page.account-auth-wallpaper .account-card label,
+.app-page.account-auth-wallpaper .account-card label > span,
+.app-page.account-auth-wallpaper .account-card small,
+.app-page.account-auth-wallpaper .account-card li,
+.app-page.account-auth-wallpaper .account-card .seller-registration-highlight {
+  color: #c44700 !important;
+  background: linear-gradient(transparent 8%, #fff0d9 8%, #fff0d9 94%, transparent 94%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: 3px;
+  padding: 2px 4px;
+  overflow-wrap: anywhere;
+}
+
+.app-page.account-auth-wallpaper .account-card label {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 4px;
+}
+
+.app-page.account-auth-wallpaper .account-card label input,
+.app-page.account-auth-wallpaper .account-card label select,
+.app-page.account-auth-wallpaper .account-card label textarea,
+.app-page.account-auth-wallpaper .account-card .button,
+.app-page.account-auth-wallpaper .account-card input,
+.app-page.account-auth-wallpaper .account-card button {
+  background-image: none;
+}
+
+.app-page.account-auth-wallpaper .account-card a:not(.button) {
+  color: #b83f00 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
+}
+
+.app-page.account-auth-wallpaper .account-card .button,
+.app-page.account-auth-wallpaper .account-card .button * {
+  color: #ffffff !important;
+}
+
+.app-page.account-auth-wallpaper .seller-registration-heading h1,
+.app-page.account-auth-wallpaper .seller-registration-heading > p,
+.app-page.account-auth-wallpaper .seller-step-title h2,
+.app-page.account-auth-wallpaper .seller-step-title p,
+.app-page.account-auth-wallpaper .seller-wizard-form h3,
+.app-page.account-auth-wallpaper .seller-wizard-form .field-label > span,
+.app-page.account-auth-wallpaper .seller-wizard-form small,
+.app-page.account-auth-wallpaper .seller-wizard-form .form-message,
+.app-page.account-auth-wallpaper .seller-wizard-form .seller-verified-line,
+.app-page.account-auth-wallpaper .seller-registration-highlight {
+  color: #c44700 !important;
+  background: linear-gradient(transparent 8%, #fff0d9 8%, #fff0d9 94%, transparent 94%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: 3px;
+  padding: 2px 4px;
+  overflow-wrap: anywhere;
+}
