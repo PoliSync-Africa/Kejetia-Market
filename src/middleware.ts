@@ -4,7 +4,7 @@ const ORIGIN_HEADER = "x-kejetia-origin-verify";
 const MIN_SECRET_LENGTH = 32;
 // Public access is intentionally limited to this one non-production preview host.
 // Never add the production domain here; production continues to require the Worker secret.
-const DIRECT_STAGING_HOST = "kejetia-market-pr-398.onrender.com";
+const DIRECT_STAGING_HOST = process.env.DIRECT_STAGING_HOST?.trim().toLowerCase() || undefined;
 
 // These exact POST endpoints enforce CRON_SECRET with a timing-safe Bearer
 // comparison before any database work. They may be called directly by GitHub
@@ -51,7 +51,7 @@ const PUBLIC_DISCOVERY_PATHS = new Set([
 const PUBLIC_ORIGIN_HOSTS = new Set([
   "kejetiaonlinemall.com",
   "www.kejetiaonlinemall.com",
-  DIRECT_STAGING_HOST,
+  ...(DIRECT_STAGING_HOST ? [DIRECT_STAGING_HOST] : []),
 ]);
 
 function hasValidRequestOrigin(request: NextRequest) {
@@ -133,9 +133,10 @@ export async function middleware(request: NextRequest) {
   // internal upstream hostname rather than the public Host header. Accept the
   // exact staging Host as well; never use wildcard or suffix matching here.
   const requestHost = request.headers.get("host")?.split(":")[0].toLowerCase();
-  const isDirectStagingRequest =
-    requestHost === DIRECT_STAGING_HOST ||
-    request.nextUrl.hostname.toLowerCase() === DIRECT_STAGING_HOST;
+  const isDirectStagingRequest = Boolean(
+    DIRECT_STAGING_HOST &&
+    (requestHost === DIRECT_STAGING_HOST || request.nextUrl.hostname.toLowerCase() === DIRECT_STAGING_HOST)
+  );
 
   const expectedSecret = process.env.ORIGIN_VERIFY_SECRET;
   if (!isDirectStagingRequest) {
