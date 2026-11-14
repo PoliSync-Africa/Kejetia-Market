@@ -41,7 +41,7 @@ test("sitemap emits absolute canonical URLs for a deliberate public-page allowli
 });
 
 test("robots.txt points crawlers to the same canonical sitemap origin", () => {
-  assert.ok(robots.includes('sitemap: `${siteUrl}/sitemap.xml`'));
+  assert.ok(robots.includes('sitemap: `${siteUrl}/sitemap.xml`') || robots.includes('sitemap: `${siteUrl}/sitemap.xml`,'));
   assert.match(robots, /host: siteUrl/);
   assert.match(robots, /disallow: \[/);
   assert.match(robots, /"\/api\/"|\/api\//);
