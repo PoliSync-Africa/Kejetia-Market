@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const wizard = read("../src/app/seller/onboarding/page.tsx");
 const styles = read("../src/app/globals.css");
+const registrationStyles = read("../src/app/pro-storefront.css");
+const advertiserSignupPage = read("../src/app/advertiser/signup/page.tsx");
 const authPage = read("../src/app/seller/register/page.tsx");
 const accountPage = read("../src/app/account/page.tsx");
 const signup = read("../src/app/api/auth/signup/route.ts");
@@ -204,4 +206,14 @@ test("seller stages stay on one horizontal row and password requirements show in
   assert.match(wizard, /className="seller-password-check-icon"/);
   assert.match(styles, /\.seller-password-checklist li\.is-valid \.seller-password-check-icon\{color:#fff;background:#16a34a\}/);
   assert.match(wizard, /passwordChecks\.map\(\(item\) => <li key=\{item\.label\} className=\{item\.ok \? "is-valid" : "is-pending"\}/);
+});
+
+
+test("all registration and recovery flows share one accessible vivid orange accent", () => {
+  assert.match(registrationStyles, /--registration-accent: #C44700/);
+  assert.match(registrationStyles, /accent-color: var\(--registration-accent\)/);
+  assert.match(registrationStyles, /background: var\(--registration-accent\) !important/);
+  assert.match(advertiserSignupPage, /accent-color:var\(--brand-orange-contrast\)/);
+  assert.match(confirmationPage, /color: "#C44700"/);
+  assert.match(confirmationPage, /background: "#fff1e8"/);
 });
