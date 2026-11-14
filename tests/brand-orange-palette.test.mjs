@@ -15,7 +15,7 @@ const layout = read("../src/app/layout.tsx");
 const sellerConfirmationEmail = read("../src/lib/seller-confirmation-email.ts");
 
 test("brand palette defines one shared orange and accessible action variants", () => {
-  assert.match(globals, /--brand-orange:#f07816;/i);
+  assert.match(globals, /--brand-orange:#ff6a00;/i);
   assert.match(globals, /--brand-orange-contrast:#c44700;/i);
   assert.match(globals, /--brand-orange-hover:#a83b00;/i);
   assert.match(globals, /--orange:\s*var\(--brand-orange\)/i);
@@ -39,7 +39,7 @@ test("account, registration, error, and footer accents consume the shared palett
 
 test("legacy duplicate orange literals are absent from the primary brand stylesheets", () => {
   const brandStyles = [globals, storefront, brandLockup, footer].join("\n");
-  assert.doesNotMatch(brandStyles, /#(?:e05700|ee7623|f07822|ff6a00|ff6500|bd4b08|983b05)\b/i);
+  assert.doesNotMatch(brandStyles, /#(?:e05700|ee7623|f07822|ff6500|bd4b08|983b05)\b/i);
 });
 
 
@@ -47,11 +47,11 @@ test("primary actions use the shared accessible orange across web and mobile sur
   assert.match(storefront, /Final cross-platform action palette/);
   const finalPalette = storefront.slice(storefront.indexOf("Final cross-platform action palette"));
   assert.match(finalPalette, /:is\(\.button-primary/);
-  assert.match(finalPalette, /background-color: var\(--brand-orange-contrast\);/);
-  assert.match(finalPalette, /background-color: var\(--brand-orange-hover\);/);
-  assert.doesNotMatch(finalPalette, /!important/);
+  assert.match(finalPalette, /background-color: var\(--brand-orange\) !important;/);
+  assert.match(finalPalette, /background-color: var\(--brand-orange-hover\) !important;/);
+  assert.match(finalPalette, /!important/);
   assert.match(storefront, /accent-color: var\(--brand-orange-contrast\)/);
-  assert.match(sellerConfirmationEmail, /background:#f07816;color:#202a24/i);
+  assert.match(sellerConfirmationEmail, /background:#ff6a00;color:#171717/i);
   assert.match(sellerConfirmationEmail, /background:#c44700;border-radius:9px;color:#ffffff/i);
   assert.doesNotMatch(sellerConfirmationEmail, /#f97316|#c2410c/i);
 });
