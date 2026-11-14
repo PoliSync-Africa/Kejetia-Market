@@ -581,3 +581,14 @@ a.support-float * {
     border-radius: 15px;
   }
 }
+
+
+/* Authentication components use the exact orange from the approved preview. */
+.app-page.account-auth-wallpaper { --auth-preview-orange: #E05700; }
+.app-page.account-auth-wallpaper .account-card a:not(.button),
+.app-page.account-auth-wallpaper .seller-registration-links a { color: #E05700 !important; }
+.app-page.account-auth-wallpaper .account-card .button-primary,
+.app-page.account-auth-wallpaper .seller-wizard-card .button-primary,
+.app-page.account-auth-wallpaper .advertiser-signup-card .button-primary { background: #E05700 !important; border-color: #E05700 !important; }
+.app-page.account-auth-wallpaper .account-card a:focus-visible,
+.app-page.account-auth-wallpaper .advertiser-signup-card a:focus-visible { outline-color: #E05700 !important; }
