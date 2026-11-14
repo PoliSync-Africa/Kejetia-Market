@@ -17,7 +17,8 @@ test("customer signup is natural and vendor registration uses the six-step selle
   assert.match(accountPage, /Don&apos;t have an account\?/);
   assert.match(accountPage, /Already have an account\?/);
   assert.match(accountPage, /mode === "signin" \? "Welcome back" : "Create your account"/);
-  assert.match(accountPage, /setSignupAccountType\("buyer"\); setMode\("signup"\)/);
+  assert.match(accountPage, /href="\\/signup"/);
+  assert.match(accountPage, /params\.get\("mode"\) === "signup"/);
   assert.match(accountPage, /setMode\("signin"\); setMessage\(""/);
   assert.match(accountPage, /Want to sell on Kejetia Market Online Shopping Mall\?/);
   assert.match(accountPage, /href="\/seller\/onboarding"/);
@@ -44,7 +45,7 @@ test("vendor registration requires email and mobile OTP verification before subm
 });
 
 test("signup links use Kejetia brand orange and OTP buttons activate only for valid contact details", () => {
-  assert.match(accountPage, /style=\{\{ color: "#E05700", fontWeight: 600 \}\} onClick=\{\(\) => \{ setSignupAccountType\("buyer"\)/);
+  assert.match(accountPage, /href="\\/signup" style=\{\{ color: "#E05700", fontWeight: 600 \}\}/);
   assert.match(accountPage, /style=\{\{ color: "#E05700", fontWeight: 600 \}\} onClick=\{\(\) => \{ setMode\("signin"\)/);
   assert.match(accountPage, /isValidSignupEmail =/);
   assert.match(accountPage, /test\(form\.email\.trim\(\)\)/);
