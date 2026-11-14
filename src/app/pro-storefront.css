@@ -493,3 +493,109 @@ a.support-float * {
   background: #103d30 !important;
   color: #ffffff !important;
 }
+
+
+/* Buyer sign-up wizard: compact three-step layout with the auth wallpaper visible behind each step. */
+main.app-page.account-auth-wallpaper .account-layout.account-layout-signup {
+  display: grid !important;
+  grid-template-columns: minmax(0, 760px) !important;
+  justify-content: center !important;
+  width: 100% !important;
+  margin-inline: auto !important;
+}
+.account-layout-signup .account-card {
+  width: 100%;
+  max-width: 760px;
+  background: rgba(255, 255, 255, 0.68) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.account-signup-progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 24px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.62);
+}
+.account-signup-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 7px;
+  border-radius: 11px;
+  color: #555b53;
+}
+.account-signup-step.is-current {
+  background: rgba(196, 71, 0, 0.10);
+  color: #7b2b00;
+}
+.account-signup-step.is-complete {
+  color: #176b43;
+}
+.account-signup-step-number {
+  display: inline-flex;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #b8b8b8;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  font-weight: 800;
+}
+.account-signup-step.is-current .account-signup-step-number {
+  color: #ffffff;
+  background: #c44700;
+  border-color: #c44700;
+}
+.account-signup-step.is-complete .account-signup-step-number {
+  color: #ffffff;
+  background: #176b43;
+  border-color: #176b43;
+}
+.account-signup-step-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.25;
+}
+.account-signup-step-copy strong {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.account-signup-step-copy small {
+  color: #555b53;
+  font-size: 10px;
+  line-height: 1.3;
+}
+.account-layout-signup .account-card > .form-stack {
+  gap: 16px;
+}
+@media (max-width: 480px) {
+  .account-signup-progress {
+    gap: 4px;
+    padding: 6px;
+    margin: 10px 0 18px;
+  }
+  .account-signup-step {
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 3px;
+    text-align: center;
+  }
+  .account-signup-step-copy strong {
+    font-size: 10px;
+  }
+  .account-signup-step-copy small {
+    font-size: 9px;
+  }
+}
