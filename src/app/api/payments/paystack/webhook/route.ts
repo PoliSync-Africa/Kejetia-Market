@@ -5,6 +5,105 @@ import { createOrderNotification } from "@/lib/order-notifications";
 import { holdSellerPayoutsForManualReview } from "@/lib/seller-payout-accounting";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 import type { Db, Document } from "mongodb";
+import { normalizePaystackRefundStatus } from "@/lib/paystack-refunds.mjs";
+
+
+async function reconcilePaystackRefundEvent(db: Db, payload: {
+  event?: string;
+  data?: {
+    status?: string;
+    transaction_reference?: string;
+    refund_reference?: string | null;
+    amount?: number | string;
+    currency?: string;
+  };
+}) {
+  const eventName = String(payload.event || "");
+  const eventStatus = eventName.startsWith("refund.") ? eventName.slice("refund.".length) : "";
+  const status = normalizePaystackRefundStatus(eventStatus || payload.data?.status);
+  if (status === "provider_outcome_unknown") return;
+
+  const transactionReference = typeof payload.data?.transaction_reference === "string"
+    ? payload.data.transaction_reference.trim()
+    : "";
+  const refundReference = typeof payload.data?.refund_reference === "string"
+    ? payload.data.refund_reference.trim()
+    : "";
+  const amountMinor = Number(payload.data?.amount);
+  const currency = String(payload.data?.currency || "").toUpperCase();
+  if (!transactionReference || !Number.isSafeInteger(amountMinor) || amountMinor <= 0 || currency !== "GHS") return;
+
+  const refunds = db.collection("payment_refunds");
+  let refund: Document | null = null;
+  if (refundReference) {
+    refund = await refunds.findOne({ providerReference: refundReference });
+  }
+  if (!refund) {
+    const matches = await refunds.find({
+      paymentReference: transactionReference,
+      amountMinor,
+      currency,
+      status: { $in: ["initiating", "provider_outcome_unknown", "pending", "processing", "needs_attention", "failed"] }
+    }).limit(2).toArray();
+    // If a provider event lacks its refund reference and more than one local
+    // refund matches, do not guess which case should receive the status update.
+    if (matches.length !== 1) return;
+    refund = matches[0] ?? null;
+  }
+  if (!refund || refund.paymentReference !== transactionReference ||
+      Number(refund.amountMinor) !== amountMinor || String(refund.currency).toUpperCase() !== currency) return;
+
+  const currentStatus = String(refund.status || "");
+  if (["processed", "reversed"].includes(currentStatus) && currentStatus !== status) return;
+  if (currentStatus === "failed" && !["processed", "reversed", "failed"].includes(status)) return;
+
+  const now = new Date();
+  const update = await refunds.updateOne(
+    { _id: refund._id, status: { $nin: ["processed", "reversed"] } },
+    { $set: {
+      status,
+      providerStatus: eventStatus || payload.data?.status || status,
+      providerWebhookStatusReceivedAt: now,
+      updatedAt: now,
+      ...(status === "processed" ? { processedAt: now } : {}),
+    } }
+  );
+  if (update.modifiedCount !== 1) return;
+
+  await db.collection("order_disputes").updateOne(
+    { _id: refund.caseId },
+    { $set: { refundStatus: status, refundUpdatedAt: now } }
+  );
+
+  const orderId = refund.orderId instanceof ObjectId ? refund.orderId : null;
+  if (!orderId) return;
+  const order = await db.collection("orders").findOne(
+    { _id: orderId },
+    { projection: { total: 1 } }
+  );
+  if (!order) return;
+  const processedRefunds = await refunds.find(
+    { orderId, status: "processed" },
+    { projection: { amountMinor: 1 } }
+  ).toArray();
+  const refundedMinor = processedRefunds.reduce((sum, item) => {
+    const value = Number(item.amountMinor);
+    return Number.isSafeInteger(value) && value > 0 ? sum + value : Number.MAX_SAFE_INTEGER;
+  }, 0);
+  const totalMinor = Math.round(Number(order.total) * 100);
+  const orderUpdate: Record<string, unknown> = {
+    "financial.refundStatus": status,
+    "financial.refundReference": refund.providerReference,
+    "financial.refundedAmountGhs": refundedMinor / 100,
+    "financial.refundUpdatedAt": now,
+    updatedAt: now,
+  };
+  if (Number.isSafeInteger(totalMinor) && totalMinor > 0 && refundedMinor >= totalMinor) {
+    orderUpdate.status = "refunded";
+    orderUpdate["payment.status"] = "refunded";
+  }
+  await db.collection("orders").updateOne({ _id: orderId }, { $set: orderUpdate });
+}
 
 async function postWebhook(request: Request) {
   // Bound the webhook body before buffering it for signature verification.
@@ -50,12 +149,34 @@ async function postWebhook(request: Request) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 
-  let payload: { event?: string; data?: { reference?: string; id?: number } };
+  let payload: {
+    event?: string;
+    data?: {
+      reference?: string;
+      id?: number;
+      status?: string;
+      transaction_reference?: string;
+      refund_reference?: string | null;
+      amount?: number | string;
+      currency?: string;
+    };
+  };
   try {
     payload = JSON.parse(rawBody) as typeof payload;
   } catch {
     return new NextResponse("Bad Request", { status: 400 });
   }
+  if (typeof payload.event === "string" && payload.event.startsWith("refund.")) {
+    try {
+      const refundDb = await getDatabase();
+      await reconcilePaystackRefundEvent(refundDb, payload);
+      return NextResponse.json({ ok: true });
+    } catch {
+      // Ask Paystack to retry if the refund status cannot be persisted.
+      return new NextResponse("Refund status could not be recorded", { status: 503 });
+    }
+  }
+
   const reference = payload.data?.reference;
   if (payload.event !== "charge.success" || !reference) return NextResponse.json({ ok: true });
 
