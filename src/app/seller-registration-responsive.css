@@ -269,3 +269,29 @@
     transition: none;
   }
 }
+
+
+/* Make the vendor registration wallpaper explicit and reliably visible above generic .app-page backgrounds. */
+.app-page.account-auth-wallpaper.seller-registration-wallpaper {
+  background-color: #f8f8f8;
+  background-image:
+    linear-gradient(rgba(248, 248, 248, 0.18), rgba(248, 248, 248, 0.18)),
+    url("/%20Sign_in%3Aup_Background_wallpaper.PNG");
+  background-position: center top 24px;
+  background-size: min(92vw, 1100px) auto;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+}
+
+@media (max-width: 760px) {
+  .app-page.account-auth-wallpaper.seller-registration-wallpaper {
+    background-position: center top 16px;
+    background-size: 100vw auto;
+  }
+}
+
+.app-page.account-auth-wallpaper .seller-wizard-card {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
