@@ -51,7 +51,7 @@
 }
 .kejetia-brand-wordmark > span,
 .brand-logo-link .kejetia-brand-wordmark > span {
-  color: #f07816 !important;
+  color: var(--brand-orange, #E05700) !important;
 }
 .kejetia-brand-tagline {
   display: block;
@@ -460,8 +460,8 @@ html body .kejetia-global-brand-copy .kejetia-global-tagline {
  * text and filled controls; darken low-contrast secondary copy on light cards.
  */
 :root {
-  --pro-orange: #bd4b08 !important;
-  --pro-orange-dark: #983b05 !important;
+  --pro-orange: var(--brand-orange, #E05700) !important;
+  --pro-orange-dark: color-mix(in srgb, var(--brand-orange, #E05700), #000 18%) !important;
 }
 .hero-copy > p,
 .hero-note small,
