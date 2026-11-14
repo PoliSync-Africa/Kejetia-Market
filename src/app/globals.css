@@ -7219,8 +7219,15 @@ footer.footer,
     linear-gradient(rgba(248, 248, 248, 0.5), rgba(248, 248, 248, 0.5)),
     url("/%20Sign_in%3Aup_Background_wallpaper.PNG");
   background-position: center;
-  background-size: cover;
+  background-size: min(72vw, 900px) auto;
   background-repeat: no-repeat;
+}
+
+@media (max-width: 760px) {
+  .account-auth-wallpaper {
+    background-size: 94vw auto;
+    background-position: center top 24px;
+  }
 }
 .account-auth-wallpaper > .app-shell {
   position: relative;
