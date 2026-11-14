@@ -8,6 +8,7 @@ const LEGAL_VERSION = "2026-10-27";
 
 export default function BuyerSignupPage() {
   const [form, setForm] = useState({ firstName: "", surname: "", email: "", phone: "", password: "", confirmPassword: "", dateOfBirth: "", legalConsent: false });
+  const [step, setStep] = useState(0);
   const [emailChallengeId, setEmailChallengeId] = useState("");
   const [emailToken, setEmailToken] = useState("");
   const [emailCode, setEmailCode] = useState("");
@@ -23,8 +24,8 @@ export default function BuyerSignupPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
 
-  const validEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(form.email.trim());
-  const validPhone = /^0[25][0-9]{8}$/.test(form.phone.replace(/\\D/g, ""));
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
+  const validPhone = /^0[25][0-9]{8}$/.test(form.phone.replace(/\D/g, ""));
   const maxBirthDate = useMemo(() => new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10), []);
   const passwordRules = [
     { label: "8–128 characters", met: form.password.length >= 8 && form.password.length <= 128 },
@@ -41,7 +42,7 @@ export default function BuyerSignupPage() {
     setMessage("");
   }
   function updatePhone(value: string) {
-    setForm(current => ({ ...current, phone: value.replace(/\\D/g, "").slice(0, 10) }));
+    setForm(current => ({ ...current, phone: value.replace(/\D/g, "").slice(0, 10) }));
     setPhoneChallengeId(""); setPhoneToken(""); setPhoneCode(""); setPhoneVerified(false);
     setMessage("");
   }
@@ -94,6 +95,31 @@ export default function BuyerSignupPage() {
     } finally { setOtpBusy(false); }
   }
 
+  function continueStep(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setMessage(""); setError(false);
+    if (step === 0) {
+      if (!emailVerified || !emailChallengeId || !emailToken) {
+        setError(true); setMessage("Verify your email address before continuing."); return;
+      }
+      if (!validPhone) {
+        setError(true); setMessage("Enter a valid 10-digit Ghana mobile number."); return;
+      }
+      if ((phoneChallengeId || phoneToken) && (!phoneVerified || !phoneChallengeId || !phoneToken)) {
+        setError(true); setMessage("Finish mobile verification or restart mobile verification before continuing."); return;
+      }
+      setStep(1); return;
+    }
+    if (step === 1) {
+      if (!passwordRules.every(rule => rule.met)) {
+        setError(true); setMessage("Your password does not meet all the requirements."); return;
+      }
+      if (form.password !== form.confirmPassword) {
+        setError(true); setMessage("Your passwords do not match."); return;
+      }
+      setStep(2);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setMessage(""); setError(false);
     if (!emailVerified || !emailChallengeId || !emailToken) {
@@ -133,7 +159,7 @@ export default function BuyerSignupPage() {
     } finally { setBusy(false); }
   }
 
-  return <main className="app-page">
+  return <main className="app-page account-auth-wallpaper">
     <div className="app-shell" style={{ maxWidth: 760, paddingTop: 28, paddingBottom: 48 }}>
       <Link className="back-link" href="/"><ArrowLeft size={16}/> Back to shopping</Link>
       <section className="account-card" style={{ width: "100%", maxWidth: 620, margin: "20px auto 0", padding: "clamp(22px, 4vw, 36px)" }}>
@@ -141,7 +167,14 @@ export default function BuyerSignupPage() {
         <p className="section-kicker" style={{ textAlign: "center", color: "#E05700" }}>BUYER ACCOUNT</p>
         <h1 style={{ textAlign: "center", marginBottom: 8 }}>Create your Kejetia account</h1>
         <p className="muted" style={{ textAlign: "center", margin: "0 auto 24px", maxWidth: 480 }}>Create a personal account to shop, save favourites, track orders and manage deliveries.</p>
-        <form className="form-stack" onSubmit={submit}>
+        <div aria-label="Signup progress" style={{ marginBottom: 24 }}>
+          <p className="muted" style={{ textAlign: "center", fontWeight: 600 }}>Step {step + 1} of 3</p>
+          <ol style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, padding: 0, margin: 0, listStyle: "none" }}>
+            {["Personal details", "Account security", "Terms & consent"].map((label, index) => <li key={label} aria-current={step === index ? "step" : undefined} style={{ minWidth: 0, textAlign: "center", padding: "10px 5px", borderRadius: 10, border: step === index ? "2px solid #E05700" : "1px solid rgba(224,87,0,.22)", background: step === index ? "#fff1e8" : "rgba(255,255,255,.68)", color: "#242424", fontSize: 12, fontWeight: step === index ? 600 : 400, overflowWrap: "anywhere" }}>{index + 1}. {label}</li>)}
+          </ol>
+        </div>
+        <form className="form-stack" onSubmit={event => step < 2 ? continueStep(event) : submit(event)}>
+          {step === 0 && <>
           <div className="form-grid">
             <label>First name<input value={form.firstName} onChange={e => setForm(current => ({ ...current, firstName: e.target.value }))} autoComplete="given-name" maxLength={60} required /></label>
             <label>Surname<input value={form.surname} onChange={e => setForm(current => ({ ...current, surname: e.target.value }))} autoComplete="family-name" maxLength={60} required /></label>
@@ -151,7 +184,7 @@ export default function BuyerSignupPage() {
             <div className="contact-verification-item">
               <strong>{emailVerified ? "Email verified" : "Verify your email (required)"}</strong>
               {!emailVerified && <button type="button" className={`button ${validEmail ? "button-primary" : "button-soft"}`} disabled={otpBusy || !validEmail} onClick={() => void requestCode("email")}>{otpBusy ? "Please wait…" : emailChallengeId ? "Resend email code" : "Send email code"}</button>}
-              {emailChallengeId && !emailVerified && <div className="verification-code-row"><input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={emailCode} onChange={e => setEmailCode(e.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || emailCode.length !== 6} onClick={() => void verifyCode("email")}>Verify email</button></div>}
+              {emailChallengeId && !emailVerified && <div className="verification-code-row"><input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={emailCode} onChange={e => setEmailCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || emailCode.length !== 6} onClick={() => void verifyCode("email")}>Verify email</button></div>}
             </div>
           </section>
           <label>Ghana mobile number<input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10} placeholder="024 123 4567" readOnly={phoneVerified} required /></label>
@@ -159,21 +192,25 @@ export default function BuyerSignupPage() {
             <div className="contact-verification-item">
               <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile (optional)"}</strong>
               {!phoneVerified && <button type="button" className={`button ${validPhone && emailVerified ? "button-primary" : "button-soft"}`} disabled={otpBusy || !validPhone || !emailVerified} onClick={() => void requestCode("phone")}>{otpBusy ? "Please wait…" : phoneChallengeId ? "Resend mobile code" : "Send mobile code"}</button>}
-              {phoneChallengeId && !phoneVerified && <div className="verification-code-row"><input aria-label="Mobile verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={phoneCode} onChange={e => setPhoneCode(e.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || phoneCode.length !== 6} onClick={() => void verifyCode("phone")}>Verify mobile</button></div>}
+              {phoneChallengeId && !phoneVerified && <div className="verification-code-row"><input aria-label="Mobile verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={phoneCode} onChange={e => setPhoneCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || phoneCode.length !== 6} onClick={() => void verifyCode("phone")}>Verify mobile</button></div>}
             </div>
           </section>}
           <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm(current => ({ ...current, dateOfBirth: e.target.value }))} min="1900-01-01" max={maxBirthDate} required /><small className="muted">You must be at least 18. Your date of birth is private and is not shown on your public profile.</small></label>
+          </>}
+          {step === 1 && <>
           <label>Password<input value={form.password} onChange={e => setForm(current => ({ ...current, password: e.target.value }))} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" aria-describedby="buyer-password-rules" required /><button type="button" className="button button-soft" style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 6 }} aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(v => !v)}>{showPassword ? <EyeOff size={16}/> : <Eye size={16}/>} {showPassword ? "Hide password" : "Show password"}</button>
             <div id="buyer-password-rules" className="password-requirements"><strong>Password requirements</strong><ul style={{ listStyle: "none", padding: 0, margin: "10px 0 0", display: "grid", gap: 8 }}>{passwordRules.map(rule => <li key={rule.label} style={{ display: "flex", alignItems: "center", gap: 8, color: rule.met ? "#16803d" : "var(--text-color, #4b5563)" }}>{rule.met ? <CheckCircle2 size={17}/> : <Circle size={17}/>}<span>{rule.label}</span></li>)}</ul></div>
           </label>
           <label>Confirm password<input value={form.confirmPassword} onChange={e => setForm(current => ({ ...current, confirmPassword: e.target.value }))} type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" required /><button type="button" className="button button-soft" style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 6 }} aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"} onClick={() => setShowConfirmPassword(v => !v)}>{showConfirmPassword ? <EyeOff size={16}/> : <Eye size={16}/>} {showConfirmPassword ? "Hide password" : "Show password"}</button></label>
-          <section className="legal-consent-panel" aria-labelledby="buyer-legal-heading">
+          </>}
+          {step === 2 && <section className="legal-consent-panel" aria-labelledby="buyer-legal-heading">
             <h2 id="buyer-legal-heading">Terms and privacy</h2>
             <p>Review the policies that apply to your personal shopping account.</p>
             <ul className="legal-document-links"><li><Link href="/legal#terms">Terms and Conditions</Link></li><li><Link href="/legal#buyer-agreement">Buyer Agreement</Link></li><li><Link href="/legal#privacy">Privacy Policy</Link></li><li><Link href="/legal#refunds">Refunds and Returns</Link></li></ul>
             <label className="legal-consent"><input type="checkbox" checked={form.legalConsent} onChange={e => setForm(current => ({ ...current, legalConsent: e.target.checked }))} required /><span>I agree to the Terms and Conditions and applicable policies.</span></label>
-          </section>
-          <button className="button button-primary full" disabled={busy || !form.legalConsent || !emailVerified}>{busy ? "Creating your account…" : "Create buyer account"}</button>
+          </section>}
+          {step > 0 && <button type="button" className="button button-soft full" disabled={busy} onClick={() => { setStep(current => current - 1); setMessage(""); setError(false); }}>Back</button>}
+          <button className="button button-primary full" type="submit" disabled={busy || (step === 2 && (!form.legalConsent || !emailVerified))}>{busy ? "Creating your account…" : step === 0 ? "Continue to account security" : step === 1 ? "Continue to terms" : "Create buyer account"}</button>
           {message && <div className={`form-message ${error ? "form-error" : ""}`} role={error ? "alert" : "status"}>{message}</div>}
           <p className="muted" style={{ textAlign: "center", margin: 0 }}>Already have an account? <Link href="/account" style={{ color: "#E05700", fontWeight: 600 }}>Sign in</Link></p>
         </form>
