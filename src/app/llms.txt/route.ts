@@ -3,8 +3,9 @@ const content = `# Kejetia Market Online Shopping Mall
 > Kejetia Market is an online marketplace for discovering products from independent sellers, local stores, and trusted brands.
 
 ## Public pages
-- Homepage: https://kejetiaonlinemall.com/
-- Seller onboarding: https://kejetiaonlinemall.com/seller/onboarding
+- [Homepage](https://kejetiaonlinemall.com/)
+- [Seller onboarding](https://kejetiaonlinemall.com/seller/onboarding)
+- [Public discovery manifest](https://kejetiaonlinemall.com/.well-known/ard.json)
 
 ## Guidance
 - Use publicly accessible pages only.

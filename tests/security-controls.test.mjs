@@ -138,3 +138,26 @@ test("private resources are scoped to the authenticated owner", () => {
     assert.match(read(path), pattern, "Expected owner-scoped database access in " + path);
   }
 });
+
+test("public discovery documents are readable without bypassing protected application routes", () => {
+  const middleware = read("../src/middleware.ts");
+  assert.match(middleware, /const PUBLIC_DISCOVERY_PATHS = new Set\(\[/);
+  for (const path of ["/robots.txt", "/llms.txt", "/.well-known/ard.json", "/manifest.webmanifest", "/sitemap.xml"]) {
+    assert.ok(middleware.includes(`"${path}"`), "Missing public discovery path: " + path);
+  }
+  assert.match(middleware, /\["GET", "HEAD"\]\.includes\(request\.method\.toUpperCase\(\)\)/);
+  assert.match(middleware, /PUBLIC_DISCOVERY_PATHS\.has\(pathname\)/);
+  assert.match(middleware, /expectedSecret\.length < MIN_SECRET_LENGTH/);
+});
+
+test("ARD manifest is discoverable and contains required public entry fields", () => {
+  const layout = read("../src/app/layout.tsx");
+  const ard = read("../src/app/.well-known/ard.json/route.ts");
+  assert.match(layout, /rel="ard" href="\/\.well-known\/ard\.json"/);
+  assert.match(ard, /entries:/);
+  assert.match(ard, /identifier:/);
+  assert.match(ard, /displayName:/);
+  assert.match(ard, /type: "text\/html"/);
+  assert.match(ard, /url:/);
+  assert.match(ard, /representativeQueries:/);
+});

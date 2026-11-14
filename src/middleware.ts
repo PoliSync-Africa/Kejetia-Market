@@ -40,6 +40,14 @@ function isUnsafeMethod(method: string) {
   return !["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase());
 }
 
+const PUBLIC_DISCOVERY_PATHS = new Set([
+  "/robots.txt",
+  "/llms.txt",
+  "/.well-known/ard.json",
+  "/manifest.webmanifest",
+  "/sitemap.xml",
+]);
+
 const PUBLIC_ORIGIN_HOSTS = new Set([
   "kejetiaonlinemall.com",
   "www.kejetiaonlinemall.com",
@@ -87,6 +95,13 @@ function hasValidRequestOrigin(request: NextRequest) {
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+
+  // These are intentionally public, read-only discovery documents. Allow only
+  // GET/HEAD for the exact paths so crawlers can fetch them without the Worker
+  // origin-verification header; this does not grant access to application pages or APIs.
+  if (["GET", "HEAD"].includes(request.method.toUpperCase()) && PUBLIC_DISCOVERY_PATHS.has(pathname)) {
+    return NextResponse.next();
+  }
 
   // Render uses this unauthenticated endpoint for service health checks.
   // It must return only non-sensitive health status and no configuration data.
