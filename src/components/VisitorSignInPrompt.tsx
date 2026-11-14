@@ -1,61 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, LogIn } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 type SessionState = "checking" | "signed-in" | "signed-out";
 
-export default function VisitorSignInPrompt() {
+export default function VisitorSignInPrompt(props: { sessionState: SessionState }) {
   const pathname = usePathname();
-  const [sessionState, setSessionState] = useState<SessionState>("checking");
-
-  const refreshSession = useCallback(async () => {
-    try {
-      const response = await fetch("/api/auth/me", {
-        cache: "no-store",
-        credentials: "same-origin",
-      });
-      const data = await response.json().catch(() => ({}));
-      setSessionState(response.ok && data?.authenticated === true ? "signed-in" : "signed-out");
-    } catch {
-      // Do not show a sign-in prompt while authentication status is unknown.
-      setSessionState("checking");
-    }
-  }, []);
-
-  useEffect(() => {
-    // The homepage already resolves account state in HomePageClient. Do not
-    // issue a duplicate /api/auth/me request for its global sign-in prompt.
-    if (pathname === "/") return;
-    let active = true;
-    const check = async () => {
-      try {
-        const response = await fetch("/api/auth/me", {
-          cache: "no-store",
-          credentials: "same-origin",
-        });
-        const data = await response.json().catch(() => ({}));
-        if (active) setSessionState(response.ok && data?.authenticated === true ? "signed-in" : "signed-out");
-      } catch {
-        if (active) setSessionState("checking");
-      }
-    };
-
-    void check();
-    const onFocus = () => void refreshSession();
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") void refreshSession();
-    };
-    window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      active = false;
-      window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [pathname, refreshSession]);
+  const { sessionState } = props;
 
   const excludedRoute =
     pathname === "/account" ||
