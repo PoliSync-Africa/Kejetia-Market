@@ -190,7 +190,7 @@ export default function BuyerSignupPage() {
           <label>Ghana mobile number<input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10} placeholder="024 123 4567" readOnly={phoneVerified} required /></label>
           {form.phone && <section className="contact-verification-panel" aria-label="Mobile verification">
             <div className="contact-verification-item">
-              <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile (optional)"}</strong><small className="muted">Mobile OTP is optional for buyer accounts.</small>
+              <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile (required)"}</strong><small className="muted">Verify your Ghana mobile number to protect your account.</small>
               {!phoneVerified && <button type="button" className={`button ${validPhone && emailVerified ? "button-primary" : "button-soft"}`} disabled={otpBusy || !validPhone || !emailVerified} onClick={() => void requestCode("phone")}>{otpBusy ? "Please wait…" : phoneChallengeId ? "Resend mobile code" : "Send mobile code"}</button>}
               {phoneChallengeId && !phoneVerified && <div className="verification-code-row"><input aria-label="Mobile verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={phoneCode} onChange={e => setPhoneCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || phoneCode.length !== 6} onClick={() => void verifyCode("phone")}>Verify mobile</button></div>}
             </div>
