@@ -13,19 +13,25 @@ test("llms.txt starts with an H1 and advertises the canonical ARD manifest", () 
 });
 
 test("ARD manifest follows the ai-catalog envelope and entry requirements", () => {
-  const route = read("../src/app/.well-known/ard.json/route.ts");
-  assert.match(route, /specVersion: "1\.0"/);
-  assert.match(route, /host: \{/);
-  assert.match(route, /displayName: "Kejetia Market Online Shopping Mall"/);
-  assert.match(route, /identifier: "urn:air:kejetiaonlinemall\.com:/);
-  assert.match(route, /type: "text\/html"/);
-  assert.match(route, /url: "https:\/\/kejetiaonlinemall\.com\//);
-  assert.match(route, /representativeQueries: \[/);
-  assert.match(route, /Content-Type": "application\/json; charset=utf-8/);
+  for (const path of [
+    "../src/app/.well-known/ard.json/route.ts",
+    "../src/app/.well-known/ai-catalog.json/route.ts"
+  ]) {
+    const route = read(path);
+    assert.match(route, /specVersion: "1\.0"/);
+    assert.match(route, /host: \{/);
+    assert.match(route, /displayName: "Kejetia Market Online Shopping Mall"/);
+    assert.match(route, /identifier: "urn:air:kejetiaonlinemall\.com:/);
+    assert.match(route, /type: "text\/html"/);
+    assert.match(route, /url: "https:\/\/kejetiaonlinemall\.com\//);
+    assert.match(route, /representativeQueries: \[/);
+    assert.match(route, /Content-Type": "application\/json; charset=utf-8/);
+  }
 });
 
-test("root layout advertises ARD and llms.txt using discovery links", () => {
+test("root layout advertises ARD, ai-catalog and llms.txt", () => {
   const layout = read("../src/app/layout.tsx");
   assert.match(layout, /rel="ard" href="\/\.well-known\/ard\.json"/);
+  assert.match(layout, /rel="ai-catalog" href="\/\.well-known\/ai-catalog\.json"/);
   assert.match(layout, /rel="alternate" href="\/llms\.txt" type="text\/plain"/);
 });
