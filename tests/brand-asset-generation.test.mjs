@@ -20,6 +20,9 @@ test("brand WebP is generated from the original PNG during dev and production bu
   const generator = await readFile(new URL("../scripts/prepare-brand-assets.mjs", import.meta.url), "utf8");
   assert.match(pkg.scripts.predev, /prepare-brand-assets\.mjs/);
   assert.match(pkg.scripts.prebuild, /prepare-brand-assets\.mjs/);
+  assert.match(pkg.scripts.build, /assert-brand-assets\.mjs/);
+  const assertion = await readFile(new URL("../scripts/assert-brand-assets.mjs", import.meta.url), "utf8");
+  assert.match(assertion, /kejetia-logo-square-112\.webp/);
   assert.match(generator, /kejetia-logo-square-512\.png/);
   assert.match(generator, /kejetia-logo-square-112\.webp/);
   assert.match(generator, /\.resize\(112, 112/);
