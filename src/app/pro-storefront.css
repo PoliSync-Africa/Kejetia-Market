@@ -354,3 +354,28 @@ footer a:hover,
   border-left: 0 !important;
   padding-left: 0 !important;
 }
+
+
+/* Lighthouse contrast follow-up: keep homepage trust copy and support label readable. */
+.benefit-row b,
+.trust-inner b {
+  color: #202a24 !important;
+}
+
+.benefit-row small,
+.trust-inner small {
+  color: #555b53 !important;
+}
+
+.button-light {
+  background: #285944 !important;
+  color: #ffffff !important;
+}
+
+.support-float-label {
+  display: inline-block;
+  padding: 2px 3px;
+  border-radius: 3px;
+  background: #103d30;
+  color: #ffffff !important;
+}
