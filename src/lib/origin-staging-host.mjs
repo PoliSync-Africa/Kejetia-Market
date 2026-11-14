@@ -11,7 +11,7 @@ function normalizeHostname(value, allowPort = false) {
   if (!match) return null;
 
   const hostname = match[1];
-  if (hostname.includes("..") || (match[2] && Number(match[2]) > 65535)) return null;
+  if (hostname.includes("..") || (match[2] && (Number(match[2]) < 1 || Number(match[2]) > 65535))) return null;
   return hostname;
 }
 
