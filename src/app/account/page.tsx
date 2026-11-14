@@ -14,6 +14,7 @@ type SellerDocuments = { cardFront: File | null; cardBack: File | null; passport
 
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [signupStep, setSignupStep] = useState(0);
   const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", confirmPassword: "", dateOfBirth: "", ghanaCardNumber: "", businessType: "retail" as BusinessType, sellerConsent: false, legalConsent: false, ghanaPostGpsAddress: "", shopLocation: "", townCity: "", storeName: "", description: "", country: "Ghana", region: "", businessCertificateNumber: "" });
   const [signupAccountType, setSignupAccountType] = useState<"buyer" | "seller">("buyer");
   const [sellerDetails, setSellerDetails] = useState({ ghanaCardNumber: "", ghanaPostGpsAddress: "", townCity: "", shopLocation: "", storeName: "", publishStoreName: false, description: "", region: "", businessType: "retail", businessCertificateNumber: "", sellerConsent: false });
@@ -191,6 +192,33 @@ export default function AccountPage() {
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (mode === "signup" && signupStep < 2) {
+      setMessage("");
+      if (signupStep === 0) {
+        if (!emailVerified || !emailVerificationChallengeId || !emailVerificationToken) {
+          setMessage("Verify your email address with the code before continuing.");
+          return;
+        }
+        if (!phoneVerified || !phoneVerificationChallengeId || !phoneVerificationToken) {
+          setMessage("Verify your Ghana mobile number with the code before continuing.");
+          return;
+        }
+        setSignupStep(1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      if (form.password.length < 8 || form.password.length > 128 || !/[A-Z]/.test(form.password) || !/[a-z]/.test(form.password) || !/[0-9]/.test(form.password) || !/[^A-Za-z0-9]/.test(form.password)) {
+        setMessage("Choose a password of 8–128 characters with an uppercase letter, a lowercase letter, a number and a special character.");
+        return;
+      }
+      if (form.password !== form.confirmPassword) {
+        setMessage("Passwords do not match. Re-enter the same password in both fields.");
+        return;
+      }
+      setSignupStep(2);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     if (mode === "signup") {
       if (!form.email.trim() && !form.phone.trim()) {
         setMessage("Enter both an email address and a Ghana mobile number to create your account.");
@@ -208,8 +236,8 @@ export default function AccountPage() {
         setMessage("Verify your email address with the code before creating your account.");
         return;
       }
-      if (signupAccountType === "seller" && (!phoneVerified || !phoneVerificationChallengeId || !phoneVerificationToken)) {
-        setMessage("Seller registration requires a verified Ghana mobile number. Verify your phone with the code before continuing.");
+      if (!phoneVerified || !phoneVerificationChallengeId || !phoneVerificationToken) {
+        setMessage("A verified Ghana mobile number is required. Verify your phone with the code before creating your account.");
         return;
       }
       if (form.password.length < 8 || form.password.length > 128) {
@@ -460,8 +488,8 @@ export default function AccountPage() {
 
   return <main className={`app-page ${!authLoading && !user ? "account-auth-wallpaper" : ""}`}>
     <div className="app-shell">
-      <div className="account-layout">
-        <section className="account-intro">
+      <div className={`account-layout ${mode === "signup" && !user ? "account-layout-signup" : ""}`}>
+        {mode !== "signup" && <section className="account-intro">
           <span className="section-kicker">YOUR MARKETPLACE ACCOUNT</span>
           <h1>Shop, sell and keep everything in one place.</h1>
           <p>Shop, track orders and manage your account in one place.</p>
@@ -470,7 +498,7 @@ export default function AccountPage() {
             <span><Store size={18} /> Seller tools</span>
             <span><UserRound size={18} /> Secure access</span>
           </div>
-        </section>
+        </section>}
 
         <section className="account-card">
           {authLoading ? <div className="account-loading" role="status" aria-live="polite"><h2>Checking your account…</h2><p className="muted">Please wait while we securely verify your sign-in status.</p></div> : user ? <>
@@ -496,10 +524,15 @@ export default function AccountPage() {
           </> : <>
             <h2>{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
             <p className="muted">{mode === "signin" ? "Enter your email or phone number and password." : "Create an account to shop and manage orders."}</p>
+            {mode === "signup" && <div className="account-signup-progress" aria-label="Sign-up progress">
+              {[{ title: "Personal details", hint: "Name and verification" }, { title: "Account security", hint: "Password and date of birth" }, { title: "Terms and privacy", hint: "Review and create account" }].map((item, index) => <div key={item.title} className={`account-signup-step ${index === signupStep ? "is-current" : index < signupStep ? "is-complete" : ""}`} aria-current={index === signupStep ? "step" : undefined}>
+                <span className="account-signup-step-number">{index < signupStep ? "✓" : index + 1}</span><span className="account-signup-step-copy"><strong>{item.title}</strong><small>{item.hint}</small></span>
+              </div>)}
+            </div>}
 
             <form className="form-stack" onSubmit={submit}>
 
-              {mode === "signup" && <div className="form-grid">
+              {mode === "signup" && signupStep === 0 && <div className="form-grid">
                 <label>First name<input value={form.firstName} onChange={e => setForm({...form, firstName:e.target.value})} autoComplete="given-name" required /></label>
                 <label>Surname<input value={form.surname} onChange={e => setForm({...form, surname:e.target.value})} autoComplete="family-name" required /></label>
               </div>}
@@ -507,7 +540,7 @@ export default function AccountPage() {
                 <label>Email or phone
                   <input value={form.identifier} onChange={e => setForm({...form, identifier:e.target.value})} autoComplete="username" required />
                 </label>
-              ) : (
+              ) : mode === "signup" && signupStep === 0 ? (
                 <div className="form-grid">
                   <label>Email address
                     <input
@@ -561,7 +594,7 @@ export default function AccountPage() {
                         )}
                       </div>
                       <div className="contact-verification-item">
-                        <strong>{phoneVerified ? "Mobile number verified" : signupAccountType === "seller" ? "Verify Ghana mobile number (required)" : "Verify Ghana mobile number (optional)"}</strong>
+                        <strong>{phoneVerified ? "Mobile number verified" : signupAccountType === "seller" ? "Verify Ghana mobile number (required)" : "Verify Ghana mobile number (required)"}</strong>
                         {!phoneVerified && (
                           <>
                             <button type="button" className={`button ${isValidSignupPhone ? "button-primary" : "button-soft"}`} disabled={contactVerificationBusy || !emailVerified || !isValidSignupPhone} onClick={requestPhoneCode}>
@@ -578,20 +611,20 @@ export default function AccountPage() {
                       </div>
                   </div>
                 </div>
-              )}
-              <label>Password
+              ) : null}
+              {(mode === "signin" || signupStep === 1) && <label>Password
                 <input style={{ width: "100%" }} value={form.password} onChange={e => setForm({...form, password:e.target.value})} type={showPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} aria-describedby={mode === "signup" ? "password-guidance" : undefined} required />
                 <button type="button" className="button button-soft" style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 6 }} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />} {showPassword ? "Hide password" : "Show password"}</button>
                 {mode === "signup" && <div id="password-guidance" className="password-requirements" aria-label="Password requirements" style={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap: 9, marginTop: 8 }}><strong style={{ fontSize: 14 }}>Password requirements</strong><p className="muted" style={{ margin: 0 }}>Your password must meet all of the following:</p><ul style={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap: 9, listStyle: "none", padding: 0, margin: 0 }}>{passwordRequirements.map(requirement => <li key={requirement.label} style={{ display: "flex", alignItems: "flex-start", gap: 9, lineHeight: 1.45, color: requirement.met ? "#16803d" : "var(--text-color, #4b5563)" }}>{requirement.met ? <CheckCircle2 size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} /> : <Circle size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2, color: "#8b9298" }} />}<span>{requirement.label}</span></li>)}</ul></div>}
-              </label>
-              {mode === "signin" ? <p className="muted" style={{ margin: 0 }}><Link href="/forgot-password">Forgot password?</Link></p> : <label>Confirm password
+              </label>}
+              {mode === "signin" ? <p className="muted" style={{ margin: 0 }}><Link href="/forgot-password">Forgot password?</Link></p> : mode === "signup" && signupStep === 1 ? <label>Confirm password
                 <input style={{ width: "100%" }} value={form.confirmPassword} onChange={e => setForm({...form, confirmPassword:e.target.value})} type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" aria-describedby="confirm-password-guidance" required />
                 <button type="button" className="button button-soft" style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 6 }} aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"} aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword(value => !value)}>{showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />} {showConfirmPassword ? "Hide password" : "Show password"}</button>
                 <small id="confirm-password-guidance" className="muted">Enter the same password again to confirm it.</small>
-              </label>}
+              </label> : null}
 
-              {mode === "signup" && <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} min="1900-01-01" max={new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10)} required /><small className="muted">You must be at least 18. Your date of birth is kept private.</small></label>}
-              {mode === "signup" && signupAccountType === "seller" && <section className="form-stack seller-signup-details">
+              {mode === "signup" && signupStep === 1 && <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth:e.target.value})} min="1900-01-01" max={new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10)} required /><small className="muted">You must be at least 18. Your date of birth is kept private.</small></label>}
+              {mode === "signup" && signupStep === 1 && signupAccountType === "seller" && <section className="form-stack seller-signup-details">
                 <h3>Vendor application — complete all required fields</h3><p className="muted">Your vendor account will be reviewed for approval once you submit your application and meet all requirements.</p>
                 <label>Ghana Card number<input value={sellerDetails.ghanaCardNumber} onChange={e => setSellerDetails({...sellerDetails, ghanaCardNumber:e.target.value.toUpperCase()})} placeholder="GHA-XXXXXXXXX-X" pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" required /></label>
                 <div className="form-grid">
@@ -612,7 +645,7 @@ export default function AccountPage() {
                 <label className="legal-consent"><input type="checkbox" checked={sellerDetails.sellerConsent} onChange={e => setSellerDetails({...sellerDetails, sellerConsent:e.target.checked})} required /><span>I consent to Kejetia Market using my identity and contact information for vendor verification. I understand my vendor application will be reviewed before selling is enabled.</span></label>
               </section>}
               
-                            {mode === "signup" && <section className="legal-consent-panel" aria-labelledby="legal-consent-heading">
+                            {mode === "signup" && signupStep === 2 && <section className="legal-consent-panel" aria-labelledby="legal-consent-heading">
                 <h3 id="legal-consent-heading">Terms and privacy</h3>
                 <p>Review the policies that apply to your account.</p>
                 <ul className="legal-document-links">
@@ -626,10 +659,11 @@ export default function AccountPage() {
                   <span>I agree to the Terms and Conditions and applicable policies.</span>
                 </label>
               </section>}
-              <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : "Create account"}</button>
+              {mode === "signup" && signupStep > 0 && <button type="button" className="button button-soft full" disabled={busy} onClick={() => { setSignupStep(step => step - 1); setMessage(""); }}>Back</button>}
+              <button type="submit" className="button button-primary full" disabled={busy || (mode === "signup" && signupStep === 2 && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : signupStep === 0 ? "Continue to account security" : signupStep === 1 ? "Continue to terms" : "Create account"}</button>
               {message && <div className="form-message" role="status">{message}</div>}
               <p className="muted" style={{ margin: 0, textAlign: "center" }}>
-                {mode === "signin" ? <>Don&apos;t have an account? <Link href="/account?mode=signup" style={{ color: "#F58220", fontWeight: 600 }} onClick={() => { setSignupAccountType("buyer"); setMode("signup"); setMessage(""); }}>Sign up</Link></> : <>Already have an account? <Link href="/account" style={{ color: "#F58220", fontWeight: 600 }} onClick={() => { setMode("signin"); setMessage(""); }}>Sign in</Link></>}
+                {mode === "signin" ? <>Don&apos;t have an account? <Link href="/account?mode=signup" style={{ color: "#F58220", fontWeight: 600 }} onClick={() => { setSignupAccountType("buyer"); setSignupStep(0); setMode("signup"); setMessage(""); }}>Sign up</Link></> : <>Already have an account? <Link href="/account" style={{ color: "#F58220", fontWeight: 600 }} onClick={() => { setMode("signin"); setSignupStep(0); setMessage(""); }}>Sign in</Link></>}
               </p>
               {mode === "signup" && <section className="seller-invitation" aria-labelledby="seller-invitation-heading" style={{ marginTop: 20, padding: 20, border: "2px solid #F58220", borderRadius: 16, textAlign: "center" }}>
                 <h3 id="seller-invitation-heading">Want to sell on Kejetia Market Online Shopping Mall?</h3>
