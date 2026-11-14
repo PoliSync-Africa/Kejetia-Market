@@ -17,7 +17,7 @@ const sellerConfirmationEmail = read("../src/lib/seller-confirmation-email.ts");
 test("brand palette defines one shared orange and accessible action variants", () => {
   assert.match(globals, /--brand-orange:#ff6a00;/i);
   assert.match(globals, /--brand-orange-contrast:#c44700;/i);
-  assert.match(globals, /--brand-orange-hover:#a83b00;/i);
+  assert.match(globals, /--brand-orange-hover:#e85d00;/i);
   assert.match(globals, /--orange:\s*var\(--brand-orange\)/i);
   assert.match(globals, /--market-orange:\s*var\(--brand-orange\)/i);
   assert.match(storefront, /--pro-orange:\s*var\(--brand-orange\)/i);
