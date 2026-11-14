@@ -12,7 +12,9 @@ type MarketplaceImageProps = Omit<ImageProps, "src" | "onError"> & {
  * Image wrapper for catalogue and cart thumbnails.
  * Recovers from stale, private, or unavailable image URLs without leaving a blank box.
  *
- * Optimize only known public image origins; keep unknown external URLs unoptimized.
+ * Remote product media is delivered directly from its public host instead of
+ * passing through the Next.js image optimizer on the memory-constrained app
+ * instance. Keep responsive sizing hints for browser-native source selection.
  */
 export default function MarketplaceImage({
   src,
@@ -27,18 +29,6 @@ export default function MarketplaceImage({
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const currentSrc = failedSrc === preferredSrc ? fallbackSrc : preferredSrc;
   const isRemoteImage = /^https?:\/\//i.test(currentSrc);
-  const canOptimizeRemoteImage = (() => {
-    if (!isRemoteImage) return false;
-    try {
-      const imageUrl = new URL(currentSrc);
-      const publicR2Url = process.env.NEXT_PUBLIC_R2_PUBLIC_URL;
-      const r2Origin = publicR2Url ? new URL(publicR2Url).origin : null;
-      return imageUrl.protocol === "https:" &&
-        (imageUrl.hostname === "images.unsplash.com" || imageUrl.origin === r2Origin);
-    } catch {
-      return false;
-    }
-  })();
 
   return (
     <Image
@@ -48,7 +38,7 @@ export default function MarketplaceImage({
       width={width ?? 300}
       height={height ?? 300}
       sizes={sizes}
-      unoptimized={isRemoteImage && !canOptimizeRemoteImage}
+      unoptimized={isRemoteImage}
       onError={() => {
         if (currentSrc !== fallbackSrc) setFailedSrc(preferredSrc);
       }}
