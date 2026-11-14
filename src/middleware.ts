@@ -118,17 +118,14 @@ export async function middleware(request: NextRequest) {
     request.nextUrl.hostname.toLowerCase() === DIRECT_STAGING_HOST;
 
   const expectedSecret = process.env.ORIGIN_VERIFY_SECRET;
-  if (
-    !isDirectStagingRequest &&
-    (!expectedSecret || expectedSecret.length < MIN_SECRET_LENGTH)
-  ) {
-    return NextResponse.json(
-      { error: "Service temporarily unavailable." },
-      { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } },
-    );
-  }
-
   if (!isDirectStagingRequest) {
+    if (!expectedSecret || expectedSecret.length < MIN_SECRET_LENGTH) {
+      return NextResponse.json(
+        { error: "Service temporarily unavailable." },
+        { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } },
+      );
+    }
+
     const providedSecret = request.headers.get(ORIGIN_HEADER);
     if (!providedSecret || !(await matchesSecret(providedSecret, expectedSecret))) {
       return NextResponse.json(
