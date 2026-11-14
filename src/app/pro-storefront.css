@@ -832,3 +832,5 @@ a.support-float * {
 :where(.category-tile.selected, .variant-options button.selected) {
   box-shadow: 0 0 0 2px var(--brand-orange-ring) !important;
 }
+
+.seller-circle { color: #202a24 !important; }
