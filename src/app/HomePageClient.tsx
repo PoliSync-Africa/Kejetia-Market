@@ -814,11 +814,11 @@ export default function HomePage() {
             <Image
               className="kejetia-brand-frame kejetia-brand-icon"
               src="/kejetia-logo-square-512.png"
-              unoptimized
               alt=""
               aria-hidden="true"
               width={56}
               height={56}
+              sizes="56px"
               priority
             />
             <span className="kejetia-brand-copy">
@@ -1058,8 +1058,8 @@ export default function HomePage() {
         </div>
         <div className="hero-art">
           <div className="hero-stamp">MADE FOR<br /><b>EVERYDAY</b><br />DISCOVERY <Sparkles size={15} /></div>
-          <div className="hero-photo hero-photo-main"><Image src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=70" alt="Bright modern retail shop" width={1200} height={800} priority fetchPriority="high" unoptimized /></div>
-          <div className="hero-photo hero-photo-small"><Image src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=360&q=65" alt="Fresh market produce" width={600} height={400} loading="lazy" unoptimized /></div>
+          <div className="hero-photo hero-photo-main"><Image src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop" alt="Bright modern retail shop" width={1200} height={800} sizes="(max-width: 768px) 90vw, 551px" quality={75} priority fetchPriority="high" /></div>
+          <div className="hero-photo hero-photo-small"><Image src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop" alt="Fresh market produce" width={600} height={400} sizes="(max-width: 768px) 90vw, 360px" quality={65} loading="lazy" /></div>
           <div className="hero-note"><span className="note-check"><BadgeCheck size={18} /></span><span><b>More choice, one place</b><small>From sellers near you</small></span></div>
           <div className="hero-sparkle sparkle-one">✳</div><div className="hero-sparkle sparkle-two">✳</div>
         </div>
@@ -1093,7 +1093,7 @@ export default function HomePage() {
       </section>
 
       <section id="deals" className="deal-banner">
-        <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> THE EVERYDAY EDIT</span><h2>Little upgrades.<br /><em>Lovely prices.</em></h2><p>Find something useful, beautiful or just a little unexpected.</p><a href="#products" className="button button-light">Shop the edit <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">GOOD<br />THINGS</span><Image src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=320&q=65" alt="Minimal watch product" width={700} height={700} loading="lazy" unoptimized /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
+        <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> THE EVERYDAY EDIT</span><h2>Little upgrades.<br /><em>Lovely prices.</em></h2><p>Find something useful, beautiful or just a little unexpected.</p><a href="#products" className="button button-light">Shop the edit <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">GOOD<br />THINGS</span><Image src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop" alt="Minimal watch product" width={700} height={700} sizes="320px" quality={65} loading="lazy" /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
       </section>
 
       <section id="products" className="section container product-section">
@@ -1148,7 +1148,7 @@ export default function HomePage() {
                 {photos.length>1 && <div className="detail-thumbnails">{photos.map((photo,index)=><button className={activePhoto===index?"active":""} key={photo+index} onClick={()=>setActivePhoto(index)} aria-label={`View product photo ${index+1}`}><MarketplaceImage src={photo} alt={`${detail.name} photo ${index+1}`}/></button>)}</div>}
                 <p className="detail-photo-caption">Photo {Math.min(activePhoto+1,photos.length)} of {photos.length} · Up to 5 product photos</p>
               </div>
-              <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2>{(detail as typeof detail & { storeName?: string }).storeName?.trim() && <p className="detail-seller"><Store size={15}/> {(detail as typeof detail & { storeName?: string }).storeName}</p>}<p className="detail-market-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={28} height={28} unoptimized /> Listed on Kejetia Market Online Shopping Mall</p>
+              <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2>{(detail as typeof detail & { storeName?: string }).storeName?.trim() && <p className="detail-seller"><Store size={15}/> {(detail as typeof detail & { storeName?: string }).storeName}</p>}<p className="detail-market-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={28} height={28} sizes="28px" /> Listed on Kejetia Market Online Shopping Mall</p>
                 <div className="detail-rating">{(detail.reviews || 0) > 0 && (detail.rating || 0) > 0 ? <><Star size={18} fill="currentColor"/><b>{(detail.rating || 0).toFixed(1)}/5</b><span>{detail.reviews} ratings/reviews</span></> : <span>No customer reviews yet</span>}<a href="#detail-reviews">Read reviews</a></div>
                 <div className="detail-price">{ghanaCedis(productPricing(detail).price)} {productPricing(detail).hasDiscount && <del>{ghanaCedis(productPricing(detail).listPrice)}</del>} {productPricing(detail).hasDiscount && <span className="detail-discount-label">{productPricing(detail).discountPercent}% off</span>}</div>
                 {activePromotionLabel(detail.promotion) && <span className="detail-badge">{activePromotionLabel(detail.promotion)}</span>}{!activePromotionLabel(detail.promotion) && detail.badge && <span className="detail-badge">{detail.badge}</span>}
