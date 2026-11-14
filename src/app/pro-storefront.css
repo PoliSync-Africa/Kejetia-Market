@@ -751,36 +751,3 @@ a.support-float * {
     gap: 10px 16px;
   }
 }
-
-/* Vivid orange highlights for readable plain text on wallpaper-backed authentication pages. */
-.app-page.account-auth-wallpaper h1,
-.app-page.account-auth-wallpaper h2,
-.app-page.account-auth-wallpaper h3,
-.app-page.account-auth-wallpaper p,
-.app-page.account-auth-wallpaper .muted,
-.app-page.account-auth-wallpaper small,
-.app-page.account-auth-wallpaper label,
-.app-page.account-auth-wallpaper .form-message,
-.app-page.account-auth-wallpaper .seller-registration-highlight {
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  background: linear-gradient(transparent 8%, #ff6a00 8%, #ff6a00 94%, transparent 94%);
-  color: #211006 !important;
-  border-radius: 3px;
-  padding: 2px 4px;
-  overflow-wrap: anywhere;
-}
-.app-page.account-auth-wallpaper a:not(.button):not([role="button"]) {
-  display: inline-block;
-  background: #ff6a00 !important;
-  color: #211006 !important;
-  border-radius: 3px;
-  padding: 3px 6px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.app-page.account-auth-wallpaper a:focus-visible,
-.app-page.account-auth-wallpaper button:focus-visible {
-  outline: 3px solid #ff6a00;
-  outline-offset: 3px;
-}
