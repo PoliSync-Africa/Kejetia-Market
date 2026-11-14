@@ -814,11 +814,12 @@ export default function HomePage() {
             <Image
               className="kejetia-brand-frame kejetia-brand-icon"
               src="/kejetia-logo-square-512.png"
-              unoptimized
               alt=""
               aria-hidden="true"
               width={56}
               height={56}
+              sizes="74px"
+              quality={65}
               priority
             />
             <span className="kejetia-brand-copy">
