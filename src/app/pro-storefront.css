@@ -379,3 +379,76 @@ footer a:hover,
   background: #103d30;
   color: #ffffff !important;
 }
+
+
+/* WCAG AA follow-up: darken secondary storefront copy without changing the orange brand. */
+:root {
+  --pro-muted: #555b53 !important;
+}
+.hero-copy > p,
+.hero-proof,
+.hero-proof span,
+.hero-note small,
+.benefit-row small,
+.trust-inner small,
+.section-head p,
+.deal-inner p,
+.product-card small,
+.product-card p,
+.product-card .product-description,
+.product-card .product-meta,
+.rating-unrated,
+.category-nav,
+.category-chevron,
+.header-action,
+.search-bar {
+  color: #555b53 !important;
+}
+.search-bar input {
+  color: #202a24 !important;
+}
+.search-bar input::placeholder {
+  color: #595959 !important;
+  opacity: 1 !important;
+}
+/* Orange text on pale surfaces uses the accessible dark brand shade. */
+.brand-name > span,
+.category-nav a:hover,
+.category-nav button:hover,
+.category-nav .nav-catalog,
+.category-nav .sell-nav,
+.text-link,
+.section-link,
+.hero h1 em,
+.deal-inner h2 em,
+.hero-copy .section-kicker,
+.section-kicker,
+.category-icon,
+.benefit-icon,
+.deal-tag,
+.rating-unrated a {
+  color: #c44700 !important;
+}
+/* Filled orange actions always pair the darker brand orange with white text. */
+.search-bar > button[type="submit"],
+.button-primary,
+.hero-buttons .button-primary,
+.product-card-add,
+.quick-add,
+.spotlight-add,
+.catalogue-pagination .button {
+  background-color: #c44700 !important;
+  border-color: #c44700 !important;
+  color: #ffffff !important;
+}
+.search-bar > button[type="submit"]:hover,
+.button-primary:hover,
+.hero-buttons .button-primary:hover,
+.product-card-add:hover,
+.quick-add:hover,
+.spotlight-add:hover,
+.catalogue-pagination .button:hover {
+  background-color: #a83b00 !important;
+  border-color: #a83b00 !important;
+  color: #ffffff !important;
+}
