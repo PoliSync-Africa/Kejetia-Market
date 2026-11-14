@@ -7527,3 +7527,116 @@ footer.footer,
   text-decoration: underline !important;
   text-underline-offset: 3px;
 }
+
+
+/* Accessible high-contrast text across all authentication, registration and recovery routes.
+   Covers buyer sign-in/sign-up, vendor onboarding, business/advertiser registration,
+   forgot-password and reset-password on desktop and mobile. */
+.app-page.account-auth-wallpaper .account-card :is(h1,h2,h3,h4,p,label,small,li,strong,em,b,legend,dt,dd,summary,output),
+.app-page.account-auth-wallpaper .advertiser-signup-card :is(h1,h2,h3,h4,p,label,small,li,strong,em,b,legend,dt,dd,summary,output),
+.app-page.account-auth-wallpaper .seller-wizard-card :is(h1,h2,h3,h4,p,label,small,li,strong,em,b,legend,dt,dd,summary,output),
+.app-page.account-auth-wallpaper .seller-registration-heading :is(h1,h2,h3,p,span),
+.app-page.account-auth-wallpaper .seller-step-title :is(h2,h3,p,span) {
+  color: #171717 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+.app-page.account-auth-wallpaper .account-card :is(.muted,.muted-copy,.form-hint,.help-text,[class*="hint"],[class*="description"],[class*="footnote"]),
+.app-page.account-auth-wallpaper .advertiser-signup-card :is(.muted,.muted-copy,.form-hint,.help-text,[class*="hint"],[class*="description"],[class*="footnote"]),
+.app-page.account-auth-wallpaper .seller-wizard-card :is(.muted,.muted-copy,.form-hint,.help-text,[class*="hint"],[class*="description"],[class*="footnote"]) {
+  color: #333333 !important;
+  opacity: 1 !important;
+}
+.app-page.account-auth-wallpaper .account-card :is(input,select,textarea),
+.app-page.account-auth-wallpaper .advertiser-signup-card :is(input,select,textarea),
+.app-page.account-auth-wallpaper .seller-wizard-card :is(input,select,textarea),
+.app-page.account-auth-wallpaper .seller-wizard-form :is(input,select,textarea) {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  background-color: #ffffff !important;
+  caret-color: #000000 !important;
+  opacity: 1 !important;
+}
+.app-page.account-auth-wallpaper :is(input,textarea)::placeholder {
+  color: #262626 !important;
+  -webkit-text-fill-color: #262626 !important;
+  opacity: 1 !important;
+}
+.app-page.account-auth-wallpaper :is(input,select,textarea):disabled {
+  color: #262626 !important;
+  -webkit-text-fill-color: #262626 !important;
+  background-color: #f3f3f3 !important;
+  opacity: 1 !important;
+}
+.app-page.account-auth-wallpaper .account-card a:not(.button),
+.app-page.account-auth-wallpaper .advertiser-signup-card a:not(.button),
+.app-page.account-auth-wallpaper .seller-wizard-card a:not(.button),
+.app-page.account-auth-wallpaper .seller-registration-links a,
+.app-page.account-auth-wallpaper .back-link {
+  color: #B94700 !important;
+  -webkit-text-fill-color: #B94700 !important;
+  text-decoration-color: #B94700 !important;
+  opacity: 1 !important;
+}
+.app-page.account-auth-wallpaper .account-card .button-primary,
+.app-page.account-auth-wallpaper .advertiser-signup-card .button-primary,
+.app-page.account-auth-wallpaper .seller-wizard-card .button-primary,
+.app-page.account-auth-wallpaper .seller-wizard-footer .button-primary {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background-color: #B94700 !important;
+  border-color: #B94700 !important;
+}
+.app-page.account-auth-wallpaper .account-card .button-soft,
+.app-page.account-auth-wallpaper .advertiser-signup-card .button-soft,
+.app-page.account-auth-wallpaper .seller-wizard-card .button-soft {
+  color: #171717 !important;
+  -webkit-text-fill-color: #171717 !important;
+  background-color: #ffffff !important;
+  border-color: #777777 !important;
+}
+.app-page.account-auth-wallpaper .account-card :is(.form-error,[role="alert"],.error-message),
+.app-page.account-auth-wallpaper .advertiser-signup-card :is(.form-error,[role="alert"],.error-message),
+.app-page.account-auth-wallpaper .seller-wizard-card :is(.form-error,[role="alert"],.error-message) {
+  color: #A61B1B !important;
+  -webkit-text-fill-color: #A61B1B !important;
+  opacity: 1 !important;
+}
+.app-page.account-auth-wallpaper .account-card :is(.form-success,[role="status"],.success-message),
+.app-page.account-auth-wallpaper .advertiser-signup-card :is(.form-success,[role="status"],.success-message),
+.app-page.account-auth-wallpaper .seller-wizard-card :is(.form-success,[role="status"],.success-message) {
+  color: #176534 !important;
+  opacity: 1 !important;
+}
+/* Footer/support copy sits over the photo, so retain white text with a strong dark shadow. */
+.app-page.account-auth-wallpaper :is(.seller-registration-footnote,.seller-registration-footnote-copy,.registration-footer,.account-registration-footer,.seller-registration-links) {
+  color: #ffffff !important;
+  text-shadow: 0 2px 5px rgba(0,0,0,.95), 0 1px 2px rgba(0,0,0,.95) !important;
+  opacity: 1 !important;
+}
+.app-page.account-auth-wallpaper .seller-registration-links a {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: 0 2px 5px rgba(0,0,0,.95), 0 1px 2px rgba(0,0,0,.95) !important;
+}
+.app-page.account-auth-wallpaper .vendor-registration-cta,
+.app-page.account-auth-wallpaper .vendor-registration-cta:hover {
+  color: #B94700 !important;
+  -webkit-text-fill-color: #B94700 !important;
+  background: #ffffff !important;
+  text-shadow: none !important;
+  border-color: #B94700 !important;
+}
+.app-page.account-auth-wallpaper :is(input,select,textarea,button,a):focus-visible {
+  outline: 3px solid #B94700 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 3px rgba(185,71,0,.18) !important;
+}
+@media (max-width: 760px) {
+  .app-page.account-auth-wallpaper .account-card :is(h1,h2,h3,h4,p,label,small,li,strong,em,b,legend,dt,dd,summary,output),
+  .app-page.account-auth-wallpaper .advertiser-signup-card :is(h1,h2,h3,h4,p,label,small,li,strong,em,b,legend,dt,dd,summary,output),
+  .app-page.account-auth-wallpaper .seller-wizard-card :is(h1,h2,h3,h4,p,label,small,li,strong,em,b,legend,dt,dd,summary,output) {
+    opacity: 1 !important;
+    text-shadow: none !important;
+  }
+}
