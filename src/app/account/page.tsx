@@ -489,7 +489,7 @@ export default function AccountPage() {
   return <main className={`app-page ${!authLoading && !user ? "account-auth-wallpaper" : ""}`}>
     <div className="app-shell">
       <div className={`account-layout ${mode === "signup" && !user ? "account-layout-signup" : ""}`}>
-        {mode !== "signup" && <section className="account-intro">
+        {(mode !== "signup" || !!user) && <section className="account-intro">
           <span className="section-kicker">YOUR MARKETPLACE ACCOUNT</span>
           <h1>Shop, sell and keep everything in one place.</h1>
           <p>Shop, track orders and manage your account in one place.</p>
