@@ -1,8 +1,20 @@
 import { createHmac } from "node:crypto";
+import {
+  isPr381PreviewEnvironment,
+  isPreviewEmailRecipientAllowed,
+  PreviewEmailDeliverySuppressedError,
+  rewritePreviewEmailLinks
+} from "@/lib/email-safety";
 
 const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
 
 export async function sendBrevoEmail(input: { to: string; subject: string; htmlContent: string; textContent: string }) {
+  // Preview delivery is closed by default, even when a production Brevo key is present.
+  // An exact, explicit test-recipient allowlist is required to send from PR #381 preview.
+  if (isPr381PreviewEnvironment() && !isPreviewEmailRecipientAllowed(input.to)) {
+    throw new PreviewEmailDeliverySuppressedError();
+  }
+
   const apiKey = process.env.BREVO_API_KEY;
   const senderEmail = process.env.BREVO_SENDER_EMAIL || "no-reply@kejetiaonlinemall.com";
   const senderName = process.env.BREVO_SENDER_NAME || "Kejetia Market";
@@ -16,8 +28,8 @@ export async function sendBrevoEmail(input: { to: string; subject: string; htmlC
       sender: { name: senderName, email: senderEmail },
       to: [{ email: input.to }],
       subject: input.subject,
-      htmlContent: input.htmlContent,
-      textContent: input.textContent
+      htmlContent: rewritePreviewEmailLinks(input.htmlContent),
+      textContent: rewritePreviewEmailLinks(input.textContent)
     }),
     cache: "no-store",
     signal: AbortSignal.timeout(10000)
