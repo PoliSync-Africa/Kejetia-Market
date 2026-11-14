@@ -5,6 +5,9 @@ import test from "node:test";
 const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/app/seller-registration-responsive.css", import.meta.url), "utf8");
 const wizard = readFileSync(new URL("../src/app/seller/onboarding/page.tsx", import.meta.url), "utf8");
+const globals = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+const account = readFileSync(new URL("../src/app/account/page.tsx", import.meta.url), "utf8");
+const advertiser = readFileSync(new URL("../src/app/advertiser/signup/page.tsx", import.meta.url), "utf8");
 const signup = readFileSync(new URL("../src/app/api/auth/signup/route.ts", import.meta.url), "utf8");
 
 test("seller registration responsive styles are scoped to the onboarding route", () => {
@@ -26,4 +29,15 @@ test("seller onboarding progress reaches 100 percent on the final step", () => {
 test("seller age validation uses UTC calendar dates consistently", () => {
   assert.match(signup, /const todayUtc = new Date\(Date\.UTC\(today\.getUTCFullYear\(\), today\.getUTCMonth\(\), today\.getUTCDate\(\)\)\)/);
   assert.match(signup, /todayUtc\.getUTCFullYear\(\) - birth\.getUTCFullYear\(\)/);
+});
+
+test("wallpaper-backed sign-in and sign-up copy receives accessible highlights", () => {
+  assert.match(globals, /\.account-auth-wallpaper \.account-intro h1/);
+  assert.match(globals, /linear-gradient\(transparent 12%, #ffedcf 12%, #ffedcf 92%, transparent 92%\)/);
+  assert.match(globals, /\.account-auth-wallpaper \.account-card a:focus-visible/);
+  assert.match(account, /account-auth-wallpaper/);
+  assert.match(advertiser, /<main className="app-page account-auth-wallpaper">/);
+  assert.match(globals, /\.advertiser-signup-card \.advertiser-policy-links a/);
+  assert.match(wizard, /className="seller-registration-highlight"/);
+  assert.match(styles, /\.seller-registration-highlight/);
 });
