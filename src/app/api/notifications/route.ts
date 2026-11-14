@@ -32,12 +32,17 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   const db = await getDatabase();
   await ensureNotificationIndexes(db);
-  const notifications = await db.collection("notifications")
-    .find({ recipientId: user._id })
-    .sort({ createdAt: -1 })
-    .limit(100)
-    .toArray();
-  const unreadCount = notifications.filter((notification) => notification.read !== true).length;
+  const [notifications, unreadCount] = await Promise.all([
+    db.collection("notifications")
+      .find({ recipientId: user._id })
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .toArray(),
+    db.collection("notifications").countDocuments({
+      recipientId: user._id,
+      read: { $ne: true }
+    })
+  ]);
   return NextResponse.json({ items: notifications, unreadCount }, { headers: { "Cache-Control": "no-store" } });
 }
 
