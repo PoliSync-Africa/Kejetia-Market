@@ -452,7 +452,7 @@ footer a:hover,
   background-color: #f8f8f8 !important;
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.10)),
-    url("/%20Sign_in%3Aup_Background_wallpaper.PNG") !important;
+    url("/auth-wallpaper.png") !important;
   background-position: center center !important;
   background-size: cover !important;
   background-repeat: no-repeat !important;
@@ -617,7 +617,7 @@ a.support-float * {
 .app-page.account-auth-wallpaper.buyer-signup-page {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)),
-    url("/%20Sign_in%3Aup_Background_wallpaper.PNG") !important;
+    url("/auth-wallpaper.png") !important;
   background-position: center center !important;
   background-size: cover !important;
   background-repeat: no-repeat !important;

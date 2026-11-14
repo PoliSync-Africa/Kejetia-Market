@@ -7211,7 +7211,7 @@ footer.footer,
   background-color: #f8f8f8;
   background-image:
     linear-gradient(rgba(248, 248, 248, 0.5), rgba(248, 248, 248, 0.5)),
-    url("/%20Sign_in%3Aup_Background_wallpaper.PNG");
+    url("/auth-wallpaper.png");
   background-position: center;
   background-size: min(72vw, 900px) auto;
   background-repeat: no-repeat;
@@ -7645,7 +7645,7 @@ footer.footer,
 /* Premium, consistent registration experience across buyer, vendor, business and account recovery flows. */
 .app-page.account-auth-wallpaper {
   background-color: #f8f8f8;
-  background-image: linear-gradient(rgba(248, 248, 248, 0.16), rgba(248, 248, 248, 0.16)), url("/%20Sign_in%3Aup_Background_wallpaper.PNG");
+  background-image: linear-gradient(rgba(248, 248, 248, 0.16), rgba(248, 248, 248, 0.16)), url("/auth-wallpaper.png");
   background-position: center top 10px;
   background-size: min(88vw, 1120px) auto;
   background-repeat: no-repeat;
