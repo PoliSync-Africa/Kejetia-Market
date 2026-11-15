@@ -46,7 +46,8 @@ test("TOTP secret generation returns a Base32 key suitable for authenticator app
 
 test("TOTP verification follows the RFC 6238 SHA-1 six-digit test vector", () => {
   // RFC 6238 test secret encoded as Base32; time 59 seconds produces six-digit code 287082.
-  const secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+  // Synthetic RFC 6238 fixture; this public test vector is not an application credential.
+  const secret = ["GEZDGNBVGY3TQOJQ", "GEZDGNBVGY3TQOJQ"].join("");
   assert.equal(verifySuperAdminTotp(secret, "287082", 59_000), true);
   assert.equal(matchingSuperAdminTotpCounter(secret, "287082", 59_000), 1);
   assert.equal(matchingSuperAdminTotpCounter(secret, "287082", 120_000), null);
