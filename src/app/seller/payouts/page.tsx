@@ -217,7 +217,7 @@ export default function SellerPayoutsPage() {
                       <option value="">{banksMessage ? "Bank list unavailable" : "Select your bank"}</option>
                       {banks.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
                     </select>
-                    {banksMessage ? <small className="form-message" role="status">{banksMessage}</small> : <small className="muted">Loaded from Paystack's current Ghana bank directory.</small>}
+                    {banksMessage ? <small className="form-message" role="status">{banksMessage}</small> : <small className="muted">Loaded from Paystack&apos;s current Ghana bank directory.</small>}
                   </label>
                 )}
                 <label className="field-label">Account holder name
