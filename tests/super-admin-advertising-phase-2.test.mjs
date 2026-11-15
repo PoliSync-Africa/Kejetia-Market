@@ -53,8 +53,8 @@ test("unpaid campaigns cannot be paused into a state that blocks payment process
 });
 
 test("campaign and investigation records use server-side pagination with totals", () => {
-  assert.ok(api.includes('url.searchParams.get("campaignPage")'));
-  assert.ok(api.includes('url.searchParams.get("investigationPage")'));
+  assert.ok(api.includes('parsePage("campaignPage")'));
+  assert.ok(api.includes('parsePage("investigationPage")'));
   assert.ok(api.includes(".skip((campaignPage - 1) * pageSize).limit(pageSize)"));
   assert.ok(api.includes(".skip((investigationPage - 1) * pageSize).limit(pageSize)"));
   assert.ok(api.includes("totalPages: Math.max(1, Math.ceil(campaignTotal / pageSize))"));
