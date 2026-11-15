@@ -32,5 +32,15 @@ export async function POST(request: Request) {
     caveat: "Visitor metrics include only analytics events recorded after consent. Paid order and financial totals come from marketplace records. Tracked purchases may differ until purchase-event instrumentation is verified."
   };
   const inserted = await db.collection("marketplace_analytics_reports").insertOne(report);
+  await db.collection("admin_audit_log").insertOne({
+    actorId: admin._id,
+    actorType: "super_admin",
+    action: "analytics_report_generated",
+    targetType: "analytics_report",
+    targetId: inserted.insertedId,
+    period,
+    reportId: report.reportId,
+    createdAt: new Date()
+  });
   return NextResponse.json({ ...report, _id: inserted.insertedId }, { headers: { "Cache-Control": "no-store" } });
 }

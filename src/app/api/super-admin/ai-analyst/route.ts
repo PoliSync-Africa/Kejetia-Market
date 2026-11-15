@@ -50,8 +50,30 @@ export async function POST(request: Request) {
       });
       const payload: GeminiPayload = await response.json();
       const text = payload.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("\n").trim();
-      if (response.ok && text) return NextResponse.json({ ...result, aiSummary: text, analystMode: "gemini_with_aggregated_data" }, { headers: { "Cache-Control": "no-store" } });
+      if (response.ok && text) {
+        await db.collection("admin_audit_log").insertOne({
+          actorId: admin._id,
+          actorType: "super_admin",
+          action: "analytics_ai_analysis_generated",
+          targetType: "analytics_analysis",
+          targetId: result.generatedAt,
+          period,
+          analystMode: "gemini_with_aggregated_data",
+          createdAt: new Date()
+        });
+        return NextResponse.json({ ...result, aiSummary: text, analystMode: "gemini_with_aggregated_data" }, { headers: { "Cache-Control": "no-store" } });
+      }
     } catch { /* Fall back to deterministic evidence-based insights. */ }
   }
+  await db.collection("admin_audit_log").insertOne({
+    actorId: admin._id,
+    actorType: "super_admin",
+    action: "analytics_ai_analysis_generated",
+    targetType: "analytics_analysis",
+    targetId: result.generatedAt,
+    period,
+    analystMode: "rule_based",
+    createdAt: new Date()
+  });
   return NextResponse.json({ ...result, analystMode: "rule_based", aiSummary: "Using deterministic insights from the current aggregated metrics. Configure GEMINI_API_KEY to enable an additional model-generated summary." }, { headers: { "Cache-Control": "no-store" } });
 }
