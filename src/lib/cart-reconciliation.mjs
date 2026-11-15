@@ -7,7 +7,7 @@
 export function createServerCartSnapshot(serverItems) {
   return Object.fromEntries(
     serverItems
-      .filter(item => typeof item.productId === "string" && Number.isInteger(item.quantity) && item.quantity > 0)
+      .filter(item => typeof item.productId === "string" && item.productId.trim().length > 0 && Number.isInteger(item.quantity) && item.quantity > 0)
       .map(item => [item.productId, item.quantity])
   );
 }
