@@ -352,6 +352,26 @@ export async function POST() {
     { projection: { method: 1, bankCode: 1, accountNumberLast4: 1, encryptedDetails: 1, status: 1, lastVerificationAttemptAt: 1 } }
   );
   if (!account) return NextResponse.json({ error: "Register a payout destination first." }, { status: 404, headers: NO_STORE });
+
+  // Seller-entered payout names are not an identity source. Use the reviewed
+  // seller profile as the source of truth before marking a bank account verified.
+  const sellerProfile = await db.collection("seller_profiles").findOne(
+    { userId: user._id },
+    { projection: { ownershipType: 1, legalFirstName: 1, legalSurname: 1, companyName: 1, status: 1 } }
+  );
+  if (!sellerProfile || sellerProfile.status !== "approved") {
+    return NextResponse.json({ error: "Your approved seller identity record could not be confirmed. Contact support before verifying a payout account." }, { status: 409, headers: NO_STORE });
+  }
+  const ownershipType = typeof sellerProfile.ownershipType === "string" ? sellerProfile.ownershipType : "individual";
+  const registeredIdentityName = ownershipType === "company"
+    ? (typeof sellerProfile.companyName === "string" ? sellerProfile.companyName.trim() : "")
+    : [sellerProfile.legalFirstName, sellerProfile.legalSurname]
+        .filter((part) => typeof part === "string" && Boolean(part.trim()))
+        .join(" ")
+        .trim();
+  if (!registeredIdentityName || normalizeAccountName(registeredIdentityName).length < 2) {
+    return NextResponse.json({ error: "Your registered legal or company name is incomplete. Contact support to correct your seller profile before verifying a payout account." }, { status: 409, headers: NO_STORE });
+  }
   if (account.method !== "bank") {
     return NextResponse.json({ error: "Automated account-name verification is currently available for bank transfers only. Mobile Money remains pending provider or manual verification." }, { status: 400, headers: NO_STORE });
   }
@@ -447,7 +467,14 @@ export async function POST() {
     return NextResponse.json({ error: "Paystack could not resolve this account. Check the bank and account number, then save the details again." }, { status: 422, headers: NO_STORE });
   }
 
-  const matches = normalizeAccountName(resolvedName) === normalizeAccountName(accountHolderName);
+  const expectedName = normalizeAccountName(registeredIdentityName);
+  const enteredName = normalizeAccountName(accountHolderName);
+  const resolvedNameNormalized = normalizeAccountName(resolvedName);
+  // Require the reviewed identity, submitted payout name, and bank-resolved
+  // account name to agree before verification succeeds.
+  const matches = Boolean(expectedName) &&
+    enteredName === expectedName &&
+    resolvedNameNormalized === expectedName;
   const client = await getMongoClient();
   const session = client.startSession();
   try {
@@ -455,7 +482,7 @@ export async function POST() {
       if (!matches) {
         const failedUpdate = await accounts.updateOne(
           { userId: user._id, "encryptedDetails.ciphertext": account.encryptedDetails.ciphertext, status: "pending_verification" },
-          { $set: { lastVerificationResult: "name_mismatch", updatedAt: new Date() } },
+          { $set: { lastVerificationResult: "registered_identity_name_mismatch", updatedAt: new Date() } },
           { session }
         );
         if (failedUpdate.modifiedCount !== 1) throw new Error("PAYOUT_ACCOUNT_CHANGED_DURING_VERIFICATION");
@@ -467,7 +494,7 @@ export async function POST() {
           bankCode,
           accountNumberLast4: account.accountNumberLast4,
           status: "pending_verification",
-          reason: "account_name_mismatch",
+          reason: "registered_identity_name_mismatch",
           createdAt: new Date()
         }, { session });
         return;
@@ -511,7 +538,7 @@ export async function POST() {
   }
 
   if (!matches) {
-    return NextResponse.json({ error: "The account name returned by Paystack does not match the account holder name you entered. Update the name to match your bank record and save the details again." }, { status: 422, headers: NO_STORE });
+    return NextResponse.json({ error: "The bank-resolved account name and entered payout name must match your approved seller legal identity or registered company name. Update your seller records through support or use an account held in the registered name." }, { status: 422, headers: NO_STORE });
   }
   return NextResponse.json({ ok: true, status: "verified", message: "Bank account ownership verified through Paystack. This does not initiate a payout; settlement still requires separate authorization." }, { headers: NO_STORE });
 }
