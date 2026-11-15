@@ -66,4 +66,6 @@ test("GHS paid-budget totals exclude other or missing currencies and surface exc
   assert.match(api, /billingStatus: "paid", currency: "GHS", budget: \{ \$type: "number" \}/);
   assert.match(api, /paidCampaignsOtherCurrencyCount: otherCurrencyPaidCount/);
   assert.match(page, /excluded from the GHS total/);
+  assert.match(page, /money\(item\.budget, item\.currency\)/);
+  assert.match(page, /Currency unknown/);
 });
