@@ -286,6 +286,12 @@ export async function PUT(request: Request) {
             status: "pending_verification",
             updatedAt: now
           },
+          $unset: {
+            verifiedAt: "",
+            verificationProvider: "",
+            lastVerificationResult: "",
+            lastVerificationAttemptAt: ""
+          },
           $setOnInsert: { createdAt: now }
         },
         { upsert: true, session }
@@ -374,8 +380,6 @@ export async function POST() {
     return NextResponse.json({ error: "Paystack's bank directory is temporarily unavailable. Try again later." }, { status: 503, headers: NO_STORE });
   }
 
-  const now = new Date();
-  const cutoff = new Date(now.getTime() - 60_000);
   const claimed = await accounts.updateOne(
     {
       userId: user._id,
@@ -400,6 +404,9 @@ export async function POST() {
 
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return NextResponse.json({ error: "Paystack account verification is not configured. No payout was initiated." }, { status: 503, headers: NO_STORE });
+
+  const now = new Date();
+  const cutoff = new Date(now.getTime() - 60_000);
 
   let providerResult: { status?: boolean; message?: string; data?: { account_name?: unknown; account_number?: unknown } } | null = null;
   let providerResponse: Response;
