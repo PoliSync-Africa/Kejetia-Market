@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import MarketplaceImage from "@/components/MarketplaceImage";
+import { createServerCartSnapshot } from "@/lib/cart-reconciliation.mjs";
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 
 type DeliveryAddress={fullName:string;phone:string;addressLine1:string;addressLine2:string;city:string;region:string;country:string;};
@@ -84,9 +85,7 @@ export default function CartPage(){
   if(authenticatedCartLoaded) {
     // Persist an exact snapshot of the server cart, including its quantities.
     // This prevents stale browser values from returning on a later page load.
-    const reconciledLocalCart=Object.fromEntries(
-      remoteItems.map(item=>[item.productId,item.quantity])
-    ) as Record<string,number>;
+    const reconciledLocalCart=createServerCartSnapshot(remoteItems);
     localCart=reconciledLocalCart;
     try {
       window.localStorage.setItem("kejetia-market-cart",JSON.stringify(reconciledLocalCart));
