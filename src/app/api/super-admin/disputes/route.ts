@@ -32,6 +32,7 @@ export async function GET() {
   }
   const enrichedItems = items.map((item) => ({
     ...item,
+    orderId: String(item.orderId || ""),
     refunds: (refundsByCase.get(String(item._id)) || []).map((refund) => ({
       id: String(refund._id),
       reference: String(refund.reference || ""),
