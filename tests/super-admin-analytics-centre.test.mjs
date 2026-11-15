@@ -12,6 +12,7 @@ test("public analytics ingestion requires explicit consent and validates events"
   assert.ok(route.includes("normalizeAnalyticsPublicPath(body.path)"));
   assert.ok(route.includes("consumeAuthRateLimit"));
   assert.ok(route.includes("hashIdentifier(visitorId)"));
+  assert.ok(!route.includes("category: typeof body.category"));
   assert.ok(!route.includes('request.headers.get("x-forwarded-for")'));
 });
 
