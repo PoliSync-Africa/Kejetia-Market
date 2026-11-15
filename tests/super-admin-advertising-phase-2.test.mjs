@@ -1,0 +1,47 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const api = await readFile(new URL("../src/app/api/super-admin/advertising/route.ts", import.meta.url), "utf8");
+const investigationApi = await readFile(new URL("../src/app/api/super-admin/advertising/investigations/[id]/route.ts", import.meta.url), "utf8");
+const page = await readFile(new URL("../src/app/super-admin/advertising/AdvertisingControlCentre.tsx", import.meta.url), "utf8");
+const protectedPage = await readFile(new URL("../src/app/super-admin/advertising/page.tsx", import.meta.url), "utf8");
+const dashboard = await readFile(new URL("../src/app/super-admin/page.tsx", import.meta.url), "utf8");
+
+test("advertising control API requires recent Super Admin MFA for every handler", () => {
+  assert.equal((api.match(/requireRecentSuperAdmin\(\)/g) || []).length, 3);
+  assert.match(api, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
+  assert.match(investigationApi, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
+  assert.match(protectedPage, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
+});
+
+test("campaign lifecycle is limited to explicit safe transitions with reason and audit", () => {
+  assert.match(api, /\["pause", "resume", "end"\]/);
+  assert.match(api, /note\.length < 10/);
+  assert.match(api, /campaign\.billingStatus !== "paid" && campaign\.billingStatus !== "configured"/);
+  assert.match(api, /advertising_campaign_\$\{String\(action\)\}/);
+  assert.match(api, /previousStatus: campaign\.status, nextStatus/);
+  assert.match(api, /updatedAt: campaign\.updatedAt \?\? null/);
+});
+
+test("performance reports do not fabricate unsupported event metrics", () => {
+  assert.match(api, /impressions: null, clicks: null, conversions: null/);
+  assert.match(api, /validated, deduplicated campaign event tracking is not currently established/);
+  assert.match(page, /Performance events/);
+  assert.match(page, /not estimates/);
+  assert.match(page, /not a bank settlement reconciliation/);
+});
+
+test("fraud investigations require evidence and audited review outcomes", () => {
+  assert.match(api, /evidenceSummary\.length < 20/);
+  assert.match(api, /evidenceRefs\.length === 0/);
+  assert.match(api, /advertising_investigation_opened/);
+  assert.match(investigationApi, /advertising_investigation_updated/);
+  assert.match(investigationApi, /status === "resolved" && !\["substantiated", "not_substantiated", "inconclusive", "referred"\]/);
+  assert.match(investigationApi, /note\.length < 20/);
+  assert.match(page, /Allegations are not treated as findings/);
+});
+
+test("control centre is linked from the Super Admin dashboard", () => {
+  assert.match(dashboard, /href: "\/super-admin\/advertising"/);
+});
