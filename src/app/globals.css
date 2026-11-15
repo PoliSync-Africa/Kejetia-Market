@@ -8032,18 +8032,18 @@ html body a.support-float .support-float-label {
   -webkit-text-fill-color: #ffffff !important;
 }
 
-/* Premium stacked WhatsApp support button, fixed to the viewport while scrolling. */
+/* Compact, high-contrast floating WhatsApp support control. */
 html body a.support-float {
   position: fixed !important;
   z-index: 9999 !important;
-  right: max(18px, env(safe-area-inset-right, 0px)) !important;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+  right: max(14px, env(safe-area-inset-right, 0px)) !important;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
   display: inline-flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 8px !important;
-  width: 112px !important;
+  gap: 5px !important;
+  width: 78px !important;
   min-width: 0 !important;
   min-height: 0 !important;
   padding: 0 !important;
@@ -8064,30 +8064,30 @@ html body a.support-float:hover {
   box-shadow: none !important;
 }
 html body a.support-float:focus-visible {
-  outline: 3px solid #087f48 !important;
-  outline-offset: 5px !important;
-  border-radius: 24px !important;
+  outline: 3px solid #064e2b !important;
+  outline-offset: 4px !important;
+  border-radius: 18px !important;
 }
 html body a.support-float .support-float-icon {
   display: grid !important;
-  flex: 0 0 76px !important;
+  flex: 0 0 54px !important;
   place-items: center !important;
-  width: 76px !important;
-  height: 76px !important;
-  border: 2px solid rgba(255,255,255,.95) !important;
+  width: 54px !important;
+  height: 54px !important;
+  border: 2px solid #ffffff !important;
   border-radius: 50% !important;
-  background: radial-gradient(circle at 30% 24%, #45e58c 0%, #16b968 38%, #07834b 76%, #05683c 100%) !important;
-  box-shadow: 0 8px 24px rgba(4, 111, 61, .30), 0 2px 7px rgba(0,0,0,.12), inset 0 2px 3px rgba(255,255,255,.34), inset 0 -3px 5px rgba(0,52,30,.22) !important;
+  background: linear-gradient(145deg, #19a95b 0%, #08783f 100%) !important;
+  box-shadow: 0 5px 14px rgba(0, 65, 33, .34), 0 1px 4px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.34) !important;
   transition: transform .18s ease, box-shadow .18s ease !important;
 }
 html body a.support-float:hover .support-float-icon {
-  transform: translateY(-2px) scale(1.035);
-  box-shadow: 0 12px 28px rgba(4, 111, 61, .36), 0 3px 8px rgba(0,0,0,.14), inset 0 2px 3px rgba(255,255,255,.34) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 65, 33, .40), 0 2px 5px rgba(0,0,0,.22) !important;
 }
 html body a.support-float .support-float-icon .whatsapp-logo {
   display: block !important;
-  width: 42px !important;
-  height: 42px !important;
+  width: 30px !important;
+  height: 30px !important;
   color: #ffffff !important;
   fill: #ffffff !important;
   animation: none !important;
@@ -8096,22 +8096,24 @@ html body a.support-float .support-float-label {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-width: 104px !important;
-  min-height: 34px !important;
+  width: 78px !important;
+  min-width: 0 !important;
+  min-height: 27px !important;
+  box-sizing: border-box !important;
   margin: 0 !important;
-  padding: 0 14px !important;
-  border: 1px solid rgba(255,255,255,.62) !important;
-  border-radius: 999px !important;
-  background: linear-gradient(135deg, #087f49 0%, #045d38 100%) !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+  padding: 0 7px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #008a36 !important;
+  -webkit-text-fill-color: #008a36 !important;
   font-family: inherit !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
   line-height: 1 !important;
-  letter-spacing: .15px !important;
-  text-shadow: 0 1px 1px rgba(0,0,0,.18) !important;
-  box-shadow: 0 5px 14px rgba(4, 91, 51, .22), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  letter-spacing: .1px !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.85) !important;
+  box-shadow: none !important;
   white-space: nowrap !important;
   animation: none !important;
 }
@@ -8120,25 +8122,25 @@ html body a.support-float::before {
 }
 @media (max-width: 760px) {
   html body a.support-float {
-    right: max(12px, env(safe-area-inset-right, 0px)) !important;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
-    width: 98px !important;
-    gap: 6px !important;
+    right: max(10px, env(safe-area-inset-right, 0px)) !important;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    width: 72px !important;
+    gap: 4px !important;
   }
   html body a.support-float .support-float-icon {
-    flex-basis: 66px !important;
-    width: 66px !important;
-    height: 66px !important;
+    flex-basis: 48px !important;
+    width: 48px !important;
+    height: 48px !important;
   }
   html body a.support-float .support-float-icon .whatsapp-logo {
-    width: 36px !important;
-    height: 36px !important;
+    width: 27px !important;
+    height: 27px !important;
   }
   html body a.support-float .support-float-label {
-    min-width: 96px !important;
-    min-height: 31px !important;
-    padding: 0 12px !important;
-    font-size: 12px !important;
+    width: 72px !important;
+    min-height: 25px !important;
+    font-size: 10px !important;
+    padding: 0 5px !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
