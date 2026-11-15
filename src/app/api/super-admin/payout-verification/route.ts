@@ -198,11 +198,11 @@ export async function POST(request: Request) {
   const db = await getDatabase();
   const session = client.startSession();
   const now = new Date();
-  let outcome: "approved" | "rejected" | "not_reviewable" | "identity_missing" | "details_unavailable" | "name_mismatch" | "conflict" = "conflict";
+  const outcomeState: { value: "approved" | "rejected" | "not_reviewable" | "identity_missing" | "details_unavailable" | "name_mismatch" | "conflict" } = { value: "conflict" };
 
   try {
     await session.withTransaction(async () => {
-      outcome = "conflict";
+      outcomeState.value = "conflict";
       const accounts = db.collection("seller_payout_accounts");
       const account = await accounts.findOne({
         userId,
@@ -212,7 +212,7 @@ export async function POST(request: Request) {
       }, { session });
 
       if (!account) {
-        outcome = "not_reviewable";
+        outcomeState.value = "not_reviewable";
         return;
       }
 
@@ -227,7 +227,7 @@ export async function POST(request: Request) {
           throw new Error("SAVED_PAYOUT_DETAILS_INCOMPLETE");
         }
       } catch {
-        outcome = "details_unavailable";
+        outcomeState.value = "details_unavailable";
         return;
       }
 
@@ -241,7 +241,7 @@ export async function POST(request: Request) {
       if (decision === "approve") {
         const identityNames = registeredIdentityNames(profile);
         if (identityNames.length === 0) {
-          outcome = "identity_missing";
+          outcomeState.value = "identity_missing";
           await db.collection("admin_audit_log").insertOne({
             actorId: actor._id,
             actorType: "super_admin",
@@ -261,7 +261,7 @@ export async function POST(request: Request) {
         const normalizedSavedName = normalizeAccountName(details.accountHolderName);
         const observedMatchesProfile = identityNames.some((name) => normalizeAccountName(name) === normalizedObservedName);
         if (normalizedObservedName.length < 2 || normalizedObservedName !== normalizedSavedName || !observedMatchesProfile) {
-          outcome = "name_mismatch";
+          outcomeState.value = "name_mismatch";
           await db.collection("admin_audit_log").insertOne({
             actorId: actor._id,
             actorType: "super_admin",
@@ -321,7 +321,7 @@ export async function POST(request: Request) {
       }, { session });
 
       if (update.modifiedCount !== 1) {
-        outcome = "conflict";
+        outcomeState.value = "conflict";
         return;
       }
 
@@ -357,7 +357,7 @@ export async function POST(request: Request) {
         createdAt: now
       }, { session });
 
-      outcome = decision === "approve" ? "approved" : "rejected";
+      outcomeState.value = decision === "approve" ? "approved" : "rejected";
     });
   } catch (error) {
     console.error("Unable to record Mobile Money ownership review:", error instanceof Error ? error.message : "unknown error");
@@ -366,22 +366,22 @@ export async function POST(request: Request) {
     await session.endSession();
   }
 
-  if (outcome === "approved") {
+  if (outcomeState.value === "approved") {
     return NextResponse.json({ ok: true, status: "verified", message: "Mobile Money wallet ownership was confirmed and the decision was audited. No transfer was initiated." }, { headers: NO_STORE });
   }
-  if (outcome === "rejected") {
+  if (outcomeState.value === "rejected") {
     return NextResponse.json({ ok: true, status: "verification_rejected", message: "The Mobile Money destination was rejected and remains ineligible for payout. The seller must update the destination before another review." }, { headers: NO_STORE });
   }
-  if (outcome === "name_mismatch") {
+  if (outcomeState.value === "name_mismatch") {
     return responseError("The provider's wallet-owner name must exactly match the saved account-holder name and an approved seller identity name. No approval was recorded; the attempted review was audited.", 409);
   }
-  if (outcome === "identity_missing") {
+  if (outcomeState.value === "identity_missing") {
     return responseError("The approved seller identity record is missing or incomplete. No approval was recorded; correct the seller profile before retrying.", 409);
   }
-  if (outcome === "details_unavailable") {
+  if (outcomeState.value === "details_unavailable") {
     return responseError("Saved payout details could not be verified safely. No status change was made; contact support.", 503);
   }
-  if (outcome === "not_reviewable") {
+  if (outcomeState.value === "not_reviewable") {
     return responseError("This destination is no longer awaiting Mobile Money ownership review. Refresh the queue.", 409);
   }
   return responseError("The destination changed during review. Refresh the queue before trying again.", 409);
