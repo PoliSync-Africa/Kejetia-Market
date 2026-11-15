@@ -100,6 +100,7 @@ test("scheduled analytics reports require the bearer secret and direct-origin al
   assert.ok(route.includes("process.env.CRON_SECRET"));
   assert.ok(route.includes("timingSafeEqual"));
   assert.ok(route.includes("if (!authorized(request))"));
-  assert.ok(workflow.includes("https://kejetia-market.onrender.com/api/cron/analytics-reports"));
+  assert.ok(workflow.includes("PRODUCTION_SITE_URL"));
+  assert.ok(workflow.includes("/api/cron/analytics-reports"));
   assert.ok(workflow.includes("Authorization: Bearer ${CRON_SECRET}"));
 });
