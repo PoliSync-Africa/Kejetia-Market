@@ -157,7 +157,7 @@ export async function PATCH(request: Request) {
 
       const previousStatus = target.accountGovernance?.status === "suspended" ? "suspended" : target.disabledAt ? "disabled" : "active";
       if (action === "suspend" && previousStatus === "suspended") { outcome = "conflict"; return; }
-      if (action === "reactivate" && target.accountGovernance?.status !== "suspended") { outcome = "conflict"; return; }
+      if (action === "reactivate" && target.accountGovernance?.status !== "suspended" && !target.disabledAt) { outcome = "conflict"; return; }
 
       const previousSellerStatus = typeof target.sellerStatus === "string" ? target.sellerStatus : null;
       if (action === "warn") {
@@ -189,15 +189,28 @@ export async function PATCH(request: Request) {
         if (result.modifiedCount !== 1) { outcome = "conflict"; return; }
         await db.collection("sessions").deleteMany({ userId: targetId }, { session });
       } else {
+        const wasGovernanceSuspended = target.accountGovernance?.status === "suspended";
         const result = await users.updateOne(
-          { _id: targetId, "accountGovernance.status": "suspended", disabledByAccountDeletion: { $ne: true }, deletionRequestedAt: { $exists: false } },
-          { $unset: { disabledAt: "", accountGovernance: "" }, $set: {
-            updatedAt: now,
-            ...(target.role === "seller" ? { sellerStatus: target.accountGovernance?.previousSellerStatus === "approved" ? "approved" : target.accountGovernance?.previousSellerStatus === "pending" ? "pending" : "not_applied" } : {})
-          } },
+          {
+            _id: targetId,
+            role: { $in: ["buyer", "seller"] },
+            disabledByAccountDeletion: { $ne: true },
+            deletionRequestedAt: { $exists: false },
+            ...(wasGovernanceSuspended ? { "accountGovernance.status": "suspended" } : { disabledAt: { $exists: true } })
+          },
+          {
+            $unset: { disabledAt: "", ...(wasGovernanceSuspended ? { accountGovernance: "" } : {}) },
+            $set: {
+              updatedAt: now,
+              ...(target.role === "seller" && wasGovernanceSuspended ? {
+                sellerStatus: target.accountGovernance?.previousSellerStatus === "approved" ? "approved" : target.accountGovernance?.previousSellerStatus === "pending" ? "pending" : "not_applied"
+              } : {})
+            }
+          },
           { session }
         );
         if (result.modifiedCount !== 1) { outcome = "conflict"; return; }
+        await db.collection("sessions").deleteMany({ userId: targetId }, { session });
       }
 
       const nextStatus = action === "suspend" ? "suspended" : "active";
