@@ -9,6 +9,7 @@ const workspaceMenu = read("../src/components/GlobalWorkspaceMenu.tsx");
 const visitorPrompt = read("../src/components/VisitorSignInPrompt.tsx");
 const homepage = read("../src/app/HomePageClient.tsx");
 const marketplaceImage = read("../src/components/MarketplaceImage.tsx");
+const globalStyles = read("../src/app/globals.css");
 
 test("storefront does not eagerly render internal workspace UI", () => {
   assert.match(layout, /RouteAwareWorkspaceUi/);
@@ -35,6 +36,8 @@ test("category rail animation respects visibility and reduced motion", () => {
   assert.match(homepage, /new IntersectionObserver/);
   assert.match(homepage, /document\.visibilityState !== "visible"/);
   assert.match(homepage, /scrollLeft \+= 0\.6/);
+  assert.match(globalStyles, /\.category-rail-track\{[^}]*scroll-snap-type:none/);
+  assert.doesNotMatch(globalStyles, /\.category-rail-track\{[^}]*scroll-snap-type:x mandatory/);
   assert.match(homepage, /}, 100\)/);
 });
 
