@@ -29,6 +29,7 @@ export default function SupportButton() {
   const [isDragging, setIsDragging] = useState(false);
   const buttonRef = useRef<HTMLAnchorElement>(null);
   const dragRef = useRef<DragState | null>(null);
+  const suppressClickRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -102,6 +103,7 @@ export default function SupportButton() {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     if (drag.moved) {
+      suppressClickRef.current = true;
       const rect = buttonRef.current?.getBoundingClientRect();
       const width = rect?.width ?? 72;
       const height = rect?.height ?? 78;
@@ -144,9 +146,12 @@ export default function SupportButton() {
       onPointerUp={finishDrag}
       onPointerCancel={finishDrag}
       onClick={(event) => {
-        if (dragRef.current?.moved) event.preventDefault();
-        if (!dragRef.current && isDragging) event.preventDefault();
-        if (!dragRef.current) setIsDragging(false);
+        if (suppressClickRef.current) {
+          event.preventDefault();
+          suppressClickRef.current = false;
+          return;
+        }
+        if (isDragging) event.preventDefault();
       }}
     >
       <span className="support-float-icon" aria-hidden="true">
