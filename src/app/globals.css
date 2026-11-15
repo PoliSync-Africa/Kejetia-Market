@@ -8286,3 +8286,32 @@ html body .hero-proof {
 html body .hero-note small {
   color: #555b52 !important;
 }
+
+
+/* Prevent the homepage promotion header from widening very narrow mobile viewports. */
+@media (max-width: 340px) {
+  body main .promo-ad-panel .promo-ad-topline {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    column-gap: 8px;
+    row-gap: 6px;
+  }
+
+  body main .promo-ad-panel .promo-ad-topline > span,
+  body main .promo-ad-panel .promo-ad-topline > a {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body main .promo-ad-panel .promo-ad-topline > a {
+    flex: 0 1 auto;
+    overflow-wrap: anywhere;
+  }
+
+  body main .promo-ad-panel .promo-ad-topline > a svg {
+    flex: 0 0 auto;
+  }
+}
