@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const refundRoute = await readFile(new URL("../src/app/api/super-admin/refunds/route.ts", import.meta.url), "utf8");
+const reconcileRoute = await readFile(new URL("../src/app/api/super-admin/refunds/reconcile/route.ts", import.meta.url), "utf8");
 const disputesRoute = await readFile(new URL("../src/app/api/super-admin/disputes/route.ts", import.meta.url), "utf8");
 const disputesPage = await readFile(new URL("../src/app/super-admin/disputes/page.tsx", import.meta.url), "utf8");
 const webhook = await readFile(new URL("../src/app/api/payments/paystack/webhook/route.ts", import.meta.url), "utf8");
@@ -52,4 +53,24 @@ test("Super Admin dispute UI exposes refund initiation and local refund status",
   assert.match(disputesPage, /idempotencyKey: key/);
   assert.match(disputesRoute, /payment_refunds/);
   assert.match(disputesRoute, /orderId: String\(item\.orderId \|\| ""\)/);
+});
+
+test("manual reconciliation fetches the exact Paystack refund reference without creating another refund", () => {
+  assert.match(reconcileRoute, /getCurrentSuperAdmin\\(\\{ requireRecentMfa: true \\}\\)/);
+  assert.match(reconcileRoute, /GET/);
+  assert.match(reconcileRoute, /refund\\?reference=\\$\\{encodeURIComponent\\(reference\\)\\}/);
+  assert.match(reconcileRoute, /matches.length !== 1/);
+  assert.match(reconcileRoute, /providerAmount !== expectedAmount/);
+  assert.match(reconcileRoute, /providerCurrency !== expectedCurrency/);
+  assert.doesNotMatch(reconcileRoute, /method: "POST"[\\s\\S]*body: JSON.stringify\\(\\{[\\s\\S]*transaction:/);
+});
+
+test("reconciliation applies processed and failed financial changes atomically and only once", () => {
+  assert.match(reconcileRoute, /session\\.withTransaction/);
+  assert.match(reconcileRoute, /previousStatus === "processed" \\|\\| previousStatus === "failed"/);
+  assert.match(reconcileRoute, /refunds\\.committedSubunit/);
+  assert.match(reconcileRoute, /refunds\\.totalRefundedSubunit/);
+  assert.match(reconcileRoute, /payment_refund_reconciled/);
+  assert.match(disputesPage, /Reconcile with Paystack/);
+  assert.match(disputesPage, /refunds\\/reconcile/);
 });
