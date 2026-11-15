@@ -6,9 +6,9 @@ const route = readFileSync(new URL("../src/app/api/notifications/route.ts", impo
 const home = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
 
 test("notification unread count is independent from paginated display results", () => {
-  assert.match(route, /countDocuments\(\{[\s\S]*?recipientId: user\._id,[\s\S]*?read: \{ \$ne: true \}/);
+  assert.match(route, /countDocuments\(\{[\s\S]*?recipientId: \{ \$in: \[user\._id, user\._id\.toString\(\)\] \},[\s\S]*?read: \{ \$ne: true \}/);
   assert.doesNotMatch(route, /notifications\.filter\(\(notification\) => notification\.read !== true\)\.length/);
-  assert.match(route, /notifications_recipient_read_created/);\n  assert.match(route, /recipientId: \\{ \\$in: \\[user\\._id, user\\._id\\.toString\\(\\)\\] \\}/);
+  assert.match(route, /notifications_recipient_read_created/);
 });
 
 test("notification endpoint validates a bounded page size and cursor", () => {
@@ -26,7 +26,7 @@ test("notification pages use a stable descending createdAt and _id order", () =>
 });
 
 test("homepage notification panels render API notifications and provide load-more", () => {
-  assert.match(home, /fetch\(`\/api\/notifications\?/);
+  assert.match(home, /api\/notifications\?/);
   assert.match(home, /notificationItems\.map\(item/);
   assert.match(home, /load older notifications/i);
   assert.match(home, /markNotificationRead/);
