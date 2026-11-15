@@ -25,7 +25,7 @@ test("analytics tracker does not run until stored optional analytics consent is 
   assert.doesNotMatch(tracker, /useSearchParams/);
 });
 
-test("all privileged analytics endpoints verify Super Admin access", async () => {
+test("all privileged analytics endpoints require recent Super Admin MFA", async () => {
   for (const path of [
     "../src/app/api/super-admin/analytics/route.ts",
     "../src/app/api/super-admin/search-console/route.ts",
@@ -33,8 +33,8 @@ test("all privileged analytics endpoints verify Super Admin access", async () =>
     "../src/app/api/super-admin/reports/route.ts"
   ]) {
     const route = await source(path);
-    assert.match(route, /getCurrentSuperAdmin/);
-    assert.match(route, /Super Admin access required/);
+    assert.match(route, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
+    assert.match(route, /Super Admin access with recent MFA is required/);
     assert.match(route, /Cache-Control.*no-store/);
   }
 });
