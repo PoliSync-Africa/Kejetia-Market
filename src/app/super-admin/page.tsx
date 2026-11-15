@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import SuperAdminSignOutButton from "@/components/SuperAdminSignOutButton";
 import SuperAdminOverviewMetrics from "@/components/SuperAdminOverviewMetrics";
-import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Scale, Activity, Sparkles, ReceiptText, Truck } from "lucide-react";
+import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Scale, Activity, Sparkles, ReceiptText, Truck, BarChart3 } from "lucide-react";
 
 const panels = [
   { title: "Accounts & staff", description: "Manage staff access, approved permissions and account status.", href: "/admin/staff", icon: Users, status: "Existing panel" },
@@ -18,6 +18,7 @@ const panels = [
   { title: "Seller applications", description: "Review seller onboarding details and approve or reject applications.", href: "/admin/accounts", icon: Store, status: "Existing panel" },
   { title: "Products & inventory", description: "Oversee listings, categories, discounts and moderation.", href: "/admin/products", icon: Package, status: "Existing panel" },
   { title: "Audit & security", description: "Review privileged actions and access-control events with searchable, paginated records.", href: "/admin/audit-logs", icon: ClipboardList, status: "Read-only" },
+  { title: "Analytics & AI Intelligence", description: "Monitor search visibility, consented visitors, marketplace performance, AI insights and scheduled reports.", href: "/super-admin/analytics", icon: BarChart3, status: "Existing panel" },
   { title: "System health", description: "Check the application health endpoint and primary database connectivity.", href: "/super-admin/system-health", icon: Activity, status: "Read-only checks" },
   { title: "Platform settings", description: "Review locked marketplace policies and manage the supported low-stock default.", href: "/admin/settings", icon: Settings, status: "Limited write access" }
 ];

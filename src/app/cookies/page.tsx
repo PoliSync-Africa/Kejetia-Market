@@ -25,6 +25,10 @@ export default function CookiePreferencesPage() {
     const consent: Consent = { necessary: true, analytics: nextAnalytics, advertising: nextAdvertising };
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(consent));
+      if (!nextAnalytics) {
+        window.localStorage.removeItem("kejetia-analytics-visitor");
+        window.sessionStorage.removeItem("kejetia-analytics-session");
+      }
       window.dispatchEvent(new CustomEvent("kejetia-cookie-preferences-updated", { detail: consent }));
     } catch { /* Preferences may be unavailable in restricted browser contexts. */ }
     setAnalytics(nextAnalytics); setAdvertising(nextAdvertising); setSaved(true);

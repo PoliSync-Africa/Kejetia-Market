@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { trackMarketplaceEvent } from "@/lib/analytics-client";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, XCircle } from "lucide-react";
@@ -8,6 +9,7 @@ import { CheckCircle2, XCircle } from "lucide-react";
 function PaymentCallbackContent() {
   const params = useSearchParams();
   const [state, setState] = useState("Verifying your payment…");
+  const purchaseTracked = useRef(false);
 
   useEffect(() => {
     const orderId = params.get("orderId") || "";
@@ -29,6 +31,10 @@ function PaymentCallbackContent() {
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error || "Payment could not be verified.");
+        if (!campaignId && payload.paid === true && !purchaseTracked.current) {
+          purchaseTracked.current = true;
+          void trackMarketplaceEvent("purchase");
+        }
         setState(campaignId ? (payload.message || "Payment verified. Your campaign payment is confirmed.") : "Payment verified. Your order is now paid and ready for fulfilment.");
       })
       .catch((error: unknown) => {

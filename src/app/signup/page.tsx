@@ -2,6 +2,7 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
+import { trackMarketplaceEvent } from "@/lib/analytics-client";
 import { ArrowLeft, CheckCircle2, Circle, Eye, EyeOff, ShieldCheck, ShoppingBag, Store, ChevronRight } from "lucide-react";
 
 const LEGAL_VERSION = "2026-10-27";
@@ -151,6 +152,7 @@ export default function BuyerSignupPage() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "We couldn't create your account. Please review the form and try again.");
+      void trackMarketplaceEvent("sign_up");
       const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
       const safeReturnTo = ["/cart", "/?saved=1", "/?notifications=1"].includes(requestedReturnTo || "") ? requestedReturnTo : null;
       window.location.assign(safeReturnTo || "/");

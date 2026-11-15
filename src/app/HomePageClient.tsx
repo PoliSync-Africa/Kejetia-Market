@@ -13,6 +13,7 @@ import { categories } from "@/data/products";
 import type { Product } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import { getPromotionLabel } from "@/lib/product-pricing";
+import { trackMarketplaceEvent } from "@/lib/analytics-client";
 
 const iconMap: Record<string, typeof Smartphone> = {
   smartphone: Smartphone, shirt: Shirt, lamp: Lamp, laptop: Laptop, sparkles: Sparkles,
@@ -301,6 +302,7 @@ export default function HomePage() {
   const [wishlistReady, setWishlistReady] = useState(false);
   const [notice, setNotice] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<(Product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; promotion?: MarketplacePromotion }) | null>(null);
+  useEffect(() => { if (selectedProduct?.id) void trackMarketplaceEvent("product_view"); }, [selectedProduct?.id]);
   const [activePhoto, setActivePhoto] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
@@ -714,6 +716,7 @@ export default function HomePage() {
       const payload = await response.json().catch(() => ({}));
       if (response.status === 401) {
         setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
+        void trackMarketplaceEvent("add_to_cart");
         setNotice("Added to your cart on this device. Sign in to sync across devices.");
         window.setTimeout(() => setNotice(""), 3000);
         return;
@@ -723,10 +726,12 @@ export default function HomePage() {
         return;
       }
       setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
+      void trackMarketplaceEvent("add_to_cart");
       setNotice("Added to your cart");
       window.setTimeout(() => setNotice(""), 2400);
     } catch {
       setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
+      void trackMarketplaceEvent("add_to_cart");
       setNotice("Added to your cart on this device. Sign in to sync across devices.");
       window.setTimeout(() => setNotice(""), 3000);
     }
@@ -963,7 +968,7 @@ export default function HomePage() {
               priority
             />
           </Link>
-          <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); refreshCatalogueWithFilters(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
+          <form className="search-bar" onSubmit={(event) => { event.preventDefault(); if (search.trim()) void trackMarketplaceEvent("search"); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); refreshCatalogueWithFilters(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
             {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType);}}><X size={16} /></button>}
             <button type="button" className="search-tool-button" aria-label={voiceListening ? "Finish voice search" : "Start voice search"} title={voiceListening ? "Finish voice search" : `Voice search (${language === "tw" ? "Asante Twi" : language === "fr" ? "French" : "English"})`} disabled={voiceTranscribing} onClick={startOrStopVoiceSearch}>{voiceTranscribing ? <LoaderCircle size={18} className="search-spin" /> : <Mic size={18} fill={voiceListening ? "currentColor" : "none"} />}</button>

@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { trackMarketplaceEvent } from "@/lib/analytics-client";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CreditCard, ExternalLink, ShieldCheck } from "lucide-react";
@@ -51,6 +52,7 @@ function CheckoutContent() {
   const [summaryOrderId, setSummaryOrderId] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<CheckoutItem | null>(null);
   const [summaryLoading, setSummaryLoading] = useState(true);
+  const checkoutTracked = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -70,6 +72,10 @@ function CheckoutContent() {
         if (active) {
         setSummary(payload as OrderSummary);
         setSummaryOrderId(orderId);
+        if (payload.paid !== true && !checkoutTracked.current) {
+          checkoutTracked.current = true;
+          void trackMarketplaceEvent("begin_checkout");
+        }
       }
       })
       .catch((error: unknown) => {
