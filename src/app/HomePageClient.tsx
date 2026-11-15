@@ -13,6 +13,7 @@ import { categories } from "@/data/products";
 import type { Product } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import { getPromotionLabel } from "@/lib/product-pricing";
+import { trackMarketplaceEvent } from "@/lib/analytics-client";
 
 const iconMap: Record<string, typeof Smartphone> = {
   smartphone: Smartphone, shirt: Shirt, lamp: Lamp, laptop: Laptop, sparkles: Sparkles,
@@ -714,6 +715,7 @@ export default function HomePage() {
       const payload = await response.json().catch(() => ({}));
       if (response.status === 401) {
         setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
+        void trackMarketplaceEvent("add_to_cart");
         setNotice("Added to your cart on this device. Sign in to sync across devices.");
         window.setTimeout(() => setNotice(""), 3000);
         return;
@@ -723,10 +725,12 @@ export default function HomePage() {
         return;
       }
       setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
+      void trackMarketplaceEvent("add_to_cart");
       setNotice("Added to your cart");
       window.setTimeout(() => setNotice(""), 2400);
     } catch {
       setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
+      void trackMarketplaceEvent("add_to_cart");
       setNotice("Added to your cart on this device. Sign in to sync across devices.");
       window.setTimeout(() => setNotice(""), 3000);
     }
