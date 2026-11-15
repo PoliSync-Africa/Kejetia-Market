@@ -84,6 +84,7 @@ export async function POST(request: Request) {
   let reservationError = "";
   try {
     await session.withTransaction(async () => {
+      reservationError = "";
       const dispute = await db.collection("order_disputes").findOne(
         { _id: caseObjectId, orderId: orderObjectId, status: "resolved_buyer" },
         { session, projection: { _id: 1, orderId: 1, status: 1 } }
