@@ -8,7 +8,14 @@ export function safeAnalyticsPath(value: unknown): string {
   if (typeof value !== "string") return "/";
   try {
     const url = new URL(value, "https://kejetia.invalid");
-    return url.pathname.slice(0, 180).replace(/\/{2,}/g, "/") || "/";
+    const path = url.pathname.slice(0, 180).replace(/\/{2,}/g, "/");
+    return path.split("/").map(segment => {
+      if (/^[a-f0-9]{24}$/i.test(segment) ||
+          /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(segment) ||
+          /^\d{6,}$/.test(segment) ||
+          /^(order|ord|user|seller|product)[-_][a-z0-9-]{16,}$/i.test(segment)) return ":id";
+      return segment.slice(0, 80);
+    }).join("/") || "/";
   } catch { return "/"; }
 }
 
