@@ -19,7 +19,9 @@ test("analytics tracker does not run until stored optional analytics consent is 
   assert.match(tracker, /readConsent\(\)/);
   assert.match(tracker, /analytics === true/);
   assert.match(tracker, /kejetia-cookie-preferences-updated/);
-  assert.match(tracker, /\/api\/analytics\/events/);
+  assert.match(tracker, /trackMarketplaceEvent/);
+  const client = await source("../src/lib/analytics-client.ts");
+  assert.match(client, /\/api\/analytics\/events/);
   assert.doesNotMatch(tracker, /useSearchParams/);
 });
 
