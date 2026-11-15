@@ -2,17 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-test("homepage brand keeps direct image loading but uses a small generated WebP", async () => {
+test("homepage brand loads the official horizontal logo directly without the Next.js optimizer", async () => {
   const homePage = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  const imageStart = homePage.indexOf('className="kejetia-brand-frame kejetia-brand-icon"');
+  const imageStart = homePage.indexOf('className="kejetia-official-logo"');
   const imageEnd = homePage.indexOf("/>", imageStart);
   assert.notEqual(imageStart, -1);
   assert.notEqual(imageEnd, -1);
   const image = homePage.slice(imageStart, imageEnd);
-  assert.match(image, /src="\/kejetia-logo-square-112\.webp"/);
+  assert.match(image, /src="\/kejetia-market-full-logo\.png"/);
+  assert.match(image, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.match(image, /unoptimized/);
-  assert.match(image, /width=\{56\}/);
-  assert.match(image, /height=\{56\}/);
+  assert.match(image, /width=\{380\}/);
+  assert.match(image, /height=\{127\}/);
+  await readFile(new URL("../public/kejetia-market-full-logo.png", import.meta.url));
 });
 
 test("brand WebP is generated from the original PNG during dev and production builds", async () => {
