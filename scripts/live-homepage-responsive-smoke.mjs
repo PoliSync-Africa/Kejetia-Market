@@ -32,9 +32,16 @@ try {
         .filter(el => {
           const rect = el.getBoundingClientRect();
           const style = getComputedStyle(el);
+          const parent = el.parentElement;
+          const parentStyle = parent ? getComputedStyle(parent) : null;
+          const insideHorizontalScroller = parentStyle &&
+            /(auto|scroll)/.test(parentStyle.overflowX) &&
+            parent.scrollWidth > parent.clientWidth;
           return style.display !== "none" && style.visibility !== "hidden" &&
             rect.width > 0 && rect.height > 0 &&
-            (rect.left < -1 || rect.right > window.innerWidth + 1);
+            (rect.left < -1 || rect.right > window.innerWidth + 1) &&
+            !insideHorizontalScroller &&
+            rect.left < window.innerWidth + 40 && rect.right > -40;
         })
         .map(el => {
           const rect = el.getBoundingClientRect();
@@ -51,7 +58,7 @@ try {
           };
         })
         .sort((a, b) => Math.max(b.right - window.innerWidth, -b.left) - Math.max(a.right - window.innerWidth, -a.left))
-        .slice(0, 12);
+        .slice(0, 20);
       return {
         viewportWidth: window.innerWidth,
         documentWidth: root.scrollWidth,
