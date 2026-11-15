@@ -313,11 +313,13 @@ html body .footer-brand > p {
   }
 
   html body .hero-note b {
-    font-size: 11px !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
   }
 
   html body .hero-note small {
-    font-size: 10px !important;
+    font-size: 12px !important;
+    line-height: 1.5 !important;
   }
 
   html body .benefit-row b,
@@ -327,12 +329,13 @@ html body .footer-brand > p {
 
   html body .benefit-row small,
   html body .trust-inner small {
-    font-size: 11px !important;
+    font-size: 12px !important;
     line-height: 1.5 !important;
   }
 
   html body .section-head p {
-    font-size: 12px !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
   }
 
   html body .category-tile {
@@ -342,7 +345,8 @@ html body .footer-brand > p {
 
   html body .eyebrow,
   html body .section-kicker {
-    font-size: 10px !important;
+    font-size: 12px !important;
+    line-height: 1.45 !important;
   }
 
   html body .button,
@@ -367,12 +371,12 @@ html body .footer-brand > p {
 
   html body .footer-column > a,
   html body .footer-brand > p {
-    font-size: 11px !important;
+    font-size: 12px !important;
     line-height: 1.6 !important;
   }
 
   html body .footer-bottom {
-    font-size: 10px !important;
+    font-size: 12px !important;
     line-height: 1.5 !important;
   }
 }
