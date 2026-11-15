@@ -54,7 +54,25 @@ try {
             width: Math.round(rect.width * 10) / 10,
             scrollWidth: el.scrollWidth,
             clientWidth: el.clientWidth,
-            position: getComputedStyle(el).position
+            position: getComputedStyle(el).position,
+            ancestors: [...(function* (node) {
+              let current = node.parentElement;
+              let depth = 0;
+              while (current && depth < 5) {
+                const r = current.getBoundingClientRect();
+                yield {
+                  tag: current.tagName.toLowerCase(),
+                  id: current.id || "",
+                  className: typeof current.className === "string" ? current.className.slice(0, 100) : "",
+                  left: Math.round(r.left * 10) / 10,
+                  right: Math.round(r.right * 10) / 10,
+                  width: Math.round(r.width * 10) / 10,
+                  overflowX: getComputedStyle(current).overflowX
+                };
+                current = current.parentElement;
+                depth++;
+              }
+            })(el)]
           };
         })
         .sort((a, b) => Math.max(b.right - window.innerWidth, -b.left) - Math.max(a.right - window.innerWidth, -a.left))
