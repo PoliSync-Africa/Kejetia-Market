@@ -60,6 +60,7 @@ test("remote product images bypass the app server's Next.js image optimizer", ()
 });
 
 test("homepage remote images are sized for their rendered dimensions", () => {
+  assert.ok(homepage.includes('photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=640&h=390&q=50'));
   assert.ok(homepage.includes('photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&h=180&q=35'));
   assert.ok(homepage.includes('alt="Fresh market produce" width={240} height={180} sizes="220px" quality={35}'));
   assert.ok(homepage.includes('photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=240&h=240&q=45'));
