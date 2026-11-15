@@ -49,6 +49,9 @@ export default function SellerPayoutsPage() {
   const [message, setMessage] = useState("Loading payout details…");
   const [busy, setBusy] = useState(false);
   const [verifyBusy, setVerifyBusy] = useState(false);
+  const [mobileMoneyChallengeId, setMobileMoneyChallengeId] = useState("");
+  const [mobileMoneyCode, setMobileMoneyCode] = useState("");
+  const [mobileMoneyBusy, setMobileMoneyBusy] = useState(false);
 
   async function load() {
     try {
@@ -111,6 +114,50 @@ export default function SellerPayoutsPage() {
       setMessage(error instanceof Error ? error.message : "Unable to verify the bank account.");
     } finally {
       setVerifyBusy(false);
+    }
+  }
+
+  async function requestMobileMoneyCode() {
+    setMobileMoneyBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/seller/payout-account/mobile-money/request", { method: "POST", cache: "no-store" });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Unable to send the verification code.");
+      setMobileMoneyChallengeId(typeof result.challengeId === "string" ? result.challengeId : "");
+      setMobileMoneyCode("");
+      setMessage(result.message || "Verification code sent.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to send the verification code.");
+    } finally {
+      setMobileMoneyBusy(false);
+    }
+  }
+
+  async function verifyMobileMoneyCode() {
+    if (!mobileMoneyChallengeId) {
+      setMessage("Request a verification code first.");
+      return;
+    }
+    setMobileMoneyBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/seller/payout-account/mobile-money/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ challengeId: mobileMoneyChallengeId, code: mobileMoneyCode })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Unable to verify the mobile-money number.");
+      setMobileMoneyChallengeId("");
+      setMobileMoneyCode("");
+      setMessage(result.message || "Phone control verified. Wallet ownership still requires confirmation.");
+      await load();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to verify the mobile-money number.");
+    } finally {
+      setMobileMoneyBusy(false);
     }
   }
 
@@ -214,8 +261,30 @@ export default function SellerPayoutsPage() {
                       </button>
                     </div>
                   )}
-                  {data.payoutAccount.method === "mobile_money" && data.payoutAccount.status !== "verified" && (
-                    <p className="muted">Mobile Money ownership is not automatically verified by the bank account resolver. This destination remains pending provider or manual verification.</p>
+                  {data.payoutAccount.method === "mobile_money" && data.payoutAccount.status === "pending_verification" && (
+                    <div className="form-stack">
+                      <p className="muted">Verify access to this saved mobile number by SMS. This confirms phone control only; it does not prove the wallet's registered owner. Payouts remain blocked until ownership is separately confirmed.</p>
+                      {!mobileMoneyChallengeId ? (
+                        <button type="button" className="button button-primary" onClick={() => void requestMobileMoneyCode()} disabled={mobileMoneyBusy || busy}>
+                          {mobileMoneyBusy ? "Sending code…" : "Send mobile-money verification code"}
+                        </button>
+                      ) : (
+                        <>
+                          <label className="field-label">Six-digit SMS code
+                            <input inputMode="numeric" autoComplete="one-time-code" value={mobileMoneyCode} onChange={(event) => setMobileMoneyCode(event.target.value.replace(/\D/g, "").slice(0, 6))} maxLength={6} pattern="[0-9]{6}" required />
+                          </label>
+                          <div className="form-actions">
+                            <button type="button" className="button button-primary" onClick={() => void verifyMobileMoneyCode()} disabled={mobileMoneyBusy || mobileMoneyCode.length !== 6}>
+                              {mobileMoneyBusy ? "Verifying…" : "Verify phone number"}
+                            </button>
+                            <button type="button" className="button button-soft" onClick={() => void requestMobileMoneyCode()} disabled={mobileMoneyBusy}>Resend code</button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  )}
+                  {data.payoutAccount.method === "mobile_money" && data.payoutAccount.status === "phone_control_verified_pending_ownership" && (
+                    <p className="muted">Phone control verified by SMS. Wallet ownership is not yet confirmed, so this destination is not eligible for payouts. Complete provider name verification or authorized manual review.</p>
                   )}
                 </div>
               ) : <p className="muted">No payout destination has been registered.</p>}
