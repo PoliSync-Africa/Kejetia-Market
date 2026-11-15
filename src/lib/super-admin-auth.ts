@@ -280,9 +280,11 @@ export async function verifySuperAdminStepUp(password: string, suppliedCode: str
     }
   }
   if (!verified) return false;
-  await db.collection("super_admin_sessions").updateOne(
+  const sessionUpdate = await db.collection("super_admin_sessions").updateOne(
     { _id: session._id, expiresAt: { $gt: now } },
     { $set: { mfaVerifiedAt: now, lastSeenAt: now } }
   );
-  return true;
+  // Do not report success unless the current session actually received the
+  // recent-MFA timestamp checked by protected pages and APIs.
+  return sessionUpdate.matchedCount === 1;
 }
