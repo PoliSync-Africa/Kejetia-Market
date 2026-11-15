@@ -229,6 +229,42 @@ export async function POST(request: Request) {
     }, { status: 202, headers: { "Cache-Control": "no-store" } });
   }
 
+  // A 2xx response is not proof of a valid refund decision when its body is
+  // empty, malformed, or lacks the fields needed to identify and verify this
+  // refund. Keep the reservation held for reconciliation rather than treating
+  // an uncertain provider outcome as a rejection and risking a duplicate refund.
+  if (providerResponse.ok && (
+    !payload?.status ||
+    !payload.data ||
+    typeof payload.data.status !== "string" ||
+    !payload.data.status.trim() ||
+    String(payload.data.reference || "") !== providerReference ||
+    !Number.isSafeInteger(Number(payload.data.amount)) ||
+    Number(payload.data.amount) !== amountSubunit ||
+    String(payload.data.currency || "").toUpperCase() !== String(refund.currency || "GHS").toUpperCase()
+  )) {
+    const now = new Date();
+    await refunds.updateOne({ _id: refundObjectId, status: "initiating" }, {
+      $set: {
+        status: "reconciliation_required",
+        updatedAt: now,
+        providerResponseMessage: String(payload?.message || "Paystack returned an incomplete or unverifiable refund response").slice(0, 300),
+        lastError: "provider_response_incomplete_or_unverifiable"
+      }
+    });
+    await db.collection("admin_audit_log").insertOne({
+      actorId: admin._id, actorType: "super_admin", action: "payment_refund_provider_uncertain",
+      targetType: "payment_refund", targetId: refundObjectId, orderId: orderObjectId,
+      refundReference: providerReference, providerHttpStatus: providerResponse.status,
+      createdAt: now, providerRequestSent: true
+    });
+    const held = await refunds.findOne({ _id: refundObjectId });
+    return NextResponse.json({
+      error: "Paystack returned an incomplete or unverifiable response. The reservation remains held for reconciliation; do not submit a new refund request.",
+      refund: responseRecord(held || { ...refund, status: "reconciliation_required" })
+    }, { status: 202, headers: { "Cache-Control": "no-store" } });
+  }
+
   // A provider 4xx response other than a duplicate reference is treated as a
   // definitive rejection; release the reservation transactionally. A 5xx or
   // duplicate-reference response is ambiguous and must be reconciled, not retried.
