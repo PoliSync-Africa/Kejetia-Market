@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Request body could not be read." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
-  if (rawBody.length > 4096) {
+  if (Buffer.byteLength(rawBody, "utf8") > 4096) {
     return NextResponse.json({ error: "Request body must not exceed 4 KB." }, { status: 413, headers: { "Cache-Control": "no-store" } });
   }
   let parsedBody: unknown;
