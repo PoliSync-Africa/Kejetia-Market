@@ -224,3 +224,20 @@ test("sensitive Super Admin list endpoints require fresh MFA", async () => {
     assert.ok(body.includes(guard), `${path} GET must require fresh MFA`);
   }
 });
+
+
+test("step-up returns to the requested protected feature after successful verification", async () => {
+  const stepUpPage = await readFile(new URL("../src/app/super-admin/step-up/page.tsx", import.meta.url), "utf8");
+  const deliveryPage = await readFile(new URL("../src/app/super-admin/delivery-tracking/page.tsx", import.meta.url), "utf8");
+  const payoutPage = await readFile(new URL("../src/app/super-admin/payout-verification/page.tsx", import.meta.url), "utf8");
+  assert.match(stepUpPage, /new URLSearchParams\(window\.location\.search\)\.get\("next"\)/);
+  assert.match(stepUpPage, /requestedPath\.startsWith\("\/\/"/);
+  assert.match(stepUpPage, /router\.replace\(safePath\)/);
+  assert.match(deliveryPage, /redirect\("\/super-admin\/step-up\?next=%2Fsuper-admin%2Fdelivery-tracking"\)/);
+  assert.match(payoutPage, /redirect\("\/super-admin\/step-up\?next=%2Fsuper-admin%2Fpayout-verification"\)/);
+});
+
+test("step-up does not report success unless the session MFA timestamp update matches", () => {
+  assert.match(authSource, /const sessionUpdate = await db\.collection\("super_admin_sessions"\)\.updateOne\(/);
+  assert.match(authSource, /return sessionUpdate\.matchedCount === 1/);
+});

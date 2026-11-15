@@ -8,7 +8,7 @@ export default async function SuperAdminPayoutVerificationPage() {
   if (!session) redirect("/super-admin/login");
 
   const recentMfa = await getCurrentSuperAdmin({ requireRecentMfa: true });
-  if (!recentMfa) redirect("/super-admin/step-up");
+  if (!recentMfa) redirect("/super-admin/step-up?next=%2Fsuper-admin%2Fpayout-verification");
 
   const { default: PayoutVerificationPanel } = await import("./PayoutVerificationPanel");
   return <PayoutVerificationPanel />;

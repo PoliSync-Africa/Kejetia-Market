@@ -9,7 +9,7 @@ export default async function SuperAdminDeliveryTrackingPage() {
   if (!session) redirect("/super-admin/login");
 
   const recentMfa = await getCurrentSuperAdmin({ requireRecentMfa: true });
-  if (!recentMfa) redirect("/super-admin/step-up");
+  if (!recentMfa) redirect("/super-admin/step-up?next=%2Fsuper-admin%2Fdelivery-tracking");
 
   return <DeliveryTrackingPanel />;
 }
