@@ -10,7 +10,7 @@ test("homepage header exposes the official horizontal logo and accessible home l
   assert.match(homePage, /className="brand brand-logo-link brand-lockup-motion"/);
   assert.match(homePage, /aria-label="Kejetia Market Online Shopping Mall home"/);
   assert.match(homePage, /className="kejetia-official-logo"/);
-  assert.match(homePage, /src="\\/assets\\/kejetia-market-original-logo\\.JPG"/);
+  assert.match(homePage, /src="\/assets\/kejetia-market-original-logo\.JPG"/);
   assert.match(homePage, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
 });
 
