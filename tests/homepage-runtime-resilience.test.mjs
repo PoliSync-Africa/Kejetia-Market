@@ -23,12 +23,14 @@ test("storefront distinguishes loading, catalogue failure, empty approved catalo
   assert.ok(homePage.includes('href="/seller/onboarding"'));
 });
 
-test("header brand image bypasses the failing Next.js image optimizer", () => {
-  const imageStart = homePage.indexOf('className="kejetia-brand-frame kejetia-brand-icon"');
+test("official homepage header logo bypasses the failing Next.js image optimizer", () => {
+  const imageStart = homePage.indexOf('className="kejetia-official-logo"');
   assert.notEqual(imageStart, -1);
   const imageEnd = homePage.indexOf("/>", imageStart);
   assert.notEqual(imageEnd, -1);
-  assert.ok(homePage.slice(imageStart, imageEnd).includes("unoptimized"));
+  const image = homePage.slice(imageStart, imageEnd);
+  assert.match(image, /src="\/kejetia-market-full-logo\.png"/);
+  assert.ok(image.includes("unoptimized"));
 });
 
 test("storefront has a recoverable client error boundary", () => {
