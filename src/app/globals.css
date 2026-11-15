@@ -1035,7 +1035,7 @@ button[data-action="add-to-cart"]:hover{
 .category-rail-inner{max-width:1240px;width:calc(100% - 48px);margin:0 auto;min-height:78px;display:flex;align-items:center;gap:10px}
 .category-rail-title{flex:0 0 auto;font-size:12px;font-weight:800;color:#202a24;white-space:nowrap;margin-right:4px}
 .category-rail-carousel-shell{display:flex;align-items:center;gap:6px;flex:0 1 auto;width:fit-content;max-width:calc(100% - 150px);margin-left:auto;padding:2px;background:transparent;border:0;border-radius:0;box-shadow:none;min-width:0}
-.category-rail-track{display:flex;align-items:center;gap:10px;min-width:0;flex:0 1 auto;width:max-content;max-width:calc(100vw - 220px);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scroll-behavior:smooth;scrollbar-gutter:stable;padding:5px 2px;cursor:grab;user-select:none;-webkit-user-select:none;scroll-padding-inline:8px;background:transparent}
+.category-rail-track{display:flex;align-items:center;gap:10px;min-width:0;flex:0 1 auto;width:max-content;max-width:calc(100vw - 220px);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scroll-behavior:auto;scrollbar-gutter:stable;padding:5px 2px;cursor:grab;user-select:none;-webkit-user-select:none;scroll-padding-inline:8px;background:transparent}
 .category-rail-track:active{cursor:grabbing}
 .category-rail-track>*{touch-action:pan-x pan-y}
 .category-rail-track::-webkit-scrollbar{display:none}
