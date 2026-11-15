@@ -31,6 +31,13 @@ test("idempotency keys and provider references prevent duplicate refund requests
   assert.match(refundRoute, /reconciliation_required/);
 });
 
+test("immediate provider terminal statuses stay pending until atomic reconciliation applies accounting", () => {
+  assert.match(refundRoute, /Never commit a provider terminal status before the accounting transaction runs/);
+  assert.match(refundRoute, /status: "pending",\s*providerStatus: payload\.data\.status/);
+  assert.match(reconcileRoute, /providerStatus === "failed"/);
+  assert.match(reconcileRoute, /providerStatus === "processed"/);
+});
+
 test("refund is not described as complete until Paystack reports processed", () => {
   assert.match(refundRoute, /not complete until Paystack reports the processed status/);
   assert.match(webhook, /"refund\.processed": "processed"/);
