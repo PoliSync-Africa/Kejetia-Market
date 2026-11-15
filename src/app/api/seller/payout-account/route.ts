@@ -39,9 +39,10 @@ function decryptPayoutDetails(encrypted: { iv: string; tag: string; ciphertext: 
     decipher.update(Buffer.from(encrypted.ciphertext, "base64")),
     decipher.final()
   ]).toString("utf8");
-  const details = JSON.parse(plaintext) as { accountHolderName?: unknown; bankName?: unknown };
+  const details = JSON.parse(plaintext) as { accountHolderName?: unknown; accountNumber?: unknown; bankName?: unknown };
   return {
     ...(typeof details.accountHolderName === "string" ? { accountHolderName: details.accountHolderName } : {}),
+    ...(typeof details.accountNumber === "string" ? { accountNumber: details.accountNumber } : {}),
     ...(typeof details.bankName === "string" ? { bankName: details.bankName } : {})
   };
 }
@@ -314,4 +315,185 @@ export async function PUT(request: Request) {
     accountNumberMasked: maskAccountNumber(accountNumberLast4),
     message: "Payout details saved securely and recorded for verification. No payout or transfer was initiated."
   }, { headers: NO_STORE });
+}
+
+
+function normalizeAccountName(value: string) {
+  return value.normalize("NFKD").replace(/\\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+/**
+ * Resolves bank account ownership through Paystack. A bank directory match alone
+ * is not proof of ownership. This endpoint never initiates a transfer.
+ */
+export async function POST() {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: NO_STORE });
+  if (user.role !== "seller" || user.sellerStatus !== "approved") {
+    return NextResponse.json({ error: "Approved seller access required." }, { status: 403, headers: NO_STORE });
+  }
+
+  const db = await getDatabase();
+  const accounts = db.collection("seller_payout_accounts");
+  const account = await accounts.findOne(
+    { userId: user._id },
+    { projection: { method: 1, bankCode: 1, accountNumberLast4: 1, encryptedDetails: 1, status: 1, lastVerificationAttemptAt: 1 } }
+  );
+  if (!account) return NextResponse.json({ error: "Register a payout destination first." }, { status: 404, headers: NO_STORE });
+  if (account.method !== "bank") {
+    return NextResponse.json({ error: "Automated account-name verification is currently available for bank transfers only. Mobile Money remains pending provider or manual verification." }, { status: 400, headers: NO_STORE });
+  }
+  if (account.status === "verified") {
+    return NextResponse.json({ ok: true, status: "verified", message: "This bank account has already been verified." }, { headers: NO_STORE });
+  }
+  if (account.status !== "pending_verification") {
+    return NextResponse.json({ error: "This payout destination is not eligible for verification. Save the details again or contact support." }, { status: 409, headers: NO_STORE });
+  }
+
+  const key = getEncryptionKey();
+  if (!key) return NextResponse.json({ error: "Payout account security is not configured. Contact support." }, { status: 503, headers: NO_STORE });
+  let details: { accountHolderName?: string; accountNumber?: string; bankName?: string };
+  try {
+    details = decryptPayoutDetails(account.encryptedDetails, key, user._id.toString());
+  } catch {
+    return NextResponse.json({ error: "Saved payout details could not be decrypted safely. Contact support; no transfer was initiated." }, { status: 503, headers: NO_STORE });
+  }
+  const accountHolderName = details.accountHolderName?.trim() || "";
+  const accountNumber = details.accountNumber?.replace(/\\s/g, "") || "";
+  const bankName = details.bankName?.trim() || "";
+  const bankCode = typeof account.bankCode === "string" ? account.bankCode : "";
+  if (accountHolderName.length < 2 || !accountNumber || !bankName || !bankCode) {
+    return NextResponse.json({ error: "Saved bank details are incomplete. Update the payout destination before verifying." }, { status: 422, headers: NO_STORE });
+  }
+
+  try {
+    if (!(await isSupportedPaystackGhanaBank(bankName, bankCode))) {
+      return NextResponse.json({ error: "This bank is no longer in Paystack's supported Ghana bank directory. Update the destination before verifying." }, { status: 422, headers: NO_STORE });
+    }
+  } catch {
+    return NextResponse.json({ error: "Paystack's bank directory is temporarily unavailable. Try again later." }, { status: 503, headers: NO_STORE });
+  }
+
+  const now = new Date();
+  const cutoff = new Date(now.getTime() - 60_000);
+  const claimed = await accounts.updateOne(
+    {
+      userId: user._id,
+      method: "bank",
+      status: "pending_verification",
+      bankCode,
+      "encryptedDetails.ciphertext": account.encryptedDetails.ciphertext,
+      $or: [
+        { lastVerificationAttemptAt: { $exists: false } },
+        { lastVerificationAttemptAt: { $lte: cutoff } }
+      ]
+    },
+    { $set: { lastVerificationAttemptAt: now, updatedAt: now } }
+  );
+  if (claimed.modifiedCount !== 1) {
+    const latest = await accounts.findOne({ userId: user._id }, { projection: { status: 1 } });
+    if (latest?.status === "verified") {
+      return NextResponse.json({ ok: true, status: "verified", message: "This bank account has already been verified." }, { headers: NO_STORE });
+    }
+    return NextResponse.json({ error: "Please wait at least 60 seconds between account verification attempts." }, { status: 429, headers: { ...NO_STORE, "Retry-After": "60" } });
+  }
+
+  const secret = process.env.PAYSTACK_SECRET_KEY;
+  if (!secret) return NextResponse.json({ error: "Paystack account verification is not configured. No payout was initiated." }, { status: 503, headers: NO_STORE });
+
+  let providerResult: { status?: boolean; message?: string; data?: { account_name?: unknown; account_number?: unknown } } | null = null;
+  let providerResponse: Response;
+  try {
+    const url = new URL("https://api.paystack.co/bank/resolve");
+    url.searchParams.set("account_number", accountNumber);
+    url.searchParams.set("bank_code", bankCode);
+    providerResponse = await fetch(url, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${secret}`, Accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000)
+    });
+    providerResult = await providerResponse.json().catch(() => null) as typeof providerResult;
+  } catch {
+    return NextResponse.json({ error: "Paystack could not be reached to verify this account. Your details remain pending; try again later." }, { status: 503, headers: NO_STORE });
+  }
+
+  if (providerResponse.status >= 500 || providerResponse.status === 429 || !providerResponse.ok) {
+    return NextResponse.json({ error: "Paystack account verification is temporarily unavailable. Your details remain pending; try again later." }, { status: 503, headers: NO_STORE });
+  }
+  const resolvedName = typeof providerResult?.data?.account_name === "string" ? providerResult.data.account_name.trim() : "";
+  if (providerResult?.status !== true || !resolvedName) {
+    await accounts.updateOne(
+      { userId: user._id, "encryptedDetails.ciphertext": account.encryptedDetails.ciphertext, status: "pending_verification" },
+      { $set: { lastVerificationResult: "provider_unable_to_resolve", updatedAt: new Date() } }
+    );
+    return NextResponse.json({ error: "Paystack could not resolve this account. Check the bank and account number, then save the details again." }, { status: 422, headers: NO_STORE });
+  }
+
+  const matches = normalizeAccountName(resolvedName) === normalizeAccountName(accountHolderName);
+  const client = await getMongoClient();
+  const session = client.startSession();
+  try {
+    await session.withTransaction(async () => {
+      if (!matches) {
+        await accounts.updateOne(
+          { userId: user._id, "encryptedDetails.ciphertext": account.encryptedDetails.ciphertext, status: "pending_verification" },
+          { $set: { lastVerificationResult: "name_mismatch", updatedAt: new Date() } },
+          { session }
+        );
+        await db.collection("seller_payout_account_events").insertOne({
+          action: "seller_payout_account_verification_failed",
+          userId: user._id,
+          actorId: user._id,
+          method: "bank",
+          bankCode,
+          accountNumberLast4: account.accountNumberLast4,
+          status: "pending_verification",
+          reason: "account_name_mismatch",
+          createdAt: new Date()
+        }, { session });
+        return;
+      }
+      const updated = await accounts.updateOne(
+        {
+          userId: user._id,
+          method: "bank",
+          status: "pending_verification",
+          bankCode,
+          "encryptedDetails.ciphertext": account.encryptedDetails.ciphertext
+        },
+        {
+          $set: {
+            status: "verified",
+            verificationProvider: "paystack",
+            lastVerificationResult: "verified",
+            verifiedAt: new Date(),
+            updatedAt: new Date()
+          }
+        },
+        { session }
+      );
+      if (updated.modifiedCount !== 1) throw new Error("PAYOUT_ACCOUNT_CHANGED_DURING_VERIFICATION");
+      await db.collection("seller_payout_account_events").insertOne({
+        action: "seller_payout_account_verified",
+        userId: user._id,
+        actorId: user._id,
+        method: "bank",
+        bankCode,
+        accountNumberLast4: account.accountNumberLast4,
+        status: "verified",
+        verificationProvider: "paystack",
+        createdAt: new Date()
+      }, { session });
+    });
+  } catch {
+    return NextResponse.json({ error: "Verification could not be recorded safely. The payout destination remains unavailable until the status is confirmed." }, { status: 500, headers: NO_STORE });
+  } finally {
+    await session.endSession();
+  }
+
+  if (!matches) {
+    return NextResponse.json({ error: "The account name returned by Paystack does not match the account holder name you entered. Update the name to match your bank record and save the details again." }, { status: 422, headers: NO_STORE });
+  }
+  return NextResponse.json({ ok: true, status: "verified", message: "Bank account ownership verified through Paystack. This does not initiate a payout; settlement still requires separate authorization." }, { headers: NO_STORE });
 }
