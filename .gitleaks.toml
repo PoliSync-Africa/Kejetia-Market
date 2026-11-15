@@ -6,24 +6,27 @@ useDefault = true
 [[rules]]
 id = "generic-api-key"
 
-  [[rules.allowlists]]
-  description = "RFC 6238 public TOTP test vector used only by the Super Admin MFA unit test"
-  condition = "AND"
-  regexTarget = "secret"
-  regexes = [
-    '''GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ''',
-  ]
-  paths = [
-    '''^tests/super-admin-mfa\.test\.mjs$''',
-  ]
+# These are global, narrowly scoped false-positive exceptions. Keep both the
+# exact public RFC test vector and the blank environment template placeholder
+# constrained to their specific files.
+[[allowlists]]
+description = "RFC 6238 public TOTP test vector used only by the Super Admin MFA unit test"
+condition = "AND"
+regexTarget = "secret"
+regexes = [
+  '''^GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ$''',
+]
+paths = [
+  '''^tests/super-admin-mfa\.test\.mjs$''',
+]
 
-  [[rules.allowlists]]
-  description = "Ignore only the historical blank CRON_SECRET example when its generic-key match spans into the following numeric expiry setting"
-  condition = "AND"
-  regexTarget = "line"
-  regexes = [
-    '''^CRON_SECRET=\s*UNPAID_ORDER_EXPIRY_HOURS=\d+$''',
-  ]
-  paths = [
-    '''^\.env\.example$''',
-  ]
+[[allowlists]]
+description = "Blank CRON_SECRET placeholder in the committed environment template; no credential value is present"
+condition = "AND"
+regexTarget = "line"
+regexes = [
+  '''^CRON_SECRET=\s*$''',
+]
+paths = [
+  '''^\.env\.example$''',
+]
