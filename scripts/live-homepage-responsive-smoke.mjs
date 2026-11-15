@@ -30,49 +30,57 @@ try {
       }).map(el => (el.textContent || "").trim().replace(/\\s+/g, " ").slice(0, 100));
       const overflowElements = [...document.querySelectorAll("body *")]
         .filter(el => {
-          if (!visible(el)) return false;
           const rect = el.getBoundingClientRect();
-          if (rect.right <= window.innerWidth + 1 || rect.left >= window.innerWidth) return false;
-          // Ignore descendants in intentionally horizontally scrolling rails; their off-screen cards are expected.
+          const style = getComputedStyle(el);
+          let insideHorizontalScroller = false;
           for (let parent = el.parentElement; parent && parent !== body; parent = parent.parentElement) {
-            const style = getComputedStyle(parent);
-            if (parent.scrollWidth > parent.clientWidth + 1 && /auto|scroll/.test(style.overflowX)) return false;
+            const parentStyle = getComputedStyle(parent);
+            if (/(auto|scroll)/.test(parentStyle.overflowX) &&
+                parent.scrollWidth > parent.clientWidth + 1) {
+              insideHorizontalScroller = true;
+              break;
+            }
           }
-          return true;
+          return style.display !== "none" && style.visibility !== "hidden" &&
+            rect.width > 0 && rect.height > 0 &&
+            (rect.left < -1 || rect.right > window.innerWidth + 1) &&
+            !insideHorizontalScroller &&
+            rect.left < window.innerWidth + 40 && rect.right > -40;
         })
-        .filter(el => ![...el.children].some(child => {
-          const rect = child.getBoundingClientRect();
-          return visible(child) && rect.right > window.innerWidth + 1 && rect.left < window.innerWidth;
-        }))
         .map(el => {
           const rect = el.getBoundingClientRect();
-          const ancestors = [];
-          for (let parent = el.parentElement; parent && ancestors.length < 4; parent = parent.parentElement) {
-            const style = getComputedStyle(parent);
-            const parentRect = parent.getBoundingClientRect();
-            ancestors.push({
-              tag: parent.tagName.toLowerCase(),
-              id: parent.id || "",
-              className: typeof parent.className === "string" ? parent.className.slice(0, 120) : "",
-              left: Math.round(parentRect.left * 10) / 10,
-              right: Math.round(parentRect.right * 10) / 10,
-              overflowX: style.overflowX,
-              position: style.position
-            });
-          }
-          const style = getComputedStyle(el);
           return {
             tag: el.tagName.toLowerCase(),
             id: el.id || "",
-            className: typeof el.className === "string" ? el.className.slice(0, 160) : "",
+            className: typeof el.className === "string" ? el.className.slice(0, 120) : "",
             left: Math.round(rect.left * 10) / 10,
             right: Math.round(rect.right * 10) / 10,
             width: Math.round(rect.width * 10) / 10,
-            position: style.position,
-            ancestors
+            scrollWidth: el.scrollWidth,
+            clientWidth: el.clientWidth,
+            position: getComputedStyle(el).position,
+            ancestors: [...(function* (node) {
+              let current = node.parentElement;
+              let depth = 0;
+              while (current && depth < 5) {
+                const r = current.getBoundingClientRect();
+                yield {
+                  tag: current.tagName.toLowerCase(),
+                  id: current.id || "",
+                  className: typeof current.className === "string" ? current.className.slice(0, 100) : "",
+                  left: Math.round(r.left * 10) / 10,
+                  right: Math.round(r.right * 10) / 10,
+                  width: Math.round(r.width * 10) / 10,
+                  overflowX: getComputedStyle(current).overflowX
+                };
+                current = current.parentElement;
+                depth++;
+              }
+            })(el)]
           };
         })
-        .slice(0, 12);
+        .sort((a, b) => Math.max(b.right - window.innerWidth, -b.left) - Math.max(a.right - window.innerWidth, -a.left))
+        .slice(0, 20);
       return {
         viewportWidth: window.innerWidth,
         documentWidth: root.scrollWidth,
