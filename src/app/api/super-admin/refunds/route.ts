@@ -207,8 +207,8 @@ export async function POST(request: Request) {
   if (verifiedProviderRefund) {
     await refunds.updateOne({ _id: refundObjectId, status: "initiating" }, {
       $set: {
-        // A provider's immediate terminal status is reconciled separately so
-        // order accounting and the refund record change atomically.
+        // Never commit a provider terminal status before the accounting transaction runs.
+        // Reconciliation applies terminal status and order accounting atomically.
         status: "pending",
         providerStatus: verifiedProviderRefund.status,
         providerRefundId: verifiedProviderRefund.id,
