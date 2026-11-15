@@ -6,8 +6,9 @@ The production Render service is directly addressable at
 `https://kejetia-market.onrender.com`. Cloudflare proxying for the public
 custom domain does not, by itself, prevent clients from calling that Render
 hostname directly. This setup uses a Cloudflare Worker to attach a shared
-origin-verification secret and Next.js middleware to reject requests that do
-not carry the secret.
+origin-verification secret and Next.js middleware to reject protected requests
+that do not carry the secret. Old browser-page links to the direct Render
+hostname are redirected to the public domain; direct API calls remain blocked.
 
 **Do not enable the Render secret until the Worker is deployed and routed to
 both public hostnames.** Do not merge or deploy this change until the rollout
@@ -93,16 +94,19 @@ After an explicitly approved deployment:
 1. Load the home page and key account, product, cart, checkout, and payment
    flows through both public hostnames.
 2. Confirm requests through Cloudflare reach the app normally.
-3. Request a protected path directly on `https://kejetia-market.onrender.com`
-   without the verification header; it should return HTTP 403.
-4. Send a wrong verification header to the same protected path; it should
+3. Open a browser page such as `/super-admin/login` directly on
+   `https://kejetia-market.onrender.com` without proxy headers; it should
+   redirect to the same path on `https://kejetiaonlinemall.com`.
+4. Request a protected API path directly on the Render hostname without the
+   verification header; it should return HTTP 403.
+5. Send a wrong verification header to the same protected API path; it should
    return HTTP 403.
-5. Confirm an unauthenticated POST to a cron endpoint on the direct Render
+6. Confirm an unauthenticated POST to a cron endpoint on the direct Render
    hostname returns HTTP 401, not a side effect.
-6. Confirm `/api/health` still returns the expected health response for Render.
-7. Confirm no redirects expose the Render hostname to customers and review
+7. Confirm `/api/health` still returns the expected health response for Render.
+8. Confirm canonical redirects point to the public domain and review
    Worker/Render logs for upstream errors.
-8. Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`.
+9. Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`.
 
 A passing CI run validates repository checks, not the live Cloudflare route or
 the direct-origin rejection test. Those require post-deployment verification.
