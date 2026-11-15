@@ -8,7 +8,7 @@ type CountRow = { _id: string; count: number };
 type TopPageRow = { _id: string; views: number };
 
 export async function POST(request: Request) {
-  const admin = await getCurrentSuperAdmin();
+  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!admin) return NextResponse.json({ error: "Super Admin access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const period = new URL(request.url).searchParams.get("period") || "monthly";
   if (!["daily", "weekly", "monthly", "quarterly", "annual", "30days"].includes(period)) return NextResponse.json({ error: "Unsupported reporting period." }, { status: 400 });
