@@ -55,7 +55,7 @@ export async function GET(request: Request) {
 
   const db = await getDatabase();
   await ensureNotificationIndexes(db);
-  const recipientFilter = { recipientId: user._id };
+  const recipientFilter = { recipientId: { $in: [user._id, user._id.toString()] } };
   const query: Record<string, unknown> = { ...recipientFilter };
   if (cursor) {
     const createdAt = new Date(cursor.createdAt);
@@ -110,7 +110,7 @@ export async function PATCH(request: Request) {
   const db = await getDatabase();
   await ensureNotificationIndexes(db);
   const result = await db.collection("notifications").updateMany(
-    { _id: { $in: ids.map((id) => new ObjectId(id)) }, recipientId: user._id, read: { $ne: true } },
+    { _id: { $in: ids.map((id) => new ObjectId(id)) }, recipientId: { $in: [user._id, user._id.toString()] }, read: { $ne: true } },
     { $set: { read: true, readAt: new Date() } }
   );
   return NextResponse.json({ ok: true, markedRead: result.modifiedCount }, { headers: { "Cache-Control": "no-store" } });
