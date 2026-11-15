@@ -80,6 +80,28 @@ export default function SuperAdminDisputesPage() {
     }
   }
 
+  async function reconcileRefund(refund: Refund) {
+    if (!window.confirm(`Check Paystack's current status for refund ${refund.reference}? This will not initiate a new refund.`)) return;
+    setBusy(refund.id);
+    setMessage("Checking Paystack refund status…");
+    try {
+      const response = await fetch("/api/super-admin/refunds/reconcile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refundId: refund.id })
+      });
+      const data = await response.json().catch(() => ({}));
+      setMessage(response.ok
+        ? (data.message || "Refund status reconciled.")
+        : (data.error || "Refund status could not be reconciled."));
+      await load();
+    } catch {
+      setMessage("Paystack status could not be confirmed. The refund was not re-submitted; refresh and retry reconciliation later.");
+    } finally {
+      setBusy("");
+    }
+  }
+
   async function initiateRefund(item: Dispute) {
     const amount = Number(refundAmounts[item._id]);
     const reason = (refundReasons[item._id] || "").trim();
@@ -140,6 +162,11 @@ export default function SuperAdminDisputesPage() {
                   {" · "}{label(refund.status)}
                   {refund.providerStatus && refund.providerStatus !== refund.status ? ` · Paystack: ${label(refund.providerStatus)}` : ""}
                   <div><small>Reference {refund.reference} · {refund.createdAt ? new Date(refund.createdAt).toLocaleString("en-GH") : "time unavailable"}</small></div>
+                  {!["processed", "failed"].includes(refund.status) && (
+                    <button className="button button-soft" type="button" disabled={!!busy} onClick={() => void reconcileRefund(refund)} style={{ marginTop: 6 }}>
+                      {busy === refund.id ? "Checking…" : "Reconcile with Paystack"}
+                    </button>
+                  )}
                 </div>
               )) : <p>No refund requests recorded for this case.</p>}
               <label style={{ display: "block", marginTop: 12 }}>Refund amount (GHS)
