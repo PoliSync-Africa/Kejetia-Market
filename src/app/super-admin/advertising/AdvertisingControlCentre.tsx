@@ -6,7 +6,7 @@ import { ArrowLeft, Activity, AlertTriangle, BadgeCheck, CircleDollarSign, Eye, 
 
 type Campaign = { _id: string; name?: string; businessName?: string; placement?: string; objective?: string; status: string; billingStatus?: string; budget?: number | null; currency?: string; startAt?: string; endAt?: string; pricingApprovedAt?: string | null; reviewNote?: string };
 type Investigation = { _id: string; campaignId?: string; campaignName?: string; reason: string; evidenceSummary: string; evidenceRefs: string[]; status: string; outcome?: string | null; openedAt?: string; resolutionNote?: string };
-type Payload = { campaigns: Campaign[]; investigations: Investigation[]; metrics: { campaignCount: number; statusCounts: Record<string, number>; billingCounts: Record<string, number>; paidBudgetGhs: number; performance: { impressions: number | null; clicks: number | null; conversions: number | null; note: string } } };
+type Payload = { campaigns: Campaign[]; investigations: Investigation[]; pagination: { pageSize: number; campaigns: { page: number; total: number; totalPages: number }; investigations: { page: number; total: number; totalPages: number } }; metrics: { campaignCount: number; statusCounts: Record<string, number>; billingCounts: Record<string, number>; paidBudgetGhs: number; paidCampaignsOtherCurrencyCount: number; performance: { impressions: number | null; clicks: number | null; conversions: number | null; note: string } } };
 
 const money = (value: number) => new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS" }).format(value);
 const date = (value?: string) => value ? new Date(value).toLocaleString() : "—";
@@ -17,6 +17,8 @@ export default function AdvertisingControlCentre() {
   const [busy, setBusy] = useState("");
   const [campaignFilter, setCampaignFilter] = useState("all");
   const [caseFilter, setCaseFilter] = useState("all");
+  const [campaignPage, setCampaignPage] = useState(1);
+  const [investigationPage, setInvestigationPage] = useState(1);
   const [campaignId, setCampaignId] = useState("");
   const [reason, setReason] = useState("");
   const [evidenceSummary, setEvidenceSummary] = useState("");
@@ -29,7 +31,8 @@ export default function AdvertisingControlCentre() {
   const load = useCallback(async () => {
     setMessage("Refreshing records…");
     try {
-      const response = await fetch("/api/super-admin/advertising", { cache: "no-store" });
+      const params = new URLSearchParams({ campaignPage: String(campaignPage), investigationPage: String(investigationPage) });
+      const response = await fetch(`/api/super-admin/advertising?${params.toString()}`, { cache: "no-store" });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) { setMessage(payload.error || "Could not load advertising control centre. Complete Super Admin MFA verification and try again."); return; }
       setData(payload as Payload);
@@ -37,7 +40,7 @@ export default function AdvertisingControlCentre() {
     } catch {
       setMessage("Could not reach the advertising control API. Try refreshing.");
     }
-  }, []);
+  }, [campaignPage, investigationPage]);
   useEffect(() => { void load(); }, [load]);
 
   async function lifecycle(item: Campaign, action: "pause" | "resume" | "end") {
@@ -102,11 +105,14 @@ export default function AdvertisingControlCentre() {
     </section>
     <section className="dashboard-card" style={{marginBottom:22}}><div className="card-heading"><Activity/><div><h2>Evidence-based reporting</h2><p>Metrics are derived from current campaign records, not estimates.</p></div></div>
       <div style={{display:"flex",gap:10,flexWrap:"wrap",margin:"12px 0"}}>{Object.entries(counts).map(([status,count])=><span key={status} className="account-role">{status}: {count}</span>)}</div>
-      <p>{data?.metrics.performance.note || "Validated impression, click and conversion counts are not available."} Billing totals are recorded campaign budgets with billingStatus=paid; they are not a bank settlement reconciliation.</p>
+      <p>{data?.metrics.performance.note || "Validated impression, click and conversion counts are not available."} Billing totals include only records explicitly marked paid with currency GHS; they are not a bank settlement reconciliation.</p>
+      {!!data?.metrics.paidCampaignsOtherCurrencyCount && <p role="status">Attention: {data.metrics.paidCampaignsOtherCurrencyCount} paid campaign record(s) use a missing or non-GHS currency and are excluded from the GHS total. Reconcile these records before relying on the report.</p>}
     </section>
     <section className="dashboard-card" style={{marginBottom:22}}><div className="card-heading"><Megaphone/><div><h2>Campaign lifecycle</h2><p>Approval does not imply payment or delivery. Every lifecycle change requires a reason and creates an audit record.</p></div></div>
       <label className="field-label" htmlFor="campaign-status-filter">Filter by status</label><select id="campaign-status-filter" className="form-input" value={campaignFilter} onChange={e=>setCampaignFilter(e.target.value)} style={{maxWidth:260,marginBottom:14}}><option value="all">All statuses</option>{["pending_review","approved","active","paused","ended","rejected"].map(s=><option key={s} value={s}>{s}</option>)}</select>
+      <p>Showing page {data?.pagination.campaigns.page ?? 1} of {data?.pagination.campaigns.totalPages ?? 1} · {data?.pagination.campaigns.total ?? 0} campaigns total (25 per page).</p>
       {campaigns.length===0 ? <p>No campaign records match this filter.</p> : <div className="advertise-status-list">{campaigns.map(item=><article className="advertise-review-item" key={item._id}><div style={{minWidth:0,flex:1}}><b>{item.name || "Unnamed campaign"}</b><p>{item.businessName || "Business not recorded"} · {item.placement || "Placement not recorded"}</p><small>Status: {item.status} · Billing: {item.billingStatus || "unknown"} · {typeof item.budget === "number" ? money(item.budget) : "Price not set"}</small><small style={{display:"block"}}>{date(item.startAt)} – {date(item.endAt)}</small>{item.reviewNote&&<small style={{display:"block"}}>Review note: {item.reviewNote}</small>}</div><div className="advertise-review-actions">{["approved","active"].includes(item.status)&&<button className="button button-soft" disabled={!!busy} onClick={()=>void lifecycle(item,"pause")}><Pause size={15}/> Pause</button>}{item.status==="paused"&&<button className="button button-primary" disabled={!!busy} onClick={()=>void lifecycle(item,"resume")}><Play size={15}/> Resume</button>}{!["ended","rejected"].includes(item.status)&&<button className="button button-soft" disabled={!!busy} onClick={()=>void lifecycle(item,"end")}><Square size={15}/> End</button>}</div></article>)}</div>}
+      <div style={{display:"flex",gap:8,marginTop:12}}><button className="button button-soft" disabled={!!busy||campaignPage<=1} onClick={()=>setCampaignPage(value=>Math.max(1,value-1))}>Previous campaigns</button><button className="button button-soft" disabled={!!busy||campaignPage>=(data?.pagination.campaigns.totalPages??1)} onClick={()=>setCampaignPage(value=>value+1)}>Next campaigns</button></div>
     </section>
     <section className="dashboard-card" style={{marginBottom:22}}><div className="card-heading"><AlertTriangle/><div><h2>Open an evidence-based investigation</h2><p>Use a specific campaign, a factual summary, and at least one internal evidence reference. Allegations are not treated as findings.</p></div></div>
       <form onSubmit={openInvestigation} style={{display:"grid",gap:12}}>
@@ -119,7 +125,9 @@ export default function AdvertisingControlCentre() {
     </section>
     <section className="dashboard-card"><div className="card-heading"><BadgeCheck/><div><h2>Fraud investigation queue</h2><p>Record review status and outcome with an audit trail.</p></div></div>
       <label className="field-label" htmlFor="case-filter">Filter investigations</label><select id="case-filter" className="form-input" value={caseFilter} onChange={e=>setCaseFilter(e.target.value)} style={{maxWidth:260,marginBottom:14}}><option value="all">All cases</option>{["open","reviewing","resolved","closed"].map(s=><option key={s} value={s}>{s}</option>)}</select>
+      <p>Showing page {data?.pagination.investigations.page ?? 1} of {data?.pagination.investigations.totalPages ?? 1} · {data?.pagination.investigations.total ?? 0} investigations total (25 per page).</p>
       {investigations.length===0?<p>No investigations match this filter.</p>:<div className="advertise-status-list">{investigations.map(item=><article className="advertise-review-item" key={item._id}><div style={{minWidth:0,flex:1}}><b>{item.campaignName || "Campaign investigation"}</b><p>{item.reason} · {item.status}</p><small>{item.evidenceSummary}</small><small style={{display:"block"}}>Evidence references: {item.evidenceRefs?.length || 0} · Opened {date(item.openedAt)}</small>{item.outcome&&<small style={{display:"block"}}>Outcome: {item.outcome}</small>}</div><div className="advertise-review-actions"><button className="button button-soft" disabled={!!busy||["resolved","closed"].includes(item.status)} onClick={()=>{setCaseId(item._id);setCaseStatus("reviewing");setCaseOutcome("inconclusive");setCaseNote("");window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});}}>Review</button></div></article>)}</div>}
+      <div style={{display:"flex",gap:8,marginTop:12}}><button className="button button-soft" disabled={!!busy||investigationPage<=1} onClick={()=>setInvestigationPage(value=>Math.max(1,value-1))}>Previous investigations</button><button className="button button-soft" disabled={!!busy||investigationPage>=(data?.pagination.investigations.totalPages??1)} onClick={()=>setInvestigationPage(value=>value+1)}>Next investigations</button></div>
       {caseId&&<div style={{display:"grid",gap:12,marginTop:18,paddingTop:18,borderTop:"1px solid var(--border,#ddd)"}}><h3>Update investigation</h3><p>Selected case: {caseId}</p><label className="field-label" htmlFor="case-status">New status</label><select id="case-status" className="form-input" value={caseStatus} onChange={e=>setCaseStatus(e.target.value)}><option value="reviewing">Reviewing</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select>{caseStatus==="resolved"&&<><label className="field-label" htmlFor="case-outcome">Outcome</label><select id="case-outcome" className="form-input" value={caseOutcome} onChange={e=>setCaseOutcome(e.target.value)}><option value="substantiated">Substantiated</option><option value="not_substantiated">Not substantiated</option><option value="inconclusive">Inconclusive</option><option value="referred">Referred</option></select></>}<label className="field-label" htmlFor="case-note">Review note (minimum 20 characters)</label><textarea id="case-note" className="form-input" rows={3} minLength={20} value={caseNote} onChange={e=>setCaseNote(e.target.value)} required/><div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button className="button button-primary" disabled={!!busy} onClick={()=>void updateInvestigation()}>Save audited outcome</button><button className="button button-soft" onClick={()=>setCaseId("")}>Cancel</button></div></div>}
     </section>
     <p style={{marginTop:18,fontSize:13,opacity:.8}}><TriangleAlert size={14} style={{display:"inline",verticalAlign:"text-bottom"}}/> No automated fraud verdicts are generated. Investigations must be based on recorded evidence and human review. Performance event counts remain unavailable until validated event tracking is implemented.</p>
