@@ -27,25 +27,67 @@ async function ensureNotificationIndexes(db: Db) {
   await notificationIndexesPromise;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+
+  const url = new URL(request.url);
+  const rawLimit = url.searchParams.get("limit");
+  const limit = rawLimit === null ? 20 : Number(rawLimit);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+    return NextResponse.json({ error: "Limit must be an integer between 1 and 50." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+
+  let cursor: { createdAt: string; id: string } | null = null;
+  const rawCursor = url.searchParams.get("cursor");
+  if (rawCursor) {
+    try {
+      const decoded: unknown = JSON.parse(Buffer.from(rawCursor, "base64url").toString("utf8"));
+      if (!decoded || typeof decoded !== "object" || Array.isArray(decoded)) throw new Error("Invalid cursor");
+      const value = decoded as Record<string, unknown>;
+      if (typeof value.createdAt !== "string" || !Number.isFinite(Date.parse(value.createdAt)) ||
+          typeof value.id !== "string" || !/^[a-fA-F0-9]{24}$/.test(value.id)) throw new Error("Invalid cursor");
+      cursor = { createdAt: value.createdAt, id: value.id };
+    } catch {
+      return NextResponse.json({ error: "Invalid notification cursor." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    }
+  }
+
   const db = await getDatabase();
   await ensureNotificationIndexes(db);
+  const recipientFilter = { recipientId: user._id };
+  const query: Record<string, unknown> = { ...recipientFilter };
+  if (cursor) {
+    const createdAt = new Date(cursor.createdAt);
+    const id = new ObjectId(cursor.id);
+    query.$or = [
+      { createdAt: { $lt: createdAt } },
+      { createdAt, _id: { $lt: id } }
+    ];
+  }
+
   const [notifications, unreadCount] = await Promise.all([
     db.collection("notifications")
-      .find({ recipientId: user._id })
-      .sort({ createdAt: -1 })
-      .limit(100)
+      .find(query)
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(limit + 1)
       .toArray(),
-    // Keep the UI list bounded, but count all unread notifications separately.
+    // Count every unread notification, independently of the paginated display list.
     // $ne: true includes legacy records where the read field is absent.
     db.collection("notifications").countDocuments({
-      recipientId: user._id,
+      ...recipientFilter,
       read: { $ne: true },
     }),
   ]);
-  return NextResponse.json({ items: notifications, unreadCount }, { headers: { "Cache-Control": "no-store" } });
+
+  const hasMore = notifications.length > limit;
+  const items = hasMore ? notifications.slice(0, limit) : notifications;
+  const last = items[items.length - 1];
+  const nextCursor = hasMore && last?._id && last?.createdAt
+    ? Buffer.from(JSON.stringify({ createdAt: new Date(last.createdAt).toISOString(), id: last._id.toString() })).toString("base64url")
+    : null;
+
+  return NextResponse.json({ items, unreadCount, nextCursor, hasMore }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PATCH(request: Request) {
