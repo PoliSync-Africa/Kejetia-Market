@@ -7,6 +7,7 @@ import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphon
 
 const panels = [
   { title: "Accounts & staff", description: "Manage staff access, approved permissions and account status.", href: "/admin/staff", icon: Users, status: "Existing panel" },
+  { title: "User reports & discipline", description: "Review seller, buyer and business account totals; search accounts and record audited warnings, suspensions and reactivations.", href: "/super-admin/accounts", icon: Users, status: "Existing panel" },
   { title: "Marketplace finance", description: "Review paid orders, platform fees and seller net totals.", href: "/admin/finance", icon: WalletCards, status: "Read-only" },
   { title: "Mobile Money payout review", description: "Verify wallet ownership using provider evidence before a seller destination becomes payout-eligible.", href: "/super-admin/payout-verification", icon: WalletCards, status: "Security control" },
   { title: "Seller reconciliation", description: "Review delivery-related seller requests and record audited decisions without initiating payouts.", href: "/admin/reconciliation", icon: ReceiptText, status: "Manual review" },
