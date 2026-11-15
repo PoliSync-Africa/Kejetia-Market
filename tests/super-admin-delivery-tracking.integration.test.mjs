@@ -346,6 +346,7 @@ test("Super Admin delivery tracking API enforces recent MFA and returns correctl
 
     const invalidPage = await requestApi({ page: 0 }, validToken);
     assert.equal(invalidPage.response.status, 400);
+    assert.equal(invalidPage.response.headers.get("cache-control"), "no-store");
     assert.match(invalidPage.payload.error, /Invalid pagination/);
 
     const excessivePageSize = await requestApi({ pageSize: 51 }, validToken);
