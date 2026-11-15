@@ -142,9 +142,9 @@ const FILTERS: Record<StatusFilter, Document | null> = {
     $or: [
       { disputeStatus: { $in: ACTIVE_DISPUTE_STATES } },
       { "dispute.status": { $in: ACTIVE_DISPUTE_STATES } },
-      { dispute: { $exists: true } },
+      { dispute: { $exists: true }, "dispute.status": { $nin: ["resolved", "closed", "dismissed", "resolved_buyer", "resolved_seller"] } },
       {
-        payment: { status: { $ne: "paid" } },
+        "payment.status": { $ne: "paid" },
         $or: [
           { "deliveryTracking.status": { $in: ADVANCED_DELIVERY_STATES } },
           sellerTrackingWithStatus(ADVANCED_DELIVERY_STATES)
