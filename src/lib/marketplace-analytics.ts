@@ -34,15 +34,18 @@ export function hashIdentifier(value: string) {
   return createHash("sha256").update(value).digest("hex");
 }
 
+let analyticsIndexesPromise: Promise<void> | null = null;
+
 export async function ensureAnalyticsIndexes(db: Db) {
-  await Promise.all([
+  if (!analyticsIndexesPromise) analyticsIndexesPromise = Promise.all([
     db.collection("marketplace_analytics_events").createIndex({ createdAt: -1 }, { name: "analytics_created_at" }),
     db.collection("marketplace_analytics_events").createIndex({ event: 1, createdAt: -1 }, { name: "analytics_event_created_at" }),
     db.collection("marketplace_analytics_events").createIndex({ visitorKey: 1, createdAt: -1 }, { name: "analytics_visitor_created_at" }),
     db.collection("marketplace_analytics_events").createIndex({ createdAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 400, name: "ttl_marketplace_analytics_events_400d" }),
     db.collection("marketplace_analytics_reports").createIndex({ period: 1, from: 1, to: 1 }, { name: "analytics_report_period_range" }),
     db.collection("marketplace_analytics_reports").createIndex({ createdAt: -1 }, { name: "analytics_reports_created_at" })
-  ]);
+  ]).then(() => undefined).catch(error => { analyticsIndexesPromise = null; throw error; });
+  await analyticsIndexesPromise;
 }
 
 export function makeReportId() { return randomUUID(); }
