@@ -24,7 +24,13 @@ export async function POST(request: Request) {
     const body = await request.json();
     if (["daily", "weekly", "monthly", "quarterly", "annual"].includes(body?.period)) period = body.period;
   } catch { /* Default to daily. */ }
-  const reference = period === "daily" ? new Date(Date.now() - 24 * 60 * 60 * 1000) : new Date();
+  const now = new Date();
+  const reference = new Date(now);
+  if (period === "daily") reference.setUTCDate(reference.getUTCDate() - 1);
+  else if (period === "weekly") reference.setUTCDate(reference.getUTCDate() - 1); // Monday schedule snapshots the completed Sunday-ended week.
+  else if (period === "monthly") reference.setUTCDate(0); // First day of month -> final day of the previous month.
+  else if (period === "quarterly") { reference.setUTCDate(0); reference.setUTCMonth(reference.getUTCMonth() - ((reference.getUTCMonth() % 3) + 1)); }
+  else if (period === "annual") { reference.setUTCDate(0); reference.setUTCMonth(0); reference.setUTCDate(0); }
   const { from, to } = utcRange(period, reference);
   const db = await getDatabase();
   await ensureAnalyticsIndexes(db);
