@@ -380,6 +380,8 @@ export async function POST() {
     return NextResponse.json({ error: "Paystack's bank directory is temporarily unavailable. Try again later." }, { status: 503, headers: NO_STORE });
   }
 
+  const now = new Date();
+  const cutoff = new Date(now.getTime() - 60_000);
   const claimed = await accounts.updateOne(
     {
       userId: user._id,
@@ -405,10 +407,6 @@ export async function POST() {
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return NextResponse.json({ error: "Paystack account verification is not configured. No payout was initiated." }, { status: 503, headers: NO_STORE });
 
-  const now = new Date();
-  const cutoff = new Date(now.getTime() - 60_000);
-
-  let providerResult: { status?: boolean; message?: string; data?: { account_name?: unknown; account_number?: unknown } } | null = null;
   let providerResponse: Response;
   try {
     const url = new URL("https://api.paystack.co/bank/resolve");
@@ -420,10 +418,15 @@ export async function POST() {
       cache: "no-store",
       signal: AbortSignal.timeout(8000)
     });
-    providerResult = await providerResponse.json().catch(() => null) as typeof providerResult;
   } catch {
     return NextResponse.json({ error: "Paystack could not be reached to verify this account. Your details remain pending; try again later." }, { status: 503, headers: NO_STORE });
   }
+
+  const providerResult = await providerResponse.json().catch(() => null) as {
+    status?: boolean;
+    message?: string;
+    data?: { account_name?: unknown; account_number?: unknown };
+  } | null;
 
   if (providerResponse.status >= 500 || providerResponse.status === 429 || !providerResponse.ok) {
     return NextResponse.json({ error: "Paystack account verification is temporarily unavailable. Your details remain pending; try again later." }, { status: 503, headers: NO_STORE });
