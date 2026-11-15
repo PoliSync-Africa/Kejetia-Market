@@ -12,6 +12,12 @@ const NO_STORE = { "Cache-Control": "no-store" };
 const MOBILE_MONEY_PROVIDERS = ["MTN Mobile Money", "Telecel Cash", "AT Money"];
 const ACTIVE_DISPUTE_STATES = ["open", "pending", "under_review", "escalated"];
 
+type PaystackResolveResponse = {
+  status?: boolean;
+  message?: string;
+  data?: { account_name?: unknown; account_number?: unknown };
+};
+
 function getEncryptionKey() {
   const encoded = process.env.SELLER_PAYOUT_ENCRYPTION_KEY;
   if (!encoded) return null;
@@ -422,11 +428,12 @@ export async function POST() {
     return NextResponse.json({ error: "Paystack could not be reached to verify this account. Your details remain pending; try again later." }, { status: 503, headers: NO_STORE });
   }
 
-  const providerResult = await providerResponse.json().catch(() => null) as {
-    status?: boolean;
-    message?: string;
-    data?: { account_name?: unknown; account_number?: unknown };
-  } | null;
+  let providerResult: PaystackResolveResponse | null = null;
+  try {
+    providerResult = (await providerResponse.json()) as PaystackResolveResponse;
+  } catch {
+    // Treat malformed provider responses as an unresolved account below.
+  }
 
   if (providerResponse.status >= 500 || providerResponse.status === 429 || !providerResponse.ok) {
     return NextResponse.json({ error: "Paystack account verification is temporarily unavailable. Your details remain pending; try again later." }, { status: 503, headers: NO_STORE });
