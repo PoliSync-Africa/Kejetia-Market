@@ -143,21 +143,21 @@ export async function PATCH(request: Request) {
   const targetId = new ObjectId(id);
   const now = new Date();
   const session = client.startSession();
-  let outcome: "updated" | "not_found" | "conflict" | "protected" = "conflict";
+  const outcomeState: { value: "updated" | "not_found" | "conflict" | "protected" } = { value: "conflict" };
   try {
     await session.withTransaction(async () => {
-      outcome = "conflict";
+      outcomeState.value = "conflict";
       const users = db.collection("users");
       const target = await users.findOne(
         { _id: targetId, role: { $in: ["buyer", "seller"] } },
         { session, projection: { role: 1, sellerStatus: 1, disabledAt: 1, disabledByAccountDeletion: 1, deletionRequestedAt: 1, accountGovernance: 1, advertiserAccount: 1 } }
       );
-      if (!target) { outcome = "not_found"; return; }
-      if (target.disabledByAccountDeletion || target.deletionRequestedAt) { outcome = "protected"; return; }
+      if (!target) { outcomeState.value = "not_found"; return; }
+      if (target.disabledByAccountDeletion || target.deletionRequestedAt) { outcomeState.value = "protected"; return; }
 
       const previousStatus = target.accountGovernance?.status === "suspended" ? "suspended" : target.disabledAt ? "disabled" : "active";
-      if (action === "suspend" && previousStatus === "suspended") { outcome = "conflict"; return; }
-      if (action === "reactivate" && target.accountGovernance?.status !== "suspended" && !target.disabledAt) { outcome = "conflict"; return; }
+      if (action === "suspend" && previousStatus === "suspended") { outcomeState.value = "conflict"; return; }
+      if (action === "reactivate" && target.accountGovernance?.status !== "suspended" && !target.disabledAt) { outcomeState.value = "conflict"; return; }
 
       const previousSellerStatus = typeof target.sellerStatus === "string" ? target.sellerStatus : null;
       if (action === "warn") {
@@ -171,7 +171,7 @@ export async function PATCH(request: Request) {
           targetType: "marketplace_account", targetId, reason,
           previousStatus, nextStatus: previousStatus, createdAt: now
         }, { session });
-        outcome = "updated";
+        outcomeState.value = "updated";
         return;
       }
 
@@ -186,7 +186,7 @@ export async function PATCH(request: Request) {
           } },
           { session }
         );
-        if (result.modifiedCount !== 1) { outcome = "conflict"; return; }
+        if (result.modifiedCount !== 1) { outcomeState.value = "conflict"; return; }
         await db.collection("sessions").deleteMany({ userId: targetId }, { session });
       } else {
         const wasGovernanceSuspended = target.accountGovernance?.status === "suspended";
@@ -209,7 +209,7 @@ export async function PATCH(request: Request) {
           },
           { session }
         );
-        if (result.modifiedCount !== 1) { outcome = "conflict"; return; }
+        if (result.modifiedCount !== 1) { outcomeState.value = "conflict"; return; }
         await db.collection("sessions").deleteMany({ userId: targetId }, { session });
       }
 
@@ -223,14 +223,14 @@ export async function PATCH(request: Request) {
         actorId: admin._id, actorType: "super_admin", action: action === "suspend" ? "account_suspended" : "account_reactivated",
         targetType: "marketplace_account", targetId, reason, previousStatus, nextStatus, createdAt: now
       }, { session });
-      outcome = "updated";
+      outcomeState.value = "updated";
     });
   } finally {
     await session.endSession();
   }
 
-  if (outcome === "not_found") return NextResponse.json({ error: "Marketplace account not found." }, { status: 404, headers: NO_STORE });
-  if (outcome === "protected") return NextResponse.json({ error: "Accounts with a pending or completed deletion request cannot be changed here." }, { status: 409, headers: NO_STORE });
-  if (outcome !== "updated") return NextResponse.json({ error: "The account status changed or the requested action is not valid for its current state. Refresh and try again." }, { status: 409, headers: NO_STORE });
+  if (outcomeState.value === "not_found") return NextResponse.json({ error: "Marketplace account not found." }, { status: 404, headers: NO_STORE });
+  if (outcomeState.value === "protected") return NextResponse.json({ error: "Accounts with a pending or completed deletion request cannot be changed here." }, { status: 409, headers: NO_STORE });
+  if (outcomeState.value !== "updated") return NextResponse.json({ error: "The account status changed or the requested action is not valid for its current state. Refresh and try again." }, { status: 409, headers: NO_STORE });
   return NextResponse.json({ ok: true, action, message: action === "warn" ? "Warning recorded in the disciplinary history." : action === "suspend" ? "Account suspended and existing sessions revoked." : "Account reactivated." }, { headers: NO_STORE });
 }
