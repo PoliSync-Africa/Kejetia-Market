@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
-import { ensureAnalyticsIndexes, makeReportId, utcRange } from "@/lib/marketplace-analytics";
+import { ensureAnalyticsIndexes, makeReportId } from "@/lib/marketplace-analytics";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -25,13 +25,27 @@ export async function POST(request: Request) {
     if (["daily", "weekly", "monthly", "quarterly", "annual"].includes(body?.period)) period = body.period;
   } catch { /* Default to daily. */ }
   const now = new Date();
-  const reference = new Date(now);
-  if (period === "daily") reference.setUTCDate(reference.getUTCDate() - 1);
-  else if (period === "weekly") reference.setUTCDate(reference.getUTCDate() - 1); // Monday schedule snapshots the completed Sunday-ended week.
-  else if (period === "monthly") reference.setUTCDate(0); // First day of month -> final day of the previous month.
-  else if (period === "quarterly") { reference.setUTCDate(0); reference.setUTCMonth(reference.getUTCMonth() - ((reference.getUTCMonth() % 3) + 1)); }
-  else if (period === "annual") { reference.setUTCDate(0); reference.setUTCMonth(0); reference.setUTCDate(0); }
-  const { from, to } = utcRange(period, reference);
+  let from: Date;
+  let to: Date;
+  if (period === "daily") {
+    from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 1));
+    to = new Date(from.getTime() + 24 * 60 * 60 * 1000 - 1);
+  } else if (period === "weekly") {
+    const currentMonday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    currentMonday.setUTCDate(currentMonday.getUTCDate() - ((currentMonday.getUTCDay() + 6) % 7));
+    to = new Date(currentMonday.getTime() - 1);
+    from = new Date(to.getTime() - 7 * 24 * 60 * 60 * 1000 + 1);
+  } else if (period === "monthly") {
+    to = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1) - 1);
+    from = new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), 1));
+  } else if (period === "quarterly") {
+    const currentQuarterMonth = Math.floor(now.getUTCMonth() / 3) * 3;
+    to = new Date(Date.UTC(now.getUTCFullYear(), currentQuarterMonth, 1) - 1);
+    from = new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth() - 2, 1));
+  } else {
+    to = new Date(Date.UTC(now.getUTCFullYear(), 0, 1) - 1);
+    from = new Date(Date.UTC(to.getUTCFullYear(), 0, 1));
+  }
   const db = await getDatabase();
   await ensureAnalyticsIndexes(db);
   const existing = await db.collection("marketplace_analytics_reports").findOne({ period, from, to, generatedBySchedule: true });
