@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import { getDatabase } from "@/lib/mongodb";
 import { ensureAnalyticsIndexes, hashIdentifier, safeAnalyticsPath, safeEventName } from "@/lib/marketplace-analytics";
 
@@ -30,6 +31,8 @@ export async function POST(request: Request) {
   if (!visitorId) return NextResponse.json({ error: "A valid anonymous visitor key is required." }, { status: 400 });
   const sessionId = typeof body.sessionId === "string" && /^[a-zA-Z0-9_-]{16,80}$/.test(body.sessionId) ? body.sessionId : null;
   const db = await getDatabase();
+  const allowed = await consumeAuthRateLimit(db, "marketplace-analytics-event:" + hashIdentifier(visitorId), 120, 15 * 60 * 1000);
+  if (!allowed) return NextResponse.json({ error: "Analytics event rate limit exceeded." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "900" } });
   await ensureAnalyticsIndexes(db);
   await db.collection("marketplace_analytics_events").insertOne({
     event, path: safeAnalyticsPath(body.path), visitorKey: hashIdentifier(visitorId),
