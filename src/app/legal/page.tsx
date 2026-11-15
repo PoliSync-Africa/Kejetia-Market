@@ -114,7 +114,7 @@ export default function LegalPage() {
           <h3>5.5 Seller handling of buyer data</h3>
           <p>Sellers may use buyer name, phone number and delivery location only to fulfil the relevant order, provide necessary after-sales support and meet legal obligations. Sellers must not sell, publish, reuse for unrelated marketing or retain buyer information indefinitely. Sellers must protect it from unauthorised access and report suspected exposure promptly.</p>
           <h3>5.6 Cookies and similar technologies</h3>
-          <p>The platform may use essential cookies or local storage for sessions, cart continuity, security and preferences. If analytics or advertising technologies that require additional notice or consent are introduced, the platform should disclose their purpose and provide controls as required by law.</p>
+          <p>Essential cookies or local storage support sessions, cart continuity, security and preferences. The optional first-party analytics feature measures public-page views only after a visitor enables analytics in Cookie Preferences. It excludes private workspace and transaction routes, does not collect query strings or fragments, and stores pseudonymous browser-session hashes rather than raw visitor IDs. The analytics event record does not store IP addresses, account IDs, email addresses or full user-agent strings. Raw events expire after 90 days, temporary daily visitor-deduplication records after 120 days, and saved aggregate report snapshots after two years. Advertising measurement and personalisation are not activated by the Analytics & AI Intelligence Centre; any future optional tracking must be disclosed and respect applicable consent requirements.</p>
         </section>
 
         <section id="security">
