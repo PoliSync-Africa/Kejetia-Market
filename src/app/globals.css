@@ -8036,10 +8036,10 @@ html body a.support-float .support-float-label {
 html body a.support-float {
   position: fixed !important;
   z-index: 9999 !important;
-  left: auto !important;
-  top: auto !important;
-  right: max(14px, env(safe-area-inset-right, 0px)) !important;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  left: var(--support-left, auto) !important;
+  top: var(--support-top, auto) !important;
+  right: var(--support-right, max(14px, env(safe-area-inset-right, 0px))) !important;
+  bottom: var(--support-bottom, calc(16px + env(safe-area-inset-bottom, 0px))) !important;
   display: inline-flex !important;
   flex-direction: column !important;
   align-items: center !important;
@@ -8132,8 +8132,8 @@ html body a.support-float:focus-visible .support-float-label {
 html body a.support-float::before { content: none !important; }
 @media (max-width: 760px) {
   html body a.support-float {
-    right: max(10px, env(safe-area-inset-right, 0px)) !important;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    right: var(--support-right, max(10px, env(safe-area-inset-right, 0px))) !important;
+    bottom: var(--support-bottom, calc(12px + env(safe-area-inset-bottom, 0px))) !important;
     width: 72px !important;
     gap: 3px !important;
   }
