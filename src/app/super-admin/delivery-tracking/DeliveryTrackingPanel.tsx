@@ -2,7 +2,7 @@
 
 import AdminWorkspaceBrand from "@/components/AdminWorkspaceBrand";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { AlertTriangle, ArrowLeft, CalendarClock, CheckCircle2, ChevronDown, ChevronUp, Clock3, MapPin, PackageCheck, RefreshCw, Search, ShieldCheck, Truck } from "lucide-react";
 
 type SellerTracking = {
@@ -139,7 +139,7 @@ function latestUpdate(order: TrackingOrder) {
   return timestamps.sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0] || null;
 }
 
-function statusPillStyle(status: string): React.CSSProperties {
+function statusPillStyle(status: string): CSSProperties {
   const color = status === "delivered"
     ? { background: "#dcfce7", color: "#166534", borderColor: "#86efac" }
     : status === "handed_to_driver" || status === "partially_fulfilled" || status === "out_for_delivery" || status === "shipped"
@@ -150,8 +150,8 @@ function statusPillStyle(status: string): React.CSSProperties {
   return { display: "inline-flex", alignItems: "center", border: "1px solid", borderRadius: 999, padding: "5px 9px", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", ...color };
 }
 
-const cellStyle: React.CSSProperties = { padding: "13px 12px", borderTop: "1px solid var(--border, #e4e4e7)", verticalAlign: "top" };
-const smallMuted: React.CSSProperties = { color: "var(--muted-foreground, #71717a)", fontSize: 12, lineHeight: 1.5 };
+const cellStyle: CSSProperties = { padding: "13px 12px", borderTop: "1px solid var(--border, #e4e4e7)", verticalAlign: "top" };
+const smallMuted: CSSProperties = { color: "var(--muted-foreground, #71717a)", fontSize: 12, lineHeight: 1.5 };
 
 export default function DeliveryTrackingPanel() {
   const [data, setData] = useState<Payload | null>(null);
@@ -184,7 +184,7 @@ export default function DeliveryTrackingPanel() {
     return () => controller.abort();
   }, [status, appliedQuery, page, refreshKey]);
 
-  const applySearch = (event: React.FormEvent<HTMLFormElement>) => {
+  const applySearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setPage(1);
     setAppliedQuery(query.trim());
@@ -260,7 +260,7 @@ export default function DeliveryTrackingPanel() {
               : !order.flags.hasTracking && order.paymentStatus === "paid"
                 ? "Tracking missing"
                 : "No alert";
-            return <tbody key={order.id} style={{ display: "contents" }}>
+            return <Fragment key={order.id}>
               <tr>
                 <td style={cellStyle}>
                   <strong style={{ display: "block" }}>#{order.id.slice(-10).toUpperCase()}</strong>
@@ -359,7 +359,7 @@ export default function DeliveryTrackingPanel() {
                   </section>
                 </td>
               </tr>}
-            </tbody>;
+            </Fragment>;
           })}</tbody>
         </table>
         {data.items.length === 0 && !message && <p style={{ padding: 18 }}>No delivery records match the selected filters.</p>}
