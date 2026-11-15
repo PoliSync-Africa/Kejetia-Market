@@ -87,7 +87,7 @@ test("search visibility is reported only through the configured Google Search Co
   assert.doesNotMatch(searchConsole, /NEXT_PUBLIC_GOOGLE_SEARCH_CONSOLE/);
 });
 
-test("the analytics centre is linked in Super Admin and can be a safe MFA return destination", () => {
+test("the analytics centre is linked in Super Admin and can be a safe MFA return destination", async () => {
   assert.match(dashboard, /Analytics & AI Intelligence Centre/);
   assert.match(dashboard, /href: "\/super-admin\/analytics"/);
   const returnPolicy = await read("../src/lib/super-admin-step-up-return.ts");
