@@ -56,21 +56,21 @@ test("Super Admin dispute UI exposes refund initiation and local refund status",
 });
 
 test("manual reconciliation fetches the exact Paystack refund reference without creating another refund", () => {
-  assert.match(reconcileRoute, /getCurrentSuperAdmin\\(\\{ requireRecentMfa: true \\}\\)/);
-  assert.match(reconcileRoute, /GET/);
-  assert.match(reconcileRoute, /refund\\?reference=\\$\\{encodeURIComponent\\(reference\\)\\}/);
-  assert.match(reconcileRoute, /matches.length !== 1/);
-  assert.match(reconcileRoute, /providerAmount !== expectedAmount/);
-  assert.match(reconcileRoute, /providerCurrency !== expectedCurrency/);
+  assert.ok(reconcileRoute.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
+  assert.ok(reconcileRoute.includes('method: "GET"'));
+  assert.ok(reconcileRoute.includes("/refund?reference=${encodeURIComponent(reference)}"));
+  assert.ok(reconcileRoute.includes("matches.length !== 1"));
+  assert.ok(reconcileRoute.includes("providerAmount !== expectedAmount"));
+  assert.ok(reconcileRoute.includes("providerCurrency !== expectedCurrency"));
   assert.doesNotMatch(reconcileRoute, /method:\s*["\x27]POST["\x27]/);
 });
 
 test("reconciliation applies processed and failed financial changes atomically and only once", () => {
-  assert.match(reconcileRoute, /session\\.withTransaction/);
-  assert.match(reconcileRoute, /previousStatus === "processed" \\|\\| previousStatus === "failed"/);
-  assert.match(reconcileRoute, /refunds\\.committedSubunit/);
-  assert.match(reconcileRoute, /refunds\\.totalRefundedSubunit/);
-  assert.match(reconcileRoute, /payment_refund_reconciled/);
+  assert.ok(reconcileRoute.includes("session.withTransaction"));
+  assert.ok(reconcileRoute.includes('previousStatus === "processed" || previousStatus === "failed"'));
+  assert.ok(reconcileRoute.includes("refunds.committedSubunit"));
+  assert.ok(reconcileRoute.includes("refunds.totalRefundedSubunit"));
+  assert.ok(reconcileRoute.includes("payment_refund_reconciled"));
   assert.match(disputesPage, /Reconcile with Paystack/);
   assert.ok(disputesPage.includes("/refunds/reconcile"));
 });
