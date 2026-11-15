@@ -4,6 +4,16 @@ import { resolveAnalyticsDateRange, type AnalyticsDateRange, type AnalyticsPerio
 export { resolveAnalyticsDateRange } from "@/lib/site-analytics-period";
 export type { AnalyticsDateRange, AnalyticsPeriod } from "@/lib/site-analytics-period";
 
+function parseDateKey(value: string | null | undefined): Date | null {
+  if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value ? null : date;
+}
+
+function dayKey(date: Date) {
+  return date.toISOString().slice(0, 10);
+}
+
 function dayKeys(from: string, to: string): string[] {
   const start = parseDateKey(from);
   const end = parseDateKey(to);
