@@ -953,20 +953,15 @@ export default function HomePage() {
           </div>
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Market Online Shopping Mall home">
             <Image
-              className="kejetia-brand-frame kejetia-brand-icon"
-              src="/kejetia-logo-square-112.webp"
+              className="kejetia-official-logo"
+              src="/kejetia-market-full-logo.png"
+              alt="KEJETIA MARKET ONLINE SHOPPING MALL"
+              width={380}
+              height={127}
+              sizes="(max-width: 760px) 220px, 380px"
               unoptimized
-              alt=""
-              aria-hidden="true"
-              width={56}
-              height={56}
-              sizes="56px"
               priority
             />
-            <span className="kejetia-brand-copy">
-              <span className="kejetia-brand-wordmark"><span>KEJETIA</span> MARKET</span>
-              <span className="kejetia-brand-tagline">ONLINE SHOPPING MALL</span>
-            </span>
           </Link>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); refreshCatalogueWithFilters(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
