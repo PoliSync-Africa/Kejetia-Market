@@ -1,0 +1,135 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Activity, AlertTriangle, BadgeCheck, CircleDollarSign, Eye, Megaphone, Pause, Play, RefreshCw, ShieldAlert, Square, TriangleAlert } from "lucide-react";
+
+type Campaign = { _id: string; name?: string; businessName?: string; placement?: string; objective?: string; status: string; billingStatus?: string; budget?: number | null; currency?: string; startAt?: string; endAt?: string; pricingApprovedAt?: string | null; reviewNote?: string };
+type Investigation = { _id: string; campaignId?: string; campaignName?: string; reason: string; evidenceSummary: string; evidenceRefs: string[]; status: string; outcome?: string | null; openedAt?: string; resolutionNote?: string };
+type Payload = { campaigns: Campaign[]; investigations: Investigation[]; pagination: { pageSize: number; campaigns: { page: number; total: number; totalPages: number }; investigations: { page: number; total: number; totalPages: number } }; metrics: { campaignCount: number; statusCounts: Record<string, number>; billingCounts: Record<string, number>; paidBudgetGhs: number; paidCampaignsOtherCurrencyCount: number; performance: { impressions: number | null; clicks: number | null; conversions: number | null; note: string } } };
+
+const money = (value: number, currency = "GHS") => new Intl.NumberFormat("en-GH", { style: "currency", currency }).format(value);
+const date = (value?: string) => value ? new Date(value).toLocaleString() : "—";
+
+export default function AdvertisingControlCentre() {
+  const [data, setData] = useState<Payload | null>(null);
+  const [message, setMessage] = useState("Loading advertising records…");
+  const [busy, setBusy] = useState("");
+  const [campaignFilter, setCampaignFilter] = useState("all");
+  const [caseFilter, setCaseFilter] = useState("all");
+  const [campaignPage, setCampaignPage] = useState(1);
+  const [investigationPage, setInvestigationPage] = useState(1);
+  const [campaignId, setCampaignId] = useState("");
+  const [reason, setReason] = useState("");
+  const [evidenceSummary, setEvidenceSummary] = useState("");
+  const [evidenceRefs, setEvidenceRefs] = useState("");
+  const [caseId, setCaseId] = useState("");
+  const [caseStatus, setCaseStatus] = useState("reviewing");
+  const [caseOutcome, setCaseOutcome] = useState("inconclusive");
+  const [caseNote, setCaseNote] = useState("");
+
+  const load = useCallback(async () => {
+    setMessage("Refreshing records…");
+    try {
+      const params = new URLSearchParams({ campaignPage: String(campaignPage), investigationPage: String(investigationPage) });
+      const response = await fetch(`/api/super-admin/advertising?${params.toString()}`, { cache: "no-store" });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) { setMessage(payload.error || "Could not load advertising control centre. Complete Super Admin MFA verification and try again."); return; }
+      setData(payload as Payload);
+      setMessage("");
+    } catch {
+      setMessage("Could not reach the advertising control API. Try refreshing.");
+    }
+  }, [campaignPage, investigationPage]);
+  useEffect(() => { void load(); }, [load]);
+
+  async function lifecycle(item: Campaign, action: "pause" | "resume" | "end") {
+    const promptText = action === "pause" ? "Reason for pausing this campaign (minimum 10 characters):" : action === "resume" ? "Reason for resuming this campaign (minimum 10 characters):" : "Reason for ending this campaign (minimum 10 characters):";
+    const note = window.prompt(promptText);
+    if (note === null) return;
+    if (note.trim().length < 10) { setMessage("Enter an audit reason of at least 10 characters."); return; }
+    setBusy(item._id);
+    try {
+      const response = await fetch("/api/super-admin/advertising", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: item._id, action, note }) });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) { setMessage(payload.error || "Campaign lifecycle change failed."); return; }
+      setMessage(`Campaign status updated to ${payload.status}.`);
+      await load();
+    } catch { setMessage("Campaign lifecycle request failed. Refresh and verify the current status."); }
+    finally { setBusy(""); }
+  }
+
+  async function openInvestigation(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const refs = evidenceRefs.split("\n").map(value => value.trim()).filter(Boolean);
+    setBusy("new-case");
+    try {
+      const response = await fetch("/api/super-admin/advertising", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaignId, reason, evidenceSummary, evidenceRefs: refs }) });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) { setMessage(payload.error || "Could not open investigation."); return; }
+      setMessage("Investigation opened and audited.");
+      setCampaignId(""); setReason(""); setEvidenceSummary(""); setEvidenceRefs("");
+      await load();
+    } catch { setMessage("Investigation request failed. Verify the records before retrying."); }
+    finally { setBusy(""); }
+  }
+
+  async function updateInvestigation() {
+    if (!caseId) { setMessage("Select an investigation to update."); return; }
+    if (caseNote.trim().length < 20) { setMessage("Investigation notes must contain at least 20 characters."); return; }
+    setBusy(caseId);
+    try {
+      const response = await fetch(`/api/super-admin/advertising/investigations/${encodeURIComponent(caseId)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: caseStatus, outcome: caseOutcome, note: caseNote }) });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) { setMessage(payload.error || "Could not update investigation."); return; }
+      setMessage(`Investigation updated to ${payload.status}.`);
+      setCaseNote("");
+      await load();
+    } catch { setMessage("Investigation update failed. Verify its current status before retrying."); }
+    finally { setBusy(""); }
+  }
+
+  const campaigns = (data?.campaigns || []).filter(item => campaignFilter === "all" || item.status === campaignFilter);
+  const investigations = (data?.investigations || []).filter(item => caseFilter === "all" || item.status === caseFilter);
+  const counts = data?.metrics.statusCounts || {};
+  return <main className="app-page admin-dashboard-orange"><div className="app-shell">
+    <Link href="/super-admin" className="back-link"><ArrowLeft size={16}/> Super Admin Dashboard</Link>
+    <header className="page-title"><div><span className="section-kicker">SUPER ADMIN / GOVERNANCE</span><h1>Promotions & Advertising Control Centre</h1><p>Review campaign lifecycle, reconcile recorded billing states, and investigate concerns using documented evidence.</p></div><span className="account-role"><ShieldAlert size={15}/> MFA protected</span></header>
+    {message && <div className="form-message" role="status">{message}</div>}
+    <div style={{display:"flex",justifyContent:"flex-end",marginBottom:14}}><button className="button button-soft" onClick={() => void load()} disabled={!!busy}><RefreshCw size={15}/> Refresh records</button></div>
+    <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,190px),1fr))",gap:14,marginBottom:22}}>
+      <article className="dashboard-card"><div className="card-heading"><Megaphone/><div><h2>Campaigns</h2><p>Recorded total</p></div></div><strong style={{fontSize:28}}>{data?.metrics.campaignCount ?? "—"}</strong></article>
+      <article className="dashboard-card"><div className="card-heading"><Activity/><div><h2>Active</h2><p>Stored status</p></div></div><strong style={{fontSize:28}}>{counts.active ?? 0}</strong></article>
+      <article className="dashboard-card"><div className="card-heading"><CircleDollarSign/><div><h2>Paid campaign budgets</h2><p>GHS · recorded paid state only</p></div></div><strong style={{fontSize:24}}>{money(data?.metrics.paidBudgetGhs ?? 0)}</strong></article>
+      <article className="dashboard-card"><div className="card-heading"><Eye/><div><h2>Performance events</h2><p>Validated tracking</p></div></div><strong style={{fontSize:22}}>Not available</strong></article>
+    </section>
+    <section className="dashboard-card" style={{marginBottom:22}}><div className="card-heading"><Activity/><div><h2>Evidence-based reporting</h2><p>Metrics are derived from current campaign records, not estimates.</p></div></div>
+      <div style={{display:"flex",gap:10,flexWrap:"wrap",margin:"12px 0"}}>{Object.entries(counts).map(([status,count])=><span key={status} className="account-role">{status}: {count}</span>)}</div>
+      <p>{data?.metrics.performance.note || "Validated impression, click and conversion counts are not available."} Billing totals include only records explicitly marked paid with currency GHS; they are not a bank settlement reconciliation.</p>
+      {!!data?.metrics.paidCampaignsOtherCurrencyCount && <p role="status">Attention: {data.metrics.paidCampaignsOtherCurrencyCount} paid campaign record(s) use a missing or non-GHS currency and are excluded from the GHS total. Reconcile these records before relying on the report.</p>}
+    </section>
+    <section className="dashboard-card" style={{marginBottom:22}}><div className="card-heading"><Megaphone/><div><h2>Campaign lifecycle</h2><p>Approval does not imply payment or delivery. Every lifecycle change requires a reason and creates an audit record.</p></div></div>
+      <label className="field-label" htmlFor="campaign-status-filter">Filter by status</label><select id="campaign-status-filter" className="form-input" value={campaignFilter} onChange={e=>setCampaignFilter(e.target.value)} style={{maxWidth:260,marginBottom:14}}><option value="all">All statuses</option>{["pending_review","approved","active","paused","ended","rejected"].map(s=><option key={s} value={s}>{s}</option>)}</select>
+      <p>Showing page {data?.pagination.campaigns.page ?? 1} of {data?.pagination.campaigns.totalPages ?? 1} · {data?.pagination.campaigns.total ?? 0} campaigns total (25 per page).</p>
+      {campaigns.length===0 ? <p>No campaign records match this filter.</p> : <div className="advertise-status-list">{campaigns.map(item=><article className="advertise-review-item" key={item._id}><div style={{minWidth:0,flex:1}}><b>{item.name || "Unnamed campaign"}</b><p>{item.businessName || "Business not recorded"} · {item.placement || "Placement not recorded"}</p><small>Status: {item.status} · Billing: {item.billingStatus || "unknown"} · {typeof item.budget === "number" ? (typeof item.currency === "string" && /^[A-Z]{3}$/.test(item.currency) ? money(item.budget, item.currency) : `Currency unknown · ${item.budget.toFixed(2)}`) : "Price not set"}</small><small style={{display:"block"}}>{date(item.startAt)} – {date(item.endAt)}</small>{item.reviewNote&&<small style={{display:"block"}}>Review note: {item.reviewNote}</small>}</div><div className="advertise-review-actions">{["approved","active"].includes(item.status)&&<button className="button button-soft" disabled={!!busy} onClick={()=>void lifecycle(item,"pause")}><Pause size={15}/> Pause</button>}{item.status==="paused"&&<button className="button button-primary" disabled={!!busy} onClick={()=>void lifecycle(item,"resume")}><Play size={15}/> Resume</button>}{!["ended","rejected"].includes(item.status)&&<button className="button button-soft" disabled={!!busy} onClick={()=>void lifecycle(item,"end")}><Square size={15}/> End</button>}</div></article>)}</div>}
+      <div style={{display:"flex",gap:8,marginTop:12}}><button className="button button-soft" disabled={!!busy||campaignPage<=1} onClick={()=>setCampaignPage(value=>Math.max(1,value-1))}>Previous campaigns</button><button className="button button-soft" disabled={!!busy||campaignPage>=(data?.pagination.campaigns.totalPages??1)} onClick={()=>setCampaignPage(value=>value+1)}>Next campaigns</button></div>
+    </section>
+    <section className="dashboard-card" style={{marginBottom:22}}><div className="card-heading"><AlertTriangle/><div><h2>Open an evidence-based investigation</h2><p>Use a specific campaign, a factual summary, and at least one internal evidence reference. Allegations are not treated as findings.</p></div></div>
+      <form onSubmit={openInvestigation} style={{display:"grid",gap:12}}>
+        <label className="field-label" htmlFor="investigation-campaign">Campaign</label><select id="investigation-campaign" className="form-input" value={campaignId} onChange={e=>setCampaignId(e.target.value)} required><option value="">Select a campaign</option>{(data?.campaigns||[]).map(item=><option key={item._id} value={item._id}>{item.name || "Unnamed campaign"} · {item.businessName || "Business unknown"}</option>)}</select>
+        <label className="field-label" htmlFor="investigation-reason">Concern / reason</label><input id="investigation-reason" className="form-input" value={reason} onChange={e=>setReason(e.target.value)} maxLength={120} minLength={5} required placeholder="e.g. Suspected invalid traffic"/>
+        <label className="field-label" htmlFor="investigation-summary">Evidence summary (minimum 20 characters)</label><textarea id="investigation-summary" className="form-input" rows={3} minLength={20} maxLength={2000} value={evidenceSummary} onChange={e=>setEvidenceSummary(e.target.value)} required placeholder="Describe the specific observed facts; distinguish evidence from inference."/>
+        <label className="field-label" htmlFor="investigation-refs">Evidence references (one per line)</label><textarea id="investigation-refs" className="form-input" rows={3} value={evidenceRefs} onChange={e=>setEvidenceRefs(e.target.value)} required placeholder="Internal log ID, payment reference, support case, or report reference"/>
+        <div><button className="button button-primary" type="submit" disabled={!!busy||!campaignId}><AlertTriangle size={15}/> Open investigation</button></div>
+      </form>
+    </section>
+    <section className="dashboard-card"><div className="card-heading"><BadgeCheck/><div><h2>Fraud investigation queue</h2><p>Record review status and outcome with an audit trail.</p></div></div>
+      <label className="field-label" htmlFor="case-filter">Filter investigations</label><select id="case-filter" className="form-input" value={caseFilter} onChange={e=>setCaseFilter(e.target.value)} style={{maxWidth:260,marginBottom:14}}><option value="all">All cases</option>{["open","reviewing","resolved","closed"].map(s=><option key={s} value={s}>{s}</option>)}</select>
+      <p>Showing page {data?.pagination.investigations.page ?? 1} of {data?.pagination.investigations.totalPages ?? 1} · {data?.pagination.investigations.total ?? 0} investigations total (25 per page).</p>
+      {investigations.length===0?<p>No investigations match this filter.</p>:<div className="advertise-status-list">{investigations.map(item=><article className="advertise-review-item" key={item._id}><div style={{minWidth:0,flex:1}}><b>{item.campaignName || "Campaign investigation"}</b><p>{item.reason} · {item.status}</p><small>{item.evidenceSummary}</small><small style={{display:"block"}}>Evidence references: {item.evidenceRefs?.length || 0} · Opened {date(item.openedAt)}</small>{item.outcome&&<small style={{display:"block"}}>Outcome: {item.outcome}</small>}</div><div className="advertise-review-actions"><button className="button button-soft" disabled={!!busy||["resolved","closed"].includes(item.status)} onClick={()=>{setCaseId(item._id);setCaseStatus("reviewing");setCaseOutcome("inconclusive");setCaseNote("");window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});}}>Review</button></div></article>)}</div>}
+      <div style={{display:"flex",gap:8,marginTop:12}}><button className="button button-soft" disabled={!!busy||investigationPage<=1} onClick={()=>setInvestigationPage(value=>Math.max(1,value-1))}>Previous investigations</button><button className="button button-soft" disabled={!!busy||investigationPage>=(data?.pagination.investigations.totalPages??1)} onClick={()=>setInvestigationPage(value=>value+1)}>Next investigations</button></div>
+      {caseId&&<div style={{display:"grid",gap:12,marginTop:18,paddingTop:18,borderTop:"1px solid var(--border,#ddd)"}}><h3>Update investigation</h3><p>Selected case: {caseId}</p><label className="field-label" htmlFor="case-status">New status</label><select id="case-status" className="form-input" value={caseStatus} onChange={e=>setCaseStatus(e.target.value)}><option value="reviewing">Reviewing</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select>{caseStatus==="resolved"&&<><label className="field-label" htmlFor="case-outcome">Outcome</label><select id="case-outcome" className="form-input" value={caseOutcome} onChange={e=>setCaseOutcome(e.target.value)}><option value="substantiated">Substantiated</option><option value="not_substantiated">Not substantiated</option><option value="inconclusive">Inconclusive</option><option value="referred">Referred</option></select></>}<label className="field-label" htmlFor="case-note">Review note (minimum 20 characters)</label><textarea id="case-note" className="form-input" rows={3} minLength={20} value={caseNote} onChange={e=>setCaseNote(e.target.value)} required/><div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button className="button button-primary" disabled={!!busy} onClick={()=>void updateInvestigation()}>Save audited outcome</button><button className="button button-soft" onClick={()=>setCaseId("")}>Cancel</button></div></div>}
+    </section>
+    <p style={{marginTop:18,fontSize:13,opacity:.8}}><TriangleAlert size={14} style={{display:"inline",verticalAlign:"text-bottom"}}/> No automated fraud verdicts are generated. Investigations must be based on recorded evidence and human review. Performance event counts remain unavailable until validated event tracking is implemented.</p>
+  </div></main>;
+}
