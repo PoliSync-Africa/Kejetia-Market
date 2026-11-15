@@ -9,7 +9,7 @@ test("homepage brand uses the committed logo asset to avoid broken image request
   assert.notEqual(imageStart, -1);
   assert.notEqual(imageEnd, -1);
   const image = homePage.slice(imageStart, imageEnd);
-  assert.match(image, /src="\/kejetia-logo-square-112\.webp"/);
+  assert.match(image, /src="\/kejetia-logo-square-512\.png"/);
   assert.match(image, /unoptimized/);
   assert.match(image, /width=\{56\}/);
   assert.match(image, /height=\{56\}/);
