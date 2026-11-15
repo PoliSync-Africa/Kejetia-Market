@@ -1035,7 +1035,7 @@ button[data-action="add-to-cart"]:hover{
 .category-rail-inner{max-width:1240px;width:calc(100% - 48px);margin:0 auto;min-height:78px;display:flex;align-items:center;gap:10px}
 .category-rail-title{flex:0 0 auto;font-size:12px;font-weight:800;color:#202a24;white-space:nowrap;margin-right:4px}
 .category-rail-carousel-shell{display:flex;align-items:center;gap:6px;flex:0 1 auto;width:fit-content;max-width:calc(100% - 150px);margin-left:auto;padding:2px;background:transparent;border:0;border-radius:0;box-shadow:none;min-width:0}
-.category-rail-track{display:flex;align-items:center;gap:10px;min-width:0;flex:0 1 auto;width:max-content;max-width:calc(100vw - 220px);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scroll-behavior:auto;scrollbar-gutter:stable;padding:5px 2px;cursor:grab;user-select:none;-webkit-user-select:none;scroll-padding-inline:8px;background:transparent}
+.category-rail-track{display:flex;align-items:center;gap:10px;min-width:0;flex:0 1 auto;width:max-content;max-width:calc(100vw - 220px);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scroll-behavior:auto;scrollbar-gutter:stable;padding:5px 2px;cursor:grab;user-select:none;-webkit-user-select:none;scroll-padding-inline:8px;background:transparent}
 .category-rail-track:active{cursor:grabbing}
 .category-rail-track>*{touch-action:pan-x pan-y}
 .category-rail-track::-webkit-scrollbar{display:none}
@@ -1047,7 +1047,7 @@ button[data-action="add-to-cart"]:hover{
 .category-rail-arrow{width:34px;height:34px;flex:0 0 34px;border:1px solid rgba(255,106,0,.8);border-radius:50%;background:#ffffff;color:#ff6a00;font-size:23px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:none;touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,106,0,.18);transition:background .18s,color .18s,transform .18s}
 .category-rail-arrow:hover{background:#ff6a00;color:#ffffff}
 .category-rail-arrow:active{transform:scale(.95)}
-@media(max-width:760px){.category-rail-inner{width:calc(100% - 14px);min-height:66px;gap:6px}.category-rail-title{display:none}.category-rail-carousel-shell{width:100%;max-width:100%;margin:0 auto;padding:4px;gap:5px}.category-rail-track{width:0;max-width:none;flex:1 1 auto;gap:8px;padding:5px 2px;scroll-snap-type:x mandatory;scroll-padding-inline:5px}.category-rail-card{min-height:42px;padding:0 14px;border-radius:999px;font-size:12px}.category-rail-card svg{width:16px;height:16px}.category-rail-arrow{width:32px;height:32px;flex-basis:32px;font-size:20px}}
+@media(max-width:760px){.category-rail-inner{width:calc(100% - 14px);min-height:66px;gap:6px}.category-rail-title{display:none}.category-rail-carousel-shell{width:100%;max-width:100%;margin:0 auto;padding:4px;gap:5px}.category-rail-track{width:0;max-width:none;flex:1 1 auto;gap:8px;padding:5px 2px;scroll-snap-type:none;scroll-padding-inline:5px}.category-rail-card{min-height:42px;padding:0 14px;border-radius:999px;font-size:12px}.category-rail-card svg{width:16px;height:16px}.category-rail-arrow{width:32px;height:32px;flex-basis:32px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){.category-rail-track{scroll-behavior:auto}.category-rail-card,.category-rail-arrow{transition:none}}
 
 /* Official Kejetia Market orange-and-black brand asset */
