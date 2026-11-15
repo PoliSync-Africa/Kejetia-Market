@@ -15,7 +15,7 @@ type AnalyticsData = {
 };
 type SearchData = { configured: boolean; connected?: boolean; message?: string; rows: { query: string; clicks: number; impressions: number; ctr: number; averagePosition: number }[] };
 type AnalystData = { aiSummary: string; analystMode: string; evidence: Record<string, unknown>; limitations: string[]; insights: { severity: string; title: string; explanation: string; recommendation: string }[] };
-type ReportData = { reportId: string; title: string; period: string; from: string; to: string; createdAt: string; metrics: Record<string, number>; caveat: string };
+type ReportData = { reportId: string; title: string; period: string; from: string; to: string; createdAt: string; status: string; metrics: Record<string, number>; caveat: string };
 
 const periods = [
   { value: "daily", label: "Daily" }, { value: "weekly", label: "Weekly" },
