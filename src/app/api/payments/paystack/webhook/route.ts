@@ -51,12 +51,132 @@ async function postWebhook(request: Request) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 
-  let payload: { event?: string; data?: { reference?: string; id?: number } };
+  let payload: {
+    event?: string;
+    data?: {
+      reference?: string;
+      id?: number;
+      refund_reference?: string | null;
+      transaction_reference?: string;
+      status?: string;
+      amount?: string | number;
+      currency?: string;
+    };
+  };
   try {
     payload = JSON.parse(rawBody) as typeof payload;
   } catch {
     return new NextResponse("Bad Request", { status: 400 });
   }
+
+  const refundEvents: Record<string, string> = {
+    "refund.pending": "pending",
+    "refund.processing": "processing",
+    "refund.needs-attention": "needs-attention",
+    "refund.processed": "processed",
+    "refund.failed": "failed"
+  };
+  const incomingRefundStatus = payload.event ? refundEvents[payload.event] : undefined;
+  if (incomingRefundStatus) {
+    const refundReference = String(payload.data?.refund_reference || payload.data?.reference || "").trim();
+    const transactionReference = String(payload.data?.transaction_reference || "").trim();
+    const eventAmount = Number(payload.data?.amount);
+    if (!refundReference && !transactionReference) return new NextResponse("Refund reference missing", { status: 400 });
+    const client = await getMongoClient();
+    const db = await getDatabase();
+    const refunds = db.collection("payment_refunds");
+    const session = client.startSession();
+    try {
+      let found = false;
+      let ambiguous = false;
+      await session.withTransaction(async () => {
+        found = false;
+        ambiguous = false;
+        let refund = refundReference ? await refunds.findOne({ reference: refundReference }, { session }) : null;
+        // Some Paystack refund events omit refund_reference. Fall back only when
+        // transaction reference + amount identifies exactly one active local refund.
+        if (!refund && transactionReference && Number.isSafeInteger(eventAmount) && eventAmount > 0) {
+          const candidates = await refunds.find({
+            providerTransactionReference: transactionReference,
+            amountSubunit: eventAmount,
+            status: { $in: ["initiating", "pending", "processing", "needs-attention", "reconciliation_required"] }
+          }, { session, projection: { _id: 1, reference: 1, status: 1, orderId: 1, amountSubunit: 1 } }).limit(2).toArray();
+          if (candidates.length > 1) { ambiguous = true; return; }
+          refund = candidates[0] || null;
+        }
+        if (!refund) return;
+        found = true;
+        const previousStatus = String(refund.status || "");
+        if (previousStatus === incomingRefundStatus) return;
+        if (previousStatus === "failed" || previousStatus === "processed") return;
+        const now = new Date();
+        const changed = await refunds.updateOne(
+          { _id: refund._id, status: previousStatus },
+          { $set: { status: incomingRefundStatus, providerStatus: incomingRefundStatus, webhookUpdatedAt: now, updatedAt: now } },
+          { session }
+        );
+        if (changed.modifiedCount !== 1) return;
+
+        const orderId = refund.orderId instanceof ObjectId ? refund.orderId : ObjectId.isValid(String(refund.orderId)) ? new ObjectId(String(refund.orderId)) : null;
+        if (!orderId) throw new Error("Refund record has invalid orderId");
+        const amountSubunit = Number(refund.amountSubunit);
+        if (!Number.isSafeInteger(amountSubunit) || amountSubunit <= 0) throw new Error("Refund record has invalid amount");
+
+        if (incomingRefundStatus === "failed" && previousStatus !== "failed") {
+          await db.collection("orders").updateOne(
+            { _id: orderId },
+            { $inc: { "refunds.committedSubunit": -amountSubunit }, $set: { "refunds.updatedAt": now, updatedAt: now } },
+            { session }
+          );
+        }
+        if (incomingRefundStatus === "processed" && previousStatus !== "processed") {
+          const order = await db.collection("orders").findOne({ _id: orderId }, { session, projection: { total: 1, "refunds.totalRefundedSubunit": 1, "refunds.committedSubunit": 1 } });
+          if (!order) throw new Error("Refund order missing");
+          const totalRefundedSubunit = Number(order.refunds?.totalRefundedSubunit || 0) + amountSubunit;
+          const totalSubunit = amountToSubunit(Number(order.total));
+          await db.collection("orders").updateOne(
+            { _id: orderId },
+            { $set: {
+              "refunds.totalRefundedSubunit": totalRefundedSubunit,
+              "refunds.updatedAt": now,
+              ...(Number.isSafeInteger(totalSubunit) && totalRefundedSubunit >= totalSubunit
+                ? { status: "refunded", "payment.status": "refunded" }
+                : {}),
+              updatedAt: now
+            } },
+            { session }
+          );
+        }
+        await db.collection("admin_audit_log").insertOne({
+          actorId: "paystack-webhook",
+          actorType: "provider",
+          action: "payment_refund_status_updated",
+          targetType: "payment_refund",
+          targetId: refund._id,
+          orderId,
+          refundReference: String(refund.reference || refundReference),
+          previousStatus,
+          status: incomingRefundStatus,
+          providerEvent: payload.event,
+          createdAt: now,
+          financialTransferInitiated: false
+        }, { session });
+      });
+      if (ambiguous) return new NextResponse("Refund event matches multiple local requests; manual reconciliation is required", { status: 503 });
+      if (!found) {
+        // A provider webhook may arrive before the local request response was
+        // persisted. Keep it retryable so the record can be reconciled safely.
+        return new NextResponse("Refund record not found yet", { status: 503 });
+      }
+      return NextResponse.json({ ok: true });
+    } catch (error) {
+      console.error("Paystack refund webhook could not be applied:", error);
+      return new NextResponse("Refund status could not be saved", { status: 503 });
+    } finally {
+      await session.endSession();
+    }
+  }
+
   const reference = payload.data?.reference;
   if (payload.event !== "charge.success" || !reference) return NextResponse.json({ ok: true });
 
