@@ -54,7 +54,10 @@ async function getAccessToken(account: ServiceAccount): Promise<string> {
     exp: now + 3600,
   }));
   const unsigned = `${header}.${claims}`;
-  const signature = createSign("RSA-SHA256").update(unsigned).end().sign(account.private_key, "base64url");
+  const signer = createSign("RSA-SHA256");
+  signer.update(unsigned);
+  signer.end();
+  const signature = signer.sign(account.private_key, "base64url");
   const assertion = `${unsigned}.${signature}`;
   const response = await fetch(tokenUri, {
     method: "POST",
