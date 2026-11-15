@@ -443,11 +443,12 @@ export async function POST() {
   try {
     await session.withTransaction(async () => {
       if (!matches) {
-        await accounts.updateOne(
+        const failedUpdate = await accounts.updateOne(
           { userId: user._id, "encryptedDetails.ciphertext": account.encryptedDetails.ciphertext, status: "pending_verification" },
           { $set: { lastVerificationResult: "name_mismatch", updatedAt: new Date() } },
           { session }
         );
+        if (failedUpdate.modifiedCount !== 1) throw new Error("PAYOUT_ACCOUNT_CHANGED_DURING_VERIFICATION");
         await db.collection("seller_payout_account_events").insertOne({
           action: "seller_payout_account_verification_failed",
           userId: user._id,
