@@ -24,6 +24,16 @@ const iconMap: Record<string, typeof Smartphone> = {
 
 type Language = "en" | "tw" | "fr";
 
+type HomeNotification = {
+  _id: string;
+  title?: string;
+  message?: string;
+  read?: boolean;
+  createdAt?: string | Date;
+  type?: string;
+  orderId?: string;
+};
+
 const translations: Record<Language, Record<string, string>> = {
   en: {
     searchPlaceholder:"Search products, brands and more...", search:"Search", account:"Account", saved:"Saved", bag:"Cart", language:"Language",
@@ -211,8 +221,58 @@ export default function HomePage() {
   const [sellerStatus, setSellerStatus] = useState("");
   const [hasCompanyAccount, setHasCompanyAccount] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notificationItems, setNotificationItems] = useState<HomeNotification[]>([]);
+  const [notificationCursor, setNotificationCursor] = useState<string | null>(null);
+  const [notificationUnreadCount, setNotificationUnreadCount] = useState(0);
+  const [notificationLoading, setNotificationLoading] = useState(false);
+  const [notificationError, setNotificationError] = useState("");
   const [savedOpen, setSavedOpen] = useState(false);
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
+
+  async function loadNotifications(loadMore = false) {
+    if (!isAuthenticated || notificationLoading) return;
+    setNotificationLoading(true);
+    setNotificationError("");
+    try {
+      const params = new URLSearchParams({ limit: "20" });
+      if (loadMore && notificationCursor) params.set("cursor", notificationCursor);
+      const response = await fetch(`/api/notifications?${params.toString()}`, { cache: "no-store", credentials: "same-origin" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof data?.error === "string" ? data.error : "Could not load notifications.");
+      const items = Array.isArray(data.items) ? data.items.filter((item: unknown): item is HomeNotification =>
+        Boolean(item && typeof item === "object" && typeof (item as HomeNotification)._id === "string")
+      ) : [];
+      setNotificationItems(current => loadMore ? [...current, ...items.filter(item => !current.some(existing => existing._id === item._id))] : items);
+      setNotificationCursor(typeof data.nextCursor === "string" ? data.nextCursor : null);
+      setNotificationUnreadCount(Number.isInteger(data.unreadCount) && data.unreadCount >= 0 ? data.unreadCount : 0);
+    } catch (error) {
+      setNotificationError(error instanceof Error ? error.message : "Could not load notifications.");
+    } finally {
+      setNotificationLoading(false);
+    }
+  }
+
+  async function markNotificationRead(id: string) {
+    try {
+      const response = await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ ids: [id] })
+      });
+      if (!response.ok) return;
+      setNotificationItems(current => current.map(item => item._id === id ? { ...item, read: true } : item));
+      setNotificationUnreadCount(count => Math.max(0, count - 1));
+    } catch {
+      setNotificationError("Could not mark this notification as read. Please try again.");
+    }
+  }
+
+  useEffect(() => {
+    if (notificationsOpen && isAuthenticated && notificationItems.length === 0) void loadNotifications();
+  // Load when the panel opens; loadNotifications owns request state and cursor updates.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notificationsOpen, isAuthenticated]);
 
   useEffect(() => {
     function closeDropdownsOutside(event: PointerEvent) {
@@ -921,7 +981,12 @@ export default function HomePage() {
             </div>}
           </div>
           <div className="header-actions">
-            <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>Notifications</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label="Notifications"><div className="notification-panel-heading"><strong>Notifications</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div><div className="notification-section-title">Messages</div><div className="notification-item"><span className="notification-dot"/><div><strong>Messages from Kejetia</strong><p>Seller and customer-service messages will appear here when available.</p><Link href="/help" onClick={() => setNotificationsOpen(false)}>Open help centre</Link></div></div><div className="notification-section-title">Order updates</div><div className="notification-item"><span className="notification-dot"/><div><strong>Payments and deliveries</strong><p>Order confirmations, payment status, dispatch details and delivery updates will appear here.</p><Link href="/orders" onClick={() => setNotificationsOpen(false)}>Track my orders</Link></div></div><div className="notification-section-title">System notifications</div><div className="notification-item"><span className="notification-dot system-dot"/><div><strong>Account and platform alerts</strong><p>Important account security notices, service announcements and platform updates will appear here.</p><Link href="/account" onClick={() => setNotificationsOpen(false)}>View account</Link></div></div><div className="notification-panel-footer">You will see updates here when notifications are available.</div></div>}</div>
+            <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>Notifications</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label="Notifications"><div className="notification-panel-heading"><strong>Notifications</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div><div className="notification-panel-footer">{notificationUnreadCount} unread notification{notificationUnreadCount === 1 ? "" : "s"}</div>
+                {notificationError && <p role="alert">{notificationError}</p>}
+                {notificationItems.length === 0 && !notificationLoading && !notificationError && <p className="notification-panel-footer">You’re all caught up.</p>}
+                {notificationItems.map(item => <div className="notification-item" key={item._id}><span className={item.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{item.title || "Kejetia Market notification"}</strong><p>{item.message || "You have a new update."}</p>{item.createdAt && <small>{new Date(item.createdAt).toLocaleString()}</small>}{item.read !== true && <button type="button" onClick={() => void markNotificationRead(item._id)}>Mark as read</button>}{item.orderId && <div><Link href="/orders" onClick={() => setNotificationsOpen(false)}>View order</Link></div>}</div></div>)}
+                {notificationLoading && <p className="notification-panel-footer">Loading notifications…</p>}
+                {notificationCursor && <div className="notification-panel-footer"><button type="button" disabled={notificationLoading} onClick={() => void loadNotifications(true)}>Load older notifications</button></div>}</div>}</div>
             <div className="saved-wrap">
               <button type="button" className="header-action wishlist-head" aria-label={`Saved items${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1"); return; } setSavedOpen(value => !value); setNotificationsOpen(false); setHeaderFiltersOpen(false); }}>
                 <span className="saved-head-icon"><Heart fill={wishlist.length ? "currentColor" : "none"}/>{wishlist.length > 0 && <i>{wishlist.length > 99 ? "99+" : wishlist.length}</i>}</span><span>Saved</span>
@@ -1333,9 +1398,12 @@ export default function HomePage() {
         </div>}
         {notificationsOpen && <div className="mobile-bottom-panel mobile-notification-panel" role="dialog" aria-label="Notifications">
           <div className="notification-panel-heading"><strong>Notifications</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>
-          <div className="notification-item"><span className="notification-dot"/><div><strong>Messages and support</strong><p>Seller and customer-service messages will appear here when available.</p><Link href="/help" onClick={() => setNotificationsOpen(false)}>Open help centre</Link></div></div>
-          <div className="notification-item"><span className="notification-dot"/><div><strong>Orders and deliveries</strong><p>Order confirmations, payments and delivery updates will appear here when available.</p><Link href="/orders" onClick={() => setNotificationsOpen(false)}>Track orders</Link></div></div>
-          <div className="notification-item"><span className="notification-dot system-dot"/><div><strong>Account notifications</strong><p>Important security notices and platform updates will appear here.</p><Link href="/account" onClick={() => setNotificationsOpen(false)}>View account</Link></div></div>
+          <div className="notification-panel-footer">{notificationUnreadCount} unread notification{notificationUnreadCount === 1 ? "" : "s"}</div>
+                {notificationError && <p role="alert">{notificationError}</p>}
+                {notificationItems.length === 0 && !notificationLoading && !notificationError && <p className="notification-panel-footer">You’re all caught up.</p>}
+                {notificationItems.map(item => <div className="notification-item" key={item._id}><span className={item.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{item.title || "Kejetia Market notification"}</strong><p>{item.message || "You have a new update."}</p>{item.createdAt && <small>{new Date(item.createdAt).toLocaleString()}</small>}{item.read !== true && <button type="button" onClick={() => void markNotificationRead(item._id)}>Mark as read</button>}{item.orderId && <div><Link href="/orders" onClick={() => setNotificationsOpen(false)}>View order</Link></div>}</div></div>)}
+                {notificationLoading && <p className="notification-panel-footer">Loading notifications…</p>}
+                {notificationCursor && <div className="notification-panel-footer"><button type="button" disabled={notificationLoading} onClick={() => void loadNotifications(true)}>Load older notifications</button></div>}
         </div>}
         {headerFiltersOpen && <div className="mobile-bottom-panel mobile-filter-panel" role="dialog" aria-label="Product filters">
           <div className="header-filter-panel-heading"><strong>Filter products</strong><button type="button" aria-label="Close filters" onClick={() => setHeaderFiltersOpen(false)}><X size={16}/></button></div>
