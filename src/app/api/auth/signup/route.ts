@@ -172,7 +172,7 @@ export async function POST(request: Request) {
   const payoutProvider = textValue(body.payoutProvider).slice(0, 60);
   const payoutBankName = textValue(body.payoutBankName).slice(0, 100);
   const payoutBankCode = textValue(body.payoutBankCode).slice(0, 40);
-  const payoutAccountHolderName = textValue(body.payoutAccountHolderName).replace(/\\s+/g, " ").slice(0, 120);
+  const payoutAccountHolderName = textValue(body.payoutAccountHolderName).replace(/\s+/g, " ").slice(0, 120);
   const payoutAccountNumberInput = textValue(body.payoutAccountNumber);
   const submittedCountry = textValue(body.country || "Ghana").trim();
   if (wantsSeller && submittedCountry !== "Ghana") return jsonError("Seller registration is currently available in Ghana only.", 400);
@@ -260,7 +260,7 @@ export async function POST(request: Request) {
   if (wantsSeller) {
     if (!["later", "bank", "mobile_money"].includes(payoutMethod)) return jsonError("Choose a valid seller payout method.");
     if (payoutMethod !== "later") {
-      if (payoutAccountHolderName.length < 2 || /[<>\\u0000-\\u001f]/.test(payoutAccountHolderName)) return jsonError("Enter a valid payout account holder name.");
+      if (payoutAccountHolderName.length < 2 || /[<>\u0000-\u001f]/.test(payoutAccountHolderName)) return jsonError("Enter a valid payout account holder name.");
       if (!getSellerPayoutEncryptionKey()) return jsonError("Payout account security is not configured. Choose to set this up later or contact support.", 503);
       if (payoutMethod === "bank") {
         if (!payoutBankName || !payoutBankCode || !/^[a-zA-Z0-9][a-zA-Z0-9 -]{3,33}$/.test(payoutAccountNumberInput.trim())) return jsonError("Choose a supported bank and enter a valid bank account number.");
@@ -452,8 +452,8 @@ export async function POST(request: Request) {
 
     if (wantsSeller && payoutMethod !== "later") {
       const payoutAccountNumber = payoutMethod === "mobile_money"
-        ? (normalizeGhanaMobilePhone(payoutAccountNumberInput) || payoutAccountNumberInput.replace(/[\\s()-]/g, ""))
-        : payoutAccountNumberInput.replace(/\\s/g, "");
+        ? (normalizeGhanaMobilePhone(payoutAccountNumberInput) || payoutAccountNumberInput.replace(/[\s()-]/g, ""))
+        : payoutAccountNumberInput.replace(/\s/g, "");
       const userIdString = userId.toString();
       const encryptedDetails = encryptSellerPayoutDetails({
         accountHolderName: payoutAccountHolderName,
