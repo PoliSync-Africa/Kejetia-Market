@@ -20,7 +20,9 @@ type DragState = {
 
 function clampPosition(position: Position, width: number, height: number, buttonWidth: number, buttonHeight: number): Position {
   const maxX = Math.max(VIEWPORT_GAP, width - buttonWidth - VIEWPORT_GAP);
-  const maxY = Math.max(VIEWPORT_GAP, height - buttonHeight - VIEWPORT_GAP);
+  // Reserve the mobile bottom-navigation region even for restored or dragged positions.
+  const bottomClearance = width <= 760 ? 120 : VIEWPORT_GAP;
+  const maxY = Math.max(VIEWPORT_GAP, height - buttonHeight - bottomClearance);
   return {
     x: Math.max(VIEWPORT_GAP, Math.min(position.x, maxX)),
     y: Math.max(VIEWPORT_GAP, Math.min(position.y, maxY))

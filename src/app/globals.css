@@ -8155,7 +8155,8 @@ html body a.support-float::before {
 @media (max-width: 760px) {
   html body a.support-float {
     right: var(--support-right, max(10px, env(safe-area-inset-right, 0px))) !important;
-    bottom: var(--support-bottom, calc(12px + env(safe-area-inset-bottom, 0px))) !important;
+    /* Keep the full control above the fixed mobile navigation and device safe area. */
+    bottom: var(--support-bottom, calc(92px + env(safe-area-inset-bottom, 0px))) !important;
     left: var(--support-left, auto) !important;
     top: var(--support-top, auto) !important;
     width: 72px !important;
