@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const sitemap = read("../src/app/sitemap.ts");
 const productPage = read("../src/app/product/[slug]/page.tsx");
+const productLookup = read("../src/lib/public-product-page.ts");
 const siteUrl = read("../src/lib/site-url.ts");
 const robots = read("../src/app/robots.ts");
 const middleware = read("../src/middleware.ts");
@@ -21,8 +22,8 @@ test("sitemap includes only canonical product slugs from active products and app
 
 test("product detail route validates slug and enforces public seller eligibility", () => {
   assert.match(productPage, /\^\[a-z0-9\]\+\(\?:-\[a-z0-9\]\+\)\*\$/);
-  assert.match(productPage, /slug, status: "active"/);
-  assert.match(productPage, /role: "seller", sellerStatus: "approved"/);
+  assert.match(productLookup, /slug, status: "active"/);
+  assert.match(productLookup, /role: "seller", sellerStatus: "approved"/);
   assert.match(productPage, /businessType: \{ \$in: \["retail", "wholesale", "suppliers", "manufacturers"\] \}/);
   assert.match(productPage, /notFound\(\)/);
   assert.match(productPage, /alternates: \{ canonical \}/);
