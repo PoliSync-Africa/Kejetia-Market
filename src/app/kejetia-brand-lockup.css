@@ -488,3 +488,80 @@ html body .kejetia-global-brand-copy .kejetia-global-tagline {
 .kejetia-global-wordmark-kejetia {
   color: var(--brand-orange-contrast) !important;
 }
+
+
+/*
+ * Issue #9: prevent the homepage brand lockup from clipping on small screens.
+ * This file loads after globals.css, so these final rules intentionally win
+ * over earlier responsive width overrides without changing header ordering.
+ */
+@media (max-width: 760px) {
+  .header-main > .brand.brand-logo-link {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: 0 1 auto !important;
+    gap: 6px !important;
+    justify-content: flex-start !important;
+    overflow: visible !important;
+  }
+
+  .header-main > .brand.brand-logo-link .kejetia-brand-frame,
+  .header-main > .brand.brand-logo-link .kejetia-brand-icon {
+    width: clamp(30px, 9vw, 38px) !important;
+    height: clamp(30px, 9vw, 38px) !important;
+    flex: 0 0 clamp(30px, 9vw, 38px) !important;
+  }
+
+  .header-main > .brand.brand-logo-link .kejetia-brand-copy {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    align-items: flex-start !important;
+    gap: 2px !important;
+    text-align: left !important;
+  }
+
+  .header-main > .brand.brand-logo-link .kejetia-brand-wordmark {
+    max-width: 100% !important;
+    font-size: clamp(12px, 3.7vw, 18px) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -.35px !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+
+  .header-main > .brand.brand-logo-link .kejetia-brand-tagline {
+    max-width: 100% !important;
+    font-size: clamp(7px, 2.15vw, 10px) !important;
+    line-height: 1.15 !important;
+    letter-spacing: .015em !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .header-main > .brand.brand-logo-link {
+    gap: 5px !important;
+  }
+
+  .header-main > .brand.brand-logo-link .kejetia-brand-frame,
+  .header-main > .brand.brand-logo-link .kejetia-brand-icon {
+    width: 29px !important;
+    height: 29px !important;
+    flex-basis: 29px !important;
+  }
+
+  .header-main > .brand.brand-logo-link .kejetia-brand-wordmark {
+    font-size: 12px !important;
+    letter-spacing: -.4px !important;
+  }
+
+  .header-main > .brand.brand-logo-link .kejetia-brand-tagline {
+    font-size: 7px !important;
+    letter-spacing: 0 !important;
+  }
+}
