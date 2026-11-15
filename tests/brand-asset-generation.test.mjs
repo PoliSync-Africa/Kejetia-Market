@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-test("homepage brand keeps direct image loading but uses a small generated WebP", async () => {
+test("homepage brand uses the committed logo asset to avoid broken image requests", async () => {
   const homePage = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const imageStart = homePage.indexOf('className="kejetia-brand-frame kejetia-brand-icon"');
   const imageEnd = homePage.indexOf("/>", imageStart);
