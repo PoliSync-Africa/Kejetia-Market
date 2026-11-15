@@ -42,6 +42,8 @@ test("provider refund status webhooks require the existing Paystack signature ve
   assert.ok(webhook.indexOf('verifyPaystackSignature(rawBody') < webhook.indexOf("const refundEvents"));
   assert.match(webhook, /Refund status could not be saved/);
   assert.match(webhook, /payment_refund_status_updated/);
+  assert.match(webhook, /transaction_reference/);
+  assert.match(webhook, /candidates\.length > 1/);
 });
 
 test("Super Admin dispute UI exposes refund initiation and local refund status", () => {
