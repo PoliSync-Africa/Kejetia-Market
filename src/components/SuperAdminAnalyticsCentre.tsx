@@ -104,7 +104,7 @@ export default function SuperAdminAnalyticsCentre() {
   return <main className="app-page admin-dashboard-orange"><div className="app-shell" style={{ paddingTop: 28, paddingBottom: 56 }}>
     <header style={{ background: "linear-gradient(125deg,#171717 0%,#29211c 60%,#6c2e00 100%)", borderRadius: 22, padding: "clamp(22px,4vw,38px)", color: "#fff", marginBottom: 22, boxShadow: "0 16px 40px rgba(0,0,0,.12)" }}>
       <span style={{ display: "inline-flex", gap: 8, alignItems: "center", color: "#ffd2b2", fontWeight: 800, fontSize: 12, letterSpacing: ".1em" }}><Sparkles size={15}/> KEJETIA MARKET · INTELLIGENCE</span>
-      <h1 style={{ fontSize: "clamp(28px,4vw,42px)", lineHeight: 1.08, letterSpacing: "-.04em", margin: "14px 0 10px", fontWeight: 850 }}>Analytics &amp; AI Intelligence Centre</h1>
+      <h1 style={{ fontSize: "clamp(28px,4vw,42px)", lineHeight: 1.08, letterSpacing: "-.04em", margin: "14px 0 10px", fontWeight: 850, color: "#fff" }}>Analytics &amp; AI Intelligence Centre</h1>
       <p style={{ maxWidth: 760, color: "#f2e8e1", lineHeight: 1.65, margin: 0 }}>Understand search visibility, consenting visitors, marketplace performance and reporting trends from one secure Super Admin workspace.</p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 22 }}>
         <label style={{ display: "flex", alignItems: "center", gap: 10, color: "#fff", fontWeight: 700 }}>Reporting period
