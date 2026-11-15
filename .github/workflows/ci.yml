@@ -10,7 +10,7 @@ on:
 # Avoid wasting runner minutes on obsolete runs after a newer commit is pushed.
 concurrency:
   group: kejetia-ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Keep all workflow tokens read-only unless a job explicitly needs more access.
 permissions:
