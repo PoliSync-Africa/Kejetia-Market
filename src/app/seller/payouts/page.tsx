@@ -181,6 +181,8 @@ export default function SellerPayoutsPage() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Unable to save payout details.");
       setAccountNumber("");
+      setMobileMoneyChallengeId("");
+      setMobileMoneyCode("");
       setMessage(result.message || "Payout details saved.");
       await load();
     } catch (error) {
