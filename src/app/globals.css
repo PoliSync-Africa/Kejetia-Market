@@ -8162,34 +8162,16 @@ html body a.support-float::before {
   html body a.support-float .support-float-icon,
   html body a.support-float .support-float-icon .whatsapp-logo,
   html body a.support-float .support-float-label {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 78px !important;
-  min-width: 0 !important;
-  min-height: 20px !important;
-  box-sizing: border-box !important;
-  margin: 0 !important;
-  padding: 2px 5px !important;
-  border: 0 !important;
-  border-radius: 5px !important;
-  background: #103d30 !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  font-family: inherit !important;
-  font-size: 10px !important;
-  font-weight: 400 !important;
-  line-height: 1.2 !important;
-  letter-spacing: .1px !important;
-  box-shadow: 0 1px 4px rgba(0,0,0,.16) !important;
-  white-space: nowrap !important;
+    animation: none !important;
   opacity: 0 !important;
   visibility: hidden !important;
   transition: opacity .15s ease, visibility .15s ease !important;
-  pointer-events: none;
+    transition: none !important;
+  }
 }
 html body a.support-float:hover .support-float-label,
 html body a.support-float:focus-visible .support-float-label {
   opacity: 1 !important;
   visibility: visible !important;
 }
+
