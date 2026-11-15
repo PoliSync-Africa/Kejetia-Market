@@ -103,10 +103,10 @@ export default function SupportButton() {
 
   const style = position
     ? ({
-        top: position.top,
-        left: position.side === "left" ? EDGE_GAP : "auto",
-        right: position.side === "right" ? EDGE_GAP : "auto",
-        bottom: "auto",
+        "--support-top": `${position.top}px`,
+        "--support-left": position.side === "left" ? `${EDGE_GAP}px` : "auto",
+        "--support-right": position.side === "right" ? `${EDGE_GAP}px` : "auto",
+        "--support-bottom": "auto",
       } as React.CSSProperties)
     : undefined;
 
