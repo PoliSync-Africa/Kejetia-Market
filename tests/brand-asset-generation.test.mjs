@@ -9,12 +9,12 @@ test("homepage brand loads the official horizontal logo directly without the Nex
   assert.notEqual(imageStart, -1);
   assert.notEqual(imageEnd, -1);
   const image = homePage.slice(imageStart, imageEnd);
-  assert.match(image, /src="\/assets\/kejetia-market-original-logo\.JPG"/);
+  assert.match(image, /src="\/kejetia-market-original-logo\.JPG"/);
   assert.match(image, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.match(image, /unoptimized/);
   assert.match(image, /width=\{380\}/);
   assert.match(image, /height=\{127\}/);
-  await readFile(new URL("../public/assets/kejetia-market-original-logo.JPG", import.meta.url));
+  await readFile(new URL("../public/kejetia-market-original-logo.JPG", import.meta.url));
 });
 
 test("brand WebP is generated from the original PNG during dev and production builds", async () => {
