@@ -41,6 +41,24 @@ test("all privileged analytics endpoints verify Super Admin access", async () =>
   }
 });
 
+test("manual analytics report generation writes a Super Admin audit event", async () => {
+  const route = await source("../src/app/api/super-admin/reports/route.ts");
+  assert.match(route, /collection\("admin_audit_log"\)\.insertOne/);
+  assert.match(route, /action: "analytics_report_generated"/);
+  assert.match(route, /targetType: "analytics_report"/);
+  assert.match(route, /targetId: inserted\.insertedId/);
+  assert.match(route, /period,/);
+});
+
+test("AI analyst invocations are audited without storing raw analytics evidence", async () => {
+  const route = await source("../src/app/api/super-admin/ai-analyst/route.ts");
+  assert.equal((route.match(/action: "analytics_ai_analysis_generated"/g) || []).length, 2);
+  assert.match(route, /analystMode: "gemini_with_aggregated_data"/);
+  assert.match(route, /analystMode: "rule_based"/);
+  assert.match(route, /targetType: "analytics_analysis"/);
+  assert.doesNotMatch(route, /evidence: result\.evidence|prompt: JSON\.stringify\(result\.evidence\)/);
+});
+
 test("scheduled analytics reports require the shared cron bearer secret", async () => {
   const route = await source("../src/app/api/cron/analytics-reports/route.ts");
   assert.match(route, /process\.env\.CRON_SECRET/);
