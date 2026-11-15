@@ -1,0 +1,65 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Activity, BarChart3, CheckCircle2, Clock3, Coins, Package, RefreshCw, Scale, ShieldCheck, Store, Users } from "lucide-react";
+
+type Overview = {
+  currency: string;
+  orders: { paid: number; pendingPayment: number; cancelled: number };
+  catalogue: { activeProducts: number; pendingProducts: number };
+  queues: { pendingSellers: number; activeDisputes: number; pendingAdvertisers: number };
+  finance: { gross: number; platformFee: number; sellerNet: number; heldPayouts: number; eligiblePayouts: number; commissionRatePercent: number };
+};
+
+export default function SuperAdminOverviewMetrics() {
+  const [data, setData] = useState<Overview | null>(null);
+  const [message, setMessage] = useState("Loading verified marketplace totals…");
+  const [loading, setLoading] = useState(true);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setMessage("Loading verified marketplace totals…");
+    try {
+      const response = await fetch("/api/super-admin/overview", { cache: "no-store", headers: { Accept: "application/json" } });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Unable to load the executive overview.");
+      setData(payload as Overview);
+      setMessage("");
+    } catch (error) {
+      setData(null);
+      setMessage(error instanceof Error ? error.message : "Unable to load the executive overview.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  const money = (value: number) => new Intl.NumberFormat("en-GH", { style: "currency", currency: data?.currency || "GHS", maximumFractionDigits: 2 }).format(value || 0);
+
+  return (
+    <section aria-labelledby="executive-overview-title" style={{ marginBottom: 28 }}>
+      <div className="admin-dashboard-section-heading">
+        <div><span className="admin-dashboard-eyebrow">LIVE OPERATIONAL SNAPSHOT</span><h2 id="executive-overview-title">Executive overview</h2><p>Aggregated marketplace counts and ledger totals. Refresh to retrieve the latest database values.</p></div>
+        <button type="button" onClick={() => void refresh()} disabled={loading}><RefreshCw size={15} /> {loading ? "Refreshing…" : "Refresh overview"}</button>
+      </div>
+      {message && <div className="form-message" role="status">{message}</div>}
+      {data && <>
+        <div className="metric-grid" style={{ marginBottom: 14 }}>
+          <div className="metric-card"><CheckCircle2 /><span>Paid / processing orders</span><strong>{data.orders.paid}</strong></div>
+          <div className="metric-card"><Clock3 /><span>Awaiting payment</span><strong>{data.orders.pendingPayment}</strong></div>
+          <div className="metric-card"><Package /><span>Active listings</span><strong>{data.catalogue.activeProducts}</strong></div>
+          <div className="metric-card"><Package /><span>Pending product review</span><strong>{data.catalogue.pendingProducts}</strong></div>
+          <div className="metric-card"><Store /><span>Pending seller applications</span><strong>{data.queues.pendingSellers}</strong></div>
+          <div className="metric-card"><Scale /><span>Active disputes</span><strong>{data.queues.activeDisputes}</strong></div>
+          <div className="metric-card"><Users /><span>Pending advertiser applications</span><strong>{data.queues.pendingAdvertisers}</strong></div>
+          <div className="metric-card"><Coins /><span>Gross sales ledger</span><strong>{money(data.finance.gross)}</strong></div>
+          <div className="metric-card"><BarChart3 /><span>Platform fees · {data.finance.commissionRatePercent}%</span><strong>{money(data.finance.platformFee)}</strong></div>
+          <div className="metric-card"><ShieldCheck /><span>Payouts held / blocked</span><strong>{data.finance.heldPayouts}</strong></div>
+          <div className="metric-card"><Activity /><span>Eligible for settlement</span><strong>{data.finance.eligiblePayouts}</strong></div>
+        </div>
+        <p className="admin-dashboard-footnote">Figures are aggregated from current database records. Gross sales and fees come from the internal financial ledger; payout eligibility does not mean funds have been transferred. Pending-payment and cancelled orders are shown separately from paid / processing orders.</p>
+      </>}
+    </section>
+  );
+}

@@ -2,20 +2,23 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import SuperAdminSignOutButton from "@/components/SuperAdminSignOutButton";
-import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Scale, Activity, Sparkles } from "lucide-react";
+import SuperAdminOverviewMetrics from "@/components/SuperAdminOverviewMetrics";
+import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Scale, Activity, Sparkles, ReceiptText } from "lucide-react";
 
 const panels = [
   { title: "Accounts & staff", description: "Manage staff access, approved permissions and account status.", href: "/admin/staff", icon: Users, status: "Existing panel" },
   { title: "Marketplace finance", description: "Review paid orders, platform fees and seller net totals.", href: "/admin/finance", icon: WalletCards, status: "Read-only" },
   { title: "Mobile Money payout review", description: "Verify wallet ownership using provider evidence before a seller destination becomes payout-eligible.", href: "/super-admin/payout-verification", icon: WalletCards, status: "Security control" },
+  { title: "Seller reconciliation", description: "Review delivery-related seller requests and record audited decisions without initiating payouts.", href: "/admin/reconciliation", icon: ReceiptText, status: "Manual review" },
   { title: "Advertising", description: "Review advertising submissions and campaign operations.", href: "/admin/advertising", icon: Megaphone, status: "Existing panel" },
   { title: "Order disputes", description: "Review buyer disputes, record decisions and keep unsafe payouts on hold.", href: "/super-admin/disputes", icon: Scale, status: "Existing panel" },
   { title: "Verify sensitive actions", description: "Refresh your password and MFA verification before privileged changes.", href: "/super-admin/step-up", icon: LockKeyhole, status: "Security control" },
   { title: "Orders", description: "Monitor order processing, fulfilment and exceptions.", href: "/admin/orders", icon: ShoppingCart, status: "Read-only" },
   { title: "Seller applications", description: "Review seller onboarding details and approve or reject applications.", href: "/admin/accounts", icon: Store, status: "Existing panel" },
   { title: "Products & inventory", description: "Oversee listings, categories, discounts and moderation.", href: "/admin/products", icon: Package, status: "Existing panel" },
-  { title: "Audit & security", description: "Review privileged actions and access-control events.", href: "/admin/audit-logs", icon: ClipboardList, status: "Read-only" },
-  { title: "Platform settings", description: "Manage approved marketplace policies and configuration.", href: "/admin/settings", icon: Settings, status: "Read-only" }
+  { title: "Audit & security", description: "Review privileged actions and access-control events with searchable, paginated records.", href: "/admin/audit-logs", icon: ClipboardList, status: "Read-only" },
+  { title: "System health", description: "Check the application health endpoint and primary database connectivity.", href: "/super-admin/system-health", icon: Activity, status: "Read-only checks" },
+  { title: "Platform settings", description: "Review locked marketplace policies and manage the supported low-stock default.", href: "/admin/settings", icon: Settings, status: "Limited write access" }
 ];
 
 export default async function SuperAdminDashboardPage() {
@@ -54,15 +57,16 @@ export default async function SuperAdminDashboardPage() {
           <div><strong>Protected administrative session</strong><p>Access is verified on the server for every page request. Sensitive actions require the appropriate security checks.</p></div>
           <span className="admin-dashboard-live"><i /> Session active</span>
         </section>
+        <SuperAdminOverviewMetrics />
         <section aria-labelledby="control-panels-title">
           <div className="admin-dashboard-section-heading">
             <div><span className="admin-dashboard-eyebrow">OPERATIONS & GOVERNANCE</span><h2 id="control-panels-title">Platform control panels</h2><p>Essential tools for secure marketplace oversight.</p></div>
-            <span className="admin-dashboard-section-count">{panels.filter(panel => panel.status === "Existing panel" || panel.status === "Read-only" || panel.status === "Security control").length} available tools</span>
+            <span className="admin-dashboard-section-count">{panels.length} available tools</span>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 245px), 1fr))", gap: 14 }}>
             {panels.map(panel => {
               const Icon = panel.icon;
-              const available = panel.status === "Existing panel" || panel.status === "Read-only" || panel.status === "Security control";
+              const available = ["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access"].includes(panel.status);
               return <article key={panel.title} className={`admin-dashboard-panel-card${available ? " is-available" : " is-planned"}`}>
                 <div className="admin-dashboard-panel-icon"><Icon size={20} /></div>
                 <h3 style={{ marginBottom: 7 }}>{panel.title}</h3>
@@ -75,7 +79,7 @@ export default async function SuperAdminDashboardPage() {
             })}
           </div>
         </section>
-        <p className="admin-dashboard-footnote">Seller applications can be reviewed from the dedicated panel. Orders, audit and platform settings are currently read-only. High-risk actions require recent MFA, and moderation changes are written to the audit log.</p>
+        <p className="admin-dashboard-footnote">Financial summaries are read-only; reconciliation decisions record a review outcome and do not initiate payouts. Platform settings currently allow a limited low-stock threshold change, while other policy settings remain locked. High-risk actions require recent MFA, and privileged changes should be audited.</p>
       </div>
     </main>
   );

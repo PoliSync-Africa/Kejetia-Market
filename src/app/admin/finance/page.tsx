@@ -11,6 +11,8 @@ type FinanceOverview = {
   orders: { paid: number; pendingPayment: number; cancelled: number };
   ledger: { gross: number; platformFee: number; sellerNet: number };
   commissionBps: number;
+  payoutRecords: number;
+  payouts: { status: string; count: number; gross: number; platformFee: number; sellerNet: number; paidAmount: number }[];
 };
 
 export default function FinancePage() {
@@ -32,6 +34,7 @@ export default function FinancePage() {
 
   const money = (value: number) =>
     new Intl.NumberFormat("en-GH", { style: "currency", currency: data?.currency || "GHS" }).format(value || 0);
+  const payoutCount = (statuses: string[]) => data?.payouts.filter((payout) => statuses.includes(payout.status)).reduce((sum, payout) => sum + payout.count, 0) || 0;
 
   return (
     <main className="app-page">
@@ -53,6 +56,21 @@ export default function FinancePage() {
             <div className="metric-card"><ShieldCheck /><span>Seller net</span><strong>{money(data.ledger.sellerNet)}</strong></div>
           </div>
         ) : <div className="form-message">{message}</div>}
+        {data && <section style={{ marginTop: 28 }} aria-labelledby="payout-oversight-title">
+          <div className="page-title"><div><span className="section-kicker">FINANCIAL CONTROLS</span><h2 id="payout-oversight-title">Seller payout oversight</h2><p>Read-only accounting status. Eligibility is not a transfer; this panel never releases funds.</p></div></div>
+          <div className="metric-grid" style={{ marginBottom: 18 }}>
+            <div className="metric-card"><ShieldCheck /><span>Held / blocked / disputed</span><strong>{payoutCount(data.payouts.filter((payout) => payout.status.startsWith("held") || payout.status === "blocked" || payout.status === "disputed").map((payout) => payout.status))}</strong></div>
+            <div className="metric-card"><ReceiptText /><span>Eligible for settlement</span><strong>{payoutCount(["eligible", "eligible_pending_settlement"])}</strong></div>
+            <div className="metric-card"><Coins /><span>Processing</span><strong>{payoutCount(["processing"])}</strong></div>
+            <div className="metric-card"><BarChart3 /><span>Paid / released / transferred</span><strong>{payoutCount(["paid", "released", "transferred"])}</strong></div>
+          </div>
+          <div className="dashboard-card" style={{ overflowX: "auto" }}>
+            <h3>Payout status breakdown</h3>
+            <p>{data.payoutRecords} payout accounting record(s) across all recorded statuses.</p>
+            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 700 }}><thead><tr>{["Status", "Records", "Gross", "Platform fee", "Seller net", "Paid amount recorded"].map((label) => <th scope="col" key={label} style={{ textAlign: "left", padding: 10 }}>{label}</th>)}</tr></thead><tbody>{data.payouts.map((payout) => <tr key={payout.status} style={{ borderTop: "1px solid var(--border,#ddd)" }}><td style={{ padding: 10 }}>{payout.status.replaceAll("_", " ")}</td><td style={{ padding: 10 }}>{payout.count}</td><td style={{ padding: 10 }}>{money(payout.gross)}</td><td style={{ padding: 10 }}>{money(payout.platformFee)}</td><td style={{ padding: 10 }}>{money(payout.sellerNet)}</td><td style={{ padding: 10 }}>{money(payout.paidAmount)}</td></tr>)}</tbody></table>
+            {data.payouts.length === 0 && <p>No seller payout accounting records are currently recorded.</p>}
+          </div>
+        </section>}
       </div>
     </main>
   );

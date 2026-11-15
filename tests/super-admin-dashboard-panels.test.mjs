@@ -7,7 +7,7 @@ const dashboard = read("../src/app/super-admin/page.tsx");
 
 test("Super Admin dashboard exposes the existing sensitive-action security control", () => {
   assert.ok(dashboard.includes('href: "/super-admin/step-up"') && dashboard.includes('status: "Security control"'));
-  assert.ok(dashboard.includes('panel.status === "Security control"'));
+  assert.ok(dashboard.includes('["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access"]'));
 });
 
 test("all four operational panels link to implemented pages and protected APIs", () => {
@@ -15,7 +15,7 @@ test("all four operational panels link to implemented pages and protected APIs",
     { path: "/admin/orders", status: "Read-only", page: "../src/app/admin/orders/page.tsx", api: "../src/app/api/admin/orders/route.ts" },
     { path: "/admin/products", status: "Existing panel", page: "../src/app/admin/products/page.tsx", api: "../src/app/api/admin/products/route.ts" },
     { path: "/admin/audit-logs", status: "Read-only", page: "../src/app/admin/audit-logs/page.tsx", api: "../src/app/api/admin/audit-logs/route.ts" },
-    { path: "/admin/settings", status: "Read-only", page: "../src/app/admin/settings/page.tsx", api: "../src/app/api/admin/settings/route.ts" }
+    { path: "/admin/settings", status: "Limited write access", page: "../src/app/admin/settings/page.tsx", api: "../src/app/api/admin/settings/route.ts" }
   ];
   for (const panel of panels) {
     const line = dashboard.split("\n").find((candidate) => candidate.includes(`href: "${panel.path}"`));
@@ -25,7 +25,7 @@ test("all four operational panels link to implemented pages and protected APIs",
     assert.doesNotThrow(() => read(panel.api), `Expected API route for ${panel.path}`);
     assert.ok(read(panel.api).includes("getCurrentSuperAdmin({ requireRecentMfa: true })"), `${panel.path} API must require recent MFA`);
   }
-  assert.ok(dashboard.includes('panel.status === "Existing panel"') && dashboard.includes('panel.status === "Read-only"') && dashboard.includes('panel.status === "Security control"'));
+  assert.ok(dashboard.includes('["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access"]'));
 });
 
 test("product moderation requires a reason and writes an audit record transactionally", () => {
@@ -51,4 +51,60 @@ test("platform settings safely update the supported low-stock threshold and audi
 test("dashboard requires a valid Super Admin session on the server", () => {
   assert.ok(dashboard.includes("await getCurrentSuperAdmin()"));
   assert.ok(dashboard.includes('if (!superAdmin) redirect("/super-admin/login")'));
+});
+
+
+test("Super Admin dashboard and workspace menu expose reconciliation and system health", () => {
+  const menu = read("../src/components/GlobalWorkspaceMenu.tsx");
+  const healthPage = read("../src/app/super-admin/system-health/page.tsx");
+  const healthClient = read("../src/app/super-admin/system-health/SystemHealthClient.tsx");
+  assert.ok(dashboard.includes('href: "/admin/reconciliation"'));
+  assert.ok(dashboard.includes('href: "/super-admin/system-health"'));
+  assert.ok(menu.includes('href: "/admin/reconciliation"'));
+  assert.ok(menu.includes('href: "/super-admin/system-health"'));
+  assert.ok(healthPage.includes("await getCurrentSuperAdmin()"));
+  assert.ok(healthPage.includes('redirect("/super-admin/login")'));
+  assert.ok(healthClient.includes('fetch("/api/health"'));
+  assert.ok(healthClient.includes("does not claim that Paystack"));
+});
+
+test("audit viewer exposes pagination and keeps API access protected", () => {
+  const page = read("../src/app/admin/audit-logs/page.tsx");
+  const route = read("../src/app/api/admin/audit-logs/route.ts");
+  assert.ok(page.includes("ChevronLeft") && page.includes("ChevronRight"));
+  assert.ok(page.includes('pageSize: "25"'));
+  assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
+  assert.ok(route.includes("totalPages: Math.ceil(totalItems / pageSize)"));
+});
+
+
+test("audit API supports bounded date/actor filters and safe, bounded CSV exports", () => {
+  const route = read("../src/app/api/admin/audit-logs/route.ts");
+  const page = read("../src/app/admin/audit-logs/page.tsx");
+  assert.ok(route.includes('params.get("from")'));
+  assert.ok(route.includes('params.get("to")'));
+  assert.ok(route.includes('params.get("actorId")'));
+  assert.ok(route.includes('params.get("targetType")'));
+  assert.ok(route.includes('params.get("format") === "csv"'));
+  assert.ok(route.includes("CSV export is limited to 5,000 records"));
+  assert.ok(route.includes('Content-Type": "text/csv; charset=utf-8"'));
+  assert.ok(route.includes('^[\\t\\r ]*[=+\\-@]'));
+  assert.ok(page.includes("Apply filters"));
+  assert.ok(page.includes("Export filtered CSV"));
+  assert.ok(page.includes("setExportMessage"));
+});
+
+
+test("executive overview uses protected aggregate counts and ledger totals", () => {
+  const route = read("../src/app/api/super-admin/overview/route.ts");
+  const component = read("../src/components/SuperAdminOverviewMetrics.tsx");
+  assert.ok(route.includes("getCurrentSuperAdmin()"));
+  assert.ok(route.includes('collection("orders").countDocuments'));
+  assert.ok(route.includes('collection("order_disputes").countDocuments'));
+  assert.ok(route.includes('collection("financial_ledger").aggregate'));
+  assert.ok(route.includes('collection("seller_payouts").countDocuments'));
+  assert.ok(route.includes("commissionRatePercent: 5"));
+  assert.ok(component.includes('fetch("/api/super-admin/overview"'));
+  assert.ok(component.includes("payout eligibility does not mean funds have been transferred"));
+  assert.ok(dashboard.includes("<SuperAdminOverviewMetrics />"));
 });
