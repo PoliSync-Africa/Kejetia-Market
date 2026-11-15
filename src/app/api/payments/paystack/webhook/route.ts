@@ -90,6 +90,8 @@ async function postWebhook(request: Request) {
       let found = false;
       let ambiguous = false;
       await session.withTransaction(async () => {
+        found = false;
+        ambiguous = false;
         let refund = refundReference ? await refunds.findOne({ reference: refundReference }, { session }) : null;
         // Some Paystack refund events omit refund_reference. Fall back only when
         // transaction reference + amount identifies exactly one active local refund.
