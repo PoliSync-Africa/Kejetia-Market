@@ -52,7 +52,7 @@ test("status change and both audit records are written transactionally", () => {
 
 test("name mismatch is audited without approving the destination", () => {
   assert.match(route, /seller_payout_mobile_money_review_name_mismatch/);
-  assert.match(route, /outcome = "name_mismatch"/);
+  assert.match(route, /outcomeState\.value = "name_mismatch"/);
   assert.match(route, /The provider's wallet-owner name must exactly match/);
   assert.match(route, /nextStatus: account\.status/);
 });
