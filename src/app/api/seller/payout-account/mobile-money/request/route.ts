@@ -88,7 +88,7 @@ export async function POST(request: Request) {
   }
 
   const challengeId = randomUUID();
-  const challenges = db.collection("seller_payout_mobile_money_challenges");
+  const challenges = db.collection<{ _id: string; [key: string]: unknown }>("seller_payout_mobile_money_challenges");
   await challenges.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, name: "seller_payout_mobile_money_challenges_expiry" });
   await challenges.insertOne({
     _id: challengeId,
