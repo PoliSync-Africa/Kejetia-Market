@@ -107,6 +107,7 @@ test("scheduled analytics reports are explicitly allowed through direct-origin m
   assert.ok(route.includes("function authorized(request: Request)"));
   assert.ok(route.includes("timingSafeEqual"));
   assert.ok(route.includes("if (!authorized(request))"));
-  assert.ok(workflow.includes("https://kejetia-market.onrender.com/api/cron/analytics-reports"));
+  assert.ok(workflow.includes("PRODUCTION_SITE_URL"));
+  assert.ok(workflow.includes("/api/cron/analytics-reports"));
   assert.ok(workflow.includes("Authorization: Bearer ${CRON_SECRET}"));
 });
