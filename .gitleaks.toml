@@ -6,27 +6,29 @@ useDefault = true
 [[rules]]
 id = "generic-api-key"
 
-# These are global, narrowly scoped false-positive exceptions. Keep both the
-# exact public RFC test vector and the blank environment template placeholder
-# constrained to their specific files.
+# Historical false positives are constrained to the exact commit, file, and rule.
+# The TOTP value is the public RFC 6238 test vector, not a credential.
 [[allowlists]]
-description = "RFC 6238 public TOTP test vector used only by the Super Admin MFA unit test"
+description = "Public RFC 6238 TOTP test vector in historical Super Admin MFA test commits"
 condition = "AND"
-regexTarget = "secret"
-regexes = [
-  '''^GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ$''',
+commits = [
+  "c712e94a6e82ae0bf5a748128380a746813fa391",
+  "bb7a127eaa6d0869f4a826fa4d463bffd27107c8",
+  "3b9c250844edf092814b6594dad77b1c02cb730b",
+  "abe3bf2022354e77727b28ceaaef2533bb429825",
 ]
 paths = [
   '''^tests/super-admin-mfa\.test\.mjs$''',
 ]
+rules = ["generic-api-key"]
 
 [[allowlists]]
-description = "Blank CRON_SECRET placeholder in the committed environment template; no credential value is present"
+description = "Blank CRON_SECRET placeholder in the historical environment template commit"
 condition = "AND"
-regexTarget = "line"
-regexes = [
-  '''^CRON_SECRET=\s*$''',
+commits = [
+  "6fdcfabbd116cdce89bfda625ccebfe8425c772f",
 ]
 paths = [
   '''^\.env\.example$''',
 ]
+rules = ["generic-api-key"]
