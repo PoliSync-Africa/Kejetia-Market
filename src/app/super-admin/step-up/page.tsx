@@ -28,7 +28,12 @@ export default function SuperAdminStepUpPage() {
       setPassword("");
       setCode("");
       setMessage("Verified. Sensitive controls are unlocked for 10 minutes.");
-      router.refresh();
+      const requestedPath = new URLSearchParams(window.location.search).get("next");
+      const safePath = requestedPath && requestedPath.startsWith("/") &&
+        !requestedPath.startsWith("//") && !requestedPath.startsWith("/\\")
+        ? requestedPath
+        : "/super-admin";
+      router.replace(safePath);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to verify. Please try again.");
     } finally {
