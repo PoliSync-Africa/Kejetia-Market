@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
-import { loadSiteAnalyticsReport, resolveAnalyticsDateRange } from "@/lib/site-analytics";
+import { loadSiteAnalyticsReport, resolveAnalyticsDateRange, type AnalyticsDateRange } from "@/lib/site-analytics";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
   const parsed = await readJsonObjectLimited(request, 4 * 1024);
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid report request." }, { status: parsed.kind === "too_large" ? 413 : 400, headers: { "Cache-Control": "no-store" } });
 
-  let range;
+  let range: AnalyticsDateRange;
   try {
     range = resolveAnalyticsDateRange(parsed.value.period, parsed.value.from as string | undefined, parsed.value.to as string | undefined);
   } catch (error) {
