@@ -325,7 +325,7 @@ export async function PUT(request: Request) {
 
 
 function normalizeAccountName(value: string) {
-  return value.normalize("NFKD").replace(/\\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return value.normalize("NFKD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
 /**
@@ -365,7 +365,7 @@ export async function POST() {
     return NextResponse.json({ error: "Saved payout details could not be decrypted safely. Contact support; no transfer was initiated." }, { status: 503, headers: NO_STORE });
   }
   const accountHolderName = details.accountHolderName?.trim() || "";
-  const accountNumber = details.accountNumber?.replace(/\\s/g, "") || "";
+  const accountNumber = details.accountNumber?.replace(/\s/g, "") || "";
   const bankName = details.bankName?.trim() || "";
   const bankCode = typeof account.bankCode === "string" ? account.bankCode : "";
   if (accountHolderName.length < 2 || !accountNumber || !bankName || !bankCode) {
