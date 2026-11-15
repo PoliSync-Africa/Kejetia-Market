@@ -8163,9 +8163,6 @@ html body a.support-float::before {
   html body a.support-float .support-float-icon .whatsapp-logo,
   html body a.support-float .support-float-label {
     animation: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  transition: opacity .15s ease, visibility .15s ease !important;
     transition: none !important;
   }
 }
@@ -8174,4 +8171,3 @@ html body a.support-float:focus-visible .support-float-label {
   opacity: 1 !important;
   visibility: visible !important;
 }
-
