@@ -954,7 +954,7 @@ export default function HomePage() {
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Market Online Shopping Mall home">
             <Image
               className="kejetia-official-logo"
-              src="/kejetia-market-full-logo.png"
+              src="/assets/kejetia-market-original-logo.JPG"
               alt="KEJETIA MARKET ONLINE SHOPPING MALL"
               width={380}
               height={127}
