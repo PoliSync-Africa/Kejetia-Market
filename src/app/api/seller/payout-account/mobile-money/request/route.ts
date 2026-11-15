@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, randomInt, randomUUID } from "node:crypto";
+import { createDecipheriv, createHash, randomInt, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
