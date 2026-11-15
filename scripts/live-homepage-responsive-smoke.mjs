@@ -28,11 +28,61 @@ try {
         const rect = el.getBoundingClientRect();
         return rect.left < -1 || rect.right > window.innerWidth + 1;
       }).map(el => (el.textContent || "").trim().replace(/\\s+/g, " ").slice(0, 100));
+      const overflowElements = [...document.querySelectorAll("body *")]
+        .filter(el => {
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          const parent = el.parentElement;
+          const parentStyle = parent ? getComputedStyle(parent) : null;
+          const insideHorizontalScroller = parentStyle &&
+            /(auto|scroll)/.test(parentStyle.overflowX) &&
+            parent.scrollWidth > parent.clientWidth;
+          return style.display !== "none" && style.visibility !== "hidden" &&
+            rect.width > 0 && rect.height > 0 &&
+            (rect.left < -1 || rect.right > window.innerWidth + 1) &&
+            !insideHorizontalScroller &&
+            rect.left < window.innerWidth + 40 && rect.right > -40;
+        })
+        .map(el => {
+          const rect = el.getBoundingClientRect();
+          return {
+            tag: el.tagName.toLowerCase(),
+            id: el.id || "",
+            className: typeof el.className === "string" ? el.className.slice(0, 120) : "",
+            left: Math.round(rect.left * 10) / 10,
+            right: Math.round(rect.right * 10) / 10,
+            width: Math.round(rect.width * 10) / 10,
+            scrollWidth: el.scrollWidth,
+            clientWidth: el.clientWidth,
+            position: getComputedStyle(el).position,
+            ancestors: [...(function* (node) {
+              let current = node.parentElement;
+              let depth = 0;
+              while (current && depth < 5) {
+                const r = current.getBoundingClientRect();
+                yield {
+                  tag: current.tagName.toLowerCase(),
+                  id: current.id || "",
+                  className: typeof current.className === "string" ? current.className.slice(0, 100) : "",
+                  left: Math.round(r.left * 10) / 10,
+                  right: Math.round(r.right * 10) / 10,
+                  width: Math.round(r.width * 10) / 10,
+                  overflowX: getComputedStyle(current).overflowX
+                };
+                current = current.parentElement;
+                depth++;
+              }
+            })(el)]
+          };
+        })
+        .sort((a, b) => Math.max(b.right - window.innerWidth, -b.left) - Math.max(a.right - window.innerWidth, -a.left))
+        .slice(0, 20);
       return {
         viewportWidth: window.innerWidth,
         documentWidth: root.scrollWidth,
         bodyWidth: body.scrollWidth,
         horizontalOverflow: Math.max(root.scrollWidth, body.scrollWidth) > window.innerWidth + 1,
+        overflowElements,
         title: document.title,
         hasBrandText: document.body.innerText.includes("Kejetia Market"),
         hasMainContent: Boolean(document.querySelector("main") || document.querySelector('[role="main"]')),
