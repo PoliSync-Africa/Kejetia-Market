@@ -8,6 +8,7 @@ import "./kejetia-brand-lockup.css";
 import PwaRegister from "@/components/PwaRegister";
 import SupportButton from "@/components/SupportButton";
 import RouteAwareWorkspaceUi from "@/components/RouteAwareWorkspaceUi";
+import PrivacyAwareAnalyticsTracker from "@/components/PrivacyAwareAnalyticsTracker";
 import { getPublicSiteUrl } from "@/lib/site-url";
 
 // Middleware assigns a fresh CSP nonce to every HTML response. These shared
@@ -88,7 +89,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
         <link rel="ard" href="/.well-known/ard.json" />
         {/* Use the system font stack to avoid a render-blocking third-party font stylesheet. */}
       </head>
-      <body><PwaRegister /><RouteAwareWorkspaceUi />{children}<SupportButton /></body>
+      <body><PwaRegister /><RouteAwareWorkspaceUi /><PrivacyAwareAnalyticsTracker />{children}<SupportButton /></body>
     </html>
   );
 }
