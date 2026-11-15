@@ -8,7 +8,7 @@ const home = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.u
 test("notification unread count is independent from paginated display results", () => {
   assert.match(route, /countDocuments\(\{[\s\S]*?recipientId: user\._id,[\s\S]*?read: \{ \$ne: true \}/);
   assert.doesNotMatch(route, /notifications\.filter\(\(notification\) => notification\.read !== true\)\.length/);
-  assert.match(route, /notifications_recipient_read_created/);
+  assert.match(route, /notifications_recipient_read_created/);\n  assert.match(route, /recipientId: \\{ \\$in: \\[user\\._id, user\\._id\\.toString\\(\\)\\] \\}/);
 });
 
 test("notification endpoint validates a bounded page size and cursor", () => {
