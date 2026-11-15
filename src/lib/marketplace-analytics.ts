@@ -1,22 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Db } from "mongodb";
+import { normalizeAnalyticsPublicPath } from "@/lib/analytics-path-policy";
 
 export const ANALYTICS_EVENTS = ["page_view", "product_view", "search", "add_to_cart", "begin_checkout", "purchase", "sign_up"] as const;
 export type AnalyticsEventName = typeof ANALYTICS_EVENTS[number];
 
 export function safeAnalyticsPath(value: unknown): string {
-  if (typeof value !== "string") return "/";
-  try {
-    const url = new URL(value, "https://kejetia.invalid");
-    const path = url.pathname.slice(0, 180).replace(/\/{2,}/g, "/");
-    return path.split("/").map(segment => {
-      if (/^[a-f0-9]{24}$/i.test(segment) ||
-          /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(segment) ||
-          /^\d{6,}$/.test(segment) ||
-          /^(order|ord|user|seller|product)[-_][a-z0-9-]{16,}$/i.test(segment)) return ":id";
-      return segment.slice(0, 80);
-    }).join("/") || "/";
-  } catch { return "/"; }
+  return normalizeAnalyticsPublicPath(value) || "/";
 }
 
 export function safeEventName(value: unknown): AnalyticsEventName | null {
