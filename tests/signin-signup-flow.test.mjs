@@ -9,7 +9,7 @@ const sellerRegisterPage = read("../src/app/seller/register/page.tsx");
 const sellerOnboardingPage = read("../src/app/seller/onboarding/page.tsx");
 const signupRoute = read("../src/app/api/auth/signup/route.ts");
 
-test("customer signup is natural and vendor registration uses the six-step seller onboarding flow", () => {
+test("customer signup is natural and vendor registration uses the seven-step seller onboarding flow", () => {
   assert.ok(accountPage.includes('href="/signup"'));
   assert.match(accountPage, /params\.get\("accountType"\) === "seller"/);
   assert.match(accountPage, /window\.location\.replace\("\/seller\/onboarding"\)/);
@@ -30,8 +30,9 @@ test("customer signup is natural and vendor registration uses the six-step selle
   assert.match(sellerOnboardingPage, /title: "Business Details"/);
   assert.match(sellerOnboardingPage, /title: "Ghana Card Verification"/);
   assert.match(sellerOnboardingPage, /title: "Eligibility Consent"/);
+  assert.match(sellerOnboardingPage, /title: "Payout Setup"/);
   assert.match(sellerOnboardingPage, /title: "Review & Submit"/);
-  assert.match(sellerOnboardingPage, /step === 5 && <section className="form-stack seller-registration-review"/);
+  assert.match(sellerOnboardingPage, /step === 6 && <section className="form-stack seller-registration-review"/);
 });
 test("vendor registration requires email and mobile OTP verification before submit", () => {
   assert.match(accountPage, /\/api\/seller\/email-verification\/request/);

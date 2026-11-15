@@ -6,6 +6,8 @@ import { canAccessSellerOnboarding, canStartSellerOnboarding } from "@/lib/role-
 import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
 import { hashSellerEmailToken, type SellerEmailVerificationChallenge } from "@/lib/seller-email-verification";
 import { sendSellerRegistrationConfirmationEmail } from "@/lib/seller-confirmation-email";
+import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/seller-payout-security";
+import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
 export const dynamic = "force-dynamic";
 export async function GET() {
  const user=await getCurrentUser();
@@ -77,6 +79,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const body = parsedBody.value;
+  const payoutMethod = typeof body.payoutMethod === "string" ? body.payoutMethod.trim().toLowerCase() : "later";
+  const payoutProvider = typeof body.payoutProvider === "string" ? body.payoutProvider.trim().slice(0, 60) : "";
+  const payoutBankName = typeof body.payoutBankName === "string" ? body.payoutBankName.trim().slice(0, 100) : "";
+  const payoutBankCode = typeof body.payoutBankCode === "string" ? body.payoutBankCode.trim().slice(0, 40) : "";
+  const payoutAccountHolderName = typeof body.payoutAccountHolderName === "string" ? body.payoutAccountHolderName.trim().replace(/\s+/g, " ").slice(0, 120) : "";
+  const payoutAccountNumberInput = typeof body.payoutAccountNumber === "string" ? body.payoutAccountNumber.trim() : "";
   const legalFirstName = typeof body?.legalFirstName === "string" ? body.legalFirstName.trim().slice(0, 100) : "";
   const legalSurname = typeof body?.legalSurname === "string" ? body.legalSurname.trim().slice(0, 100) : "";
   const dateOfBirth = typeof body?.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
@@ -115,6 +123,23 @@ export async function POST(request: Request) {
   const allowedGhanaRegions = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
   const businessType = typeof body?.businessType === "string" ? body.businessType.trim().toLowerCase() : "";
   const consent = body?.consent === true;
+  if (!["later", "bank", "mobile_money"].includes(payoutMethod)) {
+    return NextResponse.json({ error: "Choose a valid seller payout method." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (payoutMethod !== "later") {
+    if (payoutAccountHolderName.length < 2 || /[<>\u0000-\u001f]/.test(payoutAccountHolderName)) return NextResponse.json({ error: "Enter a valid payout account holder name." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    if (!getSellerPayoutEncryptionKey()) return NextResponse.json({ error: "Payout account security is not configured. Choose to set this up later or contact support." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    if (payoutMethod === "bank") {
+      if (!payoutBankName || !payoutBankCode || !/^[a-zA-Z0-9][a-zA-Z0-9 -]{3,33}$/.test(payoutAccountNumberInput.replace(/\s/g, ""))) return NextResponse.json({ error: "Choose a supported bank and enter a valid bank account number." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+      try {
+        if (!(await isSupportedPaystackGhanaBank(payoutBankName, payoutBankCode))) return NextResponse.json({ error: "Choose a bank from Paystack's current supported Ghana bank list." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+      } catch {
+        return NextResponse.json({ error: "Paystack's live bank directory is unavailable. Choose another payout method or try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+      }
+    } else if (!["MTN Mobile Money", "Telecel Cash", "AT Money"].includes(payoutProvider) || !normalizeGhanaMobilePhone(payoutAccountNumberInput)) {
+      return NextResponse.json({ error: "Choose a supported mobile-money network and enter a valid Ghana mobile number." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    }
+  }
   const supportedRegionByCity: Record<string, string> = { Accra: "Greater Accra", Kumasi: "Ashanti" };
 
   if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !shopLocation || !dispatchLocation || !storeName || !country || !Object.prototype.hasOwnProperty.call(supportedRegionByCity, townCity) || region !== supportedRegionByCity[townCity] || !allowedGhanaRegions.includes(region) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
@@ -199,6 +224,24 @@ export async function POST(request: Request) {
   if (ownershipType === "company" && (!Array.isArray(uploadedIdentity.businessDocumentKeys) || uploadedIdentity.businessDocumentKeys.length === 0)) {
     return NextResponse.json({ error: "Upload the registered company’s business document before submitting." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
+  const payoutAccountNumber = payoutMethod === "mobile_money"
+    ? (normalizeGhanaMobilePhone(payoutAccountNumberInput) || payoutAccountNumberInput.replace(/[\s()-]/g, ""))
+    : payoutAccountNumberInput.replace(/\s/g, "");
+  const payoutToSave = payoutMethod === "later" ? null : {
+    userId: user._id,
+    method: payoutMethod,
+    provider: payoutMethod === "bank" ? "Bank transfer" : payoutProvider,
+    ...(payoutMethod === "bank" ? { bankCode: payoutBankCode } : { bankCode: "" }),
+    accountNumberLast4: payoutAccountNumber.slice(-4),
+    encryptedDetails: encryptSellerPayoutDetails({
+      accountHolderName: payoutAccountHolderName,
+      accountNumber: payoutAccountNumber,
+      ...(payoutMethod === "bank" ? { bankName: payoutBankName } : {})
+    }, user._id.toString()),
+    status: "pending_verification",
+    updatedAt: new Date()
+  };
+  if (payoutToSave) await db.collection("seller_payout_accounts").createIndex({ userId: 1 }, { unique: true, name: "uniq_seller_payout_account_user" });
   const client = await getMongoClient();
   const session = client.startSession();
   const submittedAt = new Date();
@@ -276,6 +319,20 @@ export async function POST(request: Request) {
       );
       if (profileUpdate.matchedCount !== 1 && profileUpdate.upsertedCount !== 1) {
         throw new Error("SELLER_APPLICATION_PROFILE_CONFLICT");
+      }
+
+      if (payoutToSave) {
+        await db.collection("seller_payout_accounts").updateOne(
+          { userId: user._id },
+          { $set: { ...payoutToSave, updatedAt: submittedAt }, $setOnInsert: { createdAt: submittedAt } },
+          { upsert: true, session }
+        );
+        await db.collection("seller_payout_account_events").insertOne({
+          action: "seller_payout_account_saved_during_registration", userId: user._id, actorId: user._id,
+          method: payoutToSave.method, provider: payoutToSave.provider,
+          ...(payoutMethod === "bank" ? { bankCode: payoutBankCode } : {}),
+          accountNumberLast4: payoutToSave.accountNumberLast4, status: "pending_verification", createdAt: submittedAt
+        }, { session });
       }
 
       const userUpdate = await db.collection("users").updateOne(
