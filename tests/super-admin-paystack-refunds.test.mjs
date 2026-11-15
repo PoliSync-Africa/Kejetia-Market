@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { verifyPaystackRefundResponse } from "../src/lib/paystack-refund-response.mjs";
 
 const refundRoute = await readFile(new URL("../src/app/api/super-admin/refunds/route.ts", import.meta.url), "utf8");
 const reconcileRoute = await readFile(new URL("../src/app/api/super-admin/refunds/reconcile/route.ts", import.meta.url), "utf8");
@@ -33,7 +34,7 @@ test("idempotency keys and provider references prevent duplicate refund requests
 
 test("immediate provider terminal statuses stay pending until atomic reconciliation applies accounting", () => {
   assert.match(refundRoute, /Never commit a provider terminal status before the accounting transaction runs/);
-  assert.match(refundRoute, /status: "pending",\s*providerStatus: payload\.data\.status/);
+  assert.match(refundRoute, /status: "pending",\s*providerStatus: verifiedProviderRefund\.status/);
   assert.match(reconcileRoute, /providerStatus === "failed"/);
   assert.match(reconcileRoute, /providerStatus === "processed"/);
 });
@@ -80,4 +81,80 @@ test("reconciliation applies processed and failed financial changes atomically a
   assert.ok(reconcileRoute.includes("payment_refund_reconciled"));
   assert.match(disputesPage, /Reconcile with Paystack/);
   assert.ok(disputesPage.includes("/refunds/reconcile"));
+});
+
+
+test("unverified successful refund responses remain held for reconciliation", () => {
+  const validation = refundRoute.indexOf("const verifiedProviderRefund");
+  const accept = refundRoute.indexOf("if (verifiedProviderRefund)", validation);
+  const uncertain = refundRoute.indexOf("if (providerResponse.ok)", accept);
+  const rejection = refundRoute.indexOf("const failSession = client.startSession()", uncertain);
+  assert.ok(validation >= 0 && validation < accept && accept < uncertain && uncertain < rejection,
+    "verify the complete response before accepting it, and hold any other 2xx response before rejection logic");
+  assert.match(refundRoute, /provider_response_incomplete_or_unverifiable/);
+  assert.match(refundRoute, /status: "reconciliation_required"/);
+  assert.match(refundRoute, /do not submit another refund request/);
+  assert.match(refundRoute, /verifyPaystackRefundResponse\(payload/);
+});
+
+const expectedProviderRefund = {
+  reference: "kmr-refund-12345678",
+  amountSubunit: 12500,
+  currency: "GHS",
+  transactionReference: "payment-ref-123"
+};
+
+function validProviderRefund(overrides = {}) {
+  return {
+    status: true,
+    message: "Refund queued",
+    data: {
+      id: 1234,
+      reference: expectedProviderRefund.reference,
+      amount: expectedProviderRefund.amountSubunit,
+      currency: expectedProviderRefund.currency,
+      status: "pending",
+      transaction: { reference: expectedProviderRefund.transactionReference },
+      ...overrides
+    }
+  };
+}
+
+test("Paystack refund response verifier accepts matching response and normalizes status", () => {
+  const verified = verifyPaystackRefundResponse(validProviderRefund({ status: " PROCESSING " }), expectedProviderRefund);
+  assert.deepEqual(verified, { status: "processing", id: "1234", message: "Refund queued" });
+});
+
+test("Paystack refund response verifier rejects missing or malformed success bodies", () => {
+  for (const payload of [
+    null,
+    {},
+    { status: false, data: validProviderRefund().data },
+    { status: true },
+    { status: true, data: [] },
+    validProviderRefund({ status: "" }),
+    validProviderRefund({ reference: "" }),
+    validProviderRefund({ amount: undefined }),
+    validProviderRefund({ currency: undefined }),
+    validProviderRefund({ transaction: undefined })
+  ]) {
+    assert.equal(verifyPaystackRefundResponse(payload, expectedProviderRefund), null);
+  }
+});
+
+test("Paystack refund response verifier rejects mismatched reference, amount, currency, status or transaction", () => {
+  for (const overrides of [
+    { reference: "different-refund-reference" },
+    { amount: 12499 },
+    { currency: "USD" },
+    { status: "unknown-status" },
+    { transaction: { reference: "different-payment-reference" } }
+  ]) {
+    assert.equal(verifyPaystackRefundResponse(validProviderRefund(overrides), expectedProviderRefund), null);
+  }
+});
+
+test("Paystack refund response verifier rejects invalid expected reservations", () => {
+  assert.equal(verifyPaystackRefundResponse(validProviderRefund(), { ...expectedProviderRefund, amountSubunit: 0 }), null);
+  assert.equal(verifyPaystackRefundResponse(validProviderRefund(), { ...expectedProviderRefund, reference: "" }), null);
 });
