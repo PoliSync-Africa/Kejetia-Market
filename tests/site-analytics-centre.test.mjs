@@ -81,7 +81,7 @@ test("all private analytics/reporting APIs require a recent Super Admin MFA chec
 test("search visibility is reported only through the configured Google Search Console property", () => {
   assert.match(searchConsole, /SEARCH_CONSOLE_SITE_URL/);
   assert.match(searchConsole, /GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON/);
-  assert.match(searchConsole, /status: "not_configured"/);
+  assert.match(searchConsole, /configuredEmpty\("not_configured"/);
   assert.match(searchConsole, /webmasters\.readonly/);
   assert.match(searchConsole, /searchAnalytics\/query/);
   assert.doesNotMatch(searchConsole, /NEXT_PUBLIC_GOOGLE_SEARCH_CONSOLE/);
