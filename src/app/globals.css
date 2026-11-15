@@ -8036,8 +8036,14 @@ html body a.support-float .support-float-label {
 html body a.support-float {
   position: fixed !important;
   z-index: 9999 !important;
-  right: max(14px, env(safe-area-inset-right, 0px)) !important;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  right: var(--support-right, max(14px, env(safe-area-inset-right, 0px))) !important;
+  bottom: var(--support-bottom, calc(16px + env(safe-area-inset-bottom, 0px))) !important;
+  left: var(--support-left, auto) !important;
+  top: var(--support-top, auto) !important;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
   display: inline-flex !important;
   flex-direction: column !important;
   align-items: center !important;
@@ -8057,6 +8063,11 @@ html body a.support-float {
   text-decoration: none !important;
   -webkit-tap-highlight-color: transparent;
   transform-origin: center;
+}
+html body a.support-float.is-dragging {
+  cursor: grabbing !important;
+  transition: none !important;
+  opacity: 0.92;
 }
 html body a.support-float:hover {
   background: transparent !important;
@@ -8122,8 +8133,10 @@ html body a.support-float::before {
 }
 @media (max-width: 760px) {
   html body a.support-float {
-    right: max(10px, env(safe-area-inset-right, 0px)) !important;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    right: var(--support-right, max(10px, env(safe-area-inset-right, 0px))) !important;
+    bottom: var(--support-bottom, calc(12px + env(safe-area-inset-bottom, 0px))) !important;
+    left: var(--support-left, auto) !important;
+    top: var(--support-top, auto) !important;
     width: 72px !important;
     gap: 4px !important;
   }
