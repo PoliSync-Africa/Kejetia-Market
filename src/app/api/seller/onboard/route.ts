@@ -83,7 +83,7 @@ export async function POST(request: Request) {
   const payoutProvider = typeof body.payoutProvider === "string" ? body.payoutProvider.trim().slice(0, 60) : "";
   const payoutBankName = typeof body.payoutBankName === "string" ? body.payoutBankName.trim().slice(0, 100) : "";
   const payoutBankCode = typeof body.payoutBankCode === "string" ? body.payoutBankCode.trim().slice(0, 40) : "";
-  const payoutAccountHolderName = typeof body.payoutAccountHolderName === "string" ? body.payoutAccountHolderName.trim().replace(/\\s+/g, " ").slice(0, 120) : "";
+  const payoutAccountHolderName = typeof body.payoutAccountHolderName === "string" ? body.payoutAccountHolderName.trim().replace(/\s+/g, " ").slice(0, 120) : "";
   const payoutAccountNumberInput = typeof body.payoutAccountNumber === "string" ? body.payoutAccountNumber.trim() : "";
   const legalFirstName = typeof body?.legalFirstName === "string" ? body.legalFirstName.trim().slice(0, 100) : "";
   const legalSurname = typeof body?.legalSurname === "string" ? body.legalSurname.trim().slice(0, 100) : "";
@@ -127,10 +127,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Choose a valid seller payout method." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   if (payoutMethod !== "later") {
-    if (payoutAccountHolderName.length < 2 || /[<>\\u0000-\\u001f]/.test(payoutAccountHolderName)) return NextResponse.json({ error: "Enter a valid payout account holder name." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    if (payoutAccountHolderName.length < 2 || /[<>\u0000-\u001f]/.test(payoutAccountHolderName)) return NextResponse.json({ error: "Enter a valid payout account holder name." }, { status: 400, headers: { "Cache-Control": "no-store" } });
     if (!getSellerPayoutEncryptionKey()) return NextResponse.json({ error: "Payout account security is not configured. Choose to set this up later or contact support." }, { status: 503, headers: { "Cache-Control": "no-store" } });
     if (payoutMethod === "bank") {
-      if (!payoutBankName || !payoutBankCode || !/^[a-zA-Z0-9][a-zA-Z0-9 -]{3,33}$/.test(payoutAccountNumberInput.replace(/\\s/g, ""))) return NextResponse.json({ error: "Choose a supported bank and enter a valid bank account number." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+      if (!payoutBankName || !payoutBankCode || !/^[a-zA-Z0-9][a-zA-Z0-9 -]{3,33}$/.test(payoutAccountNumberInput.replace(/\s/g, ""))) return NextResponse.json({ error: "Choose a supported bank and enter a valid bank account number." }, { status: 400, headers: { "Cache-Control": "no-store" } });
       try {
         if (!(await isSupportedPaystackGhanaBank(payoutBankName, payoutBankCode))) return NextResponse.json({ error: "Choose a bank from Paystack's current supported Ghana bank list." }, { status: 400, headers: { "Cache-Control": "no-store" } });
       } catch {
@@ -225,8 +225,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Upload the registered company’s business document before submitting." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const payoutAccountNumber = payoutMethod === "mobile_money"
-    ? (normalizeGhanaMobilePhone(payoutAccountNumberInput) || payoutAccountNumberInput.replace(/[\\s()-]/g, ""))
-    : payoutAccountNumberInput.replace(/\\s/g, "");
+    ? (normalizeGhanaMobilePhone(payoutAccountNumberInput) || payoutAccountNumberInput.replace(/[\s()-]/g, ""))
+    : payoutAccountNumberInput.replace(/\s/g, "");
   const payoutToSave = payoutMethod === "later" ? null : {
     userId: user._id,
     method: payoutMethod,
