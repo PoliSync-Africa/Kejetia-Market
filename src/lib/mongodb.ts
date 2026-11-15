@@ -3,7 +3,7 @@ import { MongoClient, type Db } from "mongodb";
 const mfaStagingUri = process.env.MFA_STAGING_MONGODB_URI?.trim() || "";
 const usesMfaStagingDatabase = Boolean(mfaStagingUri) && process.env.SUPER_ADMIN_MFA_STAGING_MODE === "true";
 const uri = usesMfaStagingDatabase ? mfaStagingUri : process.env.MONGODB_URI;
-const dbName = usesMfaStagingDatabase ? "kejetia_mfa_staging" : process.env.MONGODB_DB || "kejetia_market";
+const dbName = usesMfaStagingDatabase ? "kejetia_mfa_staging" : process.env.MONGODB_DB || "KejetiaMarket";
 
 function assertMfaStagingUri(value: string) {
   try {

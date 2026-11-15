@@ -2,7 +2,7 @@
 
 ## Required for the persistent catalogue
 - `MONGODB_URI`: server-only MongoDB connection string with a least-privilege app user.
-- `MONGODB_DB`: database name, default `kejetia_market`.
+- `MONGODB_DB`: database name, default `KejetiaMarket`.
 
 Create the database and indexes with a controlled migration/setup step. Index setup must not run automatically inside every web request.
 

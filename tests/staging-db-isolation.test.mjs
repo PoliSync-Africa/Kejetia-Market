@@ -37,7 +37,7 @@ test("MongoDB helper forces the dedicated MFA staging database name", async () =
 
   assert.match(
     source,
-    /const dbName = usesMfaStagingDatabase \? "kejetia_mfa_staging" : process\.env\.MONGODB_DB \|\| "kejetia_market";/,
+    /const dbName = usesMfaStagingDatabase \\? "kejetia_mfa_staging" : process\\.env\\.MONGODB_DB \\|\\| "KejetiaMarket";/,
     "staging mode must override MONGODB_DB with the dedicated staging database",
   );
   assert.match(
