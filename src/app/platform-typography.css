@@ -219,3 +219,160 @@ main :is(.error-message, .success-message, .notice, .alert) {
     font-size: var(--km-text-xs);
   }
 }
+
+
+/*
+ * Homepage legibility pass: make announcement, proof points, and secondary
+ * navigation readable without changing the existing orange brand palette.
+ */
+html body .market-announcement-carousel,
+html body .market-announcement-track {
+  height: 34px !important;
+  min-height: 34px !important;
+}
+
+html body .market-announcement-slide {
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.01em !important;
+}
+
+html body .hero-proof {
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
+html body .hero-note b {
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+
+html body .hero-note small {
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+}
+
+html body .benefit-row b,
+html body .trust-inner b {
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+
+html body .benefit-row small,
+html body .trust-inner small {
+  color: #555b52 !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
+html body .section-head p {
+  color: #5d665d !important;
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+
+html body .category-tile {
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+
+html body .eyebrow,
+html body .section-kicker {
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+}
+
+html body .footer-column > b {
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+
+html body .footer-column > a,
+html body .footer-brand > p {
+  font-size: 12px !important;
+  line-height: 1.6 !important;
+}
+
+@media (max-width: 760px) {
+  html body .market-announcement-carousel,
+  html body .market-announcement-track {
+    height: 32px !important;
+    min-height: 32px !important;
+  }
+
+  html body .market-announcement-slide {
+    font-size: 11px !important;
+    padding-inline: 8px !important;
+    line-height: 1.35 !important;
+  }
+
+  html body .hero-proof {
+    flex-wrap: wrap !important;
+    row-gap: 8px !important;
+    font-size: 11px !important;
+  }
+
+  html body .hero-note b {
+    font-size: 11px !important;
+  }
+
+  html body .hero-note small {
+    font-size: 10px !important;
+  }
+
+  html body .benefit-row b,
+  html body .trust-inner b {
+    font-size: 12px !important;
+  }
+
+  html body .benefit-row small,
+  html body .trust-inner small {
+    font-size: 11px !important;
+    line-height: 1.5 !important;
+  }
+
+  html body .section-head p {
+    font-size: 12px !important;
+  }
+
+  html body .category-tile {
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+  }
+
+  html body .eyebrow,
+  html body .section-kicker {
+    font-size: 10px !important;
+  }
+
+  html body .button,
+  html body .hero-buttons .text-link {
+    font-size: 12px !important;
+  }
+
+  html body .button {
+    min-height: 44px !important;
+  }
+
+  html body .header-action,
+  html body .mobile-bottom-nav > a,
+  html body .mobile-bottom-nav > button {
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+
+  html body .footer-column > b {
+    font-size: 12px !important;
+  }
+
+  html body .footer-column > a,
+  html body .footer-brand > p {
+    font-size: 11px !important;
+    line-height: 1.6 !important;
+  }
+
+  html body .footer-bottom {
+    font-size: 10px !important;
+    line-height: 1.5 !important;
+  }
+}
