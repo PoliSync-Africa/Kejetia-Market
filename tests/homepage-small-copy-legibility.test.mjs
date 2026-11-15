@@ -23,7 +23,8 @@ test("homepage announcement and secondary copy use readable desktop and mobile s
   assert.match(styles, /html body \.hero-proof\s*\{[^}]*font-size:\s*12px\s*!important;/i);
   assert.match(styles, /html body \.benefit-row small,[\s\S]*?html body \.trust-inner small\s*\{[^}]*font-size:\s*12px\s*!important;[^}]*line-height:\s*1\.5\s*!important;/i);
   assert.match(styles, /html body \.section-head p\s*\{[^}]*font-size:\s*14px\s*!important;[^}]*line-height:\s*1\.55\s*!important;/i);
-  assert.match(styles, /@media \(max-width:\s*760px\)[\s\S]*?html body \.market-announcement-slide\s*\{[^}]*font-size:\s*11px\s*!important;/i);
+  const mobileStyles = styles.slice(styles.lastIndexOf("@media (max-width: 760px)"));
+  assert.match(mobileStyles, /html body \.market-announcement-slide\s*\{[^}]*font-size:\s*12px\s*!important;/i);
   assert.match(styles, /html body \.header-action,[\s\S]*?html body \.mobile-bottom-nav > button\s*\{[^}]*font-size:\s*11px\s*!important;/i);
   assert.match(styles, /html body \.button\s*\{[^}]*min-height:\s*44px\s*!important;/i);
 });
