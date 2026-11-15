@@ -82,6 +82,11 @@ export async function GET(request: Request) {
       .sort({ createdAt: -1, _id: -1 }).skip((page - 1) * pageSize).limit(pageSize).toArray()
   ]);
 
+  const sanctions = rows.length ? await db.collection("account_sanctions").find(
+    { targetId: { $in: rows.map(row => row._id) } },
+    { projection: { targetId: 1, targetRole: 1, action: 1, reason: 1, status: 1, actorType: 1, createdAt: 1, nextStatus: 1 } }
+  ).sort({ createdAt: -1, _id: -1 }).limit(100).toArray() : [];
+
   return NextResponse.json({
     summary: {
       totalSellers, activeSellers, suspendedSellers,
@@ -90,6 +95,17 @@ export async function GET(request: Request) {
       totalMarketplaceAccounts: totalUsers,
       guests: { count: null, trackingAvailable: false, note: "Guest visits are not currently recorded as unique sessions, so a reliable guest total is unavailable." }
     },
+    sanctions: sanctions.map(item => ({
+      id: item._id.toString(),
+      targetId: item.targetId instanceof ObjectId ? item.targetId.toString() : String(item.targetId || ""),
+      targetRole: typeof item.targetRole === "string" ? item.targetRole : "account",
+      action: typeof item.action === "string" ? item.action : "unknown",
+      reason: typeof item.reason === "string" ? item.reason : "",
+      status: typeof item.status === "string" ? item.status : "recorded",
+      actorType: typeof item.actorType === "string" ? item.actorType : "privileged actor",
+      nextStatus: typeof item.nextStatus === "string" ? item.nextStatus : null,
+      createdAt: item.createdAt ?? null
+    })),
     accounts: rows.map(row => ({
       id: row._id.toString(),
       firstName: typeof row.firstName === "string" ? row.firstName : "",
