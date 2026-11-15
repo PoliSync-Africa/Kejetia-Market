@@ -34,7 +34,7 @@ test("category rail animation respects visibility and reduced motion", () => {
   assert.match(homepage, /prefers-reduced-motion: reduce/);
   assert.match(homepage, /new IntersectionObserver/);
   assert.match(homepage, /document\.visibilityState !== "visible"/);
-  assert.match(homepage, /scrollLeft \+= 0\.25/);
+  assert.match(homepage, /scrollLeft \+= 0\.6/);
   assert.match(homepage, /}, 100\)/);
 });
 
