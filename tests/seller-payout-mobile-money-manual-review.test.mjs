@@ -21,6 +21,11 @@ test("only SMS-control-verified Mobile Money accounts are eligible for manual re
   assert.match(route, /account\.status !==|status: REVIEWABLE_STATUS/);
 });
 
+test("only active approved seller accounts enter or pass ownership review", () => {
+  assert.match(route, /user\?\.role === "seller" && user\.sellerStatus === "approved" && !user\.disabledAt/);
+  assert.match(route, /seller\.role !== "seller" \|\| seller\.sellerStatus !== "approved" \|\| seller\.disabledAt/);
+});
+
 test("approval requires independent provider name, saved name, and approved seller identity to match", () => {
   assert.match(route, /verifiedWalletName/);
   assert.match(route, /registeredIdentityNames\(profile\)/);
