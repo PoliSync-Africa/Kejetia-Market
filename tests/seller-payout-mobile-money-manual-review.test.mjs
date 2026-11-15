@@ -56,7 +56,7 @@ test("rejection is recorded as ineligible and does not initiate a transfer", () 
   assert.match(route, /"verification_rejected"/);
   assert.match(route, /manual_wallet_ownership_rejected/);
   assert.match(route, /No transfer was initiated/);
-  assert.match(route, /does not create a transfer recipient, initiate a transfer/);
+  assert.match(policy, /does not create a transfer recipient, initiate a transfer/);
 });
 
 test("review interface explains the trust boundary and requires evidence", () => {
