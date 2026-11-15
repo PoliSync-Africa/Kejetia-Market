@@ -9,7 +9,6 @@ const PAGE_SIZE_DEFAULT = 25;
 const PAGE_SIZE_MAX = 100;
 const NO_STORE = { "Cache-Control": "no-store" };
 
-type AccountRole = "buyer" | "seller";
 type AccountAction = "suspend" | "reactivate" | "warn";
 
 function safeText(value: unknown, maxLength: number) {
