@@ -15,7 +15,7 @@ type SellerDocuments = { cardFront: File | null; cardBack: File | null; passport
 export default function AccountPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", confirmPassword: "", dateOfBirth: "", ghanaCardNumber: "", businessType: "retail" as BusinessType, sellerConsent: false, legalConsent: false, ghanaPostGpsAddress: "", shopLocation: "", townCity: "", storeName: "", description: "", country: "Ghana", region: "", businessCertificateNumber: "" });
-  const [signupAccountType, setSignupAccountType] = useState<"buyer" | "seller">("buyer");
+  const [signupAccountType] = useState<"buyer" | "seller">("buyer");
   const [sellerDetails, setSellerDetails] = useState({ ghanaCardNumber: "", ghanaPostGpsAddress: "", townCity: "", shopLocation: "", storeName: "", publishStoreName: false, description: "", region: "", businessType: "retail", businessCertificateNumber: "", sellerConsent: false });
   const [, setSellerDocuments] = useState<SellerDocuments>({ cardFront: null, cardBack: null, passportPhoto: null });
   const [user, setUser] = useState<User | null>(null);
@@ -49,9 +49,14 @@ export default function AccountPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("mode") === "signup") setMode("signup");
     if (params.get("accountType") === "seller" || params.get("continue") === "seller") {
       window.location.replace("/seller/onboarding");
+      return;
+    }
+    if (params.get("mode") === "signup") {
+      const requestedReturnTo = params.get("returnTo");
+      const safeReturnTo = ["/cart", "/?saved=1", "/?notifications=1"].includes(requestedReturnTo || "") ? requestedReturnTo : null;
+      window.location.replace(safeReturnTo ? `/signup?returnTo=${encodeURIComponent(safeReturnTo)}` : "/signup");
     }
   }, []);
 
@@ -208,8 +213,8 @@ export default function AccountPage() {
         setMessage("Verify your email address with the code before creating your account.");
         return;
       }
-      if (signupAccountType === "seller" && (!phoneVerified || !phoneVerificationChallengeId || !phoneVerificationToken)) {
-        setMessage("Seller registration requires a verified Ghana mobile number. Verify your phone with the code before continuing.");
+      if (!phoneVerified || !phoneVerificationChallengeId || !phoneVerificationToken) {
+        setMessage("Account registration requires a verified Ghana mobile number. Verify your phone with the code before continuing.");
         return;
       }
       if (form.password.length < 8 || form.password.length > 128) {
@@ -287,7 +292,8 @@ export default function AccountPage() {
           phone: form.phone,
           emailVerificationChallengeId,
           emailVerificationToken,
-          ...(phoneVerified && phoneVerificationChallengeId && phoneVerificationToken ? { phoneVerificationChallengeId, phoneVerificationToken } : {}),
+          phoneVerificationChallengeId,
+          phoneVerificationToken,
           password: form.password,
           dateOfBirth: form.dateOfBirth,
           accountType: "buyer",
@@ -458,7 +464,7 @@ export default function AccountPage() {
     }
   }
 
-  return <main className="app-page">
+  return <main className={`app-page ${!authLoading && !user ? "account-auth-wallpaper" : ""}`}>
     <div className="app-shell">
       <div className="account-layout">
         <section className="account-intro">
@@ -561,7 +567,7 @@ export default function AccountPage() {
                         )}
                       </div>
                       <div className="contact-verification-item">
-                        <strong>{phoneVerified ? "Mobile number verified" : signupAccountType === "seller" ? "Verify Ghana mobile number (required)" : "Verify Ghana mobile number (optional)"}</strong>
+                        <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile number (required)"}</strong>
                         {!phoneVerified && (
                           <>
                             <button type="button" className={`button ${isValidSignupPhone ? "button-primary" : "button-soft"}`} disabled={contactVerificationBusy || !emailVerified || !isValidSignupPhone} onClick={requestPhoneCode}>
@@ -629,12 +635,12 @@ export default function AccountPage() {
               <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : "Create account"}</button>
               {message && <div className="form-message" role="status">{message}</div>}
               <p className="muted" style={{ margin: 0, textAlign: "center" }}>
-                {mode === "signin" ? <>Don&apos;t have an account? <Link href="/account?mode=signup" style={{ color: "#F58220", fontWeight: 600 }} onClick={() => { setSignupAccountType("buyer"); setMode("signup"); setMessage(""); }}>Sign up</Link></> : <>Already have an account? <Link href="/account" style={{ color: "#F58220", fontWeight: 600 }} onClick={() => { setMode("signin"); setMessage(""); }}>Sign in</Link></>}
+                {mode === "signin" ? <>Don&apos;t have an account? <Link href="/signup" style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}>Sign up</Link></> : <>Already have an account? <Link href="/account" style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }} onClick={() => { setMode("signin"); setMessage(""); }}>Sign in</Link></>}
               </p>
-              {mode === "signup" && <section className="seller-invitation" aria-labelledby="seller-invitation-heading" style={{ marginTop: 20, padding: 20, border: "2px solid #F58220", borderRadius: 16, textAlign: "center" }}>
+              {mode === "signup" && <section className="seller-invitation" aria-labelledby="seller-invitation-heading" style={{ marginTop: 20, padding: 20, border: "2px solid var(--brand-orange-contrast)", borderRadius: 16, textAlign: "center" }}>
                 <h3 id="seller-invitation-heading">Want to sell on Kejetia Market Online Shopping Mall?</h3>
                 <p className="muted">Join our marketplace and start selling your products to customers.</p>
-                <Link className="button button-primary" href="/seller/onboarding" style={{ background: "#F58220", border: "2px solid #F58220", color: "#ffffff", justifyContent: "center" }}><Store size={16} /> Sign up as a vendor</Link>
+                <Link className="button button-primary" href="/seller/onboarding" style={{ background: "var(--brand-orange-contrast)", border: "2px solid var(--brand-orange-contrast)", color: "#ffffff", justifyContent: "center" }}><Store size={16} /> Sign up as a vendor</Link>
               </section>}
             </form>
           </>}

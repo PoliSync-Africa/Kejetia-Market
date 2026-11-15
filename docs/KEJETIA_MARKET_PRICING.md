@@ -2,7 +2,7 @@
 
 ## Uniform marketplace sales commission
 
-- Platform commission: **5% (500 basis points)** on eligible merchandise value for every seller and product category.
+- Platform commission: **5% (500 basis points)** on eligible merchandise value for every seller and product category for new orders.
 - The commission is deducted from seller merchandise proceeds; it is not added as a separate buyer checkout fee.
 - Product listings remain free. Optional promotions and advertising are charged separately under the schedules below.
 - The commission is snapshotted on each order line at order creation. A future rate change applies only to new orders; do not rewrite existing order snapshots, payment totals, seller entitlements, or historical ledger entries.

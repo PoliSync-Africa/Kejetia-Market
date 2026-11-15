@@ -7,6 +7,12 @@ on:
     branches: [main, fix/payment-ledger-recovery-status]
   workflow_dispatch:
 
+# Avoid wasting runner minutes on obsolete runs after a newer commit is pushed.
+concurrency:
+  group: kejetia-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Keep all workflow tokens read-only unless a job explicitly needs more access.
 permissions:
   contents: read
 
@@ -14,13 +20,15 @@ jobs:
   validate:
     name: Validate project
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
+          cache: npm
       - name: Install dependencies from committed lockfile
         run: npm ci
       - name: Generate dependency audit report (diagnostic only)
@@ -99,9 +107,9 @@ jobs:
       RUN_CATALOGUE_INTEGRATION: "true"
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -143,9 +151,85 @@ jobs:
           PRICING_TEST_MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
           PRICING_TEST_MONGODB_DB: kejetia_pricing_test
         run: node --experimental-strip-types --test tests/pricing-audit-atomicity.test.mjs
+      - name: Run isolated end-to-end shopping journey with synthetic Paystack
+        shell: bash
+        env:
+          RUN_SHOPPING_JOURNEY_INTEGRATION: "true"
+          SHOPPING_JOURNEY_TEST_BASE_URL: http://127.0.0.1:3100
+          KEJETIA_TEST_PAYSTACK_MOCK_URL: http://127.0.0.1:43117
+        run: |
+          set -euo pipefail
+
+          # Use a separate app copy so Next dev has its own .next directory and
+          # cannot modify or interfere with the production build used above.
+          app_dir="/tmp/kejetia-shopping-journey-app"
+          mkdir -p "$app_dir"
+          tar -C "$GITHUB_WORKSPACE" --exclude=node_modules --exclude=.next --exclude=.git -cf - . | tar -C "$app_dir" -xf -
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$app_dir/node_modules"
+
+          export MONGODB_DB=kejetia_shopping_journey_test
+          export PAYSTACK_SECRET_KEY=kejetia-e2e-not-a-real-secret
+          export KEJETIA_TEST_PAYSTACK_MOCK_ENABLED=true
+          export KEJETIA_TEST_PAYSTACK_MOCK_URL=http://127.0.0.1:43117
+          export KEJETIA_TEST_PAYSTACK_MOCK_PORT=43117
+          export NEXT_TELEMETRY_DISABLED=1
+
+          node "$app_dir/scripts/mock-paystack-server.mjs" > /tmp/kejetia-paystack-mock.log 2>&1 &
+          echo $! > /tmp/kejetia-paystack-mock.pid
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:43117/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:43117/health >/dev/null
+
+          (
+            cd "$app_dir"
+            NODE_ENV=development npm run dev -- --hostname 127.0.0.1 --port 3100
+          ) > /tmp/kejetia-shopping-journey-dev.log 2>&1 &
+          echo $! > /tmp/kejetia-shopping-journey-dev.pid
+
+          app_ready=false
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail http://127.0.0.1:3100/api/health >/dev/null; then
+              app_ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$app_ready" != "true" ]; then
+            cat /tmp/kejetia-shopping-journey-dev.log
+            echo "Isolated development server did not become healthy" >&2
+            exit 1
+          fi
+
+          cd "$GITHUB_WORKSPACE"
+          node --test tests/shopping-journey.integration.test.mjs
+      - name: Run payment and refund webhook integration tests with synthetic Paystack
+        env:
+          RUN_PAYMENT_REFUND_INTEGRATION: "true"
+          PAYMENT_REFUND_TEST_BASE_URL: http://127.0.0.1:3100
+          MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
+          MONGODB_DB: kejetia_shopping_journey_test
+          PAYSTACK_SECRET_KEY: kejetia-e2e-not-a-real-secret
+          KEJETIA_TEST_PAYSTACK_MOCK_ENABLED: "true"
+          KEJETIA_TEST_PAYSTACK_MOCK_URL: http://127.0.0.1:43117
+        run: node --test tests/paystack-payment-refund.integration.test.mjs
+      - name: Stop isolated shopping journey services
+        if: always()
+        shell: bash
+        run: |
+          for pid_file in /tmp/kejetia-shopping-journey-dev.pid /tmp/kejetia-paystack-mock.pid; do
+            if [ -f "$pid_file" ]; then
+              pid="$(cat "$pid_file")"
+              kill "$pid" 2>/dev/null || true
+            fi
+          done
       - name: Show application logs on failure
         if: failure()
-        run: cat /tmp/kejetia-next-start.log || true
+        run: |
+          cat /tmp/kejetia-next-start.log || true
+          cat /tmp/kejetia-shopping-journey-dev.log || true
+          cat /tmp/kejetia-paystack-mock.log || true
 
   secret-scan:
     name: Scan for exposed secrets
@@ -153,7 +237,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout full history
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Scan PR changes or main history

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import MarketplaceImage from "@/components/MarketplaceImage";
+import { createServerCartSnapshot } from "@/lib/cart-reconciliation.mjs";
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 
 type DeliveryAddress={fullName:string;phone:string;addressLine1:string;addressLine2:string;city:string;region:string;country:string;};
@@ -82,12 +83,9 @@ export default function CartPage(){
   // The server cart is authoritative after a successful authenticated read.
   // Drop legacy non-database IDs so old preview/sample items cannot reappear.
   if(authenticatedCartLoaded) {
-    const serverProductIds=new Set(remoteItems.map(item=>item.productId));
-    const reconciledLocalCart=Object.fromEntries(
-      Object.entries(localCart).filter(([productId])=>
-        serverProductIds.has(productId)
-      )
-    ) as Record<string,number>;
+    // Persist an exact snapshot of the server cart, including its quantities.
+    // This prevents stale browser values from returning on a later page load.
+    const reconciledLocalCart=createServerCartSnapshot(remoteItems);
     localCart=reconciledLocalCart;
     try {
       window.localStorage.setItem("kejetia-market-cart",JSON.stringify(reconciledLocalCart));
@@ -104,11 +102,8 @@ export default function CartPage(){
   for(const [productId,quantity] of Object.entries(localCart)) {
     const product=byId.get(productId);
     if(product && !combined.has(productId)) { const listedPrice=Number(product.price)||0; const sellerDiscount=Math.max(0,Math.min(99.99,Number(product.discountPercent)||0)); const price=Math.round((listedPrice*(1-sellerDiscount/100))*100)/100; const effectiveListPrice=listedPrice; const effectiveDiscount=effectiveListPrice>price?Math.round((1-price/effectiveListPrice)*10000)/100:0; combined.set(productId,{productId,name:product.name,image:product.image||product.images?.[0]||"",sellerName:product.sellerName||product.seller||"Marketplace seller",price,listPrice:effectiveListPrice,discountPercent:effectiveDiscount,quantity,lineTotal:Math.round(price*quantity*100)/100,isPreview:false}); }
-    else if(combined.has(productId)) {
-      const item=combined.get(productId)!;
-      const mergedQuantity=Math.max(item.quantity,quantity);
-      combined.set(productId,{...item,quantity:mergedQuantity,lineTotal:Math.round(item.price*mergedQuantity*100)/100});
-    }
+    // If this product is already in the server cart, keep the server quantity.
+    // Local storage may be stale and must never increase the authenticated cart quantity.
   }
   const nextItems=Array.from(combined.values());
   setItems(nextItems);setTotal(Math.round(nextItems.filter(item=>!item.isPreview).reduce((sum,item)=>sum+item.lineTotal,0)*100)/100);

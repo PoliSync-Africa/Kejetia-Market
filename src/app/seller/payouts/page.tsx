@@ -8,6 +8,7 @@ type PayoutAccount = {
   method: "mobile_money" | "bank";
   provider: string;
   bankName?: string;
+  bankCode?: string;
   accountHolderName?: string;
   accountNumberMasked: string;
   status: string;
@@ -24,6 +25,8 @@ type PayoutData = {
   supportedMobileMoneyProviders: string[];
 };
 
+type PaystackBankOption = { name: string; code: string };
+
 const money = (value: number) => new Intl.NumberFormat("en-GH", {
   style: "currency",
   currency: "GHS",
@@ -38,10 +41,17 @@ export default function SellerPayoutsPage() {
   const [method, setMethod] = useState<"mobile_money" | "bank">("mobile_money");
   const [provider, setProvider] = useState("MTN Mobile Money");
   const [bankName, setBankName] = useState("");
+  const [bankCode, setBankCode] = useState("");
+  const [banks, setBanks] = useState<PaystackBankOption[]>([]);
+  const [banksMessage, setBanksMessage] = useState("");
   const [accountHolderName, setAccountHolderName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [message, setMessage] = useState("Loading payout details…");
   const [busy, setBusy] = useState(false);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [mobileMoneyChallengeId, setMobileMoneyChallengeId] = useState("");
+  const [mobileMoneyCode, setMobileMoneyCode] = useState("");
+  const [mobileMoneyBusy, setMobileMoneyBusy] = useState(false);
 
   async function load() {
     try {
@@ -53,6 +63,7 @@ export default function SellerPayoutsPage() {
         setMethod(result.payoutAccount.method);
         setProvider(result.payoutAccount.provider);
         setBankName(result.payoutAccount.bankName || "");
+        setBankCode(result.payoutAccount.bankCode || "");
         setAccountHolderName(result.payoutAccount.accountHolderName || "");
       }
       setMessage("");
@@ -76,6 +87,80 @@ export default function SellerPayoutsPage() {
 
   useEffect(() => { void load(); void loadStatement(1); }, []);
 
+  useEffect(() => {
+    if (method !== "bank") return;
+    let active = true;
+    setBanksMessage("");
+    fetch("/api/payments/paystack/banks", { cache: "no-store" })
+      .then(async (response) => {
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !Array.isArray(result.banks)) throw new Error(result.error || "Could not load supported banks.");
+        if (active) setBanks(result.banks.filter((bank: unknown): bank is PaystackBankOption => Boolean(bank && typeof bank === "object" && typeof (bank as PaystackBankOption).name === "string" && typeof (bank as PaystackBankOption).code === "string")));
+      })
+      .catch((error: unknown) => { if (active) setBanksMessage(error instanceof Error ? error.message : "Could not load supported banks."); });
+    return () => { active = false; };
+  }, [method]);
+
+  async function verifyBankAccount() {
+    setVerifyBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/seller/payout-account", { method: "POST", cache: "no-store" });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Unable to verify the bank account.");
+      setMessage(result.message || "Bank account verified.");
+      await load();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to verify the bank account.");
+    } finally {
+      setVerifyBusy(false);
+    }
+  }
+
+  async function requestMobileMoneyCode() {
+    setMobileMoneyBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/seller/payout-account/mobile-money/request", { method: "POST", cache: "no-store" });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Unable to send the verification code.");
+      setMobileMoneyChallengeId(typeof result.challengeId === "string" ? result.challengeId : "");
+      setMobileMoneyCode("");
+      setMessage(result.message || "Verification code sent.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to send the verification code.");
+    } finally {
+      setMobileMoneyBusy(false);
+    }
+  }
+
+  async function verifyMobileMoneyCode() {
+    if (!mobileMoneyChallengeId) {
+      setMessage("Request a verification code first.");
+      return;
+    }
+    setMobileMoneyBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/seller/payout-account/mobile-money/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ challengeId: mobileMoneyChallengeId, code: mobileMoneyCode })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Unable to verify the mobile-money number.");
+      setMobileMoneyChallengeId("");
+      setMobileMoneyCode("");
+      setMessage(result.message || "Phone control verified. Wallet ownership still requires confirmation.");
+      await load();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to verify the mobile-money number.");
+    } finally {
+      setMobileMoneyBusy(false);
+    }
+  }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -88,6 +173,7 @@ export default function SellerPayoutsPage() {
           method,
           provider: method === "bank" ? "Bank transfer" : provider,
           bankName: method === "bank" ? bankName : undefined,
+          bankCode: method === "bank" ? bankCode : undefined,
           accountHolderName,
           accountNumber
         })
@@ -95,6 +181,8 @@ export default function SellerPayoutsPage() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Unable to save payout details.");
       setAccountNumber("");
+      setMobileMoneyChallengeId("");
+      setMobileMoneyCode("");
       setMessage(result.message || "Payout details saved.");
       await load();
     } catch (error) {
@@ -167,12 +255,45 @@ export default function SellerPayoutsPage() {
                   <p><b>Account holder:</b> {data.payoutAccount.accountHolderName || "Protected details unavailable"}</p>
                   <p><b>Account number:</b> {data.payoutAccount.accountNumberMasked}</p>
                   <p><b>Verification status:</b> {data.payoutAccount.status.replaceAll("_", " ")}</p>
+                  {data.payoutAccount.method === "bank" && data.payoutAccount.status !== "verified" && (
+                    <div className="form-stack">
+                      <p className="muted">Verify that the bank account number belongs to the account holder name above. Paystack checks the bank record; no transfer is made.</p>
+                      <button type="button" className="button button-primary" onClick={() => void verifyBankAccount()} disabled={verifyBusy || busy}>
+                        {verifyBusy ? "Checking with Paystack…" : "Verify bank account ownership"}
+                      </button>
+                    </div>
+                  )}
+                  {data.payoutAccount.method === "mobile_money" && data.payoutAccount.status === "pending_verification" && (
+                    <div className="form-stack">
+                      <p className="muted">Verify access to this saved mobile number by SMS. This confirms phone control only; it does not prove the wallet&apos;s registered owner. Payouts remain blocked until ownership is separately confirmed.</p>
+                      {!mobileMoneyChallengeId ? (
+                        <button type="button" className="button button-primary" onClick={() => void requestMobileMoneyCode()} disabled={mobileMoneyBusy || busy}>
+                          {mobileMoneyBusy ? "Sending code…" : "Send mobile-money verification code"}
+                        </button>
+                      ) : (
+                        <>
+                          <label className="field-label">Six-digit SMS code
+                            <input inputMode="numeric" autoComplete="one-time-code" value={mobileMoneyCode} onChange={(event) => setMobileMoneyCode(event.target.value.replace(/\D/g, "").slice(0, 6))} maxLength={6} pattern="[0-9]{6}" required />
+                          </label>
+                          <div className="form-actions">
+                            <button type="button" className="button button-primary" onClick={() => void verifyMobileMoneyCode()} disabled={mobileMoneyBusy || mobileMoneyCode.length !== 6}>
+                              {mobileMoneyBusy ? "Verifying…" : "Verify phone number"}
+                            </button>
+                            <button type="button" className="button button-soft" onClick={() => void requestMobileMoneyCode()} disabled={mobileMoneyBusy}>Resend code</button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  )}
+                  {data.payoutAccount.method === "mobile_money" && data.payoutAccount.status === "phone_control_verified_pending_ownership" && (
+                    <p className="muted">Phone control verified by SMS. Wallet ownership is not yet confirmed, so this destination is not eligible for payouts. Complete provider name verification or authorized manual review.</p>
+                  )}
                 </div>
               ) : <p className="muted">No payout destination has been registered.</p>}
 
               <form className="form-stack" onSubmit={save}>
                 <h3>{data.payoutAccount ? "Update payout destination" : "Register payout destination"}</h3>
-                <p>For security, payout details are encrypted and the full account number is never displayed after saving. Enter it again when replacing your destination. Saved destinations remain pending verification; this page cannot initiate a transfer.</p>
+                <p>For security, payout details are encrypted and the full account number is never displayed after saving. Enter it again when replacing your destination. New or changed destinations remain pending verification until the relevant checks are completed. This page cannot initiate a transfer.</p>
                 <label className="field-label">Payout method
                   <select value={method} onChange={(event) => setMethod(event.target.value as "mobile_money" | "bank")}>
                     <option value="mobile_money">Mobile money</option>
@@ -186,8 +307,16 @@ export default function SellerPayoutsPage() {
                     </select>
                   </label>
                 ) : (
-                  <label className="field-label">Bank name
-                    <input value={bankName} onChange={(event) => setBankName(event.target.value)} maxLength={100} required />
+                  <label className="field-label">Bank supported by Paystack
+                    <select value={bankCode} onChange={(event) => {
+                      const selected = banks.find((item) => item.code === event.target.value);
+                      setBankCode(selected?.code || "");
+                      setBankName(selected?.name || "");
+                    }} required disabled={Boolean(banksMessage) || banks.length === 0}>
+                      <option value="">{banksMessage ? "Bank list unavailable" : "Select your bank"}</option>
+                      {banks.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+                    </select>
+                    {banksMessage ? <small className="form-message" role="status">{banksMessage}</small> : <small className="muted">Loaded from Paystack&apos;s current Ghana bank directory.</small>}
                   </label>
                 )}
                 <label className="field-label">Account holder name

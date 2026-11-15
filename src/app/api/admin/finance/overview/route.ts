@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
 
@@ -43,8 +44,8 @@ export async function GET() {
     currency: "GHS",
     orders: { paid, pendingPayment: pending, cancelled },
     ledger: totals,
-    commissionBps: 500,
-    commissionRatePercent: 5,
+    commissionBps: DEFAULT_PLATFORM_FEE_BPS,
+    commissionRatePercent: DEFAULT_PLATFORM_FEE_BPS / 100,
     payoutRecords: payouts.reduce((sum, payout) => sum + payout.count, 0),
     payouts
   }, { headers: { "Cache-Control": "no-store" } });

@@ -27,7 +27,7 @@ export default function ResetPasswordPage() {
     finally { setBusy(false); }
   }
 
-  return <main className="app-page"><div className="app-shell"><section className="account-card" style={{ maxWidth: 520, margin: "48px auto" }}>
+  return <main className="app-page account-auth-wallpaper"><div className="app-shell"><section className="account-card" style={{ maxWidth: 560, margin: "48px auto" }}>
     <h1>Set a new password</h1>
     <p className="muted">Enter the email address and six-digit recovery code we sent you, then choose a new password.</p>
     <form className="form-stack" onSubmit={submit}>

@@ -96,7 +96,7 @@
 .seller-wizard-form button:focus-visible,
 .seller-wizard-form a:focus-visible,
 .seller-wizard-card a:focus-visible {
-  outline: 3px solid rgba(240, 120, 22, 0.4);
+  outline: 3px solid var(--brand-orange-ring);
   outline-offset: 2px;
 }
 .seller-account-type-grid,
@@ -267,5 +267,118 @@
   }
   .seller-progress-track span {
     transition: none;
+  }
+}
+
+
+/* Make the vendor registration wallpaper explicit and reliably visible above generic .app-page backgrounds. */
+.app-page.account-auth-wallpaper.seller-registration-wallpaper {
+  background-color: #f8f8f8;
+  background-image:
+    linear-gradient(rgba(248, 248, 248, 0.18), rgba(248, 248, 248, 0.18)),
+    url("/auth-wallpaper.png");
+  background-position: center top 24px;
+  background-size: min(92vw, 1100px) auto;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+}
+
+@media (max-width: 760px) {
+  .app-page.account-auth-wallpaper.seller-registration-wallpaper {
+    background-position: center top 16px;
+    background-size: 100vw auto;
+  }
+}
+
+.app-page.account-auth-wallpaper .seller-wizard-card {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+
+/* Keep seller onboarding content translucent so the shared wallpaper remains clearly visible. */
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-wizard-card {
+  background: rgba(255, 255, 255, 0.64) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+/* Match seller onboarding to the shared authentication card standard. */
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-shell {
+  width: min(100% - 32px, 560px);
+  margin-inline: auto;
+}
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-wizard-card {
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading {
+  margin-top: clamp(18px, 4vw, 32px);
+  margin-bottom: 18px;
+}
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-links {
+  width: min(100% - 32px, 560px);
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 18px;
+}
+@media (max-width: 640px) {
+  .app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-shell,
+  .app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-links {
+    width: calc(100% - 24px);
+  }
+}
+
+/* Vendor registration hero and supporting links: high-contrast white, regular-weight text. */
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading .section-kicker,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading h1,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading > p,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-footnote,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-footnote-copy,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-links a {
+  color: #fff !important;
+  font-weight: 400 !important;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.82), 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading .section-kicker {
+  letter-spacing: 0.12em;
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-heading h1 {
+  letter-spacing: -0.02em;
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-footnote {
+  align-items: flex-start;
+  line-height: 1.55;
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-footnote > svg {
+  flex: 0 0 auto;
+  color: #fff;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.8));
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-links a {
+  text-decoration-color: rgba(255, 255, 255, 0.95) !important;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-links a:hover {
+  color: #fff !important;
+  text-decoration-thickness: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-links a {
+    transition: none !important;
   }
 }

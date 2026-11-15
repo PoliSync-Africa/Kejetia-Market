@@ -49,6 +49,11 @@ test("unsafe browser requests reject cross-origin and null origins", () => {
   assert.match(middleware, /new URL\(origin\)\.origin === expectedOrigin/);
   assert.match(middleware, /const PUBLIC_ORIGIN_HOSTS = new Set\(\[/);
   assert.match(middleware, /PUBLIC_ORIGIN_HOSTS\.has\(forwardedHost\)/);
+  assert.match(middleware, /getDirectPreviewHostname\(process\.env\.RENDER_EXTERNAL_HOSTNAME\)/);
+  assert.match(middleware, /isDirectPreviewRequest\(\{/);
+  assert.match(middleware, /renderExternalHostname: process\.env\.RENDER_EXTERNAL_HOSTNAME/);
+  assert.doesNotMatch(middleware, /kejetia-market-pr-\d+\.onrender\.com/);
+  assert.match(middleware, /if \(!isDirectStagingRequest\)/);
   assert.match(middleware, /forwardedProto !== "https"/);
   assert.match(middleware, /expectedOrigin = request\.nextUrl\.origin/);
   assert.match(middleware, /Cross-origin request rejected/);
@@ -131,4 +136,27 @@ test("private resources are scoped to the authenticated owner", () => {
   for (const [path, pattern] of checks) {
     assert.match(read(path), pattern, "Expected owner-scoped database access in " + path);
   }
+});
+
+test("public discovery documents are readable without bypassing protected application routes", () => {
+  const middleware = read("../src/middleware.ts");
+  assert.match(middleware, /const PUBLIC_DISCOVERY_PATHS = new Set\(\[/);
+  for (const path of ["/robots.txt", "/llms.txt", "/.well-known/ard.json", "/manifest.webmanifest", "/sitemap.xml"]) {
+    assert.ok(middleware.includes(`"${path}"`), "Missing public discovery path: " + path);
+  }
+  assert.match(middleware, /\["GET", "HEAD"\]\.includes\(request\.method\.toUpperCase\(\)\)/);
+  assert.match(middleware, /PUBLIC_DISCOVERY_PATHS\.has\(pathname\)/);
+  assert.match(middleware, /expectedSecret\.length < MIN_SECRET_LENGTH/);
+});
+
+test("ARD manifest is discoverable and contains required public entry fields", () => {
+  const layout = read("../src/app/layout.tsx");
+  const ard = read("../src/app/.well-known/ard.json/route.ts");
+  assert.match(layout, /rel="ard" href="\/\.well-known\/ard\.json"/);
+  assert.match(ard, /entries:/);
+  assert.match(ard, /identifier:/);
+  assert.match(ard, /displayName:/);
+  assert.match(ard, /type: "text\/html"/);
+  assert.match(ard, /url:/);
+  assert.match(ard, /representativeQueries:/);
 });

@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getDirectPreviewHostname, isDirectPreviewRequest } from "@/lib/origin-staging-host.mjs";
 
 const ORIGIN_HEADER = "x-kejetia-origin-verify";
 const MIN_SECRET_LENGTH = 32;
+// Only the hostname Render assigns to this running PR-preview service can qualify
+// for the direct-preview exception. Production's Render hostname never matches.
+const directPreviewHost = getDirectPreviewHostname(process.env.RENDER_EXTERNAL_HOSTNAME);
 
 // These exact POST endpoints enforce CRON_SECRET with a timing-safe Bearer
 // comparison before any database work. They may be called directly by GitHub
@@ -37,9 +41,18 @@ function isUnsafeMethod(method: string) {
   return !["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase());
 }
 
+const PUBLIC_DISCOVERY_PATHS = new Set([
+  "/robots.txt",
+  "/llms.txt",
+  "/.well-known/ard.json",
+  "/manifest.webmanifest",
+  "/sitemap.xml",
+]);
+
 const PUBLIC_ORIGIN_HOSTS = new Set([
   "kejetiaonlinemall.com",
   "www.kejetiaonlinemall.com",
+  ...(directPreviewHost ? [directPreviewHost] : []),
 ]);
 
 function hasValidRequestOrigin(request: NextRequest) {
@@ -49,8 +62,8 @@ function hasValidRequestOrigin(request: NextRequest) {
   // and injects the verification secret; after that secret is validated below,
   // these forwarded values identify the public origin that reached the Worker.
   //
-  // Restrict the forwarded host to the two configured public domains and HTTPS
-  // so this does not become a permissive host-header or origin-validation bypass.
+  // Render's own preview hostname is included only for that service's preview origin.
+  // Production domains remain restricted to requests authenticated by the Worker secret.
   const origin = request.headers.get("origin");
   if (!origin) return true;
   if (origin === "null") return false;
@@ -69,8 +82,8 @@ function hasValidRequestOrigin(request: NextRequest) {
     }
     expectedOrigin = `https://${forwardedHost}`;
   } else {
-    // Preserve local/direct same-origin behavior where trusted proxy headers
-    // are absent. Production browser requests should normally use the Worker.
+    // Preserve local development and direct same-origin behavior where trusted
+    // proxy headers are absent.
     expectedOrigin = request.nextUrl.origin;
   }
 
@@ -83,6 +96,13 @@ function hasValidRequestOrigin(request: NextRequest) {
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+
+  // These are intentionally public, read-only discovery documents. Allow only
+  // GET/HEAD for the exact paths so crawlers can fetch them without the Worker
+  // origin-verification header; this does not grant access to application pages or APIs.
+  if (["GET", "HEAD"].includes(request.method.toUpperCase()) && PUBLIC_DISCOVERY_PATHS.has(pathname)) {
+    return NextResponse.next();
+  }
 
   // Render uses this unauthenticated endpoint for service health checks.
   // It must return only non-sensitive health status and no configuration data.
@@ -102,26 +122,59 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Old bookmarks and links sometimes use Render's direct hostname. Redirect
+  // browser page navigations to the public custom domain rather than showing a
+  // confusing 403. This is deliberately limited to GET/HEAD page requests and
+  // only when neither Worker verification nor its forwarded-host marker exists.
+  // APIs, static assets, and requests that passed through the Worker keep their
+  // existing origin-protection behavior.
+  if (
+    process.env.NODE_ENV === "production" &&
+    request.nextUrl.hostname === "kejetia-market.onrender.com" &&
+    ["GET", "HEAD"].includes(request.method.toUpperCase()) &&
+    !pathname.startsWith("/api/") &&
+    !pathname.startsWith("/_next/") &&
+    !request.headers.has(ORIGIN_HEADER) &&
+    !request.headers.has("x-forwarded-host")
+  ) {
+    const canonicalUrl = new URL(
+      `${request.nextUrl.pathname}${request.nextUrl.search}`,
+      "https://kejetiaonlinemall.com",
+    );
+    return NextResponse.redirect(canonicalUrl, 308);
+  }
+
   // Keep local development usable. In production, missing configuration fails
   // closed rather than silently disabling origin verification.
   if (process.env.NODE_ENV !== "production") {
     return NextResponse.next();
   }
 
-  const expectedSecret = process.env.ORIGIN_VERIFY_SECRET;
-  if (!expectedSecret || expectedSecret.length < MIN_SECRET_LENGTH) {
-    return NextResponse.json(
-      { error: "Service temporarily unavailable." },
-      { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } },
-    );
-  }
+  // Render preview access is available only when this running service identifies
+  // itself as a PR preview through RENDER_EXTERNAL_HOSTNAME. A spoofed request Host
+  // alone cannot enable the exception on the production Render service.
+  const isDirectStagingRequest = isDirectPreviewRequest({
+    requestHost: request.headers.get("host"),
+    nextUrlHostname: request.nextUrl.hostname,
+    renderExternalHostname: process.env.RENDER_EXTERNAL_HOSTNAME,
+  });
 
-  const providedSecret = request.headers.get(ORIGIN_HEADER);
-  if (!providedSecret || !(await matchesSecret(providedSecret, expectedSecret))) {
-    return NextResponse.json(
-      { error: "Forbidden." },
-      { status: 403, headers: { "Cache-Control": "no-store" } },
-    );
+  const expectedSecret = process.env.ORIGIN_VERIFY_SECRET;
+  if (!isDirectStagingRequest) {
+    if (!expectedSecret || expectedSecret.length < MIN_SECRET_LENGTH) {
+      return NextResponse.json(
+        { error: "Service temporarily unavailable." },
+        { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } },
+      );
+    }
+
+    const providedSecret = request.headers.get(ORIGIN_HEADER);
+    if (!providedSecret || !(await matchesSecret(providedSecret, expectedSecret))) {
+      return NextResponse.json(
+        { error: "Forbidden." },
+        { status: 403, headers: { "Cache-Control": "no-store" } },
+      );
+    }
   }
 
   // Reject cross-origin browser requests that can change state. This is an
@@ -136,7 +189,7 @@ export async function middleware(request: NextRequest) {
 
   // Apply a nonce-based Content Security Policy to application responses.
   // Next.js must receive the policy on the forwarded request so it can attach
-  // the same nonce to framework/bootstrap scripts during server rendering.
+  // the same nonce to its bootstrap scripts during server rendering.
   // Keep the policy on the response too so the browser enforces it.
   const nonceBytes = crypto.getRandomValues(new Uint8Array(16));
   const nonce = btoa(Array.from(nonceBytes, (byte) => String.fromCharCode(byte)).join(""));

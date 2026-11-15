@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { ObjectId, type Db } from "mongodb";
+import { ObjectId, type Db, type Filter } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
+const PAGE_SIZE = 50;
 
 let notificationIndexesPromise: Promise<void> | null = null;
 
@@ -12,7 +13,7 @@ async function ensureNotificationIndexes(db: Db) {
   if (!notificationIndexesPromise) {
     notificationIndexesPromise = Promise.all([
       db.collection("notifications").createIndex(
-        { recipientId: 1, createdAt: -1 },
+        { recipientId: 1, createdAt: -1, _id: -1 },
         { name: "notifications_recipient_created" }
       ),
       db.collection("notifications").createIndex(
@@ -27,18 +28,50 @@ async function ensureNotificationIndexes(db: Db) {
   await notificationIndexesPromise;
 }
 
-export async function GET() {
+type NotificationCursor = { createdAt: string; id: string };
+
+function decodeCursor(value: string | null): NotificationCursor | null | false {
+  if (!value) return null;
+  if (value.length > 512) return false;
+  try {
+    const decoded = JSON.parse(Buffer.from(value, "base64url").toString("utf8")) as Partial<NotificationCursor>;
+    if (typeof decoded.createdAt !== "string" || typeof decoded.id !== "string" ||
+      !Number.isFinite(Date.parse(decoded.createdAt)) || !/^[a-fA-F0-9]{24}$/.test(decoded.id)) return false;
+    return { createdAt: new Date(decoded.createdAt).toISOString(), id: decoded.id };
+  } catch {
+    return false;
+  }
+}
+
+export async function GET(request: Request) {
   const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+  const url = new URL(request.url);
+  const cursor = decodeCursor(url.searchParams.get("cursor"));
+  if (cursor === false) return NextResponse.json({ error: "Invalid notification cursor." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+
   const db = await getDatabase();
   await ensureNotificationIndexes(db);
-  const notifications = await db.collection("notifications")
-    .find({ recipientId: user._id })
-    .sort({ createdAt: -1 })
-    .limit(100)
-    .toArray();
-  const unreadCount = notifications.filter((notification) => notification.read !== true).length;
-  return NextResponse.json({ items: notifications, unreadCount }, { headers: { "Cache-Control": "no-store" } });
+  const filter: Filter<Record<string, unknown>> = { recipientId: user._id };
+  if (cursor) {
+    const createdAt = new Date(cursor.createdAt);
+    filter.$or = [
+      { createdAt: { $lt: createdAt } },
+      { createdAt, _id: { $lt: new ObjectId(cursor.id) } }
+    ];
+  }
+  const [rows, unreadCount] = await Promise.all([
+    db.collection("notifications").find(filter).sort({ createdAt: -1, _id: -1 }).limit(PAGE_SIZE + 1).toArray(),
+    db.collection("notifications").countDocuments({ recipientId: user._id, read: { $ne: true } })
+  ]);
+  const hasMore = rows.length > PAGE_SIZE;
+  const items = rows.slice(0, PAGE_SIZE);
+  const last = items[items.length - 1];
+  const nextCursor = hasMore && last ? Buffer.from(JSON.stringify({
+    createdAt: new Date(last.createdAt ?? 0).toISOString(),
+    id: String(last._id)
+  })).toString("base64url") : null;
+  return NextResponse.json({ items, unreadCount, nextCursor, hasMore }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PATCH(request: Request) {

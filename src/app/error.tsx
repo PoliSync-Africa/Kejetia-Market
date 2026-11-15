@@ -28,7 +28,7 @@ export default function GlobalErrorBoundary({
       }}
     >
       <section style={{ width: "100%", maxWidth: 480 }}>
-        <p style={{ color: "#d95c08", fontWeight: 800, letterSpacing: ".08em", fontSize: 12 }}>
+        <p style={{ color: "var(--brand-orange-contrast)", fontWeight: 800, letterSpacing: ".08em", fontSize: 12 }}>
           KEJETIA MARKET
         </p>
         <h1 style={{ fontSize: "clamp(24px, 5vw, 34px)", lineHeight: 1.2, margin: "12px 0" }}>
@@ -45,7 +45,7 @@ export default function GlobalErrorBoundary({
               border: 0,
               borderRadius: 10,
               padding: "12px 18px",
-              background: "#f07816",
+              background: "var(--brand-orange-contrast)",
               color: "#fff",
               fontWeight: 700,
               cursor: "pointer"

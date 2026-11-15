@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const wizard = read("../src/app/seller/onboarding/page.tsx");
 const styles = read("../src/app/globals.css");
+const registrationStyles = read("../src/app/pro-storefront.css");
+const advertiserSignupPage = read("../src/app/advertiser/signup/page.tsx");
 const authPage = read("../src/app/seller/register/page.tsx");
 const accountPage = read("../src/app/account/page.tsx");
 const signup = read("../src/app/api/auth/signup/route.ts");
@@ -27,15 +29,16 @@ test("seller registration does not repeat the global header logo", () => {
   assert.match(wizard, /Vendor Account Registration/);
 });
 
-test("seller onboarding uses six form pages and a separate Kejetia confirmation page", () => {
+test("seller onboarding uses seven form pages and a separate Kejetia confirmation page", () => {
   const stages = wizard.match(/const STEPS = \[([\s\S]*?)\];/)?.[1];
   assert.ok(stages, "the stage configuration must be declared");
-  assert.equal((stages.match(/\{ title:/g) || []).length, 6, "seller onboarding must have exactly six stages");
+  assert.equal((stages.match(/\{ title:/g) || []).length, 7, "seller onboarding must have exactly seven stages");
   assert.match(wizard, /title: "Personal Details"/);
   assert.match(wizard, /title: "Verify Contact"/);
   assert.match(wizard, /title: "Business Details"/);
   assert.match(wizard, /title: "Ghana Card Verification"/);
   assert.match(wizard, /title: "Eligibility Consent"/);
+  assert.match(wizard, /title: "Payout Setup"/);
   assert.match(wizard, /title: "Review & Submit"/);
   assert.match(wizard, /step === 0 && <section className="form-stack" aria-label="Personal details">/);
   assert.match(wizard, /Only applicants aged 21 or older/);
@@ -51,8 +54,8 @@ test("seller onboarding uses six form pages and a separate Kejetia confirmation 
   assert.match(wizard, /step === 2 && <section className="form-stack" aria-label="Password">/);
   assert.match(wizard, /step === 2 && <section className="form-stack" aria-label="Shop and dispatch details">/);
   assert.match(wizard, /step === 3 && <section className="form-stack" aria-label="Ghana Card verification and identity documents">/);
-  assert.match(wizard, /step === 4 && <section className="form-stack" aria-label="Eligibility consent and seller policies">/);
-  assert.match(wizard, /step === 5 && <section className="form-stack seller-registration-review" aria-label="Review and submit seller registration">/);
+  assert.match(wizard, /step === 4 && <section className="form-stack" aria-label="Eligibility consent and vendor policies">/);
+  assert.match(wizard, /step === 6 && <section className="form-stack seller-registration-review" aria-label="Review and submit vendor registration">/);
   assert.match(wizard, /Ghana Card — front/);
   assert.match(wizard, /Ghana Card — back/);
   assert.match(wizard, /passport-size photo/);
@@ -64,14 +67,14 @@ test("seller onboarding uses six form pages and a separate Kejetia confirmation 
   assert.doesNotMatch(wizard, /seller-region-choice-grid|International seller registration is not currently supported|value=\{form\.country\}/);
   assert.match(wizard, /Stage \{step \+ 1\} of \{STEPS.length\}/);
   assert.match(wizard, /const stepPercent = Math.round\(\(step \/ \(STEPS.length - 1\)\) \* 100\)/);
-  assert.equal(Math.round((0 / (6 - 1)) * 100), 0, "progress starts at 0% on the first page");
-  assert.equal(Math.round(((6 - 1) / (6 - 1)) * 100), 100, "progress reaches 100% on the final page");
+  assert.equal(Math.round((0 / (7 - 1)) * 100), 0, "progress starts at 0% on the first page");
+  assert.equal(Math.round(((7 - 1) / (7 - 1)) * 100), 100, "progress reaches 100% on the final page");
   assert.match(wizard, /min="1900-01-01" max=\{maxBirthDate\}/);
   assert.match(wizard, /Vendor Account Registration/);
   assert.match(wizard, /Vendor Account type/);
   assert.match(accountPage, /min="1900-01-01" max=\{new Date\(Date\.UTC/);
-  assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
-  assert.match(styles, /\.seller-stepper\{grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+  assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
+  assert.match(styles, /\.seller-stepper\{grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
   assert.match(wizard, /setStep\(\(current\) => Math\.min\(STEPS\.length - 1, current \+ 1\)\)/);
   assert.match(accountPage, /href="\/seller\/register"/);
   assert.match(accountPage, /accountType: "buyer"/);
@@ -198,10 +201,20 @@ test("email verification return target is a whitelisted same-origin seller or ac
 });
 test("seller stages stay on one horizontal row and password requirements show individual live checks", () => {
   assert.match(wizard, /className="seller-stepper-scroll"/);
-  assert.match(styles, /\.seller-stepper-scroll \.seller-stepper\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\);gap:8px;min-width:680px/);
+  assert.match(styles, /\.seller-stepper-scroll \.seller-stepper\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\);gap:8px;min-width:760px/);
   assert.match(styles, /\.seller-stepper-scroll\{width:100%;max-width:100%;overflow-x:auto/);
   assert.match(wizard, /label: "8–128 characters", ok: password\.length >= 8 && password\.length <= 128/);
   assert.match(wizard, /className="seller-password-check-icon"/);
   assert.match(styles, /\.seller-password-checklist li\.is-valid \.seller-password-check-icon\{color:#fff;background:#16a34a\}/);
   assert.match(wizard, /passwordChecks\.map\(\(item\) => <li key=\{item\.label\} className=\{item\.ok \? "is-valid" : "is-pending"\}/);
+});
+
+
+test("all registration and recovery flows share one accessible vivid orange accent", () => {
+  assert.match(registrationStyles, /\.account-auth-wallpaper \.account-card \.button-primary[\s\S]*?background: var\(--brand-orange-contrast\) !important/);
+  assert.match(registrationStyles, /accent-color: var\(--brand-orange-contrast\) !important/);
+  assert.match(registrationStyles, /\.seller-progress-track > span[\s\S]*?background: var\(--brand-orange-contrast\) !important/);
+  assert.match(advertiserSignupPage, /accent-color:var\(--brand-orange-contrast\)/);
+  assert.match(confirmationPage, /color: "#C44700"/);
+  assert.match(confirmationPage, /background: "#fff1e8"/);
 });

@@ -90,7 +90,7 @@ export default function AccountProfileSwitcher() {
           <Link role="menuitem" href="/account" onClick={() => setOpen(false)}>
             <LogIn size={15} /><span className="profile-option"><strong>Sign in</strong><small>Access your account and orders</small></span>
           </Link>
-          <Link role="menuitem" href="/account?mode=signup" onClick={() => setOpen(false)}>
+          <Link role="menuitem" href="/signup" onClick={() => setOpen(false)}>
             <UserPlus size={15} /><span className="profile-option"><strong>Create account</strong><small>Join Kejetia Market</small></span>
           </Link>
         </> : <>

@@ -11,6 +11,8 @@ import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } fr
 import { cleanEmail, createSession, hashPassword } from "@/lib/auth";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
+import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/seller-payout-security";
+import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -166,6 +168,12 @@ export async function POST(request: Request) {
   const firstName = textValue(body.firstName).slice(0, 60);
   const surname = textValue(body.surname).slice(0, 60);
   const wantsSeller = body.accountType === "seller";
+  const payoutMethod = wantsSeller ? textValue(body.payoutMethod || "later").toLowerCase() : "later";
+  const payoutProvider = textValue(body.payoutProvider).slice(0, 60);
+  const payoutBankName = textValue(body.payoutBankName).slice(0, 100);
+  const payoutBankCode = textValue(body.payoutBankCode).slice(0, 40);
+  const payoutAccountHolderName = textValue(body.payoutAccountHolderName).replace(/\s+/g, " ").slice(0, 120);
+  const payoutAccountNumberInput = textValue(body.payoutAccountNumber);
   const submittedCountry = textValue(body.country || "Ghana").trim();
   if (wantsSeller && submittedCountry !== "Ghana") return jsonError("Seller registration is currently available in Ghana only.", 400);
   const email = cleanEmail(body.email);
@@ -250,6 +258,21 @@ export async function POST(request: Request) {
   };
 
   if (wantsSeller) {
+    if (!["later", "bank", "mobile_money"].includes(payoutMethod)) return jsonError("Choose a valid seller payout method.");
+    if (payoutMethod !== "later") {
+      if (payoutAccountHolderName.length < 2 || /[<>\u0000-\u001f]/.test(payoutAccountHolderName)) return jsonError("Enter a valid payout account holder name.");
+      if (!getSellerPayoutEncryptionKey()) return jsonError("Payout account security is not configured. Choose to set this up later or contact support.", 503);
+      if (payoutMethod === "bank") {
+        if (!payoutBankName || !payoutBankCode || !/^[a-zA-Z0-9][a-zA-Z0-9 -]{3,33}$/.test(payoutAccountNumberInput.trim())) return jsonError("Choose a supported bank and enter a valid bank account number.");
+        try {
+          if (!(await isSupportedPaystackGhanaBank(payoutBankName, payoutBankCode))) return jsonError("Choose a bank from Paystack's current supported Ghana bank list.");
+        } catch {
+          return jsonError("Paystack's live bank directory is unavailable. Choose another payout method or try again later.", 503);
+        }
+      } else {
+        if (!["MTN Mobile Money", "Telecel Cash", "AT Money"].includes(payoutProvider) || !normalizeGhanaMobilePhone(payoutAccountNumberInput)) return jsonError("Choose a supported mobile-money network and enter a valid Ghana mobile number.");
+      }
+    }
     if (!OWNERSHIP_TYPES.includes(ownershipType as (typeof OWNERSHIP_TYPES)[number])) return jsonError("Choose Individual or Company as your seller account type.");
     if (ownershipType === "company" && !companyName) {
       return jsonError("Company accounts require the registered company name. The business certificate number is optional.");
@@ -331,27 +354,26 @@ export async function POST(request: Request) {
     });
     if (!emailVerificationRecord) return jsonError("Your email verification has expired or does not match this email address. Verify your email again.", 400);
 
-    // Buyer phone verification is optional; seller identity checks still require
-    // a verified mobile number. If a buyer submits a phone challenge, validate it.
-    if (wantsSeller || phoneVerificationChallengeId || phoneVerificationToken) {
-      if (!phoneVerificationChallengeId || !phoneVerificationToken) return jsonError("Verify your Ghana mobile number before creating your account.");
-      let tokenHash: string;
-      try {
-        tokenHash = hashSellerPhoneToken(phoneVerificationToken);
-      } catch {
-        return jsonError("Mobile verification is not configured securely. Please contact support.", 503);
-      }
-      phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
-        _id: phoneVerificationChallengeId,
-        phone,
-        email,
-        userId: { $exists: false },
-        verifiedAt: { $type: "date" },
-        verificationTokenHash: tokenHash,
-        expiresAt: { $gt: now }
-      });
-      if (!phoneVerificationRecord) return jsonError("Your mobile verification has expired or does not match this email and number. Verify your phone again.", 400);
+    // Every new account must verify its Ghana mobile number separately from email.
+    if (!phoneVerificationChallengeId || !phoneVerificationToken) {
+      return jsonError("Verify your Ghana mobile number before creating your account.");
     }
+    let tokenHash: string;
+    try {
+      tokenHash = hashSellerPhoneToken(phoneVerificationToken);
+    } catch {
+      return jsonError("Mobile verification is not configured securely. Please contact support.", 503);
+    }
+    phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
+      _id: phoneVerificationChallengeId,
+      phone,
+      email,
+      userId: { $exists: false },
+      verifiedAt: { $type: "date" },
+      verificationTokenHash: tokenHash,
+      expiresAt: { $gt: now }
+    });
+    if (!phoneVerificationRecord) return jsonError("Your mobile verification has expired or does not match this email and number. Verify your phone again.", 400);
   }
 
   const userId = new ObjectId();
@@ -428,6 +450,39 @@ export async function POST(request: Request) {
       });
     }
 
+    if (wantsSeller && payoutMethod !== "later") {
+      const payoutAccountNumber = payoutMethod === "mobile_money"
+        ? (normalizeGhanaMobilePhone(payoutAccountNumberInput) || payoutAccountNumberInput.replace(/[\s()-]/g, ""))
+        : payoutAccountNumberInput.replace(/\s/g, "");
+      const userIdString = userId.toString();
+      const encryptedDetails = encryptSellerPayoutDetails({
+        accountHolderName: payoutAccountHolderName,
+        accountNumber: payoutAccountNumber,
+        ...(payoutMethod === "bank" ? { bankName: payoutBankName } : {})
+      }, userIdString);
+      await db.collection("seller_payout_accounts").createIndex({ userId: 1 }, { unique: true, name: "uniq_seller_payout_account_user" });
+      await db.collection("seller_payout_accounts").updateOne(
+        { userId },
+        { $set: {
+          userId,
+          method: payoutMethod,
+          provider: payoutMethod === "bank" ? "Bank transfer" : payoutProvider,
+          ...(payoutMethod === "bank" ? { bankCode: payoutBankCode } : { bankCode: "" }),
+          accountNumberLast4: payoutAccountNumber.slice(-4),
+          encryptedDetails,
+          status: "pending_verification",
+          updatedAt: now
+        }, $setOnInsert: { createdAt: now } },
+        { upsert: true }
+      );
+      await db.collection("seller_payout_account_events").insertOne({
+        action: "seller_payout_account_saved_during_registration", userId, actorId: userId,
+        method: payoutMethod, provider: payoutMethod === "bank" ? "Bank transfer" : payoutProvider,
+        ...(payoutMethod === "bank" ? { bankCode: payoutBankCode } : {}),
+        accountNumberLast4: payoutAccountNumber.slice(-4), status: "pending_verification", createdAt: now
+      });
+    }
+
     {
       if (phoneVerificationRecord) {
         let tokenHash: string;
@@ -479,6 +534,8 @@ export async function POST(request: Request) {
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     await db.collection("seller_profiles").deleteOne({ userId });
+    await db.collection("seller_payout_accounts").deleteOne({ userId }).catch(() => undefined);
+    await db.collection("seller_payout_account_events").deleteMany({ userId, action: "seller_payout_account_saved_during_registration" }).catch(() => undefined);
     await db.collection("users").deleteOne({ _id: userId });
     if (email) await db.collection("email_verification_codes").deleteOne({ email, userId });
     if (storageClient) {

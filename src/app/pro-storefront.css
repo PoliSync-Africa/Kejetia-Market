@@ -1,7 +1,7 @@
 /* Kejetia Market PRO storefront — high-contrast visual system. UI-only; no behavior changes. */
 :root {
-  --pro-orange: #f07816;
-  --pro-orange-dark: #bd4b08;
+  --pro-orange: var(--brand-orange);
+  --pro-orange-dark: var(--brand-orange-contrast);
   --pro-ink: #171717;
   --pro-muted: #686868;
   --pro-line: #ece7e2;
@@ -11,7 +11,7 @@ body { background: #fff !important; color: var(--pro-ink) !important; }
 .header { box-shadow: 0 5px 24px rgba(33, 24, 17, .055) !important; }
 .header-main { min-height: 82px !important; }
 .brand-logo-link { gap: 11px !important; }
-.brand-logo { filter: drop-shadow(0 3px 6px rgba(240,120,22,.13)); }
+.brand-logo { filter: drop-shadow(0 3px 6px rgba(var(--brand-orange-rgb), .13)); }
 .header-actions .header-action { border-radius: 13px !important; transition: background .18s ease, transform .18s ease !important; }
 .header-actions .header-action:hover { background: var(--pro-cream) !important; transform: translateY(-1px); }
 .search-bar { border: 1px solid #e8e2dc !important; border-radius: 15px !important; box-shadow: 0 4px 15px rgba(30,20,10,.035) !important; overflow: hidden; }
@@ -37,7 +37,7 @@ body { background: #fff !important; color: var(--pro-ink) !important; }
   z-index: -1;
   width: 300px; height: 300px;
   right: -90px; bottom: -170px;
-  border: 42px solid rgba(240,120,22,.08);
+  border: 42px solid rgba(var(--brand-orange-rgb), .08);
   border-radius: 50%;
 }
 .hero-copy { max-width: 590px !important; }
@@ -59,13 +59,13 @@ body { background: #fff !important; color: var(--pro-ink) !important; }
   background: var(--pro-orange) !important;
   border: 1px solid var(--pro-orange) !important;
   border-radius: 12px !important;
-  box-shadow: 0 7px 18px rgba(240,120,22,.22) !important;
+  box-shadow: 0 7px 18px rgba(var(--brand-orange-rgb), .22) !important;
   font-weight: 750 !important;
   transition: transform .18s ease, box-shadow .18s ease, background .18s ease !important;
 }
 .hero-buttons .button-primary:hover, .button-primary:hover {
   background: var(--pro-orange-dark) !important;
-  box-shadow: 0 10px 23px rgba(189,75,8,.24) !important;
+  box-shadow: 0 10px 23px rgba(var(--brand-orange-contrast-rgb), .24) !important;
   transform: translateY(-2px);
 }
 .hero-art { filter: drop-shadow(0 15px 24px rgba(71,39,17,.10)); }
@@ -131,9 +131,7 @@ body { background: #fff !important; color: var(--pro-ink) !important; }
 .product-card-add:hover, .quick-add:hover, .spotlight-add:hover { background: var(--pro-orange-dark) !important; }
 .product-price, .price-current { color: var(--pro-ink) !important; font-weight: 800 !important; }
 .product-badge, .discount-badge, .promotion-badge, .promo-badge, .sale-label { border-radius: 7px !important; font-weight: 800 !important; }
-footer { background: #191715 !important; color: #f8f3ee !important; border-top: 4px solid var(--pro-orange) !important; }
-footer a:hover { color: #ffb574 !important; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(240,120,22,.45) !important; outline-offset: 3px !important; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(var(--brand-orange-rgb), .45) !important; outline-offset: 3px !important; }
 @media (min-width: 761px) and (max-width: 1100px) {
   .hero.container { width: calc(100% - 36px) !important; }
   .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 14px !important; }
@@ -168,48 +166,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 
-/* Brand contrast refresh: restore green footer, bright whites and vivid orange accents. */
-:root {
-  --pro-orange: #ff6a00 !important;
-  --pro-orange-dark: #c44700 !important;
-  --brand-orange-bright: #ff6a00;
-  --brand-orange-contrast: #c44700;
-  --brand-footer-green: #087443;
-}
-
-/* Green footer restored; every footer text/link remains crisp white. */
-footer,
-footer.footer-modern,
-.footer-modern,
-.footer-modern footer {
-  background: #087443 !important;
-  background-image: linear-gradient(135deg, #087443 0%, #056337 100%) !important;
-  color: #ffffff !important;
-  border-top: 4px solid #ff6a00 !important;
-}
-footer *,
-.footer-modern *,
-.footer-modern footer * {
-  color: #ffffff !important;
-}
-.footer-modern .footer-brand-name,
-.footer-modern .footer-brand-kejetia,
-.footer-modern .footer-brand-market,
-.footer-modern .footer-brand-tagline,
-.footer-modern .footer-brand > p,
-.footer-modern .footer-column > b,
-.footer-modern .footer-column > a,
-.footer-modern .footer-bottom,
-.footer-modern .footer-region {
-  color: #ffffff !important;
-}
-.footer-modern .footer-column > a:hover,
-footer a:hover {
-  color: #ffe0c7 !important;
-}
-.footer-modern .footer-bottom {
-  border-top-color: rgba(255,255,255,.35) !important;
-}
+/* Brand controls consume the shared palette defined in globals.css. */
 
 /* Vivid orange accents and stronger contrast for orange text on light surfaces. */
 .brand-name > span,
@@ -223,7 +180,7 @@ footer a:hover {
 .footer-modern .footer-brand-kejetia,
 .hero-copy .section-kicker,
 .section-kicker {
-  color: #c44700 !important;
+  color: var(--brand-orange-contrast) !important;
 }
 .brand-symbol,
 .search-bar > button[type="submit"],
@@ -233,8 +190,8 @@ footer a:hover {
 .quick-add,
 .spotlight-add,
 .category-tile.selected .category-icon {
-  background-color: #c44700 !important;
-  border-color: #c44700 !important;
+  background-color: var(--brand-orange-contrast) !important;
+  border-color: var(--brand-orange-contrast) !important;
   color: #ffffff !important;
 }
 .button-primary:hover,
@@ -243,27 +200,27 @@ footer a:hover {
 .product-card-add:hover,
 .quick-add:hover,
 .spotlight-add:hover {
-  background-color: #a83b00 !important;
-  border-color: #a83b00 !important;
+  background-color: var(--brand-orange-hover) !important;
+  border-color: var(--brand-orange-hover) !important;
   color: #ffffff !important;
 }
 .category-tile:hover,
 .category-tile.selected,
 .product-card:hover {
-  border-color: #ff6a00 !important;
+  border-color: var(--brand-orange) !important;
 }
 .search-bar:focus-within,
 input:focus-visible,
 select:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline-color: #ff6a00 !important;
+  outline-color: var(--brand-orange) !important;
 }
 .category-tile .category-icon,
 .benefit-icon,
 .deal-tag {
-  color: #c44700 !important;
-  border-color: #ffb27d !important;
+  color: var(--brand-orange-contrast) !important;
+  border-color: var(--brand-orange-soft) !important;
 }
 .top-strip,
 .promo-ad-panel,
@@ -282,18 +239,18 @@ body main .promo-ad-panel {
 }
 .strip-ad-label {
   color: #ffffff !important;
-  border-color: #ffb27d !important;
+  border-color: var(--brand-orange-soft) !important;
 }
 .strip-ad-dots button[aria-current="true"],
 .strip-ad-dots button[aria-current=true] {
-  background: #ff6a00 !important;
+  background: var(--brand-orange) !important;
 }
 
 
 /* Final brand refinement: near-black footer with vivid orange branding and white text. */
 :root {
   --brand-footer-green: #080808;
-  --brand-footer-orange: #ff6a00;
+  --brand-footer-orange: var(--brand-orange);
 }
 footer,
 footer.footer-modern,
@@ -302,7 +259,7 @@ footer.footer-modern,
   background: #080808 !important;
   background-image: linear-gradient(135deg, #161616 0%, #080808 55%, #000000 100%) !important;
   color: #ffffff !important;
-  border-top: 4px solid #ff6a00 !important;
+  border-top: 4px solid var(--brand-orange) !important;
 }
 footer *,
 .footer-modern *,
@@ -314,11 +271,11 @@ footer .footer-column > a,
 footer .footer-brand-name,
 .footer-modern .footer-brand-name,
 .footer-modern .footer-brand-kejetia {
-  color: #ff6a00 !important;
+  color: var(--brand-orange) !important;
 }
 footer a:hover,
 .footer-modern .footer-column > a:hover {
-  color: #ffb27d !important;
+  color: var(--brand-orange-soft) !important;
 }
 .footer-modern .footer-bottom {
   border-top-color: rgba(255, 106, 0, .55) !important;
@@ -354,3 +311,544 @@ footer a:hover,
   border-left: 0 !important;
   padding-left: 0 !important;
 }
+
+
+/* Lighthouse contrast follow-up: keep homepage trust copy and support label readable. */
+.benefit-row b,
+.trust-inner b {
+  color: #202a24 !important;
+}
+
+.benefit-row small,
+.trust-inner small {
+  color: #555b53 !important;
+}
+
+.button-light {
+  background: #285944 !important;
+  color: #ffffff !important;
+}
+
+.support-float-label {
+  display: inline-block;
+  padding: 2px 3px;
+  border-radius: 3px;
+  background: transparent !important;
+  color: #16803d !important;
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgba(255,255,255,.95);
+}
+
+
+/* WCAG AA follow-up: darken secondary storefront copy without changing the orange brand. */
+:root {
+  --pro-muted: #555b53 !important;
+}
+.hero-copy > p,
+.hero-proof,
+.hero-proof span,
+.hero-note small,
+.benefit-row small,
+.trust-inner small,
+.section-head p,
+.deal-inner p,
+.product-card small,
+.product-card p,
+.product-card .product-description,
+.product-card .product-meta,
+.rating-unrated,
+.category-nav,
+.category-chevron,
+.header-action,
+.search-bar {
+  color: #555b53 !important;
+}
+.search-bar input {
+  color: #202a24 !important;
+}
+.search-bar input::placeholder {
+  color: #595959 !important;
+  opacity: 1 !important;
+}
+/* Orange text on pale surfaces uses the accessible dark brand shade. */
+.brand-name > span,
+.category-nav a:hover,
+.category-nav button:hover,
+.category-nav .nav-catalog,
+.category-nav .sell-nav,
+.text-link,
+.section-link,
+.hero h1 em,
+.deal-inner h2 em,
+.hero-copy .section-kicker,
+.section-kicker,
+.category-icon,
+.benefit-icon,
+.deal-tag,
+.rating-unrated a {
+  color: var(--brand-orange-contrast) !important;
+}
+/* Filled orange actions always pair the darker brand orange with white text. */
+.search-bar > button[type="submit"],
+.button-primary,
+.hero-buttons .button-primary,
+.product-card-add,
+.quick-add,
+.spotlight-add,
+.catalogue-pagination .button {
+  background-color: var(--brand-orange-contrast) !important;
+  border-color: var(--brand-orange-contrast) !important;
+  color: #ffffff !important;
+}
+.search-bar > button[type="submit"]:hover,
+.button-primary:hover,
+.hero-buttons .button-primary:hover,
+.product-card-add:hover,
+.quick-add:hover,
+.spotlight-add:hover,
+.catalogue-pagination .button:hover {
+  background-color: var(--brand-orange-hover) !important;
+  border-color: var(--brand-orange-hover) !important;
+  color: #ffffff !important;
+}
+
+
+/* Auth wallpaper: use the shared sign-in/sign-up artwork on account and seller onboarding screens. */
+.app-page.account-auth-wallpaper {
+  background-color: #f8f8f8 !important;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.10)),
+    url("/auth-wallpaper.png") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-attachment: scroll !important;
+}
+.app-page.account-auth-wallpaper .seller-wizard-card {
+  background: rgba(255, 255, 255, 0.64) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+@media (max-width: 760px) {
+  .app-page.account-auth-wallpaper {
+    background-position: center top !important;
+    background-size: cover !important;
+  }
+}
+
+/* WhatsApp support action: replace any black button fill with WhatsApp green and keep all text/icons white. */
+a.support-float {
+  background: #128c7e !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: #128c7e !important;
+}
+a.support-float,
+a.support-float * {
+  color: #ffffff !important;
+}
+.support-float-label {
+  background: transparent !important;
+  color: #16803d !important;
+  -webkit-text-fill-color: #16803d !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.95) !important;
+  box-shadow: none !important;
+}
+.support-float-icon {
+  background: #ffffff !important;
+  border: 2px solid #25D366 !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.18);
+}
+.support-float-icon .whatsapp-logo {
+  color: #25D366 !important;
+  fill: #25D366 !important;
+}
+.support-float-icon .support-headset {
+  color: #16803d !important;
+}
+
+/* Shared authentication design: consistent responsive card sizing, no text highlights. */
+.app-page.account-auth-wallpaper .account-card,
+.app-page.account-auth-wallpaper .advertiser-signup-card {
+  box-sizing: border-box;
+  width: min(100% - 32px, 560px);
+  max-width: 560px !important;
+  min-width: 0;
+  margin: clamp(20px, 5vh, 48px) auto !important;
+  padding: clamp(22px, 4vw, 32px);
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.app-page.account-auth-wallpaper .account-card h1,
+.app-page.account-auth-wallpaper .account-card h2,
+.app-page.account-auth-wallpaper .account-card h3,
+.app-page.account-auth-wallpaper .seller-registration-heading h1,
+.app-page.account-auth-wallpaper .seller-step-title h2 {
+  color: #171717 !important;
+  background: transparent !important;
+  padding: 0;
+}
+.app-page.account-auth-wallpaper .account-card p,
+.app-page.account-auth-wallpaper .account-card label,
+.app-page.account-auth-wallpaper .account-card small,
+.app-page.account-auth-wallpaper .account-card li,
+.app-page.account-auth-wallpaper .seller-registration-heading > p,
+.app-page.account-auth-wallpaper .seller-step-title p,
+.app-page.account-auth-wallpaper .seller-wizard-form h3,
+.app-page.account-auth-wallpaper .seller-wizard-form small,
+.app-page.account-auth-wallpaper .seller-wizard-form .seller-verified-line,
+.app-page.account-auth-wallpaper .seller-registration-highlight {
+  background: transparent !important;
+  background-image: none !important;
+  border-radius: 0;
+  padding-inline: 0;
+  color: #292524;
+  overflow-wrap: anywhere;
+}
+.app-page.account-auth-wallpaper .account-card a:not(.button),
+.app-page.account-auth-wallpaper .seller-registration-links a {
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--brand-orange-contrast) !important;
+  padding: 0;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.app-page.account-auth-wallpaper .account-card .button,
+.app-page.account-auth-wallpaper .account-card .button *,
+.app-page.account-auth-wallpaper .seller-wizard-card .button,
+.app-page.account-auth-wallpaper .seller-wizard-card .button * {
+  color: #ffffff !important;
+}
+.app-page.account-auth-wallpaper .account-card .button.button-soft,
+.app-page.account-auth-wallpaper .seller-wizard-card .button.button-soft,
+.app-page.account-auth-wallpaper .account-card .button.button-soft * ,
+.app-page.account-auth-wallpaper .seller-wizard-card .button.button-soft * {
+  color: #292524 !important;
+}
+.app-page.account-auth-wallpaper .account-card input,
+.app-page.account-auth-wallpaper .account-card select,
+.app-page.account-auth-wallpaper .account-card textarea,
+.app-page.account-auth-wallpaper .seller-wizard-form input:not([type="checkbox"]):not([type="file"]),
+.app-page.account-auth-wallpaper .seller-wizard-form select,
+.app-page.account-auth-wallpaper .seller-wizard-form textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+.app-page.account-auth-wallpaper .account-card .form-stack {
+  gap: 16px;
+}
+.app-page.account-auth-wallpaper .account-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+@media (max-width: 640px) {
+  .app-page.account-auth-wallpaper .account-card,
+  .app-page.account-auth-wallpaper .advertiser-signup-card {
+    width: calc(100% - 24px);
+    margin: 16px auto !important;
+    padding: 20px 16px;
+    border-radius: 15px;
+  }
+}
+
+
+/* Authentication components use the exact orange from the approved preview. */
+.app-page.account-auth-wallpaper { --auth-preview-orange: var(--brand-orange-contrast); }
+.app-page.account-auth-wallpaper .account-card a:not(.button),
+.app-page.account-auth-wallpaper .seller-registration-links a { color: var(--auth-preview-orange) !important; }
+.app-page.account-auth-wallpaper .account-card .button-primary,
+.app-page.account-auth-wallpaper .seller-wizard-card .button-primary,
+.app-page.account-auth-wallpaper .advertiser-signup-card .button-primary { background: var(--auth-preview-orange) !important; border-color: var(--auth-preview-orange) !important; }
+.app-page.account-auth-wallpaper .account-card a:focus-visible,
+.app-page.account-auth-wallpaper .advertiser-signup-card a:focus-visible { outline-color: var(--auth-preview-orange) !important; }
+
+
+/* Premium authentication surfaces use the approved var(--auth-preview-orange) accent. */
+.app-page.account-auth-wallpaper .account-card,
+.app-page.account-auth-wallpaper .advertiser-signup-card,
+.app-page.account-auth-wallpaper .seller-wizard-card {
+  border: 1px solid rgba(var(--brand-orange-contrast-rgb), .16);
+  border-radius: 22px;
+  box-shadow: 0 24px 70px rgba(36, 24, 15, .16), 0 4px 14px rgba(var(--brand-orange-contrast-rgb), .06);
+}
+.app-page.account-auth-wallpaper .account-card .button-primary,
+.app-page.account-auth-wallpaper .seller-wizard-card .button-primary,
+.app-page.account-auth-wallpaper .advertiser-signup-card .button-primary {
+  background: var(--auth-preview-orange) !important;
+  border-color: var(--auth-preview-orange) !important;
+  border-radius: 12px;
+  box-shadow: 0 7px 18px rgba(var(--brand-orange-contrast-rgb), .2);
+  font-weight: 750;
+}
+@media (max-width: 640px) {
+  .app-page.account-auth-wallpaper .account-card,
+  .app-page.account-auth-wallpaper .advertiser-signup-card,
+  .app-page.account-auth-wallpaper .seller-wizard-card {
+    border-radius: 18px;
+    padding: 20px 16px;
+  }
+}
+
+/* Dedicated buyer signup wizard: preserve the shared authentication wallpaper at 50% overlay opacity. */
+.app-page.account-auth-wallpaper.buyer-signup-page {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)),
+    url("/auth-wallpaper.png") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+.app-page.account-auth-wallpaper.buyer-signup-page .account-card {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(var(--brand-orange-contrast-rgb), 0.24);
+  box-shadow: 0 18px 48px rgba(46, 32, 20, 0.16), 0 2px 8px rgba(var(--brand-orange-contrast-rgb), 0.08);
+}
+@media (max-width: 760px) {
+  .app-page.account-auth-wallpaper.buyer-signup-page {
+    background-position: center top !important;
+  }
+}
+
+
+/* Professional buyer/vendor registration footer hierarchy. */
+.app-page.account-auth-wallpaper .buyer-signup-promo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  margin: 24px auto 14px;
+  max-width: 900px;
+  text-align: center;
+}
+.app-page.account-auth-wallpaper .buyer-signup-promo-title {
+  margin: 0;
+  color: #ffffff !important;
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+  font-weight: 650;
+  line-height: 1.4;
+  text-shadow: 0 2px 5px rgba(0,0,0,.92), 0 1px 2px rgba(0,0,0,.9);
+}
+.app-page.account-auth-wallpaper .vendor-registration-cta {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 18px !important;
+  border: 2px solid #B94700 !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  color: #B94700 !important;
+  -webkit-text-fill-color: #B94700 !important;
+  font-size: clamp(.92rem, 1.5vw, 1.2rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.25;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  box-shadow: 0 5px 14px rgba(0,0,0,.16) !important;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.app-page.account-auth-wallpaper .vendor-registration-cta:hover {
+  background: #fff7f1 !important;
+  color: #9B3C00 !important;
+  -webkit-text-fill-color: #9B3C00 !important;
+  transform: translateY(-1px);
+}
+.app-page.account-auth-wallpaper .registration-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: min(94%, 850px);
+  margin: 14px auto 18px !important;
+  padding: 12px 18px;
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 18px;
+  background: rgba(0,0,0,.66) !important;
+  color: #ffffff !important;
+  font-size: clamp(.88rem, 1.35vw, 1.05rem) !important;
+  font-weight: 650;
+  line-height: 1.55;
+  text-align: left;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35) !important;
+  box-shadow: 0 6px 20px rgba(0,0,0,.12);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.app-page.account-auth-wallpaper .registration-footer svg {
+  flex: 0 0 auto;
+  color: #ffffff !important;
+}
+.app-page.account-auth-wallpaper .seller-registration-footnote {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 900px;
+  margin: 18px auto 12px !important;
+  padding: 12px 18px;
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 18px;
+  background: rgba(0,0,0,.66) !important;
+  color: #ffffff !important;
+  font-size: clamp(.85rem, 1.25vw, 1rem) !important;
+  font-weight: 600;
+  line-height: 1.55;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35) !important;
+  box-shadow: 0 6px 20px rgba(0,0,0,.12);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.app-page.account-auth-wallpaper .seller-registration-footnote svg {
+  flex: 0 0 auto;
+  color: #ffffff !important;
+  margin-top: 2px;
+}
+.app-page.account-auth-wallpaper .seller-registration-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  margin: 12px auto 24px;
+}
+.app-page.account-auth-wallpaper .seller-registration-links a {
+  color: #ffffff !important;
+  font-size: .92rem !important;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-shadow: 0 2px 5px rgba(0,0,0,.92), 0 1px 2px rgba(0,0,0,.9) !important;
+}
+@media (max-width: 640px) {
+  .app-page.account-auth-wallpaper .buyer-signup-promo {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .app-page.account-auth-wallpaper .vendor-registration-cta {
+    width: 100%;
+    max-width: 340px;
+    min-height: 46px;
+    padding: 10px 14px !important;
+    border-radius: 14px !important;
+    font-size: 1rem !important;
+  }
+  .app-page.account-auth-wallpaper .registration-footer,
+  .app-page.account-auth-wallpaper .seller-registration-footnote {
+    width: auto;
+    max-width: 94%;
+    padding: 11px 13px;
+    border-radius: 14px;
+    font-size: .85rem !important;
+  }
+  .app-page.account-auth-wallpaper .seller-registration-links {
+    gap: 10px 16px;
+  }
+}
+
+/* Auth and registration surfaces use the shared accessible brand token from globals.css. */
+.app-page.account-auth-wallpaper .account-card .button-primary,
+.app-page.account-auth-wallpaper .seller-wizard-card .button-primary,
+.app-page.account-auth-wallpaper .advertiser-signup-card .button-primary {
+  background: var(--brand-orange) !important;
+  border-color: var(--brand-orange) !important;
+  color: #171717 !important;
+  -webkit-text-fill-color: #171717 !important;
+}
+.app-page.account-auth-wallpaper :is(.account-card, .seller-wizard-card, .advertiser-signup-card) :is(a:not(.button), .seller-step-title, .seller-registration-highlight) {
+  color: var(--brand-orange-contrast) !important;
+}
+.app-page.account-auth-wallpaper :is(.account-card, .seller-wizard-card, .advertiser-signup-card) :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--brand-orange-contrast) !important;
+}
+.app-page.account-auth-wallpaper :is(.account-card, .seller-wizard-card, .advertiser-signup-card) :is(input, select, textarea, button, a):focus-visible {
+  outline-color: var(--brand-orange-contrast) !important;
+}
+.app-page.account-auth-wallpaper .advertiser-step.is-current {
+  color: var(--brand-orange-contrast) !important;
+}
+.app-page.account-auth-wallpaper .advertiser-step.is-current > span,
+.app-page.account-auth-wallpaper .advertiser-step.is-complete > span {
+  background: var(--brand-orange-contrast) !important;
+  border-color: var(--brand-orange-contrast) !important;
+}
+.app-page.account-auth-wallpaper .seller-progress-track > span {
+  background: var(--brand-orange-contrast) !important;
+}
+.seller-registration-success .seller-progress-track > span,
+.seller-registration-success .seller-success-icon,
+.seller-registration-success .seller-review-step.is-complete svg {
+  color: var(--brand-orange-contrast) !important;
+}
+.seller-registration-success .seller-progress-track > span {
+  background-color: var(--brand-orange-contrast) !important;
+}
+
+
+/* Final cross-platform action palette: vivid orange with dark text for readable contrast. */
+:is(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
+  .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary,
+  .btn-primary, button.primary, [data-variant="primary"]) {
+  background-color: var(--brand-orange) !important;
+  border-color: var(--brand-orange) !important;
+  color: #171717 !important;
+  -webkit-text-fill-color: #171717 !important;
+}
+:is(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
+  .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary,
+  .btn-primary, button.primary, [data-variant="primary"]):hover:not(:disabled) {
+  background-color: var(--brand-orange-hover) !important;
+  border-color: var(--brand-orange-hover) !important;
+  color: #171717 !important;
+  -webkit-text-fill-color: #171717 !important;
+}
+:is(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
+  .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary,
+  .btn-primary, button.primary, [data-variant="primary"]):focus-visible {
+  outline: 3px solid var(--brand-orange-ring) !important;
+  outline-offset: 3px;
+}
+:where(input[type="checkbox"], input[type="radio"], progress) {
+  accent-color: var(--brand-orange-contrast);
+}
+
+/* Brand accents across buyer, seller, advertiser, admin and mobile-responsive views.
+   Semantic success/error states and price data keep their own meaning colors. */
+:is(.hero h1 em, .deal-inner h2 em, .section-kicker, .eyebrow,
+  .text-link, .section-link, .category-nav .nav-catalog, .category-nav .sell-nav,
+  .back-link, .brand-name > span, .brand-name .brand-kejetia,
+  .kejetia-brand-wordmark > span, .kejetia-global-wordmark-kejetia,
+  .workspace-tool-icon, .benefit-icon, .category-icon, .seller-circle,
+  .trust-inner > div > svg) {
+  color: var(--brand-orange-contrast);
+}
+:is(.eyebrow-dot, .seller-circle) {
+  background-color: var(--brand-orange);
+}
+:is(.category-tile.selected, .detail-thumbnails button.active,
+  .variant-options button.selected) {
+  border-color: var(--brand-orange);
+}
+:is(.category-tile.selected, .variant-options button.selected) {
+  box-shadow: 0 0 0 2px var(--brand-orange-ring);
+}
+
+/* The seller circle uses a dark foreground for legible icon contrast on orange. */
+.seller-circle.seller-circle { color: #202a24; }
+
+
+/* Keep brand accents vivid and consistent across storefront, seller, buyer, advertiser and workspace UI. */
+:is(.text-link, .section-link, .category-nav .nav-catalog, .category-nav .sell-nav,
+  .back-link, .brand-name > span, .kejetia-brand-wordmark > span, .kejetia-global-wordmark-kejetia) {
+  color: var(--brand-orange-contrast) !important;
+}
+:is(.category-tile.selected, .detail-thumbnails button.active, .variant-options button.selected) {
+  border-color: var(--brand-orange) !important;
+}
+:where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--brand-orange-contrast) !important; }

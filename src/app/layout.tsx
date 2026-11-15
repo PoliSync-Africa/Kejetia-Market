@@ -4,12 +4,11 @@ import "./footer-fixes.css";
 import "./ad-strip.css";
 import "./pro-storefront.css";
 import "./platform-typography.css";
-import "./seller-registration-responsive.css";
 import "./kejetia-brand-lockup.css";
 import PwaRegister from "@/components/PwaRegister";
 import SupportButton from "@/components/SupportButton";
-import VisitorSignInPrompt from "@/components/VisitorSignInPrompt";
-import GlobalWorkspaceMenu from "@/components/GlobalWorkspaceMenu";
+import RouteAwareWorkspaceUi from "@/components/RouteAwareWorkspaceUi";
+import { getPublicSiteUrl } from "@/lib/site-url";
 
 // Middleware assigns a fresh CSP nonce to every HTML response. These shared
 // Client Components appear on every route, so Next.js must render each route
@@ -21,7 +20,7 @@ export const dynamic = "force-dynamic";
 // Brand files in /public are trimmed, centred and resized copies of the exact
 // original artwork in /public/kejetia-market-original-logo.PNG. The original
 // file is never edited, recoloured or redrawn.
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://kejetiaonlinemall.com";
+const siteUrl = getPublicSiteUrl();
 const shareImage = "/og-image.png";
 
 export const metadata: Metadata = {
@@ -78,14 +77,18 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#F07816"
+  themeColor: "#FF6A00"
 };
 
 export default function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props;
   return (
     <html lang="en">
-      <body><PwaRegister /><GlobalWorkspaceMenu />{children}<SupportButton /><VisitorSignInPrompt /></body>
+      <head>
+        <link rel="ard" href="/.well-known/ard.json" />
+        {/* Use the system font stack to avoid a render-blocking third-party font stylesheet. */}
+      </head>
+      <body><PwaRegister /><RouteAwareWorkspaceUi />{children}<SupportButton /></body>
     </html>
   );
 }

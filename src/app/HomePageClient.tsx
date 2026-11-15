@@ -211,6 +211,11 @@ export default function HomePage() {
   const [sellerStatus, setSellerStatus] = useState("");
   const [hasCompanyAccount, setHasCompanyAccount] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<Array<{ _id: string; title?: string; message?: string; body?: string; type?: string; read?: boolean; createdAt?: string | Date; link?: string }>>([]);
+  const [notificationsUnreadCount, setNotificationsUnreadCount] = useState(0);
+  const [notificationsNextCursor, setNotificationsNextCursor] = useState<string | null>(null);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [notificationsError, setNotificationsError] = useState("");
   const [savedOpen, setSavedOpen] = useState(false);
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
 
@@ -371,15 +376,54 @@ export default function HomePage() {
 
 
   useEffect(() => {
-    if (categoryRailPaused) return;
-    const timer = window.setInterval(() => {
-      const track = categoryRailRef.current;
-      if (!track || track.scrollWidth <= track.clientWidth) return;
-      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
-      if (atEnd) track.scrollTo({ left: 0, behavior: "smooth" });
-      else track.scrollLeft += 0.45;
-    }, 30);
-    return () => window.clearInterval(timer);
+    const track = categoryRailRef.current;
+    if (!track || categoryRailPaused) return;
+
+    // Avoid spending CPU on an off-screen rail, hidden tab, or users who ask
+    // for reduced motion. Use a predictable interval and a visible, fractional-safe scroll increment.
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motionPreference.matches || document.visibilityState !== "visible") return;
+
+    let inViewport = false;
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      inViewport = Boolean(entry?.isIntersecting);
+      if (!inViewport && timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      } else if (inViewport && timer === undefined) {
+        timer = window.setInterval(() => {
+          const currentTrack = categoryRailRef.current;
+          if (!currentTrack || currentTrack.scrollWidth <= currentTrack.clientWidth) return;
+          const atEnd = currentTrack.scrollLeft + currentTrack.clientWidth >= currentTrack.scrollWidth - 2;
+          if (atEnd) currentTrack.scrollTo({ left: 0, behavior: "auto" });
+          else currentTrack.scrollLeft += 0.6;
+        }, 100);
+      }
+    }, { threshold: 0.01 });
+
+    const stopWhenHidden = () => {
+      if (document.visibilityState !== "visible" && timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      } else if (document.visibilityState === "visible" && inViewport && !motionPreference.matches && timer === undefined) {
+        timer = window.setInterval(() => {
+          const currentTrack = categoryRailRef.current;
+          if (!currentTrack || currentTrack.scrollWidth <= currentTrack.clientWidth) return;
+          const atEnd = currentTrack.scrollLeft + currentTrack.clientWidth >= currentTrack.scrollWidth - 2;
+          if (atEnd) currentTrack.scrollTo({ left: 0, behavior: "auto" });
+          else currentTrack.scrollLeft += 0.6;
+        }, 100);
+      }
+    };
+
+    observer.observe(track);
+    document.addEventListener("visibilitychange", stopWhenHidden);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", stopWhenHidden);
+      if (timer !== undefined) window.clearInterval(timer);
+    };
   }, [categoryRailPaused]);
 
   const pauseCategoryRailTemporarily = () => {
@@ -411,7 +455,7 @@ export default function HomePage() {
       const matchesMaxPrice = maxPrice === "" || p.price <= Number(maxPrice);
       const matchesRating = minRating === "" || p.rating >= Number(minRating);
       const stock = p.stock;
-      const matchesStock = !stockStatus || (stockStatus === "in-stock" ? typeof stock !== "number" || stock > 0 : typeof stock === "number" && stock < 1);
+      const matchesStock = !stockStatus || (stockStatus === "in-stock" ? typeof stock === "number" && Number.isFinite(stock) && stock > 0 : typeof stock === "number" && Number.isFinite(stock) && stock < 1);
       const matchesDeals = !dealsOnly || productPricing(p).hasDiscount;
       return matchesSearch && matchesCategory && matchesBusinessType && matchesBrand && matchesMinPrice && matchesMaxPrice && matchesRating && matchesStock && matchesDeals;
     });
@@ -494,6 +538,75 @@ export default function HomePage() {
     if (!wishlistReady) return;
     try { window.localStorage.setItem("kejetia-market-saved-products", JSON.stringify(wishlist)); } catch { /* Saved items remain in this session. */ }
   }, [wishlist, wishlistReady]);
+  useEffect(() => {
+    if (!notificationsOpen || !isAuthenticated) return;
+    let cancelled = false;
+    setNotificationsLoading(true);
+    setNotificationsError("");
+    fetch("/api/notifications", { cache: "no-store", credentials: "same-origin" })
+      .then(async response => {
+        const payload: unknown = await response.json();
+        if (!response.ok) throw new Error("Notifications could not be loaded.");
+        if (!payload || typeof payload !== "object") throw new Error("Unexpected notification response.");
+        const data = payload as { items?: unknown; unreadCount?: unknown; nextCursor?: unknown };
+        if (!Array.isArray(data.items)) throw new Error("Unexpected notification response.");
+        if (cancelled) return;
+        setNotifications(data.items.filter((item): item is { _id: string; title?: string; message?: string; body?: string; type?: string; read?: boolean; createdAt?: string | Date; link?: string } =>
+          Boolean(item && typeof item === "object" && typeof (item as { _id?: unknown })._id === "string")
+        ));
+        setNotificationsUnreadCount(typeof data.unreadCount === "number" ? data.unreadCount : 0);
+        setNotificationsNextCursor(typeof data.nextCursor === "string" ? data.nextCursor : null);
+      })
+      .catch(error => { if (!cancelled) setNotificationsError(error instanceof Error ? error.message : "Notifications could not be loaded."); })
+      .finally(() => { if (!cancelled) setNotificationsLoading(false); });
+    return () => { cancelled = true; };
+  }, [notificationsOpen, isAuthenticated]);
+
+  async function loadMoreNotifications() {
+    if (!notificationsNextCursor || notificationsLoading) return;
+    setNotificationsLoading(true);
+    setNotificationsError("");
+    try {
+      const response = await fetch("/api/notifications?cursor=" + encodeURIComponent(notificationsNextCursor), { cache: "no-store", credentials: "same-origin" });
+      const payload: unknown = await response.json();
+      if (!response.ok || !payload || typeof payload !== "object") throw new Error("More notifications could not be loaded.");
+      const data = payload as { items?: unknown; unreadCount?: unknown; nextCursor?: unknown };
+      if (!Array.isArray(data.items)) throw new Error("Unexpected notification response.");
+      type NotificationItem = { _id: string; title?: string; message?: string; body?: string; type?: string; read?: boolean; createdAt?: string | Date; link?: string };
+      const pageItems: unknown[] = data.items;
+      const validItems = pageItems.filter((item): item is NotificationItem =>
+        Boolean(item && typeof item === "object" && typeof (item as { _id?: unknown })._id === "string")
+      );
+      setNotifications(current => {
+        const seen = new Set(current.map(item => item._id));
+        const additions = validItems.filter(item => !seen.has(item._id));
+        return [...current, ...additions];
+      });
+      if (typeof data.unreadCount === "number") setNotificationsUnreadCount(data.unreadCount);
+      setNotificationsNextCursor(typeof data.nextCursor === "string" ? data.nextCursor : null);
+    } catch (error) {
+      setNotificationsError(error instanceof Error ? error.message : "More notifications could not be loaded.");
+    } finally {
+      setNotificationsLoading(false);
+    }
+  }
+
+  async function markNotificationRead(id: string) {
+    const item = notifications.find(notification => notification._id === id);
+    if (!item || item.read === true) return;
+    try {
+      const response = await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ ids: [id] })
+      });
+      if (!response.ok) return;
+      setNotifications(current => current.map(notification => notification._id === id ? { ...notification, read: true } : notification));
+      setNotificationsUnreadCount(count => Math.max(0, count - 1));
+    } catch { /* Keep the notification unread if marking it read fails. */ }
+  }
+
   const cartCount = Object.values(cart).reduce((sum, count) => sum + count, 0);
 
   const promoProducts = useMemo(() => {
@@ -536,19 +649,47 @@ export default function HomePage() {
 
   useEffect(() => {
     if (orderedPromoProducts.length < 2) return;
-    const timer = window.setInterval(() => {
-      const nextIndex = (promoIndex + 1) % orderedPromoProducts.length;
-      const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
-      const slide = stage?.querySelector<HTMLElement>(`[data-promo-index="${nextIndex}"]`);
-      if (stage && slide) {
-        stage.scrollTo({
-          left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2,
-          behavior: "smooth"
-        });
-      }
-      setPromoIndex(nextIndex);
-    }, 5200);
-    return () => window.clearInterval(timer);
+    const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
+    if (!stage) return;
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motionPreference.matches) return;
+
+    let visible = false;
+    let timer: number | undefined;
+    const stop = () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      timer = undefined;
+    };
+    const start = () => {
+      if (!visible || document.visibilityState !== "visible" || motionPreference.matches || timer !== undefined) return;
+      timer = window.setInterval(() => {
+        const nextIndex = (promoIndex + 1) % orderedPromoProducts.length;
+        const slide = stage.querySelector<HTMLElement>(`[data-promo-index="${nextIndex}"]`);
+        if (slide) {
+          stage.scrollTo({
+            left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2,
+            behavior: "auto"
+          });
+        }
+        setPromoIndex(nextIndex);
+      }, 5200);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting);
+      if (visible) start();
+      else stop();
+    }, { threshold: 0.01 });
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") start();
+      else stop();
+    };
+    observer.observe(stage);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      stop();
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [orderedPromoProducts, promoIndex]);
 
   useEffect(() => {
@@ -799,7 +940,7 @@ export default function HomePage() {
 
 
       <header className="header">
-        <div className="market-announcement-carousel" aria-label="Kejetia Market announcements">
+        <div className="market-announcement-carousel" role="group" aria-label="Kejetia Market announcements">
           <div className="market-announcement-track" aria-live="off">
             <span className="market-announcement-slide announcement-slide-one">Discover great finds at Kejetia Market</span>
             <span className="market-announcement-slide announcement-slide-two">Shop from sellers across Ghana</span>
@@ -812,19 +953,15 @@ export default function HomePage() {
           </div>
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Market Online Shopping Mall home">
             <Image
-              className="kejetia-brand-frame kejetia-brand-icon"
-              src="/kejetia-logo-square-512.png"
+              className="kejetia-official-logo"
+              src="/kejetia-market-original-logo.JPG"
+              alt="KEJETIA MARKET ONLINE SHOPPING MALL"
+              width={380}
+              height={127}
+              sizes="(max-width: 760px) 220px, 380px"
               unoptimized
-              alt=""
-              aria-hidden="true"
-              width={56}
-              height={56}
               priority
             />
-            <span className="kejetia-brand-copy">
-              <span className="kejetia-brand-wordmark"><span>KEJETIA</span> MARKET</span>
-              <span className="kejetia-brand-tagline">ONLINE SHOPPING MALL</span>
-            </span>
           </Link>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); refreshCatalogueWithFilters(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
@@ -853,7 +990,7 @@ export default function HomePage() {
             </div>}
           </div>
           <div className="header-actions">
-            <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>Notifications</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label="Notifications"><div className="notification-panel-heading"><strong>Notifications</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div><div className="notification-section-title">Messages</div><div className="notification-item"><span className="notification-dot"/><div><strong>Messages from Kejetia</strong><p>Seller and customer-service messages will appear here when available.</p><Link href="/help" onClick={() => setNotificationsOpen(false)}>Open help centre</Link></div></div><div className="notification-section-title">Order updates</div><div className="notification-item"><span className="notification-dot"/><div><strong>Payments and deliveries</strong><p>Order confirmations, payment status, dispatch details and delivery updates will appear here.</p><Link href="/orders" onClick={() => setNotificationsOpen(false)}>Track my orders</Link></div></div><div className="notification-section-title">System notifications</div><div className="notification-item"><span className="notification-dot system-dot"/><div><strong>Account and platform alerts</strong><p>Important account security notices, service announcements and platform updates will appear here.</p><Link href="/account" onClick={() => setNotificationsOpen(false)}>View account</Link></div></div><div className="notification-panel-footer">You will see updates here when notifications are available.</div></div>}</div>
+            <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>Notifications</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label="Notifications"><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">Loading notifications…</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">You’re all caught up. New order, account and platform updates will appear here.</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Market update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? "Loading…" : "Load older notifications"}</button></div>}</div>}</div>
             <div className="saved-wrap">
               <button type="button" className="header-action wishlist-head" aria-label={`Saved items${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1"); return; } setSavedOpen(value => !value); setNotificationsOpen(false); setHeaderFiltersOpen(false); }}>
                 <span className="saved-head-icon"><Heart fill={wishlist.length ? "currentColor" : "none"}/>{wishlist.length > 0 && <i>{wishlist.length > 99 ? "99+" : wishlist.length}</i>}</span><span>Saved</span>
@@ -875,7 +1012,7 @@ export default function HomePage() {
                   <div className="account-switcher-current"><span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span><span><strong>Welcome to Kejetia Market</strong><small>Sign in to access your personal account.</small></span></div>
                   <div className="account-switcher-divider" />
                   <Link href="/account" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><LogIn size={17}/><span className="account-switcher-option-copy"><strong>Sign in</strong><small>Access your account and orders</small></span></Link>
-                  <Link href="/account?mode=signup" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><UserRound size={17}/><span className="account-switcher-option-copy"><strong>Create account</strong><small>Join Kejetia Market</small></span></Link>
+                  <Link href="/signup" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><UserRound size={17}/><span className="account-switcher-option-copy"><strong>Create account</strong><small>Join Kejetia Market</small></span></Link>
                 </> : <>
                 <div className="account-switcher-current">{profilePhotoUrl ? <Image src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span>}<span><strong>{fullName || "Your account"}</strong><small>Kejetia Market Online Shopping Mall</small></span></div>
                 <div className="account-switcher-section-label">Switch Account</div>
@@ -993,7 +1130,7 @@ export default function HomePage() {
             );
           }) : <div className="promo-grid-empty">Discover promoted products from Kejetia sellers as they become available.</div>}
         </div>
-        <div className="promo-ad-dots" aria-label="Promotion slides">
+        <div className="promo-ad-dots" role="group" aria-label="Promotion slides">
           {promoDotTargets.map((targetIndex, dotIndex) => {
             const product = orderedPromoProducts[targetIndex];
             if (!product) return null;
@@ -1039,12 +1176,14 @@ export default function HomePage() {
       <section className="category-rail" aria-label="Quick shop by category">
         <div className="category-rail-inner">
           <span className="category-rail-title">Shop by category</span>
-          <button type="button" className="category-rail-arrow" aria-label="Scroll categories backward" onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:-240,behavior:"smooth"}); }}>‹</button>
-          <div id="category-rail-track" ref={categoryRailRef} className="category-rail-track" onPointerDown={() => setCategoryRailPaused(true)} onPointerUp={pauseCategoryRailTemporarily} onPointerCancel={pauseCategoryRailTemporarily} onTouchStart={() => setCategoryRailPaused(true)} onTouchEnd={pauseCategoryRailTemporarily} onTouchCancel={pauseCategoryRailTemporarily} onMouseEnter={() => setCategoryRailPaused(true)} onMouseLeave={() => setCategoryRailPaused(false)} onFocus={() => setCategoryRailPaused(true)} onBlur={() => setCategoryRailPaused(false)}>
-            <button className={activeCategory === "All" ? "category-rail-card active" : "category-rail-card"} onClick={() => {setActiveCategory("All");refreshCatalogueWithFilters({}, search, "All", activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}>All products</button>
-            {categories.map((category) => { const Icon = iconMap[category.icon] || ShoppingBag; return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {const nextCategory = activeCategory === category.name ? "All" : category.name;setActiveCategory(nextCategory);refreshCatalogueWithFilters({}, search, nextCategory, activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><Icon size={17}/><span>{categoryName(category.name)}</span></button>; })}
+          <div className="category-rail-carousel-shell" aria-label="Scrollable product categories">
+            <button type="button" className="category-rail-arrow" aria-label="Scroll categories backward" onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:-240,behavior:"smooth"}); }}>‹</button>
+            <div id="category-rail-track" ref={categoryRailRef} className="category-rail-track" onPointerDown={() => setCategoryRailPaused(true)} onPointerUp={pauseCategoryRailTemporarily} onPointerCancel={pauseCategoryRailTemporarily} onTouchStart={() => setCategoryRailPaused(true)} onTouchEnd={pauseCategoryRailTemporarily} onTouchCancel={pauseCategoryRailTemporarily} onMouseEnter={() => setCategoryRailPaused(true)} onMouseLeave={() => setCategoryRailPaused(false)} onFocus={() => setCategoryRailPaused(true)} onBlur={() => setCategoryRailPaused(false)}>
+              <button className={activeCategory === "All" ? "category-rail-card active" : "category-rail-card"} onClick={() => {setActiveCategory("All");refreshCatalogueWithFilters({}, search, "All", activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}>All products</button>
+              {categories.map((category) => { const Icon = iconMap[category.icon] || ShoppingBag; return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {const nextCategory = activeCategory === category.name ? "All" : category.name;setActiveCategory(nextCategory);refreshCatalogueWithFilters({}, search, nextCategory, activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><Icon size={17}/><span>{categoryName(category.name)}</span></button>; })}
+            </div>
+            <button type="button" className="category-rail-arrow" aria-label="Scroll categories forward" onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:240,behavior:"smooth"}); }}>›</button>
           </div>
-          <button type="button" className="category-rail-arrow" aria-label="Scroll categories forward" onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:240,behavior:"smooth"}); }}>›</button>
         </div>
       </section>
 
@@ -1058,8 +1197,8 @@ export default function HomePage() {
         </div>
         <div className="hero-art">
           <div className="hero-stamp">MADE FOR<br /><b>EVERYDAY</b><br />DISCOVERY <Sparkles size={15} /></div>
-          <div className="hero-photo hero-photo-main"><Image src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=90" alt="Bright modern retail shop" width={1200} height={800} unoptimized /></div>
-          <div className="hero-photo hero-photo-small"><Image src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=85" alt="Fresh market produce" width={600} height={400} unoptimized /></div>
+          <div className="hero-photo hero-photo-main"><picture><source media="(max-width: 768px)" sizes="90vw" srcSet="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=320&h=220&q=45 320w, https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=480&h=300&q=48 480w, https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=640&h=390&q=50 640w" /><source media="(min-width: 769px)" sizes="min(45vw, 551px)" srcSet="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=480&h=300&q=48 480w, https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=640&h=390&q=50 640w, https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&h=490&q=52 800w" /><Image src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=640&h=390&q=50" alt="Bright modern retail shop" width={640} height={390} sizes="(max-width: 768px) 90vw, min(45vw, 551px)" quality={50} priority fetchPriority="high" unoptimized /></picture></div>
+          <div className="hero-photo hero-photo-small"><picture><source sizes="(max-width: 768px) 90vw, 360px" srcSet="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&h=180&q=38 240w, https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=360&h=270&q=40 360w, https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=480&h=360&q=42 480w" /><Image src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=360&h=270&q=40" alt="Fresh market produce" width={360} height={270} sizes="(max-width: 768px) 90vw, 360px" quality={40} loading="lazy" unoptimized /></picture></div>
           <div className="hero-note"><span className="note-check"><BadgeCheck size={18} /></span><span><b>More choice, one place</b><small>From sellers near you</small></span></div>
           <div className="hero-sparkle sparkle-one">✳</div><div className="hero-sparkle sparkle-two">✳</div>
         </div>
@@ -1067,7 +1206,7 @@ export default function HomePage() {
 
       <section className="sponsored-promo-slot container" aria-label="Sponsored promotional carousel">
         <div className="sponsored-promo-label"><span className="sponsored-promo-indicator" aria-hidden="true" /> SPONSORED PROMOTIONS</div>
-        <div className="sponsored-promo-empty" aria-label="No sponsored promotions currently available" />
+        <div className="sponsored-promo-empty" role="status"><span className="visually-hidden">No sponsored promotions currently available</span></div>
       </section>
 
       {catalogue.length > 0 && <section className="spotlight-section container" aria-label="Marketplace product spotlight">
@@ -1093,7 +1232,7 @@ export default function HomePage() {
       </section>
 
       <section id="deals" className="deal-banner">
-        <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> THE EVERYDAY EDIT</span><h2>Little upgrades.<br /><em>Lovely prices.</em></h2><p>Find something useful, beautiful or just a little unexpected.</p><a href="#products" className="button button-light">Shop the edit <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">GOOD<br />THINGS</span><Image src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=90" alt="Minimal watch product" width={700} height={700} unoptimized /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
+        <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> THE EVERYDAY EDIT</span><h2>Little upgrades.<br /><em>Lovely prices.</em></h2><p>Find something useful, beautiful or just a little unexpected.</p><a href="#products" className="button button-light">Shop the edit <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">GOOD<br />THINGS</span><Image src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=640&h=640&q=55" alt="Minimal watch product" width={700} height={700} sizes="320px" quality={65} loading="lazy" unoptimized /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
       </section>
 
       <section id="products" className="section container product-section">
@@ -1148,7 +1287,7 @@ export default function HomePage() {
                 {photos.length>1 && <div className="detail-thumbnails">{photos.map((photo,index)=><button className={activePhoto===index?"active":""} key={photo+index} onClick={()=>setActivePhoto(index)} aria-label={`View product photo ${index+1}`}><MarketplaceImage src={photo} alt={`${detail.name} photo ${index+1}`}/></button>)}</div>}
                 <p className="detail-photo-caption">Photo {Math.min(activePhoto+1,photos.length)} of {photos.length} · Up to 5 product photos</p>
               </div>
-              <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2>{(detail as typeof detail & { storeName?: string }).storeName?.trim() && <p className="detail-seller"><Store size={15}/> {(detail as typeof detail & { storeName?: string }).storeName}</p>}<p className="detail-market-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={28} height={28} unoptimized /> Listed on Kejetia Market Online Shopping Mall</p>
+              <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2>{(detail as typeof detail & { storeName?: string }).storeName?.trim() && <p className="detail-seller"><Store size={15}/> {(detail as typeof detail & { storeName?: string }).storeName}</p>}<p className="detail-market-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={28} height={28} sizes="28px" quality={75} unoptimized /> Listed on Kejetia Market Online Shopping Mall</p>
                 <div className="detail-rating">{(detail.reviews || 0) > 0 && (detail.rating || 0) > 0 ? <><Star size={18} fill="currentColor"/><b>{(detail.rating || 0).toFixed(1)}/5</b><span>{detail.reviews} ratings/reviews</span></> : <span>No customer reviews yet</span>}<a href="#detail-reviews">Read reviews</a></div>
                 <div className="detail-price">{ghanaCedis(productPricing(detail).price)} {productPricing(detail).hasDiscount && <del>{ghanaCedis(productPricing(detail).listPrice)}</del>} {productPricing(detail).hasDiscount && <span className="detail-discount-label">{productPricing(detail).discountPercent}% off</span>}</div>
                 {activePromotionLabel(detail.promotion) && <span className="detail-badge">{activePromotionLabel(detail.promotion)}</span>}{!activePromotionLabel(detail.promotion) && detail.badge && <span className="detail-badge">{detail.badge}</span>}
@@ -1186,7 +1325,7 @@ export default function HomePage() {
       <footer id="help" className="footer footer-temu-style footer-premium">
   <div className="container footer-main footer-temu-main footer-premium-main">
     <div className="footer-brand footer-temu-brand footer-premium-brand">
-      <div className="footer-brand-name" aria-label="Kejetia Market Online Shopping Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">MARKET</span><span className="footer-brand-tagline">ONLINE SHOPPING MALL</span></div>
+      <div className="footer-brand-name" role="img" aria-label="Kejetia Market Online Shopping Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">MARKET</span><span className="footer-brand-tagline">ONLINE SHOPPING MALL</span></div>
       <p>Discover more. Shop with confidence. Find great products from businesses across Ghana.</p>
       <div className="footer-region"><span aria-hidden="true">●</span> Proudly serving Ghana</div>
     </div>
@@ -1262,10 +1401,7 @@ export default function HomePage() {
           <div className="saved-panel-footer"><button type="button" onClick={() => {setSavedOpen(false);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>Continue shopping <ArrowRight size={14}/></button></div>
         </div>}
         {notificationsOpen && <div className="mobile-bottom-panel mobile-notification-panel" role="dialog" aria-label="Notifications">
-          <div className="notification-panel-heading"><strong>Notifications</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>
-          <div className="notification-item"><span className="notification-dot"/><div><strong>Messages and support</strong><p>Seller and customer-service messages will appear here when available.</p><Link href="/help" onClick={() => setNotificationsOpen(false)}>Open help centre</Link></div></div>
-          <div className="notification-item"><span className="notification-dot"/><div><strong>Orders and deliveries</strong><p>Order confirmations, payments and delivery updates will appear here when available.</p><Link href="/orders" onClick={() => setNotificationsOpen(false)}>Track orders</Link></div></div>
-          <div className="notification-item"><span className="notification-dot system-dot"/><div><strong>Account notifications</strong><p>Important security notices and platform updates will appear here.</p><Link href="/account" onClick={() => setNotificationsOpen(false)}>View account</Link></div></div>
+          <div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">Loading notifications…</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">You’re all caught up. New order, account and platform updates will appear here.</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Market update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(notification.createdAt).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? "Loading…" : "Load older notifications"}</button></div>}
         </div>}
         {headerFiltersOpen && <div className="mobile-bottom-panel mobile-filter-panel" role="dialog" aria-label="Product filters">
           <div className="header-filter-panel-heading"><strong>Filter products</strong><button type="button" aria-label="Close filters" onClick={() => setHeaderFiltersOpen(false)}><X size={16}/></button></div>

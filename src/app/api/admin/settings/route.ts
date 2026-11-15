@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
+import { DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,7 @@ export async function GET() {
   const defaultLowStockThreshold = typeof configuredThreshold === "number" && Number.isSafeInteger(configuredThreshold) && configuredThreshold >= 0 && configuredThreshold <= 100000 ? configuredThreshold : 20;
   return NextResponse.json({
     settings: {
-      platformFeePercent: 5,
+      platformFeePercent: DEFAULT_PLATFORM_FEE_BPS / 100,
       currency: "GHS",
       defaultLowStockThreshold,
       sellerListingRequiresApproval: true,

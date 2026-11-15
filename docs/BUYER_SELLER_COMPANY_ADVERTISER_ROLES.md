@@ -37,7 +37,7 @@ A buyer browses the marketplace, purchases products, pays for orders, and receiv
 
 ### Registration flow
 - The public registration page must offer two explicit choices: **Buyer** and **Seller**.
-- Buyer registration collects the required personal/contact details, password, date of birth, and legal acceptance, then creates a buyer account only. Buyer registration must not grant seller privileges.
+- Buyer registration collects the required personal/contact details, password, date of birth, and legal acceptance. The email address and Ghana mobile number must each be verified with separate one-time codes before any account is created. Buyer registration creates a buyer account only and must not grant seller privileges.
 - Seller registration is one complete guided process: collect the account credentials and personal details, date of birth, phone, Ghana Card number, GhanaPostGPS address, town/city, region, shop location, store name, business type, store description, required Ghana Card front/back images, passport-size photo, and seller-verification consent. The business registration certificate is optional.
 - The seller account and seller profile must be created atomically in the same registration request. The user is created with role `seller` and seller status `pending`; the seller profile is also `pending`. Do not create a buyer account first and ask the user to repeat their details in a separate application.
 - Identity documents must be validated and stored in private document storage, never public product-image storage. Super Admin reviewers may view the three identity images only through an authenticated, application-scoped endpoint; never expose bucket keys or public URLs. If registration fails after temporary document upload, attempt cleanup and do not leave a partially created user/profile.
@@ -154,7 +154,7 @@ A “Yes” indicates intended capability only; account status, verification, an
 - Navigation must show only relevant, authorized features for the current account.
 - APIs and server actions must independently check role, permission, account status, and resource ownership.
 - Client-submitted role names, prices, payment status, permissions, or ownership claims must never be trusted without server-side validation.
-- Sensitive account or role changes must revoke affected sessions where appropriate and generate an audit record.
+- Sensitive account or role changes must revoke affected sessions where appropriate and generate an audit record in the same transaction as the change. Privileged staff creation, permission changes, suspension, restoration, and legacy-role reassignment must require recent Super Admin MFA and a meaningful reason, and record the actor, target, timestamp, and relevant before-and-after role, permission, and suspension state. Audit failure must prevent the related mutation from committing. Audit metadata must not contain passwords, OTP/MFA codes, session tokens, or secrets.
 - Display clear, respectful explanations for denied actions without revealing sensitive system details.
 - Provide appropriate support and appeal channels for verification, moderation, suspension, payment, and dispute decisions.
 - Keep personal and financial information private and visible only when needed for an authorized purpose.

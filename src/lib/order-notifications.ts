@@ -108,15 +108,19 @@ async function sendPendingOrderEmail(db: Db, key: string) {
  */
 export async function createOrderNotification(db: Db, input: OrderNotificationInput) {
   if (!input.recipientId || !input.orderId || !input.event) return;
+  // Notifications are queried using the authenticated user's MongoDB ObjectId.
+  // Normalize before writing so string IDs cannot create invisible notifications.
   const recipientId = getRecipientObjectId(input.recipientId);
-  const key = `order:${input.orderId}:${input.event}:${String(input.recipientId)}`;
+  if (!recipientId) return;
+  const normalizedRecipientId = recipientId.toHexString();
+  const key = `order:${input.orderId}:${input.event}:${normalizedRecipientId}`;
   try {
     await db.collection("notifications").updateOne(
       { key },
       {
         $setOnInsert: {
           key,
-          recipientId: input.recipientId,
+          recipientId,
           type: "order_update",
           orderId: input.orderId,
           event: input.event,

@@ -3,7 +3,7 @@
 **Account access:** `/seller/register`  
 **Seller registration:** `/seller/onboarding`  
 **Confirmation:** `/seller/registration-complete`  
-**Release status:** draft pull request; merging and production deployment require separate approval.
+**Release status:** seller registration flow merged to `main`; verify the live registration journey and required provider configuration before treating every production step as validated.
 
 ## Account access
 
@@ -63,4 +63,5 @@ Do not commit credentials. Before production rollout, test each delivery service
 - [ ] Test the age boundary (under 21 and 21+), Accra/Kumasi-only rule, optional certificate number and applicable Company document validation.
 - [ ] Test both new seller signup and a signed-in buyer applying without creating a duplicate account.
 - [ ] Confirm KYC files stay private and product APIs reject pending sellers.
-- [ ] Keep this PR in draft until review; merging and production deployment require separate approval.
+- [ ] Verify the deployed flow against this document after each registration UI or API change.
+- [ ] Confirm provider configuration and run controlled end-to-end tests before declaring registration fully production-verified.

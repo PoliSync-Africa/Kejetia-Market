@@ -88,7 +88,9 @@ export async function POST(request: Request) {
   const phone = cleanPhone(body.phone);
   const password = typeof body.password === "string" ? body.password : "";
   const permissions = validPermissions(body.permissions);
+  const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : "";
 
+  if (reason.length < 10) return NextResponse.json({ error: "Provide a reason of at least 10 characters for staff creation." }, { status: 400 });
   if (!firstName || !surname) return NextResponse.json({ error: "First name and surname are required." }, { status: 400 });
   if (!email && !phone) return NextResponse.json({ error: "Provide a staff email address or phone number." }, { status: 400 });
   if (password.length < 12 || password.length > 128) return NextResponse.json({ error: "Staff passwords must be 12–128 characters." }, { status: 400 });
@@ -121,8 +123,10 @@ export async function POST(request: Request) {
         verified: false, createdBy: actor._id, createdAt: now, updatedAt: now
       }, { session });
       await db.collection("admin_audit_log").insertOne({
-        actorId: actor._id, action: "staff_created", targetId: result.insertedId,
-        permissions, createdAt: now
+        actorId: actor._id, actorType: "super_admin", action: "staff_created",
+        targetType: "staff_user", targetId: result.insertedId, permissions, reason,
+        previousState: null,
+        nextState: { role: "staff", permissions, suspended: false }, createdAt: now
       }, { session });
       createdId = result.insertedId.toString();
     });
@@ -143,9 +147,11 @@ export async function PATCH(request: Request) {
   if (parsed.errorStatus || !body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   const id = typeof body.id === "string" ? body.id : "";
   const action = typeof body.action === "string" ? body.action : "";
+  const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : "";
   if (!ObjectId.isValid(id) || !["permissions", "suspend", "restore", "reassign_legacy_admin"].includes(action)) {
     return NextResponse.json({ error: "A valid staff ID and action are required." }, { status: 400 });
   }
+  if (reason.length < 10) return NextResponse.json({ error: "Provide a reason of at least 10 characters for this staff action." }, { status: 400 });
   const client = await getMongoClient();
   const db = await getDatabase();
   const targetId = new ObjectId(id);
@@ -160,13 +166,18 @@ export async function PATCH(request: Request) {
       responseData = {};
       const target = await db.collection("users").findOne(
         { _id: targetId, role: { $in: ["staff", "admin"] } },
-        { session, projection: { role: 1 } }
+        { session, projection: { role: 1, staffPermissions: 1, disabledAt: 1 } }
       );
       if (!target) {
         outcome = "not_found";
         return;
       }
 
+      const previousState = {
+        role: target.role,
+        permissions: Array.isArray(target.staffPermissions) ? target.staffPermissions.filter((p: unknown): p is StaffPermission => STAFF_PERMISSIONS.includes(p as StaffPermission)) : [],
+        suspended: Boolean(target.disabledAt),
+      };
       let updateResult;
       let auditAction = "";
       let permissions: StaffPermission[] | null = null;
@@ -222,8 +233,15 @@ export async function PATCH(request: Request) {
         if (updateResult.modifiedCount !== 1) return;
       }
 
+      const nextState = {
+        role: action === "reassign_legacy_admin" ? "staff" : target.role,
+        permissions: permissions ?? previousState.permissions,
+        suspended: action === "suspend" ? true : action === "restore" || action === "reassign_legacy_admin" ? false : previousState.suspended,
+      };
       await db.collection("admin_audit_log").insertOne({
-        actorId: actor._id, action: auditAction, targetId,
+        actorId: actor._id, actorType: "super_admin", action: auditAction,
+        targetType: "staff_user", targetId, reason,
+        previousState, nextState,
         ...(permissions ? { permissions } : {}), createdAt: now
       }, { session });
       outcome = "updated";

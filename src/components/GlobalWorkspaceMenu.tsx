@@ -7,15 +7,15 @@ import { usePathname } from "next/navigation";
 import {
   Menu, X, ShoppingBag, ShieldCheck, PackageCheck,
   Store, Sparkles, Headphones, Building2, Home, LayoutDashboard,
-  WalletCards, Megaphone, Scale, LockKeyhole, ClipboardList,
-  Package, Settings, Activity, ReceiptText
+  WalletCards, Megaphone, Scale, LockKeyhole, ClipboardList, Package, Settings, Activity, ReceiptText
 } from "lucide-react";
 
-export default function GlobalWorkspaceMenu() {
+type AccessMode = "checking" | "general" | "super-admin" | "staff";
+
+export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; staffPermissions: string[] }) {
   const pathname = usePathname();
+  const { accessMode, staffPermissions } = props;
   const [open, setOpen] = useState(false);
-  const [accessMode, setAccessMode] = useState<"checking" | "general" | "super-admin" | "staff">("checking");
-  const [staffPermissions, setStaffPermissions] = useState<string[]>([]);
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,47 +33,8 @@ export default function GlobalWorkspaceMenu() {
     };
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    async function resolveAccessMode() {
-      try {
-        const [privilegedResponse, standardResponse] = await Promise.all([
-          fetch("/api/super-admin/auth/me", { cache: "no-store" }),
-          fetch("/api/auth/me", { cache: "no-store" })
-        ]);
-        const privilegedData = privilegedResponse.ok ? await privilegedResponse.json().catch(() => ({})) : {};
-        const standardData = standardResponse.ok ? await standardResponse.json().catch(() => ({})) : {};
-        if (!active) return;
-        if (privilegedData.authenticated === true) {
-          setAccessMode("super-admin");
-          return;
-        }
-        const account = standardData.user;
-        if (account?.role === "staff") {
-          setStaffPermissions(Array.isArray(account.staffPermissions) ? account.staffPermissions : []);
-          setAccessMode("staff");
-          return;
-        }
-        if (pathname.startsWith("/super-admin")) {
-          setAccessMode("super-admin");
-          return;
-        }
-        if (pathname.startsWith("/admin")) {
-          setAccessMode("staff");
-          return;
-        }
-        setAccessMode("general");
-      } catch {
-        if (!active) return;
-        if (pathname.startsWith("/super-admin")) setAccessMode("super-admin");
-        else if (pathname.startsWith("/admin")) setAccessMode("staff");
-        else setAccessMode("general");
-      }
-    }
-    void resolveAccessMode();
-    return () => { active = false; };
-  }, [pathname]);
 
+  // The storefront has its own hamburger in the header; use this one on internal routes.
   if (pathname === "/") return null;
 
   const brandHref = accessMode === "super-admin" || pathname.startsWith("/super-admin")
@@ -89,7 +50,8 @@ export default function GlobalWorkspaceMenu() {
 
   const close = () => setOpen(false);
   const superAdminItems = [
-    { id: "super-admin-home", href: "/super-admin", label: "Dashboard overview", icon: LayoutDashboard },
+    { id: "super-admin-home", href: "/super-admin", label: "Home", icon: Home },
+    { id: "super-admin-overview", href: "/super-admin", label: "Dashboard overview", icon: LayoutDashboard },
     { id: "super-admin-staff", href: "/admin/staff", label: "Accounts & staff", icon: ShieldCheck },
     { id: "super-admin-finance", href: "/admin/finance", label: "Marketplace finance", icon: WalletCards },
     { id: "super-admin-reconciliation", href: "/admin/reconciliation", label: "Seller reconciliation", icon: ReceiptText },
@@ -121,7 +83,7 @@ export default function GlobalWorkspaceMenu() {
       </button>
       <div className="global-workspace-brand-stack">
         <Link href={brandHref} className="global-workspace-brand" aria-label={brandLabel}>
-          <Image src="/kejetia-logo-square-512.png" alt="" aria-hidden="true" width={40} height={40} unoptimized priority className="global-workspace-favicon" />
+          <Image src="/kejetia-logo-square-512.png" alt="" aria-hidden="true" width={40} height={40} sizes="40px" quality={75} unoptimized priority className="global-workspace-favicon" />
           <span className="global-workspace-brand-copy">
             <span className="global-workspace-wordmark"><span>KEJETIA</span> <b>MARKET</b></span>
             <span className="global-workspace-tagline">ONLINE SHOPPING MALL</span>

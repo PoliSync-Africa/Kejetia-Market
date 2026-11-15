@@ -34,6 +34,7 @@ test("catalogue filters effective prices before pagination and respects seller p
     acmeRegular: new ObjectId(),
     acmePromo: new ObjectId(),
     globexSoldOut: new ObjectId(),
+    unknownStock: new ObjectId(),
     pendingSeller: new ObjectId()
   };
 
@@ -78,7 +79,21 @@ test("catalogue filters effective prices before pagination and respects seller p
       publishStoreName: seller.publishStoreName,
       status: seller.status
     })));
+    const acmeUnknownStock = makeProduct({
+      _id: productIds.unknownStock,
+      sellerId: sellers[0].id.toString(),
+      name: "Legacy Product Without Stock Count",
+      description: "A legacy listing with no recorded inventory count",
+      category: "Fashion",
+      price: 30,
+      brand: "Acme",
+      sku: "ACME-UNKNOWN",
+      createdAt: new Date(now - 1_500)
+    });
+    delete acmeUnknownStock.stock;
+
     await db.collection("products").insertMany([
+      acmeUnknownStock,
       makeProduct({
         _id: productIds.acmeRegular,
         sellerId: sellers[0].id.toString(),
@@ -148,7 +163,7 @@ test("catalogue filters effective prices before pagination and respects seller p
     const firstPage = await getProducts("limit=1&sort=featured");
     assert.equal(firstPage.response.status, 200);
     assert.equal(firstPage.payload.items.length, 1);
-    assert.equal(firstPage.payload.pagination.total, 3, "pending seller products must not be counted publicly");
+    assert.equal(firstPage.payload.pagination.total, 4, "pending seller products must not be counted publicly; unknown-stock legacy items remain visible without claiming availability");
     assert.equal(firstPage.payload.pagination.hasMore, true);
     assert.ok(firstPage.payload.brands.includes("Acme"));
     assert.ok(firstPage.payload.brands.includes("Globex"));
@@ -175,9 +190,18 @@ test("catalogue filters effective prices before pagination and respects seller p
     assert.equal(activeDeals.payload.items[0].price, 75);
     assert.equal(activeDeals.payload.items[0].previousPrice, 200);
 
+    const inStock = await getProducts("stockStatus=in-stock");
+    assert.equal(inStock.response.status, 200);
+    assert.deepEqual(
+      inStock.payload.items.map((item) => item.sku).sort(),
+      ["ACME-100", "ACME-200"],
+      "missing stock must not be treated as available",
+    );
+
     const soldOut = await getProducts("stockStatus=sold-out");
     assert.equal(soldOut.response.status, 200);
-    assert.deepEqual(soldOut.payload.items.map((item) => item.sku), ["GX-050"]);
+    assert.deepEqual(soldOut.payload.items.map((item) => item.sku), ["GX-050"],
+      "unknown stock must not be mislabelled as sold out either");
 
     const hiddenStoreSearch = await getProducts("q=Hidden%20Wholesale");
     assert.equal(hiddenStoreSearch.response.status, 200);
@@ -189,8 +213,8 @@ test("catalogue filters effective prices before pagination and respects seller p
 
     const allRemaining = await getProducts("limit=60&sort=price-low");
     assert.equal(allRemaining.response.status, 200);
-    assert.equal(allRemaining.payload.pagination.total, 3);
-    assert.equal(allRemaining.payload.items.length, 3);
+    assert.equal(allRemaining.payload.pagination.total, 4);
+    assert.equal(allRemaining.payload.items.length, 4);
     assert.ok(allRemaining.payload.items.every((item) => item.status === undefined),
       "internal listing status must not leak into the public response");
   } finally {

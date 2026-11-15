@@ -1,0 +1,71 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const onboard = read("../src/app/api/seller/onboard/route.ts");
+const signup = read("../src/app/api/auth/signup/route.ts");
+const products = read("../src/app/api/seller/products/route.ts");
+
+test("seller onboarding requires both verified, unexpired, account-bound OTP challenges", () => {
+  const emailLookup = onboard.indexOf('collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({');
+  const phoneLookup = onboard.indexOf('collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({');
+  assert.ok(emailLookup >= 0, "email verification challenge lookup must exist");
+  assert.ok(phoneLookup > emailLookup, "mobile challenge must also be checked");
+  const emailGuard = onboard.slice(emailLookup, onboard.indexOf("if (!verifiedEmailChallenge)", emailLookup));
+  const phoneGuard = onboard.slice(phoneLookup, onboard.indexOf("if (!verifiedPhoneChallenge)", phoneLookup));
+  for (const [label, guard] of [["email", emailGuard], ["mobile", phoneGuard]]) {
+    assert.match(guard, /userId: user\._id/, `${label} challenge must belong to the signed-in account`);
+    assert.match(guard, /verifiedAt: \{ \$type: "date" \}/, `${label} challenge must be verified`);
+    assert.match(guard, /verificationTokenHash:/, `${label} challenge must match the hashed token`);
+    assert.match(guard, /expiresAt: \{ \$gt: new Date\(\) \}/, `${label} challenge must be unexpired`);
+  }
+  assert.match(emailGuard, /email: user\.email\.toLowerCase\(\)/);
+  assert.match(phoneGuard, /phone,/);
+  assert.match(phoneGuard, /email: user\.email\.toLowerCase\(\)/);
+  assert.match(onboard, /hashSellerPhoneToken\(phoneVerificationToken\)/);
+  assert.match(onboard, /hashSellerEmailToken\(emailVerificationToken\)/);
+});
+
+test("seller onboarding enforces minimum age, age consent, and exact supported city-region pairs server-side", () => {
+  assert.match(onboard, /if \(!ageEligibilityConsent\)/);
+  assert.match(onboard, /if \(age < 21\)/);
+  assert.match(signup, /age < 21/);
+  assert.match(onboard, /supportedRegionByCity: Record<string, string> = \{ Accra: "Greater Accra", Kumasi: "Ashanti" \}/);
+  assert.match(onboard, /!Object\.prototype\.hasOwnProperty\.call\(supportedRegionByCity, townCity\)/);
+  assert.match(onboard, /region !== supportedRegionByCity\[townCity\]/);
+});
+
+test("seller onboarding consumes both OTP challenges atomically with the application transaction", () => {
+  const transaction = onboard.indexOf("await session.withTransaction(async () => {");
+  const phoneConsume = onboard.indexOf('collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").deleteOne({');
+  const emailConsume = onboard.indexOf('collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").deleteOne({');
+  assert.ok(transaction >= 0, "application persistence must use a transaction");
+  assert.ok(phoneConsume > transaction, "mobile OTP must be consumed inside the transaction");
+  assert.ok(emailConsume > phoneConsume, "email OTP must be consumed inside the transaction too");
+  assert.match(onboard.slice(phoneConsume, emailConsume), /expiresAt: \{ \$gt: submittedAt \}/);
+  assert.match(onboard.slice(emailConsume, onboard.indexOf("const currentUser", emailConsume)), /expiresAt: \{ \$gt: submittedAt \}/);
+  assert.match(onboard, /SELLER_PHONE_VERIFICATION_CONFLICT/);
+  assert.match(onboard, /SELLER_EMAIL_VERIFICATION_CONFLICT/);
+});
+
+test("pending, unapproved, and non-seller accounts cannot access or publish seller inventory", () => {
+  const getStart = products.indexOf("export async function GET()");
+  const postStart = products.indexOf("export async function POST(request: Request)");
+  assert.ok(getStart >= 0 && postStart > getStart);
+  const getHandler = products.slice(getStart, postStart);
+  const postHandler = products.slice(postStart);
+  assert.match(getHandler, /if \(!user \|\| user\.role !== "seller"\)/);
+  assert.match(getHandler, /user\.sellerStatus !== "approved"/);
+  assert.match(postHandler, /if \(!user \|\| user\.role !== "seller"\)/);
+  assert.match(postHandler, /user\.sellerStatus !== "approved"/);
+  assert.ok(
+    postHandler.indexOf('user.sellerStatus !== "approved"') < postHandler.indexOf("readJsonObjectLimited(request"),
+    "approval guard must run before request parsing or any inventory writes"
+  );
+  assert.ok(
+    postHandler.indexOf('user.sellerStatus !== "approved"') < postHandler.indexOf("getDatabase()"),
+    "approval guard must run before database access"
+  );
+  assert.match(postHandler, /Seller approval is required before publishing inventory/);
+});

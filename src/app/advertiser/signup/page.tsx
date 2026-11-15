@@ -30,6 +30,7 @@ export default function AdvertiserSignupPage() {
     registrationNumber: "", password: "", confirmPassword: "", legalConsent: false
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -100,7 +101,7 @@ export default function AdvertiserSignupPage() {
   }
 
   return (
-    <main className="app-page">
+    <main className="app-page account-auth-wallpaper">
       <div className="app-shell" style={{ maxWidth: 1120 }}>
         <Link className="back-link" href="/"><ArrowLeft size={16} /> Back to Kejetia Market Online Shopping Mall</Link>
         <div className="account-layout advertiser-signup-layout" style={{ display: "block", maxWidth: 760, margin: "0 auto" }}>
@@ -112,6 +113,14 @@ export default function AdvertiserSignupPage() {
             {error && <div className="form-message form-error" role="alert">{error}</div>}
             {message && <div className="form-message" role="status">{message}</div>}
             <form className="form-stack" onSubmit={submit}>
+              <nav className="advertiser-stepper" aria-label="Business registration progress">
+                {["Contact", "Business", "Security & consent"].map((label, index) => (
+                  <div key={label} className={index === step ? "advertiser-step is-current" : index < step ? "advertiser-step is-complete" : "advertiser-step"}>
+                    <span aria-hidden="true">{index < step ? "✓" : index + 1}</span><small>{label}</small>
+                  </div>
+                ))}
+              </nav>
+              {step === 0 && <section className="advertiser-form-step" aria-label="Contact details">
               <h3 className="form-section-title">Contact person</h3>
               <div className="form-grid">
                 <label className="field-label">First name *<input value={form.firstName} onChange={e => update("firstName", e.target.value)} autoComplete="given-name" maxLength={60} required disabled={busy} /></label>
@@ -119,6 +128,8 @@ export default function AdvertiserSignupPage() {
               </div>
               {!signedInUser && <label className="field-label">Date of birth *<input type="date" value={form.dateOfBirth} onChange={e => update("dateOfBirth", e.target.value)} autoComplete="bday" required disabled={busy} max={new Date().toISOString().slice(0, 10)} /><small className="muted-copy">Advertiser account holders must be at least 18 years old.</small></label>}
 
+              </section>}
+              {step === 1 && <section className="advertiser-form-step" aria-label="Business details">
               <h3 className="form-section-title">Business details</h3>
               <label className="field-label">Registered or trading business name *<input value={form.businessName} onChange={e => update("businessName", e.target.value)} autoComplete="organization" maxLength={160} required disabled={busy} /></label>
               <div className="form-grid">
@@ -134,6 +145,8 @@ export default function AdvertiserSignupPage() {
                 <label className="field-label">Business registration number <span className="muted-copy">(optional)</span><input value={form.registrationNumber} onChange={e => update("registrationNumber", e.target.value)} maxLength={120} disabled={busy} /></label>
               </div>
 
+              </section>}
+              {step === 2 && <section className="advertiser-form-step" aria-label="Account security and consent">
               {!signedInUser && <><h3 className="form-section-title">Secure your account</h3>
               <label className="field-label">Password *<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} type={showPassword ? "text" : "password"} value={form.password} onChange={e => update("password", e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required disabled={busy} aria-describedby="advertiser-password-help" /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(value => !value)} disabled={busy}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div><small id="advertiser-password-help" className="muted-copy">Use 8–128 characters. Choose a unique password you do not use on other websites.</small></label>
               <label className="field-label">Confirm password *<input type={showPassword ? "text" : "password"} value={form.confirmPassword} onChange={e => update("confirmPassword", e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required disabled={busy} /></label></>}
@@ -156,25 +169,40 @@ export default function AdvertiserSignupPage() {
                 </div>
                 <p className="advertiser-consent-note">Version 29 October 2026. These policies apply to advertising only and do not make this company a marketplace seller.</p>
               </div>
-              <button className="button button-primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "Creating secure account…" : "Create Business Account"}</button>
-              <p className="muted-copy" style={{ textAlign: "center" }}>Already registered? <Link href="/account">Sign in to your account</Link> and return here to attach your business profile.</p>
               <p className="muted-copy">Creating an account does not itself verify the company. Campaign payment may be completed while review is pending. Once the payment provider confirms the exact amount and currency and automated checks pass, the campaign launches immediately if its start time has arrived or is scheduled for that time. This avoids an additional manual activation delay, but does not prevent later moderation, legal restrictions, or a pause/removal if the company or campaign fails applicable checks.</p>
+              </section>}
+              <div className="advertiser-step-actions">
+                {step > 0 && <button type="button" className="button button-soft" disabled={busy} onClick={() => setStep(current => Math.max(0, current - 1))}>Back</button>}
+                {step < 2
+                  ? <button type="button" className="button button-primary" disabled={busy} onClick={event => { const currentForm = event.currentTarget.form; if (currentForm && !currentForm.reportValidity()) return; setStep(current => Math.min(2, current + 1)); }}>Continue</button>
+                  : <button className="button button-primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "Creating secure account…" : "Create Business Account"}</button>}
+              </div>
+              <p className="muted-copy" style={{ textAlign: "center" }}>Already registered? <Link href="/account">Sign in to your account</Link> and return here to attach your business profile. <Link href="/forgot-password">Forgot password?</Link></p>
             </form>
           </section>
         </div>
       </div>
       <style jsx>{`
         .advertiser-signup-layout{width:100%;min-width:0}
-        .advertiser-signup-card{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden}
+        .advertiser-signup-card{width:100%;max-width:560px;min-width:0;box-sizing:border-box;overflow:hidden}
+        .advertiser-stepper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+        .advertiser-step{display:flex;min-width:0;align-items:center;gap:8px;color:#69615b}
+        .advertiser-step>span{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #d9d2ca;border-radius:50%;font-size:13px;font-weight:800;background:#fff}
+        .advertiser-step small{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+        .advertiser-step.is-current{color:var(--brand-orange-contrast);font-weight:800}
+        .advertiser-step.is-current>span,.advertiser-step.is-complete>span{background:var(--brand-orange-contrast);border-color:var(--brand-orange-contrast);color:#fff}
+        .advertiser-form-step{display:flex;flex-direction:column;gap:14px;min-width:0}
+        .advertiser-step-actions{display:flex;justify-content:space-between;gap:12px}
+        .advertiser-step-actions .button{min-width:120px;justify-content:center}
         .advertiser-signup-card a{text-underline-offset:2px}
         .advertiser-legal-consent{width:100%;max-width:100%;min-width:0;box-sizing:border-box;border:1px solid #e7e2d8;border-radius:14px;background:#fbfaf7;padding:16px;margin:4px 0;overflow-wrap:anywhere}
         .advertiser-consent-check{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5;color:#273128}
-        .advertiser-consent-check input{margin:3px 0 0;flex:0 0 17px;width:17px;height:17px;accent-color:#ed7b20}
+        .advertiser-consent-check input{margin:3px 0 0;flex:0 0 17px;width:17px;height:17px;accent-color:var(--brand-orange-contrast)}
         .advertiser-policy-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:14px 0 0 27px}
-        .advertiser-policy-links a{display:block;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid #e8e1d7;background:#fff;border-radius:9px;padding:9px 10px;color:#a8490c;font-size:13px;font-weight:600;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
-        .advertiser-policy-links a:hover,.advertiser-policy-links a:focus-visible{border-color:#ed7b20;background:#fff4e9;text-decoration:underline;outline:none}
+        .advertiser-policy-links a{display:block;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid #e8e1d7;background:#fff;border-radius:9px;padding:9px 10px;color:var(--brand-orange-contrast);font-size:13px;font-weight:600;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
+        .advertiser-policy-links a:hover,.advertiser-policy-links a:focus-visible{border-color:var(--brand-orange);background:var(--brand-orange-tint);text-decoration:underline;outline:none}
         .advertiser-consent-note{font-size:12px;line-height:1.5;color:#70766f;margin:12px 0 0 27px}
-        @media(max-width:640px){.advertiser-signup-card{padding:20px 16px!important}.advertiser-signup-card h2{font-size:24px;line-height:1.2}.advertiser-signup-card .form-grid{grid-template-columns:minmax(0,1fr)}.advertiser-signup-card .form-stack{gap:14px}.advertiser-policy-links{grid-template-columns:minmax(0,1fr);margin-left:0}.advertiser-consent-note{margin-left:0}.advertiser-legal-consent{padding:12px}}
+        @media(max-width:640px){.advertiser-signup-card{padding:20px 16px!important}.advertiser-signup-card h2{font-size:24px;line-height:1.2}.advertiser-signup-card .form-grid{grid-template-columns:minmax(0,1fr)}.advertiser-signup-card .form-stack{gap:14px}.advertiser-policy-links{grid-template-columns:minmax(0,1fr);margin-left:0}.advertiser-consent-note{margin-left:0}.advertiser-legal-consent{padding:12px}.advertiser-stepper{gap:5px}.advertiser-step{flex-direction:column;align-items:center;text-align:center;gap:5px}.advertiser-step small{font-size:11px}.advertiser-step-actions{flex-direction:column-reverse}.advertiser-step-actions .button{width:100%}}
       `}</style>
     </main>
   );
