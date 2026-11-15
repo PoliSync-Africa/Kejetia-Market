@@ -43,8 +43,8 @@ export async function POST(request: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (apiKey) {
     try {
-      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(process.env.GEMINI_ASSISTANT_MODEL || "gemini-3.5-flash-lite") + ":generateContent?key=" + encodeURIComponent(apiKey), {
-        method: "POST", headers: { "Content-Type": "application/json" },
+      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(process.env.GEMINI_ASSISTANT_MODEL || "gemini-3.5-flash-lite") + ":generateContent", {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({ contents: [{ parts: [{ text: "You are Kejetia Market's analytics assistant. Analyze only this JSON evidence. Never invent metrics, imply correlation is causation, or state missing data is zero activity. Return concise recommendations and explicitly note tracking limitations. JSON evidence: " + JSON.stringify(result.evidence) }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 700 } }),
         cache: "no-store", signal: AbortSignal.timeout(12000)
       });
