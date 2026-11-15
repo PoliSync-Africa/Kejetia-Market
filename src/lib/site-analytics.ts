@@ -1,8 +1,8 @@
 import type { Db } from "mongodb";
 import { getSearchConsolePerformance, type SearchConsolePerformance } from "@/lib/search-console";
 import { resolveAnalyticsDateRange, type AnalyticsDateRange, type AnalyticsPeriod } from "@/lib/site-analytics-period";
-export { resolveAnalyticsDateRange } from "@/lib/site-analytics-period";
-export type { AnalyticsDateRange, AnalyticsPeriod } from "@/lib/site-analytics-period";
+export { resolveAnalyticsDateRange };
+export type { AnalyticsDateRange, AnalyticsPeriod };
 
 function parseDateKey(value: string | null | undefined): Date | null {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
