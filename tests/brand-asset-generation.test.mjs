@@ -9,7 +9,7 @@ test("homepage brand loads the official horizontal logo directly without the Nex
   assert.notEqual(imageStart, -1);
   assert.notEqual(imageEnd, -1);
   const image = homePage.slice(imageStart, imageEnd);
-  assert.match(image, /src="\/kejetia-market-original-logo\.JPG"/);
+  assert.match(image, /src="\/kejetia-market-logo-380\.JPG"/);
   assert.match(image, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.match(image, /unoptimized/);
   assert.match(image, /width=\{380\}/);
