@@ -9,7 +9,7 @@ type PageRow = { _id: string; views: number };
 type GeminiPayload = { candidates?: { content?: { parts?: { text?: string }[] } }[] };
 
 export async function POST(request: Request) {
-  const admin = await getCurrentSuperAdmin();
+  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!admin) return NextResponse.json({ error: "Super Admin access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   let period = "weekly";
   try {

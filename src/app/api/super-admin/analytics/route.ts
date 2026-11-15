@@ -13,7 +13,7 @@ type DeviceRow = { _id: string; views: number };
 const periods = new Set(["daily", "weekly", "monthly", "quarterly", "annual", "30days"]);
 
 export async function GET(request: Request) {
-  const admin = await getCurrentSuperAdmin();
+  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!admin) return NextResponse.json({ error: "Super Admin access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const period = new URL(request.url).searchParams.get("period") || "30days";
   if (!periods.has(period)) return NextResponse.json({ error: "Unsupported reporting period." }, { status: 400 });

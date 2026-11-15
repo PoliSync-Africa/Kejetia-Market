@@ -19,6 +19,8 @@ test("analytics tracker does not run until stored optional analytics consent is 
   assert.match(tracker, /readConsent\(\)/);
   assert.match(tracker, /analytics === true/);
   assert.match(tracker, /kejetia-cookie-preferences-updated/);
+  assert.match(tracker, /const onConsent = \(\) => \{ void track\(\); \}/);
+  assert.match(tracker, /if \(!active \|\| !readConsent\(\)\) return;/);
   assert.match(tracker, /trackMarketplaceEvent/);
   const client = await source("../src/lib/analytics-client.ts");
   assert.match(client, /\/api\/analytics\/events/);
@@ -33,7 +35,7 @@ test("all privileged analytics endpoints verify Super Admin access", async () =>
     "../src/app/api/super-admin/reports/route.ts"
   ]) {
     const route = await source(path);
-    assert.match(route, /getCurrentSuperAdmin/);
+    assert.match(route, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
     assert.match(route, /Super Admin access required/);
     assert.match(route, /Cache-Control.*no-store/);
   }

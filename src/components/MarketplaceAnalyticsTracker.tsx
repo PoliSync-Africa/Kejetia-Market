@@ -13,19 +13,21 @@ function readConsent(): boolean {
 export default function MarketplaceAnalyticsTracker() {
   const pathname = usePathname();
   useEffect(() => {
-    let cancelled = false;
+    let active = true;
     const track = async () => {
-      if (cancelled || !readConsent()) return;
+      if (!active || !readConsent()) return;
       await trackMarketplaceEvent("page_view");
+      if (!active) return;
       const lowerPath = (pathname || "/").toLowerCase();
       if (/\/(products?|item)\/[^/]+/.test(lowerPath)) await trackMarketplaceEvent("product_view");
+      if (!active) return;
       const params = new URLSearchParams(window.location.search);
       if (lowerPath.includes("/search") || params.has("q") || params.has("search")) await trackMarketplaceEvent("search");
     };
-    void track();
     const onConsent = () => { void track(); };
     window.addEventListener("kejetia-cookie-preferences-updated", onConsent);
-    return () => { cancelled = true; window.removeEventListener("kejetia-cookie-preferences-updated", onConsent); };
+    void track();
+    return () => { active = false; window.removeEventListener("kejetia-cookie-preferences-updated", onConsent); };
   }, [pathname]);
   return null;
 }
