@@ -5,12 +5,14 @@ import Link from "next/link";
 import "../../seller-registration-responsive.css";
 import {
   ArrowLeft, ArrowRight, Building2, Check, CircleAlert, Clock3, Eye, EyeOff,
-  LockKeyhole, Mail, Phone, ShieldCheck, UploadCloud, UserRound,
+  LockKeyhole, Mail, Phone, ShieldCheck, UploadCloud, UserRound, Wallet,
 } from "lucide-react";
 
 type OwnershipType = "individual" | "company";
 type BusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
 type ReferralSource = "facebook" | "tiktok" | "instagram" | "google" | "friend" | "whatsapp" | "advertisement" | "other";
+type PayoutMethod = "mobile_money" | "bank" | "later";
+type PaystackBankOption = { name: string; code: string };
 type AccountUser = {
   _id?: { toString?: () => string } | string;
   id?: string;
@@ -44,6 +46,12 @@ type SellerForm = {
   businessCertificateNumber: string;
   publishStoreName: boolean;
   referralSource: ReferralSource | "";
+  payoutMethod: PayoutMethod;
+  payoutProvider: string;
+  payoutBankName: string;
+  payoutBankCode: string;
+  payoutAccountHolderName: string;
+  payoutAccountNumber: string;
 };
 type Files = { cardFront: File | null; cardBack: File | null; passportPhoto: File | null; companyDocument: File | null };
 
@@ -55,6 +63,7 @@ const STEPS = [
   { title: "Business Details", description: "Create your secure account and add your shop information." },
   { title: "Ghana Card Verification", description: "Provide your Ghana Card details and upload the required identity documents." },
   { title: "Eligibility Consent", description: "Confirm your eligibility and review the vendor policies." },
+  { title: "Payout Setup", description: "Choose where your eligible seller earnings should be sent. You can configure this later." },
   { title: "Review & Submit", description: "Review your vendor registration details before submitting your application." },
 ];
 
@@ -79,6 +88,12 @@ const INITIAL_FORM: SellerForm = {
   businessCertificateNumber: "",
   publishStoreName: false,
   referralSource: "",
+  payoutMethod: "later",
+  payoutProvider: "MTN Mobile Money",
+  payoutBankName: "",
+  payoutBankCode: "",
+  payoutAccountHolderName: "",
+  payoutAccountNumber: "",
 };
 
 function normalizeGhanaMobile(value: string) {
@@ -166,6 +181,9 @@ export default function SellerRegistrationPage() {
   const [legalConsent, setLegalConsent] = useState(false);
   const [ageEligibilityConsent, setAgeEligibilityConsent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [paystackBanks, setPaystackBanks] = useState<PaystackBankOption[]>([]);
+  const [banksLoading, setBanksLoading] = useState(false);
+  const [banksMessage, setBanksMessage] = useState("");
   const [message, setMessage] = useState("");
   const [uploadProgress, setUploadProgress] = useState("");
   const formRef = useRef<HTMLFormElement | null>(null);
@@ -267,6 +285,25 @@ export default function SellerRegistrationPage() {
     if (!saveDraft) return;
     try { window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(safeDraftFromForm(form))); } catch { /* The form remains usable when storage is unavailable. */ }
   }, [form, saveDraft]);
+
+  useEffect(() => {
+    if (step !== 5 || form.payoutMethod !== "bank") return;
+    let active = true;
+    setBanksLoading(true);
+    setBanksMessage("");
+    fetch("/api/payments/paystack/banks", { cache: "no-store", credentials: "same-origin" })
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !Array.isArray(data.banks)) throw new Error(data.error || "The bank list is unavailable.");
+        if (active) {
+          setPaystackBanks(data.banks.filter((bank: unknown): bank is PaystackBankOption => Boolean(bank && typeof bank === "object" && typeof (bank as PaystackBankOption).name === "string" && typeof (bank as PaystackBankOption).code === "string")));
+          setBanksMessage("");
+        }
+      })
+      .catch((error: unknown) => { if (active) setBanksMessage(error instanceof Error ? error.message : "Could not load supported banks."); })
+      .finally(() => { if (active) setBanksLoading(false); });
+    return () => { active = false; };
+  }, [step, form.payoutMethod]);
 
   function update<K extends keyof SellerForm>(key: K, value: SellerForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -513,6 +550,30 @@ export default function SellerRegistrationPage() {
       setMessage("Confirm you are at least 21 years old, consent to vendor verification and accept the platform agreements.");
       return false;
     }
+    if (step === 5 && form.payoutMethod === "bank") {
+      if (banksLoading || banksMessage) {
+        setMessage(banksMessage || "Wait for Paystack's current Ghana bank list to finish loading, or choose another payout method.");
+        return false;
+      }
+      if (!paystackBanks.some((bank) => bank.code === form.payoutBankCode && bank.name === form.payoutBankName)) {
+        setMessage("Choose a bank from Paystack's current supported Ghana bank list.");
+        return false;
+      }
+      if (form.payoutAccountHolderName.trim().length < 2 || !/^[a-zA-Z0-9][a-zA-Z0-9 -]{3,33}$/.test(form.payoutAccountNumber.trim())) {
+        setMessage("Enter the account holder name and a valid bank account number.");
+        return false;
+      }
+    }
+    if (step === 5 && form.payoutMethod === "mobile_money") {
+      if (!["MTN Mobile Money", "Telecel Cash", "AT Money"].includes(form.payoutProvider) || !normalizeGhanaMobile(form.payoutAccountNumber)) {
+        setMessage("Choose a supported mobile-money network and enter a valid Ghana mobile number.");
+        return false;
+      }
+      if (form.payoutAccountHolderName.trim().length < 2) {
+        setMessage("Enter the name registered to the mobile-money account.");
+        return false;
+      }
+    }
     return true;
   }
 
@@ -588,6 +649,12 @@ export default function SellerRegistrationPage() {
             consent: sellerConsent,
             legalConsent,
             legalVersion: LEGAL_VERSION,
+            payoutMethod: form.payoutMethod,
+            payoutProvider: form.payoutProvider,
+            payoutBankName: form.payoutBankName,
+            payoutBankCode: form.payoutBankCode,
+            payoutAccountHolderName: form.payoutAccountHolderName,
+            payoutAccountNumber: form.payoutAccountNumber,
           }),
         });
         const data = await response.json().catch(() => ({}));
@@ -630,6 +697,12 @@ export default function SellerRegistrationPage() {
         region: form.region,
         businessCertificateNumber: form.businessCertificateNumber.trim(),
         referralSource: form.referralSource,
+        payoutMethod: form.payoutMethod,
+        payoutProvider: form.payoutProvider,
+        payoutBankName: form.payoutBankName,
+        payoutBankCode: form.payoutBankCode,
+        payoutAccountHolderName: form.payoutAccountHolderName,
+        payoutAccountNumber: form.payoutAccountNumber,
       };
       for (const [key, value] of Object.entries(values)) payload.append(key, value);
       if (files.cardFront) payload.append("ghanaCardFront", files.cardFront);
@@ -763,7 +836,7 @@ export default function SellerRegistrationPage() {
 
         <form ref={formRef} className="form-stack seller-wizard-form" onSubmit={handleSubmit} noValidate>
           <div className="seller-step-title">
-            <span className="seller-step-icon">{step === 0 ? <UserRound /> : step === 1 ? <Mail /> : step === 2 ? <Building2 /> : step === 3 ? <ShieldCheck /> : <Check />}</span>
+            <span className="seller-step-icon">{step === 0 ? <UserRound /> : step === 1 ? <Mail /> : step === 2 ? <Building2 /> : step === 3 || step === 4 ? <ShieldCheck /> : step === 5 ? <Wallet /> : <Check />}</span>
             <div><h2>{STEPS[step].title}</h2><p className="muted">{STEPS[step].description}</p></div>
           </div>
 
@@ -938,7 +1011,47 @@ export default function SellerRegistrationPage() {
           </section>}
 
 
-          {step === 5 && <section className="form-stack seller-registration-review" aria-label="Review and submit vendor registration">
+          {step === 5 && <section className="form-stack" aria-label="Seller payout setup">
+            <section className="seller-review-panel">
+              <h3>Where should we send your sales earnings?</h3>
+              <p className="muted">This is for seller proceeds, not payment of Kejetia Market fees. You can change the destination later in Seller Centre. Your destination is saved encrypted and remains unavailable for payouts until your seller account and payout destination are verified.</p>
+              <label className="field-label">Preferred payout method
+                <select value={form.payoutMethod} onChange={(event) => update("payoutMethod", event.target.value as PayoutMethod)}>
+                  <option value="later">I’ll set this up later</option>
+                  <option value="mobile_money">Mobile money</option>
+                  <option value="bank">Bank transfer (Paystack-supported banks)</option>
+                </select>
+              </label>
+              {form.payoutMethod === "mobile_money" && <label className="field-label">Mobile-money network
+                <select value={form.payoutProvider} onChange={(event) => update("payoutProvider", event.target.value)}>
+                  <option value="MTN Mobile Money">MTN Mobile Money</option><option value="Telecel Cash">Telecel Cash</option><option value="AT Money">AT Money</option>
+                </select>
+              </label>}
+              {form.payoutMethod === "bank" && <label className="field-label">Supported bank
+                <select value={form.payoutBankCode} onChange={(event) => {
+                  const bank = paystackBanks.find((item) => item.code === event.target.value);
+                  setForm((current) => ({ ...current, payoutBankCode: bank?.code || "", payoutBankName: bank?.name || "" }));
+                }} required disabled={banksLoading || Boolean(banksMessage) || paystackBanks.length === 0}>
+                  <option value="">{banksLoading ? "Loading supported banks…" : banksMessage ? "Bank list unavailable" : "Select your bank"}</option>
+                  {paystackBanks.map((bank) => <option key={bank.code} value={bank.code}>{bank.name}</option>)}
+                </select>
+                {banksMessage && <small className="form-message" role="status">{banksMessage}</small>}
+                {!banksMessage && <small className="muted">This list is retrieved from Paystack’s current Ghana bank directory.</small>}
+              </label>}
+              {form.payoutMethod !== "later" && <>
+                <label className="field-label">Account holder name
+                  <input value={form.payoutAccountHolderName} onChange={(event) => update("payoutAccountHolderName", event.target.value)} maxLength={120} autoComplete="name" required />
+                </label>
+                <label className="field-label">{form.payoutMethod === "bank" ? "Bank account number" : "Mobile-money number"}
+                  <input value={form.payoutAccountNumber} onChange={(event) => update("payoutAccountNumber", event.target.value)} maxLength={40} autoComplete="off" required />
+                </label>
+              </>}
+              {form.payoutMethod === "later" && <p className="muted">You can register your bank or mobile-money destination after seller approval. No payout details are required now.</p>}
+              <div className="seller-document-security"><LockKeyhole size={18} /><span>Account details are encrypted on the server. Kejetia never asks for your bank PIN, mobile-money PIN or OTP.</span></div>
+            </section>
+          </section>}
+
+          {step === 6 && <section className="form-stack seller-registration-review" aria-label="Review and submit vendor registration">
             <div className="seller-onboarding-policy-note">Please check your details carefully before submitting. Your personal information and identity documents are used for vendor verification and are not displayed publicly.</div>
             <section className="seller-review-panel">
               <h3>Personal Details</h3>
@@ -965,6 +1078,15 @@ export default function SellerRegistrationPage() {
               </dl>
             </section>
             <section className="seller-review-panel">
+              <h3>Payout preference</h3>
+              <dl>
+                <div><dt>Method</dt><dd>{form.payoutMethod === "later" ? "Set up later" : form.payoutMethod === "bank" ? "Bank transfer" : "Mobile money"}</dd></div>
+                {form.payoutMethod === "bank" && <div><dt>Bank</dt><dd>{form.payoutBankName || "Not selected"}</dd></div>}
+                {form.payoutMethod === "mobile_money" && <div><dt>Network</dt><dd>{form.payoutProvider}</dd></div>}
+                {form.payoutMethod !== "later" && <><div><dt>Account holder</dt><dd>{form.payoutAccountHolderName || "Not provided"}</dd></div><div><dt>Destination</dt><dd>{form.payoutAccountNumber ? "Provided · will be masked after saving" : "Not provided"}</dd></div></>}
+              </dl>
+            </section>
+            <section className="seller-review-panel">
               <h3>Verification and consent</h3>
               <p>{form.ghanaCardNumber ? "Ghana Card number entered" : "Ghana Card number missing"} · {files.cardFront || existingIdentityDocuments.cardFront ? "Front image ready" : "Front image missing"} · {files.cardBack || existingIdentityDocuments.cardBack ? "Back image ready" : "Back image missing"} · {files.passportPhoto || existingIdentityDocuments.passportPhoto ? "Photo ready" : "Photo missing"}</p>
               <p>{ageEligibilityConsent && sellerConsent && legalConsent ? "Eligibility and policy consent confirmed." : "Required consent is incomplete."}</p>
@@ -986,7 +1108,7 @@ export default function SellerRegistrationPage() {
                 : <button type="submit" className="button button-primary" disabled={busy || !emailVerificationToken || !phoneVerificationToken}>{busy ? "Submitting…" : "Submit vendor application"} <ArrowRight size={16} /></button>}
             </div>
           </div>
-          {draftRestored && <p className="seller-draft-note" role="status">Saved shop details were restored for this browser tab. Passwords, contact details, registration numbers, identity numbers, OTPs and uploaded files are never saved in the draft.</p>}
+          {draftRestored && <p className="seller-draft-note" role="status">Saved shop details were restored for this browser tab. Passwords, contact details, payout details, registration numbers, identity numbers, OTPs and uploaded files are never saved in the draft.</p>}
         </form>
       </section>
       <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-footnote-copy">Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a shop in Accra or Kumasi. Product publishing is available after seller approval.</span></p>
