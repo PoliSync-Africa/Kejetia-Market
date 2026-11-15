@@ -375,7 +375,7 @@ export default function HomePage() {
     if (!track || categoryRailPaused) return;
 
     // Avoid spending CPU on an off-screen rail, hidden tab, or users who ask
-    // for reduced motion. A 50 ms cadence is sufficient for this slow marquee.
+    // for reduced motion. Use a predictable interval and a visible, fractional-safe scroll increment.
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motionPreference.matches || document.visibilityState !== "visible") return;
 
@@ -392,7 +392,7 @@ export default function HomePage() {
           if (!currentTrack || currentTrack.scrollWidth <= currentTrack.clientWidth) return;
           const atEnd = currentTrack.scrollLeft + currentTrack.clientWidth >= currentTrack.scrollWidth - 2;
           if (atEnd) currentTrack.scrollTo({ left: 0, behavior: "auto" });
-          else currentTrack.scrollLeft += 0.25;
+          else currentTrack.scrollLeft += 0.6;
         }, 100);
       }
     }, { threshold: 0.01 });
@@ -407,7 +407,7 @@ export default function HomePage() {
           if (!currentTrack || currentTrack.scrollWidth <= currentTrack.clientWidth) return;
           const atEnd = currentTrack.scrollLeft + currentTrack.clientWidth >= currentTrack.scrollWidth - 2;
           if (atEnd) currentTrack.scrollTo({ left: 0, behavior: "auto" });
-          else currentTrack.scrollLeft += 0.25;
+          else currentTrack.scrollLeft += 0.6;
         }, 100);
       }
     };
