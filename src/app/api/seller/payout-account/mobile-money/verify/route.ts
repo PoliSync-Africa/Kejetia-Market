@@ -35,7 +35,19 @@ export async function POST(request: Request) {
   const rateKey = createHash("sha256").update("payout-mobile-money-verify:" + (trustedIp || "development") + ":" + challengeId).digest("hex");
   if (!(await consumeAuthRateLimit(db, rateKey, 10, 60 * 60_000, now))) return NextResponse.json({ error: "Too many verification attempts. Request a new code." }, { status: 429, headers: { ...NO_STORE, "Retry-After": "3600" } });
 
-  const challenges = db.collection("seller_payout_mobile_money_challenges");
+  type MobileMoneyChallenge = {
+    _id: string;
+    userId: typeof user._id;
+    phone: string;
+    provider: string;
+    accountCiphertext: string;
+    codeHash?: string;
+    attempts: number;
+    createdAt: Date;
+    expiresAt: Date;
+    verifiedAt?: Date;
+  };
+  const challenges = db.collection<MobileMoneyChallenge>("seller_payout_mobile_money_challenges");
   const challenge = await challenges.findOne({ _id: challengeId, userId: user._id, expiresAt: { $gt: now } });
   if (!challenge || typeof challenge.codeHash !== "string" || challenge.verifiedAt) return errorResponse("This code has expired, is invalid, or has already been used. Request a new code.", 400);
   if (Number(challenge.attempts || 0) >= 5) {

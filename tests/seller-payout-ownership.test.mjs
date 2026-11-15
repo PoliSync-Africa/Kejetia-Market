@@ -38,7 +38,7 @@ test("verification attempts are throttled and sensitive account numbers are not 
 test("seller interface offers bank verification and explains Mobile Money remains pending", () => {
   assert.match(payoutPage, /Verify bank account ownership/);
   assert.match(payoutPage, /method: "POST"/);
-  assert.match(payoutPage, /Mobile Money ownership is not automatically verified/);
+  assert.match(payoutPage, /it does not prove the wallet\\?\x27s registered owner|Wallet ownership is not yet confirmed/);
 });
 
 test("bank verification derives expected identity from the approved seller profile", () => {

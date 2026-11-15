@@ -265,7 +265,7 @@ export default function SellerPayoutsPage() {
                   )}
                   {data.payoutAccount.method === "mobile_money" && data.payoutAccount.status === "pending_verification" && (
                     <div className="form-stack">
-                      <p className="muted">Verify access to this saved mobile number by SMS. This confirms phone control only; it does not prove the wallet's registered owner. Payouts remain blocked until ownership is separately confirmed.</p>
+                      <p className="muted">Verify access to this saved mobile number by SMS. This confirms phone control only; it does not prove the wallet&apos;s registered owner. Payouts remain blocked until ownership is separately confirmed.</p>
                       {!mobileMoneyChallengeId ? (
                         <button type="button" className="button button-primary" onClick={() => void requestMobileMoneyCode()} disabled={mobileMoneyBusy || busy}>
                           {mobileMoneyBusy ? "Sending code…" : "Send mobile-money verification code"}
