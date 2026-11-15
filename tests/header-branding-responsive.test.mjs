@@ -6,11 +6,12 @@ const brandCss = await readFile(new URL("../src/app/kejetia-brand-lockup.css", i
 const globalCss = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
 const homePage = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
 
-test("homepage header exposes the official brand lockup and accessible home link", () => {
+test("homepage header exposes the official horizontal logo and accessible home link", () => {
   assert.match(homePage, /className="brand brand-logo-link brand-lockup-motion"/);
   assert.match(homePage, /aria-label="Kejetia Market Online Shopping Mall home"/);
-  assert.match(homePage, /className="kejetia-brand-wordmark"/);
-  assert.match(homePage, /className="kejetia-brand-tagline">ONLINE SHOPPING MALL/);
+  assert.match(homePage, /className="kejetia-official-logo"/);
+  assert.match(homePage, /src="\/kejetia-market-full-logo\.png"/);
+  assert.match(homePage, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
 });
 
 test("mobile brand lockup can use the available grid column without fixed-width clipping", () => {
