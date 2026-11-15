@@ -392,8 +392,8 @@ export default function HomePage() {
           if (!currentTrack || currentTrack.scrollWidth <= currentTrack.clientWidth) return;
           const atEnd = currentTrack.scrollLeft + currentTrack.clientWidth >= currentTrack.scrollWidth - 2;
           if (atEnd) currentTrack.scrollTo({ left: 0, behavior: "auto" });
-          else currentTrack.scrollLeft += 0.75;
-        }, 50);
+          else currentTrack.scrollLeft += 0.25;
+        }, 100);
       }
     }, { threshold: 0.01 });
 
@@ -407,8 +407,8 @@ export default function HomePage() {
           if (!currentTrack || currentTrack.scrollWidth <= currentTrack.clientWidth) return;
           const atEnd = currentTrack.scrollLeft + currentTrack.clientWidth >= currentTrack.scrollWidth - 2;
           if (atEnd) currentTrack.scrollTo({ left: 0, behavior: "auto" });
-          else currentTrack.scrollLeft += 0.75;
-        }, 50);
+          else currentTrack.scrollLeft += 0.25;
+        }, 100);
       }
     };
 
