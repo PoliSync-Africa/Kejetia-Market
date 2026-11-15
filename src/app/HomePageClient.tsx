@@ -302,6 +302,7 @@ export default function HomePage() {
   const [wishlistReady, setWishlistReady] = useState(false);
   const [notice, setNotice] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<(Product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; promotion?: MarketplacePromotion }) | null>(null);
+  useEffect(() => { if (selectedProduct?.id) void trackMarketplaceEvent("product_view"); }, [selectedProduct?.id]);
   const [activePhoto, setActivePhoto] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
