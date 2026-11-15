@@ -34,6 +34,10 @@ test("public analytics paths are normalized and sensitive routes are excluded", 
     "//evil.example/path",
     "/path?email=someone%40example.com",
     "/path#fragment",
+    "/../account",
+    "/catalog/../account",
+    "/catalog/%2e%2e/account",
+    "/catalog/%2E/account",
     "/path\\\u002f..",
   ]) {
     assert.equal(normalizeTrackedPublicPath(path), null, `must not track ${path}`);
