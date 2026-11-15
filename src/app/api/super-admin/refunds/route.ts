@@ -8,14 +8,6 @@ import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 
 export const dynamic = "force-dynamic";
 
-type RefundStatus = "initiating" | "pending" | "processing" | "needs-attention" | "processed" | "failed" | "reconciliation_required";
-
-function safeStatus(value: unknown): RefundStatus {
-  const status = String(value || "").toLowerCase();
-  if (["pending", "processing", "needs-attention", "processed", "failed"].includes(status)) return status as RefundStatus;
-  return "reconciliation_required";
-}
-
 function responseRecord(record: Record<string, unknown>) {
   return {
     refundId: String(record._id || ""),
@@ -203,7 +195,6 @@ export async function POST(request: Request) {
   }
 
   if (providerResponse.ok && payload?.status && payload.data) {
-    const providerStatus = safeStatus(payload.data.status);
     await refunds.updateOne({ _id: refundObjectId, status: "initiating" }, {
       $set: {
         // Never commit a provider terminal status before the accounting transaction runs.
