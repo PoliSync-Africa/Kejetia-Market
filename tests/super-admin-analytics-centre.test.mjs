@@ -78,3 +78,35 @@ test("Super Admin navigation exposes the analytics centre without merging or dep
   assert.match(workflow, /workflow_dispatch/);
   assert.doesNotMatch(workflow, /git push|deploy/i);
 });
+
+test("AI analyst rejects malformed, oversized, non-object, and unsupported request bodies", async () => {
+  const route = await source("../src/app/api/super-admin/ai-analyst/route.ts");
+  assert.match(route, /request\.text\(\)/);
+  assert.match(route, /Buffer\.byteLength\(rawBody, "utf8"\) > 4096/);
+  assert.match(route, /JSON\.parse\(rawBody\)/);
+  assert.match(route, /Provide a valid JSON request body/);
+  assert.match(route, /Request body must be a JSON object/);
+  assert.match(route, /Unsupported request field/);
+  assert.match(route, /isAnalyticsPeriod\(body\.period\)/);
+  assert.match(route, /Unsupported analytics period/);
+});
+
+test("Search Console validates real dates, date order, final-data lag, and bounded date ranges", async () => {
+  const route = await source("../src/app/api/super-admin/search-console/route.ts");
+  const analytics = await source("../src/lib/marketplace-analytics.ts");
+  assert.match(route, /requestedStartDate === null \? date\(start\) : requestedStartDate/);
+  assert.match(route, /requestedEndDate === null \? date\(end\) : requestedEndDate/);
+  assert.match(route, /validateSearchConsoleDateRange\(body\.startDate, body\.endDate\)/);
+  assert.match(route, /if \(rangeError\).*status: 400/s);
+  assert.match(analytics, /validateSearchConsoleDateRange/);
+  assert.match(analytics, /parsed\.toISOString\(\)\.slice\(0, 10\) === value/);
+  assert.match(analytics, /startDate > endDate/);
+  assert.match(analytics, /latestFinalDate/);
+  assert.match(analytics, /488 \* 24 \* 60 \* 60 \* 1000/);
+});
+
+test("analytics period validator accepts only supported string periods", async () => {
+  const analytics = await source("../src/lib/marketplace-analytics.ts");
+  assert.match(analytics, /ANALYTICS_PERIODS = \["daily", "weekly", "monthly", "quarterly", "annual", "30days"\]/);
+  assert.match(analytics, /typeof value === "string".*includes\(value\)/s);
+});

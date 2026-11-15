@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
+import { validateSearchConsoleDateRange } from "@/lib/marketplace-analytics";
 
 export const dynamic = "force-dynamic";
 type SearchRow = { keys?: string[]; clicks?: number; impressions?: number; ctr?: number; position?: number };
@@ -24,8 +25,11 @@ export async function GET(request: Request) {
     const end = new Date(); end.setUTCDate(end.getUTCDate() - 3);
     const start = new Date(end); start.setUTCDate(start.getUTCDate() - 27);
     const date = (d: Date) => d.toISOString().slice(0, 10);
-    const body = { startDate: url.searchParams.get("startDate") || date(start), endDate: url.searchParams.get("endDate") || date(end), dimensions: ["query"], rowLimit: 25, dataState: "final" };
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(body.startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(body.endDate) || body.startDate > body.endDate) return NextResponse.json({ error: "Provide valid startDate and endDate values." }, { status: 400 });
+    const requestedStartDate = url.searchParams.get("startDate");
+    const requestedEndDate = url.searchParams.get("endDate");
+    const body = { startDate: requestedStartDate === null ? date(start) : requestedStartDate, endDate: requestedEndDate === null ? date(end) : requestedEndDate, dimensions: ["query"], rowLimit: 25, dataState: "final" };
+    const rangeError = validateSearchConsoleDateRange(body.startDate, body.endDate);
+    if (rangeError) return NextResponse.json({ error: rangeError }, { status: 400, headers: { "Cache-Control": "no-store" } });
     const response = await fetch("https://searchconsole.googleapis.com/webmasters/v3/sites/" + encodeURIComponent(siteUrl) + "/searchAnalytics/query", {
       method: "POST", headers: { Authorization: "Bearer " + token.access_token, "Content-Type": "application/json" },
       body: JSON.stringify(body), cache: "no-store", signal: AbortSignal.timeout(15000)

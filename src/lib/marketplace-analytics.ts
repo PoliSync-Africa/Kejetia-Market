@@ -4,6 +4,34 @@ import type { Db } from "mongodb";
 export const ANALYTICS_EVENTS = ["page_view", "product_view", "search", "add_to_cart", "begin_checkout", "purchase", "sign_up"] as const;
 export type AnalyticsEventName = typeof ANALYTICS_EVENTS[number];
 
+export const ANALYTICS_PERIODS = ["daily", "weekly", "monthly", "quarterly", "annual", "30days"] as const;
+export type AnalyticsPeriod = typeof ANALYTICS_PERIODS[number];
+
+export function isAnalyticsPeriod(value: unknown): value is AnalyticsPeriod {
+  return typeof value === "string" && (ANALYTICS_PERIODS as readonly string[]).includes(value);
+}
+
+export function validateSearchConsoleDateRange(startDate: unknown, endDate: unknown, now = new Date()): string | null {
+  const isCalendarDate = (value: unknown): value is string => {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const parsed = new Date(value + "T00:00:00.000Z");
+    return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+  };
+  if (!isCalendarDate(startDate) || !isCalendarDate(endDate)) {
+    return "Provide real calendar dates in YYYY-MM-DD format for startDate and endDate.";
+  }
+  if (startDate > endDate) return "startDate must be on or before endDate.";
+  const start = Date.parse(startDate + "T00:00:00.000Z");
+  const end = Date.parse(endDate + "T00:00:00.000Z");
+  const latestFinalDate = new Date(now);
+  latestFinalDate.setUTCHours(0, 0, 0, 0);
+  latestFinalDate.setUTCDate(latestFinalDate.getUTCDate() - 3);
+  if (end > latestFinalDate.getTime()) return "endDate must be at least three days before today because Search Console final data is delayed.";
+  const maxRangeMs = 488 * 24 * 60 * 60 * 1000;
+  if (end - start > maxRangeMs) return "The Search Console date range cannot exceed 488 days.";
+  return null;
+}
+
 export function safeAnalyticsPath(value: unknown): string {
   if (typeof value !== "string") return "/";
   try {
