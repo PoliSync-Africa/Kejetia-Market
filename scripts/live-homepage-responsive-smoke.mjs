@@ -32,11 +32,15 @@ try {
         .filter(el => {
           const rect = el.getBoundingClientRect();
           const style = getComputedStyle(el);
-          const parent = el.parentElement;
-          const parentStyle = parent ? getComputedStyle(parent) : null;
-          const insideHorizontalScroller = parentStyle &&
-            /(auto|scroll)/.test(parentStyle.overflowX) &&
-            parent.scrollWidth > parent.clientWidth;
+          let insideHorizontalScroller = false;
+          for (let parent = el.parentElement; parent && parent !== body; parent = parent.parentElement) {
+            const parentStyle = getComputedStyle(parent);
+            if (/(auto|scroll)/.test(parentStyle.overflowX) &&
+                parent.scrollWidth > parent.clientWidth + 1) {
+              insideHorizontalScroller = true;
+              break;
+            }
+          }
           return style.display !== "none" && style.visibility !== "hidden" &&
             rect.width > 0 && rect.height > 0 &&
             (rect.left < -1 || rect.right > window.innerWidth + 1) &&
