@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
-import { loadSiteAnalyticsReport, resolveAnalyticsDateRange } from "@/lib/site-analytics";
+import { loadSiteAnalyticsReport, resolveAnalyticsDateRange, type AnalyticsDateRange } from "@/lib/site-analytics";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   }
 
   const params = new URL(request.url).searchParams;
-  let range;
+  let range: AnalyticsDateRange;
   try {
     range = resolveAnalyticsDateRange(params.get("period"), params.get("from"), params.get("to"));
   } catch (error) {
