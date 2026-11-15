@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 type CountRow = { _id: string; count: number };
 type TopPageRow = { _id: string; views: number };
 
-export async function GET(request: Request) {
+export async function POST() {
   const admin = await getCurrentSuperAdmin();
   if (!admin) return NextResponse.json({ error: "Super Admin access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const period = new URL(request.url).searchParams.get("period") || "monthly";
