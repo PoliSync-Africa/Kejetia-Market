@@ -123,7 +123,7 @@ export async function POST(request: Request) {
   const db = await getDatabase();
   const client = await getMongoClient();
   const session = client.startSession();
-  let investigationId: ObjectId | null = null;
+  const investigationState: { id: ObjectId | null } = { id: null };
   try {
     await session.withTransaction(async () => {
       const campaign = await db.collection("advertising_campaigns").findOne({ _id: new ObjectId(campaignId) }, { session, projection: { name: 1 } });
@@ -138,11 +138,11 @@ export async function POST(request: Request) {
         actorId: admin._id, action: "advertising_investigation_opened", targetId: result.insertedId,
         campaignId: campaign._id, note: reason, evidenceReferenceCount: evidenceRefs.length, createdAt: now
       }, { session });
-      investigationId = result.insertedId;
+      investigationState.id = result.insertedId;
     });
   } finally {
     await session.endSession();
   }
-  if (!investigationId) return NextResponse.json({ error: "Campaign not found." }, { status: 404, headers: { "Cache-Control": "no-store" } });
-  return NextResponse.json({ ok: true, id: investigationId.toString(), status: "open" }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  if (!investigationState.id) return NextResponse.json({ error: "Campaign not found." }, { status: 404, headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ ok: true, id: investigationState.id.toString(), status: "open" }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
