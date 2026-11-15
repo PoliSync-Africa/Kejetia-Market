@@ -296,7 +296,9 @@ export async function PUT(request: Request) {
             verifiedAt: "",
             verificationProvider: "",
             lastVerificationResult: "",
-            lastVerificationAttemptAt: ""
+            lastVerificationAttemptAt: "",
+            lastMobileMoneyVerificationAttemptAt: "",
+            phoneControlVerifiedAt: ""
           },
           $setOnInsert: { createdAt: now }
         },
