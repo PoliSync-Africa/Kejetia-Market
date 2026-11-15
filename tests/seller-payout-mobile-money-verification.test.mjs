@@ -39,5 +39,6 @@ test("successful SMS verification never marks wallet ownership as verified", () 
 
 test("replacing a payout destination clears previous phone-control verification", () => {
   assert.match(payoutRoute, /phoneControlVerifiedAt: ""/);
+  assert.match(payoutRoute, /ownershipReview: ""/);
   assert.match(payoutRoute, /status: "pending_verification"/);
 });
