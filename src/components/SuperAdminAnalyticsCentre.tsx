@@ -78,7 +78,7 @@ export default function SuperAdminAnalyticsCentre() {
   async function generateReport() {
     setReportMessage("Generating report snapshot…");
     try {
-      const response = await fetch("/api/super-admin/reports?period=" + encodeURIComponent(period), { cache: "no-store" });
+      const response = await fetch("/api/super-admin/reports?period=" + encodeURIComponent(period), { method: "POST", cache: "no-store", headers: { Accept: "application/json" } });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Report generation failed.");
       setReportMessage("Report saved successfully.");
