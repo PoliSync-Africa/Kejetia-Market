@@ -21,10 +21,10 @@ test("sitemap includes only canonical product slugs from active products and app
 });
 
 test("product detail route validates slug and enforces public seller eligibility", () => {
-  assert.match(productPage, /\^\[a-z0-9\]\+\(\?:-\[a-z0-9\]\+\)\*\$/);
+  assert.match(productLookup, /\^\[a-z0-9\]\+\(?:-\[a-z0-9\]\+\)\*\$/);
   assert.match(productLookup, /slug, status: "active"/);
   assert.match(productLookup, /role: "seller", sellerStatus: "approved"/);
-  assert.match(productPage, /businessType: \{ \$in: \["retail", "wholesale", "suppliers", "manufacturers"\] \}/);
+  assert.match(productLookup, /businessType: \{ \$in: \["retail", "wholesale", "suppliers", "manufacturers"\] \}/);
   assert.match(productPage, /notFound\(\)/);
   assert.match(productPage, /alternates: \{ canonical \}/);
   assert.match(productPage, /toPublicProduct\(product\)/);
