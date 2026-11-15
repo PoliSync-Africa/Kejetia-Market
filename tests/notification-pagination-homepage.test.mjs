@@ -17,3 +17,11 @@ test("homepage notification panel supports recipient-scoped mark-as-read API", (
   assert.match(homepage, /JSON\.stringify\(\{ ids: \[id\] \}\)/);
   assert.match(homepage, /notification\.read !== true/);
 });
+
+
+test("notification pagination narrows validated page items before the state updater", () => {
+  assert.match(homepage, /const pageItems: unknown\[\]\s*=\s*data\.items;/);
+  assert.match(homepage, /const validItems = pageItems\.filter/);
+  assert.match(homepage, /const additions = validItems\.filter\(item => !seen\.has\(item\._id\)\)/);
+  assert.doesNotMatch(homepage, /data\.items!\.filter/);
+});
