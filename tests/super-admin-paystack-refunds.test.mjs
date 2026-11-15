@@ -62,7 +62,7 @@ test("manual reconciliation fetches the exact Paystack refund reference without 
   assert.match(reconcileRoute, /matches.length !== 1/);
   assert.match(reconcileRoute, /providerAmount !== expectedAmount/);
   assert.match(reconcileRoute, /providerCurrency !== expectedCurrency/);
-  assert.doesNotMatch(reconcileRoute, /method: "POST"[\\s\\S]*body: JSON.stringify\\(\\{[\\s\\S]*transaction:/);
+  assert.doesNotMatch(reconcileRoute, /method:\s*["\x27]POST["\x27]/);
 });
 
 test("reconciliation applies processed and failed financial changes atomically and only once", () => {
