@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
+import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -64,7 +65,7 @@ export async function GET() {
   const [account, totals] = await Promise.all([
     db.collection("seller_payout_accounts").findOne(
       { userId: user._id },
-      { projection: { method: 1, provider: 1, accountNumberLast4: 1, encryptedDetails: 1, status: 1, createdAt: 1, updatedAt: 1 } }
+      { projection: { method: 1, provider: 1, bankCode: 1, accountNumberLast4: 1, encryptedDetails: 1, status: 1, createdAt: 1, updatedAt: 1 } }
     ),
     db.collection("orders").aggregate([
       { $match: { "payment.status": "paid", currency: "GHS", status: { $nin: ["cancelled", "refunded"] } } },
@@ -188,6 +189,7 @@ export async function GET() {
   const accountView = account ? {
     method: account.method,
     provider: account.provider,
+    ...(typeof account.bankCode === "string" && account.bankCode ? { bankCode: account.bankCode } : {}),
     ...(protectedDetails?.bankName ? { bankName: protectedDetails.bankName } : {}),
     ...(protectedDetails?.accountHolderName ? { accountHolderName: protectedDetails.accountHolderName } : {}),
     accountNumberMasked: maskAccountNumber(String(account.accountNumberLast4 || "••••")),
@@ -227,6 +229,7 @@ export async function PUT(request: Request) {
   const method = body.method === "mobile_money" || body.method === "bank" ? body.method : "";
   const provider = method === "bank" ? "Bank transfer" : typeof body.provider === "string" ? body.provider.trim() : "";
   const bankName = typeof body.bankName === "string" ? body.bankName.trim().slice(0, 100) : "";
+  const bankCode = typeof body.bankCode === "string" ? body.bankCode.trim().slice(0, 40) : "";
   const accountHolderName = typeof body.accountHolderName === "string" ? body.accountHolderName.trim().replace(/\s+/g, " ").slice(0, 120) : "";
   const rawAccountNumber = typeof body.accountNumber === "string" ? body.accountNumber.trim() : "";
   const accountNumber = method === "mobile_money" ? normalizeMobileNumber(rawAccountNumber) : rawAccountNumber.replace(/\s/g, "");
@@ -237,8 +240,17 @@ export async function PUT(request: Request) {
   if (method === "mobile_money" && (!MOBILE_MONEY_PROVIDERS.includes(provider) || !/^(?:0\d{9}|\+233\d{9})$/.test(accountNumber))) {
     return NextResponse.json({ error: "Choose a supported Ghana mobile-money network and enter a valid Ghana mobile number." }, { status: 400, headers: NO_STORE });
   }
-  if (method === "bank" && (!bankName || bankName.length < 2 || bankName.length > 100 || !/^[a-zA-Z0-9][a-zA-Z0-9 -]{3,33}$/.test(accountNumber))) {
-    return NextResponse.json({ error: "Enter a bank name and a valid bank account number." }, { status: 400, headers: NO_STORE });
+  if (method === "bank" && (!bankName || bankName.length < 2 || bankName.length > 100 || !bankCode || !/^[a-zA-Z0-9][a-zA-Z0-9 -]{3,33}$/.test(accountNumber))) {
+    return NextResponse.json({ error: "Choose a supported bank and enter a valid bank account number." }, { status: 400, headers: NO_STORE });
+  }
+  if (method === "bank") {
+    try {
+      if (!(await isSupportedPaystackGhanaBank(bankName, bankCode))) {
+        return NextResponse.json({ error: "Choose a bank from Paystack's current supported Ghana bank list." }, { status: 400, headers: NO_STORE });
+      }
+    } catch {
+      return NextResponse.json({ error: "Paystack's live bank directory is unavailable. No payout details were saved; try again later." }, { status: 503, headers: NO_STORE });
+    }
   }
 
   const key = getEncryptionKey();
@@ -267,6 +279,7 @@ export async function PUT(request: Request) {
             userId: user._id,
             method,
             provider,
+            ...(method === "bank" ? { bankCode } : { bankCode: "" }),
             accountNumberLast4,
             encryptedDetails,
             status: "pending_verification",
@@ -282,6 +295,7 @@ export async function PUT(request: Request) {
         actorId: user._id,
         method,
         provider,
+        ...(method === "bank" ? { bankCode } : {}),
         accountNumberLast4,
         status: "pending_verification",
         createdAt: now
