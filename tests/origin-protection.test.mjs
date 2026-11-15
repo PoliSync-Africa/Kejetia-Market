@@ -98,3 +98,15 @@ test("origin validation does not broadly allow arbitrary forwarded hosts or prot
   assert.match(middleware, /if \(\s*!forwardedHost \|\|\s*!PUBLIC_ORIGIN_HOSTS\.has\(forwardedHost\) \|\|\s*forwardedProto !== "https"\s*\)/);
   assert.doesNotMatch(middleware, /expectedOrigin = `\$\{forwardedProto\}:\/\/\$\{forwardedHost\}`/);
 });
+
+
+test("scheduled analytics reports are explicitly allowed through direct-origin middleware", () => {
+  const route = read("../src/app/api/cron/analytics-reports/route.ts");
+  const workflow = read("../.github/workflows/analytics-reports.yml");
+  assert.ok(middleware.includes('"/api/cron/analytics-reports"'));
+  assert.match(route, /function authorized\\(request: Request\\)/);
+  assert.match(route, /timingSafeEqual/);
+  assert.match(route, /if \\(!authorized\\(request\\)\\)/);
+  assert.ok(workflow.includes("https://kejetia-market.onrender.com/api/cron/analytics-reports"));
+  assert.match(workflow, /Authorization: Bearer/);
+});
