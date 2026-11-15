@@ -19,6 +19,8 @@ test("homepage mobile supporting copy avoids undersized text", async () => {
 
 test("compact navigation and announcement copy retain their mobile-safe sizing", async () => {
   const styles = await readFile(new URL("../src/app/platform-typography.css", import.meta.url), "utf8");
-  assert.match(styles, /html body \.market-announcement-slide\s*\{[^}]*font-size:\s*11px\s*!important;/i);
+  const mobileStart = styles.lastIndexOf("@media (max-width: 760px)");
+  const mobileStyles = styles.slice(mobileStart);
+  assert.match(mobileStyles, /html body \.market-announcement-slide\s*\{[^}]*font-size:\s*12px\s*!important;/i);
   assert.match(styles, /html body \.header-action,[\s\S]*?html body \.mobile-bottom-nav > button\s*\{[^}]*font-size:\s*11px\s*!important;/i);
 });
