@@ -29,7 +29,7 @@ test("official homepage header logo bypasses the failing Next.js image optimizer
   const imageEnd = homePage.indexOf("/>", imageStart);
   assert.notEqual(imageEnd, -1);
   const image = homePage.slice(imageStart, imageEnd);
-  assert.match(image, /src="\/kejetia-market-logo-380\.JPG"/);
+  assert.match(image, /src="\/kejetia-market-logo-380\.webp"/);
   assert.ok(image.includes("unoptimized"));
 });
 
