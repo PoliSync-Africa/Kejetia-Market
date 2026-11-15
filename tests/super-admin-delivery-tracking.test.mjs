@@ -12,7 +12,7 @@ const onboard = read("../src/app/api/seller/onboard/route.ts");
 test("delivery tracking workspace and API require an authenticated Super Admin with recent MFA", () => {
   assert.match(page, /getCurrentSuperAdmin\(\)/);
   assert.match(page, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
-  assert.match(page, /redirect\("\/super-admin\/step-up"\)/);
+  assert.match(page, /redirect\("\/super-admin\/step-up\?next=%2Fsuper-admin%2Fdelivery-tracking"\)/);
   assert.match(api, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
   assert.match(api, /status: 403/);
   assert.ok(
