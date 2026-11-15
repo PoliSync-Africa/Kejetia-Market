@@ -5,8 +5,8 @@ export const dynamic = "force-dynamic";
 type SearchRow = { keys?: string[]; clicks?: number; impressions?: number; ctr?: number; position?: number };
 
 export async function GET(request: Request) {
-  const admin = await getCurrentSuperAdmin();
-  if (!admin) return NextResponse.json({ error: "Super Admin access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
+  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const clientId = process.env.GOOGLE_SEARCH_CONSOLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_SEARCH_CONSOLE_CLIENT_SECRET;
   const refreshToken = process.env.GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN;
