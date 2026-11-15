@@ -1,6 +1,10 @@
 name: Live Homepage Responsive Smoke Test
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/live-homepage-responsive-smoke.yml"
+      - "scripts/live-homepage-responsive-smoke.mjs"
   workflow_dispatch:
   schedule:
     - cron: "23 6 * * *"
