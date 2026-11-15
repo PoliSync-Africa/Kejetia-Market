@@ -45,3 +45,25 @@ test("fraud investigations require evidence and audited review outcomes", () => 
 test("control centre is linked from the Super Admin dashboard", () => {
   assert.match(dashboard, /href: "\/super-admin\/advertising"/);
 });
+
+test("unpaid campaigns cannot be paused into a state that blocks payment processing", () => {
+  assert.match(api, /Campaigns must have an eligible billing state before they can be paused/);
+  assert.match(api, /!\["paid", "configured"\]\.includes\(String\(campaign\.billingStatus\)\)/);
+  assert.match(api, /Unpaid campaigns must remain eligible for payment processing/);
+});
+
+test("campaign and investigation records use server-side pagination with totals", () => {
+  assert.match(api, /searchParams\.get\("campaignPage"\)/);
+  assert.match(api, /searchParams\.get\("investigationPage"\)/);
+  assert.match(api, /\.skip\(\(campaignPage - 1\) \* pageSize\)\.limit\(pageSize\)/);
+  assert.match(api, /\.skip\(\(investigationPage - 1\) \* pageSize\)\.limit\(pageSize\)/);
+  assert.match(api, /totalPages: Math\.max\(1, Math\.ceil\(campaignTotal \/ pageSize\)\)/);
+  assert.match(page, /Previous campaigns/);
+  assert.match(page, /Next investigations/);
+});
+
+test("GHS paid-budget totals exclude other or missing currencies and surface exceptions", () => {
+  assert.match(api, /billingStatus: "paid", currency: "GHS", budget: \{ \$type: "number" \}/);
+  assert.match(api, /paidCampaignsOtherCurrencyCount: otherCurrencyPaidCount/);
+  assert.match(page, /excluded from the GHS total/);
+});
