@@ -79,15 +79,29 @@ async function postWebhook(request: Request) {
   const incomingRefundStatus = payload.event ? refundEvents[payload.event] : undefined;
   if (incomingRefundStatus) {
     const refundReference = String(payload.data?.refund_reference || payload.data?.reference || "").trim();
-    if (!refundReference) return new NextResponse("Refund reference missing", { status: 400 });
+    const transactionReference = String(payload.data?.transaction_reference || "").trim();
+    const eventAmount = Number(payload.data?.amount);
+    if (!refundReference && !transactionReference) return new NextResponse("Refund reference missing", { status: 400 });
     const client = await getMongoClient();
     const db = await getDatabase();
     const refunds = db.collection("payment_refunds");
     const session = client.startSession();
     try {
       let found = false;
+      let ambiguous = false;
       await session.withTransaction(async () => {
-        const refund = await refunds.findOne({ reference: refundReference }, { session });
+        let refund = refundReference ? await refunds.findOne({ reference: refundReference }, { session }) : null;
+        // Some Paystack refund events omit refund_reference. Fall back only when
+        // transaction reference + amount identifies exactly one active local refund.
+        if (!refund && transactionReference && Number.isSafeInteger(eventAmount) && eventAmount > 0) {
+          const candidates = await refunds.find({
+            providerTransactionReference: transactionReference,
+            amountSubunit: eventAmount,
+            status: { $in: ["initiating", "pending", "processing", "needs-attention", "reconciliation_required"] }
+          }, { session, projection: { _id: 1, reference: 1, status: 1, orderId: 1, amountSubunit: 1 } }).limit(2).toArray();
+          if (candidates.length > 1) { ambiguous = true; return; }
+          refund = candidates[0] || null;
+        }
         if (!refund) return;
         found = true;
         const previousStatus = String(refund.status || "");
@@ -138,7 +152,7 @@ async function postWebhook(request: Request) {
           targetType: "payment_refund",
           targetId: refund._id,
           orderId,
-          refundReference,
+          refundReference: String(refund.reference || refundReference),
           previousStatus,
           status: incomingRefundStatus,
           providerEvent: payload.event,
@@ -146,6 +160,7 @@ async function postWebhook(request: Request) {
           financialTransferInitiated: false
         }, { session });
       });
+      if (ambiguous) return new NextResponse("Refund event matches multiple local requests; manual reconciliation is required", { status: 503 });
       if (!found) {
         // A provider webhook may arrive before the local request response was
         // persisted. Keep it retryable so the record can be reconciled safely.
