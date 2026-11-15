@@ -38,6 +38,15 @@ test("immediate provider terminal statuses stay pending until atomic reconciliat
   assert.match(reconcileRoute, /providerStatus === "processed"/);
 });
 
+test("incomplete successful HTTP responses keep refund reservations held for reconciliation", () => {
+  assert.match(refundRoute, /provider_response_incomplete_or_unverifiable/);
+  assert.match(refundRoute, /providerResponse\.ok && \(/);
+  assert.match(refundRoute, /status: "reconciliation_required"/);
+  assert.match(refundRoute, /reservation remains held for reconciliation; do not submit a new refund request/);
+  assert.match(refundRoute, /Number\(payload\.data\.amount\) !== amountSubunit/);
+  assert.match(refundRoute, /providerResponse\.status >= 500 \|\| providerResponse\.status === 409/);
+});
+
 test("refund is not described as complete until Paystack reports processed", () => {
   assert.match(refundRoute, /not complete until Paystack reports the processed status/);
   assert.match(webhook, /"refund\.processed": "processed"/);
