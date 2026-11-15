@@ -38,6 +38,8 @@ test("category rail animation respects visibility and reduced motion", () => {
   assert.match(homepage, /scrollLeft \+= 0\.6/);
   assert.match(globalStyles, /\.category-rail-track\{[^}]*scroll-snap-type:none/);
   assert.doesNotMatch(globalStyles, /\.category-rail-track\{[^}]*scroll-snap-type:x mandatory/);
+  assert.match(globalStyles, /\.category-rail-card,[\s\S]*?color: #ffffff !important/);
+  assert.match(globalStyles, /\.button-primary,[\s\S]*?color: #ffffff !important/);
   assert.match(homepage, /}, 100\)/);
 });
 
