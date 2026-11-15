@@ -63,7 +63,7 @@ test("the Super Admin dashboard links to the delivery tracking workspace without
 });
 
 test("seller onboarding remains restricted to Accra and Kumasi for this release", () => {
-  assert.match(onboard, /supportedRegionByCity: Record<string, string> = \\{ Accra: "Greater Accra", Kumasi: "Ashanti" \\}/);
-  assert.match(onboard, /supportedRegionByCity\\[townCity\\]/);
-  assert.match(onboard, /region !== supportedRegionByCity\\[townCity\\]/);
+  assert.ok(onboard.includes('supportedRegionByCity: Record<string, string> = { Accra: "Greater Accra", Kumasi: "Ashanti" }'));
+  assert.ok(onboard.includes("supportedRegionByCity[townCity]"));
+  assert.ok(onboard.includes("region !== supportedRegionByCity[townCity]"));
 });
