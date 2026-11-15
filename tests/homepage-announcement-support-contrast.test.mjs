@@ -10,5 +10,5 @@ test("homepage announcement banner uses a dark background with white foreground 
 
 test("floating WhatsApp support label has a dedicated contrast-safe background", async () => {
   const styles = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  assert.match(styles, /html body a\.support-float \.support-float-label\s*\{[^}]*background-color:\s*#103d30\s*!important;[^}]*color:\s*#ffffff\s*!important;/i);
+  assert.match(styles, /html body a\\.support-float \.support-float-label\\s*\\{[\\s\\S]*?background:\\s*#103d30\\s*!important;[\\s\\S]*?color:\\s*#ffffff\\s*!important;[\\s\\S]*?opacity:\\s*0\\s*!important;[\\s\\S]*?visibility:\\s*hidden\\s*!important;/i);
 });
