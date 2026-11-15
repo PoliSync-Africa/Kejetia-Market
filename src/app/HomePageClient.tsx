@@ -572,11 +572,14 @@ export default function HomePage() {
       if (!response.ok || !payload || typeof payload !== "object") throw new Error("More notifications could not be loaded.");
       const data = payload as { items?: unknown; unreadCount?: unknown; nextCursor?: unknown };
       if (!Array.isArray(data.items)) throw new Error("Unexpected notification response.");
+      type NotificationItem = { _id: string; title?: string; message?: string; body?: string; type?: string; read?: boolean; createdAt?: string | Date; link?: string };
+      const pageItems: unknown[] = data.items;
+      const validItems = pageItems.filter((item): item is NotificationItem =>
+        Boolean(item && typeof item === "object" && typeof (item as { _id?: unknown })._id === "string")
+      );
       setNotifications(current => {
         const seen = new Set(current.map(item => item._id));
-        const additions = data.items!.filter((item): item is { _id: string; title?: string; message?: string; body?: string; type?: string; read?: boolean; createdAt?: string | Date; link?: string } =>
-          Boolean(item && typeof item === "object" && typeof (item as { _id?: unknown })._id === "string" && !seen.has((item as { _id: string })._id))
-        );
+        const additions = validItems.filter(item => !seen.has(item._id));
         return [...current, ...additions];
       });
       if (typeof data.unreadCount === "number") setNotificationsUnreadCount(data.unreadCount);
