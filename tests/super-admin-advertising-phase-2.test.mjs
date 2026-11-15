@@ -9,7 +9,7 @@ const protectedPage = await readFile(new URL("../src/app/super-admin/advertising
 const dashboard = await readFile(new URL("../src/app/super-admin/page.tsx", import.meta.url), "utf8");
 
 test("advertising control API requires recent Super Admin MFA for every handler", () => {
-  assert.equal((api.match(/requireRecentSuperAdmin\(\)/g) || []).length, 3);
+  assert.equal((api.match(/await requireRecentSuperAdmin\(\)/g) || []).length, 3);
   assert.match(api, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
   assert.match(investigationApi, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
   assert.match(protectedPage, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
