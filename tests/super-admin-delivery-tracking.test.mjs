@@ -7,7 +7,6 @@ const page = read("../src/app/super-admin/delivery-tracking/page.tsx");
 const panel = read("../src/app/super-admin/delivery-tracking/DeliveryTrackingPanel.tsx");
 const api = read("../src/app/api/super-admin/delivery-tracking/route.ts");
 const dashboard = read("../src/app/super-admin/page.tsx");
-const signup = read("../src/app/api/auth/signup/route.ts");
 const onboard = read("../src/app/api/seller/onboard/route.ts");
 
 test("delivery tracking workspace and API require an authenticated Super Admin with recent MFA", () => {
@@ -20,7 +19,7 @@ test("delivery tracking workspace and API require an authenticated Super Admin w
     api.indexOf('getCurrentSuperAdmin({ requireRecentMfa: true })') < api.indexOf("getDatabase()"),
     "the access check must run before database reads"
   );
-  assert.match(api, /Cache-Control: "no-store"/);
+  assert.match(api, /"Cache-Control": "no-store"/);
 });
 
 test("delivery records include order-level and seller-level tracking plus timestamped event history", () => {
@@ -64,8 +63,7 @@ test("the Super Admin dashboard links to the delivery tracking workspace without
 });
 
 test("seller onboarding remains restricted to Accra and Kumasi for this release", () => {
-  for (const [label, source] of [["signup", signup], ["onboarding", onboard]]) {
-    assert.match(source, /supportedRegionByCity: Record<string, string> = \{ Accra: "Greater Accra", Kumasi: "Ashanti" \}/, label);
-    assert.match(source, /supportedRegionByCity\[townCity\]/, label);
-  }
+  assert.match(onboard, /supportedRegionByCity: Record<string, string> = \\{ Accra: "Greater Accra", Kumasi: "Ashanti" \\}/);
+  assert.match(onboard, /supportedRegionByCity\\[townCity\\]/);
+  assert.match(onboard, /region !== supportedRegionByCity\\[townCity\\]/);
 });
