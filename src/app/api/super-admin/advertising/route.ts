@@ -121,17 +121,28 @@ export async function POST(request: Request) {
   }
 
   const db = await getDatabase();
-  const campaign = await db.collection("advertising_campaigns").findOne({ _id: new ObjectId(campaignId) }, { projection: { name: 1 } });
-  if (!campaign) return NextResponse.json({ error: "Campaign not found." }, { status: 404 });
-  const now = new Date();
-  const result = await db.collection("advertising_investigations").insertOne({
-    campaignId: campaign._id, campaignName: String(campaign.name || "Unnamed campaign"),
-    reason, evidenceSummary, evidenceRefs, status: "open", outcome: null,
-    openedBy: admin._id, openedAt: now, updatedAt: now
-  });
-  await db.collection("admin_audit_log").insertOne({
-    actorId: admin._id, action: "advertising_investigation_opened", targetId: result.insertedId,
-    campaignId: campaign._id, note: reason, evidenceReferenceCount: evidenceRefs.length, createdAt: now
-  });
-  return NextResponse.json({ ok: true, id: result.insertedId.toString(), status: "open" }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  const client = await getMongoClient();
+  const session = client.startSession();
+  let investigationId: ObjectId | null = null;
+  try {
+    await session.withTransaction(async () => {
+      const campaign = await db.collection("advertising_campaigns").findOne({ _id: new ObjectId(campaignId) }, { session, projection: { name: 1 } });
+      if (!campaign) return;
+      const now = new Date();
+      const result = await db.collection("advertising_investigations").insertOne({
+        campaignId: campaign._id, campaignName: String(campaign.name || "Unnamed campaign"),
+        reason, evidenceSummary, evidenceRefs, status: "open", outcome: null,
+        openedBy: admin._id, openedAt: now, updatedAt: now
+      }, { session });
+      await db.collection("admin_audit_log").insertOne({
+        actorId: admin._id, action: "advertising_investigation_opened", targetId: result.insertedId,
+        campaignId: campaign._id, note: reason, evidenceReferenceCount: evidenceRefs.length, createdAt: now
+      }, { session });
+      investigationId = result.insertedId;
+    });
+  } finally {
+    await session.endSession();
+  }
+  if (!investigationId) return NextResponse.json({ error: "Campaign not found." }, { status: 404, headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ ok: true, id: investigationId.toString(), status: "open" }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
