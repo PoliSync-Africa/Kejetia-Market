@@ -1,4 +1,4 @@
-import { createHash, randomInt, randomUUID } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomInt, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
@@ -23,7 +23,6 @@ function getEncryptionKey() {
 }
 
 function decryptPayoutDetails(encrypted: { iv: string; tag: string; ciphertext: string }, key: Buffer, userId: string) {
-  const { createDecipheriv } = require("node:crypto") as typeof import("node:crypto");
   const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(encrypted.iv, "base64"));
   decipher.setAAD(Buffer.from(userId, "utf8"));
   decipher.setAuthTag(Buffer.from(encrypted.tag, "base64"));
@@ -80,13 +79,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Too many verification requests. Try again later." }, { status: 429, headers: { ...NO_STORE, "Retry-After": "3600" } });
   }
 
-  let codeHash: string;
-  try {
-    codeHash = hashSellerPhoneCode(String(randomInt(0, 1_000_000)).padStart(6, "0"));
-  } catch {
-    return errorResponse("Mobile verification is not configured securely. Contact support.", 503);
-  }
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  let codeHash: string;
   try {
     codeHash = hashSellerPhoneCode(code);
   } catch {
