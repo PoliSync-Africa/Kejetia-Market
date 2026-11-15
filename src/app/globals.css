@@ -8231,3 +8231,58 @@ html body a.support-float::before {
     transition: none !important;
   }
 }
+
+
+/* Homepage legibility: meet WCAG AA contrast on category chips and supporting copy. */
+html body .category-rail .category-rail-card {
+  background: var(--brand-orange-contrast) !important;
+  background-color: var(--brand-orange-contrast) !important;
+  border-color: var(--brand-orange-contrast) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html body .category-rail .category-rail-card:hover {
+  background: #a83b00 !important;
+  background-color: #a83b00 !important;
+  border-color: #a83b00 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html body .category-rail .category-rail-card.active {
+  background: #963700 !important;
+  background-color: #963700 !important;
+  border-color: #ffffff !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: inset 0 0 0 2px #ffffff, 0 4px 11px rgba(150, 55, 0, 0.22) !important;
+}
+
+html body .category-rail .category-rail-arrow {
+  border-color: var(--brand-orange-contrast) !important;
+  color: var(--brand-orange-contrast) !important;
+  -webkit-text-fill-color: var(--brand-orange-contrast) !important;
+}
+
+html body .category-rail .category-rail-arrow:hover {
+  background: var(--brand-orange-contrast) !important;
+  background-color: var(--brand-orange-contrast) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html body .category-rail .category-rail-card:focus-visible,
+html body .category-rail .category-rail-arrow:focus-visible {
+  outline: 3px solid #202a24 !important;
+  outline-offset: 3px !important;
+}
+
+html body .hero-copy > p,
+html body .hero-proof {
+  color: #596057 !important;
+}
+
+html body .hero-note small {
+  color: #555b52 !important;
+}
