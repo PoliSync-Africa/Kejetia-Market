@@ -8,6 +8,7 @@ import "./kejetia-brand-lockup.css";
 import PwaRegister from "@/components/PwaRegister";
 import SupportButton from "@/components/SupportButton";
 import RouteAwareWorkspaceUi from "@/components/RouteAwareWorkspaceUi";
+import { getPublicSiteUrl } from "@/lib/site-url";
 
 // Middleware assigns a fresh CSP nonce to every HTML response. These shared
 // Client Components appear on every route, so Next.js must render each route
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
 // Brand files in /public are trimmed, centred and resized copies of the exact
 // original artwork in /public/kejetia-market-original-logo.PNG. The original
 // file is never edited, recoloured or redrawn.
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://kejetiaonlinemall.com";
+const siteUrl = getPublicSiteUrl();
 const shareImage = "/og-image.png";
 
 export const metadata: Metadata = {
