@@ -21,7 +21,8 @@ test("Paystack bank resolution uses server-side credentials and a bounded reques
 });
 
 test("account becomes verified only when normalized Paystack and seller names match", () => {
-  assert.match(payoutRoute, /normalizeAccountName\(resolvedName\) === normalizeAccountName\(accountHolderName\)/);
+  assert.match(payoutRoute, /enteredName === expectedName/);
+  assert.match(payoutRoute, /resolvedNameNormalized === expectedName/);
   assert.match(payoutRoute, /lastVerificationResult: "registered_identity_name_mismatch"/);
   assert.match(payoutRoute, /status: "verified",\s+verificationProvider: "paystack"/);
   assert.match(payoutRoute, /PAYOUT_ACCOUNT_CHANGED_DURING_VERIFICATION/);
