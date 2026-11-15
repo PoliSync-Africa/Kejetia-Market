@@ -54,11 +54,8 @@ export async function GET(request: Request) {
   }
   Object.assign(baseFilter, statusFilter(status));
   if (q) {
-    const expression = new RegExp(q.replace(/[.*+?^\u0024{}()|[\]\\]/g, "\\  if (q) {
-    const expression = new RegExp(q.replace(/[.*+?^\u0024{}()|[\]\\]/g, "\\$&"), "i");
-    baseFilter.$or = [{ firstName: expression }, { surname: expression }, { email: expression }, { phone: expression }];
-    if (ObjectId.isValid(q)) baseFilter.$or.push({ _id: new ObjectId(q) });
-  }"), "i");
+    const escapedQuery = q.replace(/[.*+?^$\u007b\u007d()|[\]\\]/g, "\\$&");
+    const expression = new RegExp(escapedQuery, "i");
     const searchConditions: Record<string, unknown>[] = [
       { firstName: expression }, { surname: expression }, { email: expression }, { phone: expression }
     ];
