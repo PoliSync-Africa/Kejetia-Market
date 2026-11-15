@@ -201,7 +201,7 @@ test("email verification return target is a whitelisted same-origin seller or ac
 });
 test("seller stages stay on one horizontal row and password requirements show individual live checks", () => {
   assert.match(wizard, /className="seller-stepper-scroll"/);
-  assert.match(styles, /\.seller-stepper-scroll \.seller-stepper\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\);gap:8px;min-width:680px/);
+  assert.match(styles, /\.seller-stepper-scroll \.seller-stepper\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\);gap:8px;min-width:760px/);
   assert.match(styles, /\.seller-stepper-scroll\{width:100%;max-width:100%;overflow-x:auto/);
   assert.match(wizard, /label: "8–128 characters", ok: password\.length >= 8 && password\.length <= 128/);
   assert.match(wizard, /className="seller-password-check-icon"/);
