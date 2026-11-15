@@ -82,11 +82,10 @@ export default function CartPage(){
   // The server cart is authoritative after a successful authenticated read.
   // Drop legacy non-database IDs so old preview/sample items cannot reappear.
   if(authenticatedCartLoaded) {
-    const serverProductIds=new Set(remoteItems.map(item=>item.productId));
+    // Persist an exact snapshot of the server cart, including its quantities.
+    // This prevents stale browser values from returning on a later page load.
     const reconciledLocalCart=Object.fromEntries(
-      Object.entries(localCart).filter(([productId])=>
-        serverProductIds.has(productId)
-      )
+      remoteItems.map(item=>[item.productId,item.quantity])
     ) as Record<string,number>;
     localCart=reconciledLocalCart;
     try {
