@@ -5,6 +5,7 @@ import "./ad-strip.css";
 import "./pro-storefront.css";
 import "./platform-typography.css";
 import "./kejetia-brand-lockup.css";
+import "./premium-interface-polish.css";
 import PwaRegister from "@/components/PwaRegister";
 import SupportButton from "@/components/SupportButton";
 import RouteAwareWorkspaceUi from "@/components/RouteAwareWorkspaceUi";
