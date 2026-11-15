@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
-import { utcRange } from "@/lib/marketplace-analytics";
+import { isAnalyticsPeriod, utcRange } from "@/lib/marketplace-analytics";
 
 export const dynamic = "force-dynamic";
 type MetricRow = { _id: string; count: number };
@@ -11,11 +11,39 @@ type GeminiPayload = { candidates?: { content?: { parts?: { text?: string }[] } 
 export async function POST(request: Request) {
   const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!admin) return NextResponse.json({ error: "Super Admin access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
-  let period = "weekly";
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (Number.isFinite(contentLength) && contentLength > 4096) {
+    return NextResponse.json({ error: "Request body must not exceed 4 KB." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  let rawBody: string;
   try {
-    const body = await request.json();
-    if (["daily", "weekly", "monthly", "quarterly", "annual", "30days"].includes(body?.period)) period = body.period;
-  } catch { /* Use a safe default for an empty request. */ }
+    rawBody = await request.text();
+  } catch {
+    return NextResponse.json({ error: "Request body could not be read." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (rawBody.length > 4096) {
+    return NextResponse.json({ error: "Request body must not exceed 4 KB." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  let parsedBody: unknown;
+  try {
+    parsedBody = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ error: "Provide a valid JSON request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (!parsedBody || typeof parsedBody !== "object" || Array.isArray(parsedBody)) {
+    return NextResponse.json({ error: "Request body must be a JSON object." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = parsedBody as Record<string, unknown>;
+  if (Object.keys(body).some(key => key !== "period")) {
+    return NextResponse.json({ error: "Unsupported request field." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  let period = "weekly";
+  if (Object.prototype.hasOwnProperty.call(body, "period")) {
+    if (!isAnalyticsPeriod(body.period)) {
+      return NextResponse.json({ error: "Unsupported analytics period." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    }
+    period = body.period;
+  }
   const { from, to } = utcRange(period);
   const db = await getDatabase();
   const events = db.collection("marketplace_analytics_events");
