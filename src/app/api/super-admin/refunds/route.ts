@@ -206,7 +206,9 @@ export async function POST(request: Request) {
     const providerStatus = safeStatus(payload.data.status);
     await refunds.updateOne({ _id: refundObjectId, status: "initiating" }, {
       $set: {
-        status: providerStatus === "reconciliation_required" ? "pending" : providerStatus,
+        // Never commit a provider terminal status before the accounting transaction runs.
+        // The signed webhook or explicit reconciliation applies processed/failed atomically.
+        status: "pending",
         providerStatus: payload.data.status || "pending",
         providerRefundId: payload.data.id == null ? null : String(payload.data.id),
         providerResponseMessage: String(payload.message || "Refund queued by Paystack").slice(0, 300),
