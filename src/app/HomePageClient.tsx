@@ -954,7 +954,7 @@ export default function HomePage() {
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Market Online Shopping Mall home">
             <Image
               className="kejetia-official-logo"
-              src="/kejetia-market-original-logo.JPG"
+              src="/kejetia-market-logo-380.webp"
               alt="KEJETIA MARKET ONLINE SHOPPING MALL"
               width={380}
               height={127}
@@ -1198,7 +1198,7 @@ export default function HomePage() {
         <div className="hero-art">
           <div className="hero-stamp">MADE FOR<br /><b>EVERYDAY</b><br />DISCOVERY <Sparkles size={15} /></div>
           <div className="hero-photo hero-photo-main"><picture><source media="(max-width: 768px)" sizes="90vw" srcSet="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=320&h=220&q=45 320w, https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=480&h=300&q=48 480w, https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=640&h=390&q=50 640w" /><source media="(min-width: 769px)" sizes="min(45vw, 551px)" srcSet="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=480&h=300&q=48 480w, https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=640&h=390&q=50 640w, https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&h=490&q=52 800w" /><Image src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=640&h=390&q=50" alt="Bright modern retail shop" width={640} height={390} sizes="(max-width: 768px) 90vw, min(45vw, 551px)" quality={50} priority fetchPriority="high" unoptimized /></picture></div>
-          <div className="hero-photo hero-photo-small"><picture><source sizes="(max-width: 768px) 90vw, 360px" srcSet="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&h=180&q=38 240w, https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=360&h=270&q=40 360w, https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=480&h=360&q=42 480w" /><Image src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=360&h=270&q=40" alt="Fresh market produce" width={360} height={270} sizes="(max-width: 768px) 90vw, 360px" quality={40} loading="lazy" unoptimized /></picture></div>
+          <div className="hero-photo hero-photo-small"><picture><source sizes="220px" srcSet="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&h=180&q=35 240w, https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=320&h=240&q=35 320w" /><Image src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&h=180&q=35" alt="Fresh market produce" width={240} height={180} sizes="220px" quality={35} loading="lazy" unoptimized /></picture></div>
           <div className="hero-note"><span className="note-check"><BadgeCheck size={18} /></span><span><b>More choice, one place</b><small>From sellers near you</small></span></div>
           <div className="hero-sparkle sparkle-one">✳</div><div className="hero-sparkle sparkle-two">✳</div>
         </div>
@@ -1232,7 +1232,7 @@ export default function HomePage() {
       </section>
 
       <section id="deals" className="deal-banner">
-        <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> THE EVERYDAY EDIT</span><h2>Little upgrades.<br /><em>Lovely prices.</em></h2><p>Find something useful, beautiful or just a little unexpected.</p><a href="#products" className="button button-light">Shop the edit <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">GOOD<br />THINGS</span><Image src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=640&h=640&q=55" alt="Minimal watch product" width={700} height={700} sizes="320px" quality={65} loading="lazy" unoptimized /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
+        <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> THE EVERYDAY EDIT</span><h2>Little upgrades.<br /><em>Lovely prices.</em></h2><p>Find something useful, beautiful or just a little unexpected.</p><a href="#products" className="button button-light">Shop the edit <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">GOOD<br />THINGS</span><Image src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=240&h=240&q=45" alt="Minimal watch product" width={240} height={240} sizes="240px" quality={45} loading="lazy" unoptimized /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
       </section>
 
       <section id="products" className="section container product-section">
