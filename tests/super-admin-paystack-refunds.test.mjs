@@ -72,5 +72,5 @@ test("reconciliation applies processed and failed financial changes atomically a
   assert.match(reconcileRoute, /refunds\\.totalRefundedSubunit/);
   assert.match(reconcileRoute, /payment_refund_reconciled/);
   assert.match(disputesPage, /Reconcile with Paystack/);
-  assert.match(disputesPage, /refunds\\/reconcile/);
+  assert.ok(disputesPage.includes("/refunds/reconcile"));
 });
