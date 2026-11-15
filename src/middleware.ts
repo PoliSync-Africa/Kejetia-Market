@@ -122,6 +122,28 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Old bookmarks and links sometimes use Render's direct hostname. Redirect
+  // browser page navigations to the public custom domain rather than showing a
+  // confusing 403. This is deliberately limited to GET/HEAD page requests and
+  // only when neither Worker verification nor its forwarded-host marker exists.
+  // APIs, static assets, and requests that passed through the Worker keep their
+  // existing origin-protection behavior.
+  if (
+    process.env.NODE_ENV === "production" &&
+    request.nextUrl.hostname === "kejetia-market.onrender.com" &&
+    ["GET", "HEAD"].includes(request.method.toUpperCase()) &&
+    !pathname.startsWith("/api/") &&
+    !pathname.startsWith("/_next/") &&
+    !request.headers.has(ORIGIN_HEADER) &&
+    !request.headers.has("x-forwarded-host")
+  ) {
+    const canonicalUrl = new URL(
+      `${request.nextUrl.pathname}${request.nextUrl.search}`,
+      "https://kejetiaonlinemall.com",
+    );
+    return NextResponse.redirect(canonicalUrl, 308);
+  }
+
   // Keep local development usable. In production, missing configuration fails
   // closed rather than silently disabling origin verification.
   if (process.env.NODE_ENV !== "production") {
