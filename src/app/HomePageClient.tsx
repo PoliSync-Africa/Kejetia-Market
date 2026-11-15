@@ -880,7 +880,7 @@ export default function HomePage() {
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Market Online Shopping Mall home">
             <Image
               className="kejetia-brand-frame kejetia-brand-icon"
-              src="/kejetia-logo-square-112.webp"
+              src="/kejetia-logo-square-512.png"
               unoptimized
               alt=""
               aria-hidden="true"
