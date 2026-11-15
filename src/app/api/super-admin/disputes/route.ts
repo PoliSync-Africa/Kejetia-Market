@@ -17,7 +17,33 @@ export async function GET() {
     .sort({ createdAt: -1 })
     .limit(100)
     .toArray();
-  return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
+  const caseIds = items.map((item) => item._id);
+  const refunds = caseIds.length
+    ? await db.collection("payment_refunds").find({ caseId: { $in: caseIds } }, {
+        projection: { _id: 1, caseId: 1, reference: 1, amountSubunit: 1, currency: 1, status: 1, providerStatus: 1, createdAt: 1, updatedAt: 1 }
+      }).sort({ createdAt: -1 }).toArray()
+    : [];
+  const refundsByCase = new Map<string, typeof refunds>();
+  for (const refund of refunds) {
+    const key = String(refund.caseId);
+    const current = refundsByCase.get(key) || [];
+    current.push(refund);
+    refundsByCase.set(key, current);
+  }
+  const enrichedItems = items.map((item) => ({
+    ...item,
+    refunds: (refundsByCase.get(String(item._id)) || []).map((refund) => ({
+      id: String(refund._id),
+      reference: String(refund.reference || ""),
+      amount: Number(refund.amountSubunit || 0) / 100,
+      currency: String(refund.currency || "GHS"),
+      status: String(refund.status || "unknown"),
+      providerStatus: refund.providerStatus || null,
+      createdAt: refund.createdAt || null,
+      updatedAt: refund.updatedAt || null
+    }))
+  }));
+  return NextResponse.json({ items: enrichedItems }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PATCH(request: Request) {
