@@ -1,0 +1,56 @@
+# Kejetia Market Analytics & AI Intelligence Centre
+
+## Access
+
+Open **Super Admin → Analytics & AI Intelligence** at `/super-admin/analytics`. The page and its data APIs use the existing server-side Super Admin session. Do not expose these APIs through buyer, seller, advertiser, or ordinary staff roles.
+
+## First-party analytics and consent
+
+The first-party event collector stores only events that arrive with an explicit `consent: true` signal and after the browser has saved analytics consent in `kejetia-cookie-preferences`. If analytics is not enabled, the tracker does not create or send visitor/session identifiers. Withdrawing analytics consent clears the identifiers from the browser.
+
+The collector currently measures:
+- Page views.
+- Product views when a product detail route or storefront product-detail modal is opened.
+- Storefront search submissions and search routes.
+- Add-to-cart actions on the storefront.
+- Checkout starts when an unpaid order summary is loaded.
+- Purchases only after the Paystack verification endpoint confirms the order is paid.
+
+These events are not a substitute for server-side order and payment records. Compare tracked purchase events with verified paid orders when reviewing conversions. Events may be missing for users who do not consent, browsers that block storage, or routes not instrumented.
+
+Stored paths exclude query strings and fragments. Referrer data is reduced to a hostname or a cleaned campaign source. Random visitor/session identifiers are hashed server-side; raw IP addresses and full referrer URLs are not collected by this feature. Analytics event documents expire after 400 days. Do not add names, email addresses, phone numbers, order references, search query values, payment references, or other personal data to event properties.
+
+## Google Search Console
+
+Configure these variables in the production secret manager:
+- `GOOGLE_SEARCH_CONSOLE_CLIENT_ID`
+- `GOOGLE_SEARCH_CONSOLE_CLIENT_SECRET`
+- `GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN`
+- `GOOGLE_SEARCH_CONSOLE_SITE_URL` — the exact verified property URL, for example `https://kejetiaonlinemall.com/` or the corresponding domain property format accepted by Search Console.
+
+The refresh token must have read access to the selected Search Console property (OAuth scope `https://www.googleapis.com/auth/webmasters.readonly`). Never commit OAuth credentials or tokens. Search Console data has provider reporting delays; this integration defaults to a completed date range ending three days before today. A configured token does not guarantee access: confirm that the connected Google identity can read the configured property.
+
+The current integration reports Google Search Console query clicks, impressions, CTR, and average position. Other search engines are not connected by this integration.
+
+## AI Analyst
+
+Without `GEMINI_API_KEY`, the analyst provides deterministic rule-based observations from aggregate metrics. With the key configured, it may request an additional summary from the configured `GEMINI_ASSISTANT_MODEL`. Only aggregate metrics and sanitized route paths are sent to Gemini, never user-level events or account details. Model-generated statements should be treated as recommendations, not verified facts; the API includes its evidence and limitations.
+
+## Reports and scheduled generation
+
+Manual snapshots are created from the dashboard. CSV exports include aggregated metrics; **Print / Save PDF** uses the browser print dialog. Reports are stored in the `marketplace_analytics_reports` collection. This feature stores snapshots; it does not email them.
+
+The GitHub Actions workflow `.github/workflows/analytics-reports.yml` creates completed daily, weekly, monthly, quarterly, and annual snapshots on schedule, and supports manual workflow dispatch. Configure repository Actions secrets:
+- `PRODUCTION_SITE_URL` — the production base URL, without a trailing slash required.
+- `CRON_SECRET` — must exactly match the production application secret used by other cron routes.
+
+The cron endpoint requires `Authorization: Bearer <CRON_SECRET>`. Keep workflow permissions read-only and do not expose the secret in logs or workflow output.
+
+## Operational checklist
+
+1. Deploy only after CI passes and the PR is reviewed and merged through the normal release process.
+2. Configure Search Console credentials and the two scheduled-workflow secrets separately from Git.
+3. Verify analytics consent and withdrawal in a browser before interpreting visitor counts.
+4. Verify that test add-to-cart, checkout, and confirmed-payment flows produce events only when analytics consent is enabled.
+5. Compare marketplace order and ledger metrics with the existing finance view; these are sourced independently of optional visitor analytics.
+6. Confirm the scheduled workflow succeeds before relying on periodic snapshots.
