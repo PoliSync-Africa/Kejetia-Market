@@ -29,15 +29,16 @@ test("seller registration does not repeat the global header logo", () => {
   assert.match(wizard, /Vendor Account Registration/);
 });
 
-test("seller onboarding uses six form pages and a separate Kejetia confirmation page", () => {
+test("seller onboarding uses seven form pages and a separate Kejetia confirmation page", () => {
   const stages = wizard.match(/const STEPS = \[([\s\S]*?)\];/)?.[1];
   assert.ok(stages, "the stage configuration must be declared");
-  assert.equal((stages.match(/\{ title:/g) || []).length, 6, "seller onboarding must have exactly six stages");
+  assert.equal((stages.match(/\{ title:/g) || []).length, 7, "seller onboarding must have exactly seven stages");
   assert.match(wizard, /title: "Personal Details"/);
   assert.match(wizard, /title: "Verify Contact"/);
   assert.match(wizard, /title: "Business Details"/);
   assert.match(wizard, /title: "Ghana Card Verification"/);
   assert.match(wizard, /title: "Eligibility Consent"/);
+  assert.match(wizard, /title: "Payout Setup"/);
   assert.match(wizard, /title: "Review & Submit"/);
   assert.match(wizard, /step === 0 && <section className="form-stack" aria-label="Personal details">/);
   assert.match(wizard, /Only applicants aged 21 or older/);
@@ -54,7 +55,7 @@ test("seller onboarding uses six form pages and a separate Kejetia confirmation 
   assert.match(wizard, /step === 2 && <section className="form-stack" aria-label="Shop and dispatch details">/);
   assert.match(wizard, /step === 3 && <section className="form-stack" aria-label="Ghana Card verification and identity documents">/);
   assert.match(wizard, /step === 4 && <section className="form-stack" aria-label="Eligibility consent and vendor policies">/);
-  assert.match(wizard, /step === 5 && <section className="form-stack seller-registration-review" aria-label="Review and submit vendor registration">/);
+  assert.match(wizard, /step === 6 && <section className="form-stack seller-registration-review" aria-label="Review and submit vendor registration">/);
   assert.match(wizard, /Ghana Card — front/);
   assert.match(wizard, /Ghana Card — back/);
   assert.match(wizard, /passport-size photo/);
@@ -66,13 +67,13 @@ test("seller onboarding uses six form pages and a separate Kejetia confirmation 
   assert.doesNotMatch(wizard, /seller-region-choice-grid|International seller registration is not currently supported|value=\{form\.country\}/);
   assert.match(wizard, /Stage \{step \+ 1\} of \{STEPS.length\}/);
   assert.match(wizard, /const stepPercent = Math.round\(\(step \/ \(STEPS.length - 1\)\) \* 100\)/);
-  assert.equal(Math.round((0 / (6 - 1)) * 100), 0, "progress starts at 0% on the first page");
-  assert.equal(Math.round(((6 - 1) / (6 - 1)) * 100), 100, "progress reaches 100% on the final page");
+  assert.equal(Math.round((0 / (7 - 1)) * 100), 0, "progress starts at 0% on the first page");
+  assert.equal(Math.round(((7 - 1) / (7 - 1)) * 100), 100, "progress reaches 100% on the final page");
   assert.match(wizard, /min="1900-01-01" max=\{maxBirthDate\}/);
   assert.match(wizard, /Vendor Account Registration/);
   assert.match(wizard, /Vendor Account type/);
   assert.match(accountPage, /min="1900-01-01" max=\{new Date\(Date\.UTC/);
-  assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+  assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
   assert.match(styles, /\.seller-stepper\{grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
   assert.match(wizard, /setStep\(\(current\) => Math\.min\(STEPS\.length - 1, current \+ 1\)\)/);
   assert.match(accountPage, /href="\/seller\/register"/);
