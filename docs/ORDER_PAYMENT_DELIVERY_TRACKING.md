@@ -20,6 +20,14 @@
 
 Every status change appends a timestamped `deliveryHistory` event and updates `deliveryTracking`. Buyer access is limited to their own orders. Sellers can update only orders containing their own products. Delivery changes are blocked until payment is verified.
 
+## Super Admin delivery tracking records
+
+The Super Admin delivery workspace is available at `/super-admin/delivery-tracking` and requires a recent MFA-verified Super Admin session. Its API is read-only and paginated. It consolidates the order-level `deliveryTracking` summary, seller-specific `sellerDeliveryTracking` records, and timestamped `deliveryHistory` events without rewriting existing order records.
+
+Super Admin operators can search by order reference, seller/item text, driver details, vehicle, tracking notes, delivery destination and recorded payment reference. Filters distinguish orders with no tracking record, awaiting handover, in transit, delivered shipments and records needing investigation. The workspace highlights delivery activity on unpaid orders, delivery activity after cancellation/refund, and disputed orders. These flags are investigation cues, not automatic findings of fraud.
+
+Recipient contact/address details and driver contact details are displayed only in the recent-MFA-protected Super Admin view. Delivery records are intentionally view-only in this workspace so operators cannot silently fabricate or overwrite seller-reported tracking events. A delivered seller status remains a seller-reported event and is not equivalent to buyer confirmation or independent proof of receipt.
+
 ## Payment synchronization safeguards
 
 - Keep payment state separate from fulfilment state: `payment.status` and `order.status` are not interchangeable.
