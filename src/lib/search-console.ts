@@ -44,7 +44,7 @@ async function getAccessToken(account: ServiceAccount): Promise<string> {
   if (cachedToken && cachedToken.expiresAt > now + 60) return cachedToken.value;
   if (!account.client_email || !account.private_key) throw new Error("Invalid Search Console service account configuration.");
 
-  const tokenUri = account.token_uri || "https://oauth2.googleapis.com/token";
+  const tokenUri = "https://oauth2.googleapis.com/token";
   const header = encodeBase64Url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claims = encodeBase64Url(JSON.stringify({
     iss: account.client_email,
