@@ -8,6 +8,7 @@ type PayoutAccount = {
   method: "mobile_money" | "bank";
   provider: string;
   bankName?: string;
+  bankCode?: string;
   accountHolderName?: string;
   accountNumberMasked: string;
   status: string;
@@ -24,6 +25,8 @@ type PayoutData = {
   supportedMobileMoneyProviders: string[];
 };
 
+type PaystackBankOption = { name: string; code: string };
+
 const money = (value: number) => new Intl.NumberFormat("en-GH", {
   style: "currency",
   currency: "GHS",
@@ -38,6 +41,9 @@ export default function SellerPayoutsPage() {
   const [method, setMethod] = useState<"mobile_money" | "bank">("mobile_money");
   const [provider, setProvider] = useState("MTN Mobile Money");
   const [bankName, setBankName] = useState("");
+  const [bankCode, setBankCode] = useState("");
+  const [banks, setBanks] = useState<PaystackBankOption[]>([]);
+  const [banksMessage, setBanksMessage] = useState("");
   const [accountHolderName, setAccountHolderName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [message, setMessage] = useState("Loading payout details…");
@@ -53,6 +59,7 @@ export default function SellerPayoutsPage() {
         setMethod(result.payoutAccount.method);
         setProvider(result.payoutAccount.provider);
         setBankName(result.payoutAccount.bankName || "");
+        setBankCode(result.payoutAccount.bankCode || "");
         setAccountHolderName(result.payoutAccount.accountHolderName || "");
       }
       setMessage("");
@@ -76,6 +83,20 @@ export default function SellerPayoutsPage() {
 
   useEffect(() => { void load(); void loadStatement(1); }, []);
 
+  useEffect(() => {
+    if (method !== "bank") return;
+    let active = true;
+    setBanksMessage("");
+    fetch("/api/payments/paystack/banks", { cache: "no-store" })
+      .then(async (response) => {
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !Array.isArray(result.banks)) throw new Error(result.error || "Could not load supported banks.");
+        if (active) setBanks(result.banks.filter((bank: unknown): bank is PaystackBankOption => Boolean(bank && typeof bank === "object" && typeof (bank as PaystackBankOption).name === "string" && typeof (bank as PaystackBankOption).code === "string")));
+      })
+      .catch((error: unknown) => { if (active) setBanksMessage(error instanceof Error ? error.message : "Could not load supported banks."); });
+    return () => { active = false; };
+  }, [method]);
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -88,6 +109,7 @@ export default function SellerPayoutsPage() {
           method,
           provider: method === "bank" ? "Bank transfer" : provider,
           bankName: method === "bank" ? bankName : undefined,
+          bankCode: method === "bank" ? bankCode : undefined,
           accountHolderName,
           accountNumber
         })
@@ -186,8 +208,16 @@ export default function SellerPayoutsPage() {
                     </select>
                   </label>
                 ) : (
-                  <label className="field-label">Bank name
-                    <input value={bankName} onChange={(event) => setBankName(event.target.value)} maxLength={100} required />
+                  <label className="field-label">Bank supported by Paystack
+                    <select value={bankCode} onChange={(event) => {
+                      const selected = banks.find((item) => item.code === event.target.value);
+                      setBankCode(selected?.code || "");
+                      setBankName(selected?.name || "");
+                    }} required disabled={Boolean(banksMessage) || banks.length === 0}>
+                      <option value="">{banksMessage ? "Bank list unavailable" : "Select your bank"}</option>
+                      {banks.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+                    </select>
+                    {banksMessage ? <small className="form-message" role="status">{banksMessage}</small> : <small className="muted">Loaded from Paystack's current Ghana bank directory.</small>}
                   </label>
                 )}
                 <label className="field-label">Account holder name
