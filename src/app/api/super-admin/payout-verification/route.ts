@@ -110,7 +110,7 @@ export async function GET() {
   const [users, profiles] = sellerIds.length
     ? await Promise.all([
         db.collection("users").find({ _id: { $in: sellerIds } }, {
-          projection: { firstName: 1, surname: 1, email: 1, role: 1, sellerStatus: 1 }
+          projection: { firstName: 1, surname: 1, email: 1, role: 1, sellerStatus: 1, disabledAt: 1 }
         }).toArray(),
         db.collection("seller_profiles").find({ userId: { $in: sellerIds } }, {
           projection: { userId: 1, ownershipType: 1, legalFirstName: 1, legalSurname: 1, companyName: 1, status: 1 }
@@ -124,7 +124,11 @@ export async function GET() {
     profile as SellerProfile
   ]));
 
-  const items = accounts.map((account) => {
+  const items = accounts.filter((account) => {
+    const sellerId = account.userId instanceof ObjectId ? account.userId.toString() : "";
+    const user = usersById.get(sellerId);
+    return user?.role === "seller" && user.sellerStatus === "approved" && !user.disabledAt;
+  }).map((account) => {
     const sellerId = account.userId instanceof ObjectId ? account.userId.toString() : "";
     const user = usersById.get(sellerId);
     const profile = profilesByUserId.get(sellerId) || null;
@@ -198,7 +202,7 @@ export async function POST(request: Request) {
   const db = await getDatabase();
   const session = client.startSession();
   const now = new Date();
-  const outcomeState: { value: "approved" | "rejected" | "not_reviewable" | "identity_missing" | "details_unavailable" | "name_mismatch" | "conflict" } = { value: "conflict" };
+  const outcomeState: { value: "approved" | "rejected" | "not_reviewable" | "seller_not_approved" | "identity_missing" | "details_unavailable" | "name_mismatch" | "conflict" } = { value: "conflict" };
 
   try {
     await session.withTransaction(async () => {
@@ -214,6 +218,29 @@ export async function POST(request: Request) {
       if (!account) {
         outcomeState.value = "not_reviewable";
         return;
+      }
+
+      if (decision === "approve") {
+        const seller = await db.collection("users").findOne(
+          { _id: userId },
+          { session, projection: { role: 1, sellerStatus: 1, disabledAt: 1 } }
+        );
+        if (!seller || seller.role !== "seller" || seller.sellerStatus !== "approved" || seller.disabledAt) {
+          outcomeState.value = "seller_not_approved";
+          await db.collection("admin_audit_log").insertOne({
+            actorId: actor._id,
+            actorType: "super_admin",
+            action: "seller_payout_mobile_money_review_seller_not_approved",
+            targetType: "seller_payout_account",
+            targetId: userId.toString(),
+            reason,
+            evidenceReference,
+            previousStatus: account.status,
+            nextStatus: account.status,
+            createdAt: now
+          }, { session });
+          return;
+        }
       }
 
       const key = getEncryptionKey();
@@ -374,6 +401,9 @@ export async function POST(request: Request) {
   }
   if (outcomeState.value === "name_mismatch") {
     return responseError("The provider's wallet-owner name must exactly match the saved account-holder name and an approved seller identity name. No approval was recorded; the attempted review was audited.", 409);
+  }
+  if (outcomeState.value === "seller_not_approved") {
+    return responseError("Only an active, approved seller can have a Mobile Money destination verified.", 409);
   }
   if (outcomeState.value === "identity_missing") {
     return responseError("The approved seller identity record is missing or incomplete. No approval was recorded; correct the seller profile before retrying.", 409);
