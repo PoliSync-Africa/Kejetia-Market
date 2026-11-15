@@ -13,7 +13,7 @@ export function isAnalyticsPeriod(value: unknown): value is AnalyticsPeriod {
 
 export function validateSearchConsoleDateRange(startDate: unknown, endDate: unknown, now = new Date()): string | null {
   const isCalendarDate = (value: unknown): value is string => {
-    if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     const parsed = new Date(value + "T00:00:00.000Z");
     return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
   };
