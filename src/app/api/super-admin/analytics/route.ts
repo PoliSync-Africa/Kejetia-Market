@@ -41,7 +41,7 @@ export async function GET(request: Request) {
       db.collection("financial_ledger").aggregate<{ gross: number; platformFee: number }>([{ $match: { createdAt: range.createdAt, type: "sale" } }, { $group: { _id: null, gross: { $sum: "$gross" }, platformFee: { $sum: "$platformFee" } } }]).toArray()
     ]),
     events.countDocuments({ createdAt: { $gte: new Date(from.getTime() - (to.getTime() - from.getTime() + 1)), $lt: from } }),
-    db.collection("marketplace_analytics_reports").find({ from: { $gte: from }, to: { $lte: to } }, { projection: { _id: 0, reportId: 1, title: 1, period: 1, from: 1, to: 1, createdAt: 1, status: 1 } }).sort({ createdAt: -1 }).limit(20).toArray()
+    db.collection("marketplace_analytics_reports").find({}, { projection: { _id: 0, reportId: 1, title: 1, period: 1, from: 1, to: 1, createdAt: 1, status: 1 } }).sort({ createdAt: -1 }).limit(20).toArray()
   ]);
   const eventMap = Object.fromEntries(eventTotals.map(row => [row._id, row.count]));
   const [paidOrders, activeListings, approvedSellers, ledgerRows] = marketplace;
