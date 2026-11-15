@@ -33,7 +33,7 @@ function sessionIdentifier(): string | null {
 }
 
 function deviceCategory(): "mobile" | "tablet" | "desktop" | "unknown" {
-  const width = window.matchMedia("(max-width: 767px)").matches ? window.innerWidth : window.innerWidth;
+  const width = window.innerWidth;
   if (!Number.isFinite(width) || width <= 0) return "unknown";
   if (width < 600) return "mobile";
   if (width < 1024) return "tablet";
