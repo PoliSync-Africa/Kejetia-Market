@@ -8315,3 +8315,35 @@ html body .hero-note small {
     flex: 0 0 auto;
   }
 }
+
+
+/* Accessibility: ensure the two homepage calls to action meet WCAG AA text contrast. */
+html body main .hero-buttons > a.button.button-primary,
+html body main .product-section a.button.button-primary[href="/seller/onboarding"] {
+  background: var(--brand-orange-contrast, #c44700) !important;
+  background-color: var(--brand-orange-contrast, #c44700) !important;
+  border-color: var(--brand-orange-contrast, #c44700) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html body main .hero-buttons > a.button.button-primary :is(span, strong, b, svg),
+html body main .product-section a.button.button-primary[href="/seller/onboarding"] :is(span, strong, b, svg) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html body main .hero-buttons > a.button.button-primary:hover,
+html body main .product-section a.button.button-primary[href="/seller/onboarding"]:hover {
+  background: #963700 !important;
+  background-color: #963700 !important;
+  border-color: #963700 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html body main .hero-buttons > a.button.button-primary:focus-visible,
+html body main .product-section a.button.button-primary[href="/seller/onboarding"]:focus-visible {
+  outline: 3px solid #202a24 !important;
+  outline-offset: 3px !important;
+}
