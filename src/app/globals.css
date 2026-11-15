@@ -7804,11 +7804,32 @@ html body .market-announcement-carousel .market-announcement-slide a:hover {
   color: #d7ef8c !important;
 }
 html body a.support-float .support-float-label {
-  background-color: #103d30 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 78px !important;
+  min-width: 0 !important;
+  min-height: 27px !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 2px 5px !important;
+  border: 0 !important;
+  border-radius: 5px !important;
+  background: #103d30 !important;
   color: #ffffff !important;
-  padding: 3px 5px !important;
-  border-radius: 4px !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-family: inherit !important;
+  font-size: 10px !important;
+  font-weight: 400 !important;
+  line-height: 1.2 !important;
+  letter-spacing: .1px !important;
   text-shadow: none !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,.16) !important;
+  white-space: nowrap !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: opacity .15s ease, visibility .15s ease !important;
+  pointer-events: none;
 }
 
 /* Registration readability: pure white footer copy and maximum-contrast form values. */
@@ -8184,8 +8205,5 @@ html body a.support-float::before {
   html body a.support-float::before,
   html body a.support-float .support-float-icon,
   html body a.support-float .support-float-icon .whatsapp-logo,
-  html body a.support-float .support-float-label {
-    animation: none !important;
-    transition: none !important;
-  }
+  html body a.support-float .support-float-label { width: 72px !important; }
 }
