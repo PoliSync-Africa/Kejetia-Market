@@ -6,8 +6,7 @@ useDefault = true
 [[rules]]
 id = "generic-api-key"
 
-# Historical false positives are constrained to the exact commit, file, and rule.
-# The TOTP value is the public RFC 6238 test vector, not a credential.
+# Historical false positive: public RFC 6238 test vector, scoped to exact commits and file.
 [[allowlists]]
 description = "Public RFC 6238 TOTP test vector in historical Super Admin MFA test commits"
 condition = "AND"
@@ -22,13 +21,20 @@ paths = [
 ]
 rules = ["generic-api-key"]
 
+# Historical false positive: the blank CRON_SECRET template line was joined by
+# the detector to the following numeric setting. Scope the exception to this
+# exact file, commit, rule, and combined line pattern.
 [[allowlists]]
-description = "Blank CRON_SECRET placeholder in the historical environment template commit"
+description = "Blank CRON_SECRET example joined to the following expiry setting"
 condition = "AND"
 commits = [
   "6fdcfabbd116cdce89bfda625ccebfe8425c772f",
 ]
 paths = [
   '''^\.env\.example$''',
+]
+regexTarget = "line"
+regexes = [
+  '''^CRON_SECRET=\s*UNPAID_ORDER_EXPIRY_HOURS=\d+$''',
 ]
 rules = ["generic-api-key"]
