@@ -8,6 +8,7 @@ const EDGE_GAP = 10;
 const VIEWPORT_GAP = 12;
 
 type Position = { x: number; y: number };
+type SupportStyle = CSSProperties & Record<"--support-left" | "--support-top" | "--support-right" | "--support-bottom", string>;
 type DragState = {
   pointerId: number;
   startX: number;
@@ -18,9 +19,11 @@ type DragState = {
 };
 
 function clampPosition(position: Position, width: number, height: number, buttonWidth: number, buttonHeight: number): Position {
+  const maxX = Math.max(VIEWPORT_GAP, width - buttonWidth - VIEWPORT_GAP);
+  const maxY = Math.max(VIEWPORT_GAP, height - buttonHeight - VIEWPORT_GAP);
   return {
-    x: Math.max(VIEWPORT_GAP, Math.min(position.x, width - buttonWidth - VIEWPORT_GAP)),
-    y: Math.max(VIEWPORT_GAP, Math.min(position.y, height - buttonHeight - VIEWPORT_GAP))
+    x: Math.max(VIEWPORT_GAP, Math.min(position.x, maxX)),
+    y: Math.max(VIEWPORT_GAP, Math.min(position.y, maxY))
   };
 }
 
@@ -124,12 +127,12 @@ export default function SupportButton() {
     setIsDragging(false);
   };
 
-  const positionStyle: CSSProperties | undefined = position ? ({
+  const positionStyle: SupportStyle | undefined = position ? {
     "--support-left": `${position.x}px`,
     "--support-top": `${position.y}px`,
     "--support-right": "auto",
     "--support-bottom": "auto"
-  } as CSSProperties) : undefined;
+  } : undefined;
 
   return (
     <a
