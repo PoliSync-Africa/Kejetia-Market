@@ -30,6 +30,7 @@ export function resolveAnalyticsDateRange(
     const parsedFrom = parseDateKey(fromInput);
     const parsedTo = parseDateKey(toInput);
     if (!parsedFrom || !parsedTo || parsedFrom > parsedTo) throw new RangeError("Choose a valid start date and end date.");
+    if (parsedTo > today) throw new RangeError("The report end date cannot be in the future.");
     from = parsedFrom;
     to = parsedTo;
   } else {
