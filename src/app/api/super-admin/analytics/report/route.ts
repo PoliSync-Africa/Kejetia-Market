@@ -30,8 +30,14 @@ export async function GET(request: Request) {
     const report = await loadSiteAnalyticsReport(await getDatabase(), range);
     if (params.get("format") === "csv") {
       const rows = [
-        ["Date", "Page views", "Unique visitor sessions (estimated)", "Google Search impressions", "Google Search clicks"],
-        ...report.daily.map(day => [day.date, day.pageViews, day.uniqueVisitorSessions, day.searchImpressions, day.searchClicks]),
+        ["Date", "Page views", "Unique visitor sessions (estimated)", "Google Search impressions (blank when not connected)", "Google Search clicks (blank when not connected)"],
+        ...report.daily.map(day => [
+          day.date,
+          day.pageViews,
+          day.uniqueVisitorSessions,
+          report.searchVisibility.status === "connected" ? day.searchImpressions : "",
+          report.searchVisibility.status === "connected" ? day.searchClicks : "",
+        ]),
       ];
       const csv = rows.map(row => row.map(csvCell).join(",")).join("\r\n");
       return new Response(csv, {
