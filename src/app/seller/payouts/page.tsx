@@ -48,6 +48,7 @@ export default function SellerPayoutsPage() {
   const [accountNumber, setAccountNumber] = useState("");
   const [message, setMessage] = useState("Loading payout details…");
   const [busy, setBusy] = useState(false);
+  const [verifyBusy, setVerifyBusy] = useState(false);
 
   async function load() {
     try {
@@ -96,6 +97,22 @@ export default function SellerPayoutsPage() {
       .catch((error: unknown) => { if (active) setBanksMessage(error instanceof Error ? error.message : "Could not load supported banks."); });
     return () => { active = false; };
   }, [method]);
+
+  async function verifyBankAccount() {
+    setVerifyBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/seller/payout-account", { method: "POST", cache: "no-store" });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Unable to verify the bank account.");
+      setMessage(result.message || "Bank account verified.");
+      await load();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to verify the bank account.");
+    } finally {
+      setVerifyBusy(false);
+    }
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -189,12 +206,23 @@ export default function SellerPayoutsPage() {
                   <p><b>Account holder:</b> {data.payoutAccount.accountHolderName || "Protected details unavailable"}</p>
                   <p><b>Account number:</b> {data.payoutAccount.accountNumberMasked}</p>
                   <p><b>Verification status:</b> {data.payoutAccount.status.replaceAll("_", " ")}</p>
+                  {data.payoutAccount.method === "bank" && data.payoutAccount.status !== "verified" && (
+                    <div className="form-stack">
+                      <p className="muted">Verify that the bank account number belongs to the account holder name above. Paystack checks the bank record; no transfer is made.</p>
+                      <button type="button" className="button button-primary" onClick={() => void verifyBankAccount()} disabled={verifyBusy || busy}>
+                        {verifyBusy ? "Checking with Paystack…" : "Verify bank account ownership"}
+                      </button>
+                    </div>
+                  )}
+                  {data.payoutAccount.method === "mobile_money" && data.payoutAccount.status !== "verified" && (
+                    <p className="muted">Mobile Money ownership is not automatically verified by the bank account resolver. This destination remains pending provider or manual verification.</p>
+                  )}
                 </div>
               ) : <p className="muted">No payout destination has been registered.</p>}
 
               <form className="form-stack" onSubmit={save}>
                 <h3>{data.payoutAccount ? "Update payout destination" : "Register payout destination"}</h3>
-                <p>For security, payout details are encrypted and the full account number is never displayed after saving. Enter it again when replacing your destination. Saved destinations remain pending verification; this page cannot initiate a transfer.</p>
+                <p>For security, payout details are encrypted and the full account number is never displayed after saving. Enter it again when replacing your destination. New or changed destinations remain pending verification until the relevant checks are completed. This page cannot initiate a transfer.</p>
                 <label className="field-label">Payout method
                   <select value={method} onChange={(event) => setMethod(event.target.value as "mobile_money" | "bank")}>
                     <option value="mobile_money">Mobile money</option>
