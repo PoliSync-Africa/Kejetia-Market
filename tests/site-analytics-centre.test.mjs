@@ -53,6 +53,7 @@ test("calendar range parser rejects invalid and excessive ranges", () => {
   assert.throws(() => resolveAnalyticsDateRange("daily", "2026-02-30", "2026-03-01"), /valid start date and end date/i);
   assert.throws(() => resolveAnalyticsDateRange("annual", "2025-01-01", "2026-11-15"), /370-day/i);
   assert.throws(() => resolveAnalyticsDateRange("daily", "2026-11-10", "2026-11-09"), /valid start date and end date/i);
+  assert.throws(() => resolveAnalyticsDateRange("daily", "2026-11-16", "2026-11-16", new Date("2026-11-15T12:30:00.000Z")), /cannot be in the future/i);
 });
 
 test("visitor measurement does not run without analytics opt-in and strips sensitive page paths", () => {
