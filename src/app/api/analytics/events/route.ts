@@ -44,7 +44,6 @@ export async function POST(request: Request) {
   await db.collection("marketplace_analytics_events").insertOne({
     event, path: normalizedPath || "/", visitorKey: hashIdentifier(visitorId),
     sessionKey: sessionId ? hashIdentifier(sessionId) : null,
-    category: typeof body.category === "string" ? body.category.slice(0, 60) : undefined,
     source: typeof body.source === "string" && /^[a-zA-Z0-9_-]{1,40}$/.test(body.source) ? body.source : "direct",
     deviceClass: body.deviceClass === "mobile" || body.deviceClass === "tablet" ? body.deviceClass : "desktop_or_unknown",
     createdAt: new Date()
