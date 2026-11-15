@@ -204,6 +204,16 @@ jobs:
 
           cd "$GITHUB_WORKSPACE"
           node --test tests/shopping-journey.integration.test.mjs
+      - name: Run payment and refund webhook integration tests with synthetic Paystack
+        env:
+          RUN_PAYMENT_REFUND_INTEGRATION: "true"
+          PAYMENT_REFUND_TEST_BASE_URL: http://127.0.0.1:3100
+          MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
+          MONGODB_DB: kejetia_shopping_journey_test
+          PAYSTACK_SECRET_KEY: kejetia-e2e-not-a-real-secret
+          KEJETIA_TEST_PAYSTACK_MOCK_ENABLED: "true"
+          KEJETIA_TEST_PAYSTACK_MOCK_URL: http://127.0.0.1:43117
+        run: node --test tests/paystack-payment-refund.integration.test.mjs
       - name: Stop isolated shopping journey services
         if: always()
         shell: bash

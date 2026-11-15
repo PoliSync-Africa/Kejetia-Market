@@ -89,9 +89,11 @@ async function postWebhook(request: Request) {
     try {
       let found = false;
       let ambiguous = false;
+      let mismatch = false;
       await session.withTransaction(async () => {
         found = false;
         ambiguous = false;
+        mismatch = false;
         let refund = refundReference ? await refunds.findOne({ reference: refundReference }, { session }) : null;
         // Some Paystack refund events omit refund_reference. Fall back only when
         // transaction reference + amount identifies exactly one active local refund.
@@ -105,6 +107,16 @@ async function postWebhook(request: Request) {
           refund = candidates[0] || null;
         }
         if (!refund) return;
+        // A signed webhook is not sufficient on its own: bind the event's
+        // amount and currency to the exact local refund before changing money state.
+        const refundAmount = Number(refund.amountSubunit);
+        const refundCurrency = String(refund.currency || "GHS").toUpperCase();
+        const eventCurrency = String(payload.data?.currency || "").toUpperCase();
+        if (!Number.isSafeInteger(eventAmount) || eventAmount <= 0 ||
+            eventAmount !== refundAmount || !eventCurrency || eventCurrency !== refundCurrency) {
+          mismatch = true;
+          return;
+        }
         found = true;
         const previousStatus = String(refund.status || "");
         if (previousStatus === incomingRefundStatus) return;
@@ -163,6 +175,7 @@ async function postWebhook(request: Request) {
         }, { session });
       });
       if (ambiguous) return new NextResponse("Refund event matches multiple local requests; manual reconciliation is required", { status: 503 });
+      if (mismatch) return new NextResponse("Refund amount or currency does not match the local record", { status: 409 });
       if (!found) {
         // A provider webhook may arrive before the local request response was
         // persisted. Keep it retryable so the record can be reconciled safely.
