@@ -34,7 +34,8 @@ test("category rail animation respects visibility and reduced motion", () => {
   assert.match(homepage, /prefers-reduced-motion: reduce/);
   assert.match(homepage, /new IntersectionObserver/);
   assert.match(homepage, /document\.visibilityState !== "visible"/);
-  assert.match(homepage, /}, 50\)/);
+  assert.match(homepage, /scrollLeft \+= 0\.25/);
+  assert.match(homepage, /}, 100\)/);
 });
 
 test("promotion carousel does not auto-rotate off-screen or for reduced motion", () => {
