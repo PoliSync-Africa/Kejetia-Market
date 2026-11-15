@@ -74,7 +74,7 @@ test("seller onboarding uses seven form pages and a separate Kejetia confirmatio
   assert.match(wizard, /Vendor Account type/);
   assert.match(accountPage, /min="1900-01-01" max=\{new Date\(Date\.UTC/);
   assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
-  assert.match(styles, /\.seller-stepper\{grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+  assert.match(styles, /\.seller-stepper\{grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
   assert.match(wizard, /setStep\(\(current\) => Math\.min\(STEPS\.length - 1, current \+ 1\)\)/);
   assert.match(accountPage, /href="\/seller\/register"/);
   assert.match(accountPage, /accountType: "buyer"/);
@@ -201,7 +201,7 @@ test("email verification return target is a whitelisted same-origin seller or ac
 });
 test("seller stages stay on one horizontal row and password requirements show individual live checks", () => {
   assert.match(wizard, /className="seller-stepper-scroll"/);
-  assert.match(styles, /\.seller-stepper-scroll \.seller-stepper\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\);gap:8px;min-width:680px/);
+  assert.match(styles, /\.seller-stepper-scroll \.seller-stepper\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\);gap:8px;min-width:680px/);
   assert.match(styles, /\.seller-stepper-scroll\{width:100%;max-width:100%;overflow-x:auto/);
   assert.match(wizard, /label: "8–128 characters", ok: password\.length >= 8 && password\.length <= 128/);
   assert.match(wizard, /className="seller-password-check-icon"/);
