@@ -18,3 +18,14 @@ test("homepage campaign button and floating WhatsApp label keep explicit accessi
   assert.match(globalStyles, /html body a\.support-float \.support-float-label\s*\{[\s\S]*?font-size:\s*11px\s*!important;[\s\S]*?font-weight:\s*400\s*!important;/i);
   assert.match(globalStyles, /html body a\.support-float \.support-float-icon \.whatsapp-logo\s*\{[\s\S]*?color:\s*#ffffff\s*!important;[\s\S]*?fill:\s*#ffffff\s*!important;/i);
 });
+
+test("floating WhatsApp support can be dragged and remembers its position", async () => {
+  const component = await readFile(new URL("../src/components/SupportButton.tsx", import.meta.url), "utf8");
+  const styles = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.match(component, /onPointerDown=\{startDrag\}/);
+  assert.match(component, /onPointerMove=\{moveDrag\}/);
+  assert.match(component, /localStorage\.setItem\(POSITION_KEY/);
+  assert.match(component, /event\.preventDefault\(\)/);
+  assert.match(styles, /html body a\.support-float\s*\{[\s\S]*?touch-action:\s*none;/i);
+  assert.match(styles, /html body a\.support-float \.support-float-label\s*\{[\s\S]*?opacity:\s*0\s*!important;[\s\S]*?visibility:\s*hidden\s*!important;/i);
+});
