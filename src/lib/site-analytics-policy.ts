@@ -40,7 +40,13 @@ export function normalizeTrackedPublicPath(input: string): string | null {
   try {
     for (const segment of encodedSegments) {
       const decoded = decodeURIComponent(segment);
-      if (decoded.includes("/") || decoded.includes("\\") || /[\u0000-\u001f\u007f]/.test(decoded)) return null;
+      if (
+        decoded === "." ||
+        decoded === ".." ||
+        decoded.includes("/") ||
+        decoded.includes("\\") ||
+        /[\u0000-\u001f\u007f]/.test(decoded)
+      ) return null;
       decodedSegments.push(decoded);
     }
   } catch {
