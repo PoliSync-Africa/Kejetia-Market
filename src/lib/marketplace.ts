@@ -18,6 +18,7 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export async function ensureMarketplaceIndexes(db: Db) {
   await Promise.all([
     db.collection("users").createIndex({ email: 1 }, { unique: true, sparse: true, name: "user_email_unique" }),
+    db.collection("users").createIndex({ googleSubject: 1 }, { unique: true, sparse: true, name: "user_google_subject_unique" }),
     db.collection("users").createIndex({ phone: 1 }, { unique: true, sparse: true, name: "user_phone_unique" }),
     db.collection("sessions").createIndex({ tokenHash: 1 }, { unique: true, name: "session_token_unique" }),
     db.collection("sessions").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, name: "session_expiry" }),
