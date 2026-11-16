@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main, fix/payment-ledger-recovery-status]
+    branches: [main, fix/payment-ledger-recovery-status, feature/anti-hacker-security-surveillance]
   workflow_dispatch:
 
 # Avoid wasting runner minutes on obsolete runs after a newer commit is pushed.
