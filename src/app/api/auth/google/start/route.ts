@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { signGoogleState } from "@/lib/google-oauth";
@@ -6,6 +6,7 @@ import { signGoogleState } from "@/lib/google-oauth";
 export const dynamic = "force-dynamic";
 
 const STATE_COOKIE = "kejetia_google_oauth_state";
+const VERIFIER_COOKIE = "kejetia_google_oauth_verifier";
 const LEGAL_VERSION = "2026-10-27";
 
 export async function POST(request: Request) {
@@ -44,6 +45,8 @@ export async function POST(request: Request) {
   }
 
   const nonce = randomBytes(32).toString("base64url");
+  const codeVerifier = randomBytes(32).toString("base64url");
+  const codeChallenge = createHash("sha256").update(codeVerifier).digest("base64url");
   const now = Math.floor(Date.now() / 1000);
   const state = signGoogleState({ nonce, intent, issuedAt: now, legalVersion: intent === "signup" ? LEGAL_VERSION : null }, secret);
   const authorizationUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
@@ -53,11 +56,21 @@ export async function POST(request: Request) {
     response_type: "code",
     scope: "openid email profile",
     state,
+    nonce,
+    code_challenge: codeChallenge,
+    code_challenge_method: "S256",
     prompt: "select_account"
   }).toString();
 
   const response = NextResponse.json({ url: authorizationUrl.toString() }, { headers: { "Cache-Control": "no-store" } });
   response.cookies.set(STATE_COOKIE, nonce, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/api/auth/google",
+    maxAge: 600
+  });
+  response.cookies.set(VERIFIER_COOKIE, codeVerifier, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
