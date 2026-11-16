@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
 
@@ -21,6 +22,8 @@ type SecurityEvent = {
   details?: Record<string, unknown>;
   createdAt?: Date | string;
 };
+
+type IncidentReview = { sourceId: string; status?: string; note?: string; reviewedAt?: Date | string };
 
 function validDate(value: unknown): Date | null {
   const date = value instanceof Date ? value : typeof value === "string" ? new Date(value) : null;
@@ -136,6 +139,17 @@ export async function GET(request: Request) {
     eventCollection.countDocuments({ ...range, type: { $regex: "account_locked$" } })
   ]);
 
+  const eventIds = events.map(event => String(event._id ?? "")).filter(id => /^[a-f0-9]{24}$/i.test(id));
+  const reviews = eventIds.length
+    ? await db.collection<IncidentReview>("security_incident_reviews")
+        .find({ sourceId: { $in: eventIds } }, { projection: { sourceId: 1, status: 1, note: 1, reviewedAt: 1 } })
+        .sort({ reviewedAt: -1, _id: -1 }).toArray()
+    : [];
+  const reviewBySource = new Map<string, IncidentReview>();
+  for (const review of reviews) {
+    if (!reviewBySource.has(review.sourceId)) reviewBySource.set(review.sourceId, review);
+  }
+
   const normalizedEvents = events.map(event => {
     const normalizedSeverity = ["info", "medium", "high", "critical"].includes(String(event.severity))
       ? String(event.severity)
@@ -150,7 +164,10 @@ export async function GET(request: Request) {
       networkRef: shortFingerprint(event.ipFingerprint),
       actorRef: shortFingerprint(event.actorFingerprint),
       details: safeDetails(event.details),
-      createdAt: validDate(event.createdAt)?.toISOString() || null
+      createdAt: validDate(event.createdAt)?.toISOString() || null,
+      reviewStatus: reviewBySource.get(String(event._id ?? ""))?.status === "reviewed" ? "reviewed" : "open",
+      reviewNote: typeof reviewBySource.get(String(event._id ?? ""))?.note === "string" ? String(reviewBySource.get(String(event._id ?? ""))?.note).slice(0, 300) : "",
+      reviewedAt: validDate(reviewBySource.get(String(event._id ?? ""))?.reviewedAt)?.toISOString() || null
     };
   });
 
@@ -191,4 +208,88 @@ export async function GET(request: Request) {
       "This centre is read-only and does not automatically block accounts or change orders and payouts."
     ]
   }, { headers: NO_STORE });
+}
+
+
+export async function POST(request: Request) {
+  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
+  if (!admin) {
+    return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: NO_STORE });
+  }
+
+  const requestOrigin = request.headers.get("origin");
+  if (requestOrigin && requestOrigin !== new URL(request.url).origin) {
+    return NextResponse.json({ error: "Cross-origin security actions are not allowed." }, { status: 403, headers: NO_STORE });
+  }
+
+  let rawBody: string;
+  try {
+    rawBody = await request.text();
+  } catch {
+    return NextResponse.json({ error: "A valid JSON request body is required." }, { status: 400, headers: NO_STORE });
+  }
+  if (rawBody.length > 4000) {
+    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: NO_STORE });
+  }
+
+  let body: { action?: unknown; eventId?: unknown; note?: unknown; confirmation?: unknown };
+  try {
+    body = JSON.parse(rawBody) as typeof body;
+  } catch {
+    return NextResponse.json({ error: "A valid JSON request body is required." }, { status: 400, headers: NO_STORE });
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Request body must be an object." }, { status: 400, headers: NO_STORE });
+  }
+
+  const db = await getDatabase();
+  const now = new Date();
+
+  if (body.action === "review_event") {
+    const eventId = typeof body.eventId === "string" ? body.eventId : "";
+    if (!/^[a-f0-9]{24}$/i.test(eventId)) {
+      return NextResponse.json({ error: "A valid security event ID is required." }, { status: 400, headers: NO_STORE });
+    }
+    const note = typeof body.note === "string" ? body.note.replace(/[\\r\\n\\t]/g, " ").trim().slice(0, 300) : "";
+    if (!note) return NextResponse.json({ error: "An investigation note is required." }, { status: 400, headers: NO_STORE });
+
+    const source = await db.collection<SecurityEvent>("security_events").findOne(
+      { _id: new ObjectId(eventId) },
+      { projection: { _id: 1 } }
+    );
+    if (!source) return NextResponse.json({ error: "The security event was not found." }, { status: 404, headers: NO_STORE });
+
+    await db.collection("security_incident_reviews").updateOne(
+      { sourceId: eventId },
+      { $set: { sourceId: eventId, status: "reviewed", note, reviewedBy: "primary", reviewedAt: now },
+        $setOnInsert: { createdAt: now } },
+      { upsert: true }
+    );
+    await db.collection("admin_audit_log").insertOne({
+      actorId: "primary", actorType: "super_admin", action: "security_surveillance.event_reviewed",
+      targetType: "security_events", targetId: new ObjectId(eventId), reason: note, createdAt: now,
+      permissions: ["security_surveillance.review"]
+    });
+    return NextResponse.json({ ok: true, message: "Security event review recorded." }, { headers: NO_STORE });
+  }
+
+  if (body.action === "revoke_super_admin_sessions") {
+    if (body.confirmation !== "REVOKE_ALL_SUPER_ADMIN_SESSIONS") {
+      return NextResponse.json({ error: "Explicit session-revocation confirmation is required." }, { status: 400, headers: NO_STORE });
+    }
+    const result = await db.collection("super_admin_sessions").deleteMany({ accountId: "primary" });
+    await db.collection("admin_audit_log").insertOne({
+      actorId: "primary", actorType: "super_admin", action: "security_surveillance.all_super_admin_sessions_revoked",
+      targetType: "super_admin_sessions", targetId: "primary",
+      reason: "Emergency containment: all Super Admin sessions revoked by authorized Super Admin.",
+      previousStatus: "active_sessions", nextStatus: "revoked",
+      permissions: ["security_surveillance.revoke_sessions"], createdAt: now
+    });
+    return NextResponse.json({
+      ok: true, revokedCount: result.deletedCount,
+      message: "All Super Admin sessions were revoked. Sign in again to continue."
+    }, { headers: NO_STORE });
+  }
+
+  return NextResponse.json({ error: "Unsupported security action." }, { status: 400, headers: NO_STORE });
 }
