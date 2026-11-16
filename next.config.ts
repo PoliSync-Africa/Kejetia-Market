@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 
 const r2PublicImagePattern = (() => {
@@ -6,7 +7,7 @@ const r2PublicImagePattern = (() => {
   try {
     const parsed = new URL(configuredUrl);
     if (parsed.protocol !== "https:") return null;
-    const basePath = parsed.pathname.replace(/\/+$/, "");
+    const basePath = parsed.pathname.replace(/\\/+$/, "");
     return {
       protocol: "https" as const,
       hostname: parsed.hostname,
@@ -52,4 +53,9 @@ const nextConfig: NextConfig = {
   }
 };
 
-export default nextConfig;
+// Keep Sentry source-map uploads opt-in through SENTRY_AUTH_TOKEN in the build
+// environment. No tunnel route is configured, preserving origin verification.
+export default withSentryConfig(nextConfig, {
+  silent: true,
+  widenClientFileUpload: true,
+});
