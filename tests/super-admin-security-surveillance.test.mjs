@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const route = await readFile(new URL("../src/app/api/super-admin/security-surveillance/route.ts", import.meta.url), "utf8");
 const dashboard = await readFile(new URL("../src/app/super-admin/page.tsx", import.meta.url), "utf8");
 const docs = await readFile(new URL("../docs/super-admin-security-surveillance.md", import.meta.url), "utf8");
+const stepUpReturn = await readFile(new URL("../src/lib/super-admin-step-up-return.ts", import.meta.url), "utf8");
 
 test("security surveillance API requires recent MFA and prevents caching", () => {
   assert.match(route, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
