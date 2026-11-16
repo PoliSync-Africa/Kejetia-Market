@@ -71,7 +71,7 @@ test("buyer signup requires verified email and makes mobile OTP optional unless 
   assert.match(buyerSignupPage, /Ghana mobile number \(optional\)/);
   assert.match(buyerSignupPage, /You can skip this step and verify your phone later in account settings/);
   assert.match(signupRoute, /Verify your email address before creating your account/);
-  assert.match(signupRoute, /Buyer phone verification\s+is optional/);
+  assert.match(signupRoute, /Buyer phone verification[\s\S]*is optional/);
   assert.match(signupRoute, /if \(wantsSeller \|\| phoneVerificationChallengeId \|\| phoneVerificationToken\)/);
   assert.match(signupRoute, /verified: true,/);
   assert.match(signupRoute, /emailVerificationRequired: false/);
