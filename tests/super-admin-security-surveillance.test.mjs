@@ -71,3 +71,24 @@ test("Super Admin dashboard exposes the security surveillance centre", async () 
   assert.match(page, /Anti-Hacker Security Surveillance/);
   assert.match(page, /\/super-admin\/security-surveillance/);
 });
+
+
+test("security surveillance UI debounces search, aborts stale requests, and ignores stale responses", async () => {
+  const component = await read("../src/components/SecuritySurveillanceCentre.tsx");
+  assert.match(component, /setTimeout\(\(\) => setDebouncedQuery\(query\.trim\(\)\.slice\(0, 80\)\), 300\)/);
+  assert.match(component, /new AbortController\(\)/);
+  assert.match(component, /latestRequestController\.current\?\.abort\(\)/);
+  assert.match(component, /requestId !== requestSequence\.current/);
+  assert.match(component, /signal\.aborted/);
+  assert.doesNotMatch(component, /setData\(null\)/);
+});
+
+test("security surveillance event type filter only exposes emitted MFA failure event types", async () => {
+  const component = await read("../src/components/SecuritySurveillanceCentre.tsx");
+  const standardSignin = await read("../src/app/api/auth/signin/route.ts");
+  const superAdminSignin = await read("../src/app/api/super-admin/auth/signin/route.ts");
+  assert.doesNotMatch(component, /value="auth\.mfa_failed"/);
+  assert.match(component, /value="super_admin\.mfa_failed"/);
+  assert.match(standardSignin, /type: "auth\.login_failed"/);
+  assert.match(superAdminSignin, /type: "super_admin\.mfa_failed"/);
+});
