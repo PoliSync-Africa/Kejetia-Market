@@ -105,7 +105,7 @@ export async function POST(request: Request) {
   // email can no longer lock out the real administrator with unauthenticated spam.
   const ipAllowed = await consumeAuthRateLimit(db, ipKey, 30, WINDOW_MS, now);
   if (!ipAllowed) {
-    await recordSecurityEvent(db, { type: "super_admin.rate_limited", severity: "critical", request, actorIdentifier: email, httpStatus: 429 });
+    await recordSecurityEvent(db, { type: "super_admin.rate_limited", severity: "critical", request, actorIdentifier: "network", httpStatus: 429, dedupeWindowMs: WINDOW_MS, details: { deduplicatedWindowMs: WINDOW_MS } });
     return NextResponse.json({ error: "Too many sign-in requests from this network. Please wait 15 minutes before trying again." }, {
       status: 429,
       headers: { "Cache-Control": "no-store", "Retry-After": "900" }
@@ -119,7 +119,7 @@ export async function POST(request: Request) {
     .digest("hex");
   const existingLockout = await getAccountLockout(db, accountLockoutKey, now);
   if (existingLockout.locked) {
-    await recordSecurityEvent(db, { type: "super_admin.account_locked", severity: "critical", request, actorIdentifier: email, httpStatus: 423 });
+    await recordSecurityEvent(db, { type: "super_admin.account_locked", severity: "critical", request, actorIdentifier: email, httpStatus: 423, dedupeWindowMs: WINDOW_MS });
     return NextResponse.json({ error: "Too many failed sign-in attempts. Super Admin sign-in is temporarily locked." }, {
       status: 423, headers: { "Cache-Control": "no-store", "Retry-After": String(existingLockout.retryAfterSeconds) }
     });
