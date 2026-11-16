@@ -51,3 +51,24 @@ test("Google authentication remains separate from Search Console credentials", (
   assert.doesNotMatch(start, /GOOGLE_SEARCH_CONSOLE_CLIENT_ID/);
   assert.doesNotMatch(callback, /GOOGLE_SEARCH_CONSOLE_CLIENT_ID/);
 });
+
+
+test("Google sign-in requires an existing provider link and never auto-links by email", () => {
+  assert.match(callback, /findOne\(\{ googleSubject: identity\.sub \}\)/);
+  assert.match(callback, /payload\.intent === "signin"/);
+  assert.match(callback, /signup-required/);
+  assert.match(callback, /existingEmailAccount/);
+  assert.match(callback, /account-exists/);
+  assert.doesNotMatch(callback, /if \(!user\) user = await db\.collection\("users"\)\.findOne\(\{ email: identity\.email \}\)/);
+});
+
+test("Google signup binds the verified provider subject only from the signed HttpOnly pending cookie", () => {
+  const signupRoute = read("../src/app/api/auth/signup/route.ts");
+  assert.match(callback, /sub: identity\.sub/);
+  assert.match(callback, /path: "\/api\/auth"/);
+  assert.match(pending, /signed HttpOnly cookie/);
+  assert.match(signupRoute, /verifySignedGooglePayload/);
+  assert.match(signupRoute, /pending\.email !== email/);
+  assert.match(signupRoute, /\.\.\.\(googleSubject \? \{ googleSubject \} : \{\}\)/);
+  assert.match(signupRoute, /clearGoogleSignupCookie/);
+});
