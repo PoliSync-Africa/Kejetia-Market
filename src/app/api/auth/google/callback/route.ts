@@ -9,11 +9,12 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const STATE_COOKIE = "kejetia_google_oauth_state";
+const VERIFIER_COOKIE = "kejetia_google_oauth_verifier";
 const PENDING_COOKIE = "kejetia_google_signup_pending";
 const LEGAL_VERSION = "2026-10-27";
 
 function accountRedirect(request: Request, result: string) {
-  const url = new URL("/account", request.url);
+  const url = new URL("/account", process.env.NEXT_PUBLIC_APP_URL || request.url);
   url.searchParams.set("google", result);
   return NextResponse.redirect(url);
 }
@@ -25,6 +26,7 @@ export async function GET(request: Request) {
   const oauthError = url.searchParams.get("error");
   const store = await cookies();
   const stateCookie = store.get(STATE_COOKIE)?.value;
+  const codeVerifier = store.get(VERIFIER_COOKIE)?.value;
   const secret = process.env.AUTH_SECRET;
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
@@ -32,10 +34,11 @@ export async function GET(request: Request) {
 
   const clearState = (response: NextResponse) => {
     response.cookies.set(STATE_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/auth/google", maxAge: 0 });
+    response.cookies.set(VERIFIER_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/auth/google", maxAge: 0 });
     return response;
   };
   if (oauthError) return clearState(accountRedirect(request, "cancelled"));
-  if (!code || !state || !stateCookie || !secret || secret.length < 32 || !clientId || !clientSecret || !redirectUri) {
+  if (!code || !state || !stateCookie || !codeVerifier || !secret || secret.length < 32 || !clientId || !clientSecret || !redirectUri) {
     return clearState(accountRedirect(request, "error"));
   }
 
@@ -50,14 +53,14 @@ export async function GET(request: Request) {
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ code, client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri, grant_type: "authorization_code" }),
+      body: new URLSearchParams({ code, client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri, code_verifier: codeVerifier, grant_type: "authorization_code" }),
       cache: "no-store",
       signal: AbortSignal.timeout(10000)
     });
     const tokenData: { id_token?: string } = await tokenResponse.json();
     if (!tokenResponse.ok || typeof tokenData.id_token !== "string") return clearState(accountRedirect(request, "error"));
     const identity = await verifyGoogleIdToken(tokenData.id_token, clientId);
-    if (!identity) return clearState(accountRedirect(request, "verification"));
+    if (!identity || identity.nonce !== payload.nonce) return clearState(accountRedirect(request, "verification"));
 
     const db = await getDatabase();
     let user = await db.collection("users").findOne({ googleSubject: identity.sub });
