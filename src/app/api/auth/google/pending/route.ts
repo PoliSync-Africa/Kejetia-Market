@@ -24,6 +24,7 @@ export async function GET() {
     surname: pending.surname || "",
     picture: pending.picture || null
   }, { headers: { "Cache-Control": "no-store" } });
-  response.cookies.set(PENDING_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/auth/google/pending", maxAge: 0 });
+  // Keep the short-lived, signed HttpOnly cookie for the final signup POST.
+  // The subject is never exposed to client-side JavaScript or returned in JSON.
   return response;
 }
