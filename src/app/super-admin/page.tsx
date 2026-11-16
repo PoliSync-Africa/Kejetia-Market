@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import SuperAdminSignOutButton from "@/components/SuperAdminSignOutButton";
 import SuperAdminOverviewMetrics from "@/components/SuperAdminOverviewMetrics";
-import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Scale, Activity, Sparkles, ReceiptText, Truck, BarChart3 } from "lucide-react";
+import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Scale, Activity, Sparkles, ReceiptText, Truck, BarChart3, ShieldAlert } from "lucide-react";
 
 const panels = [
   { title: "Accounts & staff", description: "Manage staff access, approved permissions and account status.", href: "/admin/staff", icon: Users, status: "Existing panel" },
@@ -14,6 +14,7 @@ const panels = [
   { title: "Advertising", description: "Review advertising submissions and campaign operations.", href: "/admin/advertising", icon: Megaphone, status: "Existing panel" },
   { title: "Promotions & advertising control centre", description: "Manage campaign lifecycle, review paid-state reporting and document evidence-based advertising investigations.", href: "/super-admin/advertising", icon: Megaphone, status: "Security control" },
   { title: "Order disputes", description: "Review buyer disputes, record decisions and keep unsafe payouts on hold.", href: "/super-admin/disputes", icon: Scale, status: "Existing panel" },
+  { title: "Fraud Detection Intelligence", description: "Surface suspicious payment, order, dispute and payout patterns for evidence-based human review.", href: "/super-admin/fraud-intelligence", icon: ShieldAlert, status: "Security control" },
   { title: "Verify sensitive actions", description: "Refresh your password and MFA verification before privileged changes.", href: "/super-admin/step-up", icon: LockKeyhole, status: "Security control" },
   { title: "Delivery tracking & records", description: "Search shipment records, inspect seller handovers, review delivery timelines and flag tracking exceptions.", href: "/super-admin/delivery-tracking", icon: Truck, status: "Read-only" },
   { title: "Orders", description: "Monitor order processing, fulfilment and exceptions.", href: "/admin/orders", icon: ShoppingCart, status: "Read-only" },
