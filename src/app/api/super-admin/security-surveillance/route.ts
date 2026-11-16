@@ -35,10 +35,10 @@ export async function GET() {
     const now = new Date();
     const [rows, sessions, reviews, eventCount, activeSessions] = await Promise.all([
       db.collection("admin_audit_log").find({}, { projection: { action: 1, targetType: 1, targetId: 1, reason: 1, actorType: 1, createdAt: 1, nextStatus: 1 } }).sort({ createdAt: -1, _id: -1 }).limit(MAX_EVENTS).toArray(),
-      db.collection("super_admin_sessions").find({ expiresAt: { $gt: now } }, { projection: { accountId: 1, createdAt: 1, lastSeenAt: 1, expiresAt: 1, mfaVerifiedAt: 1 } }).sort({ createdAt: -1 }).limit(100).toArray(),
-      db.collection(REVIEW_COLLECTION).find({}, { projection: { sourceId: 1, status: 1, note: 1, reviewedAt: 1 } }).limit(500).toArray(),
+      db.collection("super_admin_sessions").find({ accountId: "primary", expiresAt: { $gt: now } }, { projection: { accountId: 1, createdAt: 1, lastSeenAt: 1, expiresAt: 1, mfaVerifiedAt: 1 } }).sort({ createdAt: -1 }).limit(100).toArray(),
+      db.collection(REVIEW_COLLECTION).find({}, { projection: { sourceId: 1, status: 1, note: 1, reviewedAt: 1 } }).sort({ reviewedAt: -1, _id: -1 }).limit(500).toArray(),
       db.collection("admin_audit_log").countDocuments({}),
-      db.collection("super_admin_sessions").countDocuments({ expiresAt: { $gt: now } })
+      db.collection("super_admin_sessions").countDocuments({ accountId: "primary", expiresAt: { $gt: now } })
     ]);
     const reviewBySource = new Map<string, typeof reviews[number]>();
     for (const review of reviews) reviewBySource.set(String(review.sourceId), review);
