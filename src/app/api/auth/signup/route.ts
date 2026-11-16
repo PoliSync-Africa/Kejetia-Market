@@ -193,10 +193,10 @@ export async function POST(request: Request) {
   const email = cleanEmail(body.email);
   const submittedPhone = textValue(body.phone);
   const phoneDigits = submittedPhone.replace(/\D/g, "");
-  if (!/^0[25]\d{8}$/.test(phoneDigits) || !/^0[25]\d{8}$/.test(submittedPhone.replace(/[\s().-]/g, ""))) {
+  if ((wantsSeller || submittedPhone) && (!/^0[25]\d{8}$/.test(phoneDigits) || !/^0[25]\d{8}$/.test(submittedPhone.replace(/[\s().-]/g, "")))) {
     return jsonError("Enter a Ghana mobile number using exactly 10 digits, for example 0241234567.");
   }
-  const phone = normalizeGhanaMobilePhone(phoneDigits) || "";
+  const phone = submittedPhone ? (normalizeGhanaMobilePhone(phoneDigits) || "") : "";
   const password = typeof body.password === "string" ? body.password : "";
   const businessType = textValue(body.businessType).toLowerCase();
   const ownershipType = textValue(body.ownershipType).toLowerCase();
@@ -240,8 +240,8 @@ export async function POST(request: Request) {
       403
     );
   }
-  if (!email || !phone) return jsonError("Both an email address and a Ghana mobile number are required.");
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Enter a valid email address.");
+  if (!email) return jsonError("An email address is required to create an account.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Enter a valid email address.");
   if (phone && !/^\+?[0-9]{7,15}$/.test(phone)) return jsonError("Enter a valid phone number, including the country code when needed.");
   if (wantsSeller && (!email || !phone)) return jsonError("Seller accounts require an email address and a verified Ghana mobile number.");
   if (password.length < 8 || password.length > 128) return jsonError("Password must be 8–128 characters.");
@@ -392,26 +392,31 @@ export async function POST(request: Request) {
       if (!emailVerificationRecord) return jsonError("Your email verification has expired or does not match this email address. Verify your email again.", 400);
     }
 
-    // Every new account must verify its Ghana mobile number separately from email.
-    if (!phoneVerificationChallengeId || !phoneVerificationToken) {
-      return jsonError("Verify your Ghana mobile number before creating your account.");
+    // Phone OTP is mandatory for sellers, but optional for buyer accounts.
+    // If a buyer elects to verify their phone, validate the proof before saving it
+    // as verified. An unverified optional number is never marked phoneVerifiedAt.
+    if (wantsSeller && (!phoneVerificationChallengeId || !phoneVerificationToken)) {
+      return jsonError("Verify your Ghana mobile number before submitting your seller registration.");
     }
-    let tokenHash: string;
-    try {
-      tokenHash = hashSellerPhoneToken(phoneVerificationToken);
-    } catch {
-      return jsonError("Mobile verification is not configured securely. Please contact support.", 503);
+    if (phoneVerificationChallengeId && phoneVerificationToken) {
+      if (!phone) return jsonError("Enter your Ghana mobile number before verifying it.");
+      let tokenHash: string;
+      try {
+        tokenHash = hashSellerPhoneToken(phoneVerificationToken);
+      } catch {
+        return jsonError("Mobile verification is not configured securely. Please contact support.", 503);
+      }
+      phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
+        _id: phoneVerificationChallengeId,
+        phone,
+        email,
+        userId: { $exists: false },
+        verifiedAt: { $type: "date" },
+        verificationTokenHash: tokenHash,
+        expiresAt: { $gt: now }
+      });
+      if (!phoneVerificationRecord) return jsonError("Your mobile verification has expired or does not match this email and number. Verify your phone again.", 400);
     }
-    phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
-      _id: phoneVerificationChallengeId,
-      phone,
-      email,
-      userId: { $exists: false },
-      verifiedAt: { $type: "date" },
-      verificationTokenHash: tokenHash,
-      expiresAt: { $gt: now }
-    });
-    if (!phoneVerificationRecord) return jsonError("Your mobile verification has expired or does not match this email and number. Verify your phone again.", 400);
   }
 
   const userId = new ObjectId();
