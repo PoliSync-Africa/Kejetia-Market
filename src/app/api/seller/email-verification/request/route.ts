@@ -30,6 +30,7 @@ export async function POST(request: Request) {
   }
 
   const body = parsed.value as Record<string, unknown>;
+  const isBuyerSignup = body.accountType === "buyer";
   const requestedEmail = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const signedInUser = await getCurrentUser();
   const email = signedInUser?.email?.trim().toLowerCase() || requestedEmail;
@@ -38,10 +39,10 @@ export async function POST(request: Request) {
     return errorResponse("Use the email address already associated with your signed-in account.", 400);
   }
   if (signedInUser && !["buyer", "seller"].includes(String(signedInUser.role).toLowerCase())) {
-    return errorResponse("This account cannot start seller email verification.", 403);
+    return errorResponse("This account cannot start email verification.", 403);
   }
   if (!isSellerEmailVerificationConfigured()) {
-    return errorResponse("Email verification is not configured yet. Check BREVO_API_KEY and the verification-code secret before enabling seller registration.", 503);
+    return errorResponse("Email verification is not configured yet. Check BREVO_API_KEY and the verification-code secret.", 503);
   }
 
   const now = new Date();
