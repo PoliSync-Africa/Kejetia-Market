@@ -32,7 +32,7 @@ test("all telemetry reads inside the guarded JSX use the narrowed snapshot", () 
     "currentData.summary.criticalEvents",
     "currentData.summary.highEvents",
     "currentData.pagination.totalMatchingEvents",
-    "currentData.events",
+    "visible.map(",
     "currentData.privilegedActions.map(",
     "currentData.safeguards.map(",
   ]) {
