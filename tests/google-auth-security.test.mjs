@@ -8,6 +8,8 @@ const start = read("../src/app/api/auth/google/start/route.ts");
 const callback = read("../src/app/api/auth/google/callback/route.ts");
 const pending = read("../src/app/api/auth/google/pending/route.ts");
 const searchConsole = read("../src/app/api/super-admin/search-console/route.ts");
+const sessionAuth = read("../src/lib/auth.ts");
+const passwordSignin = read("../src/app/api/auth/signin/route.ts");
 
 test("Google ID tokens are signature-, audience-, issuer-, expiry- and email-verified", () => {
   assert.match(helper, /createPublicKey/);
@@ -79,4 +81,18 @@ test("Google signup binds the verified provider subject only from the signed Htt
   assert.match(marketplace, /createIndex\(\{ googleSubject: 1 \}, \{ unique: true/);
   assert.match(signupRoute, /code === 11000/);
   assert.match(signupRoute, /already exists with that email address or phone number/);
+});
+
+
+test("suspended and deletion-restricted accounts cannot reuse an existing marketplace session", () => {
+  assert.match(sessionAuth, /user\.disabledAt/);
+  assert.match(sessionAuth, /user\.suspendedAt/);
+  assert.match(sessionAuth, /user\.accountGovernance\?\.status === "suspended"/);
+  assert.match(sessionAuth, /user\.deletionRequestedAt && user\.scheduledDeletionAt/);
+});
+
+test("password sign-in cannot override suspension through deletion cancellation", () => {
+  assert.match(passwordSignin, /user\?\.suspendedAt \|\| user\?\.accountGovernance\?\.status === "suspended"/);
+  assert.match(passwordSignin, /if \(accountSuspended\)/);
+  assert.match(passwordSignin, /cancellableDeletion = Boolean\(deletionPending && user\?\.disabledByAccountDeletion === true && !accountSuspended\)/);
 });
