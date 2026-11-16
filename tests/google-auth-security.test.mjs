@@ -71,10 +71,9 @@ test("Google signup binds the verified provider subject only from the signed Htt
   assert.match(signupRoute, /pending\.email !== email/);
   assert.match(signupRoute, /\.\.\.\(googleSubject \? \{ googleSubject \} : \{\}\)/);
   assert.match(signupRoute, /clearGoogleSignupCookie/);
+  // Unique database indexes prevent concurrent duplicate email/phone signups.
+  assert.match(signupRoute, /createIndex\(\{ email: 1 \}, \{ unique: true/);
+  assert.match(signupRoute, /createIndex\(\{ phone: 1 \}, \{ unique: true/);
+  assert.match(signupRoute, /code === 11000/);
+  assert.match(signupRoute, /already exists with that email address or phone number/);
 });
-// Database unique indexes are the race-safe authority for normalized email and
-// canonical Ghana phone values; duplicate-key races must return a clear 409.
-assert.match(signupRoute, /createIndex\(\{ email: 1 \}, \{ unique: true/);
-assert.match(signupRoute, /createIndex\(\{ phone: 1 \}, \{ unique: true/);
-assert.match(signupRoute, /code === 11000/);
-assert.match(signupRoute, /already exists with that email address or phone number/);
