@@ -11,7 +11,7 @@ export default function LegalPage() {
         <span className="section-kicker"><FileText size={15} /> KEJETIA MARKET ONLINE SHOPPING MALL · LEGAL CENTRE</span>
         <h1>Terms, agreements and platform policies</h1>
         <p><strong>Policy version: 1 November 2026.</strong> These documents explain the rules for buyers, sellers and businesses using Kejetia Market Online Shopping Mall. Read the sections relevant to you before accepting them at signup. We do not treat a checkbox as a substitute for making the terms available for review.</p>
-        <p><strong>Important:</strong> This is the platform&apos;s published policy text and is not a substitute for advice from a Ghana-qualified lawyer. Before relying on it for live commerce, the operator should have it reviewed for Ghanaian consumer, electronic transactions, data protection, tax and payment-services requirements.</p>
+        <p>These are the published platform terms and policies of KEJETIA MARKET ONLINE SHOPPING MALL. They apply from 1 November 2026 unless a policy states a different effective date. They are to be read together with the applicable checkout terms, seller terms, advertiser terms and mandatory law. Nothing in these policies excludes a right or remedy that cannot lawfully be excluded.</p>
       </header>
 
       <nav className="legal-index" aria-label="Legal documents">
@@ -167,7 +167,7 @@ export default function LegalPage() {
           <h2>10. Complaints, enforcement and contact</h2>
           <p>For order issues, seller conduct, privacy requests, security incidents or policy appeals, use the support/contact method displayed within Kejetia Market Online Shopping Mall and include relevant order or account references without including passwords, one-time codes or full payment credentials. We may need to verify your identity before discussing account information.</p>
           <p>Complaints should identify the issue, relevant dates and the resolution requested. We will review information reasonably available and may ask the other party or a service provider for evidence. Urgent threats to safety or suspected criminal activity should also be reported to the appropriate local authorities.</p>
-          <p><strong>Policy owner:</strong> Kejetia Market Online Shopping Mall platform operator. The platform operator should publish a monitored legal/support email and business address here before public launch; do not assume an unverified contact address. These policies may be updated to reflect product or legal changes. The current version and effective date should be shown whenever the terms are presented for acceptance.</p>
+          <p><strong>Policy owner:</strong> Kejetia Market Online Shopping Mall platform operator. Official policy contact: support@kejetiaonlinemall.com. The Platform will publish material policy revisions with an updated effective date and will obtain renewed acceptance where required by law. The effective version presented to a user at acceptance governs, subject always to mandatory legal rights.</p>
         </section>
       </article>
       <footer className="legal-footer">
