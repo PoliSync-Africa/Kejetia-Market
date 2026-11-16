@@ -12,7 +12,21 @@ const checkout = read("../src/app/checkout/page.tsx");
 const readme = read("../README.md");
 const pricing = read("../docs/KEJETIA_MARKET_PRICING.md");
 const legal = read("../src/app/legal/page.tsx");
+const terms = read("../src/app/terms/page.tsx");
+const supportPolicy = read("../src/app/legal/support-policy/page.tsx");
+const sellerPolicies = read("../src/app/seller-policies/page.tsx");
+const sellerGuide = read("../src/app/legal/seller-guide/page.tsx");
 const payoutTests = read("../tests/seller-payout-accounting.test.mjs");
+
+const commissionPolicyDocuments = [
+  readme,
+  pricing,
+  legal,
+  terms,
+  supportPolicy,
+  sellerPolicies,
+  sellerGuide,
+];
 
 test("new orders use the approved 5% commission as the central default", () => {
   assert.match(payments, /DEFAULT_PLATFORM_FEE_BPS = 500/);
@@ -23,16 +37,24 @@ test("new orders use the approved 5% commission as the central default", () => {
   assert.match(financeOverview, /commissionRatePercent: DEFAULT_PLATFORM_FEE_BPS \/ 100/);
   assert.match(financePage, /data\.commissionBps \/ 100/);
   assert.match(checkout, /The 5% platform commission is deducted from seller proceeds/);
-  
 });
 
-test("seller-facing and public policy copy consistently states 5% on new orders", () => {
-  assert.match(readme, /5% of eligible seller merchandise proceeds/);
-  assert.match(pricing, /5% \(500 basis points\)/);
-  assert.match(legal, /commission is 5% of eligible merchandise value on new successful orders/);
+test("seller-facing and public policy copy consistently states 5% and rejects stale commission rates", () => {
   assert.match(readme, /standard marketplace commission is \*\*5%/);
   assert.match(pricing, /5% \(500 basis points\)/);
   assert.match(legal, /commission is 5% of eligible merchandise value on new successful orders/);
+  assert.match(terms, /uniform marketplace commission is 5% of eligible merchandise value/);
+  assert.match(supportPolicy, /uniform marketplace commission is 5% of eligible merchandise value/);
+  assert.match(sellerPolicies, /uniform marketplace commission is 5% of eligible merchandise value/);
+  assert.match(sellerGuide, /uniform marketplace commission is 5% of eligible merchandise value/);
+
+  for (const document of commissionPolicyDocuments) {
+    assert.doesNotMatch(
+      document,
+      /(?:commission|platform fee|marketplace rate)[^\n.]{0,120}(?:3\.7\s*%|370\s*basis points)|(?:3\.7\s*%|370\s*basis points)[^\n.]{0,120}(?:commission|platform fee|marketplace rate)/i,
+      "the obsolete 3.7% commission must not return to customer-facing or pricing documentation",
+    );
+  }
 });
 
 test("saved line/order rates still take precedence so existing orders are not repriced", () => {
