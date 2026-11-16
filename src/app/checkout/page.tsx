@@ -88,7 +88,7 @@ function CheckoutContent() {
   const money = (value: number) =>
     new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS" }).format(value || 0);
 
-  async function start(provider: "paystack") {
+  async function start(provider: "paystack" | "flutterwave") {
     setBusy(provider);
     setMessage("");
     try {
@@ -121,7 +121,7 @@ function CheckoutContent() {
         <ShieldCheck size={40} />
         <span className="section-kicker">SECURE CHECKOUT</span>
         <h1>Review your order and payment.</h1>
-        <p>Review your order total before paying securely with Paystack. Standard shipping is based on the total number of items in your order. Delivery charges are paid upon delivery.</p>
+        <p>Review your order total before choosing Paystack or Flutterwave for secure payment. Standard shipping is based on the total number of items in your order. Delivery charges are paid upon delivery.</p>
 
         {summaryLoading ? <div className="loading-card">Loading your order total…</div> : summary && summaryOrderId === orderId ? (
           <section className="dashboard-card checkout-fee-summary" aria-label="Order total breakdown">
@@ -197,6 +197,18 @@ function CheckoutContent() {
             <span>
               <b>{busy === "paystack" ? "Opening Paystack…" : "Pay with Paystack"}</b>
               <small>Card, bank and supported local channels</small>
+            </span>
+            <ExternalLink size={16} />
+          </button>
+          <button
+            className="payment-provider flutterwave"
+            disabled={!orderId || Boolean(busy) || summaryLoading || !summary || summaryOrderId !== orderId || summary.paid}
+            onClick={() => start("flutterwave")}
+          >
+            <CreditCard size={19} />
+            <span>
+              <b>{busy === "flutterwave" ? "Opening Flutterwave…" : "Pay with Flutterwave"}</b>
+              <small>Card and supported local payment methods</small>
             </span>
             <ExternalLink size={16} />
           </button>
