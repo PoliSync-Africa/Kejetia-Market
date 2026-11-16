@@ -33,11 +33,14 @@ test("brand WebP is generated from the original PNG during dev and production bu
 
 
 test("responsive horizontal logo variants are generated and size-checked", async () => {
+  const homePage = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const generator = await readFile(new URL("../scripts/prepare-brand-assets.mjs", import.meta.url), "utf8");
   const assertion = await readFile(new URL("../scripts/assert-brand-assets.mjs", import.meta.url), "utf8");
-  assert.ok(generator.includes("kejetia-market-logo-240.webp"));
-  assert.ok(generator.includes("kejetia-market-logo-380.webp"));
-  assert.ok(generator.includes(".resize({ width: variant.width, withoutEnlargement: true })"));
-  assert.ok(generator.includes(".webp({ quality: 78, effort: 5 })"));
+  assert.match(generator, /\[240, 380, 480, 760, 1140\]\.map\(\(width\)/);
+  assert.ok(generator.includes("kejetia-market-logo-${width}.webp"));
+  assert.ok(generator.includes(".resize({ width: variant.width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 })"));
+  assert.ok(generator.includes(".webp({ quality: 92, effort: 6, smartSubsample: false })"));
+  assert.match(homePage, /kejetia-market-logo-760\.webp 760w/);
+  assert.match(homePage, /kejetia-market-logo-1140\.webp 1140w/);
   assert.ok(assertion.includes("kejetia-market-logo-${width}.webp"));
 });
