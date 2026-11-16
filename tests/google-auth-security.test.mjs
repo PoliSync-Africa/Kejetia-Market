@@ -20,9 +20,13 @@ test("Google ID tokens are signature-, audience-, issuer-, expiry- and email-ver
 test("Google OAuth uses signed state, nonce cookie and a fixed configured redirect URI", () => {
   assert.match(start, /signGoogleState/);
   assert.match(start, /GOOGLE_AUTH_REDIRECT_URI/);
-  assert.match(start, /STATE_COOKIE/);\n  assert.match(start, /code_challenge_method: "S256"/);\n  assert.match(start, /nonce,/);
+  assert.match(start, /STATE_COOKIE/);
+  assert.match(start, /code_challenge_method: "S256"/);
+  assert.match(start, /nonce,/);
   assert.match(callback, /verifySignedGooglePayload/);
   assert.match(callback, /payload\.nonce !== stateCookie/);
+  assert.match(callback, /identity\.nonce !== payload\.nonce/);
+  assert.match(callback, /code_verifier: codeVerifier/);
   assert.match(callback, /GOOGLE_CLIENT_SECRET/);
 });
 
