@@ -5,6 +5,7 @@ import { getDatabase } from "@/lib/mongodb";
 import { cleanEmail, cleanPhone, createSession, verifyPassword } from "@/lib/auth";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import { clearAccountAuthFailures, getAccountLockout, recordAccountAuthFailure } from "@/lib/account-lockouts";
+import { recordSecurityEvent } from "@/lib/security-event-tracker";
 
 export const dynamic = "force-dynamic";
 
@@ -64,10 +65,11 @@ export async function POST(request: Request) {
   const ipAllowed = clientIp
     ? await consumeSigninAttempt(db, createHash("sha256").update(`ip:${clientIp}`).digest("hex"), 30, now)
     : true;
+  const user = await db.collection("users").findOne({ $or: [{ email }, { phone }] });
   if (!identifierAllowed || !ipAllowed) {
+    await recordSecurityEvent(db, { type: "auth.rate_limited", severity: "high", request, actorIdentifier: user ? String(user._id) : (email || phone), httpStatus: 429, dedupeWindowMs: !identifierAllowed ? SIGNIN_WINDOW_MS : 60_000, details: { identifierLimitExceeded: !identifierAllowed, networkLimitExceeded: !ipAllowed } });
     return NextResponse.json({ error: "Too many sign-in attempts. Please wait 15 minutes before trying again." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "900" } });
   }
-  const user = await db.collection("users").findOne({ $or: [{ email }, { phone }] });
   // Key by immutable account ID when it exists, so switching between verified
   // email and phone cannot bypass the same account's lockout.
   const accountLockoutKey = createHash("sha256")
@@ -75,6 +77,7 @@ export async function POST(request: Request) {
     .digest("hex");
   const lockout = await getAccountLockout(db, accountLockoutKey, now);
   if (lockout.locked) {
+    await recordSecurityEvent(db, { type: "auth.account_locked", severity: "high", request, actorIdentifier: user ? String(user._id) : (email || phone), httpStatus: 423, dedupeWindowMs: SIGNIN_WINDOW_MS });
     return NextResponse.json(
       { error: "Too many failed sign-in attempts. Try again after the temporary account lockout expires." },
       { status: 423, headers: { "Cache-Control": "no-store", "Retry-After": String(lockout.retryAfterSeconds) } }
@@ -98,11 +101,14 @@ export async function POST(request: Request) {
     await recordAccountAuthFailure(db, accountLockoutKey, now);
     const updatedLockout = await getAccountLockout(db, accountLockoutKey, now);
     if (updatedLockout.locked) {
+      await recordSecurityEvent(db, { type: "auth.login_failed", severity: "medium", request, actorIdentifier: user ? String(user._id) : (email || phone), httpStatus: 423, details: { lockoutTriggered: true } });
+      await recordSecurityEvent(db, { type: "auth.account_locked", severity: "high", request, actorIdentifier: user ? String(user._id) : (email || phone), httpStatus: 423, dedupeWindowMs: SIGNIN_WINDOW_MS });
       return NextResponse.json(
         { error: "Too many failed sign-in attempts. Your account is temporarily locked." },
         { status: 423, headers: { "Cache-Control": "no-store", "Retry-After": String(updatedLockout.retryAfterSeconds) } }
       );
     }
+    await recordSecurityEvent(db, { type: "auth.login_failed", severity: "medium", request, actorIdentifier: user ? String(user._id) : (email || phone), httpStatus: 401 });
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   }
   if (user && user.disabledAt && !cancellableDeletion) {
@@ -151,6 +157,7 @@ export async function POST(request: Request) {
     if (cancellableDeletion) await db.collection("account_lifecycle_events").insertOne({ userId: user._id, action: "deletion_cancelled_by_signin", createdAt: now });
   }
   await createSession(user._id);
+  await recordSecurityEvent(db, { type: "auth.login_success", severity: "info", request, actorIdentifier: String(user._id), httpStatus: 200 });
   return NextResponse.json({
     user: {
       id: user._id.toString(),

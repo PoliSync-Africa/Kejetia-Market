@@ -15,6 +15,7 @@ import { getDatabase } from "@/lib/mongodb";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import { clearAccountAuthFailures, getAccountLockout, recordAccountAuthFailure } from "@/lib/account-lockouts";
+import { recordSecurityEvent } from "@/lib/security-event-tracker";
 
 const MAX_SIGN_IN_BODY_BYTES = 16 * 1024;
 
@@ -104,6 +105,7 @@ export async function POST(request: Request) {
   // email can no longer lock out the real administrator with unauthenticated spam.
   const ipAllowed = await consumeAuthRateLimit(db, ipKey, 30, WINDOW_MS, now);
   if (!ipAllowed) {
+    await recordSecurityEvent(db, { type: "super_admin.rate_limited", severity: "critical", request, actorIdentifier: "network", httpStatus: 429, dedupeWindowMs: WINDOW_MS, details: { deduplicatedWindowMs: WINDOW_MS } });
     return NextResponse.json({ error: "Too many sign-in requests from this network. Please wait 15 minutes before trying again." }, {
       status: 429,
       headers: { "Cache-Control": "no-store", "Retry-After": "900" }
@@ -117,6 +119,7 @@ export async function POST(request: Request) {
     .digest("hex");
   const existingLockout = await getAccountLockout(db, accountLockoutKey, now);
   if (existingLockout.locked) {
+    await recordSecurityEvent(db, { type: "super_admin.account_locked", severity: "critical", request, actorIdentifier: email, httpStatus: 423, dedupeWindowMs: WINDOW_MS });
     return NextResponse.json({ error: "Too many failed sign-in attempts. Super Admin sign-in is temporarily locked." }, {
       status: 423, headers: { "Cache-Control": "no-store", "Retry-After": String(existingLockout.retryAfterSeconds) }
     });
@@ -125,6 +128,7 @@ export async function POST(request: Request) {
     ? await verifyPassword(password, account.passwordHash)
     : await verifyPassword(password, "scrypt:" + "0".repeat(32) + ":" + "0".repeat(128));
   if (!account || !passwordValid) {
+    await recordSecurityEvent(db, { type: "super_admin.login_failed", severity: "critical", request, actorIdentifier: email, httpStatus: 401 });
     await recordAccountAuthFailure(db, accountLockoutKey, now);
     const lockout = await getAccountLockout(db, accountLockoutKey, now);
     const emailAllowed = await consumeAuthRateLimit(db, emailKey, 8, WINDOW_MS, now);
@@ -184,6 +188,7 @@ export async function POST(request: Request) {
     }
 
     if (!verified) {
+      await recordSecurityEvent(db, { type: "super_admin.mfa_failed", severity: "critical", request, actorIdentifier: email, httpStatus: 401 });
       await recordAccountAuthFailure(db, accountLockoutKey, new Date());
       const accountLockout = await getAccountLockout(db, accountLockoutKey, new Date());
       const mfaFailureKey = createHash("sha256").update("super-admin-mfa-failures:" + email + ":ip:" + ip).digest("hex");
@@ -205,6 +210,7 @@ export async function POST(request: Request) {
 
     await clearAccountAuthFailures(db, accountLockoutKey);
     await createSuperAdminSession("primary");
+    await recordSecurityEvent(db, { type: "super_admin.login_success", severity: "info", request, actorIdentifier: email, httpStatus: 200 });
     return NextResponse.json({
       authenticated: true,
       superAdmin: {
