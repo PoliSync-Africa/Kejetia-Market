@@ -89,6 +89,7 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "A valid JSON request body is required." }, { status: 400, headers: NO_STORE });
   }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Request body must be an object." }, { status: 400, headers: NO_STORE });
   if (JSON.stringify(body).length > 4000) return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: NO_STORE });
   const db = await getDatabase();
   const now = new Date();
