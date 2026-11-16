@@ -58,8 +58,7 @@ export async function POST(request: Request) {
     state,
     nonce,
     code_challenge: codeChallenge,
-    code_challenge_method: "S256",
-    prompt: "select_account"
+    code_challenge_method: "S256"
   }).toString();
 
   const response = NextResponse.json({ url: authorizationUrl.toString() }, { headers: { "Cache-Control": "no-store" } });
