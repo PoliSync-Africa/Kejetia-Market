@@ -40,7 +40,8 @@ export async function GET() {
       db.collection("admin_audit_log").countDocuments({}),
       db.collection("super_admin_sessions").countDocuments({ expiresAt: { $gt: now } })
     ]);
-    const reviewBySource = new Map(reviews.map((review) => [String(review.sourceId), review]));
+    const reviewBySource = new Map<string, typeof reviews[number]>();
+    for (const review of reviews) reviewBySource.set(String(review.sourceId), review);
     const events = rows.map((row) => {
       const id = idString(row._id);
       const action = safeText(row.action, 100) || "unknown";
