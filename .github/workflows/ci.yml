@@ -2,7 +2,7 @@ name: Kejetia Market CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/anti-hacker-security-surveillance]
   pull_request:
     branches: [main, fix/payment-ledger-recovery-status, feature/anti-hacker-security-surveillance]
   workflow_dispatch:
