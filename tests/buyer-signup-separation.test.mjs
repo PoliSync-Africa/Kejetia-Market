@@ -21,7 +21,8 @@ test("buyer signup is a dedicated buyer-only page, separate from sign-in and sel
   assert.match(buyerSignup, /Continue to terms/);
   assert.match(buyerSignup, />Back<\/button>/);
   assert.match(buyerSignup, /<main className="[^"]*\bapp-page\b[^"]*\baccount-auth-wallpaper\b[^"]*\bbuyer-signup-page\b[^"]*">/);
-  assert.match(storefrontCss, /buyer-signup-page[\s\S]*rgba\(255, 255, 255, 0\.5\)/);
+  assert.match(storefrontCss, /buyer-signup-page[\s\S]*rgba\(255, 255, 255, 0\.06\)/);
+  assert.match(storefrontCss, /account-auth-wallpaper:not\(\.seller-registration-wallpaper\) \.account-card \{[\s\S]*background: #ffffff !important;[\s\S]*backdrop-filter: none !important;[\s\S]*opacity: 1 !important;/);
   assert.match(buyerSignup, /accountType: "buyer"/);
   assert.match(buyerSignup, /\/api\/auth\/signup/);
   assert.match(buyerSignup, /Verify your email \(required\)/);
