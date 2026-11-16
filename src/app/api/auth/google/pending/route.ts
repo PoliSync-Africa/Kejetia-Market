@@ -18,10 +18,12 @@ export async function GET() {
     response.cookies.set(PENDING_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/auth/google/pending", maxAge: 0 });
     return response;
   }
-  return NextResponse.json({
+  const response = NextResponse.json({
     email: pending.email,
     firstName: pending.firstName || "",
     surname: pending.surname || "",
     picture: pending.picture || null
   }, { headers: { "Cache-Control": "no-store" } });
+  response.cookies.set(PENDING_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/auth/google/pending", maxAge: 0 });
+  return response;
 }
