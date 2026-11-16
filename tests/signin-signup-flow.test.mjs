@@ -54,31 +54,29 @@ test("signup links use Kejetia brand orange and OTP buttons activate only for va
   assert.ok(accountPage.includes('style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }} onClick={() => { setMode("signin")'));
   assert.match(accountPage, /isValidSignupEmail =/);
   assert.match(accountPage, /test\(form\.email\.trim\(\)\)/);
-  assert.ok(accountPage.includes("isValidSignupPhone = /^0[25][0-9]{8}$/"));
+  assert.match(accountPage, /const hasSignupPhone = form\.phone\.trim\(\)\.length > 0/);
+  assert.match(accountPage, /const isValidSignupPhone = !hasSignupPhone/);
   assert.match(accountPage, /isValidSignupEmail \? "button-primary" : "button-soft"/);
-  assert.match(accountPage, /isValidSignupPhone \? "button-primary" : "button-soft"/);
+  assert.match(accountPage, /hasSignupPhone && isValidSignupPhone \? "button-primary" : "button-soft"/);
   assert.match(accountPage, /disabled=\{contactVerificationBusy \|\| !isValidSignupEmail\}/);
-  assert.match(accountPage, /!emailVerified \|\| !isValidSignupPhone/);
+  assert.match(accountPage, /!emailVerified \|\| !hasSignupPhone \|\| !isValidSignupPhone/);
 });
 
-test("all accounts require email and Ghana mobile OTP verification", () => {
-  assert.match(accountPage, /Both an email address and a Ghana mobile number are required/);
-  assert.match(accountPage, /Verify Ghana mobile number \(required\)/);
-  assert.doesNotMatch(accountPage, /Verify Ghana mobile number \(optional\)/);
-  assert.match(accountPage, /if \(!phoneVerified \|\| !phoneVerificationChallengeId \|\| !phoneVerificationToken\)/);
-  assert.match(accountPage, /phoneVerificationChallengeId,\s*phoneVerificationToken/);
-  assert.match(accountPage, /<div className="contact-verification-panel form-grid-full">/);
+test("buyer signup requires email OTP but allows phone verification to be skipped", () => {
+  assert.match(accountPage, /An email address is required to create your account/);
+  assert.match(accountPage, /Verify Ghana mobile number \(optional\)/);
+  assert.match(accountPage, /Phone verification is optional/);
+  assert.doesNotMatch(accountPage, /Both an email address and a Ghana mobile number are required/);
+  assert.doesNotMatch(accountPage, /if \(!phoneVerified \|\| !phoneVerificationChallengeId \|\| !phoneVerificationToken\)/);
   assert.match(accountPage, /emailVerificationChallengeId,\s*emailVerificationToken/);
-  assert.match(accountPage, /required\s+readOnly=\{emailVerified\}/);
-  assert.match(accountPage, /required\s+readOnly=\{phoneVerified\}/);
-  assert.match(buyerSignupPage, /Verify Ghana mobile \(required\)/);
-  assert.doesNotMatch(buyerSignupPage, /Mobile OTP is optional for buyer accounts/);
-  assert.match(buyerSignupPage, /if \(!phoneVerified \|\| !phoneChallengeId \|\| !phoneToken\)/);
-  assert.match(buyerSignupPage, /phoneVerificationChallengeId: phoneChallengeId, phoneVerificationToken: phoneToken/);
-  assert.match(signupRoute, /Both an email address and a Ghana mobile number are required/);
+  assert.doesNotMatch(accountPage, /required\s+readOnly=\{phoneVerified\}/);
+  assert.match(buyerSignupPage, /Verify your email \(required\)/);
+  assert.match(buyerSignupPage, /Phone verification is optional/);
+  assert.doesNotMatch(buyerSignupPage, /if \(!phoneVerified \|\| !phoneChallengeId \|\| !phoneToken\)/);
+  assert.match(signupRoute, /An email address is required to create an account/);
   assert.match(signupRoute, /Verify your email address before creating your account/);
-  assert.doesNotMatch(signupRoute, /Buyer phone verification is optional/);
-  assert.match(signupRoute, /if \(!phoneVerificationChallengeId \|\| !phoneVerificationToken\)/);
+  assert.match(signupRoute, /Phone OTP is mandatory for sellers, but optional for buyer accounts/);
+  assert.match(signupRoute, /if \(wantsSeller && \(!phoneVerificationChallengeId \|\| !phoneVerificationToken\)\)/);
   assert.match(signupRoute, /verified: true,/);
   assert.match(signupRoute, /emailVerificationRequired: false/);
   assert.match(signupRoute, /verificationTokenHash: emailVerificationTokenHash/);

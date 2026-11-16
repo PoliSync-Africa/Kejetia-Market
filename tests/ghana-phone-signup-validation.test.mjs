@@ -22,14 +22,16 @@ test("Ghana signup phone numbers must contain exactly ten local digits", () => {
   assert.doesNotMatch("0341234567", ghanaMobilePattern);
 });
 
-test("normal customer signup validates ten digits in the browser and API", () => {
+test("normal customer signup requires email but validates a phone only when one is supplied", () => {
   assert.match(accountPage, /pattern="0\[25\]\[0-9\]\{8\}"/);
   assert.match(accountPage, /maxLength=\{10\}/);
-  assert.match(accountPage, /exactly 10 digits, for example 0241234567/);
+  assert.match(accountPage, /form\.phone\.trim\(\) && !\/\^0\[25\]\\d\{8\}\$\//);
+  assert.match(accountPage, /exactly 10 digits, or leave it blank and verify it later/);
   assert.match(signupRoute, /phoneDigits/);
-  assert.match(signupRoute, /0\[25\]\\d\{8\}/);
+  assert.match(signupRoute, /\(wantsSeller \|\| submittedPhone\)/);
   assert.match(signupRoute, /exactly 10 digits, for example 0241234567/);
-});
+  assert.match(signupRoute, /An email address is required to create an account/);
+});;
 
 test("seller onboarding requires ten-digit local phone input and validates server-side", () => {
   assert.match(sellerPage, /pattern="0\[25\]\[0-9\]\{8\}"/);

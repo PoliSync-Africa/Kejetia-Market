@@ -40,7 +40,8 @@ export default function AccountPage() {
   const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
   const isValidSignupEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
-  const isValidSignupPhone = /^0[25][0-9]{8}$/.test(form.phone.replace(/\D/g, ""));
+  const hasSignupPhone = form.phone.trim().length > 0;
+  const isValidSignupPhone = !hasSignupPhone || /^0[25][0-9]{8}$/.test(form.phone.replace(/\D/g, ""));
   const passwordRequirements = [
     { label: "8–128 characters", met: form.password.length >= 8 && form.password.length <= 128 },
     { label: "At least one uppercase letter (A–Z)", met: /[A-Z]/.test(form.password) },
@@ -192,7 +193,7 @@ export default function AccountPage() {
           setForm(current => ({ ...current, firstName: data.firstName || current.firstName, surname: data.surname || current.surname, email: data.email || current.email, identifier: data.email || current.identifier }));
           setGoogleEmailVerified(true);
           setEmailVerified(true);
-          setMessage("Google verified your email. Verify your Ghana mobile number, enter your date of birth, set a password, and accept the terms to finish creating your account.");
+          setMessage("Google verified your email. You can optionally verify a Ghana mobile number, then enter your date of birth, set a password, and accept the terms to finish creating your account.");
         })
         .catch(error => setMessage(error instanceof Error ? error.message : "Could not load Google sign-up details."));
     } else if (result === "success") {
@@ -258,24 +259,16 @@ export default function AccountPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (mode === "signup") {
-      if (!form.email.trim() && !form.phone.trim()) {
-        setMessage("Enter both an email address and a Ghana mobile number to create your account.");
+      if (!form.email.trim()) {
+        setMessage("An email address is required to create your account.");
         return;
       }
-      if (!form.email.trim() || !form.phone.trim()) {
-        setMessage("Both an email address and a Ghana mobile number are required.");
-        return;
-      }
-      if (!/^0[25]\d{8}$/.test(form.phone.replace(/\D/g, ""))) {
-        setMessage("Enter a Ghana mobile number using exactly 10 digits, for example 0241234567.");
+      if (form.phone.trim() && !/^0[25]\d{8}$/.test(form.phone.replace(/\D/g, ""))) {
+        setMessage("Enter a Ghana mobile number using exactly 10 digits, or leave it blank and verify it later.");
         return;
       }
       if (!emailVerified || (!googleEmailVerified && (!emailVerificationChallengeId || !emailVerificationToken))) {
         setMessage("Verify your email address with the code before creating your account.");
-        return;
-      }
-      if (!phoneVerified || !phoneVerificationChallengeId || !phoneVerificationToken) {
-        setMessage("Account registration requires a verified Ghana mobile number. Verify your phone with the code before continuing.");
         return;
       }
       if (form.password.length < 8 || form.password.length > 128) {
@@ -604,12 +597,12 @@ export default function AccountPage() {
                         setPhoneVerificationToken("");
                       }}
                       type="tel" autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10}
-                      placeholder="024 123 4567" aria-describedby="signup-contact-guidance" required
+                      placeholder="024 123 4567 (optional)" aria-describedby="signup-contact-guidance"
                       readOnly={phoneVerified}
                     />
                   </label>
                   <small id="signup-contact-guidance" className="muted form-grid-full">
-                    Enter a 10-digit Ghana mobile number starting with 0 (e.g. 0241234567). Verify your email and phone with separate OTP codes before creating your account.
+                    Email verification is required. Phone verification is optional; leave the number blank or verify it now, and you can verify it later in account settings.
                   </small>
                   <div className="contact-verification-panel form-grid-full">
                       <div className="contact-verification-item">
@@ -629,10 +622,10 @@ export default function AccountPage() {
                         )}
                       </div>
                       <div className="contact-verification-item">
-                        <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile number (required)"}</strong>
+                        <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile number (optional)"}</strong>
                         {!phoneVerified && (
                           <>
-                            <button type="button" className={`button ${isValidSignupPhone ? "button-primary" : "button-soft"}`} disabled={contactVerificationBusy || !emailVerified || !isValidSignupPhone} onClick={requestPhoneCode}>
+                            <button type="button" className={`button ${hasSignupPhone && isValidSignupPhone ? "button-primary" : "button-soft"}`} disabled={contactVerificationBusy || !emailVerified || !hasSignupPhone || !isValidSignupPhone} onClick={requestPhoneCode}>
                               {contactVerificationBusy ? "Please wait…" : phoneVerificationChallengeId ? "Resend mobile code" : "Send mobile code"}
                             </button>
                             {phoneVerificationChallengeId && (

@@ -10,6 +10,9 @@ const switcher = read("../src/components/AccountProfileSwitcher.tsx");
 const sellerOnboarding = read("../src/app/seller/onboarding/page.tsx");
 const signupApi = read("../src/app/api/auth/signup/route.ts");
 const storefrontCss = read("../src/app/pro-storefront.css");
+const settingsPage = read("../src/app/settings/page.tsx");
+const phoneRequestApi = read("../src/app/api/seller/phone-verification/request/route.ts");
+const phoneVerifyApi = read("../src/app/api/seller/phone-verification/verify/route.ts");
 
 test("buyer signup is a dedicated buyer-only page, separate from sign-in and seller onboarding", () => {
   assert.match(buyerSignup, /Create your Kejetia account/);
@@ -47,17 +50,29 @@ test("public account menus send ordinary signups to the dedicated buyer route", 
   assert.match(account, /href="\/signup"/);
 });
 
-test("buyer signup requires email and Ghana mobile verification, with server-side buyer role enforcement", () => {
+test("buyer signup requires verified email, allows phone verification to be skipped, and enforces buyer role server-side", () => {
   assert.match(buyerSignup, /emailVerificationChallengeId: emailChallengeId/);
   assert.match(buyerSignup, /emailVerificationToken: emailToken/);
-  assert.match(buyerSignup, /Verify Ghana mobile \(required\)/);
-  assert.match(buyerSignup, /if \(!phoneVerified \|\| !phoneChallengeId \|\| !phoneToken\)/);
-  assert.match(buyerSignup, /phoneVerificationChallengeId: phoneChallengeId, phoneVerificationToken: phoneToken/);
-  assert.doesNotMatch(buyerSignup, /Mobile OTP is optional for buyer accounts/);
+  assert.match(buyerSignup, /Verify your email \(required\)/);
+  assert.match(buyerSignup, /Phone verification is optional/);
+  assert.match(buyerSignup, /verify later in account settings/i);
+  assert.doesNotMatch(buyerSignup, /if \(!phoneVerified \|\| !phoneChallengeId \|\| !phoneToken\)/);
   assert.match(buyerSignup, /legalVersion: LEGAL_VERSION/);
   assert.match(signupApi, /Verify your email address before creating your account/);
-  assert.match(signupApi, /if \(!phoneVerificationChallengeId \|\| !phoneVerificationToken\)/);
-  assert.doesNotMatch(signupApi, /Buyer phone verification is optional/);
+  assert.match(signupApi, /if \(wantsSeller && \(!phoneVerificationChallengeId \|\| !phoneVerificationToken\)\)/);
+  assert.match(signupApi, /Phone OTP is mandatory for sellers, but optional for buyer accounts/);
   assert.match(signupApi, /role: wantsSeller \? "seller" : "buyer"/);
   assert.match(signupApi, /sellerStatus: wantsSeller \? "pending" : "not_seller"/);
+});
+
+
+test("buyers can skip phone OTP at signup and verify their number later in account settings", () => {
+  assert.match(settingsPage, /Contact verification/);
+  assert.match(settingsPage, /Phone verification is optional/);
+  assert.match(settingsPage, /Send phone verification code/);
+  assert.match(settingsPage, /Verify phone/);
+  assert.match(phoneRequestApi, /signedInEmailVerified/);
+  assert.match(phoneRequestApi, /signedInAccount\.emailVerifiedAt instanceof Date/);
+  assert.match(phoneVerifyApi, /db\.collection\("users"\)\.updateOne/);
+  assert.match(phoneVerifyApi, /phoneVerifiedAt: now/);
 });

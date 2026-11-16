@@ -49,7 +49,8 @@ export async function POST(request: Request) {
   }
 
   // A short-lived, signed Google signup cookie proves the email address without
-  // requiring a redundant email OTP. Phone OTP remains mandatory.
+  // requiring a redundant email OTP. Signed-in accounts may also verify their
+  // optional phone later, provided their existing email is already verified.
   const googleSignupToken = (await cookies()).get("kejetia_google_signup_pending")?.value;
   const authSecret = process.env.AUTH_SECRET;
   const googlePending = googleSignupToken && authSecret && authSecret.length >= 32
@@ -74,7 +75,17 @@ export async function POST(request: Request) {
 
   const db = await getDatabase();
   await ensureEphemeralCodeIndexes(db);
-  if (!googleEmailVerified) {
+  const signedInAccount = signedInUser
+    ? await db.collection("users").findOne({ _id: signedInUser._id }, { projection: { email: 1, emailVerifiedAt: 1, verified: 1 } })
+    : null;
+  const signedInEmailVerified = Boolean(
+    signedInUser &&
+    signedInAccount &&
+    typeof signedInAccount.email === "string" &&
+    signedInAccount.email.trim().toLowerCase() === email &&
+    (signedInAccount.emailVerifiedAt instanceof Date || signedInAccount.verified === true)
+  );
+  if (!googleEmailVerified && !signedInEmailVerified) {
     let emailTokenHash: string;
     try {
       emailTokenHash = hashSellerEmailToken(emailVerificationToken);

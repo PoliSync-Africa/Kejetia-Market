@@ -99,6 +99,10 @@ export async function POST(request: Request) {
   // another application. For new buyer accounts, the profile is created only
   // when the application is submitted, so the later submit handler records it.
   if (record.userId) {
+    await db.collection("users").updateOne(
+      { _id: record.userId },
+      { $set: { phone: record.phone, phoneVerifiedAt: now, updatedAt: now } },
+    );
     await db.collection("seller_profiles").updateOne(
       { userId: record.userId },
       { $set: { phone: record.phone, phoneVerifiedAt: now, updatedAt: now } },
