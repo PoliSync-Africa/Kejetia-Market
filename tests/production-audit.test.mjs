@@ -81,7 +81,7 @@ test("Paystack webhooks authenticate signatures and payment marking is state gua
   assert.ok(paystackWebhook.includes("verifyPaystackSignature(rawBody"));
   assert.ok(payments.includes('status: "pending_payment"'));
   assert.ok(payments.includes("createIndex({ orderId: 1, type: 1 }, { unique: true"));
-  assert.ok(payments.includes("DEFAULT_PLATFORM_FEE_BPS = 500"));
+  assert.ok(payments.includes("DEFAULT_PLATFORM_FEE_BPS = 370"));
   assert.ok(payments.includes("calculateOrderPayableTotal"));
 });
 
