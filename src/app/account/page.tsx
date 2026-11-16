@@ -195,7 +195,10 @@ export default function AccountPage() {
       setMessage("You are signed in with Google.");
     } else if (result === "signup-required") {
       setMode("signup");
-      setMessage("No existing Kejetia Market account was found. Continue with sign-up and complete the required verification to create one.");
+      setMessage("No existing Kejetia Market account is linked to this Google identity. Sign up with Google to create an account.");
+    } else if (result === "account-exists") {
+      setMode("signin");
+      setMessage("An account already exists with this email, but it is not linked to Google. Sign in using your existing method; Google has not been linked automatically.");
     } else if (result === "verify-email") {
       setMessage("Verify your email through the existing account-verification process before signing in with Google.");
     } else if (result === "cancelled") {
