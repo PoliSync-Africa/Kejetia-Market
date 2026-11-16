@@ -27,7 +27,7 @@ test("Google OAuth uses signed state, nonce cookie and a fixed configured redire
 });
 
 test("Google sign-up does not bypass required marketplace registration verification", () => {
-  assert.match(callback, /google=.?/);
+  assert.match(callback, /searchParams\.set\("google"/);
   assert.match(callback, /signup-required/);
   assert.match(callback, /PENDING_COOKIE/);
   assert.match(pending, /verifySignedGooglePayload/);
