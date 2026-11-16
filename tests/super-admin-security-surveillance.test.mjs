@@ -25,5 +25,5 @@ test("dashboard links to security surveillance and docs state monitoring limits"
 });
 
 test("security surveillance is an allowed step-up return destination", () => {
-  assert.match(stepUpReturn, /"\\/super-admin\\/security-surveillance"/);
+  assert.match(stepUpReturn, /"\/super-admin\/security-surveillance"/);
 });
