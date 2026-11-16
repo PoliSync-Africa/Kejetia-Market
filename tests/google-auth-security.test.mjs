@@ -30,6 +30,11 @@ test("Google OAuth uses signed state, nonce cookie and a fixed configured redire
   assert.match(callback, /GOOGLE_CLIENT_SECRET/);
 });
 
+test("Google login requests only basic identity scopes and does not force repeated prompts", () => {
+  assert.match(start, /scope: "openid email profile"/);
+  assert.doesNotMatch(start, /prompt\s*:/);
+});
+
 test("Google sign-up does not bypass required marketplace registration verification", () => {
   assert.match(callback, /searchParams\.set\("google"/);
   assert.match(callback, /signup-required/);
