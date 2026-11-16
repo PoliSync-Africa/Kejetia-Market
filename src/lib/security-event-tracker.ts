@@ -13,6 +13,21 @@ type SecurityEventInput = {
   details?: Record<string, string | number | boolean | null>;
 };
 
+let securityEventIndexesPromise: Promise<void> | null = null;
+
+async function ensureSecurityEventIndexes(db: Db) {
+  if (!securityEventIndexesPromise) {
+    securityEventIndexesPromise = db.collection("security_events").createIndex(
+      { createdAt: 1 },
+      { expireAfterSeconds: 90 * 24 * 60 * 60, name: "ttl_security_events_90_days" }
+    ).then(() => undefined).catch(error => {
+      securityEventIndexesPromise = null;
+      throw error;
+    });
+  }
+  await securityEventIndexesPromise;
+}
+
 function fingerprint(value: string | null | undefined): string | null {
   if (!value) return null;
   // HMAC prevents easy offline guessing of common IPs or email addresses.
@@ -26,6 +41,7 @@ export async function recordSecurityEvent(
   input: SecurityEventInput
 ): Promise<void> {
   try {
+    await ensureSecurityEventIndexes(db);
     const ip = getTrustedClientIp(input.request);
     const route = (input.route || new URL(input.request.url).pathname).slice(0, 160);
     const safeDetails: Record<string, string | number | boolean | null> = {};
