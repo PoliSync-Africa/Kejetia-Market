@@ -375,18 +375,22 @@ export async function POST(request: Request) {
   let emailVerificationRecord: SellerEmailVerificationChallenge | null = null;
   let emailVerificationTokenHash = "";
   {
-    if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before creating your account.");
-    try { emailVerificationTokenHash = hashSellerEmailToken(emailVerificationToken); }
-    catch { return jsonError("Email verification is not configured securely. Please contact support.", 503); }
-    emailVerificationRecord = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({
-      _id: emailVerificationChallengeId,
-      email,
-      userId: { $exists: false },
-      verifiedAt: { $type: "date" },
-      verificationTokenHash: emailVerificationTokenHash,
-      expiresAt: { $gt: now }
-    });
-    if (!emailVerificationRecord) return jsonError("Your email verification has expired or does not match this email address. Verify your email again.", 400);
+    // Google has already verified the email claim. The signed, short-lived
+    // pending cookie is the proof; never trust a client-supplied Google subject.
+    if (!googleSubject) {
+      if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before creating your account.");
+      try { emailVerificationTokenHash = hashSellerEmailToken(emailVerificationToken); }
+      catch { return jsonError("Email verification is not configured securely. Please contact support.", 503); }
+      emailVerificationRecord = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({
+        _id: emailVerificationChallengeId,
+        email,
+        userId: { $exists: false },
+        verifiedAt: { $type: "date" },
+        verificationTokenHash: emailVerificationTokenHash,
+        expiresAt: { $gt: now }
+      });
+      if (!emailVerificationRecord) return jsonError("Your email verification has expired or does not match this email address. Verify your email again.", 400);
+    }
 
     // Every new account must verify its Ghana mobile number separately from email.
     if (!phoneVerificationChallengeId || !phoneVerificationToken) {
@@ -553,15 +557,17 @@ export async function POST(request: Request) {
         });
         if (consumedPhoneChallenge.deletedCount !== 1) throw new Error("Mobile verification expired. Request a new code and submit again.");
       }
-      const consumedEmailChallenge = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").deleteOne({
-        _id: emailVerificationChallengeId,
-        email,
-        userId: { $exists: false },
-        verifiedAt: { $type: "date" },
-        verificationTokenHash: emailVerificationTokenHash,
-        expiresAt: { $gt: new Date() }
-      });
-      if (consumedEmailChallenge.deletedCount !== 1) throw new Error("Email verification expired. Request a new code and submit again.");
+      if (!googleSubject) {
+        const consumedEmailChallenge = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").deleteOne({
+          _id: emailVerificationChallengeId,
+          email,
+          userId: { $exists: false },
+          verifiedAt: { $type: "date" },
+          verificationTokenHash: emailVerificationTokenHash,
+          expiresAt: { $gt: new Date() }
+        });
+        if (consumedEmailChallenge.deletedCount !== 1) throw new Error("Email verification expired. Request a new code and submit again.");
+      }
     }
 
     if (wantsSeller && email) {
