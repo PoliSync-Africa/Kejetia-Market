@@ -67,7 +67,9 @@ export async function recordSecurityEvent(
     // For network throttling, deduplicate by network and route regardless of
     // the attacker-supplied email/identifier. Other lockout incidents retain
     // actor correlation as well as network correlation.
-    const dedupeActor = type === "super_admin.rate_limited" ? "network-window" : (actorFingerprint || "no-actor");
+    const isNetworkThrottle = type === "super_admin.rate_limited" ||
+      (type === "auth.rate_limited" && input.details?.networkLimitExceeded === true);
+    const dedupeActor = isNetworkThrottle ? "network-window" : (actorFingerprint || "no-actor");
     const dedupeKey = dedupeWindowMs > 0
       ? createHash("sha256").update([type, route, ipFingerprint || "no-ip", dedupeActor, Math.floor(Date.now() / dedupeWindowMs)].join(":")).digest("hex")
       : null;
