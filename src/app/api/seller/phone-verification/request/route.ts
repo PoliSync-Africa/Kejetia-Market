@@ -1,5 +1,7 @@
 import { randomInt, randomUUID, createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { verifySignedGooglePayload } from "@/lib/google-oauth";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
 import { getCurrentUser } from "@/lib/auth";
@@ -46,6 +48,20 @@ export async function POST(request: Request) {
     return errorResponse("This account cannot start seller phone verification.", 403);
   }
 
+  // A short-lived, signed Google signup cookie proves the email address without
+  // requiring a redundant email OTP. Phone OTP remains mandatory.
+  const googleSignupToken = (await cookies()).get("kejetia_google_signup_pending")?.value;
+  const authSecret = process.env.AUTH_SECRET;
+  const googlePending = googleSignupToken && authSecret && authSecret.length >= 32
+    ? verifySignedGooglePayload<{ email?: string; expiresAt?: number }>(googleSignupToken, authSecret)
+    : null;
+  const googleEmailVerified = Boolean(
+    googlePending &&
+    googlePending.email === email &&
+    Number.isFinite(googlePending.expiresAt) &&
+    Number(googlePending.expiresAt) > Date.now()
+  );
+
   const now = new Date();
   const trustedIp = getTrustedClientIp(request);
   if (process.env.NODE_ENV === "production" && !trustedIp) {
@@ -58,21 +74,23 @@ export async function POST(request: Request) {
 
   const db = await getDatabase();
   await ensureEphemeralCodeIndexes(db);
-  let emailTokenHash: string;
-  try {
-    emailTokenHash = hashSellerEmailToken(emailVerificationToken);
-  } catch {
-    return errorResponse("Email verification is not configured securely. Please contact support.", 503);
+  if (!googleEmailVerified) {
+    let emailTokenHash: string;
+    try {
+      emailTokenHash = hashSellerEmailToken(emailVerificationToken);
+    } catch {
+      return errorResponse("Email verification is not configured securely. Please contact support.", 503);
+    }
+    const verifiedEmail = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({
+      _id: emailVerificationChallengeId,
+      email,
+      ...(signedInUser ? { userId: signedInUser._id } : { userId: { $exists: false } }),
+      verifiedAt: { $type: "date" },
+      verificationTokenHash: emailTokenHash,
+      expiresAt: { $gt: now }
+    });
+    if (!verifiedEmail) return errorResponse("Verify your email address before requesting a mobile verification code.", 400);
   }
-  const verifiedEmail = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({
-    _id: emailVerificationChallengeId,
-    email,
-    ...(signedInUser ? { userId: signedInUser._id } : { userId: { $exists: false } }),
-    verifiedAt: { $type: "date" },
-    verificationTokenHash: emailTokenHash,
-    expiresAt: { $gt: now }
-  });
-  if (!verifiedEmail) return errorResponse("Verify your email address before requesting a mobile verification code.", 400);
 
   const emailPattern = new RegExp("^" + escapeRegex(email) + "$", "i");
   const phoneVariants = [...new Set([phone, phone.replace(/^\+/, ""), "0" + phone.slice(4), phone.slice(4)])];
