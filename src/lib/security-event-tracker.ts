@@ -58,25 +58,22 @@ export async function recordSecurityEvent(
     const dedupeWindowMs = typeof input.dedupeWindowMs === "number" && Number.isFinite(input.dedupeWindowMs)
       ? Math.min(Math.max(Math.trunc(input.dedupeWindowMs), 1_000), 24 * 60 * 60 * 1000)
       : 0;
-    // Reserve a single event slot atomically. Only the request that changes
-    // eventWritten from false to true may write the security event. The
-    // reservation TTL prevents unbounded growth if a process exits mid-write.
+    // Insert a short-lived reservation only once. The unique _id makes this
+    // atomic across concurrent requests; duplicates are ignored for this
+    // dedupe window while ordinary authentication failures remain uncoalesced.
     const dedupeKey = dedupeWindowMs > 0
       ? createHash("sha256").update([type, route, ipFingerprint || "no-ip", actorFingerprint || "no-actor", Math.floor(Date.now() / dedupeWindowMs)].join(":")).digest("hex")
       : null;
-    let dedupeCollection: ReturnType<Db["collection"]> | null = null;
     if (dedupeKey) {
-      dedupeCollection = db.collection("security_event_dedupe");
+      const dedupeCollection = db.collection("security_event_dedupe");
       await dedupeCollection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, name: "ttl_security_event_dedupe" });
       const now = new Date();
-      const reservation = await dedupeCollection.updateOne(
-        { _id: dedupeKey, eventWritten: { $ne: true }, expiresAt: { $gt: now } },
-        { $setOnInsert: { createdAt: now }, $set: { eventWritten: true, reservedAt: now, expiresAt: new Date(now.getTime() + dedupeWindowMs) } },
-        { upsert: true }
-      );
-      if (reservation.matchedCount === 1) return;
-      const existing = await dedupeCollection.findOne({ _id: dedupeKey }, { projection: { eventWritten: 1 } });
-      if (existing?.eventWritten === true) return;
+      try {
+        await dedupeCollection.insertOne({ _id: dedupeKey, expiresAt: new Date(now.getTime() + dedupeWindowMs), createdAt: now });
+      } catch (error) {
+        if (error && typeof error === "object" && "code" in error && (error as { code?: unknown }).code === 11000) return;
+        throw error;
+      }
     }
     await db.collection("security_events").insertOne({
       ...(dedupeKey ? { dedupeKey } : {}),
