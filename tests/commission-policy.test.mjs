@@ -51,7 +51,7 @@ test("seller-facing and public policy copy consistently states 3.7% and rejects 
   for (const document of commissionPolicyDocuments) {
     assert.doesNotMatch(
       document,
-      /(?:commission|platform fee|marketplace rate)[^\n.]{0,120}(?:3\.7\s*%|370\s*basis points)|(?:3\.7\s*%|370\s*basis points)[^\n.]{0,120}(?:commission|platform fee|marketplace rate)/i,
+      /(?:commission|platform fee|marketplace rate)[^\n.]{0,120}(?:5\s*%|500\s*basis points)|(?:5\s*%|500\s*basis points)[^\n.]{0,120}(?:commission|platform fee|marketplace rate)/i,
       "the obsolete 5% commission must not return to customer-facing or pricing documentation",
     );
   }
