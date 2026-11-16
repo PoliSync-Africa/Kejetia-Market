@@ -26,8 +26,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const title = typeof publicProduct.name === "string" ? publicProduct.name : "Product";
   const description = typeof publicProduct.description === "string" ? publicProduct.description : "Discover this product on Kejetia Market.";
   const imageList = Array.isArray(publicProduct.images) ? publicProduct.images : [];
-  const firstImage = imageList.find((value): value is string => typeof value === "string" && /^https?:\\/\\//i.test(value))
-    || (typeof publicProduct.image === "string" && /^https?:\\/\\//i.test(publicProduct.image) ? publicProduct.image : null);
+  const firstImage = imageList.find((value): value is string => typeof value === "string" && /^https?:\/\//i.test(value))
+    || (typeof publicProduct.image === "string" && /^https?:\/\//i.test(publicProduct.image) ? publicProduct.image : null);
   const price = typeof publicProduct.price === "number" && Number.isFinite(publicProduct.price) ? publicProduct.price : null;
 
   return (
