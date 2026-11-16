@@ -50,6 +50,8 @@ export default function SecuritySurveillanceCentre() {
 
   const number = (value: number) => new Intl.NumberFormat("en-GH").format(value);
   const date = (value: string | null) => value ? new Date(value).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—";
+  // Keep a stable snapshot for JSX callbacks so TypeScript preserves the null check.
+  const currentData = data;
   const visible = currentData?.events || [];
   const totalPages = currentData?.pagination.totalPages ?? 1;
   const sevStyle = (value: string) => ({
@@ -57,9 +59,6 @@ export default function SecuritySurveillanceCentre() {
     color: value === "critical" ? "#991b1b" : value === "high" ? "#9a3412" : value === "medium" ? "#92400e" : "#166534",
     background: value === "critical" ? "#fee2e2" : value === "high" ? "#ffedd5" : value === "medium" ? "#fef3c7" : "#dcfce7"
   });
-
-  // Keep a stable snapshot for JSX callbacks so TypeScript preserves the null check.
-  const currentData = data;
 
   return <div style={{ paddingTop: 16, paddingBottom: 48 }}>
     <header style={{ background: "linear-gradient(125deg,#111827 0%,#172554 55%,#164e63 100%)", borderRadius: 22, padding: "clamp(22px,4vw,36px)", color: "#fff", marginBottom: 22, boxShadow: "0 16px 40px rgba(0,0,0,.12)" }}>
