@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { trackMarketplaceEvent } from "@/lib/analytics-client";
+import { clearAnalyticsIdentifiers, trackMarketplaceEvent } from "@/lib/analytics-client";
+import { isAnalyticsPublicPath } from "@/lib/analytics-path-policy";
 
 const PREFERENCES_KEY = "kejetia-cookie-preferences";
 function readConsent(): boolean {
@@ -13,21 +14,28 @@ function readConsent(): boolean {
 export default function MarketplaceAnalyticsTracker() {
   const pathname = usePathname();
   useEffect(() => {
-    let active = true;
+    let cancelled = false;
     const track = async () => {
-      if (!active || !readConsent()) return;
+      if (cancelled) return;
+      if (!readConsent()) {
+        clearAnalyticsIdentifiers();
+        return;
+      }
+      const currentPath = pathname || "/";
+      if (!isAnalyticsPublicPath(currentPath)) return;
       await trackMarketplaceEvent("page_view");
-      if (!active) return;
-      const lowerPath = (pathname || "/").toLowerCase();
-      if (/\/(products?|item)\/[^/]+/.test(lowerPath)) await trackMarketplaceEvent("product_view");
-      if (!active) return;
+      const lowerPath = currentPath.toLowerCase();
+      if (/\\/(products?|item)\\/[^/]+/.test(lowerPath)) await trackMarketplaceEvent("product_view");
       const params = new URLSearchParams(window.location.search);
       if (lowerPath.includes("/search") || params.has("q") || params.has("search")) await trackMarketplaceEvent("search");
     };
-    const onConsent = () => { void track(); };
-    window.addEventListener("kejetia-cookie-preferences-updated", onConsent);
     void track();
-    return () => { active = false; window.removeEventListener("kejetia-cookie-preferences-updated", onConsent); };
+    const onConsent = () => {
+      if (!readConsent()) clearAnalyticsIdentifiers();
+      void track();
+    };
+    window.addEventListener("kejetia-cookie-preferences-updated", onConsent);
+    return () => { cancelled = true; window.removeEventListener("kejetia-cookie-preferences-updated", onConsent); };
   }, [pathname]);
   return null;
 }
