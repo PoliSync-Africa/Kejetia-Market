@@ -16,6 +16,7 @@ const CRON_ORIGIN_BYPASS_PATHS = new Set([
   "/api/cron/retry-order-emails",
   "/api/cron/auto-confirm-delivery",
   "/api/cron/purge-scheduled-account-deletions",
+  "/api/cron/analytics-reports",
 ]);
 
 async function matchesSecret(actual: string, expected: string): Promise<boolean> {
@@ -115,7 +116,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Only POST requests to the four explicitly reviewed cron handlers bypass
+  // Only POST requests to the five explicitly reviewed cron handlers bypass
   // origin verification. Each handler must validate CRON_SECRET before side
   // effects; an unauthenticated direct-origin request must receive HTTP 401.
   if (request.method.toUpperCase() === "POST" && CRON_ORIGIN_BYPASS_PATHS.has(pathname)) {
