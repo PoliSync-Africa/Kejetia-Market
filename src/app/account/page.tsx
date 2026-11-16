@@ -609,7 +609,7 @@ export default function AccountPage() {
                     />
                   </label>
                   <small id="signup-contact-guidance" className="muted form-grid-full">
-                    Enter a 10-digit Ghana mobile number starting with 0 (e.g. 0241234567). Verify your email and phone with separate OTP codes before creating your account.
+                    Email verification is required before creating your account. A Ghana mobile number is optional; you can verify it later in account settings.
                   </small>
                   <div className="contact-verification-panel form-grid-full">
                       <div className="contact-verification-item">
