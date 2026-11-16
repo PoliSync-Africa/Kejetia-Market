@@ -33,6 +33,7 @@ export default function AccountPage() {
   const [phoneVerificationChallengeId, setPhoneVerificationChallengeId] = useState("");
   const [phoneVerificationToken, setPhoneVerificationToken] = useState("");
   const [emailVerified, setEmailVerified] = useState(false);
+  const [googleEmailVerified, setGoogleEmailVerified] = useState(false);
   const [phoneVerified, setPhoneVerified] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [profileLinkMessage, setProfileLinkMessage] = useState("");
@@ -189,6 +190,9 @@ export default function AccountPage() {
           const data = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(data.error || "Google sign-up session expired. Please try again.");
           setForm(current => ({ ...current, firstName: data.firstName || current.firstName, surname: data.surname || current.surname, email: data.email || current.email, identifier: data.email || current.identifier }));
+          setGoogleEmailVerified(true);
+          setEmailVerified(true);
+          setMessage("Google verified your email. Verify your Ghana mobile number, enter your date of birth, set a password, and accept the terms to finish creating your account.");
         })
         .catch(error => setMessage(error instanceof Error ? error.message : "Could not load Google sign-up details."));
     } else if (result === "success") {
@@ -266,7 +270,7 @@ export default function AccountPage() {
         setMessage("Enter a Ghana mobile number using exactly 10 digits, for example 0241234567.");
         return;
       }
-      if (!emailVerified || !emailVerificationChallengeId || !emailVerificationToken) {
+      if (!emailVerified || (!googleEmailVerified && (!emailVerificationChallengeId || !emailVerificationToken))) {
         setMessage("Verify your email address with the code before creating your account.");
         return;
       }
@@ -577,6 +581,7 @@ export default function AccountPage() {
                       value={form.email}
                       onChange={e => {
                         setForm({...form, email:e.target.value});
+                         setGoogleEmailVerified(false);
                         setEmailVerified(false);
                         setEmailVerificationChallengeId("");
                         setEmailVerificationToken("");
