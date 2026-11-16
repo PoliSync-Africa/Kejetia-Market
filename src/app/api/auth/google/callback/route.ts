@@ -65,7 +65,7 @@ export async function GET(request: Request) {
     const db = await getDatabase();
     // Google sign-in must use an explicit, previously linked provider subject.
     // Never link accounts just because their email addresses happen to match.
-    let user = await db.collection("users").findOne({ googleSubject: identity.sub });
+    const user = await db.collection("users").findOne({ googleSubject: identity.sub });
     if (user && typeof user.email === "string" && user.email.toLowerCase() !== identity.email) {
       return clearState(accountRedirect(request, "account"));
     }
@@ -97,6 +97,10 @@ export async function GET(request: Request) {
       });
       return clearState(response);
     }
+
+    // The signup paths above return before reaching existing-account checks.
+    // Keep an explicit null guard so TypeScript can narrow the user safely.
+    if (!user) return clearState(accountRedirect(request, "signup-required"));
 
     if (user.disabledAt || user.suspendedAt || (user.deletionRequestedAt && user.scheduledDeletionAt)) {
       return clearState(accountRedirect(request, "account"));
