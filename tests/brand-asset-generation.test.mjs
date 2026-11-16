@@ -33,6 +33,7 @@ test("brand WebP is generated from the original PNG during dev and production bu
 
 
 test("responsive horizontal logo variants are generated and size-checked", async () => {
+  const homePage = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const generator = await readFile(new URL("../scripts/prepare-brand-assets.mjs", import.meta.url), "utf8");
   const assertion = await readFile(new URL("../scripts/assert-brand-assets.mjs", import.meta.url), "utf8");
   for (const width of [240, 380, 480, 760, 1140]) {
