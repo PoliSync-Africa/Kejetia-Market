@@ -64,8 +64,12 @@ export async function recordSecurityEvent(
     // A unique sparse index on security_events.dedupeKey makes writes atomic
     // and avoids a separate reservation collection. Ordinary events have no
     // dedupeKey and remain individually recorded.
+    // For network throttling, deduplicate by network and route regardless of
+    // the attacker-supplied email/identifier. Other lockout incidents retain
+    // actor correlation as well as network correlation.
+    const dedupeActor = type === "super_admin.rate_limited" ? "network-window" : (actorFingerprint || "no-actor");
     const dedupeKey = dedupeWindowMs > 0
-      ? createHash("sha256").update([type, route, ipFingerprint || "no-ip", actorFingerprint || "no-actor", Math.floor(Date.now() / dedupeWindowMs)].join(":")).digest("hex")
+      ? createHash("sha256").update([type, route, ipFingerprint || "no-ip", dedupeActor, Math.floor(Date.now() / dedupeWindowMs)].join(":")).digest("hex")
       : null;
     try {
       await db.collection("security_events").insertOne({
