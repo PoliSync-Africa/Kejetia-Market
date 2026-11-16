@@ -55,3 +55,17 @@ test("primary actions use the shared accessible orange across web and mobile sur
   assert.match(sellerConfirmationEmail, /background:#c44700;border-radius:9px;color:#ffffff/i);
   assert.doesNotMatch(sellerConfirmationEmail, /#f97316|#c2410c/i);
 });
+
+
+test("primary actions use the shared accessible orange across web and mobile surfaces", () => {
+  assert.match(storefront, /Final cross-platform action palette/);
+  const finalPalette = storefront.slice(storefront.indexOf(":is(.button-primary"));
+  assert.match(finalPalette, /:is\(\.button-primary/);
+  assert.match(finalPalette, /background-color: var\(--brand-orange-contrast\);/);
+  assert.match(finalPalette, /background-color: var\(--brand-orange-hover\);/);
+  assert.doesNotMatch(finalPalette.replace(/\/\*[\s\S]*?\*\//g, ""), /!important/);
+  assert.match(storefront, /accent-color: var\(--brand-orange-contrast\)/);
+  assert.match(sellerConfirmationEmail, /background:#f07816;color:#202a24/i);
+  assert.match(sellerConfirmationEmail, /background:#c44700;border-radius:9px;color:#ffffff/i);
+  assert.doesNotMatch(sellerConfirmationEmail, /#f97316|#c2410c/i);
+});

@@ -17,7 +17,7 @@ test("global workspace and sign-in controls share one standard-session request p
 
 test("shared session refresh deduplicates focus and visibility events", () => {
   assert.match(host, /if \(activeRequest\) return/);
-  assert.match(host, /now - lastRefreshAt < 500/);
+  assert.match(host, /now - lastRefreshAt < minimumRefreshIntervalMs/);
   assert.match(host, /window\.addEventListener\("focus", refreshSharedSession\)/);
   assert.match(host, /window\.addEventListener\("pageshow", refreshSharedSession\)/);
   assert.match(host, /document\.addEventListener\("visibilitychange", onVisibilityChange\)/);

@@ -25,6 +25,9 @@ test("global account UI shares one session lookup and skips global checks on the
   assert.match(routeAwareUi, /fetch\("\/api\/auth\/me"/);
   assert.match(routeAwareUi, /fetch\("\/api\/super-admin\/auth\/me"/);
   assert.match(routeAwareUi, /Promise\.all\(/);
+  assert.match(routeAwareUi, /isWorkspaceRoute\s*\?\s*fetch\("\/api\/super-admin\/auth\/me"/);
+  assert.match(routeAwareUi, /minimumRefreshIntervalMs\s*=\s*10_000/);
+  assert.match(routeAwareUi, /now - lastRefreshAt < minimumRefreshIntervalMs/);
   assert.doesNotMatch(workspaceMenu, /fetch\(["']\/api\/auth\/me/);
   assert.doesNotMatch(visitorPrompt, /fetch\(["']\/api\/auth\/me/);
   assert.match(workspaceMenu, /accessMode: AccessMode; staffPermissions: string\[\]/);
