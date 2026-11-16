@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import type { Db } from "mongodb";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 
@@ -11,6 +11,7 @@ type SecurityEventInput = {
   route?: string;
   httpStatus?: number;
   details?: Record<string, string | number | boolean | null>;
+  dedupeWindowMs?: number;
 };
 
 let securityEventIndexesPromise: Promise<void> | null = null;
@@ -51,14 +52,38 @@ export async function recordSecurityEvent(
       else if (typeof value === "number" && Number.isFinite(value)) safeDetails[key] = value;
       else if (typeof value === "boolean" || value === null) safeDetails[key] = value;
     }
+    const type = input.type.slice(0, 80);
+    const ipFingerprint = fingerprint(ip);
+    const actorFingerprint = fingerprint(input.actorIdentifier);
+    const dedupeWindowMs = typeof input.dedupeWindowMs === "number" && Number.isFinite(input.dedupeWindowMs)
+      ? Math.min(Math.max(Math.trunc(input.dedupeWindowMs), 1_000), 24 * 60 * 60 * 1000)
+      : 0;
+    // A unique deterministic dedupe key with an expiry lets repeated throttle
+    // responses share one event per actor/window without inserting a document
+    // on every request. Normal failures retain individual event records.
+    const dedupeKey = dedupeWindowMs > 0
+      ? createHash("sha256").update([type, route, ipFingerprint || "no-ip", actorFingerprint || "no-actor", Math.floor(Date.now() / dedupeWindowMs)].join(":")).digest("hex")
+      : null;
+    if (dedupeKey) {
+      const dedupeCollection = db.collection("security_event_dedupe");
+      await dedupeCollection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, name: "ttl_security_event_dedupe" });
+      const now = new Date();
+      try {
+        await dedupeCollection.insertOne({ _id: dedupeKey, expiresAt: new Date(now.getTime() + dedupeWindowMs), createdAt: now });
+      } catch (error) {
+        if (error && typeof error === "object" && "code" in error && (error as { code?: unknown }).code === 11000) return;
+        throw error;
+      }
+    }
     await db.collection("security_events").insertOne({
-      type: input.type.slice(0, 80),
+      ...(dedupeKey ? { dedupeKey } : {}),
+      type,
       severity: input.severity,
       route,
       method: input.request.method.slice(0, 12),
       httpStatus: input.httpStatus ?? null,
-      ipFingerprint: fingerprint(ip),
-      actorFingerprint: fingerprint(input.actorIdentifier),
+      ipFingerprint,
+      actorFingerprint,
       details: safeDetails,
       createdAt: new Date()
     });
