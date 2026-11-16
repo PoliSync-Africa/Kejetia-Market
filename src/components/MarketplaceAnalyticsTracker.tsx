@@ -25,7 +25,7 @@ export default function MarketplaceAnalyticsTracker() {
       if (!isAnalyticsPublicPath(currentPath)) return;
       await trackMarketplaceEvent("page_view");
       const lowerPath = currentPath.toLowerCase();
-      if (/\\/(products?|item)\\/[^/]+/.test(lowerPath)) await trackMarketplaceEvent("product_view");
+      if (/\/(products?|item)\/[^/]+/.test(lowerPath)) await trackMarketplaceEvent("product_view");
       const params = new URLSearchParams(window.location.search);
       if (lowerPath.includes("/search") || params.has("q") || params.has("search")) await trackMarketplaceEvent("search");
     };
