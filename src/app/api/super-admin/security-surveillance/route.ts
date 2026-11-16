@@ -10,7 +10,7 @@ const MAX_PAGE_SIZE = 250;
 const MAX_PAGE_SKIP = 1_000_000;
 
 type SecurityEvent = {
-  _id: { toString(): string };
+  _id?: unknown;
   type?: string;
   severity?: string;
   route?: string;
@@ -141,7 +141,7 @@ export async function GET(request: Request) {
       ? String(event.severity)
       : "medium";
     return {
-      id: event._id.toString(),
+      id: String(event._id ?? ""),
       type: typeof event.type === "string" ? event.type.slice(0, 80) : "security.unknown",
       severity: normalizedSeverity,
       route: typeof event.route === "string" ? event.route.slice(0, 160) : "unknown",
