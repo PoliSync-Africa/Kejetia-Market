@@ -71,9 +71,12 @@ test("Google signup binds the verified provider subject only from the signed Htt
   assert.match(signupRoute, /pending\.email !== email/);
   assert.match(signupRoute, /\.\.\.\(googleSubject \? \{ googleSubject \} : \{\}\)/);
   assert.match(signupRoute, /clearGoogleSignupCookie/);
-  // Unique database indexes prevent concurrent duplicate email/phone signups.
-  assert.match(signupRoute, /createIndex\(\{ email: 1 \}, \{ unique: true/);
-  assert.match(signupRoute, /createIndex\(\{ phone: 1 \}, \{ unique: true/);
+  // Unique database indexes live in the shared marketplace index initializer,
+  // while signup handles duplicate-key races when inserting a new account.
+  const marketplace = read("../src/lib/marketplace.ts");
+  assert.match(marketplace, /createIndex\(\{ email: 1 \}, \{ unique: true/);
+  assert.match(marketplace, /createIndex\(\{ phone: 1 \}, \{ unique: true/);
+  assert.match(marketplace, /createIndex\(\{ googleSubject: 1 \}, \{ unique: true/);
   assert.match(signupRoute, /code === 11000/);
   assert.match(signupRoute, /already exists with that email address or phone number/);
 });
