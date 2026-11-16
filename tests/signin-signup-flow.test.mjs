@@ -83,7 +83,7 @@ test("buyer signup requires email OTP but allows phone verification to be skippe
   assert.match(signupRoute, /verificationTokenHash: tokenHash/);
   assert.match(accountPage, /Choose a password with an uppercase letter, a lowercase letter, a number and a special character/);
   assert.match(accountPage, /form\.password !== form\.confirmPassword/);
-});;;
+});
 
 test("signup rate limiting trusts only the Cloudflare client IP and production fails closed without it", () => {
   assert.match(signupRoute, /getTrustedClientIp\(request\)/);
