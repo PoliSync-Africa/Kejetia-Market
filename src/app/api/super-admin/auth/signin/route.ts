@@ -188,6 +188,7 @@ export async function POST(request: Request) {
     }
 
     if (!verified) {
+      await recordSecurityEvent(db, { type: "super_admin.mfa_failed", severity: "critical", request, actorIdentifier: email, httpStatus: 401 });
       await recordAccountAuthFailure(db, accountLockoutKey, new Date());
       const accountLockout = await getAccountLockout(db, accountLockoutKey, new Date());
       const mfaFailureKey = createHash("sha256").update("super-admin-mfa-failures:" + email + ":ip:" + ip).digest("hex");
@@ -209,6 +210,7 @@ export async function POST(request: Request) {
 
     await clearAccountAuthFailures(db, accountLockoutKey);
     await createSuperAdminSession("primary");
+    await recordSecurityEvent(db, { type: "super_admin.login_success", severity: "info", request, actorIdentifier: email, httpStatus: 200 });
     return NextResponse.json({
       authenticated: true,
       superAdmin: {
