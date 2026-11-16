@@ -21,6 +21,8 @@ test("server enforces email verification and requires phone OTP only for sellers
   assert.match(signupApi, /if \(!googleSubject\) \{[\s\S]*?if \(!emailVerificationChallengeId \|\| !emailVerificationToken\)/);
   assert.match(signupApi, /if \(wantsSeller \|\| phoneVerificationChallengeId \|\| phoneVerificationToken\)/);
   assert.match(signupApi, /if \(!email \|\| \(wantsSeller && !phone\)\)/);
+  assert.match(signupApi, /const phoneVariants = wantsSeller && phone/);
+  assert.match(signupApi, /\(\(wantsSeller \|\| phoneVerificationRecord\) && phone \? \{ phone \} : \{\}\)/);
   assert.match(signupApi, /\(phone \? \(normalizeGhanaMobilePhone\(phoneDigits\) \|\| ""\) : ""\)/);
 });
 
