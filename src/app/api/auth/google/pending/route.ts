@@ -15,7 +15,7 @@ export async function GET() {
   const pending = verifySignedGooglePayload<{ email?: string; firstName?: string; surname?: string; picture?: string | null; expiresAt?: number }>(token, secret);
   if (!pending || !pending.email || !Number.isFinite(pending.expiresAt) || Number(pending.expiresAt) <= Date.now()) {
     const response = NextResponse.json({ error: "The Google sign-up session has expired. Please try again." }, { status: 410, headers: { "Cache-Control": "no-store" } });
-    response.cookies.set(PENDING_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/auth/google/pending", maxAge: 0 });
+    response.cookies.set(PENDING_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/auth", maxAge: 0 });
     return response;
   }
   const response = NextResponse.json({
@@ -24,6 +24,7 @@ export async function GET() {
     surname: pending.surname || "",
     picture: pending.picture || null
   }, { headers: { "Cache-Control": "no-store" } });
-  response.cookies.set(PENDING_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/auth/google/pending", maxAge: 0 });
+  // Keep the short-lived, signed HttpOnly cookie for the final signup POST.
+  // The subject is never exposed to client-side JavaScript or returned in JSON.
   return response;
 }
