@@ -192,7 +192,7 @@ export default function AccountPage() {
           setForm(current => ({ ...current, firstName: data.firstName || current.firstName, surname: data.surname || current.surname, email: data.email || current.email, identifier: data.email || current.identifier }));
           setGoogleEmailVerified(true);
           setEmailVerified(true);
-          setMessage("Google verified your email. Verify your Ghana mobile number, enter your date of birth, set a password, and accept the terms to finish creating your account.");
+          setMessage("Google verified your email. Add and verify a Ghana mobile number if you want to; enter your date of birth, set a password, and accept the terms to finish creating your account.");
         })
         .catch(error => setMessage(error instanceof Error ? error.message : "Could not load Google sign-up details."));
     } else if (result === "success") {
@@ -258,15 +258,11 @@ export default function AccountPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (mode === "signup") {
-      if (!form.email.trim() && !form.phone.trim()) {
-        setMessage("Enter both an email address and a Ghana mobile number to create your account.");
+      if (!form.email.trim()) {
+        setMessage("An email address is required to create your account.");
         return;
       }
-      if (!form.email.trim() || !form.phone.trim()) {
-        setMessage("Both an email address and a Ghana mobile number are required.");
-        return;
-      }
-      if (!/^0[25]\d{8}$/.test(form.phone.replace(/\D/g, ""))) {
+      if ((signupAccountType === "seller" || form.phone.trim()) && !/^0[25]\d{8}$/.test(form.phone.replace(/\D/g, ""))) {
         setMessage("Enter a Ghana mobile number using exactly 10 digits, for example 0241234567.");
         return;
       }
@@ -274,8 +270,8 @@ export default function AccountPage() {
         setMessage("Verify your email address with the code before creating your account.");
         return;
       }
-      if (!phoneVerified || !phoneVerificationChallengeId || !phoneVerificationToken) {
-        setMessage("Account registration requires a verified Ghana mobile number. Verify your phone with the code before continuing.");
+      if ((signupAccountType === "seller" || form.phone.trim()) && (!phoneVerified || !phoneVerificationChallengeId || !phoneVerificationToken)) {
+        setMessage(signupAccountType === "seller" ? "Seller registration requires a verified Ghana mobile number. Verify your phone with the code before continuing." : "Verify your Ghana mobile number or clear the phone field to skip for now.");
         return;
       }
       if (form.password.length < 8 || form.password.length > 128) {
@@ -594,7 +590,7 @@ export default function AccountPage() {
                       readOnly={emailVerified}
                     />
                   </label>
-                  <label>Phone number
+                  <label>Phone number {signupAccountType === "seller" ? "(required)" : "(optional)"}
                     <input
                       value={form.phone}
                       onChange={e => {
@@ -604,7 +600,7 @@ export default function AccountPage() {
                         setPhoneVerificationToken("");
                       }}
                       type="tel" autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10}
-                      placeholder="024 123 4567" aria-describedby="signup-contact-guidance" required
+                      placeholder="024 123 4567" aria-describedby="signup-contact-guidance" required={signupAccountType === "seller"}
                       readOnly={phoneVerified}
                     />
                   </label>
@@ -629,7 +625,7 @@ export default function AccountPage() {
                         )}
                       </div>
                       <div className="contact-verification-item">
-                        <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile number (required)"}</strong>
+                        <strong>{phoneVerified ? "Mobile number verified" : signupAccountType === "seller" ? "Verify Ghana mobile number (required)" : "Phone verification (optional)"}</strong>
                         {!phoneVerified && (
                           <>
                             <button type="button" className={`button ${isValidSignupPhone ? "button-primary" : "button-soft"}`} disabled={contactVerificationBusy || !emailVerified || !isValidSignupPhone} onClick={requestPhoneCode}>
