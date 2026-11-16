@@ -58,22 +58,22 @@ export async function recordSecurityEvent(
     const dedupeWindowMs = typeof input.dedupeWindowMs === "number" && Number.isFinite(input.dedupeWindowMs)
       ? Math.min(Math.max(Math.trunc(input.dedupeWindowMs), 1_000), 24 * 60 * 60 * 1000)
       : 0;
-    // A unique deterministic dedupe key with an expiry lets repeated throttle
-    // responses share one event per actor/window without inserting a document
-    // on every request. Normal failures retain individual event records.
+    // Use an atomic conditional upsert rather than a separate "claim" insert.
+    // Concurrent requests in the same bucket can update the same document, but
+    // no more than one event is emitted for that actor/type/window.
     const dedupeKey = dedupeWindowMs > 0
       ? createHash("sha256").update([type, route, ipFingerprint || "no-ip", actorFingerprint || "no-actor", Math.floor(Date.now() / dedupeWindowMs)].join(":")).digest("hex")
       : null;
     if (dedupeKey) {
-      const dedupeCollection = db.collection("security_event_dedupe");
-      await dedupeCollection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, name: "ttl_security_event_dedupe" });
       const now = new Date();
-      try {
-        await dedupeCollection.insertOne({ _id: dedupeKey, expiresAt: new Date(now.getTime() + dedupeWindowMs), createdAt: now });
-      } catch (error) {
-        if (error && typeof error === "object" && "code" in error && (error as { code?: unknown }).code === 11000) return;
-        throw error;
-      }
+      const claim = await db.collection("security_event_dedupe").updateOne(
+        { _id: dedupeKey, expiresAt: { $gt: now } },
+        { $setOnInsert: { expiresAt: new Date(now.getTime() + dedupeWindowMs), createdAt: now, eventWritten: false } },
+        { upsert: true }
+      );
+      const claimRecord = await db.collection("security_event_dedupe").findOne({ _id: dedupeKey }, { projection: { eventWritten: 1 } });
+      if (claim.matchedCount === 1 || claimRecord?.eventWritten === true) return;
+      await db.collection("security_event_dedupe").updateOne({ _id: dedupeKey }, { $set: { eventWritten: true } });
     }
     await db.collection("security_events").insertOne({
       ...(dedupeKey ? { dedupeKey } : {}),
