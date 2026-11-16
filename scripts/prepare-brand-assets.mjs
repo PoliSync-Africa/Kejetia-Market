@@ -18,14 +18,14 @@ process.stdout.write("Generated public/kejetia-logo-square-112.webp (112x112)\n"
 // Generate responsive horizontal logo variants from the original approved artwork.
 // Keep these files build-generated so the source logo remains untouched.
 const horizontalSource = fileURLToPath(new URL("../public/kejetia-market-original-logo.JPG", import.meta.url));
-const horizontalOutputs = [
-  { width: 240, output: fileURLToPath(new URL("../public/kejetia-market-logo-240.webp", import.meta.url)) },
-  { width: 380, output: fileURLToPath(new URL("../public/kejetia-market-logo-380.webp", import.meta.url)) },
-];
+const horizontalOutputs = [240, 380, 480, 760, 1140].map((width) => ({
+  width,
+  output: fileURLToPath(new URL(`../public/kejetia-market-logo-${width}.webp`, import.meta.url)),
+}));
 for (const variant of horizontalOutputs) {
   await sharp(horizontalSource)
-    .resize({ width: variant.width, withoutEnlargement: true })
-    .webp({ quality: 78, effort: 5 })
+    .resize({ width: variant.width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 })
+    .webp({ quality: 92, effort: 6, smartSubsample: false })
     .toFile(variant.output);
 }
-process.stdout.write("Generated responsive horizontal Kejetia Market WebP logos (240px and 380px wide)\n");
+process.stdout.write("Generated high-quality responsive horizontal Kejetia Market WebP logos (240px, 380px, 480px, 760px and 1140px wide)\\n");
