@@ -12,7 +12,7 @@ test("security surveillance API requires recent MFA, avoids caching, and validat
   assert.match(route, /MAX_PAGE_SIZE = 250/);
   assert.match(route, /countDocuments\(eventFilter\)/);
   assert.match(route, /\.skip\(skip\)\.limit\(pageSize\)/);
-  assert.match(route, /requestedType/);
+  assert.match(route, /eventType/);
   assert.match(route, /escapeRegex\(search\)/);
   assert.match(route, /MAX_PAGE_SKIP/);
 });
