@@ -65,11 +65,11 @@ export async function POST(request: Request) {
   const ipAllowed = clientIp
     ? await consumeSigninAttempt(db, createHash("sha256").update(`ip:${clientIp}`).digest("hex"), 30, now)
     : true;
+  const user = await db.collection("users").findOne({ $or: [{ email }, { phone }] });
   if (!identifierAllowed || !ipAllowed) {
     await recordSecurityEvent(db, { type: "auth.rate_limited", severity: "high", request, actorIdentifier: user ? String(user._id) : (email || phone), httpStatus: 429, dedupeWindowMs: !identifierAllowed ? SIGNIN_WINDOW_MS : 60_000, details: { identifierLimitExceeded: !identifierAllowed, networkLimitExceeded: !ipAllowed } });
     return NextResponse.json({ error: "Too many sign-in attempts. Please wait 15 minutes before trying again." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "900" } });
   }
-  const user = await db.collection("users").findOne({ $or: [{ email }, { phone }] });
   // Key by immutable account ID when it exists, so switching between verified
   // email and phone cannot bypass the same account's lockout.
   const accountLockoutKey = createHash("sha256")
