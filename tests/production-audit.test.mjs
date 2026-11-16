@@ -6,6 +6,10 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const paystackVerify = read("../src/app/api/payments/paystack/verify/route.ts");
 const paystackInitialize = read("../src/app/api/payments/paystack/initialize/route.ts");
 const paystackWebhook = read("../src/app/api/payments/paystack/webhook/route.ts");
+const flutterwaveInitialize = read("../src/app/api/payments/flutterwave/initialize/route.ts");
+const flutterwaveVerify = read("../src/app/api/payments/flutterwave/verify/route.ts");
+const flutterwaveWebhook = read("../src/app/api/payments/flutterwave/webhook/route.ts");
+const checkoutPage = read("../src/app/checkout/page.tsx");
 const orders = read("../src/app/api/orders/route.ts");
 const orderSummary = read("../src/app/api/orders/[id]/summary/route.ts");
 const cart = read("../src/app/api/cart/route.ts");
@@ -56,10 +60,20 @@ test("Paystack verification and webhook require the exact provider reference", (
   assert.match(paystackWebhook, /String\(data\.currency\)\.toUpperCase\(\)/);
 });
 
-test("Flutterwave payment endpoints remain removed while Paystack is the supported provider", () => {
-  assert.equal(existsSync(new URL("../src/app/api/payments/flutterwave/verify/route.ts", import.meta.url)), false);
-  assert.equal(existsSync(new URL("../src/app/api/payments/flutterwave/webhook/route.ts", import.meta.url)), false);
-  assert.equal(existsSync(new URL("../src/app/api/payments/flutterwave/initialize/route.ts", import.meta.url)), false);
+test("Flutterwave is available beside Paystack with verified server-side payment flows", () => {
+  for (const route of [flutterwaveInitialize, flutterwaveVerify, flutterwaveWebhook]) {
+    assert.ok(route.length > 0);
+    assert.match(route, /flutterwave/i);
+  }
+  assert.match(flutterwaveInitialize, /FLW_SECRET_KEY/);
+  assert.match(flutterwaveInitialize, /payment\.provider/);
+  assert.match(flutterwaveVerify, /FLW_SECRET_KEY/);
+  assert.match(flutterwaveVerify, /tx_ref/);
+  assert.match(flutterwaveVerify, /verifiedAmount/);
+  assert.match(flutterwaveWebhook, /verifyFlutterwaveSignature/);
+  assert.match(flutterwaveWebhook, /transactions\\//);
+  assert.match(checkoutPage, /start\("paystack"\)/);
+  assert.match(checkoutPage, /start\("flutterwave"\)/);
 });
 
 test("Paystack checkout, verification, and webhooks preserve saved order-level commission snapshots", () => {
