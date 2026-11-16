@@ -12,7 +12,7 @@ const r2PublicImagePattern = (() => {
       protocol: "https" as const,
       hostname: parsed.hostname,
       ...(parsed.port ? { port: parsed.port } : {}),
-      pathname: \`\${basePath}/**\`,
+      pathname: basePath + "/**",
     };
   } catch {
     return null;
