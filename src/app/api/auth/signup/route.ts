@@ -443,7 +443,8 @@ export async function POST(request: Request) {
       }
     }
 
-    await db.collection("users").insertOne({
+    try {
+      await db.collection("users").insertOne({
       _id: userId,
       firstName,
       surname,
@@ -462,7 +463,22 @@ export async function POST(request: Request) {
       legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: wantsSeller ? "seller" : "buyer", ...(wantsSeller ? { ageEligibilityMinimum: 21, ageEligibilityConfirmed: true } : {}) },
       createdAt: now,
       updatedAt: now
-    });
+      });
+    } catch (error) {
+      // The preflight duplicate check improves the user message, while these
+      // unique indexes are the final authority when concurrent signups race.
+      const duplicateKey = Boolean(
+        error && typeof error === "object" &&
+        "code" in error && (error as { code?: unknown }).code === 11000
+      );
+      if (duplicateKey) {
+        return clearGoogleSignupCookie(jsonError(
+          "An account already exists with that email address or phone number. Sign in instead of creating a duplicate account.",
+          409
+        ));
+      }
+      throw error;
+    }
 
     if (wantsSeller) {
       await db.collection("seller_profiles").insertOne({
