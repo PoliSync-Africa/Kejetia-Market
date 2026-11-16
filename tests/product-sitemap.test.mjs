@@ -15,7 +15,8 @@ test("sitemap includes only canonical product slugs from active products and app
   assert.match(sitemap, /role: "seller", sellerStatus: "approved"/);
   assert.match(sitemap, /PUBLIC_SLUG_PATTERN/);
   assert.match(sitemap, /new URL\(\`\/product\/\$\{encodeURIComponent\(slug\)\}\`, siteUrl\)/);
-  assert.match(sitemap, /sellerId: \{ \$in: approvedIds \}/);
+  assert.match(sitemap, /approvedSellerIds = approvedSellers\.flatMap\(\(seller\) => \[String\(seller\._id\), seller\._id\]\)/);
+  assert.match(sitemap, /sellerId: \{ \$in: approvedSellerIds \}/);
   assert.match(sitemap, /slug: \{ \$type: "string", \$ne: "" \}/);
   assert.match(sitemap, /catch \{/);
 });
