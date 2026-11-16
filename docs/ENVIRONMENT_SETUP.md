@@ -12,8 +12,9 @@ Create the database and indexes with a controlled migration/setup step. Index se
 - An email and/or SMS provider, set in the hosting dashboard.
 
 ## Payment providers
-- `PAYSTACK_SECRET_KEY` and the verified webhook/signature strategy, or the equivalent approved Flutterwave server credentials.
-- Configure live credentials only after merchant-account approval and end-to-end sandbox tests.
+- Paystack: `PAYSTACK_SECRET_KEY`; configure its webhook signature verification in the provider dashboard.
+- Flutterwave: `FLW_SECRET_KEY` and `FLUTTERWAVE_SECRET_HASH`. Configure the webhook URL as `/api/payments/flutterwave/webhook` and set the webhook secret hash to the same value as `FLUTTERWAVE_SECRET_HASH`.
+- Keep all provider secrets server-side. Configure live credentials only after merchant-account approval and end-to-end sandbox tests for both providers.
 - Payment status comes from verified server-to-server provider responses/webhooks, never from a success query parameter on the client.
 
 ## Media
