@@ -58,22 +58,25 @@ export async function recordSecurityEvent(
     const dedupeWindowMs = typeof input.dedupeWindowMs === "number" && Number.isFinite(input.dedupeWindowMs)
       ? Math.min(Math.max(Math.trunc(input.dedupeWindowMs), 1_000), 24 * 60 * 60 * 1000)
       : 0;
-    // Use an atomic conditional upsert rather than a separate "claim" insert.
-    // Concurrent requests in the same bucket can update the same document, but
-    // no more than one event is emitted for that actor/type/window.
+    // Reserve a single event slot atomically. Only the request that changes
+    // eventWritten from false to true may write the security event. The
+    // reservation TTL prevents unbounded growth if a process exits mid-write.
     const dedupeKey = dedupeWindowMs > 0
       ? createHash("sha256").update([type, route, ipFingerprint || "no-ip", actorFingerprint || "no-actor", Math.floor(Date.now() / dedupeWindowMs)].join(":")).digest("hex")
       : null;
+    let dedupeCollection: ReturnType<Db["collection"]> | null = null;
     if (dedupeKey) {
+      dedupeCollection = db.collection("security_event_dedupe");
+      await dedupeCollection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, name: "ttl_security_event_dedupe" });
       const now = new Date();
-      const claim = await db.collection("security_event_dedupe").updateOne(
-        { _id: dedupeKey, expiresAt: { $gt: now } },
-        { $setOnInsert: { expiresAt: new Date(now.getTime() + dedupeWindowMs), createdAt: now, eventWritten: false } },
+      const reservation = await dedupeCollection.updateOne(
+        { _id: dedupeKey, eventWritten: { $ne: true }, expiresAt: { $gt: now } },
+        { $setOnInsert: { createdAt: now }, $set: { eventWritten: true, reservedAt: now, expiresAt: new Date(now.getTime() + dedupeWindowMs) } },
         { upsert: true }
       );
-      const claimRecord = await db.collection("security_event_dedupe").findOne({ _id: dedupeKey }, { projection: { eventWritten: 1 } });
-      if (claim.matchedCount === 1 || claimRecord?.eventWritten === true) return;
-      await db.collection("security_event_dedupe").updateOne({ _id: dedupeKey }, { $set: { eventWritten: true } });
+      if (reservation.matchedCount === 1) return;
+      const existing = await dedupeCollection.findOne({ _id: dedupeKey }, { projection: { eventWritten: 1 } });
+      if (existing?.eventWritten === true) return;
     }
     await db.collection("security_events").insertOne({
       ...(dedupeKey ? { dedupeKey } : {}),
