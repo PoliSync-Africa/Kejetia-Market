@@ -9,7 +9,7 @@ test("phone-only signup omits email so sparse unique email indexes skip the docu
   assert.doesNotMatch(signupRoute, /email:\s*email\s*\|\|\s*undefined/);
 });
 
-test("email-only signup omits phone so sparse unique phone indexes skip the document", () => {
-  assert.match(signupRoute, /\.\.\.\(phone \? \{ phone \} : \{\}\)/);
+test("buyer signup omits an unverified phone so sparse unique phone indexes skip the document", () => {
+  assert.match(signupRoute, /\.\.\.\(\(wantsSeller \|\| phoneVerificationRecord\) && phone \? \{ phone \} : \{\}\)/);
   assert.doesNotMatch(signupRoute, /phone:\s*phone\s*\|\|\s*undefined/);
 });
