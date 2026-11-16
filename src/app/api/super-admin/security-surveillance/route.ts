@@ -6,6 +6,8 @@ export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
 const WINDOW_DAYS = 30;
 const MAX_EVENTS = 500;
+const DEFAULT_PAGE_SIZE = 100;
+const MAX_PAGE_SIZE = 250;
 
 type SecurityEvent = {
   _id: { toString(): string };
@@ -40,7 +42,33 @@ function safeDetails(value: unknown): Record<string, string | number | boolean |
   return output;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
+  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: NO_STORE });
+
+  const params = new URL(request.url).searchParams;
+  const pageRaw = params.get("page") || "1";
+  const pageSizeRaw = params.get("pageSize") || String(DEFAULT_PAGE_SIZE);
+  const requestedPage = /^\\d{1,6}$/.test(pageRaw) ? Number(pageRaw) : 0;
+  const requestedPageSize = /^\\d{1,3}$/.test(pageSizeRaw) ? Number(pageSizeRaw) : 0;
+  const pageSize = requestedPageSize >= 1 && requestedPageSize <= MAX_PAGE_SIZE ? requestedPageSize : 0;
+  const requestedType = (params.get("type") || "").trim();
+  const severity = (params.get("severity") || "").trim().toLowerCase();
+  const search = (params.get("search") || "").trim();
+  if (!Number.isSafeInteger(requestedPage) || requestedPage < 1 || !pageSize ||
+      (requestedType && !/^[a-zA-Z0-9_.-]{1,80}$/.test(requestedType)) ||
+      (severity && !["info", "medium", "high", "critical"].includes(severity)) ||
+      search.length > 80) {
+    return NextResponse.json({ error: "Invalid page, page size, type, severity or search filter." }, { status: 400, headers: NO_STORE });
+  }
+
+  const db = await getDatabase();
+  const from = new Date(Date.now() - WINDOW_DAYS * 24 * 60 * 60 * 1000);
+  const eventFilter: Record<string, unknown> = { createdAt: { $gte: from } };
+  if (requestedType) eventFilter.type = requestedType;
+  if (severity) eventFilter.severity = severity;
+  if (search) {
+    const escaped = search.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\export async function GET() {
   const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: NO_STORE });
 
@@ -50,16 +78,36 @@ export async function GET() {
     db.collection<SecurityEvent>("security_events").find(
       { createdAt: { $gte: from } },
       { projection: { type: 1, severity: 1, route: 1, method: 1, httpStatus: 1, ipFingerprint: 1, actorFingerprint: 1, details: 1, createdAt: 1 } }
-    ).sort({ createdAt: -1, _id: -1 }).limit(MAX_EVENTS).toArray(),
+    ).sort({ createdAt: -1, _id: -1 }).limit(MAX_EVENTS).toArray(),");
+    eventFilter.$or = [
+      { type: { $regex: escaped, $options: "i" } },
+      { route: { $regex: escaped, $options: "i" } },
+      { method: { $regex: escaped, $options: "i" } },
+      { ipFingerprint: { $regex: escaped, $options: "i" } },
+      { actorFingerprint: { $regex: escaped, $options: "i" } }
+    ];
+  }
+  const eventSkip = (requestedPage - 1) * pageSize;
+  if (!Number.isSafeInteger(eventSkip) || eventSkip > 1_000_000) {
+    return NextResponse.json({ error: "Requested page is too large." }, { status: 400, headers: NO_STORE });
+  }
+  const totalMatchingEventsPromise = db.collection("security_events").countDocuments(eventFilter);
+  const [events, privilegedActions, totalEvents, totalMatchingEvents, criticalEvents, highEvents, rateLimitedEvents, failedLoginEvents, lockedAccountEvents] = await Promise.all([
+    db.collection<SecurityEvent>("security_events").find(
+      eventFilter,
+      { projection: { type: 1, severity: 1, route: 1, method: 1, httpStatus: 1, ipFingerprint: 1, actorFingerprint: 1, details: 1, createdAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).skip(eventSkip).limit(pageSize).toArray(),
     db.collection("admin_audit_log").find(
       { createdAt: { $gte: from } },
       { projection: { action: 1, targetType: 1, createdAt: 1, actorType: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(100).toArray(),
     db.collection("security_events").countDocuments({ createdAt: { $gte: from } }),
+    totalMatchingEventsPromise,
     db.collection("security_events").countDocuments({ createdAt: { $gte: from }, severity: "critical" }),
     db.collection("security_events").countDocuments({ createdAt: { $gte: from }, severity: "high" }),
     db.collection("security_events").countDocuments({ createdAt: { $gte: from }, type: { $regex: "rate_limited$" } }),
-    db.collection("security_events").countDocuments({ createdAt: { $gte: from }, type: { $regex: "login_failed$" } })
+    db.collection("security_events").countDocuments({ createdAt: { $gte: from }, $or: [{ type: { $regex: "login_failed$" } }, { type: { $regex: "mfa_failed$" } }] }),
+    db.collection("security_events").countDocuments({ createdAt: { $gte: from }, type: { $regex: "account_locked$" } })
   ]);
 
   const normalizedEvents = events.map(event => {
@@ -89,8 +137,10 @@ export async function GET() {
     windowDays: WINDOW_DAYS,
     totalEvents,
     returnedEvents: normalizedEvents.length,
-    truncated: totalEvents > MAX_EVENTS,
-    summary: { criticalEvents, highEvents, rateLimitedEvents, failedLoginEvents, privilegedActions: privilegedActions.length },
+    truncated: totalMatchingEvents > requestedPage * pageSize,
+    pagination: { page: requestedPage, pageSize, totalMatchingEvents, totalPages: Math.max(1, Math.ceil(totalMatchingEvents / pageSize)) },
+    filters: { type: requestedType || null, severity: severity || null, search: search || null },
+    summary: { criticalEvents, highEvents, rateLimitedEvents, failedLoginEvents, lockedAccountEvents, privilegedActions: privilegedActions.length },
     bySeverity,
     events: normalizedEvents,
     privilegedActions: privilegedActions.map(event => ({
