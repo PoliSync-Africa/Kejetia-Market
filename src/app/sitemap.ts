@@ -46,9 +46,11 @@ async function getPublicProductSlugs(): Promise<Array<{ slug: string; updatedAt?
     ).toArray();
     const approvedIds = approvedSellers.map((seller) => String(seller._id));
     if (!approvedIds.length) return [];
+    // Legacy product records may store sellerId as either a string or ObjectId.
+    const approvedSellerIds = approvedSellers.flatMap((seller) => [String(seller._id), seller._id]);
 
     const products = await db.collection("products").find(
-      { status: "active", sellerId: { $in: approvedIds }, slug: { $type: "string", $ne: "" } },
+      { status: "active", sellerId: { $in: approvedSellerIds }, slug: { $type: "string", $ne: "" } },
       { projection: { slug: 1, updatedAt: 1 } },
     ).toArray();
 
