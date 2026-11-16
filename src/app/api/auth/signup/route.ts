@@ -343,7 +343,10 @@ export async function POST(request: Request) {
   }
 
   const emailPattern = email ? new RegExp("^" + email.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&") + "$", "i") : null;
-  const phoneVariants = phone
+  // Buyer phone numbers are optional. Only treat a phone as an account
+  // uniqueness identifier when seller registration requires it; an unverified
+  // optional buyer phone must not block account creation.
+  const phoneVariants = wantsSeller && phone
     ? [...new Set([phone, phone.replace(/^\+/, ""), "0" + phone.slice(4), phone.slice(4)])]
     : [];
   const duplicate = await db.collection("users").findOne({
@@ -456,7 +459,7 @@ export async function POST(request: Request) {
       firstName,
       surname,
       ...(email ? { email } : {}),
-      ...(phone ? { phone } : {}),
+      ...((wantsSeller || phoneVerificationRecord) && phone ? { phone } : {}),
       ...(googleSubject ? { googleSubject } : {}),
       passwordHash,
       role: wantsSeller ? "seller" : "buyer",
