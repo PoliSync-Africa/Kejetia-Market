@@ -21,7 +21,10 @@ async function ensureSecurityEventIndexes(db: Db) {
     securityEventIndexesPromise = db.collection("security_events").createIndex(
       { createdAt: 1 },
       { expireAfterSeconds: 90 * 24 * 60 * 60, name: "ttl_security_events_90_days" }
-    ).then(() => undefined).catch(error => {
+    ).then(() => db.collection("security_events").createIndex(
+      { dedupeKey: 1 },
+      { unique: true, sparse: true, name: "uniq_security_event_dedupe_key" }
+    )).then(() => undefined).catch(error => {
       securityEventIndexesPromise = null;
       throw error;
     });
@@ -58,35 +61,29 @@ export async function recordSecurityEvent(
     const dedupeWindowMs = typeof input.dedupeWindowMs === "number" && Number.isFinite(input.dedupeWindowMs)
       ? Math.min(Math.max(Math.trunc(input.dedupeWindowMs), 1_000), 24 * 60 * 60 * 1000)
       : 0;
-    // Insert a short-lived reservation only once. The unique _id makes this
-    // atomic across concurrent requests; duplicates are ignored for this
-    // dedupe window while ordinary authentication failures remain uncoalesced.
+    // A unique sparse index on security_events.dedupeKey makes writes atomic
+    // and avoids a separate reservation collection. Ordinary events have no
+    // dedupeKey and remain individually recorded.
     const dedupeKey = dedupeWindowMs > 0
       ? createHash("sha256").update([type, route, ipFingerprint || "no-ip", actorFingerprint || "no-actor", Math.floor(Date.now() / dedupeWindowMs)].join(":")).digest("hex")
       : null;
-    if (dedupeKey) {
-      const dedupeCollection = db.collection("security_event_dedupe");
-      await dedupeCollection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, name: "ttl_security_event_dedupe" });
-      const now = new Date();
-      try {
-        await dedupeCollection.insertOne({ _id: dedupeKey, expiresAt: new Date(now.getTime() + dedupeWindowMs), createdAt: now });
-      } catch (error) {
-        if (error && typeof error === "object" && "code" in error && (error as { code?: unknown }).code === 11000) return;
-        throw error;
-      }
+    try {
+      await db.collection("security_events").insertOne({
+        ...(dedupeKey ? { dedupeKey } : {}),
+        type,
+        severity: input.severity,
+        route,
+        method: input.request.method.slice(0, 12),
+        httpStatus: input.httpStatus ?? null,
+        ipFingerprint,
+        actorFingerprint,
+        details: safeDetails,
+        createdAt: new Date()
+      });
+    } catch (error) {
+      if (dedupeKey && error && typeof error === "object" && "code" in error && (error as { code?: unknown }).code === 11000) return;
+      throw error;
     }
-    await db.collection("security_events").insertOne({
-      ...(dedupeKey ? { dedupeKey } : {}),
-      type,
-      severity: input.severity,
-      route,
-      method: input.request.method.slice(0, 12),
-      httpStatus: input.httpStatus ?? null,
-      ipFingerprint,
-      actorFingerprint,
-      details: safeDetails,
-      createdAt: new Date()
-    });
   } catch {
     // Telemetry is best-effort and must never turn a login attempt into an outage.
   }
