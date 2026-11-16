@@ -127,7 +127,15 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   if (!session) return null;
 
   let user = await db.collection("users").findOne({ _id: session.userId });
-  if (!user || user.disabledAt) return null;
+  // Re-check governance on every request, not only at login. This prevents stale
+  // sessions and inconsistent legacy flags from bypassing suspension/deletion.
+  if (
+    !user ||
+    user.disabledAt ||
+    user.suspendedAt ||
+    user.accountGovernance?.status === "suspended" ||
+    (user.deletionRequestedAt && user.scheduledDeletionAt)
+  ) return null;
 
   // Privileged identities must never be interpreted as ordinary marketplace
   // users. Super Admin uses the separate super_admin_accounts/session system;
