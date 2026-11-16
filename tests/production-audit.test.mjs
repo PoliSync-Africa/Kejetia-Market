@@ -71,7 +71,7 @@ test("Flutterwave is available beside Paystack with verified server-side payment
   assert.match(flutterwaveVerify, /tx_ref/);
   assert.match(flutterwaveVerify, /verifiedAmount/);
   assert.match(flutterwaveWebhook, /verifyFlutterwaveSignature/);
-  assert.match(flutterwaveWebhook, /transactions\\//);
+  assert.ok(flutterwaveWebhook.includes("/v3/transactions/"));
   assert.match(checkoutPage, /start\("paystack"\)/);
   assert.match(checkoutPage, /start\("flutterwave"\)/);
 });
