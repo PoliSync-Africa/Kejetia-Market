@@ -9,3 +9,6 @@ Sentry.init({
   sendDefaultPii: false,
   debug: false,
 });
+
+// Enables Sentry to instrument client-side App Router navigations.
+export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

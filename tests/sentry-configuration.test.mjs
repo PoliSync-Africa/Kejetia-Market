@@ -25,14 +25,17 @@ test("Next.js instrumentation initializes Sentry in supported runtimes", async (
   assert.match(instrumentation, /NEXT_RUNTIME === "nodejs"/);
   assert.match(instrumentation, /NEXT_RUNTIME === "edge"/);
   assert.match(browser, /NEXT_PUBLIC_SENTRY_DSN/);
+  assert.match(browser, /export const onRouterTransitionStart = Sentry\.captureRouterTransitionStart/);
   for (const config of [browser, server, edge]) {
     assert.match(config, /sendDefaultPii:\s*false/);
     assert.match(config, /tracesSampleRate/);
   }
 });
 
-test("Sentry integration preserves the existing Next.js config without a tunnel route", async () => {
+test("Sentry integration uses the supported config import and preserves existing Next.js config", async () => {
   const config = await read("next.config.ts");
+  assert.match(config, /from ["']@sentry\/nextjs\/config["']/);
+  assert.doesNotMatch(config, /from ["']@sentry\/nextjs["'];/);
   assert.match(config, /withSentryConfig\(nextConfig/);
   assert.match(config, /poweredByHeader:\s*false/);
   assert.match(config, /remotePatterns:/);
