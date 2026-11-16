@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { normalizeAnalyticsPublicPath } from "../src/lib/analytics-path-policy.ts";
 
 const source = async path => readFile(new URL(path, import.meta.url), "utf8");
 
@@ -8,7 +9,7 @@ test("public analytics ingestion requires explicit consent and validates events"
   const route = await source("../src/app/api/analytics/events/route.ts");
   assert.match(route, /body\.consent !== true/);
   assert.match(route, /safeEventName\(body\.event\)/);
-  assert.match(route, /safeAnalyticsPath\(body\.path\)/);
+  assert.match(route, /normalizeAnalyticsPublicPath\(body\.path\)/);
   assert.match(route, /consumeAuthRateLimit/);
   assert.match(route, /hashIdentifier\(visitorId\)/);
   assert.doesNotMatch(route, /request\.headers\.get\(["']x-forwarded-for["']\)/);
@@ -19,8 +20,8 @@ test("analytics tracker does not run until stored optional analytics consent is 
   assert.match(tracker, /readConsent\(\)/);
   assert.match(tracker, /analytics === true/);
   assert.match(tracker, /kejetia-cookie-preferences-updated/);
-  assert.match(tracker, /const onConsent = \(\) => \{ void track\(\); \}/);
-  assert.match(tracker, /if \(!active \|\| !readConsent\(\)\) return;/);
+  assert.match(tracker, /clearAnalyticsIdentifiers\(\)/);
+  assert.match(tracker, /isAnalyticsPublicPath\(currentPath\)/);
   assert.match(tracker, /trackMarketplaceEvent/);
   const client = await source("../src/lib/analytics-client.ts");
   assert.match(client, /\/api\/analytics\/events/);
@@ -109,4 +110,20 @@ test("analytics period validator accepts only supported string periods", async (
   const analytics = await source("../src/lib/marketplace-analytics.ts");
   assert.match(analytics, /ANALYTICS_PERIODS = \["daily", "weekly", "monthly", "quarterly", "annual", "30days"\]/);
   assert.match(analytics, /typeof value === "string".*includes\(value\)/s);
+});
+
+
+test("analytics path policy rejects private routes, traversal, encoded separators and query data", () => {
+  for (const path of ["/account", "/checkout/success", "/orders/123456", "/super-admin/analytics", "/%2e%2e/private", "/shop%2fadmin", "//external.example", "/public?email=secret", "/public#fragment"]) {
+    assert.equal(normalizeAnalyticsPublicPath(path), null, `expected path to be rejected: ${path}`);
+  }
+  assert.equal(normalizeAnalyticsPublicPath("/product/507f1f77bcf86cd799439011"), "/product/:id");
+  assert.equal(normalizeAnalyticsPublicPath("/"), "/");
+});
+
+test("server collector stores neutral paths for non-page events from private flows", async () => {
+  const route = await source("../src/app/api/analytics/events/route.ts");
+  assert.match(route, /if \(!normalizedPath && event === "page_view"\)/);
+  assert.match(route, /event, path: normalizedPath \|\| "\/"/);
+  assert.match(route, /private_or_invalid_path/);
 });
