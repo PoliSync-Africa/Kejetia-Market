@@ -19,7 +19,8 @@ test("analytics tracker does not run until stored optional analytics consent is 
   assert.match(tracker, /readConsent\(\)/);
   assert.match(tracker, /analytics === true/);
   assert.match(tracker, /kejetia-cookie-preferences-updated/);
-  assert.match(tracker, /const onConsent = \(\) => \{ void track\(\); \}/);
+  // Accept equivalent formatting while still requiring the event handler to invoke tracking.
+  assert.match(tracker, /const onConsent = \(\) => \{\s*void track\(\);\s*\}/);
   assert.match(tracker, /if \(!active \|\| !readConsent\(\)\) return;/);
   assert.match(tracker, /trackMarketplaceEvent/);
   const client = await source("../src/lib/analytics-client.ts");
