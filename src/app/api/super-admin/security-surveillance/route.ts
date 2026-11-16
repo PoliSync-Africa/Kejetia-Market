@@ -232,7 +232,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: NO_STORE });
   }
 
-  let body: { action?: unknown; eventId?: unknown; note?: unknown };
+  let body: { action?: unknown; eventId?: unknown; note?: unknown; confirmation?: unknown };
   try {
     body = JSON.parse(rawBody) as typeof body;
   } catch {
