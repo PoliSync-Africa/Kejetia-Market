@@ -22,7 +22,8 @@ test("repeated Super Admin network rate-limit events are deduplicated", async ()
   const tracker = await read("../src/lib/security-event-tracker.ts");
   assert.match(adminSignin, /type: "super_admin\.rate_limited"[\s\S]*?dedupeWindowMs: WINDOW_MS/);
   assert.match(adminSignin, /actorIdentifier: "network"/);
-  assert.match(tracker, /type === "super_admin\.rate_limited" \? "network-window"/);
+  assert.match(tracker, /type === "super_admin\\.rate_limited"/);
+  assert.match(tracker, /type === "auth\\.rate_limited" && input\\.details\\?\\.networkLimitExceeded === true/);
   assert.match(tracker, /createIndex\([\s\S]*?unique: true, sparse: true, name: "uniq_security_event_dedupe_key"/);
   assert.match(tracker, /if \(dedupeKey && error[\s\S]*?code === 11000\) return/);
   assert.match(tracker, /expireAfterSeconds: 90 \* 24 \* 60 \* 60/);
