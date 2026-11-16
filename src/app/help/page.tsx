@@ -9,7 +9,7 @@ export default function HelpPage() {
         <header className="legal-header">
           <span className="section-kicker"><CircleHelp size={15} /> KEJETIA MARKET CUSTOMER CARE</span>
           <h1>Help Centre, Customer Support and Complaints Policy</h1>
-          <p><strong>Kejetia Market Online Shopping Mall · Effective 28 October 2026</strong></p>
+          <p><strong>KEJETIA MARKET ONLINE SHOPPING MALL · Effective 1 November 2026</strong></p>
           <p>Use this Help Centre to find guidance about accounts, buying, selling, payments, delivery, advertising, privacy and complaints. This Policy explains how support requests are handled. It should be read with our Terms and Conditions, Privacy Notice, Returns and Refunds Policy, and Seller Policies. Nothing here removes rights that cannot lawfully be excluded.</p>
         </header>
 
@@ -46,7 +46,7 @@ export default function HelpPage() {
 
           <section><h2>16. Misuse of support</h2><p>We may take proportionate steps to address threats, harassment, repeated abusive messages, knowingly false reports, fraud or misuse of support channels. Such measures will not be used to penalise a person merely for making a genuine complaint, asserting a legal right or reporting a safety concern. Where appropriate, we may direct a person to a single communication channel while continuing to handle legitimate issues.</p></section>
 
-          <section><h2>17. Legal framework and no waiver of rights</h2><p>This Policy is intended to operate consistently with applicable law, including Ghanaian law where applicable and mandatory consumer protections in other jurisdictions served by the Platform. Online marketplace disclosure, electronic transactions, data protection and consumer obligations may apply depending on the transaction and parties involved.</p><p>Nothing in this Policy constitutes legal advice or excludes a right or remedy that cannot lawfully be excluded. If a provision conflicts with mandatory law, the mandatory law prevails to the extent of the conflict. The Platform should obtain review from a Ghana-qualified lawyer before treating this Policy as a final legal instrument.</p></section>
+          <section><h2>17. Legal framework and no waiver of rights</h2><p>This Policy is intended to operate consistently with applicable law, including Ghanaian law where applicable and mandatory consumer protections in other jurisdictions served by the Platform. Online marketplace disclosure, electronic transactions, data protection and consumer obligations may apply depending on the transaction and parties involved.</p><p>Nothing in this Policy constitutes legal advice or excludes a right or remedy that cannot lawfully be excluded. If a provision conflicts with mandatory law, the mandatory law prevails to the extent of the conflict. This Policy is the published Help Centre, Customer Support and Complaints Policy of KEJETIA MARKET ONLINE SHOPPING MALL and is effective 1 November 2026, subject to mandatory rights under applicable law.</p></section>
 
           <section><h2>18. Changes to this Policy</h2><p>We may revise this Policy as our services, support processes or legal obligations change. The current version will be published on the Platform with its effective or revision date. A change will not retrospectively remove rights that have already accrued or override mandatory legal protections.</p></section>
 
