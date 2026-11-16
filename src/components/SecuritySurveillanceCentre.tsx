@@ -51,6 +51,7 @@ export default function SecuritySurveillanceCentre() {
   const number = (value: number) => new Intl.NumberFormat("en-GH").format(value);
   const date = (value: string | null) => value ? new Date(value).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—";
   const visible = data?.events || [];
+  const totalPages = data?.pagination.totalPages ?? 1;
   const sevStyle = (value: string) => ({
     borderRadius: 999, padding: "5px 8px", fontSize: 11, fontWeight: 800 as const, textTransform: "uppercase" as const,
     color: value === "critical" ? "#991b1b" : value === "high" ? "#9a3412" : value === "medium" ? "#92400e" : "#166534",
@@ -114,7 +115,7 @@ export default function SecuritySurveillanceCentre() {
           <span style={{ color: "var(--muted, #6b7280)", fontSize: 13 }}>Server-side filtered results · {number(data.pagination.totalMatchingEvents)} matches</span>
           <div style={{ display: "flex", gap: 8 }}>
             <button type="button" className="button button-soft" disabled={busy || page <= 1} onClick={() => setPage(value => Math.max(1, value - 1))}>Previous page</button>
-            <button type="button" className="button button-soft" disabled={busy || page >= data.pagination.totalPages} onClick={() => setPage(value => Math.min(data.pagination.totalPages, value + 1))}>Next page</button>
+            <button type="button" className="button button-soft" disabled={busy || page >= totalPages} onClick={() => setPage(value => Math.min(totalPages, value + 1))}>Next page</button>
           </div>
         </div>
       </section>
