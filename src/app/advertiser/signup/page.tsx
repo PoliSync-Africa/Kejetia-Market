@@ -1,5 +1,6 @@
 "use client";
 
+import "../../seller-registration-responsive.css";
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -101,7 +102,7 @@ export default function AdvertiserSignupPage() {
   }
 
   return (
-    <main className="app-page account-auth-wallpaper">
+    <main className="app-page account-auth-wallpaper seller-registration-wallpaper">
       <div className="app-shell" style={{ maxWidth: 1120 }}>
         <Link className="back-link" href="/"><ArrowLeft size={16} /> Back to Kejetia Market Online Shopping Mall</Link>
         <div className="account-layout advertiser-signup-layout" style={{ display: "block", maxWidth: 760, margin: "0 auto" }}>
