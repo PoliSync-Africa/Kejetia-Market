@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import type { Db } from "mongodb";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 
 export type SecurityEventSeverity = "info" | "medium" | "high" | "critical";
@@ -21,7 +22,7 @@ function fingerprint(value: string | null | undefined): string | null {
 }
 
 export async function recordSecurityEvent(
-  db: { collection: (name: string) => { insertOne: (document: Record<string, unknown>) => Promise<unknown> } },
+  db: Db,
   input: SecurityEventInput
 ): Promise<void> {
   try {
