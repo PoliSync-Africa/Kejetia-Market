@@ -47,17 +47,17 @@ test("public account menus send ordinary signups to the dedicated buyer route", 
   assert.match(account, /href="\/signup"/);
 });
 
-test("buyer signup requires email and Ghana mobile verification, with server-side buyer role enforcement", () => {
+test("buyer signup requires verified email, allows phone verification to be skipped, and enforces buyer role server-side", () => {
   assert.match(buyerSignup, /emailVerificationChallengeId: emailChallengeId/);
   assert.match(buyerSignup, /emailVerificationToken: emailToken/);
-  assert.match(buyerSignup, /Verify Ghana mobile \(required\)/);
-  assert.match(buyerSignup, /if \(!phoneVerified \|\| !phoneChallengeId \|\| !phoneToken\)/);
-  assert.match(buyerSignup, /phoneVerificationChallengeId: phoneChallengeId, phoneVerificationToken: phoneToken/);
-  assert.doesNotMatch(buyerSignup, /Mobile OTP is optional for buyer accounts/);
+  assert.match(buyerSignup, /Verify your email \\(required\\)/);
+  assert.match(buyerSignup, /Phone verification is optional/);
+  assert.match(buyerSignup, /verify later in account settings/i);
+  assert.doesNotMatch(buyerSignup, /if \\(!phoneVerified \\|\\| !phoneChallengeId \\|\\| !phoneToken\\)/);
   assert.match(buyerSignup, /legalVersion: LEGAL_VERSION/);
   assert.match(signupApi, /Verify your email address before creating your account/);
-  assert.match(signupApi, /if \(!phoneVerificationChallengeId \|\| !phoneVerificationToken\)/);
-  assert.doesNotMatch(signupApi, /Buyer phone verification is optional/);
-  assert.match(signupApi, /role: wantsSeller \? "seller" : "buyer"/);
-  assert.match(signupApi, /sellerStatus: wantsSeller \? "pending" : "not_seller"/);
-});
+  assert.match(signupApi, /if \\(wantsSeller && \\(!phoneVerificationChallengeId \\|\\| !phoneVerificationToken\\)\\)/);
+  assert.match(signupApi, /Phone OTP is mandatory for sellers, but optional for buyer accounts/);
+  assert.match(signupApi, /role: wantsSeller \\? "seller" : "buyer"/);
+  assert.match(signupApi, /sellerStatus: wantsSeller \\? "pending" : "not_seller"/);
+});;
