@@ -2,11 +2,11 @@
 
 ## Access
 
-Open **Super Admin → Analytics & AI Intelligence** at `/super-admin/analytics`. The page and its data APIs use the existing server-side Super Admin session. Do not expose these APIs through buyer, seller, advertiser, or ordinary staff roles.
+Open **Super Admin → Analytics & AI Intelligence** at `/super-admin/analytics`. The page and its data APIs require the existing server-side Super Admin session plus recent MFA verification. Do not expose these APIs through buyer, seller, advertiser, or ordinary staff roles.
 
 ## First-party analytics and consent
 
-The first-party event collector stores only events that arrive with an explicit `consent: true` signal and after the browser has saved analytics consent in `kejetia-cookie-preferences`. If analytics is not enabled, the tracker does not create or send visitor/session identifiers. Withdrawing analytics consent clears the identifiers from the browser.
+The first-party event collector stores only events that arrive with an explicit `consent: true` signal and after the browser has saved analytics consent in `kejetia-cookie-preferences`. If analytics is not enabled, the tracker does not create or send visitor/session identifiers. Withdrawing analytics consent clears the identifiers from the browser. Private account, checkout, order, seller, advertiser, staff and administrative paths are excluded by both the browser tracker and server event collector, including paths submitted directly to the API.
 
 The collector currently measures:
 - Page views.
@@ -18,7 +18,7 @@ The collector currently measures:
 
 These events are not a substitute for server-side order and payment records. Compare tracked purchase events with verified paid orders when reviewing conversions. Events may be missing for users who do not consent, browsers that block storage, or routes not instrumented.
 
-Stored paths exclude query strings and fragments. Referrer data is reduced to a hostname or a cleaned campaign source. Random visitor/session identifiers are hashed server-side; raw IP addresses and full referrer URLs are not collected by this feature. Analytics event documents expire after 400 days. Do not add names, email addresses, phone numbers, order references, search query values, payment references, or other personal data to event properties.
+Stored paths exclude query strings and fragments. Path traversal, encoded separators, external-style paths, and private paths are rejected; public ID-like path segments are normalized. For non-page events originating on a private flow, the event path is reduced to `/` rather than recording the private route. Referrer data is reduced to a hostname or a cleaned campaign source. Random visitor/session identifiers are hashed server-side; raw IP addresses and full referrer URLs are not collected by this feature. Analytics event documents expire after 400 days. Do not add names, email addresses, phone numbers, order references, search query values, payment references, or other personal data to event properties.
 
 ## Google Search Console
 
