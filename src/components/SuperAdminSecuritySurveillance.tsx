@@ -49,6 +49,10 @@ export default function SuperAdminSecuritySurveillance() {
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Security action failed.");
       setMessage(payload.message || "Security action recorded.");
+      if (body.action === "revoke_super_admin_sessions") {
+        window.location.assign("/super-admin/login");
+        return;
+      }
       await refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Security action failed.");
