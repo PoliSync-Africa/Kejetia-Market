@@ -37,7 +37,7 @@ export default function PoliciesPage() {
       <header className="policies-hero">
         <p className="policies-eyebrow">POLICY CENTRE · EFFECTIVE 1 NOVEMBER 2026</p>
         <h1>Legal &amp; Policies</h1>
-        <p>One place for the policies that govern shopping, selling, advertising, privacy, payments, delivery and support on Kejetia Market Online Shopping Mall. Choose the document relevant to your activity.</p>
+        <p>Official policy collection of KEJETIA MARKET ONLINE SHOPPING MALL. Effective date: 1 November 2026. These policies govern shopping, selling, advertising, privacy, payments, delivery and support. Choose the document relevant to your activity.</p>
         <p>These policies must be read together with the applicable checkout, seller or advertiser terms. Where mandatory law grants a right or protection, these policies do not remove it.</p>
       </header>
       <div className="policies-groups">
