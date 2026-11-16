@@ -12,6 +12,7 @@ export type GoogleIdentity = {
   iss: string;
   exp: number;
   iat: number;
+  nonce?: string;
 };
 
 export function signGoogleState(payload: Record<string, unknown>, secret: string) {
