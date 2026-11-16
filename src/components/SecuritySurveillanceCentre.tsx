@@ -10,7 +10,9 @@ type SecurityEvent = {
 };
 type Payload = {
   generatedAt: string; windowDays: number; totalEvents: number; returnedEvents: number; truncated: boolean;
-  summary: { criticalEvents: number; highEvents: number; rateLimitedEvents: number; failedLoginEvents: number; privilegedActions: number };
+  pagination: { page: number; pageSize: number; totalMatchingEvents: number; totalPages: number };
+  filters: { type: string | null; severity: string | null; search: string | null };
+  summary: { criticalEvents: number; highEvents: number; rateLimitedEvents: number; failedLoginEvents: number; lockedAccountEvents: number; privilegedActions: number };
   bySeverity: { critical: number; high: number; medium: number; info: number };
   events: SecurityEvent[];
   privilegedActions: { action: string; targetType: string; actorType: string; createdAt: string | null }[];
@@ -22,12 +24,19 @@ export default function SecuritySurveillanceCentre() {
   const [message, setMessage] = useState("Loading security telemetry…");
   const [busy, setBusy] = useState(false);
   const [severity, setSeverity] = useState("all");
+  const [eventType, setEventType] = useState("all");
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [refreshNonce, setRefreshNonce] = useState(0);
 
   const load = useCallback(async () => {
     setBusy(true);
     try {
-      const response = await fetch("/api/super-admin/security-surveillance", { cache: "no-store", headers: { Accept: "application/json" } });
+      const params = new URLSearchParams({ page: String(page), pageSize: "100" });
+      if (severity !== "all") params.set("severity", severity);
+      if (eventType !== "all") params.set("type", eventType);
+      if (query.trim()) params.set("search", query.trim().slice(0, 80));
+      const response = await fetch("/api/super-admin/security-surveillance?" + params.toString(), { cache: "no-store", headers: { Accept: "application/json" } });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "Could not load security telemetry. Recent Super Admin MFA may be required.");
       setData(payload as Payload);
@@ -36,15 +45,12 @@ export default function SecuritySurveillanceCentre() {
       setData(null);
       setMessage(error instanceof Error ? error.message : "Could not load security telemetry.");
     } finally { setBusy(false); }
-  }, []);
+  }, [page, severity, eventType, query, refreshNonce]);
   useEffect(() => { void load(); }, [load]);
 
   const number = (value: number) => new Intl.NumberFormat("en-GH").format(value);
   const date = (value: string | null) => value ? new Date(value).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—";
-  const visible = (data?.events || []).filter(event =>
-    (severity === "all" || event.severity === severity) &&
-    (query.trim() === "" || [event.type, event.route, event.method, event.networkRef, event.actorRef, ...Object.entries(event.details).map(([k,v])=>k+" "+String(v))].join(" ").toLowerCase().includes(query.trim().toLowerCase()))
-  );
+  const visible = data?.events || [];
   const sevStyle = (value: string) => ({
     borderRadius: 999, padding: "5px 8px", fontSize: 11, fontWeight: 800 as const, textTransform: "uppercase" as const,
     color: value === "critical" ? "#991b1b" : value === "high" ? "#9a3412" : value === "medium" ? "#92400e" : "#166534",
@@ -58,7 +64,7 @@ export default function SecuritySurveillanceCentre() {
       <p style={{ maxWidth: 780, lineHeight: 1.7, margin: "0 0 18px", color: "#dbeafe" }}>Monitor authentication failures, access throttling and privileged activity. Review evidence and respond deliberately; this is defensive platform telemetry, not covert personal surveillance.</p>
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 7, border: "1px solid #ffffff38", borderRadius: 999, padding: "7px 11px", fontSize: 12 }}><LockKeyhole size={14} /> Super Admin · recent MFA required for telemetry</span>
-        <button type="button" onClick={() => void load()} disabled={busy} style={{ display: "inline-flex", alignItems: "center", gap: 8, border: 0, borderRadius: 10, padding: "10px 14px", background: "#fff", color: "#172033", fontWeight: 750, cursor: busy ? "wait" : "pointer", opacity: busy ? .7 : 1 }}><RefreshCw size={15} /> {busy ? "Refreshing…" : "Refresh telemetry"}</button>
+        <button type="button" onClick={() => setRefreshNonce(value => value + 1)} disabled={busy} style={{ display: "inline-flex", alignItems: "center", gap: 8, border: 0, borderRadius: 10, padding: "10px 14px", background: "#fff", color: "#172033", fontWeight: 750, cursor: busy ? "wait" : "pointer", opacity: busy ? .7 : 1 }}><RefreshCw size={15} /> {busy ? "Refreshing…" : "Refresh telemetry"}</button>
       </div>
     </header>
 
@@ -68,25 +74,29 @@ export default function SecuritySurveillanceCentre() {
         <span className="admin-dashboard-security-icon"><ShieldCheck size={19} /></span>
         <div><strong>{data.collectionStatus}</strong><p>Last refreshed {date(data.generatedAt)}. Window: {data.windowDays} days. Network and account identifiers are masked fingerprints, not raw addresses or emails.</p></div>
       </section>
-      {data.truncated && <div className="form-message" role="status" style={{ marginBottom: 18 }}>The event queue reached its display limit; narrow the investigation using search or severity filters.</div>}
+      {data.truncated && <div className="form-message" role="status" style={{ marginBottom: 18 }}>More matching events are available on later pages. Use the server-side filters to narrow the investigation.</div>}
       <section className="metric-grid" aria-label="Security event summary" style={{ marginBottom: 22 }}>
         <div className="metric-card"><AlertOctagon /><span>Critical events</span><strong>{number(data.summary.criticalEvents)}</strong><small>High-priority review</small></div>
         <div className="metric-card"><AlertTriangle /><span>High-severity events</span><strong>{number(data.summary.highEvents)}</strong><small>Possible abuse patterns</small></div>
         <div className="metric-card"><LockKeyhole /><span>Failed sign-ins</span><strong>{number(data.summary.failedLoginEvents)}</strong><small>Recorded in the last 30 days</small></div>
         <div className="metric-card"><Activity /><span>Rate-limit events</span><strong>{number(data.summary.rateLimitedEvents)}</strong><small>Authentication throttling</small></div>
+        <div className="metric-card"><LockKeyhole /><span>Lockout incidents</span><strong>{number(data.summary.lockedAccountEvents)}</strong><small>Deduplicated incident records</small></div>
       </section>
 
       <section style={{ background: "var(--card, #fff)", border: "1px solid var(--border, #e5e7eb)", borderRadius: 16, padding: 18, marginBottom: 20 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
-          <div><h2 style={{ margin: 0, fontSize: 21 }}>Security event stream</h2><p style={{ margin: "6px 0 0", color: "var(--muted, #6b7280)", fontSize: 13 }}>Showing {number(data.returnedEvents)} of {number(data.totalEvents)} recorded events.</p></div>
+          <div><h2 style={{ margin: 0, fontSize: 21 }}>Security event stream</h2><p style={{ margin: "6px 0 0", color: "var(--muted, #6b7280)", fontSize: 13 }}>Showing {number(data.returnedEvents)} of {number(data.pagination.totalMatchingEvents)} matching events · page {number(data.pagination.page)} of {number(data.pagination.totalPages)}.</p></div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <select aria-label="Severity filter" value={severity} onChange={event => setSeverity(event.target.value)} style={{ border: "1px solid #d1d5db", borderRadius: 9, padding: "9px 10px", background: "white", color: "#111827" }}>
+            <select aria-label="Event type filter" value={eventType} onChange={event => { setEventType(event.target.value); setPage(1); }} style={{ border: "1px solid #d1d5db", borderRadius: 9, padding: "9px 10px", background: "white", color: "#111827" }}>
+              <option value="all">All event types</option><option value="auth.login_failed">Login failed</option><option value="auth.mfa_failed">MFA failed</option><option value="auth.account_locked">Account locked</option><option value="auth.rate_limited">Rate limited</option><option value="auth.login_success">Login success</option><option value="super_admin.login_failed">Super Admin login failed</option><option value="super_admin.mfa_failed">Super Admin MFA failed</option><option value="super_admin.account_locked">Super Admin locked</option><option value="super_admin.rate_limited">Super Admin rate limited</option>
+            </select>
+            <select aria-label="Severity filter" value={severity} onChange={event => { setSeverity(event.target.value); setPage(1); }} style={{ border: "1px solid #d1d5db", borderRadius: 9, padding: "9px 10px", background: "white", color: "#111827" }}>
               <option value="all">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="info">Info</option>
             </select>
-            <input aria-label="Search security events" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search type, route, reference" style={{ border: "1px solid #d1d5db", borderRadius: 9, padding: "9px 10px", minWidth: 230, maxWidth: "100%" }} />
+            <input aria-label="Search security events" value={query} onChange={event => { setQuery(event.target.value.slice(0, 80)); setPage(1); }} placeholder="Search type, route, reference" style={{ border: "1px solid #d1d5db", borderRadius: 9, padding: "9px 10px", minWidth: 230, maxWidth: "100%" }} />
           </div>
         </div>
-        {visible.length === 0 ? <div style={{ padding: "26px 8px", textAlign: "center", color: "var(--muted, #6b7280)" }}><CheckCircle2 size={24} style={{ margin: "0 auto 8px" }} /><p style={{ margin: 0 }}>{data.events.length ? "No events match these filters." : "No events have been recorded in this period yet. New authentication activity will appear as it occurs."}</p></div> :
+        {visible.length === 0 ? <div style={{ padding: "26px 8px", textAlign: "center", color: "var(--muted, #6b7280)" }}><CheckCircle2 size={24} style={{ margin: "0 auto 8px" }} /><p style={{ margin: 0 }}>{data.totalEvents ? "No events match these filters." : "No events have been recorded in this period yet. New authentication activity will appear as it occurs."}</p></div> :
           <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", minWidth: 850, fontSize: 13 }}>
             <thead><tr style={{ textAlign: "left", borderBottom: "1px solid #e5e7eb" }}>{["Severity", "Event", "Endpoint", "HTTP", "Network ref", "Account ref", "Evidence", "Time"].map(label => <th key={label} style={{ padding: "11px 10px", whiteSpace: "nowrap" }}>{label}</th>)}</tr></thead>
             <tbody>{visible.map(event => <tr key={event.id} style={{ borderBottom: "1px solid #f0f0f0", verticalAlign: "top" }}>
@@ -100,6 +110,13 @@ export default function SecuritySurveillanceCentre() {
               <td style={{ padding: "13px 10px", whiteSpace: "nowrap" }}>{date(event.createdAt)}</td>
             </tr>)}</tbody>
           </table></div>}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginTop: 14 }}>
+          <span style={{ color: "var(--muted, #6b7280)", fontSize: 13 }}>Server-side filtered results · {number(data.pagination.totalMatchingEvents)} matches</span>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button type="button" className="button button-soft" disabled={busy || page <= 1} onClick={() => setPage(value => Math.max(1, value - 1))}>Previous page</button>
+            <button type="button" className="button button-soft" disabled={busy || page >= data.pagination.totalPages} onClick={() => setPage(value => Math.min(data.pagination.totalPages, value + 1))}>Next page</button>
+          </div>
+        </div>
       </section>
 
       <section style={{ background: "var(--card, #fff)", border: "1px solid var(--border, #e5e7eb)", borderRadius: 16, padding: 18, marginBottom: 20 }}>
