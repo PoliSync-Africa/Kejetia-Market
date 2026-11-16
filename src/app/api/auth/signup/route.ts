@@ -4,6 +4,7 @@ import { hashSellerEmailToken, type SellerEmailVerificationChallenge } from "@/l
 import { sendSellerRegistrationConfirmationEmail } from "@/lib/seller-confirmation-email";
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { ObjectId } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
 import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
@@ -13,6 +14,7 @@ import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
 import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/seller-payout-security";
 import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
+import { verifySignedGooglePayload } from "@/lib/google-oauth";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -22,6 +24,18 @@ const SELLER_LEGAL_VERSION = "2026-11-07";
 const BUSINESS_TYPES = ["retail", "wholesale", "suppliers", "manufacturers"] as const;
 const OWNERSHIP_TYPES = ["individual", "company"] as const;
 const REFERRAL_SOURCES = ["facebook", "tiktok", "instagram", "google", "friend", "whatsapp", "advertisement", "other"] as const;
+const GOOGLE_SIGNUP_COOKIE = "kejetia_google_signup_pending";
+
+function clearGoogleSignupCookie(response: NextResponse) {
+  response.cookies.set(GOOGLE_SIGNUP_COOKIE, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/api/auth",
+    maxAge: 0
+  });
+  return response;
+}
 
 const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
 
@@ -337,6 +351,26 @@ export async function POST(request: Request) {
   });
   if (duplicate) return jsonError("An account already exists with those details. Sign in instead of creating a duplicate account.", 409);
 
+  // A Google signup may attach the verified provider subject only through this
+  // short-lived signed cookie. Never accept a provider subject from request data.
+  let googleSubject: string | null = null;
+  const googleSignupToken = (await cookies()).get(GOOGLE_SIGNUP_COOKIE)?.value;
+  if (googleSignupToken) {
+    const authSecret = process.env.AUTH_SECRET;
+    const pending = authSecret && authSecret.length >= 32
+      ? verifySignedGooglePayload<{ sub?: string; email?: string; expiresAt?: number }>(googleSignupToken, authSecret)
+      : null;
+    if (!pending || typeof pending.sub !== "string" || !pending.sub || pending.email !== email ||
+        !Number.isFinite(pending.expiresAt) || Number(pending.expiresAt) <= Date.now()) {
+      return jsonError("Your Google sign-up session is invalid or expired. Start Google sign-up again.", 400);
+    }
+    const alreadyLinked = await db.collection("users").findOne({ googleSubject: pending.sub });
+    if (alreadyLinked) {
+      return jsonError("This Google account is already linked to an account. Sign in with Google instead.", 409);
+    }
+    googleSubject = pending.sub;
+  }
+
   let phoneVerificationRecord: SellerPhoneVerificationChallenge | null = null;
   let emailVerificationRecord: SellerEmailVerificationChallenge | null = null;
   let emailVerificationTokenHash = "";
@@ -415,6 +449,7 @@ export async function POST(request: Request) {
       surname,
       ...(email ? { email } : {}),
       ...(phone ? { phone } : {}),
+      ...(googleSubject ? { googleSubject } : {}),
       passwordHash,
       role: wantsSeller ? "seller" : "buyer",
       sellerStatus: wantsSeller ? "pending" : "not_seller",
@@ -521,17 +556,17 @@ export async function POST(request: Request) {
         console.error("Seller confirmation email delivery failed.");
       }
       await createSession(userId);
-      return NextResponse.json({
+      return clearGoogleSignupCookie(NextResponse.json({
         user: { _id: userId.toString(), firstName, surname, email, phone: phone || null, role: "seller", sellerStatus: "pending", businessType },
         message: "Your shop profile has been created and submitted for seller review."
-      }, { status: 201, headers: { "Cache-Control": "no-store" } });
+      }, { status: 201, headers: { "Cache-Control": "no-store" } }));
     }
 
     await createSession(userId);
-    return NextResponse.json({
+    return clearGoogleSignupCookie(NextResponse.json({
       user: { _id: userId.toString(), firstName, surname, email, phone, role: wantsSeller ? "seller" : "buyer", sellerStatus: wantsSeller ? "pending" : "not_seller", businessType: wantsSeller ? businessType : null },
       message: wantsSeller ? "Seller account created. Your complete application is securely submitted and awaiting review." : "Account created."
-    }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    }, { status: 201, headers: { "Cache-Control": "no-store" } }));
   } catch (error) {
     await db.collection("seller_profiles").deleteOne({ userId });
     await db.collection("seller_payout_accounts").deleteOne({ userId }).catch(() => undefined);
