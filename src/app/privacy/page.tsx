@@ -8,7 +8,7 @@ export default function PrivacyPage() {
     <Link href="/policies" className="back-link"><ArrowLeft size={16}/> Back to Legal &amp; Policies</Link>
     <header className="settings-heading"><span className="section-kicker">KEJETIA MARKET · PRIVACY</span><h1>Privacy Policy</h1><p>Effective date: {effectiveDate}</p><p>How Kejetia Market Online Shopping Mall handles personal information when you browse, buy, sell, advertise or contact us.</p></header>
     <article className="settings-card legal-document">
-      <p>This Policy explains the personal information Kejetia Market Online Shopping Mall may use when you browse, buy, sell, advertise or contact us. It should be read with our Terms and Conditions and other applicable platform policies. Your rights under applicable data-protection law remain unaffected.</p>
+      <p>This Policy is the published privacy notice of KEJETIA MARKET ONLINE SHOPPING MALL and explains how personal information is processed when you browse, buy, sell, advertise or contact us. It should be read with our Terms and Conditions and other applicable platform policies. Your rights under applicable data-protection law remain unaffected.</p>
       <h2>1. Who this policy covers</h2>
       <p>This policy applies to buyers, individual sellers, retailers, wholesalers, company advertisers and visitors using Kejetia Market Online Shopping Mall (“Kejetia Market”, “we”, “us” or “the Platform”). It should be read with the Terms and Conditions, Cookie Policy, Seller Policies and advertiser terms.</p>
       <h2>2. Information we may process</h2>
