@@ -71,3 +71,24 @@ test("Super Admin dashboard exposes the security surveillance centre", async () 
   assert.match(page, /Anti-Hacker Security Surveillance/);
   assert.match(page, /\/super-admin\/security-surveillance/);
 });
+
+
+test("security response controls validate recent MFA, body size, source events and explicit session-revocation confirmation", async () => {
+  const route = await read("../src/app/api/super-admin/security-surveillance/route.ts");
+  assert.match(route, /export async function POST\(request: Request\)/);
+  assert.match(route, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
+  assert.match(route, /rawBody\.length > 4000/);
+  assert.match(route, /Cross-origin security actions are not allowed/);
+  assert.match(route, /collection<SecurityEvent>\("security_events"\)\.findOne/);
+  assert.match(route, /sourceId: \{ \$in: eventIds \}/);
+  assert.match(route, /REVOKE_ALL_SUPER_ADMIN_SESSIONS/);
+  assert.match(route, /security_surveillance\.all_super_admin_sessions_revoked/);
+});
+
+test("surveillance UI exposes review and emergency session revocation controls", async () => {
+  const ui = await read("../src/components/SecuritySurveillanceCentre.tsx");
+  assert.match(ui, /Record review/);
+  assert.match(ui, /reviewStatus: "open" \| "reviewed"/);
+  assert.match(ui, /Revoke all Super Admin sessions/);
+  assert.match(ui, /REVOKE_ALL_SUPER_ADMIN_SESSIONS/);
+});
