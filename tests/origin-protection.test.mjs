@@ -14,6 +14,7 @@ const cronRoutes = [
   ["/api/cron/retry-order-emails", "../src/app/api/cron/retry-order-emails/route.ts"],
   ["/api/cron/auto-confirm-delivery", "../src/app/api/cron/auto-confirm-delivery/route.ts"],
   ["/api/cron/purge-scheduled-account-deletions", "../src/app/api/cron/purge-scheduled-account-deletions/route.ts"],
+  ["/api/cron/analytics-reports", "../src/app/api/cron/analytics-reports/route.ts"],
 ];
 
 test("production middleware fails closed when origin verification is not configured", () => {
