@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Activity, AlertOctagon, AlertTriangle, CheckCircle2, LockKeyhole, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
 
@@ -28,25 +28,51 @@ export default function SecuritySurveillanceCentre() {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [refreshNonce, setRefreshNonce] = useState(0);
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const requestSequence = useRef(0);
+  const latestRequestController = useRef<AbortController | null>(null);
 
-  const load = useCallback(async () => {
-    setBusy(true);
+  // Delay search traffic while typing; filter/page changes still reload promptly.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query.trim().slice(0, 80)), 300);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  const load = useCallback(async (signal: AbortSignal, requestId: number) => {
+    const params = new URLSearchParams({ page: String(page), pageSize: "100" });
+    if (severity !== "all") params.set("severity", severity);
+    if (eventType !== "all") params.set("type", eventType);
+    if (debouncedQuery) params.set("search", debouncedQuery);
     try {
-      const params = new URLSearchParams({ page: String(page), pageSize: "100" });
-      if (severity !== "all") params.set("severity", severity);
-      if (eventType !== "all") params.set("type", eventType);
-      if (query.trim()) params.set("search", query.trim().slice(0, 80));
-      const response = await fetch("/api/super-admin/security-surveillance?" + params.toString(), { cache: "no-store", headers: { Accept: "application/json" } });
+      const response = await fetch("/api/super-admin/security-surveillance?" + params.toString(), {
+        cache: "no-store", headers: { Accept: "application/json" }, signal
+      });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "Could not load security telemetry. Recent Super Admin MFA may be required.");
+      if (signal.aborted || requestId !== requestSequence.current) return;
       setData(payload as Payload);
       setMessage("");
     } catch (error) {
-      setData(null);
+      if (signal.aborted || requestId !== requestSequence.current) return;
+      // Keep the dashboard and filter controls mounted when refresh fails.
       setMessage(error instanceof Error ? error.message : "Could not load security telemetry.");
-    } finally { setBusy(false); }
-  }, [page, severity, eventType, query, refreshNonce]);
-  useEffect(() => { void load(); }, [load]);
+    } finally {
+      if (!signal.aborted && requestId === requestSequence.current) setBusy(false);
+    }
+  }, [page, severity, eventType, debouncedQuery]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    latestRequestController.current?.abort();
+    latestRequestController.current = controller;
+    const requestId = ++requestSequence.current;
+    setBusy(true);
+    void load(controller.signal, requestId);
+    return () => {
+      controller.abort();
+      if (latestRequestController.current === controller) latestRequestController.current = null;
+    };
+  }, [load, refreshNonce]);
 
   const number = (value: number) => new Intl.NumberFormat("en-GH").format(value);
   const date = (value: string | null) => value ? new Date(value).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—";
@@ -88,7 +114,7 @@ export default function SecuritySurveillanceCentre() {
           <div><h2 style={{ margin: 0, fontSize: 21 }}>Security event stream</h2><p style={{ margin: "6px 0 0", color: "var(--muted, #6b7280)", fontSize: 13 }}>Showing {number(data.returnedEvents)} of {number(data.pagination.totalMatchingEvents)} matching events · page {number(data.pagination.page)} of {number(data.pagination.totalPages)}.</p></div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <select aria-label="Event type filter" value={eventType} onChange={event => { setEventType(event.target.value); setPage(1); }} style={{ border: "1px solid #d1d5db", borderRadius: 9, padding: "9px 10px", background: "white", color: "#111827" }}>
-              <option value="all">All event types</option><option value="auth.login_failed">Login failed</option><option value="auth.mfa_failed">MFA failed</option><option value="auth.account_locked">Account locked</option><option value="auth.rate_limited">Rate limited</option><option value="auth.login_success">Login success</option><option value="super_admin.login_failed">Super Admin login failed</option><option value="super_admin.mfa_failed">Super Admin MFA failed</option><option value="super_admin.account_locked">Super Admin locked</option><option value="super_admin.rate_limited">Super Admin rate limited</option>
+              <option value="all">All event types</option><option value="auth.login_failed">Login failed</option><option value="auth.account_locked">Account locked</option><option value="auth.rate_limited">Rate limited</option><option value="auth.login_success">Login success</option><option value="super_admin.login_failed">Super Admin login failed</option><option value="super_admin.mfa_failed">Super Admin MFA failed</option><option value="super_admin.account_locked">Super Admin locked</option><option value="super_admin.rate_limited">Super Admin rate limited</option>
             </select>
             <select aria-label="Severity filter" value={severity} onChange={event => { setSeverity(event.target.value); setPage(1); }} style={{ border: "1px solid #d1d5db", borderRadius: 9, padding: "9px 10px", background: "white", color: "#111827" }}>
               <option value="all">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="info">Info</option>
