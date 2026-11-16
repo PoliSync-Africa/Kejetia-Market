@@ -8,7 +8,7 @@ test("signup requires email and omits a blank optional phone from the user docum
   assert.match(signupRoute, /if \(!email\) return jsonError\("An email address is required to create an account\."\)/);
   assert.match(signupRoute, /\.\.\.\(phone \? \{ phone \} : \{\}\)/);
   assert.doesNotMatch(signupRoute, /phone:\s*phone\s*\|\|\s*undefined/);
-});;
+});
 
 test("email-only signup omits phone so sparse unique phone indexes skip the document", () => {
   assert.match(signupRoute, /\.\.\.\(phone \? \{ phone \} : \{\}\)/);
