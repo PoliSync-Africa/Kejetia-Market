@@ -61,7 +61,7 @@ export default function AdvertiserLegalPage() {
       <span className="section-kicker"><Building2 size={15}/> KEJETIA MARKET ONLINE SHOPPING MALL · ADVERTISER LEGAL</span>
       <h1>Company advertising policies and agreements</h1>
       <p><strong>Policy version: 1 November 2026.</strong> Review each document relevant to your company before creating an advertiser profile. These policies govern advertising access and are separate from buyer and seller marketplace terms.</p>
-      <p><ShieldCheck size={16} style={{display:"inline",verticalAlign:"text-bottom"}}/> These are operational policy documents, not legal advice. Before live commercial use, have a Ghana-qualified lawyer review them for applicable advertising, consumer, privacy, electronic transactions, tax and payment rules.</p>
+      <p><ShieldCheck size={16} style={{display:"inline",verticalAlign:"text-bottom"}}/> Published advertiser terms and platform policies of KEJETIA MARKET ONLINE SHOPPING MALL. Effective 1 November 2026. Advertisers must comply with these terms, applicable law, and any campaign-specific conditions presented before payment or publication.</p>
     </header>
     <nav className="legal-index" aria-label="Advertiser policies"><h2>Documents</h2><ol>{policies.map(policy=><li key={policy.id}><a href={`#${policy.id}`}>{policy.title}</a></li>)}</ol></nav>
     <article className="legal-document">{policies.map(policy=><section id={policy.id} key={policy.id}><h2>{policy.title}</h2>{policy.paragraphs.map((paragraph,index)=><p key={index}>{paragraph}</p>)}</section>)}</article>
