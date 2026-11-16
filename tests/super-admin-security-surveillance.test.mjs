@@ -23,3 +23,7 @@ test("dashboard links to security surveillance and docs state monitoring limits"
   assert.match(docs, /does not retain source IP or device fingerprints/);
   assert.match(docs, /No automatic account bans, IP blocks/);
 });
+
+test("security surveillance is an allowed step-up return destination", () => {
+  assert.match(stepUpReturn, /"\\/super-admin\\/security-surveillance"/);
+});
