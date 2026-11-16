@@ -31,7 +31,7 @@ function clearGoogleSignupCookie(response: NextResponse) {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    path: "/api/auth",
+    path: "/api",
     maxAge: 0
   });
   return response;
