@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicSiteUrl } from "@/lib/site-url";
@@ -36,7 +37,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       </nav>
       <article style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: 32 }}>
         <div style={{ background: "#f7f7f7", borderRadius: 16, minHeight: 280, display: "grid", placeItems: "center", overflow: "hidden" }}>
-          {firstImage ? <img src={firstImage} alt={title} style={{ width: "100%", maxHeight: 560, objectFit: "contain" }} /> : <span>No product image available</span>}
+          {firstImage ? <Image src={firstImage} alt={title} width={1100} height={1100} unoptimized sizes="(max-width: 640px) 100vw, 50vw" style={{ width: "100%", height: "auto", maxHeight: 560, objectFit: "contain" }} /> : <span>No product image available</span>}
         </div>
         <section>
           <p style={{ color: "#b84b00", fontWeight: 700 }}>{String(publicProduct.category || "Product")}</p>
