@@ -92,7 +92,7 @@ export async function GET(request: Request) {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
-        path: "/api/auth",
+        path: "/api",
         maxAge: 600
       });
       return clearState(response);
