@@ -48,6 +48,44 @@ export default function SecuritySurveillanceCentre() {
   }, [page, severity, eventType, query, refreshNonce]);
   useEffect(() => { void load(); }, [load]);
 
+  const respond = async (body: Record<string, string>) => {
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/super-admin/security-surveillance", {
+        method: "POST",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(body)
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Security response action failed.");
+      setMessage(payload.message || "Security response action recorded.");
+      setRefreshNonce(value => value + 1);
+      return true;
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Security response action failed.");
+      return false;
+    } finally { setBusy(false); }
+  };
+
+  const reviewEvent = async (event: SecurityEvent) => {
+    const note = window.prompt("Investigation note (required, max 300 characters):", "Reviewed; continue monitoring.");
+    if (note === null) return;
+    if (!note.trim()) { setMessage("An investigation note is required."); return; }
+    await respond({ action: "review_event", eventId: event.id, note: note.trim().slice(0, 300) });
+  };
+
+  const revokeSessions = async () => {
+    if (!window.confirm("Emergency action: revoke all Super Admin sessions, including your current session? You will need to sign in again.")) return;
+    if (window.prompt("Type REVOKE to confirm:") !== "REVOKE") {
+      setMessage("Session revocation cancelled; confirmation did not match.");
+      return;
+    }
+    const ok = await respond({ action: "revoke_super_admin_sessions", confirmation: "REVOKE_ALL_SUPER_ADMIN_SESSIONS" });
+    if (ok) window.location.assign("/super-admin/login");
+  };
+
   const number = (value: number) => new Intl.NumberFormat("en-GH").format(value);
   const date = (value: string | null) => value ? new Date(value).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—";
   const visible = data?.events || [];
@@ -66,6 +104,7 @@ export default function SecuritySurveillanceCentre() {
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 7, border: "1px solid #ffffff38", borderRadius: 999, padding: "7px 11px", fontSize: 12 }}><LockKeyhole size={14} /> Super Admin · recent MFA required for telemetry</span>
         <button type="button" onClick={() => setRefreshNonce(value => value + 1)} disabled={busy} style={{ display: "inline-flex", alignItems: "center", gap: 8, border: 0, borderRadius: 10, padding: "10px 14px", background: "#fff", color: "#172033", fontWeight: 750, cursor: busy ? "wait" : "pointer", opacity: busy ? .7 : 1 }}><RefreshCw size={15} /> {busy ? "Refreshing…" : "Refresh telemetry"}</button>
+        <button type="button" onClick={() => void revokeSessions()} disabled={busy} style={{ display: "inline-flex", alignItems: "center", gap: 8, border: "1px solid #fecaca", borderRadius: 10, padding: "10px 14px", background: "#991b1b", color: "#fff", fontWeight: 750, cursor: busy ? "wait" : "pointer", opacity: busy ? .7 : 1 }}><ShieldAlert size={15} /> Revoke all Super Admin sessions</button>
       </div>
     </header>
 
@@ -99,7 +138,7 @@ export default function SecuritySurveillanceCentre() {
         </div>
         {visible.length === 0 ? <div style={{ padding: "26px 8px", textAlign: "center", color: "var(--muted, #6b7280)" }}><CheckCircle2 size={24} style={{ margin: "0 auto 8px" }} /><p style={{ margin: 0 }}>{data.totalEvents ? "No events match these filters." : "No events have been recorded in this period yet. New authentication activity will appear as it occurs."}</p></div> :
           <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", minWidth: 850, fontSize: 13 }}>
-            <thead><tr style={{ textAlign: "left", borderBottom: "1px solid #e5e7eb" }}>{["Severity", "Event", "Endpoint", "HTTP", "Network ref", "Account ref", "Evidence", "Time"].map(label => <th key={label} style={{ padding: "11px 10px", whiteSpace: "nowrap" }}>{label}</th>)}</tr></thead>
+            <thead><tr style={{ textAlign: "left", borderBottom: "1px solid #e5e7eb" }}>{["Severity", "Event", "Endpoint", "HTTP", "Network ref", "Account ref", "Evidence", "Review", "Time"].map(label => <th key={label} style={{ padding: "11px 10px", whiteSpace: "nowrap" }}>{label}</th>)}</tr></thead>
             <tbody>{visible.map(event => <tr key={event.id} style={{ borderBottom: "1px solid #f0f0f0", verticalAlign: "top" }}>
               <td style={{ padding: "13px 10px" }}><span style={sevStyle(event.severity)}>{event.severity}</span></td>
               <td style={{ padding: "13px 10px", fontWeight: 700 }}>{event.type}</td>
@@ -108,6 +147,9 @@ export default function SecuritySurveillanceCentre() {
               <td style={{ padding: "13px 10px", fontFamily: "monospace" }}>{event.networkRef}</td>
               <td style={{ padding: "13px 10px", fontFamily: "monospace" }}>{event.actorRef}</td>
               <td style={{ padding: "13px 10px", minWidth: 180 }}>{Object.keys(event.details).length ? Object.entries(event.details).map(([key,value]) => <div key={key}><strong>{key}:</strong> {String(value)}</div>) : "—"}</td>
+              <td style={{ padding: "13px 10px", minWidth: 170 }}>
+                {event.reviewStatus === "reviewed" ? <><strong>Reviewed</strong><div>{event.reviewNote}</div><small>{date(event.reviewedAt)}</small></> : <button type="button" className="button button-soft" disabled={busy} onClick={() => void reviewEvent(event)}>Record review</button>}
+              </td>
               <td style={{ padding: "13px 10px", whiteSpace: "nowrap" }}>{date(event.createdAt)}</td>
             </tr>)}</tbody>
           </table></div>}
