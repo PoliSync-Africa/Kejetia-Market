@@ -24,6 +24,7 @@ export default function AccountPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
   const [contactVerificationBusy, setContactVerificationBusy] = useState(false);
   const [emailVerificationCode, setEmailVerificationCode] = useState("");
   const [phoneVerificationCode, setPhoneVerificationCode] = useState("");
@@ -150,6 +151,59 @@ export default function AccountPage() {
     setSellerDocuments(current => ({ ...current, [field]: file }));
     setMessage("");
   }
+
+  async function beginGoogleAuth() {
+    if (mode === "signup" && !form.legalConsent) {
+      setMessage("Accept the current Terms and Conditions before continuing with Google sign-up.");
+      return;
+    }
+    setGoogleBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/auth/google/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        cache: "no-store",
+        body: JSON.stringify({ intent: mode, legalConsent: form.legalConsent, legalVersion: "2026-10-27" })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || typeof data.url !== "string" || !data.url.startsWith("https://accounts.google.com/")) {
+        throw new Error(data.error || "Google sign-in is unavailable. Please use the standard sign-in form.");
+      }
+      window.location.assign(data.url);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not start Google sign-in.");
+      setGoogleBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    const result = new URLSearchParams(window.location.search).get("google");
+    if (!result) return;
+    if (result === "prefill") {
+      setMode("signup");
+      setMessage("Google verified your email identity. Complete the required email and mobile verification, date of birth, password, and terms to finish creating your account.");
+      void fetch("/api/auth/google/pending", { cache: "no-store", credentials: "same-origin" })
+        .then(async response => {
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || "Google sign-up session expired. Please try again.");
+          setForm(current => ({ ...current, firstName: data.firstName || current.firstName, surname: data.surname || current.surname, email: data.email || current.email, identifier: data.email || current.identifier }));
+        })
+        .catch(error => setMessage(error instanceof Error ? error.message : "Could not load Google sign-up details."));
+    } else if (result === "success") {
+      setMessage("You are signed in with Google.");
+    } else if (result === "signup-required") {
+      setMode("signup");
+      setMessage("No existing Kejetia Market account was found. Continue with sign-up and complete the required verification to create one.");
+    } else if (result === "verify-email") {
+      setMessage("Verify your email through the existing account-verification process before signing in with Google.");
+    } else if (result === "cancelled") {
+      setMessage("Google sign-in was cancelled.");
+    } else {
+      setMessage("Google sign-in could not be completed. Please try again or use your existing sign-in method.");
+    }
+  }, []);
 
   async function requestEmailCode() {
     setContactVerificationBusy(true); setMessage("");
@@ -633,6 +687,14 @@ export default function AccountPage() {
                 </label>
               </section>}
               <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : "Create account"}</button>
+              <div role="separator" aria-label="or continue with Google" style={{ display: "flex", alignItems: "center", gap: 12, color: "var(--muted-color, #6b7280)", fontSize: 13, margin: "4px 0" }}>
+                <span aria-hidden="true" style={{ height: 1, flex: 1, background: "var(--border-color, #e5e7eb)" }} />
+                or
+                <span aria-hidden="true" style={{ height: 1, flex: 1, background: "var(--border-color, #e5e7eb)" }} />
+              </div>
+              <button type="button" className="button button-soft full" onClick={beginGoogleAuth} disabled={busy || googleBusy || (mode === "signup" && !form.legalConsent)}>
+                {googleBusy ? "Connecting to Google…" : "Continue with Google"}
+              </button>
               {message && <div className="form-message" role="status">{message}</div>}
               <p className="muted" style={{ margin: 0, textAlign: "center" }}>
                 {mode === "signin" ? <>Don&apos;t have an account? <Link href="/signup" style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}>Sign up</Link></> : <>Already have an account? <Link href="/account" style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }} onClick={() => { setMode("signin"); setMessage(""); }}>Sign in</Link></>}
