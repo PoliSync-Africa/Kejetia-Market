@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import type { Db } from "mongodb";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 
@@ -11,6 +11,7 @@ type SecurityEventInput = {
   route?: string;
   httpStatus?: number;
   details?: Record<string, string | number | boolean | null>;
+  dedupeWindowMs?: number;
 };
 
 let securityEventIndexesPromise: Promise<void> | null = null;
@@ -20,7 +21,10 @@ async function ensureSecurityEventIndexes(db: Db) {
     securityEventIndexesPromise = db.collection("security_events").createIndex(
       { createdAt: 1 },
       { expireAfterSeconds: 90 * 24 * 60 * 60, name: "ttl_security_events_90_days" }
-    ).then(() => undefined).catch(error => {
+    ).then(() => db.collection("security_events").createIndex(
+      { dedupeKey: 1 },
+      { unique: true, sparse: true, name: "uniq_security_event_dedupe_key" }
+    )).then(() => undefined).catch(error => {
       securityEventIndexesPromise = null;
       throw error;
     });
@@ -51,17 +55,41 @@ export async function recordSecurityEvent(
       else if (typeof value === "number" && Number.isFinite(value)) safeDetails[key] = value;
       else if (typeof value === "boolean" || value === null) safeDetails[key] = value;
     }
-    await db.collection("security_events").insertOne({
-      type: input.type.slice(0, 80),
-      severity: input.severity,
-      route,
-      method: input.request.method.slice(0, 12),
-      httpStatus: input.httpStatus ?? null,
-      ipFingerprint: fingerprint(ip),
-      actorFingerprint: fingerprint(input.actorIdentifier),
-      details: safeDetails,
-      createdAt: new Date()
-    });
+    const type = input.type.slice(0, 80);
+    const ipFingerprint = fingerprint(ip);
+    const actorFingerprint = fingerprint(input.actorIdentifier);
+    const dedupeWindowMs = typeof input.dedupeWindowMs === "number" && Number.isFinite(input.dedupeWindowMs)
+      ? Math.min(Math.max(Math.trunc(input.dedupeWindowMs), 1_000), 24 * 60 * 60 * 1000)
+      : 0;
+    // A unique sparse index on security_events.dedupeKey makes writes atomic
+    // and avoids a separate reservation collection. Ordinary events have no
+    // dedupeKey and remain individually recorded.
+    // For network throttling, deduplicate by network and route regardless of
+    // the attacker-supplied email/identifier. Other lockout incidents retain
+    // actor correlation as well as network correlation.
+    const isNetworkThrottle = type === "super_admin.rate_limited" ||
+      (type === "auth.rate_limited" && input.details?.networkLimitExceeded === true);
+    const dedupeActor = isNetworkThrottle ? "network-window" : (actorFingerprint || "no-actor");
+    const dedupeKey = dedupeWindowMs > 0
+      ? createHash("sha256").update([type, route, ipFingerprint || "no-ip", dedupeActor, Math.floor(Date.now() / dedupeWindowMs)].join(":")).digest("hex")
+      : null;
+    try {
+      await db.collection("security_events").insertOne({
+        ...(dedupeKey ? { dedupeKey } : {}),
+        type,
+        severity: input.severity,
+        route,
+        method: input.request.method.slice(0, 12),
+        httpStatus: input.httpStatus ?? null,
+        ipFingerprint,
+        actorFingerprint,
+        details: safeDetails,
+        createdAt: new Date()
+      });
+    } catch (error) {
+      if (dedupeKey && error && typeof error === "object" && "code" in error && (error as { code?: unknown }).code === 11000) return;
+      throw error;
+    }
   } catch {
     // Telemetry is best-effort and must never turn a login attempt into an outage.
   }

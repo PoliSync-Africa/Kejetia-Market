@@ -4,14 +4,49 @@ import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
 
-test("security surveillance API requires recent MFA and avoids caching", async () => {
+test("security surveillance API requires recent MFA, avoids caching, and validates server-side pagination/filtering", async () => {
   const route = await read("../src/app/api/super-admin/security-surveillance/route.ts");
   assert.match(route, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
   assert.match(route, /Cache-Control/);
-  assert.match(route, /MAX_EVENTS = 500/);
+  assert.match(route, /DEFAULT_PAGE_SIZE = 100/);
+  assert.match(route, /MAX_PAGE_SIZE = 250/);
+  assert.match(route, /countDocuments\(eventFilter\)/);
+  assert.match(route, /\.skip\(skip\)\.limit\(pageSize\)/);
+  assert.match(route, /eventType/);
+  assert.match(route, /escapeRegex\(search\)/);
+  assert.match(route, /MAX_PAGE_SKIP/);
 });
 
-test("authentication routes record failed and successful security events", async () => {
+test("repeated Super Admin network rate-limit events are deduplicated", async () => {
+  const adminSignin = await read("../src/app/api/super-admin/auth/signin/route.ts");
+  const tracker = await read("../src/lib/security-event-tracker.ts");
+  assert.match(adminSignin, /type: "super_admin\.rate_limited"[\s\S]*?dedupeWindowMs: WINDOW_MS/);
+  assert.match(adminSignin, /actorIdentifier: "network"/);
+  assert.match(tracker, /type === "super_admin\.rate_limited"/);
+  assert.match(tracker, /type === "auth\.rate_limited" && input\.details\?\.networkLimitExceeded === true/);
+  assert.match(tracker, /createIndex\([\s\S]*?unique: true, sparse: true, name: "uniq_security_event_dedupe_key"/);
+  assert.match(tracker, /if \(dedupeKey && error[\s\S]*?code === 11000\) return/);
+  assert.match(tracker, /expireAfterSeconds: 90 \* 24 \* 60 \* 60/);
+});
+
+test("lockout threshold attempts are counted as failed sign-ins; MFA failures are included in dashboard metric", async () => {
+  const signin = await read("../src/app/api/auth/signin/route.ts");
+  const adminSignin = await read("../src/app/api/super-admin/auth/signin/route.ts");
+  const route = await read("../src/app/api/super-admin/security-surveillance/route.ts");
+  assert.match(signin, /type: "auth\.login_failed"[\s\S]*?lockoutTriggered: true/);
+  assert.match(route, /\{ type: \{ \$regex: "mfa_failed\$" \} \}/);
+  assert.match(route, /lockedAccountEvents/);
+  assert.match(adminSignin, /type: "super_admin\.mfa_failed"/);
+});
+
+test("known-account failed and successful sign-ins use the same immutable account identifier", async () => {
+  const signin = await read("../src/app/api/auth/signin/route.ts");
+  assert.match(signin, /actorIdentifier: user \? String\(user\._id\) : \(email \|\| phone\), httpStatus: 401/);
+  assert.match(signin, /actorIdentifier: user \? String\(user\._id\) : \(email \|\| phone\), httpStatus: 423/);
+  assert.match(signin, /actorIdentifier: String\(user\._id\), httpStatus: 200/);
+});
+
+test("authentication routes record expected failed, rate-limited, MFA and successful events", async () => {
   const signin = await read("../src/app/api/auth/signin/route.ts");
   const adminSignin = await read("../src/app/api/super-admin/auth/signin/route.ts");
   assert.match(signin, /auth\.login_failed/);
@@ -22,7 +57,7 @@ test("authentication routes record failed and successful security events", async
   assert.match(adminSignin, /super_admin\.login_success/);
 });
 
-test("security telemetry pseudonymizes identifiers and sets a retention TTL", async () => {
+test("security telemetry pseudonymizes identifiers and avoids credential material", async () => {
   const tracker = await read("../src/lib/security-event-tracker.ts");
   assert.match(tracker, /createHmac\("sha256"/);
   assert.match(tracker, /ipFingerprint/);
