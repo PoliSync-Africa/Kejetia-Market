@@ -90,11 +90,13 @@ export async function POST(request: Request) {
   });
 
   try {
-    const htmlContent = '<div style="font-family:Arial,Helvetica,sans-serif;color:#172033;max-width:560px;margin:0 auto;padding:24px"><h1 style="font-size:22px">Verify your email address</h1><p>Use this one-time code to continue your Kejetia Market seller registration:</p><div style="padding:18px;text-align:center;border-radius:12px;background:#fff7ed;color:#9a3412;font-size:30px;font-weight:800;letter-spacing:7px">' + code + '</div><p style="font-size:14px;color:#475569">This code expires in 10 minutes. Never share it with anyone.</p><p style="font-size:12px;color:#64748b">You’re receiving this message because someone entered this email address in the Kejetia Market seller registration form.</p></div>';
+    const accountLabel = isBuyerSignup ? "personal account" : "seller registration";
+    const subject = isBuyerSignup ? "Your Kejetia Market email verification code" : "Your Kejetia Market seller verification code";
+    const htmlContent = '<div style="font-family:Arial,Helvetica,sans-serif;color:#172033;max-width:560px;margin:0 auto;padding:24px"><h1 style="font-size:22px">Verify your email address</h1><p>Use this one-time code to continue creating your Kejetia Market ' + accountLabel + ':</p><div style="padding:18px;text-align:center;border-radius:12px;background:#fff7ed;color:#9a3412;font-size:30px;font-weight:800;letter-spacing:7px">' + code + '</div><p style="font-size:14px;color:#475569">This code expires in 10 minutes. Never share it with anyone.</p><p style="font-size:12px;color:#64748b">You’re receiving this message because someone entered this email address in the Kejetia Market ' + accountLabel + ' form.</p></div>';
     await sendBrevoEmail({
       to: email,
-      subject: "Your Kejetia Market seller verification code",
-      textContent: "Your Kejetia Market seller email verification code is " + code + ". It expires in 10 minutes. Never share this code with anyone.",
+      subject,
+      textContent: "Your Kejetia Market email verification code for " + accountLabel + " is " + code + ". It expires in 10 minutes. Never share this code with anyone.",
       htmlContent
     });
   } catch {
