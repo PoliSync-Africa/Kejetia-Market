@@ -64,6 +64,16 @@ test("Google sign-in requires an existing provider link and never auto-links by 
   assert.doesNotMatch(callback, /if \(!user\) user = await db\.collection\("users"\)\.findOne\(\{ email: identity\.email \}\)/);
 });
 
+test("Google signup entry point starts OAuth directly and requires current terms consent", () => {
+  const signupPage = read("../src/app/signup/page.tsx");
+  assert.match(signupPage, /async function beginGoogleSignup\(\)/);
+  assert.match(signupPage, /fetch\("\/api\/auth\/google\/start"/);
+  assert.match(signupPage, /intent: "signup", legalConsent: true, legalVersion: LEGAL_VERSION/);
+  assert.match(signupPage, /if \(!form\.legalConsent\)/);
+  assert.match(signupPage, /onClick=\{\(\) => void beginGoogleSignup\(\)\}/);
+  assert.doesNotMatch(signupPage, /href="\/account\?mode=signup"/);
+});
+
 test("Google signup trusts its verified email claim and allows optional buyer phone verification", () => {
   const phoneRequest = read("../src/app/api/seller/phone-verification/request/route.ts");
   const signupPage = read("../src/app/signup/page.tsx");
