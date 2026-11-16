@@ -53,7 +53,7 @@ export default function TermsPage() {
       <h2>16. Changes to these Conditions</h2>
       <p>We may update these Conditions to reflect changes in services, operations, security or law. We will update the effective date and provide notice or request renewed acceptance where required. Changes do not retroactively remove accrued rights or override mandatory law.</p>
       <h2>17. Governing law and contact</h2>
-      <p>These Conditions are intended to operate consistently with applicable laws of Ghana and any mandatory laws that apply to a particular user or transaction. The operator must confirm the contracting legal entity, registered address, official legal-notice contact and appropriate dispute forum before final publication. For general support, contact <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a>. Do not send passwords, PINs or one-time codes by email.</p>
+      <p>These Conditions are intended to operate consistently with applicable laws of Ghana and any mandatory laws that apply to a particular user or transaction. The contracting platform operator is KEJETIA MARKET ONLINE SHOPPING MALL. Notices and general enquiries may be sent to support@kejetiaonlinemall.com. These Conditions are governed by the laws of Ghana, subject to mandatory consumer protections and the jurisdiction of competent courts. For general support, contact <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a>. Do not send passwords, PINs or one-time codes by email.</p>
       <div className="settings-footer"><Link href="/privacy" className="button button-soft">Privacy Policy</Link><Link href="/policies" className="button button-primary">All policies</Link></div>
     </article>
   </main>;

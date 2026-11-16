@@ -62,7 +62,7 @@ export default function SupportPolicyPage() {
             <h2>4. Customer support standards</h2>
             <p>Support must be professional, respectful, impartial, accessible and evidence-led. Support personnel should verify account ownership before disclosing protected information, explain decisions in understandable language, avoid unsupported promises and record material case actions.</p>
             <h3>4.1 Official support</h3>
-            <p>Primary support email: <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a>. The Platform should publish verified additional channels, operating hours, supported languages and legal-notice contacts before relying on them.</p>
+            <p>Primary support email: <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a>. The official customer support contact is support@kejetiaonlinemall.com. Users should not send passwords, PINs, one-time codes or full payment-card credentials by email.</p>
             <h3>4.2 Support response standards</h3>
             <ul>
               <li><strong>Critical:</strong> suspected account compromise, payment fraud or serious security incident — target initial response within 4 support hours.</li>
