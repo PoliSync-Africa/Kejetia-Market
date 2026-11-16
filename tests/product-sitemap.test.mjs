@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const sitemap = read("../src/app/sitemap.ts");
+const productPage = read("../src/app/product/[slug]/page.tsx");
+const productLookup = read("../src/lib/public-product-page.ts");
+const siteUrl = read("../src/lib/site-url.ts");
+const robots = read("../src/app/robots.ts");
+const middleware = read("../src/middleware.ts");
+
+test("sitemap includes only canonical product slugs from active products and approved sellers", () => {
+  assert.match(sitemap, /status: "active"/);
+  assert.match(sitemap, /role: "seller", sellerStatus: "approved"/);
+  assert.match(sitemap, /PUBLIC_SLUG_PATTERN/);
+  assert.match(sitemap, /new URL\(\`\/product\/\$\{encodeURIComponent\(slug\)\}\`, siteUrl\)/);
+  assert.match(sitemap, /approvedSellerIds = approvedSellers\.flatMap\(\(seller\) => \[String\(seller\._id\), seller\._id\]\)/);
+  assert.match(sitemap, /sellerId: \{ \$in: approvedSellerIds \}/);
+  assert.match(sitemap, /slug: \{ \$type: "string", \$ne: "" \}/);
+  assert.match(sitemap, /catch \{/);
+});
+
+test("product detail route validates slug and enforces public seller eligibility", () => {
+  assert.ok(productLookup.includes("/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)"));
+  assert.match(productLookup, /slug, status: "active"/);
+  assert.match(productLookup, /role: "seller", sellerStatus: "approved"/);
+  assert.match(productLookup, /businessType: \{ \$in: \["retail", "wholesale", "suppliers", "manufacturers"\] \}/);
+  assert.match(productPage, /notFound\(\)/);
+  assert.match(productPage, /alternates: \{ canonical \}/);
+  assert.match(productPage, /toPublicProduct\(product\)/);
+});
+
+test("static sitemap pages, canonical domain, and robots discovery remain intact", () => {
+  for (const path of ["/", "/advertise", "/help", "/privacy", "/terms"]) {
+    assert.ok(sitemap.includes(`path: "${path}"`), "Missing sitemap page: " + path);
+  }
+  assert.match(siteUrl, /https:\/\/kejetiaonlinemall\.com/);
+  assert.match(robots, /sitemap:\s*`\$\{siteUrl\}\/sitemap\.xml`/);
+  assert.match(middleware, /"\/sitemap\.xml"/);
+});
