@@ -9,3 +9,6 @@ export async function register() {
     await import("./sentry.edge.config");
   }
 }
+
+// Capture errors from Next.js request handling, including errors outside React.
+export const onRequestError = Sentry.captureRequestError;
