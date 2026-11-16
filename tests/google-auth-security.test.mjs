@@ -64,10 +64,26 @@ test("Google sign-in requires an existing provider link and never auto-links by 
   assert.doesNotMatch(callback, /if \(!user\) user = await db\.collection\("users"\)\.findOne\(\{ email: identity\.email \}\)/);
 });
 
+test("Google signup uses its verified email claim while retaining mandatory phone verification", () => {
+  const phoneRequest = read("../src/app/api/seller/phone-verification/request/route.ts");
+  const signupPage = read("../src/app/signup/page.tsx");
+  const accountPage = read("../src/app/account/page.tsx");
+  assert.match(phoneRequest, /kejetia_google_signup_pending/);
+  assert.match(phoneRequest, /googleEmailVerified/);
+  assert.match(phoneRequest, /if \(!googleEmailVerified\)/);
+  assert.match(callback, /path: "\/api"/);
+  assert.match(signupPage, /Continue with Google/);
+  assert.match(accountPage, /setGoogleEmailVerified\(true\)/);
+  assert.match(accountPage, /googleEmailVerified &&/);
+  assert.match(phoneRequest, /sendSellerPhoneVerificationSms/);
+  assert.match(signupRoute, /if \(!googleSubject\)/);
+  assert.match(signupRoute, /if \(!phoneVerificationChallengeId \|\| !phoneVerificationToken\)/);
+});
+
 test("Google signup binds the verified provider subject only from the signed HttpOnly pending cookie", () => {
   const signupRoute = read("../src/app/api/auth/signup/route.ts");
   assert.match(callback, /sub: identity\.sub/);
-  assert.match(callback, /path: "\/api\/auth"/);
+  assert.match(callback, /path: "\/api"/);
   assert.match(pending, /signed HttpOnly cookie/);
   assert.match(signupRoute, /verifySignedGooglePayload/);
   assert.match(signupRoute, /pending\.email !== email/);
