@@ -27,7 +27,8 @@ export default function BuyerSignupPage() {
   const [error, setError] = useState(false);
 
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
-  const validPhone = /^0[25][0-9]{8}$/.test(form.phone.replace(/\D/g, ""));
+  const hasPhone = form.phone.trim().length > 0;
+  const validPhone = !hasPhone || /^0[25][0-9]{8}$/.test(form.phone.replace(/\D/g, ""));
   const maxBirthDate = useMemo(() => new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10), []);
   const passwordRules = [
     { label: "8–128 characters", met: form.password.length >= 8 && form.password.length <= 128 },
@@ -56,7 +57,7 @@ export default function BuyerSignupPage() {
       const phoneEndpoint = "/api/seller/phone-verification/request";
       const response = await fetch(kind === "email" ? emailEndpoint : phoneEndpoint, {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store",
-        body: JSON.stringify(kind === "email" ? { email: form.email.trim() } : {
+        body: JSON.stringify(kind === "email" ? { email: form.email.trim(), accountType: "buyer" } : {
           email: form.email.trim(), phone: form.phone.trim(), emailVerificationChallengeId: emailChallengeId, emailVerificationToken: emailToken,
         }),
       });
@@ -103,11 +104,8 @@ export default function BuyerSignupPage() {
       if (!emailVerified || !emailChallengeId || !emailToken) {
         setError(true); setMessage("Verify your email address before continuing."); return;
       }
-      if (!validPhone) {
-        setError(true); setMessage("Enter a valid 10-digit Ghana mobile number."); return;
-      }
-      if (!phoneVerified || !phoneChallengeId || !phoneToken) {
-        setError(true); setMessage("Verify your Ghana mobile number with the code before continuing."); return;
+      if (hasPhone && !validPhone) {
+        setError(true); setMessage("Enter a valid 10-digit Ghana mobile number or clear the field to skip for now."); return;
       }
       setStep(1); return;
     }
@@ -127,11 +125,8 @@ export default function BuyerSignupPage() {
     if (!emailVerified || !emailChallengeId || !emailToken) {
       setError(true); setMessage("Verify your email address before creating your account."); return;
     }
-    if (!validPhone) {
-      setError(true); setMessage("Enter a valid 10-digit Ghana mobile number, for example 0241234567."); return;
-    }
-    if (!phoneVerified || !phoneChallengeId || !phoneToken) {
-      setError(true); setMessage("Verify your Ghana mobile number with the code before creating your account."); return;
+    if (hasPhone && !validPhone) {
+      setError(true); setMessage("Enter a valid 10-digit Ghana mobile number or clear the field to skip for now."); return;
     }
     if (form.password !== form.confirmPassword) {
       setError(true); setMessage("Your passwords do not match."); return;
@@ -196,10 +191,10 @@ export default function BuyerSignupPage() {
               {emailChallengeId && !emailVerified && <div className="verification-code-row"><input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={emailCode} onChange={e => setEmailCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || emailCode.length !== 6} onClick={() => void verifyCode("email")}>Verify email</button></div>}
             </div>
           </section>
-          <label>Ghana mobile number<input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10} placeholder="024 123 4567" readOnly={phoneVerified} required /></label>
+          <label>Ghana mobile number (optional)<input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10} placeholder="024 123 4567" readOnly={phoneVerified} /></label>
           {form.phone && <section className="contact-verification-panel" aria-label="Mobile verification">
             <div className="contact-verification-item">
-              <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile (required)"}</strong><small className="muted">Verify your Ghana mobile number with a one-time code to create your account.</small>
+              <strong>{phoneVerified ? "Mobile number verified" : "Phone verification (optional)"}</strong><small className="muted">You can skip this step and verify your phone later in account settings. Email verification is required.</small>
               {!phoneVerified && <button type="button" className={`button ${validPhone && emailVerified ? "button-primary" : "button-soft"}`} disabled={otpBusy || !validPhone || !emailVerified} onClick={() => void requestCode("phone")}>{otpBusy ? "Please wait…" : phoneChallengeId ? "Resend mobile code" : "Send mobile code"}</button>}
               {phoneChallengeId && !phoneVerified && <div className="verification-code-row"><input aria-label="Mobile verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={phoneCode} onChange={e => setPhoneCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || phoneCode.length !== 6} onClick={() => void verifyCode("phone")}>Verify mobile</button></div>}
             </div>
