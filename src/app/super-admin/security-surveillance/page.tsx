@@ -5,7 +5,7 @@ import SuperAdminSecuritySurveillance from "@/components/SuperAdminSecuritySurve
 export const dynamic = "force-dynamic";
 
 export default async function SuperAdminSecuritySurveillancePage() {
-  const admin = await getCurrentSuperAdmin();
-  if (!admin) redirect("/super-admin/login");
+  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
+  if (!admin) redirect("/super-admin/step-up");
   return <SuperAdminSecuritySurveillance />;
 }
