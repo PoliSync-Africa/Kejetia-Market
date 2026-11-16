@@ -93,6 +93,7 @@ test("suspended and deletion-restricted accounts cannot reuse an existing market
 
 test("password sign-in cannot override suspension through deletion cancellation", () => {
   assert.match(passwordSignin, /user\?\.suspendedAt \|\| user\?\.accountGovernance\?\.status === "suspended"/);
-  assert.match(passwordSignin, /if \(accountSuspended\)/);
+  assert.match(passwordSignin, /deletionRestricted = Boolean\(user\?\.deletionRequestedAt && user\?\.scheduledDeletionAt\)/);
+  assert.match(passwordSignin, /if \(accountSuspended \|\| \(deletionRestricted && !cancellableDeletion\)\)/);
   assert.match(passwordSignin, /cancellableDeletion = Boolean\(deletionPending && user\?\.disabledByAccountDeletion === true && !accountSuspended\)/);
 });
