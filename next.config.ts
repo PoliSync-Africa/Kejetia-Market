@@ -56,6 +56,9 @@ const nextConfig: NextConfig = {
 // Keep Sentry source-map uploads opt-in through SENTRY_AUTH_TOKEN in the build
 // environment. No tunnel route is configured, preserving origin verification.
 export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
   silent: true,
   widenClientFileUpload: true,
 });
