@@ -68,6 +68,7 @@ test("Google signup uses its verified email claim while retaining mandatory phon
   const phoneRequest = read("../src/app/api/seller/phone-verification/request/route.ts");
   const signupPage = read("../src/app/signup/page.tsx");
   const accountPage = read("../src/app/account/page.tsx");
+  const signupRoute = read("../src/app/api/auth/signup/route.ts");
   assert.match(phoneRequest, /kejetia_google_signup_pending/);
   assert.match(phoneRequest, /googleEmailVerified/);
   assert.match(phoneRequest, /if \(!googleEmailVerified\)/);
