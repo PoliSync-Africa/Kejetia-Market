@@ -63,15 +63,24 @@ export async function GET(request: Request) {
     if (!identity || identity.nonce !== payload.nonce) return clearState(accountRedirect(request, "verification"));
 
     const db = await getDatabase();
+    // Google sign-in must use an explicit, previously linked provider subject.
+    // Never link accounts just because their email addresses happen to match.
     let user = await db.collection("users").findOne({ googleSubject: identity.sub });
     if (user && typeof user.email === "string" && user.email.toLowerCase() !== identity.email) {
       return clearState(accountRedirect(request, "account"));
     }
-    if (!user) user = await db.collection("users").findOne({ email: identity.email });
 
-    if (!user) {
-      if (payload.intent !== "signup") return clearState(accountRedirect(request, "signup-required"));
+    if (!user && payload.intent === "signin") {
+      return clearState(accountRedirect(request, "signup-required"));
+    }
+
+    if (!user && payload.intent === "signup") {
+      const existingEmailAccount = await db.collection("users").findOne({ email: identity.email });
+      if (existingEmailAccount) {
+        return clearState(accountRedirect(request, "account-exists"));
+      }
       const pendingPayload = signGoogleState({
+        sub: identity.sub,
         email: identity.email,
         firstName: (identity.given_name || identity.name || "Google user").trim().slice(0, 60),
         surname: (identity.family_name || "").trim().slice(0, 60),
@@ -83,7 +92,7 @@ export async function GET(request: Request) {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
-        path: "/api/auth/google/pending",
+        path: "/api/auth",
         maxAge: 600
       });
       return clearState(response);
