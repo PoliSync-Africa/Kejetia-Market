@@ -86,12 +86,13 @@ export async function POST(request: Request) {
   // the lock as deletion-related. A generic disabled/suspended account must
   // never regain access merely because a deletion timestamp also exists.
   const accountSuspended = Boolean(user?.suspendedAt || user?.accountGovernance?.status === "suspended");
-  // Suspension is an independent enforcement state and can never be cleared by
-  // the self-service deletion-cancellation path.
-  if (accountSuspended) {
+  const deletionRestricted = Boolean(user?.deletionRequestedAt && user?.scheduledDeletionAt);
+  const cancellableDeletion = Boolean(deletionPending && user?.disabledByAccountDeletion === true && !accountSuspended);
+  // Suspension and expired/inconsistent deletion restrictions are independent
+  // enforcement states and can never be cleared by the self-service path.
+  if (accountSuspended || (deletionRestricted && !cancellableDeletion)) {
     return NextResponse.json({ error: "This account is restricted. Contact support if you believe this is a mistake." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
-  const cancellableDeletion = Boolean(deletionPending && user?.disabledByAccountDeletion === true && !accountSuspended);
   const passwordValid = Boolean(user && typeof user.passwordHash === "string" && await verifyPassword(password, user.passwordHash));
   if (!user || !passwordValid) {
     await recordAccountAuthFailure(db, accountLockoutKey, now);
