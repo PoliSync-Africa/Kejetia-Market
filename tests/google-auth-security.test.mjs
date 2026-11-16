@@ -72,7 +72,7 @@ test("Google signup trusts its verified email claim and allows optional buyer ph
   assert.match(phoneRequest, /kejetia_google_signup_pending/);
   assert.match(phoneRequest, /googleEmailVerified/);
   assert.match(phoneRequest, /if \(!googleEmailVerified && !signedInEmailVerified\)/);
-  assert.match(phoneRequest, /path: "\/api"/);
+  assert.match(callback, /path: "\/api"/);
   assert.match(signupPage, /Continue with Google/);
   assert.match(signupPage, /Phone verification is optional/);
   assert.match(accountPage, /setGoogleEmailVerified\(true\)/);
