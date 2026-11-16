@@ -85,7 +85,13 @@ export async function POST(request: Request) {
   // A pending deletion may be cancelled only when this flow explicitly marked
   // the lock as deletion-related. A generic disabled/suspended account must
   // never regain access merely because a deletion timestamp also exists.
-  const cancellableDeletion = Boolean(deletionPending && user?.disabledByAccountDeletion === true && !user?.suspendedAt);
+  const accountSuspended = Boolean(user?.suspendedAt || user?.accountGovernance?.status === "suspended");
+  // Suspension is an independent enforcement state and can never be cleared by
+  // the self-service deletion-cancellation path.
+  if (accountSuspended) {
+    return NextResponse.json({ error: "This account is restricted. Contact support if you believe this is a mistake." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
+  const cancellableDeletion = Boolean(deletionPending && user?.disabledByAccountDeletion === true && !accountSuspended);
   const passwordValid = Boolean(user && typeof user.passwordHash === "string" && await verifyPassword(password, user.passwordHash));
   if (!user || !passwordValid) {
     await recordAccountAuthFailure(db, accountLockoutKey, now);
