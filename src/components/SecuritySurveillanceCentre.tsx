@@ -7,6 +7,7 @@ import { Activity, AlertOctagon, AlertTriangle, CheckCircle2, LockKeyhole, Refre
 type SecurityEvent = {
   id: string; type: string; severity: string; route: string; method: string; httpStatus: number | null;
   networkRef: string; actorRef: string; details: Record<string, string | number | boolean | null>; createdAt: string | null;
+  reviewStatus: "open" | "reviewed"; reviewNote: string; reviewedAt: string | null;
 };
 type Payload = {
   generatedAt: string; windowDays: number; totalEvents: number; returnedEvents: number; truncated: boolean;
