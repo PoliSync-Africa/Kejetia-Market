@@ -63,11 +63,9 @@ export async function GET() {
 
   const now = Date.now();
   const buyerOrders = new Map<string, OrderRecord[]>();
-  const orderById = new Map<string, OrderRecord>();
   for (const order of orders) {
     const id = String(order.buyerId || "unknown");
     buyerOrders.set(id, [...(buyerOrders.get(id) || []), order]);
-    orderById.set(String(order._id), order);
   }
   const failedStatuses = new Set(["failed", "declined", "error", "cancelled"]);
   const activeDisputeOrderIds = new Set(activeDisputes.map(item => String(item.orderId || "")));
