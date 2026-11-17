@@ -42,3 +42,11 @@ test("workspace UI never infers Super Admin access from the current URL or on se
   assert.doesNotMatch(menu, /accessMode === "super-admin" \|\| pathname\.startsWith\("\/super-admin"\)/);
   assert.doesNotMatch(menu, /accessMode === "staff" \|\| pathname\.startsWith\("\/admin"\)/);
 });
+
+
+test("legacy conflicting sessions revoke Super Admin access and privileged users do not fall back to the storefront", () => {
+  const privilegedAuth = source("../src/lib/super-admin-auth.ts");
+  const homepage = source("../src/app/page.tsx");
+  assert.match(privilegedAuth, /if \(await getCurrentUser\(\)\) \{[\s\S]*?await destroySuperAdminSession\(\);[\s\S]*?return null;/);
+  assert.match(homepage, /if \(await getCurrentSuperAdmin\(\)\) redirect\("\/super-admin"\);/);
+});
