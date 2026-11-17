@@ -17,11 +17,11 @@ test("storefront does not eagerly render internal workspace UI", () => {
   assert.doesNotMatch(layout, /import VisitorSignInPrompt from/);
   assert.match(routeAwareUi, /dynamic\(\(\) => import\("\.\/GlobalWorkspaceMenu"\)\)/);
   assert.match(routeAwareUi, /dynamic\(\(\) => import\("\.\/VisitorSignInPrompt"\)\)/);
-  assert.match(routeAwareUi, /if \(pathname === "\/"\) return null/);
+  assert.match(routeAwareUi, /pathname === "\/" && accessMode === "general"/);
 });
 
-test("global account UI shares one session lookup and skips global checks on the homepage", () => {
-  assert.match(routeAwareUi, /if \(pathname === "\/"\) return/);
+test("global account UI shares one session lookup and resolves sessions on the homepage", () => {
+  assert.match(routeAwareUi, /Resolve the session on the homepage too/);
   assert.match(routeAwareUi, /fetch\("\/api\/auth\/me"/);
   assert.match(routeAwareUi, /fetch\("\/api\/super-admin\/auth\/me"/);
   assert.match(routeAwareUi, /Promise\.all\(/);
