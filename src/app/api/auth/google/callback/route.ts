@@ -5,6 +5,7 @@ import { getDatabase } from "@/lib/mongodb";
 import { createSession } from "@/lib/auth";
 import { destroySuperAdminSession } from "@/lib/super-admin-auth";
 import { signGoogleState, verifyGoogleIdToken, verifySignedGooglePayload } from "@/lib/google-oauth";
+import { getAuthAppOrigin } from "@/lib/auth-app-url";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -14,8 +15,8 @@ const VERIFIER_COOKIE = "kejetia_google_oauth_verifier";
 const PENDING_COOKIE = "kejetia_google_signup_pending";
 const LEGAL_VERSION = "2026-10-27";
 
-function accountRedirect(request: Request, result: string) {
-  const url = new URL("/account", process.env.NEXT_PUBLIC_APP_URL || request.url);
+function accountRedirect(_request: Request, result: string) {
+  const url = new URL("/account", getAuthAppOrigin());
   url.searchParams.set("google", result);
   return NextResponse.redirect(url);
 }
