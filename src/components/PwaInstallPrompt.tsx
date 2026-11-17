@@ -8,6 +8,25 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 };
 
+const DISMISSAL_KEY = "kejetia:pwa-install-prompt:dismissed:v1";
+
+function readDismissal(): boolean {
+  try {
+    return window.localStorage.getItem(DISMISSAL_KEY) === "true";
+  } catch {
+    // Storage may be disabled by browser privacy settings. Keep the prompt usable.
+    return false;
+  }
+}
+
+function persistDismissal(): void {
+  try {
+    window.localStorage.setItem(DISMISSAL_KEY, "true");
+  } catch {
+    // Dismissal still applies for the current render if storage is unavailable.
+  }
+}
+
 const bannerStyle: React.CSSProperties = {
   position: "fixed",
   zIndex: 1000,
@@ -32,8 +51,11 @@ export default function PwaInstallPrompt() {
   const [isStandalone, setIsStandalone] = useState(true);
   const [showIosHelp, setShowIosHelp] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [installError, setInstallError] = useState(false);
 
   useEffect(() => {
+    setDismissed(readDismissal());
+
     const userAgent = window.navigator.userAgent;
     const ios = /iPad|iPhone|iPod/.test(userAgent)
       || (window.navigator.platform === "MacIntel" && window.navigator.maxTouchPoints > 1);
@@ -45,8 +67,10 @@ export default function PwaInstallPrompt() {
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();
       setInstallEvent(event as BeforeInstallPromptEvent);
+      setInstallError(false);
     };
     const onInstalled = () => {
+      persistDismissal();
       setIsStandalone(true);
       setInstallEvent(null);
       setDismissed(true);
@@ -63,10 +87,24 @@ export default function PwaInstallPrompt() {
 
   async function install() {
     if (!installEvent) return;
-    await installEvent.prompt();
-    const choice = await installEvent.userChoice;
-    setInstallEvent(null);
-    if (choice.outcome === "accepted") setDismissed(true);
+    setInstallError(false);
+    try {
+      await installEvent.prompt();
+      const choice = await installEvent.userChoice;
+      setInstallEvent(null);
+      if (choice.outcome === "accepted") {
+        persistDismissal();
+        setDismissed(true);
+      }
+    } catch {
+      // Keep the prompt available if the browser rejects the install request.
+      setInstallError(true);
+    }
+  }
+
+  function dismiss() {
+    persistDismissal();
+    setDismissed(true);
   }
 
   return (
@@ -81,10 +119,11 @@ export default function PwaInstallPrompt() {
               In Safari, tap <strong>Share</strong>, choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>. If this option is missing, open this page directly in Safari.
             </p>
           )}
+          {installError && <p role="status" style={{ margin: "8px 0 0", fontSize: 13, color: "#a12b16" }}>Installation could not start. Please use your browser's install option and try again.</p>}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
             {installEvent && <button type="button" onClick={install} style={{ border: 0, borderRadius: 9, padding: "9px 13px", background: "#ff6500", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Install app</button>}
             {isIos && <button type="button" onClick={() => setShowIosHelp((shown) => !shown)} style={{ border: "1px solid #dedede", borderRadius: 9, padding: "9px 13px", background: "#fff", color: "#222", fontWeight: 650, cursor: "pointer" }}>{showIosHelp ? "Hide instructions" : "How to install"}</button>}
-            <button type="button" onClick={() => setDismissed(true)} aria-label="Dismiss install suggestion" style={{ border: 0, borderRadius: 9, padding: "9px 10px", background: "transparent", color: "#555", cursor: "pointer" }}>Not now</button>
+            <button type="button" onClick={dismiss} aria-label="Dismiss install suggestion" style={{ border: 0, borderRadius: 9, padding: "9px 10px", background: "transparent", color: "#555", cursor: "pointer" }}>Not now</button>
           </div>
         </div>
       </div>
