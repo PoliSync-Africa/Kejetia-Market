@@ -10,8 +10,21 @@ export default function VisitorSignInPrompt(props: { sessionState: SessionState 
   const pathname = usePathname();
   const { sessionState } = props;
 
+  // Never show the floating visitor CTA while a user is on an authentication
+  // screen or inside a privileged workspace, including during route transitions.
   const excludedRoute =
     pathname === "/account" ||
+    pathname.startsWith("/account/") ||
+    pathname === "/signup" ||
+    pathname.startsWith("/signup/") ||
+    pathname === "/signin" ||
+    pathname.startsWith("/signin/") ||
+    pathname === "/sign-in" ||
+    pathname.startsWith("/sign-in/") ||
+    pathname === "/login" ||
+    pathname.startsWith("/login/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
     pathname.startsWith("/super-admin") ||
     pathname.startsWith("/api/") ||
     pathname.startsWith("/checkout") ||
