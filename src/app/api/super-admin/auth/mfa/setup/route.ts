@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import { destroySession } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
@@ -155,6 +156,9 @@ export async function POST(request: Request) {
     });
   }
 
+  // MFA enrollment has succeeded; remove any normal marketplace session before
+  // issuing the fully enrolled Super Admin session for this browser.
+  await destroySession();
   await destroySuperAdminMfaSetupSession();
   await createSuperAdminSession("primary");
   return NextResponse.json({
