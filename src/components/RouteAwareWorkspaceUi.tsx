@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 // Keep internal-workspace UI out of the storefront's initial client bundle.
-// The homepage already provides its own account and navigation controls.
 const GlobalWorkspaceMenu = dynamic(() => import("./GlobalWorkspaceMenu"));
 const VisitorSignInPrompt = dynamic(() => import("./VisitorSignInPrompt"));
 
@@ -19,15 +18,14 @@ export default function RouteAwareWorkspaceUi() {
   const [staffPermissions, setStaffPermissions] = useState<string[]>([]);
 
   useEffect(() => {
-    if (pathname === "/") return;
     let active = true;
     let activeRequest: Promise<void> | null = null;
     let lastRefreshAt = 0;
 
     async function resolveSharedSession() {
       try {
-        // Both global controls share this single standard-session lookup. Only
-        // the privileged session is checked separately for workspace routing.
+        // Resolve the session on the homepage too, so the floating sign-in CTA
+        // can be shown to guests there without appearing on other routes.
         const [privilegedResponse, standardResponse] = await Promise.all([
           fetch("/api/super-admin/auth/me", { cache: "no-store", credentials: "same-origin" }),
           fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" }),
@@ -103,11 +101,12 @@ export default function RouteAwareWorkspaceUi() {
     };
   }, [pathname]);
 
-  if (pathname === "/") return null;
   return (
     <>
       <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} />
-      {accessMode === "general" && <VisitorSignInPrompt sessionState={sessionState} />}
+      {pathname === "/" && accessMode === "general" && (
+        <VisitorSignInPrompt sessionState={sessionState} />
+      )}
     </>
   );
 }
