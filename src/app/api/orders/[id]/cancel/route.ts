@@ -8,7 +8,9 @@ import { amountToSubunit, calculateOrderPayableTotal } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
-async function hasDefinitivelyFailedFlutterwavePayment(order: Record<string, any>) {
+type FlutterwaveOrder = { payment?: { provider?: string; reference?: string }; subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number; currency?: string };
+
+async function hasDefinitivelyFailedFlutterwavePayment(order: FlutterwaveOrder) {
   const payment = order.payment as { provider?: string; reference?: string } | undefined;
   const reference = payment?.reference;
   const secret = process.env.FLW_SECRET_KEY;
@@ -51,7 +53,7 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
   const hasReference = typeof preflightPayment?.reference === "string" && preflightPayment.reference.trim() !== "";
   const hasProvider = typeof preflightPayment?.provider === "string" && preflightPayment.provider.trim() !== "";
   const safeFlutterwaveCancellation = hasReference && preflightPayment?.provider === "flutterwave" &&
-    await hasDefinitivelyFailedFlutterwavePayment(preflightOrder as Record<string, any>);
+    await hasDefinitivelyFailedFlutterwavePayment(preflightOrder as unknown as FlutterwaveOrder);
   if ((hasReference || hasProvider) && !safeFlutterwaveCancellation) {
     return NextResponse.json({ error: "This payment is still unresolved or may have succeeded. Verify or reconcile it before cancelling; inventory remains reserved." }, { status: 409 });
   }
