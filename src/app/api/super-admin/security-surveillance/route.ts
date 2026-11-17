@@ -229,7 +229,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "A valid request origin is required." }, { status: 403, headers: NO_STORE });
     }
 
-    const { resolveSecuritySurveillanceOrigins } = await import("@/lib/security-surveillance-origin");
+    const { resolveSecuritySurveillanceOrigins } = await import("@/lib/security-surveillance-origin.mjs");
     const { allowedOrigins, invalidConfiguration } = resolveSecuritySurveillanceOrigins({
       requestUrl: request.url,
       configuredAppUrl: process.env.NEXT_PUBLIC_APP_URL,
