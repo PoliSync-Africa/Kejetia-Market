@@ -18,7 +18,11 @@ test("PWA install prompt is limited to the public homepage and hidden when insta
   assert.match(prompt, /pathname !== "\/"/);
   assert.match(prompt, /isStandalone/);
   assert.match(prompt, /display-mode: standalone/);
-  assert.match(prompt, /navigator\.standalone/);
+  // iOS Safari exposes its legacy standalone flag as a non-standard property
+  // on window.navigator; assert the implementation rather than a shorthand
+  // source spelling that would reject equivalent, correct code.
+  assert.match(prompt, /standalone\?: boolean/);
+  assert.match(prompt, /\}\)\.standalone/);
 });
 
 test("iOS install guidance explains the Safari Add to Home Screen flow", () => {
