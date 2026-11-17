@@ -16,7 +16,7 @@ The homepage displays a prominent orange-bordered installation panel with the iP
 
 Installation prompts and push notifications are different capabilities. A website cannot use a push notification to ask a visitor to install an iPhone web app before the visitor has installed it and opted into notifications. On iOS/iPadOS, web push is available to eligible Home Screen web apps after the user grants permission.
 
-The current PWA implementation does not contain a push subscription API, VAPID configuration, subscription storage, or server-side push delivery. Do not show a successful “notifications enabled” state until that infrastructure is implemented and verified. Push notifications require a separate, permission-based implementation and server delivery setup.
+The app provides an authenticated subscription API at `/api/push/subscribe`, stores each user's endpoint and encryption keys in MongoDB, and uses server-only VAPID credentials to encrypt and send Web Push messages for order notification events. The service worker displays incoming messages and routes taps to the order page. Push delivery is best-effort: delivery failures must not undo payment or order transitions.\n\nConfigure `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` in the server environment before enabling the feature. Generate a P-256 VAPID key pair whose public key is the uncompressed 65-byte point and whose private key is the 32-byte scalar, both base64url-encoded. Keep the private key server-only; never add it to `NEXT_PUBLIC_*`, source control, or client responses. The public key is returned only to an authenticated user by the subscription settings endpoint.\n\nThe opt-in control is shown on the homepage. Push permission is requested only after the user presses **Enable order alerts** and only supported browsers with an installed Home Screen app are eligible. If VAPID is not configured, the UI reports that notifications are not available rather than pretending they are enabled. On iOS/iPadOS, the user must first add the website to the Home Screen and open that installed app.
 
 ## Offline and security boundaries
 
@@ -24,7 +24,7 @@ The current PWA implementation does not contain a push subscription API, VAPID c
 - Authenticated pages, account data, inventory, cart state, checkout, payments and orders remain server-authoritative.
 - Do not report a payment as successful until the server has verified it with the payment provider.
 - Offline access is intentionally limited; this implementation does not promise offline checkout or full offline shopping.
-- Push notifications require a separate, permission-based implementation and server delivery setup; the install prompt alone does not enable them.
+- Push subscriptions are scoped to the authenticated account; users can disable a device subscription from the same control. The install prompt alone does not enable push notifications.
 
 ## Verification checklist
 
