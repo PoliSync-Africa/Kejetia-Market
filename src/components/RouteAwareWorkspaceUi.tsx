@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 // Keep internal-workspace UI out of the storefront's initial client bundle.
 // The homepage already provides its own account and navigation controls.
 const GlobalWorkspaceMenu = dynamic(() => import("./GlobalWorkspaceMenu"));
-const VisitorSignInPrompt = dynamic(() => import("./VisitorSignInPrompt"));
 
 type SessionState = "checking" | "signed-in" | "signed-out";
 type AccessMode = "checking" | "general" | "super-admin" | "staff";
@@ -102,7 +101,6 @@ export default function RouteAwareWorkspaceUi() {
   return (
     <>
       <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} />
-      {accessMode === "general" && <VisitorSignInPrompt sessionState={sessionState} />}
     </>
   );
 }
