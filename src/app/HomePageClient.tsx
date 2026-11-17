@@ -208,6 +208,7 @@ export default function HomePage() {
   const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [accountAuthLoading, setAccountAuthLoading] = useState(true);
+  const [superAdminSessionState, setSuperAdminSessionState] = useState<"checking" | "signed-in" | "signed-out" | "unknown">("checking");
   const [fullName, setFullName] = useState("");
   const [accountRole, setAccountRole] = useState("");
   const [sellerStatus, setSellerStatus] = useState("");
@@ -279,6 +280,40 @@ export default function HomePage() {
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
+  useEffect(() => {
+    let active = true;
+    async function refreshSuperAdminSession() {
+      try {
+        const response = await fetch("/api/super-admin/auth/me", { cache: "no-store", credentials: "same-origin" });
+        const data = await response.json().catch(() => ({}));
+        if (!active) return;
+        if (response.ok && data?.authenticated === true) {
+          setSuperAdminSessionState("signed-in");
+        } else if (response.status === 401 || (response.ok && data?.authenticated === false)) {
+          setSuperAdminSessionState("signed-out");
+        } else {
+          // Do not show a guest sign-in prompt when privileged-session status is unknown.
+          setSuperAdminSessionState("unknown");
+        }
+      } catch {
+        if (active) setSuperAdminSessionState("unknown");
+      }
+    }
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible") void refreshSuperAdminSession();
+    }
+    void refreshSuperAdminSession();
+    window.addEventListener("focus", refreshSuperAdminSession);
+    window.addEventListener("pageshow", refreshSuperAdminSession);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshSuperAdminSession);
+      window.removeEventListener("pageshow", refreshSuperAdminSession);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
+  
   const [catalogue, setCatalogue] = useState<MarketplaceProduct[]>([]);
   const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "loaded" | "error">("loading");
   const [catalogueParams, setCatalogueParams] = useState("limit=24");
@@ -943,7 +978,7 @@ export default function HomePage() {
 
   return (
     <main>
-      <VisitorSignInPrompt sessionState={accountAuthLoading ? "checking" : isAuthenticated ? "signed-in" : "signed-out"} />
+      <VisitorSignInPrompt sessionState={accountAuthLoading ? "checking" : isAuthenticated ? "signed-in" : "signed-out"} privilegedSessionState={superAdminSessionState} />
 
 
       <header className="header">

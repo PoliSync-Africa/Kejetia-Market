@@ -5,10 +5,11 @@ import { ArrowRight, LogIn } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 type SessionState = "checking" | "signed-in" | "signed-out";
+type PrivilegedSessionState = "checking" | "signed-in" | "signed-out" | "unknown";
 
-export default function VisitorSignInPrompt(props: { sessionState: SessionState }) {
+export default function VisitorSignInPrompt(props: { sessionState: SessionState; privilegedSessionState: PrivilegedSessionState }) {
   const pathname = usePathname();
-  const { sessionState } = props;
+  const { sessionState, privilegedSessionState } = props;
 
   // Never show the floating visitor CTA while a user is on an authentication
   // screen or inside a privileged workspace, including during route transitions.
@@ -32,7 +33,7 @@ export default function VisitorSignInPrompt(props: { sessionState: SessionState 
     pathname.startsWith("/forgot-password") ||
     pathname.startsWith("/reset-password");
 
-  if (sessionState !== "signed-out" || excludedRoute) return null;
+  if (sessionState !== "signed-out" || privilegedSessionState !== "signed-out" || excludedRoute) return null;
 
   return (
     <aside className="visitor-signin-prompt" aria-label="Sign in to Kejetia Market">
