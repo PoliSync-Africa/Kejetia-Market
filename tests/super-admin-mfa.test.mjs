@@ -176,7 +176,10 @@ test("bootstrap credentials are not collected by the browser setup page", () => 
 test("MFA staging URI takes precedence and bootstrap cannot fall back to the marketplace URI", () => {
   assert.ok(mongoSource.includes("process.env.MFA_STAGING_MONGODB_URI"));
   assert.ok(mongoSource.includes('process.env.SUPER_ADMIN_MFA_STAGING_MODE === "true"'));
-  assert.match(mongoSource, /usesMfaStagingDatabase && process\.env\.NODE_ENV === "production"/);
+  assert.match(mongoSource, /const isExplicitNonProductionRenderBranch =/);
+  assert.match(mongoSource, /renderGitBranch !== "main"/);
+  assert.match(mongoSource, /NODE_ENV === "production" && !isExplicitNonProductionRenderBranch/);
+  assert.match(mongoSource, /mfaStagingModeEnabled && isProductionDeployment/);
   assert.ok(mongoSource.includes('const uri = usesMfaStagingDatabase ? mfaStagingUri : process.env.MONGODB_URI;'));
   assert.ok(mongoSource.includes('usesMfaStagingDatabase ? "kejetia_mfa_staging"'));
   assert.ok(mongoSource.includes('databaseName !== "kejetia_mfa_staging"'));
@@ -230,11 +233,15 @@ test("step-up returns to the requested protected feature after successful verifi
   const stepUpPage = await readFile(new URL("../src/app/super-admin/step-up/page.tsx", import.meta.url), "utf8");
   const deliveryPage = await readFile(new URL("../src/app/super-admin/delivery-tracking/page.tsx", import.meta.url), "utf8");
   const payoutPage = await readFile(new URL("../src/app/super-admin/payout-verification/page.tsx", import.meta.url), "utf8");
+  const expiryReviewPage = await readFile(new URL("../src/app/super-admin/payment-expiry-review/page.tsx", import.meta.url), "utf8");
+  const returnPathHelper = await readFile(new URL("../src/lib/super-admin-step-up-return.ts", import.meta.url), "utf8");
   assert.match(stepUpPage, /new URLSearchParams\(window\.location\.search\)\.get\("next"\)/);
   assert.match(stepUpPage, /requestedPath\.startsWith\("\/\/"/);
   assert.match(stepUpPage, /router\.replace\(safePath\)/);
   assert.match(deliveryPage, /redirect\("\/super-admin\/step-up\?next=%2Fsuper-admin%2Fdelivery-tracking"\)/);
   assert.match(payoutPage, /redirect\("\/super-admin\/step-up\?next=%2Fsuper-admin%2Fpayout-verification"\)/);
+  assert.match(expiryReviewPage, /redirect\("\/super-admin\/step-up\?next=%2Fsuper-admin%2Fpayment-expiry-review"\)/);
+  assert.match(returnPathHelper, /"\/super-admin\/payment-expiry-review"/);
 });
 
 test("step-up does not report success unless the session MFA timestamp update matches", () => {

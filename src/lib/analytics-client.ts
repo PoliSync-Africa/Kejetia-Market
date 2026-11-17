@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizeAnalyticsPublicPath } from "@/lib/analytics-path-policy";
+
 export type MarketplaceAnalyticsEvent = "page_view" | "product_view" | "search" | "add_to_cart" | "begin_checkout" | "purchase" | "sign_up";
 
 const PREFERENCES_KEY = "kejetia-cookie-preferences";
@@ -16,8 +18,18 @@ function consented() {
   catch { return false; }
 }
 
+export function clearAnalyticsIdentifiers() {
+  if (typeof window === "undefined") return;
+  try { window.localStorage.removeItem(VISITOR_KEY); } catch { /* Storage may be disabled. */ }
+  try { window.sessionStorage.removeItem(SESSION_KEY); } catch { /* Storage may be disabled. */ }
+}
+
 export async function trackMarketplaceEvent(event: MarketplaceAnalyticsEvent) {
-  if (typeof window === "undefined" || !consented()) return;
+  if (typeof window === "undefined") return;
+  if (!consented()) {
+    clearAnalyticsIdentifiers();
+    return;
+  }
   try {
     let visitorId = localStorage.getItem(VISITOR_KEY);
     if (!visitorId) { visitorId = makeId(); localStorage.setItem(VISITOR_KEY, visitorId); }
@@ -35,7 +47,7 @@ export async function trackMarketplaceEvent(event: MarketplaceAnalyticsEvent) {
     await fetch("/api/analytics/events", {
       method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
       credentials: "same-origin", keepalive: true,
-      body: JSON.stringify({ consent: true, event, path: window.location.pathname || "/", visitorId, sessionId, deviceClass, source })
+      body: JSON.stringify({ consent: true, event, path: normalizeAnalyticsPublicPath(window.location.pathname || "/") || "/", visitorId, sessionId, deviceClass, source })
     });
   } catch { /* Analytics must never interrupt shopping if storage or network is unavailable. */ }
 }

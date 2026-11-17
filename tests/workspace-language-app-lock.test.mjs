@@ -1,0 +1,29 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("workspace menu exposes persistent language and app-lock settings", () => {
+  const menu = read("../src/components/GlobalWorkspaceMenu.tsx");
+  assert.match(menu, /kejetia-language/);
+  assert.match(menu, /Asante Twi/);
+  assert.match(menu, /Français/);
+  assert.match(menu, /\/settings\/app-lock/);
+});
+
+test("workspace menu panel is anchored to the left on desktop and remains viewport-safe on mobile", () => {
+  const styles = read("../src/app/workspace-menu-security.css");
+  assert.match(styles, /\.global-workspace-panel\{left:0!important;right:auto!important/);
+  assert.match(styles, /max-height:calc\(100dvh - 24px\)/);
+});
+
+test("app lock uses PBKDF2 for passcodes and warns it is a device-local convenience lock", () => {
+  const settings = read("../src/app/settings/app-lock/page.tsx");
+  const guard = read("../src/components/AppLockGuard.tsx");
+  assert.match(settings, /PBKDF2/);
+  assert.match(guard, /PBKDF2/);
+  assert.match(settings, /not account authentication/i);
+  assert.match(settings, /clearing browser data/i);
+  assert.match(guard, /userVerification: "required"/);
+});

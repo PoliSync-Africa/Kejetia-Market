@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { normalizeAnalyticsPublicPath } from "../src/lib/analytics-path-policy.ts";
 
 const source = async path => readFile(new URL(path, import.meta.url), "utf8");
 
@@ -8,7 +9,7 @@ test("public analytics ingestion requires explicit consent and validates events"
   const route = await source("../src/app/api/analytics/events/route.ts");
   assert.match(route, /body\.consent !== true/);
   assert.match(route, /safeEventName\(body\.event\)/);
-  assert.match(route, /safeAnalyticsPath\(body\.path\)/);
+  assert.match(route, /normalizeAnalyticsPublicPath\(body\.path\)/);
   assert.match(route, /consumeAuthRateLimit/);
   assert.match(route, /hashIdentifier\(visitorId\)/);
   assert.doesNotMatch(route, /request\.headers\.get\(["']x-forwarded-for["']\)/);
@@ -21,7 +22,9 @@ test("analytics tracker does not run until stored optional analytics consent is 
   assert.match(tracker, /kejetia-cookie-preferences-updated/);
   // Accept equivalent formatting while still requiring the event handler to invoke tracking.
   assert.match(tracker, /const onConsent = \(\) => \{\s*void track\(\);\s*\}/);
-  assert.match(tracker, /if \(!active \|\| !readConsent\(\)\) return;/);
+  assert.match(tracker, /if \(!active\) return;/);
+  assert.match(tracker, /if \(!readConsent\(\)\)/);
+  assert.match(tracker, /isAnalyticsPublicPath\(currentPath\)/);
   assert.match(tracker, /trackMarketplaceEvent/);
   const client = await source("../src/lib/analytics-client.ts");
   assert.match(client, /\/api\/analytics\/events/);
@@ -110,4 +113,14 @@ test("analytics period validator accepts only supported string periods", async (
   const analytics = await source("../src/lib/marketplace-analytics.ts");
   assert.match(analytics, /ANALYTICS_PERIODS = \["daily", "weekly", "monthly", "quarterly", "annual", "30days"\]/);
   assert.match(analytics, /typeof value === "string".*includes\(value\)/s);
+});
+
+
+test("analytics path policy stores only normalized public paths", () => {
+  assert.equal(normalizeAnalyticsPublicPath("/super-admin/analytics"), null);
+  assert.equal(normalizeAnalyticsPublicPath("/account/profile"), null);
+  assert.equal(normalizeAnalyticsPublicPath("/orders/123456789"), null);
+  assert.equal(normalizeAnalyticsPublicPath("/products/123456789"), "/products/:id");
+  assert.equal(normalizeAnalyticsPublicPath("/products?customer=private"), null);
+  assert.equal(normalizeAnalyticsPublicPath("/%2Fsuper-admin"), null);
 });

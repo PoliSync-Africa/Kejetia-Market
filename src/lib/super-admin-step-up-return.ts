@@ -1,6 +1,8 @@
 const allowedStepUpReturnPaths = new Set([
   "/super-admin/delivery-tracking",
   "/super-admin/payout-verification",
+  "/super-admin/analytics",
+  "/super-admin/payment-expiry-review",
   "/super-admin/security-surveillance",
 ]);
 

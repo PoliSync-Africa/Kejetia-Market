@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { trackMarketplaceEvent } from "@/lib/analytics-client";
+import { clearAnalyticsIdentifiers, trackMarketplaceEvent } from "@/lib/analytics-client";
+import { isAnalyticsPublicPath } from "@/lib/analytics-path-policy";
 
 const PREFERENCES_KEY = "kejetia-cookie-preferences";
 
@@ -21,12 +22,18 @@ export default function MarketplaceAnalyticsTracker() {
     let active = true;
 
     const track = async () => {
-      if (!active || !readConsent()) return;
+      if (!active) return;
+      if (!readConsent()) {
+        clearAnalyticsIdentifiers();
+        return;
+      }
+      const currentPath = pathname || "/";
+      if (!isAnalyticsPublicPath(currentPath)) return;
 
       await trackMarketplaceEvent("page_view");
       if (!active) return;
 
-      const lowerPath = (pathname || "/").toLowerCase();
+      const lowerPath = currentPath.toLowerCase();
       const pathSegments = lowerPath.split("/").filter(Boolean);
       const isProductPath =
         pathSegments.length >= 2 &&
