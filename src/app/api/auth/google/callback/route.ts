@@ -15,7 +15,7 @@ const VERIFIER_COOKIE = "kejetia_google_oauth_verifier";
 const PENDING_COOKIE = "kejetia_google_signup_pending";
 const LEGAL_VERSION = "2026-10-27";
 
-function accountRedirect(request: Request, result: string) {
+function accountRedirect(_request: Request, result: string) {
   const url = new URL("/account", getAuthAppOrigin());
   url.searchParams.set("google", result);
   return NextResponse.redirect(url);
