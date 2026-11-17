@@ -19,7 +19,17 @@ async function checkPaymentProvider(order: Record<string, unknown>): Promise<Pay
   const provider = payment?.provider;
   try {
     let response: Response;
-    let payload: any;
+    let payload: {
+      status?: boolean | string;
+      data?: {
+        reference?: string;
+        tx_ref?: string;
+        status?: string;
+        amount?: number | string;
+        currency?: string;
+        id?: number | string;
+      };
+    } | null;
     if (provider === "paystack") {
       const secret = process.env.PAYSTACK_SECRET_KEY;
       if (!secret) return { status: "unknown" };
