@@ -24,7 +24,7 @@ test("storefront does not eagerly render internal workspace UI", () => {
 });
 
 test("global account UI resolves shared session and only renders floating sign-in on the guest homepage", () => {
-  assert.match(routeAwareUi, /if \(pathname === "\/")/);
+  assert.ok(routeAwareUi.includes('if (pathname === "/")'));
   assert.match(routeAwareUi, /fetch\("\/api\/auth\/me"/);
   assert.match(routeAwareUi, /fetch\("\/api\/super-admin\/auth\/me"/);
   assert.match(routeAwareUi, /Promise\.all\(/);
