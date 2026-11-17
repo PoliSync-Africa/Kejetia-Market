@@ -62,3 +62,43 @@ self.addEventListener("fetch", (event) => {
     }
   })());
 });
+
+
+// Push messages are delivered only to a subscription explicitly created by the user.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = {}; }
+  const title = typeof data.title === "string" ? data.title.slice(0, 120) : "Kejetia Market";
+  const body = typeof data.body === "string" ? data.body.slice(0, 240) : "You have an order update.";
+  const rawUrl = typeof data.url === "string" ? data.url : "/orders";
+  const target = rawUrl.startsWith("/") && !rawUrl.startsWith("//") ? rawUrl : "/orders";
+  const tag = typeof data.tag === "string" ? data.tag.slice(0, 100) : "kejetia-order-update";
+  event.waitUntil(self.registration.showNotification(title, {
+    body,
+    icon: "/icon-192.png",
+    badge: "/icon-192.png",
+    tag,
+    data: { url: target },
+    renotify: false
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = event.notification.data && typeof event.notification.data.url === "string"
+    && event.notification.data.url.startsWith("/")
+    && !event.notification.data.url.startsWith("//")
+    ? event.notification.data.url
+    : "/orders";
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (new URL(client.url).origin === self.location.origin && "focus" in client) {
+        await client.focus();
+        if ("navigate" in client) await client.navigate(target);
+        return;
+      }
+    }
+    await self.clients.openWindow(target);
+  })());
+});
