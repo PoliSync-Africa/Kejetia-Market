@@ -104,12 +104,9 @@ export async function POST(request: Request) {
       createdAt: { $lte: cutoff },
       inventoryRestored: { $ne: true },
       "payment.status": { $ne: "paid" },
-      // Keep unresolved references in the manual-review queue instead of letting
-      // them monopolize every bounded automatic-expiry batch.
-      $or: [
-        { "payment.expiryReviewRequired": { $ne: true } },
-        { "payment.provider": "flutterwave" }
-      ]
+      // Orders already flagged for manual review must not re-enter the
+      // bounded automatic-expiry batch, regardless of payment provider.
+      "payment.expiryReviewRequired": { $ne: true }
     })
     .sort({ createdAt: 1 })
     .limit(100)
