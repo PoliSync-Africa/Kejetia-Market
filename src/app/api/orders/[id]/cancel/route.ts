@@ -17,7 +17,7 @@ async function hasDefinitivelyFailedFlutterwavePayment(order: FlutterwaveOrder) 
   if (payment?.provider !== "flutterwave" || typeof reference !== "string" || !reference || !secret) return false;
   try {
     const response = await fetch("https://api.flutterwave.com/v3/transactions/verify_by_reference?tx_ref=" + encodeURIComponent(reference), {
-      headers: { Authorization: \`Bearer \${secret}\` },
+      headers: { Authorization: `Bearer ${secret}` },
       cache: "no-store",
       signal: AbortSignal.timeout(10_000)
     });
@@ -104,7 +104,7 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
       orderId: cancelledOrderId || id,
       event: "order_cancelled_unpaid",
       title: "Your order was cancelled",
-      message: \`Your unpaid order \${cancelledOrderId || id} was cancelled and its reserved inventory was restored. No successful payment was confirmed.\`,
+      message: `Your unpaid order ${cancelledOrderId || id} was cancelled and its reserved inventory was restored. No successful payment was confirmed.`,
       metadata: { status: "cancelled" }
     });
     return NextResponse.json({ ok: true });
