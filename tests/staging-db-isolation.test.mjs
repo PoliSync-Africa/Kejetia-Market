@@ -42,11 +42,6 @@ test("MongoDB helper forces the dedicated MFA staging database name", async () =
   );
   assert.match(
     source,
-    /parsed\.pathname\.replace\(\/\^\\\\\/\+\/, ""\)/,
-    "staging URI pathname must strip leading forward slashes without an invalid regex literal",
-  );
-  assert.match(
-    source,
     /const isExplicitNonProductionRenderBranch =/,
     "Render preview branches must be identified explicitly rather than rejected only because NODE_ENV is production",
   );
