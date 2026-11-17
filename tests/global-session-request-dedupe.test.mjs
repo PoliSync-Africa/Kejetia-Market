@@ -73,4 +73,25 @@ test("homepage remote images are sized for their rendered dimensions", () => {
   assert.ok(homepage.includes('alt="Fresh market produce" width={240} height={180} sizes="220px" quality={35}'));
   assert.ok(homepage.includes('photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=240&h=240&q=45'));
   assert.ok(homepage.includes('alt="Minimal watch product" width={240} height={240} sizes="240px" quality={45}'));
+test("homepage resolves guest session but does not render the global workspace menu", () => {
+  assert.match(host, /pathname === "\/" && accessMode === "general" && \(/);
+  assert.match(host, /pathname !== "\/" && \(/);
+  assert.match(workspace, /if \(pathname === "\/"\) return null/);
+});
+
+test("floating sign-in appears only on the guest homepage and is hidden on auth or privileged routes", () => {
+  assert.match(host, /pathname === "\/" && accessMode === "general" && \(/);
+  assert.match(host, /setAccessMode\("super-admin"\)/);
+  assert.match(host, /setAccessMode\("staff"\)/);
+  for (const route of [
+    'pathname === "/account"',
+    'pathname === "/signup"',
+    'pathname === "/signin"',
+    'pathname === "/sign-in"',
+    'pathname === "/login"',
+    'pathname === "/admin"',
+    'pathname.startsWith("/super-admin")',
+  ]) {
+    assert.ok(prompt.includes(route), `missing floating prompt exclusion: ${route}`);
+  }
 });

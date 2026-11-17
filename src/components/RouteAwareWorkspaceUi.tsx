@@ -16,15 +16,13 @@ export default function RouteAwareWorkspaceUi() {
   const [staffPermissions, setStaffPermissions] = useState<string[]>([]);
 
   useEffect(() => {
-    if (pathname === "/") return;
     let active = true;
     let activeRequest: Promise<void> | null = null;
     let lastRefreshAt = 0;
 
     async function resolveSharedSession() {
       try {
-        // Both global controls share this single standard-session lookup. Only
-        // the privileged session is checked separately for workspace routing.
+        // The homepage needs this check to show the floating sign-in only to guests.
         const [privilegedResponse, standardResponse] = await Promise.all([
           fetch("/api/super-admin/auth/me", { cache: "no-store", credentials: "same-origin" }),
           fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" }),
@@ -69,8 +67,6 @@ export default function RouteAwareWorkspaceUi() {
     function refreshSharedSession() {
       const now = Date.now();
       if (activeRequest) return;
-      // Focus and visibilitychange often fire together; a brief debounce avoids
-      // issuing the same pair of session requests twice for one tab activation.
       if (now - lastRefreshAt < 500) return;
       lastRefreshAt = now;
       activeRequest = resolveSharedSession().finally(() => {
@@ -94,10 +90,15 @@ export default function RouteAwareWorkspaceUi() {
     };
   }, [pathname]);
 
-  if (pathname === "/") return null;
   return (
     <>
       <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} />
+      {pathname !== "/" && (
+        <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} />
+      )}
+      {pathname === "/" && accessMode === "general" && (
+        <VisitorSignInPrompt sessionState={sessionState} />
+      )}
     </>
   );
 }

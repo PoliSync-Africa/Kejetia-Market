@@ -19,13 +19,17 @@ test("storefront does not eagerly render internal workspace UI", () => {
   assert.match(homepage, /import VisitorSignInPrompt from "@\/components\/VisitorSignInPrompt"/);
   assert.match(homepage, /<VisitorSignInPrompt sessionState=/);
   assert.match(routeAwareUi, /if \(pathname === "\/"\) return null/);
+  assert.match(routeAwareUi, /dynamic\(\(\) => import\("\.\/VisitorSignInPrompt"\)\)/);
+  assert.match(routeAwareUi, /pathname !== "\/" && \(/);
+  assert.match(workspaceMenu, /if \(pathname === "\/"\) return null/);
 });
 
-test("global account UI shares one session lookup and skips global checks on the homepage", () => {
-  assert.match(routeAwareUi, /if \(pathname === "\/"\) return/);
+test("global account UI resolves shared session and only renders floating sign-in on the guest homepage", () => {
+  assert.doesNotMatch(routeAwareUi, /if \(pathname === "\/"\) return/);
   assert.match(routeAwareUi, /fetch\("\/api\/auth\/me"/);
   assert.match(routeAwareUi, /fetch\("\/api\/super-admin\/auth\/me"/);
   assert.match(routeAwareUi, /Promise\.all\(/);
+  assert.match(routeAwareUi, /pathname === "\/" && accessMode === "general" && \(/);
   assert.doesNotMatch(workspaceMenu, /fetch\(["']\/api\/auth\/me/);
   assert.doesNotMatch(visitorPrompt, /fetch\(["']\/api\/auth\/me/);
   assert.match(workspaceMenu, /accessMode: AccessMode; staffPermissions: string\[\]/);
