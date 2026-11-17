@@ -27,8 +27,8 @@ test("floating sign-in is rendered only on the homepage for signed-out general v
   assert.match(host, /pathname === "\/" && accessMode === "general" && \(/);
   assert.match(host, /<VisitorSignInPrompt sessionState=\{sessionState\} \/>/);
   assert.match(host, /setSessionState\(standardResponse\.ok && standardData\?\.authenticated === true \? "signed-in" : "signed-out"\)/);
-  assert.match(host, /accessMode === "super-admin"/);
-  assert.match(host, /accessMode === "staff"/);
+  assert.match(host, /setAccessMode\("super-admin"\)/);
+  assert.match(host, /setAccessMode\("staff"\)/);
   assert.match(prompt, /if \(sessionState !== "signed-out" \|\| excludedRoute\) return null/);
 });
 
