@@ -82,7 +82,6 @@ export async function GET() {
   }> = [];
 
   let failedPaymentOrders = 0;
-  let disputedOrders = 0;
   let highValueOrders = 0;
   let heldPayoutOrders = 0;
   let rapidOrderGroups = 0;
@@ -107,7 +106,8 @@ export async function GET() {
       score += 20; highValueOrders++; signals.push("High-value order (GHS 5,000 or more)");
     }
     if (activeDisputeOrderIds.has(String(order._id)) || ["open", "pending", "under_review", "escalated"].includes(text(order.dispute?.status || order.disputeStatus))) {
-      score += 30; disputedOrders++; signals.push("Active order dispute");
+      score += 30;
+      signals.push("Active order dispute");
     }
     if (["held_pending_manual_review", "held", "blocked"].includes(text(order.financial?.sellerPayoutStatus))) {
       score += 25; heldPayoutOrders++; signals.push("Seller payout is on hold");

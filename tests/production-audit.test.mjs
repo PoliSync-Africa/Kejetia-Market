@@ -249,8 +249,8 @@ test("campaign edits report conflicts when a concurrent change prevents the upda
 
 const cancelOrderRoute = read("../src/app/api/orders/[id]/cancel/route.ts");
 test("order cancellation cannot release stock while a payment session may exist", () => {
-  assert.match(cancelOrderRoute, /order\.payment\?\.reference/);
-  assert.match(cancelOrderRoute, /order\.payment\?\.provider/);
+  assert.match(cancelOrderRoute, /preflightPayment\?\.reference/);
+  assert.match(cancelOrderRoute, /preflightPayment\?\.provider/);
   assert.match(cancelOrderRoute, /status: "pending_payment"/);
   assert.match(cancelOrderRoute, /"payment\.status": \{ \$ne: "paid" \}/);
   assert.match(cancelOrderRoute, /"payment\.reference": \{ \$exists: false \}/);

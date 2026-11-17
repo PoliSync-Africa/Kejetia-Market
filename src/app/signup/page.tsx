@@ -4,7 +4,7 @@ import "../seller-registration-responsive.css";
 import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
 import { trackMarketplaceEvent } from "@/lib/analytics-client";
-import { ArrowLeft, CheckCircle2, Circle, Eye, EyeOff, ShieldCheck, ShoppingBag, Store, ChevronRight } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Circle, Eye, EyeOff, ShieldCheck, Store, ChevronRight } from "lucide-react";
 
 const LEGAL_VERSION = "2026-10-27";
 

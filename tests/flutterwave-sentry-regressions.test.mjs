@@ -41,3 +41,21 @@ test("Flutterwave webhook requests provider retries for transient verification f
   assert.ok(transientGuard < reconciliation, "transient failures must return before terminal reconciliation");
   assert.match(webhook, /new NextResponse\("Transaction verification temporarily unavailable", \{ status: 503 \}\)/);
 });
+
+
+test("unpaid-order expiration verifies Flutterwave references and applies the correct provider", () => {
+  const cron = source("../src/app/api/cron/expire-unpaid-orders/route.ts");
+  assert.match(cron, /provider === "flutterwave"/);
+  assert.match(cron, /verify_by_reference\?tx_ref=/);
+  assert.match(cron, /providerResult\.provider/);
+  assert.match(cron, /unsupported_payment_provider/);
+});
+
+test("buyer cancellation only releases Flutterwave inventory after provider confirms terminal failure", () => {
+  const cancel = source("../src/app/api/orders/[id]/cancel/route.ts");
+  assert.match(cancel, /hasDefinitivelyFailedFlutterwavePayment/);
+  assert.match(cancel, /verify_by_reference\?tx_ref=/);
+  assert.match(cancel, /safeFlutterwaveCancellation/);
+  assert.match(cancel, /payment\.reference/);
+  assert.match(cancel, /inventory remains reserved/);
+});
