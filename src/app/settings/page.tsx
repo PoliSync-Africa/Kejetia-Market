@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { formatGhanaMobileInput, normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import { ArrowLeft, Bell, Eye, Globe2, LockKeyhole, ShieldCheck, SlidersHorizontal, UserRound, AlertTriangle, Trash2, PauseCircle, Copy, Share2, Link2 } from "lucide-react";
 
 type DeliveryAddress={fullName:string;phone:string;addressLine1:string;addressLine2:string;city:string;region:string;country:string;};
@@ -54,8 +55,8 @@ export default function SettingsPage() {
     }).catch(() => {}).finally(() => setLoading(false));
   }, []);
   async function requestPhoneVerification() {
-    if (!/^0[25]\d{8}$/.test(accountPhone.replace(/\D/g, ""))) {
-      setPhoneMessage("Enter a valid 10-digit Ghana mobile number.");
+    if (!normalizeGhanaMobilePhone(accountPhone)) {
+      setPhoneMessage("Enter a valid Ghana mobile number, such as 0241234567 or +233241234567.");
       return;
     }
     setPhoneBusy(true); setPhoneMessage("");
@@ -190,7 +191,7 @@ export default function SettingsPage() {
       {!loading && signedIn && <section className="settings-card"><h2><ShieldCheck size={18}/> Contact verification</h2>
         <p>Email verification is required for your account. Phone verification is optional and can be completed now or later.</p>
         <div className="setting-row"><span><strong>Email address</strong><small>{accountEmail || "No email address on file"}</small></span><span>{accountEmail ? "Required" : "Missing"}</span></div>
-        <label className="setting-row"><span><strong>Ghana mobile number</strong><small>{phoneVerifiedAt ? "Verified" : "Not verified"} · Optional</small></span><input type="tel" value={accountPhone} onChange={event => { setAccountPhone(event.target.value.replace(/\D/g, "").slice(0, 10)); setPhoneVerifiedAt(null); setPhoneChallengeId(""); setPhoneCode(""); setPhoneMessage(""); }} placeholder="0241234567" inputMode="numeric" pattern="0[25][0-9]{8}" maxLength={10} autoComplete="tel-national" disabled={phoneBusy} /></label>
+        <label className="setting-row"><span><strong>Ghana mobile number</strong><small>{phoneVerifiedAt ? "Verified" : "Not verified"} · Optional</small></span><input type="tel" value={accountPhone} onChange={event => { setAccountPhone(formatGhanaMobileInput(event.target.value)); setPhoneVerifiedAt(null); setPhoneChallengeId(""); setPhoneCode(""); setPhoneMessage(""); }} placeholder="0241234567 or +233241234567" inputMode="tel" pattern="(0[25][0-9]{8}|\+233[25][0-9]{8}|233[25][0-9]{8})" maxLength={13} autoComplete="tel" disabled={phoneBusy} /></label>
         {!phoneChallengeId ? <button type="button" className="button button-primary" onClick={() => void requestPhoneVerification()} disabled={phoneBusy || !accountEmail}>{phoneBusy ? "Please wait…" : "Send phone verification code"}</button> : <div className="form-stack"><label>Six-digit verification code<input value={phoneCode} onChange={event => setPhoneCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} /></label><div style={{display:"flex",gap:10,flexWrap:"wrap"}}><button type="button" className="button button-primary" onClick={() => void verifyPhoneVerification()} disabled={phoneBusy || phoneCode.length !== 6}>{phoneBusy ? "Verifying…" : "Verify phone"}</button><button type="button" className="button button-soft" onClick={() => { setPhoneChallengeId(""); setPhoneCode(""); setPhoneMessage("You can verify your phone later from this page."); }} disabled={phoneBusy}>Skip for now</button></div></div>}
         {phoneMessage && <p role="status" className="muted">{phoneMessage}</p>}
       </section>}
