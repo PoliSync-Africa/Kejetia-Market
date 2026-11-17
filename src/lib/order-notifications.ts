@@ -31,6 +31,19 @@ type EmailOutboxEvent = {
 
 const MAX_EMAIL_ATTEMPTS = 5;
 const RETRY_DELAYS_MS = [60_000, 5 * 60_000, 15 * 60_000, 60 * 60_000, 3 * 60 * 60_000];
+const MAX_PUSH_ATTEMPTS = 5;
+const PUSH_RETRY_DELAYS_MS = [60_000, 5 * 60_000, 15 * 60_000, 60 * 60_000, 3 * 60 * 60_000];
+
+type PushOutboxEvent = {
+  _id: string;
+  recipientId: ObjectId;
+  message: { title: string; body: string; url: string; tag: string };
+  status: "pending" | "sending" | "sent" | "failed" | "exhausted";
+  attempts: number;
+  createdAt: Date;
+  nextAttemptAt: Date;
+  leaseUntil?: Date;
+};
 
 function getRecipientObjectId(value: unknown): ObjectId | null {
   if (value instanceof ObjectId) return value;
@@ -142,15 +155,33 @@ export async function createOrderNotification(db: Db, input: OrderNotificationIn
 
   if (!recipientId) return;
   if (shouldSendPush) {
+    // Persist the push job only. A separate authenticated cron worker performs
+    // network delivery so push-provider latency cannot delay order transitions.
     try {
-      await sendPushToRecipient(db, recipientId, {
-      title: input.title,
-      body: input.message,
-      url: "/orders",
-        tag: `order-${input.orderId}-${input.event}`.slice(0, 100)
-      });
+      const pushKey = `push:order:${input.orderId}:${input.event}:${normalizedRecipientId}`;
+      await db.collection<PushOutboxEvent>("push_notification_outbox").updateOne(
+        { _id: pushKey },
+        {
+          $setOnInsert: {
+            _id: pushKey,
+            recipientId,
+            message: {
+              title: input.title.slice(0, 120),
+              body: input.message.slice(0, 240),
+              url: "/orders",
+              tag: `order-${input.orderId}-${input.event}`.slice(0, 100)
+            },
+            status: "pending",
+            attempts: 0,
+            createdAt: new Date(),
+            nextAttemptAt: new Date()
+          }
+        },
+        { upsert: true }
+      );
     } catch {
-      // Push delivery is best-effort and must never block authoritative order state.
+      // Enqueue failure must never change authoritative order/payment state.
+      // The notification record remains available for in-app display.
     }
   }
   try {
@@ -200,4 +231,66 @@ export async function retryPendingOrderEmails(db: Db, limit = 50) {
     if (await sendPendingOrderEmail(db, item._id)) sent += 1;
   }
   return { scanned: pending.length, sent };
+}
+
+/** Deliver due push jobs from the durable outbox. Called by the authenticated cron route. */
+export async function retryPendingOrderPushes(db: Db, limit = 50) {
+  const now = new Date();
+  const outbox = db.collection<PushOutboxEvent>("push_notification_outbox");
+  const pending = await outbox.find({
+    attempts: { $lt: MAX_PUSH_ATTEMPTS },
+    $or: [
+      { status: { $in: ["pending", "failed"] }, nextAttemptAt: { $lte: now } },
+      { status: "sending", leaseUntil: { $lte: now } }
+    ]
+  }).sort({ nextAttemptAt: 1, createdAt: 1 })
+    .limit(Math.max(1, Math.min(100, limit)))
+    .project<{ _id: string }>({ _id: 1 }).toArray();
+
+  let sent = 0;
+  let failed = 0;
+  let exhausted = 0;
+  for (const item of pending) {
+    const claimedAt = new Date();
+    const claim = await outbox.findOneAndUpdate({
+      _id: item._id,
+      attempts: { $lt: MAX_PUSH_ATTEMPTS },
+      $or: [
+        { status: { $in: ["pending", "failed"] }, nextAttemptAt: { $lte: claimedAt } },
+        { status: "sending", leaseUntil: { $lte: claimedAt } }
+      ]
+    }, {
+      $set: { status: "sending", leaseUntil: new Date(claimedAt.getTime() + 60_000) },
+      $inc: { attempts: 1 }
+    }, { returnDocument: "after" });
+    if (!claim) continue;
+
+    try {
+      const result = await sendPushToRecipient(db, claim.recipientId, claim.message);
+      if (!result.configured) throw new Error("Web Push is not configured.");
+      // No subscriptions is a completed no-op. Partial delivery is considered
+      // complete once at least one device accepts the event; invalid endpoints
+      // are pruned by the sender.
+      if (result.failed > 0 && result.sent === 0) throw new Error("All push delivery attempts failed.");
+      await outbox.updateOne({ _id: item._id, status: "sending" }, {
+        $set: { status: "sent", sentAt: new Date(), deliveryResult: { sent: result.sent, failed: result.failed } },
+        $unset: { leaseUntil: "" }
+      });
+      sent += 1;
+    } catch {
+      const attempts = Number(claim.attempts || 1);
+      const isExhausted = attempts >= MAX_PUSH_ATTEMPTS;
+      await outbox.updateOne({ _id: item._id, status: "sending" }, {
+        $set: {
+          status: isExhausted ? "exhausted" : "failed",
+          nextAttemptAt: new Date(Date.now() + PUSH_RETRY_DELAYS_MS[Math.min(attempts - 1, PUSH_RETRY_DELAYS_MS.length - 1)]),
+          lastErrorAt: new Date()
+        },
+        $unset: { leaseUntil: "" }
+      });
+      failed += 1;
+      if (isExhausted) exhausted += 1;
+    }
+  }
+  return { scanned: pending.length, sent, failed, exhausted };
 }
