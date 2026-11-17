@@ -49,6 +49,8 @@ test("install prompt dismissal persists across page reloads with storage-failure
 test("install prompt reports native install errors without crashing or silently dismissing", () => {
   const prompt = read("../src/components/PwaInstallPrompt.tsx");
   assert.match(prompt, /await installEvent\.prompt\(\)/);
+  assert.match(prompt, /installEvent && <button type="button" onClick=\{install\}/);
+  assert.match(prompt, />Add<\\/button>/);
   assert.match(prompt, /const choice = await installEvent\.userChoice/);
   assert.match(prompt, /setInstallError\(true\)/);
   assert.match(prompt, /\(!installEvent && !isIos && !installError\)/);
