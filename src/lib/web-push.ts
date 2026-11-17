@@ -1,4 +1,4 @@
-import { createECDH, createHash, createPrivateKey, createSign, hkdfSync, randomBytes, createCipheriv } from "node:crypto";
+import { createECDH, createPrivateKey, createSign, hkdfSync, randomBytes, createCipheriv } from "node:crypto";
 import { isIP } from "node:net";
 import { ObjectId, type Db } from "mongodb";
 
