@@ -104,9 +104,9 @@ test("review note sanitization strips only actual carriage returns, newlines and
 test("surveillance route delegates origin checks to the tested resolver and reads the Cloudflare header", async () => {
   const route = await read("../src/app/api/super-admin/security-surveillance/route.ts");
   assert.match(route, /resolveSecuritySurveillanceOrigins/);
-  assert.match(route, /request\\.headers\\.get\\("x-kejetia-origin-verify"\\)/);
-  assert.doesNotMatch(route, /request\\.headers\\.get\\("x-origin-verify-secret"\\)/);
-  assert.match(route, /allowedOrigins\\.has\\(requestOrigin\\)/);
+  assert.match(route, /request\.headers\.get\("x-kejetia-origin-verify"\)/);
+  assert.doesNotMatch(route, /request\.headers\.get\("x-origin-verify-secret"\)/);
+  assert.match(route, /allowedOrigins\.has\(requestOrigin\)/);
 });
 
 const validEdge = {
