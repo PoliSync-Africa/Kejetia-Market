@@ -9,14 +9,20 @@ const sellerPage = read("../src/app/seller/onboarding/page.tsx");
 const sellerOnboardRoute = read("../src/app/api/seller/onboard/route.ts");
 const advertiserPage = read("../src/app/advertiser/signup/page.tsx");
 const advertiserRoute = read("../src/app/api/advertiser/signup/route.ts");
+const phoneUtility = read("../src/lib/ghana-mobile.ts");
+const settingsPage = read("../src/app/settings/page.tsx");
+const buyerSignupPage = read("../src/app/signup/page.tsx");
 
 const localGhanaMobilePattern = /^0[25]\d{8}$/;
 
-test("local Ghana mobile format requires ten digits and rejects malformed numbers", () => {
+test("shared Ghana mobile normalizer supports local and international formats", () => {
   assert.match("0241234567", localGhanaMobilePattern);
   assert.match("0541234567", localGhanaMobilePattern);
   assert.doesNotMatch("241234567", localGhanaMobilePattern);
   assert.doesNotMatch("+233241234567", localGhanaMobilePattern);
+  assert.ok(phoneUtility.includes('raw.startsWith("+")'));
+  assert.ok(phoneUtility.includes('raw.startsWith("233")'));
+  assert.ok(phoneUtility.includes("return /^\\\\+233[25]\\\\d{8}$/.test(e164) ? e164 : null;"));
   assert.doesNotMatch("024123456", localGhanaMobilePattern);
   assert.doesNotMatch("02412345678", localGhanaMobilePattern);
   assert.doesNotMatch("0341234567", localGhanaMobilePattern);
@@ -26,7 +32,7 @@ test("normal customer signup requires email but validates a phone only when one 
   assert.match(accountPage, /pattern="0\[25\]\[0-9\]\{8\}"/);
   assert.match(accountPage, /maxLength=\{10\}/);
   assert.match(accountPage, /form\.phone\.trim\(\) && !\/\^0\[25\]\\d\{8\}\$\//);
-  assert.match(accountPage, /exactly 10 digits, or leave it blank and verify it later/);
+  assert.ok(accountPage.includes("0241234567 or +233241234567"));
   assert.match(signupRoute, /normalizeGhanaMobilePhone\(submittedPhone\)/);
   assert.match(signupRoute, /\(wantsSeller \|\| submittedPhone\)/);
   assert.match(signupRoute, /0241234567 or [+]233241234567/);
