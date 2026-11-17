@@ -34,7 +34,7 @@ export async function GET() {
       status: String(row.status || "unknown"),
       createdAt: row.createdAt || null,
       total: typeof row.total === "number" ? row.total : null,
-      currency: typeof row.currency === "string" ? row.currency : "GHS",
+      currency: typeof row.currency === "string" && /^[A-Z]{3}$/.test(row.currency) ? row.currency : "GHS",
       provider: typeof payment.provider === "string" ? payment.provider : "unknown",
       paymentStatus: typeof payment.status === "string" ? payment.status : "unknown",
       reason: typeof payment.expiryReviewReason === "string" ? payment.expiryReviewReason : "unspecified",
