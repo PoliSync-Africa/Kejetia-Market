@@ -37,3 +37,13 @@ test("payment-expiry review page enforces step-up MFA and is linked from the Sup
   assert.match(panel, /Record audit note/);
   assert.match(panel, /does not mark payment as paid\/failed, cancel an order, or release reserved inventory/);
 });
+
+test("expiry cron retains payment-safe late-success and inventory restoration guards", async () => {
+  const cron = await read("../src/app/api/cron/expire-unpaid-orders/route.ts");
+  assert.match(cron, /providerResult\.status === "paid"/);
+  assert.match(cron, /await markOrderPaid\(/);
+  assert.match(cron, /providerResult\.status !== "terminal_failure"/);
+  assert.match(cron, /Never release inventory while a referenced payment may have succeeded/);
+  assert.match(cron, /await restoreOrderInventory\(db, current\._id, session\)/);
+  assert.match(cron, /inventoryRestored: \{ \$ne: true \}/);
+});
