@@ -230,29 +230,32 @@ export async function POST(request: Request) {
     }
 
     const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
-    let configuredOrigin: string | null = null;
+    const allowedOrigins = new Set<string>();
     if (configuredAppUrl) {
       try {
-        configuredOrigin = new URL(configuredAppUrl).origin;
+        allowedOrigins.add(new URL(configuredAppUrl).origin);
       } catch {
         return NextResponse.json({ error: "Application origin configuration is invalid." }, { status: 500, headers: NO_STORE });
       }
     }
 
-    // Use forwarded host information only when the edge-to-origin shared secret matches.
+    // Match the exact header that the Cloudflare Worker overwrites and middleware verifies.
     const originVerifySecret = process.env.ORIGIN_VERIFY_SECRET;
-    const suppliedOriginVerifySecret = request.headers.get("x-origin-verify-secret");
-    const forwardedHost = request.headers.get("x-forwarded-host")?.trim();
+    const suppliedOriginVerifySecret = request.headers.get("x-kejetia-origin-verify");
+    const forwardedHost = request.headers.get("x-forwarded-host")?.trim().toLowerCase();
     const forwardedProto = request.headers.get("x-forwarded-proto")?.trim().toLowerCase();
+    const allowedPublicHosts = new Set(["kejetiaonlinemall.com", "www.kejetiaonlinemall.com"]);
     const forwardedOrigin = originVerifySecret &&
       suppliedOriginVerifySecret === originVerifySecret &&
-      forwardedHost && /^[a-z0-9.-]+(?::\d{1,5})?$/i.test(forwardedHost) &&
-      (forwardedProto === "https" || forwardedProto === "http")
-      ? `${forwardedProto}://${forwardedHost}`
+      forwardedHost && allowedPublicHosts.has(forwardedHost) &&
+      forwardedProto === "https"
+      ? `https://${forwardedHost}`
       : null;
 
-    const allowedOrigin = configuredOrigin || (forwardedOrigin ? new URL(forwardedOrigin).origin : null) || new URL(request.url).origin;
-    if (requestOrigin !== allowedOrigin) {
+    if (forwardedOrigin) allowedOrigins.add(forwardedOrigin);
+    if (allowedOrigins.size === 0) allowedOrigins.add(new URL(request.url).origin);
+
+    if (!allowedOrigins.has(requestOrigin)) {
       return NextResponse.json({ error: "Cross-origin security actions are not allowed." }, { status: 403, headers: NO_STORE });
     }
   }
