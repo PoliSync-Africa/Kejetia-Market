@@ -33,8 +33,8 @@ async function checkPaymentProvider(order: Record<string, unknown>): Promise<Pay
     if (provider === "paystack") {
       const secret = process.env.PAYSTACK_SECRET_KEY;
       if (!secret) return { status: "unknown" };
-      response = await fetch(\`https://api.paystack.co/transaction/verify/\${encodeURIComponent(reference)}\`, {
-        headers: { Authorization: \`Bearer \${secret}\` }, cache: "no-store", signal: AbortSignal.timeout(10000)
+      response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+        headers: { Authorization: `Bearer ${secret}` }, cache: "no-store", signal: AbortSignal.timeout(10000)
       });
       payload = await response.json().catch(() => null);
       const data = payload?.data;
@@ -56,7 +56,7 @@ async function checkPaymentProvider(order: Record<string, unknown>): Promise<Pay
       const secret = process.env.FLW_SECRET_KEY;
       if (!secret) return { status: "unknown" };
       response = await fetch("https://api.flutterwave.com/v3/transactions/verify_by_reference?tx_ref=" + encodeURIComponent(reference), {
-        headers: { Authorization: \`Bearer \${secret}\` }, cache: "no-store", signal: AbortSignal.timeout(10000)
+        headers: { Authorization: `Bearer ${secret}` }, cache: "no-store", signal: AbortSignal.timeout(10000)
       });
       payload = await response.json().catch(() => null);
       const data = payload?.data;
