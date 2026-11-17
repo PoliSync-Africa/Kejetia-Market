@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
+import { destroySession } from "@/lib/auth";
 import {
   createSuperAdminSession,
   destroySuperAdminMfaSetupSession,
@@ -155,6 +156,8 @@ export async function POST(request: Request) {
     });
   }
 
+  // Revoke any existing marketplace session only after MFA enrollment commits.
+  await destroySession();
   await destroySuperAdminMfaSetupSession();
   await createSuperAdminSession("primary");
   return NextResponse.json({
