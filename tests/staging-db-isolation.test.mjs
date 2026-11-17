@@ -47,7 +47,7 @@ test("MongoDB helper forces the dedicated MFA staging database name", async () =
   );
   assert.match(
     source,
-    /RENDER_GIT_BRANCH !== "main"/,
+    /renderGitBranch !== "main"/,
     "only an explicitly identified non-main Render branch may use isolated staging",
   );
   assert.match(
@@ -57,7 +57,7 @@ test("MongoDB helper forces the dedicated MFA staging database name", async () =
   );
   assert.match(
     source,
-    /if \(usesMfaStagingDatabase && isProductionDeployment\)/,
+    /if \(mfaStagingModeEnabled && isProductionDeployment\)/,
     "staging database mode must be forbidden in live/unknown production deployments",
   );
   assert.match(
@@ -93,3 +93,15 @@ for (const path of routePaths) {
     }
   });
 }
+
+
+test("misconfigured non-main Render branches fail closed instead of falling back to the marketplace database", async () => {
+  const source = await readFile(new URL("../src/lib/mongodb.ts", import.meta.url), "utf8");
+  assert.match(source, /const isUnidentifiedRenderBranch = Boolean\(renderServiceId\) && !renderGitBranch;/);
+  assert.match(source, /if \(isUnidentifiedRenderBranch && process\.env\.NODE_ENV === "production"\)/);
+  assert.match(source, /if \(isExplicitNonProductionRenderBranch\) \{/);
+  assert.match(source, /if \(!mfaStagingModeEnabled\)/);
+  assert.match(source, /if \(!mfaStagingUri\)/);
+  assert.match(source, /Refusing to fall back to MONGODB_URI/);
+  assert.match(source, /const usesMfaStagingDatabase = mfaStagingModeEnabled;/);
+});
