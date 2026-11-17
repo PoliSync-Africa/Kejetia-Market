@@ -55,4 +55,5 @@ export async function DELETE(request: Request) {
   if (!endpoint) return NextResponse.json({ error: "Invalid push subscription endpoint." }, { status: 400 });
   const db = await getDatabase();
   const result = await db.collection("push_subscriptions").deleteOne({ userId: user._id, endpoint });
-  return NextResponse.json({ ok: true, removed: result.deletedCount }, { headers: { "Cache-Control": "no-store" } });}
+  return NextResponse.json({ ok: true, removed: result.deletedCount }, { headers: { "Cache-Control": "no-store" } });
+}
