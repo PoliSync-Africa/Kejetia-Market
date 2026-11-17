@@ -22,6 +22,7 @@ test("web push delivery uses server-only VAPID credentials and authenticated enc
   assert.match(push, /aes-128-gcm/);
   assert.match(push, /Content-Encoding/);
   assert.match(push, /Authorization: vapid/);
+  assert.match(push, /trustedPushService/);
   assert.match(push, /response\.status === 404 \|\| response\.status === 410/);
 });
 
@@ -47,4 +48,5 @@ test("push opt-in is explicit and disabled when VAPID is not configured", () => 
   assert.match(component, /Push alerts are not available yet/);
   assert.match(component, /pathname !== "\/"/);
   assert.match(component, /Sign in to manage order alerts/);
+  assert.match(component, /installfirst/);
 });
