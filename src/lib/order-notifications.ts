@@ -155,8 +155,8 @@ export async function createOrderNotification(db: Db, input: OrderNotificationIn
 
   if (!recipientId) return;
   if (shouldSendPush) {
-    // Persist push work for the authenticated retry worker. Network delivery
-    // must not delay or alter authoritative order/payment transitions.
+    // Push delivery is best-effort: enqueue durable work without changing order authority.
+    // Network delivery must not delay or alter authoritative order/payment transitions.
     try {
       const pushKey = `push:order:${input.orderId}:${input.event}:${normalizedRecipientId}`;
       await db.collection<PushOutboxEvent>("push_notification_outbox").updateOne(
