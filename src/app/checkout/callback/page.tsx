@@ -22,7 +22,12 @@ function PaymentCallbackContent() {
       return;
     }
 
-    const verifyUrl = campaignId ? "/api/advertising/payments/verify" : "/api/payments/paystack/verify";
+    const provider = params.get("provider") === "flutterwave" ? "flutterwave" : "paystack";
+    const verifyUrl = campaignId
+      ? "/api/advertising/payments/verify"
+      : provider === "flutterwave"
+        ? "/api/payments/flutterwave/verify"
+        : "/api/payments/paystack/verify";
     fetch(verifyUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

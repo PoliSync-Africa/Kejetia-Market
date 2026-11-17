@@ -56,6 +56,12 @@ export async function POST(request: Request) {
   } catch {
     return new NextResponse("Transaction verification temporarily unavailable", { status: 503 });
   }
+  // Ask Flutterwave to retry when verification may succeed after an upstream
+  // outage. Only definitive responses should be sent to reconciliation below.
+  if ([408, 425, 429].includes(verifyResponse.status) || verifyResponse.status >= 500) {
+    return new NextResponse("Transaction verification temporarily unavailable", { status: 503 });
+  }
+
   const verified = verifyPayload?.data;
   if (!verifyResponse.ok || verifyPayload?.status !== "success" ||
       String(verified?.status || "").toLowerCase() !== "successful" ||

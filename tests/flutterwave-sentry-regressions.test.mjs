@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+function source(path) {
+  return readFileSync(new URL(path, import.meta.url), "utf8");
+}
+
+test("checkout callback routes Flutterwave redirects to Flutterwave verification", () => {
+  const callback = source("../src/app/checkout/callback/page.tsx");
+  assert.match(callback, /params\.get\("provider"\) === "flutterwave"/);
+  assert.match(callback, /"\/api\/payments\/flutterwave\/verify"/);
+  assert.match(callback, /"\/api\/payments\/paystack\/verify"/);
+});
+
+test("Flutterwave initialization resumes an existing valid checkout URL without creating another session", () => {
+  const initialize = source("../src/app/api/payments/flutterwave/initialize/route.ts");
+  assert.match(initialize, /const existingCheckoutUrl = order\.payment\?\.authorizationUrl/);
+  assert.match(initialize, /isFlutterwaveCheckoutUrl\(existingCheckoutUrl\)/);
+  assert.match(initialize, /reference: existingReference/);
+  assert.match(initialize, /checkoutUrl: existingCheckoutUrl/);
+  assert.match(initialize, /resumed: true/);
+  assert.match(initialize, /The existing checkout session needs support review/);
+});
+
+test("Flutterwave initialization only reclaims stale references when no checkout URL was issued", () => {
+  const initialize = source("../src/app/api/payments/flutterwave/initialize/route.ts");
+  assert.match(initialize, /15 \* 60 \* 1000/);
+  assert.match(initialize, /order\.payment\?\.provider === "flutterwave"/);
+  assert.match(initialize, /!order\.payment\?\.authorizationUrl/);
+  assert.match(initialize, /"payment\.initializationStartedAt": \{ \$lte: staleBefore \}/);
+  assert.match(initialize, /"payment\.authorizationUrl": \{ \$exists: false \}/);
+  assert.match(initialize, /referenceAlreadyClaimed/);
+});
+
+test("Flutterwave webhook requests provider retries for transient verification failures", () => {
+  const webhook = source("../src/app/api/payments/flutterwave/webhook/route.ts");
+  const transientGuard = webhook.indexOf("verifyResponse.status >= 500");
+  const reconciliation = webhook.indexOf("flutterwave_webhook_transaction_verification_failed");
+  assert.notEqual(transientGuard, -1);
+  assert.ok(transientGuard < reconciliation, "transient failures must return before terminal reconciliation");
+  assert.match(webhook, /new NextResponse\("Transaction verification temporarily unavailable", \{ status: 503 \}\)/);
+});
