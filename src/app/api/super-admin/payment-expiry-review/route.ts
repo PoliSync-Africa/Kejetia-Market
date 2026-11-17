@@ -14,6 +14,8 @@ type PaymentExpiryReviewOrder = Document & {
   status: string;
   inventoryRestored?: boolean;
   updatedAt?: Date;
+  // MongoDB driver update operators need dotted array paths declared explicitly.
+  "payment.expiryReviewAudit"?: PaymentExpiryReviewAuditEntry[];
   payment: {
     expiryReviewRequired?: boolean;
     status?: string;

@@ -64,5 +64,6 @@ test("review-note writes use a typed MongoDB order schema without explicit any c
   const route = await read("../src/app/api/super-admin/payment-expiry-review/route.ts");
   assert.match(route, /type PaymentExpiryReviewOrder = Document &/);
   assert.match(route, /collection<PaymentExpiryReviewOrder>\("orders"\)\.updateOne/);
+  assert.match(route, /"payment\.expiryReviewAudit"\?: PaymentExpiryReviewAuditEntry\[\]/);
   assert.doesNotMatch(route, /\bas any\b/);
 });
