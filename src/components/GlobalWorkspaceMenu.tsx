@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import {
   Menu, X, ShoppingBag, ShieldCheck, PackageCheck,
   Store, Sparkles, Headphones, Building2, Home, LayoutDashboard,
-  WalletCards, Megaphone, Scale, LockKeyhole, ClipboardList, Package, Settings, Activity, ReceiptText
+  WalletCards, Megaphone, Scale, LockKeyhole, ClipboardList, Package, Settings, Activity, ReceiptText, Globe2, Fingerprint
 } from "lucide-react";
 
 type AccessMode = "checking" | "general" | "super-admin" | "staff";
@@ -63,12 +63,16 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
     { id: "super-admin-products", href: "/admin/products", label: "Products & inventory", icon: Package },
     { id: "super-admin-orders", href: "/admin/orders", label: "Orders & fulfilment", icon: PackageCheck },
     { id: "super-admin-settings", href: "/admin/settings", label: "Platform settings", icon: Settings },
+    { id: "workspace-language", href: "/settings/language", label: "Language", icon: Globe2 },
+    { id: "workspace-app-lock", href: "/settings/app-lock", label: "App lock & authentication", icon: Fingerprint },
     { id: "super-admin-health", href: "/super-admin/system-health", label: "System health", icon: Activity },
     { id: "super-admin-audit-logs", href: "/admin/audit-logs", label: "Audit & security", icon: ClipboardList }
   ];
   const staffItems = [
     { id: "staff-home", href: "/admin", label: "Home", icon: Home },
-    ...(staffPermissions.includes("advertising:review") ? [{ id: "staff-advertising", href: "/admin/advertising", label: "Advertising review", icon: Megaphone }] : [])
+    ...(staffPermissions.includes("advertising:review") ? [{ id: "staff-advertising", href: "/admin/advertising", label: "Advertising review", icon: Megaphone }] : []),
+    { id: "workspace-language", href: "/settings/language", label: "Language", icon: Globe2 },
+    { id: "workspace-app-lock", href: "/settings/app-lock", label: "App lock & authentication", icon: Fingerprint }
   ];
   return (
     <div ref={root} className="global-workspace">
@@ -116,6 +120,8 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
               <Link href="/seller" onClick={close}><Store size={17} /> Seller account</Link>
               <Link href="/workspace" onClick={close}><ShoppingBag size={17} /> Workspace overview</Link>
               <Link href="/settings" onClick={close}><ShieldCheck size={17} /> Settings &amp; security</Link>
+              <Link href="/settings/language" onClick={close}><Globe2 size={17} /> Language</Link>
+              <Link href="/settings/app-lock" onClick={close}><Fingerprint size={17} /> App lock &amp; authentication</Link>
               <Link href="/orders" onClick={close}><PackageCheck size={17} /> Track my orders</Link>
               <Link href="/advertiser/signup" onClick={close}><Sparkles size={17} /> Advertise with us</Link>
               <Link href="/privacy" onClick={close}><ShieldCheck size={17} /> Privacy policy</Link>
