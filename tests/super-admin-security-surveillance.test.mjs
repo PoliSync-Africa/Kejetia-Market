@@ -100,15 +100,84 @@ test("review note sanitization strips only actual carriage returns, newlines and
   assert.doesNotMatch(route, /body\.note\.replace\(\/\[\\\\r\\\\n\\\\t\]\/g/);
 });
 
-test("origin validation prefers configured public app origin and only trusts forwarded host with the edge verification secret", async () => {
+import { resolveSecuritySurveillanceOrigins } from "../src/lib/security-surveillance-origin.ts";
+
+test("surveillance route delegates origin checks to the tested resolver and reads the Cloudflare header", async () => {
   const route = await read("../src/app/api/super-admin/security-surveillance/route.ts");
-  assert.match(route, /process\.env\.NEXT_PUBLIC_APP_URL/);
-  assert.match(route, /process\.env\.ORIGIN_VERIFY_SECRET/);
-  assert.match(route, /suppliedOriginVerifySecret === originVerifySecret/);
-  assert.match(route, /request\.headers\.get\("x-kejetia-origin-verify"\)/);
-  assert.doesNotMatch(route, /request\.headers\.get\("x-origin-verify-secret"\)/);
-  assert.match(route, /"kejetiaonlinemall\.com", "www\.kejetiaonlinemall\.com"/);
-  assert.match(route, /allowedOrigins\.has\(requestOrigin\)/);
-  assert.match(route, /x-forwarded-host/);
-  assert.match(route, /x-forwarded-proto/);
+  assert.match(route, /resolveSecuritySurveillanceOrigins/);
+  assert.match(route, /request\\.headers\\.get\\("x-kejetia-origin-verify"\\)/);
+  assert.doesNotMatch(route, /request\\.headers\\.get\\("x-origin-verify-secret"\\)/);
+  assert.match(route, /allowedOrigins\\.has\\(requestOrigin\\)/);
+});
+
+const validEdge = {
+  requestUrl: "https://kejetia-market.onrender.com/api/super-admin/security-surveillance",
+  configuredAppUrl: "https://kejetiaonlinemall.com",
+  originVerifySecret: "test-edge-secret",
+  suppliedOriginVerifySecret: "test-edge-secret",
+  forwardedProto: "https"
+};
+
+test("both apex and www origins are accepted when forwarded origin verification is valid", () => {
+  for (const host of ["kejetiaonlinemall.com", "www.kejetiaonlinemall.com"]) {
+    const result = resolveSecuritySurveillanceOrigins({ ...validEdge, forwardedHost: host });
+    assert.equal(result.invalidConfiguration, false);
+    assert.equal(result.allowedOrigins.has(`https://${host}`), true);
+  }
+});
+
+test("configured origin remains allowed alongside a valid alternate forwarded origin", () => {
+  const result = resolveSecuritySurveillanceOrigins({
+    ...validEdge,
+    forwardedHost: "www.kejetiaonlinemall.com"
+  });
+  assert.equal(result.allowedOrigins.has("https://kejetiaonlinemall.com"), true);
+  assert.equal(result.allowedOrigins.has("https://www.kejetiaonlinemall.com"), true);
+});
+
+test("wrong or missing edge secret cannot authorize an alternate forwarded origin", () => {
+  for (const suppliedOriginVerifySecret of ["wrong-secret", null]) {
+    const result = resolveSecuritySurveillanceOrigins({
+      ...validEdge,
+      suppliedOriginVerifySecret,
+      forwardedHost: "www.kejetiaonlinemall.com"
+    });
+    assert.equal(result.allowedOrigins.has("https://www.kejetiaonlinemall.com"), false);
+    assert.equal(result.allowedOrigins.has("https://kejetiaonlinemall.com"), true);
+  }
+});
+
+test("unsupported forwarded host is rejected even when the edge secret matches", () => {
+  const result = resolveSecuritySurveillanceOrigins({
+    ...validEdge,
+    forwardedHost: "attacker.example"
+  });
+  assert.equal(result.allowedOrigins.has("https://attacker.example"), false);
+  assert.equal(result.allowedOrigins.has("https://kejetiaonlinemall.com"), true);
+});
+
+test("forwarded HTTP protocol is not trusted", () => {
+  const result = resolveSecuritySurveillanceOrigins({
+    ...validEdge,
+    forwardedHost: "www.kejetiaonlinemall.com",
+    forwardedProto: "http"
+  });
+  assert.equal(result.allowedOrigins.has("https://www.kejetiaonlinemall.com"), false);
+});
+
+test("invalid configured app URL is reported as a configuration error", () => {
+  const result = resolveSecuritySurveillanceOrigins({
+    ...validEdge,
+    configuredAppUrl: "not a valid URL",
+    forwardedHost: "www.kejetiaonlinemall.com"
+  });
+  assert.equal(result.invalidConfiguration, true);
+  assert.equal(result.allowedOrigins.size, 0);
+});
+
+test("request URL origin is only the fallback when no configured or verified origin exists", () => {
+  const result = resolveSecuritySurveillanceOrigins({
+    requestUrl: "https://kejetia-market.onrender.com/api/super-admin/security-surveillance"
+  });
+  assert.deepEqual([...result.allowedOrigins], ["https://kejetia-market.onrender.com"]);
 });
