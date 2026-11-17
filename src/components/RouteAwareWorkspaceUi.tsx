@@ -53,13 +53,9 @@ export default function RouteAwareWorkspaceUi() {
           setAccessMode("staff");
           return;
         }
-        if (pathname.startsWith("/super-admin")) {
-          setAccessMode("super-admin");
-          setStaffPermissions([]);
-          return;
-        }
-        if (pathname.startsWith("/admin")) {
-          setAccessMode("staff");
+        // A URL is never evidence of authentication. Only the verified privileged session response above may activate Super Admin UI.
+        if (pathname.startsWith("/super-admin") || pathname.startsWith("/admin")) {
+          setAccessMode("general");
           setStaffPermissions([]);
           return;
         }
@@ -69,9 +65,8 @@ export default function RouteAwareWorkspaceUi() {
         if (!active) return;
         setSessionState("checking");
         setStaffPermissions([]);
-        if (pathname.startsWith("/super-admin")) setAccessMode("super-admin");
-        else if (pathname.startsWith("/admin")) setAccessMode("staff");
-        else setAccessMode("general");
+        // Fail closed: network errors never grant privileged visual access.
+        setAccessMode("general");
       }
     }
 
