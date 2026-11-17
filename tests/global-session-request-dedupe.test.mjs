@@ -6,6 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const host = read("../src/components/RouteAwareWorkspaceUi.tsx");
 const workspace = read("../src/components/GlobalWorkspaceMenu.tsx");
 const prompt = read("../src/components/VisitorSignInPrompt.tsx");
+const homepage = read("../src/app/HomePageClient.tsx");
 
 test("global workspace and sign-in controls share one standard-session request per refresh", () => {
   assert.equal(host.split('fetch("/api/auth/me"').length - 1, 1);
@@ -28,7 +29,10 @@ test("the public home page still uses its dedicated account UI and skips global 
   assert.match(workspace, /if \(pathname === "\/"\) return null/);
 });
 
-test("floating sign-in is hidden immediately on auth and privileged routes", () => {
+test("floating sign-in is rendered only by the homepage for signed-out visitors", () => {
+  assert.match(homepage, /import VisitorSignInPrompt from "@\/components\/VisitorSignInPrompt"/);
+  assert.match(homepage, /<VisitorSignInPrompt sessionState=\{accountAuthLoading \? "checking" : isAuthenticated \? "signed-in" : "signed-out"\} \/>/);
+  assert.doesNotMatch(host, /VisitorSignInPrompt/);
   for (const route of [
     'pathname === "/account"',
     'pathname === "/signup"',
@@ -40,7 +44,6 @@ test("floating sign-in is hidden immediately on auth and privileged routes", () 
   ]) {
     assert.ok(prompt.includes(route), `missing floating prompt exclusion: ${route}`);
   }
-  assert.match(host, /accessMode === "general" && <VisitorSignInPrompt/);
   assert.match(host, /setAccessMode\("super-admin"\)/);
   assert.match(host, /setAccessMode\("staff"\)/);
 });
