@@ -83,7 +83,7 @@ export default function PwaInstallPrompt() {
     };
   }, []);
 
-  if (pathname !== "/" || isStandalone || dismissed || (!installEvent && !isIos)) return null;
+  if (pathname !== "/" || isStandalone || dismissed || (!installEvent && !isIos && !installError)) return null;
 
   async function install() {
     if (!installEvent) return;
@@ -97,7 +97,8 @@ export default function PwaInstallPrompt() {
         setDismissed(true);
       }
     } catch {
-      // Keep the prompt available if the browser rejects the install request.
+      // A rejected prompt may no longer be reusable; keep a visible fallback message.
+      setInstallEvent(null);
       setInstallError(true);
     }
   }
