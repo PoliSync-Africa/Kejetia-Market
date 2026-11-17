@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { cleanEmail, verifyPassword } from "@/lib/auth";
+import { cleanEmail, destroySession, verifyPassword } from "@/lib/auth";
 import {
   createSuperAdminMfaSetupSession,
   createSuperAdminSession
@@ -209,6 +209,8 @@ export async function POST(request: Request) {
     });
 
     await clearAccountAuthFailures(db, accountLockoutKey);
+    // Revoke the ordinary marketplace session only after password and MFA succeed.
+    await destroySession();
     await createSuperAdminSession("primary");
     await recordSecurityEvent(db, { type: "super_admin.login_success", severity: "info", request, actorIdentifier: email, httpStatus: 200 });
     return NextResponse.json({
