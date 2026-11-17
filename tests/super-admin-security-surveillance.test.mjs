@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { resolveSecuritySurveillanceOrigins } from "../src/lib/security-surveillance-origin.mjs";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
 
@@ -99,8 +100,6 @@ test("review note sanitization strips only actual carriage returns, newlines and
   assert.match(route, /body\.note\.replace\(\/\[\\r\\n\\t\]\/g, " "\)/);
   assert.doesNotMatch(route, /body\.note\.replace\(\/\[\\\\r\\\\n\\\\t\]\/g/);
 });
-
-import { resolveSecuritySurveillanceOrigins } from "../src/lib/security-surveillance-origin.mjs";
 
 test("surveillance route delegates origin checks to the tested resolver and reads the Cloudflare header", async () => {
   const route = await read("../src/app/api/super-admin/security-surveillance/route.ts");
