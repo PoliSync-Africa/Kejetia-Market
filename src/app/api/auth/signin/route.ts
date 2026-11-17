@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
 import { cleanEmail, cleanPhone, createSession, verifyPassword } from "@/lib/auth";
+import { destroySuperAdminSession } from "@/lib/super-admin-auth";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import { clearAccountAuthFailures, getAccountLockout, recordAccountAuthFailure } from "@/lib/account-lockouts";
 import { recordSecurityEvent } from "@/lib/security-event-tracker";
@@ -156,6 +157,8 @@ export async function POST(request: Request) {
     );
     if (cancellableDeletion) await db.collection("account_lifecycle_events").insertOne({ userId: user._id, action: "deletion_cancelled_by_signin", createdAt: now });
   }
+  // A successful standard-account login must revoke any privileged session in this browser.
+  await destroySuperAdminSession();
   await createSession(user._id);
   await recordSecurityEvent(db, { type: "auth.login_success", severity: "info", request, actorIdentifier: String(user._id), httpStatus: 200 });
   return NextResponse.json({
