@@ -79,8 +79,11 @@ test("Buyer Google signup uses branded marketplace identity and accessible secur
   assert.match(signupPage, /KEJETIA <span[^>]*>MARKET<\/span>/);
   assert.match(signupPage, /aria-label="Continue sign-up with Google"/);
   assert.match(signupPage, /aria-busy=\{googleBusy\}/);
-  assert.match(signupPage, /Securely connecting to Google/);
+  assert.match(signupPage, /Continue with Google[\s\S]*?<\/button>[\s\S]*?<p className="muted" role="status" aria-live="polite" aria-atomic="true"/);
+  assert.match(signupPage, /role="status" aria-live="polite" aria-atomic="true"[\s\S]*?googleBusy \? "Securely connecting to Google…"/);
   assert.match(signupPage, /Use your Google account for a faster, secure start/);
+  const googleButton = signupPage.match(/<button type="button" onClick=\{\(\) => void beginGoogleSignup\(\)\}[\s\S]*?<\/button>/)?.[0] || "";
+  assert.doesNotMatch(googleButton, /role="status"|aria-live=/);
 });
 
 test("Google signup trusts its verified email claim and allows optional buyer phone verification", () => {
