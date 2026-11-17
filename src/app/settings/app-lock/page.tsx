@@ -82,7 +82,7 @@ export default function AppLockSettingsPage() {
 
   return <main className="settings-page">
     <Link href="/settings" className="back-link"><ArrowLeft size={16}/> Back to settings</Link>
-    <header className="settings-heading"><span className="section-kicker">WORKSPACE SECURITY</span><h1>App lock</h1><p>Protect the app on this browser with a password/PIN or your device's platform authenticator.</p></header>
+    <header className="settings-heading"><span className="section-kicker">WORKSPACE SECURITY</span><h1>App lock</h1><p>Protect this browser with a password/PIN or a platform authenticator on this device.</p></header>
     <section className="settings-card">
       <h2><LockKeyhole size={18}/> Current protection</h2>
       <p>{configured ? configured.type === "passkey" ? "A device passkey is configured on this browser." : "A password/PIN is configured on this browser." : "No app lock is currently enabled on this browser."}</p>
