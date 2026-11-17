@@ -597,7 +597,7 @@ export default function AccountPage() {
                         setPhoneVerificationChallengeId("");
                         setPhoneVerificationToken("");
                       }}
-                      type="tel" autoComplete="tel" inputMode="tel" pattern="(0[25][0-9]{8}|\+233[25][0-9]{8}|233[25][0-9]{8})" maxLength={13}
+                      type="tel" autoComplete="tel" inputMode="tel" pattern="(0[25][0-9]{8}|[+]233[25][0-9]{8}|233[25][0-9]{8})" maxLength={13}
                       placeholder="0241234567 or +233241234567 (optional)" aria-describedby="signup-contact-guidance"
                       readOnly={phoneVerified}
                     />
