@@ -89,7 +89,7 @@ test("seller entry uses the shared Kejetia account page and keeps seller onboard
 });
 test("seller signup enforces Ghana phone OTP and the documented password policy server-side", () => {
   assert.match(signup, /normalizeGhanaMobilePhone\(submittedPhone\)/);
-  assert.match(signup, /0241234567 or \\+233241234567/);
+  assert.match(signup, /0241234567 or [+]233241234567/);
   assert.match(wizard, /maxLength={13}/);
   assert.match(wizard, /placeholder="0241234567 or \+233241234567"/);
   assert.match(signup, /phoneVerificationChallengeId/);
