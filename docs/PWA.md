@@ -10,7 +10,7 @@ Kejetia Market's Progressive Web App is the installable experience for supported
 4. Keep the suggested name, **Kejetia Market**, and tap **Add**.
 5. Open the new Home Screen icon.
 
-The homepage displays a prominent orange-bordered installation panel with the iPhone steps visible immediately. Safari does not expose the same programmatic install prompt used by some other browsers, so iPhone users follow Apple's manual Home Screen flow. On supported Chromium browsers, the panel can offer the browser's native install prompt.
+The homepage displays a prominent orange-bordered installation panel with the iPhone steps visible immediately and a **How to Add** shortcut to show or hide those steps. Safari does not expose a web API that can trigger Apple's Add to Home Screen action directly, so the shortcut opens the instructions rather than falsely claiming to install the app. On supported Chromium browsers, the panel's **Add** button launches the browser's native install prompt. Once the app is installed and detected in standalone mode, the panel is hidden; accepting the native install prompt also persists dismissal.
 
 ## Push notifications
 

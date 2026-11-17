@@ -25,15 +25,18 @@ test("PWA install prompt is limited to the public homepage and hidden when insta
   assert.match(prompt, /\}\)\.standalone/);
 });
 
-test("iPhone installation instructions are prominent and visible immediately", () => {
+test("iPhone installation instructions include a usable Add shortcut", () => {
   const prompt = read("../src/components/PwaInstallPrompt.tsx");
   assert.match(prompt, /Install Kejetia Market/);
   assert.match(prompt, /On iPhone:/);
   assert.match(prompt, /Add to Home Screen/);
   assert.match(prompt, /open the site directly in Safari/);
+  assert.match(prompt, /How to Add/);
+  assert.match(prompt, /aria-expanded=\{showIosSteps\}/);
+  assert.match(prompt, /aria-controls="kejetia-ios-install-steps"/);
+  assert.match(prompt, /setShowIosSteps\(\(visible\) => !visible\)/);
   assert.match(prompt, /border: "2px solid #ff6500"/);
 });
-
 test("install prompt dismissal persists across page reloads with storage-failure fallback", () => {
   const prompt = read("../src/components/PwaInstallPrompt.tsx");
   assert.match(prompt, /DISMISSAL_KEY = "kejetia:pwa-install-prompt:dismissed:v1"/);
@@ -46,6 +49,8 @@ test("install prompt dismissal persists across page reloads with storage-failure
 test("install prompt reports native install errors without crashing or silently dismissing", () => {
   const prompt = read("../src/components/PwaInstallPrompt.tsx");
   assert.match(prompt, /await installEvent\.prompt\(\)/);
+  assert.match(prompt, /installEvent && <button type="button" onClick=\{install\}/);
+  assert.match(prompt, /Add/);
   assert.match(prompt, /const choice = await installEvent\.userChoice/);
   assert.match(prompt, /setInstallError\(true\)/);
   assert.match(prompt, /\(!installEvent && !isIos && !installError\)/);
