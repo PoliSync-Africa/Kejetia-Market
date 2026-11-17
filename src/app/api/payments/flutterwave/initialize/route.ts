@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   // grace period: the buyer was never given a usable checkout link. References
   // with a saved URL are intentionally locked to avoid concurrent/duplicate charges.
   const existingReference = typeof order.payment?.reference === "string" ? order.payment.reference : "";
-  let reference = makeReference("KMFW", order._id);
+  const reference = makeReference("KMFW", order._id);
   let referenceAlreadyClaimed = false;
   if (existingReference) {
     const startedAt = order.payment?.initializationStartedAt;
