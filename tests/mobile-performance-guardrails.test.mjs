@@ -16,7 +16,8 @@ test("storefront does not eagerly render internal workspace UI", () => {
   assert.doesNotMatch(layout, /import GlobalWorkspaceMenu from/);
   assert.doesNotMatch(layout, /import VisitorSignInPrompt from/);
   assert.match(routeAwareUi, /dynamic\(\(\) => import\("\.\/GlobalWorkspaceMenu"\)\)/);
-  assert.match(routeAwareUi, /dynamic\(\(\) => import\("\.\/VisitorSignInPrompt"\)\)/);
+  assert.match(homepage, /import VisitorSignInPrompt from "@\/components\/VisitorSignInPrompt"/);
+  assert.match(homepage, /<VisitorSignInPrompt sessionState=/);
   assert.match(routeAwareUi, /if \(pathname === "\/"\) return null/);
 });
 
