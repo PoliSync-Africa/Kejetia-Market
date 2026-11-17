@@ -39,10 +39,25 @@ export async function POST(request: Request) {
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
   if (order.status !== "pending_payment" || order.payment?.status === "paid") return NextResponse.json({ error: "This order is not awaiting payment." }, { status: 409 });
   if (String(order.currency || "GHS").toUpperCase() !== "GHS") return NextResponse.json({ error: "Only GHS orders are supported. Please recreate this order in Ghana cedis." }, { status: 409 });
-  // A reference with no saved checkout URL can be safely reclaimed after a
-  // grace period: the buyer was never given a usable checkout link. References
-  // with a saved URL are intentionally locked to avoid concurrent/duplicate charges.
+  // Reuse a previously issued checkout URL instead of creating a second
+  // provider session. This lets buyers resume abandoned checkout safely while
+  // keeping the same reference to prevent duplicate charges.
   const existingReference = typeof order.payment?.reference === "string" ? order.payment.reference : "";
+  const existingCheckoutUrl = order.payment?.authorizationUrl;
+  if (existingReference && order.payment?.provider === "flutterwave" && existingCheckoutUrl) {
+    if (!isFlutterwaveCheckoutUrl(existingCheckoutUrl)) {
+      return NextResponse.json({ error: "The existing checkout session needs support review. Do not start another payment." }, { status: 409 });
+    }
+    return NextResponse.json({
+      provider: "flutterwave",
+      reference: existingReference,
+      checkoutUrl: existingCheckoutUrl,
+      resumed: true
+    });
+  }
+
+  // A reference with no saved checkout URL can be reclaimed only after a
+  // grace period, because the buyer was never given a usable checkout link.
   const reference = makeReference("KMFW", order._id);
   let referenceAlreadyClaimed = false;
   if (existingReference) {
