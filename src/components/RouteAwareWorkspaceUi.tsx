@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 // Keep internal-workspace UI out of the storefront's initial client bundle.
-// The homepage owns its visitor sign-in prompt and does not need global session lookups.
 const GlobalWorkspaceMenu = dynamic(() => import("./GlobalWorkspaceMenu"));
 
 type AccessMode = "checking" | "general" | "super-admin" | "staff";
@@ -20,9 +19,15 @@ export default function RouteAwareWorkspaceUi() {
     let activeRequest: Promise<void> | null = null;
     let lastRefreshAt = 0;
 
+    // The homepage owns its visitor sign-in prompt and does not need global session checks.
+    if (pathname === "/") {
+      setAccessMode("general");
+      setStaffPermissions([]);
+      return;
+    }
+
     async function resolveSharedSession() {
       try {
-        // The homepage needs this check to show the floating sign-in only to guests.
         const [privilegedResponse, standardResponse] = await Promise.all([
           fetch("/api/super-admin/auth/me", { cache: "no-store", credentials: "same-origin" }),
           fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" }),
@@ -47,13 +52,9 @@ export default function RouteAwareWorkspaceUi() {
           setAccessMode("staff");
           return;
         }
+
         // A URL is never evidence of authentication. Only a verified privileged
         // session response may activate Super Admin UI.
-        if (pathname.startsWith("/super-admin") || pathname.startsWith("/admin")) {
-          setAccessMode("general");
-          setStaffPermissions([]);
-          return;
-        }
         setAccessMode("general");
         setStaffPermissions([]);
       } catch {
@@ -90,15 +91,7 @@ export default function RouteAwareWorkspaceUi() {
     };
   }, [pathname]);
 
-  return (
-    <>
-      <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} />
-      {pathname !== "/" && (
-        <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} />
-      )}
-      {pathname === "/" && accessMode === "general" && (
-        <VisitorSignInPrompt sessionState={sessionState} />
-      )}
-    </>
-  );
+  return pathname !== "/" ? (
+    <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} />
+  ) : null;
 }
