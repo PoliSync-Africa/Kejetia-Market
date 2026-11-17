@@ -53,3 +53,27 @@ export function resolveSecuritySurveillanceOrigins(input) {
 
   return { allowedOrigins, invalidConfiguration: false };
 }
+
+/**
+ * Validate an Origin header against the resolved allowlist.
+ * State-changing security actions must not proceed when Origin is absent,
+ * malformed, non-canonical, non-HTTP(S), or outside the allowlist.
+ * @param {string|null|undefined} requestOrigin
+ * @param {Set<string>} allowedOrigins
+ * @returns {boolean}
+ */
+export function isAllowedSecuritySurveillanceOrigin(requestOrigin, allowedOrigins) {
+  if (typeof requestOrigin !== "string" || requestOrigin.length === 0) return false;
+  try {
+    const parsedOrigin = new URL(requestOrigin);
+    if (
+      parsedOrigin.origin !== requestOrigin ||
+      (parsedOrigin.protocol !== "https:" && parsedOrigin.protocol !== "http:")
+    ) {
+      return false;
+    }
+    return allowedOrigins.has(requestOrigin);
+  } catch {
+    return false;
+  }
+}
