@@ -82,9 +82,15 @@ function validEndpoint(raw: unknown): URL | null {
   try {
     const url = new URL(raw);
     const host = url.hostname.toLowerCase();
+    const trustedPushService = host === "fcm.googleapis.com" ||
+      host.endsWith(".push.apple.com") ||
+      host === "push.services.mozilla.com" ||
+      host.endsWith(".push.services.mozilla.com") ||
+      host.endsWith(".notify.windows.com") ||
+      host.endsWith(".push.microsoft.com");
     if (url.protocol !== "https:" || url.username || url.password || url.port ||
       host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
-      isIP(host) !== 0 || !host.includes(".")) return null;
+      isIP(host) !== 0 || !host.includes(".") || !trustedPushService) return null;
     return url;
   } catch { return null; }
 }
@@ -124,7 +130,6 @@ export async function sendPushToRecipient(db: Db, recipientId: ObjectId, message
           Authorization: vapidAuthorization(endpoint, config!),
           "Content-Type": "application/octet-stream",
           "Content-Encoding": "aes128gcm",
-          "Content-Length": String(encrypted.length),
           TTL: "86400",
           Urgency: "normal"
         },
