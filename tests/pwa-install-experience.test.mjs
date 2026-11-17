@@ -30,7 +30,7 @@ test("iPhone installation instructions are prominent and visible immediately", (
   assert.match(prompt, /Install Kejetia Market/);
   assert.match(prompt, /On iPhone:/);
   assert.match(prompt, /Add to Home Screen/);
-  assert.match(prompt, /open the site directly in Safari/);
+  assert.match(prompt, /open the site directly in Safari/);\n  assert.match(prompt, /How to Add/);\n  assert.match(prompt, /aria-expanded=\\{showIosSteps\\}/);\n  assert.match(prompt, /aria-controls="kejetia-ios-install-steps"/);\n  assert.match(prompt, /setShowIosSteps\\(\\(visible\\) => !visible\\)/);
   assert.match(prompt, /border: "2px solid #ff6500"/);
 });
 
