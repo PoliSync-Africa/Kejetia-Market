@@ -115,8 +115,9 @@ export async function createOrderNotification(db: Db, input: OrderNotificationIn
   if (!recipientId) return;
   const normalizedRecipientId = recipientId.toHexString();
   const key = `order:${input.orderId}:${input.event}:${normalizedRecipientId}`;
+  let shouldSendPush = false;
   try {
-    await db.collection("notifications").updateOne(
+    const notificationWrite = await db.collection("notifications").updateOne(
       { key },
       {
         $setOnInsert: {
@@ -134,20 +135,23 @@ export async function createOrderNotification(db: Db, input: OrderNotificationIn
       },
       { upsert: true }
     );
+    shouldSendPush = notificationWrite.upsertedCount === 1;
   } catch {
     // In-app notification persistence must not change order/payment state.
   }
 
   if (!recipientId) return;
-  try {
-    await sendPushToRecipient(db, recipientId, {
+  if (shouldSendPush) {
+    try {
+      await sendPushToRecipient(db, recipientId, {
       title: input.title,
       body: input.message,
       url: "/orders",
-      tag: `order-${input.orderId}-${input.event}`.slice(0, 100)
-    });
-  } catch {
-    // Push delivery is best-effort and must never block authoritative order state.
+        tag: `order-${input.orderId}-${input.event}`.slice(0, 100)
+      });
+    } catch {
+      // Push delivery is best-effort and must never block authoritative order state.
+    }
   }
   try {
     const emailKey = `order-email:${input.orderId}:${input.event}:${recipientId.toString()}`;
