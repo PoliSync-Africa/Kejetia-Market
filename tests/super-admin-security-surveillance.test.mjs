@@ -215,3 +215,11 @@ test("state-changing surveillance origin validation accepts only exact canonical
     );
   }
 });
+
+
+test("manual refresh and successful response actions trigger security telemetry reloads", async () => {
+  const ui = await read("../src/components/SecuritySurveillanceCentre.tsx");
+  assert.match(ui, /const \[refreshNonce, setRefreshNonce\] = useState\(0\)/);
+  assert.match(ui, /useEffect\(\(\) => \{ void load\(\); \}, \[load, refreshNonce\]\)/);
+  assert.match(ui, /setRefreshNonce\(value => value \+ 1\)/);
+});

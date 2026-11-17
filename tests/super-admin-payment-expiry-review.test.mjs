@@ -55,5 +55,14 @@ test("expiry review queue preserves first-flagged timestamp across retries", asy
   const update = cron.slice(updateStart, updateEnd);
   assert.match(update, /\$min: \{ "payment\.expiryReviewRequiredAt": new Date\(\) \}/);
   assert.doesNotMatch(update, /"payment\.expiryReviewRequiredAt": new Date\(\),/);
-  assert.match(cron, /\.sort\(\{ "payment\.expiryReviewRequiredAt": 1 \}\)/);
+  const reviewRoute = await read("../src/app/api/super-admin/payment-expiry-review/route.ts");
+  assert.match(reviewRoute, /\.sort\(\{ "payment\.expiryReviewRequiredAt": 1 \}\)/);
+});
+
+
+test("review-note writes use a typed MongoDB order schema without explicit any casts", async () => {
+  const route = await read("../src/app/api/super-admin/payment-expiry-review/route.ts");
+  assert.match(route, /type PaymentExpiryReviewOrder = Document &/);
+  assert.match(route, /collection<PaymentExpiryReviewOrder>\("orders"\)\.updateOne/);
+  assert.doesNotMatch(route, /\bas any\b/);
 });

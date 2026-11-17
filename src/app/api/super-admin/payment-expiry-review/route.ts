@@ -1,7 +1,25 @@
 import { NextResponse } from "next/server";
-import { ObjectId } from "mongodb";
+import { ObjectId, type Document } from "mongodb";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
+
+type PaymentExpiryReviewAuditEntry = {
+  reviewedAt: Date;
+  reviewedBy: string;
+  note: string;
+};
+
+type PaymentExpiryReviewOrder = Document & {
+  _id: ObjectId;
+  status: string;
+  inventoryRestored?: boolean;
+  updatedAt?: Date;
+  payment: {
+    expiryReviewRequired?: boolean;
+    status?: string;
+    expiryReviewAudit?: PaymentExpiryReviewAuditEntry[];
+  };
+};
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +88,7 @@ export async function POST(request: Request) {
 
   const db = await getDatabase();
   const now = new Date();
-  const result = await db.collection("orders").updateOne({
+  const result = await db.collection<PaymentExpiryReviewOrder>("orders").updateOne({
     _id: new ObjectId(orderId),
     "payment.expiryReviewRequired": true,
     status: "pending_payment",
@@ -83,7 +101,7 @@ export async function POST(request: Request) {
         reviewedBy: reviewer.email || "super-admin",
         note
       }
-    } as any,
+    },
     $set: { updatedAt: now }
   });
   if (result.modifiedCount !== 1) {
