@@ -33,6 +33,19 @@ test("Super Admin session issuance revokes standard account session only after s
   assert.ok(issue > revoke, "standard session must be revoked before Super Admin session issuance");
 });
 
+test("first-time Super Admin MFA enrollment revokes the standard session before issuing the privileged session", () => {
+  const code = source("../src/app/api/super-admin/auth/mfa/setup/route.ts");
+  assert.match(code, /import \{ destroySession \} from "@\/lib\/auth";/);
+  const successfulEnrollment = code.indexOf("if (!enabled)");
+  const revoke = code.indexOf("await destroySession();");
+  const clearSetup = code.indexOf("await destroySuperAdminMfaSetupSession();", revoke);
+  const issue = code.indexOf('await createSuperAdminSession("primary");');
+  assert.ok(successfulEnrollment >= 0);
+  assert.ok(revoke > successfulEnrollment, "standard session is retained until enrollment succeeds");
+  assert.ok(clearSetup > revoke, "setup session is cleared after standard session revocation");
+  assert.ok(issue > clearSetup, "privileged session is issued only after both prior sessions are cleared");
+});
+
 test("workspace UI never infers Super Admin access from the current URL or on session lookup failure", () => {
   const routeUi = source("../src/components/RouteAwareWorkspaceUi.tsx");
   const menu = source("../src/components/GlobalWorkspaceMenu.tsx");
@@ -42,7 +55,6 @@ test("workspace UI never infers Super Admin access from the current URL or on se
   assert.doesNotMatch(menu, /accessMode === "super-admin" \|\| pathname\.startsWith\("\/super-admin"\)/);
   assert.doesNotMatch(menu, /accessMode === "staff" \|\| pathname\.startsWith\("\/admin"\)/);
 });
-
 
 test("legacy conflicting sessions revoke Super Admin access and privileged users do not fall back to the storefront", () => {
   const privilegedAuth = source("../src/lib/super-admin-auth.ts");
