@@ -50,3 +50,17 @@ test("legacy conflicting sessions revoke Super Admin access and privileged users
   assert.match(privilegedAuth, /if \(await getCurrentUser\(\)\) \{[\s\S]*?await destroySuperAdminSession\(\);[\s\S]*?return null;/);
   assert.match(homepage, /if \(await getCurrentSuperAdmin\(\)\) redirect\("\/super-admin"\);/);
 });
+
+
+test("first-time Super Admin MFA enrollment revokes the standard session before issuing the privileged session", () => {
+  const code = source("../src/app/api/super-admin/auth/mfa/setup/route.ts");
+  assert.ok(code.includes('import { destroySession } from "@/lib/auth";'));
+  const successfulEnrollment = code.indexOf("if (!enabled)");
+  const revoke = code.indexOf("await destroySession();");
+  const clearSetup = code.indexOf("await destroySuperAdminMfaSetupSession();", revoke);
+  const issue = code.indexOf('await createSuperAdminSession("primary");');
+  assert.ok(successfulEnrollment >= 0);
+  assert.ok(revoke > successfulEnrollment, "standard session is retained until enrollment succeeds");
+  assert.ok(clearSetup > revoke, "setup session is cleared after standard session revocation");
+  assert.ok(issue > clearSetup, "privileged session is issued only after both prior session steps");
+});
