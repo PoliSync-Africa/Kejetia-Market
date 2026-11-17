@@ -13,3 +13,8 @@ export type SecuritySurveillanceOriginResult = {
 export function resolveSecuritySurveillanceOrigins(
   input: SecuritySurveillanceOriginInput
 ): SecuritySurveillanceOriginResult;
+
+export function isAllowedSecuritySurveillanceOrigin(
+  requestOrigin: string | null | undefined,
+  allowedOrigins: Set<string>
+): boolean;
