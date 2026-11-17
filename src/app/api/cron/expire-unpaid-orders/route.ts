@@ -96,7 +96,10 @@ export async function POST(request: Request) {
       "payment.status": { $ne: "paid" },
       // Keep unresolved references in the manual-review queue instead of letting
       // them monopolize every bounded automatic-expiry batch.
-      "payment.expiryReviewRequired": { $ne: true }
+      $or: [
+        { "payment.expiryReviewRequired": { $ne: true } },
+        { "payment.provider": "flutterwave" }
+      ]
     })
     .sort({ createdAt: 1 })
     .limit(100)
