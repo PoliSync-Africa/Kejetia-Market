@@ -27,6 +27,7 @@ function vapidConfig() {
   const privateKey = process.env.VAPID_PRIVATE_KEY?.trim() || "";
   const subject = process.env.VAPID_SUBJECT?.trim() || "";
   if (!publicKey || !privateKey || !subject) return null;
+  if (!subject.startsWith("https://") && !/^mailto:[^\s@]+@[^\s@]+$/.test(subject)) throw new Error("VAPID_SUBJECT must be a mailto: address or HTTPS URL.");
   const publicBytes = decodeB64url(publicKey, 65);
   if (publicBytes[0] !== 4) throw new Error("VAPID public key must be an uncompressed P-256 point");
   const privateBytes = decodeB64url(privateKey, 32);
@@ -134,7 +135,7 @@ export async function sendPushToRecipient(db: Db, recipientId: ObjectId, message
           Urgency: "normal"
         },
         body: encrypted,
-        signal: AbortSignal.timeout(8000)
+        signal: AbortSignal.timeout(3000)
       });
       if (response.ok) sent += 1;
       else {
