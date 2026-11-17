@@ -46,6 +46,7 @@ test("install prompt reports native install errors without crashing or silently 
   assert.match(prompt, /await installEvent\.prompt\(\)/);
   assert.match(prompt, /const choice = await installEvent\.userChoice/);
   assert.match(prompt, /setInstallError\(true\)/);
+  assert.match(prompt, /\(!installEvent && !isIos && !installError\)/);
   assert.match(prompt, /role="status"/);
 });
 
