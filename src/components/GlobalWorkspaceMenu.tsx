@@ -37,9 +37,10 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
   // The storefront has its own hamburger in the header; use this one on internal routes.
   if (pathname === "/") return null;
 
-  const brandHref = accessMode === "super-admin" || pathname.startsWith("/super-admin")
+  // Do not infer privileged navigation from the current pathname.
+  const brandHref = accessMode === "super-admin"
     ? "/super-admin"
-    : accessMode === "staff" || pathname.startsWith("/admin")
+    : accessMode === "staff"
       ? "/admin"
       : "/";
   const brandLabel = brandHref === "/super-admin"
