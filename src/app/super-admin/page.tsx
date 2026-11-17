@@ -11,6 +11,7 @@ const panels = [
   { title: "Marketplace finance", description: "Review paid orders, platform fees and seller net totals.", href: "/admin/finance", icon: WalletCards, status: "Read-only" },
   { title: "Mobile Money payout review", description: "Verify wallet ownership using provider evidence before a seller destination becomes payout-eligible.", href: "/super-admin/payout-verification", icon: WalletCards, status: "Security control" },
   { title: "Seller reconciliation", description: "Review delivery-related seller requests and record audited decisions without initiating payouts.", href: "/admin/reconciliation", icon: ReceiptText, status: "Manual review" },
+  { title: "Unpaid payment-expiry review", description: "Inspect inconclusive payment checks, retry timing and attempts; record an audit note without releasing inventory.", href: "/super-admin/payment-expiry-review", icon: ClipboardList, status: "Security control" },
   { title: "Advertising", description: "Review advertising submissions and campaign operations.", href: "/admin/advertising", icon: Megaphone, status: "Existing panel" },
   { title: "Promotions & advertising control centre", description: "Manage campaign lifecycle, review paid-state reporting and document evidence-based advertising investigations.", href: "/super-admin/advertising", icon: Megaphone, status: "Security control" },
   { title: "Order disputes", description: "Review buyer disputes, record decisions and keep unsafe payouts on hold.", href: "/super-admin/disputes", icon: Scale, status: "Existing panel" },

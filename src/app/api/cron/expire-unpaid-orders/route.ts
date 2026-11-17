@@ -185,12 +185,12 @@ export async function POST(request: Request) {
             $set: {
               "payment.expiryReviewRequired": true,
               "payment.expiryReviewReason": reviewReason,
-              "payment.expiryReviewRequiredAt": new Date(),
               // Retry provider verification after a cooldown instead of leaving
               // an inconclusive payment permanently excluded from reconciliation.
               "payment.expiryReviewRetryAfter": new Date(Date.now() + 6 * 60 * 60 * 1000),
               updatedAt: new Date()
             },
+            $min: { "payment.expiryReviewRequiredAt": new Date() },
             $inc: { "payment.expiryReviewAttempts": 1 }
           }
         );

@@ -47,7 +47,7 @@ export default function SecuritySurveillanceCentre() {
       setMessage(error instanceof Error ? error.message : "Could not load security telemetry.");
     } finally { setBusy(false); }
   }, [page, severity, eventType, query]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); }, [load, refreshNonce]);
 
   const respond = async (body: Record<string, string>) => {
     setBusy(true);
