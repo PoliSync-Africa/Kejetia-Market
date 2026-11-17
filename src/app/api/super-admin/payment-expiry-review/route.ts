@@ -83,7 +83,7 @@ export async function POST(request: Request) {
         reviewedBy: reviewer.email || "super-admin",
         note
       }
-    },
+    } as any,
     $set: { updatedAt: now }
   });
   if (result.modifiedCount !== 1) {
