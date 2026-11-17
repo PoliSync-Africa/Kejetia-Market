@@ -92,3 +92,23 @@ test("surveillance UI exposes review and emergency session revocation controls",
   assert.match(ui, /Revoke all Super Admin sessions/);
   assert.match(ui, /REVOKE_ALL_SUPER_ADMIN_SESSIONS/);
 });
+
+
+test("review note sanitization strips only actual carriage returns, newlines and tabs", async () => {
+  const route = await read("../src/app/api/super-admin/security-surveillance/route.ts");
+  assert.match(route, /body\.note\.replace\(\/\[\\r\\n\\t\]\/g, " "\)/);
+  assert.doesNotMatch(route, /body\.note\.replace\(\/\[\\\\r\\\\n\\\\t\]\/g/);
+});
+
+test("origin validation prefers configured public app origin and only trusts forwarded host with the edge verification secret", async () => {
+  const route = await read("../src/app/api/super-admin/security-surveillance/route.ts");
+  assert.match(route, /process\.env\.NEXT_PUBLIC_APP_URL/);
+  assert.match(route, /process\.env\.ORIGIN_VERIFY_SECRET/);
+  assert.match(route, /suppliedOriginVerifySecret === originVerifySecret/);
+  assert.match(route, /request\.headers\.get\("x-kejetia-origin-verify"\)/);
+  assert.doesNotMatch(route, /request\.headers\.get\("x-origin-verify-secret"\)/);
+  assert.match(route, /"kejetiaonlinemall\.com", "www\.kejetiaonlinemall\.com"/);
+  assert.match(route, /allowedOrigins\.has\(requestOrigin\)/);
+  assert.match(route, /x-forwarded-host/);
+  assert.match(route, /x-forwarded-proto/);
+});
