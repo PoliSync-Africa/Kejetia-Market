@@ -18,11 +18,12 @@ test("storefront does not eagerly render internal workspace UI", () => {
   assert.match(routeAwareUi, /dynamic\(\(\) => import\("\.\/GlobalWorkspaceMenu"\)\)/);
   assert.match(homepage, /import VisitorSignInPrompt from "@\/components\/VisitorSignInPrompt"/);
   assert.match(homepage, /<VisitorSignInPrompt sessionState=/);
-  assert.match(routeAwareUi, /if \(pathname === "\/"\) return null/);
+  assert.match(routeAwareUi, /return pathname !== "\/" \?/);
+  assert.doesNotMatch(routeAwareUi, /VisitorSignInPrompt/);
 });
 
 test("global account UI shares one session lookup and skips global checks on the homepage", () => {
-  assert.match(routeAwareUi, /if \(pathname === "\/"\) return/);
+  assert.match(routeAwareUi, /if \(pathname === "\/")/);
   assert.match(routeAwareUi, /fetch\("\/api\/auth\/me"/);
   assert.match(routeAwareUi, /fetch\("\/api\/super-admin\/auth\/me"/);
   assert.match(routeAwareUi, /Promise\.all\(/);
@@ -33,7 +34,7 @@ test("global account UI shares one session lookup and skips global checks on the
 });
 
 test("workspace privilege is never inferred from a URL or session lookup failure", () => {
-  assert.doesNotMatch(routeAwareUi, /if \(pathname\.startsWith\("\/super-admin"\)\)\s*\{\s*setAccessMode\("super-admin"\)/);
+  assert.doesNotMatch(routeAwareUi, /pathname\.startsWith\("\/super-admin"\)[\s\S]*?setAccessMode\("super-admin"\)/);
   assert.doesNotMatch(routeAwareUi, /catch \{[\s\S]*?setAccessMode\("super-admin"\)/);
   assert.match(routeAwareUi, /Fail closed: network errors never grant privileged visual access/);
   assert.match(routeAwareUi, /if \(privilegedData\?\.authenticated === true\)/);
@@ -68,30 +69,9 @@ test("remote product images bypass the app server's Next.js image optimizer", ()
 });
 
 test("homepage remote images are sized for their rendered dimensions", () => {
-  assert.ok(homepage.includes('photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=640&h=390&q=50'));
-  assert.ok(homepage.includes('photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&h=180&q=35'));
+  assert.ok(homepage.includes("photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=640&h=390&q=50"));
+  assert.ok(homepage.includes("photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&h=180&q=35"));
   assert.ok(homepage.includes('alt="Fresh market produce" width={240} height={180} sizes="220px" quality={35}'));
-  assert.ok(homepage.includes('photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=240&h=240&q=45'));
+  assert.ok(homepage.includes("photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=240&h=240&q=45"));
   assert.ok(homepage.includes('alt="Minimal watch product" width={240} height={240} sizes="240px" quality={45}'));
-test("homepage resolves guest session but does not render the global workspace menu", () => {
-  assert.match(host, /pathname === "\/" && accessMode === "general" && \(/);
-  assert.match(host, /pathname !== "\/" && \(/);
-  assert.match(workspace, /if \(pathname === "\/"\) return null/);
-});
-
-test("floating sign-in appears only on the guest homepage and is hidden on auth or privileged routes", () => {
-  assert.match(host, /pathname === "\/" && accessMode === "general" && \(/);
-  assert.match(host, /setAccessMode\("super-admin"\)/);
-  assert.match(host, /setAccessMode\("staff"\)/);
-  for (const route of [
-    'pathname === "/account"',
-    'pathname === "/signup"',
-    'pathname === "/signin"',
-    'pathname === "/sign-in"',
-    'pathname === "/login"',
-    'pathname === "/admin"',
-    'pathname.startsWith("/super-admin")',
-  ]) {
-    assert.ok(prompt.includes(route), `missing floating prompt exclusion: ${route}`);
-  }
 });
