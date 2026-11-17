@@ -9,6 +9,11 @@ type PasskeyConfig = { type: "passkey"; credentialId: string };
 type LockConfig = PasscodeConfig | PasskeyConfig;
 const CONFIG_KEY = "kejetia-app-lock-config";
 const bytesToHex = (bytes: Uint8Array) => Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+async function derivePasscodeHash(salt: string, passcode: string) {
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(passcode), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: new Uint8Array(salt.match(/.{1,2}/g)?.map(value => parseInt(value, 16)) || []), iterations: 310000, hash: "SHA-256" }, material, 256);
+  return bytesToHex(new Uint8Array(bits));
+}
 
 export default function AppLockSettingsPage() {
   const [mode, setMode] = useState<"passcode" | "passkey">("passcode");
@@ -33,8 +38,8 @@ export default function AppLockSettingsPage() {
     setBusy(true);
     try {
       const salt = bytesToHex(crypto.getRandomValues(new Uint8Array(16)));
-      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + passcode));
-      const next: PasscodeConfig = { type: "passcode", salt, hash: bytesToHex(new Uint8Array(digest)) };
+      const hash = await derivePasscodeHash(salt, passcode);
+      const next: PasscodeConfig = { type: "passcode", salt, hash };
       localStorage.setItem(CONFIG_KEY, JSON.stringify(next));
       sessionStorage.removeItem("kejetia-app-lock-unlocked");
       setConfigured(next); setPasscode(""); setConfirmPasscode("");
