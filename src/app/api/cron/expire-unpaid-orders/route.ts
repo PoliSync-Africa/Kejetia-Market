@@ -9,55 +9,66 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
 type PaymentLookup =
-  | { status: "paid"; transactionId: string; amount: number; currency: string }
+  | { status: "paid"; provider: "paystack" | "flutterwave"; transactionId: string; amount: number; currency: string }
   | { status: "terminal_failure" | "unknown" };
-
-function authorized(request: Request) {
-  const secret = process.env.CRON_SECRET?.trim();
-  const supplied = request.headers.get("authorization") || "";
-  if (!secret || !supplied.startsWith("Bearer ")) return false;
-  const token = supplied.slice(7).trim();
-  const expectedBuffer = Buffer.from(secret);
-  const suppliedBuffer = Buffer.from(token);
-  return expectedBuffer.length === suppliedBuffer.length && timingSafeEqual(expectedBuffer, suppliedBuffer);
-}
 
 async function checkPaymentProvider(order: Record<string, unknown>): Promise<PaymentLookup> {
   const payment = order.payment as { provider?: string; reference?: string } | undefined;
   const reference = payment?.reference;
-  if (payment?.provider !== "paystack" || !reference || typeof reference !== "string") return { status: "unknown" };
+  if (!reference || typeof reference !== "string") return { status: "unknown" };
+  const provider = payment?.provider;
   try {
-    const secret = process.env.PAYSTACK_SECRET_KEY;
-    if (!secret) return { status: "unknown" };
-    const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-      headers: { Authorization: `Bearer ${secret}` }, cache: "no-store", signal: AbortSignal.timeout(10000)
-    });
-    const payload = await response.json().catch(() => null);
-    const data = payload?.data;
-    if (!response.ok || payload?.status !== true || !data || data.reference !== reference) return { status: "unknown" };
-    let expectedTotal: number;
-    try { expectedTotal = calculateOrderPayableTotal(order as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); }
-    catch { return { status: "unknown" }; }
-    if (Number(data.amount) !== amountToSubunit(expectedTotal) ||
-        String(data.currency).toUpperCase() !== String(order.currency || "GHS").toUpperCase()) return { status: "unknown" };
-    if (data.status === "success") {
-      const transactionId = Number(data.id);
-      if (!Number.isSafeInteger(transactionId) || transactionId <= 0) return { status: "unknown" };
-      return {
-        status: "paid",
-        transactionId: String(transactionId),
-        amount: Number(order.total),
-        currency: String(order.currency || "GHS").toUpperCase()
-      };
+    let response: Response;
+    let payload: any;
+    if (provider === "paystack") {
+      const secret = process.env.PAYSTACK_SECRET_KEY;
+      if (!secret) return { status: "unknown" };
+      response = await fetch(\`https://api.paystack.co/transaction/verify/\${encodeURIComponent(reference)}\`, {
+        headers: { Authorization: \`Bearer \${secret}\` }, cache: "no-store", signal: AbortSignal.timeout(10000)
+      });
+      payload = await response.json().catch(() => null);
+      const data = payload?.data;
+      if (!response.ok || payload?.status !== true || !data || data.reference !== reference) return { status: "unknown" };
+      let expectedTotal: number;
+      try { expectedTotal = calculateOrderPayableTotal(order as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); }
+      catch { return { status: "unknown" }; }
+      if (Number(data.amount) !== amountToSubunit(expectedTotal) ||
+          String(data.currency).toUpperCase() !== String(order.currency || "GHS").toUpperCase()) return { status: "unknown" };
+      if (data.status === "success") {
+        const transactionId = Number(data.id);
+        if (!Number.isSafeInteger(transactionId) || transactionId <= 0) return { status: "unknown" };
+        return { status: "paid", provider: "paystack", transactionId: String(transactionId), amount: Number(order.total), currency: String(order.currency || "GHS").toUpperCase() };
+      }
+      return ["failed", "abandoned", "cancelled", "expired"].includes(String(data.status || "").toLowerCase())
+        ? { status: "terminal_failure" } : { status: "unknown" };
     }
-    return ["failed", "abandoned", "cancelled", "expired"].includes(String(data.status || ""))
-      ? { status: "terminal_failure" }
-      : { status: "unknown" };
+    if (provider === "flutterwave") {
+      const secret = process.env.FLW_SECRET_KEY;
+      if (!secret) return { status: "unknown" };
+      response = await fetch("https://api.flutterwave.com/v3/transactions/verify_by_reference?tx_ref=" + encodeURIComponent(reference), {
+        headers: { Authorization: \`Bearer \${secret}\` }, cache: "no-store", signal: AbortSignal.timeout(10000)
+      });
+      payload = await response.json().catch(() => null);
+      const data = payload?.data;
+      if (!response.ok || payload?.status !== "success" || !data || String(data.tx_ref || "") !== reference) return { status: "unknown" };
+      let expectedTotal: number;
+      try { expectedTotal = calculateOrderPayableTotal(order as { subtotal: number; shippingFee?: number; deliveryFee?: number; tax?: number; discount?: number }); }
+      catch { return { status: "unknown" }; }
+      if (!Number.isFinite(Number(data.amount)) || Math.round(Number(data.amount) * 100) !== amountToSubunit(expectedTotal) ||
+          String(data.currency || "").toUpperCase() !== String(order.currency || "GHS").toUpperCase()) return { status: "unknown" };
+      if (String(data.status || "").toLowerCase() === "successful") {
+        const transactionId = Number(data.id);
+        if (!Number.isSafeInteger(transactionId) || transactionId <= 0) return { status: "unknown" };
+        return { status: "paid", provider: "flutterwave", transactionId: String(transactionId), amount: Number(order.total), currency: String(order.currency || "GHS").toUpperCase() };
+      }
+      return ["failed", "abandoned", "cancelled", "expired"].includes(String(data.status || "").toLowerCase())
+        ? { status: "terminal_failure" } : { status: "unknown" };
+    }
+    return { status: "unknown" };
   } catch {
     return { status: "unknown" };
   }
 }
-
 export async function POST(request: Request) {
   if (!process.env.CRON_SECRET) {
     return NextResponse.json({ error: "Scheduled expiry is not configured." }, { status: 503 });
@@ -99,7 +110,7 @@ export async function POST(request: Request) {
           await markOrderPaid(
             db,
             candidate._id,
-            "paystack",
+            providerResult.provider,
             payment.reference,
             providerResult.transactionId,
             providerResult.amount,
@@ -109,11 +120,11 @@ export async function POST(request: Request) {
           // Keep the order and inventory reserved if payment application or ledger
           // reconciliation fails; surface it for manual follow-up.
           await db.collection("payment_reconciliation").updateOne(
-            { reference: payment.reference, provider: "paystack" },
+            { reference: payment.reference, provider: providerResult.provider },
             {
               $setOnInsert: {
                 reference: payment.reference,
-                provider: "paystack",
+                provider: providerResult.provider,
                 orderId: candidate._id,
                 reason: "cron_verified_payment_could_not_be_applied",
                 status: "manual_review",
@@ -130,7 +141,7 @@ export async function POST(request: Request) {
         // Never release inventory while a referenced payment may have succeeded.
         // Record a one-time review marker so unsupported providers and inconclusive
         // provider responses are visible to reconciliation instead of silently skipped.
-        const reviewReason = payment.provider === "paystack"
+        const reviewReason = ["paystack", "flutterwave"].includes(String(payment.provider))
           ? "payment_status_unverified"
           : "unsupported_payment_provider";
         await db.collection("orders").updateOne(
