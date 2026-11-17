@@ -42,8 +42,23 @@ test("MongoDB helper forces the dedicated MFA staging database name", async () =
   );
   assert.match(
     source,
-    /if \(usesMfaStagingDatabase && process\.env\.NODE_ENV === "production"\)/,
-    "staging database mode must be forbidden in production",
+    /const isExplicitNonProductionRenderBranch =/,
+    "Render preview branches must be identified explicitly rather than rejected only because NODE_ENV is production",
+  );
+  assert.match(
+    source,
+    /RENDER_GIT_BRANCH !== "main"/,
+    "only an explicitly identified non-main Render branch may use isolated staging",
+  );
+  assert.match(
+    source,
+    /NODE_ENV === "production" && !isExplicitNonProductionRenderBranch/,
+    "unknown production runtimes must fail closed",
+  );
+  assert.match(
+    source,
+    /if \(usesMfaStagingDatabase && isProductionDeployment\)/,
+    "staging database mode must be forbidden in live/unknown production deployments",
   );
   assert.match(
     source,
