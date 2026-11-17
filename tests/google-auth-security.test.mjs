@@ -74,6 +74,15 @@ test("Google signup entry point starts OAuth directly and requires current terms
   assert.doesNotMatch(signupPage, /href="\/account\?mode=signup"/);
 });
 
+test("Buyer Google signup uses branded marketplace identity and accessible secure-action feedback", () => {
+  const signupPage = read("../src/app/signup/page.tsx");
+  assert.match(signupPage, /KEJETIA <span[^>]*>MARKET<\/span>/);
+  assert.match(signupPage, /aria-label="Continue sign-up with Google"/);
+  assert.match(signupPage, /aria-busy=\{googleBusy\}/);
+  assert.match(signupPage, /Securely connecting to Google/);
+  assert.match(signupPage, /Use your Google account for a faster, secure start/);
+});
+
 test("Google signup trusts its verified email claim and allows optional buyer phone verification", () => {
   const phoneRequest = read("../src/app/api/seller/phone-verification/request/route.ts");
   const signupPage = read("../src/app/signup/page.tsx");

@@ -193,16 +193,26 @@ export default function BuyerSignupPage() {
     <div className="app-shell" style={{ maxWidth: 760, paddingTop: 28, paddingBottom: 48 }}>
       <Link className="back-link" href="/"><ArrowLeft size={16}/> Back to shopping</Link>
       <section className="account-card" style={{ width: "100%", maxWidth: 620, margin: "20px auto 0", padding: "clamp(22px, 4vw, 36px)" }}>
-        <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><span style={{ display: "grid", placeItems: "center", width: 52, height: 52, borderRadius: 16, color: "var(--brand-orange-contrast)", background: "var(--brand-orange-tint)" }}><ShoppingBag size={26}/></span></div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, marginBottom: 18 }}>
+          <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 58, height: 58, borderRadius: 18, background: "linear-gradient(145deg, #ff8a24 0%, #ed5b00 100%)", boxShadow: "0 8px 20px rgba(237,91,0,.22)" }}>
+            <svg width="34" height="34" viewBox="0 0 40 40" fill="none" focusable="false">
+              <path d="M7 16.5 10.2 8h19.6l3.2 8.5" stroke="white" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M6 16.5h28v15H6z" fill="white" fillOpacity=".16" stroke="white" strokeWidth="2.2" strokeLinejoin="round"/>
+              <path d="M14 31.5V21h12v10.5M6 16.5c0 2.2 1.6 3.8 3.7 3.8s3.7-1.6 3.7-3.8c0 2.2 1.6 3.8 3.7 3.8s3.7-1.6 3.7-3.8c0 2.2 1.6 3.8 3.7 3.8s3.7-1.6 3.7-3.8c0 2.2 1.6 3.8 3.8 3.8s3.7-1.6 3.7-3.8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </span>
+          <span style={{ color: "var(--text-color, #202124)", fontSize: 15, fontWeight: 800, letterSpacing: "-.25px" }}>KEJETIA <span style={{ color: "var(--brand-orange-contrast)" }}>MARKET</span></span>
+        </div>
         <h1 style={{ textAlign: "center", marginBottom: 8 }}>Create your Kejetia account</h1>
         <p className="muted" style={{ textAlign: "center", margin: "0 auto 24px", maxWidth: 480 }}>Create a personal account to shop, save favourites, track orders and manage deliveries.</p>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "0 0 20px", color: "var(--muted-color, #6b7280)", fontSize: 13 }}>
-          <span aria-hidden="true" style={{ height: 1, flex: 1, background: "var(--border-color, #e5e7eb)" }} />or sign up with Google<span aria-hidden="true" style={{ height: 1, flex: 1, background: "var(--border-color, #e5e7eb)" }} />
+        <div role="separator" aria-label="Express sign-up with Google" style={{ display: "flex", alignItems: "center", gap: 12, margin: "0 0 14px", color: "var(--muted-color, #6b7280)", fontSize: 12, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase" }}>
+          <span aria-hidden="true" style={{ height: 1, flex: 1, background: "var(--border-color, #e5e7eb)" }} />Express sign-up<span aria-hidden="true" style={{ height: 1, flex: 1, background: "var(--border-color, #e5e7eb)" }} />
         </div>
-        <button type="button" onClick={() => void beginGoogleSignup()} disabled={googleBusy} className="button full" style={{ minHeight: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 10, background: "#fff", color: "#202124", border: "1px solid #dadce0", borderRadius: 8, fontWeight: 600, textDecoration: "none", marginBottom: 20 }}>
+        <button type="button" onClick={() => void beginGoogleSignup()} disabled={googleBusy} aria-label="Continue sign-up with Google" aria-busy={googleBusy} className="button full" style={{ minHeight: 52, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 12, background: "#fff", color: "#202124", border: "1px solid #dadce0", borderRadius: 10, fontWeight: 600, fontSize: 15, letterSpacing: ".1px", boxShadow: "0 1px 2px rgba(60,64,67,.08)", textDecoration: "none", marginBottom: 8, cursor: googleBusy ? "wait" : "pointer", opacity: googleBusy ? .75 : 1, transition: "border-color 140ms ease, box-shadow 140ms ease" }}>
           <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.82 7.18l7.73 6C44.36 37.91 46.98 31.8 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.6.28-3.14.78-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.15 1.45-4.9 2.3-8.17 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-          {googleBusy ? "Connecting to Google…" : "Continue with Google"}
+          {googleBusy ? <><span role="status" aria-live="polite">Securely connecting to Google…</span></> : "Continue with Google"}
         </button>
+        <p className="muted" style={{ textAlign: "center", fontSize: 12, margin: "0 0 22px" }}>Use your Google account for a faster, secure start.</p>
         <div aria-label="Signup progress" style={{ marginBottom: 24 }}>
           <p className="muted" style={{ textAlign: "center", fontWeight: 600 }}>Step {step + 1} of 3</p>
           <ol style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, padding: 0, margin: 0, listStyle: "none" }}>
