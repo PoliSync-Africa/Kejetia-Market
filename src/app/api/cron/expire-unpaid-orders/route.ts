@@ -104,9 +104,19 @@ export async function POST(request: Request) {
       createdAt: { $lte: cutoff },
       inventoryRestored: { $ne: true },
       "payment.status": { $ne: "paid" },
-      // Orders already flagged for manual review must not re-enter the
-      // bounded automatic-expiry batch, regardless of payment provider.
-      "payment.expiryReviewRequired": { $ne: true }
+      // Keep manual-review orders out of each bounded batch until their retry
+      // time arrives. Legacy review markers without a retry timestamp are eligible
+      // once so they cannot remain stranded forever.
+      $or: [
+        { "payment.expiryReviewRequired": { $ne: true } },
+        {
+          "payment.expiryReviewRequired": true,
+          $or: [
+            { "payment.expiryReviewRetryAfter": { $lte: new Date() } },
+            { "payment.expiryReviewRetryAfter": { $exists: false } }
+          ]
+        }
+      ]
     })
     .sort({ createdAt: 1 })
     .limit(100)
@@ -169,16 +179,19 @@ export async function POST(request: Request) {
             _id: candidate._id,
             status: "pending_payment",
             "payment.status": { $ne: "paid" },
-            "payment.reference": payment.reference,
-            "payment.expiryReviewRequired": { $ne: true }
+            "payment.reference": payment.reference
           },
           {
             $set: {
               "payment.expiryReviewRequired": true,
               "payment.expiryReviewReason": reviewReason,
               "payment.expiryReviewRequiredAt": new Date(),
+              // Retry provider verification after a cooldown instead of leaving
+              // an inconclusive payment permanently excluded from reconciliation.
+              "payment.expiryReviewRetryAfter": new Date(Date.now() + 6 * 60 * 60 * 1000),
               updatedAt: new Date()
-            }
+            },
+            $inc: { "payment.expiryReviewAttempts": 1 }
           }
         );
         skipped += 1;
