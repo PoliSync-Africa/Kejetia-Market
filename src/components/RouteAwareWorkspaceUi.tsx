@@ -107,7 +107,7 @@ export default function RouteAwareWorkspaceUi() {
   return (
     <>
       <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} />
-      <VisitorSignInPrompt sessionState={sessionState} />
+      {accessMode === "general" && <VisitorSignInPrompt sessionState={sessionState} />}
     </>
   );
 }

@@ -27,3 +27,20 @@ test("the public home page still uses its dedicated account UI and skips global 
   assert.match(host, /if \(pathname === "\/"\) return/);
   assert.match(workspace, /if \(pathname === "\/"\) return null/);
 });
+
+test("floating sign-in is hidden immediately on auth and privileged routes", () => {
+  for (const route of [
+    'pathname === "/account"',
+    'pathname === "/signup"',
+    'pathname === "/signin"',
+    'pathname === "/sign-in"',
+    'pathname === "/login"',
+    'pathname === "/admin"',
+    'pathname.startsWith("/super-admin")',
+  ]) {
+    assert.ok(prompt.includes(route), `missing floating prompt exclusion: ${route}`);
+  }
+  assert.match(host, /accessMode === "general" && <VisitorSignInPrompt/);
+  assert.match(host, /setAccessMode\("super-admin"\)/);
+  assert.match(host, /setAccessMode\("staff"\)/);
+});
