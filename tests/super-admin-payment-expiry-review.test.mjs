@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+
+test("payment-expiry review queue is protected by fresh Super Admin MFA and bounded", async () => {
+  const route = await read("../src/app/api/super-admin/payment-expiry-review/route.ts");
+  assert.match(route, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
+  assert.match(route, /"payment\.expiryReviewRequired": true/);
+  assert.match(route, /status: "pending_payment"/);
+  assert.match(route, /inventoryRestored: \{ \$ne: true \}/);
+  assert.match(route, /\.limit\(100\)/);
+  assert.match(route, /"payment\.expiryReviewAttempts"/);
+  assert.match(route, /"payment\.expiryReviewRetryAfter"/);
+});
+
+test("review-note endpoint audits a note but cannot mark payment resolved or release inventory", async () => {
+  const route = await read("../src/app/api/super-admin/payment-expiry-review/route.ts");
+  const post = route.slice(route.indexOf("export async function POST"));
+  assert.match(post, /ObjectId\.isValid\(orderId\)/);
+  assert.match(post, /note\.length < 10 \|\| note\.length > 1000/);
+  assert.match(post, /"payment\.expiryReviewAudit"/);
+  assert.match(post, /reviewedBy: reviewer\.email/);
+  assert.match(post, /"payment\.expiryReviewRequired": true/);
+  assert.doesNotMatch(post, /restoreOrderInventory|markOrderPaid|status: "cancelled"|inventoryRestored: true/);
+  assert.match(post, /payment status remains unresolved/i);
+});
+
+test("payment-expiry review page enforces step-up MFA and is linked from the Super Admin dashboard", async () => {
+  const page = await read("../src/app/super-admin/payment-expiry-review/page.tsx");
+  const dashboard = await read("../src/app/super-admin/page.tsx");
+  const panel = await read("../src/app/super-admin/payment-expiry-review/PaymentExpiryReviewPanel.tsx");
+  assert.match(page, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
+  assert.match(page, /\/super-admin\/step-up\?next=%2Fsuper-admin%2Fpayment-expiry-review/);
+  assert.match(dashboard, /\/super-admin\/payment-expiry-review/);
+  assert.match(panel, /Record audit note/);
+  assert.match(panel, /does not mark payment as paid\/failed, cancel an order, or release reserved inventory/);
+});
