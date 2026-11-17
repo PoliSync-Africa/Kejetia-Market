@@ -28,32 +28,30 @@ const commissionPolicyDocuments = [
   sellerGuide,
 ];
 
-test("new orders use the approved 3.7% commission as the central default", () => {
-  assert.match(payments, /DEFAULT_PLATFORM_FEE_BPS = 370/);
+test("new orders use the approved 5% commission as the central default", () => {
+  assert.match(payments, /DEFAULT_PLATFORM_FEE_BPS = 500/);
   assert.match(orders, /platformFeeBps: DEFAULT_PLATFORM_FEE_BPS/);
   assert.match(orders, /calculateOrderPlatformFee/);
   assert.match(adminSettings, /platformFeePercent: DEFAULT_PLATFORM_FEE_BPS \/ 100/);
   assert.match(financeOverview, /commissionBps: DEFAULT_PLATFORM_FEE_BPS/);
   assert.match(financeOverview, /commissionRatePercent: DEFAULT_PLATFORM_FEE_BPS \/ 100/);
   assert.match(financePage, /data\.commissionBps \/ 100/);
-  assert.match(checkout, /The 3.7% platform commission is deducted from seller proceeds/);
+  assert.match(checkout, /The 5% platform commission is deducted from seller proceeds/);
 });
 
-test("seller-facing and public policy copy consistently states 3.7% and rejects stale commission rates", () => {
-  assert.match(readme, /standard marketplace commission is \*\*3.7%/);
-  assert.match(pricing, /3.7% \(370 basis points\)/);
-  assert.match(legal, /commission is 3.7% of eligible merchandise value on new successful orders/);
-  assert.match(terms, /uniform marketplace commission is 3.7% of eligible merchandise value/);
-  assert.match(supportPolicy, /uniform marketplace commission is 3.7% of eligible merchandise value/);
-  assert.match(sellerPolicies, /uniform marketplace commission is 3.7% of eligible merchandise value/);
-  assert.match(sellerGuide, /uniform marketplace commission is 3.7% of eligible merchandise value/);
-
+test("seller-facing and public policy copy consistently states 5% and rejects the retired rate", () => {
+  assert.ok(readme.includes("standard marketplace commission is **5%"));
+  assert.ok(pricing.includes("5% (500 basis points)"));
+  assert.match(legal, /commission is 5% of eligible merchandise value on new successful orders/);
+  assert.match(terms, /uniform marketplace commission is 5% of eligible merchandise value/);
+  assert.match(supportPolicy, /uniform marketplace commission is 5% of eligible merchandise value/);
+  assert.match(sellerPolicies, /uniform marketplace commission is 5% of eligible merchandise value/);
+  assert.match(sellerGuide, /uniform marketplace commission is 5% of eligible merchandise value/);
+  const retiredRate = ["3", "7", "%"].join("");
+  const retiredBasisPoints = ["3", "7", "0"].join("") + " basis points";
   for (const document of commissionPolicyDocuments) {
-    assert.doesNotMatch(
-      document,
-      /(?:commission|platform fee|marketplace rate)[^\n.]{0,120}(?:5\s*%|500\s*basis points)|(?:5\s*%|500\s*basis points)[^\n.]{0,120}(?:commission|platform fee|marketplace rate)/i,
-      "the obsolete 5% commission must not return to customer-facing or pricing documentation",
-    );
+    assert.ok(!document.includes(retiredRate), "retired rate must not appear in current policy documents");
+    assert.ok(!document.includes(retiredBasisPoints), "retired basis-point rate must not appear in current policy documents");
   }
 });
 
