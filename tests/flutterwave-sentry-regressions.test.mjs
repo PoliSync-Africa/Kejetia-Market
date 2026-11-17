@@ -60,7 +60,7 @@ test("buyer cancellation only releases Flutterwave inventory after provider conf
   assert.match(cancel, /inventory remains reserved/);
 });
 
-test("unpaid-order expiry excludes all orders already flagged for manual review", () => {
+test("unpaid-order expiry retries manual-review orders after a cooldown without batch starvation", () => {
   const cron = source("../src/app/api/cron/expire-unpaid-orders/route.ts");
   const queryStart = cron.indexOf(".find({");
   const queryEnd = cron.indexOf(".sort({ createdAt: 1 })", queryStart);
@@ -68,6 +68,11 @@ test("unpaid-order expiry excludes all orders already flagged for manual review"
   assert.notEqual(queryEnd, -1, "expiry candidate query must have a bounded ordering");
   const candidateQuery = cron.slice(queryStart, queryEnd);
   assert.match(candidateQuery, /"payment\.expiryReviewRequired": \{ \$ne: true \}/);
+  assert.match(candidateQuery, /"payment\.expiryReviewRetryAfter": \{ \$lte: new Date\(\) \}/);
+  assert.match(candidateQuery, /"payment\.expiryReviewRetryAfter": \{ \$exists: false \}/,
+    "legacy review markers without a retry timestamp must be eligible for reconciliation");
   assert.doesNotMatch(candidateQuery, /"payment\.provider": "flutterwave"/,
-    "Flutterwave must not bypass the manual-review exclusion");
+    "Flutterwave must not bypass the same bounded-batch rules");
+  assert.match(cron, /"payment\.expiryReviewRetryAfter": new Date\(Date\.now\(\) \+ 6 \* 60 \* 60 \* 1000\)/);
+  assert.match(cron, /\$inc: \{ "payment\.expiryReviewAttempts": 1 \}/);
 });
