@@ -1,5 +1,7 @@
 import { createHmac } from "node:crypto";
 import type { ObjectId } from "mongodb";
+import { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
+export { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 
 export type SellerPhoneVerificationChallenge = {
   _id: string;
@@ -16,28 +18,6 @@ export type SellerPhoneVerificationChallenge = {
 
 type SmsSendResult = { ok: true } | { ok: false; reason: "not_configured" | "provider_error" };
 
-function normalizeDigits(value: string) {
-  return value.trim().replace(/[\s().-]/g, "");
-}
-
-/**
- * Accept Ghana mobile numbers entered as 024..., 23324..., or +23324...
- * and return one canonical E.164 value for verification and account storage.
- */
-export function normalizeGhanaMobilePhone(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const raw = normalizeDigits(value);
-  const e164 = raw.startsWith("+")
-    ? raw
-    : raw.startsWith("0")
-      ? "+233" + raw.slice(1)
-      : raw.startsWith("233")
-        ? "+" + raw
-        : /^[25]\d{8}$/.test(raw)
-          ? "+233" + raw
-          : "";
-  return /^\+233[25]\d{8}$/.test(e164) ? e164 : null;
-}
 
 function getCodePepper() {
   const pepper = process.env.EMAIL_VERIFICATION_CODE_PEPPER || process.env.AUTH_SECRET;
