@@ -117,7 +117,7 @@ export default function PwaPushNotifications() {
         Receive delivery and order updates on this device. You can turn alerts off at any time.
       </p>
       {status === "unconfigured" && <p role="status" style={{ fontSize: 13 }}>Push alerts are not available yet. Please check back later.</p>}
-      {status !== "unconfigured" && status !== "installfirst" && status !== "enabled" && (
+      {status !== "unconfigured" && status !== "enabled" && (
         <button type="button" disabled={busy} onClick={enable} style={{ border: 0, borderRadius: 9, padding: "10px 14px", background: "#ff6500", color: "#fff", fontWeight: 700, cursor: busy ? "wait" : "pointer" }}>
           {busy ? "Please wait…" : "Enable order alerts"}
         </button>
