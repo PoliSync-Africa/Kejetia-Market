@@ -7,6 +7,7 @@ import "./platform-typography.css";
 import "./kejetia-brand-lockup.css";
 import "./premium-interface-polish.css";
 import PwaRegister from "@/components/PwaRegister";
+import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import SupportButton from "@/components/SupportButton";
 import RouteAwareWorkspaceUi from "@/components/RouteAwareWorkspaceUi";
 import MarketplaceAnalyticsTracker from "@/components/MarketplaceAnalyticsTracker";
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
       { url: "/icon-512.png", sizes: "512x512", type: "image/png" }
     ],
     shortcut: [{ url: "/kejetia-logo-square-512.png", sizes: "512x512", type: "image/png" }],
-    apple: [{ url: "/kejetia-logo-square-512.png", sizes: "512x512", type: "image/png" }]
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }]
   },
   manifest: "/manifest.webmanifest",
   metadataBase: new URL(siteUrl),
@@ -90,7 +91,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
         <link rel="ard" href="/.well-known/ard.json" />
         {/* Use the system font stack to avoid a render-blocking third-party font stylesheet. */}
       </head>
-      <body><PwaRegister /><RouteAwareWorkspaceUi /><MarketplaceAnalyticsTracker />{children}<SupportButton /></body>
+      <body><PwaRegister /><PwaInstallPrompt /><RouteAwareWorkspaceUi /><MarketplaceAnalyticsTracker />{children}<SupportButton /></body>
     </html>
   );
 }
