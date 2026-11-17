@@ -1,5 +1,6 @@
 import { ObjectId, type Db } from "mongodb";
 import { escapeHtml, sendBrevoEmail } from "@/lib/brevo-email";
+import { sendPushToRecipient } from "@/lib/web-push";
 
 export type OrderNotificationInput = {
   recipientId: unknown;
@@ -138,6 +139,16 @@ export async function createOrderNotification(db: Db, input: OrderNotificationIn
   }
 
   if (!recipientId) return;
+  try {
+    await sendPushToRecipient(db, recipientId, {
+      title: input.title,
+      body: input.message,
+      url: "/orders",
+      tag: `order-${input.orderId}-${input.event}`.slice(0, 100)
+    });
+  } catch {
+    // Push delivery is best-effort and must never block authoritative order state.
+  }
   try {
     const emailKey = `order-email:${input.orderId}:${input.event}:${recipientId.toString()}`;
     const outbox = db.collection<EmailOutboxEvent>("order_email_outbox");
