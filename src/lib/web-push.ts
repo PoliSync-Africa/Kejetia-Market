@@ -161,7 +161,3 @@ export function validatePushKeys(value: unknown): { p256dh: string; auth: string
     return { p256dh: keys.p256dh, auth: keys.auth };
   } catch { return null; }
 }
-
-export function pushSubscriptionFingerprint(endpoint: string) {
-  return createHash("sha256").update(endpoint).digest("hex");
-}
