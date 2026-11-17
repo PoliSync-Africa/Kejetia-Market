@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
-  Menu, X, ShoppingBag, ShieldCheck, PackageCheck,
+  Menu, X, ShoppingBag, ShieldCheck, PackageCheck, Languages, Fingerprint,
   Store, Sparkles, Headphones, Building2, Home, LayoutDashboard,
   WalletCards, Megaphone, Scale, LockKeyhole, ClipboardList, Package, Settings, Activity, ReceiptText
 } from "lucide-react";
@@ -16,7 +16,23 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
   const pathname = usePathname();
   const { accessMode, staffPermissions } = props;
   const [open, setOpen] = useState(false);
+  const [language, setLanguage] = useState<"en" | "tw" | "fr">("en");
   const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("kejetia-language");
+      if (saved === "en" || saved === "tw" || saved === "fr") setLanguage(saved);
+    } catch {}
+  }, []);
+
+  function changeLanguage(value: string) {
+    if (value !== "en" && value !== "tw" && value !== "fr") return;
+    setLanguage(value);
+    try { window.localStorage.setItem("kejetia-language", value); } catch {}
+    document.documentElement.lang = value === "tw" ? "tw-GH" : value;
+    window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: value }));
+  }
 
   useEffect(() => {
     function closeOnOutsidePointer(event: PointerEvent) {
@@ -123,6 +139,11 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
               <Link href="/help" onClick={close}><Headphones size={17} /> Help centre &amp; support</Link>
             </>
           )}
+          <div className="global-workspace-settings">
+            <label><Languages size={17} /><span>Language</span><select aria-label="Workspace language" value={language} onChange={event => changeLanguage(event.target.value)}><option value="en">English</option><option value="tw">Asante Twi</option><option value="fr">Français</option></select></label>
+            <Link href="/settings/app-lock" onClick={close}><Fingerprint size={17} /> App lock settings</Link>
+            <Link href="/settings" onClick={close}><Settings size={17} /> Preferences &amp; security</Link>
+          </div>
         </nav>
       )}
     </div>
