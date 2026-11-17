@@ -10,7 +10,7 @@ test("first-time MFA setup revokes the standard session only after enrollment co
   assert.match(setupRoute, /import \{ destroySession \} from "@\/lib\/auth";/);
   const successGuard = setupRoute.indexOf("if (!enabled)");
   const revokeStandardSession = setupRoute.indexOf("await destroySession();");
-  const revokeSetupSession = setupRoute.indexOf("await destroySuperAdminMfaSetupSession();", revokeStandardSession);
+  const revokeSetupSession = setupRoute.indexOf("await destroySuperAdminMfaSetupSession();", revokeStandardSession + 1);
   const createPrivilegedSession = setupRoute.indexOf('await createSuperAdminSession("primary");');
 
   assert.ok(successGuard >= 0, "MFA transaction failure guard must exist");
