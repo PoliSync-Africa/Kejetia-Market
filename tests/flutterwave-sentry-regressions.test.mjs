@@ -13,7 +13,17 @@ test("checkout callback routes Flutterwave redirects to Flutterwave verification
   assert.match(callback, /"\/api\/payments\/paystack\/verify"/);
 });
 
-test("Flutterwave initialization only reclaims stale references without a checkout URL", () => {
+test("Flutterwave initialization resumes an existing valid checkout URL without creating another session", () => {
+  const initialize = source("../src/app/api/payments/flutterwave/initialize/route.ts");
+  assert.match(initialize, /const existingCheckoutUrl = order\.payment\?\.authorizationUrl/);
+  assert.match(initialize, /isFlutterwaveCheckoutUrl\(existingCheckoutUrl\)/);
+  assert.match(initialize, /reference: existingReference/);
+  assert.match(initialize, /checkoutUrl: existingCheckoutUrl/);
+  assert.match(initialize, /resumed: true/);
+  assert.match(initialize, /The existing checkout session needs support review/);
+});
+
+test("Flutterwave initialization only reclaims stale references when no checkout URL was issued", () => {
   const initialize = source("../src/app/api/payments/flutterwave/initialize/route.ts");
   assert.match(initialize, /15 \* 60 \* 1000/);
   assert.match(initialize, /order\.payment\?\.provider === "flutterwave"/);
