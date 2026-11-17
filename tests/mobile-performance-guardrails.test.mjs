@@ -18,18 +18,17 @@ test("storefront does not eagerly render internal workspace UI", () => {
   assert.match(routeAwareUi, /dynamic\(\(\) => import\("\.\/GlobalWorkspaceMenu"\)\)/);
   assert.match(homepage, /import VisitorSignInPrompt from "@\/components\/VisitorSignInPrompt"/);
   assert.match(homepage, /<VisitorSignInPrompt sessionState=/);
-  assert.match(routeAwareUi, /if \(pathname === "\/"\) return null/);
-  assert.match(routeAwareUi, /dynamic\(\(\) => import\("\.\/VisitorSignInPrompt"\)\)/);
-  assert.match(routeAwareUi, /pathname !== "\/" && \(/);
+  assert.match(routeAwareUi, /return pathname !== "\/" \?/);
+  assert.doesNotMatch(routeAwareUi, /VisitorSignInPrompt/);
   assert.match(workspaceMenu, /if \(pathname === "\/"\) return null/);
 });
 
 test("global account UI resolves shared session and only renders floating sign-in on the guest homepage", () => {
-  assert.doesNotMatch(routeAwareUi, /if \(pathname === "\/"\) return/);
+  assert.match(routeAwareUi, /if \(pathname === "\/")/);
   assert.match(routeAwareUi, /fetch\("\/api\/auth\/me"/);
   assert.match(routeAwareUi, /fetch\("\/api\/super-admin\/auth\/me"/);
   assert.match(routeAwareUi, /Promise\.all\(/);
-  assert.match(routeAwareUi, /pathname === "\/" && accessMode === "general" && \(/);
+  assert.doesNotMatch(routeAwareUi, /VisitorSignInPrompt/);
   assert.doesNotMatch(workspaceMenu, /fetch\(["']\/api\/auth\/me/);
   assert.doesNotMatch(visitorPrompt, /fetch\(["']\/api\/auth\/me/);
   assert.match(workspaceMenu, /accessMode: AccessMode; staffPermissions: string\[\]/);
@@ -45,7 +44,7 @@ test("category rail animation respects visibility and reduced motion", () => {
   assert.doesNotMatch(globalStyles, /\.category-rail-track\{[^}]*scroll-snap-type:x mandatory/);
   assert.match(globalStyles, /\.category-rail-card,[\s\S]*?color: #ffffff !important/);
   assert.match(globalStyles, /\.button-primary,[\s\S]*?color: #ffffff !important/);
-  assert.match(homepage, /}, 100\)/);
+  assert.match(homepage, /\}, 100\)/);
 });
 
 test("promotion carousel does not auto-rotate off-screen or for reduced motion", () => {
@@ -65,9 +64,9 @@ test("remote product images bypass the app server's Next.js image optimizer", ()
 });
 
 test("homepage remote images are sized for their rendered dimensions", () => {
-  assert.ok(homepage.includes('photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=640&h=390&q=50'));
-  assert.ok(homepage.includes('photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&h=180&q=35'));
+  assert.ok(homepage.includes("photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=640&h=390&q=50"));
+  assert.ok(homepage.includes("photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&h=180&q=35"));
   assert.ok(homepage.includes('alt="Fresh market produce" width={240} height={180} sizes="220px" quality={35}'));
-  assert.ok(homepage.includes('photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=240&h=240&q=45'));
+  assert.ok(homepage.includes("photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=240&h=240&q=45"));
   assert.ok(homepage.includes('alt="Minimal watch product" width={240} height={240} sizes="240px" quality={45}'));
 });
