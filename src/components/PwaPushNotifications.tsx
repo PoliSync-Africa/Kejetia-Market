@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
-type PushStatus = "loading" | "ready" | "enabled" | "unsupported" | "unconfigured" | "error";
+type PushStatus = "loading" | "ready" | "enabled" | "unsupported" | "unconfigured" | "signedout" | "error";
 
 function isStandalone() {
   return window.matchMedia("(display-mode: standalone)").matches ||
@@ -37,12 +37,12 @@ export default function PwaPushNotifications() {
     let cancelled = false;
     fetch("/api/push/subscribe", { cache: "no-store" })
       .then(async (response) => {
-        if (response.status === 401) throw new Error("Sign in to manage order alerts.");
+        if (response.status === 401) { if (!cancelled) setStatus("signedout"); return null; }
         if (!response.ok) throw new Error("Could not load notification settings.");
         return response.json();
       })
-      .then(async (data: { configured?: boolean; enabled?: boolean; publicKey?: string }) => {
-        if (cancelled) return;
+      .then(async (data: { configured?: boolean; enabled?: boolean; publicKey?: string } | null) => {
+        if (cancelled || !data) return;
         if (!data.configured || !data.publicKey) { setStatus("unconfigured"); return; }
         setPublicKey(data.publicKey);
         const registration = await navigator.serviceWorker.ready;
@@ -108,7 +108,7 @@ export default function PwaPushNotifications() {
     } finally { setBusy(false); }
   }
 
-  if (pathname !== "/" || status === "loading" || status === "unsupported") return null;
+  if (pathname !== "/" || status === "loading" || status === "unsupported") return null;\n  if (status === "signedout") return <p style={{ margin: "12px 0", fontSize: 13 }}>Sign in to manage order alerts.</p>;
   return (
     <section aria-label="Push notification settings" style={{ margin: "16px 0", padding: 16, border: "1px solid #ffd1b5", borderRadius: 14, background: "#fffaf6", color: "#242424" }}>
       <h2 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 800 }}>Order notifications</h2>
