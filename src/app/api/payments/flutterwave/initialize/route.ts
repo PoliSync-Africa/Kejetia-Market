@@ -39,8 +39,53 @@ export async function POST(request: Request) {
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
   if (order.status !== "pending_payment" || order.payment?.status === "paid") return NextResponse.json({ error: "This order is not awaiting payment." }, { status: 409 });
   if (String(order.currency || "GHS").toUpperCase() !== "GHS") return NextResponse.json({ error: "Only GHS orders are supported. Please recreate this order in Ghana cedis." }, { status: 409 });
-  if (order.payment?.reference) {
-    return NextResponse.json({ error: "A payment reference already exists for this order. Verify or reconcile that attempt before starting another payment; do not pay twice." }, { status: 409 });
+  // A reference with no saved checkout URL can be safely reclaimed after a
+  // grace period: the buyer was never given a usable checkout link. References
+  // with a saved URL are intentionally locked to avoid concurrent/duplicate charges.
+  const existingReference = typeof order.payment?.reference === "string" ? order.payment.reference : "";
+  let reference = makeReference("KMFW", order._id);
+  let referenceAlreadyClaimed = false;
+  if (existingReference) {
+    const startedAt = order.payment?.initializationStartedAt;
+    const startedAtMs = startedAt ? new Date(startedAt).getTime() : Number.NaN;
+    const staleBefore = new Date(Date.now() - 15 * 60 * 1000);
+    const safeToReclaim = order.payment?.provider === "flutterwave" &&
+      !order.payment?.authorizationUrl &&
+      Number.isFinite(startedAtMs) &&
+      startedAtMs < staleBefore.getTime();
+
+    if (!safeToReclaim) {
+      return NextResponse.json({ error: "A payment session already exists or is still being reconciled. Do not start another payment until the existing attempt is verified." }, { status: 409 });
+    }
+
+    const reclaimed = await db.collection("orders").updateOne(
+      {
+        _id: order._id,
+        buyerId: user._id,
+        status: "pending_payment",
+        "payment.status": { $ne: "paid" },
+        "payment.provider": "flutterwave",
+        "payment.reference": existingReference,
+        "payment.initializationStartedAt": { $lte: staleBefore },
+        $or: [
+          { "payment.authorizationUrl": { $exists: false } },
+          { "payment.authorizationUrl": null },
+          { "payment.authorizationUrl": "" }
+        ]
+      },
+      {
+        $set: {
+          "payment.reference": reference,
+          "payment.initializationStartedAt": new Date(),
+          updatedAt: new Date()
+        },
+        $unset: { "payment.authorizationUrl": "" }
+      }
+    );
+    if (reclaimed.modifiedCount !== 1) {
+      return NextResponse.json({ error: "The previous payment attempt changed while retrying. Refresh the order and verify its status before trying again." }, { status: 409 });
+    }
+    referenceAlreadyClaimed = true;
   }
 
   const items = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
@@ -72,13 +117,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "A valid customer email is required for Flutterwave checkout." }, { status: 400 });
   }
 
-  const reference = makeReference("KMFW", order._id);
-  const claim = await db.collection("orders").updateOne(
-    { _id: order._id, buyerId: user._id, status: "pending_payment", "payment.status": { $ne: "paid" },
-      $or: [{ "payment.reference": { $exists: false } }, { "payment.reference": null }, { "payment.reference": "" }] },
-    { $set: { "payment.provider": "flutterwave", "payment.reference": reference, "payment.initializationStartedAt": new Date(), updatedAt: new Date() } }
-  );
-  if (claim.modifiedCount !== 1) return NextResponse.json({ error: "Payment initialization is already in progress or a payment session exists. Refresh the order before retrying." }, { status: 409 });
+  if (!referenceAlreadyClaimed) {
+    const claim = await db.collection("orders").updateOne(
+      { _id: order._id, buyerId: user._id, status: "pending_payment", "payment.status": { $ne: "paid" },
+        $or: [{ "payment.reference": { $exists: false } }, { "payment.reference": null }, { "payment.reference": "" }] },
+      { $set: { "payment.provider": "flutterwave", "payment.reference": reference, "payment.initializationStartedAt": new Date(), updatedAt: new Date() } }
+    );
+    if (claim.modifiedCount !== 1) return NextResponse.json({ error: "Payment initialization is already in progress or a payment session exists. Refresh the order before retrying." }, { status: 409 });
+  }
 
   const callback = new URL("/checkout/callback", process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin);
   callback.searchParams.set("orderId", order._id.toString());
