@@ -9,7 +9,7 @@ test("public analytics ingestion requires explicit consent and validates events"
   const route = await source("../src/app/api/analytics/events/route.ts");
   assert.match(route, /body\.consent !== true/);
   assert.match(route, /safeEventName\(body\.event\)/);
-  assert.match(route, /normalizeAnalyticsPublicPath(body.path)/);
+  assert.match(route, /normalizeAnalyticsPublicPath\(body\.path\)/);
   assert.match(route, /consumeAuthRateLimit/);
   assert.match(route, /hashIdentifier\(visitorId\)/);
   assert.doesNotMatch(route, /request\.headers\.get\(["']x-forwarded-for["']\)/);
@@ -22,7 +22,9 @@ test("analytics tracker does not run until stored optional analytics consent is 
   assert.match(tracker, /kejetia-cookie-preferences-updated/);
   // Accept equivalent formatting while still requiring the event handler to invoke tracking.
   assert.match(tracker, /const onConsent = \(\) => \{\s*void track\(\);\s*\}/);
-  assert.match(tracker, /if \(!active \|\| !readConsent\(\)\) return;/);
+  assert.match(tracker, /if \(!active\) return;/);
+  assert.match(tracker, /if \(!readConsent\(\)\)/);
+  assert.match(tracker, /isAnalyticsPublicPath\(currentPath\)/);
   assert.match(tracker, /trackMarketplaceEvent/);
   const client = await source("../src/lib/analytics-client.ts");
   assert.match(client, /\/api\/analytics\/events/);
