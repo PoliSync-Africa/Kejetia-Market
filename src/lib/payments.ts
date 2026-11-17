@@ -82,10 +82,17 @@ export function verifyPaystackSignature(rawBody: string, signature: string | nul
 }
 
 
+export type PaymentProvider = "paystack" | "flutterwave";
+
+export function verifyFlutterwaveSignature(signature: string | null) {
+  const secretHash = process.env.FLUTTERWAVE_SECRET_HASH;
+  return Boolean(secretHash && signature && safeEqual(secretHash, signature));
+}
+
 export async function markOrderPaid(
   db: Db,
   orderId: ObjectId,
-  provider: "paystack",
+  provider: PaymentProvider,
   reference: string,
   providerTransactionId: string | null,
   amount: number,
@@ -94,10 +101,10 @@ export async function markOrderPaid(
   const order = await db.collection("orders").findOne({ _id: orderId });
   if (!order) throw new Error("ORDER_NOT_FOUND");
   if (order.status !== "pending_payment" &&
-      !(order.status === "paid" && order.payment?.status === "paid" && order.payment?.provider === "paystack" && order.payment?.reference === reference)) {
+      !(order.status === "paid" && order.payment?.status === "paid" && order.payment?.provider === provider && order.payment?.reference === reference)) {
     throw new Error("ORDER_NOT_PAYABLE");
   }
-  if (order.payment?.provider && order.payment.provider !== "paystack") throw new Error("PAYMENT_PROVIDER_NOT_ALLOWED");
+  if (order.payment?.provider && order.payment.provider !== provider) throw new Error("PAYMENT_PROVIDER_NOT_ALLOWED");
   if (order.payment?.reference && order.payment.reference !== reference) throw new Error("PAYMENT_REFERENCE_MISMATCH");
   if (Number(order.total) !== Number(amount) || String(order.currency).toUpperCase() !== currency.toUpperCase()) {
     throw new Error("PAYMENT_MISMATCH");
@@ -183,7 +190,7 @@ export async function markOrderPaid(
   };
 
   const result = await db.collection("orders").updateOne(
-    { _id: orderId, status: "pending_payment", "payment.status": { $ne: "paid" }, "payment.provider": "paystack", "payment.reference": reference },
+    { _id: orderId, status: "pending_payment", "payment.status": { $ne: "paid" }, "payment.provider": provider, "payment.reference": reference },
     { $set: {
       status: "paid",
       "payment.status": "paid",
