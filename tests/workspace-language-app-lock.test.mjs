@@ -24,6 +24,6 @@ test("app lock uses PBKDF2 for passcodes and warns it is a device-local convenie
   assert.match(settings, /PBKDF2/);
   assert.match(guard, /PBKDF2/);
   assert.match(settings, /not account authentication/i);
-  assert.match(guard, /clearing browser data/i);
+  assert.match(settings, /clearing browser data/i);
   assert.match(guard, /userVerification: "required"/);
 });
