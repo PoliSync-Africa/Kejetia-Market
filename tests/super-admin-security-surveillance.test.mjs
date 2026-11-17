@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { resolveSecuritySurveillanceOrigins } from "../src/lib/security-surveillance-origin.mjs";
+import { isAllowedSecuritySurveillanceOrigin, resolveSecuritySurveillanceOrigins } from "../src/lib/security-surveillance-origin.mjs";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
 
@@ -106,7 +106,8 @@ test("surveillance route delegates origin checks to the tested resolver and read
   assert.match(route, /resolveSecuritySurveillanceOrigins/);
   assert.match(route, /request\.headers\.get\("x-kejetia-origin-verify"\)/);
   assert.doesNotMatch(route, /request\.headers\.get\("x-origin-verify-secret"\)/);
-  assert.match(route, /allowedOrigins\.has\(requestOrigin\)/);
+  assert.match(route, /if \(!requestOrigin\)/);
+  assert.match(route, /isAllowedSecuritySurveillanceOrigin\(requestOrigin, allowedOrigins\)/);
 });
 
 const validEdge = {
@@ -179,4 +180,38 @@ test("request URL origin is only the fallback when no configured or verified ori
     requestUrl: "https://kejetia-market.onrender.com/api/super-admin/security-surveillance"
   });
   assert.deepEqual([...result.allowedOrigins], ["https://kejetia-market.onrender.com"]);
+});
+
+
+const allowedSurveillanceOrigins = new Set([
+  "https://kejetiaonlinemall.com",
+  "https://www.kejetiaonlinemall.com"
+]);
+
+test("state-changing surveillance origin validation rejects missing or malformed Origin headers", () => {
+  for (const requestOrigin of [null, undefined, "", "not-a-url", "null"]) {
+    assert.equal(
+      isAllowedSecuritySurveillanceOrigin(requestOrigin, allowedSurveillanceOrigins),
+      false,
+      `expected ${String(requestOrigin)} to be rejected`
+    );
+  }
+});
+
+test("state-changing surveillance origin validation accepts only exact canonical allowlisted origins", () => {
+  assert.equal(isAllowedSecuritySurveillanceOrigin("https://kejetiaonlinemall.com", allowedSurveillanceOrigins), true);
+  assert.equal(isAllowedSecuritySurveillanceOrigin("https://www.kejetiaonlinemall.com", allowedSurveillanceOrigins), true);
+  for (const requestOrigin of [
+    "https://kejetiaonlinemall.com.attacker.example",
+    "https://kejetiaonlinemall.com/path",
+    "https://kejetiaonlinemall.com:443",
+    "http://kejetiaonlinemall.com",
+    "https://attacker.example"
+  ]) {
+    assert.equal(
+      isAllowedSecuritySurveillanceOrigin(requestOrigin, allowedSurveillanceOrigins),
+      false,
+      `expected ${requestOrigin} to be rejected`
+    );
+  }
 });

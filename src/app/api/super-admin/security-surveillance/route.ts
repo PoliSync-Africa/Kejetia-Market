@@ -218,33 +218,25 @@ export async function POST(request: Request) {
   }
 
   const requestOrigin = request.headers.get("origin");
-  if (requestOrigin) {
-    let parsedOrigin: URL;
-    try {
-      parsedOrigin = new URL(requestOrigin);
-    } catch {
-      return NextResponse.json({ error: "A valid request origin is required." }, { status: 403, headers: NO_STORE });
-    }
-    if (parsedOrigin.origin !== requestOrigin || (parsedOrigin.protocol !== "https:" && parsedOrigin.protocol !== "http:")) {
-      return NextResponse.json({ error: "A valid request origin is required." }, { status: 403, headers: NO_STORE });
-    }
+  if (!requestOrigin) {
+    return NextResponse.json({ error: "A valid request origin is required." }, { status: 403, headers: NO_STORE });
+  }
 
-    const { resolveSecuritySurveillanceOrigins } = await import("@/lib/security-surveillance-origin.mjs");
-    const { allowedOrigins, invalidConfiguration } = resolveSecuritySurveillanceOrigins({
-      requestUrl: request.url,
-      configuredAppUrl: process.env.NEXT_PUBLIC_APP_URL,
-      originVerifySecret: process.env.ORIGIN_VERIFY_SECRET,
-      suppliedOriginVerifySecret: request.headers.get("x-kejetia-origin-verify"),
-      forwardedHost: request.headers.get("x-forwarded-host"),
-      forwardedProto: request.headers.get("x-forwarded-proto")
-    });
-    if (invalidConfiguration) {
-      return NextResponse.json({ error: "Application origin configuration is invalid." }, { status: 500, headers: NO_STORE });
-    }
+  const { isAllowedSecuritySurveillanceOrigin, resolveSecuritySurveillanceOrigins } = await import("@/lib/security-surveillance-origin.mjs");
+  const { allowedOrigins, invalidConfiguration } = resolveSecuritySurveillanceOrigins({
+    requestUrl: request.url,
+    configuredAppUrl: process.env.NEXT_PUBLIC_APP_URL,
+    originVerifySecret: process.env.ORIGIN_VERIFY_SECRET,
+    suppliedOriginVerifySecret: request.headers.get("x-kejetia-origin-verify"),
+    forwardedHost: request.headers.get("x-forwarded-host"),
+    forwardedProto: request.headers.get("x-forwarded-proto")
+  });
+  if (invalidConfiguration) {
+    return NextResponse.json({ error: "Application origin configuration is invalid." }, { status: 500, headers: NO_STORE });
+  }
 
-    if (!allowedOrigins.has(requestOrigin)) {
-      return NextResponse.json({ error: "Cross-origin security actions are not allowed." }, { status: 403, headers: NO_STORE });
-    }
+  if (!isAllowedSecuritySurveillanceOrigin(requestOrigin, allowedOrigins)) {
+    return NextResponse.json({ error: "Cross-origin security actions are not allowed." }, { status: 403, headers: NO_STORE });
   }
 
   let rawBody: string;
