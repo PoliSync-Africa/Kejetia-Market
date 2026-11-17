@@ -47,3 +47,13 @@ test("expiry cron retains payment-safe late-success and inventory restoration gu
   assert.match(cron, /await restoreOrderInventory\(db, current\._id, session\)/);
   assert.match(cron, /inventoryRestored: \{ \$ne: true \}/);
 });
+
+test("expiry review queue preserves first-flagged timestamp across retries", async () => {
+  const cron = await read("../src/app/api/cron/expire-unpaid-orders/route.ts");
+  const updateStart = cron.indexOf('"payment.expiryReviewReason": reviewReason');
+  const updateEnd = cron.indexOf('skipped += 1;', updateStart);
+  const update = cron.slice(updateStart, updateEnd);
+  assert.match(update, /\$min: \{ "payment\.expiryReviewRequiredAt": new Date\(\) \}/);
+  assert.doesNotMatch(update, /"payment\.expiryReviewRequiredAt": new Date\(\),/);
+  assert.match(cron, /\.sort\(\{ "payment\.expiryReviewRequiredAt": 1 \}\)/);
+});
