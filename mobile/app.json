@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Kejetia Market",
+    "slug": "kejetia-market-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "kejetia",
+    "ios": {
+      "bundleIdentifier": "com.kejetiamarket.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.kejetiamarket.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#F97316"
+      },
+      "edgeToEdgeEnabled": true
+    },
+    "extra": {
+      "apiBaseUrl": "https://kejetiaonlinemall.com"
+    }
+  }
+}
