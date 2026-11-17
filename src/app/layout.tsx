@@ -12,6 +12,8 @@ import PwaPushNotifications from "@/components/PwaPushNotifications";
 import SupportButton from "@/components/SupportButton";
 import RouteAwareWorkspaceUi from "@/components/RouteAwareWorkspaceUi";
 import MarketplaceAnalyticsTracker from "@/components/MarketplaceAnalyticsTracker";
+import AppLockGuard from "@/components/AppLockGuard";
+import "./app-lock.css";
 import { getPublicSiteUrl } from "@/lib/site-url";
 
 // Middleware assigns a fresh CSP nonce to every HTML response. These shared
@@ -92,7 +94,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
         <link rel="ard" href="/.well-known/ard.json" />
         {/* Use the system font stack to avoid a render-blocking third-party font stylesheet. */}
       </head>
-      <body><PwaRegister /><PwaInstallPrompt /><PwaPushNotifications /><RouteAwareWorkspaceUi /><MarketplaceAnalyticsTracker />{children}<SupportButton /></body>
+      <body><PwaRegister /><PwaInstallPrompt /><PwaPushNotifications /><RouteAwareWorkspaceUi /><MarketplaceAnalyticsTracker /><AppLockGuard />{children}<SupportButton /></body>
     </html>
   );
 }
