@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, Fingerprint, KeyRound, LockKeyhole, ShieldCheck, Trash2 } from "lucide-react";
+import { ArrowLeft, Fingerprint, LockKeyhole, ShieldCheck, Trash2 } from "lucide-react";
 
 type PasscodeConfig = { type: "passcode"; salt: string; hash: string };
 type PasskeyConfig = { type: "passkey"; credentialId: string };
@@ -91,6 +91,6 @@ export default function AppLockSettingsPage() {
       {configured && <button type="button" className="button button-soft" disabled={busy} onClick={disableLock}><Trash2 size={16}/> Disable app lock</button>}
       {message && <p role="status" className="settings-status">{message}</p>}
     </section>
-    <section className="settings-card"><h2><ShieldCheck size={18}/> Important security note</h2><p>This is a device/browser convenience lock, not account authentication. Its settings are stored locally and can be bypassed by clearing browser data or using another browser/device. Continue to use your account password, MFA, and device screen lock for sensitive information. The device-authenticator flow is local-only and does not register a server-verified account passkey.</p></section>
+    <section className="settings-card"><h2><ShieldCheck size={18}/> Important security note</h2><p>{"This is a device/browser convenience lock, not account authentication. Its settings are stored locally and can be bypassed by clearing browser data or using another browser/device. Continue to use your account password, MFA, and device screen lock for sensitive information. The device-authenticator flow is local-only and does not register a server-verified account passkey."}</p></section>
   </main>;
 }
