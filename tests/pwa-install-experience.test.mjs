@@ -25,11 +25,13 @@ test("PWA install prompt is limited to the public homepage and hidden when insta
   assert.match(prompt, /\}\)\.standalone/);
 });
 
-test("iOS install guidance explains the Safari Add to Home Screen flow", () => {
+test("iPhone installation instructions are prominent and visible immediately", () => {
   const prompt = read("../src/components/PwaInstallPrompt.tsx");
-  assert.match(prompt, /How to install/);
+  assert.match(prompt, /Install Kejetia Market/);
+  assert.match(prompt, /On iPhone:/);
   assert.match(prompt, /Add to Home Screen/);
-  assert.match(prompt, /open this page directly in Safari/);
+  assert.match(prompt, /open the site directly in Safari/);
+  assert.match(prompt, /border: "2px solid #ff6500"/);
 });
 
 test("install prompt dismissal persists across page reloads with storage-failure fallback", () => {

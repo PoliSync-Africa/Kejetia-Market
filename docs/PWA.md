@@ -10,7 +10,13 @@ Kejetia Market's Progressive Web App is the installable experience for supported
 4. Keep the suggested name, **Kejetia Market**, and tap **Add**.
 5. Open the new Home Screen icon.
 
-The homepage shows an install guidance panel on iOS. Safari does not expose the same programmatic install prompt used by some other browsers, so iPhone users follow Apple's manual Home Screen flow. On supported Chromium browsers, the panel can offer the browser's native install prompt.
+The homepage displays a prominent orange-bordered installation panel with the iPhone steps visible immediately. Safari does not expose the same programmatic install prompt used by some other browsers, so iPhone users follow Apple's manual Home Screen flow. On supported Chromium browsers, the panel can offer the browser's native install prompt.
+
+## Push notifications
+
+Installation prompts and push notifications are different capabilities. A website cannot use a push notification to ask a visitor to install an iPhone web app before the visitor has installed it and opted into notifications. On iOS/iPadOS, web push is available to eligible Home Screen web apps after the user grants permission.
+
+The current PWA implementation does not contain a push subscription API, VAPID configuration, subscription storage, or server-side push delivery. Do not show a successful “notifications enabled” state until that infrastructure is implemented and verified. Push notifications require a separate, permission-based implementation and server delivery setup.
 
 ## Offline and security boundaries
 

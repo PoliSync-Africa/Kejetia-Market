@@ -33,14 +33,14 @@ const bannerStyle: React.CSSProperties = {
   left: "max(12px, env(safe-area-inset-left))",
   right: "max(12px, env(safe-area-inset-right))",
   bottom: "max(12px, env(safe-area-inset-bottom))",
-  maxWidth: 520,
+  maxWidth: 560,
   margin: "0 auto",
-  padding: "14px 16px",
-  borderRadius: 16,
+  padding: "16px",
+  borderRadius: 18,
   background: "#fff",
   color: "#1b1b1b",
-  border: "1px solid #f0d2bf",
-  boxShadow: "0 8px 30px rgba(0,0,0,.18)",
+  border: "2px solid #ff6500",
+  boxShadow: "0 12px 36px rgba(42,24,10,.24)",
   fontFamily: "inherit",
 };
 
@@ -49,7 +49,6 @@ export default function PwaInstallPrompt() {
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [isIos, setIsIos] = useState(false);
   const [isStandalone, setIsStandalone] = useState(true);
-  const [showIosHelp, setShowIosHelp] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [installError, setInstallError] = useState(false);
 
@@ -110,20 +109,19 @@ export default function PwaInstallPrompt() {
 
   return (
     <aside aria-label="Install Kejetia Market" style={bannerStyle}>
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-        <div aria-hidden="true" style={{ width: 44, height: 44, flex: "0 0 44px", borderRadius: 12, background: "#ff6500", color: "#fff", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 18 }}>K</div>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 13 }}>
+        <div aria-hidden="true" style={{ width: 48, height: 48, flex: "0 0 48px", borderRadius: 14, background: "#ff6500", color: "#fff", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 21 }}>K</div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ margin: "0 0 4px", fontWeight: 750, fontSize: 15 }}>Shop faster with Kejetia Market</p>
-          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45, color: "#555" }}>Add our shopping app to your Home Screen for quick access.</p>
-          {isIos && showIosHelp && (
-            <p style={{ margin: "8px 0 0", fontSize: 13, lineHeight: 1.5 }}>
-              In Safari, tap <strong>Share</strong>, choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>. If this option is missing, open this page directly in Safari.
+          <p style={{ margin: "0 0 4px", fontWeight: 800, fontSize: 17 }}>Install Kejetia Market</p>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#555" }}>Get quick access to the marketplace from your Home Screen.</p>
+          {isIos && (
+            <p style={{ margin: "9px 0 0", padding: "9px 10px", borderRadius: 10, background: "#fff3eb", fontSize: 13, lineHeight: 1.55 }}>
+              <strong>On iPhone:</strong> tap Safari&apos;s <strong>Share</strong> button, choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>. If you don&apos;t see this option, open the site directly in Safari.
             </p>
           )}
           {installError && <p role="status" style={{ margin: "8px 0 0", fontSize: 13, color: "#a12b16" }}>Installation could not start. Please use your browser&apos;s install option and try again.</p>}
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
             {installEvent && <button type="button" onClick={install} style={{ border: 0, borderRadius: 9, padding: "9px 13px", background: "#ff6500", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Install app</button>}
-            {isIos && <button type="button" onClick={() => setShowIosHelp((shown) => !shown)} style={{ border: "1px solid #dedede", borderRadius: 9, padding: "9px 13px", background: "#fff", color: "#222", fontWeight: 650, cursor: "pointer" }}>{showIosHelp ? "Hide instructions" : "How to install"}</button>}
             <button type="button" onClick={dismiss} aria-label="Dismiss install suggestion" style={{ border: 0, borderRadius: 9, padding: "9px 10px", background: "transparent", color: "#555", cursor: "pointer" }}>Not now</button>
           </div>
         </div>
