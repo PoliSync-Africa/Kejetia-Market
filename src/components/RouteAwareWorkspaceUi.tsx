@@ -24,8 +24,7 @@ export default function RouteAwareWorkspaceUi() {
 
     async function resolveSharedSession() {
       try {
-        // Resolve the session on the homepage too, so the floating sign-in CTA
-        // can be shown to guests there without appearing on other routes.
+        // The homepage needs this check to show the floating sign-in only to guests.
         const [privilegedResponse, standardResponse] = await Promise.all([
           fetch("/api/super-admin/auth/me", { cache: "no-store", credentials: "same-origin" }),
           fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" }),
@@ -76,8 +75,6 @@ export default function RouteAwareWorkspaceUi() {
     function refreshSharedSession() {
       const now = Date.now();
       if (activeRequest) return;
-      // Focus and visibilitychange often fire together; a brief debounce avoids
-      // issuing the same pair of session requests twice for one tab activation.
       if (now - lastRefreshAt < 500) return;
       lastRefreshAt = now;
       activeRequest = resolveSharedSession().finally(() => {
@@ -103,7 +100,9 @@ export default function RouteAwareWorkspaceUi() {
 
   return (
     <>
-      <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} />
+      {pathname !== "/" && (
+        <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} />
+      )}
       {pathname === "/" && accessMode === "general" && (
         <VisitorSignInPrompt sessionState={sessionState} />
       )}
