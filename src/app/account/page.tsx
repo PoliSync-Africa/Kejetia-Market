@@ -5,6 +5,7 @@ import MarketplaceImage from "@/components/MarketplaceImage";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import Link from "next/link";
 import { canReviewAdvertising, canManageStaff } from "@/lib/role-permissions.mjs";
+import { formatGhanaMobileInput, normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import { Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, Megaphone, Eye, EyeOff, CheckCircle2, Circle } from "lucide-react";
 
 type User = { _id?: string; id?: string; firstName: string; surname: string; email?: string | null; phone?: string | null; role: string; staffPermissions?: string[]; sellerStatus?: string; advertiserAccount?: boolean; businessType?: string | null; profilePhotoUrl?: string | null };
@@ -41,7 +42,7 @@ export default function AccountPage() {
   const photoInput = useRef<HTMLInputElement>(null);
   const isValidSignupEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
   const hasSignupPhone = form.phone.trim().length > 0;
-  const isValidSignupPhone = !hasSignupPhone || /^0[25][0-9]{8}$/.test(form.phone.replace(/\D/g, ""));
+  const isValidSignupPhone = !hasSignupPhone || normalizeGhanaMobilePhone(form.phone) !== null;
   const passwordRequirements = [
     { label: "8–128 characters", met: form.password.length >= 8 && form.password.length <= 128 },
     { label: "At least one uppercase letter (A–Z)", met: /[A-Z]/.test(form.password) },
@@ -263,8 +264,8 @@ export default function AccountPage() {
         setMessage("An email address is required to create your account.");
         return;
       }
-      if (form.phone.trim() && !/^0[25]\d{8}$/.test(form.phone.replace(/\D/g, ""))) {
-        setMessage("Enter a Ghana mobile number using exactly 10 digits, or leave it blank and verify it later.");
+      if (form.phone.trim() && !normalizeGhanaMobilePhone(form.phone)) {
+        setMessage("Enter a valid Ghana mobile number, such as 0241234567 or +233241234567, or leave it blank and verify it later.");
         return;
       }
       if (!emailVerified || (!googleEmailVerified && (!emailVerificationChallengeId || !emailVerificationToken))) {
@@ -591,13 +592,13 @@ export default function AccountPage() {
                     <input
                       value={form.phone}
                       onChange={e => {
-                        setForm({...form, phone:e.target.value.replace(/\D/g, "").slice(0, 10)});
+                        setForm({...form, phone:formatGhanaMobileInput(e.target.value)});
                         setPhoneVerified(false);
                         setPhoneVerificationChallengeId("");
                         setPhoneVerificationToken("");
                       }}
-                      type="tel" autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10}
-                      placeholder="024 123 4567 (optional)" aria-describedby="signup-contact-guidance"
+                      type="tel" autoComplete="tel" inputMode="tel" pattern="(0[25][0-9]{8}|\+233[25][0-9]{8}|233[25][0-9]{8})" maxLength={13}
+                      placeholder="0241234567 or +233241234567 (optional)" aria-describedby="signup-contact-guidance"
                       readOnly={phoneVerified}
                     />
                   </label>
