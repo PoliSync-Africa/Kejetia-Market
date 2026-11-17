@@ -100,7 +100,7 @@ test("review note sanitization strips only actual carriage returns, newlines and
   assert.doesNotMatch(route, /body\.note\.replace\(\/\[\\\\r\\\\n\\\\t\]\/g/);
 });
 
-import { resolveSecuritySurveillanceOrigins } from "../src/lib/security-surveillance-origin.ts";
+import { resolveSecuritySurveillanceOrigins } from "../src/lib/security-surveillance-origin.mjs";
 
 test("surveillance route delegates origin checks to the tested resolver and reads the Cloudflare header", async () => {
   const route = await read("../src/app/api/super-admin/security-surveillance/route.ts");
