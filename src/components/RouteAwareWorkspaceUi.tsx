@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 // Keep internal-workspace UI out of the storefront's initial client bundle.
-// The homepage already provides its own account and navigation controls.
+// The homepage owns its visitor sign-in prompt and does not need global session lookups.
 const GlobalWorkspaceMenu = dynamic(() => import("./GlobalWorkspaceMenu"));
 
 type AccessMode = "checking" | "general" | "super-admin" | "staff";
@@ -49,7 +49,8 @@ export default function RouteAwareWorkspaceUi() {
           setAccessMode("staff");
           return;
         }
-        // A URL is never evidence of authentication. Only the verified privileged session response above may activate Super Admin UI.
+        // A URL is never evidence of authentication. Only a verified privileged
+        // session response may activate Super Admin UI.
         if (pathname.startsWith("/super-admin") || pathname.startsWith("/admin")) {
           setAccessMode("general");
           setStaffPermissions([]);
