@@ -27,7 +27,10 @@ export async function ensureMarketplaceIndexes(db: Db) {
     db.collection("orders").createIndex({ "items.sellerId": 1, createdAt: -1 }, { name: "orders_seller_recent" }),
     db.collection("orders").createIndex({ status: 1, createdAt: -1 }, { name: "orders_status_recent" }),
     db.collection("payment_events").createIndex({ key: 1 }, { unique: true, name: "payment_event_unique" }),
-    db.collection("financial_ledger").createIndex({ orderId: 1, createdAt: -1 }, { name: "ledger_order_recent" })
+    db.collection("financial_ledger").createIndex({ orderId: 1, createdAt: -1 }, { name: "ledger_order_recent" }),
+    db.collection("push_subscriptions").createIndex({ endpoint: 1 }, { unique: true, name: "push_subscriptions_endpoint_unique" }),
+    db.collection("push_subscriptions").createIndex({ userId: 1, updatedAt: -1 }, { name: "push_subscriptions_user_updated" }),
+    db.collection("push_notification_outbox").createIndex({ status: 1, nextAttemptAt: 1, createdAt: 1 }, { name: "push_notification_outbox_due" })
   ]);
 }
 
