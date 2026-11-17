@@ -32,6 +32,23 @@ test("iOS install guidance explains the Safari Add to Home Screen flow", () => {
   assert.match(prompt, /open this page directly in Safari/);
 });
 
+test("install prompt dismissal persists across page reloads with storage-failure fallback", () => {
+  const prompt = read("../src/components/PwaInstallPrompt.tsx");
+  assert.match(prompt, /DISMISSAL_KEY = "kejetia:pwa-install-prompt:dismissed:v1"/);
+  assert.match(prompt, /window\.localStorage\.getItem\(DISMISSAL_KEY\)/);
+  assert.match(prompt, /window\.localStorage\.setItem\(DISMISSAL_KEY, "true"\)/);
+  assert.match(prompt, /function dismiss\(\)/);
+  assert.match(prompt, /catch \{/);
+});
+
+test("install prompt reports native install errors without crashing or silently dismissing", () => {
+  const prompt = read("../src/components/PwaInstallPrompt.tsx");
+  assert.match(prompt, /await installEvent\.prompt\(\)/);
+  assert.match(prompt, /const choice = await installEvent\.userChoice/);
+  assert.match(prompt, /setInstallError\(true\)/);
+  assert.match(prompt, /role="status"/);
+});
+
 test("service worker does not cache APIs or authenticated navigation responses", () => {
   const worker = read("../public/sw.js");
   assert.match(worker, /url\.pathname\.startsWith\("\/api\/"\)/);
