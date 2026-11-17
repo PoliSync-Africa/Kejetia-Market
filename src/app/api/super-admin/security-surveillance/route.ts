@@ -218,8 +218,43 @@ export async function POST(request: Request) {
   }
 
   const requestOrigin = request.headers.get("origin");
-  if (requestOrigin && requestOrigin !== new URL(request.url).origin) {
-    return NextResponse.json({ error: "Cross-origin security actions are not allowed." }, { status: 403, headers: NO_STORE });
+  if (requestOrigin) {
+    let parsedOrigin: URL;
+    try {
+      parsedOrigin = new URL(requestOrigin);
+    } catch {
+      return NextResponse.json({ error: "A valid request origin is required." }, { status: 403, headers: NO_STORE });
+    }
+    if (parsedOrigin.origin !== requestOrigin || (parsedOrigin.protocol !== "https:" && parsedOrigin.protocol !== "http:")) {
+      return NextResponse.json({ error: "A valid request origin is required." }, { status: 403, headers: NO_STORE });
+    }
+
+    const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+    let configuredOrigin: string | null = null;
+    if (configuredAppUrl) {
+      try {
+        configuredOrigin = new URL(configuredAppUrl).origin;
+      } catch {
+        return NextResponse.json({ error: "Application origin configuration is invalid." }, { status: 500, headers: NO_STORE });
+      }
+    }
+
+    // Use forwarded host information only when the edge-to-origin shared secret matches.
+    const originVerifySecret = process.env.ORIGIN_VERIFY_SECRET;
+    const suppliedOriginVerifySecret = request.headers.get("x-origin-verify-secret");
+    const forwardedHost = request.headers.get("x-forwarded-host")?.trim();
+    const forwardedProto = request.headers.get("x-forwarded-proto")?.trim().toLowerCase();
+    const forwardedOrigin = originVerifySecret &&
+      suppliedOriginVerifySecret === originVerifySecret &&
+      forwardedHost && /^[a-z0-9.-]+(?::\d{1,5})?$/i.test(forwardedHost) &&
+      (forwardedProto === "https" || forwardedProto === "http")
+      ? `${forwardedProto}://${forwardedHost}`
+      : null;
+
+    const allowedOrigin = configuredOrigin || (forwardedOrigin ? new URL(forwardedOrigin).origin : null) || new URL(request.url).origin;
+    if (requestOrigin !== allowedOrigin) {
+      return NextResponse.json({ error: "Cross-origin security actions are not allowed." }, { status: 403, headers: NO_STORE });
+    }
   }
 
   let rawBody: string;
@@ -250,7 +285,7 @@ export async function POST(request: Request) {
     if (!/^[a-f0-9]{24}$/i.test(eventId)) {
       return NextResponse.json({ error: "A valid security event ID is required." }, { status: 400, headers: NO_STORE });
     }
-    const note = typeof body.note === "string" ? body.note.replace(/[\\r\\n\\t]/g, " ").trim().slice(0, 300) : "";
+    const note = typeof body.note === "string" ? body.note.replace(/[\r\n\t]/g, " ").trim().slice(0, 300) : "";
     if (!note) return NextResponse.json({ error: "An investigation note is required." }, { status: 400, headers: NO_STORE });
 
     const source = await db.collection<SecurityEvent>("security_events").findOne(
