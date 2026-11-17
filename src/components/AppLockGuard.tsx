@@ -83,7 +83,7 @@ export default function AppLockGuard() {
           <button className="button button-primary" type="button" onClick={() => void unlock()}><Fingerprint size={17}/> Unlock with passkey</button>
         )}
         {message && <p role="alert" className="app-lock-message">{message}</p>}
-        <small>This lock is stored on this device/browser. It is a convenience layer, not a replacement for your account sign-in.</small>
+        <small>This device/browser lock is a convenience layer, not account authentication. Clearing browser data removes it; it does not replace account sign-in or server-side permissions.</small>
       </section>
     </div>
   );
