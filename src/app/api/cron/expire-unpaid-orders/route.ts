@@ -8,6 +8,16 @@ import { createOrderNotification } from "@/lib/order-notifications";
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
+function authorized(request: Request) {
+  const secret = process.env.CRON_SECRET?.trim();
+  const supplied = request.headers.get("authorization") || "";
+  if (!secret || !supplied.startsWith("Bearer ")) return false;
+  const token = supplied.slice(7).trim();
+  const expected = Buffer.from(secret);
+  const actual = Buffer.from(token);
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
 type PaymentLookup =
   | { status: "paid"; provider: "paystack" | "flutterwave"; transactionId: string; amount: number; currency: string }
   | { status: "terminal_failure" | "unknown" };
