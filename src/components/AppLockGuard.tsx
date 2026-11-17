@@ -7,6 +7,11 @@ type LockConfig = { type: "passcode"; salt: string; hash: string } | { type: "pa
 const CONFIG_KEY = "kejetia-app-lock-config";
 const SESSION_KEY = "kejetia-app-lock-unlocked";
 const bytesToHex = (bytes: Uint8Array) => Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+async function derivePasscodeHash(salt: string, passcode: string) {
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(passcode), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: hexToBytes(salt), iterations: 310000, hash: "SHA-256" }, material, 256);
+  return bytesToHex(new Uint8Array(bits));
+}
 const hexToBytes = (hex: string) => new Uint8Array(hex.match(/.{1,2}/g)?.map(value => parseInt(value, 16)) || []);
 
 export default function AppLockGuard() {
@@ -35,8 +40,8 @@ export default function AppLockGuard() {
     setMessage("");
     try {
       if (config.type === "passcode") {
-        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(config.salt + passcode));
-        if (bytesToHex(new Uint8Array(digest)) !== config.hash) {
+        const hash = await derivePasscodeHash(config.salt, passcode);
+        if (hash !== config.hash) {
           setMessage("That password or PIN is incorrect.");
           return;
         }
