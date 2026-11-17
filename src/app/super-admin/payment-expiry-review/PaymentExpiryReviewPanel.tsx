@@ -11,6 +11,11 @@ type ReviewOrder = {
   retryAfter: string | null; attempts: number;
   lastReview: { reviewedAt: string | null; reviewedBy: string; note: string } | null;
 };
+function formatMoney(total: number | null, currency: string) {
+  if (total === null) return "Not recorded";
+  try { return new Intl.NumberFormat(undefined, { style: "currency", currency: /^[A-Z]{3}$/.test(currency) ? currency : "GHS" }).format(total); }
+  catch { return `${total.toFixed(2)} ${currency}`; }
+}
 function formatDate(value: string | null) {
   if (!value) return "Not recorded";
   const date = new Date(value);
@@ -71,7 +76,7 @@ export default function PaymentExpiryReviewPanel() {
         <div style={{ minWidth: 0, flex: 1 }}>
           <div className="page-title" style={{ marginBottom: 8 }}><div><b>Order {order.orderId}</b><p>Created: {formatDate(order.createdAt)}</p></div><span className="account-role">{order.status.replaceAll("_", " ")}</span></div>
           <p><b>Provider:</b> {order.provider} · <b>Payment status:</b> {order.paymentStatus}</p>
-          <p><b>Order total:</b> {order.total === null ? "Not recorded" : new Intl.NumberFormat(undefined, { style: "currency", currency: order.currency }).format(order.total)}</p>
+          <p><b>Order total:</b> {formatMoney(order.total, order.currency)}</p>
           <p><b>Review reason:</b> {order.reason.replaceAll("_", " ")}</p>
           <p><b>First flagged:</b> {formatDate(order.reviewRequiredAt)}</p>
           <p><b>Provider retry due:</b> {formatDate(order.retryAfter)}</p>
