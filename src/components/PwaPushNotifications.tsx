@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 type PushStatus = "loading" | "ready" | "enabled" | "unsupported" | "unconfigured" | "error";
 
@@ -17,6 +18,7 @@ function decodeKey(value: string) {
 }
 
 export default function PwaPushNotifications() {
+  const pathname = usePathname();
   const [status, setStatus] = useState<PushStatus>("loading");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -106,7 +108,7 @@ export default function PwaPushNotifications() {
     } finally { setBusy(false); }
   }
 
-  if (status === "loading" || status === "unsupported") return null;
+  if (pathname !== "/" || status === "loading" || status === "unsupported") return null;
   return (
     <section aria-label="Push notification settings" style={{ margin: "16px 0", padding: 16, border: "1px solid #ffd1b5", borderRadius: 14, background: "#fffaf6", color: "#242424" }}>
       <h2 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 800 }}>Order notifications</h2>
