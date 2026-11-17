@@ -15,7 +15,7 @@ const isProductionDeployment =
 function assertMfaStagingUri(value: string) {
   try {
     const parsed = new URL(value);
-    const databaseName = decodeURIComponent(parsed.pathname.replace(/^\\/+/, ""));
+    const databaseName = decodeURIComponent(parsed.pathname.replace(/^\/+/, ""));
     if (!["mongodb:", "mongodb+srv:"].includes(parsed.protocol) || databaseName !== "kejetia_mfa_staging") {
       throw new Error("Invalid staging database target.");
     }
