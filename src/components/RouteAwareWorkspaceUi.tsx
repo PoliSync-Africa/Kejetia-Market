@@ -8,12 +8,10 @@ import { usePathname } from "next/navigation";
 // The homepage already provides its own account and navigation controls.
 const GlobalWorkspaceMenu = dynamic(() => import("./GlobalWorkspaceMenu"));
 
-type SessionState = "checking" | "signed-in" | "signed-out";
 type AccessMode = "checking" | "general" | "super-admin" | "staff";
 
 export default function RouteAwareWorkspaceUi() {
   const pathname = usePathname();
-  const [sessionState, setSessionState] = useState<SessionState>("checking");
   const [accessMode, setAccessMode] = useState<AccessMode>("checking");
   const [staffPermissions, setStaffPermissions] = useState<string[]>([]);
 
@@ -39,7 +37,6 @@ export default function RouteAwareWorkspaceUi() {
           : {};
 
         if (!active) return;
-        setSessionState(standardResponse.ok && standardData?.authenticated === true ? "signed-in" : "signed-out");
 
         if (privilegedData?.authenticated === true) {
           setAccessMode("super-admin");
@@ -62,7 +59,6 @@ export default function RouteAwareWorkspaceUi() {
         setStaffPermissions([]);
       } catch {
         if (!active) return;
-        setSessionState("checking");
         setStaffPermissions([]);
         // Fail closed: network errors never grant privileged visual access.
         setAccessMode("general");
