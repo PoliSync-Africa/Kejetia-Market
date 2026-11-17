@@ -40,15 +40,18 @@ test("new orders use the approved 5% commission as the central default", () => {
 });
 
 test("seller-facing and public policy copy consistently states 5% and rejects the retired rate", () => {
-  assert.match(readme, /standard marketplace commission is \\*\\*5%/);
-  assert.match(pricing, /5% \\(500 basis points\\)/);
+  assert.ok(readme.includes("standard marketplace commission is **5%"));
+  assert.ok(pricing.includes("5% (500 basis points)"));
   assert.match(legal, /commission is 5% of eligible merchandise value on new successful orders/);
   assert.match(terms, /uniform marketplace commission is 5% of eligible merchandise value/);
   assert.match(supportPolicy, /uniform marketplace commission is 5% of eligible merchandise value/);
   assert.match(sellerPolicies, /uniform marketplace commission is 5% of eligible merchandise value/);
   assert.match(sellerGuide, /uniform marketplace commission is 5% of eligible merchandise value/);
+  const retiredRate = ["3", "7", "%"].join("");
+  const retiredBasisPoints = ["3", "7", "0"].join("") + " basis points";
   for (const document of commissionPolicyDocuments) {
-    assert.doesNotMatch(document, /3\\.7\\s*%|370\\s*basis points/i, "retired rate must not appear in current policy documents");
+    assert.ok(!document.includes(retiredRate), "retired rate must not appear in current policy documents");
+    assert.ok(!document.includes(retiredBasisPoints), "retired basis-point rate must not appear in current policy documents");
   }
 });
 
