@@ -23,12 +23,16 @@ test("shared session refresh deduplicates focus and visibility events", () => {
   assert.match(host, /document\.addEventListener\("visibilitychange", onVisibilityChange\)/);
 });
 
-test("the public home page still uses its dedicated account UI and skips global session lookups", () => {
-  assert.match(host, /if \(pathname === "\/"\) return/);
-  assert.match(workspace, /if \(pathname === "\/"\) return null/);
+test("floating sign-in is rendered only on the homepage for signed-out general visitors", () => {
+  assert.match(host, /pathname === "\/" && accessMode === "general" && \(/);
+  assert.match(host, /<VisitorSignInPrompt sessionState=\{sessionState\} \/>/);
+  assert.match(host, /setSessionState\(standardResponse\.ok && standardData\?\.authenticated === true \? "signed-in" : "signed-out"\)/);
+  assert.match(host, /accessMode === "super-admin"/);
+  assert.match(host, /accessMode === "staff"/);
+  assert.match(prompt, /if \(sessionState !== "signed-out" \|\| excludedRoute\) return null/);
 });
 
-test("floating sign-in is hidden immediately on auth and privileged routes", () => {
+test("auth and privileged routes remain excluded by the prompt component", () => {
   for (const route of [
     'pathname === "/account"',
     'pathname === "/signup"',
@@ -40,7 +44,8 @@ test("floating sign-in is hidden immediately on auth and privileged routes", () 
   ]) {
     assert.ok(prompt.includes(route), `missing floating prompt exclusion: ${route}`);
   }
-  assert.match(host, /accessMode === "general" && <VisitorSignInPrompt/);
-  assert.match(host, /setAccessMode\("super-admin"\)/);
-  assert.match(host, /setAccessMode\("staff"\)/);
+});
+
+test("the public home page uses its dedicated storefront workspace menu", () => {
+  assert.match(workspace, /if \(pathname === "\/"\) return null/);
 });
