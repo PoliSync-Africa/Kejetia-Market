@@ -90,22 +90,32 @@ export async function POST(request: Request) {
 
   const db = await getDatabase();
   const now = new Date();
+  const auditEntry: PaymentExpiryReviewAuditEntry = {
+    reviewedAt: now,
+    reviewedBy: reviewer.email || "super-admin",
+    note
+  };
   const result = await db.collection<PaymentExpiryReviewOrder>("orders").updateOne({
     _id: new ObjectId(orderId),
     "payment.expiryReviewRequired": true,
     status: "pending_payment",
     inventoryRestored: { $ne: true },
     "payment.status": { $ne: "paid" }
-  }, {
-    $push: {
-      "payment.expiryReviewAudit": {
-        reviewedAt: now,
-        reviewedBy: reviewer.email || "super-admin",
-        note
+  }, [
+    {
+      $set: {
+        // Atomic pipeline append avoids unsafe casts around MongoDB's dotted-path
+        // $push typing while preserving concurrent audit entries.
+        "payment.expiryReviewAudit": {
+          $concatArrays: [
+            { $ifNull: ["$payment.expiryReviewAudit", []] },
+            [auditEntry]
+          ]
+        },
+        updatedAt: now
       }
-    },
-    $set: { updatedAt: now }
-  });
+    }
+  ]);
   if (result.modifiedCount !== 1) {
     return NextResponse.json({ error: "Order is no longer eligible for this review. Refresh the queue and verify its current payment state." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   }
