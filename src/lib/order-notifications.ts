@@ -155,18 +155,8 @@ export async function createOrderNotification(db: Db, input: OrderNotificationIn
 
   if (!recipientId) return;
   if (shouldSendPush) {
-    try {
-      await sendPushToRecipient(db, recipientId, {
-      title: input.title,
-      body: input.message,
-      url: "/orders",
-        tag: `order-${input.orderId}-${input.event}`.slice(0, 100)
-      });
-    } catch {
-      // Push delivery is best-effort and must never block authoritative order state.
-    // Persist the push job only. A separate authenticated cron worker performs
-    // network delivery so push-provider latency cannot delay order transitions.
-    // Push delivery is best-effort and must never change authoritative order state.
+    // Persist push work for the authenticated retry worker. Network delivery
+    // must not delay or alter authoritative order/payment transitions.
     try {
       const pushKey = `push:order:${input.orderId}:${input.event}:${normalizedRecipientId}`;
       await db.collection<PushOutboxEvent>("push_notification_outbox").updateOne(
@@ -190,8 +180,7 @@ export async function createOrderNotification(db: Db, input: OrderNotificationIn
         { upsert: true }
       );
     } catch {
-      // Enqueue failure must never change authoritative order/payment state.
-      // The notification record remains available for in-app display.
+      // The in-app notification remains available if enqueueing fails.
     }
   }
   try {
