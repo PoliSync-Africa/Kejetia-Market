@@ -28,6 +28,7 @@ export default function SecuritySurveillanceCentre() {
   const [eventType, setEventType] = useState("all");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [refreshNonce, setRefreshNonce] = useState(0);
 
   const load = useCallback(async () => {
     setBusy(true);
