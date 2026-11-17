@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
-type PushStatus = "loading" | "ready" | "enabled" | "unsupported" | "unconfigured" | "signedout" | "error";
+type PushStatus = "loading" | "ready" | "enabled" | "unsupported" | "unconfigured" | "installfirst" | "signedout" | "error";
 
 function isStandalone() {
   return window.matchMedia("(display-mode: standalone)").matches ||
@@ -30,8 +30,7 @@ export default function PwaPushNotifications() {
       return;
     }
     if (!isStandalone()) {
-      setStatus("ready");
-      setMessage("Install Kejetia Market to your Home Screen first, then open it to enable push alerts.");
+      setStatus("installfirst");
       return;
     }
     let cancelled = false;
@@ -110,6 +109,7 @@ export default function PwaPushNotifications() {
 
   if (pathname !== "/" || status === "loading" || status === "unsupported") return null;
   if (status === "signedout") return <p style={{ margin: "12px 0", fontSize: 13 }}>Sign in to manage order alerts.</p>;
+  if (status === "installfirst") return <p style={{ margin: "12px 0", fontSize: 13 }}>Install Kejetia Market to your Home Screen, then open the installed app to enable order alerts.</p>;
   return (
     <section aria-label="Push notification settings" style={{ margin: "16px 0", padding: 16, border: "1px solid #ffd1b5", borderRadius: 14, background: "#fffaf6", color: "#242424" }}>
       <h2 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 800 }}>Order notifications</h2>
@@ -117,7 +117,7 @@ export default function PwaPushNotifications() {
         Receive delivery and order updates on this device. You can turn alerts off at any time.
       </p>
       {status === "unconfigured" && <p role="status" style={{ fontSize: 13 }}>Push alerts are not available yet. Please check back later.</p>}
-      {status !== "unconfigured" && status !== "enabled" && (
+      {status !== "unconfigured" && status !== "installfirst" && status !== "enabled" && (
         <button type="button" disabled={busy} onClick={enable} style={{ border: 0, borderRadius: 9, padding: "10px 14px", background: "#ff6500", color: "#fff", fontWeight: 700, cursor: busy ? "wait" : "pointer" }}>
           {busy ? "Please wait…" : "Enable order alerts"}
         </button>
