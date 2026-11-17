@@ -23,7 +23,7 @@ test("storefront does not eagerly render internal workspace UI", () => {
 });
 
 test("global account UI shares one session lookup and skips global checks on the homepage", () => {
-  assert.match(routeAwareUi, /if \(pathname === "\/")/);
+  assert.ok(routeAwareUi.includes('if (pathname === "/")'));
   assert.match(routeAwareUi, /fetch\("\/api\/auth\/me"/);
   assert.match(routeAwareUi, /fetch\("\/api\/super-admin\/auth\/me"/);
   assert.match(routeAwareUi, /Promise\.all\(/);
