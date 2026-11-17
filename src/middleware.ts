@@ -16,6 +16,7 @@ const CRON_ORIGIN_BYPASS_PATHS = new Set([
   "/api/cron/retry-order-emails",
   "/api/cron/auto-confirm-delivery",
   "/api/cron/purge-scheduled-account-deletions",
+  "/api/cron/analytics-reports",
 ]);
 
 async function matchesSecret(actual: string, expected: string): Promise<boolean> {
