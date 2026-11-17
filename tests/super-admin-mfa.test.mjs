@@ -230,11 +230,15 @@ test("step-up returns to the requested protected feature after successful verifi
   const stepUpPage = await readFile(new URL("../src/app/super-admin/step-up/page.tsx", import.meta.url), "utf8");
   const deliveryPage = await readFile(new URL("../src/app/super-admin/delivery-tracking/page.tsx", import.meta.url), "utf8");
   const payoutPage = await readFile(new URL("../src/app/super-admin/payout-verification/page.tsx", import.meta.url), "utf8");
+  const expiryReviewPage = await readFile(new URL("../src/app/super-admin/payment-expiry-review/page.tsx", import.meta.url), "utf8");
+  const returnPathHelper = await readFile(new URL("../src/lib/super-admin-step-up-return.ts", import.meta.url), "utf8");
   assert.match(stepUpPage, /new URLSearchParams\(window\.location\.search\)\.get\("next"\)/);
   assert.match(stepUpPage, /requestedPath\.startsWith\("\/\/"/);
   assert.match(stepUpPage, /router\.replace\(safePath\)/);
   assert.match(deliveryPage, /redirect\("\/super-admin\/step-up\?next=%2Fsuper-admin%2Fdelivery-tracking"\)/);
   assert.match(payoutPage, /redirect\("\/super-admin\/step-up\?next=%2Fsuper-admin%2Fpayout-verification"\)/);
+  assert.match(expiryReviewPage, /redirect\("\/super-admin\/step-up\?next=%2Fsuper-admin%2Fpayment-expiry-review"\)/);
+  assert.match(returnPathHelper, /"\/super-admin\/payment-expiry-review"/);
 });
 
 test("step-up does not report success unless the session MFA timestamp update matches", () => {
