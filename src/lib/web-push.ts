@@ -31,6 +31,13 @@ function vapidConfig() {
   const publicBytes = decodeB64url(publicKey, 65);
   if (publicBytes[0] !== 4) throw new Error("VAPID public key must be an uncompressed P-256 point");
   const privateBytes = decodeB64url(privateKey, 32);
+  // Reject mismatched key pairs at configuration time instead of advertising
+  // push as available while every provider rejects the VAPID authorization.
+  const derived = createECDH("prime256v1");
+  derived.setPrivateKey(privateBytes);
+  if (!derived.getPublicKey().equals(publicBytes)) {
+    throw new Error("VAPID public and private keys do not match.");
+  }
   const jwk = {
     kty: "EC", crv: "P-256",
     x: b64url(publicBytes.subarray(1, 33)),
