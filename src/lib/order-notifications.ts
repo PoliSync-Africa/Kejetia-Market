@@ -157,6 +157,7 @@ export async function createOrderNotification(db: Db, input: OrderNotificationIn
   if (shouldSendPush) {
     // Persist the push job only. A separate authenticated cron worker performs
     // network delivery so push-provider latency cannot delay order transitions.
+    // Push delivery is best-effort and must never change authoritative order state.
     try {
       const pushKey = `push:order:${input.orderId}:${input.event}:${normalizedRecipientId}`;
       await db.collection<PushOutboxEvent>("push_notification_outbox").updateOne(
