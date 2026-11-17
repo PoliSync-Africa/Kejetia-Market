@@ -59,3 +59,15 @@ test("buyer cancellation only releases Flutterwave inventory after provider conf
   assert.match(cancel, /payment\.reference/);
   assert.match(cancel, /inventory remains reserved/);
 });
+
+test("unpaid-order expiry excludes all orders already flagged for manual review", () => {
+  const cron = source("../src/app/api/cron/expire-unpaid-orders/route.ts");
+  const queryStart = cron.indexOf(".find({");
+  const queryEnd = cron.indexOf(".sort({ createdAt: 1 })", queryStart);
+  assert.notEqual(queryStart, -1, "expiry candidate query must exist");
+  assert.notEqual(queryEnd, -1, "expiry candidate query must have a bounded ordering");
+  const candidateQuery = cron.slice(queryStart, queryEnd);
+  assert.match(candidateQuery, /"payment\.expiryReviewRequired": \{ \$ne: true \}/);
+  assert.doesNotMatch(candidateQuery, /"payment\.provider": "flutterwave"/,
+    "Flutterwave must not bypass the manual-review exclusion");
+});
