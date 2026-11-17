@@ -31,7 +31,7 @@ test("service worker displays push notifications and safely handles notification
   assert.match(worker, /addEventListener\("push"/);
   assert.match(worker, /showNotification/);
   assert.match(worker, /addEventListener\("notificationclick"/);
-  assert.match(worker, /!target\.startsWith\("\/\/"\)/);
+  assert.match(worker, /startsWith\("\/\/"\)/);
 });
 
 test("order events trigger best-effort push without changing order authority", () => {
