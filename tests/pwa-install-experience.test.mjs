@@ -34,6 +34,9 @@ test("iPhone installation instructions include a usable Add shortcut", () => {
   assert.match(prompt, /How to Add/);
   assert.match(prompt, /aria-expanded=\{showIosSteps\}/);
   assert.match(prompt, /aria-controls="kejetia-ios-install-steps"/);
+  assert.match(prompt, /<div id="kejetia-ios-install-steps">/);
+  assert.match(prompt, /\{showIosSteps && \(/);
+  assert.match(prompt, /\{showIosSteps \? "Hide steps" : "How to Add"\}/);
   assert.match(prompt, /setShowIosSteps\(\(visible\) => !visible\)/);
   assert.match(prompt, /border: "2px solid #ff6500"/);
 });
