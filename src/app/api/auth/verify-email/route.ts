@@ -5,6 +5,7 @@ import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
 import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { createSession } from "@/lib/auth";
+import { destroySuperAdminSession } from "@/lib/super-admin-auth";
 import { hashEmailVerificationCode } from "@/lib/brevo-email";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
@@ -94,6 +95,8 @@ export async function POST(request: Request) {
   );
   if (!user) return NextResponse.json({ error: "We could not verify this account. Please sign in or contact support." }, { status: 400, headers: { "Cache-Control": "no-store" } });
 
+  // Email verification creates a standard account session, not a privileged one.
+  await destroySuperAdminSession();
   await createSession(user._id);
   return NextResponse.json({
     ok: true,

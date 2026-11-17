@@ -6,14 +6,11 @@ import { usePathname } from "next/navigation";
 
 // Keep internal-workspace UI out of the storefront's initial client bundle.
 const GlobalWorkspaceMenu = dynamic(() => import("./GlobalWorkspaceMenu"));
-const VisitorSignInPrompt = dynamic(() => import("./VisitorSignInPrompt"));
 
-type SessionState = "checking" | "signed-in" | "signed-out";
 type AccessMode = "checking" | "general" | "super-admin" | "staff";
 
 export default function RouteAwareWorkspaceUi() {
   const pathname = usePathname();
-  const [sessionState, setSessionState] = useState<SessionState>("checking");
   const [accessMode, setAccessMode] = useState<AccessMode>("checking");
   const [staffPermissions, setStaffPermissions] = useState<string[]>([]);
 
@@ -22,9 +19,15 @@ export default function RouteAwareWorkspaceUi() {
     let activeRequest: Promise<void> | null = null;
     let lastRefreshAt = 0;
 
+    // The homepage owns its visitor sign-in prompt and does not need global session checks.
+    if (pathname === "/") {
+      setAccessMode("general");
+      setStaffPermissions([]);
+      return;
+    }
+
     async function resolveSharedSession() {
       try {
-        // The homepage needs this check to show the floating sign-in only to guests.
         const [privilegedResponse, standardResponse] = await Promise.all([
           fetch("/api/super-admin/auth/me", { cache: "no-store", credentials: "same-origin" }),
           fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" }),
@@ -37,7 +40,6 @@ export default function RouteAwareWorkspaceUi() {
           : {};
 
         if (!active) return;
-        setSessionState(standardResponse.ok && standardData?.authenticated === true ? "signed-in" : "signed-out");
 
         if (privilegedData?.authenticated === true) {
           setAccessMode("super-admin");
@@ -50,25 +52,16 @@ export default function RouteAwareWorkspaceUi() {
           setAccessMode("staff");
           return;
         }
-        if (pathname.startsWith("/super-admin")) {
-          setAccessMode("super-admin");
-          setStaffPermissions([]);
-          return;
-        }
-        if (pathname.startsWith("/admin")) {
-          setAccessMode("staff");
-          setStaffPermissions([]);
-          return;
-        }
+
+        // A URL is never evidence of authentication. Only a verified privileged
+        // session response may activate Super Admin UI.
         setAccessMode("general");
         setStaffPermissions([]);
       } catch {
         if (!active) return;
-        setSessionState("checking");
         setStaffPermissions([]);
-        if (pathname.startsWith("/super-admin")) setAccessMode("super-admin");
-        else if (pathname.startsWith("/admin")) setAccessMode("staff");
-        else setAccessMode("general");
+        // Fail closed: network errors never grant privileged visual access.
+        setAccessMode("general");
       }
     }
 
@@ -98,14 +91,7 @@ export default function RouteAwareWorkspaceUi() {
     };
   }, [pathname]);
 
-  return (
-    <>
-      {pathname !== "/" && (
-        <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} />
-      )}
-      {pathname === "/" && accessMode === "general" && (
-        <VisitorSignInPrompt sessionState={sessionState} />
-      )}
-    </>
-  );
+  return pathname !== "/" ? (
+    <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} />
+  ) : null;
 }

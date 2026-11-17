@@ -12,6 +12,7 @@ import {
 import { categories } from "@/data/products";
 import type { Product } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
+import VisitorSignInPrompt from "@/components/VisitorSignInPrompt";
 import { getPromotionLabel } from "@/lib/product-pricing";
 import { trackMarketplaceEvent } from "@/lib/analytics-client";
 
@@ -942,6 +943,7 @@ export default function HomePage() {
 
   return (
     <main>
+      <VisitorSignInPrompt sessionState={accountAuthLoading ? "checking" : isAuthenticated ? "signed-in" : "signed-out"} />
 
 
       <header className="header">

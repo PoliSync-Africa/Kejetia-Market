@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
 import { cleanEmail, createSession, hashPassword } from "@/lib/auth";
+import { destroySuperAdminSession } from "@/lib/super-admin-auth";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
@@ -87,6 +88,8 @@ export async function POST(request: Request) {
     { advertiserApplicationId: application._id },
     { $set: { advertiserUserId: userResult.insertedId, updatedAt: now } }
   );
+  // Advertiser activation authenticates a standard marketplace identity.
+  await destroySuperAdminSession();
   await createSession(userResult.insertedId);
   return NextResponse.json({ ok: true, message: "Advertiser account activated.", redirectTo: "/advertise" }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
