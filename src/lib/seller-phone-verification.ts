@@ -1,6 +1,5 @@
 import { createHmac } from "node:crypto";
 import type { ObjectId } from "mongodb";
-import { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 export { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 
 export type SellerPhoneVerificationChallenge = {
