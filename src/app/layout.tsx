@@ -8,6 +8,7 @@ import "./kejetia-brand-lockup.css";
 import "./premium-interface-polish.css";
 import PwaRegister from "@/components/PwaRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
+import PwaPushNotifications from "@/components/PwaPushNotifications";
 import SupportButton from "@/components/SupportButton";
 import RouteAwareWorkspaceUi from "@/components/RouteAwareWorkspaceUi";
 import MarketplaceAnalyticsTracker from "@/components/MarketplaceAnalyticsTracker";
@@ -91,7 +92,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
         <link rel="ard" href="/.well-known/ard.json" />
         {/* Use the system font stack to avoid a render-blocking third-party font stylesheet. */}
       </head>
-      <body><PwaRegister /><PwaInstallPrompt /><RouteAwareWorkspaceUi /><MarketplaceAnalyticsTracker />{children}<SupportButton /></body>
+      <body><PwaRegister /><PwaInstallPrompt /><PwaPushNotifications /><RouteAwareWorkspaceUi /><MarketplaceAnalyticsTracker />{children}<SupportButton /></body>
     </html>
   );
 }
