@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { signGoogleState } from "@/lib/google-oauth";
+import { getAuthAppOrigin } from "@/lib/auth-app-url";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
   let app: URL;
   try {
     callback = new URL(redirectUri);
-    app = new URL(process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin);
+    app = new URL(getAuthAppOrigin());
   } catch {
     return NextResponse.json({ error: "Google sign-in configuration is invalid." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
