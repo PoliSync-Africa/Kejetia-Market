@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, Fingerprint, KeyRound, LockKeyhole, ShieldCheck, Trash2 } from "lucide-react";
 
@@ -30,7 +30,7 @@ export default function AppLockSettingsPage() {
     } catch { setConfigured(null); }
   }, []);
 
-  async function savePasscode(event: React.FormEvent<HTMLFormElement>) {
+  async function savePasscode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
     if (passcode.length < 8) { setMessage("Use at least 8 characters for a password or a PIN of at least 8 digits."); return; }
