@@ -120,7 +120,7 @@ export default function PwaInstallPrompt() {
               In Safari, tap <strong>Share</strong>, choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>. If this option is missing, open this page directly in Safari.
             </p>
           )}
-          {installError && <p role="status" style={{ margin: "8px 0 0", fontSize: 13, color: "#a12b16" }}>Installation could not start. Please use your browser's install option and try again.</p>}
+          {installError && <p role="status" style={{ margin: "8px 0 0", fontSize: 13, color: "#a12b16" }}>Installation could not start. Please use your browser&apos;s install option and try again.</p>}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
             {installEvent && <button type="button" onClick={install} style={{ border: 0, borderRadius: 9, padding: "9px 13px", background: "#ff6500", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Install app</button>}
             {isIos && <button type="button" onClick={() => setShowIosHelp((shown) => !shown)} style={{ border: "1px solid #dedede", borderRadius: 9, padding: "9px 13px", background: "#fff", color: "#222", fontWeight: 650, cursor: "pointer" }}>{showIosHelp ? "Hide instructions" : "How to install"}</button>}
