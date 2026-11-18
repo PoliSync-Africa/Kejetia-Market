@@ -1,32 +1,24 @@
 /**
- * Shared Ghana mobile-number normalization for all account types and contact forms.
- * Accepts local (024...), national (23324...), and international (+23324...) input.
+ * Shared Ghana mobile-number validation.
+ * The accepted wire and display format is strict international form only:
+ * +23354 followed by exactly seven digits (13 characters including '+').
  */
-function compactPhone(value: string) {
-  return value.trim().replace(/[\s().-]/g, "");
-}
+export const GHANA_MOBILE_PATTERN = /^\+23354\d{7}$/;
+export const GHANA_MOBILE_HTML_PATTERN = "[+]23354[0-9]{7}";
+export const GHANA_MOBILE_EXAMPLE = "+233541234567";
 
 export function normalizeGhanaMobilePhone(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const raw = compactPhone(value);
-  const e164 = raw.startsWith("+")
-    ? raw
-    : raw.startsWith("0")
-      ? "+233" + raw.slice(1)
-      : raw.startsWith("233")
-        ? "+" + raw
-        : /^[25]\d{8}$/.test(raw)
-          ? "+233" + raw
-          : "";
-  return /^\+233[25]\d{8}$/.test(e164) ? e164 : null;
+  if (typeof value !== "string" || !GHANA_MOBILE_PATTERN.test(value)) return null;
+  return value;
 }
 
-/** Preserve an international prefix while the user is typing in a phone field. */
+/**
+ * Keep the leading plus while a user types; do not convert local or other
+ * international formats into an accepted number. Server validation remains
+ * strict, even when client-side formatting removes spaces from pasted values.
+ */
 export function formatGhanaMobileInput(value: string) {
-  const trimmed = value.trim();
-  const digits = trimmed.replace(/\D/g, "");
-  if (trimmed.startsWith("+") || (digits.startsWith("233") && digits.length > 10)) {
-    return "+" + digits.slice(0, 12);
-  }
-  return digits.slice(0, 10);
+  const hasLeadingPlus = value.startsWith("+");
+  const digits = value.replace(/\D/g, "").slice(0, 12);
+  return (hasLeadingPlus ? "+" : "") + digits;
 }
