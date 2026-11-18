@@ -72,3 +72,9 @@ For help, visit the Help Centre or contact **support@kejetiaonlinemall.com**. Do
 
 **Kejetia Market Online Shopping Mall**  
 [kejetiaonlinemall.com](https://kejetiaonlinemall.com)
+
+## AI-assisted Ghana Card text verification
+
+Seller registration uses a server-side OpenAI vision request to read the printed name and date of birth from the uploaded Ghana Card front and compare those fields with the applicant's entries. Set `OPENAI_API_KEY` in the server environment (for example, the Kejetia Market Render service) before enabling seller registration. `GHANA_CARD_AI_MODEL` is optional and defaults to `gpt-4.1-mini`.
+
+The applicant must explicitly consent to this processing. The card image is sent to the AI provider for text extraction; the request sets `store: false`. Only the match result, provider/model label and verification timestamp are stored with the seller profile. This check is not a Ghana Card authenticity check, NIA validation, liveness test or proof of physical identity. Unreadable documents require a clearer upload; mismatches are not silently accepted.
