@@ -27,13 +27,15 @@ test("seller onboarding requires both verified, unexpired, account-bound OTP cha
   assert.match(onboard, /hashSellerEmailToken\(emailVerificationToken\)/);
 });
 
-test("seller onboarding enforces minimum age, age consent, and exact supported city-region pairs server-side", () => {
+test("seller onboarding enforces minimum age, age consent, and GPS-verified Ashanti/Greater Accra regions server-side", () => {
   assert.match(onboard, /if \(!ageEligibilityConsent\)/);
   assert.match(onboard, /if \(age < 21\)/);
   assert.match(signup, /age < 21/);
-  assert.match(onboard, /supportedRegionByCity: Record<string, string> = \{ Accra: "Greater Accra", Kumasi: "Ashanti" \}/);
-  assert.match(onboard, /!Object\.prototype\.hasOwnProperty\.call\(supportedRegionByCity, townCity\)/);
-  assert.match(onboard, /region !== supportedRegionByCity\[townCity\]/);
+  assert.match(onboard, /verifyShopGpsLocation\(body\.shopGps\)/);
+  assert.match(onboard, /normalizeRegionName\(verifiedShopGps\.region\)/);
+  assert.match(onboard, /Ashanti Region and Greater Accra Region/);
+  assert.match(signup, /verifySignupShopGpsLocation\(body\.shopGps\)/);
+  assert.match(signup, /normalizeSellerRegion\(verifiedShopGps\.region\)/);
 });
 
 test("seller onboarding consumes both OTP challenges atomically with the application transaction", () => {
