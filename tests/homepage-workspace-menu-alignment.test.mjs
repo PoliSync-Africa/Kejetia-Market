@@ -14,7 +14,9 @@ test("homepage workspace dropdown is rendered inside the hamburger row", () => {
   assert.notEqual(panelStart, -1, "homepage workspace dropdown should exist");
   assert.notEqual(brandStart, -1, "homepage brand should exist after the hamburger row");
   assert.ok(panelStart > rowStart && panelStart < brandStart,
-    "workspace dropdown must be nested in the hamburger row before the brand");
+    "workspace dropdown must appear with the hamburger before the brand");
+  assert.match(homepage, /<div className="workspace-menu-row">[\\s\\S]*?className="workspace-menu-toggle"[\\s\\S]*?className="workspace-menu-panel"[\\s\\S]*?<\\/div>\\}\\s*<\\/div>\\s*<Link className="brand brand-logo-link/,
+    "workspace dropdown must close inside the hamburger row before the brand");
 });
 
 test("desktop homepage dropdown overrides the legacy right-edge positioning", () => {
