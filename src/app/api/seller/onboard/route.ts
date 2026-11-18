@@ -92,7 +92,7 @@ export async function POST(request: Request) {
   const submittedPhone = typeof body?.phone === "string" ? body.phone.trim() : "";
   const phone = normalizeGhanaMobilePhone(submittedPhone) || "";
   if (!phone) {
-    return NextResponse.json({ error: "Enter a valid Ghana mobile number, for example 0241234567 or +233241234567." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Enter a valid Ghana mobile number in the exact format +233241234567." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const phoneVerificationChallengeId = typeof body?.phoneVerificationChallengeId === "string" ? body.phoneVerificationChallengeId.trim() : "";
   const phoneVerificationToken = typeof body?.phoneVerificationToken === "string" ? body.phoneVerificationToken.trim() : "";
