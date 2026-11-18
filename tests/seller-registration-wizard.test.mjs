@@ -47,7 +47,9 @@ test("seller onboarding uses seven form pages and a separate Kejetia confirmatio
   assert.match(wizard, /requestEmailCode/);
   assert.match(wizard, /verifyEmailCode/);
   assert.match(wizard, /emailVerificationToken/);
-  assert.match(wizard, /Choose Accra or Kumasi/);
+  assert.match(wizard, /Verify shop location with GPS/);
+  assert.match(wizard, /Ashanti Region/);
+  assert.match(wizard, /Greater Accra Region/);
   assert.match(wizard, /showConfirmPassword/);
   assert.match(wizard, /ageEligibilityConsent/);
   assert.match(wizard, /seller\/registration-complete/);
@@ -101,10 +103,10 @@ test("seller signup enforces Ghana phone OTP and the documented password policy 
   assert.match(signup, /seller_email_verification_challenges/);
   assert.match(signup, /verificationTokenHash: tokenHash/);
   assert.match(signup, /age < 21/);
-  assert.match(signup, /supportedRegionByCity/);
+  assert.match(signup, /verifySignupShopGpsLocation/);
   assert.match(signup, /ageEligibilityConsent/);
   assert.match(onboard, /age < 21/);
-  assert.match(onboard, /supportedRegionByCity/);
+  assert.match(onboard, /verifyShopGpsLocation/);
   assert.match(onboard, /SELLER_EMAIL_VERIFICATION_CONFLICT/);
 });
 
