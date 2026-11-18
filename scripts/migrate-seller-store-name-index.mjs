@@ -109,9 +109,28 @@ async function main() {
     if (!confirmedDatabase || confirmedDatabase !== db.databaseName) {
       throw new Error("The value passed to --confirm-database must exactly match the connected MongoDB database name. No writes were made.");
     }
-    if (target === "production" &&
-        (!args.has("--allow-production") || process.env.SELLER_STORE_NAME_MIGRATION_ALLOW_PRODUCTION !== "true")) {
-      throw new Error("Production apply requires both --allow-production and SELLER_STORE_NAME_MIGRATION_ALLOW_PRODUCTION=true. No writes were made.");
+    // Production DBs must not be migratable by accidentally labelling them staging.
+    // KejetiaMarket is the known production DB; production can also be pinned via env.
+    const productionDatabaseName = process.env.SELLER_STORE_NAME_MIGRATION_PRODUCTION_DATABASE?.trim() || "KejetiaMarket";
+    const isKnownProductionDatabase = db.databaseName === productionDatabaseName || db.databaseName === "KejetiaMarket";
+    if (target === "staging") {
+      const allowedStagingDatabases = (process.env.SELLER_STORE_NAME_MIGRATION_STAGING_DATABASES || "")
+        .split(",").map((name) => name.trim()).filter(Boolean);
+      const looksLikeStaging = /(?:^|[-_])(stage|staging|test)(?:$|[-_])/i.test(db.databaseName);
+      if (isKnownProductionDatabase) {
+        throw new Error("The connected database is the known production database and cannot be targeted as staging. No writes were made.");
+      }
+      if (!looksLikeStaging && !allowedStagingDatabases.includes(db.databaseName)) {
+        throw new Error("Staging database name must include stage, staging, or test, or be listed exactly in SELLER_STORE_NAME_MIGRATION_STAGING_DATABASES. No writes were made.");
+      }
+    }
+    if (target === "production") {
+      if (db.databaseName !== productionDatabaseName) {
+        throw new Error("Production apply requires the exact SELLER_STORE_NAME_MIGRATION_PRODUCTION_DATABASE (defaults to KejetiaMarket) database name. No writes were made.");
+      }
+      if (!args.has("--allow-production") || process.env.SELLER_STORE_NAME_MIGRATION_ALLOW_PRODUCTION !== "true") {
+        throw new Error("Production apply requires both --allow-production and SELLER_STORE_NAME_MIGRATION_ALLOW_PRODUCTION=true. No writes were made.");
+      }
     }
     if (operations.length) {
       await profiles.bulkWrite(operations, { ordered: true });
