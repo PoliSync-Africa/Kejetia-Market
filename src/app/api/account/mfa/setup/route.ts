@@ -5,6 +5,7 @@ import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import { destroySession, getCurrentUser, verifyPassword } from "@/lib/auth";
 import { destroySuperAdminSession } from "@/lib/super-admin-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
+import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import {
   assertAccountMfaEncryptionConfigured,
   createAccountMfaOtpAuthUri,
@@ -40,10 +41,19 @@ export async function POST(request: Request) {
   if (parsed.kind === "too_large") return errorResponse("Request body is too large.", 413);
   if (parsed.kind !== "ok") return errorResponse("Invalid request body.", 400);
   const action = typeof parsed.value.action === "string" ? parsed.value.action : "";
+  const trustedIp = getTrustedClientIp(request);
+  if (process.env.NODE_ENV === "production" && !trustedIp) {
+    return errorResponse("Authenticator settings are temporarily unavailable. Please try again shortly.", 503, "60");
+  }
   const db = await getDatabase();
   const now = new Date();
   const rateKey = createHash("sha256").update("account-mfa-setup:" + user._id.toString()).digest("hex");
-  if (!(await consumeAuthRateLimit(db, rateKey, 10, MFA_WINDOW_MS, now))) {
+  const ipKey = createHash("sha256").update("account-mfa-setup-ip:" + (trustedIp || "development")).digest("hex");
+  const [accountAllowed, ipAllowed] = await Promise.all([
+    consumeAuthRateLimit(db, rateKey, 10, MFA_WINDOW_MS, now),
+    consumeAuthRateLimit(db, ipKey, 30, MFA_WINDOW_MS, now)
+  ]);
+  if (!accountAllowed || !ipAllowed) {
     return errorResponse("Too many authenticator setup attempts. Try again in 15 minutes.", 429, "900");
   }
 
