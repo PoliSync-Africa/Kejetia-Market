@@ -41,14 +41,17 @@ jobs:
           body_file="$(mktemp)"
           trap 'rm -f "$body_file"' EXIT
           ready=false
+          # Generate a throwaway token for the readiness probe instead of
+          # storing a credential-shaped literal in the workflow source.
+          probe_token="readiness-probe-${RANDOM}-${RANDOM}"
+          probe_header="Authorization: Bearer ${probe_token}"
 
-          # Probe with an intentionally invalid credential. A 401 proves the
-          # new, enabled route is live without starting a migration.
+          # A 401 proves the new, enabled route is live without starting a migration.
           for attempt in $(seq 1 60); do
             code="$(curl --silent --show-error --max-time 8 \
               --output "$body_file" --write-out "%{http_code}" \
               --request POST "${SITE_URL%/}/api/internal/migrations/seller-store-name" \
-              --header "Authorization: Bearer readiness-probe-invalid" \
+              --header "$probe_header" \
               --header "Content-Type: application/json" \
               --data '{}')" || code="000"
 
