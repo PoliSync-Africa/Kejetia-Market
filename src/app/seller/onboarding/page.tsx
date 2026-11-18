@@ -546,6 +546,10 @@ export default function SellerRegistrationPage() {
       }
     }
     if (step === 2) {
+      if (!shopGps) {
+        setMessage("Capture the physical shop location with GPS before continuing.");
+        return false;
+      }
       if (!isExistingAccount && !passwordValid) {
         setMessage("Complete all five password requirements before continuing.");
         return false;
