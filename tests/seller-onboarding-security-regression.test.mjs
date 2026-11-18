@@ -126,6 +126,8 @@ test("shop-name indexes are migrated out of live requests and duplicate races ha
   assert.match(migration, /DRY RUN ONLY: no documents or indexes were changed/);
   assert.match(migration, /--confirm-database/);
   assert.match(migration, /SELLER_STORE_NAME_MIGRATION_ALLOW_PRODUCTION/);
+  assert.match(migration, /The connected database is the known production database and cannot be targeted as staging/);
+  assert.match(migration, /SELLER_STORE_NAME_MIGRATION_PRODUCTION_DATABASE/);
   assert.match(signupRoute, /isSellerStoreNameDuplicateError\(error\)/);
   assert.match(signupRoute, /This shop name is already taken/);
   assert.match(onboard, /isSellerStoreNameDuplicateError\(error\)/);
