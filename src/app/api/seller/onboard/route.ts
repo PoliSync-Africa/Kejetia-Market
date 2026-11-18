@@ -153,10 +153,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Choose a supported mobile-money network and enter a valid Ghana mobile number." }, { status: 400, headers: { "Cache-Control": "no-store" } });
     }
   }
-  const supportedRegionByCity: Record<string, string> = { Accra: "Greater Accra", Kumasi: "Ashanti" };
+  const allowedSellerRegions = new Set(["Ashanti", "Greater Accra"]);
+  const normalizedRegion = region.trim().toLocaleLowerCase("en");
+  const isAllowedSellerRegion = normalizedRegion === "ashanti" || normalizedRegion === "greater accra";
 
-  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !shopLocation || !dispatchLocation || !storeName || !country || !Object.prototype.hasOwnProperty.call(supportedRegionByCity, townCity) || region !== supportedRegionByCity[townCity] || !allowedGhanaRegions.includes(region) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
-    return NextResponse.json({ error: "Complete all required identity, contact and store fields. Seller locations are currently limited to Accra or Kumasi." }, { status: 400 });
+  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !shopLocation || !dispatchLocation || !storeName || !country || !townCity || !isAllowedSellerRegion || !allowedGhanaRegions.some((allowed) => allowed.toLocaleLowerCase("en") === normalizedRegion) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
+    return NextResponse.json({ error: "Complete all required identity, contact and store fields. Seller shops must be located in Ashanti Region or Greater Accra Region." }, { status: 400 });
   }
   if (referralSource && !allowedReferralSources.includes(referralSource)) {
     return NextResponse.json({ error: "Choose a valid referral source." }, { status: 400 });
