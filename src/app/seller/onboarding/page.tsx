@@ -97,13 +97,13 @@ const INITIAL_FORM: SellerForm = {
 };
 
 function normalizeGhanaMobile(value: string) {
-  return /^\\+233[25]\\d{8}$/.test(value) ? value : "";
+  return /^\\+233\\d{9}$/.test(value) ? value : "";
 }
 
 function formatGhanaMobileInput(value: string) {
   const trimmed = value.trim();
   const digits = trimmed.replace(/\\D/g, "");
-  if (trimmed.startsWith("+")) return "+" + digits.slice(0, 12);
+  if (trimmed.startsWith("+") || digits.startsWith("233")) return "+" + digits.slice(0, 12);
   return digits.slice(0, 13);
 }
 
@@ -864,8 +864,8 @@ export default function SellerRegistrationPage() {
               {emailVerificationToken && <p className="seller-verified-line"><Check size={16} /> Email address verified and locked.</p>}
             </div>
             <label className="field-label"><span><Phone size={15} /> Ghana Phone number <strong>Required</strong></span>
-              <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[25][0-9]{8}" minLength={13} maxLength={13} placeholder="+233241234567" aria-describedby="seller-phone-help" required readOnly={Boolean(phoneVerificationToken)} />
-              <small id="seller-phone-help" className="muted">Enter only the international format +233241234567. You cannot change it after verification.</small>
+              <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233241234567" aria-describedby="seller-phone-help" required readOnly={Boolean(phoneVerificationToken)} />
+              <small id="seller-phone-help" className="muted">Enter only the international format +233xxxxxxxxx. You cannot change it after verification.</small>
             </label>
             <div className="seller-phone-verification">
               <div><h3>Verify your phone number</h3><p className="muted">Enter the six-digit SMS code sent to {normalizeGhanaMobile(form.phone) || "your mobile number"}. It expires in 10 minutes.</p></div>
