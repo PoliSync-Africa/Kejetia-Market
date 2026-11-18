@@ -194,7 +194,7 @@ export async function POST(request: Request) {
   const submittedPhone = textValue(body.phone);
   const phone = submittedPhone ? (normalizeGhanaMobilePhone(submittedPhone) || "") : "";
   if ((wantsSeller || submittedPhone) && !phone) {
-    return jsonError("Enter a valid Ghana mobile number, for example 0241234567 or +233241234567.");
+    return jsonError("Enter a mobile number exactly in this format: +23354 followed by seven digits (for example +233541234567).");
   }
   const password = typeof body.password === "string" ? body.password : "";
   const businessType = textValue(body.businessType).toLowerCase();
@@ -283,7 +283,7 @@ export async function POST(request: Request) {
           return jsonError("Paystack's live bank directory is unavailable. Choose another payout method or try again later.", 503);
         }
       } else {
-        if (!["MTN Mobile Money", "Telecel Cash", "AT Money"].includes(payoutProvider) || !normalizeGhanaMobilePhone(payoutAccountNumberInput)) return jsonError("Choose a supported mobile-money network and enter a valid Ghana mobile number.");
+        if (!["MTN Mobile Money", "Telecel Cash", "AT Money"].includes(payoutProvider) || !normalizeGhanaMobilePhone(payoutAccountNumberInput)) return jsonError("Choose a supported mobile-money network and enter a number in the exact +23354XXXXXXX format.");
       }
     }
     if (!OWNERSHIP_TYPES.includes(ownershipType as (typeof OWNERSHIP_TYPES)[number])) return jsonError("Choose Individual or Company as your seller account type.");
