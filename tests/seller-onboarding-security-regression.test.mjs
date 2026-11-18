@@ -91,4 +91,11 @@ test("Ghana Card front upload uses AI to compare printed name and DOB before acc
   assert.match(signup, /resubmit/);
   assert.match(documentUpload, /re-upload a sharp, well-lit photo/);
   assert.match(signup, /GHANA_CARD_AI_QUOTA/);
+  assert.match(cardAi, /GHANA_CARD_AI_UNAVAILABLE/);
+  assert.match(cardAi, /GHANA_CARD_IMAGE_INVALID/);
+  assert.match(documentUpload, /Your card has not been accepted/);
+  assert.match(documentUpload, /contact Kejetia Market Support/);
+  assert.match(signup, /Your application has not been submitted/);
+  assert.match(wizard, /If the image cannot be read or a service error occurs, I will be asked to upload it again or correct my details/);
+  assert.match(wizard, /setMessage\(error instanceof Error \? error\.message/);
 });
