@@ -1016,7 +1016,7 @@ export default function SellerRegistrationPage() {
           {step === 3 && <section className="form-stack" aria-label="Ghana Card verification and identity documents">
             <div className="seller-onboarding-kyc-panel" aria-label="Identity documents and agreements">
            <h3>Identity verification</h3>
-            <p className="muted">Upload clear documents (maximum 15 MB each). They are stored privately for verification.</p>
+            <p className="muted">Upload clear documents (maximum 15 MB each). They are stored privately for verification. With your consent, the front of your Ghana Card is securely sent to an AI document-processing provider to extract and compare your name and date of birth. The AI result is not an authenticity check.</p>
             <label className="field-label">Ghana Card number
               <input value={form.ghanaCardNumber} onChange={(event) => update("ghanaCardNumber", event.target.value.toUpperCase())} pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" placeholder="GHA-XXXXXXXXX-X" required />
             </label>
@@ -1044,7 +1044,7 @@ export default function SellerRegistrationPage() {
                 <li><Link href="/seller-policies" target="_blank">Seller policies and guidelines</Link></li>
               </ul>
               <label className="legal-consent"><input type="checkbox" checked={ageEligibilityConsent} onChange={(event) => setAgeEligibilityConsent(event.target.checked)} required /><span>I confirm that I am at least 21 years old. Only applicants aged 21 or older are eligible to register as a Kejetia Market seller.</span></label>
-              <label className="legal-consent"><input type="checkbox" checked={sellerConsent} onChange={(event) => setSellerConsent(event.target.checked)} required /><span>I consent to Kejetia Market processing my identity and contact details for vendor verification and review.</span></label>
+              <label className="legal-consent"><input type="checkbox" checked={sellerConsent} onChange={(event) => setSellerConsent(event.target.checked)} required /><span>I consent to Kejetia Market using an AI document-processing provider to read the name and date of birth on my Ghana Card and compare them with the details I entered. This automated check does not prove that the card is genuine; my application may still require human review.</span></label>
               <label className="legal-consent"><input type="checkbox" checked={legalConsent} onChange={(event) => setLegalConsent(event.target.checked)} required /><span>I confirm that I have read and agree to the applicable terms, Seller Agreement, policies and Privacy Notice. Kejetia Market will record this acceptance and policy version.</span></label>
             </section>
           </section>}
