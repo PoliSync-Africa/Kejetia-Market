@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 type ReverseGeocodeResult = { address?: Record<string, unknown>; display_name?: string };
 
 function normalizeRegionName(value: string) {
-  return value.trim().toLocaleLowerCase("en").replace(/\\s+region$/i, "").replace(/\\s+/g, " ");
+  return value.trim().toLocaleLowerCase("en").replace(/\s+region$/i, "").replace(/\s+/g, " ");
 }
 
 async function verifyShopGpsLocation(value: unknown): Promise<{ latitude: number; longitude: number; accuracy: number; region: "Ashanti" | "Greater Accra"; placeName: string }> {
