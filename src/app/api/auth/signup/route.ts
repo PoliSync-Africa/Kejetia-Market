@@ -351,9 +351,7 @@ export async function POST(request: Request) {
       return jsonError("Shop-name uniqueness could not be verified. Please try again later.", 503);
     }
   }
-  const emailPattern = email ? new RegExp("^" + email.replace(/[.*+?^$(){}|[\]\\]/g, "\\
-
-  let verifiedShopGps: SignupGpsVerification | null = null;") + "$", "i") : null;
+  const emailPattern = email ? new RegExp("^" + email.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&") + "$", "i") : null;
   const phoneVariants = phone
     ? [...new Set([phone, phone.replace(/^\+/, ""), "0" + phone.slice(4), phone.slice(4)])]
     : [];
