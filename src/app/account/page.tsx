@@ -265,7 +265,7 @@ export default function AccountPage() {
         return;
       }
       if (form.phone.trim() && !normalizeGhanaMobilePhone(form.phone)) {
-        setMessage("Enter a valid Ghana mobile number, such as 0241234567 or +233241234567, or leave it blank and verify it later.");
+        setMessage("Enter +23354 followed by seven digits (for example +233541234567), or leave it blank and verify it later.");
         return;
       }
       if (!emailVerified || (!googleEmailVerified && (!emailVerificationChallengeId || !emailVerificationToken))) {
@@ -597,8 +597,8 @@ export default function AccountPage() {
                         setPhoneVerificationChallengeId("");
                         setPhoneVerificationToken("");
                       }}
-                      type="tel" autoComplete="tel" inputMode="tel" pattern="(0[25][0-9]{8}|[+]233[25][0-9]{8}|233[25][0-9]{8})" maxLength={13}
-                      placeholder="0241234567 or +233241234567 (optional)" aria-describedby="signup-contact-guidance"
+                      type="tel" autoComplete="tel" inputMode="tel" pattern="[+]23354[0-9]{7}" minLength={13} maxLength={13}
+                      placeholder="+233541234567 (optional)" aria-describedby="signup-contact-guidance"
                       readOnly={phoneVerified}
                     />
                   </label>
