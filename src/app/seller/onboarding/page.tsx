@@ -935,16 +935,16 @@ export default function SellerRegistrationPage() {
             <h3>Shop and dispatch location</h3>
             <p className="muted">Enter your shop address and dispatch location.</p>
             <div className="form-grid">
-              <label className="field-label">Shop city <strong>Required</strong>
-                <select value={form.townCity} onChange={(event) => {
-                  const townCity = event.target.value;
-                  setForm((current) => ({ ...current, townCity, region: townCity === "Accra" ? "Greater Accra" : townCity === "Kumasi" ? "Ashanti" : "" }));
-                }} autoComplete="address-level2" required>
-                  <option value="">Choose Accra or Kumasi</option>
-                  <option value="Accra">Accra</option>
-                  <option value="Kumasi">Kumasi</option>
+              <label className="field-label">Shop region <strong>Required</strong>
+                <select value={form.region} onChange={(event) => update("region", event.target.value)} autoComplete="address-level1" required>
+                  <option value="">Choose your shop region</option>
+                  <option value="Ashanti">Ashanti Region</option>
+                  <option value="Greater Accra">Greater Accra Region</option>
                 </select>
-                <small className="muted">Shop registration currently supports Accra and Kumasi only. Region is selected automatically.</small>
+                <small className="muted">The physical shop must be in Ashanti Region or Greater Accra Region.</small>
+              </label>
+              <label className="field-label">Town / city <strong>Required</strong>
+                <input value={form.townCity} onChange={(event) => update("townCity", event.target.value)} autoComplete="address-level2" maxLength={100} required placeholder="Enter your town or city" />
               </label>
               <label className="field-label">Shop area / street address
                 <input value={form.shopLocation} onChange={(event) => update("shopLocation", event.target.value)} autoComplete="street-address" maxLength={200} required placeholder="Market, street, shop number or landmark" />
@@ -954,7 +954,7 @@ export default function SellerRegistrationPage() {
               </label>
             </div>
             <label className="field-label">Stock / dispatch address
-              <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} required placeholder="Dispatch address in Accra or Kumasi" />
+              <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} required placeholder="Dispatch address in Ashanti or Greater Accra" />
               <small className="muted">Use an address within your selected shop city.</small>
             </label>
             <label className="field-label">Where did you hear about Kejetia Market? <span className="muted">(optional)</span>
