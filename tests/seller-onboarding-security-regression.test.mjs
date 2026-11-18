@@ -142,13 +142,16 @@ test("seller location access does not enable camera or microphone permissions", 
 
 test("seller signup rate-limits requests and validates OTP proofs before external verification calls", () => {
   const rateLimit = signup.indexOf('const identifierAllowed = await consumeSignupAttempt(db, identifierKey, 3, now);');
-  const ipLimit = signup.indexOf('const ipAllowed = ipKey ? await consumeSignupAttempt(db, ipKey, 15, now) : true;');
+  const ipLimit = signup.indexOf('consumeSignupAttempt(db, ipKey, 15, new Date())');
+  const bodyRead = signup.indexOf('readRequestWithLimit(request, maxSignupBytes)');
   const emailProof = signup.indexOf('emailVerificationRecord = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({');
   const phoneProof = signup.indexOf('phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({');
   const locationLookup = signup.indexOf('verifySignupShopGpsLocation(body.shopGps)');
   const cardAiLookup = signup.indexOf('verifyGhanaCardNameAndDob(identityFiles.ghanaCardFront');
-  assert.ok(rateLimit >= 0 && ipLimit >= 0 && rateLimit < locationLookup && ipLimit < locationLookup,
-    "identifier and trusted-IP limits must run before seller location calls");
+  assert.ok(ipLimit >= 0 && bodyRead >= 0 && ipLimit < bodyRead,
+    "trusted-IP limiting must happen before reading/parsing a potentially large request body");
+  assert.ok(rateLimit >= 0 && rateLimit < locationLookup,
+    "identifier limiting must run before seller location calls");
   assert.ok(rateLimit < cardAiLookup && ipLimit < cardAiLookup,
     "identifier and trusted-IP limits must run before Ghana Card AI calls");
   assert.ok(emailProof >= 0 && phoneProof >= 0 && emailProof < cardAiLookup && phoneProof < cardAiLookup,
