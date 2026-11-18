@@ -14,12 +14,26 @@ function normalizeStoreName(value) {
 }
 
 function hasExpectedIndex(index) {
-  const key = index?.key || {};
-  const partial = index?.partialFilterExpression || {};
-  return index?.unique === true &&
-    Object.keys(key).length === 1 &&
+  if (!index || typeof index !== "object" || Array.isArray(index) ||
+      index.name !== INDEX_NAME || index.unique !== true ||
+      !index.key || typeof index.key !== "object" || Array.isArray(index.key) ||
+      !index.partialFilterExpression || typeof index.partialFilterExpression !== "object" ||
+      Array.isArray(index.partialFilterExpression)) return false;
+
+  const key = index.key;
+  const partial = index.partialFilterExpression;
+  const nameFilter = partial.storeNameNormalized;
+  return Object.keys(key).length === 1 &&
     key.storeNameNormalized === 1 &&
-    partial.storeNameNormalized?.$type === "string";
+    Object.keys(partial).length === 1 &&
+    nameFilter !== null &&
+    typeof nameFilter === "object" &&
+    !Array.isArray(nameFilter) &&
+    Object.keys(nameFilter).length === 1 &&
+    nameFilter.$type === "string" &&
+    index.sparse !== true &&
+    index.collation === undefined &&
+    index.expireAfterSeconds === undefined;
 }
 
 async function main() {
