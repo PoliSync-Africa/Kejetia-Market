@@ -40,7 +40,7 @@ export function createGhanaCardApplicantDetailsFingerprint(
   surname: string,
   dateOfBirth: string,
 ): string {
-  const secret = process.env.AUTH_SECRET;
+  const secret = process.env.GHANA_CARD_BINDING_SECRET || process.env.AUTH_SECRET || process.env.GEMINI_API_KEY;
   if (!secret || secret.length < 32) throw new Error("GHANA_CARD_BINDING_SECRET_NOT_CONFIGURED");
   const payload = [
     userId.trim(),
