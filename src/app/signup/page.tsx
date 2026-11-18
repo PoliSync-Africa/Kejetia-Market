@@ -22,8 +22,6 @@ export default function BuyerSignupPage() {
   const [phoneVerified, setPhoneVerified] = useState(false);
   const [busy, setBusy] = useState(false);
   const [otpBusy, setOtpBusy] = useState(false);
-  const [googleBusy, setGoogleBusy] = useState(false);
-  const [googleError, setGoogleError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState("");
@@ -40,33 +38,6 @@ export default function BuyerSignupPage() {
     { label: "One number", met: /[0-9]/.test(form.password) },
     { label: "One special character", met: /[^A-Za-z0-9]/.test(form.password) },
   ];
-
-  async function beginGoogleSignup() {
-    setGoogleError("");
-    if (!form.legalConsent) {
-      setGoogleError("Please accept the Terms and Conditions to continue with Google.");
-      return;
-    }
-
-    setGoogleBusy(true);
-    try {
-      const response = await fetch("/api/auth/google/start", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        cache: "no-store",
-        body: JSON.stringify({ intent: "signup", legalConsent: true, legalVersion: LEGAL_VERSION }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || typeof data.url !== "string" || !data.url.startsWith("https://accounts.google.com/")) {
-        throw new Error(data.error || "Google sign-up is unavailable. Please try again.");
-      }
-      window.location.assign(data.url);
-    } catch (e) {
-      setGoogleError(e instanceof Error ? e.message : "Could not start Google sign-up.");
-      setGoogleBusy(false);
-    }
-  }
 
   function updateEmail(value: string) {
     setForm(current => ({ ...current, email: value }));
@@ -203,24 +174,6 @@ export default function BuyerSignupPage() {
         </div>
         <h1 style={{ textAlign: "center", marginBottom: 8 }}>Create your Kejetia account</h1>
         <p className="muted" style={{ textAlign: "center", margin: "0 auto 24px", maxWidth: 480 }}>Create a personal account to shop, save favourites, track orders and manage deliveries.</p>
-        <div role="separator" aria-label="Express sign-up with Google" style={{ display: "flex", alignItems: "center", gap: 12, margin: "0 0 14px", color: "var(--muted-color, #6b7280)", fontSize: 12, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase" }}>
-          <span aria-hidden="true" style={{ height: 1, flex: 1, background: "var(--border-color, #e5e7eb)" }} />Express sign-up<span aria-hidden="true" style={{ height: 1, flex: 1, background: "var(--border-color, #e5e7eb)" }} />
-        </div>
-        <button type="button" onClick={() => void beginGoogleSignup()} disabled={googleBusy} aria-label="Continue sign-up with Google" aria-busy={googleBusy} className="button full" style={{ minHeight: 52, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 12, background: "#fff", color: "#202124", border: "1px solid #dadce0", borderRadius: 10, fontWeight: 600, fontSize: 15, letterSpacing: ".1px", boxShadow: "0 1px 2px rgba(60,64,67,.08)", textDecoration: "none", marginBottom: 8, cursor: googleBusy ? "wait" : "pointer", opacity: googleBusy ? .75 : 1, transition: "border-color 140ms ease, box-shadow 140ms ease" }}>
-          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.82 7.18l7.73 6C44.36 37.91 46.98 31.8 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.6.28-3.14.78-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.15 1.45-4.9 2.3-8.17 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-          Continue with Google
-        </button>
-        <label className="legal-consent" style={{ display: "flex", alignItems: "flex-start", gap: 10, margin: "8px 0 4px", textAlign: "left" }}>
-          <input type="checkbox" checked={form.legalConsent} onChange={e => { setForm(current => ({ ...current, legalConsent: e.target.checked })); setGoogleError(""); }} aria-describedby="google-signup-terms-error" />
-          <span>I agree to the <Link href="/legal#terms">Terms and Conditions</Link>, Buyer Agreement, and Privacy Policy.</span>
-        </label>
-        <p id="google-signup-terms-error" role={googleError ? "alert" : "status"} aria-live="polite" style={{ color: googleError ? "#b42318" : "inherit", fontSize: 13, margin: "4px 0 8px", minHeight: googleError ? "auto" : 0 }}>
-          {googleError}
-        </p>
-        <p className="muted" role="status" aria-live="polite" aria-atomic="true" style={{ textAlign: "center", fontSize: 12, margin: "0 0 8px", minHeight: 16 }}>
-          {googleBusy ? "Securely connecting to Google…" : ""}
-        </p>
-        <p className="muted" style={{ textAlign: "center", fontSize: 12, margin: "0 0 22px" }}>Use your Google account for a faster, secure start.</p>
         <div aria-label="Signup progress" style={{ marginBottom: 24 }}>
           <p className="muted" style={{ textAlign: "center", fontWeight: 600 }}>Step {step + 1} of 3</p>
           <ol style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, padding: 0, margin: 0, listStyle: "none" }}>

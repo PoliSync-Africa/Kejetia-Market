@@ -4,10 +4,9 @@ import { readFileSync } from "node:fs";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("standard authentication entry points revoke any existing Super Admin session before issuing a normal session", () => {
+test("native authentication entry points revoke any existing Super Admin session before issuing a normal session", () => {
   const files = [
     ["../src/app/api/auth/signin/route.ts", "await createSession(user._id);"],
-    ["../src/app/api/auth/google/callback/route.ts", "await createSession(user._id as ObjectId);"],
     ["../src/app/api/auth/verify-email/route.ts", "await createSession(user._id);"],
     ["../src/app/api/advertiser/activate/route.ts", "await createSession(userResult.insertedId);"],
   ];
@@ -20,6 +19,13 @@ test("standard authentication entry points revoke any existing Super Admin sessi
     assert.ok(revoke >= 0, `${path} must revoke the privileged session`);
     assert.ok(issue > revoke, `${path} must revoke before issuing the standard session`);
   }
+});
+
+test("disabled Google OAuth callback cannot issue a session", () => {
+  const code = source("../src/app/api/auth/google/callback/route.ts");
+  assert.match(code, /external-auth-disabled/);
+  assert.match(code, /status: 303/);
+  assert.doesNotMatch(code, /createSession|destroySuperAdminSession|verifyGoogleIdToken/);
 });
 
 test("Super Admin session issuance revokes standard account session only after successful MFA verification", () => {
