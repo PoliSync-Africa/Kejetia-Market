@@ -786,9 +786,9 @@ export default function SellerRegistrationPage() {
         {profilePhoneVerified ? <p className="seller-verified-line"><Check size={16} /> A verified mobile number is already recorded for your application.</p> : <div className="seller-phone-verification">
           <h3>Verify your Ghana mobile number</h3>
           <label className="field-label">Seller mobile number
-            <input type="tel" value={form.phone} onChange={(event) => changePhone(event.target.value)} autoComplete="tel" placeholder="024 123 4567" required readOnly={Boolean(phoneVerificationToken)} />
+            <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" required readOnly={Boolean(phoneVerificationToken)} />
           </label>
-          <small className="muted">Landline numbers are not accepted. Verify this number after verifying your email.</small>
+          <small className="muted">Enter exactly 13 characters: +233 followed by nine digits. No carrier-prefix restriction is applied.</small>
           <button type="button" className="button button-soft" onClick={() => void requestPhoneCode()} disabled={otpBusy || !form.phone || !emailVerificationToken || Boolean(phoneVerificationToken)}>{otpBusy ? "Sending…" : phoneVerificationToken ? "Phone verified" : phoneChallengeId ? "Resend SMS code" : "Send SMS verification code"}</button>
           {phoneChallengeId && !phoneVerificationToken && <div className="form-grid">
             <label className="field-label">SMS verification code
