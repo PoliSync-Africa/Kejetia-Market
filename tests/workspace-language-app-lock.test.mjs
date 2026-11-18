@@ -4,12 +4,16 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("workspace menu exposes persistent language and app-lock settings", () => {
+test("workspace menu exposes persistent language, password, recovery, and app-lock settings", () => {
   const menu = read("../src/components/GlobalWorkspaceMenu.tsx");
   assert.match(menu, /kejetia-language/);
   assert.match(menu, /Asante Twi/);
   assert.match(menu, /Français/);
+  assert.match(menu, /\/settings\/security/);
   assert.match(menu, /\/settings\/app-lock/);
+  assert.match(menu, /\/forgot-password/);
+  assert.match(menu, /Password &amp; sign-in security/);
+  assert.match(menu, /Device authenticator &amp; app lock/);
 });
 
 test("workspace menu panel is anchored to the left on desktop and remains viewport-safe on mobile", () => {
