@@ -208,6 +208,15 @@ export function clearAccountMfaChallengeCookie(response: NextResponse) {
 
 export type AccountMfaRecord = {
   _id: ObjectId;
+  firstName?: string;
+  surname?: string;
+  phone?: string;
+  role?: string;
+  businessType?: string | null;
+  profilePhotoUrl?: string | null;
+  staffPermissions?: string[];
+  sellerStatus?: string;
+  advertiserAccount?: boolean;
   email?: string;
   accountMfaEnabledAt?: Date;
   accountMfaSecretEncrypted?: string;
