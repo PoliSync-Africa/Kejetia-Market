@@ -147,6 +147,8 @@ function safeDraftFromForm(form: SellerForm) {
 
 export default function SellerRegistrationPage() {
   const [form, setForm] = useState<SellerForm>(INITIAL_FORM);
+  const [shopGps, setShopGps] = useState<{ latitude: number; longitude: number; accuracy: number; capturedAt: string } | null>(null);
+  const [gpsBusy, setGpsBusy] = useState(false);
   const [files, setFiles] = useState<Files>({ cardFront: null, cardBack: null, passportPhoto: null, companyDocument: null });
   const [existingIdentityDocuments, setExistingIdentityDocuments] = useState({ cardFront: false, cardBack: false, passportPhoto: false, companyDocument: false });
   const [password, setPassword] = useState("");
@@ -295,6 +297,36 @@ export default function SellerRegistrationPage() {
       .finally(() => { if (active) setBanksLoading(false); });
     return () => { active = false; };
   }, [step, form.payoutMethod]);
+
+  function captureShopGps() {
+    setMessage("");
+    if (!("geolocation" in navigator)) {
+      setMessage("This browser does not support GPS location. Use a supported browser and try again.");
+      return;
+    }
+    setGpsBusy(true);
+    setShopGps(null);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude, accuracy } = position.coords;
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy) || accuracy <= 0) {
+          setMessage("Your device returned an invalid GPS reading. Please try again outdoors or near a window.");
+          setGpsBusy(false);
+          return;
+        }
+        setShopGps({ latitude, longitude, accuracy, capturedAt: new Date(position.timestamp || Date.now()).toISOString() });
+        setGpsBusy(false);
+        setMessage("GPS coordinates captured. The server will check the location during submission.");
+      },
+      (error) => {
+        setGpsBusy(false);
+        setMessage(error.code === error.PERMISSION_DENIED
+          ? "Location permission was denied. Allow location access in your browser settings and try again."
+          : "Could not obtain a reliable GPS location. Enable device location services and try again.");
+      },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+    );
+  }
 
   function update<K extends keyof SellerForm>(key: K, value: SellerForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -625,6 +657,7 @@ export default function SellerRegistrationPage() {
             ageEligibilityConsent,
             ghanaPostGpsAddress: form.ghanaPostGpsAddress,
             townCity: form.townCity,
+            shopGps,
             shopLocation: form.shopLocation,
             dispatchLocation: form.dispatchLocation,
             storeName: form.storeName,
@@ -933,7 +966,17 @@ export default function SellerRegistrationPage() {
               <textarea value={form.description} onChange={(event) => update("description", event.target.value)} maxLength={1000} rows={3} required placeholder="Describe the products you sell and what customers can expect." />
             </label>
             <h3>Shop and dispatch location</h3>
-            <p className="muted">Enter your shop address and dispatch location.</p>
+            <p className="muted">Enter your shop address and dispatch location, then capture your current GPS location while at the physical shop.</p>
+            <div className="field-label">
+              <button type="button" onClick={captureShopGps} disabled={gpsBusy || busy} className="secondary-button">
+                {gpsBusy ? "Getting GPS location…" : shopGps ? "Capture GPS again" : "Verify shop location with GPS"}
+              </button>
+              {shopGps ? (
+                <small className="muted">GPS captured (accuracy ±{Math.round(shopGps.accuracy)} m). Coordinates will be checked by the server; GPS alone does not prove shop ownership.</small>
+              ) : (
+                <small className="muted">Location permission is required. Capture the location from the physical shop; do not use a remote location.</small>
+              )}
+            </div>
             <div className="form-grid">
               <label className="field-label">Shop region <strong>Required</strong>
                 <select value={form.region} onChange={(event) => update("region", event.target.value)} autoComplete="address-level1" required>
