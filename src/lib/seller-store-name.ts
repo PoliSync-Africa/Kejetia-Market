@@ -1,71 +1,62 @@
 import type { Db } from "mongodb";
 
+export const SELLER_STORE_NAME_INDEX = "uniq_seller_store_name_normalized";
+
 export function normalizeStoreName(value: string): string {
   return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
 }
 
-// Cache per Db instance: tests, staging and production must never share an
-// initialization promise, and a failed initialization must remain retryable.
-const ensurePromises = new WeakMap<Db, Promise<void>>();
+const indexCheckPromises = new WeakMap<Db, Promise<void>>();
 
-export async function ensureSellerStoreNameIndex(db: Db): Promise<void> {
-  const existing = ensurePromises.get(db);
+/**
+ * Validate the index installed by the controlled migration. This function must
+ * never backfill production documents or create indexes inside a user request.
+ * If the migration has not run, callers fail closed with a service-unavailable
+ * response rather than accepting names without database-enforced uniqueness.
+ */
+export async function assertSellerStoreNameIndex(db: Db): Promise<void> {
+  const existing = indexCheckPromises.get(db);
   if (existing) {
     await existing;
     return;
   }
 
   const pending = (async () => {
-    const profiles = db.collection("seller_profiles");
-    const rows = await profiles.find(
-      { storeName: { $type: "string", $ne: "" } },
-      { projection: { _id: 1, storeName: 1, storeNameNormalized: 1 } }
-    ).toArray();
-
-    const seen = new Map<string, string>();
-    const operations = [];
-    for (const row of rows) {
-      const storeName = typeof row.storeName === "string" ? row.storeName : "";
-      const normalized = normalizeStoreName(storeName);
-      if (!normalized) continue;
-
-      const prior = seen.get(normalized);
-      if (prior && prior !== String(row._id)) {
-        throw new Error("SELLER_STORE_NAME_LEGACY_DUPLICATES");
-      }
-      seen.set(normalized, String(row._id));
-
-      if (row.storeNameNormalized !== normalized) {
-        operations.push({
-          updateOne: {
-            filter: { _id: row._id },
-            update: { $set: { storeNameNormalized: normalized } }
-          }
-        });
-      }
+    const indexes = await db.collection("seller_profiles").listIndexes().toArray();
+    const index = indexes.find((candidate) => candidate.name === SELLER_STORE_NAME_INDEX);
+    const partial = index?.partialFilterExpression as Record<string, unknown> | undefined;
+    const normalizedNameFilter = partial?.storeNameNormalized as Record<string, unknown> | undefined;
+    const key = index?.key as Record<string, unknown> | undefined;
+    if (index?.unique !== true ||
+        key?.storeNameNormalized !== 1 ||
+        normalizedNameFilter?.$type !== "string") {
+      throw new Error("SELLER_STORE_NAME_INDEX_NOT_READY");
     }
-
-    if (operations.length) await profiles.bulkWrite(operations, { ordered: true });
-    await profiles.createIndex(
-      { storeNameNormalized: 1 },
-      {
-        unique: true,
-        name: "uniq_seller_store_name_normalized",
-        partialFilterExpression: { storeNameNormalized: { $type: "string" } }
-      }
-    );
   })();
 
-  ensurePromises.set(db, pending);
+  indexCheckPromises.set(db, pending);
   try {
     await pending;
   } catch (error) {
-    // Permit a retry after transient DB errors or after legacy collisions are
-    // resolved; do not leave a rejected promise cached for the lifetime of the
-    // server process.
-    if (ensurePromises.get(db) === pending) ensurePromises.delete(db);
+    if (indexCheckPromises.get(db) === pending) indexCheckPromises.delete(db);
     throw error;
   }
+}
+
+export function isSellerStoreNameDuplicateError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const candidate = error as {
+    code?: unknown;
+    keyPattern?: Record<string, unknown>;
+    keyValue?: Record<string, unknown>;
+    index?: unknown;
+    message?: unknown;
+  };
+  if (candidate.code !== 11000) return false;
+  if (candidate.keyPattern && Object.prototype.hasOwnProperty.call(candidate.keyPattern, "storeNameNormalized")) return true;
+  if (candidate.keyValue && Object.prototype.hasOwnProperty.call(candidate.keyValue, "storeNameNormalized")) return true;
+  return candidate.index === SELLER_STORE_NAME_INDEX ||
+    (typeof candidate.message === "string" && candidate.message.includes(SELLER_STORE_NAME_INDEX));
 }
 
 export async function isSellerStoreNameTaken(
