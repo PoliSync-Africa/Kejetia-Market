@@ -27,34 +27,34 @@ export default function AccountAuthenticatorSettingsPage() {
   const [enabledJustNow, setEnabledJustNow] = useState(false);
   const [signedOut, setSignedOut] = useState(false);
 
-  async function loadStatus() {
-    setLoading(true);
-    try {
-      const response = await fetch("/api/account/mfa", {
-        cache: "no-store",
-        credentials: "same-origin"
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
+  useEffect(() => {
+      setLoading(true);
+      try {
+        const response = await fetch("/api/account/mfa", {
+          cache: "no-store",
+          credentials: "same-origin"
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          setSignedIn(false);
+          setStatus(null);
+          return;
+        }
+        setSignedIn(true);
+        setStatus({
+          enabled: data.enabled === true,
+          recoveryCodesRemaining: Number(data.recoveryCodesRemaining || 0),
+          passwordAvailable: data.passwordAvailable === true
+        });
+      } catch {
         setSignedIn(false);
         setStatus(null);
-        return;
+      } finally {
+        setLoading(false);
       }
-      setSignedIn(true);
-      setStatus({
-        enabled: data.enabled === true,
-        recoveryCodesRemaining: Number(data.recoveryCodesRemaining || 0),
-        passwordAvailable: data.passwordAvailable === true
-      });
-    } catch {
-      setSignedIn(false);
-      setStatus(null);
-    } finally {
-      setLoading(false);
     }
-  }
-
-  useEffect(() => { void loadStatus(); }, []);
+    void loadStatus();
+  }, []);
 
   async function startSetup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
