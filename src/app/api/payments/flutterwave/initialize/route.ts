@@ -56,8 +56,47 @@ export async function POST(request: Request) {
     });
   }
 
-  // A reference with no saved checkout URL can be reclaimed only after a
-  // grace period, because the buyer was never given a usable checkout link.
+  const items = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
+  const savedFeeBps = order.platformFeeBps == null ? undefined : Number(order.platformFeeBps);
+  const platformFee = calculateOrderPlatformFee(items, savedFeeBps);
+  let expectedTotal: number;
+  try {
+    expectedTotal = calculateOrderPayableTotal({
+      subtotal: Number(order.subtotal),
+      shippingFee: Number(order.shippingFee || 0),
+      deliveryFee: Number(order.deliveryFee || 0),
+      tax: Number(order.tax || 0),
+      discount: Number(order.discount || 0)
+    });
+  } catch {
+    return NextResponse.json({ error: "Order totals are invalid. Please recreate your order." }, { status: 409 });
+  }
+  const subunit = amountToSubunit(expectedTotal);
+  if (!Number.isFinite(platformFee) || Math.round(Number(order.platformFee) * 100) / 100 !== platformFee ||
+      Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
+      !Number.isSafeInteger(subunit) || subunit <= 0) {
+    return NextResponse.json({ error: "Order totals are inconsistent or outside the supported payment range." }, { status: 409 });
+  }
+
+  const email = (typeof user.email === "string" && user.email.trim()
+    ? user.email.trim()
+    : typeof body.email === "string" ? body.email.trim() : "").toLowerCase();
+  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return NextResponse.json({ error: "A valid customer email is required for Flutterwave checkout." }, { status: 400 });
+  }
+
+  if (!referenceAlreadyClaimed) {
+    const claim = await db.collection("orders").updateOne(
+      { _id: order._id, buyerId: user._id, status: "pending_payment", "payment.status": { $ne: "paid" },
+        $or: [{ "payment.reference": { $exists: false } }, { "payment.reference": null }, { "payment.reference": "" }] },
+      { $set: { "payment.provider": "flutterwave", "payment.reference": reference, "payment.initializationStartedAt": new Date(), updatedAt: new Date() } }
+    );
+    if (claim.modifiedCount !== 1) return NextResponse.json({ error: "Payment initialization is already in progress or a payment session exists. Refresh the order before retrying." }, { status: 409 });
+  }
+
+  // A reference with no saved checkout URL can be reclaimed only after
+  // all order validations succeed. This avoids refreshing the 15-minute lock
+  // when the request is rejected for invalid totals or customer email.
   const reference = makeReference("KMFW", order._id);
   let referenceAlreadyClaimed = false;
   if (existingReference) {
@@ -101,35 +140,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "The previous payment attempt changed while retrying. Refresh the order and verify its status before trying again." }, { status: 409 });
     }
     referenceAlreadyClaimed = true;
-  }
-
-  const items = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
-  const savedFeeBps = order.platformFeeBps == null ? undefined : Number(order.platformFeeBps);
-  const platformFee = calculateOrderPlatformFee(items, savedFeeBps);
-  let expectedTotal: number;
-  try {
-    expectedTotal = calculateOrderPayableTotal({
-      subtotal: Number(order.subtotal),
-      shippingFee: Number(order.shippingFee || 0),
-      deliveryFee: Number(order.deliveryFee || 0),
-      tax: Number(order.tax || 0),
-      discount: Number(order.discount || 0)
-    });
-  } catch {
-    return NextResponse.json({ error: "Order totals are invalid. Please recreate your order." }, { status: 409 });
-  }
-  const subunit = amountToSubunit(expectedTotal);
-  if (!Number.isFinite(platformFee) || Math.round(Number(order.platformFee) * 100) / 100 !== platformFee ||
-      Math.round(Number(order.total) * 100) / 100 !== expectedTotal ||
-      !Number.isSafeInteger(subunit) || subunit <= 0) {
-    return NextResponse.json({ error: "Order totals are inconsistent or outside the supported payment range." }, { status: 409 });
-  }
-
-  const email = (typeof user.email === "string" && user.email.trim()
-    ? user.email.trim()
-    : typeof body.email === "string" ? body.email.trim() : "").toLowerCase();
-  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return NextResponse.json({ error: "A valid customer email is required for Flutterwave checkout." }, { status: 400 });
   }
 
   if (!referenceAlreadyClaimed) {
