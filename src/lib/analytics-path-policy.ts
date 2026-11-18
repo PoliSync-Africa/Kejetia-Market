@@ -76,6 +76,11 @@ export function normalizeAnalyticsPublicPath(value: unknown): string | null {
       normalizedSegments.push("");
       continue;
     }
+    // Preserve canonical placeholders so repeated normalization is idempotent.
+    if (segment === ":id") {
+      normalizedSegments.push(":id");
+      continue;
+    }
     if (IDENTIFIER_SEGMENT_PATTERNS.some(pattern => pattern.test(segment))) {
       normalizedSegments.push(":id");
       continue;
