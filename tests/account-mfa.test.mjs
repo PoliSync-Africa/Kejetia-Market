@@ -122,14 +122,15 @@ test("account MFA enrollment requires password reauthentication and expiring set
   assert.match(setup, /deleteMany\(\{ userId: user\._id \}, \{ session \}\)/);
 });
 
-test("password and Google sign-in require a second factor before creating a user session", () => {
+test("password sign-in requires a second factor and Google sign-in is disabled", () => {
   const signin = read("../src/app/api/auth/signin/route.ts");
   const google = read("../src/app/api/auth/google/callback/route.ts");
   const auth = read("../src/lib/auth.ts");
   assert.match(signin, /if \(user\.accountMfaEnabledAt\)/);
   assert.match(signin, /createAccountMfaChallenge\(db, user\._id, "password"/);
-  assert.match(google, /createAccountMfaChallenge\(db, user\._id as ObjectId, "google"\)/);
-  assert.ok(google.indexOf('if (user.accountMfaEnabledAt)') < google.indexOf("await createSession(user._id as ObjectId);"));
+  assert.match(google, /status: 303/);
+  assert.match(google, /external-auth-disabled/);
+  assert.doesNotMatch(google, /createAccountMfaChallenge|createSession|verifyGoogleIdToken/);
   assert.match(auth, /options\.mfaVerified !== true/);
   assert.match(auth, /user\.accountMfaEnabledAt && !session\.mfaVerifiedAt/);
 });
