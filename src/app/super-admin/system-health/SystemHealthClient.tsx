@@ -8,10 +8,17 @@ type HealthPayload = {
   status?: "ok" | "degraded";
   service?: string;
   timestamp?: string;
-  checks?: { database?: "reachable" | "unreachable" | "not_configured" };
+  checks?: {
+    database?: "reachable" | "unreachable" | "not_configured";
+    payments?: { paystack?: "configured" | "partial" | "not_configured"; flutterwave?: "configured" | "partial" | "not_configured" };
+    messaging?: { email?: "configured" | "partial" | "not_configured"; sms?: "configured" | "partial" | "not_configured" };
+    objectStorage?: "configured" | "partial" | "not_configured";
+    ai?: { gemini?: "configured" | "partial" | "not_configured" };
+  };
+  scope?: string;
 };
 
-type HealthState = "loading" | "healthy" | "degraded" | "unreachable";
+type HealthState = "loading" | "healthy" | "degraded" | "unreachable" | "reauthentication-required";
 
 function formatTimestamp(value?: string) {
   if (!value) return "Not available";
@@ -22,18 +29,24 @@ function formatTimestamp(value?: string) {
 export default function SystemHealthClient() {
   const [health, setHealth] = useState<HealthPayload | null>(null);
   const [state, setState] = useState<HealthState>("loading");
-  const [message, setMessage] = useState("Checking application and database health…");
+  const [message, setMessage] = useState("Checking database and dependency configuration…");
 
   const checkHealth = useCallback(async () => {
     setState("loading");
-    setMessage("Checking application and database health…");
+    setMessage("Checking database and dependency configuration…");
     try {
-      const response = await fetch("/api/health", { cache: "no-store", headers: { Accept: "application/json" } });
+      const response = await fetch("/api/super-admin/system-health", { cache: "no-store", headers: { Accept: "application/json" } });
       const payload = await response.json() as HealthPayload;
+      if (response.status === 403) {
+        setHealth(null);
+        setState("reauthentication-required");
+        setMessage("Your recent MFA verification has expired. Complete Super Admin step-up verification, then run the checks again.");
+        return;
+      }
       setHealth(payload);
       if (response.ok && payload.status === "ok" && payload.checks?.database === "reachable") {
         setState("healthy");
-        setMessage("The application health endpoint and database ping are healthy.");
+        setMessage("The database is reachable. Dependency rows below report configuration presence, not provider uptime.");
       } else {
         setState("degraded");
         setMessage("One or more checks are degraded. Review the individual results and application logs.");
@@ -47,8 +60,8 @@ export default function SystemHealthClient() {
 
   useEffect(() => { void checkHealth(); }, [checkHealth]);
 
-  const statusLabel = state === "healthy" ? "Healthy" : state === "degraded" ? "Degraded" : state === "unreachable" ? "Check failed" : "Checking";
-  const StatusIcon = state === "healthy" ? CheckCircle2 : state === "degraded" ? AlertTriangle : state === "unreachable" ? XCircle : Clock3;
+  const statusLabel = state === "healthy" ? "Healthy" : state === "degraded" ? "Degraded" : state === "unreachable" ? "Check failed" : state === "reauthentication-required" ? "MFA required" : "Checking";
+  const StatusIcon = state === "healthy" ? CheckCircle2 : state === "degraded" ? AlertTriangle : state === "unreachable" ? XCircle : state === "reauthentication-required" ? ShieldCheck : Clock3;
 
   return (
     <main className="app-page">
@@ -58,7 +71,7 @@ export default function SystemHealthClient() {
           <div>
             <span className="section-kicker">SUPER ADMIN / OPERATIONS</span>
             <h1>System health</h1>
-            <p>Read-only checks for the deployed application and its primary database connection.</p>
+            <p>Read-only database and dependency-configuration diagnostics.</p>
           </div>
           <span className="account-role"><ShieldCheck size={15} /> Super Admin only</span>
         </div>
@@ -71,6 +84,7 @@ export default function SystemHealthClient() {
                 <span className="section-kicker">CURRENT CHECK</span>
                 <h2 style={{ margin: "4px 0" }}>{statusLabel}</h2>
                 <p style={{ margin: 0 }}>{message}</p>
+                {state === "reauthentication-required" && <p style={{ margin: "8px 0 0" }}><Link href="/super-admin/step-up">Complete MFA verification</Link></p>}
               </div>
             </div>
             <button type="button" onClick={() => void checkHealth()} disabled={state === "loading"}>
@@ -99,8 +113,12 @@ export default function SystemHealthClient() {
 
         <section className="dashboard-card">
           <h2>Monitoring coverage</h2>
-          <p>This page reports only the checks currently exposed by <code>/api/health</code>. It does not claim that Paystack, email delivery, object storage, background jobs, backups or payouts are healthy; dedicated authenticated checks and operational evidence are required before those can be reported here.</p>
+          <p>{health?.scope || "Dependency configuration and database reachability only; external provider health is not actively probed."}</p>
           <p><strong>Service:</strong> {health?.service || "No response"}</p>
+          <h3>Dependency configuration</h3>
+          <p><strong>Paystack:</strong> {health?.checks?.payments?.paystack || "Unknown"} · <strong>Flutterwave:</strong> {health?.checks?.payments?.flutterwave || "Unknown"}</p>
+          <p><strong>Email:</strong> {health?.checks?.messaging?.email || "Unknown"} · <strong>SMS:</strong> {health?.checks?.messaging?.sms || "Unknown"}</p>
+          <p><strong>Object storage:</strong> {health?.checks?.objectStorage || "Unknown"} · <strong>Gemini AI:</strong> {health?.checks?.ai?.gemini || "Unknown"}</p>
           <p><StatusIcon size={16} style={{ display: "inline", verticalAlign: "text-bottom", marginRight: 6 }} /> <strong>Latest result:</strong> {statusLabel}</p>
         </section>
       </div>
