@@ -1,13 +1,15 @@
-/** Shared strict Ghana mobile-number validation for all account types and contact forms. */
+/** Shared strict Ghana phone validation. Accept only +233 followed by exactly nine digits; do not infer mobile-network prefixes. */
 export function normalizeGhanaMobilePhone(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  return /^\\+233[25]\\d{8}$/.test(value) ? value : null;
+  return /^\+233\d{9}$/.test(value) ? value : null;
 }
 
-/** Preserve a leading plus while typing; validation accepts only +233 followed by nine digits. */
-export function formatGhanaMobileInput(value: string) {
+/** Keep the international +233 prefix while typing; the final value is exactly 13 characters. */
+export function formatGhanaMobileInput(value: string): string {
   const trimmed = value.trim();
-  const digits = trimmed.replace(/\\D/g, "");
-  if (trimmed.startsWith("+")) return "+" + digits.slice(0, 12);
+  const digits = trimmed.replace(/\D/g, "");
+  if (trimmed.startsWith("+") || digits.startsWith("233")) {
+    return "+" + digits.slice(0, 12);
+  }
   return digits.slice(0, 13);
 }
