@@ -34,7 +34,7 @@ export async function assertSellerStoreNameIndex(db: Db): Promise<void> {
         normalizedNameFilter?.$type !== "string") {
       throw new Error("SELLER_STORE_NAME_INDEX_NOT_READY");
     }
-    const migration = await db.collection("seller_store_name_migrations").findOne({ _id: SELLER_STORE_NAME_MIGRATION_ID });
+    const migration = await db.collection<{ _id: string; status?: string; indexName?: string; version?: number; databaseName?: string }>("seller_store_name_migrations").findOne({ _id: SELLER_STORE_NAME_MIGRATION_ID });
     if (migration?.status !== "complete" ||
         migration?.indexName !== SELLER_STORE_NAME_INDEX ||
         migration?.version !== 1 ||
