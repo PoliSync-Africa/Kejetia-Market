@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getCurrentUser } from "@/lib/auth";
 import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
 
@@ -123,6 +123,7 @@ export async function POST(request: Request) {
     credentials: { accessKeyId, secretAccessKey }
   });
 
+  let objectUploaded = false;
   try {
     await client.send(new PutObjectCommand({
       Bucket: bucket,
@@ -132,6 +133,7 @@ export async function POST(request: Request) {
       ContentType: contentType,
       Metadata: { uploadedBy: user._id.toString(), originalName: file.name.slice(0, 120), sourceFormat }
     }));
+    objectUploaded = true;
     const { getDatabase } = await import("@/lib/mongodb");
     const db = await getDatabase();
     const profileUpdate = isIdentityDocument
@@ -140,7 +142,16 @@ export async function POST(request: Request) {
     await db.collection("seller_profiles").updateOne({ userId: user._id }, profileUpdate, { upsert: true });
     return NextResponse.json({ ok: true, key, format: extension, contentType }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch {
-    return NextResponse.json({ error: "Private document upload failed. Check the private R2 bucket and credentials." }, { status: 502 });
+    // If storage succeeded but MongoDB persistence failed, remove the unreferenced
+    // object so a failed registration cannot leave orphaned identity documents.
+    if (objectUploaded) {
+      try {
+        await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+      } catch {
+        console.error("Seller document rollback failed; manual private-storage cleanup may be required.");
+      }
+    }
+    return NextResponse.json({ error: "Private document upload failed. Check the private R2 bucket, credentials, and database availability." }, { status: 502 });
   } finally {
     client.destroy();
   }
