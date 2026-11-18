@@ -154,16 +154,6 @@ export async function DELETE(request: Request) {
       if (changed.modifiedCount !== 1) throw new Error("ACCOUNT_MFA_DISABLE_CONFLICT");
       await db.collection("sessions").deleteMany({ userId: user._id }, { session });
       await db.collection("account_mfa_login_challenges").deleteMany({ userId: user._id }, { session });
-      await db.collection("security_events").insertOne({
-        type: "auth.account_mfa_disabled",
-        severity: "high",
-        route: "/api/account/mfa",
-        method: "DELETE",
-        httpStatus: 200,
-        actorFingerprint: createHash("sha256").update(user._id.toString()).digest("hex"),
-        details: { recoveryCodeUsed: totpCounter === null },
-        createdAt: now
-      }, { session });
     });
   } catch (error) {
     if (error instanceof Error && error.message === "ACCOUNT_MFA_DISABLE_CONFLICT") {
@@ -174,6 +164,14 @@ export async function DELETE(request: Request) {
     await session.endSession();
   }
 
+  await recordSecurityEvent(db, {
+    type: "auth.account_mfa_disabled",
+    severity: "high",
+    request,
+    actorIdentifier: user._id.toString(),
+    httpStatus: 200,
+    details: { recoveryCodeUsed: totpCounter === null }
+  });
   await destroySession();
   await destroySuperAdminSession();
   return NextResponse.json({
