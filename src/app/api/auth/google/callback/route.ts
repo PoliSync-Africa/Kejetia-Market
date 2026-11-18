@@ -2,10 +2,11 @@ import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getDatabase } from "@/lib/mongodb";
-import { createSession } from "@/lib/auth";
+import { createSession, destroySession } from "@/lib/auth";
 import { destroySuperAdminSession } from "@/lib/super-admin-auth";
 import { signGoogleState, verifyGoogleIdToken, verifySignedGooglePayload } from "@/lib/google-oauth";
 import { getAuthAppOrigin } from "@/lib/auth-app-url";
+import { createAccountMfaChallenge, setAccountMfaChallengeCookie } from "@/lib/account-mfa";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -126,6 +127,15 @@ export async function GET(request: Request) {
     );
     // Google OAuth is a standard-user flow; never retain a privileged browser session.
     await destroySuperAdminSession();
+    if (user.accountMfaEnabledAt) {
+      // Completing Google OAuth proves the first factor only. Do not issue a marketplace session yet.
+      const challengeToken = await createAccountMfaChallenge(db, user._id as ObjectId, "google");
+      await destroySession();
+      const response = accountRedirect(request, "mfa-required");
+      response.cookies.set(PENDING_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/auth/google/pending", maxAge: 0 });
+      setAccountMfaChallengeCookie(response, challengeToken);
+      return clearState(response);
+    }
     await createSession(user._id as ObjectId);
     const response = accountRedirect(request, "success");
     response.cookies.set(PENDING_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/auth/google/pending", maxAge: 0 });

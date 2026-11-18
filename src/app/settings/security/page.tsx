@@ -113,6 +113,7 @@ export default function AccountSecurityPage() {
         <h2><Fingerprint size={18} /> Device authenticator &amp; app lock</h2>
         <p>Configure a password/PIN lock or a platform authenticator for this browser or device.</p>
         <p><strong>Important:</strong> this is a device-local convenience lock. It is not account-level two-factor authentication and does not replace your account password.</p>
+        <Link href="/settings/mfa" className="button button-primary">Manage account authenticator MFA</Link>
         <Link href="/settings/app-lock" className="button button-soft">Open device authenticator settings</Link>
       </section>
 

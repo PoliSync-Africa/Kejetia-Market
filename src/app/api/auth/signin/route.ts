@@ -2,9 +2,10 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
-import { cleanEmail, cleanPhone, createSession, verifyPassword } from "@/lib/auth";
+import { cleanEmail, cleanPhone, createSession, destroySession, verifyPassword } from "@/lib/auth";
 import { destroySuperAdminSession } from "@/lib/super-admin-auth";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
+import { createAccountMfaChallenge, setAccountMfaChallengeCookie } from "@/lib/account-mfa";
 import { clearAccountAuthFailures, getAccountLockout, recordAccountAuthFailure } from "@/lib/account-lockouts";
 import { recordSecurityEvent } from "@/lib/security-event-tracker";
 
@@ -157,6 +158,24 @@ export async function POST(request: Request) {
     );
     if (cancellableDeletion) await db.collection("account_lifecycle_events").insertOne({ userId: user._id, action: "deletion_cancelled_by_signin", createdAt: now });
   }
+  // Accounts that enrolled a second factor receive only a short-lived challenge here;
+  // a normal account session is issued by /api/account/mfa/verify after TOTP/recovery verification.
+  if (user.accountMfaEnabledAt) {
+    const challengeToken = await createAccountMfaChallenge(db, user._id, "password", now);
+    await destroySession();
+    await destroySuperAdminSession();
+    const response = NextResponse.json({ mfaRequired: true }, { headers: { "Cache-Control": "no-store" } });
+    setAccountMfaChallengeCookie(response, challengeToken);
+    await recordSecurityEvent(db, {
+      type: "auth.password_accepted_mfa_required",
+      severity: "info",
+      request,
+      actorIdentifier: String(user._id),
+      httpStatus: 200
+    });
+    return response;
+  }
+
   // A successful standard-account login must revoke any privileged session in this browser.
   await destroySuperAdminSession();
   await createSession(user._id);

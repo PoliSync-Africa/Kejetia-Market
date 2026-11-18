@@ -15,7 +15,9 @@ const interactiveRoutes = [
   ["/verify-email", "../src/app/verify-email/page.tsx"],
   ["/forgot-password", "../src/app/forgot-password/page.tsx"],
   ["/reset-password", "../src/app/reset-password/page.tsx"],
-  ["/settings/security", "../src/app/settings/security/page.tsx"]
+  ["/settings/security", "../src/app/settings/security/page.tsx"],
+  ["/settings/mfa", "../src/app/settings/mfa/page.tsx"],
+  ["/account/mfa", "../src/app/account/mfa/page.tsx"]
 ];
 
 test("shared server layout enables request-time nonce rendering for all interactive user flows", () => {
