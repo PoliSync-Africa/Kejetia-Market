@@ -150,7 +150,8 @@ test("mobile OTP is rate-limited, expires, uses hashed codes and fails closed wi
   assert.match(phoneVerify, /verificationTokenHash: tokenHash/);
   assert.match(phoneVerify, /verificationToken: token/);
   assert.match(phoneHelper, /createHmac\("sha256"/);
-  assert.match(phoneHelper, /\^\[25\]\\d\{8\}\$/);
+  assert.match(phoneHelper, /export \{ normalizeGhanaMobilePhone \} from "@\/lib\/ghana-mobile";/);
+  assert.match(phoneRequest, /normalizeGhanaMobilePhone\(body\.phone\)/);
   assert.match(wizard, /function formatGhanaMobileInput/);
   assert.match(wizard, /placeholder="0241234567 or \+233241234567"/);
   assert.match(wizard, /\[\+\]233\[25\]\[0-9\]\{8\}/);
