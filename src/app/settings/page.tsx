@@ -54,7 +54,7 @@ export default function SettingsPage() {
   }, []);
   async function requestPhoneVerification() {
     if (!normalizeGhanaMobilePhone(accountPhone)) {
-      setPhoneMessage("Enter a phone number in +233241234567 format.");
+      setPhoneMessage("Enter a phone number in the exact format +233xxxxxxxxx.");
       return;
     }
     setPhoneBusy(true); setPhoneMessage("");
