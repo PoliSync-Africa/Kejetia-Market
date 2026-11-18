@@ -20,7 +20,9 @@ export default function AppLockSettingsPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   useEffect(() => {
-    setConfig(readConfig());
+    const loadedConfig = readConfig();
+    setConfig(loadedConfig);
+    setIdleMinutes(loadedConfig.idleMinutes);
     fetch("/api/auth/me", { cache: "no-store" }).then(async response => { const data = await response.json().catch(() => ({})); setSignedIn(response.ok && data?.authenticated === true); }).catch(() => setSignedIn(false)).finally(() => setLoading(false));
   }, []);
   async function verifyPassword(value: string) {
