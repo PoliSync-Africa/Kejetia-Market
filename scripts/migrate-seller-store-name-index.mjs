@@ -7,7 +7,7 @@ const valueFor = (flag) => {
   return index >= 0 ? process.argv[index + 1] : "";
 };
 const apply = args.has("--apply");
-const dryRun = args.has("--dry-run") || !apply;
+const dryRun = !apply;
 
 function normalizeStoreName(value) {
   return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
@@ -23,6 +23,7 @@ function hasExpectedIndex(index) {
 }
 
 async function main() {
+  if (apply && args.has("--dry-run")) throw new Error("Choose either --dry-run or --apply, not both.");
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI is required.");
 
@@ -110,10 +111,6 @@ async function main() {
         (!args.has("--allow-production") || process.env.SELLER_STORE_NAME_MIGRATION_ALLOW_PRODUCTION !== "true")) {
       throw new Error("Production apply requires both --allow-production and SELLER_STORE_NAME_MIGRATION_ALLOW_PRODUCTION=true. No writes were made.");
     }
-    if (args.has("--dry-run")) {
-      throw new Error("Choose either --dry-run or --apply, not both.");
-    }
-
     if (operations.length) {
       await profiles.bulkWrite(operations, { ordered: true });
     }
