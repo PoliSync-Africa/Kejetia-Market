@@ -154,7 +154,7 @@ test("mobile OTP is rate-limited, expires, uses hashed codes and fails closed wi
   assert.match(phoneRequest, /normalizeGhanaMobilePhone\(body\.phone\)/);
   assert.match(wizard, /function formatGhanaMobileInput/);
   assert.match(wizard, /placeholder="\+233541234567"/);
-  assert.match(wizard, /\[\+\]233\[25\]\[0-9\]\{8\}/);
+  assert.match(wizard, /pattern="\\[\\+\\]23354\\[0-9\\]\\{7\\}"/);
   assert.match(wizard, /Landline numbers are not accepted\. Verify this number after verifying your email\./);
   assert.match(phoneHelper, /ARKESEL_API_KEY/);
   assert.match(phoneHelper, /ARKESEL_SENDER_ID/);
