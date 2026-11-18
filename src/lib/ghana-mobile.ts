@@ -13,12 +13,10 @@ export function normalizeGhanaMobilePhone(value: unknown): string | null {
 }
 
 /**
- * Keep the leading plus while a user types; do not convert local or other
- * international formats into an accepted number. Server validation remains
- * strict, even when client-side formatting removes spaces from pasted values.
+ * Keep phone input literal so malformed formats are not silently converted
+ * into the accepted format. The leading plus counts toward the 13-character
+ * maximum.
  */
 export function formatGhanaMobileInput(value: string) {
-  const hasLeadingPlus = value.startsWith("+");
-  const digits = value.replace(/\D/g, "").slice(0, 12);
-  return (hasLeadingPlus ? "+" : "") + digits;
+  return value.slice(0, 13);
 }
