@@ -88,7 +88,7 @@ test("buyer can browse, add to cart, create an order, initialize synthetic Payst
         firstName: "Synthetic",
         surname: "Buyer",
         email,
-        phone: "+233200000000",
+        phone: "+233541234567",
         verified: true,
         disabledAt: null,
         createdAt: now,
@@ -189,7 +189,7 @@ test("buyer can browse, add to cart, create an order, initialize synthetic Payst
       body: {
         shipping: {
           fullName: "Synthetic Buyer",
-          phone: "+233200000000",
+          phone: "+233541234567",
           addressLine1: "1 Test Street",
           addressLine2: "",
           city: "Accra",
