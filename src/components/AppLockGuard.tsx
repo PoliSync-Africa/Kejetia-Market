@@ -15,6 +15,8 @@ export default function AppLockGuard() {
   const [message, setMessage] = useState("");
   const [ready, setReady] = useState(false);
   const lastActivity = useRef(Date.now());
+  const lockedRef = useRef(locked);
+  lockedRef.current = locked;
   const lock = useCallback(() => { const config = readConfig(); if (config) { setMethod(config.method); setLocked(true); setPassword(""); setMessage(""); } }, []);
   useEffect(() => {
     const config = readConfig();
@@ -25,9 +27,9 @@ export default function AppLockGuard() {
     const events = ["pointerdown", "keydown", "touchstart", "scroll"];
     events.forEach(name => window.addEventListener(name, activity, { passive: true }));
     document.addEventListener("visibilitychange", onVisibility);
-    const interval = window.setInterval(() => { const current = readConfig(); if (current && !locked && Date.now() - lastActivity.current >= current.idleMinutes * 60000) lock(); }, 5000);
+    const interval = window.setInterval(() => { const current = readConfig(); if (current && !lockedRef.current && Date.now() - lastActivity.current >= current.idleMinutes * 60000) lock(); }, 5000);
     return () => { events.forEach(name => window.removeEventListener(name, activity)); document.removeEventListener("visibilitychange", onVisibility); window.clearInterval(interval); };
-  }, [lock, locked]);
+  }, [lock]);
   async function unlock() {
     setMessage("");
     try {
