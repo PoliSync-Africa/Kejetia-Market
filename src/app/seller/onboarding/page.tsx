@@ -97,12 +97,12 @@ const INITIAL_FORM: SellerForm = {
 };
 
 function normalizeGhanaMobile(value: string) {
-  return /^\\+233\\d{9}$/.test(value) ? value : "";
+  return /^\+233\d{9}$/.test(value) ? value : "";
 }
 
 function formatGhanaMobileInput(value: string) {
   const trimmed = value.trim();
-  const digits = trimmed.replace(/\\D/g, "");
+  const digits = trimmed.replace(/\D/g, "");
   if (trimmed.startsWith("+") || digits.startsWith("233")) return "+" + digits.slice(0, 12);
   return digits.slice(0, 13);
 }
