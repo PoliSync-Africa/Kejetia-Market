@@ -28,6 +28,7 @@ test("production migration trigger is POST-only, opt-in, and pinned to KejetiaMa
   assert.match(source, /"--confirm-database",\s*"KejetiaMarket"/);
   assert.match(source, /"--allow-production"/);
   assert.match(source, /configuredDatabase !== "KejetiaMarket"/);
+  assert.match(source, /MONGODB_DB: configuredDatabase/);
   assert.match(source, /Cache-Control": "no-store"/);
 });
 
