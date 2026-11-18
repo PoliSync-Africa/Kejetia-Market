@@ -267,7 +267,8 @@ export async function verifyAndConsumeAccountMfaCode(
   const normalized = normalizeAccountMfaRecoveryCode(code);
   if (!/^[A-F0-9]{24}$/.test(normalized)) return false;
   const codeHash = hashAccountMfaRecoveryCode(normalized);
-  const updated = await db.collection("users").updateOne(
+  const users = db.collection<Document & { accountMfaRecoveryCodeHashes: string[] }>("users");
+  const updated = await users.updateOne(
     {
       _id: account._id,
       accountMfaEnabledAt: { $exists: true },
