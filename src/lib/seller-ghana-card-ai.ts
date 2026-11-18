@@ -1,4 +1,5 @@
 import { normalizeImageBuffer } from "@/lib/image-processing";
+import { isValidIsoCalendarDate, normalizeIdentityText } from "@/lib/seller-ghana-card-normalization";
 
 type GhanaCardExtraction = {
   readable: boolean;
@@ -6,17 +7,6 @@ type GhanaCardExtraction = {
   dateOfBirth: string;
   confidence: number;
 };
-
-function normalizeIdentityText(value: string): string[] {
-  return value
-    .normalize("NFKD")
-    .replace(/[\\u0300-\\u036f]/g, "")
-    .toLocaleLowerCase("en")
-    .replace(/[^a-z0-9\\s]/g, " ")
-    .trim()
-    .split(/\\s+/)
-    .filter(Boolean);
-}
 
 function getGeminiText(payload: unknown): string {
   if (!payload || typeof payload !== "object") return "";
@@ -122,7 +112,7 @@ export async function verifyGhanaCardNameAndDob(
   const extractedDob = typeof extracted.dateOfBirth === "string" ? extracted.dateOfBirth.trim() : "";
   const fullName = typeof extracted.fullName === "string" ? extracted.fullName : "";
   const confidence = typeof extracted.confidence === "number" ? extracted.confidence : 0;
-  if (extracted.readable !== true || confidence < 0.7 || !/^\\d{4}-\\d{2}-\\d{2}$/.test(extractedDob) || !fullName) {
+  if (extracted.readable !== true || !Number.isFinite(confidence) || confidence < 0.7 || !isValidIsoCalendarDate(extractedDob) || !fullName) {
     throw new Error("GHANA_CARD_AI_UNREADABLE");
   }
 
