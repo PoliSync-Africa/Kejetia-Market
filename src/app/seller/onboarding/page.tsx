@@ -1061,7 +1061,17 @@ export default function SellerRegistrationPage() {
               <h3>Where should we send your sales earnings?</h3>
               <p className="muted">This is for seller proceeds, not payment of Kejetia Market fees. You can change the destination later in Seller Centre. Your destination is saved encrypted and remains unavailable for payouts until your seller account and payout destination are verified.</p>
               <label className="field-label">Preferred payout method
-                <select value={form.payoutMethod} onChange={(event) => update("payoutMethod", event.target.value as PayoutMethod)}>
+                <select value={form.payoutMethod} onChange={(event) => {
+                  const payoutMethod = event.target.value as PayoutMethod;
+                  setForm((current) => ({
+                    ...current,
+                    payoutMethod,
+                    payoutAccountNumber: "",
+                    payoutAccountHolderName: "",
+                    payoutBankCode: payoutMethod === "bank" ? current.payoutBankCode : "",
+                    payoutBankName: payoutMethod === "bank" ? current.payoutBankName : "",
+                  }));
+                }}>
                   <option value="later">I’ll set this up later</option>
                   <option value="mobile_money">Mobile money</option>
                   <option value="bank">Bank transfer (Paystack-supported banks)</option>
@@ -1088,7 +1098,10 @@ export default function SellerRegistrationPage() {
                   <input value={form.payoutAccountHolderName} onChange={(event) => update("payoutAccountHolderName", event.target.value)} maxLength={120} autoComplete="name" required />
                 </label>
                 <label className="field-label">{form.payoutMethod === "bank" ? "Bank account number" : "Mobile-money number"}
-                  <input value={form.payoutMethod === "mobile_money" ? formatGhanaMobileInput(form.payoutAccountNumber) : form.payoutAccountNumber} onChange={(event) => update("payoutAccountNumber", form.payoutMethod === "mobile_money" ? formatGhanaMobileInput(event.target.value) : event.target.value)} pattern={form.payoutMethod === "mobile_money" ? "[+]233[0-9]{9}" : undefined} minLength={form.payoutMethod === "mobile_money" ? 13 : undefined} maxLength={form.payoutMethod === "mobile_money" ? 13 : 40} placeholder={form.payoutMethod === "mobile_money" ? "+233xxxxxxxxx" : "Bank account number"} autoComplete="off" required />
+                  <input value={form.payoutMethod === "mobile_money" ? formatGhanaMobileInput(form.payoutAccountNumber) : form.payoutAccountNumber} onChange={(event) => {
+                    const value = event.target.value;
+                    update("payoutAccountNumber", form.payoutMethod === "mobile_money" ? formatGhanaMobileInput(value) : value.slice(0, 40));
+                  }} pattern={form.payoutMethod === "mobile_money" ? "[+]233[0-9]{9}" : undefined} minLength={form.payoutMethod === "mobile_money" ? 13 : undefined} maxLength={form.payoutMethod === "mobile_money" ? undefined : 40} placeholder={form.payoutMethod === "mobile_money" ? "+233xxxxxxxxx" : "Bank account number"} autoComplete="off" required />
                 </label>
               </>}
               {form.payoutMethod === "later" && <p className="muted">You can register your bank or mobile-money destination after seller approval. No payout details are required now.</p>}
