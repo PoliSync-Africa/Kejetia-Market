@@ -99,20 +99,23 @@ export async function POST(request: Request) {
     try {
       const match = await verifyGhanaCardNameAndDob(file, applicantFirstName, applicantSurname, applicantDateOfBirth);
       if (!match.nameMatch) {
-        return NextResponse.json({ error: "The name read from your Ghana Card does not match your registration name. Check your details or contact support if the card uses a different name format." }, { status: 422 });
+        return NextResponse.json({ error: "The name read from your Ghana Card does not match your registration name. Check and correct your first name and surname to match the card, then re-upload the card front. If your name is genuinely recorded differently, contact Kejetia Market Support for help." }, { status: 422 });
       }
       if (!match.dateOfBirthMatch) {
-        return NextResponse.json({ error: "The date of birth read from your Ghana Card does not match the date entered. Correct your date of birth or contact support if the card was read incorrectly." }, { status: 422 });
+        return NextResponse.json({ error: "The date of birth read from your Ghana Card does not match the date you entered. Correct your date of birth to match the card, then re-upload the card front. If you believe the card was read incorrectly, upload a clearer image or contact Kejetia Market Support." }, { status: 422 });
       }
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
       if (code === "GHANA_CARD_AI_NOT_CONFIGURED") {
         return NextResponse.json({ error: "AI Ghana Card verification is not configured. Seller document upload is temporarily unavailable; please contact support." }, { status: 503 });
       }
-      if (code === "GHANA_CARD_AI_UNREADABLE") {
-        return NextResponse.json({ error: "We could not reliably read the name and date of birth on your Ghana Card. Upload a clear, uncropped image of the front of the card and try again." }, { status: 422 });
+      if (code === "GHANA_CARD_AI_UNREADABLE" || code === "GHANA_CARD_IMAGE_INVALID") {
+        return NextResponse.json({ error: "We couldn't read your Ghana Card clearly. Please re-upload a sharp, well-lit photo of the entire front of the card with no glare or cropped edges. If the error continues, check that your name and date of birth are entered exactly as printed, then contact Kejetia Market Support for help." }, { status: 422 });
       }
-      return NextResponse.json({ error: "Ghana Card verification is temporarily unavailable. Please try again later." }, { status: 503 });
+      if (code === "GHANA_CARD_AI_QUOTA") {
+        return NextResponse.json({ error: "Ghana Card checking is temporarily busy. Your card has not been accepted. Please try uploading it again later; if this keeps happening, contact Kejetia Market Support." }, { status: 503 });
+      }
+      return NextResponse.json({ error: "We couldn't complete Ghana Card checking because of a temporary service error. Your card has not been accepted. Please try again; if it happens again, contact Kejetia Market Support and tell them 'Ghana Card verification error' so they can help you correct it." }, { status: 503 });
     }
   }
 
@@ -173,8 +176,8 @@ export async function POST(request: Request) {
               ghanaCardAiVerification: {
                 nameMatch: true,
                 dateOfBirthMatch: true,
-                provider: "openai",
-                model: process.env.GHANA_CARD_AI_MODEL || "gpt-4.1-mini",
+                provider: "gemini",
+                model: match.model,
                 verifiedAt: new Date(),
               }
             } : {}),
