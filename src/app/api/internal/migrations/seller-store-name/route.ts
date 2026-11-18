@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   if (
     !isSellerStoreNameMigrationAuthorized(
       request.headers.get("authorization"),
-      process.env.SELLER_STORE_NAME_MIGRATION_TRIGGER_TOKEN,
+      process.env.CRON_SECRET?.trim(),
     )
   ) {
     return NextResponse.json(
