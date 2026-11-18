@@ -96,7 +96,7 @@ This is read-only by default. It reports legacy normalized-name collisions, blan
 To apply to staging, explicitly identify and confirm the exact database name:
 
 ```sh
-npm run seller:store-name:migrate -- --apply --target staging --confirm-database <exact-staging-database-name>
+npm run seller:store-name:migrate -- --apply --target staging --confirm-database YOUR_STAGING_DATABASE_NAME
 ```
 
 Do not apply to production without a separate explicit approval and a verified dry-run report. Production apply requires all of the following: `--target production`, `--allow-production`, `SELLER_STORE_NAME_MIGRATION_ALLOW_PRODUCTION=true`, and `--confirm-database` matching the connected database name. The migration script is not run automatically by CI or application startup.
