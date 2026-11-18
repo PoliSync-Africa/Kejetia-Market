@@ -409,7 +409,7 @@ export default function SellerRegistrationPage() {
     }
     const phone = normalizeGhanaMobile(form.phone);
     if (!phone) {
-      setOtpMessage("Enter a phone number in +233241234567 format.");
+      setOtpMessage("Enter a phone number in the exact format +233xxxxxxxxx.");
       return;
     }
     if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
