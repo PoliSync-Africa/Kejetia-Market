@@ -63,7 +63,7 @@ export default function AdvertiserSignupPage() {
     setError("");
     setMessage("");
     if (!isValidGhanaMobile(form.phone)) {
-      setError("Enter a phone number in +233241234567 format.");
+      setError("Enter a phone number in the exact format +233xxxxxxxxx.");
       return;
     }
     if (!signedInUser && form.password !== form.confirmPassword) {
