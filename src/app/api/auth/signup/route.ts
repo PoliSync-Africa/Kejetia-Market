@@ -373,6 +373,7 @@ export async function POST(request: Request) {
     if (!(identityFiles.ghanaCardFront instanceof File) || !(identityFiles.ghanaCardBack instanceof File) || !(identityFiles.passportPhoto instanceof File)) {
       return jsonError("Upload the front and back of your Ghana Card and a passport-size photo to complete seller registration.");
     }
+    let ghanaCardAiVerification: { nameMatch: true; dateOfBirthMatch: true; provider: "openai"; model: string; verifiedAt: Date } | null = null;
     try {
       const identityMatch = await verifyGhanaCardNameAndDob(identityFiles.ghanaCardFront, firstName, surname, dateOfBirth);
       if (!identityMatch.nameMatch) {
@@ -381,6 +382,7 @@ export async function POST(request: Request) {
       if (!identityMatch.dateOfBirthMatch) {
         return jsonError("The date of birth read from your Ghana Card does not match the date entered. Correct your date of birth or contact support if the card was read incorrectly.", 422);
       }
+      ghanaCardAiVerification = { nameMatch: true, dateOfBirthMatch: true, provider: "openai", model: process.env.GHANA_CARD_AI_MODEL || "gpt-4.1-mini", verifiedAt: new Date() };
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
       if (code === "GHANA_CARD_AI_NOT_CONFIGURED") {
@@ -595,6 +597,7 @@ export async function POST(request: Request) {
         ...(normalizedStoreName ? { storeNameNormalized: normalizedStoreName } : {}),
         businessType,
         ...identityDocumentKeys,
+        ...(ghanaCardAiVerification ? { ghanaCardAiVerification } : {}),
         businessDocumentKeys,
         consentGivenAt: now,
         ageEligibilityConfirmedAt: now,
