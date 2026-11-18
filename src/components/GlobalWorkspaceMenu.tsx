@@ -20,10 +20,38 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("kejetia-language");
-      if (saved === "en" || saved === "tw" || saved === "fr") setLanguage(saved);
-    } catch {}
+    let active = true;
+    const applyLanguage = (value: unknown) => {
+      if (active && (value === "en" || value === "tw" || value === "fr")) setLanguage(value);
+    };
+    const onLanguageChange = (event: Event) => applyLanguage((event as CustomEvent<unknown>).detail);
+    window.addEventListener("kejetia:language-change", onLanguageChange);
+
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then(async response => {
+        const data = await response.json().catch(() => ({}));
+        if (!active) return;
+        const saved = data?.authenticated === true ? data.user?.settings?.language : undefined;
+        if (saved === "en" || saved === "tw" || saved === "fr") {
+          setLanguage(saved);
+          return;
+        }
+        try {
+          const local = window.localStorage.getItem("kejetia-language");
+          if (local === "en" || local === "tw" || local === "fr") setLanguage(local);
+        } catch {}
+      })
+      .catch(() => {
+        try {
+          const local = window.localStorage.getItem("kejetia-language");
+          if (local === "en" || local === "tw" || local === "fr") setLanguage(local);
+        } catch {}
+      });
+
+    return () => {
+      active = false;
+      window.removeEventListener("kejetia:language-change", onLanguageChange);
+    };
   }, []);
 
   function changeLanguage(value: string) {
