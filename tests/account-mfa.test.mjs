@@ -95,6 +95,8 @@ test("MFA challenge verification is rate-limited, single-claim, single-use, and 
   const route = read("../src/app/api/account/mfa/verify/route.ts");
   const lib = read("../src/lib/account-mfa.ts");
   assert.match(route, /consumeAuthRateLimit/);
+  assert.match(route, /accountRateKey/);
+  assert.match(route, /challengeRateKey/);
   assert.match(route, /claimToken/);
   assert.match(route, /attempts: \{ \$lt: 5 \}/);
   assert.match(route, /createSession\(account\._id, \{ mfaVerified: true \}\)/);
