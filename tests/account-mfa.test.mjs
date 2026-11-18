@@ -57,6 +57,49 @@ test("TOTP counter verification accepts a valid code and rejects malformed codes
   assert.equal(mfa.matchingAccountMfaTotpCounter(secret, "abcdef", now), null);
 });
 
+test("MFA mutations require an exact trusted browser origin", () => {
+  const previousNodeEnv = process.env.NODE_ENV;
+  const previousAppUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const previousRenderUrl = process.env.RENDER_EXTERNAL_URL;
+  try {
+    process.env.NODE_ENV = "production";
+    delete process.env.NEXT_PUBLIC_APP_URL;
+    delete process.env.RENDER_EXTERNAL_URL;
+    assert.equal(
+      mfa.isTrustedAccountMfaOrigin(new Request("https://api.example/api/account/mfa", {
+        method: "POST",
+        headers: { origin: "https://kejetiaonlinemall.com" }
+      })),
+      true
+    );
+    assert.equal(
+      mfa.isTrustedAccountMfaOrigin(new Request("https://api.example/api/account/mfa", {
+        method: "POST",
+        headers: { origin: "https://attacker.kejetiaonlinemall.com" }
+      })),
+      false
+    );
+    assert.equal(
+      mfa.isTrustedAccountMfaOrigin(new Request("https://api.example/api/account/mfa", {
+        method: "POST",
+        headers: { origin: "https://kejetiaonlinemall.com/path" }
+      })),
+      false
+    );
+    assert.equal(
+      mfa.isTrustedAccountMfaOrigin(new Request("https://api.example/api/account/mfa", { method: "POST" })),
+      false
+    );
+  } finally {
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+    if (previousAppUrl === undefined) delete process.env.NEXT_PUBLIC_APP_URL;
+    else process.env.NEXT_PUBLIC_APP_URL = previousAppUrl;
+    if (previousRenderUrl === undefined) delete process.env.RENDER_EXTERNAL_URL;
+    else process.env.RENDER_EXTERNAL_URL = previousRenderUrl;
+  }
+});
+
 test("recovery codes are unique and hashed independent of display separators", () => {
   const codes = mfa.generateAccountMfaRecoveryCodes();
   assert.equal(codes.length, 10);
