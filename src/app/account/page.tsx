@@ -269,7 +269,7 @@ export default function AccountPage() {
         return;
       }
       if (form.phone.trim() && !normalizeGhanaMobilePhone(form.phone)) {
-        setMessage("Enter a phone number in +233241234567 format, or leave it blank and verify it later.");
+        setMessage("Enter a phone number in the exact format +233xxxxxxxxx, or leave it blank and verify it later.");
         return;
       }
       if (!emailVerified || (!googleEmailVerified && (!emailVerificationChallengeId || !emailVerificationToken))) {
