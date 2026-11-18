@@ -11,6 +11,42 @@ import type { NextResponse } from "next/server";
 
 export const ACCOUNT_MFA_CHALLENGE_COOKIE = "kejetia_account_mfa_challenge";
 export const ACCOUNT_MFA_CHALLENGE_TTL_SECONDS = 5 * 60;
+
+export function isTrustedAccountMfaOrigin(request: Request): boolean {
+  const rawOrigin = request.headers.get("origin");
+  if (!rawOrigin) return false;
+  let origin: string;
+  try {
+    const parsed = new URL(rawOrigin);
+    if (parsed.origin !== rawOrigin || !["https:", "http:"].includes(parsed.protocol)) return false;
+    origin = parsed.origin;
+  } catch {
+    return false;
+  }
+
+  const allowedOrigins = new Set<string>([
+    "https://kejetiaonlinemall.com",
+    "https://www.kejetiaonlinemall.com"
+  ]);
+  for (const configured of [process.env.NEXT_PUBLIC_APP_URL, process.env.RENDER_EXTERNAL_URL]) {
+    if (!configured) continue;
+    try {
+      const parsed = new URL(configured);
+      if (["https:", "http:"].includes(parsed.protocol)) allowedOrigins.add(parsed.origin);
+    } catch {
+      // Ignore malformed optional URLs; production origin validation remains fail-closed.
+    }
+  }
+  if (process.env.NODE_ENV !== "production") {
+    try {
+      allowedOrigins.add(new URL(request.url).origin);
+    } catch {
+      return false;
+    }
+  }
+  return allowedOrigins.has(origin);
+}
+
 const TOTP_STEP_SECONDS = 30;
 const TOTP_WINDOW_STEPS = 1;
 const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
