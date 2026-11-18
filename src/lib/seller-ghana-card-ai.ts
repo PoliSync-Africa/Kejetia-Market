@@ -1,5 +1,5 @@
 import { normalizeImageBuffer } from "@/lib/image-processing";
-import { isValidIsoCalendarDate, normalizeIdentityText } from "@/lib/seller-ghana-card-normalization";
+import { doesPrintedNameMatchApplicant, isValidIsoCalendarDate } from "@/lib/seller-ghana-card-normalization";
 
 type GhanaCardExtraction = {
   readable: boolean;
@@ -116,12 +116,7 @@ export async function verifyGhanaCardNameAndDob(
     throw new Error("GHANA_CARD_AI_UNREADABLE");
   }
 
-  const cardNameTokens = new Set(normalizeIdentityText(fullName));
-  const firstNameTokens = normalizeIdentityText(applicantFirstName);
-  const surnameTokens = normalizeIdentityText(applicantSurname);
-  const nameMatch = firstNameTokens.length > 0 && surnameTokens.length > 0 &&
-    firstNameTokens.every((token) => cardNameTokens.has(token)) &&
-    surnameTokens.every((token) => cardNameTokens.has(token));
+  const nameMatch = doesPrintedNameMatchApplicant(fullName, applicantFirstName, applicantSurname);
 
   return {
     nameMatch,
