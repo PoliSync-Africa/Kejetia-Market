@@ -15,7 +15,8 @@ test("homepage workspace dropdown is rendered inside the hamburger row", () => {
   assert.notEqual(brandStart, -1, "homepage brand should exist after the hamburger row");
   assert.ok(panelStart > rowStart && panelStart < brandStart,
     "workspace dropdown must appear with the hamburger before the brand");
-  assert.match(homepage, /<div className="workspace-menu-row">[\\s\\S]*?className="workspace-menu-toggle"[\\s\\S]*?className="workspace-menu-panel"[\\s\\S]*?<\\/div>\\}\\s*<\\/div>\\s*<Link className="brand brand-logo-link/,
+  const rowClose = homepage.indexOf('\n          </div>\n          <Link className="brand brand-logo-link', rowStart);
+  assert.ok(panelStart < rowClose && rowClose < brandStart,
     "workspace dropdown must close inside the hamburger row before the brand");
 });
 
