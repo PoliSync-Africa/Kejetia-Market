@@ -13,6 +13,7 @@ export default function RouteAwareWorkspaceUi() {
   const pathname = usePathname();
   const [accessMode, setAccessMode] = useState<AccessMode>("checking");
   const [staffPermissions, setStaffPermissions] = useState<string[]>([]);
+  const [language, setLanguage] = useState<"en" | "tw" | "fr" | undefined>(undefined);
 
   useEffect(() => {
     let active = true;
@@ -49,6 +50,7 @@ export default function RouteAwareWorkspaceUi() {
         const account = standardData?.user;
         if (account?.role === "staff") {
           setStaffPermissions(Array.isArray(account.staffPermissions) ? account.staffPermissions : []);
+          setLanguage(account.settings?.language === "en" || account.settings?.language === "tw" || account.settings?.language === "fr" ? account.settings.language : undefined);
           setAccessMode("staff");
           return;
         }
@@ -57,9 +59,11 @@ export default function RouteAwareWorkspaceUi() {
         // session response may activate Super Admin UI.
         setAccessMode("general");
         setStaffPermissions([]);
+        setLanguage(standardData?.authenticated === true && (standardData.user?.settings?.language === "en" || standardData.user?.settings?.language === "tw" || standardData.user?.settings?.language === "fr") ? standardData.user.settings.language : undefined);
       } catch {
         if (!active) return;
         setStaffPermissions([]);
+        setLanguage(undefined);
         // Fail closed: network errors never grant privileged visual access.
         setAccessMode("general");
       }
@@ -92,6 +96,6 @@ export default function RouteAwareWorkspaceUi() {
   }, [pathname]);
 
   return pathname !== "/" ? (
-    <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} />
+    <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} initialLanguage={language} />
   ) : null;
 }

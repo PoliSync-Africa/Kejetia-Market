@@ -12,19 +12,28 @@ import {
 
 type AccessMode = "checking" | "general" | "super-admin" | "staff";
 
-export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; staffPermissions: string[] }) {
+export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; staffPermissions: string[]; initialLanguage?: "en" | "tw" | "fr" }) {
   const pathname = usePathname();
-  const { accessMode, staffPermissions } = props;
+  const { accessMode, staffPermissions, initialLanguage } = props;
   const [open, setOpen] = useState(false);
-  const [language, setLanguage] = useState<"en" | "tw" | "fr">("en");
+  const [language, setLanguage] = useState<"en" | "tw" | "fr">(initialLanguage ?? "en");
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("kejetia-language");
-      if (saved === "en" || saved === "tw" || saved === "fr") setLanguage(saved);
-    } catch {}
-  }, []);
+    const applyLanguage = (value: unknown) => {
+      if (value === "en" || value === "tw" || value === "fr") setLanguage(value);
+    };
+    const onLanguageChange = (event: Event) => applyLanguage((event as CustomEvent<unknown>).detail);
+    if (initialLanguage) applyLanguage(initialLanguage);
+    else {
+      try {
+        const saved = window.localStorage.getItem("kejetia-language");
+        applyLanguage(saved);
+      } catch {}
+    }
+    window.addEventListener("kejetia:language-change", onLanguageChange);
+    return () => window.removeEventListener("kejetia:language-change", onLanguageChange);
+  }, [initialLanguage]);
 
   function changeLanguage(value: string) {
     if (value !== "en" && value !== "tw" && value !== "fr") return;
@@ -133,6 +142,7 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
           )}
           <div className="global-workspace-settings">
             <label><Languages size={17} /><span>Language</span><select aria-label="Workspace language" value={language} onChange={event => changeLanguage(event.target.value)}><option value="en">English</option><option value="tw">Asante Twi</option><option value="fr">Français</option></select></label>
+            <Link href="/settings/language" onClick={close}><Languages size={17} /> Language preferences</Link>
             {accessMode === "super-admin" ? (
               <Link href="/settings/app-lock" onClick={close}><Fingerprint size={17} /> Device app lock</Link>
             ) : (

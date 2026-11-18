@@ -39,3 +39,21 @@ test("app lock uses PBKDF2 for passcodes and warns it is a device-local convenie
   assert.match(settings, /clearing browser data/i);
   assert.match(guard, /userVerification: "required"/);
 });
+
+
+test("account language settings page loads and saves only supported account preferences", () => {
+  const page = read("../src/app/settings/language/page.tsx");
+  const auth = read("../src/lib/auth.ts");
+  const accountSettings = read("../src/app/api/account/settings/route.ts");
+  assert.match(page, /\/api\/auth\/me/);
+  assert.match(page, /\/api\/account\/settings/);
+  assert.match(page, /disabled=\{loading \|\| saving \|\| !authenticated\}/);
+  assert.match(auth, /settings\?: \{ language\?: "en" \| "tw" \| "fr" \}/);
+  assert.match(auth, /\["en", "tw", "fr"\]\.includes\(user\.settings\?\.language\)/);
+  assert.match(accountSettings, /key === "language" \? \["en", "tw", "fr"\]/);
+  assert.match(read("../src/components/GlobalWorkspaceMenu.tsx"), /href="\/settings\/language"/);
+  assert.doesNotMatch(read("../src/components/GlobalWorkspaceMenu.tsx"), /fetch\(["\']\/api\/auth\/me/);
+  assert.match(read("../src/components/RouteAwareWorkspaceUi.tsx"), /initialLanguage=\{language\}/);
+  assert.match(read("../src/components/RouteAwareWorkspaceUi.tsx"), /account\.settings\?\.language/);
+  assert.match(read("../src/components/GlobalWorkspaceMenu.tsx"), /kejetia:language-change/);
+});
