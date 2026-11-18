@@ -88,6 +88,7 @@ export async function POST(request: Request) {
   if (requestedType !== "business-document" && !isIdentityDocument) {
     return NextResponse.json({ error: "Choose a valid seller document type." }, { status: 400 });
   }
+  let ghanaCardAiModel = "";
   if (requestedType === "ghana-card-front") {
     const applicantFirstName = typeof form.get("applicantFirstName") === "string" ? String(form.get("applicantFirstName")).trim() : "";
     const applicantSurname = typeof form.get("applicantSurname") === "string" ? String(form.get("applicantSurname")).trim() : "";
@@ -98,6 +99,7 @@ export async function POST(request: Request) {
     }
     try {
       const match = await verifyGhanaCardNameAndDob(file, applicantFirstName, applicantSurname, applicantDateOfBirth);
+      ghanaCardAiModel = match.model;
       if (!match.nameMatch) {
         return NextResponse.json({ error: "The name read from your Ghana Card does not match your registration name. Check and correct your first name and surname to match the card, then re-upload the card front. If your name is genuinely recorded differently, contact Kejetia Market Support for help." }, { status: 422 });
       }
@@ -177,7 +179,7 @@ export async function POST(request: Request) {
                 nameMatch: true,
                 dateOfBirthMatch: true,
                 provider: "gemini",
-                model: match.model,
+                model: ghanaCardAiModel,
                 verifiedAt: new Date(),
               }
             } : {}),
