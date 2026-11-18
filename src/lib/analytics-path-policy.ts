@@ -72,6 +72,8 @@ export function normalizeAnalyticsPublicPath(value: unknown): string | null {
 
   const normalizedSegments = decodedSegments.map(segment => {
     if (!segment) return "";
+    // Preserve canonical placeholders so repeated normalization is idempotent.
+    if (segment === ":id") return ":id";
     if (IDENTIFIER_SEGMENT_PATTERNS.some(pattern => pattern.test(segment))) return ":id";
     return encodeURIComponent(segment).slice(0, 100);
   });
