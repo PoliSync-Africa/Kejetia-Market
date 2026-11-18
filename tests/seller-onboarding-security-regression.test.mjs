@@ -138,3 +138,29 @@ test("seller location access does not enable camera or microphone permissions", 
   const config = read("../next.config.ts");
   assert.match(config, /camera=\(\), microphone=\(\), geolocation=\(self\)/);
 });
+
+
+test("seller signup rate-limits requests and validates OTP proofs before external verification calls", () => {
+  const rateLimit = signup.indexOf('const identifierAllowed = await consumeSignupAttempt(db, identifierKey, 3, now);');
+  const ipLimit = signup.indexOf('const ipAllowed = ipKey ? await consumeSignupAttempt(db, ipKey, 15, now) : true;');
+  const emailProof = signup.indexOf('emailVerificationRecord = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({');
+  const phoneProof = signup.indexOf('phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({');
+  const locationLookup = signup.indexOf('verifySignupShopGpsLocation(body.shopGps)');
+  const cardAiLookup = signup.indexOf('verifyGhanaCardNameAndDob(identityFiles.ghanaCardFront');
+  assert.ok(rateLimit >= 0 && ipLimit >= 0 && rateLimit < locationLookup && ipLimit < locationLookup,
+    "identifier and trusted-IP limits must run before seller location calls");
+  assert.ok(rateLimit < cardAiLookup && ipLimit < cardAiLookup,
+    "identifier and trusted-IP limits must run before Ghana Card AI calls");
+  assert.ok(emailProof >= 0 && phoneProof >= 0 && emailProof < cardAiLookup && phoneProof < cardAiLookup,
+    "email and mobile OTP proofs must be validated before Ghana Card AI is called");
+  assert.ok(emailProof < locationLookup && phoneProof < locationLookup,
+    "email and mobile OTP proofs must be validated before reverse geocoding");
+});
+
+test("shop-name migration rejects extra partial-filter and index options", () => {
+  const migration = read("../scripts/migrate-seller-store-name-index.mjs");
+  assert.match(migration, /Object\.keys\(partial\)\.length === 1/);
+  assert.match(migration, /Object\.keys\(nameFilter\)\.length === 1/);
+  assert.match(migration, /index\.collation === undefined/);
+  assert.match(migration, /index\.sparse !== true/);
+});
