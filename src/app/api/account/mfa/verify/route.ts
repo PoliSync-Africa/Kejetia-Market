@@ -52,25 +52,37 @@ export async function POST(request: Request) {
   const db = await getDatabase();
   const now = new Date();
   const tokenHash = hashAccountMfaChallengeToken(token);
+  const challenges = db.collection("account_mfa_login_challenges");
+  const challengeRecord = await challenges.findOne(
+    { tokenHash, expiresAt: { $gt: now } },
+    { projection: { userId: 1 } }
+  );
+  if (!challengeRecord?.userId) {
+    await challenges.deleteOne({ tokenHash });
+    return clearAccountMfaChallengeCookie(errorResponse("Your authenticator sign-in has expired. Sign in again.", 401));
+  }
+
   const challengeRateKey = createHash("sha256").update("account-mfa-challenge:" + tokenHash).digest("hex");
+  const accountRateKey = createHash("sha256").update("account-mfa-account:" + challengeRecord.userId.toString()).digest("hex");
   const ipRateKey = createHash("sha256").update("account-mfa-ip:" + (trustedIp || "development")).digest("hex");
-  const [challengeAllowed, ipAllowed] = await Promise.all([
+  const [challengeAllowed, accountAllowed, ipAllowed] = await Promise.all([
     consumeAuthRateLimit(db, challengeRateKey, 10, WINDOW_MS, now),
+    consumeAuthRateLimit(db, accountRateKey, 10, WINDOW_MS, now),
     consumeAuthRateLimit(db, ipRateKey, 30, WINDOW_MS, now)
   ]);
-  if (!challengeAllowed || !ipAllowed) {
+  if (!challengeAllowed || !accountAllowed || !ipAllowed) {
     await recordSecurityEvent(db, {
       type: "auth.account_mfa_rate_limited",
       severity: "high",
       request,
+      actorIdentifier: challengeRecord.userId.toString(),
       httpStatus: 429,
-      details: { challengeLimitExceeded: !challengeAllowed, networkLimitExceeded: !ipAllowed }
+      details: { challengeLimitExceeded: !challengeAllowed, accountLimitExceeded: !accountAllowed, networkLimitExceeded: !ipAllowed }
     });
     return errorResponse("Too many authenticator attempts. Please wait 15 minutes before trying again.", 429, "900");
   }
 
   const claimToken = randomBytes(16).toString("hex");
-  const challenges = db.collection("account_mfa_login_challenges");
   const claimed = await challenges.updateOne(
     {
       tokenHash,
