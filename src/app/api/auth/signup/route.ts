@@ -241,7 +241,7 @@ export async function POST(request: Request) {
   }
   if (!email) return jsonError("An email address is required to create an account.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Enter a valid email address.");
-  if (phone && !/^\+?[0-9]{7,15}$/.test(phone)) return jsonError("Enter a valid phone number, including the country code when needed.");
+  if (phone && !/^\+23354[0-9]{7}$/.test(phone)) return jsonError("Enter a mobile number exactly in this format: +23354 followed by seven digits (for example +233541234567).");
   if (wantsSeller && (!email || !phone)) return jsonError("Seller accounts require an email address and a verified Ghana mobile number.");
   if (password.length < 8 || password.length > 128) return jsonError("Password must be 8–128 characters.");
   if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
