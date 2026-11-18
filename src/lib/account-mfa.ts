@@ -258,6 +258,8 @@ export type AccountMfaRecord = {
   emailVerificationRequired?: boolean;
   emailVerifiedAt?: Date;
   disabledAt?: Date;
+  disabledByAccountDeletion?: boolean;
+  deactivatedAt?: Date;
   suspendedAt?: Date;
   deletionRequestedAt?: Date;
   scheduledDeletionAt?: Date;
