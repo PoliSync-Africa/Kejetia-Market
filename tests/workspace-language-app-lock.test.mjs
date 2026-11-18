@@ -10,6 +10,7 @@ test("workspace menu exposes persistent language, password, recovery, and app-lo
   assert.match(menu, /Asante Twi/);
   assert.match(menu, /Français/);
   assert.match(menu, /\/settings\/security/);
+  assert.match(menu, /\/settings\/mfa/);
   assert.match(menu, /\/settings\/app-lock/);
   assert.match(menu, /\/forgot-password/);
   assert.match(menu, /Password &amp; sign-in security/);
