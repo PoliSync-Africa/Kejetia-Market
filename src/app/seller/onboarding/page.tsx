@@ -608,6 +608,12 @@ export default function SellerRegistrationPage() {
     const body = new FormData();
     body.append("file", file);
     body.append("documentType", documentType);
+    if (documentType === "ghana-card-front") {
+      body.append("applicantFirstName", form.firstName.trim());
+      body.append("applicantSurname", form.surname.trim());
+      body.append("applicantDateOfBirth", form.dateOfBirth);
+      body.append("identityAiConsent", String(sellerConsent));
+    }
     const response = await fetch("/api/seller/business-documents", {
       method: "POST",
       credentials: "same-origin",
