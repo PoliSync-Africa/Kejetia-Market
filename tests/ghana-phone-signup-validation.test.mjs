@@ -39,8 +39,8 @@ test("only the exact +23354 followed by seven digits format is accepted", () => 
 test("shared utility applies strict validation and keeps the international prefix while typing", () => {
   assert.ok(phoneUtility.includes('export const GHANA_MOBILE_PATTERN = /^\\+23354\\d{7}$/;'));
   assert.ok(phoneUtility.includes('export const GHANA_MOBILE_HTML_PATTERN = "[+]23354[0-9]{7}";'));
-  assert.ok(phoneUtility.includes("return value;"));
-  assert.ok(phoneUtility.includes('return (hasLeadingPlus ? "+" : "") + digits;'));
+  assert.ok(phoneUtility.includes("return value.slice(0, 13);"));
+  assert.equal(phoneUtility.includes('value.replace(/\\D/g, "")'), false);
 });
 
 test("buyer and standard account signup fields require 13 characters including plus", () => {
