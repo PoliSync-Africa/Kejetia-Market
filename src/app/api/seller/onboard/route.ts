@@ -54,7 +54,7 @@ async function verifyShopGpsLocation(value: unknown): Promise<{ latitude: number
   try { result = await response.json() as ReverseGeocodeResult; } catch { throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE"); }
   const address = result.address;
   if (!address || typeof address !== "object") throw new Error("SELLER_GPS_REGION_UNRESOLVED");
-  const possibleRegions = [address.state, address.region, address.state_district, address.county]
+  const possibleRegions = [address.state, address.region]
     .filter((item): item is string => typeof item === "string");
   const normalized = possibleRegions.map(normalizeRegionName);
   let region: "Ashanti" | "Greater Accra" | null = null;
