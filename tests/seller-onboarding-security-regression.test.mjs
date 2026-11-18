@@ -71,3 +71,20 @@ test("pending, unapproved, and non-seller accounts cannot access or publish sell
   );
   assert.match(postHandler, /Seller approval is required before publishing inventory/);
 });
+
+
+test("Ghana Card front upload uses AI to compare printed name and DOB before accepting the document", () => {
+  const cardAi = read("../src/lib/seller-ghana-card-ai.ts");
+  const documentUpload = read("../src/app/api/seller/business-documents/route.ts");
+  const wizard = read("../src/app/seller/onboarding/page.tsx");
+  assert.match(cardAi, /api\.openai\.com\/v1\/responses/);
+  assert.match(cardAi, /store: false/);
+  assert.match(cardAi, /dateOfBirthMatch: extractedDob === applicantDateOfBirth/);
+  assert.match(cardAi, /firstNameTokens\.every/);
+  assert.match(signup, /verifyGhanaCardNameAndDob\(identityFiles\.ghanaCardFront/);
+  assert.match(documentUpload, /verifyGhanaCardNameAndDob\(file, applicantFirstName, applicantSurname, applicantDateOfBirth\)/);
+  assert.match(wizard, /I consent to Kejetia Market using an AI document-processing provider/);
+  assert.match(wizard, /identityAiConsent/);
+  assert.match(signup, /GHANA_CARD_AI_UNREADABLE/);
+  assert.match(documentUpload, /GHANA_CARD_AI_UNREADABLE/);
+});
