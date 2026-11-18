@@ -16,6 +16,7 @@ const payoutRoute = read("../src/app/api/seller/payout-account/route.ts");
 const payoutPage = read("../src/app/seller/payouts/page.tsx");
 const signinRoute = read("../src/app/api/auth/signin/route.ts");
 const deliveryAddressRoute = read("../src/app/api/account/delivery-address/route.ts");
+const ordersRoute = read("../src/app/api/orders/route.ts");
 const cartPage = read("../src/app/cart/page.tsx");
 const staffPage = read("../src/app/admin/staff/page.tsx");
 const staffRoute = read("../src/app/api/super-admin/staff/route.ts");
@@ -78,6 +79,7 @@ test("phone sign-in, saved delivery, staff creation, and advertiser applications
   assert.match(signinRoute, /normalizeGhanaMobilePhone\(identifier\)/);
   assert.ok(signinRoute.includes("+23354 followed by seven digits"));
   assert.match(deliveryAddressRoute, /normalizeGhanaMobilePhone\(body\.phone\)/);
+  assert.match(ordersRoute, /normalizeGhanaMobilePhone\(shippingDetails\.phone\)/);
   assert.ok(cartPage.includes('pattern="[+]23354[0-9]{7}" minLength={13} maxLength={13}'));
   assert.match(staffRoute, /normalizeGhanaMobilePhone\(rawPhone\)/);
   assert.ok(staffPage.includes('pattern="[+]23354[0-9]{7}" minLength={13} maxLength={13}'));
