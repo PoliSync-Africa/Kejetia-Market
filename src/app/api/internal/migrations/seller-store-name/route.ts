@@ -57,6 +57,9 @@ export async function POST(request: Request) {
         cwd: process.cwd(),
         env: {
           ...process.env,
+          // Pass the resolved database explicitly so the child process uses
+          // the same database that this endpoint validated above.
+          MONGODB_DB: configuredDatabase,
           SELLER_STORE_NAME_MIGRATION_ALLOW_PRODUCTION: "true",
           SELLER_STORE_NAME_MIGRATION_PRODUCTION_DATABASE: "KejetiaMarket",
         },
