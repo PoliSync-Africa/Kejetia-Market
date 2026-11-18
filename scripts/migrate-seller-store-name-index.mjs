@@ -44,7 +44,8 @@ async function main() {
   const client = new MongoClient(uri);
   try {
     await client.connect();
-    const db = client.db();
+    const configuredDatabase = process.env.MONGODB_DB?.trim() || "KejetiaMarket";
+    const db = client.db(configuredDatabase);
     const profiles = db.collection("seller_profiles");
     const rows = await profiles.find(
       { $or: [{ storeName: { $type: "string" } }, { storeNameNormalized: { $type: "string" } }] },
@@ -157,8 +158,14 @@ async function main() {
         partialFilterExpression: { storeNameNormalized: { $type: "string" } }
       }
     );
+    const verifiedIndex = (await profiles.listIndexes().toArray()).find((index) => index.name === INDEX_NAME);
+    if (!hasExpectedIndex(verifiedIndex)) {
+      throw new Error(`Index ${INDEX_NAME} was created but its exact unique partial definition could not be verified. The completion marker was not written.`);
+    }
+
     const completedAt = new Date();
-    await db.collection("seller_store_name_migrations").updateOne(
+    const migrations = db.collection("seller_store_name_migrations");
+    await migrations.updateOne(
       { _id: "normalized-store-name-index-v1" },
       {
         $set: { status: "complete", version: 1, indexName: INDEX_NAME, databaseName: db.databaseName, completedAt },
@@ -166,8 +173,17 @@ async function main() {
       },
       { upsert: true }
     );
-    console.log(`Migration applied to explicitly confirmed ${target} database ${db.databaseName}.`);
-    console.log(`Backfilled ${operations.length} profiles and verified index ${INDEX_NAME}.`);
+    const completedMarker = await migrations.findOne({ _id: "normalized-store-name-index-v1" });
+    if (
+      completedMarker?.status !== "complete" ||
+      completedMarker?.version !== 1 ||
+      completedMarker?.indexName !== INDEX_NAME ||
+      completedMarker?.databaseName !== db.databaseName
+    ) {
+      throw new Error("Migration completion marker could not be verified.");
+    }
+    console.log(`Migration applied and verified on explicitly confirmed ${target} database ${db.databaseName}.`);
+    console.log(`Backfilled ${operations.length} profiles and verified exact unique partial index ${INDEX_NAME} plus completion marker.`);
   } finally {
     await client.close();
   }

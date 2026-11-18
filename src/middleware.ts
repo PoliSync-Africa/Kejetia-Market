@@ -7,11 +7,11 @@ const MIN_SECRET_LENGTH = 32;
 // for the direct-preview exception. Production's Render hostname never matches.
 const directPreviewHost = getDirectPreviewHostname(process.env.RENDER_EXTERNAL_HOSTNAME);
 
-// These exact POST endpoints enforce CRON_SECRET with a timing-safe Bearer
-// comparison before any database work. They may be called directly by GitHub
-// Actions so scheduled jobs do not depend on the public Cloudflare Worker path.
-// Never replace this allowlist with a broad /api/cron prefix.
+// These exact POST endpoints validate an endpoint-specific Bearer secret before
+// any database work. They may be called by trusted automation without depending
+// on the public Cloudflare Worker path. Never broaden this allowlist.
 const CRON_ORIGIN_BYPASS_PATHS = new Set([
+  "/api/internal/migrations/seller-store-name",
   "/api/cron/expire-unpaid-orders",
   "/api/cron/retry-order-emails",
   "/api/cron/auto-confirm-delivery",
@@ -116,9 +116,9 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Only POST requests to the four explicitly reviewed cron handlers bypass
-  // origin verification. Each handler must validate CRON_SECRET before side
-  // effects; an unauthenticated direct-origin request must receive HTTP 401.
+  // Only POST requests to the explicitly reviewed cron and maintenance handlers
+  // bypass origin verification. Each handler must validate its Bearer secret
+  // before side effects; unauthenticated direct-origin requests must receive HTTP 401.
   if (request.method.toUpperCase() === "POST" && CRON_ORIGIN_BYPASS_PATHS.has(pathname)) {
     return NextResponse.next();
   }
