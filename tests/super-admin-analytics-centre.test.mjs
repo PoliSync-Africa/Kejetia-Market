@@ -123,4 +123,6 @@ test("analytics path policy stores only normalized public paths", () => {
   assert.equal(normalizeAnalyticsPublicPath("/products/123456789"), "/products/:id");
   assert.equal(normalizeAnalyticsPublicPath("/products?customer=private"), null);
   assert.equal(normalizeAnalyticsPublicPath("/%2Fsuper-admin"), null);
+  assert.equal(normalizeAnalyticsPublicPath("/products/" + String.fromCharCode(0xd800)), null);
+  assert.equal(normalizeAnalyticsPublicPath("/products/" + String.fromCharCode(0xdc00)), null);
 });
