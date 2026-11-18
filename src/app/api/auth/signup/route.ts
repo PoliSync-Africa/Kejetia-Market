@@ -15,6 +15,7 @@ import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerifi
 import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/seller-payout-security";
 import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
 import { verifySignedGooglePayload } from "@/lib/google-oauth";
+import { ensureSellerStoreNameIndex, isSellerStoreNameTaken, normalizeStoreName } from "@/lib/seller-store-name";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -322,6 +323,20 @@ export async function POST(request: Request) {
   }
   const db = await getDatabase();
   await ensureEphemeralCodeIndexes(db);
+  const normalizedStoreName = wantsSeller ? normalizeStoreName(sellerDetails.storeName) : "";
+  if (wantsSeller) {
+    try {
+      await ensureSellerStoreNameIndex(db);
+      if (await isSellerStoreNameTaken(db, sellerDetails.storeName)) {
+        return jsonError("This shop name is already taken. Please choose another name.", 409);
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message === "SELLER_STORE_NAME_LEGACY_DUPLICATES") {
+        return jsonError("Shop-name data needs a one-time database cleanup before new seller applications can be accepted. Please contact support.", 503);
+      }
+      return jsonError("Shop-name uniqueness could not be verified. Please try again later.", 503);
+    }
+  }
   const signupIdentifier = email || phone;
   const identifierKey = createHash("sha256").update(`signup-identifier:${signupIdentifier}`).digest("hex");
   // Match sign-in: only trust Cloudflare's edge-provided visitor IP, never
@@ -498,6 +513,7 @@ export async function POST(request: Request) {
         phone,
         phoneVerifiedAt: now,
         ...sellerDetails,
+        ...(normalizedStoreName ? { storeNameNormalized: normalizedStoreName } : {}),
         businessType,
         ...identityDocumentKeys,
         businessDocumentKeys,
