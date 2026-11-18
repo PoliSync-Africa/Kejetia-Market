@@ -8,7 +8,7 @@ type HealthPayload = {
   status?: "ok" | "degraded";
   service?: string;
   timestamp?: string;
-  checks?: { database?: "reachable" | "unreachable" | "not_configured" };
+  checks?: {\n    database?: "reachable" | "unreachable" | "not_configured";\n    payments?: { paystack?: "configured" | "partial" | "not_configured"; flutterwave?: "configured" | "partial" | "not_configured" };\n    messaging?: { email?: "configured" | "partial" | "not_configured"; sms?: "configured" | "partial" | "not_configured" };\n    objectStorage?: "configured" | "partial" | "not_configured";\n    ai?: { gemini?: "configured" | "partial" | "not_configured" };\n  };\n  scope?: string;
 };
 
 type HealthState = "loading" | "healthy" | "degraded" | "unreachable";
@@ -22,18 +22,18 @@ function formatTimestamp(value?: string) {
 export default function SystemHealthClient() {
   const [health, setHealth] = useState<HealthPayload | null>(null);
   const [state, setState] = useState<HealthState>("loading");
-  const [message, setMessage] = useState("Checking application and database health…");
+  const [message, setMessage] = useState("Checking database and dependency configuration…");
 
   const checkHealth = useCallback(async () => {
     setState("loading");
     setMessage("Checking application and database health…");
     try {
-      const response = await fetch("/api/health", { cache: "no-store", headers: { Accept: "application/json" } });
+      const response = await fetch("/api/super-admin/system-health", { cache: "no-store", headers: { Accept: "application/json" } });
       const payload = await response.json() as HealthPayload;
       setHealth(payload);
       if (response.ok && payload.status === "ok" && payload.checks?.database === "reachable") {
         setState("healthy");
-        setMessage("The application health endpoint and database ping are healthy.");
+        setMessage("The database is reachable. Dependency rows below report configuration presence, not provider uptime.");
       } else {
         setState("degraded");
         setMessage("One or more checks are degraded. Review the individual results and application logs.");
@@ -99,8 +99,8 @@ export default function SystemHealthClient() {
 
         <section className="dashboard-card">
           <h2>Monitoring coverage</h2>
-          <p>This page reports only the checks currently exposed by <code>/api/health</code>. It does not claim that Paystack, email delivery, object storage, background jobs, backups or payouts are healthy; dedicated authenticated checks and operational evidence are required before those can be reported here.</p>
-          <p><strong>Service:</strong> {health?.service || "No response"}</p>
+          <p>{health?.scope || "Dependency configuration and database reachability only; external provider health is not actively probed."}</p>
+          <p><strong>Service:</strong> {health?.service || "No response"}</p>\n          <h3>Dependency configuration</h3>\n          <p><strong>Paystack:</strong> {health?.checks?.payments?.paystack || "Unknown"} · <strong>Flutterwave:</strong> {health?.checks?.payments?.flutterwave || "Unknown"}</p>\n          <p><strong>Email:</strong> {health?.checks?.messaging?.email || "Unknown"} · <strong>SMS:</strong> {health?.checks?.messaging?.sms || "Unknown"}</p>\n          <p><strong>Object storage:</strong> {health?.checks?.objectStorage || "Unknown"} · <strong>Gemini AI:</strong> {health?.checks?.ai?.gemini || "Unknown"}</p>
           <p><StatusIcon size={16} style={{ display: "inline", verticalAlign: "text-bottom", marginRight: 6 }} /> <strong>Latest result:</strong> {statusLabel}</p>
         </section>
       </div>
