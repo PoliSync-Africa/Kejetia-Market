@@ -64,8 +64,8 @@ test("Super Admin dashboard and workspace menu expose reconciliation and system 
   assert.ok(menu.includes('href: "/super-admin/system-health"'));
   assert.ok(healthPage.includes("await getCurrentSuperAdmin()"));
   assert.ok(healthPage.includes('redirect("/super-admin/login")'));
-  assert.ok(healthClient.includes('fetch("/api/health"'));
-  assert.ok(healthClient.includes("does not claim that Paystack"));
+  assert.ok(healthClient.includes('fetch("/api/super-admin/system-health"'));
+  assert.ok(healthClient.includes("external provider health is not actively probed."));
 });
 
 test("audit viewer exposes pagination and keeps API access protected", () => {
@@ -107,4 +107,20 @@ test("executive overview uses protected aggregate counts and ledger totals", () 
   assert.ok(component.includes('fetch("/api/super-admin/overview"'));
   assert.ok(component.includes("payout eligibility does not mean funds have been transferred"));
   assert.ok(dashboard.includes("<SuperAdminOverviewMetrics />"));
+});
+
+
+test("Super Admin system health uses runtime provider variables and handles expired MFA", () => {
+  const route = read("../src/app/api/super-admin/system-health/route.ts");
+  const client = read("../src/app/super-admin/system-health/SystemHealthClient.tsx");
+  assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
+  assert.ok(route.includes("process.env.FLUTTERWAVE_SECRET_HASH"));
+  assert.ok(!route.includes("process.env.FLW_SECRET_HASH"));
+  assert.ok(route.includes('process.env.BREVO_API_KEY || ""'));
+  assert.ok(!route.includes("process.env.EMAIL_PROVIDER_API_KEY"));
+  assert.ok(route.includes("process.env.ARKESEL_SENDER_ID"));
+  assert.ok(route.includes("process.env.R2_PUBLIC_URL"));
+  assert.ok(client.includes("response.status === 403"));
+  assert.ok(client.includes('state === "reauthentication-required"'));
+  assert.ok(client.includes('href="/super-admin/step-up"'));
 });
