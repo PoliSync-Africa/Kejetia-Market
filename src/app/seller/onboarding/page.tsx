@@ -103,8 +103,11 @@ function normalizeGhanaMobile(value: string) {
 function formatGhanaMobileInput(value: string) {
   const trimmed = value.trim();
   const digits = trimmed.replace(/\D/g, "");
-  if (trimmed.startsWith("+") || digits.startsWith("233")) return "+" + digits.slice(0, 12);
-  return digits.slice(0, 13);
+  // Preserve every digit the user entered. Never turn an overlong paste into
+  // a valid-looking number by silently truncating it; the input pattern and
+  // server validation must reject anything other than +233 followed by 9 digits.
+  if (trimmed.startsWith("+") || digits.startsWith("233")) return "+" + digits;
+  return digits;
 }
 
 function isAdultDate(value: string) {
