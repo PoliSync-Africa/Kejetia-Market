@@ -16,6 +16,7 @@ import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/
 import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
 import { verifySignedGooglePayload } from "@/lib/google-oauth";
 import { ensureSellerStoreNameIndex, isSellerStoreNameTaken, normalizeStoreName } from "@/lib/seller-store-name";
+import { verifyGhanaCardNameAndDob } from "@/lib/seller-ghana-card-ai";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -371,6 +372,24 @@ export async function POST(request: Request) {
     if (!ageEligibilityConsent) return jsonError("Only applicants aged 21 or older are eligible. Confirm your age eligibility before submitting.");
     if (!(identityFiles.ghanaCardFront instanceof File) || !(identityFiles.ghanaCardBack instanceof File) || !(identityFiles.passportPhoto instanceof File)) {
       return jsonError("Upload the front and back of your Ghana Card and a passport-size photo to complete seller registration.");
+    }
+    try {
+      const identityMatch = await verifyGhanaCardNameAndDob(identityFiles.ghanaCardFront, firstName, surname, dateOfBirth);
+      if (!identityMatch.nameMatch) {
+        return jsonError("The name read from your Ghana Card does not match your registration name. Check your details or contact support if the card uses a different name format.", 422);
+      }
+      if (!identityMatch.dateOfBirthMatch) {
+        return jsonError("The date of birth read from your Ghana Card does not match the date entered. Correct your date of birth or contact support if the card was read incorrectly.", 422);
+      }
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      if (code === "GHANA_CARD_AI_NOT_CONFIGURED") {
+        return jsonError("AI Ghana Card verification is not configured. Seller registration is temporarily unavailable; please contact support.", 503);
+      }
+      if (code === "GHANA_CARD_AI_UNREADABLE") {
+        return jsonError("We could not reliably read the name and date of birth on your Ghana Card. Upload a clear, uncropped image of the front of the card and try again.", 422);
+      }
+      return jsonError("Ghana Card verification is temporarily unavailable. Your application was not submitted; please try again later.", 503);
     }
     if (!form) return jsonError("Seller registration must include the required identity documents.");
     if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before submitting your seller registration.");
