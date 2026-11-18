@@ -8,7 +8,7 @@ import { hashSellerEmailToken, type SellerEmailVerificationChallenge } from "@/l
 import { sendSellerRegistrationConfirmationEmail } from "@/lib/seller-confirmation-email";
 import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/seller-payout-security";
 import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
-import { ensureSellerStoreNameIndex, isSellerStoreNameTaken, normalizeStoreName } from "@/lib/seller-store-name";
+import { assertSellerStoreNameIndex, isSellerStoreNameDuplicateError, isSellerStoreNameTaken, normalizeStoreName } from "@/lib/seller-store-name";
 import { createGhanaCardApplicantDetailsFingerprint } from "@/lib/seller-ghana-card-normalization";
 export const dynamic = "force-dynamic";
 
@@ -173,14 +173,14 @@ export async function POST(request: Request) {
   const region = typeof body?.region === "string" ? body.region.trim().slice(0, 80) : "";
   let normalizedStoreName = "";
   try {
-    await ensureSellerStoreNameIndex(db);
+    await assertSellerStoreNameIndex(db);
     normalizedStoreName = normalizeStoreName(storeName);
     if (await isSellerStoreNameTaken(db, storeName, user._id)) {
       return NextResponse.json({ error: "This shop name is already taken. Please choose another name." }, { status: 409, headers: { "Cache-Control": "no-store" } });
     }
   } catch (error) {
-    if (error instanceof Error && error.message === "SELLER_STORE_NAME_LEGACY_DUPLICATES") {
-      return NextResponse.json({ error: "Shop-name data needs a one-time database cleanup before new seller applications can be accepted. Please contact support." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    if (error instanceof Error && error.message === "SELLER_STORE_NAME_INDEX_NOT_READY") {
+      return NextResponse.json({ error: "Shop-name integrity setup is not complete yet. Seller registration is temporarily unavailable; please try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
     }
     return NextResponse.json({ error: "Shop-name uniqueness could not be verified. Please try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
@@ -490,8 +490,11 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ ok: true, status: "pending", message: "Your shop profile has been created and submitted for seller review." }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    if (error && typeof error === "object" && "code" in error && (error as { code?: unknown }).code === 11000) {
+    if (isSellerStoreNameDuplicateError(error)) {
       return NextResponse.json({ error: "This shop name is already taken. Please choose another name." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
+    if (error && typeof error === "object" && "code" in error && (error as { code?: unknown }).code === 11000) {
+      return NextResponse.json({ error: "This application conflicts with an existing record. Refresh the page and try again, or contact support." }, { status: 409, headers: { "Cache-Control": "no-store" } });
     }
     if (error instanceof Error && error.message === "SELLER_APPLICATION_ACCOUNT_CONFLICT") {
       return NextResponse.json({ error: "Your account changed while the application was being submitted. Refresh the page and check your seller status." }, { status: 409, headers: { "Cache-Control": "no-store" } });
