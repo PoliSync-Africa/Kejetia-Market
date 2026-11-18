@@ -28,6 +28,8 @@ export default function AccountAuthenticatorSettingsPage() {
   const [signedOut, setSignedOut] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    async function loadStatus() {
       setLoading(true);
       try {
         const response = await fetch("/api/account/mfa", {
@@ -35,6 +37,7 @@ export default function AccountAuthenticatorSettingsPage() {
           credentials: "same-origin"
         });
         const data = await response.json().catch(() => ({}));
+        if (!active) return;
         if (!response.ok) {
           setSignedIn(false);
           setStatus(null);
@@ -47,13 +50,16 @@ export default function AccountAuthenticatorSettingsPage() {
           passwordAvailable: data.passwordAvailable === true
         });
       } catch {
-        setSignedIn(false);
-        setStatus(null);
+        if (active) {
+          setSignedIn(false);
+          setStatus(null);
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     void loadStatus();
+    return () => { active = false; };
   }, []);
 
   async function startSetup(event: FormEvent<HTMLFormElement>) {
