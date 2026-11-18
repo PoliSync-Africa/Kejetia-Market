@@ -212,7 +212,7 @@ export async function POST(request: Request) {
         { $or: [{ suspendedAt: { $exists: false } }, { suspendedAt: null }] },
         ...(cancellableDeletion ? [{
           disabledByAccountDeletion: true,
-          deletionRequestedAt: latestAccount!.deletionRequestedAt,
+          deletionRequestedAt: latestAccount!.deletionRequestedAt!,
           scheduledDeletionAt: { $gt: now }
         }] : [
           { $or: [{ disabledAt: { $exists: false } }, { disabledAt: null }] },
