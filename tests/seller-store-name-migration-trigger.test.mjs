@@ -33,6 +33,6 @@ test("production migration trigger is POST-only, opt-in, and pinned to KejetiaMa
 
 test("migration script follows the app's configured database name", () => {
   const source = readFileSync(new URL("../scripts/migrate-seller-store-name-index.mjs", import.meta.url), "utf8");
-  assert.match(source, /const configuredDatabase = process\.env\.MONGODB_DB\?\.trim\(\)/);
-  assert.match(source, /configuredDatabase \? client\.db\(configuredDatabase\) : client\.db\(\)/);
+  assert.match(source, /const configuredDatabase = process\.env\.MONGODB_DB\?\.trim\(\) \|\| "KejetiaMarket"/);
+  assert.match(source, /const db = client\.db\(configuredDatabase\)/);
 });
