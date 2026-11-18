@@ -377,10 +377,10 @@ export async function POST(request: Request) {
     try {
       const identityMatch = await verifyGhanaCardNameAndDob(identityFiles.ghanaCardFront, firstName, surname, dateOfBirth);
       if (!identityMatch.nameMatch) {
-        return jsonError("The name read from your Ghana Card does not match your registration name. Check your details or contact support if the card uses a different name format.", 422);
+        return jsonError("The name read from your Ghana Card does not match your registration name. Check and correct your first name and surname to match the card, then resubmit. If your name is genuinely recorded differently, contact Kejetia Market Support for help.", 422);
       }
       if (!identityMatch.dateOfBirthMatch) {
-        return jsonError("The date of birth read from your Ghana Card does not match the date entered. Correct your date of birth or contact support if the card was read incorrectly.", 422);
+        return jsonError("The date of birth read from your Ghana Card does not match the date you entered. Correct your date of birth to match the card, then resubmit. If you believe the card was read incorrectly, upload a clearer image or contact Kejetia Market Support.", 422);
       }
       ghanaCardAiVerification = { nameMatch: true, dateOfBirthMatch: true, provider: "gemini", model: identityMatch.model, verifiedAt: new Date() };
     } catch (error) {
