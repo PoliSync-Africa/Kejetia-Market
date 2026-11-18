@@ -17,6 +17,7 @@ import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
 import { verifySignedGooglePayload } from "@/lib/google-oauth";
 import { ensureSellerStoreNameIndex, isSellerStoreNameTaken, normalizeStoreName } from "@/lib/seller-store-name";
 import { verifyGhanaCardNameAndDob } from "@/lib/seller-ghana-card-ai";
+import { createGhanaCardApplicantDetailsFingerprint } from "@/lib/seller-ghana-card-normalization";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -600,7 +601,13 @@ export async function POST(request: Request) {
         ...(normalizedStoreName ? { storeNameNormalized: normalizedStoreName } : {}),
         businessType,
         ...identityDocumentKeys,
-        ...(ghanaCardAiVerification ? { ghanaCardAiVerification } : {}),
+        ...(ghanaCardAiVerification ? {
+          ghanaCardAiVerification: {
+            ...ghanaCardAiVerification,
+            cardFrontKey: identityDocumentKeys.ghanaCardFrontKey,
+            applicantDetailsFingerprint: createGhanaCardApplicantDetailsFingerprint(userId.toString(), firstName, surname, dateOfBirth),
+          }
+        } : {}),
         businessDocumentKeys,
         consentGivenAt: now,
         ageEligibilityConfirmedAt: now,
