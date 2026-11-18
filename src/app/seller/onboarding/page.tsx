@@ -1034,7 +1034,7 @@ export default function SellerRegistrationPage() {
                   <input value={form.payoutAccountHolderName} onChange={(event) => update("payoutAccountHolderName", event.target.value)} maxLength={120} autoComplete="name" required />
                 </label>
                 <label className="field-label">{form.payoutMethod === "bank" ? "Bank account number" : "Mobile-money number"}
-                  <input value={form.payoutAccountNumber} onChange={(event) => update("payoutAccountNumber", event.target.value)} maxLength={40} autoComplete="off" required />
+                  <input value={form.payoutMethod === "mobile_money" ? formatGhanaMobileInput(form.payoutAccountNumber) : form.payoutAccountNumber} onChange={(event) => update("payoutAccountNumber", form.payoutMethod === "mobile_money" ? formatGhanaMobileInput(event.target.value) : event.target.value)} pattern={form.payoutMethod === "mobile_money" ? "[+]233[0-9]{9}" : undefined} minLength={form.payoutMethod === "mobile_money" ? 13 : undefined} maxLength={form.payoutMethod === "mobile_money" ? 13 : 40} placeholder={form.payoutMethod === "mobile_money" ? "+233xxxxxxxxx" : "Bank account number"} autoComplete="off" required />
                 </label>
               </>}
               {form.payoutMethod === "later" && <p className="muted">You can register your bank or mobile-money destination after seller approval. No payout details are required now.</p>}
