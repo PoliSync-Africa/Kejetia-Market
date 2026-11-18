@@ -97,26 +97,14 @@ const INITIAL_FORM: SellerForm = {
 };
 
 function normalizeGhanaMobile(value: string) {
-  const raw = value.trim().replace(/[\s().-]/g, "");
-  const normalized = raw.startsWith("+")
-    ? raw
-    : raw.startsWith("0")
-      ? "+233" + raw.slice(1)
-      : raw.startsWith("233")
-        ? "+" + raw
-        : /^[25]\d{8}$/.test(raw)
-          ? "+233" + raw
-          : "";
-  return /^\+233[25]\d{8}$/.test(normalized) ? normalized : "";
+  return /^\\+233[25]\\d{8}$/.test(value) ? value : "";
 }
 
 function formatGhanaMobileInput(value: string) {
   const trimmed = value.trim();
-  const digits = trimmed.replace(/\D/g, "");
-  if (trimmed.startsWith("+") || (digits.startsWith("233") && digits.length > 10)) {
-    return "+" + digits.slice(0, 12);
-  }
-  return digits.slice(0, 10);
+  const digits = trimmed.replace(/\\D/g, "");
+  if (trimmed.startsWith("+")) return "+" + digits.slice(0, 12);
+  return digits.slice(0, 13);
 }
 
 function isAdultDate(value: string) {
@@ -421,7 +409,7 @@ export default function SellerRegistrationPage() {
     }
     const phone = normalizeGhanaMobile(form.phone);
     if (!phone) {
-      setOtpMessage("Enter a valid Ghana mobile number, for example 0241234567 or +233241234567.");
+      setOtpMessage("Enter a phone number in +233241234567 format.");
       return;
     }
     if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
@@ -876,8 +864,8 @@ export default function SellerRegistrationPage() {
               {emailVerificationToken && <p className="seller-verified-line"><Check size={16} /> Email address verified and locked.</p>}
             </div>
             <label className="field-label"><span><Phone size={15} /> Ghana Phone number <strong>Required</strong></span>
-              <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="(0[25][0-9]{8}|[+]233[25][0-9]{8}|233[25][0-9]{8})" minLength={10} maxLength={13} placeholder="0241234567 or +233241234567" aria-describedby="seller-phone-help" required readOnly={Boolean(phoneVerificationToken)} />
-              <small id="seller-phone-help" className="muted">Enter 0241234567 or the international format +233241234567. You cannot change it after verification.</small>
+              <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[25][0-9]{8}" minLength={13} maxLength={13} placeholder="+233241234567" aria-describedby="seller-phone-help" required readOnly={Boolean(phoneVerificationToken)} />
+              <small id="seller-phone-help" className="muted">Enter only the international format +233241234567. You cannot change it after verification.</small>
             </label>
             <div className="seller-phone-verification">
               <div><h3>Verify your phone number</h3><p className="muted">Enter the six-digit SMS code sent to {normalizeGhanaMobile(form.phone) || "your mobile number"}. It expires in 10 minutes.</p></div>
