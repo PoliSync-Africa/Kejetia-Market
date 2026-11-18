@@ -20,11 +20,14 @@ test("workspace menu exposes persistent language, password, recovery, and app-lo
 test("workspace dropdown is anchored directly to the hamburger at every viewport width", () => {
   const menu = read("../src/components/GlobalWorkspaceMenu.tsx");
   const styles = read("../src/app/workspace-menu-security.css");
+  const globalStyles = read("../src/app/globals.css");
   assert.match(menu, /className="global-workspace-menu-anchor"/);
   assert.match(menu, /global-workspace-menu-anchor[\s\S]*global-workspace-panel/);
   assert.match(styles, /\.global-workspace-menu-anchor\{position:relative/);
   assert.match(styles, /\.global-workspace-panel\{left:0!important;right:auto!important;top:calc\(100% \+ 8px\)!important/);
   assert.match(styles, /max-height:calc\(100dvh - 24px\)/);
+  assert.match(globalStyles, /\.global-workspace-menu-anchor > \.global-workspace-panel\s*\{[\s\S]*?position: absolute !important;[\s\S]*?top: calc\(100% \+ 8px\) !important;[\s\S]*?left: 0 !important;/);
+  assert.match(globalStyles, /@media \(max-width: 760px\)\s*\{\s*\.global-workspace-menu-anchor > \.global-workspace-panel/);
 });
 
 test("app lock uses PBKDF2 for passcodes and warns it is a device-local convenience lock", () => {
