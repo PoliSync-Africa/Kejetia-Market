@@ -179,6 +179,7 @@ export async function POST(request: Request) {
     );
     if (cancellableDeletion) await db.collection("account_lifecycle_events").insertOne({ userId: user._id, action: "deletion_cancelled_by_signin", createdAt: now });
   }
+
   // A successful standard-account login must revoke any privileged session in this browser.
   await destroySuperAdminSession();
   await createSession(user._id);

@@ -8348,3 +8348,26 @@ html body main .product-section a.button.button-primary[href="/seller/onboarding
   outline-offset: 3px !important;
 }
 
+/* Final workspace-menu alignment override.
+   Legacy rules above position the panel relative to the whole workspace, which
+   can shift it away from the hamburger. Anchor it to the dedicated wrapper. */
+.global-workspace-menu-anchor {
+  position: relative !important;
+  align-self: flex-start !important;
+}
+.global-workspace-menu-anchor > .global-workspace-panel {
+  position: absolute !important;
+  top: calc(100% + 8px) !important;
+  left: 0 !important;
+  right: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  width: min(360px, calc(100vw - 40px)) !important;
+  max-width: calc(100vw - 40px) !important;
+}
+@media (max-width: 760px) {
+  .global-workspace-menu-anchor > .global-workspace-panel {
+    width: min(300px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+}

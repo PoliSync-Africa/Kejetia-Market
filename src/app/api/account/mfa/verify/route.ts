@@ -133,6 +133,25 @@ export async function POST(request: Request) {
     accountMfaEnabledAt: { $exists: true }
   }) as AccountMfaRecord | null;
   const isRestricted = isAccountRestrictedForMfa(account, now);
+  const cancellableDeletion = Boolean(
+    account?.deletionRequestedAt &&
+    account?.scheduledDeletionAt &&
+    new Date(account.scheduledDeletionAt).getTime() > now.getTime() &&
+    account.disabledByAccountDeletion === true &&
+    !account.suspendedAt &&
+    account.accountGovernance?.status !== "suspended"
+  );
+  const hasDeletionRestriction = Boolean(account?.deletionRequestedAt && account?.scheduledDeletionAt);
+  const isRestricted = Boolean(
+    account && (
+      (account.disabledAt && !cancellableDeletion) ||
+      account.suspendedAt ||
+      account.accountGovernance?.status === "suspended" ||
+      (hasDeletionRestriction && !cancellableDeletion) ||
+      (account.emailVerificationRequired === true && !account.emailVerifiedAt) ||
+      (account.advertiserAccount === true && typeof account.email === "string" && account.verified !== true && !account.emailVerifiedAt)
+    )
+  );
   if (!account || isRestricted) {
     await challenges.deleteOne({ tokenHash, claimToken });
     return clearAccountMfaChallengeCookie(errorResponse("This account is unavailable or no longer has an active authenticator enrollment. Sign in again.", 401));
@@ -231,6 +250,72 @@ export async function POST(request: Request) {
     if (cancellableDeletion) {
       await db.collection("account_lifecycle_events").insertOne({
         userId: latestAccount!._id,
+  // Account lifecycle recovery is permitted only after the second factor succeeds.
+  // Re-read state and condition the write so concurrent suspension/deletion changes
+  // cannot be cleared by this sign-in attempt.
+  const latestAccount = await db.collection("users").findOne({
+    _id: account._id,
+    role: { $in: ["buyer", "seller", "staff"] },
+    accountMfaEnabledAt: { $exists: true }
+  }) as AccountMfaRecord | null;
+  const latestDeletionPending = Boolean(
+    latestAccount?.deletionRequestedAt &&
+    latestAccount?.scheduledDeletionAt &&
+    new Date(latestAccount.scheduledDeletionAt).getTime() > now.getTime() &&
+    latestAccount.disabledByAccountDeletion === true
+  );
+  if (
+    !latestAccount ||
+    latestAccount.suspendedAt ||
+    latestAccount.accountGovernance?.status === "suspended" ||
+    (latestAccount.disabledAt && !latestDeletionPending) ||
+    ((latestAccount.deletionRequestedAt && latestAccount.scheduledDeletionAt) && !latestDeletionPending) ||
+    (latestAccount.emailVerificationRequired === true && !latestAccount.emailVerifiedAt) ||
+    (latestAccount.advertiserAccount === true && typeof latestAccount.email === "string" && latestAccount.verified !== true && !latestAccount.emailVerifiedAt)
+  ) {
+    return clearAccountMfaChallengeCookie(errorResponse("This account is restricted and cannot be restored through sign-in. Contact support if you believe this is a mistake.", 403));
+  }
+
+  const lifecycleFilter: Record<string, unknown> = {
+    _id: latestAccount._id,
+    accountMfaEnabledAt: latestAccount.accountMfaEnabledAt,
+    role: { $in: ["buyer", "seller", "staff"] },
+    $and: [
+      { $or: [{ suspendedAt: { $exists: false } }, { suspendedAt: null }] },
+      { "accountGovernance.status": { $ne: "suspended" } }
+    ]
+  };
+  if (latestDeletionPending) {
+    Object.assign(lifecycleFilter, {
+      deletionRequestedAt: latestAccount.deletionRequestedAt,
+      scheduledDeletionAt: latestAccount.scheduledDeletionAt,
+      disabledByAccountDeletion: true,
+      disabledAt: latestAccount.disabledAt
+    });
+  } else {
+    Object.assign(lifecycleFilter, {
+      $nor: [{ deletionRequestedAt: { $exists: true }, scheduledDeletionAt: { $exists: true } }]
+    });
+  }
+  const unsetLifecycle: Record<string, ""> = {};
+  if (latestAccount.deactivatedAt) unsetLifecycle.deactivatedAt = "";
+  if (latestDeletionPending) {
+    unsetLifecycle.deletionRequestedAt = "";
+    unsetLifecycle.scheduledDeletionAt = "";
+    unsetLifecycle.disabledAt = "";
+    unsetLifecycle.disabledByAccountDeletion = "";
+  }
+  if (Object.keys(unsetLifecycle).length > 0) {
+    const restored = await db.collection("users").updateOne(
+      lifecycleFilter,
+      { $unset: unsetLifecycle, $set: { updatedAt: now } }
+    );
+    if (restored.modifiedCount !== 1) {
+      return clearAccountMfaChallengeCookie(errorResponse("Account status changed during verification. Sign in again or contact support.", 409));
+    }
+    if (latestDeletionPending) {
+      await db.collection("account_lifecycle_events").insertOne({
+        userId: latestAccount._id,
         action: "deletion_cancelled_by_signin",
         createdAt: now
       });
@@ -240,7 +325,7 @@ export async function POST(request: Request) {
   try {
     await destroySuperAdminSession();
     await destroySession();
-    await createSession(account._id, { mfaVerified: true });
+    await createSession(latestAccount._id, { mfaVerified: true });
   } catch {
     return clearAccountMfaChallengeCookie(errorResponse("Verification succeeded, but a sign-in session could not be created. Sign in again.", 503));
   }
@@ -249,17 +334,17 @@ export async function POST(request: Request) {
     type: "auth.account_mfa_verified",
     severity: "info",
     request,
-    actorIdentifier: account._id.toString(),
+    actorIdentifier: latestAccount._id.toString(),
     httpStatus: 200
   });
   const response = NextResponse.json({
     ok: true,
     user: {
-      id: account._id.toString(),
-      firstName: "firstName" in account ? account.firstName : undefined,
-      surname: "surname" in account ? account.surname : undefined,
-      email: account.email || null,
-      role: "role" in account ? account.role : undefined
+      id: latestAccount._id.toString(),
+      firstName: "firstName" in latestAccount ? latestAccount.firstName : undefined,
+      surname: "surname" in latestAccount ? latestAccount.surname : undefined,
+      email: latestAccount.email || null,
+      role: "role" in latestAccount ? latestAccount.role : undefined
     }
   }, { headers: NO_STORE });
   return clearAccountMfaChallengeCookie(response);
