@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import "../../seller-registration-responsive.css";
+import { formatGhanaMobileInput, normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import {
   ArrowLeft, ArrowRight, Building2, Check, CircleAlert, Clock3, Eye, EyeOff,
   LockKeyhole, Mail, Phone, ShieldCheck, UploadCloud, UserRound, Wallet,
@@ -97,26 +98,7 @@ const INITIAL_FORM: SellerForm = {
 };
 
 function normalizeGhanaMobile(value: string) {
-  const raw = value.trim().replace(/[\s().-]/g, "");
-  const normalized = raw.startsWith("+")
-    ? raw
-    : raw.startsWith("0")
-      ? "+233" + raw.slice(1)
-      : raw.startsWith("233")
-        ? "+" + raw
-        : /^[25]\d{8}$/.test(raw)
-          ? "+233" + raw
-          : "";
-  return /^\+233[25]\d{8}$/.test(normalized) ? normalized : "";
-}
-
-function formatGhanaMobileInput(value: string) {
-  const trimmed = value.trim();
-  const digits = trimmed.replace(/\D/g, "");
-  if (trimmed.startsWith("+") || (digits.startsWith("233") && digits.length > 10)) {
-    return "+" + digits.slice(0, 12);
-  }
-  return digits.slice(0, 10);
+  return normalizeGhanaMobilePhone(value) || "";
 }
 
 function isAdultDate(value: string) {
