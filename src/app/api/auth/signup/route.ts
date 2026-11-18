@@ -186,6 +186,21 @@ async function uploadSellerDocument(client: S3Client, bucket: string, userId: Ob
 export async function POST(request: Request) {
   if (!process.env.MONGODB_URI) return jsonError("Account service is not configured.", 503);
 
+  // Apply the trusted-IP budget before reading or parsing a potentially large multipart body.
+  const db = await getDatabase();
+  await ensureEphemeralCodeIndexes(db);
+  const trustedIp = getTrustedClientIp(request);
+  if (process.env.NODE_ENV === "production" && !trustedIp) {
+    return NextResponse.json(
+      { error: "Registration is temporarily unavailable. Please try again shortly." },
+      { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } }
+    );
+  }
+  const ipKey = trustedIp ? createHash("sha256").update(`signup-ip:${trustedIp}`).digest("hex") : "";
+  if (ipKey && !(await consumeSignupAttempt(db, ipKey, 15, new Date()))) {
+    return jsonError("Too many account creation attempts. Please wait one hour before trying again.", 429);
+  }
+
   const isMultipart = request.headers.get("content-type")?.toLowerCase().includes("multipart/form-data") === true;
   let body: Record<string, unknown> | null = null;
   let form: FormData | null = null;
@@ -316,24 +331,10 @@ export async function POST(request: Request) {
     passportPhoto: sellerFiles.passportPhoto
   };
 
-  const db = await getDatabase();
-  await ensureEphemeralCodeIndexes(db);
   const signupIdentifier = email || phone;
   const identifierKey = createHash("sha256").update(`signup-identifier:${signupIdentifier}`).digest("hex");
-  // Match sign-in: only trust Cloudflare's edge-provided visitor IP, never
-  // caller-controlled X-Forwarded-For / X-Real-IP headers. In production,
-  // fail closed if the request did not arrive with a valid Cloudflare address.
-  const trustedIp = getTrustedClientIp(request);
-  if (process.env.NODE_ENV === "production" && !trustedIp) {
-    return NextResponse.json(
-      { error: "Registration is temporarily unavailable. Please try again shortly." },
-      { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } }
-    );
-  }
-  const ipKey = trustedIp ? createHash("sha256").update(`signup-ip:${trustedIp}`).digest("hex") : "";
   const identifierAllowed = await consumeSignupAttempt(db, identifierKey, 3, now);
-  const ipAllowed = ipKey ? await consumeSignupAttempt(db, ipKey, 15, now) : true;
-  if (!identifierAllowed || !ipAllowed) {
+  if (!identifierAllowed) {
     return jsonError("Too many account creation attempts. Please wait one hour before trying again.", 429);
   }
 
