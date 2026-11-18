@@ -314,6 +314,7 @@ export async function POST(request: Request) {
     passportPhoto: sellerFiles.passportPhoto
   };
 
+  let verifiedShopGps: SignupGpsVerification | null = null;
   if (wantsSeller) {
     if (!["later", "bank", "mobile_money"].includes(payoutMethod)) return jsonError("Choose a valid seller payout method.");
     if (payoutMethod !== "later") {
@@ -350,7 +351,6 @@ export async function POST(request: Request) {
     if (!sellerDetails.ghanaPostGpsAddress || !sellerDetails.shopLocation || !sellerDetails.dispatchLocation || !sellerDetails.storeName || !sellerDetails.country || !sellerDetails.townCity || !["Ashanti", "Greater Accra"].includes(sellerDetails.region)) {
       return jsonError("Complete your GhanaPostGPS address, shop address, dispatch address, town/city and shop name. Seller shops must be in Ashanti Region or Greater Accra Region.");
     }
-    let verifiedShopGps: SignupGpsVerification;
     try {
       verifiedShopGps = await verifySignupShopGpsLocation(body.shopGps);
     } catch (error) {
@@ -572,6 +572,7 @@ export async function POST(request: Request) {
         phone,
         phoneVerifiedAt: now,
         ...sellerDetails,
+        ...(verifiedShopGps ? { shopGps: { latitude: verifiedShopGps.latitude, longitude: verifiedShopGps.longitude, accuracy: verifiedShopGps.accuracy, placeName: verifiedShopGps.placeName, verifiedRegion: verifiedShopGps.region, verifiedAt: now } } : {}),
         ...(normalizedStoreName ? { storeNameNormalized: normalizedStoreName } : {}),
         businessType,
         ...identityDocumentKeys,
