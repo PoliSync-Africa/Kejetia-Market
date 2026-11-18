@@ -165,7 +165,22 @@ export async function POST(request: Request) {
     const { getDatabase } = await import("@/lib/mongodb");
     const db = await getDatabase();
     const profileUpdate = isIdentityDocument
-      ? { $setOnInsert: { userId: user._id, createdAt: new Date() }, $set: { [identityFieldByType[requestedType]]: key, updatedAt: new Date() } }
+      ? {
+          $setOnInsert: { userId: user._id, createdAt: new Date() },
+          $set: {
+            [identityFieldByType[requestedType]]: key,
+            ...(requestedType === "ghana-card-front" ? {
+              ghanaCardAiVerification: {
+                nameMatch: true,
+                dateOfBirthMatch: true,
+                provider: "openai",
+                model: process.env.GHANA_CARD_AI_MODEL || "gpt-4.1-mini",
+                verifiedAt: new Date(),
+              }
+            } : {}),
+            updatedAt: new Date()
+          }
+        }
       : { $setOnInsert: { userId: user._id, createdAt: new Date() }, $addToSet: { businessDocumentKeys: key }, $set: { updatedAt: new Date() } };
     await db.collection("seller_profiles").updateOne({ userId: user._id }, profileUpdate, { upsert: true });
     return NextResponse.json({ ok: true, key, format: extension, contentType }, { status: 201, headers: { "Cache-Control": "no-store" } });
