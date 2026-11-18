@@ -607,7 +607,7 @@ export default function AccountPage() {
                         setPhoneVerificationChallengeId("");
                         setPhoneVerificationToken("");
                       }}
-                      type="tel" autoComplete="tel" inputMode="tel" pattern="[+]233[25][0-9]{8}" minLength={13} maxLength={13}
+                      type="tel" autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13}
                       placeholder="+233241234567 (optional)" aria-describedby="signup-contact-guidance"
                       readOnly={phoneVerified}
                     />
