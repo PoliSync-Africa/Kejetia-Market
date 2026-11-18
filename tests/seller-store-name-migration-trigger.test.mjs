@@ -23,7 +23,7 @@ test("production migration trigger is POST-only, opt-in, and pinned to KejetiaMa
   assert.match(source, /export async function POST\(request: Request\)/);
   assert.doesNotMatch(source, /export async function GET/);
   assert.match(source, /SELLER_STORE_NAME_MIGRATION_TRIGGER_ENABLED !== "true"/);
-  assert.match(source, /SELLER_STORE_NAME_MIGRATION_TRIGGER_TOKEN/);
+  assert.match(source, /CRON_SECRET/);
   assert.match(source, /"--target",\s*"production"/);
   assert.match(source, /"--confirm-database",\s*"KejetiaMarket"/);
   assert.match(source, /"--allow-production"/);
