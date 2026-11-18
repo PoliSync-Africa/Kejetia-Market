@@ -608,7 +608,7 @@ export default function AccountPage() {
                         setPhoneVerificationToken("");
                       }}
                       type="tel" autoComplete="tel" inputMode="tel" pattern="[+]233[25][0-9]{8}" minLength={13} maxLength={13}
-                      placeholder="+233241234567 (optional) aria-describedby="signup-contact-guidance"
+                      placeholder="+233241234567 (optional)" aria-describedby="signup-contact-guidance"
                       readOnly={phoneVerified}
                     />
                   </label>
