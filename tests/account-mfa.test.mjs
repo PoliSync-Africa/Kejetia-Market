@@ -142,6 +142,11 @@ test("account lifecycle recovery waits for successful MFA and preserves restrict
   const lifecycleMutation = signin.indexOf("if (user.deactivatedAt || cancellableDeletion)");
   assert.ok(mfaChallenge >= 0 && lifecycleMutation > mfaChallenge,
     "MFA-enabled accounts must receive a challenge before any lifecycle mutation");
+  const mfaReturn = signin.indexOf("return response;", mfaChallenge);
+  assert.ok(mfaReturn >= 0 && lifecycleMutation > mfaReturn,
+    "reactivation/deletion cancellation in sign-in must occur only after the MFA challenge early return");
+  assert.match(signin, /if \(!user\.accountMfaEnabledAt && \(user\.deactivatedAt \|\| cancellableDeletion\)\)/,
+    "the sign-in lifecycle mutation must explicitly exclude MFA-enabled accounts");
   const failedCodeGuard = verify.indexOf("if (!valid)");
   const lifecycleRecovery = verify.indexOf("// Account lifecycle recovery is permitted only after the second factor succeeds.");
   assert.ok(failedCodeGuard >= 0 && lifecycleRecovery > failedCodeGuard,
