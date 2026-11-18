@@ -316,6 +316,120 @@ export async function POST(request: Request) {
     passportPhoto: sellerFiles.passportPhoto
   };
 
+  const db = await getDatabase();
+  await ensureEphemeralCodeIndexes(db);
+  const signupIdentifier = email || phone;
+  const identifierKey = createHash("sha256").update(`signup-identifier:${signupIdentifier}`).digest("hex");
+  // Match sign-in: only trust Cloudflare's edge-provided visitor IP, never
+  // caller-controlled X-Forwarded-For / X-Real-IP headers. In production,
+  // fail closed if the request did not arrive with a valid Cloudflare address.
+  const trustedIp = getTrustedClientIp(request);
+  if (process.env.NODE_ENV === "production" && !trustedIp) {
+    return NextResponse.json(
+      { error: "Registration is temporarily unavailable. Please try again shortly." },
+      { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } }
+    );
+  }
+  const ipKey = trustedIp ? createHash("sha256").update(`signup-ip:${trustedIp}`).digest("hex") : "";
+  const identifierAllowed = await consumeSignupAttempt(db, identifierKey, 3, now);
+  const ipAllowed = ipKey ? await consumeSignupAttempt(db, ipKey, 15, now) : true;
+  if (!identifierAllowed || !ipAllowed) {
+    return jsonError("Too many account creation attempts. Please wait one hour before trying again.", 429);
+  }
+
+  const normalizedStoreName = wantsSeller ? normalizeStoreName(sellerDetails.storeName) : "";
+  if (wantsSeller) {
+    try {
+      await assertSellerStoreNameIndex(db);
+      if (await isSellerStoreNameTaken(db, sellerDetails.storeName)) {
+        return jsonError("This shop name is already taken. Please choose another name.", 409);
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message === "SELLER_STORE_NAME_INDEX_NOT_READY") {
+        return jsonError("Shop-name integrity setup is not complete yet. Seller registration is temporarily unavailable; please try again later.", 503);
+      }
+      return jsonError("Shop-name uniqueness could not be verified. Please try again later.", 503);
+    }
+  }
+  const emailPattern = email ? new RegExp("^" + email.replace(/[.*+?^$(){}|[\]\\]/g, "\\
+
+  let verifiedShopGps: SignupGpsVerification | null = null;") + "$", "i") : null;
+  const phoneVariants = phone
+    ? [...new Set([phone, phone.replace(/^\+/, ""), "0" + phone.slice(4), phone.slice(4)])]
+    : [];
+  const duplicate = await db.collection("users").findOne({
+    $or: [...(emailPattern ? [{ email: { $regex: emailPattern } }] : []), ...(phoneVariants.length ? [{ phone: { $in: phoneVariants } }] : [])]
+  });
+  if (duplicate) return jsonError("An account already exists with those details. Sign in instead of creating a duplicate account.", 409);
+
+  // A Google signup may attach the verified provider subject only through this
+  // short-lived signed cookie. Never accept a provider subject from request data.
+  let googleSubject: string | null = null;
+  const googleSignupToken = (await cookies()).get(GOOGLE_SIGNUP_COOKIE)?.value;
+  if (googleSignupToken) {
+    const authSecret = process.env.AUTH_SECRET;
+    const pending = authSecret && authSecret.length >= 32
+      ? verifySignedGooglePayload<{ sub?: string; email?: string; expiresAt?: number }>(googleSignupToken, authSecret)
+      : null;
+    if (!pending || typeof pending.sub !== "string" || !pending.sub || pending.email !== email ||
+        !Number.isFinite(pending.expiresAt) || Number(pending.expiresAt) <= Date.now()) {
+      return jsonError("Your Google sign-up session is invalid or expired. Start Google sign-up again.", 400);
+    }
+    const alreadyLinked = await db.collection("users").findOne({ googleSubject: pending.sub });
+    if (alreadyLinked) {
+      return jsonError("This Google account is already linked to an account. Sign in with Google instead.", 409);
+    }
+    googleSubject = pending.sub;
+  }
+
+  let phoneVerificationRecord: SellerPhoneVerificationChallenge | null = null;
+  let emailVerificationRecord: SellerEmailVerificationChallenge | null = null;
+  let emailVerificationTokenHash = "";
+  {
+    // Google has already verified the email claim. The signed, short-lived
+    // pending cookie is the proof; never trust a client-supplied Google subject.
+    if (!googleSubject) {
+      if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before creating your account.");
+      try { emailVerificationTokenHash = hashSellerEmailToken(emailVerificationToken); }
+      catch { return jsonError("Email verification is not configured securely. Please contact support.", 503); }
+      emailVerificationRecord = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({
+        _id: emailVerificationChallengeId,
+        email,
+        userId: { $exists: false },
+        verifiedAt: { $type: "date" },
+        verificationTokenHash: emailVerificationTokenHash,
+        expiresAt: { $gt: now }
+      });
+      if (!emailVerificationRecord) return jsonError("Your email verification has expired or does not match this email address. Verify your email again.", 400);
+    }
+
+    // Phone OTP is mandatory for sellers, but optional for buyer accounts.
+    // If a buyer elects to verify their phone, validate the proof before saving it
+    // as verified. An unverified optional number is never marked phoneVerifiedAt.
+    if (wantsSeller && (!phoneVerificationChallengeId || !phoneVerificationToken)) {
+      return jsonError("Verify your Ghana mobile number before submitting your seller registration.");
+    }
+    if (phoneVerificationChallengeId && phoneVerificationToken) {
+      if (!phone) return jsonError("Enter your Ghana mobile number before verifying it.");
+      let tokenHash: string;
+      try {
+        tokenHash = hashSellerPhoneToken(phoneVerificationToken);
+      } catch {
+        return jsonError("Mobile verification is not configured securely. Please contact support.", 503);
+      }
+      phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
+        _id: phoneVerificationChallengeId,
+        phone,
+        email,
+        userId: { $exists: false },
+        verifiedAt: { $type: "date" },
+        verificationTokenHash: tokenHash,
+        expiresAt: { $gt: now }
+      });
+      if (!phoneVerificationRecord) return jsonError("Your mobile verification has expired or does not match this email and number. Verify your phone again.", 400);
+    }
+  }
+
   let verifiedShopGps: SignupGpsVerification | null = null;
   let ghanaCardAiVerification: { nameMatch: true; dateOfBirthMatch: true; provider: "gemini"; model: string; verifiedAt: Date } | null = null;
   if (wantsSeller) {
@@ -405,118 +519,6 @@ export async function POST(request: Request) {
       return jsonError("Company accounts must upload a business registration document.");
     }
   }
-  const db = await getDatabase();
-  await ensureEphemeralCodeIndexes(db);
-  const normalizedStoreName = wantsSeller ? normalizeStoreName(sellerDetails.storeName) : "";
-  if (wantsSeller) {
-    try {
-      await assertSellerStoreNameIndex(db);
-      if (await isSellerStoreNameTaken(db, sellerDetails.storeName)) {
-        return jsonError("This shop name is already taken. Please choose another name.", 409);
-      }
-    } catch (error) {
-      if (error instanceof Error && error.message === "SELLER_STORE_NAME_INDEX_NOT_READY") {
-        return jsonError("Shop-name integrity setup is not complete yet. Seller registration is temporarily unavailable; please try again later.", 503);
-      }
-      return jsonError("Shop-name uniqueness could not be verified. Please try again later.", 503);
-    }
-  }
-  const signupIdentifier = email || phone;
-  const identifierKey = createHash("sha256").update(`signup-identifier:${signupIdentifier}`).digest("hex");
-  // Match sign-in: only trust Cloudflare's edge-provided visitor IP, never
-  // caller-controlled X-Forwarded-For / X-Real-IP headers. In production,
-  // fail closed if the request did not arrive with a valid Cloudflare address.
-  const trustedIp = getTrustedClientIp(request);
-  if (process.env.NODE_ENV === "production" && !trustedIp) {
-    return NextResponse.json(
-      { error: "Registration is temporarily unavailable. Please try again shortly." },
-      { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } }
-    );
-  }
-  const ipKey = trustedIp ? createHash("sha256").update(`signup-ip:${trustedIp}`).digest("hex") : "";
-  const identifierAllowed = await consumeSignupAttempt(db, identifierKey, 3, now);
-  const ipAllowed = ipKey ? await consumeSignupAttempt(db, ipKey, 15, now) : true;
-  if (!identifierAllowed || !ipAllowed) {
-    return jsonError("Too many account creation attempts. Please wait one hour before trying again.", 429);
-  }
-
-  const emailPattern = email ? new RegExp("^" + email.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&") + "$", "i") : null;
-  const phoneVariants = phone
-    ? [...new Set([phone, phone.replace(/^\+/, ""), "0" + phone.slice(4), phone.slice(4)])]
-    : [];
-  const duplicate = await db.collection("users").findOne({
-    $or: [...(emailPattern ? [{ email: { $regex: emailPattern } }] : []), ...(phoneVariants.length ? [{ phone: { $in: phoneVariants } }] : [])]
-  });
-  if (duplicate) return jsonError("An account already exists with those details. Sign in instead of creating a duplicate account.", 409);
-
-  // A Google signup may attach the verified provider subject only through this
-  // short-lived signed cookie. Never accept a provider subject from request data.
-  let googleSubject: string | null = null;
-  const googleSignupToken = (await cookies()).get(GOOGLE_SIGNUP_COOKIE)?.value;
-  if (googleSignupToken) {
-    const authSecret = process.env.AUTH_SECRET;
-    const pending = authSecret && authSecret.length >= 32
-      ? verifySignedGooglePayload<{ sub?: string; email?: string; expiresAt?: number }>(googleSignupToken, authSecret)
-      : null;
-    if (!pending || typeof pending.sub !== "string" || !pending.sub || pending.email !== email ||
-        !Number.isFinite(pending.expiresAt) || Number(pending.expiresAt) <= Date.now()) {
-      return jsonError("Your Google sign-up session is invalid or expired. Start Google sign-up again.", 400);
-    }
-    const alreadyLinked = await db.collection("users").findOne({ googleSubject: pending.sub });
-    if (alreadyLinked) {
-      return jsonError("This Google account is already linked to an account. Sign in with Google instead.", 409);
-    }
-    googleSubject = pending.sub;
-  }
-
-  let phoneVerificationRecord: SellerPhoneVerificationChallenge | null = null;
-  let emailVerificationRecord: SellerEmailVerificationChallenge | null = null;
-  let emailVerificationTokenHash = "";
-  {
-    // Google has already verified the email claim. The signed, short-lived
-    // pending cookie is the proof; never trust a client-supplied Google subject.
-    if (!googleSubject) {
-      if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before creating your account.");
-      try { emailVerificationTokenHash = hashSellerEmailToken(emailVerificationToken); }
-      catch { return jsonError("Email verification is not configured securely. Please contact support.", 503); }
-      emailVerificationRecord = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({
-        _id: emailVerificationChallengeId,
-        email,
-        userId: { $exists: false },
-        verifiedAt: { $type: "date" },
-        verificationTokenHash: emailVerificationTokenHash,
-        expiresAt: { $gt: now }
-      });
-      if (!emailVerificationRecord) return jsonError("Your email verification has expired or does not match this email address. Verify your email again.", 400);
-    }
-
-    // Phone OTP is mandatory for sellers, but optional for buyer accounts.
-    // If a buyer elects to verify their phone, validate the proof before saving it
-    // as verified. An unverified optional number is never marked phoneVerifiedAt.
-    if (wantsSeller && (!phoneVerificationChallengeId || !phoneVerificationToken)) {
-      return jsonError("Verify your Ghana mobile number before submitting your seller registration.");
-    }
-    if (phoneVerificationChallengeId && phoneVerificationToken) {
-      if (!phone) return jsonError("Enter your Ghana mobile number before verifying it.");
-      let tokenHash: string;
-      try {
-        tokenHash = hashSellerPhoneToken(phoneVerificationToken);
-      } catch {
-        return jsonError("Mobile verification is not configured securely. Please contact support.", 503);
-      }
-      phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
-        _id: phoneVerificationChallengeId,
-        phone,
-        email,
-        userId: { $exists: false },
-        verifiedAt: { $type: "date" },
-        verificationTokenHash: tokenHash,
-        expiresAt: { $gt: now }
-      });
-      if (!phoneVerificationRecord) return jsonError("Your mobile verification has expired or does not match this email and number. Verify your phone again.", 400);
-    }
-  }
-
   const userId = new ObjectId();
   const passwordHash = await hashPassword(password);
   const uploadedKeys: string[] = [];
