@@ -33,6 +33,8 @@ export async function POST(request: Request) {
   const now = new Date();
   const db = await getDatabase();
   const subscriptions = db.collection("push_subscriptions");
+  await subscriptions.createIndex({ endpoint: 1 }, { unique: true, name: "push_subscriptions_endpoint_unique" });
+  await subscriptions.createIndex({ userId: 1, updatedAt: -1 }, { name: "push_subscriptions_user_updated" });
   // A browser subscription belongs to the account currently opting in on that device.
   // Reassign it rather than letting a shared browser deliver another account's order alerts.
   await subscriptions.deleteMany({ endpoint, userId: { $ne: user._id } });
