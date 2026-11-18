@@ -323,7 +323,7 @@ export default function SellerPayoutsPage() {
                   <input value={accountHolderName} onChange={(event) => setAccountHolderName(event.target.value)} maxLength={120} autoComplete="name" required />
                 </label>
                 <label className="field-label">{method === "mobile_money" ? "Mobile-money number" : "Bank account number"}
-                  <input value={accountNumber} onChange={(event) => setAccountNumber(event.target.value)} maxLength={40} autoComplete="off" required />
+                  <input value={accountNumber} onChange={(event) => setAccountNumber(method === "mobile_money" ? event.target.value.slice(0, 13) : event.target.value)} pattern={method === "mobile_money" ? "[+]23354[0-9]{7}" : undefined} minLength={method === "mobile_money" ? 13 : undefined} maxLength={method === "mobile_money" ? 13 : 40} placeholder={method === "mobile_money" ? "+233541234567" : "Bank account number"} autoComplete="off" required />
                 </label>
                 <button className="button button-primary" disabled={busy}>{busy ? "Saving securely…" : "Save payout destination"}</button>
               </form>
