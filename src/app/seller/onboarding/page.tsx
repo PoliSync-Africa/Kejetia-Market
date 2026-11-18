@@ -721,6 +721,7 @@ export default function SellerRegistrationPage() {
         region: form.region,
         businessCertificateNumber: form.businessCertificateNumber.trim(),
         referralSource: form.referralSource,
+        shopGps: JSON.stringify(shopGps),
         payoutMethod: form.payoutMethod,
         payoutProvider: form.payoutProvider,
         payoutBankName: form.payoutBankName,
@@ -1145,7 +1146,7 @@ export default function SellerRegistrationPage() {
           {draftRestored && <p className="seller-draft-note" role="status">Saved shop details were restored for this browser tab. Passwords, contact details, payout details, registration numbers, identity numbers, OTPs and uploaded files are never saved in the draft.</p>}
         </form>
       </section>
-      <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-footnote-copy">Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a shop in Accra or Kumasi. Product publishing is available after seller approval.</span></p>
+      <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-footnote-copy">Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a physical shop in Ashanti Region or Greater Accra Region. GPS location is checked during submission; product publishing is available after seller approval.</span></p>
       <div className="seller-registration-links"><Link href="/account">Already have an account? Sign in</Link><Link href="/seller-guide">Seller guide</Link><Link href="/seller-policies">Seller policies</Link></div>
     </div>
   </main>;
