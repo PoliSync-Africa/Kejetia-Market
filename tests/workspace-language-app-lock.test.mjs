@@ -19,7 +19,9 @@ test("workspace menu exposes persistent language, password, recovery, and app-lo
 
 test("workspace menu panel is anchored to the left on desktop and remains viewport-safe on mobile", () => {
   const styles = read("../src/app/workspace-menu-security.css");
-  assert.match(styles, /\.global-workspace-panel\{left:0!important;right:auto!important/);
+  assert.match(styles, /\.global-workspace-panel\{left:28px!important;right:auto!important/);
+  assert.match(styles, /@media\(max-width:760px\)\{\.global-workspace-panel\{left:14px!important\}\}/);
+  assert.match(styles, /@media\(max-width:360px\)\{\.global-workspace-panel\{left:10px!important\}\}/);
   assert.match(styles, /max-height:calc\(100dvh - 24px\)/);
 });
 
