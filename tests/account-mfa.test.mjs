@@ -35,7 +35,11 @@ function totpAtCounter(secret, counter) {
   return String(binary % 1_000_000).padStart(6, "0");
 }
 
-test("account MFA secrets are encrypted at rest and bound to the account ID", () => {
+test("account MFA secrets require a dedicated key and are encrypted at rest", () => {
+  const configuredKey = process.env.ACCOUNT_MFA_ENCRYPTION_KEY;
+  delete process.env.ACCOUNT_MFA_ENCRYPTION_KEY;
+  assert.throws(mfa.assertAccountMfaEncryptionConfigured, /ACCOUNT_MFA_ENCRYPTION_KEY/);
+  process.env.ACCOUNT_MFA_ENCRYPTION_KEY = configuredKey;
   const secret = mfa.generateAccountMfaSecret();
   const encrypted = mfa.encryptAccountMfaSecret(secret, "account-a");
   assert.notEqual(encrypted, secret);
