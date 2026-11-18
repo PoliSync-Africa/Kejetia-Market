@@ -515,7 +515,7 @@ export default function SellerRegistrationPage() {
         return false;
       }
       if (!normalizeGhanaMobile(form.phone)) {
-        setOtpMessage("Enter a valid Ghana mobile number.");
+        setOtpMessage("Enter +23354 followed by seven digits (for example +233541234567).");
         setMessage("Check the mobile number before continuing.");
         return false;
       }
