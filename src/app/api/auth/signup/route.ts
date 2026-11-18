@@ -382,16 +382,19 @@ export async function POST(request: Request) {
       if (!identityMatch.dateOfBirthMatch) {
         return jsonError("The date of birth read from your Ghana Card does not match the date entered. Correct your date of birth or contact support if the card was read incorrectly.", 422);
       }
-      ghanaCardAiVerification = { nameMatch: true, dateOfBirthMatch: true, provider: "openai", model: process.env.GHANA_CARD_AI_MODEL || "gpt-4.1-mini", verifiedAt: new Date() };
+      ghanaCardAiVerification = { nameMatch: true, dateOfBirthMatch: true, provider: "gemini", model: identityMatch.model, verifiedAt: new Date() };
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
       if (code === "GHANA_CARD_AI_NOT_CONFIGURED") {
         return jsonError("AI Ghana Card verification is not configured. Seller registration is temporarily unavailable; please contact support.", 503);
       }
-      if (code === "GHANA_CARD_AI_UNREADABLE") {
-        return jsonError("We could not reliably read the name and date of birth on your Ghana Card. Upload a clear, uncropped image of the front of the card and try again.", 422);
+      if (code === "GHANA_CARD_AI_UNREADABLE" || code === "GHANA_CARD_IMAGE_INVALID") {
+        return jsonError("We couldn't read your Ghana Card clearly, so your application has not been submitted. Please re-upload a sharp, well-lit photo of the entire front of the card with no glare or cropped edges. If the error continues, check that your name and date of birth are entered exactly as printed, then contact Kejetia Market Support for help.", 422);
       }
-      return jsonError("Ghana Card verification is temporarily unavailable. Your application was not submitted; please try again later.", 503);
+      if (code === "GHANA_CARD_AI_QUOTA") {
+        return jsonError("Ghana Card checking is temporarily busy. Your application has not been submitted. Please try uploading the card again later; if this keeps happening, contact Kejetia Market Support.", 503);
+      }
+      return jsonError("We couldn't complete Ghana Card checking because of a temporary service error. Your application has not been submitted. Please try again; if it happens again, contact Kejetia Market Support and tell them 'Ghana Card verification error' so they can help you correct it.", 503);
     }
     if (!form) return jsonError("Seller registration must include the required identity documents.");
     if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before submitting your seller registration.");
