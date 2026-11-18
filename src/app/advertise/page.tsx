@@ -6,6 +6,7 @@ import Image from "next/image";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, BarChart3, Building2, CalendarDays, CheckCircle2, Megaphone, ShieldCheck, Sparkles, Search, Eye, WalletCards, Target, Clock3 } from "lucide-react";
+import { formatGhanaMobileInput } from "@/lib/ghana-mobile";
 
 type Application = { _id: string; businessName: string; contactName?: string; email?: string; phone?: string; country: string; category: string; website?: string; registrationNumber?: string; objective?: string; status: string; createdAt: string; reviewNote?: string };
 type Campaign = { _id: string; name: string; placement: string; objective: string; status: string; billingStatus: string; startAt: string; endAt: string; budget?: number | null; creativeUrl?: string; creativeText?: string; destinationUrl?: string; reviewNote?: string };
@@ -238,7 +239,7 @@ export default function AdvertisePage() {
           <input placeholder="Contact person's full name" value={form.contactName} onChange={e=>setForm({...form,contactName:e.target.value})} required maxLength={120} disabled={busy}/>
           <div className="form-grid">
             <input type="email" placeholder="Business email address" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} maxLength={254} disabled={busy}/>
-            <input type="tel" placeholder="Business phone number (email or phone required)" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} maxLength={40} disabled={busy}/>
+            <input type="tel" inputMode="tel" autoComplete="tel" placeholder="+233541234567 (email or phone required)" value={formatGhanaMobileInput(form.phone)} onChange={e=>setForm({...form,phone:formatGhanaMobileInput(e.target.value)})} pattern="[+]23354[0-9]{7}" minLength={13} maxLength={13} disabled={busy}/>
           </div>
           <div className="form-grid">
             <label className="field-label">Country<select value={form.country} onChange={e=>setForm({...form,country:e.target.value})} required disabled={busy}>{["Ghana","Nigeria","Kenya","South Africa","Uganda","United States","United Kingdom","Other"].map(country=><option key={country} value={country}>{country}</option>)}</select></label>

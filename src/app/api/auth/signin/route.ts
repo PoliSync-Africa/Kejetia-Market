@@ -2,9 +2,10 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
-import { cleanEmail, cleanPhone, createSession, destroySession, verifyPassword } from "@/lib/auth";
+import { cleanEmail, createSession, destroySession, verifyPassword } from "@/lib/auth";
 import { destroySuperAdminSession } from "@/lib/super-admin-auth";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
+import { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import { createAccountMfaChallenge, setAccountMfaChallengeCookie } from "@/lib/account-mfa";
 import { clearAccountAuthFailures, getAccountLockout, recordAccountAuthFailure } from "@/lib/account-lockouts";
 import { recordSecurityEvent } from "@/lib/security-event-tracker";
@@ -51,8 +52,12 @@ export async function POST(request: Request) {
   }
   if (!identifier || !password) return NextResponse.json({ error: "Identifier and password are required." }, { status: 400 });
 
-  const email = cleanEmail(identifier);
-  const phone = cleanPhone(identifier);
+  const isEmailIdentifier = identifier.includes("@");
+  const email = isEmailIdentifier ? cleanEmail(identifier) : "";
+  const phone = isEmailIdentifier ? "" : (normalizeGhanaMobilePhone(identifier) || "");
+  if (!email && !phone) {
+    return NextResponse.json({ error: "Use an email address or a mobile number exactly in this format: +23354 followed by seven digits." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
   const db = await getDatabase();
   const now = new Date();
   const identifierKey = createHash("sha256").update(`identifier:${email || phone}`).digest("hex");

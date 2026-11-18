@@ -3,6 +3,7 @@ import { readJsonBodyLimited } from "@/lib/limited-json";
 import { calculateProductPricing, getPromotionLabel } from "@/lib/product-pricing";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
+import { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import { calculateOrderTotal } from "@/lib/marketplace";
 import { calculateOrderPlatformFee, calculateStandardShippingFee, DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
@@ -193,6 +194,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Complete shipping details are required." }, { status: 400 });
   }
   const shippingDetails = shipping as Record<string, unknown>;
+  if (!normalizeGhanaMobilePhone(shippingDetails.phone)) {
+    return NextResponse.json({ error: "Enter a mobile number exactly in this format: +23354 followed by seven digits (for example +233541234567)." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
   const required = ["fullName", "phone", "addressLine1", "city", "region", "country"] as const;
   if (required.some((key) => !cleanText(shippingDetails[key], key === "phone" ? 40 : 160))) {
     return NextResponse.json({ error: "Complete shipping details are required." }, { status: 400 });

@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
-import { cleanEmail, cleanPhone, hashPassword, STAFF_PERMISSIONS, type StaffPermission } from "@/lib/auth";
+import { cleanEmail, hashPassword, STAFF_PERMISSIONS, type StaffPermission } from "@/lib/auth";
+import { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 
@@ -85,7 +86,9 @@ export async function POST(request: Request) {
   const firstName = typeof body.firstName === "string" ? body.firstName.trim().slice(0, 60) : "";
   const surname = typeof body.surname === "string" ? body.surname.trim().slice(0, 60) : "";
   const email = cleanEmail(body.email);
-  const phone = cleanPhone(body.phone);
+  const rawPhone = typeof body.phone === "string" ? body.phone : "";
+  const phone = rawPhone ? (normalizeGhanaMobilePhone(rawPhone) || "") : "";
+  if (rawPhone && !phone) return NextResponse.json({ error: "Enter a mobile number exactly in this format: +23354 followed by seven digits (for example +233541234567)." }, { status: 400 });
   const password = typeof body.password === "string" ? body.password : "";
   const permissions = validPermissions(body.permissions);
   const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : "";

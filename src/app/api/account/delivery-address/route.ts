@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
+import { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 
 export const dynamic = "force-dynamic";
 
@@ -37,13 +38,14 @@ export async function PUT(request: Request) {
   const body = parsedBody.value;
   const address: DeliveryAddress = {
     fullName: clean(body.fullName, 120),
-    phone: clean(body.phone, 40),
+    phone: normalizeGhanaMobilePhone(body.phone) || "",
     addressLine1: clean(body.addressLine1, 200),
     addressLine2: clean(body.addressLine2, 200),
     city: clean(body.city, 80),
     region: clean(body.region, 80),
     country: "Ghana"
   };
+  if (typeof body.phone !== "string" || !address.phone) return noStore({ error: "Enter a mobile number exactly in this format: +23354 followed by seven digits (for example +233541234567)." }, 400);
   if (!address.fullName || !address.phone || !address.addressLine1 || !address.city || !address.region) {
     return noStore({ error: "Enter your name, phone, street address, town or city, and region." }, 400);
   }

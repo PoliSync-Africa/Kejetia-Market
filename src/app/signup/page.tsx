@@ -135,7 +135,7 @@ export default function BuyerSignupPage() {
         setError(true); setMessage("Verify your email address before continuing."); return;
       }
       if (hasPhone && !validPhone) {
-        setError(true); setMessage("Enter a valid Ghana mobile number, such as 0241234567 or +233241234567, or leave it blank and verify it later."); return;
+        setError(true); setMessage("Enter +23354 followed by seven digits (for example +233541234567), or leave it blank and verify it later."); return;
       }
       setStep(1); return;
     }
@@ -156,7 +156,7 @@ export default function BuyerSignupPage() {
       setError(true); setMessage("Verify your email address before creating your account."); return;
     }
     if (hasPhone && !validPhone) {
-      setError(true); setMessage("Enter a valid 10-digit Ghana mobile number, or leave it blank and verify it later."); return;
+      setError(true); setMessage("Enter +23354 followed by seven digits (for example +233541234567), or leave it blank and verify it later."); return;
     }
     if (form.password !== form.confirmPassword) {
       setError(true); setMessage("Your passwords do not match."); return;
@@ -241,7 +241,7 @@ export default function BuyerSignupPage() {
               {emailChallengeId && !emailVerified && <div className="verification-code-row"><input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={emailCode} onChange={e => setEmailCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || emailCode.length !== 6} onClick={() => void verifyCode("email")}>Verify email</button></div>}
             </div>
           </section>
-          <label>Ghana mobile number (optional)<input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel" inputMode="tel" pattern="(0[25][0-9]{8}|[+]233[25][0-9]{8}|233[25][0-9]{8})" maxLength={13} placeholder="0241234567 or +233241234567 (optional)" readOnly={phoneVerified} /><small className="muted">Phone verification is optional; you can skip it now and verify later in account settings.</small></label>
+          <label>Ghana mobile number (optional)<input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel" inputMode="tel" pattern="[+]23354[0-9]{7}" minLength={13} maxLength={13} placeholder="+233541234567 (optional)" readOnly={phoneVerified} /><small className="muted">Phone verification is optional; you can skip it now and verify later in account settings.</small></label>
           {form.phone && <section className="contact-verification-panel" aria-label="Optional mobile verification">
             <div className="contact-verification-item">
               <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile (optional)"}</strong><small className="muted">You can verify this number now or skip and do it later in account settings.</small>

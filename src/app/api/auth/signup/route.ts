@@ -194,7 +194,7 @@ export async function POST(request: Request) {
   const submittedPhone = textValue(body.phone);
   const phone = submittedPhone ? (normalizeGhanaMobilePhone(submittedPhone) || "") : "";
   if ((wantsSeller || submittedPhone) && !phone) {
-    return jsonError("Enter a valid Ghana mobile number, for example 0241234567 or +233241234567.");
+    return jsonError("Enter a mobile number exactly in this format: +23354 followed by seven digits (for example +233541234567).");
   }
   const password = typeof body.password === "string" ? body.password : "";
   const businessType = textValue(body.businessType).toLowerCase();
@@ -241,7 +241,7 @@ export async function POST(request: Request) {
   }
   if (!email) return jsonError("An email address is required to create an account.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Enter a valid email address.");
-  if (phone && !/^\+?[0-9]{7,15}$/.test(phone)) return jsonError("Enter a valid phone number, including the country code when needed.");
+  if (phone && !/^\+23354[0-9]{7}$/.test(phone)) return jsonError("Enter a mobile number exactly in this format: +23354 followed by seven digits (for example +233541234567).");
   if (wantsSeller && (!email || !phone)) return jsonError("Seller accounts require an email address and a verified Ghana mobile number.");
   if (password.length < 8 || password.length > 128) return jsonError("Password must be 8–128 characters.");
   if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
@@ -283,7 +283,7 @@ export async function POST(request: Request) {
           return jsonError("Paystack's live bank directory is unavailable. Choose another payout method or try again later.", 503);
         }
       } else {
-        if (!["MTN Mobile Money", "Telecel Cash", "AT Money"].includes(payoutProvider) || !normalizeGhanaMobilePhone(payoutAccountNumberInput)) return jsonError("Choose a supported mobile-money network and enter a valid Ghana mobile number.");
+        if (!["MTN Mobile Money", "Telecel Cash", "AT Money"].includes(payoutProvider) || !normalizeGhanaMobilePhone(payoutAccountNumberInput)) return jsonError("Choose a supported mobile-money network and enter a number in the exact +23354XXXXXXX format.");
       }
     }
     if (!OWNERSHIP_TYPES.includes(ownershipType as (typeof OWNERSHIP_TYPES)[number])) return jsonError("Choose Individual or Company as your seller account type.");

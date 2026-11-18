@@ -92,7 +92,7 @@ export async function POST(request: Request) {
   const submittedPhone = typeof body?.phone === "string" ? body.phone.trim() : "";
   const phone = normalizeGhanaMobilePhone(submittedPhone) || "";
   if (!phone) {
-    return NextResponse.json({ error: "Enter a valid Ghana mobile number, for example 0241234567 or +233241234567." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Enter a mobile number exactly in this format: +23354 followed by seven digits (for example +233541234567)." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const phoneVerificationChallengeId = typeof body?.phoneVerificationChallengeId === "string" ? body.phoneVerificationChallengeId.trim() : "";
   const phoneVerificationToken = typeof body?.phoneVerificationToken === "string" ? body.phoneVerificationToken.trim() : "";
@@ -136,7 +136,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Paystack's live bank directory is unavailable. Choose another payout method or try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
       }
     } else if (!["MTN Mobile Money", "Telecel Cash", "AT Money"].includes(payoutProvider) || !normalizeGhanaMobilePhone(payoutAccountNumberInput)) {
-      return NextResponse.json({ error: "Choose a supported mobile-money network and enter a valid Ghana mobile number." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json({ error: "Choose a supported mobile-money network and enter a number in the exact +23354XXXXXXX format." }, { status: 400, headers: { "Cache-Control": "no-store" } });
     }
   }
   const supportedRegionByCity: Record<string, string> = { Accra: "Greater Accra", Kumasi: "Ashanti" };
