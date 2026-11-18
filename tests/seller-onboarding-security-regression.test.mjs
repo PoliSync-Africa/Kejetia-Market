@@ -81,7 +81,7 @@ test("Ghana Card front upload uses AI to compare printed name and DOB before acc
   assert.match(cardAi, /GEMINI_API_KEY/);
   assert.match(cardAi, /responseMimeType: "application\/json"/);
   assert.match(cardAi, /dateOfBirthMatch: extractedDob === applicantDateOfBirth/);
-  assert.match(cardAi, /firstNameTokens\.every/);
+  assert.match(cardAi, /doesPrintedNameMatchApplicant\(fullName, applicantFirstName, applicantSurname\)/);
   assert.match(signup, /verifyGhanaCardNameAndDob\(identityFiles\.ghanaCardFront/);
   assert.match(documentUpload, /verifyGhanaCardNameAndDob\(file, applicantFirstName, applicantSurname, applicantDateOfBirth\)/);
   assert.match(wizard, /I consent to Kejetia Market using Google Gemini AI/);
