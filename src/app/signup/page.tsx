@@ -156,7 +156,7 @@ export default function BuyerSignupPage() {
       setError(true); setMessage("Verify your email address before creating your account."); return;
     }
     if (hasPhone && !validPhone) {
-      setError(true); setMessage("Enter a valid 10-digit Ghana mobile number, or leave it blank and verify it later."); return;
+      setError(true); setMessage("Enter +23354 followed by seven digits (for example +233541234567), or leave it blank and verify it later."); return;
     }
     if (form.password !== form.confirmPassword) {
       setError(true); setMessage("Your passwords do not match."); return;
