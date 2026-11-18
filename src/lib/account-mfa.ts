@@ -272,6 +272,7 @@ export async function verifyAndConsumeAccountMfaCode(
     {
       _id: account._id,
       accountMfaEnabledAt: { $exists: true },
+      accountMfaSecretEncrypted: account.accountMfaSecretEncrypted,
       accountMfaRecoveryCodeHashes: codeHash
     },
     { $pull: { accountMfaRecoveryCodeHashes: { $eq: codeHash } } }
