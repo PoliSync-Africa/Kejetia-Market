@@ -73,6 +73,8 @@ test("account MFA enrollment requires password reauthentication and expiring set
   assert.match(setup, /accountMfaSetupExpiresAt/);
   assert.match(setup, /SETUP_TTL_MS/);
   assert.match(setup, /accountMfaSetupAttempts/);
+  assert.match(setup, /accountMfaSetupAttempts: \{ \$lt: 5 \}/);
+  assert.match(setup, /attemptClaim\.modifiedCount !== 1/);
   assert.match(setup, /generateAccountMfaRecoveryCodes/);
   assert.match(setup, /deleteMany\(\{ userId: user\._id \}, \{ session \}\)/);
 });
