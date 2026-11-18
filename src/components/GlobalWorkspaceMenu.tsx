@@ -88,6 +88,7 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
   ];
   return (
     <div ref={root} className="global-workspace">
+      <div className="global-workspace-menu-anchor">
       <button
         type="button"
         className="global-workspace-toggle"
@@ -98,15 +99,6 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
       >
         <Menu size={24} strokeWidth={2.2} />
       </button>
-      <div className="global-workspace-brand-stack">
-        <Link href={brandHref} className="global-workspace-brand" aria-label={brandLabel}>
-          <Image src="/kejetia-logo-square-512.png" alt="" aria-hidden="true" width={40} height={40} sizes="40px" quality={75} unoptimized priority className="global-workspace-favicon" />
-          <span className="global-workspace-brand-copy">
-            <span className="global-workspace-wordmark"><span>KEJETIA</span> <b>MARKET</b></span>
-            <span className="global-workspace-tagline">ONLINE SHOPPING MALL</span>
-          </span>
-        </Link>
-      </div>
       {open && (
         <nav id="global-workspace-panel" className="global-workspace-panel" aria-label={accessMode === "super-admin" || accessMode === "staff" ? "Administrative dashboard menu" : "Kejetia workspace"}>
           <div className="global-workspace-heading">
@@ -154,6 +146,17 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
           </div>
         </nav>
       )}
+      </div>
+      <div className="global-workspace-brand-stack">
+        <Link href={brandHref} className="global-workspace-brand" aria-label={brandLabel}>
+          <Image src="/kejetia-logo-square-512.png" alt="" aria-hidden="true" width={40} height={40} sizes="40px" quality={75} unoptimized priority className="global-workspace-favicon" />
+          <span className="global-workspace-brand-copy">
+            <span className="global-workspace-wordmark"><span>KEJETIA</span> <b>MARKET</b></span>
+            <span className="global-workspace-tagline">ONLINE SHOPPING MALL</span>
+          </span>
+        </Link>
+      </div>
+
     </div>
   );
 }
