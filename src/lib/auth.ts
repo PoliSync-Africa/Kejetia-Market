@@ -77,15 +77,29 @@ function hashSessionToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-export async function createSession(userId: ObjectId) {
+export async function createSession(userId: ObjectId, options: { mfaVerified?: boolean } = {}) {
+  const db = await getDatabase();
+  const account = await db.collection("users").findOne(
+    { _id: userId },
+    { projection: { accountMfaEnabledAt: 1 } }
+  );
+  const mfaEnabled = Boolean(account?.accountMfaEnabledAt);
+  if (mfaEnabled && options.mfaVerified !== true) {
+    throw new Error("Account authenticator verification is required before issuing a session.");
+  }
+  if (!mfaEnabled && options.mfaVerified === true) {
+    throw new Error("This account no longer requires an authenticator challenge. Sign in again.");
+  }
+
   const token = randomBytes(32).toString("base64url");
   const tokenHash = hashSessionToken(token);
-  const db = await getDatabase();
+  const now = new Date();
   await db.collection("sessions").insertOne({
     tokenHash,
     userId,
-    createdAt: new Date(),
-    expiresAt: new Date(Date.now() + SESSION_TTL_MS)
+    createdAt: now,
+    expiresAt: new Date(now.getTime() + SESSION_TTL_MS),
+    ...(mfaEnabled ? { mfaVerifiedAt: now } : {})
   });
 
   const store = await cookies();
@@ -97,7 +111,6 @@ export async function createSession(userId: ObjectId) {
     maxAge: SESSION_TTL_MS / 1000
   });
 }
-
 export async function destroySession() {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
@@ -136,6 +149,9 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     user.accountGovernance?.status === "suspended" ||
     (user.deletionRequestedAt && user.scheduledDeletionAt)
   ) return null;
+
+  // A session issued before MFA enrollment must never remain valid after MFA is enabled.
+  if (user.accountMfaEnabledAt && !session.mfaVerifiedAt) return null;
 
   // Privileged identities must never be interpreted as ordinary marketplace
   // users. Super Admin uses the separate super_admin_accounts/session system;
