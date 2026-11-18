@@ -524,7 +524,6 @@ export default function AccountPage() {
                       value={form.email}
                       onChange={e => {
                         setForm({...form, email:e.target.value});
-                         setGoogleEmailVerified(false);
                         setEmailVerified(false);
                         setEmailVerificationChallengeId("");
                         setEmailVerificationToken("");
