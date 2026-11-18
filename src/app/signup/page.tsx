@@ -4,6 +4,7 @@ import "../seller-registration-responsive.css";
 import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
 import { trackMarketplaceEvent } from "@/lib/analytics-client";
+import { formatGhanaMobileInput, normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import { ArrowLeft, CheckCircle2, Circle, Eye, EyeOff, ShieldCheck, Store, ChevronRight } from "lucide-react";
 
 const LEGAL_VERSION = "2026-10-27";
@@ -30,7 +31,7 @@ export default function BuyerSignupPage() {
 
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
   const hasPhone = form.phone.trim().length > 0;
-  const validPhone = !hasPhone || /^0[25][0-9]{8}$/.test(form.phone.replace(/\D/g, ""));
+  const validPhone = !hasPhone || normalizeGhanaMobilePhone(form.phone) !== null;
   const maxBirthDate = useMemo(() => new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10), []);
   const passwordRules = [
     { label: "8–128 characters", met: form.password.length >= 8 && form.password.length <= 128 },
@@ -74,7 +75,7 @@ export default function BuyerSignupPage() {
     setMessage("");
   }
   function updatePhone(value: string) {
-    setForm(current => ({ ...current, phone: value.replace(/\D/g, "").slice(0, 10) }));
+    setForm(current => ({ ...current, phone: formatGhanaMobileInput(value) }));
     setPhoneChallengeId(""); setPhoneToken(""); setPhoneCode(""); setPhoneVerified(false);
     setMessage("");
   }
@@ -134,7 +135,7 @@ export default function BuyerSignupPage() {
         setError(true); setMessage("Verify your email address before continuing."); return;
       }
       if (hasPhone && !validPhone) {
-        setError(true); setMessage("Enter a valid 10-digit Ghana mobile number, or leave it blank and verify it later."); return;
+        setError(true); setMessage("Enter a valid Ghana mobile number, such as 0241234567 or +233241234567, or leave it blank and verify it later."); return;
       }
       setStep(1); return;
     }
@@ -240,7 +241,7 @@ export default function BuyerSignupPage() {
               {emailChallengeId && !emailVerified && <div className="verification-code-row"><input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={emailCode} onChange={e => setEmailCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || emailCode.length !== 6} onClick={() => void verifyCode("email")}>Verify email</button></div>}
             </div>
           </section>
-          <label>Ghana mobile number (optional)<input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10} placeholder="024 123 4567 (optional)" readOnly={phoneVerified} /><small className="muted">Phone verification is optional; you can skip it now and verify later in account settings.</small></label>
+          <label>Ghana mobile number (optional)<input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel" inputMode="tel" pattern="(0[25][0-9]{8}|[+]233[25][0-9]{8}|233[25][0-9]{8})" maxLength={13} placeholder="0241234567 or +233241234567 (optional)" readOnly={phoneVerified} /><small className="muted">Phone verification is optional; you can skip it now and verify later in account settings.</small></label>
           {form.phone && <section className="contact-verification-panel" aria-label="Optional mobile verification">
             <div className="contact-verification-item">
               <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile (optional)"}</strong><small className="muted">You can verify this number now or skip and do it later in account settings.</small>

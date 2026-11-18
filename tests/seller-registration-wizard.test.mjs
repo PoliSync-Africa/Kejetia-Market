@@ -88,8 +88,10 @@ test("seller entry uses the shared Kejetia account page and keeps seller onboard
   assert.match(wizard, /fetch\("\/api\/seller\/onboard"/);
 });
 test("seller signup enforces Ghana phone OTP and the documented password policy server-side", () => {
-  assert.match(signup, /normalizeGhanaMobilePhone\(phoneDigits\)/);
-  assert.match(signup, /exactly 10 digits, for example 0241234567/);
+  assert.match(signup, /normalizeGhanaMobilePhone\(submittedPhone\)/);
+  assert.match(signup, /0241234567 or [+]233241234567/);
+  assert.match(wizard, /maxLength=\{13\}/);
+  assert.match(wizard, /placeholder="0241234567 or \+233241234567"/);
   assert.match(signup, /phoneVerificationChallengeId/);
   assert.match(signup, /phoneVerificationToken/);
   assert.match(signup, /emailVerificationChallengeId/);
@@ -148,10 +150,11 @@ test("mobile OTP is rate-limited, expires, uses hashed codes and fails closed wi
   assert.match(phoneVerify, /verificationTokenHash: tokenHash/);
   assert.match(phoneVerify, /verificationToken: token/);
   assert.match(phoneHelper, /createHmac\("sha256"/);
-  assert.match(phoneHelper, /\^\[25\]\\d\{8\}\$/);
+  assert.match(phoneHelper, /export \{ normalizeGhanaMobilePhone \} from "@\/lib\/ghana-mobile";/);
+  assert.match(phoneRequest, /normalizeGhanaMobilePhone\(body\.phone\)/);
   assert.match(wizard, /function formatGhanaMobileInput/);
-  assert.match(wizard, /placeholder="024 123 4567"/);
-  assert.match(wizard, /pattern="0\[25\]\[0-9\]\{8\}"/);
+  assert.match(wizard, /placeholder="0241234567 or \+233241234567"/);
+  assert.match(wizard, /\[\+\]233\[25\]\[0-9\]\{8\}/);
   assert.match(wizard, /Landline numbers are not accepted\. Verify this number after verifying your email\./);
   assert.match(phoneHelper, /ARKESEL_API_KEY/);
   assert.match(phoneHelper, /ARKESEL_SENDER_ID/);

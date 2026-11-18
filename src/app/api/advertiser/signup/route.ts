@@ -6,6 +6,7 @@ import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { getDatabase } from "@/lib/mongodb";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import { readJsonObjectLimited } from "@/lib/limited-json";
+import { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 
 export const dynamic = "force-dynamic";
 const LEGAL_VERSION = "2026-10-29";
@@ -48,9 +49,8 @@ export async function POST(request: Request) {
   const businessName = typeof body.businessName === "string" ? body.businessName.trim().slice(0, 160) : "";
   const email = cleanEmail(body.email);
   const submittedPhone = typeof body.phone === "string" ? body.phone.trim() : "";
-  const phoneDigits = submittedPhone.replace(/\D/g, "");
-  if (!/^0[25]\d{8}$/.test(phoneDigits) || !/^0[25]\d{8}$/.test(submittedPhone.replace(/[\s().-]/g, ""))) return fail("Enter a Ghana mobile number using exactly 10 digits, for example 0241234567.");
-  const phone = "+233" + phoneDigits.slice(1);
+  const phone = normalizeGhanaMobilePhone(submittedPhone) || "";
+  if (!phone) return fail("Enter a valid Ghana mobile number, for example 0241234567 or +233241234567.");
   const password = typeof body.password === "string" ? body.password : "";
   const country = typeof body.country === "string" ? body.country.trim().slice(0, 80) : "";
   const category = typeof body.category === "string" ? body.category.trim().slice(0, 100) : "";
