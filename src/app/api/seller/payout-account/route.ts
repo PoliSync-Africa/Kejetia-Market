@@ -244,7 +244,7 @@ export async function PUT(request: Request) {
   if (!method || accountHolderName.length < 2 || accountHolderName.length > 120 || /[<>\u0000-\u001f]/.test(accountHolderName)) {
     return NextResponse.json({ error: "Enter a valid payout method and account holder name." }, { status: 400, headers: NO_STORE });
   }
-  if (method === "mobile_money" && (!MOBILE_MONEY_PROVIDERS.includes(provider) || !/^(?:0\d{9}|\+233\d{9})$/.test(accountNumber))) {
+  if (method === "mobile_money" && (!MOBILE_MONEY_PROVIDERS.includes(provider) || !/^\+23354[0-9]{7}$/.test(accountNumber))) {
     return NextResponse.json({ error: "Choose a supported Ghana mobile-money network and enter a number in the exact +23354XXXXXXX format." }, { status: 400, headers: NO_STORE });
   }
   if (method === "bank" && (!bankName || bankName.length < 2 || bankName.length > 100 || !bankCode || !/^[a-zA-Z0-9][a-zA-Z0-9 -]{3,33}$/.test(accountNumber))) {
