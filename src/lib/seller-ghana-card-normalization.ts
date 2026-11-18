@@ -40,8 +40,9 @@ export function createGhanaCardApplicantDetailsFingerprint(
   surname: string,
   dateOfBirth: string,
 ): string {
-  const secret = process.env.GHANA_CARD_BINDING_SECRET || process.env.AUTH_SECRET || process.env.GEMINI_API_KEY;
-  if (!secret || secret.length < 32) throw new Error("GHANA_CARD_BINDING_SECRET_NOT_CONFIGURED");
+  const secret = [process.env.GHANA_CARD_BINDING_SECRET, process.env.AUTH_SECRET, process.env.GEMINI_API_KEY]
+    .find((candidate): candidate is string => typeof candidate === "string" && candidate.length >= 32);
+  if (!secret) throw new Error("GHANA_CARD_BINDING_SECRET_NOT_CONFIGURED");
   const payload = [
     userId.trim(),
     normalizeIdentityText(firstName).join(" "),
