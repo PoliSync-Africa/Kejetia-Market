@@ -135,6 +135,22 @@ test("password sign-in requires a second factor and Google sign-in is disabled",
   assert.match(auth, /user\.accountMfaEnabledAt && !session\.mfaVerifiedAt/);
 });
 
+test("account lifecycle recovery waits for successful MFA and preserves restrictions", () => {
+  const signin = read("../src/app/api/auth/signin/route.ts");
+  const verify = read("../src/app/api/account/mfa/verify/route.ts");
+  const mfaChallenge = signin.indexOf("if (user.accountMfaEnabledAt)");
+  const lifecycleMutation = signin.indexOf("if (user.deactivatedAt || cancellableDeletion)");
+  assert.ok(mfaChallenge >= 0 && lifecycleMutation > mfaChallenge,
+    "MFA-enabled accounts must receive a challenge before any lifecycle mutation");
+  const failedCodeGuard = verify.indexOf("if (!valid)");
+  const lifecycleRecovery = verify.indexOf("// Account lifecycle recovery is permitted only after the second factor succeeds.");
+  assert.ok(failedCodeGuard >= 0 && lifecycleRecovery > failedCodeGuard,
+    "account recovery must run only after the invalid-code branch");
+  assert.match(verify, /account\.disabledAt && !cancellableDeletion/);
+  assert.match(verify, /account\.accountGovernance\?\.status === "suspended"/);
+  assert.match(verify, /deletion_cancelled_by_signin/);
+});
+
 test("MFA challenge verification is rate-limited, single-claim, single-use, and replay-protected", () => {
   const route = read("../src/app/api/account/mfa/verify/route.ts");
   const lib = read("../src/lib/account-mfa.ts");
