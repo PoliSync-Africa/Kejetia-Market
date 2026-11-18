@@ -274,7 +274,7 @@ export async function verifyAndConsumeAccountMfaCode(
       accountMfaEnabledAt: { $exists: true },
       accountMfaRecoveryCodeHashes: codeHash
     },
-    { $pull: { accountMfaRecoveryCodeHashes: codeHash } }
+    { $pull: { accountMfaRecoveryCodeHashes: { $eq: codeHash } } }
   );
   return updated.modifiedCount === 1;
 }
