@@ -31,7 +31,7 @@ jobs:
           fi
           echo "Production endpoint and cron credential are configured."
 
-      - name: Wait for production route and apply the guarded migration once
+      - name: Wait for production route and run the guarded migration once
         env:
           SITE_URL: ${{ secrets.PRODUCTION_SITE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
@@ -40,23 +40,21 @@ jobs:
           set -euo pipefail
           body_file="$(mktemp)"
           trap 'rm -f "$body_file"' EXIT
+          ready=false
 
+          # Probe with an intentionally invalid credential. A 401 proves the
+          # new, enabled route is live without starting a migration.
           for attempt in $(seq 1 60); do
             code="$(curl --silent --show-error --max-time 8 \
               --output "$body_file" --write-out "%{http_code}" \
               --request POST "${SITE_URL%/}/api/internal/migrations/seller-store-name" \
-              --header "Authorization: Bearer ${CRON_SECRET}" \
+              --header "Authorization: Bearer readiness-probe-invalid" \
               --header "Content-Type: application/json" \
               --data '{}')" || code="000"
 
-            if [[ "$code" == "200" ]]; then
-              cat "$body_file"
-              if grep -Eq '"status"[[:space:]]*:[[:space:]]*"complete"' "$body_file"; then
-                echo "Controlled production seller shop-name migration completed."
-                exit 0
-              fi
-              echo "Endpoint returned HTTP 200 without a migration-complete status." >&2
-              exit 1
+            if [[ "$code" == "401" ]]; then
+              ready=true
+              break
             fi
 
             if [[ "$code" == "403" || "$code" == "404" || "$code" == "503" || "$code" == "000" ]]; then
@@ -69,10 +67,30 @@ jobs:
               continue
             fi
 
-            echo "Migration trigger stopped on HTTP $code:" >&2
+            echo "Unexpected readiness-probe status HTTP $code:" >&2
             cat "$body_file" >&2
             exit 1
           done
 
-          echo "Production migration endpoint did not become ready within the retry window." >&2
+          if [[ "$ready" != "true" ]]; then
+            echo "Production migration endpoint did not become ready within the retry window." >&2
+            exit 1
+          fi
+
+          # Only one authenticated migration request is sent. Give it a long
+          # timeout so a slow MongoDB connection cannot cause concurrent retries.
+          code="$(curl --silent --show-error --max-time 180 \
+            --output "$body_file" --write-out "%{http_code}" \
+            --request POST "${SITE_URL%/}/api/internal/migrations/seller-store-name" \
+            --header "Authorization: Bearer ${CRON_SECRET}" \
+            --header "Content-Type: application/json" \
+            --data '{}')" || code="000"
+
+          cat "$body_file"
+          if [[ "$code" == "200" ]] && grep -Eq '"status"[[:space:]]*:[[:space:]]*"complete"' "$body_file"; then
+            echo "Controlled production seller shop-name migration completed."
+            exit 0
+          fi
+
+          echo "Migration trigger failed with HTTP $code." >&2
           exit 1
