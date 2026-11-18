@@ -218,6 +218,14 @@ export type AccountMfaRecord = {
   staffPermissions?: string[];
   sellerStatus?: string;
   advertiserAccount?: boolean;
+  verified?: boolean;
+  emailVerificationRequired?: boolean;
+  emailVerifiedAt?: Date;
+  disabledAt?: Date;
+  suspendedAt?: Date;
+  deletionRequestedAt?: Date;
+  scheduledDeletionAt?: Date;
+  accountGovernance?: { status?: string };
   email?: string;
   accountMfaEnabledAt?: Date;
   accountMfaSecretEncrypted?: string;
