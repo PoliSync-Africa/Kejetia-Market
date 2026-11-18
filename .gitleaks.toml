@@ -8,15 +8,22 @@ useDefault = true
 # - the blank CRON_SECRET example in the environment template
 # Restrict exceptions to the exact historical commits and paths.
 [allowlist]
-description = "Known historical public test-vector and blank environment-template false positives"
+description = "Known historical false positives, each scoped to both its commit and path"
+condition = "AND"
 commits = [
   "c712e94a6e82ae0bf5a748128380a746813fa391",
   "bb7a127eaa6d0869f4a826fa4d463bffd27107c8",
   "3b9c250844edf092814b6594dad77b1c02cb730b",
   "abe3bf2022354e77727b28ceaaef2533bb429825",
   "6fdcfabbd116cdce89bfda625ccebfe8425c772f",
+  "b53941e99a77899b229eb3b32705ab6440cbf848",
 ]
 paths = [
   '''^tests/super-admin-mfa\.test\.mjs$''',
-  '''^\.env\.example$''',
+  '''^\.env\.example
+]
+'',
+  '''^\.github/workflows/run-seller-store-name-migration\.yml
+]
+'',
 ]
