@@ -35,4 +35,6 @@ test("migration script follows the app's configured database name", () => {
   const source = readFileSync(new URL("../scripts/migrate-seller-store-name-index.mjs", import.meta.url), "utf8");
   assert.match(source, /const configuredDatabase = process\.env\.MONGODB_DB\?\.trim\(\) \|\| "KejetiaMarket"/);
   assert.match(source, /const db = client\.db\(configuredDatabase\)/);
+  assert.match(source, /if \(!hasExpectedIndex\(verifiedIndex\)\)/);
+  assert.match(source, /const completedMarker = await migrations\.findOne/);
 });
