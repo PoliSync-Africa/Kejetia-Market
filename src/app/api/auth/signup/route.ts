@@ -194,7 +194,7 @@ export async function POST(request: Request) {
   const submittedPhone = textValue(body.phone);
   const phone = submittedPhone ? (normalizeGhanaMobilePhone(submittedPhone) || "") : "";
   if ((wantsSeller || submittedPhone) && !phone) {
-    return jsonError("Enter a valid Ghana mobile number, for example 0241234567 or +233241234567.");
+    return jsonError("Enter a valid Ghana mobile number in the exact format +233241234567.");
   }
   const password = typeof body.password === "string" ? body.password : "";
   const businessType = textValue(body.businessType).toLowerCase();
