@@ -14,6 +14,13 @@ const settingsPage = read("../src/app/settings/page.tsx");
 const phoneUtility = read("../src/lib/ghana-mobile.ts");
 const payoutRoute = read("../src/app/api/seller/payout-account/route.ts");
 const payoutPage = read("../src/app/seller/payouts/page.tsx");
+const signinRoute = read("../src/app/api/auth/signin/route.ts");
+const deliveryAddressRoute = read("../src/app/api/account/delivery-address/route.ts");
+const cartPage = read("../src/app/cart/page.tsx");
+const staffPage = read("../src/app/admin/staff/page.tsx");
+const staffRoute = read("../src/app/api/super-admin/staff/route.ts");
+const advertisePage = read("../src/app/advertise/page.tsx");
+const advertisingApplicationsRoute = read("../src/app/api/advertising/applications/route.ts");
 
 const exactGhanaMobilePattern = /^\+23354\d{7}$/;
 
@@ -65,6 +72,17 @@ test("settings and advertiser signup enforce the exact format", () => {
   assert.match(advertiserPage, /normalizeGhanaMobilePhone\(value\)/);
   assert.match(advertiserRoute, /normalizeGhanaMobilePhone\(submittedPhone\)/);
   assert.ok(advertiserRoute.includes("+233541234567"));
+});
+
+test("phone sign-in, saved delivery, staff creation, and advertiser applications enforce the same exact format", () => {
+  assert.match(signinRoute, /normalizeGhanaMobilePhone\(identifier\)/);
+  assert.ok(signinRoute.includes("+23354 followed by seven digits"));
+  assert.match(deliveryAddressRoute, /normalizeGhanaMobilePhone\(body\.phone\)/);
+  assert.ok(cartPage.includes('pattern="[+]23354[0-9]{7}" minLength={13} maxLength={13}'));
+  assert.match(staffRoute, /normalizeGhanaMobilePhone\(rawPhone\)/);
+  assert.ok(staffPage.includes('pattern="[+]23354[0-9]{7}" minLength={13} maxLength={13}'));
+  assert.match(advertisingApplicationsRoute, /normalizeGhanaMobilePhone\(submittedPhone\)/);
+  assert.ok(advertisePage.includes('pattern="[+]23354[0-9]{7}" minLength={13} maxLength={13}'));
 });
 
 test("mobile-money payout destination uses the exact canonical phone format", () => {
