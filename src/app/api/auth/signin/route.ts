@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   if (!identifier || !password) return NextResponse.json({ error: "Identifier and password are required." }, { status: 400 });
 
   const emailCandidate = cleanEmail(identifier);
-  const email = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailCandidate) ? emailCandidate : "";
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCandidate) ? emailCandidate : "";
   const phone = cleanPhone(identifier);
   if (!email && !phone) {
     return NextResponse.json({ error: "Enter your email address or a phone number in the exact format +233xxxxxxxxx." }, { status: 400, headers: { "Cache-Control": "no-store" } });
