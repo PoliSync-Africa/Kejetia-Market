@@ -44,7 +44,8 @@ async function main() {
   const client = new MongoClient(uri);
   try {
     await client.connect();
-    const db = client.db();
+    const configuredDatabase = process.env.MONGODB_DB?.trim();
+    const db = configuredDatabase ? client.db(configuredDatabase) : client.db();
     const profiles = db.collection("seller_profiles");
     const rows = await profiles.find(
       { $or: [{ storeName: { $type: "string" } }, { storeNameNormalized: { $type: "string" } }] },
