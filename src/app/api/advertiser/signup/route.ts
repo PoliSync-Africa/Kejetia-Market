@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   const email = cleanEmail(body.email);
   const submittedPhone = typeof body.phone === "string" ? body.phone.trim() : "";
   const phone = normalizeGhanaMobilePhone(submittedPhone) || "";
-  if (!phone) return fail("Enter a valid Ghana mobile number in the exact format +233241234567.");
+  if (!phone) return fail("Enter a valid Ghana mobile number in the exact format +233xxxxxxxxx.");
   const password = typeof body.password === "string" ? body.password : "";
   const country = typeof body.country === "string" ? body.country.trim().slice(0, 80) : "";
   const category = typeof body.category === "string" ? body.category.trim().slice(0, 100) : "";
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
   const dateOfBirth = typeof body.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
   if (!firstName || !surname || !businessName || !country || !category) return fail("First name, surname, company name, country and business category are required.");
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid business email address. It will be your login username.");
-  if (!phone) return fail("Enter a valid Ghana mobile number in the exact format +233241234567.");
+  if (!phone) return fail("Enter a valid Ghana mobile number in the exact format +233xxxxxxxxx.");
   if (website && !/^https?:\/\//i.test(website)) return fail("Website must start with https:// or http://.");
   if (!currentUser && (password.length < 8 || password.length > 128)) return fail("Password must be 8–128 characters.");
   if (!currentUser) {
