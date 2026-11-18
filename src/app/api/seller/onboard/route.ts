@@ -153,7 +153,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Choose a supported mobile-money network and enter a valid Ghana mobile number." }, { status: 400, headers: { "Cache-Control": "no-store" } });
     }
   }
-  const allowedSellerRegions = new Set(["Ashanti", "Greater Accra"]);
   const normalizedRegion = region.trim().toLocaleLowerCase("en");
   const isAllowedSellerRegion = normalizedRegion === "ashanti" || normalizedRegion === "greater accra";
 
