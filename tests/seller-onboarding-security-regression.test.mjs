@@ -99,3 +99,39 @@ test("Ghana Card front upload uses AI to compare printed name and DOB before acc
   assert.match(wizard, /If the image cannot be read or a service error occurs, I will be asked to upload it again or correct my details/);
   assert.match(wizard, /setMessage\(error instanceof Error \? error\.message/);
 });
+
+
+test("Ghana Card verification is bound to the account, current applicant details and exact card upload", () => {
+  const documentUpload = read("../src/app/api/seller/business-documents/route.ts");
+  const normalization = read("../src/lib/seller-ghana-card-normalization.ts");
+  assert.match(normalization, /createGhanaCardApplicantDetailsFingerprint/);
+  assert.match(signup, /cardFrontKey: identityDocumentKeys\.ghanaCardFrontKey/);
+  assert.match(signup, /applicantDetailsFingerprint: createGhanaCardApplicantDetailsFingerprint/);
+  assert.match(documentUpload, /cardFrontKey: key/);
+  assert.match(documentUpload, /applicantDetailsFingerprint: ghanaCardApplicantDetailsFingerprint/);
+  assert.match(onboard, /aiCardCheck\.cardFrontKey !== uploadedIdentity\.ghanaCardFrontKey/);
+  assert.match(onboard, /aiCardCheck\.applicantDetailsFingerprint !== expectedCardFingerprint/);
+  assert.match(onboard, /currentAiCheck\.cardFrontKey !== currentProfile\.ghanaCardFrontKey/);
+  assert.match(onboard, /SELLER_APPLICATION_IDENTITY_CONFLICT/);
+});
+
+test("shop-name indexes are migrated out of live requests and duplicate races have safe responses", () => {
+  const storeHelper = read("../src/lib/seller-store-name.ts");
+  const migration = read("../scripts/migrate-seller-store-name-index.mjs");
+  const signupRoute = read("../src/app/api/auth/signup/route.ts");
+  assert.match(signupRoute, /assertSellerStoreNameIndex\(db\)/);
+  assert.match(onboard, /assertSellerStoreNameIndex\(db\)/);
+  assert.doesNotMatch(storeHelper, /createIndex\(|bulkWrite\(|profiles\.find\(/);
+  assert.match(migration, /DRY RUN ONLY: no documents or indexes were changed/);
+  assert.match(migration, /--confirm-database/);
+  assert.match(migration, /SELLER_STORE_NAME_MIGRATION_ALLOW_PRODUCTION/);
+  assert.match(signupRoute, /isSellerStoreNameDuplicateError\(error\)/);
+  assert.match(signupRoute, /This shop name is already taken/);
+  assert.match(onboard, /isSellerStoreNameDuplicateError\(error\)/);
+  assert.match(onboard, /This application conflicts with an existing record/);
+});
+
+test("seller location access does not enable camera or microphone permissions", () => {
+  const config = read("../next.config.ts");
+  assert.match(config, /camera=\(\), microphone=\(\), geolocation=\(self\)/);
+});
