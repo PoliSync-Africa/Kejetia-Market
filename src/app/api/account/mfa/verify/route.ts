@@ -99,9 +99,19 @@ export async function POST(request: Request) {
     role: { $in: ["buyer", "seller", "staff"] },
     accountMfaEnabledAt: { $exists: true }
   }) as AccountMfaRecord | null;
-  if (!account) {
+  const isRestricted = Boolean(
+    account && (
+      account.disabledAt ||
+      account.suspendedAt ||
+      account.accountGovernance?.status === "suspended" ||
+      (account.deletionRequestedAt && account.scheduledDeletionAt) ||
+      (account.emailVerificationRequired === true && !account.emailVerifiedAt) ||
+      (account.advertiserAccount === true && typeof account.email === "string" && account.verified !== true && !account.emailVerifiedAt)
+    )
+  );
+  if (!account || isRestricted) {
     await challenges.deleteOne({ tokenHash, claimToken });
-    return clearAccountMfaChallengeCookie(errorResponse("This account no longer has an active authenticator enrollment. Sign in again.", 401));
+    return clearAccountMfaChallengeCookie(errorResponse("This account is unavailable or no longer has an active authenticator enrollment. Sign in again.", 401));
   }
 
   let valid = false;
