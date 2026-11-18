@@ -165,7 +165,10 @@ export async function POST(request: Request) {
     return response;
   }
 
-  if (user.deactivatedAt || cancellableDeletion) {
+  // Reactivation and deletion cancellation are deliberately deferred until after
+  // the MFA challenge return above. MFA-enabled accounts are restored only by
+  // /api/account/mfa/verify after the second factor has been validated.
+  if (!user.accountMfaEnabledAt && (user.deactivatedAt || cancellableDeletion)) {
     const unsetFields: Record<string, ""> = { deactivatedAt: "" };
     if (cancellableDeletion) {
       unsetFields.deletionRequestedAt = "";
