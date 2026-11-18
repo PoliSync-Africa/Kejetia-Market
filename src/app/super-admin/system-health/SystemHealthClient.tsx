@@ -18,7 +18,7 @@ type HealthPayload = {
   scope?: string;
 };
 
-type HealthState = "loading" | "healthy" | "degraded" | "unreachable";
+type HealthState = "loading" | "healthy" | "degraded" | "unreachable" | "reauthentication-required";
 
 function formatTimestamp(value?: string) {
   if (!value) return "Not available";
@@ -33,10 +33,16 @@ export default function SystemHealthClient() {
 
   const checkHealth = useCallback(async () => {
     setState("loading");
-    setMessage("Checking application and database health…");
+    setMessage("Checking database and dependency configuration…");
     try {
       const response = await fetch("/api/super-admin/system-health", { cache: "no-store", headers: { Accept: "application/json" } });
       const payload = await response.json() as HealthPayload;
+      if (response.status === 403) {
+        setHealth(null);
+        setState("reauthentication-required");
+        setMessage("Your recent MFA verification has expired. Complete Super Admin step-up verification, then run the checks again.");
+        return;
+      }
       setHealth(payload);
       if (response.ok && payload.status === "ok" && payload.checks?.database === "reachable") {
         setState("healthy");
@@ -54,8 +60,8 @@ export default function SystemHealthClient() {
 
   useEffect(() => { void checkHealth(); }, [checkHealth]);
 
-  const statusLabel = state === "healthy" ? "Healthy" : state === "degraded" ? "Degraded" : state === "unreachable" ? "Check failed" : "Checking";
-  const StatusIcon = state === "healthy" ? CheckCircle2 : state === "degraded" ? AlertTriangle : state === "unreachable" ? XCircle : Clock3;
+  const statusLabel = state === "healthy" ? "Healthy" : state === "degraded" ? "Degraded" : state === "unreachable" ? "Check failed" : state === "reauthentication-required" ? "MFA required" : "Checking";
+  const StatusIcon = state === "healthy" ? CheckCircle2 : state === "degraded" ? AlertTriangle : state === "unreachable" ? XCircle : state === "reauthentication-required" ? ShieldCheck : Clock3;
 
   return (
     <main className="app-page">
@@ -78,6 +84,7 @@ export default function SystemHealthClient() {
                 <span className="section-kicker">CURRENT CHECK</span>
                 <h2 style={{ margin: "4px 0" }}>{statusLabel}</h2>
                 <p style={{ margin: 0 }}>{message}</p>
+                {state === "reauthentication-required" && <p style={{ margin: "8px 0 0" }}><Link href="/super-admin/step-up">Complete MFA verification</Link></p>}
               </div>
             </div>
             <button type="button" onClick={() => void checkHealth()} disabled={state === "loading"}>
