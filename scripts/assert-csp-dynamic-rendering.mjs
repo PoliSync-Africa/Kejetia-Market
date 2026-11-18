@@ -9,6 +9,7 @@ const requiredDynamicRoutes = [
   "/advertiser/signup",
   "/forgot-password",
   "/reset-password",
+  "/settings/security",
   "/seller/onboarding",
   "/super-admin/login",
   "/verify-email"
