@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   const requestedEmail = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const signedInUser = await getCurrentUser();
   const email = signedInUser?.email?.trim().toLowerCase() || requestedEmail;
-  if (!phone) return errorResponse("Enter a valid Ghana mobile number in the exact format +233241234567.", 400);
+  if (!phone) return errorResponse("Enter a valid Ghana mobile number in the exact format +233xxxxxxxxx.", 400);
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return errorResponse("A valid email address is required for seller registration.", 400);
   }
