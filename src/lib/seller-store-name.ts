@@ -1,7 +1,7 @@
 import type { Db } from "mongodb";
 
 export function normalizeStoreName(value: string): string {
-  return value.normalize("NFKC").trim().replace(/\\s+/g, " ").toLocaleLowerCase("en");
+  return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
 }
 
 let ensurePromise: Promise<void> | null = null;
