@@ -68,7 +68,7 @@ export async function verifyGhanaCardNameAndDob(
         content: [
           {
             type: "input_text",
-            text: "Read the Ghana Card in this image for document text extraction only. Return JSON with keys readable (boolean), fullName (string), dateOfBirth (string in YYYY-MM-DD format or empty), confidence (number from 0 to 1). Do not infer obscured text. If the card text is blurry, cropped, covered, or uncertain, set readable=false and confidence below 0.7. Do not assess authenticity or identify the person in the image.",
+            text: "Read the Ghana Card in this image for document text extraction only. Return JSON with keys readable (boolean), fullName (string), dateOfBirth (string in YYYY-MM-DD format or empty), confidence (number from 0 to 1). Do not infer obscured text. If the card text is blurry, cropped, covered, or uncertain, set readable=false and confidence below 0.7. Do not assess authenticity or infer identity from facial appearance; only transcribe the printed document text.",
           },
           { type: "input_image", image_url: imageUrl, detail: "high" },
         ],
