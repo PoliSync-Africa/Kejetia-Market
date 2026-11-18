@@ -89,11 +89,9 @@ export async function POST(request: Request) {
 
       // Password change signs the account out everywhere and invalidates any
       // outstanding email-recovery artefacts in the same transaction.
-      await Promise.all([
-        db.collection("sessions").deleteMany({ userId: user._id }, { session }),
-        db.collection("password_reset_codes").deleteMany({ userId: user._id }, { session }),
-        db.collection("password_reset_tokens").deleteMany({ userId: user._id }, { session })
-      ]);
+      await db.collection("sessions").deleteMany({ userId: user._id }, { session });
+      await db.collection("password_reset_codes").deleteMany({ userId: user._id }, { session });
+      await db.collection("password_reset_tokens").deleteMany({ userId: user._id }, { session });
     });
   } catch (error) {
     if (error instanceof Error && error.message === "PASSWORD_UPDATE_CONFLICT") {
