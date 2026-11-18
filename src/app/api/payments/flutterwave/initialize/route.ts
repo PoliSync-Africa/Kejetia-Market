@@ -56,23 +56,6 @@ export async function POST(request: Request) {
     });
   }
 
-  // Reuse a previously issued checkout URL instead of creating a second
-  // provider session. This lets buyers resume abandoned checkout safely while
-  // keeping the same reference to prevent duplicate charges.
-  const existingReference = typeof order.payment?.reference === "string" ? order.payment.reference : "";
-  const existingCheckoutUrl = order.payment?.authorizationUrl;
-  if (existingReference && order.payment?.provider === "flutterwave" && existingCheckoutUrl) {
-    if (!isFlutterwaveCheckoutUrl(existingCheckoutUrl)) {
-      return NextResponse.json({ error: "The existing checkout session needs support review. Do not start another payment." }, { status: 409 });
-    }
-    return NextResponse.json({
-      provider: "flutterwave",
-      reference: existingReference,
-      checkoutUrl: existingCheckoutUrl,
-      resumed: true
-    });
-  }
-
   const items = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
   const savedFeeBps = order.platformFeeBps == null ? undefined : Number(order.platformFeeBps);
   const platformFee = calculateOrderPlatformFee(items, savedFeeBps);
