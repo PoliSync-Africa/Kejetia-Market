@@ -214,9 +214,11 @@ export async function POST(request: Request) {
           disabledByAccountDeletion: true,
           deletionRequestedAt: latestAccount!.deletionRequestedAt,
           scheduledDeletionAt: { $gt: now }
-        }] : [{
-          $or: [{ deletionRequestedAt: { $exists: false } }, { deletionRequestedAt: null }]
-        }])
+        }] : [
+          { $or: [{ disabledAt: { $exists: false } }, { disabledAt: null }] },
+          { $or: [{ deletionRequestedAt: { $exists: false } }, { deletionRequestedAt: null }] }
+        ]),
+        ...(latestAccount!.deactivatedAt ? [{ deactivatedAt: latestAccount!.deactivatedAt }] : [])
       ]
     };
     const restored = await db.collection("users").updateOne(
