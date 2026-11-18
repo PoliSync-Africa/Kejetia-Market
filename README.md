@@ -77,6 +77,28 @@ For help, visit the Help Centre or contact **support@kejetiaonlinemall.com**. Do
 
 Seller registration uses the existing server-side Google Gemini integration (`GEMINI_API_KEY`) to read the printed name and date of birth from the Ghana Card front and compare those fields with the applicant's entries. This reuses the same Gemini API key already used by marketplace AI search; no OpenAI key is required. The model reuses `GEMINI_IMAGE_MODEL` or `GEMINI_ASSISTANT_MODEL` when configured, with `GHANA_CARD_AI_MODEL` available as an optional dedicated override and the project's supported fallback otherwise.
 
-The applicant must explicitly consent to this processing. The card image is sent to Gemini for text extraction only. Only the match result, provider/model label and verification timestamp are stored with the seller profile; extracted document text is not separately persisted. This check is not a Ghana Card authenticity check, NIA validation, liveness test or proof of physical identity.
+The applicant must explicitly consent to this processing. The card image is sent to Gemini for text extraction only. The match result, provider/model label, verification timestamp, a keyed applicant-details fingerprint (using the existing `AUTH_SECRET`), and a reference to the exact stored card-front object are stored with the seller profile; extracted document text is not separately persisted. The fingerprint invalidates stale results if the account, submitted name/date of birth, or card upload changes. This check is not a Ghana Card authenticity check, NIA validation, liveness test or proof of physical identity.
 
 Verification fails closed: an unreadable image is not accepted, and the applicant must upload a clear, uncropped, well-lit image of the full card front. Name or date-of-birth mismatches explain which registration field to correct and then ask the applicant to re-upload/resubmit. If Gemini is temporarily unavailable or its quota is exhausted, the card is not accepted; the user is asked to try again later and contact Kejetia Market Support if the issue persists. Form details are retained in the current page so the user can correct and retry without intentionally restarting from scratch.
+
+## Controlled seller shop-name index migration
+
+Seller signup and onboarding now **fail closed** unless the unique normalized shop-name index is already installed. They no longer backfill profiles or create the index during a customer request.
+
+Run the migration first in a safe environment with that environment's `MONGODB_URI` configured:
+
+```sh
+npm run seller:store-name:migrate
+```
+
+This is read-only by default. It reports legacy normalized-name collisions, blank names, missing source names, and whether the expected unique index exists. Resolve any reported data issues using an approved cleanup process, then repeat the dry run until it reports no collisions or invalid records.
+
+To apply to staging, explicitly identify and confirm the exact database name:
+
+```sh
+npm run seller:store-name:migrate -- --apply --target staging --confirm-database <exact-staging-database-name>
+```
+
+Do not apply to production without a separate explicit approval and a verified dry-run report. Production apply requires all of the following: `--target production`, `--allow-production`, `SELLER_STORE_NAME_MIGRATION_ALLOW_PRODUCTION=true`, and `--confirm-database` matching the connected database name. The migration script is not run automatically by CI or application startup.
+
+**Rollout order:** inspect with a dry run, resolve any legacy collisions, apply and verify the index in staging, run the regression suite, and obtain approval before any production migration or deployment. If the index is not present, the application will return a service-unavailable message rather than accept a potentially duplicate shop name.
