@@ -46,9 +46,8 @@ const nextConfig: NextConfig = {
           { key: "X-DNS-Prefetch-Control", value: "off" },
           { key: "Origin-Agent-Cluster", value: "?1" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
-          // Allow same-origin pages to request permission only when needed by
-          // seller location verification and the identity-capture flow.
-          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(self)" }
+          // Seller onboarding needs location access; camera and microphone remain disabled.
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" }
         ]
       }
     ];
