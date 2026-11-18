@@ -139,7 +139,7 @@ test("account lifecycle recovery waits for successful MFA and preserves restrict
   const signin = read("../src/app/api/auth/signin/route.ts");
   const verify = read("../src/app/api/account/mfa/verify/route.ts");
   const mfaChallenge = signin.indexOf("if (user.accountMfaEnabledAt)");
-  const lifecycleMutation = signin.indexOf("if (user.deactivatedAt || cancellableDeletion)");
+  const lifecycleMutation = signin.indexOf("if (!user.accountMfaEnabledAt && (user.deactivatedAt || cancellableDeletion))");
   assert.ok(mfaChallenge >= 0 && lifecycleMutation > mfaChallenge,
     "MFA-enabled accounts must receive a challenge before any lifecycle mutation");
   const mfaReturn = signin.indexOf("return response;", mfaChallenge);
