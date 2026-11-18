@@ -33,7 +33,7 @@ test("health checks and public framework assets remain available", () => {
   assert.match(middleware, /pathname === "\/favicon\.ico"/);
 });
 
-test("only explicit POST cron routes bypass origin verification and each enforces CRON_SECRET", () => {
+test("only explicit POST cron and internal maintenance routes bypass origin verification", () => {
   assert.match(middleware, /CRON_ORIGIN_BYPASS_PATHS = new Set\(\[/);
   assert.match(middleware, /request\.method\.toUpperCase\(\) === "POST" && CRON_ORIGIN_BYPASS_PATHS\.has\(pathname\)/);
   assert.doesNotMatch(middleware, /pathname\.startsWith\("\/api\/cron/);
@@ -45,6 +45,12 @@ test("only explicit POST cron routes bypass origin verification and each enforce
     assert.match(handler, /timingSafeEqual/);
     assert.match(handler, /if \(!authorized\(request\)\)/);
   }
+  const migrationPath = "/api/internal/migrations/seller-store-name";
+  const migrationHandler = read("../src/app/api/internal/migrations/seller-store-name/route.ts");
+  assert.ok(middleware.includes(`"${migrationPath}"`), "migration bypass must list only the exact endpoint");
+  assert.match(migrationHandler, /SELLER_STORE_NAME_MIGRATION_TRIGGER_TOKEN/);
+  assert.match(migrationHandler, /isSellerStoreNameMigrationAuthorized/);
+  assert.match(migrationHandler, /SELLER_STORE_NAME_MIGRATION_TRIGGER_ENABLED !== "true"/);
 });
 
 test("Cloudflare Worker overwrites caller-provided verification headers and restricts origin hosts", () => {
