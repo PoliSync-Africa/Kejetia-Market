@@ -25,7 +25,7 @@ Seller registration remains Ghana-only. Both the interface and server restrict s
 ## OTP and duplicate-account protections
 
 - Email verification and mobile verification are both mandatory before the user advances from page 2.
-- Each email and phone value is checked against existing accounts before OTP issuance and again at final submission. Ghana phone values are compared in common local and international formats.
+- Each email and phone value is checked against existing accounts before OTP issuance and again at final submission. Mobile numbers must be entered in the exact canonical international format `+23354` followed by seven digits (for example `+233541234567`, 13 characters including `+`). Local formats, missing country codes, other prefixes and incorrect lengths are rejected.
 - Once verified, the UI locks the value; the server binds each proof token to the challenge, contact value and (when applicable) existing signed-in account.
 - OTP codes are stored as HMAC hashes, expire after 10 minutes, have rate limits and bounded failed attempts. Verification tokens are random, stored as hashes, expire, and are consumed when the seller application is submitted.
 - Email and SMS provider configuration is required. Email OTP uses Brevo; SMS OTP uses Arkesel. Missing provider configuration fails closed rather than pretending a verification succeeded.
