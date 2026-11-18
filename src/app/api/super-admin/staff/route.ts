@@ -85,7 +85,9 @@ export async function POST(request: Request) {
   const firstName = typeof body.firstName === "string" ? body.firstName.trim().slice(0, 60) : "";
   const surname = typeof body.surname === "string" ? body.surname.trim().slice(0, 60) : "";
   const email = cleanEmail(body.email);
-  const phone = cleanPhone(body.phone);
+  const submittedPhone = typeof body.phone === "string" ? body.phone.trim() : "";
+  const phone = cleanPhone(submittedPhone);
+  if (submittedPhone && !phone) return NextResponse.json({ error: "Enter a phone number in the exact format +233xxxxxxxxx." }, { status: 400 });
   const password = typeof body.password === "string" ? body.password : "";
   const permissions = validPermissions(body.permissions);
   const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : "";

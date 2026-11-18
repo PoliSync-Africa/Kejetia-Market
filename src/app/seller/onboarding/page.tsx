@@ -97,26 +97,14 @@ const INITIAL_FORM: SellerForm = {
 };
 
 function normalizeGhanaMobile(value: string) {
-  const raw = value.trim().replace(/[\s().-]/g, "");
-  const normalized = raw.startsWith("+")
-    ? raw
-    : raw.startsWith("0")
-      ? "+233" + raw.slice(1)
-      : raw.startsWith("233")
-        ? "+" + raw
-        : /^[25]\d{8}$/.test(raw)
-          ? "+233" + raw
-          : "";
-  return /^\+233[25]\d{8}$/.test(normalized) ? normalized : "";
+  return /^\+233\d{9}$/.test(value) ? value : "";
 }
 
 function formatGhanaMobileInput(value: string) {
   const trimmed = value.trim();
   const digits = trimmed.replace(/\D/g, "");
-  if (trimmed.startsWith("+") || (digits.startsWith("233") && digits.length > 10)) {
-    return "+" + digits.slice(0, 12);
-  }
-  return digits.slice(0, 10);
+  if (trimmed.startsWith("+") || digits.startsWith("233")) return "+" + digits.slice(0, 12);
+  return digits.slice(0, 13);
 }
 
 function isAdultDate(value: string) {
@@ -421,7 +409,7 @@ export default function SellerRegistrationPage() {
     }
     const phone = normalizeGhanaMobile(form.phone);
     if (!phone) {
-      setOtpMessage("Enter a valid Ghana mobile number, for example 0241234567 or +233241234567.");
+      setOtpMessage("Enter a phone number in the exact format +233xxxxxxxxx.");
       return;
     }
     if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
@@ -798,9 +786,9 @@ export default function SellerRegistrationPage() {
         {profilePhoneVerified ? <p className="seller-verified-line"><Check size={16} /> A verified mobile number is already recorded for your application.</p> : <div className="seller-phone-verification">
           <h3>Verify your Ghana mobile number</h3>
           <label className="field-label">Seller mobile number
-            <input type="tel" value={form.phone} onChange={(event) => changePhone(event.target.value)} autoComplete="tel" placeholder="024 123 4567" required readOnly={Boolean(phoneVerificationToken)} />
+            <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" required readOnly={Boolean(phoneVerificationToken)} />
           </label>
-          <small className="muted">Landline numbers are not accepted. Verify this number after verifying your email.</small>
+          <small className="muted">Enter exactly 13 characters: +233 followed by nine digits. No carrier-prefix restriction is applied.</small>
           <button type="button" className="button button-soft" onClick={() => void requestPhoneCode()} disabled={otpBusy || !form.phone || !emailVerificationToken || Boolean(phoneVerificationToken)}>{otpBusy ? "Sending…" : phoneVerificationToken ? "Phone verified" : phoneChallengeId ? "Resend SMS code" : "Send SMS verification code"}</button>
           {phoneChallengeId && !phoneVerificationToken && <div className="form-grid">
             <label className="field-label">SMS verification code
@@ -876,8 +864,8 @@ export default function SellerRegistrationPage() {
               {emailVerificationToken && <p className="seller-verified-line"><Check size={16} /> Email address verified and locked.</p>}
             </div>
             <label className="field-label"><span><Phone size={15} /> Ghana Phone number <strong>Required</strong></span>
-              <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="(0[25][0-9]{8}|[+]233[25][0-9]{8}|233[25][0-9]{8})" minLength={10} maxLength={13} placeholder="0241234567 or +233241234567" aria-describedby="seller-phone-help" required readOnly={Boolean(phoneVerificationToken)} />
-              <small id="seller-phone-help" className="muted">Enter 0241234567 or the international format +233241234567. You cannot change it after verification.</small>
+              <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" aria-describedby="seller-phone-help" required readOnly={Boolean(phoneVerificationToken)} />
+              <small id="seller-phone-help" className="muted">Enter only the international format +233xxxxxxxxx. You cannot change it after verification.</small>
             </label>
             <div className="seller-phone-verification">
               <div><h3>Verify your phone number</h3><p className="muted">Enter the six-digit SMS code sent to {normalizeGhanaMobile(form.phone) || "your mobile number"}. It expires in 10 minutes.</p></div>
@@ -1046,7 +1034,7 @@ export default function SellerRegistrationPage() {
                   <input value={form.payoutAccountHolderName} onChange={(event) => update("payoutAccountHolderName", event.target.value)} maxLength={120} autoComplete="name" required />
                 </label>
                 <label className="field-label">{form.payoutMethod === "bank" ? "Bank account number" : "Mobile-money number"}
-                  <input value={form.payoutAccountNumber} onChange={(event) => update("payoutAccountNumber", event.target.value)} maxLength={40} autoComplete="off" required />
+                  <input value={form.payoutMethod === "mobile_money" ? formatGhanaMobileInput(form.payoutAccountNumber) : form.payoutAccountNumber} onChange={(event) => update("payoutAccountNumber", form.payoutMethod === "mobile_money" ? formatGhanaMobileInput(event.target.value) : event.target.value)} pattern={form.payoutMethod === "mobile_money" ? "[+]233[0-9]{9}" : undefined} minLength={form.payoutMethod === "mobile_money" ? 13 : undefined} maxLength={form.payoutMethod === "mobile_money" ? 13 : 40} placeholder={form.payoutMethod === "mobile_money" ? "+233xxxxxxxxx" : "Bank account number"} autoComplete="off" required />
                 </label>
               </>}
               {form.payoutMethod === "later" && <p className="muted">You can register your bank or mobile-money destination after seller approval. No payout details are required now.</p>}
