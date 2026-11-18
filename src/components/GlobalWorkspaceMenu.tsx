@@ -133,6 +133,7 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
           )}
           <div className="global-workspace-settings">
             <label><Languages size={17} /><span>Language</span><select aria-label="Workspace language" value={language} onChange={event => changeLanguage(event.target.value)}><option value="en">English</option><option value="tw">Asante Twi</option><option value="fr">Français</option></select></label>
+            <Link href="/settings/language" onClick={close}><Languages size={17} /> Language preferences</Link>
             {accessMode === "super-admin" ? (
               <Link href="/settings/app-lock" onClick={close}><Fingerprint size={17} /> Device app lock</Link>
             ) : (
