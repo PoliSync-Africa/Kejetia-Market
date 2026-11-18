@@ -147,6 +147,8 @@ function safeDraftFromForm(form: SellerForm) {
 
 export default function SellerRegistrationPage() {
   const [form, setForm] = useState<SellerForm>(INITIAL_FORM);
+  const [shopGps, setShopGps] = useState<{ latitude: number; longitude: number; accuracy: number; capturedAt: string } | null>(null);
+  const [gpsBusy, setGpsBusy] = useState(false);
   const [files, setFiles] = useState<Files>({ cardFront: null, cardBack: null, passportPhoto: null, companyDocument: null });
   const [existingIdentityDocuments, setExistingIdentityDocuments] = useState({ cardFront: false, cardBack: false, passportPhoto: false, companyDocument: false });
   const [password, setPassword] = useState("");
@@ -295,6 +297,36 @@ export default function SellerRegistrationPage() {
       .finally(() => { if (active) setBanksLoading(false); });
     return () => { active = false; };
   }, [step, form.payoutMethod]);
+
+  function captureShopGps() {
+    setMessage("");
+    if (!("geolocation" in navigator)) {
+      setMessage("This browser does not support GPS location. Use a supported browser and try again.");
+      return;
+    }
+    setGpsBusy(true);
+    setShopGps(null);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude, accuracy } = position.coords;
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy) || accuracy <= 0) {
+          setMessage("Your device returned an invalid GPS reading. Please try again outdoors or near a window.");
+          setGpsBusy(false);
+          return;
+        }
+        setShopGps({ latitude, longitude, accuracy, capturedAt: new Date(position.timestamp || Date.now()).toISOString() });
+        setGpsBusy(false);
+        setMessage("GPS coordinates captured. The server will check the location during submission.");
+      },
+      (error) => {
+        setGpsBusy(false);
+        setMessage(error.code === error.PERMISSION_DENIED
+          ? "Location permission was denied. Allow location access in your browser settings and try again."
+          : "Could not obtain a reliable GPS location. Enable device location services and try again.");
+      },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+    );
+  }
 
   function update<K extends keyof SellerForm>(key: K, value: SellerForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -514,6 +546,10 @@ export default function SellerRegistrationPage() {
       }
     }
     if (step === 2) {
+      if (!shopGps) {
+        setMessage("Capture the physical shop location with GPS before continuing.");
+        return false;
+      }
       if (!isExistingAccount && !passwordValid) {
         setMessage("Complete all five password requirements before continuing.");
         return false;
@@ -572,6 +608,12 @@ export default function SellerRegistrationPage() {
     const body = new FormData();
     body.append("file", file);
     body.append("documentType", documentType);
+    if (documentType === "ghana-card-front") {
+      body.append("applicantFirstName", form.firstName.trim());
+      body.append("applicantSurname", form.surname.trim());
+      body.append("applicantDateOfBirth", form.dateOfBirth);
+      body.append("identityAiConsent", String(sellerConsent));
+    }
     const response = await fetch("/api/seller/business-documents", {
       method: "POST",
       credentials: "same-origin",
@@ -625,6 +667,7 @@ export default function SellerRegistrationPage() {
             ageEligibilityConsent,
             ghanaPostGpsAddress: form.ghanaPostGpsAddress,
             townCity: form.townCity,
+            shopGps,
             shopLocation: form.shopLocation,
             dispatchLocation: form.dispatchLocation,
             storeName: form.storeName,
@@ -688,6 +731,7 @@ export default function SellerRegistrationPage() {
         region: form.region,
         businessCertificateNumber: form.businessCertificateNumber.trim(),
         referralSource: form.referralSource,
+        shopGps: JSON.stringify(shopGps),
         payoutMethod: form.payoutMethod,
         payoutProvider: form.payoutProvider,
         payoutBankName: form.payoutBankName,
@@ -933,18 +977,28 @@ export default function SellerRegistrationPage() {
               <textarea value={form.description} onChange={(event) => update("description", event.target.value)} maxLength={1000} rows={3} required placeholder="Describe the products you sell and what customers can expect." />
             </label>
             <h3>Shop and dispatch location</h3>
-            <p className="muted">Enter your shop address and dispatch location.</p>
+            <p className="muted">Enter your shop address and dispatch location, then capture your current GPS location while at the physical shop.</p>
+            <div className="field-label">
+              <button type="button" onClick={captureShopGps} disabled={gpsBusy || busy} className="secondary-button">
+                {gpsBusy ? "Getting GPS location…" : shopGps ? "Capture GPS again" : "Verify shop location with GPS"}
+              </button>
+              {shopGps ? (
+                <small className="muted">GPS captured (accuracy ±{Math.round(shopGps.accuracy)} m). Coordinates will be checked by the server; GPS alone does not prove shop ownership.</small>
+              ) : (
+                <small className="muted">Location permission is required. Capture the location from the physical shop; do not use a remote location.</small>
+              )}
+            </div>
             <div className="form-grid">
-              <label className="field-label">Shop city <strong>Required</strong>
-                <select value={form.townCity} onChange={(event) => {
-                  const townCity = event.target.value;
-                  setForm((current) => ({ ...current, townCity, region: townCity === "Accra" ? "Greater Accra" : townCity === "Kumasi" ? "Ashanti" : "" }));
-                }} autoComplete="address-level2" required>
-                  <option value="">Choose Accra or Kumasi</option>
-                  <option value="Accra">Accra</option>
-                  <option value="Kumasi">Kumasi</option>
+              <label className="field-label">Shop region <strong>Required</strong>
+                <select value={form.region} onChange={(event) => update("region", event.target.value)} autoComplete="address-level1" required>
+                  <option value="">Choose your shop region</option>
+                  <option value="Ashanti">Ashanti Region</option>
+                  <option value="Greater Accra">Greater Accra Region</option>
                 </select>
-                <small className="muted">Shop registration currently supports Accra and Kumasi only. Region is selected automatically.</small>
+                <small className="muted">The physical shop must be in Ashanti Region or Greater Accra Region.</small>
+              </label>
+              <label className="field-label">Town / city <strong>Required</strong>
+                <input value={form.townCity} onChange={(event) => update("townCity", event.target.value)} autoComplete="address-level2" maxLength={100} required placeholder="Enter your town or city" />
               </label>
               <label className="field-label">Shop area / street address
                 <input value={form.shopLocation} onChange={(event) => update("shopLocation", event.target.value)} autoComplete="street-address" maxLength={200} required placeholder="Market, street, shop number or landmark" />
@@ -954,7 +1008,7 @@ export default function SellerRegistrationPage() {
               </label>
             </div>
             <label className="field-label">Stock / dispatch address
-              <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} required placeholder="Dispatch address in Accra or Kumasi" />
+              <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} required placeholder="Dispatch address in Ashanti or Greater Accra" />
               <small className="muted">Use an address within your selected shop city.</small>
             </label>
             <label className="field-label">Where did you hear about Kejetia Market? <span className="muted">(optional)</span>
@@ -968,7 +1022,7 @@ export default function SellerRegistrationPage() {
           {step === 3 && <section className="form-stack" aria-label="Ghana Card verification and identity documents">
             <div className="seller-onboarding-kyc-panel" aria-label="Identity documents and agreements">
            <h3>Identity verification</h3>
-            <p className="muted">Upload clear documents (maximum 15 MB each). They are stored privately for verification.</p>
+            <p className="muted">Upload clear documents (maximum 15 MB each). They are stored privately for verification. With your consent, the front of your Ghana Card is sent to Google Gemini AI to extract and compare your printed name and date of birth. If reading fails, you will be asked to re-upload a clearer image; if details do not match, you can correct them or contact support. This is not an authenticity check.</p>
             <label className="field-label">Ghana Card number
               <input value={form.ghanaCardNumber} onChange={(event) => update("ghanaCardNumber", event.target.value.toUpperCase())} pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" placeholder="GHA-XXXXXXXXX-X" required />
             </label>
@@ -996,7 +1050,7 @@ export default function SellerRegistrationPage() {
                 <li><Link href="/seller-policies" target="_blank">Seller policies and guidelines</Link></li>
               </ul>
               <label className="legal-consent"><input type="checkbox" checked={ageEligibilityConsent} onChange={(event) => setAgeEligibilityConsent(event.target.checked)} required /><span>I confirm that I am at least 21 years old. Only applicants aged 21 or older are eligible to register as a Kejetia Market seller.</span></label>
-              <label className="legal-consent"><input type="checkbox" checked={sellerConsent} onChange={(event) => setSellerConsent(event.target.checked)} required /><span>I consent to Kejetia Market processing my identity and contact details for vendor verification and review.</span></label>
+              <label className="legal-consent"><input type="checkbox" checked={sellerConsent} onChange={(event) => setSellerConsent(event.target.checked)} required /><span>I consent to Kejetia Market using Google Gemini AI to read the printed name and date of birth on my Ghana Card and compare them with the details I entered. If the image cannot be read or a service error occurs, I will be asked to upload it again or correct my details. This check does not prove that the card is genuine; my application may still require human review.</span></label>
               <label className="legal-consent"><input type="checkbox" checked={legalConsent} onChange={(event) => setLegalConsent(event.target.checked)} required /><span>I confirm that I have read and agree to the applicable terms, Seller Agreement, policies and Privacy Notice. Kejetia Market will record this acceptance and policy version.</span></label>
             </section>
           </section>}
@@ -1102,7 +1156,7 @@ export default function SellerRegistrationPage() {
           {draftRestored && <p className="seller-draft-note" role="status">Saved shop details were restored for this browser tab. Passwords, contact details, payout details, registration numbers, identity numbers, OTPs and uploaded files are never saved in the draft.</p>}
         </form>
       </section>
-      <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-footnote-copy">Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a shop in Accra or Kumasi. Product publishing is available after seller approval.</span></p>
+      <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-footnote-copy">Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a physical shop in Ashanti Region or Greater Accra Region. GPS location is checked during submission; product publishing is available after seller approval.</span></p>
       <div className="seller-registration-links"><Link href="/account">Already have an account? Sign in</Link><Link href="/seller-guide">Seller guide</Link><Link href="/seller-policies">Seller policies</Link></div>
     </div>
   </main>;

@@ -62,8 +62,10 @@ test("the Super Admin dashboard links to the delivery tracking workspace without
   assert.match(panel, /does not invent or rewrite courier updates/);
 });
 
-test("seller onboarding remains restricted to Accra and Kumasi for this release", () => {
-  assert.ok(onboard.includes('supportedRegionByCity: Record<string, string> = { Accra: "Greater Accra", Kumasi: "Ashanti" }'));
-  assert.ok(onboard.includes("supportedRegionByCity[townCity]"));
-  assert.ok(onboard.includes("region !== supportedRegionByCity[townCity]"));
+test("seller onboarding accepts only GPS-verified Ashanti or Greater Accra locations", () => {
+  assert.match(onboard, /verifyShopGpsLocation\(body\.shopGps\)/);
+  assert.match(onboard, /normalizeRegionName\(region\)/);
+  assert.match(onboard, /Ashanti Region or Greater Accra Region/);
+  assert.match(onboard, /shopGps/);
+  assert.doesNotMatch(onboard, /supportedRegionByCity/);
 });

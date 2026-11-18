@@ -8,7 +8,68 @@ import { hashSellerEmailToken, type SellerEmailVerificationChallenge } from "@/l
 import { sendSellerRegistrationConfirmationEmail } from "@/lib/seller-confirmation-email";
 import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/seller-payout-security";
 import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
+import { assertSellerStoreNameIndex, isSellerStoreNameDuplicateError, isSellerStoreNameTaken, normalizeStoreName } from "@/lib/seller-store-name";
+import { createGhanaCardApplicantDetailsFingerprint } from "@/lib/seller-ghana-card-normalization";
 export const dynamic = "force-dynamic";
+
+type ReverseGeocodeResult = { address?: Record<string, unknown>; display_name?: string };
+
+function normalizeRegionName(value: string) {
+  return value.trim().toLocaleLowerCase("en").replace(/\s+region$/i, "").replace(/\s+/g, " ");
+}
+
+async function verifyShopGpsLocation(value: unknown): Promise<{ latitude: number; longitude: number; accuracy: number; region: "Ashanti" | "Greater Accra"; placeName: string }> {
+  if (!value || typeof value !== "object") throw new Error("SELLER_GPS_REQUIRED");
+  const gps = value as Record<string, unknown>;
+  const latitude = gps.latitude;
+  const longitude = gps.longitude;
+  const accuracy = gps.accuracy;
+  const capturedAt = typeof gps.capturedAt === "string" ? new Date(gps.capturedAt) : null;
+  if (typeof latitude !== "number" || typeof longitude !== "number" || typeof accuracy !== "number" ||
+      !Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy) ||
+      latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180 ||
+      accuracy <= 0 || accuracy > 1000 || !capturedAt || Number.isNaN(capturedAt.getTime()) ||
+      Math.abs(Date.now() - capturedAt.getTime()) > 10 * 60 * 1000) {
+    throw new Error("SELLER_GPS_INVALID");
+  }
+
+  // Nominatim is a no-cost interim reverse-geocoding source. One lookup is
+  // performed per application; failures fail closed rather than trusting the
+  // applicant-selected region. Do not use this as anti-spoofing or identity proof.
+  let response: Response;
+  try {
+    response = await fetch(
+      "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=10&lat=" +
+        encodeURIComponent(String(latitude)) + "&lon=" + encodeURIComponent(String(longitude)),
+      {
+        headers: { "User-Agent": "KejetiaMarketSellerLocationVerification/1.0 (seller onboarding)" },
+        signal: AbortSignal.timeout(8000),
+        cache: "no-store",
+      }
+    );
+  } catch {
+    throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE");
+  }
+  if (!response.ok) throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE");
+  let result: ReverseGeocodeResult;
+  try { result = await response.json() as ReverseGeocodeResult; } catch { throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE"); }
+  const address = result.address;
+  if (!address || typeof address !== "object") throw new Error("SELLER_GPS_REGION_UNRESOLVED");
+  const possibleRegions = [address.state, address.region]
+    .filter((item): item is string => typeof item === "string");
+  const normalized = possibleRegions.map(normalizeRegionName);
+  let region: "Ashanti" | "Greater Accra" | null = null;
+  if (normalized.includes("ashanti")) region = "Ashanti";
+  if (normalized.includes("greater accra")) region = "Greater Accra";
+  if (!region) throw new Error("SELLER_GPS_OUTSIDE_ALLOWED_REGION");
+  return {
+    latitude,
+    longitude,
+    accuracy,
+    region,
+    placeName: typeof result.display_name === "string" ? result.display_name.slice(0, 300) : "",
+  };
+}
 export async function GET() {
  const user=await getCurrentUser();
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
@@ -110,6 +171,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Seller registration is currently available in Ghana only." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const region = typeof body?.region === "string" ? body.region.trim().slice(0, 80) : "";
+  let normalizedStoreName = "";
+  try {
+    await assertSellerStoreNameIndex(db);
+    normalizedStoreName = normalizeStoreName(storeName);
+    if (await isSellerStoreNameTaken(db, storeName, user._id)) {
+      return NextResponse.json({ error: "This shop name is already taken. Please choose another name." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
+  } catch (error) {
+    if (error instanceof Error && error.message === "SELLER_STORE_NAME_INDEX_NOT_READY") {
+      return NextResponse.json({ error: "Shop-name integrity setup is not complete yet. Seller registration is temporarily unavailable; please try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    }
+    return NextResponse.json({ error: "Shop-name uniqueness could not be verified. Please try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
   const businessCertificateNumber = typeof body?.businessCertificateNumber === "string" ? body.businessCertificateNumber.trim().slice(0, 100) : "";
   const ownershipType = typeof body?.ownershipType === "string" ? body.ownershipType.trim().toLowerCase() : "";
   const companyName = typeof body?.companyName === "string" ? body.companyName.trim().slice(0, 150) : "";
@@ -139,10 +213,30 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Choose a supported mobile-money network and enter a valid Ghana mobile number." }, { status: 400, headers: { "Cache-Control": "no-store" } });
     }
   }
-  const supportedRegionByCity: Record<string, string> = { Accra: "Greater Accra", Kumasi: "Ashanti" };
+  let verifiedShopGps: Awaited<ReturnType<typeof verifyShopGpsLocation>>;
+  try {
+    verifiedShopGps = await verifyShopGpsLocation(body.shopGps);
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "";
+    if (code === "SELLER_GPS_REQUIRED" || code === "SELLER_GPS_INVALID") {
+      return NextResponse.json({ error: "Capture a fresh, accurate GPS location at your physical shop before submitting. GPS accuracy must be within 1,000 metres." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    }
+    if (code === "SELLER_GPS_OUTSIDE_ALLOWED_REGION") {
+      return NextResponse.json({ error: "GPS verification indicates that the shop is outside Ashanti Region and Greater Accra Region. Seller applications are restricted to those regions." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    }
+    if (code === "SELLER_GPS_REGION_UNRESOLVED") {
+      return NextResponse.json({ error: "We could not reliably identify the GPS region. Check your device location and try again." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    }
+    return NextResponse.json({ error: "The location verification service is temporarily unavailable. Your application was not submitted; please try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
+  const normalizedRegion = region.trim().toLocaleLowerCase("en");
+  const isAllowedSellerRegion = normalizedRegion === "ashanti" || normalizedRegion === "greater accra";
+  if (!isAllowedSellerRegion || normalizeRegionName(region) !== normalizeRegionName(verifiedShopGps.region)) {
+    return NextResponse.json({ error: "The selected shop region does not match the GPS-verified region. Correct the region or capture GPS at the physical shop." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
 
-  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !shopLocation || !dispatchLocation || !storeName || !country || !Object.prototype.hasOwnProperty.call(supportedRegionByCity, townCity) || region !== supportedRegionByCity[townCity] || !allowedGhanaRegions.includes(region) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
-    return NextResponse.json({ error: "Complete all required identity, contact and store fields. Seller locations are currently limited to Accra or Kumasi." }, { status: 400 });
+  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !shopLocation || !dispatchLocation || !storeName || !country || !townCity || !isAllowedSellerRegion || !allowedGhanaRegions.some((allowed) => allowed.toLocaleLowerCase("en") === normalizedRegion) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
+    return NextResponse.json({ error: "Complete all required identity, contact and store fields. Seller shops must be located in Ashanti Region or Greater Accra Region." }, { status: 400 });
   }
   if (referralSource && !allowedReferralSources.includes(referralSource)) {
     return NextResponse.json({ error: "Choose a valid referral source." }, { status: 400 });
@@ -215,10 +309,25 @@ export async function POST(request: Request) {
 
   const uploadedIdentity = await db.collection("seller_profiles").findOne(
     { userId: user._id },
-    { projection: { ghanaCardFrontKey: 1, ghanaCardBackKey: 1, passportPhotoKey: 1, businessDocumentKeys: 1 } }
+    { projection: { ghanaCardFrontKey: 1, ghanaCardBackKey: 1, passportPhotoKey: 1, businessDocumentKeys: 1, ghanaCardAiVerification: 1 } }
   );
   if (!uploadedIdentity?.ghanaCardFrontKey || !uploadedIdentity?.ghanaCardBackKey || !uploadedIdentity?.passportPhotoKey) {
     return NextResponse.json({ error: "Upload the front and back of your Ghana Card and your passport-size photo before submitting your seller application." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const aiCardCheck = uploadedIdentity.ghanaCardAiVerification as {
+    nameMatch?: boolean;
+    dateOfBirthMatch?: boolean;
+    verifiedAt?: Date;
+    cardFrontKey?: string;
+    applicantDetailsFingerprint?: string;
+  } | undefined;
+  const expectedCardFingerprint = createGhanaCardApplicantDetailsFingerprint(user._id.toString(), legalFirstName, legalSurname, dateOfBirth);
+  if (aiCardCheck?.nameMatch !== true ||
+      aiCardCheck?.dateOfBirthMatch !== true ||
+      !(aiCardCheck.verifiedAt instanceof Date) ||
+      aiCardCheck.cardFrontKey !== uploadedIdentity.ghanaCardFrontKey ||
+      aiCardCheck.applicantDetailsFingerprint !== expectedCardFingerprint) {
+    return NextResponse.json({ error: "Re-upload the front of your Ghana Card and verify it against your current legal name and date of birth before submitting." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   }
   if (ownershipType === "company" && (!Array.isArray(uploadedIdentity.businessDocumentKeys) || uploadedIdentity.businessDocumentKeys.length === 0)) {
     return NextResponse.json({ error: "Upload the registered company’s business document before submitting." }, { status: 400, headers: { "Cache-Control": "no-store" } });
@@ -275,10 +384,25 @@ export async function POST(request: Request) {
 
       const currentProfile = await db.collection("seller_profiles").findOne(
         { userId: user._id },
-        { session, projection: { status: 1 } }
+        { session, projection: { status: 1, ghanaCardFrontKey: 1, ghanaCardAiVerification: 1 } }
       );
       if (["pending", "approved", "suspended"].includes(String(currentProfile?.status || ""))) {
         throw new Error("SELLER_APPLICATION_PROFILE_CONFLICT");
+      }
+      const currentAiCheck = currentProfile?.ghanaCardAiVerification as {
+        nameMatch?: boolean;
+        dateOfBirthMatch?: boolean;
+        verifiedAt?: Date;
+        cardFrontKey?: string;
+        applicantDetailsFingerprint?: string;
+      } | undefined;
+      if (!currentProfile?.ghanaCardFrontKey ||
+          currentAiCheck?.nameMatch !== true ||
+          currentAiCheck?.dateOfBirthMatch !== true ||
+          !(currentAiCheck.verifiedAt instanceof Date) ||
+          currentAiCheck.cardFrontKey !== currentProfile.ghanaCardFrontKey ||
+          currentAiCheck.applicantDetailsFingerprint !== expectedCardFingerprint) {
+        throw new Error("SELLER_APPLICATION_IDENTITY_CONFLICT");
       }
 
       const profileUpdate = await db.collection("seller_profiles").updateOne(
@@ -293,10 +417,12 @@ export async function POST(request: Request) {
             phone,
             ghanaPostGpsAddress,
             townCity,
+            shopGps: { latitude: verifiedShopGps.latitude, longitude: verifiedShopGps.longitude, accuracy: verifiedShopGps.accuracy, placeName: verifiedShopGps.placeName, verifiedRegion: verifiedShopGps.region, verifiedAt: submittedAt },
             shopLocation,
             dispatchLocation,
             businessCertificateNumber,
             storeName,
+            storeNameNormalized: normalizedStoreName,
             description,
             country,
             region,
@@ -364,11 +490,20 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ ok: true, status: "pending", message: "Your shop profile has been created and submitted for seller review." }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
+    if (isSellerStoreNameDuplicateError(error)) {
+      return NextResponse.json({ error: "This shop name is already taken. Please choose another name." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
+    if (error && typeof error === "object" && "code" in error && (error as { code?: unknown }).code === 11000) {
+      return NextResponse.json({ error: "This application conflicts with an existing record. Refresh the page and try again, or contact support." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
     if (error instanceof Error && error.message === "SELLER_APPLICATION_ACCOUNT_CONFLICT") {
       return NextResponse.json({ error: "Your account changed while the application was being submitted. Refresh the page and check your seller status." }, { status: 409, headers: { "Cache-Control": "no-store" } });
     }
     if (error instanceof Error && error.message === "SELLER_APPLICATION_PROFILE_CONFLICT") {
       return NextResponse.json({ error: "A seller application already exists or changed while you were submitting. Refresh the page and check its status." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
+    if (error instanceof Error && error.message === "SELLER_APPLICATION_IDENTITY_CONFLICT") {
+      return NextResponse.json({ error: "Your Ghana Card or applicant details changed while you were submitting. Re-upload the card front, verify your current details, and submit again." }, { status: 409, headers: { "Cache-Control": "no-store" } });
     }
     if (error instanceof Error && error.message === "SELLER_PHONE_VERIFICATION_CONFLICT") {
       return NextResponse.json({ error: "Your mobile verification was already used or expired. Verify your mobile number again." }, { status: 409, headers: { "Cache-Control": "no-store" } });

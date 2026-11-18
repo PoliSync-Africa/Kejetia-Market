@@ -15,6 +15,9 @@ import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerifi
 import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/seller-payout-security";
 import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
 import { verifySignedGooglePayload } from "@/lib/google-oauth";
+import { assertSellerStoreNameIndex, isSellerStoreNameDuplicateError, isSellerStoreNameTaken, normalizeStoreName } from "@/lib/seller-store-name";
+import { verifyGhanaCardNameAndDob } from "@/lib/seller-ghana-card-ai";
+import { createGhanaCardApplicantDetailsFingerprint } from "@/lib/seller-ghana-card-normalization";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -63,6 +66,49 @@ function jsonError(message: string, status = 400) {
 
 function textValue(value: FormDataEntryValue | null | unknown) {
   return typeof value === "string" ? value.trim() : "";
+}
+
+type SignupGpsVerification = { latitude: number; longitude: number; accuracy: number; region: "Ashanti" | "Greater Accra"; placeName: string };
+
+function normalizeSellerRegion(value: string) {
+  return value.trim().toLocaleLowerCase("en").replace(/\s+region$/i, "").replace(/\s+/g, " ");
+}
+
+async function verifySignupShopGpsLocation(value: unknown): Promise<SignupGpsVerification> {
+  let gpsValue = value;
+  if (typeof gpsValue === "string") {
+    try { gpsValue = JSON.parse(gpsValue); } catch { throw new Error("SELLER_GPS_INVALID"); }
+  }
+  if (!gpsValue || typeof gpsValue !== "object") throw new Error("SELLER_GPS_REQUIRED");
+  const gps = gpsValue as Record<string, unknown>;
+  const { latitude, longitude, accuracy } = gps;
+  const capturedAt = typeof gps.capturedAt === "string" ? new Date(gps.capturedAt) : null;
+  if (typeof latitude !== "number" || typeof longitude !== "number" || typeof accuracy !== "number" ||
+      !Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy) ||
+      latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180 ||
+      accuracy <= 0 || accuracy > 1000 || !capturedAt || Number.isNaN(capturedAt.getTime()) ||
+      Math.abs(Date.now() - capturedAt.getTime()) > 10 * 60 * 1000) {
+    throw new Error("SELLER_GPS_INVALID");
+  }
+  let response: Response;
+  try {
+    response = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=10&lat=" +
+      encodeURIComponent(String(latitude)) + "&lon=" + encodeURIComponent(String(longitude)), {
+      headers: { "User-Agent": "KejetiaMarketSellerLocationVerification/1.0 (seller onboarding)" },
+      signal: AbortSignal.timeout(8000),
+      cache: "no-store",
+    });
+  } catch { throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE"); }
+  if (!response.ok) throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE");
+  let result: { address?: Record<string, unknown>; display_name?: string };
+  try { result = await response.json() as { address?: Record<string, unknown>; display_name?: string }; }
+  catch { throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE"); }
+  const address = result.address;
+  if (!address) throw new Error("SELLER_GPS_REGION_UNRESOLVED");
+  const regions = [address.state, address.region].filter((item): item is string => typeof item === "string").map(normalizeSellerRegion);
+  const region = regions.includes("ashanti") ? "Ashanti" : regions.includes("greater accra") ? "Greater Accra" : null;
+  if (!region) throw new Error("SELLER_GPS_OUTSIDE_ALLOWED_REGION");
+  return { latitude, longitude, accuracy, region, placeName: typeof result.display_name === "string" ? result.display_name.slice(0, 300) : "" };
 }
 
 const MAX_SIGNUP_JSON_BYTES = 16 * 1024;
@@ -139,6 +185,21 @@ async function uploadSellerDocument(client: S3Client, bucket: string, userId: Ob
 
 export async function POST(request: Request) {
   if (!process.env.MONGODB_URI) return jsonError("Account service is not configured.", 503);
+
+  // Apply the trusted-IP budget before reading or parsing a potentially large multipart body.
+  const db = await getDatabase();
+  await ensureEphemeralCodeIndexes(db);
+  const trustedIp = getTrustedClientIp(request);
+  if (process.env.NODE_ENV === "production" && !trustedIp) {
+    return NextResponse.json(
+      { error: "Registration is temporarily unavailable. Please try again shortly." },
+      { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } }
+    );
+  }
+  const ipKey = trustedIp ? createHash("sha256").update(`signup-ip:${trustedIp}`).digest("hex") : "";
+  if (ipKey && !(await consumeSignupAttempt(db, ipKey, 15, new Date()))) {
+    return jsonError("Too many account creation attempts. Please wait one hour before trying again.", 429);
+  }
 
   const isMultipart = request.headers.get("content-type")?.toLowerCase().includes("multipart/form-data") === true;
   let body: Record<string, unknown> | null = null;
@@ -270,77 +331,27 @@ export async function POST(request: Request) {
     passportPhoto: sellerFiles.passportPhoto
   };
 
-  if (wantsSeller) {
-    if (!["later", "bank", "mobile_money"].includes(payoutMethod)) return jsonError("Choose a valid seller payout method.");
-    if (payoutMethod !== "later") {
-      if (payoutAccountHolderName.length < 2 || /[<>\u0000-\u001f]/.test(payoutAccountHolderName)) return jsonError("Enter a valid payout account holder name.");
-      if (!getSellerPayoutEncryptionKey()) return jsonError("Payout account security is not configured. Choose to set this up later or contact support.", 503);
-      if (payoutMethod === "bank") {
-        if (!payoutBankName || !payoutBankCode || !/^[a-zA-Z0-9][a-zA-Z0-9 -]{3,33}$/.test(payoutAccountNumberInput.trim())) return jsonError("Choose a supported bank and enter a valid bank account number.");
-        try {
-          if (!(await isSupportedPaystackGhanaBank(payoutBankName, payoutBankCode))) return jsonError("Choose a bank from Paystack's current supported Ghana bank list.");
-        } catch {
-          return jsonError("Paystack's live bank directory is unavailable. Choose another payout method or try again later.", 503);
-        }
-      } else {
-        if (!["MTN Mobile Money", "Telecel Cash", "AT Money"].includes(payoutProvider) || !normalizeGhanaMobilePhone(payoutAccountNumberInput)) return jsonError("Choose a supported mobile-money network and enter a valid Ghana mobile number.");
-      }
-    }
-    if (!OWNERSHIP_TYPES.includes(ownershipType as (typeof OWNERSHIP_TYPES)[number])) return jsonError("Choose Individual or Company as your seller account type.");
-    if (ownershipType === "company" && !companyName) {
-      return jsonError("Company accounts require the registered company name. The business certificate number is optional.");
-    }
-    if (!BUSINESS_TYPES.includes(businessType as (typeof BUSINESS_TYPES)[number])) return jsonError("Choose a valid business type.");
-    if (referralSource && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose a valid referral source.");
-    if (!/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) return jsonError("Enter a valid Ghana Card number in the format GHA-XXXXXXXXX-X.");
-    // Use UTC calendar dates consistently with the shared age validation above.
-    // Local server timezones must not change eligibility around midnight or birthdays.
-    const birth = new Date(dateOfBirth + "T00:00:00.000Z");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || Number.isNaN(birth.getTime()) || birth.toISOString().slice(0, 10) !== dateOfBirth) return jsonError("Enter a valid date of birth.");
-    const today = new Date();
-    const todayUtc = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
-    let age = todayUtc.getUTCFullYear() - birth.getUTCFullYear();
-    if (todayUtc.getUTCMonth() < birth.getUTCMonth() || (todayUtc.getUTCMonth() === birth.getUTCMonth() && todayUtc.getUTCDate() < birth.getUTCDate())) age--;
-    if (birth >= todayUtc || age < 21) return jsonError("Seller registration is available only to applicants aged 21 or older.");
-    if (!phone) return jsonError("A phone number is required for seller verification.");
-    const supportedRegionByCity: Record<string, string> = { Accra: "Greater Accra", Kumasi: "Ashanti" };
-    if (!sellerDetails.ghanaPostGpsAddress || !sellerDetails.shopLocation || !sellerDetails.dispatchLocation || !sellerDetails.storeName || !sellerDetails.country || !Object.prototype.hasOwnProperty.call(supportedRegionByCity, sellerDetails.townCity) || sellerDetails.region !== supportedRegionByCity[sellerDetails.townCity]) {
-      return jsonError("Complete your GhanaPostGPS address, shop address, dispatch address and shop name. Seller locations are currently limited to Accra or Kumasi.");
-    }
-    if (!sellerConsent) return jsonError("Consent to seller identity verification is required.");
-    if (!ageEligibilityConsent) return jsonError("Only applicants aged 21 or older are eligible. Confirm your age eligibility before submitting.");
-    if (!(identityFiles.ghanaCardFront instanceof File) || !(identityFiles.ghanaCardBack instanceof File) || !(identityFiles.passportPhoto instanceof File)) {
-      return jsonError("Upload the front and back of your Ghana Card and a passport-size photo to complete seller registration.");
-    }
-    if (!form) return jsonError("Seller registration must include the required identity documents.");
-    if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before submitting your seller registration.");
-    if (!phoneVerificationChallengeId || !phoneVerificationToken) return jsonError("Verify your mobile number before submitting your seller registration.");
-    const businessDocumentFiles = (form.getAll("businessDocuments") || []).filter((value): value is File => value instanceof File && value.size > 0).slice(0, 5);
-    if (ownershipType === "company" && businessDocumentFiles.length === 0) {
-      return jsonError("Company accounts must upload a business registration document.");
-    }
-  }
-  const db = await getDatabase();
-  await ensureEphemeralCodeIndexes(db);
   const signupIdentifier = email || phone;
   const identifierKey = createHash("sha256").update(`signup-identifier:${signupIdentifier}`).digest("hex");
-  // Match sign-in: only trust Cloudflare's edge-provided visitor IP, never
-  // caller-controlled X-Forwarded-For / X-Real-IP headers. In production,
-  // fail closed if the request did not arrive with a valid Cloudflare address.
-  const trustedIp = getTrustedClientIp(request);
-  if (process.env.NODE_ENV === "production" && !trustedIp) {
-    return NextResponse.json(
-      { error: "Registration is temporarily unavailable. Please try again shortly." },
-      { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } }
-    );
-  }
-  const ipKey = trustedIp ? createHash("sha256").update(`signup-ip:${trustedIp}`).digest("hex") : "";
   const identifierAllowed = await consumeSignupAttempt(db, identifierKey, 3, now);
-  const ipAllowed = ipKey ? await consumeSignupAttempt(db, ipKey, 15, now) : true;
-  if (!identifierAllowed || !ipAllowed) {
+  if (!identifierAllowed) {
     return jsonError("Too many account creation attempts. Please wait one hour before trying again.", 429);
   }
 
+  const normalizedStoreName = wantsSeller ? normalizeStoreName(sellerDetails.storeName) : "";
+  if (wantsSeller) {
+    try {
+      await assertSellerStoreNameIndex(db);
+      if (await isSellerStoreNameTaken(db, sellerDetails.storeName)) {
+        return jsonError("This shop name is already taken. Please choose another name.", 409);
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message === "SELLER_STORE_NAME_INDEX_NOT_READY") {
+        return jsonError("Shop-name integrity setup is not complete yet. Seller registration is temporarily unavailable; please try again later.", 503);
+      }
+      return jsonError("Shop-name uniqueness could not be verified. Please try again later.", 503);
+    }
+  }
   const emailPattern = email ? new RegExp("^" + email.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&") + "$", "i") : null;
   const phoneVariants = phone
     ? [...new Set([phone, phone.replace(/^\+/, ""), "0" + phone.slice(4), phone.slice(4)])]
@@ -418,6 +429,95 @@ export async function POST(request: Request) {
     }
   }
 
+  let verifiedShopGps: SignupGpsVerification | null = null;
+  let ghanaCardAiVerification: { nameMatch: true; dateOfBirthMatch: true; provider: "gemini"; model: string; verifiedAt: Date } | null = null;
+  if (wantsSeller) {
+    if (!["later", "bank", "mobile_money"].includes(payoutMethod)) return jsonError("Choose a valid seller payout method.");
+    if (payoutMethod !== "later") {
+      if (payoutAccountHolderName.length < 2 || /[<>\u0000-\u001f]/.test(payoutAccountHolderName)) return jsonError("Enter a valid payout account holder name.");
+      if (!getSellerPayoutEncryptionKey()) return jsonError("Payout account security is not configured. Choose to set this up later or contact support.", 503);
+      if (payoutMethod === "bank") {
+        if (!payoutBankName || !payoutBankCode || !/^[a-zA-Z0-9][a-zA-Z0-9 -]{3,33}$/.test(payoutAccountNumberInput.trim())) return jsonError("Choose a supported bank and enter a valid bank account number.");
+        try {
+          if (!(await isSupportedPaystackGhanaBank(payoutBankName, payoutBankCode))) return jsonError("Choose a bank from Paystack's current supported Ghana bank list.");
+        } catch {
+          return jsonError("Paystack's live bank directory is unavailable. Choose another payout method or try again later.", 503);
+        }
+      } else {
+        if (!["MTN Mobile Money", "Telecel Cash", "AT Money"].includes(payoutProvider) || !normalizeGhanaMobilePhone(payoutAccountNumberInput)) return jsonError("Choose a supported mobile-money network and enter a valid Ghana mobile number.");
+      }
+    }
+    if (!OWNERSHIP_TYPES.includes(ownershipType as (typeof OWNERSHIP_TYPES)[number])) return jsonError("Choose Individual or Company as your seller account type.");
+    if (ownershipType === "company" && !companyName) {
+      return jsonError("Company accounts require the registered company name. The business certificate number is optional.");
+    }
+    if (!BUSINESS_TYPES.includes(businessType as (typeof BUSINESS_TYPES)[number])) return jsonError("Choose a valid business type.");
+    if (referralSource && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose a valid referral source.");
+    if (!/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) return jsonError("Enter a valid Ghana Card number in the format GHA-XXXXXXXXX-X.");
+    // Use UTC calendar dates consistently with the shared age validation above.
+    // Local server timezones must not change eligibility around midnight or birthdays.
+    const birth = new Date(dateOfBirth + "T00:00:00.000Z");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || Number.isNaN(birth.getTime()) || birth.toISOString().slice(0, 10) !== dateOfBirth) return jsonError("Enter a valid date of birth.");
+    const today = new Date();
+    const todayUtc = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+    let age = todayUtc.getUTCFullYear() - birth.getUTCFullYear();
+    if (todayUtc.getUTCMonth() < birth.getUTCMonth() || (todayUtc.getUTCMonth() === birth.getUTCMonth() && todayUtc.getUTCDate() < birth.getUTCDate())) age--;
+    if (birth >= todayUtc || age < 21) return jsonError("Seller registration is available only to applicants aged 21 or older.");
+    if (!phone) return jsonError("A phone number is required for seller verification.");
+    if (!sellerDetails.ghanaPostGpsAddress || !sellerDetails.shopLocation || !sellerDetails.dispatchLocation || !sellerDetails.storeName || !sellerDetails.country || !sellerDetails.townCity || !["Ashanti", "Greater Accra"].includes(sellerDetails.region)) {
+      return jsonError("Complete your GhanaPostGPS address, shop address, dispatch address, town/city and shop name. Seller shops must be in Ashanti Region or Greater Accra Region.");
+    }
+    try {
+      verifiedShopGps = await verifySignupShopGpsLocation(body.shopGps);
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      if (code === "SELLER_GPS_REQUIRED" || code === "SELLER_GPS_INVALID") {
+        return jsonError("Capture a fresh, accurate GPS location at your physical shop before submitting. GPS accuracy must be within 1,000 metres.");
+      }
+      if (code === "SELLER_GPS_OUTSIDE_ALLOWED_REGION") {
+        return jsonError("GPS verification indicates that the shop is outside Ashanti Region and Greater Accra Region.", 403);
+      }
+      if (code === "SELLER_GPS_REGION_UNRESOLVED") return jsonError("We could not reliably identify the GPS region. Check your device location and try again.", 503);
+      return jsonError("The location verification service is temporarily unavailable. Your application was not submitted; please try again later.", 503);
+    }
+    if (normalizeSellerRegion(sellerDetails.region) !== normalizeSellerRegion(verifiedShopGps.region)) {
+      return jsonError("The selected shop region does not match the GPS-verified region. Correct the region or capture GPS at the physical shop.", 403);
+    }
+    if (!sellerConsent) return jsonError("Consent to seller identity verification is required.");
+    if (!ageEligibilityConsent) return jsonError("Only applicants aged 21 or older are eligible. Confirm your age eligibility before submitting.");
+    if (!(identityFiles.ghanaCardFront instanceof File) || !(identityFiles.ghanaCardBack instanceof File) || !(identityFiles.passportPhoto instanceof File)) {
+      return jsonError("Upload the front and back of your Ghana Card and a passport-size photo to complete seller registration.");
+    }
+    try {
+      const identityMatch = await verifyGhanaCardNameAndDob(identityFiles.ghanaCardFront, firstName, surname, dateOfBirth);
+      if (!identityMatch.nameMatch) {
+        return jsonError("The name read from your Ghana Card does not match your registration name. Check and correct your first name and surname to match the card, then resubmit. If your name is genuinely recorded differently, contact Kejetia Market Support for help.", 422);
+      }
+      if (!identityMatch.dateOfBirthMatch) {
+        return jsonError("The date of birth read from your Ghana Card does not match the date you entered. Correct your date of birth to match the card, then resubmit. If you believe the card was read incorrectly, upload a clearer image or contact Kejetia Market Support.", 422);
+      }
+      ghanaCardAiVerification = { nameMatch: true, dateOfBirthMatch: true, provider: "gemini", model: identityMatch.model, verifiedAt: new Date() };
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      if (code === "GHANA_CARD_AI_NOT_CONFIGURED") {
+        return jsonError("AI Ghana Card verification is not configured. Seller registration is temporarily unavailable; please contact support.", 503);
+      }
+      if (code === "GHANA_CARD_AI_UNREADABLE" || code === "GHANA_CARD_IMAGE_INVALID") {
+        return jsonError("We couldn't read your Ghana Card clearly, so your application has not been submitted. Please re-upload a sharp, well-lit photo of the entire front of the card with no glare or cropped edges. If the error continues, check that your name and date of birth are entered exactly as printed, then contact Kejetia Market Support for help.", 422);
+      }
+      if (code === "GHANA_CARD_AI_QUOTA") {
+        return jsonError("Ghana Card checking is temporarily busy. Your application has not been submitted. Please try uploading the card again later; if this keeps happening, contact Kejetia Market Support.", 503);
+      }
+      return jsonError("We couldn't complete Ghana Card checking because of a temporary service error. Your application has not been submitted. Please try again; if it happens again, contact Kejetia Market Support and tell them 'Ghana Card verification error' so they can help you correct it.", 503);
+    }
+    if (!form) return jsonError("Seller registration must include the required identity documents.");
+    if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before submitting your seller registration.");
+    if (!phoneVerificationChallengeId || !phoneVerificationToken) return jsonError("Verify your mobile number before submitting your seller registration.");
+    const businessDocumentFiles = (form.getAll("businessDocuments") || []).filter((value): value is File => value instanceof File && value.size > 0).slice(0, 5);
+    if (ownershipType === "company" && businessDocumentFiles.length === 0) {
+      return jsonError("Company accounts must upload a business registration document.");
+    }
+  }
   const userId = new ObjectId();
   const passwordHash = await hashPassword(password);
   const uploadedKeys: string[] = [];
@@ -498,8 +598,17 @@ export async function POST(request: Request) {
         phone,
         phoneVerifiedAt: now,
         ...sellerDetails,
+        ...(verifiedShopGps ? { shopGps: { latitude: verifiedShopGps.latitude, longitude: verifiedShopGps.longitude, accuracy: verifiedShopGps.accuracy, placeName: verifiedShopGps.placeName, verifiedRegion: verifiedShopGps.region, verifiedAt: now } } : {}),
+        ...(normalizedStoreName ? { storeNameNormalized: normalizedStoreName } : {}),
         businessType,
         ...identityDocumentKeys,
+        ...(ghanaCardAiVerification ? {
+          ghanaCardAiVerification: {
+            ...ghanaCardAiVerification,
+            cardFrontKey: identityDocumentKeys.ghanaCardFrontKey,
+            applicantDetailsFingerprint: createGhanaCardApplicantDetailsFingerprint(userId.toString(), firstName, surname, dateOfBirth),
+          }
+        } : {}),
         businessDocumentKeys,
         consentGivenAt: now,
         ageEligibilityConfirmedAt: now,
@@ -594,6 +703,8 @@ export async function POST(request: Request) {
       message: wantsSeller ? "Seller account created. Your complete application is securely submitted and awaiting review." : "Account created."
     }, { status: 201, headers: { "Cache-Control": "no-store" } }));
   } catch (error) {
+    const shopNameConflict = isSellerStoreNameDuplicateError(error);
+    const duplicateKey = Boolean(error && typeof error === "object" && "code" in error && (error as { code?: unknown }).code === 11000);
     await db.collection("seller_profiles").deleteOne({ userId });
     await db.collection("seller_payout_accounts").deleteOne({ userId }).catch(() => undefined);
     await db.collection("seller_payout_account_events").deleteMany({ userId, action: "seller_payout_account_saved_during_registration" }).catch(() => undefined);
@@ -603,6 +714,8 @@ export async function POST(request: Request) {
       const bucket = process.env.R2_PRIVATE_BUCKET_NAME!;
       await Promise.all(uploadedKeys.map((Key) => storageClient!.send(new DeleteObjectCommand({ Bucket: bucket, Key })).catch(() => undefined)));
     }
+    if (shopNameConflict) return clearGoogleSignupCookie(jsonError("This shop name is already taken. Please choose another name.", 409));
+    if (duplicateKey) return clearGoogleSignupCookie(jsonError("This registration conflicts with an existing record. Check your details and try again, or contact support.", 409));
     return jsonError(error instanceof Error ? error.message : "Unable to complete registration. Please try again.", 500);
   } finally {
     storageClient?.destroy();
