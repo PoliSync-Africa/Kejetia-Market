@@ -2,14 +2,25 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createGhanaCardApplicantDetailsFingerprint,
+  doesPrintedNameMatchApplicant,
   isValidIsoCalendarDate,
   normalizeIdentityText
 } from "../src/lib/seller-ghana-card-normalization.ts";
+
+process.env.AUTH_SECRET = "test-only-secret-with-at-least-thirty-two-characters";
 
 test("normalizes names into usable tokens across spaces, punctuation and accents", () => {
   assert.deepEqual(normalizeIdentityText("  José   Osei-Boateng "), ["jose", "osei", "boateng"]);
   assert.deepEqual(normalizeIdentityText("Nana   Ama"), ["nana", "ama"]);
   assert.deepEqual(normalizeIdentityText(""), []);
+});
+
+test("matches printed names against first name and surname tokens", () => {
+  assert.equal(doesPrintedNameMatchApplicant("Ama Serwaa Osei", "Ama", "Osei"), true);
+  assert.equal(doesPrintedNameMatchApplicant("José Osei-Boateng", "Jose", "Boateng"), true);
+  assert.equal(doesPrintedNameMatchApplicant("Ama Serwaa Osei", "Akua", "Osei"), false);
+  assert.equal(doesPrintedNameMatchApplicant("Ama Serwaa Osei", "Ama", "Mensah"), false);
+  assert.equal(doesPrintedNameMatchApplicant("Ama Serwaa Osei", "", "Osei"), false);
 });
 
 test("accepts only real YYYY-MM-DD calendar dates", () => {
