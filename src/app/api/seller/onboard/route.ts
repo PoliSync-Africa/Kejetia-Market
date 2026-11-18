@@ -308,10 +308,14 @@ export async function POST(request: Request) {
 
   const uploadedIdentity = await db.collection("seller_profiles").findOne(
     { userId: user._id },
-    { projection: { ghanaCardFrontKey: 1, ghanaCardBackKey: 1, passportPhotoKey: 1, businessDocumentKeys: 1 } }
+    { projection: { ghanaCardFrontKey: 1, ghanaCardBackKey: 1, passportPhotoKey: 1, businessDocumentKeys: 1, ghanaCardAiVerification: 1 } }
   );
   if (!uploadedIdentity?.ghanaCardFrontKey || !uploadedIdentity?.ghanaCardBackKey || !uploadedIdentity?.passportPhotoKey) {
     return NextResponse.json({ error: "Upload the front and back of your Ghana Card and your passport-size photo before submitting your seller application." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const aiCardCheck = uploadedIdentity.ghanaCardAiVerification as { nameMatch?: boolean; dateOfBirthMatch?: boolean; verifiedAt?: Date } | undefined;
+  if (aiCardCheck?.nameMatch !== true || aiCardCheck?.dateOfBirthMatch !== true || !(aiCardCheck.verifiedAt instanceof Date)) {
+    return NextResponse.json({ error: "Re-upload the front of your Ghana Card so we can compare its printed name and date of birth with your registration details before submission." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   }
   if (ownershipType === "company" && (!Array.isArray(uploadedIdentity.businessDocumentKeys) || uploadedIdentity.businessDocumentKeys.length === 0)) {
     return NextResponse.json({ error: "Upload the registered company’s business document before submitting." }, { status: 400, headers: { "Cache-Control": "no-store" } });
