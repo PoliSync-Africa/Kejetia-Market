@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import {
   Menu, X, ShoppingBag, ShieldCheck, PackageCheck, Languages, Fingerprint,
   Store, Sparkles, Headphones, Building2, Home, LayoutDashboard,
-  WalletCards, Megaphone, Scale, LockKeyhole, ClipboardList, Package, Settings, Activity, ReceiptText
+  WalletCards, Megaphone, Scale, LockKeyhole, KeyRound, ClipboardList, Package, Settings, Activity, ReceiptText
 } from "lucide-react";
 
 type AccessMode = "checking" | "general" | "super-admin" | "staff";
@@ -74,7 +74,7 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
     { id: "super-admin-reconciliation", href: "/admin/reconciliation", label: "Seller reconciliation", icon: ReceiptText },
     { id: "super-admin-advertising", href: "/admin/advertising", label: "Advertising review", icon: Megaphone },
     { id: "super-admin-disputes", href: "/super-admin/disputes", label: "Order disputes", icon: Scale },
-    { id: "super-admin-step-up", href: "/super-admin/step-up", label: "Verify sensitive actions", icon: LockKeyhole },
+    { id: "super-admin-step-up", href: "/super-admin/step-up", label: "Password & authenticator verification", icon: LockKeyhole },
     { id: "super-admin-sellers", href: "/admin/accounts", label: "Seller applications", icon: Store },
     { id: "super-admin-products", href: "/admin/products", label: "Products & inventory", icon: Package },
     { id: "super-admin-orders", href: "/admin/orders", label: "Orders & fulfilment", icon: PackageCheck },
@@ -141,8 +141,15 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
           )}
           <div className="global-workspace-settings">
             <label><Languages size={17} /><span>Language</span><select aria-label="Workspace language" value={language} onChange={event => changeLanguage(event.target.value)}><option value="en">English</option><option value="tw">Asante Twi</option><option value="fr">Français</option></select></label>
-            <Link href="/settings/app-lock" onClick={close}><Fingerprint size={17} /> App lock settings</Link>
-            <Link href="/settings" onClick={close}><Settings size={17} /> Preferences &amp; security</Link>
+            {accessMode === "super-admin" ? (
+              <Link href="/settings/app-lock" onClick={close}><Fingerprint size={17} /> Device app lock</Link>
+            ) : (
+              <>
+                <Link href="/settings/security" onClick={close}><LockKeyhole size={17} /> Password &amp; sign-in security</Link>
+                <Link href="/settings/app-lock" onClick={close}><Fingerprint size={17} /> Device authenticator &amp; app lock</Link>
+                <Link href="/forgot-password" onClick={close}><KeyRound size={17} /> Password recovery</Link>
+              </>
+            )}
           </div>
         </nav>
       )}
