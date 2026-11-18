@@ -10,6 +10,65 @@ import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/
 import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
 import { ensureSellerStoreNameIndex, isSellerStoreNameTaken, normalizeStoreName } from "@/lib/seller-store-name";
 export const dynamic = "force-dynamic";
+
+type ReverseGeocodeResult = { address?: Record<string, unknown>; display_name?: string };
+
+function normalizeRegionName(value: string) {
+  return value.trim().toLocaleLowerCase("en").replace(/\\s+region$/i, "").replace(/\\s+/g, " ");
+}
+
+async function verifyShopGpsLocation(value: unknown): Promise<{ latitude: number; longitude: number; accuracy: number; region: "Ashanti" | "Greater Accra"; placeName: string }> {
+  if (!value || typeof value !== "object") throw new Error("SELLER_GPS_REQUIRED");
+  const gps = value as Record<string, unknown>;
+  const latitude = gps.latitude;
+  const longitude = gps.longitude;
+  const accuracy = gps.accuracy;
+  const capturedAt = typeof gps.capturedAt === "string" ? new Date(gps.capturedAt) : null;
+  if (typeof latitude !== "number" || typeof longitude !== "number" || typeof accuracy !== "number" ||
+      !Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy) ||
+      latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180 ||
+      accuracy <= 0 || accuracy > 1000 || !capturedAt || Number.isNaN(capturedAt.getTime()) ||
+      Math.abs(Date.now() - capturedAt.getTime()) > 10 * 60 * 1000) {
+    throw new Error("SELLER_GPS_INVALID");
+  }
+
+  // Nominatim is a no-cost interim reverse-geocoding source. One lookup is
+  // performed per application; failures fail closed rather than trusting the
+  // applicant-selected region. Do not use this as anti-spoofing or identity proof.
+  let response: Response;
+  try {
+    response = await fetch(
+      "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=10&lat=" +
+        encodeURIComponent(String(latitude)) + "&lon=" + encodeURIComponent(String(longitude)),
+      {
+        headers: { "User-Agent": "KejetiaMarketSellerLocationVerification/1.0 (seller onboarding)" },
+        signal: AbortSignal.timeout(8000),
+        cache: "no-store",
+      }
+    );
+  } catch {
+    throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE");
+  }
+  if (!response.ok) throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE");
+  let result: ReverseGeocodeResult;
+  try { result = await response.json() as ReverseGeocodeResult; } catch { throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE"); }
+  const address = result.address;
+  if (!address || typeof address !== "object") throw new Error("SELLER_GPS_REGION_UNRESOLVED");
+  const possibleRegions = [address.state, address.region, address.state_district, address.county]
+    .filter((item): item is string => typeof item === "string");
+  const normalized = possibleRegions.map(normalizeRegionName);
+  let region: "Ashanti" | "Greater Accra" | null = null;
+  if (normalized.includes("ashanti")) region = "Ashanti";
+  if (normalized.includes("greater accra")) region = "Greater Accra";
+  if (!region) throw new Error("SELLER_GPS_OUTSIDE_ALLOWED_REGION");
+  return {
+    latitude,
+    longitude,
+    accuracy,
+    region,
+    placeName: typeof result.display_name === "string" ? result.display_name.slice(0, 300) : "",
+  };
+}
 export async function GET() {
  const user=await getCurrentUser();
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
@@ -153,8 +212,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Choose a supported mobile-money network and enter a valid Ghana mobile number." }, { status: 400, headers: { "Cache-Control": "no-store" } });
     }
   }
+  let verifiedShopGps: Awaited<ReturnType<typeof verifyShopGpsLocation>>;
+  try {
+    verifiedShopGps = await verifyShopGpsLocation(body.shopGps);
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "";
+    if (code === "SELLER_GPS_REQUIRED" || code === "SELLER_GPS_INVALID") {
+      return NextResponse.json({ error: "Capture a fresh, accurate GPS location at your physical shop before submitting. GPS accuracy must be within 1,000 metres." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    }
+    if (code === "SELLER_GPS_OUTSIDE_ALLOWED_REGION") {
+      return NextResponse.json({ error: "GPS verification indicates that the shop is outside Ashanti Region and Greater Accra Region. Seller applications are restricted to those regions." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    }
+    if (code === "SELLER_GPS_REGION_UNRESOLVED") {
+      return NextResponse.json({ error: "We could not reliably identify the GPS region. Check your device location and try again." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    }
+    return NextResponse.json({ error: "The location verification service is temporarily unavailable. Your application was not submitted; please try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
   const normalizedRegion = region.trim().toLocaleLowerCase("en");
   const isAllowedSellerRegion = normalizedRegion === "ashanti" || normalizedRegion === "greater accra";
+  if (!isAllowedSellerRegion || normalizeRegionName(region) !== normalizeRegionName(verifiedShopGps.region)) {
+    return NextResponse.json({ error: "The selected shop region does not match the GPS-verified region. Correct the region or capture GPS at the physical shop." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
 
   if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !shopLocation || !dispatchLocation || !storeName || !country || !townCity || !isAllowedSellerRegion || !allowedGhanaRegions.some((allowed) => allowed.toLocaleLowerCase("en") === normalizedRegion) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
     return NextResponse.json({ error: "Complete all required identity, contact and store fields. Seller shops must be located in Ashanti Region or Greater Accra Region." }, { status: 400 });
@@ -308,6 +386,7 @@ export async function POST(request: Request) {
             phone,
             ghanaPostGpsAddress,
             townCity,
+            shopGps: { latitude: verifiedShopGps.latitude, longitude: verifiedShopGps.longitude, accuracy: verifiedShopGps.accuracy, placeName: verifiedShopGps.placeName, verifiedRegion: verifiedShopGps.region, verifiedAt: submittedAt },
             shopLocation,
             dispatchLocation,
             businessCertificateNumber,
