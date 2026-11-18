@@ -56,6 +56,23 @@ export async function POST(request: Request) {
     });
   }
 
+  // Reuse a previously issued checkout URL instead of creating a second
+  // provider session. This lets buyers resume abandoned checkout safely while
+  // keeping the same reference to prevent duplicate charges.
+  const existingReference = typeof order.payment?.reference === "string" ? order.payment.reference : "";
+  const existingCheckoutUrl = order.payment?.authorizationUrl;
+  if (existingReference && order.payment?.provider === "flutterwave" && existingCheckoutUrl) {
+    if (!isFlutterwaveCheckoutUrl(existingCheckoutUrl)) {
+      return NextResponse.json({ error: "The existing checkout session needs support review. Do not start another payment." }, { status: 409 });
+    }
+    return NextResponse.json({
+      provider: "flutterwave",
+      reference: existingReference,
+      checkoutUrl: existingCheckoutUrl,
+      resumed: true
+    });
+  }
+
   const items = (Array.isArray(order.items) ? order.items : []) as Array<{ unitPrice: number; quantity: number; platformFeeBps?: number }>;
   const savedFeeBps = order.platformFeeBps == null ? undefined : Number(order.platformFeeBps);
   const platformFee = calculateOrderPlatformFee(items, savedFeeBps);
@@ -83,15 +100,6 @@ export async function POST(request: Request) {
     : typeof body.email === "string" ? body.email.trim() : "").toLowerCase();
   if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "A valid customer email is required for Flutterwave checkout." }, { status: 400 });
-  }
-
-  if (!referenceAlreadyClaimed) {
-    const claim = await db.collection("orders").updateOne(
-      { _id: order._id, buyerId: user._id, status: "pending_payment", "payment.status": { $ne: "paid" },
-        $or: [{ "payment.reference": { $exists: false } }, { "payment.reference": null }, { "payment.reference": "" }] },
-      { $set: { "payment.provider": "flutterwave", "payment.reference": reference, "payment.initializationStartedAt": new Date(), updatedAt: new Date() } }
-    );
-    if (claim.modifiedCount !== 1) return NextResponse.json({ error: "Payment initialization is already in progress or a payment session exists. Refresh the order before retrying." }, { status: 409 });
   }
 
   // A reference with no saved checkout URL can be reclaimed only after
