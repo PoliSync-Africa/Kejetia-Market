@@ -12,11 +12,11 @@ import {
 
 type AccessMode = "checking" | "general" | "super-admin" | "staff";
 
-export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; staffPermissions: string[] }) {
+export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; staffPermissions: string[]; initialLanguage?: "en" | "tw" | "fr" }) {
   const pathname = usePathname();
-  const { accessMode, staffPermissions } = props;
+  const { accessMode, staffPermissions, initialLanguage } = props;
   const [open, setOpen] = useState(false);
-  const [language, setLanguage] = useState<"en" | "tw" | "fr">("en");
+  const [language, setLanguage] = useState<"en" | "tw" | "fr">(initialLanguage ?? "en");
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -24,13 +24,16 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
       if (value === "en" || value === "tw" || value === "fr") setLanguage(value);
     };
     const onLanguageChange = (event: Event) => applyLanguage((event as CustomEvent<unknown>).detail);
-    try {
-      const saved = window.localStorage.getItem("kejetia-language");
-      applyLanguage(saved);
-    } catch {}
+    if (initialLanguage) applyLanguage(initialLanguage);
+    else {
+      try {
+        const saved = window.localStorage.getItem("kejetia-language");
+        applyLanguage(saved);
+      } catch {}
+    }
     window.addEventListener("kejetia:language-change", onLanguageChange);
     return () => window.removeEventListener("kejetia:language-change", onLanguageChange);
-  }, []);
+  }, [initialLanguage]);
 
   function changeLanguage(value: string) {
     if (value !== "en" && value !== "tw" && value !== "fr") return;
