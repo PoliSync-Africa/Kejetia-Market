@@ -6,7 +6,8 @@ useDefault = true
 # These findings are limited to known historical false positives:
 # - the public RFC 6238 TOTP test vector in the MFA unit test
 # - the blank CRON_SECRET example in the environment template
-# Restrict exceptions to the exact historical commits and paths.
+# - the intentionally invalid readiness probe token in the migration workflow
+# Keep the exceptions constrained to known commits and matching paths.
 [allowlist]
 description = "Known historical false positives, each scoped to both its commit and path"
 condition = "AND"
@@ -20,10 +21,6 @@ commits = [
 ]
 paths = [
   '''^tests/super-admin-mfa\.test\.mjs$''',
-  '''^\.env\.example
-]
-'',
-  '''^\.github/workflows/run-seller-store-name-migration\.yml
-]
-'',
+  '''^\.env\.example$''',
+  '''^\.github/workflows/run-seller-store-name-migration\.yml$''',
 ]
