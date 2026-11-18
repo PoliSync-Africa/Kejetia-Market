@@ -4,6 +4,7 @@ import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client
 import { getCurrentUser } from "@/lib/auth";
 import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
 import { verifyGhanaCardNameAndDob } from "@/lib/seller-ghana-card-ai";
+import { createGhanaCardApplicantDetailsFingerprint } from "@/lib/seller-ghana-card-normalization";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -89,6 +90,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Choose a valid seller document type." }, { status: 400 });
   }
   let ghanaCardAiModel = "";
+  let ghanaCardApplicantDetailsFingerprint = "";
   if (requestedType === "ghana-card-front") {
     const applicantFirstName = typeof form.get("applicantFirstName") === "string" ? String(form.get("applicantFirstName")).trim() : "";
     const applicantSurname = typeof form.get("applicantSurname") === "string" ? String(form.get("applicantSurname")).trim() : "";
@@ -100,6 +102,7 @@ export async function POST(request: Request) {
     try {
       const match = await verifyGhanaCardNameAndDob(file, applicantFirstName, applicantSurname, applicantDateOfBirth);
       ghanaCardAiModel = match.model;
+      ghanaCardApplicantDetailsFingerprint = createGhanaCardApplicantDetailsFingerprint(user._id.toString(), applicantFirstName, applicantSurname, applicantDateOfBirth);
       if (!match.nameMatch) {
         return NextResponse.json({ error: "The name read from your Ghana Card does not match your registration name. Check and correct your first name and surname to match the card, then re-upload the card front. If your name is genuinely recorded differently, contact Kejetia Market Support for help." }, { status: 422 });
       }
@@ -180,6 +183,8 @@ export async function POST(request: Request) {
                 dateOfBirthMatch: true,
                 provider: "gemini",
                 model: ghanaCardAiModel,
+                cardFrontKey: key,
+                applicantDetailsFingerprint: ghanaCardApplicantDetailsFingerprint,
                 verifiedAt: new Date(),
               }
             } : {}),
