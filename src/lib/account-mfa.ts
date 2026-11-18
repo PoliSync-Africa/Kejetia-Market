@@ -16,10 +16,11 @@ const TOTP_WINDOW_STEPS = 1;
 const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
 function encryptionKey() {
-  const configured = process.env.ACCOUNT_MFA_ENCRYPTION_KEY || process.env.SUPER_ADMIN_MFA_ENCRYPTION_KEY || "";
+  // Account MFA uses a dedicated key, separate from privileged Super Admin MFA.
+  const configured = process.env.ACCOUNT_MFA_ENCRYPTION_KEY || "";
   const key = Buffer.from(configured.trim(), "base64");
   if (key.length !== 32) {
-    throw new Error("ACCOUNT_MFA_ENCRYPTION_KEY or SUPER_ADMIN_MFA_ENCRYPTION_KEY must be a base64-encoded 32-byte key.");
+    throw new Error("ACCOUNT_MFA_ENCRYPTION_KEY must be a base64-encoded 32-byte key.");
   }
   return key;
 }
