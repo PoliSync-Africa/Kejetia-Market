@@ -10,6 +10,8 @@ const requiredDynamicRoutes = [
   "/forgot-password",
   "/reset-password",
   "/settings/security",
+  "/settings/mfa",
+  "/account/mfa",
   "/seller/onboarding",
   "/super-admin/login",
   "/verify-email"
