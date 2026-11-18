@@ -569,7 +569,7 @@ export default function SellerRegistrationPage() {
     }
     if (step === 5 && form.payoutMethod === "mobile_money") {
       if (!["MTN Mobile Money", "Telecel Cash", "AT Money"].includes(form.payoutProvider) || !normalizeGhanaMobile(form.payoutAccountNumber)) {
-        setMessage("Choose a supported mobile-money network and enter a valid Ghana mobile number.");
+        setMessage("Choose a supported mobile-money network and enter a number in the exact +23354XXXXXXX format.");
         return false;
       }
       if (form.payoutAccountHolderName.trim().length < 2) {
@@ -798,7 +798,7 @@ export default function SellerRegistrationPage() {
         {profilePhoneVerified ? <p className="seller-verified-line"><Check size={16} /> A verified mobile number is already recorded for your application.</p> : <div className="seller-phone-verification">
           <h3>Verify your Ghana mobile number</h3>
           <label className="field-label">Seller mobile number
-            <input type="tel" value={form.phone} onChange={(event) => changePhone(event.target.value)} autoComplete="tel" placeholder="024 123 4567" required readOnly={Boolean(phoneVerificationToken)} />
+            <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]23354[0-9]{7}" minLength={13} maxLength={13} placeholder="+233541234567" required readOnly={Boolean(phoneVerificationToken)} />
           </label>
           <small className="muted">Landline numbers are not accepted. Verify this number after verifying your email.</small>
           <button type="button" className="button button-soft" onClick={() => void requestPhoneCode()} disabled={otpBusy || !form.phone || !emailVerificationToken || Boolean(phoneVerificationToken)}>{otpBusy ? "Sending…" : phoneVerificationToken ? "Phone verified" : phoneChallengeId ? "Resend SMS code" : "Send SMS verification code"}</button>
