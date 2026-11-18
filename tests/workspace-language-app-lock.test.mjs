@@ -17,11 +17,13 @@ test("workspace menu exposes persistent language, password, recovery, and app-lo
   assert.match(menu, /Device authenticator &amp; app lock/);
 });
 
-test("workspace menu panel is anchored to the left on desktop and remains viewport-safe on mobile", () => {
+test("workspace dropdown is anchored directly to the hamburger at every viewport width", () => {
+  const menu = read("../src/components/GlobalWorkspaceMenu.tsx");
   const styles = read("../src/app/workspace-menu-security.css");
-  assert.match(styles, /\.global-workspace-panel\{left:28px!important;right:auto!important/);
-  assert.match(styles, /@media\(max-width:760px\)\{\.global-workspace-panel\{left:14px!important\}\}/);
-  assert.match(styles, /@media\(max-width:360px\)\{\.global-workspace-panel\{left:10px!important\}\}/);
+  assert.match(menu, /className="global-workspace-menu-anchor"/);
+  assert.match(menu, /global-workspace-menu-anchor[\s\S]*global-workspace-panel/);
+  assert.match(styles, /\.global-workspace-menu-anchor\{position:relative/);
+  assert.match(styles, /\.global-workspace-panel\{left:0!important;right:auto!important;top:calc\(100% \+ 8px\)!important/);
   assert.match(styles, /max-height:calc\(100dvh - 24px\)/);
 });
 
