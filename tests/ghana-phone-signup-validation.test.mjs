@@ -106,3 +106,15 @@ test("seller payout method changes clear incompatible destination details", () =
   assert.ok(sellerPage.includes('payoutBankCode: payoutMethod === "bank" ? current.payoutBankCode : ""'));
   assert.ok(sellerPage.includes('payoutBankName: payoutMethod === "bank" ? current.payoutBankName : ""'));
 });
+
+test("seller mobile-money payout input preserves overlong pasted numbers for validation", () => {
+  const helperStart = sellerPage.indexOf("function formatGhanaMobileInput(value: string)");
+  const helperEnd = sellerPage.indexOf("\n}\n", helperStart) + 2;
+  assert.ok(helperStart >= 0 && helperEnd > helperStart);
+  const helper = sellerPage.slice(helperStart, helperEnd);
+  assert.ok(helper.includes('return "+" + digits;'));
+  assert.ok(helper.includes("return digits;"));
+  assert.doesNotMatch(helper, /digits\.slice\(/);
+  assert.ok(sellerPage.includes('pattern={form.payoutMethod === "mobile_money" ? "[+]233[0-9]{9}" : undefined}'));
+  assert.ok(sellerPage.includes('maxLength={form.payoutMethod === "mobile_money" ? undefined : 40}'));
+});
