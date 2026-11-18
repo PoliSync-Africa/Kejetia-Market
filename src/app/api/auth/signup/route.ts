@@ -316,7 +316,7 @@ export async function POST(request: Request) {
   };
 
   let verifiedShopGps: SignupGpsVerification | null = null;
-  let ghanaCardAiVerification: { nameMatch: true; dateOfBirthMatch: true; provider: "openai"; model: string; verifiedAt: Date } | null = null;
+  let ghanaCardAiVerification: { nameMatch: true; dateOfBirthMatch: true; provider: "gemini"; model: string; verifiedAt: Date } | null = null;
   if (wantsSeller) {
     if (!["later", "bank", "mobile_money"].includes(payoutMethod)) return jsonError("Choose a valid seller payout method.");
     if (payoutMethod !== "later") {
