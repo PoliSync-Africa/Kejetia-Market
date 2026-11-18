@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
+import { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,8 @@ export async function POST(request: Request) {
   const businessName = textField(body?.businessName, 160);
   const contactName = textField(body?.contactName, 120);
   const email = textField(body?.email, 254).toLowerCase();
-  const phone = textField(body?.phone, 40);
+  const submittedPhone = textField(body?.phone, 40);
+  const phone = submittedPhone ? (normalizeGhanaMobilePhone(submittedPhone) || "") : "";
   const country = textField(body?.country, 80);
   const category = textField(body?.category, 100);
   const website = textField(body?.website, 500);
@@ -37,6 +39,7 @@ export async function POST(request: Request) {
   if (!businessName || !contactName || !country || !category || (!email && !phone)) {
     return NextResponse.json({ error: "Business name, contact name, country, category and email or phone are required." }, { status: 400 });
   }
+  if (submittedPhone && !phone) return NextResponse.json({ error: "Enter a mobile number exactly in this format: +23354 followed by seven digits (for example +233541234567)." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Enter a valid business email address." }, { status: 400 });
   }
@@ -87,7 +90,8 @@ export async function PATCH(request: Request) {
   const businessName = textField(body?.businessName, 160);
   const contactName = textField(body?.contactName, 120);
   const email = textField(body?.email, 254).toLowerCase();
-  const phone = textField(body?.phone, 40);
+  const submittedPhone = textField(body?.phone, 40);
+  const phone = submittedPhone ? (normalizeGhanaMobilePhone(submittedPhone) || "") : "";
   const country = textField(body?.country, 80);
   const category = textField(body?.category, 100);
   const website = textField(body?.website, 500);
@@ -97,6 +101,7 @@ export async function PATCH(request: Request) {
   if (!businessName || !contactName || !country || !category || (!email && !phone)) {
     return NextResponse.json({ error: "Business name, contact name, country, category and email or phone are required." }, { status: 400 });
   }
+  if (submittedPhone && !phone) return NextResponse.json({ error: "Enter a mobile number exactly in this format: +23354 followed by seven digits (for example +233541234567)." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Enter a valid business email address." }, { status: 400 });
   }
