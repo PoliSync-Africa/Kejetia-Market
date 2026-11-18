@@ -75,7 +75,7 @@ For help, visit the Help Centre or contact **support@kejetiaonlinemall.com**. Do
 
 ## AI-assisted Ghana Card text verification
 
-Seller registration uses the existing server-side Google Gemini integration (`GEMINI_API_KEY`) to read the printed name and date of birth from the Ghana Card front and compare those fields with the applicant's entries. This reuses the same Gemini API key already used by marketplace AI search; no OpenAI key is required. The model uses `GEMINI_IMAGE_MODEL` when configured, with the existing supported fallback for this project.
+Seller registration uses the existing server-side Google Gemini integration (`GEMINI_API_KEY`) to read the printed name and date of birth from the Ghana Card front and compare those fields with the applicant's entries. This reuses the same Gemini API key already used by marketplace AI search; no OpenAI key is required. The model reuses `GEMINI_IMAGE_MODEL` or `GEMINI_ASSISTANT_MODEL` when configured, with `GHANA_CARD_AI_MODEL` available as an optional dedicated override and the project's supported fallback otherwise.
 
 The applicant must explicitly consent to this processing. The card image is sent to Gemini for text extraction only. Only the match result, provider/model label and verification timestamp are stored with the seller profile; extracted document text is not separately persisted. This check is not a Ghana Card authenticity check, NIA validation, liveness test or proof of physical identity.
 
