@@ -30,3 +30,20 @@ test("app lock verifies account passwords server-side and is mounted globally", 
   const layout = await read("../src/app/layout.tsx");
   assert.match(layout, /<AppLockGuard \/>/);
 });
+
+
+test("app lock initialization does not restart on lock-state changes and preserves saved timeout", async () => {
+  const guard = await read("../src/components/AppLockGuard.tsx");
+  assert.match(guard, /const lockedRef = useRef\(locked\)/);
+  assert.match(guard, /!lockedRef\.current/);
+  assert.match(guard, /\}, \[lock\]\)/);
+  const settings = await read("../src/app/settings/app-lock/page.tsx");
+  assert.match(settings, /const loadedConfig = readConfig\(\)/);
+  assert.match(settings, /setIdleMinutes\(loadedConfig\.idleMinutes\)/);
+});
+
+test("authenticated user response exposes only a supported saved language preference", async () => {
+  const auth = await read("../src/lib/auth.ts");
+  assert.match(auth, /settings\?: \{ language\?: "en" \| "tw" \| "fr" \}/);
+  assert.match(auth, /settings: \{ language: \["en", "tw", "fr"\]\.includes\(user\.settings\?\.language\)/);
+});
