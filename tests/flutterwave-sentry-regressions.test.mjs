@@ -33,6 +33,21 @@ test("Flutterwave initialization only reclaims stale references when no checkout
   assert.match(initialize, /referenceAlreadyClaimed/);
 });
 
+test("Flutterwave validates order totals and customer email before reclaiming a stale reference", () => {
+  const initialize = source("../src/app/api/payments/flutterwave/initialize/route.ts");
+  const totalsValidation = initialize.indexOf("if (!Number.isFinite(platformFee)");
+  const emailValidation = initialize.indexOf("if (!email || email.length > 254");
+  const staleReferenceReclaim = initialize.indexOf('const reclaimed = await db.collection("orders").updateOne(');
+
+  assert.notEqual(totalsValidation, -1, "order total and platform fee validation must exist");
+  assert.notEqual(emailValidation, -1, "customer email validation must exist");
+  assert.notEqual(staleReferenceReclaim, -1, "the conditional stale-reference reclaim must exist");
+  assert.ok(totalsValidation < staleReferenceReclaim,
+    "invalid order totals must not reset the payment initialization timestamp");
+  assert.ok(emailValidation < staleReferenceReclaim,
+    "invalid customer email must not reclaim or replace a payment reference");
+});
+
 test("Flutterwave webhook requests provider retries for transient verification failures", () => {
   const webhook = source("../src/app/api/payments/flutterwave/webhook/route.ts");
   const transientGuard = webhook.indexOf("verifyResponse.status >= 500");
