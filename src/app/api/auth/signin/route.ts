@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
-import { cleanEmail, cleanPhone, createSession, verifyPassword } from "@/lib/auth";
+import { cleanEmail, createSession, verifyPassword } from "@/lib/auth";
 import { destroySuperAdminSession } from "@/lib/super-admin-auth";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
