@@ -15,7 +15,7 @@ import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerifi
 import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/seller-payout-security";
 import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
 import { verifySignedGooglePayload } from "@/lib/google-oauth";
-import { ensureSellerStoreNameIndex, isSellerStoreNameTaken, normalizeStoreName } from "@/lib/seller-store-name";
+import { assertSellerStoreNameIndex, isSellerStoreNameDuplicateError, isSellerStoreNameTaken, normalizeStoreName } from "@/lib/seller-store-name";
 import { verifyGhanaCardNameAndDob } from "@/lib/seller-ghana-card-ai";
 import { createGhanaCardApplicantDetailsFingerprint } from "@/lib/seller-ghana-card-normalization";
 
@@ -410,13 +410,13 @@ export async function POST(request: Request) {
   const normalizedStoreName = wantsSeller ? normalizeStoreName(sellerDetails.storeName) : "";
   if (wantsSeller) {
     try {
-      await ensureSellerStoreNameIndex(db);
+      await assertSellerStoreNameIndex(db);
       if (await isSellerStoreNameTaken(db, sellerDetails.storeName)) {
         return jsonError("This shop name is already taken. Please choose another name.", 409);
       }
     } catch (error) {
-      if (error instanceof Error && error.message === "SELLER_STORE_NAME_LEGACY_DUPLICATES") {
-        return jsonError("Shop-name data needs a one-time database cleanup before new seller applications can be accepted. Please contact support.", 503);
+      if (error instanceof Error && error.message === "SELLER_STORE_NAME_INDEX_NOT_READY") {
+        return jsonError("Shop-name integrity setup is not complete yet. Seller registration is temporarily unavailable; please try again later.", 503);
       }
       return jsonError("Shop-name uniqueness could not be verified. Please try again later.", 503);
     }
@@ -702,6 +702,8 @@ export async function POST(request: Request) {
       message: wantsSeller ? "Seller account created. Your complete application is securely submitted and awaiting review." : "Account created."
     }, { status: 201, headers: { "Cache-Control": "no-store" } }));
   } catch (error) {
+    const shopNameConflict = isSellerStoreNameDuplicateError(error);
+    const duplicateKey = Boolean(error && typeof error === "object" && "code" in error && (error as { code?: unknown }).code === 11000);
     await db.collection("seller_profiles").deleteOne({ userId });
     await db.collection("seller_payout_accounts").deleteOne({ userId }).catch(() => undefined);
     await db.collection("seller_payout_account_events").deleteMany({ userId, action: "seller_payout_account_saved_during_registration" }).catch(() => undefined);
@@ -711,6 +713,8 @@ export async function POST(request: Request) {
       const bucket = process.env.R2_PRIVATE_BUCKET_NAME!;
       await Promise.all(uploadedKeys.map((Key) => storageClient!.send(new DeleteObjectCommand({ Bucket: bucket, Key })).catch(() => undefined)));
     }
+    if (shopNameConflict) return clearGoogleSignupCookie(jsonError("This shop name is already taken. Please choose another name.", 409));
+    if (duplicateKey) return clearGoogleSignupCookie(jsonError("This registration conflicts with an existing record. Check your details and try again, or contact support.", 409));
     return jsonError(error instanceof Error ? error.message : "Unable to complete registration. Please try again.", 500);
   } finally {
     storageClient?.destroy();
