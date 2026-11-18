@@ -15,9 +15,7 @@ type Preferences = {
 const defaults: Preferences = { orderUpdates: true, promotions: false, sellerUpdates: true, wishlistAlerts: true, profileVisibility: true, personalizedRecommendations: true, language: "en", currency: "GHS", reducedMotion: false };
 
 function localGhanaPhone(value: unknown) {
-  const digits = typeof value === "string" ? value.replace(/\D/g, "") : "";
-  if (digits.startsWith("233") && digits.length === 12) return "0" + digits.slice(3);
-  return digits.slice(0, 10);
+  return typeof value === "string" && /^\+233\d{9}$/.test(value) ? value : "";
 }
 
 export default function SettingsPage() {
