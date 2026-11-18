@@ -316,6 +316,7 @@ export async function POST(request: Request) {
   };
 
   let verifiedShopGps: SignupGpsVerification | null = null;
+  let ghanaCardAiVerification: { nameMatch: true; dateOfBirthMatch: true; provider: "openai"; model: string; verifiedAt: Date } | null = null;
   if (wantsSeller) {
     if (!["later", "bank", "mobile_money"].includes(payoutMethod)) return jsonError("Choose a valid seller payout method.");
     if (payoutMethod !== "later") {
@@ -373,7 +374,6 @@ export async function POST(request: Request) {
     if (!(identityFiles.ghanaCardFront instanceof File) || !(identityFiles.ghanaCardBack instanceof File) || !(identityFiles.passportPhoto instanceof File)) {
       return jsonError("Upload the front and back of your Ghana Card and a passport-size photo to complete seller registration.");
     }
-    let ghanaCardAiVerification: { nameMatch: true; dateOfBirthMatch: true; provider: "openai"; model: string; verifiedAt: Date } | null = null;
     try {
       const identityMatch = await verifyGhanaCardNameAndDob(identityFiles.ghanaCardFront, firstName, surname, dateOfBirth);
       if (!identityMatch.nameMatch) {
