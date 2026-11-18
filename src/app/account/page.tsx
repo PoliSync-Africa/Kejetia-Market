@@ -53,6 +53,10 @@ export default function AccountPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    if (params.get("google") === "mfa-required") {
+      window.location.replace("/account/mfa");
+      return;
+    }
     if (params.get("accountType") === "seller" || params.get("continue") === "seller") {
       window.location.replace("/seller/onboarding");
       return;
@@ -365,6 +369,12 @@ export default function AccountPage() {
         body: requestBody,
       });
       const data = await response.json().catch(() => ({}));
+      if (mode === "signin" && data.mfaRequired === true) {
+        const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
+        const safeReturnTo = ["/cart", "/?saved=1", "/?notifications=1"].includes(requestedReturnTo || "") ? requestedReturnTo : null;
+        window.location.assign(safeReturnTo ? "/account/mfa?returnTo=" + encodeURIComponent(safeReturnTo) : "/account/mfa");
+        return;
+      }
       if (data.requiresEmailVerification === true) {
         const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
         const safeReturnTo = ["/cart", "/?saved=1", "/?notifications=1"].includes(requestedReturnTo || "") ? requestedReturnTo : null;
