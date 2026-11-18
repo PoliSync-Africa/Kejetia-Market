@@ -38,7 +38,11 @@ function getGeminiText(payload: unknown): string {
 }
 
 function getGeminiModel(): string {
-  const configured = process.env.GEMINI_IMAGE_MODEL?.trim();
+  // Reuse Kejetia's existing Gemini configuration. Allow a dedicated override,
+  // then the visual-search model, then the shopping assistant's model.
+  const configured = process.env.GHANA_CARD_AI_MODEL?.trim()
+    || process.env.GEMINI_IMAGE_MODEL?.trim()
+    || process.env.GEMINI_ASSISTANT_MODEL?.trim();
   const restrictedLegacyModels = new Set(["gemini-2.5-flash", "gemini-2.5-flash-lite"]);
   return !configured || restrictedLegacyModels.has(configured) ? "gemini-3.5-flash-lite" : configured;
 }
