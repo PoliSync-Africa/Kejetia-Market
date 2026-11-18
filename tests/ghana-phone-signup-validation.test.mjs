@@ -94,5 +94,15 @@ test("phone sign-in, staff creation, and seller profile use the same strict coun
 test("seller mobile-money payout number uses +233 while bank account numbers remain unrestricted", () => {
   assert.ok(sellerPage.includes('pattern={form.payoutMethod === "mobile_money" ? "[+]233[0-9]{9}" : undefined}'));
   assert.ok(sellerPage.includes('minLength={form.payoutMethod === "mobile_money" ? 13 : undefined}'));
-  assert.ok(sellerPage.includes('maxLength={form.payoutMethod === "mobile_money" ? 13 : 40}'));
+  // The controlled handler enforces length so the browser does not truncate
+  // the +233 value before React can normalize it.
+  assert.ok(sellerPage.includes('maxLength={form.payoutMethod === "mobile_money" ? undefined : 40}'));
+  assert.ok(sellerPage.includes('value.slice(0, 40)'));
+});
+
+test("seller payout method changes clear incompatible destination details", () => {
+  assert.ok(sellerPage.includes('payoutAccountNumber: ""'));
+  assert.ok(sellerPage.includes('payoutAccountHolderName: ""'));
+  assert.ok(sellerPage.includes('payoutBankCode: payoutMethod === "bank" ? current.payoutBankCode : ""'));
+  assert.ok(sellerPage.includes('payoutBankName: payoutMethod === "bank" ? current.payoutBankName : ""'));
 });
