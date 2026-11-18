@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
-import { getDatabase } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { ensureAnalyticsIndexes, makeReportId, utcRange } from "@/lib/marketplace-analytics";
 
 export const dynamic = "force-dynamic";
@@ -31,16 +31,30 @@ export async function POST(request: Request) {
     topPages: topPages.map(row => ({ path: row._id, views: row.views })),
     caveat: "Visitor metrics include only analytics events recorded after consent. Paid order and financial totals come from marketplace records. Tracked purchases may differ until purchase-event instrumentation is verified."
   };
-  const inserted = await db.collection("marketplace_analytics_reports").insertOne(report);
-  await db.collection("admin_audit_log").insertOne({
-    actorId: admin._id,
-    actorType: "super_admin",
-    action: "analytics_report_generated",
-    targetType: "analytics_report",
-    targetId: inserted.insertedId,
-    period,
-    reportId: report.reportId,
-    createdAt: new Date()
-  });
-  return NextResponse.json({ ...report, _id: inserted.insertedId }, { headers: { "Cache-Control": "no-store" } });
+
+  // Persist the report and its audit event atomically: never leave a generated
+  // report without its corresponding privileged-action record.
+  const client = await getMongoClient();
+  const session = client.startSession();
+  let insertedId;
+  try {
+    insertedId = await session.withTransaction(async () => {
+      const inserted = await db.collection("marketplace_analytics_reports").insertOne(report, { session });
+      await db.collection("admin_audit_log").insertOne({
+        actorId: admin._id,
+        actorType: "super_admin",
+        action: "analytics_report_generated",
+        targetType: "analytics_report",
+        targetId: inserted.insertedId,
+        period,
+        reportId: report.reportId,
+        createdAt: new Date()
+      }, { session });
+      return inserted.insertedId;
+    });
+  } finally {
+    await session.endSession();
+  }
+  if (!insertedId) return NextResponse.json({ error: "The report could not be committed with its audit record." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ ...report, _id: insertedId }, { headers: { "Cache-Control": "no-store" } });
 }
