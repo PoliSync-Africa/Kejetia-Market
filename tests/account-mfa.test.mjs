@@ -159,7 +159,7 @@ test("MFA challenge verification is rate-limited, single-claim, single-use, and 
   assert.match(route, /challengeRateKey/);
   assert.match(route, /claimToken/);
   assert.match(route, /attempts: \{ \$lt: 5 \}/);
-  assert.match(route, /createSession\(account\._id, \{ mfaVerified: true \}\)/);
+  assert.match(route, /createSession\\(latestAccount\\._id, \\{ mfaVerified: true \\}\\)/);
   assert.match(lib, /accountMfaLastUsedCounter/);
   assert.match(lib, /accountMfaRecoveryCodeHashes: codeHash/);
 });
