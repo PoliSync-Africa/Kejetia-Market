@@ -6,6 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const accountPage = read("../src/app/account/page.tsx");
 const signupPage = read("../src/app/signup/page.tsx");
 const signupRoute = read("../src/app/api/auth/signup/route.ts");
+const signinRoute = read("../src/app/api/auth/signin/route.ts");
 const sellerPage = read("../src/app/seller/onboarding/page.tsx");
 const sellerOnboardRoute = read("../src/app/api/seller/onboard/route.ts");
 const advertiserPage = read("../src/app/advertiser/signup/page.tsx");
@@ -78,6 +79,8 @@ test("settings and advertiser signup enforce the exact +233 format", () => {
 
 test("phone sign-in, staff creation, and seller profile use the same strict country-code rule", () => {
   assert.ok(authLibrary.includes('return normalizeGhanaMobilePhone(value) || "";'));
+  assert.ok(signinRoute.includes("if (!email && !phone)"));
+  assert.ok(signinRoute.includes("exact format +233xxxxxxxxx"));
   assert.ok(staffPage.includes('pattern="[+]233[0-9]{9}"'));
   assert.ok(staffPage.includes("minLength={13}"));
   assert.ok(staffPage.includes("maxLength={13}"));
