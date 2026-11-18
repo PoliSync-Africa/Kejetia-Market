@@ -70,13 +70,28 @@ export function normalizeAnalyticsPublicPath(value: unknown): string | null {
   const lowerPath = decodedPath.toLocaleLowerCase("en-US");
   if (PRIVATE_ROUTE_PREFIXES.some(prefix => lowerPath === prefix || lowerPath.startsWith(prefix + "/"))) return null;
 
-  const normalizedSegments = decodedSegments.map(segment => {
-    if (!segment) return "";
+  const normalizedSegments: string[] = [];
+  for (const segment of decodedSegments) {
+    if (!segment) {
+      normalizedSegments.push("");
+      continue;
+    }
     // Preserve canonical placeholders so repeated normalization is idempotent.
-    if (segment === ":id") return ":id";
-    if (IDENTIFIER_SEGMENT_PATTERNS.some(pattern => pattern.test(segment))) return ":id";
-    return encodeURIComponent(segment).slice(0, 100);
-  });
+    if (segment === ":id") {
+      normalizedSegments.push(":id");
+      continue;
+    }
+    if (IDENTIFIER_SEGMENT_PATTERNS.some(pattern => pattern.test(segment))) {
+      normalizedSegments.push(":id");
+      continue;
+    }
+    try {
+      normalizedSegments.push(encodeURIComponent(segment).slice(0, 100));
+    } catch {
+      // Lone UTF-16 surrogates are not valid URI components; reject malformed paths.
+      return null;
+    }
+  }
   const normalized = "/" + normalizedSegments.join("/");
   if (normalized.length > 400) return null;
   return normalized.length > 1 ? normalized.replace(/\/$/, "") : "/";
