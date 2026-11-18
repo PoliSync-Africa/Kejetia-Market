@@ -48,7 +48,7 @@ test("only explicit POST cron and internal maintenance routes bypass origin veri
   const migrationPath = "/api/internal/migrations/seller-store-name";
   const migrationHandler = read("../src/app/api/internal/migrations/seller-store-name/route.ts");
   assert.ok(middleware.includes(`"${migrationPath}"`), "migration bypass must list only the exact endpoint");
-  assert.match(migrationHandler, /SELLER_STORE_NAME_MIGRATION_TRIGGER_TOKEN/);
+  assert.match(migrationHandler, /CRON_SECRET/);
   assert.match(migrationHandler, /isSellerStoreNameMigrationAuthorized/);
   assert.match(migrationHandler, /SELLER_STORE_NAME_MIGRATION_TRIGGER_ENABLED !== "true"/);
 });
