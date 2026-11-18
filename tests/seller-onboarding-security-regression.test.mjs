@@ -106,6 +106,7 @@ test("Ghana Card verification is bound to the account, current applicant details
   const normalization = read("../src/lib/seller-ghana-card-normalization.ts");
   assert.match(normalization, /createGhanaCardApplicantDetailsFingerprint/);
   assert.match(signup, /cardFrontKey: identityDocumentKeys\.ghanaCardFrontKey/);
+  assert.doesNotMatch(signup, /provider: "openai"/);
   assert.match(signup, /applicantDetailsFingerprint: createGhanaCardApplicantDetailsFingerprint/);
   assert.match(documentUpload, /cardFrontKey: key/);
   assert.match(documentUpload, /applicantDetailsFingerprint: ghanaCardApplicantDetailsFingerprint/);
