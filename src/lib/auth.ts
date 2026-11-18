@@ -29,6 +29,7 @@ export type AuthUser = {
   businessType?: "retail" | "wholesale" | "suppliers" | "manufacturers" | null;
   verified: boolean;
   profilePhotoUrl?: string | null;
+  settings?: { language?: "en" | "tw" | "fr" };
 };
 
 function normalizeEmail(value: unknown) {
@@ -180,7 +181,8 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     sellerStatus: user.role === "seller" ? (user.sellerStatus && user.sellerStatus !== "not_seller" ? user.sellerStatus : "not_applied") : "not_seller",
     businessType: ["retail", "wholesale", "suppliers", "manufacturers"].includes(user.businessType) ? user.businessType : null,
     verified: Boolean(user.verified),
-    profilePhotoUrl: typeof user.profilePhotoUrl === "string" ? user.profilePhotoUrl : null
+    profilePhotoUrl: typeof user.profilePhotoUrl === "string" ? user.profilePhotoUrl : null,
+    settings: { language: ["en", "tw", "fr"].includes(user.settings?.language) ? user.settings.language as "en" | "tw" | "fr" : undefined }
   };
 }
 
