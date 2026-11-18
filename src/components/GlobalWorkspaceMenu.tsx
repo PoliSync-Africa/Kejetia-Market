@@ -146,6 +146,7 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
             ) : (
               <>
                 <Link href="/settings/security" onClick={close}><LockKeyhole size={17} /> Password &amp; sign-in security</Link>
+                <Link href="/settings/mfa" onClick={close}><ShieldCheck size={17} /> Account authenticator MFA</Link>
                 <Link href="/settings/app-lock" onClick={close}><Fingerprint size={17} /> Device authenticator &amp; app lock</Link>
                 <Link href="/forgot-password" onClick={close}><KeyRound size={17} /> Password recovery</Link>
               </>
