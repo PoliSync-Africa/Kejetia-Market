@@ -134,6 +134,33 @@ export async function POST(request: Request) {
     return errorResponse("Too many setup codes were incorrect. Start setup again.", 429, "600");
   }
 
+  // Claim one of the five allowed code attempts atomically, before TOTP
+  // verification. Parallel requests cannot bypass the attempt ceiling.
+  const attemptClaim = await db.collection("users").updateOne(
+    {
+      _id: user._id,
+      accountMfaEnabledAt: { $exists: false },
+      accountMfaSetupSecretEncrypted: account.accountMfaSetupSecretEncrypted,
+      accountMfaSetupExpiresAt: { $gt: now },
+      accountMfaSetupAttempts: { $lt: 5 }
+    },
+    { $inc: { accountMfaSetupAttempts: 1 } }
+  );
+  if (attemptClaim.modifiedCount !== 1) {
+    const latest = await db.collection("users").findOne(
+      { _id: user._id },
+      { projection: { accountMfaSetupAttempts: 1, accountMfaSetupSecretEncrypted: 1 } }
+    );
+    if (Number(latest?.accountMfaSetupAttempts || 0) >= 5) {
+      await db.collection("users").updateOne(
+        { _id: user._id, accountMfaSetupSecretEncrypted: account.accountMfaSetupSecretEncrypted },
+        { $unset: { accountMfaSetupSecretEncrypted: "", accountMfaSetupExpiresAt: "", accountMfaSetupAttempts: "", accountMfaSetupStartedAt: "" } }
+      );
+      return errorResponse("Too many setup codes were incorrect. Start setup again.", 429, "600");
+    }
+    return errorResponse("Authenticator setup changed during verification. Start setup again.", 409);
+  }
+
   let counter: number | null;
   try {
     const secret = decryptAccountMfaSecret(account.accountMfaSetupSecretEncrypted, user._id.toString());
@@ -142,10 +169,17 @@ export async function POST(request: Request) {
     return errorResponse("Authenticator setup could not be verified securely. Contact support.", 503);
   }
   if (counter === null) {
-    await db.collection("users").updateOne(
-      { _id: user._id, accountMfaSetupSecretEncrypted: account.accountMfaSetupSecretEncrypted },
-      { $inc: { accountMfaSetupAttempts: 1 } }
+    const current = await db.collection("users").findOne(
+      { _id: user._id },
+      { projection: { accountMfaSetupAttempts: 1 } }
     );
+    if (Number(current?.accountMfaSetupAttempts || 0) >= 5) {
+      await db.collection("users").updateOne(
+        { _id: user._id, accountMfaSetupSecretEncrypted: account.accountMfaSetupSecretEncrypted },
+        { $unset: { accountMfaSetupSecretEncrypted: "", accountMfaSetupExpiresAt: "", accountMfaSetupAttempts: "", accountMfaSetupStartedAt: "" } }
+      );
+      return errorResponse("Too many setup codes were incorrect. Start setup again.", 429, "600");
+    }
     return errorResponse("That authenticator code is invalid. Check your device clock and try again.", 401);
   }
 
