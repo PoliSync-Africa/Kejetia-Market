@@ -12,51 +12,63 @@ const advertiserPage = read("../src/app/advertiser/signup/page.tsx");
 const advertiserRoute = read("../src/app/api/advertiser/signup/route.ts");
 const settingsPage = read("../src/app/settings/page.tsx");
 const phoneUtility = read("../src/lib/ghana-mobile.ts");
+const payoutRoute = read("../src/app/api/seller/payout-account/route.ts");
+const payoutPage = read("../src/app/seller/payouts/page.tsx");
 
-const localGhanaMobilePattern = /^0[25]\d{8}$/;
+const exactGhanaMobilePattern = /^\+23354\d{7}$/;
 
-test("Ghana mobile formats distinguish valid local numbers from malformed local numbers", () => {
-  assert.match("0241234567", localGhanaMobilePattern);
-  assert.match("0541234567", localGhanaMobilePattern);
-  assert.doesNotMatch("241234567", localGhanaMobilePattern);
-  assert.doesNotMatch("024123456", localGhanaMobilePattern);
-  assert.doesNotMatch("02412345678", localGhanaMobilePattern);
-  assert.doesNotMatch("0341234567", localGhanaMobilePattern);
+test("only the exact +23354 followed by seven digits format is accepted", () => {
+  assert.match("+233541234567", exactGhanaMobilePattern);
+  assert.doesNotMatch("0541234567", exactGhanaMobilePattern);
+  assert.doesNotMatch("0241234567", exactGhanaMobilePattern);
+  assert.doesNotMatch("233541234567", exactGhanaMobilePattern);
+  assert.doesNotMatch("+233241234567", exactGhanaMobilePattern);
+  assert.doesNotMatch("+23354123456", exactGhanaMobilePattern);
+  assert.doesNotMatch("+2335412345678", exactGhanaMobilePattern);
+  assert.doesNotMatch("+23354 1234567", exactGhanaMobilePattern);
+  assert.doesNotMatch("+233-54-1234567", exactGhanaMobilePattern);
 });
 
-test("shared Ghana mobile utility accepts local and international prefixes and canonicalizes to E.164", () => {
-  assert.ok(phoneUtility.includes('raw.startsWith("+")'));
-  assert.ok(phoneUtility.includes('raw.startsWith("233")'));
-  assert.ok(phoneUtility.includes('return /^\\+233[25]\\d{8}$/.test(e164) ? e164 : null;'));
-  assert.ok(phoneUtility.includes('return "+" + digits.slice(0, 12);'));
+test("shared utility applies strict validation and keeps the international prefix while typing", () => {
+  assert.ok(phoneUtility.includes('export const GHANA_MOBILE_PATTERN = /^\\+23354\\d{7}$/;'));
+  assert.ok(phoneUtility.includes('export const GHANA_MOBILE_HTML_PATTERN = "[+]23354[0-9]{7}";'));
+  assert.ok(phoneUtility.includes("return value;"));
+  assert.ok(phoneUtility.includes('return (hasLeadingPlus ? "+" : "") + digits;'));
 });
 
-test("buyer signup and account signup accept local or international Ghana phone numbers", () => {
-  assert.ok(signupPage.includes("maxLength={13}"));
-  assert.ok(signupPage.includes("[+]233[25][0-9]{8}"));
+test("buyer and standard account signup fields require 13 characters including plus", () => {
+  assert.ok(signupPage.includes('pattern="[+]23354[0-9]{7}" minLength={13} maxLength={13}'));
+  assert.ok(signupPage.includes('placeholder="+233541234567 (optional)"'));
   assert.ok(signupPage.includes("normalizeGhanaMobilePhone(form.phone)"));
-  assert.ok(accountPage.includes("maxLength={13}"));
-  assert.ok(accountPage.includes("[+]233[25][0-9]{8}"));
+  assert.ok(accountPage.includes('pattern="[+]23354[0-9]{7}" minLength={13} maxLength={13}'));
+  assert.ok(accountPage.includes('placeholder="+233541234567 (optional)"'));
   assert.ok(accountPage.includes("normalizeGhanaMobilePhone(form.phone)"));
   assert.match(signupRoute, /normalizeGhanaMobilePhone\(submittedPhone\)/);
-  assert.match(signupRoute, /0241234567 or [+]233241234567/);
+  assert.ok(signupRoute.includes('!/^\\+23354[0-9]{7}$/.test(phone)'));
+  assert.ok(signupRoute.includes("+233541234567"));
 });
 
-test("seller onboarding accepts local and international Ghana mobile formats and validates server-side", () => {
-  assert.ok(sellerPage.includes("maxLength={13}"));
-  assert.ok(sellerPage.includes("[+]233[25][0-9]{8}"));
-  assert.ok(sellerPage.includes("Enter 0241234567 or the international format +233241234567"));
+test("seller onboarding enforces the exact format in the UI and server API", () => {
+  assert.ok(sellerPage.includes('pattern="[+]23354[0-9]{7}" minLength={13} maxLength={13}'));
+  assert.ok(sellerPage.includes('placeholder="+233541234567"'));
+  assert.ok(sellerPage.includes("Enter +23354 followed by exactly seven digits."));
   assert.match(sellerOnboardRoute, /normalizeGhanaMobilePhone\(submittedPhone\)/);
-  assert.match(sellerOnboardRoute, /0241234567 or [+]233241234567/);
+  assert.ok(sellerOnboardRoute.includes("+233541234567"));
 });
 
-test("settings and advertiser signup accept international Ghana phone numbers", () => {
-  assert.ok(settingsPage.includes("maxLength={13}"));
-  assert.ok(settingsPage.includes("[+]233[25][0-9]{8}"));
+test("settings and advertiser signup enforce the exact format", () => {
+  assert.ok(settingsPage.includes('pattern="[+]23354[0-9]{7}" minLength={13} maxLength={13}'));
+  assert.ok(settingsPage.includes('placeholder="+233541234567"'));
   assert.match(settingsPage, /normalizeGhanaMobilePhone\(accountPhone\)/);
-  assert.ok(advertiserPage.includes("maxLength={13}"));
-  assert.ok(advertiserPage.includes("[+]233[25][0-9]{8}"));
+  assert.ok(advertiserPage.includes('pattern="[+]23354[0-9]{7}" minLength={13} maxLength={13}'));
+  assert.ok(advertiserPage.includes('placeholder="+233541234567"'));
   assert.match(advertiserPage, /normalizeGhanaMobilePhone\(value\)/);
   assert.match(advertiserRoute, /normalizeGhanaMobilePhone\(submittedPhone\)/);
-  assert.ok(advertiserRoute.includes("0241234567 or +233241234567"));
+  assert.ok(advertiserRoute.includes("+233541234567"));
+});
+
+test("mobile-money payout destination uses the exact canonical phone format", () => {
+  assert.ok(payoutRoute.includes('!/^\\+23354[0-9]{7}$/.test(accountNumber)'));
+  assert.ok(payoutPage.includes('pattern={method === "mobile_money" ? "[+]23354[0-9]{7}" : undefined}'));
+  assert.ok(payoutPage.includes('maxLength={method === "mobile_money" ? 13 : 40}'));
 });
