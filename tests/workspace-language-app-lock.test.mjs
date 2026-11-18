@@ -52,4 +52,6 @@ test("account language settings page loads and saves only supported account pref
   assert.match(auth, /\["en", "tw", "fr"\]\.includes\(user\.settings\?\.language\)/);
   assert.match(accountSettings, /key === "language" \? \["en", "tw", "fr"\]/);
   assert.match(read("../src/components/GlobalWorkspaceMenu.tsx"), /href="\/settings\/language"/);
+  assert.match(read("../src/components/GlobalWorkspaceMenu.tsx"), /fetch\("\/api\/auth\/me"/);
+  assert.match(read("../src/components/GlobalWorkspaceMenu.tsx"), /kejetia:language-change/);
 });
