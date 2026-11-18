@@ -9,7 +9,8 @@ import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import {
   decryptAccountMfaSecret,
   hashAccountMfaRecoveryCode,
-  matchingAccountMfaTotpCounter
+  matchingAccountMfaTotpCounter,
+  isTrustedAccountMfaOrigin
 } from "@/lib/account-mfa";
 import { recordSecurityEvent } from "@/lib/security-event-tracker";
 
@@ -43,6 +44,7 @@ export async function GET() {
 }
 
 export async function DELETE(request: Request) {
+  if (!isTrustedAccountMfaOrigin(request)) return errorResponse("Invalid request origin.", 403);
   if (!process.env.MONGODB_URI) return errorResponse("Account service is not configured.", 503);
   const user = await getCurrentUser();
   if (!user) return errorResponse("Sign in again to manage account authenticator MFA.", 401);
