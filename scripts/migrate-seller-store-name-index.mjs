@@ -1,0 +1,138 @@
+import { MongoClient } from "mongodb";
+
+const INDEX_NAME = "uniq_seller_store_name_normalized";
+const args = new Set(process.argv.slice(2));
+const valueFor = (flag) => {
+  const index = process.argv.indexOf(flag);
+  return index >= 0 ? process.argv[index + 1] : "";
+};
+const apply = args.has("--apply");
+const dryRun = args.has("--dry-run") || !apply;
+
+function normalizeStoreName(value) {
+  return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
+}
+
+function hasExpectedIndex(index) {
+  const key = index?.key || {};
+  const partial = index?.partialFilterExpression || {};
+  return index?.unique === true &&
+    Object.keys(key).length === 1 &&
+    key.storeNameNormalized === 1 &&
+    partial.storeNameNormalized?.$type === "string";
+}
+
+async function main() {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error("MONGODB_URI is required.");
+
+  const client = new MongoClient(uri);
+  try {
+    await client.connect();
+    const db = client.db();
+    const profiles = db.collection("seller_profiles");
+    const rows = await profiles.find(
+      { $or: [{ storeName: { $type: "string" } }, { storeNameNormalized: { $type: "string" } }] },
+      { projection: { _id: 1, storeName: 1, storeNameNormalized: 1 } }
+    ).toArray();
+    const indexes = await profiles.listIndexes().toArray();
+    const namedIndex = indexes.find((index) => index.name === INDEX_NAME);
+    const sameKeyIndex = indexes.find((index) =>
+      index.key?.storeNameNormalized === 1 && Object.keys(index.key || {}).length === 1
+    );
+
+    if (namedIndex && !hasExpectedIndex(namedIndex)) {
+      throw new Error(`Index ${INDEX_NAME} exists but its options do not match the expected unique partial index. No changes were made.`);
+    }
+    if (!namedIndex && sameKeyIndex) {
+      throw new Error(`An index named ${sameKeyIndex.name} already uses storeNameNormalized. Review it manually before applying this migration; no changes were made.`);
+    }
+
+    const seen = new Map();
+    const duplicates = [];
+    const blankNames = [];
+    const missingSource = [];
+    const operations = [];
+
+    for (const row of rows) {
+      if (typeof row.storeName !== "string") {
+        missingSource.push(String(row._id));
+        continue;
+      }
+      const normalized = normalizeStoreName(row.storeName);
+      if (!normalized) {
+        blankNames.push(String(row._id));
+        continue;
+      }
+      const previous = seen.get(normalized);
+      if (previous && previous !== String(row._id)) {
+        duplicates.push({ normalizedName: normalized, ids: [previous, String(row._id)] });
+      } else {
+        seen.set(normalized, String(row._id));
+      }
+      if (row.storeNameNormalized !== normalized) {
+        operations.push({
+          updateOne: {
+            filter: { _id: row._id },
+            update: { $set: { storeNameNormalized: normalized } }
+          }
+        });
+      }
+    }
+
+    console.log(`Database: ${db.databaseName}`);
+    console.log(`Seller profiles inspected: ${rows.length}`);
+    console.log(`Normalized names needing backfill: ${operations.length}`);
+    console.log(`Expected unique index already present: ${hasExpectedIndex(namedIndex)}`);
+    if (duplicates.length) console.error("Normalized shop-name collisions:", JSON.stringify(duplicates));
+    if (blankNames.length) console.error("Profiles with blank/whitespace-only shop names:", JSON.stringify(blankNames));
+    if (missingSource.length) console.error("Profiles have normalized names but no string storeName:", JSON.stringify(missingSource));
+
+    if (duplicates.length || blankNames.length || missingSource.length) {
+      throw new Error("Resolve the reported legacy data issues before applying the unique index. No writes were made.");
+    }
+
+    if (dryRun) {
+      console.log("DRY RUN ONLY: no documents or indexes were changed.");
+      console.log("To apply to staging, pass --apply --target staging --confirm-database <exact-database-name>.");
+      return;
+    }
+
+    const target = valueFor("--target");
+    const confirmedDatabase = valueFor("--confirm-database");
+    if (!["staging", "production"].includes(target)) {
+      throw new Error("Applying the migration requires --target staging or --target production.");
+    }
+    if (!confirmedDatabase || confirmedDatabase !== db.databaseName) {
+      throw new Error("The value passed to --confirm-database must exactly match the connected MongoDB database name. No writes were made.");
+    }
+    if (target === "production" &&
+        (!args.has("--allow-production") || process.env.SELLER_STORE_NAME_MIGRATION_ALLOW_PRODUCTION !== "true")) {
+      throw new Error("Production apply requires both --allow-production and SELLER_STORE_NAME_MIGRATION_ALLOW_PRODUCTION=true. No writes were made.");
+    }
+    if (args.has("--dry-run")) {
+      throw new Error("Choose either --dry-run or --apply, not both.");
+    }
+
+    if (operations.length) {
+      await profiles.bulkWrite(operations, { ordered: true });
+    }
+    await profiles.createIndex(
+      { storeNameNormalized: 1 },
+      {
+        unique: true,
+        name: INDEX_NAME,
+        partialFilterExpression: { storeNameNormalized: { $type: "string" } }
+      }
+    );
+    console.log(`Migration applied to explicitly confirmed ${target} database ${db.databaseName}.`);
+    console.log(`Backfilled ${operations.length} profiles and verified index ${INDEX_NAME}.`);
+  } finally {
+    await client.close();
+  }
+}
+
+main().catch((error) => {
+  console.error(error instanceof Error ? error.message : "Shop-name migration failed.");
+  process.exitCode = 1;
+});
