@@ -8,7 +8,14 @@ type HealthPayload = {
   status?: "ok" | "degraded";
   service?: string;
   timestamp?: string;
-  checks?: {\n    database?: "reachable" | "unreachable" | "not_configured";\n    payments?: { paystack?: "configured" | "partial" | "not_configured"; flutterwave?: "configured" | "partial" | "not_configured" };\n    messaging?: { email?: "configured" | "partial" | "not_configured"; sms?: "configured" | "partial" | "not_configured" };\n    objectStorage?: "configured" | "partial" | "not_configured";\n    ai?: { gemini?: "configured" | "partial" | "not_configured" };\n  };\n  scope?: string;
+  checks?: {
+    database?: "reachable" | "unreachable" | "not_configured";
+    payments?: { paystack?: "configured" | "partial" | "not_configured"; flutterwave?: "configured" | "partial" | "not_configured" };
+    messaging?: { email?: "configured" | "partial" | "not_configured"; sms?: "configured" | "partial" | "not_configured" };
+    objectStorage?: "configured" | "partial" | "not_configured";
+    ai?: { gemini?: "configured" | "partial" | "not_configured" };
+  };
+  scope?: string;
 };
 
 type HealthState = "loading" | "healthy" | "degraded" | "unreachable";
@@ -58,7 +65,7 @@ export default function SystemHealthClient() {
           <div>
             <span className="section-kicker">SUPER ADMIN / OPERATIONS</span>
             <h1>System health</h1>
-            <p>Read-only checks for the deployed application and its primary database connection.</p>
+            <p>Read-only database and dependency-configuration diagnostics.</p>
           </div>
           <span className="account-role"><ShieldCheck size={15} /> Super Admin only</span>
         </div>
@@ -100,7 +107,11 @@ export default function SystemHealthClient() {
         <section className="dashboard-card">
           <h2>Monitoring coverage</h2>
           <p>{health?.scope || "Dependency configuration and database reachability only; external provider health is not actively probed."}</p>
-          <p><strong>Service:</strong> {health?.service || "No response"}</p>\n          <h3>Dependency configuration</h3>\n          <p><strong>Paystack:</strong> {health?.checks?.payments?.paystack || "Unknown"} · <strong>Flutterwave:</strong> {health?.checks?.payments?.flutterwave || "Unknown"}</p>\n          <p><strong>Email:</strong> {health?.checks?.messaging?.email || "Unknown"} · <strong>SMS:</strong> {health?.checks?.messaging?.sms || "Unknown"}</p>\n          <p><strong>Object storage:</strong> {health?.checks?.objectStorage || "Unknown"} · <strong>Gemini AI:</strong> {health?.checks?.ai?.gemini || "Unknown"}</p>
+          <p><strong>Service:</strong> {health?.service || "No response"}</p>
+          <h3>Dependency configuration</h3>
+          <p><strong>Paystack:</strong> {health?.checks?.payments?.paystack || "Unknown"} · <strong>Flutterwave:</strong> {health?.checks?.payments?.flutterwave || "Unknown"}</p>
+          <p><strong>Email:</strong> {health?.checks?.messaging?.email || "Unknown"} · <strong>SMS:</strong> {health?.checks?.messaging?.sms || "Unknown"}</p>
+          <p><strong>Object storage:</strong> {health?.checks?.objectStorage || "Unknown"} · <strong>Gemini AI:</strong> {health?.checks?.ai?.gemini || "Unknown"}</p>
           <p><StatusIcon size={16} style={{ display: "inline", verticalAlign: "text-bottom", marginRight: 6 }} /> <strong>Latest result:</strong> {statusLabel}</p>
         </section>
       </div>
