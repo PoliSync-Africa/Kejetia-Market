@@ -13,22 +13,25 @@ const advertiserRoute = read("../src/app/api/advertiser/signup/route.ts");
 const settingsPage = read("../src/app/settings/page.tsx");
 const phoneUtility = read("../src/lib/ghana-mobile.ts");
 
-const localGhanaMobilePattern = /^0[25]\d{8}$/;
+const internationalGhanaMobilePattern = /^\\+233[25]\\d{8}$/;
 
-test("Ghana mobile formats distinguish valid local numbers from malformed local numbers", () => {
-  assert.match("0241234567", localGhanaMobilePattern);
-  assert.match("0541234567", localGhanaMobilePattern);
-  assert.doesNotMatch("241234567", localGhanaMobilePattern);
-  assert.doesNotMatch("024123456", localGhanaMobilePattern);
-  assert.doesNotMatch("02412345678", localGhanaMobilePattern);
-  assert.doesNotMatch("0341234567", localGhanaMobilePattern);
+test("Ghana mobile numbers accept only exact +233 international format", () => {
+  assert.match("+233241234567", internationalGhanaMobilePattern);
+  assert.match("+233541234567", internationalGhanaMobilePattern);
+  assert.doesNotMatch("0241234567", internationalGhanaMobilePattern);
+  assert.doesNotMatch("233241234567", internationalGhanaMobilePattern);
+  assert.doesNotMatch("+23324123456", internationalGhanaMobilePattern);
+  assert.doesNotMatch("+2332412345678", internationalGhanaMobilePattern);
+  assert.doesNotMatch("+233 241234567", internationalGhanaMobilePattern);
+  assert.doesNotMatch("+233341234567", internationalGhanaMobilePattern);
 });
 
-test("shared Ghana mobile utility accepts local and international prefixes and canonicalizes to E.164", () => {
-  assert.ok(phoneUtility.includes('raw.startsWith("+")'));
-  assert.ok(phoneUtility.includes('raw.startsWith("233")'));
-  assert.ok(phoneUtility.includes('return /^\\+233[25]\\d{8}$/.test(e164) ? e164 : null;'));
-  assert.ok(phoneUtility.includes('return "+" + digits.slice(0, 12);'));
+test("shared Ghana mobile utility requires strict international E.164 input", () => {
+  assert.ok(phoneUtility.includes('return /^\\\\+233[25]\\\\d{8}$/.test(value) ? value : null;'));
+  assert.ok(phoneUtility.includes('if (trimmed.startsWith("+")) return "+" + digits.slice(0, 12);'));
+  assert.ok(phoneUtility.includes('return digits.slice(0, 13);'));
+  assert.ok(!phoneUtility.includes('raw.startsWith("0")'));
+  assert.ok(!phoneUtility.includes('raw.startsWith("233")'));
 });
 
 test("buyer signup and account signup require +233 international Ghana phone numbers", () => {
@@ -39,7 +42,7 @@ test("buyer signup and account signup require +233 international Ghana phone num
   assert.ok(accountPage.includes("[+]233[25][0-9]{8}"));
   assert.ok(accountPage.includes("normalizeGhanaMobilePhone(form.phone)"));
   assert.match(signupRoute, /normalizeGhanaMobilePhone\(submittedPhone\)/);
-  assert.match(signupRoute, /[+]233241234567/);
+  assert.match(signupRoute, /exact format [+]233241234567/);
 });
 
 test("seller onboarding requires +233 international Ghana mobile format and validates server-side", () => {
@@ -47,7 +50,7 @@ test("seller onboarding requires +233 international Ghana mobile format and vali
   assert.ok(sellerPage.includes("[+]233[25][0-9]{8}"));
   assert.ok(sellerPage.includes("Enter the international format +233241234567"));
   assert.match(sellerOnboardRoute, /normalizeGhanaMobilePhone\(submittedPhone\)/);
-  assert.match(sellerOnboardRoute, /0241234567 or [+]233241234567/);
+  assert.match(sellerOnboardRoute, /exact format [+]233241234567/);
 });
 
 test("settings and advertiser signup require international Ghana phone numbers", () => {
@@ -58,5 +61,5 @@ test("settings and advertiser signup require international Ghana phone numbers",
   assert.ok(advertiserPage.includes("[+]233[25][0-9]{8}"));
   assert.match(advertiserPage, /normalizeGhanaMobilePhone\(value\)/);
   assert.match(advertiserRoute, /normalizeGhanaMobilePhone\(submittedPhone\)/);
-  assert.ok(advertiserRoute.includes("+233241234567"));
+  assert.ok(advertiserRoute.includes("exact format +233241234567"));
 });
