@@ -9,6 +9,7 @@ import { sendSellerRegistrationConfirmationEmail } from "@/lib/seller-confirmati
 import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/seller-payout-security";
 import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
 import { ensureSellerStoreNameIndex, isSellerStoreNameTaken, normalizeStoreName } from "@/lib/seller-store-name";
+import { createGhanaCardApplicantDetailsFingerprint } from "@/lib/seller-ghana-card-normalization";
 export const dynamic = "force-dynamic";
 
 type ReverseGeocodeResult = { address?: Record<string, unknown>; display_name?: string };
@@ -313,9 +314,20 @@ export async function POST(request: Request) {
   if (!uploadedIdentity?.ghanaCardFrontKey || !uploadedIdentity?.ghanaCardBackKey || !uploadedIdentity?.passportPhotoKey) {
     return NextResponse.json({ error: "Upload the front and back of your Ghana Card and your passport-size photo before submitting your seller application." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
-  const aiCardCheck = uploadedIdentity.ghanaCardAiVerification as { nameMatch?: boolean; dateOfBirthMatch?: boolean; verifiedAt?: Date } | undefined;
-  if (aiCardCheck?.nameMatch !== true || aiCardCheck?.dateOfBirthMatch !== true || !(aiCardCheck.verifiedAt instanceof Date)) {
-    return NextResponse.json({ error: "Re-upload the front of your Ghana Card so we can compare its printed name and date of birth with your registration details before submission." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  const aiCardCheck = uploadedIdentity.ghanaCardAiVerification as {
+    nameMatch?: boolean;
+    dateOfBirthMatch?: boolean;
+    verifiedAt?: Date;
+    cardFrontKey?: string;
+    applicantDetailsFingerprint?: string;
+  } | undefined;
+  const expectedCardFingerprint = createGhanaCardApplicantDetailsFingerprint(user._id.toString(), legalFirstName, legalSurname, dateOfBirth);
+  if (aiCardCheck?.nameMatch !== true ||
+      aiCardCheck?.dateOfBirthMatch !== true ||
+      !(aiCardCheck.verifiedAt instanceof Date) ||
+      aiCardCheck.cardFrontKey !== uploadedIdentity.ghanaCardFrontKey ||
+      aiCardCheck.applicantDetailsFingerprint !== expectedCardFingerprint) {
+    return NextResponse.json({ error: "Re-upload the front of your Ghana Card and verify it against your current legal name and date of birth before submitting." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   }
   if (ownershipType === "company" && (!Array.isArray(uploadedIdentity.businessDocumentKeys) || uploadedIdentity.businessDocumentKeys.length === 0)) {
     return NextResponse.json({ error: "Upload the registered company’s business document before submitting." }, { status: 400, headers: { "Cache-Control": "no-store" } });
@@ -372,10 +384,25 @@ export async function POST(request: Request) {
 
       const currentProfile = await db.collection("seller_profiles").findOne(
         { userId: user._id },
-        { session, projection: { status: 1 } }
+        { session, projection: { status: 1, ghanaCardFrontKey: 1, ghanaCardAiVerification: 1 } }
       );
       if (["pending", "approved", "suspended"].includes(String(currentProfile?.status || ""))) {
         throw new Error("SELLER_APPLICATION_PROFILE_CONFLICT");
+      }
+      const currentAiCheck = currentProfile?.ghanaCardAiVerification as {
+        nameMatch?: boolean;
+        dateOfBirthMatch?: boolean;
+        verifiedAt?: Date;
+        cardFrontKey?: string;
+        applicantDetailsFingerprint?: string;
+      } | undefined;
+      if (!currentProfile?.ghanaCardFrontKey ||
+          currentAiCheck?.nameMatch !== true ||
+          currentAiCheck?.dateOfBirthMatch !== true ||
+          !(currentAiCheck.verifiedAt instanceof Date) ||
+          currentAiCheck.cardFrontKey !== currentProfile.ghanaCardFrontKey ||
+          currentAiCheck.applicantDetailsFingerprint !== expectedCardFingerprint) {
+        throw new Error("SELLER_APPLICATION_IDENTITY_CONFLICT");
       }
 
       const profileUpdate = await db.collection("seller_profiles").updateOne(
@@ -471,6 +498,9 @@ export async function POST(request: Request) {
     }
     if (error instanceof Error && error.message === "SELLER_APPLICATION_PROFILE_CONFLICT") {
       return NextResponse.json({ error: "A seller application already exists or changed while you were submitting. Refresh the page and check its status." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
+    if (error instanceof Error && error.message === "SELLER_APPLICATION_IDENTITY_CONFLICT") {
+      return NextResponse.json({ error: "Your Ghana Card or applicant details changed while you were submitting. Re-upload the card front, verify your current details, and submit again." }, { status: 409, headers: { "Cache-Control": "no-store" } });
     }
     if (error instanceof Error && error.message === "SELLER_PHONE_VERIFICATION_CONFLICT") {
       return NextResponse.json({ error: "Your mobile verification was already used or expired. Verify your mobile number again." }, { status: 409, headers: { "Cache-Control": "no-store" } });
