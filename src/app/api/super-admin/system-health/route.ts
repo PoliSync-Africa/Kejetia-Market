@@ -36,7 +36,7 @@ export async function GET() {
     database,
     payments: {
       paystack: configurationStatus([process.env.PAYSTACK_SECRET_KEY || ""]),
-      flutterwave: configurationStatus([process.env.FLW_SECRET_KEY || "", process.env.FLW_SECRET_HASH || ""])
+      flutterwave: configurationStatus([process.env.FLW_SECRET_KEY || "", process.env.FLUTTERWAVE_SECRET_HASH || ""])
     },
     messaging: {
       email: configurationStatus([process.env.BREVO_API_KEY || process.env.EMAIL_PROVIDER_API_KEY || ""]),
