@@ -31,6 +31,25 @@ function errorResponse(message: string, status: number, retryAfter?: string) {
   return response;
 }
 
+function isAccountRestrictedForMfa(account: AccountMfaRecord | null, now: Date): boolean {
+  if (!account) return true;
+  const deletionPending = Boolean(
+    account.deletionRequestedAt &&
+    account.scheduledDeletionAt &&
+    new Date(account.scheduledDeletionAt).getTime() > now.getTime()
+  );
+  const cancellableDeletion = Boolean(deletionPending && account.disabledByAccountDeletion === true);
+  const deletionRestricted = Boolean(account.deletionRequestedAt && account.scheduledDeletionAt);
+  return Boolean(
+    (account.disabledAt && !cancellableDeletion) ||
+    account.suspendedAt ||
+    account.accountGovernance?.status === "suspended" ||
+    (deletionRestricted && !cancellableDeletion) ||
+    (account.emailVerificationRequired === true && !account.emailVerifiedAt) ||
+    (account.advertiserAccount === true && typeof account.email === "string" && account.verified !== true && !account.emailVerifiedAt)
+  );
+}
+
 export async function POST(request: Request) {
   if (!isTrustedAccountMfaOrigin(request)) return errorResponse("Invalid request origin.", 403);
   if (!process.env.MONGODB_URI) return errorResponse("Account service is not configured.", 503);
@@ -113,16 +132,7 @@ export async function POST(request: Request) {
     role: { $in: ["buyer", "seller", "staff"] },
     accountMfaEnabledAt: { $exists: true }
   }) as AccountMfaRecord | null;
-  const isRestricted = Boolean(
-    account && (
-      account.disabledAt ||
-      account.suspendedAt ||
-      account.accountGovernance?.status === "suspended" ||
-      (account.deletionRequestedAt && account.scheduledDeletionAt) ||
-      (account.emailVerificationRequired === true && !account.emailVerifiedAt) ||
-      (account.advertiserAccount === true && typeof account.email === "string" && account.verified !== true && !account.emailVerifiedAt)
-    )
-  );
+  const isRestricted = isAccountRestrictedForMfa(account, now);
   if (!account || isRestricted) {
     await challenges.deleteOne({ tokenHash, claimToken });
     return clearAccountMfaChallengeCookie(errorResponse("This account is unavailable or no longer has an active authenticator enrollment. Sign in again.", 401));
@@ -164,9 +174,65 @@ export async function POST(request: Request) {
     return errorResponse("The authenticator or recovery code is invalid or already used.", 401);
   }
 
+  const latestAccount = await db.collection("users").findOne({
+    _id: account._id,
+    role: { $in: ["buyer", "seller", "staff"] },
+    accountMfaEnabledAt: { $exists: true }
+  }) as AccountMfaRecord | null;
+  if (isAccountRestrictedForMfa(latestAccount, new Date())) {
+    await challenges.deleteOne({ tokenHash, claimToken });
+    return clearAccountMfaChallengeCookie(errorResponse("This account is unavailable or no longer eligible for sign-in. Contact support if you believe this is a mistake.", 401));
+  }
+
   const consumedChallenge = await challenges.deleteOne({ tokenHash, claimToken });
   if (consumedChallenge.deletedCount !== 1) {
     return clearAccountMfaChallengeCookie(errorResponse("Your authenticator challenge was already used. Sign in again.", 409));
+  }
+
+  const deletionPending = Boolean(
+    latestAccount?.deletionRequestedAt &&
+    latestAccount?.scheduledDeletionAt &&
+    new Date(latestAccount.scheduledDeletionAt).getTime() > now.getTime()
+  );
+  const cancellableDeletion = Boolean(deletionPending && latestAccount?.disabledByAccountDeletion === true);
+  const unsetFields: Record<string, ""> = {};
+  if (latestAccount?.deactivatedAt) unsetFields.deactivatedAt = "";
+  if (cancellableDeletion) {
+    unsetFields.deletionRequestedAt = "";
+    unsetFields.scheduledDeletionAt = "";
+    unsetFields.disabledAt = "";
+    unsetFields.disabledByAccountDeletion = "";
+  }
+  if (Object.keys(unsetFields).length > 0) {
+    const lifecycleFilter = {
+      _id: latestAccount!._id,
+      accountMfaEnabledAt: { $exists: true },
+      "accountGovernance.status": { $ne: "suspended" },
+      $and: [
+        { $or: [{ suspendedAt: { $exists: false } }, { suspendedAt: null }] },
+        ...(cancellableDeletion ? [{
+          disabledByAccountDeletion: true,
+          deletionRequestedAt: latestAccount!.deletionRequestedAt,
+          scheduledDeletionAt: { $gt: now }
+        }] : [{
+          $or: [{ deletionRequestedAt: { $exists: false } }, { deletionRequestedAt: null }]
+        }])
+      ]
+    };
+    const restored = await db.collection("users").updateOne(
+      lifecycleFilter,
+      { $unset: unsetFields, $set: { updatedAt: now } }
+    );
+    if (restored.matchedCount !== 1) {
+      return clearAccountMfaChallengeCookie(errorResponse("Account status changed during verification. Sign in again or contact support.", 409));
+    }
+    if (cancellableDeletion) {
+      await db.collection("account_lifecycle_events").insertOne({
+        userId: latestAccount!._id,
+        action: "deletion_cancelled_by_signin",
+        createdAt: now
+      });
+    }
   }
 
   try {
