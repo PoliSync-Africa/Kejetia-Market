@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 
 /** Normalize person-name text for comparison with printed Latin-script card fields. */
 export function normalizeIdentityText(value: string): string[] {
@@ -10,6 +10,16 @@ export function normalizeIdentityText(value: string): string[] {
     .trim()
     .split(/\s+/)
     .filter(Boolean);
+}
+
+/** Match each submitted first-name and surname token against the printed card name. */
+export function doesPrintedNameMatchApplicant(fullName: string, firstName: string, surname: string): boolean {
+  const cardNameTokens = new Set(normalizeIdentityText(fullName));
+  const firstNameTokens = normalizeIdentityText(firstName);
+  const surnameTokens = normalizeIdentityText(surname);
+  return firstNameTokens.length > 0 && surnameTokens.length > 0 &&
+    firstNameTokens.every((token) => cardNameTokens.has(token)) &&
+    surnameTokens.every((token) => cardNameTokens.has(token));
 }
 
 /** Validate both the ISO layout and the actual UTC calendar date. */
@@ -30,11 +40,13 @@ export function createGhanaCardApplicantDetailsFingerprint(
   surname: string,
   dateOfBirth: string,
 ): string {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret || secret.length < 32) throw new Error("GHANA_CARD_BINDING_SECRET_NOT_CONFIGURED");
   const payload = [
     userId.trim(),
     normalizeIdentityText(firstName).join(" "),
     normalizeIdentityText(surname).join(" "),
     dateOfBirth.trim(),
   ];
-  return createHash("sha256").update(JSON.stringify(payload)).digest("hex");
+  return createHmac("sha256", secret).update(JSON.stringify(payload)).digest("hex");
 }
