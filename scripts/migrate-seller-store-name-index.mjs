@@ -85,6 +85,8 @@ async function main() {
     console.log(`Seller profiles inspected: ${rows.length}`);
     console.log(`Normalized names needing backfill: ${operations.length}`);
     console.log(`Expected unique index already present: ${hasExpectedIndex(namedIndex)}`);
+    const migrationMarker = await db.collection("seller_store_name_migrations").findOne({ _id: "normalized-store-name-index-v1" });
+    console.log(`Migration completion marker present: ${migrationMarker?.status === "complete" && migrationMarker?.version === 1 && migrationMarker?.indexName === INDEX_NAME && migrationMarker?.databaseName === db.databaseName}`);
     if (duplicates.length) console.error("Normalized shop-name collisions:", JSON.stringify(duplicates));
     if (blankNames.length) console.error("Profiles with blank/whitespace-only shop names:", JSON.stringify(blankNames));
     if (missingSource.length) console.error("Profiles have normalized names but no string storeName:", JSON.stringify(missingSource));
@@ -121,6 +123,15 @@ async function main() {
         name: INDEX_NAME,
         partialFilterExpression: { storeNameNormalized: { $type: "string" } }
       }
+    );
+    const completedAt = new Date();
+    await db.collection("seller_store_name_migrations").updateOne(
+      { _id: "normalized-store-name-index-v1" },
+      {
+        $set: { status: "complete", version: 1, indexName: INDEX_NAME, databaseName: db.databaseName, completedAt },
+        $setOnInsert: { createdAt: completedAt }
+      },
+      { upsert: true }
     );
     console.log(`Migration applied to explicitly confirmed ${target} database ${db.databaseName}.`);
     console.log(`Backfilled ${operations.length} profiles and verified index ${INDEX_NAME}.`);
