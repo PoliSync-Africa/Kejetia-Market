@@ -1,6 +1,7 @@
 import type { Db } from "mongodb";
 
 export const SELLER_STORE_NAME_INDEX = "uniq_seller_store_name_normalized";
+const SELLER_STORE_NAME_MIGRATION_ID = "normalized-store-name-index-v1";
 
 export function normalizeStoreName(value: string): string {
   return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
@@ -31,6 +32,13 @@ export async function assertSellerStoreNameIndex(db: Db): Promise<void> {
         Object.keys(key || {}).length !== 1 ||
         key?.storeNameNormalized !== 1 ||
         normalizedNameFilter?.$type !== "string") {
+      throw new Error("SELLER_STORE_NAME_INDEX_NOT_READY");
+    }
+    const migration = await db.collection("seller_store_name_migrations").findOne({ _id: SELLER_STORE_NAME_MIGRATION_ID });
+    if (migration?.status !== "complete" ||
+        migration?.indexName !== SELLER_STORE_NAME_INDEX ||
+        migration?.version !== 1 ||
+        migration?.databaseName !== db.databaseName) {
       throw new Error("SELLER_STORE_NAME_INDEX_NOT_READY");
     }
   })();
