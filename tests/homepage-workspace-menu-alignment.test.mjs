@@ -27,8 +27,10 @@ test("desktop homepage dropdown overrides the legacy right-edge positioning", ()
   const fix = styles.slice(fixStart);
 
   assert.match(fix, /@media \(min-width: 761px\)/);
+  assert.match(fix, /\.header-main > \.workspace-menu-row\s*\{[\s\S]*?display: flex !important;[\s\S]*?flex: 0 0 44px !important;/,
+    "desktop hamburger row must remain visible and retain a stable left anchor");
   assert.match(fix, /\.header-main > \.workspace-menu-row > \.workspace-menu-panel\s*\{[\s\S]*?position: absolute !important;[\s\S]*?left: 0 !important;[\s\S]*?right: auto !important;/);
-  assert.match(fix, /top: calc\(100% \+ 24px\) !important;/);
+  assert.match(fix, /top: calc\(100% \+ 8px\) !important;/);
 });
 
 test("mobile homepage workspace dropdown stays within the viewport", () => {
