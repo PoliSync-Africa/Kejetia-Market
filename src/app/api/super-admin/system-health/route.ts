@@ -39,14 +39,16 @@ export async function GET() {
       flutterwave: configurationStatus([process.env.FLW_SECRET_KEY || "", process.env.FLUTTERWAVE_SECRET_HASH || ""])
     },
     messaging: {
-      email: configurationStatus([process.env.BREVO_API_KEY || process.env.EMAIL_PROVIDER_API_KEY || ""]),
-      sms: configurationStatus([process.env.ARKESEL_API_KEY || process.env.SMS_PROVIDER_API_KEY || ""])
+      email: configurationStatus([process.env.BREVO_API_KEY || ""]),
+      sms: configurationStatus([process.env.ARKESEL_API_KEY || "", process.env.ARKESEL_SENDER_ID || ""])
     },
     objectStorage: configurationStatus([
-      process.env.R2_ENDPOINT || process.env.OBJECT_STORAGE_ENDPOINT || "",
-      process.env.R2_ACCESS_KEY_ID || process.env.OBJECT_STORAGE_ACCESS_KEY || "",
-      process.env.R2_SECRET_ACCESS_KEY || process.env.OBJECT_STORAGE_SECRET_KEY || "",
-      process.env.R2_BUCKET_NAME || process.env.OBJECT_STORAGE_BUCKET || ""
+      process.env.R2_ACCOUNT_ID || "",
+      process.env.R2_BUCKET_NAME || "",
+      process.env.R2_ENDPOINT || "",
+      process.env.R2_PUBLIC_URL || "",
+      process.env.R2_ACCESS_KEY_ID || "",
+      process.env.R2_SECRET_ACCESS_KEY || ""
     ]),
     ai: { gemini: configurationStatus([process.env.GEMINI_API_KEY || ""]) }
   };
