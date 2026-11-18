@@ -12,6 +12,10 @@ const advertiserPage = read("../src/app/advertiser/signup/page.tsx");
 const advertiserRoute = read("../src/app/api/advertiser/signup/route.ts");
 const settingsPage = read("../src/app/settings/page.tsx");
 const phoneUtility = read("../src/lib/ghana-mobile.ts");
+const authLibrary = read("../src/lib/auth.ts");
+const staffPage = read("../src/app/admin/staff/page.tsx");
+const staffRoute = read("../src/app/api/super-admin/staff/route.ts");
+const sellerWorkspacePage = read("../src/app/seller/page.tsx");
 
 const internationalGhanaPhonePattern = /^\+233\d{9}$/;
 
@@ -69,4 +73,23 @@ test("settings and advertiser signup enforce the exact +233 format", () => {
   assert.match(advertiserPage, /normalizeGhanaMobilePhone\(value\)/);
   assert.match(advertiserRoute, /normalizeGhanaMobilePhone\(submittedPhone\)/);
   assert.ok(advertiserRoute.includes("exact format +233xxxxxxxxx"));
+});
+
+
+test("phone sign-in, staff creation, and seller profile use the same strict country-code rule", () => {
+  assert.ok(authLibrary.includes('return normalizeGhanaMobilePhone(value) || "";'));
+  assert.ok(staffPage.includes('pattern="[+]233[0-9]{9}"'));
+  assert.ok(staffPage.includes("minLength={13}"));
+  assert.ok(staffPage.includes("maxLength={13}"));
+  assert.ok(staffPage.includes("formatGhanaMobileInput"));
+  assert.ok(staffRoute.includes("submittedPhone && !phone"));
+  assert.ok(staffRoute.includes("exact format +233xxxxxxxxx"));
+  assert.ok(sellerWorkspacePage.includes('pattern="[+]233[0-9]{9}"'));
+  assert.ok(sellerWorkspacePage.includes("formatGhanaMobileInput"));
+});
+
+test("seller mobile-money payout number uses +233 while bank account numbers remain unrestricted", () => {
+  assert.ok(sellerPage.includes('pattern={form.payoutMethod === "mobile_money" ? "[+]233[0-9]{9}" : undefined}'));
+  assert.ok(sellerPage.includes('minLength={form.payoutMethod === "mobile_money" ? 13 : undefined}'));
+  assert.ok(sellerPage.includes('maxLength={form.payoutMethod === "mobile_money" ? 13 : 40}'));
 });
