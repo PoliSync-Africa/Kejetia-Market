@@ -12,6 +12,7 @@ import {
   clearAccountMfaChallengeCookie,
   hashAccountMfaChallengeToken,
   verifyAndConsumeAccountMfaCode,
+  isTrustedAccountMfaOrigin,
   type AccountMfaRecord
 } from "@/lib/account-mfa";
 import { recordSecurityEvent } from "@/lib/security-event-tracker";
@@ -31,6 +32,7 @@ function errorResponse(message: string, status: number, retryAfter?: string) {
 }
 
 export async function POST(request: Request) {
+  if (!isTrustedAccountMfaOrigin(request)) return errorResponse("Invalid request origin.", 403);
   if (!process.env.MONGODB_URI) return errorResponse("Account service is not configured.", 503);
   const store = await cookies();
   const token = store.get(ACCOUNT_MFA_CHALLENGE_COOKIE)?.value;
