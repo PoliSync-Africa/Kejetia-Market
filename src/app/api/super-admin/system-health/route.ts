@@ -1,0 +1,61 @@
+import { NextResponse } from "next/server";
+import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
+import { getDatabase } from "@/lib/mongodb";
+
+export const dynamic = "force-dynamic";
+
+type CheckStatus = "configured" | "partial" | "not_configured";
+
+function configurationStatus(values: string[]): CheckStatus {
+  const present = values.filter((value) => value.trim().length > 0).length;
+  if (present === values.length) return "configured";
+  if (present === 0) return "not_configured";
+  return "partial";
+}
+
+export async function GET() {
+  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
+  if (!admin) {
+    return NextResponse.json(
+      { error: "Super Admin access with recent MFA is required." },
+      { status: 403, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  let database: "reachable" | "unreachable" | "not_configured" = "not_configured";
+  if (process.env.MONGODB_URI) {
+    try {
+      await (await getDatabase()).command({ ping: 1 });
+      database = "reachable";
+    } catch {
+      database = "unreachable";
+    }
+  }
+
+  const checks = {
+    database,
+    payments: {
+      paystack: configurationStatus([process.env.PAYSTACK_SECRET_KEY || ""]),
+      flutterwave: configurationStatus([process.env.FLW_SECRET_KEY || "", process.env.FLW_SECRET_HASH || ""])
+    },
+    messaging: {
+      email: configurationStatus([process.env.BREVO_API_KEY || process.env.EMAIL_PROVIDER_API_KEY || ""]),
+      sms: configurationStatus([process.env.ARKESEL_API_KEY || process.env.SMS_PROVIDER_API_KEY || ""])
+    },
+    objectStorage: configurationStatus([
+      process.env.R2_ENDPOINT || process.env.OBJECT_STORAGE_ENDPOINT || "",
+      process.env.R2_ACCESS_KEY_ID || process.env.OBJECT_STORAGE_ACCESS_KEY || "",
+      process.env.R2_SECRET_ACCESS_KEY || process.env.OBJECT_STORAGE_SECRET_KEY || "",
+      process.env.R2_BUCKET_NAME || process.env.OBJECT_STORAGE_BUCKET || ""
+    ]),
+    ai: { gemini: configurationStatus([process.env.GEMINI_API_KEY || ""]) }
+  };
+
+  return NextResponse.json({
+    status: database === "reachable" ? "ok" : "degraded",
+    service: "kejetia-market",
+    timestamp: new Date().toISOString(),
+    scope: "Database reachability and dependency configuration only; external provider health is not actively probed.",
+    checks
+  }, { status: database === "reachable" ? 200 : 503, headers: { "Cache-Control": "no-store" } });
+}
