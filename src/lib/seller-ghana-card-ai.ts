@@ -104,7 +104,9 @@ export async function verifyGhanaCardNameAndDob(
   const text = getGeminiText(await response.json().catch(() => null));
   let extracted: GhanaCardExtraction;
   try {
-    extracted = JSON.parse(text) as GhanaCardExtraction;
+    const parsed = JSON.parse(text) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("invalid_payload");
+    extracted = parsed as GhanaCardExtraction;
   } catch {
     throw new Error("GHANA_CARD_AI_UNREADABLE");
   }
@@ -112,7 +114,7 @@ export async function verifyGhanaCardNameAndDob(
   const extractedDob = typeof extracted.dateOfBirth === "string" ? extracted.dateOfBirth.trim() : "";
   const fullName = typeof extracted.fullName === "string" ? extracted.fullName : "";
   const confidence = typeof extracted.confidence === "number" ? extracted.confidence : 0;
-  if (extracted.readable !== true || !Number.isFinite(confidence) || confidence < 0.7 || !isValidIsoCalendarDate(extractedDob) || !fullName) {
+  if (extracted.readable !== true || !Number.isFinite(confidence) || confidence < 0.7 || confidence > 1 || !isValidIsoCalendarDate(extractedDob) || !fullName) {
     throw new Error("GHANA_CARD_AI_UNREADABLE");
   }
 
