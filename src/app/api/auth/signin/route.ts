@@ -147,21 +147,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "This account requires administrator review before access can be restored." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
-  if (user.deactivatedAt || cancellableDeletion) {
-    const now = new Date();
-    const unsetFields: Record<string, ""> = { deactivatedAt: "" };
-    if (cancellableDeletion) {
-      unsetFields.deletionRequestedAt = "";
-      unsetFields.scheduledDeletionAt = "";
-      unsetFields.disabledAt = "";
-      unsetFields.disabledByAccountDeletion = "";
-    }
-    await db.collection("users").updateOne(
-      { _id: user._id },
-      { $unset: unsetFields, $set: { updatedAt: now } }
-    );
-    if (cancellableDeletion) await db.collection("account_lifecycle_events").insertOne({ userId: user._id, action: "deletion_cancelled_by_signin", createdAt: now });
-  }
   // Accounts that enrolled a second factor receive only a short-lived challenge here;
   // a normal account session is issued by /api/account/mfa/verify after TOTP/recovery verification.
   if (user.accountMfaEnabledAt) {
@@ -180,6 +165,20 @@ export async function POST(request: Request) {
     return response;
   }
 
+  if (user.deactivatedAt || cancellableDeletion) {
+    const unsetFields: Record<string, ""> = { deactivatedAt: "" };
+    if (cancellableDeletion) {
+      unsetFields.deletionRequestedAt = "";
+      unsetFields.scheduledDeletionAt = "";
+      unsetFields.disabledAt = "";
+      unsetFields.disabledByAccountDeletion = "";
+    }
+    await db.collection("users").updateOne(
+      { _id: user._id },
+      { $unset: unsetFields, $set: { updatedAt: now } }
+    );
+    if (cancellableDeletion) await db.collection("account_lifecycle_events").insertOne({ userId: user._id, action: "deletion_cancelled_by_signin", createdAt: now });
+  }
   // A successful standard-account login must revoke any privileged session in this browser.
   await destroySuperAdminSession();
   await createSession(user._id);
