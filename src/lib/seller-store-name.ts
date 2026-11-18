@@ -7,6 +7,28 @@ export function normalizeStoreName(value: string): string {
   return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Check the complete semantics of the migration-owned index, not only a matching subset. */
+export function hasExpectedSellerStoreNameIndex(index: unknown): boolean {
+  if (!isRecord(index) || index.name !== SELLER_STORE_NAME_INDEX || index.unique !== true ||
+      !isRecord(index.key) || !isRecord(index.partialFilterExpression)) return false;
+
+  const key = index.key;
+  const partial = index.partialFilterExpression;
+  if (Object.keys(key).length !== 1 || key.storeNameNormalized !== 1 ||
+      Object.keys(partial).length !== 1 || !isRecord(partial.storeNameNormalized)) return false;
+
+  const nameFilter = partial.storeNameNormalized;
+  return Object.keys(nameFilter).length === 1 &&
+    nameFilter.$type === "string" &&
+    index.sparse !== true &&
+    index.collation === undefined &&
+    index.expireAfterSeconds === undefined;
+}
+
 const indexCheckPromises = new WeakMap<Db, Promise<void>>();
 
 /**
@@ -25,13 +47,7 @@ export async function assertSellerStoreNameIndex(db: Db): Promise<void> {
   const pending = (async () => {
     const indexes = await db.collection("seller_profiles").listIndexes().toArray();
     const index = indexes.find((candidate) => candidate.name === SELLER_STORE_NAME_INDEX);
-    const partial = index?.partialFilterExpression as Record<string, unknown> | undefined;
-    const normalizedNameFilter = partial?.storeNameNormalized as Record<string, unknown> | undefined;
-    const key = index?.key as Record<string, unknown> | undefined;
-    if (index?.unique !== true ||
-        Object.keys(key || {}).length !== 1 ||
-        key?.storeNameNormalized !== 1 ||
-        normalizedNameFilter?.$type !== "string") {
+    if (!hasExpectedSellerStoreNameIndex(index)) {
       throw new Error("SELLER_STORE_NAME_INDEX_NOT_READY");
     }
     const migration = await db.collection<{ _id: string; status?: string; indexName?: string; version?: number; databaseName?: string }>("seller_store_name_migrations").findOne({ _id: SELLER_STORE_NAME_MIGRATION_ID });
