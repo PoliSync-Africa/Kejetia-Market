@@ -28,6 +28,7 @@ export async function assertSellerStoreNameIndex(db: Db): Promise<void> {
     const normalizedNameFilter = partial?.storeNameNormalized as Record<string, unknown> | undefined;
     const key = index?.key as Record<string, unknown> | undefined;
     if (index?.unique !== true ||
+        Object.keys(key || {}).length !== 1 ||
         key?.storeNameNormalized !== 1 ||
         normalizedNameFilter?.$type !== "string") {
       throw new Error("SELLER_STORE_NAME_INDEX_NOT_READY");
