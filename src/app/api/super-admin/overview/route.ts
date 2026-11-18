@@ -10,7 +10,7 @@ const HELD_PAYOUT_STATES = ["held", "held_pending_delivery_confirmation", "held_
 const ELIGIBLE_PAYOUT_STATES = ["eligible", "eligible_pending_settlement"];
 
 export async function GET() {
-  const admin = await getCurrentSuperAdmin();
+  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!admin) {
     return NextResponse.json({ error: "Super Admin access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
