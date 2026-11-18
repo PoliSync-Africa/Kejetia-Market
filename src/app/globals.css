@@ -8348,12 +8348,3 @@ html body main .product-section a.button.button-primary[href="/seller/onboarding
   outline-offset: 3px !important;
 }
 
-
-/* Align the workspace dropdown's left edge with its hamburger trigger. */
-.global-workspace-panel { left: 0 !important; }
-@media (max-width: 760px) {
-  .global-workspace-panel { left: 0 !important; }
-}
-@media (max-width: 360px) {
-  .global-workspace-panel { left: 0 !important; }
-}
