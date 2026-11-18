@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { createHash, randomBytes, scrypt as nodeScrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { getDatabase } from "@/lib/mongodb";
+import { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import type { ObjectId } from "mongodb";
 
 const scrypt = promisify(nodeScrypt);
@@ -36,7 +37,7 @@ function normalizeEmail(value: unknown) {
 }
 
 function normalizePhone(value: unknown) {
-  return typeof value === "string" ? value.replace(/[\s()-]/g, "") : "";
+  return normalizeGhanaMobilePhone(value) || "";
 }
 
 export async function hashPassword(password: string) {
