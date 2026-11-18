@@ -22,7 +22,7 @@ test("account password change verifies the current password and rate-limits atte
   assert.match(route, /hashPassword\(newPassword\)/);
   assert.match(route, /consumeAuthRateLimit/);
   assert.match(route, /PASSWORD_WINDOW_MS/);
-  assert.match(route, /password\.length < 8 \|\| newPassword\.length > 128/);
+  assert.match(route, /newPassword\.length < 8 \|\| newPassword\.length > 128/);
   assert.match(route, /newPassword !== confirmPassword/);
 });
 
