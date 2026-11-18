@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getCurrentUser } from "@/lib/auth";
 import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
+import { verifyGhanaCardNameAndDob } from "@/lib/seller-ghana-card-ai";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -86,6 +87,33 @@ export async function POST(request: Request) {
   const isIdentityDocument = Boolean(identityFieldByType[requestedType]);
   if (requestedType !== "business-document" && !isIdentityDocument) {
     return NextResponse.json({ error: "Choose a valid seller document type." }, { status: 400 });
+  }
+  if (requestedType === "ghana-card-front") {
+    const applicantFirstName = typeof form.get("applicantFirstName") === "string" ? String(form.get("applicantFirstName")).trim() : "";
+    const applicantSurname = typeof form.get("applicantSurname") === "string" ? String(form.get("applicantSurname")).trim() : "";
+    const applicantDateOfBirth = typeof form.get("applicantDateOfBirth") === "string" ? String(form.get("applicantDateOfBirth")).trim() : "";
+    const aiConsent = form.get("identityAiConsent") === "true";
+    if (!applicantFirstName || !applicantSurname || !/^\d{4}-\d{2}-\d{2}$/.test(applicantDateOfBirth) || !aiConsent) {
+      return NextResponse.json({ error: "Provide your name, date of birth and consent to AI Ghana Card text verification before uploading the card front." }, { status: 400 });
+    }
+    try {
+      const match = await verifyGhanaCardNameAndDob(file, applicantFirstName, applicantSurname, applicantDateOfBirth);
+      if (!match.nameMatch) {
+        return NextResponse.json({ error: "The name read from your Ghana Card does not match your registration name. Check your details or contact support if the card uses a different name format." }, { status: 422 });
+      }
+      if (!match.dateOfBirthMatch) {
+        return NextResponse.json({ error: "The date of birth read from your Ghana Card does not match the date entered. Correct your date of birth or contact support if the card was read incorrectly." }, { status: 422 });
+      }
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      if (code === "GHANA_CARD_AI_NOT_CONFIGURED") {
+        return NextResponse.json({ error: "AI Ghana Card verification is not configured. Seller document upload is temporarily unavailable; please contact support." }, { status: 503 });
+      }
+      if (code === "GHANA_CARD_AI_UNREADABLE") {
+        return NextResponse.json({ error: "We could not reliably read the name and date of birth on your Ghana Card. Upload a clear, uncropped image of the front of the card and try again." }, { status: 422 });
+      }
+      return NextResponse.json({ error: "Ghana Card verification is temporarily unavailable. Please try again later." }, { status: 503 });
+    }
   }
 
   const sourceBytes = Buffer.from(await file.arrayBuffer());
