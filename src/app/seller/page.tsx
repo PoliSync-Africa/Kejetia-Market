@@ -921,7 +921,7 @@ export default function SellerPage() {
               <div className="seller-review-steps">
                 <span className="seller-review-step is-complete">Registration completed</span>
                 <span className="seller-review-step is-current">Verification in progress</span>
-                <span className="seller-review-step">Seller access after approval</span>
+                <span className="seller-review-step">Vendor access after approval</span>
               </div>
               <div className="seller-review-actions">
                 <Link href="/" className="button button-primary">Continue shopping</Link>
@@ -932,7 +932,7 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "loading" && (
-          <section className="dashboard-card"><div className="loading-card" role="status">Loading your seller workspace…</div></section>
+          <section className="dashboard-card"><div className="loading-card" role="status">Loading your Vendor Centre…</div></section>
         )}
 
         {["not_applied", "not_seller", "rejected"].includes(sellerStatus) && (
@@ -963,7 +963,7 @@ export default function SellerPage() {
             ) : (
             <form className="form-stack" onSubmit={onboard}>
               <h3>Identity verification</h3>
-              <p>Enter your legal details exactly as shown on your Ghana Card. Your details are used for seller verification.</p>
+              <p>Enter your legal details exactly as shown on your Ghana Card. Your details are used for vendor verification.</p>
               <div className="form-grid">
                 <label className="field-label">Legal first name
                   <input value={profile.legalFirstName} onChange={(event) => setProfile({ ...profile, legalFirstName: event.target.value })} autoComplete="given-name" required />
@@ -1106,13 +1106,13 @@ export default function SellerPage() {
             </summary>
             <div className="detail-form-note">
               <b>Your vendor account can shop, too</b>
-              <small>Browse products, compare offers, add items to your cart and place orders using the regular marketplace. Your seller workspace and shop management remain available when you return.</small>
+              <small>Browse products, compare offers, add items to your cart and place orders using the regular marketplace. Your Vendor Centre and shop management remain available when you return.</small>
             </div>
             <div className="form-grid">
               <Link href="/" className="button button-primary"><ShoppingCart size={17} aria-hidden="true" /> Explore products &amp; shop</Link>
             </div>
           </details>
-          <section className="seller-overview-grid" aria-label="Seller overview">
+          <section className="seller-overview-grid" aria-label="Vendor overview">
             <article className="seller-overview-card seller-overview-primary">
               <span>Store status</span><strong>Approved</strong><small>Your shop is active on Kejetia Online Mall</small>
             </article>
@@ -1125,7 +1125,7 @@ export default function SellerPage() {
             <article className="seller-overview-card">
               <span>Stock alerts</span><strong>{products.filter((item) => item.stock <= 20).length}</strong><small>Products at or below your 20-unit alert level</small>
             </article>
-            <nav className="seller-quick-links" aria-label="Seller workspace shortcuts">
+            <nav className="seller-quick-links" aria-label="Vendor Centre shortcuts">
               <a href="#seller-orders">Orders &amp; fulfilment</a>
               <a href="#seller-add-product">Add product</a>
               <a href="#seller-inventory">Inventory</a>
@@ -1136,7 +1136,7 @@ export default function SellerPage() {
             <div className="card-heading">
               <Store />
               <div>
-                <h2>Seller overview</h2>
+                <h2>Vendor overview</h2>
                 <p>A quick view of your catalogue, stock health and the latest orders available in this workspace.</p>
               </div>
             </div>
@@ -1182,7 +1182,7 @@ export default function SellerPage() {
               <Store />
               <div>
                 <h2>Orders &amp; fulfilment</h2>
-                <p>Orders containing your products, with your seller-specific delivery updates.</p>
+                <p>Orders containing your products, with your vendor-specific delivery updates.</p>
               </div>
             </div>
 
@@ -1195,7 +1195,7 @@ export default function SellerPage() {
               </div>
             ) : sellerOrders.length === 0 ? (
               <div className="loading-card">
-                No seller orders yet. Orders containing your products will appear here after customers place them.
+                No vendor orders yet. Orders containing your products will appear here after customers place them.
               </div>
             ) : (
               <>
@@ -1253,7 +1253,7 @@ export default function SellerPage() {
                                   <select value={draft.status} onChange={(event) => updateDraft("status", event.target.value)} disabled={alreadyDelivered || trackingBusyId === order._id}>
                                     <option value="pending_delivery">Preparing for delivery</option>
                                     <option value="handed_to_driver">Handed to driver / rider</option>
-                                    <option value="delivered">Mark seller shipment delivered</option>
+                                    <option value="delivered">Mark vendor shipment delivered</option>
                                   </select>
                                 </label>
                                 {draft.status !== "pending_delivery" && (
@@ -1591,7 +1591,7 @@ export default function SellerPage() {
             <div>
               <h2>Your inventory</h2>
               <p>
-                Live products associated with your authenticated seller
+                Live products associated with your authenticated vendor account
                 account.
               </p>
             </div>
@@ -1599,7 +1599,7 @@ export default function SellerPage() {
 
           {products.length === 0 ? (
             <div className="loading-card">
-              No inventory yet, or seller approval is still pending.
+              No inventory yet, or vendor approval is still pending.
             </div>
           ) : (
             <div className="inventory-table">
