@@ -38,6 +38,7 @@ export default function SuperAdminMaintenancePage() {
   async function save(event: FormEvent) {
     event.preventDefault();
     if (reason.trim().length < 8) { setNotice("Enter a reason of at least 8 characters."); return; }
+    if (maintenance && maintenance.mode !== mode && !window.confirm(`Confirm changing maintenance mode to ${mode.toUpperCase()}? This affects public marketplace access.`)) return;
     if (mode === "scheduled" && (!startAt || !endAt || fromUtcInput(startAt).getTime() <= Date.now() || fromUtcInput(endAt).getTime() <= fromUtcInput(startAt).getTime())) {
       setNotice("Choose a future start time and an end time later than the start. Times are UTC."); return;
     }
@@ -49,7 +50,7 @@ export default function SuperAdminMaintenancePage() {
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Unable to update maintenance mode.");
-      setReason(""); setNotice("Maintenance settings saved and recorded in the audit log."); await load();
+      setReason(""); await load(); setNotice("Maintenance settings saved and recorded in the audit log.");
     } catch (error) { setNotice(error instanceof Error ? error.message : "Unable to update maintenance mode."); }
     finally { setBusy(false); }
   }
