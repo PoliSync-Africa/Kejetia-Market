@@ -385,7 +385,7 @@ export default function SellerRegistrationPage() {
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
         cache: "no-store",
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, firstName: form.firstName.trim() }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
