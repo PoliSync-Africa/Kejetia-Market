@@ -12,7 +12,7 @@ type PublicProfile = {
 type ProfileResponse = { profile?: PublicProfile };
 
 const siteUrl = getPublicSiteUrl();
-const brand = "Kejetia Market Online Shopping Mall";
+const brand = "Kejetia Online Mall";
 
 async function getPublicProfile(id: string): Promise<PublicProfile | null> {
   try {
