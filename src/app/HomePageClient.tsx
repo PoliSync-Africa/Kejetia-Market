@@ -1145,7 +1145,7 @@ export default function HomePage() {
             <span className="offer-strip-ad-label">Ad</span>
             <strong className="offer-strip-title">SPECIAL OFFER:</strong>
             <div className="offer-strip-message" aria-live="polite">
-              {headerOfferIndex === 0 ? "Discover this week’s featured deals at Kejetia Online Mall" : headerOfferIndex === 1 ? "Shop great finds from sellers across Ghana" : "Promote your business with Kejetia Ads"}
+              {headerOfferIndex === 0 ? "Discover this week’s featured deals at Kejetia Online Mall" : headerOfferIndex === 1 ? "Shop from vendors across Ghana" : "Promote your business with Kejetia Ads"}
             </div>
             <span className="offer-strip-divider" aria-hidden="true">|</span>
             <Link className="offer-strip-shop-link" href={headerOfferIndex === 2 ? "/advertise" : "/?deals=1"}>{headerOfferIndex === 2 ? "Advertise Now" : "Shop Now"} <ArrowUpRight size={12}/></Link>
