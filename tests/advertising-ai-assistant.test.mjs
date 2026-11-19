@@ -6,9 +6,9 @@ test("AI Promotions Assistant is embedded in the advertiser campaign workflow", 
   const page = await readFile(new URL("../src/app/advertise/page.tsx", import.meta.url), "utf8");
   assert.match(page, /AI Promotions Assistant/);
   assert.match(page, /Generate campaign ideas/);
-  assert.match(page, /Improve conversion potential|Improve conversion potential/);
+  assert.match(page, /Improve conversion potential/);
   assert.match(page, /Apply copy to campaign draft/);
-  assert.match(page, //api/advertising/ai-assistant/);
+  assert.ok(page.includes("/api/advertising/ai-assistant"));
 });
 
 test("AI promotions endpoint requires eligible sign-in and rate limits generation", async () => {
