@@ -1279,7 +1279,7 @@ export default function HomePage() {
       </section>}
 
       <section className="benefit-row container" aria-label="Marketplace benefits">
-        <div><span className="benefit-icon"><ShieldCheck /></span><span><b>A better way to shop</b><small>Seller and product transparency</small></span></div>
+        <div><span className="benefit-icon"><ShieldCheck /></span><span><b>A better way to shop</b><small>Vendor and product transparency</small></span></div>
         <div><span className="benefit-icon"><Truck /></span><span><b>Delivery options</b><small>Details at checkout</small></span></div>
         <div><span className="benefit-icon"><CreditCard /></span><span><b>Flexible payments</b><small>Payment options as available</small></span></div>
         <div><span className="benefit-icon"><Headphones /></span><span><b>Here to help</b><small>Support when you need it</small></span></div>
@@ -1345,10 +1345,10 @@ export default function HomePage() {
                 <div className="detail-rating">{(detail.reviews || 0) > 0 && (detail.rating || 0) > 0 ? <><Star size={18} fill="currentColor"/><b>{(detail.rating || 0).toFixed(1)}/5</b><span>{detail.reviews} ratings/reviews</span></> : <span>No customer reviews yet</span>}<a href="#detail-reviews">Read reviews</a></div>
                 <div className="detail-price">{ghanaCedis(productPricing(detail).price)} {productPricing(detail).hasDiscount && <del>{ghanaCedis(productPricing(detail).listPrice)}</del>} {productPricing(detail).hasDiscount && <span className="detail-discount-label">{productPricing(detail).discountPercent}% off</span>}</div>
                 {activePromotionLabel(detail.promotion) && <span className="detail-badge">{activePromotionLabel(detail.promotion)}</span>}{!activePromotionLabel(detail.promotion) && detail.badge && <span className="detail-badge">{detail.badge}</span>}
-                <p className="detail-description">{detail.description || "Product description has not been provided by the seller yet. Contact the seller for more product specifications before ordering."}</p>
+                <p className="detail-description">{detail.description || "Product description has not been provided by the vendor yet. Contact the vendor for more product specifications before ordering."}</p>
                 {sizes.length>0 && <fieldset className="variant-field"><legend>Choose size</legend><div className="variant-options">{sizes.map((size:string)=><button type="button" className={selectedSize===size?"selected":""} key={size} onClick={()=>setSelectedSize(size)}>{size}</button>)}</div></fieldset>}
                 {colors.length>0 && <fieldset className="variant-field"><legend>Choose colour</legend><div className="variant-options">{colors.map((color:string)=><button type="button" className={selectedColor===color?"selected":""} key={color} onClick={()=>setSelectedColor(color)}>{color}</button>)}</div></fieldset>}
-                <div className="detail-facts"><span><b>Availability</b>{typeof detail.stock==="number"?(detail.stock>0?`${detail.stock} in stock`:"Currently out of stock"):"Check availability with seller"}</span><span><b>Condition</b>{detail.condition||"Seller specified"}</span><span><b>SKU</b>{detail.sku||"Not provided"}</span><span><b>Warranty</b>{detail.warranty||"As stated by seller"}</span><span><b>Delivery</b>{detail.shippingInfo||"Options and fees shown at checkout"}</span></div>
+                <div className="detail-facts"><span><b>Availability</b>{typeof detail.stock==="number"?(detail.stock>0?`${detail.stock} in stock`:"Currently out of stock"):"Check availability with vendor"}</span><span><b>Condition</b>{detail.condition||"Vendor specified"}</span><span><b>SKU</b>{detail.sku||"Not provided"}</span><span><b>Warranty</b>{detail.warranty||"As stated by vendor"}</span><span><b>Delivery</b>{detail.shippingInfo||"Options and fees shown at checkout"}</span></div>
                 <button className="button button-primary detail-add" disabled={typeof detail.stock==="number" && detail.stock<1} onClick={()=>{ if(sizes.length&&!selectedSize){setNotice("Choose a size first.");return;} if(colors.length&&!selectedColor){setNotice("Choose a colour first.");return;} void addToCart(detail.id); }}>{typeof detail.stock==="number"&&detail.stock<1?"Out of stock":"Add to cart"} <ShoppingCart size={17}/></button>
                 <button className="detail-save" onClick={()=>toggleWishlist(detail.id)}><Heart size={16} fill={wishlist.includes(detail.id)?"currentColor":"none"}/>{wishlist.includes(detail.id)?"Saved to wishlist":"Save to wishlist"}</button>
               </div>
@@ -1374,7 +1374,7 @@ export default function HomePage() {
           </section>
         </div>;
       })()}
-      <section className="trust-strip"><div className="container trust-inner"><div><PackageCheck /><span><b>Clear product details</b><small>Know what you&apos;re buying</small></span></div><div><BadgeCheck /><span><b>Seller transparency</b><small>Shop with more context</small></span></div><div><ShieldCheck /><span><b>Safety by design</b><small>Trust and security matter</small></span></div></div></section>
+      <section className="trust-strip"><div className="container trust-inner"><div><PackageCheck /><span><b>Clear product details</b><small>Know what you&apos;re buying</small></span></div><div><BadgeCheck /><span><b>Vendor transparency</b><small>Shop with more context</small></span></div><div><ShieldCheck /><span><b>Safety by design</b><small>Trust and security matter</small></span></div></div></section>
 
       <footer id="help" className="footer footer-temu-style footer-premium">
   <div className="container footer-main footer-temu-main footer-premium-main">
@@ -1399,9 +1399,9 @@ export default function HomePage() {
     <section className="footer-column footer-premium-column" aria-labelledby="footer-business-title">
       <h2 id="footer-business-title">For business</h2>
       <Link href="/advertiser/signup">Advertise with us</Link>
-      <Link href="/seller/register">Sell on Kejetia</Link>
-      <Link href="/seller-guide">Seller guide</Link>
-      <Link href="/seller-policies">Seller policies</Link>
+      <Link href="/seller/register">Become a vendor on Kejetia Online Mall</Link>
+      <Link href="/seller-guide">Vendor guide</Link>
+      <Link href="/seller-policies">Vendor policies</Link>
     </section>
     <section className="footer-column footer-premium-column" aria-labelledby="footer-legal-title">
       <h2 id="footer-legal-title">Legal</h2>
