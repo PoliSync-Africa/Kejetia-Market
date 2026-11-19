@@ -1,6 +1,6 @@
 # Voice and visual product search
 
-Kejetia Market Online Shopping Mall provides voice and image-assisted product discovery from the main search bar using Google's Gemini API.
+Kejetia Online Mall provides voice and image-assisted product discovery from the main search bar using Google's Gemini API.
 
 ## Free-tier models
 

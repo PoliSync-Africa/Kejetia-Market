@@ -8,7 +8,7 @@ export default function PrivacyPage() {
     <Link href="/policies" className="back-link"><ArrowLeft size={16}/> Back to Legal &amp; Policies</Link>
     <header className="settings-heading"><span className="section-kicker">KEJETIA ONLINE MALL · PRIVACY</span><h1>Privacy Policy</h1><p>Effective date: {effectiveDate}</p><p>How Kejetia Online Mall handles personal information when you browse, buy, sell, advertise or contact us.</p></header>
     <article className="settings-card legal-document">
-      <p>This Policy is the published privacy notice of KEJETIA MARKET ONLINE SHOPPING MALL and explains how personal information is processed when you browse, buy, sell, advertise or contact us. It should be read with our Terms and Conditions and other applicable platform policies. Your rights under applicable data-protection law remain unaffected.</p>
+      <p>This Policy is the published privacy notice for Kejetia Online Mall and explains how personal information is processed when you browse, buy, sell, advertise or contact us. It should be read with our Terms and Conditions and other applicable platform policies. Your rights under applicable data-protection law remain unaffected.</p>
       <h2>1. Who this policy covers</h2>
       <p>This policy applies to buyers, individual vendors, retailers, wholesalers, company advertisers and visitors using Kejetia Online Mall (“Kejetia Online Mall”, “we”, “us” or “the Platform”). It should be read with the Terms and Conditions, Cookie Policy, Vendor Policies and advertiser terms.</p>
       <h2>2. Information we may process</h2>
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
       <h2>11. Children</h2>
       <p>The marketplace is not intended to collect personal information from children in violation of applicable law. A parent or lawful guardian who believes a child has supplied information without appropriate authorisation should contact support. Age restrictions and consent requirements must be applied as required by law and the relevant service.</p>
       <h2>12. Changes and contact</h2>
-      <p>We may update this Policy when our services, vendors, practices or legal obligations change. We will update the effective date and provide notice or obtain consent where required. General privacy questions and requests can be sent to <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a>. Before final legal publication, the operator should add its confirmed legal name, registered address, privacy contact and any required regulator-registration details.</p>
+      <p>We may update this Policy when our services, vendors, practices or legal obligations change. We will update the effective date and provide notice or obtain consent where required. General privacy questions and requests can be sent to <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a>.</p>
       <div className="settings-footer"><Link href="/cookies" className="button button-soft">Cookie Preferences</Link><Link href="/policies" className="button button-primary">All policies</Link></div>
     </article>
   </main>;
