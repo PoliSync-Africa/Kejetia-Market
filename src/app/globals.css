@@ -8435,3 +8435,23 @@ html body main .product-section a.button.button-primary[href="/seller/onboarding
     z-index: 9999 !important;
   }
 }
+
+
+/* Final auth wallpaper safeguard: keep the shared artwork visible across every
+   signed-out registration flow, including seller, buyer, and advertiser pages. */
+.app-page.account-auth-wallpaper {
+  background-color: #f8f8f8 !important;
+  background-image:
+    linear-gradient(rgba(248, 248, 248, 0.10), rgba(248, 248, 248, 0.10)),
+    url("/auth-wallpaper.png") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-attachment: scroll !important;
+}
+@media (max-width: 760px) {
+  .app-page.account-auth-wallpaper {
+    background-position: center top !important;
+    background-size: cover !important;
+  }
+}
