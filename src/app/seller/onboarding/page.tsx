@@ -63,7 +63,7 @@ const STEPS = [
   { title: "Business Details", description: "Create your secure account and add your shop information." },
   { title: "Ghana Card Verification", description: "Provide your Ghana Card details and upload the required identity documents." },
   { title: "Eligibility Consent", description: "Confirm your eligibility and review the vendor policies." },
-  { title: "Payout Setup", description: "Choose where your eligible seller earnings should be sent. You can configure this later." },
+  { title: "Payout Setup", description: "Choose where your eligible vendor earnings should be sent. You can configure this later." },
   { title: "Review & Submit", description: "Review your vendor registration details before submitting your application." },
 ];
 
@@ -522,7 +522,7 @@ export default function SellerRegistrationPage() {
     if (!formRef.current?.reportValidity()) return false;
     if (step === 0) {
       if (!isAdultDate(form.dateOfBirth)) {
-        setMessage("Only applicants aged 21 or older are eligible to register as sellers. Enter a valid date of birth.");
+        setMessage("Only applicants aged 21 or older are eligible to register as vendors. Enter a valid date of birth.");
         return false;
       }
     }
@@ -624,7 +624,7 @@ export default function SellerRegistrationPage() {
       body,
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "A seller document could not be uploaded securely.");
+    if (!response.ok) throw new Error(data.error || "A vendor document could not be uploaded securely.");
   }
 
   async function submitApplication() {
@@ -832,7 +832,7 @@ export default function SellerRegistrationPage() {
         </div>
         {profilePhoneVerified ? <p className="seller-verified-line"><Check size={16} /> A verified mobile number is already recorded for your application.</p> : <div className="seller-phone-verification">
           <h3>Verify your Ghana mobile number</h3>
-          <label className="field-label">Seller mobile number
+          <label className="field-label">Vendor mobile number
             <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" required readOnly={Boolean(phoneVerificationToken)} />
           </label>
           <small className="muted">Enter exactly 13 characters: +233 followed by nine digits. No carrier-prefix restriction is applied.</small>
@@ -854,10 +854,10 @@ export default function SellerRegistrationPage() {
   return <main className="app-page account-auth-wallpaper seller-registration-wallpaper">
     <div className="app-shell seller-registration-shell">
       <div className="seller-registration-heading">
-        <span className="section-kicker">SELL ON KEJETIA MARKET</span>
+        <span className="section-kicker">VENDOR REGISTRATION · KEJETIA ONLINE MALL</span>
         <h1>Vendor Account Registration</h1>
         <p>Create your vendor account and offer your products on Kejetia Online Mall.</p>
-        {isExistingAccount && <div className="seller-existing-account-note"><ShieldCheck size={18} /><span>Signed in as <strong>{accountUser?.email || accountUser?.firstName}</strong>. We’ll use this account, including your existing Google sign-in, rather than create a duplicate account.</span></div>}
+        {isExistingAccount && <div className="seller-existing-account-note"><ShieldCheck size={18} /><span>Signed in as <strong>{accountUser?.email || accountUser?.firstName}</strong>. We’ll use this account, including your existing account sign-in, rather than create a duplicate account.</span></div>}
       </div>
 
       <section className="seller-wizard-card">
@@ -889,7 +889,7 @@ export default function SellerRegistrationPage() {
             </div>
             <label className="field-label">Date of birth
               <input type="date" value={form.dateOfBirth} onChange={(event) => update("dateOfBirth", event.target.value)} min="1900-01-01" max={maxBirthDate} required />
-              <small className="muted">Only applicants aged 21 or older are eligible to register as sellers. Your date of birth is private and is not shown publicly.</small>
+              <small className="muted">Only applicants aged 21 or older are eligible to register as vendors. Your date of birth is private and is not shown publicly.</small>
             </label>
           </section>}
 
@@ -949,7 +949,7 @@ export default function SellerRegistrationPage() {
               <legend className="field-label">Vendor Account type</legend>
               <div className="seller-account-type-grid">
                 <button type="button" className={form.ownershipType === "individual" ? "seller-type-card is-selected" : "seller-type-card"} aria-pressed={form.ownershipType === "individual"} onClick={() => update("ownershipType", "individual")}>
-                  <UserRound size={24} /><strong>Individual</strong><span>For a seller without a registered business or incorporated company.</span>
+                  <UserRound size={24} /><strong>Individual</strong><span>For a vendor without a registered business or incorporated company.</span>
                 </button>
                 <button type="button" className={form.ownershipType === "company" ? "seller-type-card is-selected" : "seller-type-card"} aria-pressed={form.ownershipType === "company"} onClick={() => update("ownershipType", "company")}>
                   <Building2 size={24} /><strong>Company</strong><span>For a registered business or incorporated company with supporting documents.</span>
@@ -1050,7 +1050,7 @@ export default function SellerRegistrationPage() {
                 <li><Link href="/legal#refunds" target="_blank">Refunds, Returns and Cancellations</Link></li>
                 <li><Link href="/legal#privacy" target="_blank">Privacy and Personal Data Policy</Link></li>
                 <li><Link href="/legal#delivery" target="_blank">Delivery and Order Tracking Policy</Link></li>
-                <li><Link href="/seller-policies" target="_blank">Seller policies and guidelines</Link></li>
+                <li><Link href="/seller-policies" target="_blank">Vendor policies and guidelines</Link></li>
               </ul>
               <label className="legal-consent"><input type="checkbox" checked={ageEligibilityConsent} onChange={(event) => setAgeEligibilityConsent(event.target.checked)} required /><span>I confirm that I am at least 21 years old. Only applicants aged 21 or older are eligible to register as a Kejetia Online Mall vendor.</span></label>
               <label className="legal-consent"><input type="checkbox" checked={sellerConsent} onChange={(event) => setSellerConsent(event.target.checked)} required /><span>I consent to Kejetia Online Mall using Google Gemini AI to read the printed name and date of birth on my Ghana Card and compare them with the details I entered. If the image cannot be read or a service error occurs, I will be asked to upload it again or correct my details. This check does not prove that the card is genuine; my application may still require human review.</span></label>
@@ -1062,7 +1062,7 @@ export default function SellerRegistrationPage() {
           {step === 5 && <section className="form-stack" aria-label="Seller payout setup">
             <section className="seller-review-panel">
               <h3>Where should we send your sales earnings?</h3>
-              <p className="muted">This is for seller proceeds, not payment of Kejetia Online Mall fees. You can change the destination later in Vendor Centre. Your destination is saved encrypted and remains unavailable for payouts until your seller account and payout destination are verified.</p>
+              <p className="muted">This is for vendor proceeds, not payment of Kejetia Online Mall fees. You can change the destination later in Vendor Centre. Your destination is saved encrypted and remains unavailable for payouts until your vendor account and payout destination are verified.</p>
               <label className="field-label">Preferred payout method
                 <select value={form.payoutMethod} onChange={(event) => {
                   const payoutMethod = event.target.value as PayoutMethod;
@@ -1173,7 +1173,7 @@ export default function SellerRegistrationPage() {
         </form>
       </section>
       <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-footnote-copy">Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a physical shop in Ashanti Region or Greater Accra Region. GPS location is checked during submission; product publishing is available after seller approval.</span></p>
-      <div className="seller-registration-links"><Link href="/account">Already have an account? Sign in</Link><Link href="/seller-guide">Seller guide</Link><Link href="/seller-policies">Seller policies</Link></div>
+      <div className="seller-registration-links"><Link href="/account">Already have an account? Sign in</Link><Link href="/seller-guide">Vendor guide</Link><Link href="/seller-policies">Vendor policies</Link></div>
     </div>
   </main>;
 }
