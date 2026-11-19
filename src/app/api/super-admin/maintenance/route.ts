@@ -73,14 +73,30 @@ export async function PATCH(request: Request) {
       { _id: "marketplace" },
       { projection: { maintenanceMode: 1, maintenanceStartAt: 1, maintenanceEndAt: 1 } }
     );
+    const nowMs = Date.now();
+    const currentStartMs = currentSchedule?.maintenanceStartAt instanceof Date
+      ? currentSchedule.maintenanceStartAt.getTime()
+      : NaN;
+    const currentEndMs = currentSchedule?.maintenanceEndAt instanceof Date
+      ? currentSchedule.maintenanceEndAt.getTime()
+      : NaN;
+    // Permit editing an existing schedule after it has started, but only while
+    // that stored window is active and the replacement still ends in the future.
     const resavingActiveSchedule =
       currentSchedule?.maintenanceMode === "scheduled" &&
-      currentSchedule.maintenanceStartAt instanceof Date &&
-      currentSchedule.maintenanceStartAt.getTime() === startAt.getTime() &&
-      currentSchedule.maintenanceEndAt instanceof Date &&
-      currentSchedule.maintenanceEndAt.getTime() > Date.now();
-    if (!Number.isFinite(startAt.getTime()) || !Number.isFinite(endAt.getTime()) || (startAt.getTime() <= Date.now() && !resavingActiveSchedule) || endAt.getTime() <= startAt.getTime()) {
-      return NextResponse.json({ error: "Scheduled start must be in the future unless you are updating an already active schedule; the end must be later than the start." }, { status: 400 });
+      Number.isFinite(currentStartMs) &&
+      Number.isFinite(currentEndMs) &&
+      currentStartMs <= nowMs &&
+      currentEndMs > nowMs &&
+      currentStartMs === startAt.getTime();
+    if (
+      !Number.isFinite(startAt.getTime()) ||
+      !Number.isFinite(endAt.getTime()) ||
+      (startAt.getTime() <= nowMs && !resavingActiveSchedule) ||
+      endAt.getTime() <= startAt.getTime() ||
+      (resavingActiveSchedule && endAt.getTime() <= nowMs)
+    ) {
+      return NextResponse.json({ error: "Scheduled start must be in the future unless updating an active schedule; the end must remain in the future and later than the start." }, { status: 400 });
     }
     if (endAt.getTime() - startAt.getTime() > 7 * 24 * 60 * 60 * 1000) {
       return NextResponse.json({ error: "A maintenance window cannot exceed 7 days." }, { status: 400 });
