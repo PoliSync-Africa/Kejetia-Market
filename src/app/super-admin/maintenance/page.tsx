@@ -39,8 +39,26 @@ export default function SuperAdminMaintenancePage() {
     event.preventDefault();
     if (reason.trim().length < 8) { setNotice("Enter a reason of at least 8 characters."); return; }
     if (maintenance && maintenance.mode !== mode && !window.confirm(`Confirm changing maintenance mode to ${mode.toUpperCase()}? This affects public marketplace access.`)) return;
-    if (mode === "scheduled" && (!startAt || !endAt || fromUtcInput(startAt).getTime() <= Date.now() || fromUtcInput(endAt).getTime() <= fromUtcInput(startAt).getTime())) {
-      setNotice("Choose a future start time and an end time later than the start. Times are UTC."); return;
+    const proposedStartMs = startAt ? fromUtcInput(startAt).getTime() : NaN;
+    const proposedEndMs = endAt ? fromUtcInput(endAt).getTime() : NaN;
+    const nowMs = Date.now();
+    const editingActiveSchedule =
+      maintenance?.mode === "scheduled" &&
+      !!maintenance.startAt &&
+      !!maintenance.endAt &&
+      new Date(maintenance.startAt).getTime() === proposedStartMs &&
+      new Date(maintenance.startAt).getTime() <= nowMs &&
+      new Date(maintenance.endAt).getTime() > nowMs;
+    if (mode === "scheduled" && (
+      !startAt ||
+      !endAt ||
+      !Number.isFinite(proposedStartMs) ||
+      !Number.isFinite(proposedEndMs) ||
+      (proposedStartMs <= nowMs && !editingActiveSchedule) ||
+      proposedEndMs <= proposedStartMs ||
+      (editingActiveSchedule && proposedEndMs <= nowMs)
+    )) {
+      setNotice("Choose a future start time, or keep the start of an active schedule unchanged; the end must be later than the start and remain in the future. Times are UTC."); return;
     }
     setBusy(true); setNotice("");
     try {
