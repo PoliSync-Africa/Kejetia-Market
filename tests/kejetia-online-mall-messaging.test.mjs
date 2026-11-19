@@ -77,7 +77,7 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   assert.match(vendorPolicies, /VENDOR CENTRE/);
   assert.doesNotMatch(vendorPolicies, /<h1>Seller Policies<\/h1>|SELLER CENTRE|apply to sellers|Kejetia Market Online Shopping Mall|seller proceeds|seller payouts/i);
   assert.match(onboarding, /VENDOR REGISTRATION · KEJETIA ONLINE MALL/);
-  assert.doesNotMatch(onboarding, /SELL ON KEJETIA MARKET|eligible to register as sellers|Seller mobile number|existing Google sign-in|eligible seller earnings|A seller document could not|seller proceeds|seller account|Seller guide|Seller policies/i);
+  assert.doesNotMatch(onboarding, /SELL ON KEJETIA MARKET|eligible to register as sellers|Seller mobile number|existing Google sign-in|eligible seller earnings|A seller document could not|seller proceeds|seller account|Seller guide|Seller policies|Seller policies and guidelines/i);
   assert.doesNotMatch(help, /KEJETIA MARKET CUSTOMER CARE|connect with sellers|Sellers should keep|seller onboarding|Seller centre|Seller policies|seller&apos;s private information/i);
   assert.doesNotMatch(settings, /Kejetia Market Online Shopping Mall|Seller and shop updates|shop and seller activity|public seller\/shop profile/i);
   assert.match(policyIndex, /Vendor Policies/);
