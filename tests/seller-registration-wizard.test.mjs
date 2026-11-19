@@ -9,6 +9,9 @@ const registrationStyles = read("../src/app/pro-storefront.css");
 const advertiserSignupPage = read("../src/app/advertiser/signup/page.tsx");
 const authPage = read("../src/app/seller/register/page.tsx");
 const accountPage = read("../src/app/account/page.tsx");
+const signupPage = read("../src/app/signup/page.tsx");
+const advertiserSignup = read("../src/app/advertiser/signup/page.tsx");
+
 const signup = read("../src/app/api/auth/signup/route.ts");
 const onboard = read("../src/app/api/seller/onboard/route.ts");
 const phoneRequest = read("../src/app/api/seller/phone-verification/request/route.ts");
@@ -22,6 +25,17 @@ const confirmationEmail = read("../src/lib/seller-confirmation-email.ts");
 const reviewApi = read("../src/app/api/super-admin/seller-applications/route.ts");
 const reviewUi = read("../src/components/SellerApplicationReview.tsx");
 const verifyEmail = read("../src/app/verify-email/page.tsx");
+
+test("registration pages do not render a standalone authentication logo", () => {
+  for (const [name, source] of [
+    ["account sign-in", accountPage],
+    ["buyer sign-up", signupPage],
+    ["seller onboarding", wizard],
+    ["advertiser sign-up", advertiserSignup],
+  ]) {
+    assert.doesNotMatch(source, /kejetia-auth-brand|favicon-32x32\.png/ , `${name} must not render a standalone logo`);
+  }
+});
 
 test("seller registration does not repeat the global header logo", () => {
   assert.doesNotMatch(wizard, /className="seller-brand-lockup"/);
