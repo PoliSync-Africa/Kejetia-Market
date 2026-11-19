@@ -178,11 +178,7 @@ export default function BuyerSignupPage() {
       <section className="account-card" style={{ width: "100%", maxWidth: 620, margin: "20px auto 0", padding: "clamp(22px, 4vw, 36px)" }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, marginBottom: 18 }}>
           <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 58, height: 58, borderRadius: 18, background: "linear-gradient(145deg, #ff8a24 0%, #ed5b00 100%)", boxShadow: "0 8px 20px rgba(237,91,0,.22)" }}>
-            <svg width="34" height="34" viewBox="0 0 40 40" fill="none" focusable="false">
-              <path d="M7 16.5 10.2 8h19.6l3.2 8.5" stroke="white" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M6 16.5h28v15H6z" fill="white" fillOpacity=".16" stroke="white" strokeWidth="2.2" strokeLinejoin="round"/>
-              <path d="M14 31.5V21h12v10.5M6 16.5c0 2.2 1.6 3.8 3.7 3.8s3.7-1.6 3.7-3.8c0 2.2 1.6 3.8 3.7 3.8s3.7-1.6 3.7-3.8c0 2.2 1.6 3.8 3.7 3.8s3.7-1.6 3.7-3.8c0 2.2 1.6 3.8 3.8 3.8s3.7-1.6 3.7-3.8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <img src="/favicon-32x32.png" width="34" height="34" alt="" aria-hidden="true" style={{ display: "block", width: 34, height: 34, objectFit: "contain" }} />
           </span>
           <span style={{ color: "var(--text-color, #202124)", fontSize: 15, fontWeight: 800, letterSpacing: "-.25px" }}>KEJETIA <span style={{ color: "var(--brand-orange-contrast)" }}>ONLINE MALL</span></span>
         </div>
