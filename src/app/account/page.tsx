@@ -22,6 +22,8 @@ export default function AccountPage() {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [redirectNotice, setRedirectNotice] = useState("");
+  const [signupContinuation, setSignupContinuation] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -51,6 +53,21 @@ export default function AccountPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const noticeByReason: Record<string, string> = {
+      cart: "Sign in to continue to your cart. If you do not have an account, you can create one here.",
+      checkout: "Sign in to continue to secure checkout. You can create an account if you are new to Kejetia Market.",
+      orders: "Sign in to track your orders and view delivery updates. New here? You can create an account.",
+      notifications: "Sign in to continue to your notifications. If you are new to Kejetia Market, create an account to get started.",
+      saved: "Sign in to view and manage your saved items. You can create an account if you do not have one yet.",
+      profile: "Sign in to access your profile and account settings. New customers can create an account here."
+    };
+    const authReason = params.get("authReason") || "";
+    setRedirectNotice(noticeByReason[authReason] || "");
+    const requestedReturnToForSignup = params.get("returnTo");
+    const requestedReasonForSignup = params.get("authReason");
+    const allowedReturnTo = ["/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"];
+    const safeReturnToForSignup = allowedReturnTo.includes(requestedReturnToForSignup || "") || /^\\/checkout\\?orderId=[a-f\\d]{24}$/i.test(requestedReturnToForSignup || "") ? requestedReturnToForSignup : null;
+    setSignupContinuation(safeReturnToForSignup ? `/signup?returnTo=${encodeURIComponent(safeReturnToForSignup)}${noticeByReason[requestedReasonForSignup || ""] ? `&authReason=${encodeURIComponent(requestedReasonForSignup || "")}` : ""}` : "/signup");
     if (params.get("google") === "mfa-required") {
       window.location.replace("/account/mfa");
       return;
@@ -60,9 +77,10 @@ export default function AccountPage() {
       return;
     }
     if (params.get("mode") === "signup") {
-      const requestedReturnTo = params.get("returnTo");
-      const safeReturnTo = ["/cart", "/?saved=1", "/?notifications=1"].includes(requestedReturnTo || "") ? requestedReturnTo : null;
-      window.location.replace(safeReturnTo ? `/signup?returnTo=${encodeURIComponent(safeReturnTo)}` : "/signup");
+      const signupParams = new URLSearchParams();
+      if (safeReturnToForSignup) signupParams.set("returnTo", safeReturnToForSignup);
+      if (noticeByReason[requestedReasonForSignup || ""]) signupParams.set("authReason", requestedReasonForSignup || "");
+      window.location.replace(`/signup${signupParams.size ? `?${signupParams.toString()}` : ""}`);
     }
   }, []);
 
@@ -347,8 +365,9 @@ export default function AccountPage() {
         window.location.assign(data.user?.role === "seller" ? "/seller" : "/seller/onboarding");
         return;
       }
-      const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
-      const safeReturnTo = ["/cart", "/?saved=1", "/?notifications=1"].includes(requestedReturnTo || "") ? requestedReturnTo : null;
+      const redirectParams = new URLSearchParams(window.location.search);
+      const requestedReturnTo = redirectParams.get("returnTo");
+      const safeReturnTo = ["/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo || "") || /^\\/checkout\\?orderId=[a-f\\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
       if (safeReturnTo) {
         window.location.assign(safeReturnTo);
         return;
@@ -483,6 +502,7 @@ export default function AccountPage() {
         </section>
 
         <section className="account-card">
+          {redirectNotice && !user && <div className="form-message" role="status" aria-live="polite">{redirectNotice}</div>}
           {authLoading ? <div className="account-loading" role="status" aria-live="polite"><h2>Checking your account…</h2><p className="muted">Please wait while we securely verify your sign-in status.</p></div> : user ? <>
             <div className="signed-in-badge">Signed in</div>
             <div className="profile-photo-editor"><div className="profile-photo-preview">{(pendingPhoto || user.profilePhotoUrl) ? <MarketplaceImage src={pendingPhoto || user.profilePhotoUrl || ""} alt={pendingPhoto ? "Selected profile photo preview" : "Profile photo"} fallbackSrc="/icons/icon-192.svg" /> : <UserRound size={34} />}</div><div className="profile-photo-copy"><h2>Hello, {user.firstName}</h2><p className="muted">{pendingPhoto ? "Previewing a new photo. Your current photo stays active until you save." : "Your saved photo stays on your account until you choose and save a replacement."}</p><input ref={photoInput} className="profile-photo-input" type="file" accept="image/*" onChange={selectProfilePhoto} /><button type="button" className="button button-soft" disabled={photoBusy} onClick={() => photoInput.current?.click()}><Camera size={16}/>{photoBusy ? "Preparing preview…" : pendingPhoto ? "Choose a different photo" : user.profilePhotoUrl ? "Change profile photo" : "Add profile photo"}</button>{pendingPhoto && <div className="profile-photo-actions"><button type="button" className="button button-primary" disabled={photoBusy} onClick={saveProfilePhoto}>{photoBusy ? "Saving…" : "Save photo"}</button><button type="button" className="button button-soft" disabled={photoBusy} onClick={cancelProfilePhoto}>Cancel</button></div>}</div></div>
@@ -639,7 +659,7 @@ export default function AccountPage() {
               <button className="button button-primary full" disabled={busy || (mode === "signup" && !form.legalConsent)}>{busy ? "Please wait…" : mode === "signin" ? <><LogIn size={16} /> Sign in</> : "Create account"}</button>
               {message && <div className="form-message" role="status">{message}</div>}
               <p className="muted" style={{ margin: 0, textAlign: "center" }}>
-                {mode === "signin" ? <>Don&apos;t have an account? <Link href="/signup" style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}>Sign up</Link></> : <>Already have an account? <Link href="/account" style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }} onClick={() => { setMode("signin"); setMessage(""); }}>Sign in</Link></>}
+                {mode === "signin" ? <>Don&apos;t have an account? <Link href={signupContinuation || "/signup"} style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}>Sign up</Link></> : <>Already have an account? <Link href="/account" style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }} onClick={() => { setMode("signin"); setMessage(""); }}>Sign in</Link></>}
               </p>
               {mode === "signup" && <section className="seller-invitation" aria-labelledby="seller-invitation-heading" style={{ marginTop: 20, padding: 20, border: "2px solid var(--brand-orange-contrast)", borderRadius: 16, textAlign: "center" }}>
                 <h3 id="seller-invitation-heading">Want to sell on Kejetia Market Online Shopping Mall?</h3>
