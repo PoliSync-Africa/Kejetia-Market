@@ -19,9 +19,6 @@ export default function ForgotPasswordPage() {
   }
 
   return <main className="app-page account-auth-wallpaper"><div className="app-shell"><section className="account-card" style={{ maxWidth: 560, margin: "48px auto" }}>
-    <div className="kejetia-auth-brand" style={{ display: "flex", justifyContent: "center", margin: "0 auto 18px" }}>
-  <img src="/favicon-32x32.png" width="28" height="28" alt="Kejetia Online Mall" style={{ display: "block", width: 28, height: 28, objectFit: "contain" }} />
-</div>
     <h1>Forgot your password?</h1>
     <p className="muted">Enter the email address associated with your Kejetia Online Mall account. If an account matches, we&apos;ll send a secure recovery code.</p>
     <form className="form-stack" onSubmit={submit}>

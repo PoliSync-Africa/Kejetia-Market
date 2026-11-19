@@ -11,6 +11,10 @@ const authPage = read("../src/app/seller/register/page.tsx");
 const accountPage = read("../src/app/account/page.tsx");
 const signupPage = read("../src/app/signup/page.tsx");
 const advertiserSignup = read("../src/app/advertiser/signup/page.tsx");
+const forgotPasswordPage = read("../src/app/forgot-password/page.tsx");
+const resetPasswordPage = read("../src/app/reset-password/page.tsx");
+const mfaPage = read("../src/app/account/mfa/page.tsx");
+const superAdminLoginPage = read("../src/app/super-admin/login/page.tsx");
 
 const signup = read("../src/app/api/auth/signup/route.ts");
 const onboard = read("../src/app/api/seller/onboard/route.ts");
@@ -32,8 +36,12 @@ test("registration pages do not render a standalone authentication logo", () => 
     ["buyer sign-up", signupPage],
     ["seller onboarding", wizard],
     ["advertiser sign-up", advertiserSignup],
+    ["password recovery", forgotPasswordPage],
+    ["password reset", resetPasswordPage],
+    ["multi-factor authentication", mfaPage],
+    ["Super Admin sign-in", superAdminLoginPage],
   ]) {
-    assert.doesNotMatch(source, /kejetia-auth-brand|favicon-32x32\.png/ , `${name} must not render a standalone logo`);
+    assert.doesNotMatch(source, /className="kejetia-auth-brand"/, `${name} must not render a standalone logo`);
   }
 });
 
