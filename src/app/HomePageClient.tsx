@@ -343,10 +343,29 @@ export default function HomePage() {
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const [headerFiltersOpen, setHeaderFiltersOpen] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
   useEffect(() => { try { const saved = window.localStorage.getItem("kejetia-language"); if (saved === "en" || saved === "tw" || saved === "fr") setLanguage(saved); } catch {} }, []);
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
+  const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
+  const [activeAdIndex, setActiveAdIndex] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    const loadActiveCampaigns = async () => {
+      try {
+        const response = await fetch("/api/advertising/active", { cache: "no-store" });
+        if (!response.ok) return;
+        const payload = await response.json();
+        const campaigns = Array.isArray(payload?.campaigns) ? payload.campaigns.filter((item: unknown) =>
+          Boolean(item && typeof item === "object" && typeof (item as {id?:unknown}).id === "string" && typeof (item as {placement?:unknown}).placement === "string")
+        ) : [];
+        if (!cancelled) setActiveAdCampaigns(campaigns);
+      } catch { if (!cancelled) setActiveAdCampaigns([]); }
+    };
+    void loadActiveCampaigns();
+    return () => { cancelled = true; };
+  }, []);
   const [promoIndex, setPromoIndex] = useState(0);
   const [promoOrder, setPromoOrder] = useState<string[]>([]);
   const promoTouchStartX = useRef<number | null>(null);
@@ -1070,7 +1089,7 @@ export default function HomePage() {
             <div className="account-switcher-wrap">
               <button type="button" className="header-action account-header-action account-avatar-only" aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"); return; } setAccountSwitcherOpen(open => !open); setNotificationsOpen(false); }}>
                 {isAuthenticated && profilePhotoUrl ? <Image className="header-profile-photo" src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
-                <span className="account-dropdown-indicator" aria-hidden="true"><ChevronDown size={13} strokeWidth={2.5} /></span><span className="account-profile-label">Profile</span>
+                <span className="account-dropdown-indicator" aria-hidden="true"><ChevronDown size={13} strokeWidth={2.5} /></span><span className="account-profile-label">{isAuthenticated ? "Account" : "Sign In"}</span>
               </button>
               {accountSwitcherOpen && <div className="account-switcher-menu account-menu-expanded" role="menu" aria-label="Account menu">
                 {!isAuthenticated ? <>
@@ -1104,97 +1123,65 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+        <nav className="storefront-primary-nav" aria-label="Main navigation">
+            <div className="storefront-nav-inner">
+              <div className="all-categories-wrap">
+                <button type="button" className="all-categories-trigger" aria-expanded={categoryMenuOpen} aria-controls="all-categories-menu" onClick={() => setCategoryMenuOpen(open => !open)}>
+                  <Menu size={19} strokeWidth={2.4} aria-hidden="true" />
+                  <span>All Categories</span>
+                  <ChevronDown size={15} aria-hidden="true" />
+                </button>
+                {categoryMenuOpen && <div className="all-categories-menu" id="all-categories-menu" role="menu" aria-label="Shop all categories">
+                  <button type="button" role="menuitem" onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); setCategoryMenuOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>All products <ArrowRight size={14}/></button>
+                  {categories.map(category => <button type="button" role="menuitem" key={category.name} onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); setCategoryMenuOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryName(category.name)} <ArrowRight size={14}/></button>)}
+                </div>}
+              </div>
+              <Link className="storefront-nav-link is-current" href="/" aria-current="page">Home</Link>
+              <a className="storefront-nav-link" href="#products">Shop</a>
+              <a className="storefront-nav-link" href="#deals">Deals</a>
+              <Link className="storefront-nav-link" href="/advertise">Advertise</Link>
+              <Link className="storefront-nav-link" href="/seller/onboarding">Sell on Kejetia</Link>
+              <span className="storefront-nav-spacer" />
+              <Link className="premium-ads-nav-cta" href="/advertise"><Sparkles size={15} fill="currentColor"/> Premium Ads <ArrowUpRight size={14}/></Link>
+            </div>
+          </nav>
 
       </header>
 
-      <section className="promo-ad-panel" aria-label="Kejetia Online Mall promotional advertising" aria-live="polite">
-        <div className="promo-ad-topline">
-          <span><Sparkles size={13} /> KEJETIA ONLINE MALL PROMOTIONS</span>
-          <Link href="/advertiser/signup">Advertise your product <ArrowUpRight size={13} /></Link>
-        </div>
-        <div
-          className="promo-ad-stage"
-          aria-label="Featured product promotions. Swipe horizontally to browse."
-          onTouchStart={(event) => { promoTouchStartX.current = event.touches[0]?.clientX ?? null; }}
-          onTouchEnd={(event) => {
-            const startX = promoTouchStartX.current;
-            const endX = event.changedTouches[0]?.clientX;
-            promoTouchStartX.current = null;
-            if (startX === null || endX === undefined || Math.abs(endX - startX) < 35 || !orderedPromoProducts.length) return;
-            const nextIndex = endX < startX
-              ? Math.min(orderedPromoProducts.length - 1, promoIndex + 1)
-              : Math.max(0, promoIndex - 1);
-            const stage = event.currentTarget;
-            const slide = stage.querySelector<HTMLElement>(`[data-promo-index="${nextIndex}"]`);
-            if (slide) stage.scrollTo({ left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2, behavior: "smooth" });
-            setPromoIndex(nextIndex);
-          }}
-          onScroll={(event) => {
-            const stage = event.currentTarget;
-            const stageCenter = stage.scrollLeft + stage.clientWidth / 2;
-            let nearestIndex = 0;
-            let nearestDistance = Number.POSITIVE_INFINITY;
-            stage.querySelectorAll<HTMLElement>("[data-promo-index]").forEach((slide) => {
-              const distance = Math.abs(slide.offsetLeft + slide.clientWidth / 2 - stageCenter);
-              if (distance < nearestDistance) {
-                nearestDistance = distance;
-                nearestIndex = Number(slide.dataset.promoIndex || 0);
-              }
-            });
-            setPromoIndex((current) => current === nearestIndex ? current : nearestIndex);
-          }}
-        >
-          {orderedPromoProducts.length ? orderedPromoProducts.map((product, index) => {
-            const discount = product.previousPrice && product.previousPrice > product.price
-              ? Math.round((1 - product.price / product.previousPrice) * 100)
-              : 0;
-            return (
-              <button
-                type="button"
-                className={`promo-ad-slide${index === promoIndex ? " is-active" : ""}`}
-                key={product.id}
-                data-promo-index={index}
-                onClick={() => {
-                  setSelectedProduct(product as typeof product & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string});
-                  setActivePhoto(0);
-                  setSelectedSize("");
-                  setSelectedColor("");
-                }}
-                aria-label={`View promoted product: ${product.name}`}
-              >
-                <span className="promo-ad-copy">
-                  <small>FEATURED ON KEJETIA ONLINE MALL</small>
-                  <strong>{discount ? `Save ${discount}%` : "Featured find"}</strong>
-                  <b>{product.name}</b>
-                  <span>Limited-time marketplace offer</span>
-                  <em>{ghanaCedis(product.price)} {product.previousPrice && product.previousPrice > product.price ? <del>{ghanaCedis(product.previousPrice)}</del> : null}</em>
-                  <i>Shop now <ArrowRight size={15}/></i>
-                </span>
-                <span className="promo-ad-product-image">
-                  {(product as typeof product & { promoVideoUrl?: string }).promoVideoUrl ? <video src={(product as typeof product & { promoVideoUrl?: string }).promoVideoUrl} aria-label={`${product.name} promotional video, muted, maximum 15 seconds`} autoPlay muted playsInline preload="metadata" onLoadedMetadata={(event) => { const video = event.currentTarget; if (video.duration > 15) video.currentTime = 0; }} onTimeUpdate={(event) => { const video = event.currentTarget; if (video.currentTime >= 15) { video.pause(); video.currentTime = 0; } }} /> : <MarketplaceImage src={product.image} alt={product.name} />}
-                </span>
-              </button>
-            );
-          }) : <div className="promo-grid-empty">Discover promoted products from Kejetia vendors as they become available.</div>}
-        </div>
-        <div className="promo-ad-dots" role="group" aria-label="Promotion slides">
-          {promoDotTargets.map((targetIndex, dotIndex) => {
-            const product = orderedPromoProducts[targetIndex];
-            if (!product) return null;
-            return <button type="button" key={`${product.id}-dot`} className={dotIndex === activePromoDotIndex ? "active" : ""} aria-label={`Show promotion ${targetIndex + 1}: ${product.name}`} aria-current={dotIndex === activePromoDotIndex ? "true" : undefined} onClick={() => {
-              const stage = document.querySelector<HTMLElement>(".promo-ad-stage");
-              const slide = stage?.querySelector<HTMLElement>(`[data-promo-index="${targetIndex}"]`);
-              if (stage && slide) stage.scrollTo({
-                left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2,
-                behavior: "smooth"
-              });
-              setPromoIndex(targetIndex);
-            }} />;
-          })}
-        </div>
-      </section>
-
-
+      {(() => {
+        const topStripAds = activeAdCampaigns.filter(c => c.placement === "top_strip" && c.creativeText);
+        const spotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
+        const premiumAds = activeAdCampaigns.filter(c => ["festival_takeover", "brand_store"].includes(c.placement) && c.creativeUrl);
+        const sponsoredAds = activeAdCampaigns.filter(c => ["sponsored_product", "category_feature"].includes(c.placement) && c.creativeUrl);
+        const videoAds = activeAdCampaigns.filter(c => c.placement === "dedicated_video" && /\.(mp4|webm|mov)(?:[?#]|$)/i.test(c.creativeUrl));
+        const safeDestination = (url: string) => { try { const parsed = new URL(url); return ["https:", "http:"].includes(parsed.protocol) ? parsed.toString() : "/advertise"; } catch { return "/advertise"; } };
+        const destination = (c: typeof activeAdCampaigns[number]) => safeDestination(c.destinationUrl);
+        const spotlight = spotlightAds.length ? spotlightAds[activeAdIndex % spotlightAds.length] : null;
+        const premium = premiumAds.length ? premiumAds[activeAdIndex % premiumAds.length] : null;
+        return <section className="homepage-campaign-layout" aria-label="Sponsored campaigns">
+          {topStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcement"><span className="campaign-announcement-tag">AD</span><div className="campaign-announcement-track">{topStripAds.map((c,i)=><Link key={c.id} href={destination(c)}>{c.creativeText}{i<topStripAds.length-1?<span aria-hidden="true">　•　</span>:null}</Link>)}</div><span className="campaign-announcement-label">Sponsored</span></div>}
+          <div className="campaign-feature-grid">
+            <section className="campaign-hero-card" aria-label="Featured image campaign">
+              {spotlight ? <Link href={destination(spotlight)} className="campaign-image-link"><Image src={spotlight.creativeUrl} alt={spotlight.name} fill sizes="(max-width: 760px) 100vw, 68vw" unoptimized/><span className="campaign-image-shade"/><span className="campaign-hero-copy"><small>SPONSORED · FEATURED</small><strong>{spotlight.name}</strong><span>Explore the campaign <ArrowRight size={15}/></span></span><span className="campaign-ad-tag">Ad</span></Link> : <div className="campaign-empty-feature campaign-empty-fashion"><span className="campaign-empty-kicker">FEATURED ON KEJETIA</span><strong>Discover something new</strong><span>Featured image campaigns appear here after approval and payment.</span><Link href="/advertise">Advertise here <ArrowUpRight size={14}/></Link></div>}
+              {spotlightAds.length > 1 && <div className="campaign-carousel-controls"><button type="button" aria-label="Previous featured campaign" onClick={() => setActiveAdIndex(index => (index - 1 + spotlightAds.length) % spotlightAds.length)}>‹</button><button type="button" aria-label="Next featured campaign" onClick={() => setActiveAdIndex(index => (index + 1) % spotlightAds.length)}>›</button></div>}
+            </section>
+            <section className="campaign-premium-card" aria-label="Premium homepage feature">
+              {premium ? <Link href={destination(premium)} className="campaign-image-link"><Image src={premium.creativeUrl} alt={premium.name} fill sizes="(max-width: 760px) 100vw, 32vw" unoptimized/><span className="campaign-image-shade"/><span className="campaign-premium-copy"><small><Sparkles size={13}/> PREMIUM FEATURE</small><strong>{premium.name}</strong><span>Discover more <ArrowRight size={14}/></span></span><span className="campaign-ad-tag">Ad</span></Link> : <div className="campaign-empty-feature campaign-empty-premium"><span className="campaign-empty-kicker"><Sparkles size={13}/> PREMIUM BRAND DEAL</span><strong>Big moments. Great finds.</strong><span>Premium homepage campaigns appear here after approval and payment.</span><Link href="/advertise">Explore Premium Ads <ArrowUpRight size={14}/></Link></div>}
+              {premiumAds.length > 1 && <div className="campaign-carousel-controls"><button type="button" aria-label="Previous premium campaign" onClick={() => setActiveAdIndex(index => (index - 1 + premiumAds.length) % premiumAds.length)}>‹</button><button type="button" aria-label="Next premium campaign" onClick={() => setActiveAdIndex(index => (index + 1) % premiumAds.length)}>›</button></div>}
+            </section>
+          </div>
+          <div className="campaign-content-grid">
+            <section className="campaign-sponsored-section" aria-label="Sponsored products">
+              <div className="campaign-section-heading"><h2>Sponsored Products <span>Ad</span></h2><Link href="/advertise">View more <ArrowRight size={13}/></Link></div>
+              {sponsoredAds.length ? <div className="campaign-sponsored-products">{sponsoredAds.slice(0,4).map(c=><Link href={destination(c)} className="campaign-sponsored-product" key={c.id}><span className="campaign-sponsored-image"><Image src={c.creativeUrl} alt={c.name} fill sizes="(max-width: 760px) 40vw, 160px" unoptimized/><span className="campaign-ad-tag">Ad</span></span><strong>{c.name}</strong><small>Sponsored placement</small></Link>)}</div> : <div className="campaign-sponsored-empty">{[0,1,2,3].map(i=><div className="campaign-sponsored-placeholder" key={i}><span className="campaign-placeholder-image"><ShoppingBag size={23}/></span><span className="campaign-placeholder-line"/><span className="campaign-placeholder-line short"/><span className="campaign-ad-tag">Ad</span></div>)}</div>}
+            </section>
+            <section className="campaign-video-section" aria-label="Dedicated video advertisements">
+              <div className="campaign-section-heading"><h2><span className="campaign-video-icon">▶</span> Video Ads <span>Ad</span></h2><Link href="/advertise">View all <ArrowRight size={13}/></Link></div>
+              {videoAds.length ? <div className="campaign-video-list">{videoAds.slice(0,2).map(c=><Link href={destination(c)} className="campaign-video-card" key={c.id}><video src={c.creativeUrl} muted playsInline preload="metadata" controls aria-label={c.name} onLoadedMetadata={event=>{if(event.currentTarget.duration>15){event.currentTarget.pause();}}}/><strong>{c.name}</strong><span className="campaign-ad-tag">Ad</span></Link>)}</div> : <div className="campaign-video-empty"><span className="campaign-video-play">▶</span><strong>Dedicated video ads</strong><span>Approved video campaigns will appear here, separately from image placements.</span><Link href="/advertise">Promote with video <ArrowUpRight size={14}/></Link></div>}
+          </section>
+          </div>
+        </section>;
+      })()}
 
       {assistantOpen && <section id="kejetia-ai-assistant" className="shopping-assistant container" role="region" aria-label={language === "fr" ? "Assistant d'achat IA" : language === "tw" ? "Kejetia AI boafoɔ" : "Kejetia AI shopping assistant"}>
         <div className="shopping-assistant-heading">
