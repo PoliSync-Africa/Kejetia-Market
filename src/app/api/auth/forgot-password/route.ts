@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
 import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
-import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
+import { escapeHtml, hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 
 export const dynamic = "force-dynamic";
@@ -70,9 +70,9 @@ export async function POST(request: Request) {
   try {
     await sendBrevoEmail({
       to: email,
-      subject: "Your Kejetia Market password recovery code",
-      textContent: "Your Kejetia Market password recovery code is " + code + ". It expires in 10 minutes. If you did not request this, ignore this email. Do not share the code.",
-      htmlContent: '<p>Hello ' + String(user.firstName || "there").replace(/[&<>"]/g, "") + ',</p><p>Your Kejetia Market password recovery code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">' + code + '</p><p>This code expires in 10 minutes. Do not share it. If you did not request this, you can ignore this email.</p>'
+      subject: "Your Kejetia Online Mall password recovery code",
+      textContent: "Your Kejetia Online Mall password recovery code is " + code + ". It expires in 10 minutes. If you did not request this, ignore this email. For your security, never share this OTP with anyone, including our staff.",
+      htmlContent: '<p>Hello ' + escapeHtml(String(user.firstName || "there").split(/\\s+/)[0]) + ',</p><p>Your Kejetia Online Mall password recovery code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">' + code + '</p><p>This code expires in 10 minutes. For your security, never share this OTP with anyone, including our staff.</p><p>If you did not request this, you can ignore this email.</p><p>Kind regards,<br/>Kejetia Online Mall Support Team</p>'
     });
   } catch {
     await db.collection("password_reset_codes").deleteOne({ userId: user._id, codeHash });
