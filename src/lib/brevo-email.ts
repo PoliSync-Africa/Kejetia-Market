@@ -5,7 +5,7 @@ const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
 export async function sendBrevoEmail(input: { to: string; subject: string; htmlContent: string; textContent: string }) {
   const apiKey = process.env.BREVO_API_KEY;
   const senderEmail = process.env.BREVO_SENDER_EMAIL || "no-reply@kejetiaonlinemall.com";
-  const senderName = process.env.BREVO_SENDER_NAME || "Kejetia Online Mall";
+  const senderName = "Kejetia Online Mall";
   if (!apiKey) throw new Error("Email delivery is not configured.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail)) throw new Error("The email sender address is invalid.");
 
