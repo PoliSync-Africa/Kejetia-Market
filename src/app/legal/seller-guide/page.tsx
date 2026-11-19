@@ -9,18 +9,18 @@ export default function SellerGuidePage() {
       <div className="app-shell legal-page">
         <Link className="back-link" href="/legal"><ArrowLeft size={16} /> Back to Legal Centre</Link>
         <header className="legal-header">
-          <span className="section-kicker"><FileText size={15} /> KEJETIA MARKET SELLER RESOURCES</span>
-          <h1>Official Seller Guide &amp; Public Safety Standards</h1>
+          <span className="section-kicker"><FileText size={15} /> KEJETIA ONLINE MALL · VENDOR RESOURCES</span>
+          <h1>Official Vendor Guide &amp; Public Safety Standards</h1>
           <p><strong>Version 1.0 · Effective date: 1 November 2026</strong></p>
-          <p>This guide explains seller onboarding, product listings, consumer rights, product safety, fulfilment, refunds, advertising, privacy, fraud prevention and marketplace enforcement. It applies to sellers using Kejetia Market Online Shopping Mall.</p>
-          <p><strong>Policy status:</strong> This is the published Seller Guide and Public Safety Standard of KEJETIA MARKET ONLINE SHOPPING MALL, effective 1 November 2026. It is binding on sellers using the Platform to the extent permitted by applicable law and must be read with the Platform Terms and Conditions, Seller Policies, Returns and Refunds Policy, Privacy Policy and any seller-specific terms.</p>
+          <p>This guide explains vendor onboarding, product listings, consumer rights, product safety, fulfilment, refunds, advertising, privacy, fraud prevention and marketplace enforcement. It applies to vendors using Kejetia Online Mall.</p>
+          <p><strong>Policy status:</strong> This is the published Vendor Guide and Public Safety Standard of Kejetia Online Mall, effective 1 November 2026. It is binding on sellers using the Platform to the extent permitted by applicable law and must be read with the Platform Terms and Conditions, Vendor Policies, Returns and Refunds Policy, Privacy Policy and any vendor-specific terms.</p>
         </header>
         <nav className="legal-index" aria-label="Seller guide contents">
           <h2>Contents</h2>
           <ol>
             <li><a href="#purpose">Purpose and legal status</a></li>
-            <li><a href="#verification">Seller eligibility and verification</a></li>
-            <li><a href="#law">Seller responsibilities and applicable law</a></li>
+            <li><a href="#verification">Vendor eligibility and verification</a></li>
+            <li><a href="#law">Vendor responsibilities and applicable law</a></li>
             <li><a href="#listings">Product listing standards</a></li>
             <li><a href="#pricing">Pricing, fees, taxes and payments</a></li>
             <li><a href="#prohibited">Prohibited and restricted products</a></li>
@@ -31,22 +31,22 @@ export default function SellerGuidePage() {
             <li><a href="#privacy">Customer privacy and data protection</a></li>
             <li><a href="#advertising">Advertising, promotions and reviews</a></li>
             <li><a href="#fraud">Fraud prevention and prohibited conduct</a></li>
-            <li><a href="#conduct">Seller communication and conduct</a></li>
+            <li><a href="#conduct">Vendor communication and conduct</a></li>
             <li><a href="#disputes">Disputes and investigations</a></li>
             <li><a href="#enforcement">Enforcement and consequences</a></li>
-            <li><a href="#checklist">Seller responsibilities checklist</a></li>
+            <li><a href="#checklist">Vendor responsibilities checklist</a></li>
             <li><a href="#updates">Policy updates and contact</a></li>
           </ol>
         </nav>
         <article className="legal-document">
           <section id="purpose">
             <h2>1. Purpose and legal status</h2>
-            <p>This Seller Guide establishes the standards sellers must follow when registering, publishing products, accepting orders, collecting payments, communicating with customers, arranging delivery, processing returns and using Kejetia Market services. Its objectives are to protect buyers, sellers, delivery personnel and the public; promote honest commerce; prevent fraud and unsafe products; clarify fulfilment and refund responsibilities; and protect personal information.</p>
-            <p>This Guide supplements, and does not replace, the Platform Terms and Conditions, Privacy Policy, Returns and Refunds Policy, Security Policy, Advertising Policy and any seller-specific agreement. Where applicable law provides a mandatory right or protection that conflicts with this Guide, the law prevails. Nothing here excludes liability or consumer rights that cannot lawfully be excluded.</p>
+            <p>This Vendor Guide establishes the standards vendors must follow when registering, publishing products, accepting orders, collecting payments, communicating with customers, arranging delivery, processing returns and using Kejetia Online Mall services. Its objectives are to protect buyers, vendors, delivery personnel and the public; promote honest commerce; prevent fraud and unsafe products; clarify fulfilment and refund responsibilities; and protect personal information.</p>
+            <p>This Guide supplements, and does not replace, the Platform Terms and Conditions, Privacy Policy, Returns and Refunds Policy, Security Policy, Advertising Policy and any vendor-specific agreement. Where applicable law provides a mandatory right or protection that conflicts with this Guide, the law prevails. Nothing here excludes liability or consumer rights that cannot lawfully be excluded.</p>
             <p>By registering as a seller, submitting products, accepting an order or continuing to use seller services after applicable terms have been presented, a seller agrees to comply with the applicable platform terms, subject to valid consent, applicable law and mandatory consumer rights.</p>
           </section>
           <section id="verification">
-            <h2>2. Seller eligibility and verification</h2>
+            <h2>2. Vendor eligibility and verification</h2>
             <h3>2.1 Registration requirements</h3>
             <p>Sellers must provide accurate information requested during registration and verification. Depending on the seller and applicable requirements, this may include legal name or registered business name, valid email and phone number, business address and country, business registration or tax identification details, identity or beneficial ownership verification, payout details and licences or permits for regulated goods.</p>
             <h3>2.2 Accuracy and account security</h3>
@@ -54,7 +54,7 @@ export default function SellerGuidePage() {
             <p>Kejetia Market may request additional verification or restrict features where reasonably necessary to address suspected fraud, comply with law or protect users. Verification is not a guarantee of a seller&apos;s honesty, product quality or future performance.</p>
           </section>
           <section id="law">
-            <h2>3. Seller responsibilities and applicable law</h2>
+            <h2>3. Vendor responsibilities and applicable law</h2>
             <p>Each seller is responsible for the legality of its business and products in the jurisdictions where it sells, ships or advertises. Relevant obligations may arise under Ghana&apos;s Electronic Transactions Act, 2008 (Act 772), Data Protection Act, 2012 (Act 843), Cybersecurity Act, 2020 (Act 1038) where applicable, tax and customs rules, product safety laws, intellectual property law and mandatory laws in the buyer&apos;s jurisdiction.</p>
             <ul>
               <li>Electronic Transactions Act: <a href="https://www.mint.gov.gh/wp-content/uploads/2017/06/Electronic_Transactions_Act_2008-1.pdf" target="_blank" rel="noreferrer">official reference copy</a>.</li>
@@ -146,7 +146,7 @@ export default function SellerGuidePage() {
             <p>Serious threats to public safety, credible fraud or clearly prohibited products may require immediate action. Where practicable and appropriate, sellers will be informed of the reason and available review process. Information may be limited where disclosure would compromise security, privacy, an investigation or legal obligations. Sellers must not create replacement accounts to evade enforcement.</p>
           </section>
           <section id="checklist">
-            <h2>17. Seller responsibilities checklist</h2>
+            <h2>17. Vendor responsibilities checklist</h2>
             <ul>
               <li>Confirm your business and seller details are accurate and current.</li>
               <li>Verify you are legally entitled to sell each product and that it is permitted by law and platform policy.</li>
