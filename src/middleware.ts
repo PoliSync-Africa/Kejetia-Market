@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDirectPreviewHostname, isDirectPreviewRequest } from "@/lib/origin-staging-host.mjs";
+import { getDatabase } from "@/lib/mongodb";
 
 const ORIGIN_HEADER = "x-kejetia-origin-verify";
 const MIN_SECRET_LENGTH = 32;
@@ -95,6 +96,52 @@ function hasValidRequestOrigin(request: NextRequest) {
   }
 }
 
+type MaintenanceState = { mode?: string; startAt?: Date | string | null; endAt?: Date | string | null };
+let maintenanceCache: { checkedAt: number; active: boolean } | null = null;
+const MAINTENANCE_CACHE_TTL_MS = 5000;
+
+async function isMaintenanceActive(): Promise<boolean> {
+  const now = Date.now();
+  if (maintenanceCache && now - maintenanceCache.checkedAt < MAINTENANCE_CACHE_TTL_MS) return maintenanceCache.active;
+  try {
+    const db = await getDatabase();
+    const settings = await db.collection<MaintenanceState>("platform_settings").findOne(
+      { _id: "marketplace" },
+      { projection: { maintenanceMode: 1, maintenanceStartAt: 1, maintenanceEndAt: 1 } }
+    );
+    const mode = settings?.mode ?? (settings as any)?.maintenanceMode;
+    const start = settings?.startAt ?? (settings as any)?.maintenanceStartAt;
+    const end = settings?.endAt ?? (settings as any)?.maintenanceEndAt;
+    const startMs = start ? new Date(start).getTime() : NaN;
+    const endMs = end ? new Date(end).getTime() : NaN;
+    const active = mode === "on" || (mode === "scheduled" && Number.isFinite(startMs) && Number.isFinite(endMs) && now >= startMs && now < endMs);
+    maintenanceCache = { checkedAt: now, active };
+    return active;
+  } catch {
+    // Fail open if the database cannot be reached; maintenance control must not
+    // turn a database incident into an unintended full-site outage.
+    maintenanceCache = { checkedAt: now, active: false };
+    return false;
+  }
+}
+
+function canBypassMaintenance(pathname: string) {
+  return pathname === "/maintenance" ||
+    pathname.startsWith("/super-admin") ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/api/super-admin/") ||
+    pathname.startsWith("/api/admin/") ||
+    pathname === "/api/health" ||
+    pathname.startsWith("/api/webhooks/") ||
+    CRON_ORIGIN_BYPASS_PATHS.has(pathname) ||
+    pathname.startsWith("/_next/") ||
+    pathname === "/favicon.ico" ||
+    pathname === "/robots.txt" ||
+    pathname === "/sitemap.xml" ||
+    pathname === "/manifest.webmanifest" ||
+    pathname.startsWith("/.well-known/");
+}
+
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
@@ -188,6 +235,21 @@ export async function middleware(request: NextRequest) {
     );
   }
 
+  // Maintenance gating runs only after origin and CSRF protections. Admin workspaces,
+  // health checks, static assets, trusted cron tasks and payment webhooks stay available.
+  if (!canBypassMaintenance(pathname) && await isMaintenanceActive()) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json(
+        { error: "Kejetia Online Mall is temporarily undergoing maintenance. Please try again later.", maintenance: true },
+        { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } }
+      );
+    }
+    const response = NextResponse.rewrite(new URL("/maintenance", request.url), { status: 503 });
+    response.headers.set("Cache-Control", "no-store");
+    response.headers.set("Retry-After", "60");
+    return response;
+  }
+
   // Apply a nonce-based Content Security Policy to application responses.
   // Next.js must receive the policy on the forwarded request so it can attach
   // the same nonce to its bootstrap scripts during server rendering.
@@ -220,4 +282,5 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: ["/:path*"],
+  runtime: "nodejs",
 };
