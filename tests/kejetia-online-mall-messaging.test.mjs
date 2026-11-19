@@ -55,6 +55,8 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   assert.match(layout, /applicationName: "Kejetia Online Mall"/);
   assert.match(manifest, /"name": "Kejetia Online Mall"/);
   assert.match(home, /Shop from vendors across Ghana/);
+  assert.match(home, /Vendor and product transparency/);
+  assert.match(home, /Product description has not been provided by the vendor yet/);
   assert.match(home, /Vendor Account/);
   assert.match(llms, /# Kejetia Online Mall/);
   assert.doesNotMatch(home, /Discover great finds at Kejetia Market/);
