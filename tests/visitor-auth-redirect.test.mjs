@@ -14,6 +14,7 @@ test("sensitive homepage actions preserve destination and contextual sign-in rea
   assert.match(homepage, /returnTo=%2F%3Fnotifications%3D1&authReason=notifications/);
   assert.match(homepage, /returnTo=%2F%3Fsaved%3D1&authReason=saved/);
   assert.match(homepage, /returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile/);
+  assert.match(homepage, /if \(!isAuthenticated\) \{\s*window\.location\.assign\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
 });
 
 test("sign-in page shows contextual guidance only for recognized protected actions", () => {
