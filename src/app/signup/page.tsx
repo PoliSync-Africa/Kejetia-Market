@@ -31,7 +31,7 @@ export default function BuyerSignupPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const requestedReturnTo = params.get("returnTo") || "";
-    const safeReturnTo = ["/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo) || /^\\/checkout\\?orderId=[a-f\\d]{24}$/i.test(requestedReturnTo) ? requestedReturnTo : null;
+    const safeReturnTo = ["/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo) || String(requestedReturnTo).match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnTo : null;
     const reason = params.get("authReason") || "";
     const safeReason = ["cart", "checkout", "orders", "notifications", "saved", "profile"].includes(reason) ? reason : null;
     const continuation = new URLSearchParams();
