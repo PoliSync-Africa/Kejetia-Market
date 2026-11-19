@@ -67,10 +67,10 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   assert.match(home, /footer-brand-market">ONLINE<\/span><span className="footer-brand-tagline">MALL/);
   assert.match(guide, /<h1>Vendor Guide<\/h1>/);
   assert.match(guide, /VENDOR CENTRE/);
-  assert.doesNotMatch(guide, /<h1>Seller Guide<\/h1>|SELLER CENTRE|seller account/i);
+  assert.doesNotMatch(guide, /<h1>Seller Guide<\/h1>|SELLER CENTRE|seller account|Kejetia Market Online Shopping Mall/i);
   assert.match(vendorPolicies, /<h1>Vendor Policies<\/h1>/);
   assert.match(vendorPolicies, /VENDOR CENTRE/);
-  assert.doesNotMatch(vendorPolicies, /<h1>Seller Policies<\/h1>|SELLER CENTRE|apply to sellers/i);
+  assert.doesNotMatch(vendorPolicies, /<h1>Seller Policies<\/h1>|SELLER CENTRE|apply to sellers|Kejetia Market Online Shopping Mall|seller proceeds|seller payouts/i);
   assert.match(onboarding, /VENDOR REGISTRATION · KEJETIA ONLINE MALL/);
-  assert.doesNotMatch(onboarding, /SELL ON KEJETIA MARKET|eligible to register as sellers|Seller mobile number|existing Google sign-in/i);
+  assert.doesNotMatch(onboarding, /SELL ON KEJETIA MARKET|eligible to register as sellers|Seller mobile number|existing Google sign-in|eligible seller earnings|A seller document could not/i);
 });
