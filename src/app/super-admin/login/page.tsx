@@ -53,9 +53,6 @@ export default function SuperAdminLoginPage() {
   return (
     <main className="app-page" style={{ minHeight: "calc(100vh - 120px)", display: "grid", placeItems: "center", padding: "32px 16px" }}>
       <section aria-labelledby="super-admin-login-title" style={{ width: "100%", maxWidth: 440, background: "white", border: "1px solid #e9e4da", borderRadius: 18, padding: 28, boxShadow: "0 16px 45px rgba(35,43,34,.08)" }}>
-        <div className="kejetia-auth-brand" style={{ display: "flex", justifyContent: "center", margin: "0 auto 18px" }}>
-  <img src="/favicon-32x32.png" width="28" height="28" alt="Kejetia Online Mall" style={{ display: "block", width: 28, height: 28, objectFit: "contain" }} />
-</div>
         <span className="section-kicker">KEJETIA MARKET / SECURE ACCESS</span>
         <h1 id="super-admin-login-title" style={{ fontSize: 28, margin: "10px 0" }}>Super Admin sign in</h1>
         <p style={{ color: "#70766f", lineHeight: 1.65, marginBottom: 24 }}>Sign in with the separately provisioned Super Admin identity. Buyer, seller and staff accounts cannot access this area.</p>
