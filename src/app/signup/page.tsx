@@ -150,8 +150,9 @@ export default function BuyerSignupPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "We couldn't create your account. Please review the form and try again.");
       void trackMarketplaceEvent("sign_up");
-      const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
-      const safeReturnTo = ["/cart", "/?saved=1", "/?notifications=1"].includes(requestedReturnTo || "") ? requestedReturnTo : null;
+      const redirectParams = new URLSearchParams(window.location.search);
+      const requestedReturnTo = redirectParams.get("returnTo");
+      const safeReturnTo = ["/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo || "") || /^\\/checkout\\?orderId=[a-f\\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
       window.location.assign(safeReturnTo || "/");
     } catch (e) {
       setError(true); setMessage(e instanceof Error ? e.message : "We couldn't reach the account service. Check your connection and try again.");
