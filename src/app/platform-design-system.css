@@ -148,20 +148,20 @@ label, legend, .field-label, .form-label {
 }
 
 /* One primary action treatment, with clear secondary and quiet variants. */
-.button-primary, .btn-primary, button[type="submit"], .search-bar > button[type="submit"] {
+.button-primary, .btn-primary, .search-bar > button[type="submit"] {
   background: var(--km-brand);
   border-color: var(--km-brand);
   color: #fff;
   font-weight: 700;
 }
 
-.button-primary:hover, .btn-primary:hover, button[type="submit"]:hover,
+.button-primary:hover, .btn-primary:hover,
 .search-bar > button[type="submit"]:hover {
   background: var(--km-brand-hover);
   border-color: var(--km-brand-hover);
 }
 
-.button-primary:active, .btn-primary:active, button[type="submit"]:active {
+.button-primary:active, .btn-primary:active {
   background: var(--km-brand-pressed);
 }
 
