@@ -1,7 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
  
 import { hashSellerEmailToken, type SellerEmailVerificationChallenge } from "@/lib/seller-email-verification";
-import { sendSellerRegistrationConfirmationEmail } from "@/lib/seller-confirmation-email";
+import { sendVendorRegistrationConfirmationEmail } from "@/lib/seller-confirmation-email";
+import { sendAccountWelcomeEmail } from "@/lib/account-welcome-email";
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
@@ -685,7 +686,7 @@ export async function POST(request: Request) {
 
     if (wantsSeller && email) {
       try {
-        await sendSellerRegistrationConfirmationEmail(email, sellerDetails.storeName || (firstName + " " + surname));
+        await sendVendorRegistrationConfirmationEmail(email, firstName, sellerDetails.storeName || (firstName + " " + surname));
       } catch {
         // Keep the successful registration if the notification provider is temporarily unavailable.
         console.error("Seller confirmation email delivery failed.");
@@ -698,6 +699,13 @@ export async function POST(request: Request) {
     }
 
     await createSession(userId);
+    if (email && !wantsSeller) {
+      try {
+        await sendAccountWelcomeEmail(email, firstName, "customer", "Your account is ready. You can sign in and start shopping.");
+      } catch {
+        console.error("Customer welcome email delivery failed.");
+      }
+    }
     return clearGoogleSignupCookie(NextResponse.json({
       user: { _id: userId.toString(), firstName, surname, email, phone, role: wantsSeller ? "seller" : "buyer", sellerStatus: wantsSeller ? "pending" : "not_seller", businessType: wantsSeller ? businessType : null },
       message: wantsSeller ? "Seller account created. Your complete application is securely submitted and awaiting review." : "Account created."
