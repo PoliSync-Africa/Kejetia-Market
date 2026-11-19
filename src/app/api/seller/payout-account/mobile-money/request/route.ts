@@ -102,10 +102,10 @@ export async function POST(request: Request) {
     expiresAt: new Date(now.getTime() + 10 * 60_000)
   });
 
-  const sent = await sendSellerPhoneVerificationSms(accountPhone, code);
+  const sent = await sendSellerPhoneVerificationSms(accountPhone, code, user.firstName || "", "payout");
   if (!sent.ok) {
     await challenges.deleteOne({ _id: challengeId });
     return errorResponse(sent.reason === "not_configured" ? "SMS verification is not configured. Contact support." : "We could not send the SMS. Check the saved mobile number and try again.", sent.reason === "not_configured" ? 503 : 502);
   }
-  return NextResponse.json({ challengeId, expiresInSeconds: 600, message: "Verification code sent to the saved Mobile Money number. It expires in 10 minutes." }, { status: 201, headers: NO_STORE });
+  return NextResponse.json({ challengeId, expiresInSeconds: 600, message: "Your Mobile Money payout verification code has been sent. It expires in 10 minutes. Never share it with anyone." }, { status: 201, headers: NO_STORE });
 }
