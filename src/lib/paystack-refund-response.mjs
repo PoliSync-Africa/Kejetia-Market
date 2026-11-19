@@ -3,6 +3,7 @@ const VERIFIED_REFUND_STATUSES = new Set([
   "processing",
   "needs-attention",
   "processed",
+  "done",
   "failed"
 ]);
 
@@ -46,7 +47,9 @@ export function verifyPaystackRefundResponse(payload, expected) {
   }
 
   return {
-    status,
+    // Paystack may report the terminal success state as "done" on the
+    // immediate response. Normalize it to the canonical accounting state.
+    status: status === "done" ? "processed" : status,
     id: data.id == null ? null : String(data.id),
     message: typeof payload.message === "string" && payload.message.trim()
       ? payload.message.trim().slice(0, 300)
