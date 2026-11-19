@@ -733,8 +733,10 @@
   overscroll-behavior-x: contain;
 }
 
-.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-stepper-scroll .seller-stepper {
-  min-width: 760px !important;
+@media (max-width: 760px) {
+  .app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-stepper-scroll .seller-stepper {
+    min-width: 760px !important;
+  }
 }
 
 .app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-stepper-item {
