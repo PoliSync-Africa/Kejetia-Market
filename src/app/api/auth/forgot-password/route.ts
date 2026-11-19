@@ -70,7 +70,7 @@ export async function POST(request: Request) {
   try {
     await sendBrevoEmail({
       to: email,
-      subject: "Your Kejetia Online Mall password recovery code",
+      subject: "Kejetia Online Mall — password recovery code",
       textContent: "Your Kejetia Online Mall password recovery code is " + code + ". It expires in 10 minutes. If you did not request this, ignore this email. For your security, never share this OTP with anyone, including our staff.",
       htmlContent: '<p>Hello ' + escapeHtml(String(user.firstName || "there").split(/\s+/)[0]) + ',</p><p>Your Kejetia Online Mall password recovery code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">' + code + '</p><p>This code expires in 10 minutes. For your security, never share this OTP with anyone, including our staff.</p><p>If you did not request this, you can ignore this email.</p><p>Kind regards,<br/>Kejetia Online Mall Support Team</p>'
     });
