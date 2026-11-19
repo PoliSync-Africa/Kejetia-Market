@@ -13,10 +13,10 @@ const policyGroups = [
     ],
   },
   {
-    title: "Seller policies and resources",
+    title: "Vendor policies and resources",
     items: [
-      { title: "Seller Policies", description: "Seller eligibility, listings, pricing, fulfilment, buyer data and payouts.", href: "/seller-policies" },
-      { title: "Official Seller Guide and Safety Standards", description: "Practical seller onboarding, product safety and fulfilment guidance.", href: "/legal/seller-guide" },
+      { title: "Vendor Policies", description: "Vendor eligibility, listings, pricing, fulfilment, buyer data and payouts.", href: "/seller-policies" },
+      { title: "Official Vendor Guide and Safety Standards", description: "Practical vendor onboarding, product safety and fulfilment guidance.", href: "/legal/seller-guide" },
     ],
   },
   {
@@ -33,12 +33,12 @@ const policyGroups = [
 export default function PoliciesPage() {
   return (
     <main className="policies-page">
-      <div className="policies-topline"><Link href="/">← Back to shopping</Link><span>Kejetia Market Online Shopping Mall</span></div>
+      <div className="policies-topline"><Link href="/">← Back to shopping</Link><span>Kejetia Online Mall</span></div>
       <header className="policies-hero">
         <p className="policies-eyebrow">POLICY CENTRE · EFFECTIVE 1 NOVEMBER 2026</p>
         <h1>Legal &amp; Policies</h1>
-        <p>Official policy collection of KEJETIA MARKET ONLINE SHOPPING MALL. Effective date: 1 November 2026. These policies govern shopping, selling, advertising, privacy, payments, delivery and support. Choose the document relevant to your activity.</p>
-        <p>These policies must be read together with the applicable checkout, seller or advertiser terms. Where mandatory law grants a right or protection, these policies do not remove it.</p>
+        <p>Official policy collection of Kejetia Online Mall. Effective date: 1 November 2026. These policies govern shopping, selling, advertising, privacy, payments, delivery and support. Choose the document relevant to your activity.</p>
+        <p>These policies must be read together with the applicable checkout, vendor or advertiser terms. Where mandatory law grants a right or protection, these policies do not remove it.</p>
       </header>
       <div className="policies-groups">
         {policyGroups.map((group) => (
