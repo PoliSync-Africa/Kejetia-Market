@@ -151,7 +151,7 @@ export async function POST(request: Request) {
     expiresAt: new Date(now.getTime() + 10 * 60_000),
   });
 
-  const sent = await sendSellerPhoneVerificationSms(phone, code, signedInUser?.firstName || (typeof body.firstName === "string" ? body.firstName.trim() : ""));
+  const sent = await sendSellerPhoneVerificationSms(phone, code, signedInUser?.firstName || (typeof body.firstName === "string" ? body.firstName.trim() : ""), !signedInUser || String(signedInUser.role).toLowerCase() === "seller" ? "vendor" : "customer");
   if (!sent.ok) {
     await collection.deleteOne({ _id: challengeId });
     return errorResponse(
