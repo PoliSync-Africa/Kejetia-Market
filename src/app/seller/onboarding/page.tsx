@@ -854,6 +854,9 @@ export default function SellerRegistrationPage() {
   return <main className="app-page account-auth-wallpaper seller-registration-wallpaper">
     <div className="app-shell seller-registration-shell">
       <div className="seller-registration-heading">
+        <div className="kejetia-auth-brand" style={{ display: "flex", justifyContent: "center", margin: "0 auto 18px" }}>
+  <img src="/favicon-32x32.png" width="28" height="28" alt="Kejetia Online Mall" style={{ display: "block", width: 28, height: 28, objectFit: "contain" }} />
+</div>
         <span className="section-kicker">VENDOR REGISTRATION · KEJETIA ONLINE MALL</span>
         <h1>Vendor Account Registration</h1>
         <p>Create your vendor account and offer your products on Kejetia Online Mall.</p>
@@ -889,7 +892,7 @@ export default function SellerRegistrationPage() {
             </div>
             <label className="field-label">Date of birth
               <input type="date" value={form.dateOfBirth} onChange={(event) => update("dateOfBirth", event.target.value)} min="1900-01-01" max={maxBirthDate} required />
-              <small className="muted">Only applicants aged 21 or older are eligible to register as sellers. Your date of birth is private and is not shown publicly.</small>
+              <small className="muted">Only applicants aged 21 or older are eligible to register as vendors. Your date of birth is private and is not shown publicly.</small>
             </label>
           </section>}
 
