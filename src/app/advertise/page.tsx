@@ -53,6 +53,12 @@ export default function AdvertisePage() {
   const [campaignSearch,setCampaignSearch] = useState("");
   const [campaignStatusFilter,setCampaignStatusFilter] = useState("all");
   const [paymentBusyId,setPaymentBusyId] = useState<string|null>(null);
+  const [aiMode,setAiMode] = useState<"create"|"conversion">("create");
+  const [aiBusy,setAiBusy] = useState(false);
+  const [aiBrief,setAiBrief] = useState("");
+  const [aiResult,setAiResult] = useState<{headline:string;creativeText:string;callToAction:string;imagePrompt:string;videoScript:string;conversionTips:string[];uploadChecklist:string[];disclaimer:string}|null>(null);
+  const [aiError,setAiError] = useState("");
+
 
   const load = useCallback(async () => {
     try {
@@ -140,6 +146,29 @@ export default function AdvertisePage() {
     }
   }
 
+  async function runPromotionsAssistant() {
+    setAiBusy(true); setAiError(""); setError("");
+    try {
+      const response = await fetch("/api/advertising/ai-assistant", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: aiMode, brief: aiBrief, businessName: form.businessName, productOrOffer: campaign.name, placement: campaign.placement, objective: campaign.objective, currentCopy: campaign.creativeText, destinationUrl: campaign.destinationUrl, budget: campaign.budget, startAt: campaign.startAt, endAt: campaign.endAt })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload.result) throw new Error(payload.error || "The Promotions Assistant could not prepare suggestions.");
+      setAiResult(payload.result);
+      setMessage(aiMode === "create" ? "AI campaign draft prepared. Review it before applying or submitting." : "AI conversion suggestions prepared using the details you supplied.");
+    } catch (failure) {
+      setAiError(failure instanceof Error ? failure.message : "AI assistance is temporarily unavailable.");
+    } finally { setAiBusy(false); }
+  }
+
+  function applyAiDraft() {
+    if (!aiResult) return;
+    setCampaign(current => ({ ...current, name: current.name.trim() || aiResult.headline, creativeText: aiResult.creativeText }));
+    setMessage("AI copy applied to your editable campaign draft. Review all details before submitting.");
+    setAiError("");
+  }
+
   async function submitApplicationAndCampaign(e:FormEvent) {
     e.preventDefault();
     if (!canUseAdvertiserPortal) { setError("The advertiser portal is available to buyer and vendor accounts only. Staff and Super Admin must use their assigned administrative tools."); return; }
@@ -225,6 +254,38 @@ export default function AdvertisePage() {
         ].map(item=><button type="button" key={item.placement} className="dashboard-card" style={{textAlign:"left",cursor:"pointer",minWidth:0}} onClick={()=>setCampaign({...campaign,placement:item.placement})}><span style={{display:"inline-flex",marginBottom:8}}>{item.icon}</span><b style={{display:"block"}}>{item.name}</b><small>{item.detail}</small><small style={{display:"block",marginTop:8,color:"var(--color-primary,#e87518)"}}>Select placement</small></button>)}
       </div>
       <div className="advertise-points"><span><ShieldCheck size={16}/> Creative and destination reviewed</span><span><Clock3 size={16}/> Schedule and status tracking</span><span><BarChart3 size={16}/> Reporting only when measured data exists</span></div>
+    </section>
+
+    <section className="dashboard-card" style={{marginBottom:22,border:"1px solid #fed7aa"}}>
+      <div className="card-heading"><Sparkles color="#F97316"/><div><h2>AI Promotions Assistant</h2><p>Create campaign copy and creative briefs, get upload guidance, and receive conversion-improvement suggestions. AI suggestions never publish or pay for a campaign.</p></div></div>
+      <div className="form-grid">
+        <label className="field-label">What do you need?
+          <select value={aiMode} onChange={e=>{setAiMode(e.target.value as "create"|"conversion");setAiResult(null);setAiError("");}}>
+            <option value="create">Create a campaign draft</option><option value="conversion">Improve conversion potential</option>
+          </select>
+        </label>
+        <label className="field-label">Product, offer, audience or campaign brief
+          <input value={aiBrief} onChange={e=>setAiBrief(e.target.value)} maxLength={1200} placeholder="e.g. Affordable school bags for families in Kumasi"/>
+        </label>
+      </div>
+      <div className="advertise-points"><span><Sparkles size={16}/> Headlines and calls to action</span><span><Eye size={16}/> Image and video creative briefs</span><span><BarChart3 size={16}/> Practical conversion tips</span></div>
+      <button type="button" className="button button-primary" onClick={()=>void runPromotionsAssistant()} disabled={aiBusy||!user||!canUseAdvertiserPortal}>
+        <Sparkles size={16}/>{aiBusy?"Preparing suggestions…":aiMode==="create"?"Generate campaign ideas":"Analyze conversion opportunities"}
+      </button>
+      {!user&&<small>Sign in to use AI campaign assistance.</small>}
+      {aiError&&<div className="form-message form-error" role="alert">{aiError}</div>}
+      {aiResult&&<div className="dashboard-card" style={{marginTop:16,padding:16}}>
+        <h3>{aiResult.headline}</h3><p><b>Suggested copy</b></p><p style={{whiteSpace:"pre-wrap"}}>{aiResult.creativeText}</p>
+        <p><b>Call to action</b>: {aiResult.callToAction}</p><p><b>Image / banner creation brief</b></p><p>{aiResult.imagePrompt}</p>
+        <p><b>Short video script</b></p><p style={{whiteSpace:"pre-wrap"}}>{aiResult.videoScript}</p>
+        <p><b>Conversion improvement ideas</b></p><ul>{aiResult.conversionTips.map((tip,index)=><li key={index}>{tip}</li>)}</ul>
+        <p><b>Before upload</b></p><ul>{aiResult.uploadChecklist.map((tip,index)=><li key={index}>{tip}</li>)}</ul>
+        <small>{aiResult.disclaimer}</small>
+        <div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:14}}>
+          <button type="button" className="button button-primary" onClick={applyAiDraft} disabled={aiMode!=="create"}>Apply copy to campaign draft</button>
+          <button type="button" className="button button-soft" onClick={()=>void navigator.clipboard?.writeText([aiResult.headline,aiResult.creativeText,"CTA: "+aiResult.callToAction,"Creative brief: "+aiResult.imagePrompt,"Video script: "+aiResult.videoScript].join("\n\n"))}>Copy creative brief</button>
+        </div>
+      </div>}
     </section>
 
     <div className="seller-dashboard">
