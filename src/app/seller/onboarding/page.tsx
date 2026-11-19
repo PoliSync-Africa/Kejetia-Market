@@ -799,7 +799,7 @@ export default function SellerRegistrationPage() {
 
   if (isExistingAccount && accountUser?.role === "seller" && ["approved", "suspended"].includes(sellerStatus)) {
     const approved = sellerStatus === "approved";
-    return <main className="app-page"><div className="app-shell"><Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market</Link><section className="account-card">
+    return <main className="app-page"><div className="app-shell"><Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Online Mall</Link><section className="account-card">
       <div className="signed-in-badge">{approved ? "Vendor approved" : "Vendor access restricted"}</div>
       <h1>{approved ? "Your shop is ready" : "Contact vendor support"}</h1>
       <p className="muted">{approved ? "Your vendor account is approved. Continue to the Vendor Centre to manage products and orders." : "Your vendor account is suspended. Contact support for help with the review."}</p>
@@ -809,7 +809,7 @@ export default function SellerRegistrationPage() {
   }
 
   if (isExistingAccount && accountUser?.role === "seller" && sellerStatus === "pending") {
-    return <main className="app-page"><div className="app-shell"><Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market</Link><section className="account-card">
+    return <main className="app-page"><div className="app-shell"><Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Online Mall</Link><section className="account-card">
       <div className="signed-in-badge">Application under review</div>
       <h1>Your vendor application is being reviewed</h1>
       <p className="muted">You do not need to register again. You can track your status in Vendor Centre. If your application was submitted before mobile verification was introduced, verify the number on your application below.</p>
@@ -856,7 +856,7 @@ export default function SellerRegistrationPage() {
       <div className="seller-registration-heading">
         <span className="section-kicker">SELL ON KEJETIA MARKET</span>
         <h1>Vendor Account Registration</h1>
-        <p>Create your vendor account and start selling on Kejetia Market.</p>
+        <p>Create your vendor account and offer your products on Kejetia Online Mall.</p>
         {isExistingAccount && <div className="seller-existing-account-note"><ShieldCheck size={18} /><span>Signed in as <strong>{accountUser?.email || accountUser?.firstName}</strong>. We’ll use this account, including your existing Google sign-in, rather than create a duplicate account.</span></div>}
       </div>
 
@@ -1014,7 +1014,7 @@ export default function SellerRegistrationPage() {
               <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} required placeholder="Dispatch address in Ashanti or Greater Accra" />
               <small className="muted">Use an address within your selected shop city.</small>
             </label>
-            <label className="field-label">Where did you hear about Kejetia Market? <span className="muted">(optional)</span>
+            <label className="field-label">Where did you hear about Kejetia Online Mall? <span className="muted">(optional)</span>
               <select value={form.referralSource} onChange={(event) => update("referralSource", event.target.value as ReferralSource | "")}>
                 <option value="">Prefer not to say</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="instagram">Instagram</option><option value="google">Google / online search</option><option value="friend">Friend or family</option><option value="whatsapp">WhatsApp</option><option value="advertisement">Advertisement</option><option value="other">Other</option>
               </select>
@@ -1046,15 +1046,15 @@ export default function SellerRegistrationPage() {
               <p className="muted">Review the documents below and confirm each statement to continue.</p>
               <ul className="legal-document-links">
                 <li><Link href="/legal#terms" target="_blank">Terms and Conditions</Link></li>
-                <li><Link href="/legal#seller-agreement" target="_blank">Seller Agreement</Link></li>
+                <li><Link href="/legal#seller-agreement" target="_blank">Vendor Agreement</Link></li>
                 <li><Link href="/legal#refunds" target="_blank">Refunds, Returns and Cancellations</Link></li>
                 <li><Link href="/legal#privacy" target="_blank">Privacy and Personal Data Policy</Link></li>
                 <li><Link href="/legal#delivery" target="_blank">Delivery and Order Tracking Policy</Link></li>
                 <li><Link href="/seller-policies" target="_blank">Seller policies and guidelines</Link></li>
               </ul>
-              <label className="legal-consent"><input type="checkbox" checked={ageEligibilityConsent} onChange={(event) => setAgeEligibilityConsent(event.target.checked)} required /><span>I confirm that I am at least 21 years old. Only applicants aged 21 or older are eligible to register as a Kejetia Market seller.</span></label>
-              <label className="legal-consent"><input type="checkbox" checked={sellerConsent} onChange={(event) => setSellerConsent(event.target.checked)} required /><span>I consent to Kejetia Market using Google Gemini AI to read the printed name and date of birth on my Ghana Card and compare them with the details I entered. If the image cannot be read or a service error occurs, I will be asked to upload it again or correct my details. This check does not prove that the card is genuine; my application may still require human review.</span></label>
-              <label className="legal-consent"><input type="checkbox" checked={legalConsent} onChange={(event) => setLegalConsent(event.target.checked)} required /><span>I confirm that I have read and agree to the applicable terms, Seller Agreement, policies and Privacy Notice. Kejetia Market will record this acceptance and policy version.</span></label>
+              <label className="legal-consent"><input type="checkbox" checked={ageEligibilityConsent} onChange={(event) => setAgeEligibilityConsent(event.target.checked)} required /><span>I confirm that I am at least 21 years old. Only applicants aged 21 or older are eligible to register as a Kejetia Online Mall vendor.</span></label>
+              <label className="legal-consent"><input type="checkbox" checked={sellerConsent} onChange={(event) => setSellerConsent(event.target.checked)} required /><span>I consent to Kejetia Online Mall using Google Gemini AI to read the printed name and date of birth on my Ghana Card and compare them with the details I entered. If the image cannot be read or a service error occurs, I will be asked to upload it again or correct my details. This check does not prove that the card is genuine; my application may still require human review.</span></label>
+              <label className="legal-consent"><input type="checkbox" checked={legalConsent} onChange={(event) => setLegalConsent(event.target.checked)} required /><span>I confirm that I have read and agree to the applicable terms, Seller Agreement, policies and Privacy Notice. Kejetia Online Mall will record this acceptance and policy version.</span></label>
             </section>
           </section>}
 
@@ -1062,7 +1062,7 @@ export default function SellerRegistrationPage() {
           {step === 5 && <section className="form-stack" aria-label="Seller payout setup">
             <section className="seller-review-panel">
               <h3>Where should we send your sales earnings?</h3>
-              <p className="muted">This is for seller proceeds, not payment of Kejetia Market fees. You can change the destination later in Seller Centre. Your destination is saved encrypted and remains unavailable for payouts until your seller account and payout destination are verified.</p>
+              <p className="muted">This is for seller proceeds, not payment of Kejetia Online Mall fees. You can change the destination later in Vendor Centre. Your destination is saved encrypted and remains unavailable for payouts until your seller account and payout destination are verified.</p>
               <label className="field-label">Preferred payout method
                 <select value={form.payoutMethod} onChange={(event) => {
                   const payoutMethod = event.target.value as PayoutMethod;
