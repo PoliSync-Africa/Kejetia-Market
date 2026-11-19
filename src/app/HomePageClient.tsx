@@ -1104,7 +1104,8 @@ export default function HomePage() {
               </div>}
             </div>
           </div>
-          <nav className="storefront-primary-nav" aria-label="Main navigation">
+        </div>
+        <nav className="storefront-primary-nav" aria-label="Main navigation">
             <div className="storefront-nav-inner">
               <div className="all-categories-wrap">
                 <button type="button" className="all-categories-trigger" aria-expanded={categoryMenuOpen} aria-controls="all-categories-menu" onClick={() => setCategoryMenuOpen(open => !open)}>
@@ -1126,7 +1127,6 @@ export default function HomePage() {
               <Link className="premium-ads-nav-cta" href="/advertise"><Sparkles size={15} fill="currentColor"/> Premium Ads <ArrowUpRight size={14}/></Link>
             </div>
           </nav>
-        </div>
 
       </header>
 
