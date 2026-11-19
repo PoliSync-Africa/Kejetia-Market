@@ -64,8 +64,8 @@ export async function POST(request: Request) {
   );
   try {
     const accountType = user.advertiserAccount ? "business account" : String(user.role || "").toLowerCase() === "seller" ? "vendor account" : "customer account";
-    const greeting = user.firstName ? "Hello " + String(user.firstName).split(/\\s+/)[0] + "," : "Hello,";
-    const textContent = greeting + "\\n\\nYour Kejetia Online Mall " + accountType + " verification code is " + code + ". It expires in 10 minutes. For your security, never share this OTP with anyone, including our staff. If you did not request this code, you can ignore this message.";
+    const greeting = user.firstName ? "Hello " + String(user.firstName).split(/\s+/)[0] + "," : "Hello,";
+    const textContent = greeting + "\n\nYour Kejetia Online Mall " + accountType + " verification code is " + code + ". It expires in 10 minutes. For your security, never share this OTP with anyone, including our staff. If you did not request this code, you can ignore this message.";
     await sendBrevoEmail({
       to: email,
       subject: "Kejetia Online Mall — " + accountType + " verification code",
