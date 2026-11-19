@@ -33,7 +33,7 @@ test("registration forms retain accessible focus states and responsive reduced-m
   assert.match(styles, /focus-visible/);
   assert.match(styles, /@media \(max-width: 640px\)/);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
-  assert.match(styles, /Your password|Password/);
+  assert.match(styles, /password-requirements/);
 });
 
 test("professional registration styles remain scoped to registration page wrappers", () => {
