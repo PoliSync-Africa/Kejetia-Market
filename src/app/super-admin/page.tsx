@@ -25,6 +25,7 @@ const panels = [
   { title: "Anti-Hacker Security Surveillance", description: "Monitor failed sign-ins, rate-limit events and privileged activity with masked identifiers and severity-ranked evidence.", href: "/super-admin/security-surveillance", icon: ShieldAlert, status: "Security control" },
   { title: "Analytics & AI Intelligence", description: "Monitor search visibility, consented visitors, marketplace performance, AI insights and scheduled reports.", href: "/super-admin/analytics", icon: BarChart3, status: "Existing panel" },
   { title: "System health", description: "Check the application health endpoint and primary database connectivity.", href: "/super-admin/system-health", icon: Activity, status: "Read-only checks" },
+  { title: "Maintenance mode", description: "Turn public marketplace access off or on, or schedule a maintenance window with an audited reason.", href: "/super-admin/maintenance", icon: Settings, status: "Security control" },
   { title: "Platform settings", description: "Review locked marketplace policies and manage the supported low-stock default.", href: "/admin/settings", icon: Settings, status: "Limited write access" }
 ];
 
@@ -86,7 +87,7 @@ export default async function SuperAdminDashboardPage() {
             })}
           </div>
         </section>
-        <p className="admin-dashboard-footnote">Financial summaries are read-only; reconciliation decisions record a review outcome and do not initiate payouts. Platform settings currently allow a limited low-stock threshold change, while other policy settings remain locked. High-risk actions require recent MFA, and privileged changes should be audited.</p>
+        <p className="admin-dashboard-footnote">Financial summaries are read-only; reconciliation decisions record a review outcome and do not initiate payouts. Platform settings allow a limited low-stock threshold change. Maintenance mode requires recent MFA and records every change in the audit log.</p>
       </div>
     </main>
   );
