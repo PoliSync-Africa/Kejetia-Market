@@ -43,6 +43,9 @@ export default function AccountMfaChallengePage() {
     <main className="settings-page">
       <Link href="/account" className="back-link"><ArrowLeft size={16} /> Back to sign in</Link>
       <header className="settings-heading">
+        <div className="kejetia-auth-brand" style={{ display: "flex", justifyContent: "center", margin: "0 auto 18px" }}>
+  <img src="/favicon-32x32.png" width="28" height="28" alt="Kejetia Online Mall" style={{ display: "block", width: 28, height: 28, objectFit: "contain" }} />
+</div>
         <span className="section-kicker">SECOND-FACTOR VERIFICATION</span>
         <h1>Verify your authenticator</h1>
         <p>Your password or Google identity was accepted. Complete the second step to finish signing in.</p>

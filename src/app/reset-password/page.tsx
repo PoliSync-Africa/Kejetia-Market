@@ -28,6 +28,9 @@ export default function ResetPasswordPage() {
   }
 
   return <main className="app-page account-auth-wallpaper"><div className="app-shell"><section className="account-card" style={{ maxWidth: 560, margin: "48px auto" }}>
+    <div className="kejetia-auth-brand" style={{ display: "flex", justifyContent: "center", margin: "0 auto 18px" }}>
+  <img src="/favicon-32x32.png" width="28" height="28" alt="Kejetia Online Mall" style={{ display: "block", width: 28, height: 28, objectFit: "contain" }} />
+</div>
     <h1>Set a new password</h1>
     <p className="muted">Enter the email address and six-digit recovery code we sent you, then choose a new password.</p>
     <form className="form-stack" onSubmit={submit}>
