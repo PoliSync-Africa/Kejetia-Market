@@ -59,6 +59,9 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   const policyIndex = read("../src/app/policies/page.tsx");
   const legal = read("../src/app/legal/page.tsx");
   const officialVendorGuide = read("../src/app/legal/seller-guide/page.tsx");
+  const advertise = read("../src/app/advertise/page.tsx");
+  const account = read("../src/app/account/page.tsx");
+  const orders = read("../src/app/orders/page.tsx");
   assert.match(layout, /title:\s*\{\s*default: "Kejetia Online Mall/);
   assert.match(layout, /applicationName: "Kejetia Online Mall"/);
   assert.match(manifest, /"name": "Kejetia Online Mall"/);
@@ -87,4 +90,7 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   assert.doesNotMatch(legal, /connect with sellers|Sellers are responsible|seller identity|<p>vendors\b|<h2>\d+\. vendor\b/);
   assert.match(officialVendorGuide, /<h1>Official Vendor Guide/);
   assert.doesNotMatch(officialVendorGuide, /Seller Guide|\bsellers\s+must\b|Kejetia Market|<p>vendors\b|<h2>\d+\. vendor\b/);
+  assert.doesNotMatch(advertise, /buyer and seller accounts only/i);
+  assert.doesNotMatch(account, /seller identity image/i);
+  assert.doesNotMatch(orders, /Seller rating saved|seller preparation|Updates from sellers|Seller payout eligibility|Kejetia Market can review|Seller or delivery issue|Rate the seller|Kejetia Market Online Shopping Mall/i);
 });
