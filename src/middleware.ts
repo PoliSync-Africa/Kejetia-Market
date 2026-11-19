@@ -236,21 +236,6 @@ export async function middleware(request: NextRequest) {
     );
   }
 
-  // Maintenance gating runs only after origin and CSRF protections. Admin workspaces,
-  // health checks, static assets, trusted cron tasks and payment webhooks stay available.
-  if (!canBypassMaintenance(pathname) && await isMaintenanceActive()) {
-    if (pathname.startsWith("/api/")) {
-      return NextResponse.json(
-        { error: "Kejetia Online Mall is temporarily undergoing maintenance. Please try again later.", maintenance: true },
-        { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } }
-      );
-    }
-    const response = NextResponse.rewrite(new URL("/maintenance", request.url), { status: 503 });
-    response.headers.set("Cache-Control", "no-store");
-    response.headers.set("Retry-After", "60");
-    return response;
-  }
-
   // Apply a nonce-based Content Security Policy to application responses.
   // Next.js must receive the policy on the forwarded request so it can attach
   // the same nonce to its bootstrap scripts during server rendering.
@@ -275,6 +260,26 @@ export async function middleware(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", contentSecurityPolicy);
+
+
+  // Maintenance gating runs only after origin and CSRF protections. Admin workspaces,
+  // health checks, static assets, trusted cron tasks and payment webhooks stay available.
+  if (!canBypassMaintenance(pathname) && await isMaintenanceActive()) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json(
+        { error: "Kejetia Online Mall is temporarily undergoing maintenance. Please try again later.", maintenance: true },
+        { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } }
+      );
+    }
+    const response = NextResponse.rewrite(new URL("/maintenance", request.url), {
+      request: { headers: requestHeaders },
+      status: 503,
+    });
+    response.headers.set("Content-Security-Policy", contentSecurityPolicy);
+    response.headers.set("Cache-Control", "no-store");
+    response.headers.set("Retry-After", "60");
+    return response;
+  }
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", contentSecurityPolicy);
