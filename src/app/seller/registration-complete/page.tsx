@@ -59,7 +59,7 @@ export default function SellerRegistrationCompletePage() {
             <h1>We could not confirm your application yet</h1>
             <p className="muted">We will only show registration success after the saved application is confirmed. Open Vendor Centre to check your application status, or try again shortly.</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center", marginTop: 24 }}>
-              <Link className="button button-primary" href="/seller">Seller Centre</Link>
+              <Link className="button button-primary" href="/seller">Vendor Centre</Link>
               <Link className="button button-soft" href="/seller/onboarding">Return to registration</Link>
             </div>
           </section>
