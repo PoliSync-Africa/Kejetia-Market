@@ -30,6 +30,6 @@ test("cart, order tracking, and checkout redirect unauthenticated visitors", () 
 });
 
 test("signup only returns to an allowlisted destination", () => {
-  assert.ok(signup.includes(""/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile""));
+  assert.ok(signup.includes('"/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"'));
   assert.match(signup, /checkout.*orderId/);
 });
