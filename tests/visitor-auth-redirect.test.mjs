@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const homepage = read("../src/app/HomePageClient.tsx");
+const account = read("../src/app/account/page.tsx");
+const cart = read("../src/app/cart/page.tsx");
+const orders = read("../src/app/orders/page.tsx");
+const checkout = read("../src/app/checkout/page.tsx");
+const signup = read("../src/app/signup/page.tsx");
+
+test("sensitive homepage actions preserve destination and contextual sign-in reason", () => {
+  assert.match(homepage, /returnTo=%2F%3Fnotifications%3D1&authReason=notifications/);
+  assert.match(homepage, /returnTo=%2F%3Fsaved%3D1&authReason=saved/);
+  assert.match(homepage, /returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile/);
+  assert.match(homepage, /if \(!isAuthenticated\) \{\s*window\.location\.assign\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
+});
+
+test("sign-in page shows contextual guidance only for recognized protected actions", () => {
+  for (const reason of ["cart", "checkout", "orders", "notifications", "saved", "profile"]) assert.ok(account.includes(`${reason}: "Sign in to`));
+  assert.match(account, /redirectNotice && !user/);
+  assert.match(account, /signupContinuation \|\| "\/signup"/);
+});
+
+test("cart, order tracking, and checkout redirect unauthenticated visitors", () => {
+  assert.match(cart, /returnTo=%2Fcart&authReason=cart/);
+  assert.match(orders, /returnTo=%2Forders&authReason=orders/);
+  assert.match(checkout, /authReason=checkout/);
+  assert.match(checkout, /fetch\("\/api\/auth\/me"/);
+});
+
+test("signup only returns to an allowlisted destination", () => {
+  assert.ok(signup.includes('"/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"'));
+  assert.match(signup, /checkout.*orderId/);
+});

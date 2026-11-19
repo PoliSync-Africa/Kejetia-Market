@@ -65,7 +65,16 @@ function CheckoutContent() {
       setSummaryLoading(false);
       return;
     }
-    fetch(`/api/orders/${encodeURIComponent(orderId)}/summary`, { cache: "no-store" })
+    fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" })
+      .then(async (authResponse) => {
+        const authPayload = await authResponse.json().catch(() => ({}));
+        if (!authResponse.ok || authPayload?.authenticated !== true) {
+          const returnTo = `/checkout?orderId=${encodeURIComponent(orderId)}`;
+          window.location.replace(`/account?returnTo=${encodeURIComponent(returnTo)}&authReason=checkout`);
+          throw new Error("Redirecting to sign in.");
+        }
+      })
+      .then(() => fetch(`/api/orders/${encodeURIComponent(orderId)}/summary`, { cache: "no-store", credentials: "same-origin" }))
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error || "Unable to load order summary.");

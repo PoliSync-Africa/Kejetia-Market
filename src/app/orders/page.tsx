@@ -145,7 +145,22 @@ export default function OrdersPage() {
   }, [filter, query]);
 
   useEffect(() => {
-    void load(currentPage);
+    let active = true;
+    async function requireAuthenticatedAccount() {
+      try {
+        const response = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data?.authenticated !== true) {
+          window.location.replace("/account?returnTo=%2Forders&authReason=orders");
+          return;
+        }
+        if (active) void load(currentPage);
+      } catch {
+        window.location.replace("/account?returnTo=%2Forders&authReason=orders");
+      }
+    }
+    void requireAuthenticatedAccount();
+    return () => { active = false; };
   }, [currentPage, load]);
 
   const visibleOrders = orders;

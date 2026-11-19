@@ -1,7 +1,7 @@
 "use client";
 
 import "../seller-registration-responsive.css";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { trackMarketplaceEvent } from "@/lib/analytics-client";
 import { formatGhanaMobileInput, normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
@@ -26,6 +26,19 @@ export default function BuyerSignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
+  const [signInHref, setSignInHref] = useState("/account");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedReturnTo = params.get("returnTo") || "";
+    const safeReturnTo = ["/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo) || String(requestedReturnTo).match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnTo : null;
+    const reason = params.get("authReason") || "";
+    const safeReason = ["cart", "checkout", "orders", "notifications", "saved", "profile"].includes(reason) ? reason : null;
+    const continuation = new URLSearchParams();
+    if (safeReturnTo) continuation.set("returnTo", safeReturnTo);
+    if (safeReturnTo && safeReason) continuation.set("authReason", safeReason);
+    setSignInHref(`/account${continuation.size ? `?${continuation.toString()}` : ""}`);
+  }, []);
 
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
   const hasPhone = form.phone.trim().length > 0;
@@ -150,8 +163,9 @@ export default function BuyerSignupPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "We couldn't create your account. Please review the form and try again.");
       void trackMarketplaceEvent("sign_up");
-      const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
-      const safeReturnTo = ["/cart", "/?saved=1", "/?notifications=1"].includes(requestedReturnTo || "") ? requestedReturnTo : null;
+      const redirectParams = new URLSearchParams(window.location.search);
+      const requestedReturnTo = redirectParams.get("returnTo");
+      const safeReturnTo = ["/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnTo : null;
       window.location.assign(safeReturnTo || "/");
     } catch (e) {
       setError(true); setMessage(e instanceof Error ? e.message : "We couldn't reach the account service. Check your connection and try again.");
@@ -219,7 +233,7 @@ export default function BuyerSignupPage() {
           {step > 0 && <button type="button" className="button button-soft full" disabled={busy} onClick={() => { setStep(current => current - 1); setMessage(""); setError(false); }}>Back</button>}
           <button className="button button-primary full" type="submit" disabled={busy || (step === 2 && (!form.legalConsent || !emailVerified))}>{busy ? "Creating your account…" : step === 0 ? "Continue to account security" : step === 1 ? "Continue to terms" : "Create account"}</button>
           {message && <div className={`form-message ${error ? "form-error" : ""}`} role={error ? "alert" : "status"}>{message}</div>}
-          <p className="muted" style={{ textAlign: "center", margin: 0 }}>Already have an account? <Link href="/account" style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}>Sign in</Link></p>
+          <p className="muted" style={{ textAlign: "center", margin: 0 }}>Already have an account? <Link href={signInHref} style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}>Sign in</Link></p>
         </form>
       </section>
       <section className="buyer-signup-promo" aria-label="Vendor registration"><p className="buyer-signup-promo-title">Want to sell on Kejetia?</p><Link className="vendor-registration-cta" href="/seller/onboarding"><Store size={21} strokeWidth={2.4} /><span>Register as a vendor</span><ChevronRight size={19} strokeWidth={2.5} /></Link></section>

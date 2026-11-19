@@ -10,7 +10,7 @@ const sellerOnboardingPage = read("../src/app/seller/onboarding/page.tsx");
 const signupRoute = read("../src/app/api/auth/signup/route.ts");
 
 test("customer signup is natural and vendor registration uses the seven-step seller onboarding flow", () => {
-  assert.ok(accountPage.includes('href="/signup"'));
+  assert.ok(accountPage.includes('href={signupContinuation || "/signup"}'));
   assert.match(accountPage, /params\.get\("accountType"\) === "seller"/);
   assert.match(accountPage, /window\.location\.replace\("\/seller\/onboarding"\)/);
   assert.doesNotMatch(accountPage, /className="auth-switch"/);
@@ -18,7 +18,7 @@ test("customer signup is natural and vendor registration uses the seven-step sel
   assert.match(accountPage, /Don&apos;t have an account\?/);
   assert.match(accountPage, /Already have an account\?/);
   assert.match(accountPage, /mode === "signin" \? "Welcome back" : "Create your account"/);
-  assert.match(accountPage, /href="\/signup"/);
+  assert.ok(accountPage.includes('href={signupContinuation || "/signup"}'));
   assert.match(accountPage, /params\.get\("mode"\) === "signup"/);
   assert.match(accountPage, /setMode\("signin"\); setMessage\(""/);
   assert.match(accountPage, /Want to sell on Kejetia Market Online Shopping Mall\?/);
@@ -50,7 +50,7 @@ test("vendor registration requires email and mobile OTP verification before subm
 });
 
 test("signup links use Kejetia brand orange and OTP buttons activate only for valid contact details", () => {
-  assert.ok(accountPage.includes('href="/signup" style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}'));
+  assert.ok(accountPage.includes('href={signupContinuation || "/signup"} style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}'));
   assert.ok(accountPage.includes('style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }} onClick={() => { setMode("signin")'));
   assert.match(accountPage, /isValidSignupEmail =/);
   assert.match(accountPage, /test\(form\.email\.trim\(\)\)/);
