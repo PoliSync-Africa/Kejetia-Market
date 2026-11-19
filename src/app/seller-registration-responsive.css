@@ -1137,3 +1137,80 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Final contrast overrides for legacy !important styles in pro-storefront.css. */
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-footnote {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid #e7e1da !important;
+  color: #514b45 !important;
+  text-shadow: none !important;
+  box-shadow: 0 3px 12px rgba(37, 28, 18, 0.045) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-footnote > svg,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-footnote svg {
+  color: #b84300 !important;
+  filter: none !important;
+}
+
+.app-page.account-auth-wallpaper.buyer-signup-page .buyer-signup-promo-title {
+  color: #24211e !important;
+  background: transparent !important;
+  text-shadow: none !important;
+}
+.app-page.account-auth-wallpaper.buyer-signup-page .buyer-signup-promo {
+  color: #24211e !important;
+}
+.app-page.account-auth-wallpaper.buyer-signup-page .vendor-registration-cta {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  min-height: 54px !important;
+  padding: 12px 16px !important;
+  border: 1px solid #f3c5a4 !important;
+  border-radius: 14px !important;
+  background: #fff1e6 !important;
+  color: #b84300 !important;
+  -webkit-text-fill-color: #b84300 !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+.app-page.account-auth-wallpaper.buyer-signup-page .vendor-registration-cta:hover {
+  border-color: #ed5b00 !important;
+  border-radius: 14px !important;
+  background: #ffe4d0 !important;
+  color: #9b3c00 !important;
+  -webkit-text-fill-color: #9b3c00 !important;
+}
+.app-page.account-auth-wallpaper.buyer-signup-page .registration-footer {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  width: auto !important;
+  max-width: 620px !important;
+  margin: 18px auto 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #615c55 !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.6 !important;
+  text-align: center !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.app-page.account-auth-wallpaper.buyer-signup-page .registration-footer svg {
+  color: #b84300 !important;
+}
