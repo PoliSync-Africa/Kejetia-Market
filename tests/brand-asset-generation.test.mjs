@@ -9,11 +9,12 @@ test("homepage brand loads the official horizontal logo directly without the Nex
   assert.notEqual(imageStart, -1);
   assert.notEqual(imageEnd, -1);
   const image = homePage.slice(imageStart, imageEnd);
-  assert.match(image, /src="\/kejetia-market-logo-380\.webp"/);
+  assert.match(image, /src="\/public:kejetia-onlinemall-original-logo\.PNG"/);
   assert.match(image, /alt="KEJETIA ONLINE MALL"/);
   assert.match(image, /unoptimized/);
   assert.match(image, /width=\{380\}/);
   assert.match(image, /height=\{127\}/);
+  await readFile(new URL("../public/public:kejetia-onlinemall-original-logo.PNG", import.meta.url));
   await readFile(new URL("../public/kejetia-market-full-logo.png", import.meta.url));
 });
 
@@ -40,7 +41,8 @@ test("responsive horizontal logo variants are generated and size-checked", async
   assert.ok(generator.includes("kejetia-market-logo-${width}.webp"));
   assert.ok(generator.includes(".resize({ width: variant.width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 })"));
   assert.ok(generator.includes(".webp({ quality: 92, effort: 6, smartSubsample: false })"));
-  assert.match(homePage, /kejetia-market-logo-760\.webp 760w/);
-  assert.match(homePage, /kejetia-market-logo-1140\.webp 1140w/);
+  assert.ok(!homePage.includes("<picture>"));
+  assert.ok(!homePage.includes('type="image/webp"'));
+  assert.ok(homePage.includes('src="/public:kejetia-onlinemall-original-logo.PNG"'));
   assert.ok(assertion.includes("kejetia-market-logo-${width}.webp"));
 });
