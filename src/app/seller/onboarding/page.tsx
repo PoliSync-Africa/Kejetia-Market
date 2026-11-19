@@ -63,7 +63,7 @@ const STEPS = [
   { title: "Business Details", description: "Create your secure account and add your shop information." },
   { title: "Ghana Card Verification", description: "Provide your Ghana Card details and upload the required identity documents." },
   { title: "Eligibility Consent", description: "Confirm your eligibility and review the vendor policies." },
-  { title: "Payout Setup", description: "Choose where your eligible seller earnings should be sent. You can configure this later." },
+  { title: "Payout Setup", description: "Choose where your eligible vendor earnings should be sent. You can configure this later." },
   { title: "Review & Submit", description: "Review your vendor registration details before submitting your application." },
 ];
 
@@ -624,7 +624,7 @@ export default function SellerRegistrationPage() {
       body,
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "A seller document could not be uploaded securely.");
+    if (!response.ok) throw new Error(data.error || "A vendor document could not be uploaded securely.");
   }
 
   async function submitApplication() {
