@@ -67,7 +67,7 @@ export default function LegalPage() {
         </section>
 
         <section id="seller-agreement">
-          <h2>3. vendor Agreement</h2>
+          <h2>3. Vendor Agreement</h2>
           <h3>3.1 vendor duties</h3>
           <ul>
             <li>Provide truthful legal name, contact details, business type and requested verification information. Keep them current and respond to legitimate verification requests.</li>
@@ -80,7 +80,7 @@ export default function LegalPage() {
           <h3>3.2 Fees and settlement</h3>
           <p>The uniform marketplace commission is 5% of eligible merchandise value on new successful orders across all vendors and product categories, excluding delivery charges. Existing orders retain the commission snapshot recorded when the order was created. It is deducted from vendor proceeds, not added as a separate buyer commission. Any other vendor fee or paid service must be disclosed before the vendor commits to it. Payment-provider processing charges, refunds, reversals, chargebacks and risk-based settlement holds may affect the amount and timing received by the merchant. Provider settlement to Kejetia Market is separate from the Platform&apos;s vendor-payout process. vendor proceeds ordinarily become eligible after buyer delivery confirmation; where the buyer does not confirm, a 24-hour fallback may apply after the vendor records delivery if required tracking evidence is available and no dispute, refund request or other lawful hold exists. A payout is complete only when the provider confirms the transfer.</p>
           <h3>3.3 Holds and enforcement</h3>
-          <p>Funds or listings may be temporarily held or restricted when reasonably necessary to investigate suspected fraud, chargebacks, unsafe goods, identity mismatches or legal obligations. The platform should communicate the reason and review path where legally permitted. vendors may appeal enforcement with relevant evidence. A vendor must not create another account to bypass a restriction.</p>
+          <p>Funds or listings may be temporarily held or restricted when reasonably necessary to investigate suspected fraud, chargebacks, unsafe goods, identity mismatches or legal obligations. The platform should communicate the reason and review path where legally permitted. Vendors may appeal enforcement with relevant evidence. A vendor must not create another account to bypass a restriction.</p>
           <h3>3.4 vendor status</h3>
           <p>Creating a buyer account or choosing a vendor business type does not itself guarantee vendor approval. Selling tools may remain locked until the vendor completes onboarding and verification. A vendor is responsible for its own business operations and any staff or agents acting on its behalf.</p>
         </section>
