@@ -306,7 +306,7 @@ export async function POST(request: Request) {
           to: notificationEmail,
           subject: approved ? "Kejetia Online Mall vendor application approved" : "Kejetia Online Mall vendor application update",
           textContent: "Hello " + notificationName + ",\n\n" + messageText + "\n\nKejetia Online Mall",
-          htmlContent: "<p>Hello " + safeName + ",</p><p>" + messageText + "</p><p>Kejetia Market Online Shopping Mall</p>"
+          htmlContent: "<p>Hello " + safeName + ",</p><p>" + messageText + "</p><p>Kejetia Online Mall</p>"
         });
       } catch {
         // A notification delivery problem must not roll back a committed review decision.
