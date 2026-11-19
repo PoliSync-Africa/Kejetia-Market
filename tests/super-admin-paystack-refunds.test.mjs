@@ -69,6 +69,7 @@ test("manual reconciliation fetches the exact Paystack refund reference without 
   assert.ok(reconcileRoute.includes("/refund?reference=${encodeURIComponent(reference)}"));
   assert.ok(reconcileRoute.includes("matches.length !== 1"));
   assert.ok(reconcileRoute.includes("providerAmount !== expectedAmount"));
+  assert.match(reconcileRoute, /status === "done" \? "processed" : status/);
   assert.ok(reconcileRoute.includes("providerCurrency !== expectedCurrency"));
   assert.doesNotMatch(reconcileRoute, /method:\s*["\x27]POST["\x27]/);
 });
