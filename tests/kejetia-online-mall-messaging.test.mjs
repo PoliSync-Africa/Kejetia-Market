@@ -1,0 +1,46 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const brevo = read("../src/lib/brevo-email.ts");
+const sms = read("../src/lib/seller-phone-verification.ts");
+const vendorEmailOtp = read("../src/app/api/seller/email-verification/request/route.ts");
+const resendOtp = read("../src/app/api/auth/resend-verification/route.ts");
+const businessOtp = read("../src/app/api/advertiser/signup/route.ts");
+const recoveryOtp = read("../src/app/api/auth/forgot-password/route.ts");
+const welcome = read("../src/lib/account-welcome-email.ts");
+const vendorWelcome = read("../src/lib/seller-confirmation-email.ts");
+const verificationRoute = read("../src/app/api/auth/verify-email/route.ts");
+
+test("transactional email sender always uses Kejetia Online Mall branding", () => {
+  assert.match(brevo, /const senderName = "Kejetia Online Mall"/);
+  assert.match(brevo, /no-reply@kejetiaonlinemall\.com/);
+});
+
+test("vendor, customer, business and recovery OTPs are contextual, time-limited and warn against sharing", () => {
+  assert.match(vendorEmailOtp, /accountLabel/);
+  assert.match(vendorEmailOtp, /never share this OTP with anyone, including our staff/i);
+  assert.match(resendOtp, /business account/);
+  assert.match(resendOtp, /vendor account/);
+  assert.match(resendOtp, /customer account/);
+  assert.match(businessOtp, /business account verification code/);
+  assert.match(recoveryOtp, /password recovery code/);
+  assert.match(recoveryOtp, /never share this OTP with anyone, including our staff/i);
+  assert.match(sms, /Kejetia Online Mall/);
+  assert.match(sms, /never share this OTP with anyone, including our staff/i);
+  assert.match(sms, /expires in 10 minutes/);
+});
+
+test("account welcome emails are personalized and distinguish account type and next steps", () => {
+  assert.match(welcome, /firstName/);
+  assert.match(welcome, /customer/);
+  assert.match(welcome, /vendor/);
+  assert.match(welcome, /business/);
+  assert.match(welcome, /Next step/);
+  assert.match(welcome, /strong, unique password/);
+  assert.match(welcome, /install it from your browser/);
+  assert.match(vendorWelcome, /Your vendor account has been created successfully/);
+  assert.match(vendorWelcome, /Account status: Pending review/);
+  assert.match(verificationRoute, /sendAccountWelcomeEmail/);
+});
