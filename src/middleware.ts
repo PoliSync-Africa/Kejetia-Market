@@ -133,6 +133,8 @@ function canBypassMaintenance(pathname: string) {
     pathname.startsWith("/api/admin/") ||
     pathname === "/api/health" ||
     pathname.startsWith("/api/webhooks/") ||
+    pathname === "/api/payments/paystack/webhook" ||
+    pathname === "/api/payments/flutterwave/webhook" ||
     CRON_ORIGIN_BYPASS_PATHS.has(pathname) ||
     pathname.startsWith("/_next/") ||
     pathname === "/favicon.ico" ||
