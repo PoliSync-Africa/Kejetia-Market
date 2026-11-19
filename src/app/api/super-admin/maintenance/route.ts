@@ -48,12 +48,13 @@ export async function PATCH(request: Request) {
   if (parsed.kind === "too_large") return NextResponse.json({ error: "Request body is too large." }, { status: 413 });
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
 
-  const mode = parsed.value.mode;
+  const rawMode = parsed.value.mode;
   const reason = typeof parsed.value.reason === "string" ? parsed.value.reason.trim().slice(0, 300) : "";
   const message = typeof parsed.value.message === "string" ? parsed.value.message.trim().slice(0, 500) : "";
-  if (mode !== "off" && mode !== "on" && mode !== "scheduled") {
+  if (rawMode !== "off" && rawMode !== "on" && rawMode !== "scheduled") {
     return NextResponse.json({ error: "Choose Off, On now, or Scheduled." }, { status: 400 });
   }
+  const mode: MaintenanceMode = rawMode;
   if (reason.length < 8) return NextResponse.json({ error: "Enter a reason of at least 8 characters for the audit log." }, { status: 400 });
   if (message.length < 8) return NextResponse.json({ error: "Enter a customer-facing maintenance message of at least 8 characters." }, { status: 400 });
 
