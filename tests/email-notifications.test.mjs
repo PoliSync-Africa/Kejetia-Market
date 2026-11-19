@@ -23,6 +23,12 @@ test("order email outbox deduplicates events and retries transient failures", ()
   assert.match(notifications, /retryPendingOrderEmails/);
 });
 
+test("push outbox is idempotently repaired when the in-app notification already exists", () => {
+  assert.match(notifications, /notificationPersisted = notificationWrite\.acknowledged === true/);
+  assert.match(notifications, /if \(notificationPersisted\)/);
+  assert.match(notifications, /Re-enqueue idempotently every time/);
+});
+
 test("order emails use verified account email and escape message content", () => {
   assert.match(notifications, /emailVerificationRequired === true/);
   assert.match(notifications, /escapeHtml\(claim\.message\)/);
