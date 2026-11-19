@@ -10,9 +10,25 @@ const HELD_PAYOUT_STATES = ["held", "held_pending_delivery_confirmation", "held_
 const ELIGIBLE_PAYOUT_STATES = ["eligible", "eligible_pending_settlement"];
 
 export async function GET() {
-  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
+  // First distinguish a missing/invalid privileged session from an active session
+  // whose recent-MFA window has expired. Sensitive aggregates remain gated below.
+  const admin = await getCurrentSuperAdmin();
   if (!admin) {
-    return NextResponse.json({ error: "Super Admin access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json(
+      { error: "Super Admin access required.", code: "SUPER_ADMIN_AUTH_REQUIRED" },
+      { status: 403, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  const recentlyVerifiedAdmin = await getCurrentSuperAdmin({ requireRecentMfa: true });
+  if (!recentlyVerifiedAdmin) {
+    return NextResponse.json(
+      {
+        error: "Your security verification has expired. Verify your identity to refresh these figures.",
+        code: "RECENT_MFA_REQUIRED"
+      },
+      { status: 403, headers: { "Cache-Control": "no-store" } }
+    );
   }
 
   const db = await getDatabase();
