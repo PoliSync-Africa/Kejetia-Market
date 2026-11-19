@@ -1221,7 +1221,7 @@
 .app-page.account-auth-wallpaper.seller-registration-wallpaper {
   background-color: #f8f8f8 !important;
   background-image:
-    linear-gradient(rgba(248, 248, 248, 0.10), rgba(248, 248, 248, 0.10)),
+    linear-gradient(rgba(248, 248, 248, 0.38), rgba(248, 248, 248, 0.38)),
     url("/auth-wallpaper.png") !important;
   background-position: center center !important;
   background-size: cover !important;
