@@ -140,7 +140,7 @@ test("seller confirmation page and email confirm creation and five-business-day 
   assert.match(confirmationPage, /5 business days/);
   assert.match(confirmationEmail, /Your vendor account has been created successfully/);
   assert.match(confirmationEmail, /Account status: Pending review/);
-  assert.match(confirmationEmail, /registered as a vendor with Kejetia Online Mall/);
+  assert.match(confirmationEmail, /never share your password or OTP with anyone/);
   assert.match(wizard, /seller\/registration-complete/);
 });
 
