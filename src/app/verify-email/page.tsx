@@ -22,7 +22,7 @@ export default function VerifyEmailPage() {
               ? "/orders"
               : requestedReturnTo === "/account?section=profile"
                 ? "/account?section=profile"
-                : /^\\/checkout\\?orderId=[a-f\\d]{24}$/i.test(requestedReturnTo || "")
+                : String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i)
                   ? requestedReturnTo || "/account"
                   : requestedReturnTo === "/?saved=1"
               ? "/?saved=1"
