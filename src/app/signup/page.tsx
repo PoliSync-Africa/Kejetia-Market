@@ -152,7 +152,7 @@ export default function BuyerSignupPage() {
       void trackMarketplaceEvent("sign_up");
       const redirectParams = new URLSearchParams(window.location.search);
       const requestedReturnTo = redirectParams.get("returnTo");
-      const safeReturnTo = ["/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo || "") || /^\\/checkout\\?orderId=[a-f\\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
+      const safeReturnTo = ["/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnTo : null;
       window.location.assign(safeReturnTo || "/");
     } catch (e) {
       setError(true); setMessage(e instanceof Error ? e.message : "We couldn't reach the account service. Check your connection and try again.");
