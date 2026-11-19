@@ -463,9 +463,9 @@ export async function POST() {
   }
   const resolvedName = typeof providerResult?.data?.account_name === "string" ? providerResult.data.account_name.trim() : "";
   const resolvedAccountNumber = typeof providerResult?.data?.account_number === "string" || typeof providerResult?.data?.account_number === "number"
-    ? String(providerResult.data.account_number).replace(/\\D/g, "")
+    ? String(providerResult.data.account_number).replace(/\D/g, "")
     : "";
-  const requestedAccountNumber = accountNumber.replace(/\\D/g, "");
+  const requestedAccountNumber = accountNumber.replace(/\D/g, "");
   if (providerResult?.status !== true || !resolvedName || !resolvedAccountNumber || resolvedAccountNumber !== requestedAccountNumber) {
     await accounts.updateOne(
       { userId: user._id, "encryptedDetails.ciphertext": account.encryptedDetails.ciphertext, status: "pending_verification" },
