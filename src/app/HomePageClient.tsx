@@ -1025,7 +1025,7 @@ export default function HomePage() {
               />
               <Image
                 className="kejetia-official-logo"
-                src="/kejetia-market-logo-380.webp"
+                src="/public:kejetia-onlinemall-original-logo.PNG"
                 alt="KEJETIA ONLINE MALL"
                 width={380}
                 height={127}
