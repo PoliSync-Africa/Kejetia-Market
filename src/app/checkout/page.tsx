@@ -167,7 +167,7 @@ function CheckoutContent() {
             <div className="finance-row"><span>Taxes</span><strong>{money(summary.tax)}</strong></div>
             {summary.discount > 0 && <div className="finance-row"><span>Additional discount</span><strong>− {money(summary.discount)}</strong></div>}
             <div className="finance-row finance-total"><span>Total Due at Checkout</span><strong>{money(summary.total)}</strong></div>
-            <small className="checkout-note">Shipping fees are collected for Kejetia Market Online Shopping Mall. The 5% platform commission is deducted from seller proceeds and is not added to the buyer’s bill. Delivery is payable upon delivery.</small>
+            <small className="checkout-note">Shipping fees are collected for Kejetia Online Mall. The 5% platform commission is deducted from vendor proceeds and is not added to the buyer’s bill. Delivery is payable upon delivery.</small>
           </section>
         ) : null}
 
@@ -179,7 +179,7 @@ function CheckoutContent() {
                 <span className="product-category">{selectedProduct.category || "Product information"}</span>
                 <h2>{selectedProduct.name}</h2>
                 <div className="detail-price">{money(selectedProduct.unitPrice)} {selectedProduct.discountPercent > 0 && <del>{money(selectedProduct.listPrice)}</del>}</div>
-                <p className="detail-description">{selectedProduct.description || "The seller has not provided a detailed description for this item."}</p>
+                <p className="detail-description">{selectedProduct.description || "The vendor has not provided a detailed description for this item."}</p>
                 <dl className="checkout-product-specifications">
                   {selectedProduct.brand && <><dt>Brand</dt><dd>{selectedProduct.brand}</dd></>}
                   {selectedProduct.sku && <><dt>SKU</dt><dd>{selectedProduct.sku}</dd></>}
@@ -226,7 +226,7 @@ function CheckoutContent() {
 
         {summary?.paid && <div className="form-message" role="status">This order is already paid.</div>}
         {message && <div className="form-message" role="alert">{message}</div>}
-        <small className="checkout-note">Never share your card PIN, OTP or payment credentials with Kejetia Market Online Shopping Mall support staff.</small>
+        <small className="checkout-note">Never share your card PIN, OTP or payment credentials with Kejetia Online Mall support staff.</small>
       </div>
     </div>
   );

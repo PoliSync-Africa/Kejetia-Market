@@ -184,7 +184,7 @@ export default function AccountAuthenticatorSettingsPage() {
       ) : enabledJustNow && recoveryCodes.length > 0 ? (
         <section className="settings-card">
           <h2><ShieldCheck size={18} /> Authenticator MFA enabled</h2>
-          <p><strong>Save these recovery codes now.</strong> Each code can be used once if you cannot access your authenticator. They are shown only during this setup and are not stored in readable form by Kejetia Market.</p>
+          <p><strong>Save these recovery codes now.</strong> Each code can be used once if you cannot access your authenticator. They are shown only during this setup and are not stored in readable form by Kejetia Online Mall.</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8, margin: "16px 0" }}>
             {recoveryCodes.map(code => <code key={code} style={{ display: "block", border: "1px solid var(--border-color, #ddd)", borderRadius: 8, padding: 10, textAlign: "center", fontWeight: 700 }}>{code}</code>)}
           </div>

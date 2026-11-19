@@ -195,14 +195,14 @@ export default function SellerPayoutsPage() {
   return (
     <main className="app-page">
       <div className="app-shell">
-        <Link href="/seller" className="back-link"><ArrowLeft size={16} /> Seller Centre</Link>
+        <Link href="/seller" className="back-link"><ArrowLeft size={16} /> Vendor Centre</Link>
         <div className="page-title">
           <div>
-            <span className="section-kicker">SELLER CENTRE / FINANCE</span>
+            <span className="section-kicker">VENDOR CENTRE / FINANCE</span>
             <h1>Earnings &amp; payout details</h1>
             <p>View your settlement eligibility and securely register your Ghana bank or mobile-money destination.</p>
           </div>
-          <span className="account-role"><Wallet size={15} /> Seller only</span>
+          <span className="account-role"><Wallet size={15} /> Vendor account</span>
         </div>
 
         {data && (
@@ -210,7 +210,7 @@ export default function SellerPayoutsPage() {
             <section className="dashboard-card">
               <div className="card-heading">
                 <Wallet />
-                <div><h2>Your seller balance</h2><p>Ghana cedis · Calculated from your paid order allocations</p></div>
+                <div><h2>Your vendor balance</h2><p>Ghana cedis · Calculated from your paid order allocations</p></div>
               </div>
               <div className="form-grid">
                 <div className="loading-card"><small>Eligible for settlement review</small><h2>{money(data.balance.eligibleBalance)}</h2></div>

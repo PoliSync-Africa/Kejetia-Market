@@ -166,6 +166,9 @@ export default function SellerGuidePage() {
             <p><strong>Kejetia Online Mall vendor Support:</strong> <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a><br />Website: <a href="https://kejetiaonlinemall.com">kejetiaonlinemall.com</a></p>
             <p>Include the relevant order number, listing URL or reference and a concise description when reporting a concern. Avoid sending unnecessary sensitive personal information. For immediate danger, contact the appropriate emergency service.</p>
             <p><strong>End of vendor Guide. Effective 28 October 2026. Version 1.0.</strong></p>
+            <p><strong>Kejetia Online Mall Vendor Support:</strong> <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a><br />Website: <a href="https://kejetiaonlinemall.com">kejetiaonlinemall.com</a></p>
+            <p>Include the relevant order number, listing URL or reference and a concise description when reporting a concern. Avoid sending unnecessary sensitive personal information. For immediate danger, contact the appropriate emergency service.</p>
+            <p><strong>End of Vendor Guide. Effective 28 October 2026. Version 1.0.</strong></p>
           </section>
         </article>
         <footer className="legal-footer">

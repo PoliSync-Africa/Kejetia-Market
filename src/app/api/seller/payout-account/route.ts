@@ -262,7 +262,7 @@ export async function PUT(request: Request) {
 
   const key = getEncryptionKey();
   if (!key) {
-    return NextResponse.json({ error: "Payout account security is not configured. Contact Kejetia Market support; no account details were saved." }, { status: 503, headers: NO_STORE });
+    return NextResponse.json({ error: "Payout account security is not configured. Contact Kejetia Online Mall support; no account details were saved." }, { status: 503, headers: NO_STORE });
   }
 
   const now = new Date();

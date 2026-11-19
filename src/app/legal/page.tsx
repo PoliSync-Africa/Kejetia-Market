@@ -8,10 +8,11 @@ export default function LegalPage() {
     <div className="app-shell legal-page">
       <Link className="back-link" href="/account"><ArrowLeft size={16} /> Back to account creation</Link>
       <header className="legal-header">
-        <span className="section-kicker"><FileText size={15} /> KEJETIA MARKET ONLINE SHOPPING MALL · LEGAL CENTRE</span>
+        <span className="section-kicker"><FileText size={15} /> KEJETIA ONLINE MALL · LEGAL CENTRE</span>
         <h1>Terms, agreements and platform policies</h1>
         <p><strong>Policy version: 1 November 2026.</strong> These documents explain the rules for buyers, vendors and businesses using Kejetia Online Mall. Read the sections relevant to you before accepting them at signup. We do not treat a checkbox as a substitute for making the terms available for review.</p>
         <p>These are the published platform terms and policies of KEJETIA MARKET ONLINE SHOPPING MALL. They apply from 1 November 2026 unless a policy states a different effective date. They are to be read together with the applicable checkout terms, vendor terms, advertiser terms and mandatory law. Nothing in these policies excludes a right or remedy that cannot lawfully be excluded.</p>
+        <p>These are the published platform terms and policies of KEJETIA ONLINE MALL. They apply from 1 November 2026 unless a policy states a different effective date. They are to be read together with the applicable checkout terms, vendor terms, advertiser terms and mandatory law. Nothing in these policies excludes a right or remedy that cannot lawfully be excluded.</p>
       </header>
 
       <nav className="legal-index" aria-label="Legal documents">
@@ -69,6 +70,7 @@ export default function LegalPage() {
         <section id="seller-agreement">
           <h2>3. Vendor Agreement</h2>
           <h3>3.1 Vendor Duties</h3>
+          <h3>3.1 Vendor duties</h3>
           <ul>
             <li>Provide truthful legal name, contact details, business type and requested verification information. Keep them current and respond to legitimate verification requests.</li>
             <li>List only goods you are authorised to sell. Use accurate descriptions, genuine images, correct stock and transparent pricing; disclose used, refurbished, damaged or otherwise material condition.</li>
@@ -79,6 +81,7 @@ export default function LegalPage() {
           </ul>
           <h3>3.2 Fees and settlement</h3>
           <p>The uniform marketplace commission is 5% of eligible merchandise value on new successful orders across all vendors and product categories, excluding delivery charges. Existing orders retain the commission snapshot recorded when the order was created. It is deducted from vendor proceeds, not added as a separate buyer commission. Any other vendor fee or paid service must be disclosed before the vendor commits to it. Payment-provider processing charges, refunds, reversals, chargebacks and risk-based settlement holds may affect the amount and timing received by the merchant. Provider settlement to Kejetia Market is separate from the Platform&apos;s vendor-payout process. Vendor proceeds ordinarily become eligible after buyer delivery confirmation; where the buyer does not confirm, a 24-hour fallback may apply after the vendor records delivery if required tracking evidence is available and no dispute, refund request or other lawful hold exists. A payout is complete only when the provider confirms the transfer.</p>
+          <p>The uniform marketplace commission is 5% of eligible merchandise value on new successful orders across all vendors and product categories, excluding delivery charges. Existing orders retain the commission snapshot recorded when the order was created. It is deducted from vendor proceeds, not added as a separate buyer commission. Any other vendor fee or paid service must be disclosed before the vendor commits to it. Payment-provider processing charges, refunds, reversals, chargebacks and risk-based settlement holds may affect the amount and timing received by the merchant. Provider settlement to Kejetia Online Mall is separate from the Platform&apos;s vendor-payout process. Vendor proceeds ordinarily become eligible after buyer delivery confirmation; where the buyer does not confirm, a 24-hour fallback may apply after the vendor records delivery if required tracking evidence is available and no dispute, refund request or other lawful hold exists. A payout is complete only when the provider confirms the transfer.</p>
           <h3>3.3 Holds and enforcement</h3>
           <p>Funds or listings may be temporarily held or restricted when reasonably necessary to investigate suspected fraud, chargebacks, unsafe goods, identity mismatches or legal obligations. The platform should communicate the reason and review path where legally permitted. Vendors may appeal enforcement with relevant evidence. A vendor must not create another account to bypass a restriction.</p>
           <h3>3.4 Vendor status</h3>

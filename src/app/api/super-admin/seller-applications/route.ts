@@ -160,7 +160,7 @@ export async function POST(request: Request) {
   const decision = body.decision;
   const reason = typeof body.reason === "string" ? body.reason.trim() : "";
   if (!ObjectId.isValid(applicationId)) {
-    return NextResponse.json({ error: "A valid seller application ID is required." }, { status: 400, headers: NO_STORE });
+    return NextResponse.json({ error: "A valid vendor application ID is required." }, { status: 400, headers: NO_STORE });
   }
   if (decision !== "approve" && decision !== "reject") {
     return NextResponse.json({ error: "Decision must be approve or reject." }, { status: 400, headers: NO_STORE });
@@ -275,23 +275,23 @@ export async function POST(request: Request) {
 
     const committedOutcome = getOutcome();
     if (committedOutcome === "not_found") {
-      return NextResponse.json({ error: "This seller application is no longer pending or could not be found." }, { status: 404, headers: NO_STORE });
+      return NextResponse.json({ error: "This vendor application is no longer pending or could not be found." }, { status: 404, headers: NO_STORE });
     }
     if (committedOutcome === "phone_not_verified") {
-      return NextResponse.json({ error: "Mobile verification is required before approving this seller. Ask the applicant to verify the application phone number, then refresh the review list." }, { status: 409, headers: NO_STORE });
+      return NextResponse.json({ error: "Mobile verification is required before approving this vendor. Ask the applicant to verify the application phone number, then refresh the review list." }, { status: 409, headers: NO_STORE });
     }
     if (committedOutcome === "email_not_verified") {
-      return NextResponse.json({ error: "Email verification is required before approving this seller. Ask the applicant to verify the application email, then refresh the review list." }, { status: 409, headers: NO_STORE });
+      return NextResponse.json({ error: "Email verification is required before approving this vendor. Ask the applicant to verify the application email, then refresh the review list." }, { status: 409, headers: NO_STORE });
     }
     if (committedOutcome === "age_not_eligible") {
-      return NextResponse.json({ error: "Seller approval is limited to applicants aged 21 or older. Verify the recorded date of birth or reject the application if the applicant is under 21." }, { status: 409, headers: NO_STORE });
+      return NextResponse.json({ error: "Vendor approval is limited to applicants aged 21 or older. Verify the recorded date of birth or reject the application if the applicant is under 21." }, { status: 409, headers: NO_STORE });
     }
     if (committedOutcome === "company_document_missing") {
-      return NextResponse.json({ error: "A Company seller must provide a business registration document before approval." }, { status: 409, headers: NO_STORE });
+      return NextResponse.json({ error: "Company vendors must provide a business registration document before approval." }, { status: 409, headers: NO_STORE });
     }
     if (committedOutcome !== "saved") {
       return NextResponse.json({
-        error: "The application could not be reviewed because the linked account is not in pending seller status. Refresh the list and check the account state."
+        error: "The application could not be reviewed because the linked account is not in pending vendor status. Refresh the list and check the account state."
       }, { status: 409, headers: NO_STORE });
     }
 
@@ -327,7 +327,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "The application changed during review. Refresh the list and try again." }, { status: 409, headers: NO_STORE });
     }
     console.error("Seller application review failed:", error instanceof Error ? error.message : "unknown error");
-    return NextResponse.json({ error: "Could not safely save the seller decision and audit record." }, { status: 500, headers: NO_STORE });
+    return NextResponse.json({ error: "Could not safely save the vendor decision and audit record." }, { status: 500, headers: NO_STORE });
   } finally {
     await session.endSession();
   }

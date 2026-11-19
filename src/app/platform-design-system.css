@@ -1,0 +1,330 @@
+/*
+ * Kejetia Online Mall — platform design system
+ * Shared visual tokens and cross-platform component standards.
+ * Keep marketplace behavior and role-specific layouts unchanged.
+ */
+:root {
+  color-scheme: light;
+  --km-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --km-brand: #ff6a00;
+  --km-brand-hover: #e85d00;
+  --km-brand-pressed: #c94f00;
+  --km-brand-soft: #fff3e8;
+  --km-brand-border: #ffc18f;
+  --km-ink: #17191c;
+  --km-text: #303740;
+  --km-muted: #59636e;
+  --km-subtle: #707984;
+  --km-border: #dfe3e8;
+  --km-border-strong: #cbd1d8;
+  --km-surface: #ffffff;
+  --km-surface-muted: #f7f8fa;
+  --km-surface-raised: #ffffff;
+  --km-success: #10271e;
+  --km-success-bg: #f3f6f4;
+  --km-warning: #8a4b08;
+  --km-warning-bg: #fff7e8;
+  --km-danger: #b42318;
+  --km-danger-bg: #fff1f0;
+  --km-radius-sm: 6px;
+  --km-radius-md: 10px;
+  --km-radius-lg: 14px;
+  --km-radius-xl: 18px;
+  --km-shadow-card: 0 2px 8px rgba(15, 23, 42, .045);
+  --km-shadow-hover: 0 8px 22px rgba(15, 23, 42, .09);
+  --km-space-1: 4px;
+  --km-space-2: 8px;
+  --km-space-3: 12px;
+  --km-space-4: 16px;
+  --km-space-5: 20px;
+  --km-space-6: 24px;
+  --km-space-8: 32px;
+  --km-text-xs: 12px;
+  --km-text-sm: 14px;
+  --km-text-base: 16px;
+  --km-text-lg: 18px;
+  --km-heading-sm: 20px;
+  --km-heading-md: 24px;
+  --km-heading-lg: 30px;
+  --km-heading-xl: clamp(30px, 3vw, 40px);
+  --km-line-body: 1.5;
+  --km-line-heading: 1.22;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  color: var(--km-ink);
+  font-family: var(--km-font-sans);
+  font-size: var(--km-text-base);
+  font-weight: 400;
+  line-height: var(--km-line-body);
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body, button, input, select, textarea {
+  font-family: var(--km-font-sans);
+}
+
+button, input, select, textarea {
+  font-size: var(--km-text-sm);
+  line-height: 1.45;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--km-font-sans);
+  color: var(--km-ink);
+  line-height: var(--km-line-heading);
+  letter-spacing: -.025em;
+  font-weight: 700;
+  text-wrap: pretty;
+}
+
+h1 { font-size: var(--km-heading-xl); }
+h2 { font-size: var(--km-heading-lg); }
+h3 { font-size: var(--km-heading-md); }
+h4 { font-size: var(--km-heading-sm); }
+h5 { font-size: var(--km-text-lg); }
+h6 { font-size: var(--km-text-base); }
+
+p, li, dd, dt { line-height: var(--km-line-body); }
+p { text-wrap: pretty; }
+small { font-size: var(--km-text-xs); line-height: 1.45; }
+::selection { color: #fff; background: var(--km-brand); }
+:focus-visible { outline: 3px solid rgba(255, 106, 0, .48); outline-offset: 3px; }
+
+a { text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 1px; }
+
+button, [role="button"], .button, .btn {
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+button:disabled, [role="button"][aria-disabled="true"], .button:disabled, .btn:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+/* Base element defaults intentionally outrank bare legacy tag rules;
+   component-scoped selectors can still override these defaults. */
+input, select, textarea, [role="textbox"] {
+  color: var(--km-ink);
+  background-color: var(--km-surface);
+  border-color: var(--km-border-strong);
+  border-radius: var(--km-radius-md);
+  font-size: var(--km-text-sm);
+}
+
+input, select {
+  min-height: 42px;
+}
+
+textarea {
+  min-height: 100px;
+  line-height: 1.55;
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--km-subtle);
+  opacity: 1;
+}
+
+input:focus, select:focus, textarea:focus, [role="textbox"]:focus {
+  border-color: var(--km-brand);
+  outline-color: var(--km-brand);
+}
+
+label, legend, .field-label, .form-label {
+  color: var(--km-text);
+  font-size: var(--km-text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* One primary action treatment, with clear secondary and quiet variants. */
+.button-primary, .btn-primary, .search-bar > button[type="submit"] {
+  background: var(--km-brand);
+  border-color: var(--km-brand);
+  color: #fff;
+  font-weight: 700;
+}
+
+.button-primary:hover, .btn-primary:hover,
+.search-bar > button[type="submit"]:hover {
+  background: var(--km-brand-hover);
+  border-color: var(--km-brand-hover);
+}
+
+.button-primary:active, .btn-primary:active {
+  background: var(--km-brand-pressed);
+}
+
+.button, .btn {
+  min-height: 42px;
+  border-radius: var(--km-radius-md);
+}
+
+main :is(.page-title, .page-heading, .dashboard-title, .workspace-title, .settings-title) {
+  color: var(--km-ink);
+  font-family: var(--km-font-sans);
+  font-size: var(--km-heading-lg);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+main :is(.page-description, .page-subtitle, .dashboard-subtitle, .workspace-subtitle) {
+  color: var(--km-muted);
+  font-size: var(--km-text-sm);
+  line-height: 1.6;
+}
+
+main :is(.card-title, .panel-title, .section-title, .form-title) {
+  color: var(--km-ink);
+  font-family: var(--km-font-sans);
+  font-size: var(--km-text-lg);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -.015em;
+}
+
+main :is(.help-text, .field-hint, .form-hint, .helper-text, .description-text, .muted, .muted-copy) {
+  color: var(--km-muted);
+  line-height: 1.55;
+}
+
+/* Shared card geometry for storefront, accounts, dashboards, settings and forms. */
+main :is(
+  .dashboard-card, .card, .panel, .settings-card, .workspace-card, .stat-card,
+  .form-card, .account-card, .table-card, .content-card, .account-panel,
+  .auth-card, .registration-card, .seller-card, .vendor-card, [data-ui="card"]
+) {
+  border-color: var(--km-border);
+  border-radius: var(--km-radius-lg);
+  box-shadow: var(--km-shadow-card);
+}
+
+main :is(.account-card, .auth-card, .registration-card, .form-card, .settings-card, .content-card) {
+  background: var(--km-surface);
+}
+
+main :is(.dashboard-card, .card, .panel, .workspace-card, .stat-card, .table-card, .account-panel, .seller-card, .vendor-card, [data-ui="card"]) {
+  background: var(--km-surface);
+}
+
+main :is(.dashboard-card, .card, .panel, .settings-card, .workspace-card, .stat-card, .form-card, .account-card, .table-card, .content-card):hover {
+  border-color: var(--km-border-strong);
+}
+
+/* Consistent data density, numeric alignment and table headers. */
+main :is(table, [role="table"]) {
+  border-color: var(--km-border);
+  font-size: var(--km-text-sm);
+  line-height: 1.5;
+}
+
+main :is(th, [role="columnheader"]) {
+  color: var(--km-text);
+  background: var(--km-surface-muted);
+  font-size: var(--km-text-xs);
+  font-weight: 750;
+  letter-spacing: .015em;
+}
+
+main :is(td, th) { padding-block: 12px; }
+main :is(.price, .amount, .currency, [data-currency]) { font-variant-numeric: tabular-nums; }
+
+main :is(.status-badge, .badge, .chip, .tag) {
+  border-radius: 999px;
+  font-size: var(--km-text-xs);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+main :is(.error-message, .alert-error) {
+  color: var(--km-danger);
+  background: var(--km-danger-bg);
+}
+
+main :is(.success-message, .alert-success) {
+  color: var(--km-success);
+  background: var(--km-success-bg);
+}
+
+/* Storefront and product cards use the same neutral surfaces and brand accent. */
+.product-card {
+  border-color: var(--km-border) !important;
+  border-radius: var(--km-radius-lg) !important;
+  box-shadow: var(--km-shadow-card) !important;
+}
+
+.product-card:hover {
+  border-color: var(--km-brand-border) !important;
+  box-shadow: var(--km-shadow-hover) !important;
+}
+
+.product-info h3 {
+  color: var(--km-ink) !important;
+  font-family: var(--km-font-sans) !important;
+  font-size: var(--km-text-sm) !important;
+  font-weight: 650 !important;
+  line-height: 1.45 !important;
+  letter-spacing: 0 !important;
+}
+
+.product-category, .seller-name { color: var(--km-muted) !important; }
+.product-price b { color: var(--km-ink) !important; font-variant-numeric: tabular-nums; }
+.product-badge { border-radius: var(--km-radius-sm); }
+.category-tile { border-radius: var(--km-radius-lg) !important; }
+.search-bar { border-radius: var(--km-radius-md) !important; }
+.search-bar:focus-within { border-color: var(--km-brand) !important; box-shadow: 0 0 0 3px rgba(255,106,0,.12) !important; }
+.section-link, .text-link { color: var(--km-brand-pressed); }
+.section-kicker, .eyebrow { color: var(--km-brand-pressed); }
+
+/* Keep the global orange identity consistent without repainting status indicators. */
+:root {
+  --orange: var(--km-brand);
+  --pro-orange: var(--km-brand);
+  --km-premium-orange: var(--km-brand);
+  --brand-orange: var(--km-brand);
+}
+
+@media (max-width: 760px) {
+  body { font-size: var(--km-text-sm); }
+  main :is(.page-title, .page-heading, .dashboard-title, .workspace-title, .settings-title) {
+    font-size: clamp(22px, 5.8vw, 26px);
+  }
+  main :is(.card, .panel, .dashboard-card, .settings-card, .workspace-card, .stat-card, .form-card, .account-card, .table-card, .content-card) {
+    border-radius: var(--km-radius-md);
+  }
+  button, input, select, textarea { font-size: 16px; }
+}
+
+/* Keep plain semantic headings aligned with the established mobile type scale.
+   Component-scoped heading rules remain free to provide their own sizes. */
+@media (max-width: 760px) {
+  h1 { font-size: clamp(1.75rem, 7vw, 2.25rem); }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.25rem; }
+  h4 { font-size: var(--km-heading-sm); }
+  h5 { font-size: var(--km-text-base); }
+  h6 { font-size: var(--km-text-sm); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

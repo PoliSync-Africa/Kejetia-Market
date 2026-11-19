@@ -109,7 +109,7 @@ export default function DisplayAccessibilityPage() {
     <section className="display-card">
       <div className="display-card-heading display-text-heading"><div><h2>Text size</h2><p>Adjust text size across supported marketplace screens.</p></div><strong>{prefs.textScale}%</strong></div>
       <div className="display-text-controls"><button type="button" aria-label="Decrease text size" disabled={prefs.textScale<=80} onClick={() => update({textScale:Math.max(80,prefs.textScale-10)})}><Minus size={19}/></button><input aria-label="Text size" type="range" min="80" max="150" step="10" value={prefs.textScale} onChange={e=>update({textScale:Number(e.target.value)})}/><button type="button" aria-label="Increase text size" disabled={prefs.textScale>=150} onClick={() => update({textScale:Math.min(150,prefs.textScale+10)})}><Plus size={19}/></button></div>
-      <div className="display-text-preview" style={{fontSize:`calc(15px * ${prefs.textScale / 100})`}}>This is a sample text. It previews how text will appear across supported Kejetia Market screens.</div>
+      <div className="display-text-preview" style={{fontSize:`calc(15px * ${prefs.textScale / 100})`}}>This is a sample text. It previews how text will appear across supported Kejetia Online Mall screens.</div>
     </section>
 
     <section className="display-card display-switch-card">
