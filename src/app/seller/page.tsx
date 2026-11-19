@@ -208,14 +208,14 @@ export default function SellerPage() {
       if (!response.ok) {
         setSellerOrders([]);
         setSellerOrdersPagination(null);
-        setSellerOrdersMessage(data.error || "Unable to load seller orders.");
+        setSellerOrdersMessage(data.error || "Unable to load your orders.");
         return;
       }
       setSellerOrders(Array.isArray(data.items) ? data.items : []);
       setSellerOrdersPagination(data.pagination || null);
       setSellerOrdersPage(page);
     } catch {
-      setSellerOrdersMessage("Seller orders could not be loaded. Check your connection and try again.");
+      setSellerOrdersMessage("Your orders could not be loaded. Check your connection and try again.");
     } finally {
       setSellerOrdersLoading(false);
     }
@@ -255,7 +255,7 @@ export default function SellerPage() {
       const statusData = await statusResponse.json().catch(() => ({}));
       if (!statusResponse.ok) {
         setSellerStatus("not_applied");
-        setMessage(statusData.error || "Unable to check your seller application status.");
+        setMessage(statusData.error || "Unable to check your vendor application status.");
         return;
       }
       const currentStatus = statusData.status || "not_applied";
@@ -291,10 +291,10 @@ export default function SellerPage() {
       const response = await fetch("/api/seller/products", { cache: "no-store" });
       const data = await response.json().catch(() => ({}));
       if (response.ok) setProducts(Array.isArray(data.items) ? data.items : []);
-      else setMessage(data.error || "Unable to load your approved seller inventory.");
+      else setMessage(data.error || "Unable to load your approved vendor inventory.");
     } catch {
       setSellerStatus("error");
-      setMessage("Unable to verify your seller application status. Check your connection and try again.");
+      setMessage("Unable to verify your vendor application status. Check your connection and try again.");
     }
   }, [loadSellerOrders]);
 
@@ -374,7 +374,7 @@ export default function SellerPage() {
           imageIndex === index ? String(result.data.url || url) : url,
         ),
       }));
-      setMessage("Photo converted and optimized for Kejetia Market Online Shopping Mall.");
+      setMessage("Photo converted and optimized for Kejetia Online Mall.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Image upload service is unavailable. Please try again.");
     } finally {
@@ -402,13 +402,13 @@ export default function SellerPage() {
       setMessage(data.message || data.error || "Application submitted.");
 
       if (!response.ok) {
-        setMessage(data.error || "Unable to submit seller application.");
+        setMessage(data.error || "Unable to submit vendor application.");
         return;
       }
-      setMessage(data.message || "Seller application submitted for review.");
+      setMessage(data.message || "Vendor application submitted for review.");
       await load();
     } catch {
-      setMessage("Unable to submit seller application. Please try again.");
+      setMessage("Unable to submit vendor application. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -885,15 +885,15 @@ export default function SellerPage() {
     <main className="app-page">
       <div className="app-shell">
         <Link href="/" className="back-link">
-          <ArrowLeft size={16} /> Kejetia Market Online Shopping Mall
+          <ArrowLeft size={16} /> Kejetia Online Mall
         </Link>
 
         <div className="page-title">
           <div>
-            <span className="section-kicker">SELLER CENTRE</span>
+            <span className="section-kicker">VENDOR CENTRE</span>
             <h1>Build your shop.</h1>
             <p>
-              {sellerStatus === "approved" ? "Manage your shop, orders and inventory from one place." : "Track your seller application and manage your shop setup."}
+              {sellerStatus === "approved" ? "Manage your shop, orders and inventory from one place." : "Track your vendor application and manage your shop setup."}
             </p>
           </div>
           <Link href="/account" className="button button-soft">
@@ -917,7 +917,7 @@ export default function SellerPage() {
             <div className="seller-review-content">
               <span className="seller-status-label">APPLICATION RECEIVED</span>
               <h2>Your shop is being reviewed</h2>
-              <p>Your seller application has been received. Our team will review the submitted details and identity documents before enabling product listings.</p>
+              <p>Your vendor application has been received. Our team will review the submitted details and identity documents before enabling product listings.</p>
               <div className="seller-review-steps">
                 <span className="seller-review-step is-complete">Registration completed</span>
                 <span className="seller-review-step is-current">Verification in progress</span>
@@ -941,7 +941,7 @@ export default function SellerPage() {
               <Store />
               <div>
                 <h2>{sellerStatus === "pending" || sellerStatus === "loading" || sellerStatus === "error" ? "Seller application status" : sellerStatus === "rejected" ? "Seller application" : "Apply to become a seller"}</h2>
-                <p>{sellerStatus === "pending" ? "Your application is under review. Product listing will unlock after approval." : sellerStatus === "loading" ? "Checking your seller approval…" : sellerStatus === "error" ? "We could not retrieve your application status." : sellerStatus === "rejected" ? "Your application was not approved. Contact support for next steps." : "Create a seller application separately from your buyer account. Product listing becomes available only after Super Admin approval."}</p>
+                <p>{sellerStatus === "pending" ? "Your application is under review. Product listing will unlock after approval." : sellerStatus === "loading" ? "Checking your vendor approval…" : sellerStatus === "error" ? "We could not retrieve your application status." : sellerStatus === "rejected" ? "Your application was not approved. Contact support for next steps." : "Apply to become a vendor separately from your buyer account. Product listings become available only after Super Admin approval."}</p>
               </div>
             </div>
 
@@ -950,14 +950,14 @@ export default function SellerPage() {
                 {sellerStatus === "pending" ? (
                   <>
                     <strong>Application received</strong>
-                    <p>Your seller application is under review. You do not need to submit it again. We will update your Seller Centre when the review is complete.</p>
+                    <p>Your vendor application is under review. You do not need to submit it again. We will update your Vendor Centre when the review is complete.</p>
                   </>
                 ) : sellerStatus === "suspended" ? (
                   <><strong>Seller account suspended</strong><p>Your seller access is suspended. Please contact support for assistance.</p></>
                 ) : sellerStatus === "error" ? (
                   <p>{message || "Your application status could not be loaded. Refresh the page or sign in again."}</p>
                 ) : (
-                  <p>Checking your seller application status. Please wait…</p>
+                  <p>Checking your vendor application status. Please wait…</p>
                 )}
               </div>
             ) : (
@@ -1065,10 +1065,10 @@ export default function SellerPage() {
               </section>
               <label className="field-label">
                 <input type="checkbox" checked={profile.consent} onChange={(event) => setProfile({ ...profile, consent: event.target.checked })} required />
-                I consent to Kejetia Market Online Shopping Mall using my identity and contact information for seller verification, and understand that my application will be reviewed before selling is enabled.
+                I consent to Kejetia Online Mall using my identity and contact information for vendor verification, and understand that my application will be reviewed before selling is enabled.
               </label>
               <button className="button button-primary" disabled={busy}>
-                Submit seller application
+                Submit vendor application
               </button>
             </form>
             )}
@@ -1081,7 +1081,7 @@ export default function SellerPage() {
             <Store />
             <div>
               <h2>Get free business verification</h2>
-              <p>Add your business registration certificate number to request free verification for your shop. This is optional and does not replace any existing seller application requirements.</p>
+              <p>Add your business registration certificate number to request free verification for your shop. This is optional and does not replace any existing vendor application requirements.</p>
             </div>
           </div>
           <form className="form-stack" onSubmit={updateBusinessCertificate}>
@@ -1101,11 +1101,11 @@ export default function SellerPage() {
               <Compass aria-hidden="true" />
               <div>
                 <h2>Explore &amp; shop marketplace</h2>
-                <p>Shop Kejetia Market as a buyer without signing out of your seller account.</p>
+                <p>Shop Kejetia Online Mall as a buyer without signing out of your vendor account.</p>
               </div>
             </summary>
             <div className="detail-form-note">
-              <b>Your seller account can shop, too</b>
+              <b>Your vendor account can shop, too</b>
               <small>Browse products, compare offers, add items to your cart and place orders using the regular marketplace. Your seller workspace and shop management remain available when you return.</small>
             </div>
             <div className="form-grid">
@@ -1114,7 +1114,7 @@ export default function SellerPage() {
           </details>
           <section className="seller-overview-grid" aria-label="Seller overview">
             <article className="seller-overview-card seller-overview-primary">
-              <span>Store status</span><strong>Approved</strong><small>Your shop is active on Kejetia Market</small>
+              <span>Store status</span><strong>Approved</strong><small>Your shop is active on Kejetia Online Mall</small>
             </article>
             <article className="seller-overview-card">
               <span>Products</span><strong>{products.length}</strong><small>Items in your catalogue</small>

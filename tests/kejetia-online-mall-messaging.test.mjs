@@ -125,3 +125,39 @@ test("shared navigation, checkout, registration completion and authenticator lab
   assert.match(superAdminMfaSetup, /Add Kejetia Online Mall to an authenticator app/);
   assert.match(serviceWorker, /: "Kejetia Online Mall"/);
 });
+
+
+test("vendor-facing workspace and messages use the approved brand and vendor terminology", () => {
+  const vendorWorkspace = read("../src/app/seller/page.tsx");
+  const vendorPayouts = read("../src/app/seller/payouts/page.tsx");
+  const vendorAnalytics = read("../src/app/seller/analytics/page.tsx");
+  const workspace = read("../src/app/workspace/page.tsx");
+  const onboardingApi = read("../src/app/api/seller/onboard/route.ts");
+  const adminApplicationApi = read("../src/app/api/super-admin/seller-applications/route.ts");
+  const checkout = read("../src/app/checkout/page.tsx");
+  const help = read("../src/app/help/page.tsx");
+  const returnsPolicy = read("../src/app/legal/returns/page.tsx");
+
+  assert.match(vendorWorkspace, /VENDOR CENTRE/);
+  assert.match(vendorWorkspace, /Submit vendor application/);
+  assert.match(vendorWorkspace, /Your vendor application has been received/);
+  assert.doesNotMatch(vendorWorkspace, /Kejetia Market Online Shopping Mall/);
+  assert.match(vendorPayouts, /Vendor Centre/);
+  assert.match(vendorPayouts, /VENDOR CENTRE \/ FINANCE/);
+  assert.match(vendorPayouts, /Vendor account/);
+  assert.match(vendorAnalytics, /VENDOR CENTRE \/ PERFORMANCE/);
+  assert.match(vendorAnalytics, /Vendor account/);
+  assert.match(workspace, /Open a vendor shop/);
+  assert.match(workspace, /Vendor guide/);
+  assert.match(workspace, /Vendor policies/);
+  assert.match(onboardingApi, /Your vendor account is already approved\. Use the Vendor Centre/);
+  assert.match(onboardingApi, /Vendor registration is currently available in Ghana only/);
+  assert.match(adminApplicationApi, /A valid vendor application ID is required/);
+  assert.match(adminApplicationApi, /Vendor approval is limited to applicants aged 21 or older/);
+  assert.match(checkout, /vendor proceeds/);
+  assert.match(checkout, /The vendor has not provided a detailed description/);
+  assert.match(help, /KEJETIA ONLINE MALL · Effective 1 November 2026/);
+  assert.match(returnsPolicy, /Kejetia Online Mall is an online marketplace connecting buyers with independent vendors/);
+  assert.match(returnsPolicy, /Buyer and vendor responsibilities/);
+  assert.match(returnsPolicy, /Vendor policies/);
+});

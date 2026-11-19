@@ -73,7 +73,7 @@ async function verifyShopGpsLocation(value: unknown): Promise<{ latitude: number
 export async function GET() {
  const user=await getCurrentUser();
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
- if(!canAccessSellerOnboarding(user.role)) return NextResponse.json({error:"Seller onboarding is available to buyer and seller accounts only."},{status:403,headers:{"Cache-Control":"no-store"}});
+ if(!canAccessSellerOnboarding(user.role)) return NextResponse.json({error:"Vendor onboarding is available to buyer and vendor accounts only."},{status:403,headers:{"Cache-Control":"no-store"}});
  const db=await getDatabase();
  const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,phone:1,phoneVerifiedAt:1,ghanaPostGpsAddress:1,shopLocation:1,dispatchLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,ownershipType:1,companyName:1,referralSource:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
  return NextResponse.json({
@@ -109,10 +109,10 @@ export async function GET() {
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  if (!canStartSellerOnboarding(user.role, user.sellerStatus)) return NextResponse.json({ error: "This account is not eligible to start seller onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
-  if (user.role === "seller" && user.sellerStatus === "approved") return NextResponse.json({ error: "Your seller account is already approved. Use the Seller Centre to manage your store; this endpoint cannot restart or downgrade your approval." }, { status: 409, headers: { "Cache-Control": "no-store" } });
-  if (user.role === "seller" && user.sellerStatus === "pending") return NextResponse.json({ error: "Your seller registration has already been submitted and is awaiting review. You do not need to register again." }, { status: 409, headers: { "Cache-Control": "no-store" } });
-  if (user.role === "seller" && user.sellerStatus === "suspended") return NextResponse.json({ error: "Your seller account is suspended. Contact support for review instead of submitting a new application." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!canStartSellerOnboarding(user.role, user.sellerStatus)) return NextResponse.json({ error: "This account is not eligible to start vendor onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (user.role === "seller" && user.sellerStatus === "approved") return NextResponse.json({ error: "Your vendor account is already approved. Use the Vendor Centre to manage your store; this action cannot restart or downgrade your approval." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  if (user.role === "seller" && user.sellerStatus === "pending") return NextResponse.json({ error: "Your vendor registration has already been submitted and is awaiting review. You do not need to register again." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  if (user.role === "seller" && user.sellerStatus === "suspended") return NextResponse.json({ error: "Your vendor account is suspended. Contact support for review instead of submitting a new application." }, { status: 403, headers: { "Cache-Control": "no-store" } });
 
   const db = await getDatabase();
   const existingProfile = await db.collection("seller_profiles").findOne(
@@ -121,15 +121,15 @@ export async function POST(request: Request) {
   );
   if (user.sellerStatus === "pending" || existingProfile?.status === "pending") {
     return NextResponse.json(
-      { error: "Your seller application is already under review. You cannot submit another application until the review is complete. Contact support if you need to correct your details." },
+      { error: "Your vendor application is already under review. You cannot submit another application until the review is complete. Contact support if you need to correct your details." },
       { status: 409, headers: { "Cache-Control": "no-store" } }
     );
   }
   if (user.sellerStatus === "approved" || existingProfile?.status === "approved") {
-    return NextResponse.json({ error: "Your seller account is already approved. Use the Seller Centre to manage your store." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Your vendor account is already approved. Use the Vendor Centre to manage your store." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   }
   if (user.sellerStatus === "suspended" || existingProfile?.status === "suspended") {
-    return NextResponse.json({ error: "Your seller account is suspended. Contact support for review." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Your vendor account is suspended. Contact support for review." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
@@ -168,7 +168,7 @@ export async function POST(request: Request) {
   const description = typeof body?.description === "string" ? body.description.trim().slice(0, 1000) : "";
   const country = typeof body?.country === "string" ? body.country.trim().slice(0, 80) : "";
   if (country !== "Ghana") {
-    return NextResponse.json({ error: "Seller registration is currently available in Ghana only." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Vendor registration is currently available in Ghana only." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const region = typeof body?.region === "string" ? body.region.trim().slice(0, 80) : "";
   let normalizedStoreName = "";
@@ -180,7 +180,7 @@ export async function POST(request: Request) {
     }
   } catch (error) {
     if (error instanceof Error && error.message === "SELLER_STORE_NAME_INDEX_NOT_READY") {
-      return NextResponse.json({ error: "Shop-name integrity setup is not complete yet. Seller registration is temporarily unavailable; please try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json({ error: "Shop-name integrity setup is not complete yet. Vendor registration is temporarily unavailable; please try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
     }
     return NextResponse.json({ error: "Shop-name uniqueness could not be verified. Please try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
@@ -197,7 +197,7 @@ export async function POST(request: Request) {
   const businessType = typeof body?.businessType === "string" ? body.businessType.trim().toLowerCase() : "";
   const consent = body?.consent === true;
   if (!["later", "bank", "mobile_money"].includes(payoutMethod)) {
-    return NextResponse.json({ error: "Choose a valid seller payout method." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Choose a valid vendor payout method." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   if (payoutMethod !== "later") {
     if (payoutAccountHolderName.length < 2 || /[<>\u0000-\u001f]/.test(payoutAccountHolderName)) return NextResponse.json({ error: "Enter a valid payout account holder name." }, { status: 400, headers: { "Cache-Control": "no-store" } });
@@ -222,7 +222,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Capture a fresh, accurate GPS location at your physical shop before submitting. GPS accuracy must be within 1,000 metres." }, { status: 400, headers: { "Cache-Control": "no-store" } });
     }
     if (code === "SELLER_GPS_OUTSIDE_ALLOWED_REGION") {
-      return NextResponse.json({ error: "GPS verification indicates that the shop is outside Ashanti Region and Greater Accra Region. Seller applications are restricted to those regions." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json({ error: "GPS verification indicates that the shop is outside Ashanti Region and Greater Accra Region. Vendor applications are restricted to those regions." }, { status: 403, headers: { "Cache-Control": "no-store" } });
     }
     if (code === "SELLER_GPS_REGION_UNRESOLVED") {
       return NextResponse.json({ error: "We could not reliably identify the GPS region. Check your device location and try again." }, { status: 503, headers: { "Cache-Control": "no-store" } });
@@ -236,7 +236,7 @@ export async function POST(request: Request) {
   }
 
   if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !shopLocation || !dispatchLocation || !storeName || !country || !townCity || !isAllowedSellerRegion || !allowedGhanaRegions.some((allowed) => allowed.toLocaleLowerCase("en") === normalizedRegion) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
-    return NextResponse.json({ error: "Complete all required identity, contact and store fields. Seller shops must be located in Ashanti Region or Greater Accra Region." }, { status: 400 });
+    return NextResponse.json({ error: "Complete all required identity, contact and store fields. Vendor shops must be located in Ashanti Region or Greater Accra Region." }, { status: 400 });
   }
   if (referralSource && !allowedReferralSources.includes(referralSource)) {
     return NextResponse.json({ error: "Choose a valid referral source." }, { status: 400 });
@@ -245,7 +245,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Company accounts require the registered company name. The business certificate number is optional." }, { status: 400 });
   }
   if (!legalConsent || legalVersion !== "2026-11-07") {
-    return NextResponse.json({ error: "Review and accept the current seller agreements before submitting the application." }, { status: 400 });
+    return NextResponse.json({ error: "Review and accept the current vendor agreements before submitting the application." }, { status: 400 });
   }
   if (!ageEligibilityConsent) {
     return NextResponse.json({ error: "Only applicants aged 21 or older are eligible. Confirm your age eligibility before submitting." }, { status: 400 });
@@ -263,7 +263,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Use the date of birth already recorded on your account. Contact support if it needs correction." }, { status: 400 });
   }
   if (!user.email || (account.email && String(account.email).toLowerCase() !== user.email.toLowerCase())) {
-    return NextResponse.json({ error: "Seller applications require a valid email address on your account." }, { status: 400 });
+    return NextResponse.json({ error: "Vendor applications require a valid email address on your account." }, { status: 400 });
   }
   let phoneTokenHash: string;
   let emailTokenHash: string;
@@ -301,10 +301,10 @@ export async function POST(request: Request) {
   if (birthDate >= todayUtc) return NextResponse.json({ error: "Date of birth must be in the past." }, { status: 400 });
   let age = todayUtc.getUTCFullYear() - birthDate.getUTCFullYear();
   if (todayUtc.getUTCMonth() < birthDate.getUTCMonth() || (todayUtc.getUTCMonth() === birthDate.getUTCMonth() && todayUtc.getUTCDate() < birthDate.getUTCDate())) age--;
-  if (age < 21) return NextResponse.json({ error: "Seller registration is available only to applicants aged 21 or older." }, { status: 403 });
-  if (!consent) return NextResponse.json({ error: "Consent to seller identity verification is required." }, { status: 400 });
+  if (age < 21) return NextResponse.json({ error: "Vendor registration is available only to applicants aged 21 or older." }, { status: 403 });
+  if (!consent) return NextResponse.json({ error: "Consent to vendor identity verification is required." }, { status: 400 });
   if (!canStartSellerOnboarding(user.role, user.sellerStatus)) {
-    return NextResponse.json({ error: "This account is not eligible to start seller onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "This account is not eligible to start vendor onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   const uploadedIdentity = await db.collection("seller_profiles").findOne(
@@ -312,7 +312,7 @@ export async function POST(request: Request) {
     { projection: { ghanaCardFrontKey: 1, ghanaCardBackKey: 1, passportPhotoKey: 1, businessDocumentKeys: 1, ghanaCardAiVerification: 1 } }
   );
   if (!uploadedIdentity?.ghanaCardFrontKey || !uploadedIdentity?.ghanaCardBackKey || !uploadedIdentity?.passportPhotoKey) {
-    return NextResponse.json({ error: "Upload the front and back of your Ghana Card and your passport-size photo before submitting your seller application." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Upload the front and back of your Ghana Card and your passport-size photo before submitting your vendor application." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const aiCardCheck = uploadedIdentity.ghanaCardAiVerification as {
     nameMatch?: boolean;
@@ -500,7 +500,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Your account changed while the application was being submitted. Refresh the page and check your seller status." }, { status: 409, headers: { "Cache-Control": "no-store" } });
     }
     if (error instanceof Error && error.message === "SELLER_APPLICATION_PROFILE_CONFLICT") {
-      return NextResponse.json({ error: "A seller application already exists or changed while you were submitting. Refresh the page and check its status." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json({ error: "A vendor application already exists or changed while you were submitting. Refresh the page and check its status." }, { status: 409, headers: { "Cache-Control": "no-store" } });
     }
     if (error instanceof Error && error.message === "SELLER_APPLICATION_IDENTITY_CONFLICT") {
       return NextResponse.json({ error: "Your Ghana Card or applicant details changed while you were submitting. Re-upload the card front, verify your current details, and submit again." }, { status: 409, headers: { "Cache-Control": "no-store" } });
@@ -512,7 +512,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Your email verification was already used or expired. Verify your email address again." }, { status: 409, headers: { "Cache-Control": "no-store" } });
     }
     console.error("Seller application submission failed:", error instanceof Error ? error.message : "unknown error");
-    return NextResponse.json({ error: "Could not safely save your seller application. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Could not safely save your vendor application. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   } finally {
     await session.endSession();
   }
@@ -520,7 +520,7 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  if (!canAccessSellerOnboarding(user.role)) return NextResponse.json({ error: "Seller onboarding is available to buyer and seller accounts only." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!canAccessSellerOnboarding(user.role)) return NextResponse.json({ error: "Vendor onboarding is available to buyer and vendor accounts only." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
   if (parsedBody.kind === "too_large") {
     return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
@@ -539,13 +539,13 @@ export async function PATCH(request: Request) {
     { $set: { businessCertificateNumber, certificateVerificationStatus: businessCertificateNumber ? "pending" : "not_provided", updatedAt: new Date() } }
   );
   if (!result.matchedCount) {
-    return NextResponse.json({ error: "Submit your seller application first before updating the certificate." }, { status: 404 });
+    return NextResponse.json({ error: "Submit your vendor application first before updating the certificate." }, { status: 404 });
   }
   return NextResponse.json({
     ok: true,
     certificateVerificationStatus: businessCertificateNumber ? "pending" : "not_provided",
     message: businessCertificateNumber
       ? "Business certificate saved. Your request for free verification is pending review."
-      : "Business certificate cleared. This field is optional and your existing seller application remains unchanged."
+      : "Business certificate cleared. This field is optional and your existing vendor application remains unchanged."
   });
 }
