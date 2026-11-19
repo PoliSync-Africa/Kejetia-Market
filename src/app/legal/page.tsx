@@ -10,7 +10,7 @@ export default function LegalPage() {
       <header className="legal-header">
         <span className="section-kicker"><FileText size={15} /> KEJETIA MARKET ONLINE SHOPPING MALL · LEGAL CENTRE</span>
         <h1>Terms, agreements and platform policies</h1>
-        <p><strong>Policy version: 1 November 2026.</strong> These documents explain the rules for buyers, vendors and businesses using Kejetia Market Online Shopping Mall. Read the sections relevant to you before accepting them at signup. We do not treat a checkbox as a substitute for making the terms available for review.</p>
+        <p><strong>Policy version: 1 November 2026.</strong> These documents explain the rules for buyers, vendors and businesses using Kejetia Online Mall. Read the sections relevant to you before accepting them at signup. We do not treat a checkbox as a substitute for making the terms available for review.</p>
         <p>These are the published platform terms and policies of KEJETIA MARKET ONLINE SHOPPING MALL. They apply from 1 November 2026 unless a policy states a different effective date. They are to be read together with the applicable checkout terms, vendor terms, advertiser terms and mandatory law. Nothing in these policies excludes a right or remedy that cannot lawfully be excluded.</p>
       </header>
 
@@ -19,7 +19,7 @@ export default function LegalPage() {
         <ol>
           <li><a href="#terms">Terms and Conditions</a></li>
           <li><a href="#buyer-agreement">Buyer Agreement</a></li>
-          <li><a href="#seller-agreement">vendor Agreement</a></li>
+          <li><a href="#seller-agreement">Vendor Agreement</a></li>
           <li><Link href="/legal/returns">Returns, Refunds, Cancellations and Disputes Policy</Link></li>
           <li><a href="#privacy">Privacy and Personal Data</a></li>
           <li><a href="#security">Account and Platform Security</a></li>
@@ -28,7 +28,7 @@ export default function LegalPage() {
           <li><a href="#advertiser-agreement">Company Advertiser Agreement</a></li>
           <li><a href="#complaints">Complaints, enforcement and contact</a></li>
           <li><Link href="/legal/support-policy">Legal Contracts and Customer Support Policy</Link></li>
-          <li><Link href="/legal/seller-guide">Official vendor Guide &amp; Public Safety Standards</Link></li>
+          <li><Link href="/legal/seller-guide">Official Vendor Guide &amp; Public Safety Standards</Link></li>
         </ol>
       </nav>
 
@@ -36,9 +36,9 @@ export default function LegalPage() {
         <section id="terms">
           <h2>1. Terms and Conditions</h2>
           <h3>1.1 About the service</h3>
-          <p>Kejetia Online Mall is an online marketplace that helps buyers discover products and connect with vendors. vendors are responsible for the accuracy and legality of their listings, product authenticity and quality, stock, preparation and dispatch. Kejetia Market Online Shopping Mall remains responsible for the marketplace services, checkout and payment arrangements it provides, customer support and dispute processes it undertakes, and obligations imposed on it by law. Payment providers process payment instruments under their own terms.</p>
+          <p>Kejetia Online Mall is an online marketplace that helps buyers discover products and connect with vendors. Vendors are responsible for the accuracy and legality of their listings, product authenticity and quality, stock, preparation and dispatch. Kejetia Online Mall remains responsible for the marketplace services, checkout and payment arrangements it provides, customer support and dispute processes it undertakes, and obligations imposed on it by law. Payment providers process payment instruments under their own terms.</p>
           <h3>1.2 Eligibility and account information</h3>
-          <p>You must provide accurate, current information, use an account you are authorised to control and keep your contact details updated. vendor accounts are restricted to adults aged 18 or older and may require identity and business verification. Do not impersonate another person, create accounts to evade enforcement, or submit false identity or business information. You are responsible for activity performed through your account, subject to applicable law and security incidents outside your reasonable control.</p>
+          <p>You must provide accurate, current information, use an account you are authorised to control and keep your contact details updated. Vendor accounts are restricted to adults aged 18 or older and may require identity and business verification. Do not impersonate another person, create accounts to evade enforcement, or submit false identity or business information. You are responsible for activity performed through your account, subject to applicable law and security incidents outside your reasonable control.</p>
           <h3>1.3 Orders, prices and availability</h3>
           <p>Product descriptions, vendor identity, price, currency, stock, shipping charges, taxes and material restrictions should be reviewed before checkout. An order is subject to the confirmation shown by the platform and payment provider. A displayed listing is not a guarantee that stock remains available. If a material error, stock issue or suspected fraud affects an order, the platform or vendor may pause or cancel it and communicate the reason and any applicable refund process.</p>
           <h3>1.4 Payments and platform fees</h3>
@@ -46,7 +46,7 @@ export default function LegalPage() {
           <h3>1.5 Acceptable use and prohibited conduct</h3>
           <p>You may not use the service to sell illegal, stolen, counterfeit, unsafe or misrepresented goods; infringe intellectual-property rights; manipulate reviews or orders; scrape or attack the service; distribute malware; harass or threaten users; evade payment; misuse personal information; or interfere with another user&apos;s access. Additional product categories may be restricted or removed to comply with law, payment-provider rules or safety requirements.</p>
           <h3>1.6 Content and intellectual property</h3>
-          <p>You retain rights you hold in content you upload. You give Kejetia Market Online Shopping Mall a limited, non-exclusive permission to host, reproduce, resize, display and distribute your listing content as reasonably needed to operate, secure and promote the marketplace. You must have the rights and permissions needed to upload that content. You must not upload another person&apos;s private information or images without a lawful basis.</p>
+          <p>You retain rights you hold in content you upload. You give Kejetia Online Mall a limited, non-exclusive permission to host, reproduce, resize, display and distribute your listing content as reasonably needed to operate, secure and promote the marketplace. You must have the rights and permissions needed to upload that content. You must not upload another person&apos;s private information or images without a lawful basis.</p>
           <h3>1.7 Suspension, changes and availability</h3>
           <p>We may investigate reports, restrict listings, hold features, suspend accounts or remove content where there is a credible safety, fraud, legal or policy concern. Where reasonably possible, we will explain material action and provide a way to appeal; urgent protective action may occur first. The service may change or be temporarily unavailable for maintenance, security or operational reasons. Material changes to these terms should be communicated and, where required, renewed consent obtained.</p>
           <h3>1.8 Liability and governing law</h3>
@@ -66,7 +66,7 @@ export default function LegalPage() {
           <p>Buyers may contact support to dispute an order. The platform may request relevant evidence from both parties and coordinate with the payment provider, without guaranteeing a particular outcome outside the applicable policy or law.</p>
         </section>
 
-        <section id="vendor-agreement">
+        <section id="seller-agreement">
           <h2>3. vendor Agreement</h2>
           <h3>3.1 vendor duties</h3>
           <ul>
@@ -92,7 +92,7 @@ export default function LegalPage() {
           <h3>4.2 Incorrect, damaged, defective or undelivered goods</h3>
           <p>Contact support as soon as possible and provide the order reference, a description of the issue and relevant photos or tracking evidence where safe and appropriate. Do not send payment-card details, passwords or one-time codes. The platform may request information from the vendor and delivery provider. Remedies may include replacement, return, partial refund or full refund, depending on the facts, vendor policy, payment status and applicable law.</p>
           <h3>4.3 Change of mind and product-specific terms</h3>
-          <p>Change-of-mind returns may depend on the vendor&apos;s clearly disclosed return terms, the product type and applicable law. vendors must not use a “no refunds” statement to remove mandatory consumer rights. Hygiene, personalised, perishable or digital goods may have different lawful conditions, but any exclusions must be disclosed before purchase and cannot override mandatory rights.</p>
+          <p>Change-of-mind returns may depend on the vendor&apos;s clearly disclosed return terms, the product type and applicable law. Vendors must not use a “no refunds” statement to remove mandatory consumer rights. Hygiene, personalised, perishable or digital goods may have different lawful conditions, but any exclusions must be disclosed before purchase and cannot override mandatory rights.</p>
           <h3>4.4 Refund timing and fees</h3>
           <p>Refunds may be full or partial and are normally submitted to the original payment method where supported and lawful. Paystack currently advises that refunds generally reach customers within 3–10 working days after initiation and that its original transaction processing fee is not returned to the merchant. Actual timing depends on the provider and receiving bank or mobile-money operator. A provider fee not returned to the merchant does not automatically authorise a deduction from a buyer&apos;s refund. Provider rules may change, and no term here limits a mandatory legal remedy.</p>
           <h3>4.5 Advertising and other services</h3>
@@ -112,7 +112,7 @@ export default function LegalPage() {
           <h3>5.4 Security and your choices</h3>
           <p>Use a unique password and keep your one-time codes private. Access to sensitive information should be limited to authorised personnel and protected with appropriate technical and organisational measures. No online service can guarantee absolute security. You may request access to or correction of your personal information, ask about deletion or raise a privacy concern through the platform&apos;s support channel, subject to lawful retention duties and identity checks.</p>
           <h3>5.5 vendor handling of buyer data</h3>
-          <p>vendors may use buyer name, phone number and delivery location only to fulfil the relevant order, provide necessary after-sales support and meet legal obligations. vendors must not sell, publish, reuse for unrelated marketing or retain buyer information indefinitely. vendors must protect it from unauthorised access and report suspected exposure promptly.</p>
+          <p>vendors may use buyer name, phone number and delivery location only to fulfil the relevant order, provide necessary after-sales support and meet legal obligations. Vendors must not sell, publish, reuse for unrelated marketing or retain buyer information indefinitely. Vendors must protect it from unauthorised access and report suspected exposure promptly.</p>
           <h3>5.6 Cookies and similar technologies</h3>
           <p>The platform may use essential cookies or local storage for sessions, cart continuity, security and preferences. If analytics or advertising technologies that require additional notice or consent are introduced, the platform should disclose their purpose and provide controls as required by law.</p>
         </section>
@@ -122,7 +122,7 @@ export default function LegalPage() {
           <ul>
             <li>Use a password of at least eight characters; a longer unique passphrase is recommended. Never share passwords or one-time verification codes.</li>
             <li>Sign out on shared devices and contact support promptly if you suspect account access you did not authorise.</li>
-            <li>Kejetia Market Online Shopping Mall will not ask you to send your password or one-time code in a public listing, review or ordinary support message.</li>
+            <li>Kejetia Online Mall will not ask you to send your password or one-time code in a public listing, review or ordinary support message.</li>
             <li>Do not attempt unauthorised access, probe vulnerabilities against live users, bypass access controls, upload malware or interfere with service availability.</li>
             <li>Only submit identity information through designated account or verification forms. Do not place Ghana Card details, payment credentials or other sensitive data in public listings or product photos.</li>
             <li>Report suspicious listings, phishing, payment fraud, account compromise or suspected data exposure through the platform&apos;s support channel.</li>
@@ -132,7 +132,7 @@ export default function LegalPage() {
 
         <section id="delivery">
           <h2>7. Delivery and Order Tracking Policy</h2>
-          <p>Delivery estimates are estimates unless expressly confirmed otherwise. Buyers must provide accurate recipient and address details. vendors must provide truthful dispatch and tracking information and ensure the delivery person is authorised to handle the order. When delivery details are entered, they may include the sender&apos;s name, phone number, vehicle registration and delivery time; these details should be used only for the order and should not be exposed publicly beyond what is reasonably needed.</p>
+          <p>Delivery estimates are estimates unless expressly confirmed otherwise. Buyers must provide accurate recipient and address details. Vendors must provide truthful dispatch and tracking information and ensure the delivery person is authorised to handle the order. When delivery details are entered, they may include the sender&apos;s name, phone number, vehicle registration and delivery time; these details should be used only for the order and should not be exposed publicly beyond what is reasonably needed.</p>
           <p>For multi-vendor orders, tracking and delivery status may be maintained separately for each vendor&apos;s package. A vendor should mark a package delivered only after completion and provide accurate delivery evidence when requested. Buyers should report a missing or disputed delivery promptly. The platform may review available tracking, vendor and buyer evidence before resolving a dispute.</p>
         </section>
 
@@ -150,7 +150,7 @@ export default function LegalPage() {
           <h3>9.2 Campaign submission, payment before review and launch</h3>
           <p>A campaign is treated as paid only after the payment provider confirms the transaction. Payment does not guarantee advertiser verification, creative approval or publication. Campaigns may remain pending while the Platform reviews the advertiser, content and placement. Approved campaigns will be activated or scheduled according to the dates and terms shown to the advertiser. If a campaign is not approved or cannot be delivered, the applicable cancellation and refund policy will apply.</p>
           <h3>9.3 Content rules and continuing moderation</h3>
-          <p>Advertisers must have permission to use all text, images, logos, trademarks, offers and destination links in a campaign. Ads must be accurate, clearly identifiable as sponsored content, lawful in each intended market and compliant with applicable consumer, privacy, intellectual-property, financial-promotion and product-safety rules. Do not submit malware, phishing links, impersonation, fabricated endorsements, discriminatory content, deceptive prices, illegal goods, unsupported medical or financial claims, or content that exposes personal or confidential information without a lawful basis. Automated checks are not a guarantee of legal approval. Kejetia Market Online Shopping Mall may pause, limit, reject or remove a campaign after launch if a report, later check, payment reversal, legal obligation or policy concern requires action.</p>
+          <p>Advertisers must have permission to use all text, images, logos, trademarks, offers and destination links in a campaign. Ads must be accurate, clearly identifiable as sponsored content, lawful in each intended market and compliant with applicable consumer, privacy, intellectual-property, financial-promotion and product-safety rules. Do not submit malware, phishing links, impersonation, fabricated endorsements, discriminatory content, deceptive prices, illegal goods, unsupported medical or financial claims, or content that exposes personal or confidential information without a lawful basis. Automated checks are not a guarantee of legal approval. Kejetia Online Mall may pause, limit, reject or remove a campaign after launch if a report, later check, payment reversal, legal obligation or policy concern requires action.</p>
           <h3>9.4 Pricing, payment and receipts</h3>
           <p>The price shown for a campaign, its placement, duration, dates, applicable taxes and any disclosed fees must be reviewed before checkout. If the quoted price or campaign details change, the company should review the revised amount before paying. Never send money to a personal account or outside the Platform&apos;s official checkout. Keep the payment reference and receipt for support requests. A campaign is treated as paid only after the payment provider confirms a successful transaction.</p>
           <h3>9.5 Scheduling, delivery and performance</h3>
@@ -158,16 +158,16 @@ export default function LegalPage() {
           <h3>9.6 Cancellations, refunds and disputes</h3>
           <p>If a paid campaign cannot launch because of a platform-side error, the company may contact support with its campaign ID and payment reference for investigation and an appropriate remedy. Refund eligibility depends on the facts, the amount of service already delivered, provider rules, the published Refunds, Returns and Cancellations Policy and mandatory law. A campaign that has already delivered may not be automatically refundable, but this clause does not remove any right that cannot lawfully be excluded. Refunds, where approved, are processed through the original payment channel where practicable and may take additional time to appear.</p>
           <h3>9.7 Company responsibility, access and termination</h3>
-          <p>The company is responsible for its campaign claims, destination website, regulatory permissions, tax obligations and actions of staff or agents using its account. Keep login credentials secure and remove access for former staff. Kejetia Market Online Shopping Mall may request proof of authority, suspend campaign tools, hold or investigate suspicious transactions, or disable an account where reasonably necessary for security, fraud prevention, legal compliance or enforcement. Where reasonably possible, the company will be given a reason and a support or appeal route; urgent protective action may occur first.</p>
+          <p>The company is responsible for its campaign claims, destination website, regulatory permissions, tax obligations and actions of staff or agents using its account. Keep login credentials secure and remove access for former staff. Kejetia Online Mall may request proof of authority, suspend campaign tools, hold or investigate suspicious transactions, or disable an account where reasonably necessary for security, fraud prevention, legal compliance or enforcement. Where reasonably possible, the company will be given a reason and a support or appeal route; urgent protective action may occur first.</p>
           <h3>9.8 Agreement and updates</h3>
           <p>By ticking the advertiser signup consent box and submitting the form, the company representative confirms they had an opportunity to open and read the linked Terms and Conditions, Privacy Policy, Advertising and Promotions Policy, Refunds and Cancellations Policy, Account and Platform Security Policy, and related platform rules. The policy version and consent timestamp are recorded with the signup request. Material changes will be published in the legal centre and renewed consent requested where required by law.</p>
         </section>
 
         <section id="complaints">
           <h2>10. Complaints, enforcement and contact</h2>
-          <p>For order issues, vendor conduct, privacy requests, security incidents or policy appeals, use the support/contact method displayed within Kejetia Market Online Shopping Mall and include relevant order or account references without including passwords, one-time codes or full payment credentials. We may need to verify your identity before discussing account information.</p>
+          <p>For order issues, vendor conduct, privacy requests, security incidents or policy appeals, use the support/contact method displayed within Kejetia Online Mall and include relevant order or account references without including passwords, one-time codes or full payment credentials. We may need to verify your identity before discussing account information.</p>
           <p>Complaints should identify the issue, relevant dates and the resolution requested. We will review information reasonably available and may ask the other party or a service provider for evidence. Urgent threats to safety or suspected criminal activity should also be reported to the appropriate local authorities.</p>
-          <p><strong>Policy owner:</strong> Kejetia Market Online Shopping Mall platform operator. Official policy contact: support@kejetiaonlinemall.com. The Platform will publish material policy revisions with an updated effective date and will obtain renewed acceptance where required by law. The effective version presented to a user at acceptance governs, subject always to mandatory legal rights.</p>
+          <p><strong>Policy owner:</strong> Kejetia Online Mall platform operator. Official policy contact: support@kejetiaonlinemall.com. The Platform will publish material policy revisions with an updated effective date and will obtain renewed acceptance where required by law. The effective version presented to a user at acceptance governs, subject always to mandatory legal rights.</p>
         </section>
       </article>
       <footer className="legal-footer">
