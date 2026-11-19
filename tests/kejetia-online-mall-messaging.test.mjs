@@ -139,6 +139,9 @@ test("vendor-facing workspace and messages use the approved brand and vendor ter
   const returnsPolicy = read("../src/app/legal/returns/page.tsx");
 
   assert.match(vendorWorkspace, /VENDOR CENTRE/);
+  assert.match(vendorWorkspace, /Vendor application status/);
+  assert.match(vendorWorkspace, /Apply to become a vendor/);
+  assert.match(vendorWorkspace, /Vendor account suspended/);
   assert.match(vendorWorkspace, /Submit vendor application/);
   assert.match(vendorWorkspace, /Your vendor application has been received/);
   assert.doesNotMatch(vendorWorkspace, /Kejetia Market Online Shopping Mall/);

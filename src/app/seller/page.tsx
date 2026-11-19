@@ -940,7 +940,7 @@ export default function SellerPage() {
             <div className="card-heading">
               <Store />
               <div>
-                <h2>{sellerStatus === "pending" || sellerStatus === "loading" || sellerStatus === "error" ? "Seller application status" : sellerStatus === "rejected" ? "Seller application" : "Apply to become a seller"}</h2>
+                <h2>{sellerStatus === "pending" || sellerStatus === "loading" || sellerStatus === "error" ? "Vendor application status" : sellerStatus === "rejected" ? "Vendor application" : "Apply to become a vendor"}</h2>
                 <p>{sellerStatus === "pending" ? "Your application is under review. Product listing will unlock after approval." : sellerStatus === "loading" ? "Checking your vendor approval…" : sellerStatus === "error" ? "We could not retrieve your application status." : sellerStatus === "rejected" ? "Your application was not approved. Contact support for next steps." : "Apply to become a vendor separately from your buyer account. Product listings become available only after Super Admin approval."}</p>
               </div>
             </div>
@@ -953,7 +953,7 @@ export default function SellerPage() {
                     <p>Your vendor application is under review. You do not need to submit it again. We will update your Vendor Centre when the review is complete.</p>
                   </>
                 ) : sellerStatus === "suspended" ? (
-                  <><strong>Seller account suspended</strong><p>Your seller access is suspended. Please contact support for assistance.</p></>
+                  <><strong>Vendor account suspended</strong><p>Your vendor access is suspended. Please contact support for assistance.</p></>
                 ) : sellerStatus === "error" ? (
                   <p>{message || "Your application status could not be loaded. Refresh the page or sign in again."}</p>
                 ) : (
