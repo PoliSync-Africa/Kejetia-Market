@@ -16,6 +16,9 @@ import RouteAwareWorkspaceUi from "@/components/RouteAwareWorkspaceUi";
 import AppLockGuard from "@/components/AppLockGuard";
 import MarketplaceAnalyticsTracker from "@/components/MarketplaceAnalyticsTracker";
 import { getPublicSiteUrl } from "@/lib/site-url";
+import { headers } from "next/headers";
+import { getDatabase } from "@/lib/mongodb";
+import MaintenanceModeScreen from "@/components/MaintenanceModeScreen";
 
 // Middleware assigns a fresh CSP nonce to every HTML response. These shared
 // Client Components appear on every route, so Next.js must render each route
@@ -87,15 +90,30 @@ export const viewport: Viewport = {
   themeColor: "#FF6A00"
 };
 
-export default function RootLayout(props: { children: React.ReactNode }) {
+export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props;
+  const requestHeaders = await headers();
+  const pathname = requestHeaders.get("x-kejetia-pathname") || "";
+  let maintenanceMode = false;
+  if (!pathname.startsWith("/super-admin") && !pathname.startsWith("/admin")) {
+    try {
+      const settings = await (await getDatabase()).collection<{ maintenanceMode?: boolean }>("platform_settings").findOne(
+        { _id: "marketplace" }, { projection: { maintenanceMode: 1 } }
+      );
+      maintenanceMode = settings?.maintenanceMode === true;
+    } catch {
+      // Fail open if the settings store is unavailable; maintenance mode must not
+      // turn a database outage into a blanket site outage.
+      maintenanceMode = false;
+    }
+  }
   return (
     <html lang="en">
       <head>
         <link rel="ard" href="/.well-known/ard.json" />
         {/* Use the system font stack to avoid a render-blocking third-party font stylesheet. */}
       </head>
-      <body><PwaRegister /><PwaInstallPrompt /><PwaPushNotifications /><RouteAwareWorkspaceUi /><AppLockGuard /><MarketplaceAnalyticsTracker />{children}<SupportButton /></body>
+      <body><PwaRegister /><PwaInstallPrompt /><PwaPushNotifications /><RouteAwareWorkspaceUi /><AppLockGuard /><MarketplaceAnalyticsTracker />{maintenanceMode ? <MaintenanceModeScreen /> : <>{children}<SupportButton /></>}</body>
     </html>
   );
 }
