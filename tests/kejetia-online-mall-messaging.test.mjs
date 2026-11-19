@@ -77,14 +77,14 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   assert.match(vendorPolicies, /VENDOR CENTRE/);
   assert.doesNotMatch(vendorPolicies, /<h1>Seller Policies<\/h1>|SELLER CENTRE|apply to sellers|Kejetia Market Online Shopping Mall|seller proceeds|seller payouts/i);
   assert.match(onboarding, /VENDOR REGISTRATION · KEJETIA ONLINE MALL/);
-  assert.doesNotMatch(onboarding, /SELL ON KEJETIA MARKET|eligible to register as sellers|Seller mobile number|existing Google sign-in|eligible seller earnings|A seller document could not/i);
+  assert.doesNotMatch(onboarding, /SELL ON KEJETIA MARKET|eligible to register as sellers|Seller mobile number|existing Google sign-in|eligible seller earnings|A seller document could not|seller proceeds|seller account|Seller guide|Seller policies/i);
   assert.doesNotMatch(help, /KEJETIA MARKET CUSTOMER CARE|connect with sellers|Sellers should keep|seller onboarding|Seller centre|Seller policies|seller&apos;s private information/i);
   assert.doesNotMatch(settings, /Kejetia Market Online Shopping Mall|Seller and shop updates|shop and seller activity|public seller\/shop profile/i);
   assert.match(policyIndex, /Vendor Policies/);
   assert.match(policyIndex, /Official Vendor Guide and Safety Standards/);
   assert.doesNotMatch(policyIndex, /Seller Policies|Official Seller Guide|Kejetia Market Online Shopping Mall/i);
   assert.match(legal, /Vendor Agreement/);
-  assert.doesNotMatch(legal, /connect with sellers|Sellers are responsible|seller identity|<p>vendors\\b|<h2>\\d+\\. vendor\\b/i);
+  assert.doesNotMatch(legal, /connect with sellers|Sellers are responsible|seller identity|<p>vendors\b|<h2>\d+\. vendor\b/);
   assert.match(officialVendorGuide, /<h1>Official Vendor Guide/);
-  assert.doesNotMatch(officialVendorGuide, /Seller Guide|\bsellers\s+must\b|Kejetia Market/i);
+  assert.doesNotMatch(officialVendorGuide, /Seller Guide|\bsellers\s+must\b|Kejetia Market|<p>vendors\b|<h2>\d+\. vendor\b/);
 });
