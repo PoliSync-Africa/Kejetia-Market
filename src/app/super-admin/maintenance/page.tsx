@@ -10,6 +10,9 @@ type Maintenance = { mode: Mode; startAt: string | null; endAt: string | null; m
 function toInput(value: string | null) {
   return value ? new Date(value).toISOString().slice(0, 16) : "";
 }
+function fromUtcInput(value: string) {
+  return new Date(`${value}:00Z`);
+}
 export default function SuperAdminMaintenancePage() {
   const [maintenance, setMaintenance] = useState<Maintenance | null>(null);
   const [mode, setMode] = useState<Mode>("off");
@@ -35,14 +38,14 @@ export default function SuperAdminMaintenancePage() {
   async function save(event: FormEvent) {
     event.preventDefault();
     if (reason.trim().length < 8) { setNotice("Enter a reason of at least 8 characters."); return; }
-    if (mode === "scheduled" && (!startAt || !endAt || new Date(startAt).getTime() <= Date.now() || new Date(endAt).getTime() <= new Date(startAt).getTime())) {
+    if (mode === "scheduled" && (!startAt || !endAt || fromUtcInput(startAt).getTime() <= Date.now() || fromUtcInput(endAt).getTime() <= fromUtcInput(startAt).getTime())) {
       setNotice("Choose a future start time and an end time later than the start. Times are UTC."); return;
     }
     setBusy(true); setNotice("");
     try {
       const response = await fetch("/api/super-admin/maintenance", {
         method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode, startAt: mode === "scheduled" ? new Date(startAt).toISOString() : null, endAt: mode === "scheduled" ? new Date(endAt).toISOString() : null, message, reason })
+        body: JSON.stringify({ mode, startAt: mode === "scheduled" ? fromUtcInput(startAt).toISOString() : null, endAt: mode === "scheduled" ? fromUtcInput(endAt).toISOString() : null, message, reason })
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Unable to update maintenance mode.");
