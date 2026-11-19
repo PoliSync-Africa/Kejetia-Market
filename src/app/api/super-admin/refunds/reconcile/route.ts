@@ -12,9 +12,12 @@ const RECONCILABLE_STATUSES = ["initiating", "pending", "processing", "needs-att
 type ProviderRefundStatus = "pending" | "processing" | "needs-attention" | "processed" | "failed";
 
 function parseProviderStatus(value: unknown): ProviderRefundStatus | null {
-  const status = String(value || "").toLowerCase();
-  return ["pending", "processing", "needs-attention", "processed", "failed"].includes(status)
-    ? status as ProviderRefundStatus
+  const status = String(value || "").trim().toLowerCase();
+  // Some immediate Paystack responses use "done" for a completed refund.
+  // Normalize it to the canonical terminal status used by accounting.
+  const normalized = status === "done" ? "processed" : status;
+  return ["pending", "processing", "needs-attention", "processed", "failed"].includes(normalized)
+    ? normalized as ProviderRefundStatus
     : null;
 }
 

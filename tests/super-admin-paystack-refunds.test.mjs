@@ -32,9 +32,12 @@ test("idempotency keys and provider references prevent duplicate refund requests
   assert.match(refundRoute, /reconciliation_required/);
 });
 
-test("immediate provider terminal statuses stay pending until atomic reconciliation applies accounting", () => {
-  assert.match(refundRoute, /Never commit a provider terminal status before the accounting transaction runs/);
-  assert.match(refundRoute, /status: "pending",\s*providerStatus: verifiedProviderRefund\.status/);
+test("immediate processed refunds apply financial accounting atomically", () => {
+  assert.match(refundRoute, /verifiedProviderRefund\.status === "processed"/);
+  assert.match(refundRoute, /completionSession\.withTransaction/);
+  assert.match(refundRoute, /"refunds\.totalRefundedSubunit": totalRefundedSubunit/);
+  assert.match(refundRoute, /immediateProviderCompletion: true/);
+  assert.match(refundRoute, /status: "reconciliation_required"/);
   assert.match(reconcileRoute, /providerStatus === "failed"/);
   assert.match(reconcileRoute, /providerStatus === "processed"/);
 });
@@ -69,6 +72,7 @@ test("manual reconciliation fetches the exact Paystack refund reference without 
   assert.ok(reconcileRoute.includes("/refund?reference=${encodeURIComponent(reference)}"));
   assert.ok(reconcileRoute.includes("matches.length !== 1"));
   assert.ok(reconcileRoute.includes("providerAmount !== expectedAmount"));
+  assert.match(reconcileRoute, /status === "done" \? "processed" : status/);
   assert.ok(reconcileRoute.includes("providerCurrency !== expectedCurrency"));
   assert.doesNotMatch(reconcileRoute, /method:\s*["\x27]POST["\x27]/);
 });
@@ -123,6 +127,10 @@ function validProviderRefund(overrides = {}) {
 test("Paystack refund response verifier accepts matching response and normalizes status", () => {
   const verified = verifyPaystackRefundResponse(validProviderRefund({ status: " PROCESSING " }), expectedProviderRefund);
   assert.deepEqual(verified, { status: "processing", id: "1234", message: "Refund queued" });
+  const immediateDone = verifyPaystackRefundResponse(validProviderRefund({ status: " done " }), expectedProviderRefund);
+  assert.deepEqual(immediateDone, { status: "processed", id: "1234", message: "Refund queued" });
+  assert.match(refundRoute, /immediateProviderCompletion: true/);
+  assert.match(refundRoute, /refund total was recorded atomically/);
 });
 
 test("Paystack refund response verifier rejects missing or malformed success bodies", () => {

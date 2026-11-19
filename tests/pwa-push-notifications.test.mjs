@@ -37,7 +37,9 @@ test("service worker displays push notifications and safely handles notification
 test("order events trigger best-effort push without changing order authority", () => {
   const notifications = read("../src/lib/order-notifications.ts");
   assert.match(notifications, /sendPushToRecipient/);
-  assert.match(notifications, /notificationWrite\.upsertedCount === 1/);
+  assert.match(notifications, /notificationPersisted = notificationWrite\.acknowledged === true/);
+  assert.match(notifications, /if \(notificationPersisted\)/);
+  assert.match(notifications, /Re-enqueue idempotently every time/);
   assert.match(notifications, /Push delivery is best-effort/);
   assert.match(notifications, /sendPendingOrderEmail/);
 });
