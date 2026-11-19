@@ -973,6 +973,10 @@ export default function HomePage() {
   }
 
   function toggleWishlist(id: string) {
+    if (!isAuthenticated) {
+      window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved");
+      return;
+    }
     setWishlist((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   }
 
