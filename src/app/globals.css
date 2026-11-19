@@ -8591,3 +8591,8 @@ html body .header .screenshot-offer-strip .offer-strip-next{margin-left:auto!imp
  html body .header .screenshot-offer-strip .offer-strip-divider{display:none!important}
  html body .header .screenshot-offer-strip .offer-strip-ad-label{font-size:8px!important}
 }
+
+
+/* Sponsored products now lead the homepage campaign stack; video ads occupy the full row beneath featured placements. */
+html body .homepage-campaign-layout>.campaign-sponsored-section{width:100%;min-width:0}
+html body .homepage-campaign-layout>.campaign-content-grid{grid-template-columns:minmax(0,1fr)}
