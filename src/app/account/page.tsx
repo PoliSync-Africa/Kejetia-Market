@@ -170,7 +170,7 @@ export default function AccountPage() {
     const file = event.target.files?.[0] || null;
     if (file && (file.size <= 0 || file.size > 15 * 1024 * 1024)) {
       event.target.value = "";
-      setMessage("Each seller identity image must be smaller than 15 MB. Choose a smaller file and try again.");
+      setMessage("Each vendor identity image must be smaller than 15 MB. Choose a smaller file and try again.");
       setSellerDocuments(current => ({ ...current, [field]: null }));
       return;
     }
@@ -494,6 +494,9 @@ export default function AccountPage() {
     <div className="app-shell">
       <div className="account-layout">
         <section className="account-intro">
+          {!user && <div className="kejetia-auth-brand" style={{ display: "flex", justifyContent: "center", margin: "0 auto 18px" }}>
+  <img src="/favicon-32x32.png" width="28" height="28" alt="Kejetia Online Mall" style={{ display: "block", width: 28, height: 28, objectFit: "contain" }} />
+</div>}
           <span className="section-kicker">YOUR MARKETPLACE ACCOUNT</span>
           <h1>{redirectNotice ? "Sign in to continue" : "Welcome back to Kejetia Online Mall"}</h1>
           <p>Sign in securely to manage your account, orders and shopping preferences.</p>
