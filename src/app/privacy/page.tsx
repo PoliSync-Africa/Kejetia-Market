@@ -48,7 +48,7 @@ export default function PrivacyPage() {
       <h2>11. Children</h2>
       <p>The marketplace is not intended to collect personal information from children in violation of applicable law. A parent or lawful guardian who believes a child has supplied information without appropriate authorisation should contact support. Age restrictions and consent requirements must be applied as required by law and the relevant service.</p>
       <h2>12. Changes and contact</h2>
-      <p>We may update this Policy when our services, vendors, practices or legal obligations change. We will update the effective date and provide notice or obtain consent where required. General privacy questions and requests can be sent to <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a>. Before final legal publication, the operator should add its confirmed legal name, registered address, privacy contact and any required regulator-registration details.</p>
+      <p>We may update this Policy when our services, vendors, practices or legal obligations change. We will update the effective date and provide notice or obtain consent where required. General privacy questions and requests can be sent to <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a>.</p>
       <div className="settings-footer"><Link href="/cookies" className="button button-soft">Cookie Preferences</Link><Link href="/policies" className="button button-primary">All policies</Link></div>
     </article>
   </main>;
