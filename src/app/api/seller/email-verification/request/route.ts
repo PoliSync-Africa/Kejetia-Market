@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
-import { sendBrevoEmail } from "@/lib/brevo-email";
+import { escapeHtml, sendBrevoEmail } from "@/lib/brevo-email";
 import { hashSellerEmailCode, isSellerEmailVerificationConfigured, type SellerEmailVerificationChallenge } from "@/lib/seller-email-verification";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +31,7 @@ export async function POST(request: Request) {
 
   const body = parsed.value as Record<string, unknown>;
   const requestedEmail = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const requestedFirstName = typeof body.firstName === "string" ? body.firstName.trim().slice(0, 60) : "";
   const signedInUser = await getCurrentUser();
   const email = signedInUser?.email?.trim().toLowerCase() || requestedEmail;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return errorResponse("Enter a valid email address.", 400);
@@ -90,11 +91,13 @@ export async function POST(request: Request) {
   });
 
   try {
-    const htmlContent = '<div style="font-family:Arial,Helvetica,sans-serif;color:#172033;max-width:560px;margin:0 auto;padding:24px"><h1 style="font-size:22px">Verify your email address</h1><p>Use this one-time code to continue your Kejetia Market seller registration:</p><div style="padding:18px;text-align:center;border-radius:12px;background:#fff7ed;color:#9a3412;font-size:30px;font-weight:800;letter-spacing:7px">' + code + '</div><p style="font-size:14px;color:#475569">This code expires in 10 minutes. Never share it with anyone.</p><p style="font-size:12px;color:#64748b">You’re receiving this message because someone entered this email address in the Kejetia Market seller registration form.</p></div>';
+    const name = signedInUser?.firstName || requestedFirstName;
+    const greeting = name ? "Hello " + name.split(/\\s+/)[0] + "," : "Hello,";
+    const htmlContent = '<div style="font-family:Arial,Helvetica,sans-serif;color:#172033;max-width:560px;margin:0 auto;padding:24px"><p>' + escapeHtml(greeting) + '</p><h1 style="font-size:22px">Verify your email address</h1><p>Please use this one-time code to continue your vendor registration with Kejetia Online Mall:</p><div style="padding:18px;text-align:center;border-radius:12px;background:#fff7ed;color:#9a3412;font-size:30px;font-weight:800;letter-spacing:7px">' + code + '</div><p style="font-size:14px;color:#475569">This code expires in 10 minutes. For your security, never share this OTP with anyone, including our staff.</p><p style="font-size:12px;color:#64748b">If you did not request this code, you can ignore this message.</p><p>Kind regards,<br/>Kejetia Online Mall Support Team</p></div>';
     await sendBrevoEmail({
       to: email,
-      subject: "Your Kejetia Market seller verification code",
-      textContent: "Your Kejetia Market seller email verification code is " + code + ". It expires in 10 minutes. Never share this code with anyone.",
+      subject: "Kejetia Online Mall — vendor email verification code",
+      textContent: greeting + "\\n\\nYour Kejetia Online Mall vendor email verification code is " + code + ". It expires in 10 minutes. For your security, never share this OTP with anyone, including our staff. If you did not request it, ignore this message.",
       htmlContent
     });
   } catch {
