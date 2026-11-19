@@ -148,7 +148,7 @@ test("mobile OTP is rate-limited, expires, uses hashed codes and fails closed wi
   assert.match(phoneRequest, /isSellerPhoneVerificationConfigured\(\)/);
   assert.match(phoneRequest, /consumeAuthRateLimit/);
   assert.match(phoneRequest, /expiresAt: new Date\(now\.getTime\(\) \+ 10 \* 60_000\)/);
-  assert.match(phoneRequest, /sendSellerPhoneVerificationSms\(phone, code\)/);
+  assert.match(phoneRequest, /sendSellerPhoneVerificationSms\(phone, code,/);
   assert.doesNotMatch(phoneRequest, /code:\s*code[\s,}]/);
   assert.match(phoneVerify, /attempts: \{ \$lt: 5 \}/);
   assert.match(phoneVerify, /verificationTokenHash: tokenHash/);
