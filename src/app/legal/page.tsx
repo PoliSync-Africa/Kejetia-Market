@@ -68,7 +68,7 @@ export default function LegalPage() {
 
         <section id="seller-agreement">
           <h2>3. Vendor Agreement</h2>
-          <h3>3.1 vendor duties</h3>
+          <h3>3.1 Vendor duties</h3>
           <ul>
             <li>Provide truthful legal name, contact details, business type and requested verification information. Keep them current and respond to legitimate verification requests.</li>
             <li>List only goods you are authorised to sell. Use accurate descriptions, genuine images, correct stock and transparent pricing; disclose used, refurbished, damaged or otherwise material condition.</li>
@@ -81,7 +81,7 @@ export default function LegalPage() {
           <p>The uniform marketplace commission is 5% of eligible merchandise value on new successful orders across all vendors and product categories, excluding delivery charges. Existing orders retain the commission snapshot recorded when the order was created. It is deducted from vendor proceeds, not added as a separate buyer commission. Any other vendor fee or paid service must be disclosed before the vendor commits to it. Payment-provider processing charges, refunds, reversals, chargebacks and risk-based settlement holds may affect the amount and timing received by the merchant. Provider settlement to Kejetia Market is separate from the Platform&apos;s vendor-payout process. vendor proceeds ordinarily become eligible after buyer delivery confirmation; where the buyer does not confirm, a 24-hour fallback may apply after the vendor records delivery if required tracking evidence is available and no dispute, refund request or other lawful hold exists. A payout is complete only when the provider confirms the transfer.</p>
           <h3>3.3 Holds and enforcement</h3>
           <p>Funds or listings may be temporarily held or restricted when reasonably necessary to investigate suspected fraud, chargebacks, unsafe goods, identity mismatches or legal obligations. The platform should communicate the reason and review path where legally permitted. Vendors may appeal enforcement with relevant evidence. A vendor must not create another account to bypass a restriction.</p>
-          <h3>3.4 vendor status</h3>
+          <h3>3.4 Vendor status</h3>
           <p>Creating a buyer account or choosing a vendor business type does not itself guarantee vendor approval. Selling tools may remain locked until the vendor completes onboarding and verification. A vendor is responsible for its own business operations and any staff or agents acting on its behalf.</p>
         </section>
 
@@ -111,8 +111,8 @@ export default function LegalPage() {
           <p>Information may be shared only as reasonably necessary with the relevant buyer or vendor, payment providers, delivery providers, customer-support providers, professional advisers and authorities where legally required. Payment providers receive the transaction and related information needed to process, authenticate, verify, prevent fraud, reconcile or refund payments and handle disputes. They may process information under their own privacy notices and contractual obligations. We do not ask users to disclose mobile-money PINs, card security codes or one-time payment authorisation codes to vendors or support. Information is retained only as reasonably necessary for the stated purposes, legal obligations, transaction records and dispute handling, then deleted or de-identified where appropriate.</p>
           <h3>5.4 Security and your choices</h3>
           <p>Use a unique password and keep your one-time codes private. Access to sensitive information should be limited to authorised personnel and protected with appropriate technical and organisational measures. No online service can guarantee absolute security. You may request access to or correction of your personal information, ask about deletion or raise a privacy concern through the platform&apos;s support channel, subject to lawful retention duties and identity checks.</p>
-          <h3>5.5 vendor handling of buyer data</h3>
-          <p>vendors may use buyer name, phone number and delivery location only to fulfil the relevant order, provide necessary after-sales support and meet legal obligations. Vendors must not sell, publish, reuse for unrelated marketing or retain buyer information indefinitely. Vendors must protect it from unauthorised access and report suspected exposure promptly.</p>
+          <h3>5.5 Vendor handling of buyer data</h3>
+          <p>Vendors may use buyer name, phone number and delivery location only to fulfil the relevant order, provide necessary after-sales support and meet legal obligations. Vendors must not sell, publish, reuse for unrelated marketing or retain buyer information indefinitely. Vendors must protect it from unauthorised access and report suspected exposure promptly.</p>
           <h3>5.6 Cookies and similar technologies</h3>
           <p>The platform may use essential cookies or local storage for sessions, cart continuity, security and preferences. If analytics or advertising technologies that require additional notice or consent are introduced, the platform should disclose their purpose and provide controls as required by law.</p>
         </section>
