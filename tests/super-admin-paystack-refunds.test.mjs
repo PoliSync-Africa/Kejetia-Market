@@ -123,6 +123,10 @@ function validProviderRefund(overrides = {}) {
 test("Paystack refund response verifier accepts matching response and normalizes status", () => {
   const verified = verifyPaystackRefundResponse(validProviderRefund({ status: " PROCESSING " }), expectedProviderRefund);
   assert.deepEqual(verified, { status: "processing", id: "1234", message: "Refund queued" });
+  const immediateDone = verifyPaystackRefundResponse(validProviderRefund({ status: " done " }), expectedProviderRefund);
+  assert.deepEqual(immediateDone, { status: "processed", id: "1234", message: "Refund queued" });
+  assert.match(refundRoute, /immediateProviderCompletion: true/);
+  assert.match(refundRoute, /refund total was recorded atomically/);
 });
 
 test("Paystack refund response verifier rejects missing or malformed success bodies", () => {
