@@ -164,3 +164,14 @@ test("vendor-facing workspace and messages use the approved brand and vendor ter
   assert.match(returnsPolicy, /Buyer and vendor responsibilities/);
   assert.match(returnsPolicy, /Vendor policies/);
 });
+
+
+test("MFA recovery and footer branding use Kejetia Online Mall", () => {
+  const accountMfaSettings = read("../src/app/settings/mfa/page.tsx");
+  const footerLogo = read("../public/kejetia-footer-logo.svg");
+
+  assert.match(accountMfaSettings, /not stored in readable form by Kejetia Online Mall/);
+  assert.doesNotMatch(accountMfaSettings, /not stored in readable form by Kejetia Market/);
+  assert.match(footerLogo, /aria-label="Kejetia Online Mall"/);
+  assert.doesNotMatch(footerLogo, /aria-label="Kejetia Market/);
+});
