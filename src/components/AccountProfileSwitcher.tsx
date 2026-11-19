@@ -86,12 +86,12 @@ export default function AccountProfileSwitcher() {
       </button>
       {open && <div className="account-profile-menu" role="menu" aria-label="Switch account profile">
         {!user ? <>
-          <p className="account-profile-menu-title">Welcome to Kejetia Market</p>
+          <p className="account-profile-menu-title">Welcome to Kejetia Online Mall</p>
           <Link role="menuitem" href="/account" onClick={() => setOpen(false)}>
             <LogIn size={15} /><span className="profile-option"><strong>Sign in</strong><small>Access your account and orders</small></span>
           </Link>
           <Link role="menuitem" href="/signup" onClick={() => setOpen(false)}>
-            <UserPlus size={15} /><span className="profile-option"><strong>Create account</strong><small>Join Kejetia Market</small></span>
+            <UserPlus size={15} /><span className="profile-option"><strong>Create account</strong><small>Join Kejetia Online Mall</small></span>
           </Link>
         </> : <>
         <p className="account-profile-menu-title">Switch to</p>
@@ -104,7 +104,7 @@ export default function AccountProfileSwitcher() {
           
         </Link>
         <Link role="menuitem" href="/seller" onClick={() => setOpen(false)} className={onSellerArea ? "is-active" : ""}>
-          <Store size={15} /><span className="profile-option"><strong>Seller Account</strong><small>Store, listings and sales</small></span>
+          <Store size={15} /><span className="profile-option"><strong>Vendor Account</strong><small>Store, listings and sales</small></span>
           
         </Link>
         </>}
