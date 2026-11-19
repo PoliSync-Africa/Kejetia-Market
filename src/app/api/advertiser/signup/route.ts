@@ -153,8 +153,8 @@ export async function POST(request: Request) {
       await sendBrevoEmail({
         to: email,
         subject: "Kejetia Online Mall — business account verification code",
-        textContent: `Hello ${firstName.split(/\\s+/)[0]}, your Kejetia Online Mall business account verification code is ${code}. It expires in 10 minutes. For your security, never share this OTP with anyone, including our staff. If you did not request this code, ignore this message.`,
-        htmlContent: `<p>Hello ${escapeHtml(firstName.split(/\\s+/)[0])},</p><p>Your Kejetia Online Mall business account verification code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>This code expires in 10 minutes. For your security, never share this OTP with anyone, including our staff.</p><p>If you did not request this code, ignore this message.</p><p>Kind regards,<br/>Kejetia Online Mall Support Team</p>`
+        textContent: `Hello ${firstName.split(/\s+/)[0]}, your Kejetia Online Mall business account verification code is ${code}. It expires in 10 minutes. For your security, never share this OTP with anyone, including our staff. If you did not request this code, ignore this message.`,
+        htmlContent: `<p>Hello ${escapeHtml(firstName.split(/\s+/)[0])},</p><p>Your Kejetia Online Mall business account verification code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>This code expires in 10 minutes. For your security, never share this OTP with anyone, including our staff.</p><p>If you did not request this code, ignore this message.</p><p>Kind regards,<br/>Kejetia Online Mall Support Team</p>`
       });
     }
   } catch {
