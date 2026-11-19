@@ -113,7 +113,9 @@ button:disabled, [role="button"][aria-disabled="true"], .button:disabled, .btn:d
   opacity: .58;
 }
 
-input, select, textarea, [role="textbox"] {
+/* Low-specificity defaults: component styles must be able to opt out of
+   shared surfaces, borders and dimensions (e.g. search and auth wrappers). */
+:where(input, select, textarea, [role="textbox"]) {
   color: var(--km-ink);
   background-color: var(--km-surface);
   border-color: var(--km-border-strong);
@@ -121,21 +123,21 @@ input, select, textarea, [role="textbox"] {
   font-size: var(--km-text-sm);
 }
 
-input, select {
+:where(input, select) {
   min-height: 42px;
 }
 
-textarea {
+:where(textarea) {
   min-height: 100px;
   line-height: 1.55;
 }
 
-input::placeholder, textarea::placeholder {
+:where(input, textarea)::placeholder {
   color: var(--km-subtle);
   opacity: 1;
 }
 
-input:focus, select:focus, textarea:focus, [role="textbox"]:focus {
+:where(input, select, textarea, [role="textbox"]):focus {
   border-color: var(--km-brand);
   outline-color: var(--km-brand);
 }
@@ -305,6 +307,17 @@ main :is(.success-message, .alert-success) {
     border-radius: var(--km-radius-md);
   }
   button, input, select, textarea { font-size: 16px; }
+}
+
+/* Keep plain semantic headings aligned with the established mobile type scale.
+   Component-scoped heading rules remain free to provide their own sizes. */
+@media (max-width: 760px) {
+  h1 { font-size: clamp(1.75rem, 7vw, 2.25rem); }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.25rem; }
+  h4 { font-size: var(--km-heading-sm); }
+  h5 { font-size: var(--km-text-base); }
+  h6 { font-size: var(--km-text-sm); }
 }
 
 @media (prefers-reduced-motion: reduce) {
