@@ -32,9 +32,12 @@ test("idempotency keys and provider references prevent duplicate refund requests
   assert.match(refundRoute, /reconciliation_required/);
 });
 
-test("immediate provider terminal statuses stay pending until atomic reconciliation applies accounting", () => {
-  assert.match(refundRoute, /Never commit a provider terminal status before the accounting transaction runs/);
-  assert.match(refundRoute, /status: "pending",\s*providerStatus: verifiedProviderRefund\.status/);
+test("immediate processed refunds apply financial accounting atomically", () => {
+  assert.match(refundRoute, /verifiedProviderRefund\.status === "processed"/);
+  assert.match(refundRoute, /completionSession\.withTransaction/);
+  assert.match(refundRoute, /"refunds\.totalRefundedSubunit": totalRefundedSubunit/);
+  assert.match(refundRoute, /immediateProviderCompletion: true/);
+  assert.match(refundRoute, /status: "reconciliation_required"/);
   assert.match(reconcileRoute, /providerStatus === "failed"/);
   assert.match(reconcileRoute, /providerStatus === "processed"/);
 });
