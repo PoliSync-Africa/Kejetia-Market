@@ -89,8 +89,8 @@ async function sendPendingOrderEmail(db: Db, key: string) {
     await sendBrevoEmail({
       to: email,
       subject: claim.title.slice(0, 180),
-      textContent: `${claim.message}\n\nView your orders: ${baseUrl}/orders\n\nKejetia Market`,
-      htmlContent: `<p>${escapeHtml(claim.message)}</p><p><a href="${baseUrl}/orders">View your orders</a></p><p>Kejetia Market</p>`
+      textContent: `${claim.message}\n\nView your orders: ${baseUrl}/orders\n\nKejetia Online Mall`,
+      htmlContent: `<p>${escapeHtml(claim.message)}</p><p><a href="${baseUrl}/orders">View your orders</a></p><p>Kejetia Online Mall</p>`
     });
     await outbox.updateOne(
       { _id: key, status: "sending" },
