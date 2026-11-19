@@ -96,7 +96,7 @@ function hasValidRequestOrigin(request: NextRequest) {
   }
 }
 
-type MaintenanceState = { mode?: string; startAt?: Date | string | null; endAt?: Date | string | null };
+type MaintenanceState = { maintenanceMode?: string; maintenanceStartAt?: Date | string | null; maintenanceEndAt?: Date | string | null };
 let maintenanceCache: { checkedAt: number; active: boolean } | null = null;
 const MAINTENANCE_CACHE_TTL_MS = 5000;
 
@@ -109,9 +109,9 @@ async function isMaintenanceActive(): Promise<boolean> {
       { _id: "marketplace" },
       { projection: { maintenanceMode: 1, maintenanceStartAt: 1, maintenanceEndAt: 1 } }
     );
-    const mode = settings?.mode ?? (settings as any)?.maintenanceMode;
-    const start = settings?.startAt ?? (settings as any)?.maintenanceStartAt;
-    const end = settings?.endAt ?? (settings as any)?.maintenanceEndAt;
+    const mode = settings?.maintenanceMode;
+    const start = settings?.maintenanceStartAt;
+    const end = settings?.maintenanceEndAt;
     const startMs = start ? new Date(start).getTime() : NaN;
     const endMs = end ? new Date(end).getTime() : NaN;
     const active = mode === "on" || (mode === "scheduled" && Number.isFinite(startMs) && Number.isFinite(endMs) && now >= startMs && now < endMs);
