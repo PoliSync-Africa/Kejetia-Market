@@ -41,7 +41,7 @@ export function hashSellerPhoneToken(token: string) {
     .digest("hex");
 }
 
-export async function sendSellerPhoneVerificationSms(phone: string, code: string): Promise<SmsSendResult> {
+export async function sendSellerPhoneVerificationSms(phone: string, code: string, firstName = "", purpose: "vendor" | "customer" | "payout" = "vendor"): Promise<SmsSendResult> {
   const apiKey = process.env.ARKESEL_API_KEY;
   const sender = process.env.ARKESEL_SENDER_ID;
   if (!apiKey || !sender) return { ok: false, reason: "not_configured" };
@@ -55,7 +55,7 @@ export async function sendSellerPhoneVerificationSms(phone: string, code: string
       },
       body: JSON.stringify({
         sender,
-        message: "Your Kejetia Market verification code is " + code + ". It expires in 10 minutes. Never share this code with anyone.",
+        message: "Hello " + (firstName.trim().split(/\s+/)[0] || "there") + ", your Kejetia Online Mall " + (purpose === "payout" ? "payout account verification" : purpose === "customer" ? "account verification" : "vendor registration") + " code is " + code + ". It expires in 10 minutes. For your security, never share this OTP with anyone, including our staff.",
         recipients: [phone],
       }),
       signal: AbortSignal.timeout(10_000),

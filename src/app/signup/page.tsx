@@ -71,8 +71,8 @@ export default function BuyerSignupPage() {
       const phoneEndpoint = "/api/seller/phone-verification/request";
       const response = await fetch(kind === "email" ? emailEndpoint : phoneEndpoint, {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store",
-        body: JSON.stringify(kind === "email" ? { email: form.email.trim() } : {
-          email: form.email.trim(), phone: form.phone.trim(), emailVerificationChallengeId: emailChallengeId, emailVerificationToken: emailToken,
+        body: JSON.stringify(kind === "email" ? { email: form.email.trim(), firstName: form.firstName.trim() } : {
+          email: form.email.trim(), firstName: form.firstName.trim(), phone: form.phone.trim(), emailVerificationChallengeId: emailChallengeId, emailVerificationToken: emailToken,
         }),
       });
       const data = await response.json().catch(() => ({}));
@@ -184,7 +184,7 @@ export default function BuyerSignupPage() {
               <path d="M14 31.5V21h12v10.5M6 16.5c0 2.2 1.6 3.8 3.7 3.8s3.7-1.6 3.7-3.8c0 2.2 1.6 3.8 3.7 3.8s3.7-1.6 3.7-3.8c0 2.2 1.6 3.8 3.7 3.8s3.7-1.6 3.7-3.8c0 2.2 1.6 3.8 3.8 3.8s3.7-1.6 3.7-3.8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </span>
-          <span style={{ color: "var(--text-color, #202124)", fontSize: 15, fontWeight: 800, letterSpacing: "-.25px" }}>KEJETIA <span style={{ color: "var(--brand-orange-contrast)" }}>MARKET</span></span>
+          <span style={{ color: "var(--text-color, #202124)", fontSize: 15, fontWeight: 800, letterSpacing: "-.25px" }}>KEJETIA <span style={{ color: "var(--brand-orange-contrast)" }}>ONLINE MALL</span></span>
         </div>
         <h1 style={{ textAlign: "center", marginBottom: 8 }}>Create your Kejetia account</h1>
         <p className="muted" style={{ textAlign: "center", margin: "0 auto 24px", maxWidth: 480 }}>Create a personal account to shop, save favourites, track orders and manage deliveries.</p>

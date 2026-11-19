@@ -109,11 +109,11 @@ export default function PwaInstallPrompt() {
   }
 
   return (
-    <aside aria-label="Install Kejetia Market" style={bannerStyle}>
+    <aside aria-label="Install Kejetia Online Mall" style={bannerStyle}>
       <div style={{ display: "flex", alignItems: "flex-start", gap: 13 }}>
         <div aria-hidden="true" style={{ width: 48, height: 48, flex: "0 0 48px", borderRadius: 14, background: "#ff6500", color: "#fff", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 21 }}>K</div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ margin: "0 0 4px", fontWeight: 800, fontSize: 17 }}>Install Kejetia Market</p>
+          <p style={{ margin: "0 0 4px", fontWeight: 800, fontSize: 17 }}>Install Kejetia Online Mall</p>
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#555" }}>Get quick access to the marketplace from your Home Screen.</p>
           {isIos && showIosSteps && (
             <div id="kejetia-ios-install-steps">

@@ -299,14 +299,14 @@ export async function POST(request: Request) {
       const safeName = notificationName.replace(/[&<>"]/g, "");
       const approved = decision === "approve";
       const messageText = approved
-        ? "Your Kejetia Market seller application has been approved. You can sign in and open Seller Centre to start preparing your product listings."
-        : "Your Kejetia Market seller application was not approved. Sign in to review the application status and contact support if you need clarification.";
+        ? "Your vendor account at Kejetia Online Mall has been approved. You can sign in and open Vendor Centre to prepare your product listings."
+        : "Your vendor application at Kejetia Online Mall was not approved. Sign in to review the status and contact support if you need clarification.";
       try {
         await sendBrevoEmail({
           to: notificationEmail,
-          subject: approved ? "Kejetia Market seller application approved" : "Kejetia Market seller application update",
-          textContent: "Hello " + notificationName + ",\n\n" + messageText + "\n\nKejetia Market Online Shopping Mall",
-          htmlContent: "<p>Hello " + safeName + ",</p><p>" + messageText + "</p><p>Kejetia Market Online Shopping Mall</p>"
+          subject: approved ? "Kejetia Online Mall vendor application approved" : "Kejetia Online Mall vendor application update",
+          textContent: "Hello " + notificationName + ",\n\n" + messageText + "\n\nKejetia Online Mall",
+          htmlContent: "<p>Hello " + safeName + ",</p><p>" + messageText + "</p><p>Kejetia Online Mall</p>"
         });
       } catch {
         // A notification delivery problem must not roll back a committed review decision.
@@ -319,8 +319,8 @@ export async function POST(request: Request) {
       applicationId,
       status: nextStatus,
       message: decision === "approve"
-        ? "Seller application approved. Seller access is now enabled."
-        : "Seller application rejected. The account remains a buyer and may submit a new application."
+        ? "Vendor application approved. Vendor access is now enabled."
+        : "Vendor application not approved. The account remains a customer and may submit a new application."
     }, { headers: NO_STORE });
   } catch (error) {
     if (error instanceof Error && error.message === "SELLER_REVIEW_CONFLICT") {

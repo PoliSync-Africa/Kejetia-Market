@@ -138,9 +138,9 @@ test("email OTP is rate-limited, expires, uses hashed single-use tokens and chec
 test("seller confirmation page and email confirm creation and five-business-day review", () => {
   assert.match(confirmationPage, /Your shop has been successfully created/);
   assert.match(confirmationPage, /5 business days/);
-  assert.match(confirmationEmail, /Your shop has been successfully created/);
-  assert.match(confirmationEmail, /5 business days/);
-  assert.match(confirmationEmail, /registered as a seller with Kejetia Market/);
+  assert.match(confirmationEmail, /Your vendor account has been created successfully/);
+  assert.match(confirmationEmail, /Account status: Pending review/);
+  assert.match(confirmationEmail, /never share your password or OTP with anyone/);
   assert.match(wizard, /seller\/registration-complete/);
 });
 
@@ -148,7 +148,7 @@ test("mobile OTP is rate-limited, expires, uses hashed codes and fails closed wi
   assert.match(phoneRequest, /isSellerPhoneVerificationConfigured\(\)/);
   assert.match(phoneRequest, /consumeAuthRateLimit/);
   assert.match(phoneRequest, /expiresAt: new Date\(now\.getTime\(\) \+ 10 \* 60_000\)/);
-  assert.match(phoneRequest, /sendSellerPhoneVerificationSms\(phone, code\)/);
+  assert.match(phoneRequest, /sendSellerPhoneVerificationSms\(phone, code,/);
   assert.doesNotMatch(phoneRequest, /code:\s*code[\s,}]/);
   assert.match(phoneVerify, /attempts: \{ \$lt: 5 \}/);
   assert.match(phoneVerify, /verificationTokenHash: tokenHash/);

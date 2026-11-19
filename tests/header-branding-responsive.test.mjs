@@ -8,10 +8,10 @@ const homePage = await readFile(new URL("../src/app/HomePageClient.tsx", import.
 
 test("homepage header exposes the official horizontal logo and accessible home link", () => {
   assert.match(homePage, /className="brand brand-logo-link brand-lockup-motion"/);
-  assert.match(homePage, /aria-label="Kejetia Market Online Shopping Mall home"/);
+  assert.match(homePage, /aria-label="Kejetia Online Mall home"/);
   assert.match(homePage, /className="kejetia-official-logo"/);
   assert.match(homePage, /src="\/kejetia-market-logo-380\.webp"/);
-  assert.match(homePage, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
+  assert.match(homePage, /alt="KEJETIA ONLINE MALL"/);
 });
 
 test("mobile brand lockup can use the available grid column without fixed-width clipping", () => {

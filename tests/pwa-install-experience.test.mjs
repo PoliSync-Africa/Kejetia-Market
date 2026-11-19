@@ -27,7 +27,7 @@ test("PWA install prompt is limited to the public homepage and hidden when insta
 
 test("iPhone installation instructions include a usable Add shortcut", () => {
   const prompt = read("../src/components/PwaInstallPrompt.tsx");
-  assert.match(prompt, /Install Kejetia Market/);
+  assert.match(prompt, /Install Kejetia Online Mall/);
   assert.match(prompt, /On iPhone:/);
   assert.match(prompt, /Add to Home Screen/);
   assert.match(prompt, /open the site directly in Safari/);

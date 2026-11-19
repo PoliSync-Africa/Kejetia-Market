@@ -1,5 +1,5 @@
 import { createHash, randomInt } from "node:crypto";
-import { hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
+import { escapeHtml, hashEmailVerificationCode, sendBrevoEmail } from "@/lib/brevo-email";
 import { NextResponse } from "next/server";
 import { cleanEmail, getCurrentUser, hashPassword } from "@/lib/auth";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
@@ -152,9 +152,9 @@ export async function POST(request: Request) {
       });
       await sendBrevoEmail({
         to: email,
-        subject: "Your Kejetia Market verification code",
-        textContent: `Your Kejetia Market verification code is ${code}. It expires in 10 minutes. Do not share this code with anyone.`,
-        htmlContent: `<p>Hello ${firstName.replace(/[&<>"]/g, "")},</p><p>Your Kejetia Market verification code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>This code expires in 10 minutes. Do not share it with anyone.</p>`
+        subject: "Kejetia Online Mall — business account verification code",
+        textContent: `Hello ${firstName.split(/\s+/)[0]}, your Kejetia Online Mall business account verification code is ${code}. It expires in 10 minutes. For your security, never share this OTP with anyone, including our staff. If you did not request this code, ignore this message.`,
+        htmlContent: `<p>Hello ${escapeHtml(firstName.split(/\s+/)[0])},</p><p>Your Kejetia Online Mall business account verification code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>This code expires in 10 minutes. For your security, never share this OTP with anyone, including our staff.</p><p>If you did not request this code, ignore this message.</p><p>Kind regards,<br/>Kejetia Online Mall Support Team</p>`
       });
     }
   } catch {

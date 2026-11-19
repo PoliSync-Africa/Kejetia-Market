@@ -55,9 +55,9 @@ export default function AccountPage() {
     const params = new URLSearchParams(window.location.search);
     const noticeByReason: Record<string, string> = {
       cart: "Sign in to continue to your cart. If you do not have an account, you can create one here.",
-      checkout: "Sign in to continue to secure checkout. You can create an account if you are new to Kejetia Market.",
+      checkout: "Sign in to continue to secure checkout. You can create an account if you are new to Kejetia Online Mall.",
       orders: "Sign in to track your orders and view delivery updates. New here? You can create an account.",
-      notifications: "Sign in to continue to your notifications. If you are new to Kejetia Market, create an account to get started.",
+      notifications: "Sign in to continue to your notifications. If you are new to Kejetia Online Mall, create an account to get started.",
       saved: "Sign in to view and manage your saved items. You can create an account if you do not have one yet.",
       profile: "Sign in to access your profile and account settings. New customers can create an account here."
     };
@@ -387,7 +387,7 @@ export default function AccountPage() {
         window.location.assign("/advertise");
         return;
       }
-      setMessage((current) => current || data.message || "Welcome to Kejetia Market Online Shopping Mall.");
+      setMessage((current) => current || data.message || "Welcome to Kejetia Online Mall.");
     } catch {
       setMessage("We could not reach the account service. Check your connection and try again.");
     } finally {
@@ -462,7 +462,7 @@ export default function AccountPage() {
     const link = getProfileLink();
     if (!link) { setProfileLinkMessage("Your profile link is still loading. Refresh your account and try again."); return; }
     if (navigator.share) {
-      try { await navigator.share({ title: "My Kejetia Market Online Shopping Mall profile", text: `Connect with me on Kejetia Market Online Shopping Mall.`, url: link }); setProfileLinkMessage("Share sheet opened."); }
+      try { await navigator.share({ title: "My Kejetia Online Mall profile", text: `Connect with me on Kejetia Online Mall.`, url: link }); setProfileLinkMessage("Share sheet opened."); }
       catch (error) { if (error instanceof Error && error.name !== "AbortError") setProfileLinkMessage("Sharing was unavailable. Copy your link instead."); }
     } else { await copyProfileLink(); }
   }
@@ -495,7 +495,7 @@ export default function AccountPage() {
       <div className="account-layout">
         <section className="account-intro">
           <span className="section-kicker">YOUR MARKETPLACE ACCOUNT</span>
-          <h1>{redirectNotice ? "Sign in to continue" : "Welcome back to Kejetia Market"}</h1>
+          <h1>{redirectNotice ? "Sign in to continue" : "Welcome back to Kejetia Online Mall"}</h1>
           <p>Sign in securely to manage your account, orders and shopping preferences.</p>
           <div className="account-benefits">
             <span><ShoppingBag size={18} /> Cart and orders</span>
@@ -523,7 +523,7 @@ export default function AccountPage() {
               {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/advertise"><Megaphone size={16} /> Business &amp; advertising portal</Link>}
               {canManageStaff(user.role) && <><Link className="button button-soft" href="/admin/staff"><ShieldCheck size={16} /> Staff access</Link><Link className="button button-soft" href="/admin/advertising"><Megaphone size={16} /> Advertising review</Link></>}
               {canReviewAdvertising(user.role, user.staffPermissions) && user.role !== "super_admin" && <Link className="button button-soft" href="/admin/advertising"><ShieldCheck size={16} /> Advertising review</Link>}
-              {user.role === "seller" && <Link className="button button-soft" href="/seller"><Store size={16} /> Seller Centre</Link>}
+              {user.role === "seller" && <Link className="button button-soft" href="/seller"><Store size={16} /> Vendor Centre</Link>}
               <button className="button button-dark" onClick={signOut}><LogOut size={16} /> Sign out</button>
             </div>
           </> : <>
@@ -642,7 +642,7 @@ export default function AccountPage() {
                 <label>Ghana Card — front<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("cardFront", e)} /></label>
                 <label>Ghana Card — back<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("cardBack", e)} /></label>
                 <label>Passport-size photo<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => selectSellerDocument("passportPhoto", e)} /></label>
-                <label className="legal-consent"><input type="checkbox" checked={sellerDetails.sellerConsent} onChange={e => setSellerDetails({...sellerDetails, sellerConsent:e.target.checked})} required /><span>I consent to Kejetia Market using my identity and contact information for vendor verification. I understand my vendor application will be reviewed before selling is enabled.</span></label>
+                <label className="legal-consent"><input type="checkbox" checked={sellerDetails.sellerConsent} onChange={e => setSellerDetails({...sellerDetails, sellerConsent:e.target.checked})} required /><span>I consent to Kejetia Online Mall using my identity and contact information for vendor verification. I understand my vendor application will be reviewed before selling is enabled.</span></label>
               </section>}
               
                             {mode === "signup" && <section className="legal-consent-panel" aria-labelledby="legal-consent-heading">
@@ -665,7 +665,7 @@ export default function AccountPage() {
                 {mode === "signin" ? <>Don&apos;t have an account? <Link href={signupContinuation || "/signup"} style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}>Sign up</Link></> : <>Already have an account? <Link href="/account" style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }} onClick={() => { setMode("signin"); setMessage(""); }}>Sign in</Link></>}
               </p>
               {mode === "signup" && <section className="seller-invitation" aria-labelledby="seller-invitation-heading" style={{ marginTop: 20, padding: 20, border: "2px solid var(--brand-orange-contrast)", borderRadius: 16, textAlign: "center" }}>
-                <h3 id="seller-invitation-heading">Want to sell on Kejetia Market Online Shopping Mall?</h3>
+                <h3 id="seller-invitation-heading">Want to sell on Kejetia Online Mall?</h3>
                 <p className="muted">Join our marketplace and start selling your products to customers.</p>
                 <Link className="button button-primary" href="/seller/onboarding" style={{ background: "var(--brand-orange-contrast)", border: "2px solid var(--brand-orange-contrast)", color: "#ffffff", justifyContent: "center" }}><Store size={16} /> Sign up as a vendor</Link>
               </section>}

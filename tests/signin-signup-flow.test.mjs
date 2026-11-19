@@ -21,7 +21,7 @@ test("customer signup is natural and vendor registration uses the seven-step sel
   assert.ok(accountPage.includes('href={signupContinuation || "/signup"}'));
   assert.match(accountPage, /params\.get\("mode"\) === "signup"/);
   assert.match(accountPage, /setMode\("signin"\); setMessage\(""/);
-  assert.match(accountPage, /Want to sell on Kejetia Market Online Shopping Mall\?/);
+  assert.match(accountPage, /Want to sell on Kejetia Online Mall\?/);
   assert.match(accountPage, /href="\/seller\/onboarding"/);
   assert.match(sellerRegisterPage, /redirect\("\/seller\/onboarding"\)/);
   assert.match(sellerOnboardingPage, /const STEPS = \[/);

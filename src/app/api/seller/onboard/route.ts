@@ -5,7 +5,7 @@ import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { canAccessSellerOnboarding, canStartSellerOnboarding } from "@/lib/role-permissions.mjs";
 import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
 import { hashSellerEmailToken, type SellerEmailVerificationChallenge } from "@/lib/seller-email-verification";
-import { sendSellerRegistrationConfirmationEmail } from "@/lib/seller-confirmation-email";
+import { sendVendorRegistrationConfirmationEmail } from "@/lib/seller-confirmation-email";
 import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/seller-payout-security";
 import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
 import { assertSellerStoreNameIndex, isSellerStoreNameDuplicateError, isSellerStoreNameTaken, normalizeStoreName } from "@/lib/seller-store-name";
@@ -483,7 +483,7 @@ export async function POST(request: Request) {
     });
 
     try {
-      if (user.email) await sendSellerRegistrationConfirmationEmail(user.email, storeName);
+      if (user.email) await sendVendorRegistrationConfirmationEmail(user.email, user.firstName || "", storeName);
     } catch {
       // Keep the submitted application if the notification provider is temporarily unavailable.
       console.error("Seller confirmation email delivery failed.");

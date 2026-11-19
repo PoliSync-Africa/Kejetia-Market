@@ -29,13 +29,13 @@ type Language = "en" | "tw" | "fr";
 const translations: Record<Language, Record<string, string>> = {
   en: {
     searchPlaceholder:"Search products, brands and more...", search:"Search", account:"Account", saved:"Saved", bag:"Cart", language:"Language",
-    shopByCategory:"Shop by category", todaysFinds:"Today's finds", deals:"Deals & offers", localSellers:"Local sellers", newArrivals:"New arrivals", advertise:"Advertise",
+    shopByCategory:"Shop by category", todaysFinds:"Today's finds", deals:"Deals & offers", localSellers:"Local vendors", newArrivals:"New arrivals", advertise:"Advertise",
     heroEyebrow:"YOUR MARKETPLACE, REIMAGINED", heroLine1:"Good finds.", heroLine2:"Great prices.", heroLine3:"Right here.",
     heroDescription:"Discover everyday essentials, new favourites and local brands — all in one place.", explore:"Explore the marketplace", sellPrompt:"Have something to sell?",
     shopConfidence:"Shop with confidence", convenientCheckout:"Convenient checkout",
     categoryEyebrow:"FIND YOUR NEXT FAVOURITE", shopCategory:"Shop by category", categoryDescription:"A little bit of everything, all in one market.", browseAll:"Browse all products",
-    productEyebrow:"CURATED FOR YOU", productHeading:"Worth a closer look", productDescription:"Discover interesting finds from marketplace sellers.", items:"items", sortBy:"Sort by", featured:"Featured", topRated:"Top rated", priceLow:"Price: low to high", priceHigh:"Price: high to low",
-    loadingProducts:"Loading products…", loadingProductsDescription:"Please wait while we load active listings from approved sellers.", catalogueUnavailable:"Products are temporarily unavailable", catalogueUnavailableDescription:"We couldn’t load the marketplace catalogue. Please try again.", retry:"Try again", emptyCatalogueTitle:"No products listed yet", emptyCatalogueDescription:"There are no active listings from approved sellers right now. Please check back soon, or start selling on Kejetia Market.", startSelling:"Start selling", noMatches:"No matches just yet", tryAnother:"Try another search or explore all categories.", showAll:"Show all products"
+    productEyebrow:"CURATED FOR YOU", productHeading:"Worth a closer look", productDescription:"Discover interesting finds from marketplace vendors.", items:"items", sortBy:"Sort by", featured:"Featured", topRated:"Top rated", priceLow:"Price: low to high", priceHigh:"Price: high to low",
+    loadingProducts:"Loading products…", loadingProductsDescription:"Please wait while we load active listings from approved vendors.", catalogueUnavailable:"Products are temporarily unavailable", catalogueUnavailableDescription:"We couldn’t load the marketplace catalogue. Please try again.", retry:"Try again", emptyCatalogueTitle:"No products listed yet", emptyCatalogueDescription:"There are no active listings from approved vendors right now. Please check back soon, or start selling on Kejetia Online Mall.", startSelling:"Start selling", noMatches:"No matches just yet", tryAnother:"Try another search or explore all categories.", showAll:"Show all products"
   },
   tw: {
     searchPlaceholder:"Hwe nneɛma, brand ne afoforo...", search:"Hwe", account:"Akontaabu", saved:"Nneɛma a wɔakora so", bag:"Kɛntɛn", language:"Kasa",
@@ -45,17 +45,17 @@ const translations: Record<Language, Record<string, string>> = {
     shopConfidence:"Tɔ nneɛma wɔ ahotoso mu", convenientCheckout:"Tua ka wɔ ɔkwan a ɛyɛ mmerɛw so",
     categoryEyebrow:"HWE BIRIBI FOFORO A WOPƐ", shopCategory:"Tɔ nneɛma sɛnea wɔakuw wɔn", categoryDescription:"Nneɛma ahorow pii wɔ guadibea baako.", browseAll:"Hwe nneɛma nyinaa",
     productEyebrow:"WƆAPAW AMA WO", productHeading:"Hwe yiye", productDescription:"Hwe nneɛma a adetɔnfo wɔ wɔ guadibea yi so.", items:"nneɛma", sortBy:"Fa nhyehyɛe yi so", featured:"Wɔapaw", topRated:"Nneɛma a wɔkamfo kyerɛ", priceLow:"Boɔ: ketewa kɔ kɛse", priceHigh:"Boɔ: kɛse kɔ ketewa",
-    loadingProducts:"Yɛreyi nneɛma a wɔtɔn no…", loadingProductsDescription:"Twɛn kakra bere a yɛrehwehwɛ nneɛma a adetɔnfo a wɔapene wɔn so tɔn.", catalogueUnavailable:"Nneɛma a wɔtɔn no nni hɔ seesei", catalogueUnavailableDescription:"Yentumi anyi nneɛma a wɔtɔn wɔ gua yi so. Sɔ bio.", retry:"Sɔ bio", emptyCatalogueTitle:"Wɔntɔn nneɛma biara ɛha seesei", emptyCatalogueDescription:"Seesei, nneɛma a adetɔnfo a wɔapene wɔn so tɔn no nni hɔ. San bɛhwɛ akyiri yi anaa fi ase tɔn wɔ Kejetia Market.", noMatches:"Yɛnhuu nea wohwehwɛ no", tryAnother:"Sesa wo nhwehwɛmu anaa hwe akuw no nyinaa.", showAll:"Kyerɛ nneɛma nyinaa"
+    loadingProducts:"Yɛreyi nneɛma a wɔtɔn no…", loadingProductsDescription:"Twɛn kakra bere a yɛrehwehwɛ nneɛma a adetɔnfo a wɔapene wɔn so tɔn.", catalogueUnavailable:"Nneɛma a wɔtɔn no nni hɔ seesei", catalogueUnavailableDescription:"Yentumi anyi nneɛma a wɔtɔn wɔ gua yi so. Sɔ bio.", retry:"Sɔ bio", emptyCatalogueTitle:"Wɔntɔn nneɛma biara ɛha seesei", emptyCatalogueDescription:"Seesei, nneɛma a adetɔnfo a wɔapene wɔn so tɔn no nni hɔ. San bɛhwɛ akyiri yi anaa fi ase tɔn wɔ Kejetia Online Mall.", noMatches:"Yɛnhuu nea wohwehwɛ no", tryAnother:"Sesa wo nhwehwɛmu anaa hwe akuw no nyinaa.", showAll:"Kyerɛ nneɛma nyinaa"
   },
   fr: {
     searchPlaceholder:"Rechercher des produits, marques et plus...", search:"Rechercher", account:"Compte", saved:"Favoris", bag:"Panier", language:"Langue",
-    shopByCategory:"Acheter par catégorie", todaysFinds:"Les trouvailles du jour", deals:"Offres et promotions", localSellers:"Vendeurs locaux", newArrivals:"Nouveautés", advertise:"Publicité", startSelling:"Commencer à vendre",
+    shopByCategory:"Acheter par catégorie", todaysFinds:"Les trouvailles du jour", deals:"Offres et promotions", localSellers:"Commerçants locaux", newArrivals:"Nouveautés", advertise:"Publicité", startSelling:"Commencer à vendre",
     heroEyebrow:"VOTRE MARCHÉ, RÉINVENTÉ", heroLine1:"De belles trouvailles.", heroLine2:"De bons prix.", heroLine3:"Juste ici.",
     heroDescription:"Découvrez des essentiels du quotidien, de nouveaux coups de cœur et des marques locales au même endroit.", explore:"Explorer la marketplace", sellPrompt:"Quelque chose à vendre ?",
     shopConfidence:"Achetez en confiance", convenientCheckout:"Paiement pratique",
     categoryEyebrow:"TROUVEZ VOTRE PROCHAIN COUP DE CŒUR", shopCategory:"Acheter par catégorie", categoryDescription:"Un peu de tout, dans un seul marché.", browseAll:"Voir tous les produits",
     productEyebrow:"SÉLECTIONNÉ POUR VOUS", productHeading:"À découvrir de plus près", productDescription:"Découvrez les trouvailles des vendeurs de la marketplace.", items:"articles", sortBy:"Trier par", featured:"À la une", topRated:"Les mieux notés", priceLow:"Prix : croissant", priceHigh:"Prix : décroissant",
-    loadingProducts:"Chargement des produits…", loadingProductsDescription:"Veuillez patienter pendant le chargement des annonces actives des vendeurs approuvés.", catalogueUnavailable:"Produits temporairement indisponibles", catalogueUnavailableDescription:"Nous ne pouvons pas charger le catalogue pour le moment. Veuillez réessayer.", retry:"Réessayer", emptyCatalogueTitle:"Aucun produit publié pour le moment", emptyCatalogueDescription:"Il n’y a actuellement aucune annonce active de vendeurs approuvés. Revenez bientôt ou commencez à vendre sur Kejetia Market.", noMatches:"Aucun résultat pour le moment", tryAnother:"Essayez une autre recherche ou explorez toutes les catégories.", showAll:"Afficher tous les produits"
+    loadingProducts:"Chargement des produits…", loadingProductsDescription:"Veuillez patienter pendant le chargement des annonces actives des vendeurs approuvés.", catalogueUnavailable:"Produits temporairement indisponibles", catalogueUnavailableDescription:"Nous ne pouvons pas charger le catalogue pour le moment. Veuillez réessayer.", retry:"Réessayer", emptyCatalogueTitle:"Aucun produit publié pour le moment", emptyCatalogueDescription:"Il n’y a actuellement aucune annonce active de vendeurs approuvés. Revenez bientôt ou commencez à vendre sur Kejetia Online Mall.", noMatches:"Aucun résultat pour le moment", tryAnother:"Essayez une autre recherche ou explorez toutes les catégories.", showAll:"Afficher tous les produits"
   }
 };
 
@@ -118,7 +118,7 @@ function mapCatalogueItems(rawItems: unknown): MarketplaceProduct[] {
     const images = Array.isArray(item.images) ? item.images.filter((v): v is string => typeof v === "string" && v.trim().length > 0).slice(0, 5) : [];
     const category = typeof item.category === "string" && item.category.trim() ? item.category.trim() : "General";
     const sellerName = typeof item.sellerName === "string" && item.sellerName.trim()
-      ? item.sellerName.trim() : typeof item.seller === "string" && item.seller.trim() ? item.seller.trim() : "Marketplace seller";
+      ? item.sellerName.trim() : typeof item.seller === "string" && item.seller.trim() ? item.seller.trim() : "Marketplace vendor";
     const storeName = typeof item.sellerStoreName === "string" ? item.sellerStoreName.trim() : "";
     const businessType = typeof item.sellerBusinessType === "string" ? item.sellerBusinessType.trim() : "";
     const brand = typeof item.brand === "string" ? item.brand.trim() : "";
@@ -824,7 +824,7 @@ export default function HomePage() {
         rating: Number(item.rating || 0),
         reviews: Number(item.reviews || 0),
         image: String(item.image || (Array.isArray(item.images) ? item.images[0] : "") || "/assets/product-image-placeholder.svg"),
-        seller: String(item.sellerName || item.seller || "Marketplace seller"),
+        seller: String(item.sellerName || item.seller || "Marketplace vendor"),
         storeName: String(item.sellerStoreName || ""),
         businessType: String(item.sellerBusinessType || ""),
         brand: typeof item.brand === "string" ? item.brand : undefined,
@@ -986,11 +986,11 @@ export default function HomePage() {
 
 
       <header className="header">
-        <div className="market-announcement-carousel" role="group" aria-label="Kejetia Market announcements">
+        <div className="market-announcement-carousel" role="group" aria-label="Kejetia Online Mall announcements">
           <div className="market-announcement-track" aria-live="off">
-            <span className="market-announcement-slide announcement-slide-one">Discover great finds at Kejetia Market</span>
-            <span className="market-announcement-slide announcement-slide-two">Shop from sellers across Ghana</span>
-            <span className="market-announcement-slide announcement-slide-three"><Link href="/advertiser/signup">Promote your business on Kejetia Market <ArrowUpRight size={12}/></Link></span>
+            <span className="market-announcement-slide announcement-slide-one">Discover great finds at Kejetia Online Mall</span>
+            <span className="market-announcement-slide announcement-slide-two">Shop from vendors across Ghana</span>
+            <span className="market-announcement-slide announcement-slide-three"><Link href="/advertiser/signup">Promote your business on Kejetia Online Mall <ArrowUpRight size={12}/></Link></span>
           </div>
         </div>
         <div className="container header-main">
@@ -1008,7 +1008,7 @@ export default function HomePage() {
               <Link href="/workspace" onClick={() => setMobileMenu(false)}><ShoppingBag size={17}/> Workspace overview</Link>
               <Link href="/settings" onClick={() => setMobileMenu(false)}><ShieldCheck size={17}/> Settings & security</Link>
               <Link href="/orders" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Track my orders</Link>
-              {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" onClick={() => setMobileMenu(false)}><Store size={17}/> Seller workspace</Link>}
+              {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" onClick={() => setMobileMenu(false)}><Store size={17}/> Vendor workspace</Link>}
               <Link href="/advertiser/signup" onClick={() => setMobileMenu(false)}><Sparkles size={17}/> Advertise with us</Link>
               <Link href="/privacy" onClick={() => setMobileMenu(false)}><ShieldCheck size={17}/> Privacy policy</Link>
               <Link href="/terms" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Terms & conditions</Link>
@@ -1016,7 +1016,7 @@ export default function HomePage() {
               <Link href="/help" onClick={() => setMobileMenu(false)}><Headphones size={17}/> Help centre & support</Link>
             </div>}
           </div>
-          <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Market Online Shopping Mall home">
+          <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Online Mall home">
             <picture>
               <source
                 type="image/webp"
@@ -1026,7 +1026,7 @@ export default function HomePage() {
               <Image
                 className="kejetia-official-logo"
                 src="/kejetia-market-logo-380.webp"
-                alt="KEJETIA MARKET ONLINE SHOPPING MALL"
+                alt="KEJETIA ONLINE MALL"
                 width={380}
                 height={127}
                 sizes="(max-width: 760px) 220px, 380px"
@@ -1051,7 +1051,7 @@ export default function HomePage() {
               <div className="header-filter-panel-heading"><strong>Filter products</strong><button type="button" aria-label="Close product filters" onClick={() => setHeaderFiltersOpen(false)}><X size={16}/></button></div>
               <label htmlFor="header-filter-category">Category<select id="header-filter-category" value={activeCategory} onChange={event => { const value = event.target.value; setActiveCategory(value); refreshCatalogueWithFilters({}, search, value, activeBusinessType); }}><option value="All">All categories</option>{categories.map(category => <option key={category.name} value={category.name}>{categoryName(category.name)}</option>)}</select></label>
               <label htmlFor="header-filter-brand">Brand<select id="header-filter-brand" value={activeBrand} onChange={event => setActiveBrand(event.target.value)}><option value="">All brands</option>{availableBrands.map(brand => <option key={brand} value={brand}>{brand}</option>)}</select></label>
-              <label htmlFor="header-filter-business-type">Seller type<select id="header-filter-business-type" value={activeBusinessType} onChange={(event) => { const value = event.target.value; setActiveBusinessType(value); refreshCatalogueWithFilters({}, search, activeCategory, value); }}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
+              <label htmlFor="header-filter-business-type">Vendor type<select id="header-filter-business-type" value={activeBusinessType} onChange={(event) => { const value = event.target.value; setActiveBusinessType(value); refreshCatalogueWithFilters({}, search, activeCategory, value); }}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
               <div className="filter-price-range"><span>Price range (GH₵)</span><div><input aria-label="Minimum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Min" value={minPrice} onChange={event => setMinPrice(event.target.value)} /><input aria-label="Maximum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Max" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} /></div></div>
               <label htmlFor="header-filter-rating">Minimum rating<select id="header-filter-rating" value={minRating} onChange={event => setMinRating(event.target.value)}><option value="">Any rating</option><option value="4">4 stars &amp; up</option><option value="3">3 stars &amp; up</option><option value="2">2 stars &amp; up</option></select></label>
               <label htmlFor="header-filter-stock">Availability<select id="header-filter-stock" value={stockStatus} onChange={event => setStockStatus(event.target.value)}><option value="">All availability</option><option value="in-stock">In stock</option><option value="sold-out">Sold out</option></select></label>
@@ -1062,7 +1062,7 @@ export default function HomePage() {
             </div>}
           </div>
           <div className="header-actions">
-            <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>Notifications</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label="Notifications"><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">Loading notifications…</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">You’re all caught up. New order, account and platform updates will appear here.</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Market update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? "Loading…" : "Load older notifications"}</button></div>}</div>}</div>
+            <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>Notifications</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label="Notifications"><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">Loading notifications…</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">You’re all caught up. New order, account and platform updates will appear here.</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? "Loading…" : "Load older notifications"}</button></div>}</div>}</div>
             <div className="saved-wrap">
               <button type="button" className="header-action wishlist-head" aria-label={`Saved items${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } setSavedOpen(value => !value); setNotificationsOpen(false); setHeaderFiltersOpen(false); }}>
                 <span className="saved-head-icon"><Heart fill={wishlist.length ? "currentColor" : "none"}/>{wishlist.length > 0 && <i>{wishlist.length > 99 ? "99+" : wishlist.length}</i>}</span><span>Saved</span>
@@ -1081,15 +1081,15 @@ export default function HomePage() {
               </button>
               {accountSwitcherOpen && <div className="account-switcher-menu account-menu-expanded" role="menu" aria-label="Account menu">
                 {!isAuthenticated ? <>
-                  <div className="account-switcher-current"><span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span><span><strong>Welcome to Kejetia Market</strong><small>Sign in to access your personal account.</small></span></div>
+                  <div className="account-switcher-current"><span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span><span><strong>Welcome to Kejetia Online Mall</strong><small>Sign in to access your personal account.</small></span></div>
                   <div className="account-switcher-divider" />
                   <Link href="/account" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><LogIn size={17}/><span className="account-switcher-option-copy"><strong>Sign in</strong><small>Access your account and orders</small></span></Link>
-                  <Link href="/signup" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><UserRound size={17}/><span className="account-switcher-option-copy"><strong>Create account</strong><small>Join Kejetia Market</small></span></Link>
+                  <Link href="/signup" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><UserRound size={17}/><span className="account-switcher-option-copy"><strong>Create account</strong><small>Join Kejetia Online Mall</small></span></Link>
                 </> : <>
-                <div className="account-switcher-current">{profilePhotoUrl ? <Image src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span>}<span><strong>{fullName || "Your account"}</strong><small>Kejetia Market Online Shopping Mall</small></span></div>
+                <div className="account-switcher-current">{profilePhotoUrl ? <Image src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span>}<span><strong>{fullName || "Your account"}</strong><small>Kejetia Online Mall</small></span></div>
                 <div className="account-switcher-section-label">Switch Account</div>
                 <Link href="/" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><ShoppingBag size={17}/><span className="account-switcher-option-copy"><strong>Buyer Account</strong><small>Shop and manage your orders</small></span></Link>
-                {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Store size={17}/><span className="account-switcher-option-copy"><strong>Seller Account</strong><small>{sellerStatus === "approved" ? "Open seller workspace" : sellerStatus ? `Seller status: ${sellerStatus}` : "Open seller workspace"}</small></span></Link>}
+                {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Store size={17}/><span className="account-switcher-option-copy"><strong>Vendor Account</strong><small>{sellerStatus === "approved" ? "Open vendor workspace" : sellerStatus ? `Vendor status: ${sellerStatus}` : "Open vendor workspace"}</small></span></Link>}
                 <Link href={hasCompanyAccount ? "/advertise" : "/advertiser/signup"} role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Building2 size={17}/><span className="account-switcher-option-copy"><strong>Business Account</strong><small>{hasCompanyAccount ? "Open business workspace" : "Create a Business Account"}</small></span></Link>
                 <div className="account-switcher-divider" />
                 <Link href="/settings" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Settings size={17}/> Settings &amp; privacy</Link>
@@ -1114,9 +1114,9 @@ export default function HomePage() {
 
       </header>
 
-      <section className="promo-ad-panel" aria-label="Kejetia Market Online Shopping Mall promotional advertising" aria-live="polite">
+      <section className="promo-ad-panel" aria-label="Kejetia Online Mall promotional advertising" aria-live="polite">
         <div className="promo-ad-topline">
-          <span><Sparkles size={13} /> KEJETIA MARKET PROMOTIONS</span>
+          <span><Sparkles size={13} /> KEJETIA ONLINE MALL PROMOTIONS</span>
           <Link href="/advertiser/signup">Advertise your product <ArrowUpRight size={13} /></Link>
         </div>
         <div
@@ -1170,7 +1170,7 @@ export default function HomePage() {
                 aria-label={`View promoted product: ${product.name}`}
               >
                 <span className="promo-ad-copy">
-                  <small>FEATURED ON KEJETIA MARKET</small>
+                  <small>FEATURED ON KEJETIA ONLINE MALL</small>
                   <strong>{discount ? `Save ${discount}%` : "Featured find"}</strong>
                   <b>{product.name}</b>
                   <span>Limited-time marketplace offer</span>
@@ -1182,7 +1182,7 @@ export default function HomePage() {
                 </span>
               </button>
             );
-          }) : <div className="promo-grid-empty">Discover promoted products from Kejetia sellers as they become available.</div>}
+          }) : <div className="promo-grid-empty">Discover promoted products from Kejetia vendors as they become available.</div>}
         </div>
         <div className="promo-ad-dots" role="group" aria-label="Promotion slides">
           {promoDotTargets.map((targetIndex, dotIndex) => {
@@ -1253,7 +1253,7 @@ export default function HomePage() {
           <div className="hero-stamp">MADE FOR<br /><b>EVERYDAY</b><br />DISCOVERY <Sparkles size={15} /></div>
           <div className="hero-photo hero-photo-main"><picture><source media="(max-width: 768px)" sizes="90vw" srcSet="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=320&h=220&q=45 320w, https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=480&h=300&q=48 480w, https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=640&h=390&q=50 640w" /><source media="(min-width: 769px)" sizes="min(45vw, 551px)" srcSet="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=480&h=300&q=48 480w, https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=640&h=390&q=50 640w, https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&h=490&q=52 800w" /><Image src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=640&h=390&q=50" alt="Bright modern retail shop" width={640} height={390} sizes="(max-width: 768px) 90vw, min(45vw, 551px)" quality={50} priority fetchPriority="high" unoptimized /></picture></div>
           <div className="hero-photo hero-photo-small"><picture><source sizes="220px" srcSet="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&h=180&q=35 240w, https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=320&h=240&q=35 320w" /><Image src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&h=180&q=35" alt="Fresh market produce" width={240} height={180} sizes="220px" quality={35} loading="lazy" unoptimized /></picture></div>
-          <div className="hero-note"><span className="note-check"><BadgeCheck size={18} /></span><span><b>More choice, one place</b><small>From sellers near you</small></span></div>
+          <div className="hero-note"><span className="note-check"><BadgeCheck size={18} /></span><span><b>More choice, one place</b><small>From vendors near you</small></span></div>
           <div className="hero-sparkle sparkle-one">✳</div><div className="hero-sparkle sparkle-two">✳</div>
         </div>
       </section>
@@ -1265,7 +1265,7 @@ export default function HomePage() {
 
       {catalogue.length > 0 && <section className="spotlight-section container" aria-label="Marketplace product spotlight">
         <div className="spotlight-heading">
-          <div><span className="section-kicker"><Sparkles size={13}/> KEJETIA SPOTLIGHT</span><h2>Worth a closer look</h2><p>Discover products available from marketplace sellers.</p></div>
+          <div><span className="section-kicker"><Sparkles size={13}/> KEJETIA SPOTLIGHT</span><h2>Worth a closer look</h2><p>Discover products available from marketplace vendors.</p></div>
           <a href="#products" className="section-link">Explore all <ArrowRight size={16}/></a>
         </div>
         <div className="spotlight-viewport">
@@ -1279,7 +1279,7 @@ export default function HomePage() {
       </section>}
 
       <section className="benefit-row container" aria-label="Marketplace benefits">
-        <div><span className="benefit-icon"><ShieldCheck /></span><span><b>A better way to shop</b><small>Seller and product transparency</small></span></div>
+        <div><span className="benefit-icon"><ShieldCheck /></span><span><b>A better way to shop</b><small>Vendor and product transparency</small></span></div>
         <div><span className="benefit-icon"><Truck /></span><span><b>Delivery options</b><small>Details at checkout</small></span></div>
         <div><span className="benefit-icon"><CreditCard /></span><span><b>Flexible payments</b><small>Payment options as available</small></span></div>
         <div><span className="benefit-icon"><Headphones /></span><span><b>Here to help</b><small>Support when you need it</small></span></div>
@@ -1341,14 +1341,14 @@ export default function HomePage() {
                 {photos.length>1 && <div className="detail-thumbnails">{photos.map((photo,index)=><button className={activePhoto===index?"active":""} key={photo+index} onClick={()=>setActivePhoto(index)} aria-label={`View product photo ${index+1}`}><MarketplaceImage src={photo} alt={`${detail.name} photo ${index+1}`}/></button>)}</div>}
                 <p className="detail-photo-caption">Photo {Math.min(activePhoto+1,photos.length)} of {photos.length} · Up to 5 product photos</p>
               </div>
-              <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2>{(detail as typeof detail & { storeName?: string }).storeName?.trim() && <p className="detail-seller"><Store size={15}/> {(detail as typeof detail & { storeName?: string }).storeName}</p>}<p className="detail-market-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={28} height={28} sizes="28px" quality={75} unoptimized /> Listed on Kejetia Market Online Shopping Mall</p>
+              <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2>{(detail as typeof detail & { storeName?: string }).storeName?.trim() && <p className="detail-seller"><Store size={15}/> {(detail as typeof detail & { storeName?: string }).storeName}</p>}<p className="detail-market-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={28} height={28} sizes="28px" quality={75} unoptimized /> Listed on Kejetia Online Mall</p>
                 <div className="detail-rating">{(detail.reviews || 0) > 0 && (detail.rating || 0) > 0 ? <><Star size={18} fill="currentColor"/><b>{(detail.rating || 0).toFixed(1)}/5</b><span>{detail.reviews} ratings/reviews</span></> : <span>No customer reviews yet</span>}<a href="#detail-reviews">Read reviews</a></div>
                 <div className="detail-price">{ghanaCedis(productPricing(detail).price)} {productPricing(detail).hasDiscount && <del>{ghanaCedis(productPricing(detail).listPrice)}</del>} {productPricing(detail).hasDiscount && <span className="detail-discount-label">{productPricing(detail).discountPercent}% off</span>}</div>
                 {activePromotionLabel(detail.promotion) && <span className="detail-badge">{activePromotionLabel(detail.promotion)}</span>}{!activePromotionLabel(detail.promotion) && detail.badge && <span className="detail-badge">{detail.badge}</span>}
-                <p className="detail-description">{detail.description || "Product description has not been provided by the seller yet. Contact the seller for more product specifications before ordering."}</p>
+                <p className="detail-description">{detail.description || "Product description has not been provided by the vendor yet. Contact the vendor for more product specifications before ordering."}</p>
                 {sizes.length>0 && <fieldset className="variant-field"><legend>Choose size</legend><div className="variant-options">{sizes.map((size:string)=><button type="button" className={selectedSize===size?"selected":""} key={size} onClick={()=>setSelectedSize(size)}>{size}</button>)}</div></fieldset>}
                 {colors.length>0 && <fieldset className="variant-field"><legend>Choose colour</legend><div className="variant-options">{colors.map((color:string)=><button type="button" className={selectedColor===color?"selected":""} key={color} onClick={()=>setSelectedColor(color)}>{color}</button>)}</div></fieldset>}
-                <div className="detail-facts"><span><b>Availability</b>{typeof detail.stock==="number"?(detail.stock>0?`${detail.stock} in stock`:"Currently out of stock"):"Check availability with seller"}</span><span><b>Condition</b>{detail.condition||"Seller specified"}</span><span><b>SKU</b>{detail.sku||"Not provided"}</span><span><b>Warranty</b>{detail.warranty||"As stated by seller"}</span><span><b>Delivery</b>{detail.shippingInfo||"Options and fees shown at checkout"}</span></div>
+                <div className="detail-facts"><span><b>Availability</b>{typeof detail.stock==="number"?(detail.stock>0?`${detail.stock} in stock`:"Currently out of stock"):"Check availability with vendor"}</span><span><b>Condition</b>{detail.condition||"Vendor specified"}</span><span><b>SKU</b>{detail.sku||"Not provided"}</span><span><b>Warranty</b>{detail.warranty||"As stated by vendor"}</span><span><b>Delivery</b>{detail.shippingInfo||"Options and fees shown at checkout"}</span></div>
                 <button className="button button-primary detail-add" disabled={typeof detail.stock==="number" && detail.stock<1} onClick={()=>{ if(sizes.length&&!selectedSize){setNotice("Choose a size first.");return;} if(colors.length&&!selectedColor){setNotice("Choose a colour first.");return;} void addToCart(detail.id); }}>{typeof detail.stock==="number"&&detail.stock<1?"Out of stock":"Add to cart"} <ShoppingCart size={17}/></button>
                 <button className="detail-save" onClick={()=>toggleWishlist(detail.id)}><Heart size={16} fill={wishlist.includes(detail.id)?"currentColor":"none"}/>{wishlist.includes(detail.id)?"Saved to wishlist":"Save to wishlist"}</button>
               </div>
@@ -1374,12 +1374,12 @@ export default function HomePage() {
           </section>
         </div>;
       })()}
-      <section className="trust-strip"><div className="container trust-inner"><div><PackageCheck /><span><b>Clear product details</b><small>Know what you&apos;re buying</small></span></div><div><BadgeCheck /><span><b>Seller transparency</b><small>Shop with more context</small></span></div><div><ShieldCheck /><span><b>Safety by design</b><small>Trust and security matter</small></span></div></div></section>
+      <section className="trust-strip"><div className="container trust-inner"><div><PackageCheck /><span><b>Clear product details</b><small>Know what you&apos;re buying</small></span></div><div><BadgeCheck /><span><b>Vendor transparency</b><small>Shop with more context</small></span></div><div><ShieldCheck /><span><b>Safety by design</b><small>Trust and security matter</small></span></div></div></section>
 
       <footer id="help" className="footer footer-temu-style footer-premium">
   <div className="container footer-main footer-temu-main footer-premium-main">
     <div className="footer-brand footer-temu-brand footer-premium-brand">
-      <div className="footer-brand-name" role="img" aria-label="Kejetia Market Online Shopping Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">MARKET</span><span className="footer-brand-tagline">ONLINE SHOPPING MALL</span></div>
+      <div className="footer-brand-name" role="img" aria-label="Kejetia Online Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">MARKET</span><span className="footer-brand-tagline">ONLINE SHOPPING MALL</span></div>
       <p>Discover more. Shop with confidence. Find great products from businesses across Ghana.</p>
       <div className="footer-region"><span aria-hidden="true">●</span> Proudly serving Ghana</div>
     </div>
@@ -1399,9 +1399,9 @@ export default function HomePage() {
     <section className="footer-column footer-premium-column" aria-labelledby="footer-business-title">
       <h2 id="footer-business-title">For business</h2>
       <Link href="/advertiser/signup">Advertise with us</Link>
-      <Link href="/seller/register">Sell on Kejetia</Link>
-      <Link href="/seller-guide">Seller guide</Link>
-      <Link href="/seller-policies">Seller policies</Link>
+      <Link href="/seller/register">Become a vendor on Kejetia Online Mall</Link>
+      <Link href="/seller-guide">Vendor guide</Link>
+      <Link href="/seller-policies">Vendor policies</Link>
     </section>
     <section className="footer-column footer-premium-column" aria-labelledby="footer-legal-title">
       <h2 id="footer-legal-title">Legal</h2>
@@ -1428,7 +1428,7 @@ export default function HomePage() {
         href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat with Kejetia Market Support on WhatsApp"
+        aria-label="Chat with Kejetia Online Mall Support on WhatsApp"
         title="WhatsApp Support"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -1438,7 +1438,7 @@ export default function HomePage() {
       </a>
     </div>
   </div>
-  <div className="container footer-bottom footer-temu-bottom footer-premium-bottom"><span>© {new Date().getFullYear()} Kejetia Market Online Shopping Mall. All rights reserved.</span><Link href="/policies">Legal &amp; policies</Link></div>
+  <div className="container footer-bottom footer-temu-bottom footer-premium-bottom"><span>© {new Date().getFullYear()} Kejetia Online Mall. All rights reserved.</span><Link href="/policies">Legal &amp; policies</Link></div>
 </footer>
 
       <Link href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart&authReason=cart"} className={`floating-cart-summary ${cartCount > 0 ? "has-items" : ""}`} aria-label={`Open cart: ${cartCount} items`}><span className="floating-cart-icon"><ShoppingCart size={22}/><i>{cartCount}</i></span><span className="floating-cart-label">View cart</span></Link>
@@ -1455,13 +1455,13 @@ export default function HomePage() {
           <div className="saved-panel-footer"><button type="button" onClick={() => {setSavedOpen(false);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>Continue shopping <ArrowRight size={14}/></button></div>
         </div>}
         {notificationsOpen && <div className="mobile-bottom-panel mobile-notification-panel" role="dialog" aria-label="Notifications">
-          <div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">Loading notifications…</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">You’re all caught up. New order, account and platform updates will appear here.</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Market update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(notification.createdAt).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? "Loading…" : "Load older notifications"}</button></div>}
+          <div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">Loading notifications…</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">You’re all caught up. New order, account and platform updates will appear here.</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(notification.createdAt).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? "Loading…" : "Load older notifications"}</button></div>}
         </div>}
         {headerFiltersOpen && <div className="mobile-bottom-panel mobile-filter-panel" role="dialog" aria-label="Product filters">
           <div className="header-filter-panel-heading"><strong>Filter products</strong><button type="button" aria-label="Close filters" onClick={() => setHeaderFiltersOpen(false)}><X size={16}/></button></div>
           <label htmlFor="mobile-filter-category">Category<select id="mobile-filter-category" value={activeCategory} onChange={event => { const value = event.target.value; setActiveCategory(value); refreshCatalogueWithFilters({}, search, value, activeBusinessType); }}><option value="All">All categories</option>{categories.map(category => <option key={category.name} value={category.name}>{categoryName(category.name)}</option>)}</select></label>
           <label htmlFor="mobile-filter-brand">Brand<select id="mobile-filter-brand" value={activeBrand} onChange={event => setActiveBrand(event.target.value)}><option value="">All brands</option>{availableBrands.map(brand => <option key={brand} value={brand}>{brand}</option>)}</select></label>
-          <label htmlFor="mobile-filter-business-type">Seller type<select id="mobile-filter-business-type" value={activeBusinessType} onChange={event => { const value = event.target.value; setActiveBusinessType(value); refreshCatalogueWithFilters({}, search, activeCategory, value); }}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
+          <label htmlFor="mobile-filter-business-type">Vendor type<select id="mobile-filter-business-type" value={activeBusinessType} onChange={event => { const value = event.target.value; setActiveBusinessType(value); refreshCatalogueWithFilters({}, search, activeCategory, value); }}><option value="">All business types</option><option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="suppliers">Suppliers</option><option value="manufacturers">Manufacturers</option></select></label>
           <div className="filter-price-range"><span>Price range (GH₵)</span><div><input aria-label="Minimum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Min" value={minPrice} onChange={event => setMinPrice(event.target.value)} /><input aria-label="Maximum price in Ghana cedis" type="number" min="0" inputMode="decimal" placeholder="Max" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} /></div></div>
           <label htmlFor="mobile-filter-rating">Minimum rating<select id="mobile-filter-rating" value={minRating} onChange={event => setMinRating(event.target.value)}><option value="">Any rating</option><option value="4">4 stars &amp; up</option><option value="3">3 stars &amp; up</option><option value="2">2 stars &amp; up</option></select></label>
           <label htmlFor="mobile-filter-stock">Availability<select id="mobile-filter-stock" value={stockStatus} onChange={event => setStockStatus(event.target.value)}><option value="">All availability</option><option value="in-stock">In stock</option><option value="sold-out">Sold out</option></select></label>

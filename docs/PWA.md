@@ -1,13 +1,13 @@
-# Kejetia Market PWA
+# Kejetia Online Mall PWA
 
-Kejetia Market's Progressive Web App is the installable experience for supported mobile and desktop browsers. It uses the existing hosted Next.js application and backend; it does not create a second database or bypass server-side authentication and payment verification.
+Kejetia Online Mall's Progressive Web App is the installable experience for supported mobile and desktop browsers. It uses the existing hosted Next.js application and backend; it does not create a second database or bypass server-side authentication and payment verification.
 
 ## Installing on iPhone
 
 1. Open https://kejetiaonlinemall.com directly in Safari.
 2. Tap Safari's Share button.
 3. Choose **Add to Home Screen**. If it is not visible, scroll the Share sheet and check its available actions.
-4. Keep the suggested name, **Kejetia Market**, and tap **Add**.
+4. Keep the suggested name, **Kejetia Online Mall**, and tap **Add**.
 5. Open the new Home Screen icon.
 
 The homepage displays a prominent orange-bordered installation panel with the iPhone steps visible immediately and a **How to Add** shortcut to show or hide those steps. When the steps are hidden, their instruction container is removed from the page so the shortcut's expanded state and accessibility relationship remain accurate. Safari does not expose a web API that can trigger Apple's Add to Home Screen action directly, so the shortcut opens the instructions rather than falsely claiming to install the app. On supported Chromium browsers, the panel's **Add** button launches the browser's native install prompt. Once the app is installed and detected in standalone mode, the panel is hidden; accepting the native install prompt also persists dismissal.

@@ -19,7 +19,7 @@ test("Mobile Money OTP request is limited to authenticated approved sellers and 
 test("Mobile Money OTP uses a hashed, expiring challenge and sends to the saved number", () => {
   assert.match(requestRoute, /hashSellerPhoneCode\(code\)/);
   assert.match(requestRoute, /expiresAt: new Date\(now\.getTime\(\) \+ 10 \* 60_000\)/);
-  assert.match(requestRoute, /sendSellerPhoneVerificationSms\(accountPhone, code\)/);
+  assert.match(requestRoute, /sendSellerPhoneVerificationSms\(accountPhone, code, user\.firstName \|\| "", "payout"\)/);
   assert.match(requestRoute, /accountCiphertext: account\.encryptedDetails\.ciphertext/);
 });
 

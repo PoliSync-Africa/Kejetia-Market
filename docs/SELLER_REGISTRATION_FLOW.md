@@ -1,4 +1,4 @@
-# Kejetia Market seller registration and verification
+# Kejetia Online Mall seller registration and verification
 
 **Account access:** `/seller/register`  
 **Seller registration:** `/seller/onboarding`  
@@ -40,7 +40,7 @@ Seller registration remains Ghana-only. Both the interface and server restrict s
 
 ## Confirmation email
 
-After a seller profile is successfully submitted, Kejetia Market sends a professionally branded confirmation email, when the email provider is available. It confirms the shop has been created, gives the five-business-day average review time, explains that approval is required before product listings can be published, and uses Kejetia Market branding and Seller Centre links—not Jumia branding or domains.
+After a vendor profile is successfully submitted, Kejetia Online Mall sends a professionally branded confirmation email, when the email provider is available. It confirms the shop has been created, explains the pending-review status, explains that approval is required before product listings can be published, and uses Kejetia Online Mall branding and Vendor Centre links—not Jumia branding or domains.
 
 ## Draft recovery and privacy
 
