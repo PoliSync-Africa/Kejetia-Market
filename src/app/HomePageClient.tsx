@@ -1019,8 +1019,8 @@ export default function HomePage() {
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Online Mall home">
             <picture>
               <source
-                type="image/webp"
-                srcSet="/kejetia-market-logo-240.webp 240w, /kejetia-market-logo-380.webp 380w, /kejetia-market-logo-480.webp 480w, /kejetia-market-logo-760.webp 760w, /kejetia-market-logo-1140.webp 1140w"
+                type="image/png"
+                srcSet="/public:kejetia-onlinemall-original-logo.PNG"
                 sizes="(max-width: 760px) 220px, 380px"
               />
               <Image
