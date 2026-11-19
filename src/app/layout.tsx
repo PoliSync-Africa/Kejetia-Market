@@ -31,11 +31,11 @@ const shareImage = "/og-image.png";
 
 export const metadata: Metadata = {
   title: {
-    default: "Kejetia Market Online Shopping Mall | Discover more. Shop with confidence.",
-    template: "%s | Kejetia Market Online Shopping Mall"
+    default: "Kejetia Online Mall | Discover more. Shop with confidence.",
+    template: "%s | Kejetia Online Mall"
   },
-  description: "Discover products from independent sellers, local stores and trusted brands on Kejetia Market Online Shopping Mall.",
-  applicationName: "Kejetia Market Online Shopping Mall",
+  description: "Discover products from independent vendors, local stores and trusted brands on Kejetia Online Mall.",
+  applicationName: "Kejetia Online Mall",
   icons: {
     icon: [
       { url: "/kejetia-logo-square-512.png", sizes: "512x512", type: "image/png" },
@@ -51,30 +51,30 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   metadataBase: new URL(siteUrl),
   openGraph: {
-    title: "Kejetia Market Online Shopping Mall",
-    description: "Kejetia Market Online Shopping Mall — shop products and discover retailers, wholesalers, suppliers and manufacturers.",
+    title: "Kejetia Online Mall",
+    description: "Kejetia Online Mall — shop products and discover retailers, wholesalers, suppliers and manufacturers.",
     type: "website",
     url: siteUrl,
-    siteName: "Kejetia Market Online Shopping Mall",
+    siteName: "Kejetia Online Mall",
     images: [
       {
         url: shareImage,
         width: 1200,
         height: 630,
-        alt: "Kejetia Market Online Shopping Mall official logo"
+        alt: "Kejetia Online Mall official logo"
       }
     ]
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kejetia Market Online Shopping Mall",
-    description: "Discover products from independent sellers, local stores and trusted brands.",
+    title: "Kejetia Online Mall",
+    description: "Discover products from independent vendors, local stores and trusted brands.",
     images: [
       {
         url: shareImage,
         width: 1200,
         height: 630,
-        alt: "Kejetia Market Online Shopping Mall official logo"
+        alt: "Kejetia Online Mall official logo"
       }
     ]
   }
