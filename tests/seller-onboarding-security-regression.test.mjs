@@ -84,7 +84,7 @@ test("Ghana Card front upload uses AI to compare printed name and DOB before acc
   assert.match(cardAi, /doesPrintedNameMatchApplicant\(fullName, applicantFirstName, applicantSurname\)/);
   assert.match(signup, /verifyGhanaCardNameAndDob\(identityFiles\.ghanaCardFront/);
   assert.match(documentUpload, /verifyGhanaCardNameAndDob\(file, applicantFirstName, applicantSurname, applicantDateOfBirth\)/);
-  assert.match(wizard, /I consent to Kejetia Market using Google Gemini AI/);
+  assert.match(wizard, /I consent to Kejetia Online Mall using Google Gemini AI/);
   assert.match(wizard, /identityAiConsent/);
   assert.match(signup, /GHANA_CARD_AI_UNREADABLE/);
   assert.match(documentUpload, /GHANA_CARD_AI_UNREADABLE/);
@@ -94,7 +94,7 @@ test("Ghana Card front upload uses AI to compare printed name and DOB before acc
   assert.match(cardAi, /GHANA_CARD_AI_UNAVAILABLE/);
   assert.match(cardAi, /GHANA_CARD_IMAGE_INVALID/);
   assert.match(documentUpload, /Your card has not been accepted/);
-  assert.match(documentUpload, /contact Kejetia Market Support/);
+  assert.match(documentUpload, /contact Kejetia Online Mall Support/);
   assert.match(signup, /Your application has not been submitted/);
   assert.match(wizard, /If the image cannot be read or a service error occurs, I will be asked to upload it again or correct my details/);
   assert.match(wizard, /setMessage\(error instanceof Error \? error\.message/);
