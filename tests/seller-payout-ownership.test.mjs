@@ -31,6 +31,8 @@ test("account becomes verified only when normalized Paystack and seller names ma
 test("bank ownership verification requires the resolved account number to match the submitted destination", () => {
   assert.match(payoutRoute, /resolvedAccountNumber/);
   assert.match(payoutRoute, /resolvedAccountNumber !== requestedAccountNumber/);
+  assert.ok(payoutRoute.includes('String(providerResult.data.account_number).replace(/\\D/g, "")'));
+  assert.ok(payoutRoute.includes('accountNumber.replace(/\\D/g, "")'));
   assert.match(payoutRoute, /provider_account_number_mismatch/);
 });
 
