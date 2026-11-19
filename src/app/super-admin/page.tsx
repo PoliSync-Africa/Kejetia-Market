@@ -25,6 +25,7 @@ const panels = [
   { title: "Anti-Hacker Security Surveillance", description: "Monitor failed sign-ins, rate-limit events and privileged activity with masked identifiers and severity-ranked evidence.", href: "/super-admin/security-surveillance", icon: ShieldAlert, status: "Security control" },
   { title: "Analytics & AI Intelligence", description: "Monitor search visibility, consented visitors, marketplace performance, AI insights and scheduled reports.", href: "/super-admin/analytics", icon: BarChart3, status: "Existing panel" },
   { title: "System health", description: "Check the application health endpoint and primary database connectivity.", href: "/super-admin/system-health", icon: Activity, status: "Read-only checks" },
+  { title: "Platform Experience & Soundbox", description: "Run staging diagnostics, inspect browser experience evidence and test audible alerts.", href: "/super-admin/soundbox", icon: Activity, status: "Staging only" },
   { title: "Maintenance mode", description: "Turn public marketplace access off or on, or schedule a maintenance window with an audited reason.", href: "/super-admin/maintenance", icon: Settings, status: "Security control" },
   { title: "Platform settings", description: "Review locked marketplace policies and manage the supported low-stock default.", href: "/admin/settings", icon: Settings, status: "Limited write access" }
 ];
@@ -74,7 +75,7 @@ export default async function SuperAdminDashboardPage() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 245px), 1fr))", gap: 14 }}>
             {panels.map(panel => {
               const Icon = panel.icon;
-              const available = ["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access"].includes(panel.status);
+              const available = ["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access", "Staging only"].includes(panel.status);
               return <article key={panel.title} className={`admin-dashboard-panel-card${available ? " is-available" : " is-planned"}`}>
                 <div className="admin-dashboard-panel-icon"><Icon size={20} /></div>
                 <h3 style={{ marginBottom: 7 }}>{panel.title}</h3>
