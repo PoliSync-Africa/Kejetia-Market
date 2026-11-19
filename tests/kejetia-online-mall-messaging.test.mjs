@@ -102,6 +102,11 @@ test("shared navigation, checkout, registration completion and authenticator lab
   const accountMfa = read("../src/lib/account-mfa.ts");
   const superAdminMfa = read("../src/lib/super-admin-mfa.ts");
   const registrationComplete = read("../src/app/seller/registration-complete/page.tsx");
+  const workspace = read("../src/app/workspace/page.tsx");
+  const accessibility = read("../src/app/settings/display-accessibility/page.tsx");
+  const payoutRoute = read("../src/app/api/seller/payout-account/route.ts");
+  const superAdminMfaSetup = read("../src/app/super-admin/mfa/setup/page.tsx");
+  const serviceWorker = read("../public/sw.js");
 
   assert.ok(sharedHeader.includes('kejetia-global-wordmark-market\">ONLINE</span>'));
   assert.ok(sharedHeader.includes('kejetia-global-tagline\">SHOPPING MALL</span>'));
@@ -113,4 +118,10 @@ test("shared navigation, checkout, registration completion and authenticator lab
   assert.doesNotMatch(superAdminMfa, /encodeURIComponent\("Kejetia Market/);
   assert.match(registrationComplete, /Vendor Centre/);
   assert.doesNotMatch(registrationComplete, /seller registration has been received/);
+  assert.match(workspace, /Kejetia Online Mall · Workspace/);
+  assert.doesNotMatch(workspace, /Kejetia Market Online Shopping Mall · Workspace/);
+  assert.match(accessibility, /supported Kejetia Online Mall screens/);
+  assert.match(payoutRoute, /Contact Kejetia Online Mall support/);
+  assert.match(superAdminMfaSetup, /Add Kejetia Online Mall to an authenticator app/);
+  assert.match(serviceWorker, /: "Kejetia Online Mall"/);
 });
