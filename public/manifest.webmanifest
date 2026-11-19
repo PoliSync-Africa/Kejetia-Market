@@ -1,7 +1,7 @@
 {
-  "name": "Kejetia Market Online Shopping Mall",
-  "short_name": "Kejetia Market",
-  "description": "Discover products from independent sellers, local stores and trusted brands.",
+  "name": "Kejetia Online Mall",
+  "short_name": "Kejetia Mall",
+  "description": "Discover products from independent vendors, local stores and trusted brands.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
