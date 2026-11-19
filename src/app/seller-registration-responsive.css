@@ -1251,3 +1251,60 @@
     background-size: cover !important;
   }
 }
+
+/* Regression fix: keep seller footnote and buyer signup supporting text readable
+   after the shared authentication styles change their backgrounds. */
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-footnote {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid #e7e1da !important;
+  color: #5d5a56 !important;
+  text-shadow: none !important;
+  box-shadow: 0 6px 20px rgba(37, 28, 18, 0.08) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-registration-footnote > svg {
+  color: #b84300 !important;
+  filter: none !important;
+}
+
+.app-page.account-auth-wallpaper.buyer-signup-page .buyer-signup-promo-title {
+  color: #292724 !important;
+  text-shadow: none !important;
+}
+
+.app-page.account-auth-wallpaper.buyer-signup-page .vendor-registration-cta {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 2px solid #b84300 !important;
+  border-radius: 14px !important;
+  background: #fff1e6 !important;
+  color: #b84300 !important;
+  -webkit-text-fill-color: #b84300 !important;
+  text-shadow: none !important;
+}
+
+.app-page.account-auth-wallpaper.buyer-signup-page .vendor-registration-cta:hover {
+  background: #ffe4d0 !important;
+  border-color: #9b3c00 !important;
+  color: #9b3c00 !important;
+  -webkit-text-fill-color: #9b3c00 !important;
+}
+
+.app-page.account-auth-wallpaper.buyer-signup-page .registration-footer {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #615c55 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.app-page.account-auth-wallpaper.buyer-signup-page .registration-footer svg {
+  color: #b84300 !important;
+}
