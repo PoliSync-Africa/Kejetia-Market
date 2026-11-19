@@ -1053,7 +1053,7 @@ export default function SellerRegistrationPage() {
                 <li><Link href="/legal#refunds" target="_blank">Refunds, Returns and Cancellations</Link></li>
                 <li><Link href="/legal#privacy" target="_blank">Privacy and Personal Data Policy</Link></li>
                 <li><Link href="/legal#delivery" target="_blank">Delivery and Order Tracking Policy</Link></li>
-                <li><Link href="/seller-policies" target="_blank">Seller policies and guidelines</Link></li>
+                <li><Link href="/seller-policies" target="_blank">Vendor policies and guidelines</Link></li>
               </ul>
               <label className="legal-consent"><input type="checkbox" checked={ageEligibilityConsent} onChange={(event) => setAgeEligibilityConsent(event.target.checked)} required /><span>I confirm that I am at least 21 years old. Only applicants aged 21 or older are eligible to register as a Kejetia Online Mall vendor.</span></label>
               <label className="legal-consent"><input type="checkbox" checked={sellerConsent} onChange={(event) => setSellerConsent(event.target.checked)} required /><span>I consent to Kejetia Online Mall using Google Gemini AI to read the printed name and date of birth on my Ghana Card and compare them with the details I entered. If the image cannot be read or a service error occurs, I will be asked to upload it again or correct my details. This check does not prove that the card is genuine; my application may still require human review.</span></label>
