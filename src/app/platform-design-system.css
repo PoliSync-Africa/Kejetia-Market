@@ -113,9 +113,9 @@ button:disabled, [role="button"][aria-disabled="true"], .button:disabled, .btn:d
   opacity: .58;
 }
 
-/* Low-specificity defaults: component styles must be able to opt out of
-   shared surfaces, borders and dimensions (e.g. search and auth wrappers). */
-:where(input, select, textarea, [role="textbox"]) {
+/* Base element defaults intentionally outrank bare legacy tag rules;
+   component-scoped selectors can still override these defaults. */
+input, select, textarea, [role="textbox"] {
   color: var(--km-ink);
   background-color: var(--km-surface);
   border-color: var(--km-border-strong);
@@ -123,21 +123,21 @@ button:disabled, [role="button"][aria-disabled="true"], .button:disabled, .btn:d
   font-size: var(--km-text-sm);
 }
 
-:where(input, select) {
+input, select {
   min-height: 42px;
 }
 
-:where(textarea) {
+textarea {
   min-height: 100px;
   line-height: 1.55;
 }
 
-:where(input, textarea)::placeholder {
+input::placeholder, textarea::placeholder {
   color: var(--km-subtle);
   opacity: 1;
 }
 
-:where(input, select, textarea, [role="textbox"]):focus {
+input:focus, select:focus, textarea:focus, [role="textbox"]:focus {
   border-color: var(--km-brand);
   outline-color: var(--km-brand);
 }
