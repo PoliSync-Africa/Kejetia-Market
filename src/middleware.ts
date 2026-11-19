@@ -96,7 +96,7 @@ function hasValidRequestOrigin(request: NextRequest) {
   }
 }
 
-type MaintenanceState = { maintenanceMode?: string; maintenanceStartAt?: Date | string | null; maintenanceEndAt?: Date | string | null };
+type MaintenanceState = { _id: string; maintenanceMode?: "off" | "on" | "scheduled"; maintenanceStartAt?: Date | string | null; maintenanceEndAt?: Date | string | null };
 let maintenanceCache: { checkedAt: number; active: boolean } | null = null;
 const MAINTENANCE_CACHE_TTL_MS = 5000;
 
