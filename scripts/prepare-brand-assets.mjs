@@ -17,7 +17,7 @@ process.stdout.write("Generated public/kejetia-logo-square-112.webp (112x112)\n"
 
 // Generate responsive horizontal logo variants from the original approved artwork.
 // Keep these files build-generated so the source logo remains untouched.
-const horizontalSource = fileURLToPath(new URL("../public/kejetia-market-original-logo.JPG", import.meta.url));
+const horizontalSource = fileURLToPath(new URL("../public/public:kejetia-onlinemall-original-logo.PNG", import.meta.url));
 const horizontalOutputs = [240, 380, 480, 760, 1140].map((width) => ({
   width,
   output: fileURLToPath(new URL(`../public/kejetia-market-logo-${width}.webp`, import.meta.url)),
