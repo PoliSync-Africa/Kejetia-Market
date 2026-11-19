@@ -7814,11 +7814,11 @@ footer.footer,
 html body .market-announcement-carousel,
 html body .market-announcement-carousel .market-announcement-slide,
 html body .market-announcement-carousel .market-announcement-slide a {
-  background-color: #171717 !important;
+  background-color: #F97316 !important;
   color: #ffffff !important;
 }
 html body .market-announcement-carousel .market-announcement-slide a:hover {
-  color: #d7ef8c !important;
+  color: #ffffff !important;
 }
 html body a.support-float .support-float-label {
   display: inline-flex !important;
