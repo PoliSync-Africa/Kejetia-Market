@@ -494,6 +494,12 @@ export default function AccountPage() {
     <div className="app-shell">
       <div className="account-layout">
         <section className="account-intro">
+          {!user && <div className="kejetia-auth-brand" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, margin: "0 auto 22px", width: "fit-content", maxWidth: "100%" }}>
+  <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 42, height: 42, flex: "0 0 42px", border: "1px solid #F07816", borderRadius: 12, background: "#fff", boxShadow: "0 3px 10px rgba(240,120,22,.12)" }}>
+    <img src="/favicon-32x32.png" width="30" height="30" alt="" aria-hidden="true" style={{ display: "block", width: 30, height: 30, objectFit: "contain" }} />
+  </span>
+  <span style={{ color: "#252525", fontSize: 14, fontWeight: 800, lineHeight: 1.2, letterSpacing: ".01em" }}>KEJETIA <span style={{ color: "#D95F00" }}>ONLINE MALL</span></span>
+</div>}
           <span className="section-kicker">YOUR MARKETPLACE ACCOUNT</span>
           <h1>{redirectNotice ? "Sign in to continue" : "Welcome back to Kejetia Online Mall"}</h1>
           <p>Sign in securely to manage your account, orders and shopping preferences.</p>
