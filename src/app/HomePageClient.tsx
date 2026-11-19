@@ -1379,7 +1379,7 @@ export default function HomePage() {
       <footer id="help" className="footer footer-temu-style footer-premium">
   <div className="container footer-main footer-temu-main footer-premium-main">
     <div className="footer-brand footer-temu-brand footer-premium-brand">
-      <div className="footer-brand-name" role="img" aria-label="Kejetia Online Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">MARKET</span><span className="footer-brand-tagline">ONLINE SHOPPING MALL</span></div>
+      <div className="footer-brand-name" role="img" aria-label="Kejetia Online Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">ONLINE</span><span className="footer-brand-tagline">MALL</span></div>
       <p>Discover more. Shop with confidence. Find great products from businesses across Ghana.</p>
       <div className="footer-region"><span aria-hidden="true">●</span> Proudly serving Ghana</div>
     </div>
