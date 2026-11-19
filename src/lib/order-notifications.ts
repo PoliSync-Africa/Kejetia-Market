@@ -240,6 +240,44 @@ export async function retryPendingOrderEmails(db: Db, limit = 50) {
 export async function retryPendingOrderPushes(db: Db, limit = 50) {
   const now = new Date();
   const outbox = db.collection<PushOutboxEvent>("push_notification_outbox");
+
+  // Repair the gap where an in-app notification was saved but its push-outbox
+  // insert failed. Reconstruct jobs from durable notifications on every worker
+  // run; the deterministic key and $setOnInsert make this safe to repeat.
+  const recoverable = await db.collection("notifications").find({
+    type: "order_update",
+    createdAt: { $gte: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000) },
+    recipientId: { $type: "objectId" },
+    orderId: { $type: "string", $ne: "" },
+    event: { $type: "string", $ne: "" }
+  }).sort({ createdAt: 1 }).limit(200).project<{
+    recipientId: ObjectId; orderId: string; event: string; title?: string; message?: string; createdAt: Date
+  }>({ recipientId: 1, orderId: 1, event: 1, title: 1, message: 1, createdAt: 1 }).toArray();
+
+  let recovered = 0;
+  for (const notification of recoverable) {
+    const pushKey = `push:order:${notification.orderId}:${notification.event}:${notification.recipientId.toHexString()}`;
+    const result = await outbox.updateOne(
+      { _id: pushKey },
+      { $setOnInsert: {
+        _id: pushKey,
+        recipientId: notification.recipientId,
+        message: {
+          title: String(notification.title || "Order update").slice(0, 120),
+          body: String(notification.message || "Your order has an update.").slice(0, 240),
+          url: "/orders",
+          tag: `order-${notification.orderId}-${notification.event}`.slice(0, 100)
+        },
+        status: "pending",
+        attempts: 0,
+        createdAt: notification.createdAt || now,
+        nextAttemptAt: now
+      } },
+      { upsert: true }
+    );
+    if (result.upsertedCount === 1) recovered += 1;
+  }
+
   const pending = await outbox.find({
     attempts: { $lt: MAX_PUSH_ATTEMPTS },
     $or: [
@@ -295,5 +333,5 @@ export async function retryPendingOrderPushes(db: Db, limit = 50) {
       if (isExhausted) exhausted += 1;
     }
   }
-  return { scanned: pending.length, sent, failed, exhausted };
+  return { scanned: pending.length, sent, failed, exhausted, recovered };
 }
