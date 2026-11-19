@@ -492,8 +492,8 @@ export default function AccountPage() {
       <div className="account-layout">
         <section className="account-intro">
           <span className="section-kicker">YOUR MARKETPLACE ACCOUNT</span>
-          <h1>Shop, sell and keep everything in one place.</h1>
-          <p>Shop, track orders and manage your account in one place.</p>
+          <h1>{redirectNotice ? "Sign in to continue" : "Welcome back to Kejetia Market"}</h1>
+          <p>Sign in securely to manage your account, orders and shopping preferences.</p>
           <div className="account-benefits">
             <span><ShoppingBag size={18} /> Cart and orders</span>
             <span><Store size={18} /> Seller tools</span>
