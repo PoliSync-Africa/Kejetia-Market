@@ -350,6 +350,7 @@ export default function HomePage() {
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
   const [activeAdIndex, setActiveAdIndex] = useState(0);
+  const [headerOfferIndex, setHeaderOfferIndex] = useState(0);
   useEffect(() => {
     let cancelled = false;
     const loadActiveCampaigns = async () => {
@@ -1005,13 +1006,6 @@ export default function HomePage() {
 
 
       <header className="header">
-        <div className="market-announcement-carousel" role="group" aria-label="Kejetia Online Mall announcements">
-          <div className="market-announcement-track" aria-live="off">
-            <span className="market-announcement-slide announcement-slide-one">Discover great finds at Kejetia Online Mall</span>
-            <span className="market-announcement-slide announcement-slide-two">Shop from vendors across Ghana</span>
-            <span className="market-announcement-slide announcement-slide-three"><Link href="/advertiser/signup">Promote your business on Kejetia Online Mall <ArrowUpRight size={12}/></Link></span>
-          </div>
-        </div>
         <div className="container header-main">
           <div className="workspace-menu-row">
             <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
@@ -1145,7 +1139,18 @@ export default function HomePage() {
               <Link className="premium-ads-nav-cta" href="/advertise"><Sparkles size={15} fill="currentColor"/> Premium Ads <ArrowUpRight size={14}/></Link>
             </div>
           </nav>
-
+          <div className="market-announcement-carousel screenshot-offer-strip" role="group" aria-label="Kejetia Online Mall special offers">
+            <button type="button" className="offer-strip-arrow" aria-label="Previous announcement" onClick={() => setHeaderOfferIndex(index => (index + 2) % 3)}>‹</button>
+            <span className="offer-strip-slash" aria-hidden="true">/</span>
+            <span className="offer-strip-ad-label">Ad</span>
+            <strong className="offer-strip-title">SPECIAL OFFER:</strong>
+            <div className="offer-strip-message" aria-live="polite">
+              {headerOfferIndex === 0 ? "Discover this week’s featured deals at Kejetia Online Mall" : headerOfferIndex === 1 ? "Shop great finds from sellers across Ghana" : "Promote your business with Kejetia Ads"}
+            </div>
+            <span className="offer-strip-divider" aria-hidden="true">|</span>
+            <Link className="offer-strip-shop-link" href={headerOfferIndex === 2 ? "/advertise" : "/?deals=1"}> {headerOfferIndex === 2 ? "Advertise Now" : "Shop Now"} <ArrowUpRight size={12}/></Link>
+            <button type="button" className="offer-strip-arrow offer-strip-next" aria-label="Next announcement" onClick={() => setHeaderOfferIndex(index => (index + 1) % 3)}>›</button>
+          </div>
       </header>
 
       {(() => {
