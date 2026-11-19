@@ -113,6 +113,8 @@ button:disabled, [role="button"][aria-disabled="true"], .button:disabled, .btn:d
   opacity: .58;
 }
 
+/* Base element defaults intentionally outrank bare legacy tag rules;
+   component-scoped selectors can still override these defaults. */
 input, select, textarea, [role="textbox"] {
   color: var(--km-ink);
   background-color: var(--km-surface);
@@ -305,6 +307,17 @@ main :is(.success-message, .alert-success) {
     border-radius: var(--km-radius-md);
   }
   button, input, select, textarea { font-size: 16px; }
+}
+
+/* Keep plain semantic headings aligned with the established mobile type scale.
+   Component-scoped heading rules remain free to provide their own sizes. */
+@media (max-width: 760px) {
+  h1 { font-size: clamp(1.75rem, 7vw, 2.25rem); }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.25rem; }
+  h4 { font-size: var(--km-heading-sm); }
+  h5 { font-size: var(--km-text-base); }
+  h6 { font-size: var(--km-text-sm); }
 }
 
 @media (prefers-reduced-motion: reduce) {
