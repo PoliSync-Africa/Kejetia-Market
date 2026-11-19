@@ -68,7 +68,7 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = {}; }
-  const title = typeof data.title === "string" ? data.title.slice(0, 120) : "Kejetia Market";
+  const title = typeof data.title === "string" ? data.title.slice(0, 120) : "Kejetia Online Mall";
   const body = typeof data.body === "string" ? data.body.slice(0, 240) : "You have an order update.";
   const rawUrl = typeof data.url === "string" ? data.url : "/orders";
   const target = rawUrl.startsWith("/") && !rawUrl.startsWith("//") ? rawUrl : "/orders";
