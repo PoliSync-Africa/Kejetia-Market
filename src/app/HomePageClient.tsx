@@ -1017,13 +1017,7 @@ export default function HomePage() {
             </div>}
           </div>
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Online Mall home">
-            <picture>
-              <source
-                type="image/png"
-                srcSet="/public:kejetia-onlinemall-original-logo.PNG"
-                sizes="(max-width: 760px) 220px, 380px"
-              />
-              <Image
+            <Image
                 className="kejetia-official-logo"
                 src="/public:kejetia-onlinemall-original-logo.PNG"
                 alt="KEJETIA ONLINE MALL"
@@ -1033,7 +1027,6 @@ export default function HomePage() {
                 unoptimized
                 priority
               />
-            </picture>
           </Link>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); if (search.trim()) void trackMarketplaceEvent("search"); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); refreshCatalogueWithFilters(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
