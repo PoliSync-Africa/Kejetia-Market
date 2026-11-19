@@ -343,6 +343,7 @@ export default function HomePage() {
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const [headerFiltersOpen, setHeaderFiltersOpen] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
   useEffect(() => { try { const saved = window.localStorage.getItem("kejetia-language"); if (saved === "en" || saved === "tw" || saved === "fr") setLanguage(saved); } catch {} }, []);
@@ -1070,7 +1071,7 @@ export default function HomePage() {
             <div className="account-switcher-wrap">
               <button type="button" className="header-action account-header-action account-avatar-only" aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"); return; } setAccountSwitcherOpen(open => !open); setNotificationsOpen(false); }}>
                 {isAuthenticated && profilePhotoUrl ? <Image className="header-profile-photo" src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
-                <span className="account-dropdown-indicator" aria-hidden="true"><ChevronDown size={13} strokeWidth={2.5} /></span><span className="account-profile-label">Profile</span>
+                <span className="account-dropdown-indicator" aria-hidden="true"><ChevronDown size={13} strokeWidth={2.5} /></span><span className="account-profile-label">{isAuthenticated ? "Account" : "Sign In"}</span>
               </button>
               {accountSwitcherOpen && <div className="account-switcher-menu account-menu-expanded" role="menu" aria-label="Account menu">
                 {!isAuthenticated ? <>
@@ -1103,6 +1104,28 @@ export default function HomePage() {
               </div>}
             </div>
           </div>
+          <nav className="storefront-primary-nav" aria-label="Main navigation">
+            <div className="storefront-nav-inner">
+              <div className="all-categories-wrap">
+                <button type="button" className="all-categories-trigger" aria-expanded={categoryMenuOpen} aria-controls="all-categories-menu" onClick={() => setCategoryMenuOpen(open => !open)}>
+                  <Menu size={19} strokeWidth={2.4} aria-hidden="true" />
+                  <span>All Categories</span>
+                  <ChevronDown size={15} aria-hidden="true" />
+                </button>
+                {categoryMenuOpen && <div className="all-categories-menu" id="all-categories-menu" role="menu" aria-label="Shop all categories">
+                  <button type="button" role="menuitem" onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); setCategoryMenuOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>All products <ArrowRight size={14}/></button>
+                  {categories.map(category => <button type="button" role="menuitem" key={category.name} onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); setCategoryMenuOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryName(category.name)} <ArrowRight size={14}/></button>)}
+                </div>}
+              </div>
+              <Link className="storefront-nav-link is-current" href="/" aria-current="page">Home</Link>
+              <a className="storefront-nav-link" href="#products">Shop</a>
+              <a className="storefront-nav-link" href="#deals">Deals</a>
+              <Link className="storefront-nav-link" href="/advertise">Advertise</Link>
+              <Link className="storefront-nav-link" href="/seller/onboarding">Sell on Kejetia</Link>
+              <span className="storefront-nav-spacer" />
+              <Link className="premium-ads-nav-cta" href="/advertise"><Sparkles size={15} fill="currentColor"/> Premium Ads <ArrowUpRight size={14}/></Link>
+            </div>
+          </nav>
         </div>
 
       </header>
