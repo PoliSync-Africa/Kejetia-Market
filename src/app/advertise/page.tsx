@@ -142,7 +142,7 @@ export default function AdvertisePage() {
 
   async function submitApplicationAndCampaign(e:FormEvent) {
     e.preventDefault();
-    if (!canUseAdvertiserPortal) { setError("The advertiser portal is available to buyer and seller accounts only. Staff and Super Admin must use their assigned administrative tools."); return; }
+    if (!canUseAdvertiserPortal) { setError("The advertiser portal is available to buyer and vendor accounts only. Staff and Super Admin must use their assigned administrative tools."); return; }
     setBusy(true);setMessage("");setError("");
     try {
       if (!form.businessName.trim() || !form.contactName.trim() || !form.country.trim() || !form.category.trim() || (!form.email.trim() && !form.phone.trim())) {
