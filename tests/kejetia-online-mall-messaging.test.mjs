@@ -44,3 +44,18 @@ test("account welcome emails are personalized and distinguish account type and n
   assert.match(vendorWelcome, /Account status: Pending review/);
   assert.match(verificationRoute, /sendAccountWelcomeEmail/);
 });
+
+
+test("public branding and storefront language consistently use Kejetia Online Mall and vendors", () => {
+  const layout = read("../src/app/layout.tsx");
+  const home = read("../src/app/HomePageClient.tsx");
+  const manifest = read("../public/manifest.webmanifest");
+  const llms = read("../src/app/llms.txt/route.ts");
+  assert.match(layout, /title:\s*\{\s*default: "Kejetia Online Mall/);
+  assert.match(layout, /applicationName: "Kejetia Online Mall"/);
+  assert.match(manifest, /"name": "Kejetia Online Mall"/);
+  assert.match(home, /Shop from vendors across Ghana/);
+  assert.match(home, /Vendor Account/);
+  assert.match(llms, /# Kejetia Online Mall/);
+  assert.doesNotMatch(home, /Discover great finds at Kejetia Market/);
+});
