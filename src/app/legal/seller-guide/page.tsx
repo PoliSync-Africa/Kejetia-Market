@@ -15,7 +15,7 @@ export default function SellerGuidePage() {
           <p>This guide explains vendor onboarding, product listings, consumer rights, product safety, fulfilment, refunds, advertising, privacy, fraud prevention and marketplace enforcement. It applies to vendors using Kejetia Online Mall.</p>
           <p><strong>Policy status:</strong> This is the published Vendor Guide and Public Safety Standard of Kejetia Online Mall, effective 1 November 2026. It is binding on vendors using the Platform to the extent permitted by applicable law and must be read with the Platform Terms and Conditions, Vendor Policies, Returns and Refunds Policy, Privacy Policy and any vendor-specific terms.</p>
         </header>
-        <nav className="legal-index" aria-label="vendor guide contents">
+        <nav className="legal-index" aria-label="Vendor guide contents">
           <h2>Contents</h2>
           <ol>
             <li><a href="#purpose">Purpose and legal status</a></li>
@@ -48,7 +48,7 @@ export default function SellerGuidePage() {
           <section id="verification">
             <h2>2. Vendor eligibility and verification</h2>
             <h3>2.1 Registration requirements</h3>
-            <p>vendors must provide accurate information requested during registration and verification. Depending on the vendor and applicable requirements, this may include legal name or registered business name, valid email and phone number, business address and country, business registration or tax identification details, identity or beneficial ownership verification, payout details and licences or permits for regulated goods.</p>
+            <p>Vendors must provide accurate information requested during registration and verification. Depending on the vendor and applicable requirements, this may include legal name or registered business name, valid email and phone number, business address and country, business registration or tax identification details, identity or beneficial ownership verification, payout details and licences or permits for regulated goods.</p>
             <h3>2.2 Accuracy and account security</h3>
             <p>Keep business details, contact information, ownership, licences and payment details current. Do not use another person&apos;s identity, submit forged documents, misrepresent a business or create accounts to evade restrictions. Protect passwords, OTPs and recovery credentials; restrict account access to authorised staff; and promptly report suspected account compromise.</p>
             <p>Kejetia Online Mall may request additional verification or restrict features where reasonably necessary to address suspected fraud, comply with law or protect users. Verification is not a guarantee of a vendor&apos;s honesty, product quality or future performance.</p>
@@ -61,7 +61,7 @@ export default function SellerGuidePage() {
               <li>Ghana Data Protection Commission: <a href="https://dpc.gov.gh/" target="_blank" rel="noreferrer">dpc.gov.gh</a>.</li>
               <li>Ghana Cyber Security Authority: <a href="https://www.cybersecurity.gov.gh/" target="_blank" rel="noreferrer">cybersecurity.gov.gh</a>.</li>
             </ul>
-            <p>vendors should obtain their own legal, tax and regulatory advice where necessary. Listing approval does not certify compliance with every legal requirement.</p>
+            <p>Vendors should obtain their own legal, tax and regulatory advice where necessary. Listing approval does not certify compliance with every legal requirement.</p>
           </section>
           <section id="listings">
             <h2>4. Product listing standards</h2>
@@ -80,13 +80,13 @@ export default function SellerGuidePage() {
           </section>
           <section id="prohibited">
             <h2>6. Prohibited and restricted products</h2>
-            <p>vendors must not list or distribute unlawful, counterfeit, stolen, dangerous or platform-prohibited goods. Prohibited categories include illegal drugs and controlled substances; unlawful firearms, ammunition, explosives and prohibited weapons; counterfeit goods and stolen property; illegally traded protected wildlife; terrorist merchandise; unlawful sexual exploitation material; forged documents; products subject to unlawful sanctions or export restrictions; and unsafe, recalled or unlawfully marketed products.</p>
+            <p>Vendors must not list or distribute unlawful, counterfeit, stolen, dangerous or platform-prohibited goods. Prohibited categories include illegal drugs and controlled substances; unlawful firearms, ammunition, explosives and prohibited weapons; counterfeit goods and stolen property; illegally traded protected wildlife; terrorist merchandise; unlawful sexual exploitation material; forged documents; products subject to unlawful sanctions or export restrictions; and unsafe, recalled or unlawfully marketed products.</p>
             <p>Restricted categories may include alcohol, tobacco and vaping products, supplements, medicines, medical devices, cosmetics, food, financial services and age-restricted goods. Such items may be listed only where Kejetia Online Mall permits the category and the vendor meets all applicable licensing, labelling, age verification, storage, shipping and regulatory requirements.</p>
             <p>The Platform may remove listings, block transactions or request documents where a product presents legal, safety or fraud risk.</p>
           </section>
           <section id="safety">
             <h2>7. Product safety and public protection</h2>
-            <p>vendors are responsible for ensuring that goods are safe, authentic and suitable for their represented purpose as required by law. Check recall notices and certification requirements; provide genuine warnings and instructions; avoid expired, contaminated, damaged or improperly stored products; and ensure applicable electrical and equipment safety requirements are met.</p>
+            <p>Vendors are responsible for ensuring that goods are safe, authentic and suitable for their represented purpose as required by law. Check recall notices and certification requirements; provide genuine warnings and instructions; avoid expired, contaminated, damaged or improperly stored products; and ensure applicable electrical and equipment safety requirements are met.</p>
             <p>Do not remove safety labels or conceal known hazards. Food, cosmetics and health-related goods, where permitted, must meet applicable registration, hygiene, storage, ingredient, expiry-date, labelling and advertising rules. Do not claim that a product cures or prevents disease without lawful authorisation and substantiation.</p>
             <h3>7.1 Recalls and serious incidents</h3>
             <p>If a product is recalled, becomes unsafe or is the subject of a credible safety alert, promptly stop affected sales and notify support@kejetiaonlinemall.com. Cooperate with investigations, buyer notifications, returns, refunds, replacements and legally required reporting. Kejetia Online Mall may temporarily suspend a product or category while assessing a safety concern.</p>
@@ -128,22 +128,22 @@ export default function SellerGuidePage() {
           </section>
           <section id="fraud">
             <h2>13. Fraud prevention and prohibited vendor conduct</h2>
-            <p>vendors must not participate in scams, payment manipulation, account takeover, phishing, identity theft, money laundering or other unlawful conduct. Prohibited conduct includes fake orders, stolen payment instruments, fabricated delivery or refund evidence, review manipulation, collusion to mislead consumers, malicious links, harassment, data misuse and attempts to bypass platform security or enforcement.</p>
+            <p>Vendors must not participate in scams, payment manipulation, account takeover, phishing, identity theft, money laundering or other unlawful conduct. Prohibited conduct includes fake orders, stolen payment instruments, fabricated delivery or refund evidence, review manipulation, collusion to mislead consumers, malicious links, harassment, data misuse and attempts to bypass platform security or enforcement.</p>
             <p>Report suspected fraud or security incidents to support@kejetiaonlinemall.com. Do not retaliate, hack another account or publicly disclose sensitive evidence.</p>
           </section>
           <section id="conduct">
-            <h2>14. vendor communication and professional conduct</h2>
+            <h2>14. Vendor communication and professional conduct</h2>
             <p>Communicate respectfully and accurately with buyers and platform staff. Threats, harassment, unlawful discrimination, blackmail and intimidation are prohibited. Do not threaten a customer for contacting a regulator, payment provider, law enforcement agency or consumer protection body. Use authorised platform channels where possible so transaction records remain available for review.</p>
           </section>
           <section id="disputes">
             <h2>15. Disputes and investigations</h2>
-            <p>Kejetia Online Mall may review complaints about product quality, payment, delivery, refunds, authenticity, safety, advertising or account activity. vendors must reasonably cooperate and provide genuine records, which may include order references, invoices, serial numbers, dispatch records, tracking, buyer communications, refund records and relevant licences or safety certificates.</p>
+            <p>Kejetia Online Mall may review complaints about product quality, payment, delivery, refunds, authenticity, safety, advertising or account activity. Vendors must reasonably cooperate and provide genuine records, which may include order references, invoices, serial numbers, dispatch records, tracking, buyer communications, refund records and relevant licences or safety certificates.</p>
             <p>Do not fabricate, destroy or knowingly alter evidence to mislead an investigation. Proportionate interim safeguards may include hiding a listing, pausing a transaction or restricting account functions where contractually and legally permitted. A platform review does not replace a court, regulator or competent authority. Nothing prevents a party from exercising lawful rights or reporting suspected criminal conduct.</p>
           </section>
           <section id="enforcement">
             <h2>16. Enforcement and consequences</h2>
             <p>Depending on severity, evidence, recurrence and legal requirements, violations may result in guidance or a warning, correction requests, listing removal, transaction cancellation, advertising restrictions, enhanced verification, temporary suspension, termination or referral to a payment provider, regulator or law enforcement agency where appropriate or legally required.</p>
-            <p>Serious threats to public safety, credible fraud or clearly prohibited products may require immediate action. Where practicable and appropriate, vendors will be informed of the reason and available review process. Information may be limited where disclosure would compromise security, privacy, an investigation or legal obligations. vendors must not create replacement accounts to evade enforcement.</p>
+            <p>Serious threats to public safety, credible fraud or clearly prohibited products may require immediate action. Where practicable and appropriate, vendors will be informed of the reason and available review process. Information may be limited where disclosure would compromise security, privacy, an investigation or legal obligations. Vendors must not create replacement accounts to evade enforcement.</p>
           </section>
           <section id="checklist">
             <h2>17. Vendor responsibilities checklist</h2>
