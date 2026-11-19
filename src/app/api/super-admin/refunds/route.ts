@@ -205,10 +205,86 @@ export async function POST(request: Request) {
     : null;
 
   if (verifiedProviderRefund) {
+    // If Paystack confirms the refund is already complete (including its
+    // immediate "done" response), apply the terminal state and accounting in
+    // one transaction. A failed local transaction leaves the reservation held
+    // for reconciliation and never triggers a second provider refund request.
+    if (verifiedProviderRefund.status === "processed") {
+      const completionSession = client.startSession();
+      try {
+        await completionSession.withTransaction(async () => {
+          const current = await refunds.findOne({ _id: refundObjectId, status: "initiating" }, { session: completionSession });
+          if (!current) throw new Error("Refund reservation changed before immediate completion accounting");
+          const changed = await refunds.updateOne(
+            { _id: refundObjectId, status: "initiating" },
+            { $set: {
+              status: "processed",
+              providerStatus: "processed",
+              providerRefundId: verifiedProviderRefund.id,
+              providerResponseMessage: verifiedProviderRefund.message,
+              providerAcceptedAt: new Date(),
+              reconciledAt: new Date(),
+              updatedAt: new Date()
+            } },
+            { session: completionSession }
+          );
+          if (changed.modifiedCount !== 1) throw new Error("Refund terminal state changed concurrently");
+          const order = await db.collection("orders").findOne(
+            { _id: orderObjectId },
+            { session: completionSession, projection: { total: 1, "refunds.totalRefundedSubunit": 1 } }
+          );
+          if (!order) throw new Error("Refund order missing during immediate completion accounting");
+          const totalRefundedSubunit = Number(order.refunds?.totalRefundedSubunit || 0) + amountSubunit;
+          const totalSubunit = amountToSubunit(Number(order.total));
+          const orderUpdate = await db.collection("orders").updateOne(
+            { _id: orderObjectId, "refunds.committedSubunit": { $gte: amountSubunit } },
+            { $set: {
+              "refunds.totalRefundedSubunit": totalRefundedSubunit,
+              "refunds.updatedAt": new Date(),
+              ...(Number.isSafeInteger(totalSubunit) && totalRefundedSubunit >= totalSubunit
+                ? { status: "refunded", "payment.status": "refunded" }
+                : {}),
+              updatedAt: new Date()
+            } },
+            { session: completionSession }
+          );
+          if (orderUpdate.modifiedCount !== 1) throw new Error("Refund reservation was missing during completion accounting");
+          await db.collection("admin_audit_log").insertOne({
+            actorId: admin._id, actorType: "super_admin", action: "payment_refund_reconciled",
+            targetType: "payment_refund", targetId: refundObjectId, orderId: orderObjectId,
+            refundReference: providerReference, previousStatus: "initiating", status: "processed",
+            providerRefundId: verifiedProviderRefund.id, amountSubunit, currency: refund.currency,
+            createdAt: new Date(), providerRequestSent: true, immediateProviderCompletion: true
+          }, { session: completionSession });
+        });
+        const completed = await refunds.findOne({ _id: refundObjectId });
+        return NextResponse.json({
+          refund: responseRecord(completed || { ...refund, status: "processed", providerStatus: "processed" }),
+          message: "Paystack confirmed the refund as processed; the refund total was recorded atomically."
+        }, { status: 200, headers: { "Cache-Control": "no-store" } });
+      } catch (error) {
+        console.error("Immediate Paystack refund accounting requires reconciliation:", error);
+        await refunds.updateOne(
+          { _id: refundObjectId, status: "initiating" },
+          { $set: {
+            status: "reconciliation_required",
+            providerStatus: "processed",
+            providerRefundId: verifiedProviderRefund.id,
+            providerResponseMessage: verifiedProviderRefund.message,
+            lastError: "immediate_processed_accounting_requires_reconciliation",
+            updatedAt: new Date()
+          } }
+        );
+        return NextResponse.json({
+          error: "Paystack processed the refund, but local accounting needs reconciliation. Do not submit another refund request.",
+          refund: responseRecord({ ...refund, status: "reconciliation_required", providerStatus: "processed" })
+        }, { status: 202, headers: { "Cache-Control": "no-store" } });
+      } finally {
+        await completionSession.endSession();
+      }
+    }
     await refunds.updateOne({ _id: refundObjectId, status: "initiating" }, {
       $set: {
-        // Never commit a provider terminal status before the accounting transaction runs.
-        // Reconciliation applies terminal status and order accounting atomically.
         status: "pending",
         providerStatus: verifiedProviderRefund.status,
         providerRefundId: verifiedProviderRefund.id,
