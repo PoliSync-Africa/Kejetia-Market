@@ -54,6 +54,11 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   const guide = read("../src/app/seller-guide/page.tsx");
   const vendorPolicies = read("../src/app/seller-policies/page.tsx");
   const onboarding = read("../src/app/seller/onboarding/page.tsx");
+  const help = read("../src/app/help/page.tsx");
+  const settings = read("../src/app/settings/page.tsx");
+  const policyIndex = read("../src/app/policies/page.tsx");
+  const legal = read("../src/app/legal/page.tsx");
+  const officialVendorGuide = read("../src/app/legal/seller-guide/page.tsx");
   assert.match(layout, /title:\s*\{\s*default: "Kejetia Online Mall/);
   assert.match(layout, /applicationName: "Kejetia Online Mall"/);
   assert.match(manifest, /"name": "Kejetia Online Mall"/);
@@ -73,4 +78,13 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   assert.doesNotMatch(vendorPolicies, /<h1>Seller Policies<\/h1>|SELLER CENTRE|apply to sellers|Kejetia Market Online Shopping Mall|seller proceeds|seller payouts/i);
   assert.match(onboarding, /VENDOR REGISTRATION · KEJETIA ONLINE MALL/);
   assert.doesNotMatch(onboarding, /SELL ON KEJETIA MARKET|eligible to register as sellers|Seller mobile number|existing Google sign-in|eligible seller earnings|A seller document could not/i);
+  assert.doesNotMatch(help, /KEJETIA MARKET CUSTOMER CARE|connect with sellers|Sellers should keep|seller onboarding|Seller centre|Seller policies|seller&apos;s private information/i);
+  assert.doesNotMatch(settings, /Kejetia Market Online Shopping Mall|Seller and shop updates|shop and seller activity|public seller\/shop profile/i);
+  assert.match(policyIndex, /Vendor Policies/);
+  assert.match(policyIndex, /Official Vendor Guide and Safety Standards/);
+  assert.doesNotMatch(policyIndex, /Seller Policies|Official Seller Guide|Kejetia Market Online Shopping Mall/i);
+  assert.match(legal, /Vendor Agreement/);
+  assert.doesNotMatch(legal, /connect with sellers|Sellers are responsible|seller identity/i);
+  assert.match(officialVendorGuide, /<h1>Official Vendor Guide/);
+  assert.doesNotMatch(officialVendorGuide, /Seller Guide|\bsellers\s+must\b|Kejetia Market/i);
 });
