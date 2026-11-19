@@ -170,7 +170,7 @@ export default function AccountPage() {
     const file = event.target.files?.[0] || null;
     if (file && (file.size <= 0 || file.size > 15 * 1024 * 1024)) {
       event.target.value = "";
-      setMessage("Each seller identity image must be smaller than 15 MB. Choose a smaller file and try again.");
+      setMessage("Each vendor identity image must be smaller than 15 MB. Choose a smaller file and try again.");
       setSellerDocuments(current => ({ ...current, [field]: null }));
       return;
     }
