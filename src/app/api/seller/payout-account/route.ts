@@ -462,10 +462,14 @@ export async function POST() {
     return NextResponse.json({ error: "Paystack account verification is temporarily unavailable. Your details remain pending; try again later." }, { status: 503, headers: NO_STORE });
   }
   const resolvedName = typeof providerResult?.data?.account_name === "string" ? providerResult.data.account_name.trim() : "";
-  if (providerResult?.status !== true || !resolvedName) {
+  const resolvedAccountNumber = typeof providerResult?.data?.account_number === "string" || typeof providerResult?.data?.account_number === "number"
+    ? String(providerResult.data.account_number).replace(/\\D/g, "")
+    : "";
+  const requestedAccountNumber = accountNumber.replace(/\\D/g, "");
+  if (providerResult?.status !== true || !resolvedName || !resolvedAccountNumber || resolvedAccountNumber !== requestedAccountNumber) {
     await accounts.updateOne(
       { userId: user._id, "encryptedDetails.ciphertext": account.encryptedDetails.ciphertext, status: "pending_verification" },
-      { $set: { lastVerificationResult: "provider_unable_to_resolve", updatedAt: new Date() } }
+      { $set: { lastVerificationResult: providerResult?.status === true && resolvedName ? "provider_account_number_mismatch" : "provider_unable_to_resolve", updatedAt: new Date() } }
     );
     return NextResponse.json({ error: "Paystack could not resolve this account. Check the bank and account number, then save the details again." }, { status: 422, headers: NO_STORE });
   }
