@@ -122,12 +122,12 @@ export default function CartPage(){
     const response=await fetch("/api/auth/me",{cache:"no-store",credentials:"same-origin"});
     const data=await response.json().catch(()=>({}));
     if(!response.ok||data?.authenticated!==true){
-     window.location.replace("/account?returnTo=%2Fcart");
+     window.location.replace("/account?returnTo=%2Fcart&authReason=cart");
      return;
     }
     if(active){void load();void loadSavedDelivery();}
    }catch{
-    window.location.replace("/account?returnTo=%2Fcart");
+    window.location.replace("/account?returnTo=%2Fcart&authReason=cart");
    }
   }
   void requireAuthenticatedAccount();
