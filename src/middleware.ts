@@ -127,8 +127,8 @@ async function isMaintenanceActive(): Promise<boolean> {
 
 function canBypassMaintenance(pathname: string) {
   return pathname === "/maintenance" ||
-    pathname.startsWith("/super-admin") ||
-    pathname.startsWith("/admin") ||
+    pathname === "/super-admin" || pathname.startsWith("/super-admin/") ||
+    pathname === "/admin" || pathname.startsWith("/admin/") ||
     pathname.startsWith("/api/super-admin/") ||
     pathname.startsWith("/api/admin/") ||
     pathname === "/api/health" ||
@@ -268,7 +268,7 @@ export async function middleware(request: NextRequest) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json(
         { error: "Kejetia Online Mall is temporarily undergoing maintenance. Please try again later.", maintenance: true },
-        { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } }
+        { status: 503, headers: { "Content-Security-Policy": contentSecurityPolicy, "Cache-Control": "no-store", "Retry-After": "60" } }
       );
     }
     const response = NextResponse.rewrite(new URL("/maintenance", request.url), {
