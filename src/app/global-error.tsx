@@ -33,7 +33,7 @@ export default function GlobalError({
             <h1>Something went wrong</h1>
             <p>
               We could not load this page. Please try again. If the problem
-              continues, return to Kejetia Market later.
+              continues, return to Kejetia Online Mall later.
             </p>
             <button
               type="button"

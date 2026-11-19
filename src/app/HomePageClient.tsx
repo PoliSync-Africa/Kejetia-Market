@@ -1017,23 +1017,16 @@ export default function HomePage() {
             </div>}
           </div>
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Online Mall home">
-            <picture>
-              <source
-                type="image/webp"
-                srcSet="/kejetia-market-logo-240.webp 240w, /kejetia-market-logo-380.webp 380w, /kejetia-market-logo-480.webp 480w, /kejetia-market-logo-760.webp 760w, /kejetia-market-logo-1140.webp 1140w"
-                sizes="(max-width: 760px) 220px, 380px"
-              />
-              <Image
-                className="kejetia-official-logo"
-                src="/kejetia-market-logo-380.webp"
-                alt="KEJETIA ONLINE MALL"
-                width={380}
-                height={127}
-                sizes="(max-width: 760px) 220px, 380px"
-                unoptimized
-                priority
-              />
-            </picture>
+            <Image
+              className="kejetia-official-logo"
+              src="/public:kejetia-onlinemall-original-logo.PNG"
+              alt="KEJETIA ONLINE MALL"
+              width={380}
+              height={127}
+              sizes="(max-width: 760px) 220px, 380px"
+              unoptimized
+              priority
+            />
           </Link>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); if (search.trim()) void trackMarketplaceEvent("search"); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); refreshCatalogueWithFilters(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />

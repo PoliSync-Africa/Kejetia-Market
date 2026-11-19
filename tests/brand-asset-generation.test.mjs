@@ -9,12 +9,13 @@ test("homepage brand loads the official horizontal logo directly without the Nex
   assert.notEqual(imageStart, -1);
   assert.notEqual(imageEnd, -1);
   const image = homePage.slice(imageStart, imageEnd);
-  assert.match(image, /src="\/kejetia-market-logo-380\.webp"/);
+  assert.match(image, /src="\/public:kejetia-onlinemall-original-logo\.PNG"/);
   assert.match(image, /alt="KEJETIA ONLINE MALL"/);
   assert.match(image, /unoptimized/);
   assert.match(image, /width=\{380\}/);
   assert.match(image, /height=\{127\}/);
-  await readFile(new URL("../public/kejetia-market-original-logo.JPG", import.meta.url));
+  await readFile(new URL("../public/public:kejetia-onlinemall-original-logo.PNG", import.meta.url));
+  await readFile(new URL("../public/kejetia-market-full-logo.png", import.meta.url));
 });
 
 test("brand WebP is generated from the original PNG during dev and production builds", async () => {
@@ -31,7 +32,6 @@ test("brand WebP is generated from the original PNG during dev and production bu
   assert.match(generator, /\.webp\(\{ quality: 82/);
 });
 
-
 test("responsive horizontal logo variants are generated and size-checked", async () => {
   const homePage = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const generator = await readFile(new URL("../scripts/prepare-brand-assets.mjs", import.meta.url), "utf8");
@@ -40,7 +40,16 @@ test("responsive horizontal logo variants are generated and size-checked", async
   assert.ok(generator.includes("kejetia-market-logo-${width}.webp"));
   assert.ok(generator.includes(".resize({ width: variant.width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 })"));
   assert.ok(generator.includes(".webp({ quality: 92, effort: 6, smartSubsample: false })"));
-  assert.match(homePage, /kejetia-market-logo-760\.webp 760w/);
-  assert.match(homePage, /kejetia-market-logo-1140\.webp 1140w/);
+
+  // Scope the no-<picture> assertion to the header logo only; other homepage
+  // components may legitimately use picture/source for responsive product media.
+  const logoStart = homePage.indexOf('className="brand brand-logo-link brand-lockup-motion"');
+  const logoEnd = homePage.indexOf("</Link>", logoStart);
+  assert.notEqual(logoStart, -1);
+  assert.notEqual(logoEnd, -1);
+  const logoLockup = homePage.slice(logoStart, logoEnd);
+  assert.ok(!logoLockup.includes("<picture>"));
+  assert.ok(!logoLockup.includes('type="image/webp"'));
+  assert.ok(logoLockup.includes('src="/public:kejetia-onlinemall-original-logo.PNG"'));
   assert.ok(assertion.includes("kejetia-market-logo-${width}.webp"));
 });

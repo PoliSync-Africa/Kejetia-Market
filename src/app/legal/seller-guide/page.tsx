@@ -43,7 +43,7 @@ export default function SellerGuidePage() {
             <h2>1. Purpose and legal status</h2>
             <p>This Vendor Guide establishes the standards vendors must follow when registering, publishing products, accepting orders, collecting payments, communicating with customers, arranging delivery, processing returns and using Kejetia Online Mall services. Its objectives are to protect buyers, vendors, delivery personnel and the public; promote honest commerce; prevent fraud and unsafe products; clarify fulfilment and refund responsibilities; and protect personal information.</p>
             <p>This Guide supplements, and does not replace, the Platform Terms and Conditions, Privacy Policy, Returns and Refunds Policy, Security Policy, Advertising Policy and any vendor-specific agreement. Where applicable law provides a mandatory right or protection that conflicts with this Guide, the law prevails. Nothing here excludes liability or consumer rights that cannot lawfully be excluded.</p>
-            <p>By registering as a vendor, submitting products, accepting an order or continuing to use vendor services after applicable terms have been presented, a vendor agrees to comply with the applicable platform terms, subject to valid consent, applicable law and mandatory consumer rights.</p>
+            <p>By registering as a Vendor, submitting products, accepting an order or continuing to use Vendor services after applicable terms have been presented, a Vendor agrees to comply with the applicable platform terms, subject to valid consent, applicable law and mandatory consumer rights.</p>
           </section>
           <section id="verification">
             <h2>2. Vendor eligibility and verification</h2>
