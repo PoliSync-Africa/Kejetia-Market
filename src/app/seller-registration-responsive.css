@@ -946,8 +946,14 @@
   background: #fff4ea !important;
 }
 
-.buyer-signup-page .account-shell {
+.app-page.account-auth-wallpaper.seller-registration-wallpaper.buyer-signup-page .app-shell {
   width: min(calc(100% - 32px), 760px) !important;
+  max-width: 760px !important;
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper.advertiser-signup-page .app-shell {
+  width: min(calc(100% - 32px), 680px) !important;
+  max-width: 680px !important;
 }
 
 .buyer-signup-page .account-card {
