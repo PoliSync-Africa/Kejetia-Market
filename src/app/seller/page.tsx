@@ -1591,8 +1591,7 @@ export default function SellerPage() {
             <div>
               <h2>Your inventory</h2>
               <p>
-                Live products associated with your authenticated vendor account
-                account.
+                Live products associated with your approved vendor account.
               </p>
             </div>
           </div>
