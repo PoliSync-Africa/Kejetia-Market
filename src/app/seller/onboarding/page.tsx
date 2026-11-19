@@ -1065,7 +1065,7 @@ export default function SellerRegistrationPage() {
           {step === 5 && <section className="form-stack" aria-label="Seller payout setup">
             <section className="seller-review-panel">
               <h3>Where should we send your sales earnings?</h3>
-              <p className="muted">This is for seller proceeds, not payment of Kejetia Online Mall fees. You can change the destination later in Vendor Centre. Your destination is saved encrypted and remains unavailable for payouts until your seller account and payout destination are verified.</p>
+              <p className="muted">This is for vendor proceeds, not payment of Kejetia Online Mall fees. You can change the destination later in Vendor Centre. Your destination is saved encrypted and remains unavailable for payouts until your vendor account and payout destination are verified.</p>
               <label className="field-label">Preferred payout method
                 <select value={form.payoutMethod} onChange={(event) => {
                   const payoutMethod = event.target.value as PayoutMethod;
@@ -1176,7 +1176,7 @@ export default function SellerRegistrationPage() {
         </form>
       </section>
       <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-footnote-copy">Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a physical shop in Ashanti Region or Greater Accra Region. GPS location is checked during submission; product publishing is available after seller approval.</span></p>
-      <div className="seller-registration-links"><Link href="/account">Already have an account? Sign in</Link><Link href="/seller-guide">Seller guide</Link><Link href="/seller-policies">Seller policies</Link></div>
+      <div className="seller-registration-links"><Link href="/account">Already have an account? Sign in</Link><Link href="/seller-guide">Vendor guide</Link><Link href="/seller-policies">Vendor policies</Link></div>
     </div>
   </main>;
 }
