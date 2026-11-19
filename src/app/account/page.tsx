@@ -61,13 +61,16 @@ export default function AccountPage() {
       saved: "Sign in to view and manage your saved items. You can create an account if you do not have one yet.",
       profile: "Sign in to access your profile and account settings. New customers can create an account here."
     };
-    const authReason = params.get("authReason") || "";
+    const allowedAuthReasons = ["cart", "checkout", "orders", "notifications", "saved", "profile"];
+    const authReasonParam = params.get("authReason") || "";
+    const authReason = allowedAuthReasons.includes(authReasonParam) ? authReasonParam : "";
     setRedirectNotice(noticeByReason[authReason] || "");
     const requestedReturnToForSignup = params.get("returnTo");
-    const requestedReasonForSignup = params.get("authReason");
+    const requestedReasonParam = params.get("authReason") || "";
+    const requestedReasonForSignup = allowedAuthReasons.includes(requestedReasonParam) ? requestedReasonParam : null;
     const allowedReturnTo = ["/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"];
     const safeReturnToForSignup = allowedReturnTo.includes(requestedReturnToForSignup || "") || String(requestedReturnToForSignup || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnToForSignup : null;
-    setSignupContinuation(safeReturnToForSignup ? `/signup?returnTo=${encodeURIComponent(safeReturnToForSignup)}${noticeByReason[requestedReasonForSignup || ""] ? `&authReason=${encodeURIComponent(requestedReasonForSignup || "")}` : ""}` : "/signup");
+    setSignupContinuation(safeReturnToForSignup ? `/signup?returnTo=${encodeURIComponent(safeReturnToForSignup)}${requestedReasonForSignup ? `&authReason=${encodeURIComponent(requestedReasonForSignup)}` : ""}` : "/signup");
     if (params.get("google") === "mfa-required") {
       window.location.replace("/account/mfa");
       return;
@@ -79,7 +82,7 @@ export default function AccountPage() {
     if (params.get("mode") === "signup") {
       const signupParams = new URLSearchParams();
       if (safeReturnToForSignup) signupParams.set("returnTo", safeReturnToForSignup);
-      if (noticeByReason[requestedReasonForSignup || ""]) signupParams.set("authReason", requestedReasonForSignup || "");
+      if (requestedReasonForSignup) signupParams.set("authReason", requestedReasonForSignup);
       window.location.replace(`/signup${signupParams.size ? `?${signupParams.toString()}` : ""}`);
     }
   }, []);
