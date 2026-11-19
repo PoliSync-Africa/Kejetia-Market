@@ -87,15 +87,21 @@ export async function PATCH(request: Request) {
       const previous = serialise(current);
       const next = {
         maintenanceMode: mode,
-        maintenanceStartAt: mode === "scheduled" ? startAt : null,
-        maintenanceEndAt: mode === "scheduled" ? endAt : null,
+        ...(mode === "scheduled" ? { maintenanceStartAt: startAt!, maintenanceEndAt: endAt! } : {}),
         maintenanceMessage: message,
         maintenanceUpdatedAt: now,
         maintenanceUpdatedBy: admin._id,
         updatedAt: now,
         updatedBy: admin._id,
       };
-      await collection.updateOne({ _id: "marketplace" }, { $set: next }, { upsert: true, session });
+      await collection.updateOne(
+        { _id: "marketplace" },
+        {
+          $set: next,
+          ...(mode !== "scheduled" ? { $unset: { maintenanceStartAt: "", maintenanceEndAt: "" } } : {}),
+        },
+        { upsert: true, session }
+      );
       await db.collection("admin_audit_log").insertOne({
         actorId: admin._id,
         actorType: "super_admin",
