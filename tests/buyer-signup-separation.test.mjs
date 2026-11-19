@@ -40,14 +40,14 @@ test("legacy signup URLs route to the standalone buyer page while seller signup 
   assert.match(account, /params\.get\("accountType"\) === "seller" \|\| params\.get\("continue"\) === "seller"/);
   assert.match(account, /window\.location\.replace\("\/seller\/onboarding"\)/);
   assert.match(account, /params\.get\("mode"\) === "signup"/);
-  assert.match(account, /window\.location\.replace\(safeReturnTo \? `\/signup\?returnTo=/);
+  assert.ok(account.includes("setSignupContinuation(safeReturnToForSignup ? `/signup?returnTo="));
   assert.match(sellerOnboarding, /\/api\/auth\/signup/);
 });
 
 test("public account menus send ordinary signups to the dedicated buyer route", () => {
   assert.match(home, /href="\/signup" role="menuitem"/);
   assert.match(switcher, /href="\/signup"/);
-  assert.match(account, /href="\/signup"/);
+  assert.ok(account.includes('href={signupContinuation || "/signup"}'));
 });
 
 test("buyer signup requires verified email, allows phone verification to be skipped, and enforces buyer role server-side", () => {
