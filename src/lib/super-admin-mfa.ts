@@ -123,8 +123,8 @@ export function verifySuperAdminTotp(secret: string, suppliedCode: string, now =
 }
 
 export function createSuperAdminOtpAuthUri(secret: string, email: string) {
-  const label = encodeURIComponent("Kejetia Market:" + email);
-  const issuer = encodeURIComponent("Kejetia Market");
+  const label = encodeURIComponent("Kejetia Online Mall:" + email);
+  const issuer = encodeURIComponent("Kejetia Online Mall");
   return `otpauth://totp/${label}?secret=${secret}&issuer=${issuer}&algorithm=SHA1&digits=6&period=${TOTP_STEP_SECONDS}`;
 }
 

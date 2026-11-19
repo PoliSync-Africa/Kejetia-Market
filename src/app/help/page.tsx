@@ -9,7 +9,7 @@ export default function HelpPage() {
         <header className="legal-header">
           <span className="section-kicker"><CircleHelp size={15} /> KEJETIA ONLINE MALL · CUSTOMER CARE</span>
           <h1>Help Centre, Customer Support and Complaints Policy</h1>
-          <p><strong>KEJETIA MARKET ONLINE SHOPPING MALL · Effective 1 November 2026</strong></p>
+          <p><strong>KEJETIA ONLINE MALL · Effective 1 November 2026</strong></p>
           <p>Use this Help Centre to find guidance about accounts, buying, selling, payments, delivery, advertising, privacy and complaints. This Policy explains how support requests are handled. It should be read with our Terms and Conditions, Privacy Notice, Returns and Refunds Policy, and Vendor Policies. Nothing here removes rights that cannot lawfully be excluded.</p>
         </header>
 

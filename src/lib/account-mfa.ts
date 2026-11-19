@@ -160,8 +160,8 @@ export function matchingAccountMfaTotpCounter(secret: string, suppliedCode: stri
 }
 
 export function createAccountMfaOtpAuthUri(secret: string, identifier: string) {
-  const label = encodeURIComponent("Kejetia Market:" + identifier);
-  const issuer = encodeURIComponent("Kejetia Market");
+  const label = encodeURIComponent("Kejetia Online Mall:" + identifier);
+  const issuer = encodeURIComponent("Kejetia Online Mall");
   return "otpauth://totp/" + label + "?secret=" + secret + "&issuer=" + issuer + "&algorithm=SHA1&digits=6&period=" + TOTP_STEP_SECONDS;
 }
 

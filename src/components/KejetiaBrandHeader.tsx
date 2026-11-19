@@ -11,13 +11,13 @@ export default function KejetiaBrandHeader() {
   if (!pathname || pathname === "/") return null;
 
   return (
-    <header className="kejetia-global-brandbar" aria-label="Kejetia Market branding">
+    <header className="kejetia-global-brandbar" aria-label="Kejetia Online Mall branding">
       <div className="kejetia-global-brandbar-inner">
         <div className="kejetia-global-brand-stack">
           <Link
             className="kejetia-global-brand-link"
             href="/"
-            aria-label="Kejetia Market Online Shopping Mall home"
+            aria-label="Kejetia Online Mall home"
           >
             <Image
               className="kejetia-favicon-mark"
@@ -34,9 +34,9 @@ export default function KejetiaBrandHeader() {
             <span className="kejetia-global-brand-copy">
               <span className="kejetia-global-wordmark">
                 <span className="kejetia-global-wordmark-kejetia">KEJETIA</span>{" "}
-                <span className="kejetia-global-wordmark-market">MARKET</span>
+                <span className="kejetia-global-wordmark-market">ONLINE</span>
               </span>
-              <span className="kejetia-global-tagline">ONLINE SHOPPING MALL</span>
+              <span className="kejetia-global-tagline">SHOPPING MALL</span>
             </span>
           </Link>
         </div>

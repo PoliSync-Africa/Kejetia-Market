@@ -36,7 +36,7 @@ test("new orders use the approved 5% commission as the central default", () => {
   assert.match(financeOverview, /commissionBps: DEFAULT_PLATFORM_FEE_BPS/);
   assert.match(financeOverview, /commissionRatePercent: DEFAULT_PLATFORM_FEE_BPS \/ 100/);
   assert.match(financePage, /data\.commissionBps \/ 100/);
-  assert.match(checkout, /The 5% platform commission is deducted from seller proceeds/);
+  assert.match(checkout, /The 5% platform commission is deducted from vendor proceeds/);
 });
 
 test("seller-facing and public policy copy consistently states 5% and rejects the retired rate", () => {

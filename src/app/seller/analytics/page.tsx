@@ -40,10 +40,10 @@ export default function SellerAnalyticsPage() {
   return (
     <main className="app-page">
       <div className="app-shell">
-        <Link href="/seller" className="back-link"><ArrowLeft size={16} /> Seller Centre</Link>
+        <Link href="/seller" className="back-link"><ArrowLeft size={16} /> Vendor Centre</Link>
         <div className="page-title">
-          <div><span className="section-kicker">SELLER CENTRE / PERFORMANCE</span><h1>Sales analytics</h1><p>Understand paid sales, product performance and monthly trends.</p></div>
-          <span className="account-role"><BarChart3 size={15} /> Seller only</span>
+          <div><span className="section-kicker">VENDOR CENTRE / PERFORMANCE</span><h1>Sales analytics</h1><p>Understand paid sales, product performance and monthly trends.</p></div>
+          <span className="account-role"><BarChart3 size={15} /> Vendor account</span>
         </div>
         {data ? (
           <>

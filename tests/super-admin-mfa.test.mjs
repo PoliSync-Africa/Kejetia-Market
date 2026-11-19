@@ -73,7 +73,7 @@ test("authenticator URI contains issuer, secret, six-digit length, and 30-second
   const uri = createSuperAdminOtpAuthUri(secret, "admin@example.com");
   assert.ok(uri.startsWith("otpauth://totp/"));
   assert.match(uri, /secret=[A-Z2-7]{32}/);
-  assert.match(uri, /issuer=Kejetia%20Market/);
+  assert.match(uri, /issuer=Kejetia%20Online%20Mall/);
   assert.match(uri, /digits=6/);
   assert.match(uri, /period=30/);
 });

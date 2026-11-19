@@ -94,3 +94,84 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   assert.doesNotMatch(account, /seller identity image/i);
   assert.doesNotMatch(orders, /Seller rating saved|seller preparation|Updates from sellers|Seller payout eligibility|Kejetia Market can review|Seller or delivery issue|Rate the seller|Kejetia Market Online Shopping Mall/i);
 });
+
+
+test("shared navigation, checkout, registration completion and authenticator labels use current branding", () => {
+  const sharedHeader = read("../src/components/KejetiaBrandHeader.tsx");
+  const checkout = read("../src/app/checkout/page.tsx");
+  const accountMfa = read("../src/lib/account-mfa.ts");
+  const superAdminMfa = read("../src/lib/super-admin-mfa.ts");
+  const registrationComplete = read("../src/app/seller/registration-complete/page.tsx");
+  const workspace = read("../src/app/workspace/page.tsx");
+  const accessibility = read("../src/app/settings/display-accessibility/page.tsx");
+  const payoutRoute = read("../src/app/api/seller/payout-account/route.ts");
+  const superAdminMfaSetup = read("../src/app/super-admin/mfa/setup/page.tsx");
+  const serviceWorker = read("../public/sw.js");
+
+  assert.ok(sharedHeader.includes('kejetia-global-wordmark-market">ONLINE</span>'));
+  assert.ok(sharedHeader.includes('kejetia-global-tagline">SHOPPING MALL</span>'));
+  assert.doesNotMatch(sharedHeader, /aria-label="Kejetia Market/);
+  assert.doesNotMatch(checkout, /Kejetia Market Online Shopping Mall/);
+  assert.match(accountMfa, /encodeURIComponent\("Kejetia Online Mall"\)/);
+  assert.match(superAdminMfa, /encodeURIComponent\("Kejetia Online Mall"\)/);
+  assert.doesNotMatch(accountMfa, /encodeURIComponent\("Kejetia Market/);
+  assert.doesNotMatch(superAdminMfa, /encodeURIComponent\("Kejetia Market/);
+  assert.match(registrationComplete, /Vendor Centre/);
+  assert.doesNotMatch(registrationComplete, /seller registration has been received/);
+  assert.match(workspace, /Kejetia Online Mall · Workspace/);
+  assert.doesNotMatch(workspace, /Kejetia Market Online Shopping Mall · Workspace/);
+  assert.match(accessibility, /supported Kejetia Online Mall screens/);
+  assert.match(payoutRoute, /Contact Kejetia Online Mall support/);
+  assert.match(superAdminMfaSetup, /Add Kejetia Online Mall to an authenticator app/);
+  assert.match(serviceWorker, /: "Kejetia Online Mall"/);
+});
+
+
+test("vendor-facing workspace and messages use the approved brand and vendor terminology", () => {
+  const vendorWorkspace = read("../src/app/seller/page.tsx");
+  const vendorPayouts = read("../src/app/seller/payouts/page.tsx");
+  const vendorAnalytics = read("../src/app/seller/analytics/page.tsx");
+  const workspace = read("../src/app/workspace/page.tsx");
+  const onboardingApi = read("../src/app/api/seller/onboard/route.ts");
+  const adminApplicationApi = read("../src/app/api/super-admin/seller-applications/route.ts");
+  const checkout = read("../src/app/checkout/page.tsx");
+  const help = read("../src/app/help/page.tsx");
+  const returnsPolicy = read("../src/app/legal/returns/page.tsx");
+
+  assert.match(vendorWorkspace, /VENDOR CENTRE/);
+  assert.match(vendorWorkspace, /Vendor application status/);
+  assert.match(vendorWorkspace, /Apply to become a vendor/);
+  assert.match(vendorWorkspace, /Vendor account suspended/);
+  assert.match(vendorWorkspace, /Submit vendor application/);
+  assert.match(vendorWorkspace, /Your vendor application has been received/);
+  assert.doesNotMatch(vendorWorkspace, /Kejetia Market Online Shopping Mall/);
+  assert.match(vendorPayouts, /Vendor Centre/);
+  assert.match(vendorPayouts, /VENDOR CENTRE \/ FINANCE/);
+  assert.match(vendorPayouts, /Vendor account/);
+  assert.match(vendorAnalytics, /VENDOR CENTRE \/ PERFORMANCE/);
+  assert.match(vendorAnalytics, /Vendor account/);
+  assert.match(workspace, /Open a vendor shop/);
+  assert.match(workspace, /Vendor guide/);
+  assert.match(workspace, /Vendor policies/);
+  assert.match(onboardingApi, /Your vendor account is already approved\. Use the Vendor Centre/);
+  assert.match(onboardingApi, /Vendor registration is currently available in Ghana only/);
+  assert.match(adminApplicationApi, /A valid vendor application ID is required/);
+  assert.match(adminApplicationApi, /Vendor approval is limited to applicants aged 21 or older/);
+  assert.match(checkout, /vendor proceeds/);
+  assert.match(checkout, /The vendor has not provided a detailed description/);
+  assert.match(help, /KEJETIA ONLINE MALL · Effective 1 November 2026/);
+  assert.match(returnsPolicy, /Kejetia Online Mall is an online marketplace connecting buyers with independent vendors/);
+  assert.match(returnsPolicy, /Buyer and vendor responsibilities/);
+  assert.match(returnsPolicy, /Vendor policies/);
+});
+
+
+test("MFA recovery and footer branding use Kejetia Online Mall", () => {
+  const accountMfaSettings = read("../src/app/settings/mfa/page.tsx");
+  const footerLogo = read("../public/kejetia-footer-logo.svg");
+
+  assert.match(accountMfaSettings, /not stored in readable form by Kejetia Online Mall/);
+  assert.doesNotMatch(accountMfaSettings, /not stored in readable form by Kejetia Market/);
+  assert.match(footerLogo, /aria-label="Kejetia Online Mall"/);
+  assert.doesNotMatch(footerLogo, /aria-label="Kejetia Market/);
+});
