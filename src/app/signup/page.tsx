@@ -71,8 +71,8 @@ export default function BuyerSignupPage() {
       const phoneEndpoint = "/api/seller/phone-verification/request";
       const response = await fetch(kind === "email" ? emailEndpoint : phoneEndpoint, {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store",
-        body: JSON.stringify(kind === "email" ? { email: form.email.trim() } : {
-          email: form.email.trim(), phone: form.phone.trim(), emailVerificationChallengeId: emailChallengeId, emailVerificationToken: emailToken,
+        body: JSON.stringify(kind === "email" ? { email: form.email.trim(), firstName: form.firstName.trim() } : {
+          email: form.email.trim(), firstName: form.firstName.trim(), phone: form.phone.trim(), emailVerificationChallengeId: emailChallengeId, emailVerificationToken: emailToken,
         }),
       });
       const data = await response.json().catch(() => ({}));
