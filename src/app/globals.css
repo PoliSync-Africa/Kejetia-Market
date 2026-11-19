@@ -4403,7 +4403,7 @@ body main .promo-ad-panel {
 }
 
 
-/* Slim black announcement carousel above the main marketplace header. */
+/* Kejetia orange announcement carousel above the main marketplace header. */
 .market-announcement-carousel {
   position: relative;
   display: flex;
@@ -4414,9 +4414,9 @@ body main .promo-ad-panel {
   min-height: 30px;
   overflow: hidden;
   padding: 0 12px;
-  background: #171717;
+  background: #F97316;
   color: #fff;
-  border-bottom: 1px solid rgba(255,255,255,.08);
+  border-bottom: 1px solid rgba(255,255,255,.24);
 }
 .market-announcement-track {
   position: relative;
@@ -4456,7 +4456,7 @@ body main .promo-ad-panel {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.market-announcement-slide a:hover { color: #d7ef8c; text-decoration-thickness: 2px; }
+.market-announcement-slide a:hover { color: #ffffff; text-decoration-thickness: 2px; }
 .announcement-slide-one { animation-delay: 0s; }
 .announcement-slide-two { animation-delay: 4s; }
 .announcement-slide-three { animation-delay: 8s; }
