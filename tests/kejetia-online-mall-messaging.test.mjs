@@ -103,8 +103,8 @@ test("shared navigation, checkout, registration completion and authenticator lab
   const superAdminMfa = read("../src/lib/super-admin-mfa.ts");
   const registrationComplete = read("../src/app/seller/registration-complete/page.tsx");
 
-  assert.match(sharedHeader, /kejetia-global-wordmark-market">ONLINE<\\/span>/);
-  assert.match(sharedHeader, /kejetia-global-tagline">SHOPPING MALL<\\/span>/);
+  assert.ok(sharedHeader.includes('kejetia-global-wordmark-market\">ONLINE</span>'));
+  assert.ok(sharedHeader.includes('kejetia-global-tagline\">SHOPPING MALL</span>'));
   assert.doesNotMatch(sharedHeader, /aria-label="Kejetia Market/);
   assert.doesNotMatch(checkout, /Kejetia Market Online Shopping Mall/);
   assert.match(accountMfa, /encodeURIComponent\("Kejetia Online Mall"\)/);
