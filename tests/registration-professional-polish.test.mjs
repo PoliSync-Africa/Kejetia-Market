@@ -34,6 +34,10 @@ test("registration forms retain accessible focus states and responsive reduced-m
   assert.match(styles, /@media \(max-width: 640px\)/);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(styles, /password-requirements/);
+  assert.match(styles, /Final contrast overrides for legacy !important styles/);
+  assert.match(styles, /seller-registration-footnote \\{[\\s\\S]*?background: rgba\\(255, 255, 255, 0\\.96\\) !important;[\\s\\S]*?backdrop-filter: none !important;/);
+  assert.match(styles, /buyer-signup-promo-title \\{[\\s\\S]*?color: #24211e !important;[\\s\\S]*?text-shadow: none !important;/);
+  assert.match(styles, /buyer-signup-page \\.registration-footer \\{[\\s\\S]*?background: transparent !important;[\\s\\S]*?color: #615c55 !important;/);
 });
 
 test("professional registration styles remain scoped to registration page wrappers", () => {
