@@ -93,11 +93,13 @@ export async function POST(request: Request) {
   try {
     const name = signedInUser?.firstName || requestedFirstName;
     const greeting = name ? "Hello " + name.split(/\s+/)[0] + "," : "Hello,";
-    const htmlContent = '<div style="font-family:Arial,Helvetica,sans-serif;color:#172033;max-width:560px;margin:0 auto;padding:24px"><p>' + escapeHtml(greeting) + '</p><h1 style="font-size:22px">Verify your email address</h1><p>Please use this one-time code to continue your vendor registration with Kejetia Online Mall:</p><div style="padding:18px;text-align:center;border-radius:12px;background:#fff7ed;color:#9a3412;font-size:30px;font-weight:800;letter-spacing:7px">' + code + '</div><p style="font-size:14px;color:#475569">This code expires in 10 minutes. For your security, never share this OTP with anyone, including our staff.</p><p style="font-size:12px;color:#64748b">If you did not request this code, you can ignore this message.</p><p>Kind regards,<br/>Kejetia Online Mall Support Team</p></div>';
+    const isVendorFlow = !signedInUser || String(signedInUser.role).toLowerCase() === "seller";
+    const accountLabel = isVendorFlow ? "vendor registration" : "customer account";
+    const htmlContent = '<div style="font-family:Arial,Helvetica,sans-serif;color:#172033;max-width:560px;margin:0 auto;padding:24px"><p>' + escapeHtml(greeting) + '</p><h1 style="font-size:22px">Verify your email address</h1><p>Please use this one-time code to continue your ' + accountLabel + ' with Kejetia Online Mall:</p><div style="padding:18px;text-align:center;border-radius:12px;background:#fff7ed;color:#9a3412;font-size:30px;font-weight:800;letter-spacing:7px">' + code + '</div><p style="font-size:14px;color:#475569">This code expires in 10 minutes. For your security, never share this OTP with anyone, including our staff.</p><p style="font-size:12px;color:#64748b">If you did not request this code, you can ignore this message.</p><p>Kind regards,<br/>Kejetia Online Mall Support Team</p></div>';
     await sendBrevoEmail({
       to: email,
-      subject: "Kejetia Online Mall — vendor email verification code",
-      textContent: greeting + "\n\nYour Kejetia Online Mall vendor email verification code is " + code + ". It expires in 10 minutes. For your security, never share this OTP with anyone, including our staff. If you did not request it, ignore this message.",
+      subject: "Kejetia Online Mall — " + (isVendorFlow ? "vendor" : "customer") + " email verification code",
+      textContent: greeting + "\n\nYour Kejetia Online Mall " + accountLabel + " email verification code is " + code + ". It expires in 10 minutes. For your security, never share this OTP with anyone, including our staff. If you did not request it, ignore this message.",
       htmlContent
     });
   } catch {
