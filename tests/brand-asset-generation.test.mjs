@@ -14,7 +14,7 @@ test("homepage brand loads the official horizontal logo directly without the Nex
   assert.match(image, /unoptimized/);
   assert.match(image, /width=\{380\}/);
   assert.match(image, /height=\{127\}/);
-  await readFile(new URL("../public/kejetia-market-full-logo.png", import.meta.url));
+  await readFile(new URL("../public/public:kejetia-onlinemall-original-logo.PNG", import.meta.url));
 });
 
 test("brand WebP is generated from the original PNG during dev and production builds", async () => {
