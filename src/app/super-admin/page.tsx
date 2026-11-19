@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import SuperAdminSignOutButton from "@/components/SuperAdminSignOutButton";
 import SuperAdminOverviewMetrics from "@/components/SuperAdminOverviewMetrics";
+import SuperAdminMaintenanceControl from "@/components/SuperAdminMaintenanceControl";
 import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Scale, Activity, Sparkles, ReceiptText, Truck, BarChart3, ShieldAlert } from "lucide-react";
 
 const panels = [
@@ -64,6 +65,7 @@ export default async function SuperAdminDashboardPage() {
           <div><strong>Protected administrative session</strong><p>Access is verified on the server for every page request. Sensitive actions require the appropriate security checks.</p></div>
           <span className="admin-dashboard-live"><i /> Session active</span>
         </section>
+        <SuperAdminMaintenanceControl />
         <SuperAdminOverviewMetrics />
         <section aria-labelledby="control-panels-title">
           <div className="admin-dashboard-section-heading">
@@ -86,7 +88,7 @@ export default async function SuperAdminDashboardPage() {
             })}
           </div>
         </section>
-        <p className="admin-dashboard-footnote">Financial summaries are read-only; reconciliation decisions record a review outcome and do not initiate payouts. Platform settings currently allow a limited low-stock threshold change, while other policy settings remain locked. High-risk actions require recent MFA, and privileged changes should be audited.</p>
+        <p className="admin-dashboard-footnote">Financial summaries are read-only; reconciliation decisions record a review outcome and do not initiate payouts. Platform settings allow a limited low-stock threshold change and a Super Admin-controlled maintenance mode. High-risk actions require recent MFA, and privileged changes should be audited.</p>
       </div>
     </main>
   );
