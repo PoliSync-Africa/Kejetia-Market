@@ -151,7 +151,7 @@ export async function POST(request: Request) {
     expiresAt: new Date(now.getTime() + 10 * 60_000),
   });
 
-  const sent = await sendSellerPhoneVerificationSms(phone, code);
+  const sent = await sendSellerPhoneVerificationSms(phone, code, signedInUser?.firstName || (typeof body.firstName === "string" ? body.firstName.trim() : ""));
   if (!sent.ok) {
     await collection.deleteOne({ _id: challengeId });
     return errorResponse(
@@ -165,6 +165,6 @@ export async function POST(request: Request) {
   return NextResponse.json({
     challengeId,
     expiresInSeconds: 600,
-    message: "Verification code sent. It expires in 10 minutes.",
+    message: "Your vendor verification code has been sent. It expires in 10 minutes. Never share it with anyone.",
   }, { status: 201, headers: NO_STORE });
 }
