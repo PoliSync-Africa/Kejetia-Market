@@ -230,7 +230,7 @@ export default function OrdersPage() {
   return (
     <main className={`app-page orders-tracking-page ${receiptOrderId ? "print-receipt-only" : ""}`}>
       <div className="app-shell orders-print-area">
-        <Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Market Online Shopping Mall</Link>
+        <Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Online Mall</Link>
 
         <section className="tracking-hero">
           <div className="tracking-hero-copy">
@@ -287,7 +287,7 @@ export default function OrdersPage() {
               const totalItems = (order.items || []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
               return (
                 <article key={order._id} className={`order-card tracking-order-card ${receiptOrderId === order._id ? "receipt-print-target" : ""}`}>
-                  <div className="receipt-branding"><strong>Kejetia Market Online Shopping Mall</strong><span>RECEIPT</span></div>
+                  <div className="receipt-branding"><strong>Kejetia Online Mall</strong><span>RECEIPT</span></div>
                   <header className="tracking-order-header">
                     <div className="tracking-order-ident">
                       <span className={`tracking-status-pill ${statusTone(delivery?.status || order.status)}`}><span />{labelStatus(delivery?.status || order.status)}</span>
