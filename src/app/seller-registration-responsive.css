@@ -721,9 +721,20 @@
 
 .app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-stepper {
   display: grid !important;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
   gap: 8px !important;
   margin: 0 0 20px !important;
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-stepper-scroll {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overscroll-behavior-x: contain;
+}
+
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-stepper-scroll .seller-stepper {
+  min-width: 760px !important;
 }
 
 .app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-stepper-item {
@@ -1073,8 +1084,12 @@
   }
 
   .app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-stepper {
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
     gap: 5px !important;
+  }
+
+  .app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-stepper-scroll .seller-stepper {
+    min-width: 760px !important;
   }
 
   .app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-stepper-item {
