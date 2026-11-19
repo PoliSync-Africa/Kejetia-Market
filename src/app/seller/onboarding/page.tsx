@@ -522,7 +522,7 @@ export default function SellerRegistrationPage() {
     if (!formRef.current?.reportValidity()) return false;
     if (step === 0) {
       if (!isAdultDate(form.dateOfBirth)) {
-        setMessage("Only applicants aged 21 or older are eligible to register as sellers. Enter a valid date of birth.");
+        setMessage("Only applicants aged 21 or older are eligible to register as vendors. Enter a valid date of birth.");
         return false;
       }
     }
@@ -832,7 +832,7 @@ export default function SellerRegistrationPage() {
         </div>
         {profilePhoneVerified ? <p className="seller-verified-line"><Check size={16} /> A verified mobile number is already recorded for your application.</p> : <div className="seller-phone-verification">
           <h3>Verify your Ghana mobile number</h3>
-          <label className="field-label">Seller mobile number
+          <label className="field-label">Vendor mobile number
             <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" required readOnly={Boolean(phoneVerificationToken)} />
           </label>
           <small className="muted">Enter exactly 13 characters: +233 followed by nine digits. No carrier-prefix restriction is applied.</small>
@@ -854,10 +854,10 @@ export default function SellerRegistrationPage() {
   return <main className="app-page account-auth-wallpaper seller-registration-wallpaper">
     <div className="app-shell seller-registration-shell">
       <div className="seller-registration-heading">
-        <span className="section-kicker">SELL ON KEJETIA MARKET</span>
+        <span className="section-kicker">VENDOR REGISTRATION · KEJETIA ONLINE MALL</span>
         <h1>Vendor Account Registration</h1>
         <p>Create your vendor account and offer your products on Kejetia Online Mall.</p>
-        {isExistingAccount && <div className="seller-existing-account-note"><ShieldCheck size={18} /><span>Signed in as <strong>{accountUser?.email || accountUser?.firstName}</strong>. We’ll use this account, including your existing Google sign-in, rather than create a duplicate account.</span></div>}
+        {isExistingAccount && <div className="seller-existing-account-note"><ShieldCheck size={18} /><span>Signed in as <strong>{accountUser?.email || accountUser?.firstName}</strong>. We’ll use this account, including your existing account sign-in, rather than create a duplicate account.</span></div>}
       </div>
 
       <section className="seller-wizard-card">
@@ -949,7 +949,7 @@ export default function SellerRegistrationPage() {
               <legend className="field-label">Vendor Account type</legend>
               <div className="seller-account-type-grid">
                 <button type="button" className={form.ownershipType === "individual" ? "seller-type-card is-selected" : "seller-type-card"} aria-pressed={form.ownershipType === "individual"} onClick={() => update("ownershipType", "individual")}>
-                  <UserRound size={24} /><strong>Individual</strong><span>For a seller without a registered business or incorporated company.</span>
+                  <UserRound size={24} /><strong>Individual</strong><span>For a vendor without a registered business or incorporated company.</span>
                 </button>
                 <button type="button" className={form.ownershipType === "company" ? "seller-type-card is-selected" : "seller-type-card"} aria-pressed={form.ownershipType === "company"} onClick={() => update("ownershipType", "company")}>
                   <Building2 size={24} /><strong>Company</strong><span>For a registered business or incorporated company with supporting documents.</span>
