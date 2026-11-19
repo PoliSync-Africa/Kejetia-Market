@@ -84,7 +84,7 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   assert.match(policyIndex, /Official Vendor Guide and Safety Standards/);
   assert.doesNotMatch(policyIndex, /Seller Policies|Official Seller Guide|Kejetia Market Online Shopping Mall/i);
   assert.match(legal, /Vendor Agreement/);
-  assert.doesNotMatch(legal, /connect with sellers|Sellers are responsible|seller identity/i);
+  assert.doesNotMatch(legal, /connect with sellers|Sellers are responsible|seller identity|<p>vendors\\b|<h2>\\d+\\. vendor\\b/i);
   assert.match(officialVendorGuide, /<h1>Official Vendor Guide/);
   assert.doesNotMatch(officialVendorGuide, /Seller Guide|\bsellers\s+must\b|Kejetia Market/i);
 });
