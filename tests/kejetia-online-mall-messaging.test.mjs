@@ -94,3 +94,23 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   assert.doesNotMatch(account, /seller identity image/i);
   assert.doesNotMatch(orders, /Seller rating saved|seller preparation|Updates from sellers|Seller payout eligibility|Kejetia Market can review|Seller or delivery issue|Rate the seller|Kejetia Market Online Shopping Mall/i);
 });
+
+
+test("shared navigation, checkout, registration completion and authenticator labels use current branding", () => {
+  const sharedHeader = read("../src/components/KejetiaBrandHeader.tsx");
+  const checkout = read("../src/app/checkout/page.tsx");
+  const accountMfa = read("../src/lib/account-mfa.ts");
+  const superAdminMfa = read("../src/lib/super-admin-mfa.ts");
+  const registrationComplete = read("../src/app/seller/registration-complete/page.tsx");
+
+  assert.match(sharedHeader, /kejetia-global-wordmark-market">ONLINE<\\/span>/);
+  assert.match(sharedHeader, /kejetia-global-tagline">SHOPPING MALL<\\/span>/);
+  assert.doesNotMatch(sharedHeader, /aria-label="Kejetia Market/);
+  assert.doesNotMatch(checkout, /Kejetia Market Online Shopping Mall/);
+  assert.match(accountMfa, /encodeURIComponent\("Kejetia Online Mall"\)/);
+  assert.match(superAdminMfa, /encodeURIComponent\("Kejetia Online Mall"\)/);
+  assert.doesNotMatch(accountMfa, /encodeURIComponent\("Kejetia Market/);
+  assert.doesNotMatch(superAdminMfa, /encodeURIComponent\("Kejetia Market/);
+  assert.match(registrationComplete, /Vendor Centre/);
+  assert.doesNotMatch(registrationComplete, /seller registration has been received/);
+});
