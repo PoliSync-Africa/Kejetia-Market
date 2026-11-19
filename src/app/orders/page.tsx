@@ -176,7 +176,7 @@ export default function OrdersPage() {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) { setMessage(data.error || "Unable to submit rating."); return; }
-    setMessage(type === "seller" ? "Seller rating saved. You can now rate Kejetia Market Online Shopping Mall." : "Thank you. Your platform rating has been saved.");
+    setMessage(type === "seller" ? "Vendor rating saved. You can now rate Kejetia Online Mall." : "Thank you. Your platform rating has been saved.");
     await load(currentPage, true);
   }
 
@@ -204,7 +204,7 @@ export default function OrdersPage() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) { setMessage(data.error || "Unable to open a dispute."); return; }
-      setMessage("Dispute opened. Seller payout eligibility is paused while the case is reviewed.");
+      setMessage("Dispute opened. Vendor payout eligibility is paused while the case is reviewed.");
       setDisputeDrafts((current) => ({ ...current, [orderId]: { reason: "", description: "" } }));
       await load(currentPage, true);
     } catch {
@@ -236,10 +236,10 @@ export default function OrdersPage() {
           <div className="tracking-hero-copy">
             <span className="section-kicker">YOUR PURCHASES · LIVE ORDER CENTRE</span>
             <h1>Every order, <em>in view.</em></h1>
-            <p>Follow payment confirmation, seller preparation, dispatch and delivery updates in one secure place.</p>
+            <p>Follow payment confirmation, vendor preparation, dispatch and delivery updates in one secure place.</p>
             <div className="tracking-hero-assurances">
               <span><ShieldCheck size={15} /> Private to your account</span>
-              <span><RefreshCcw size={15} /> Updates from sellers</span>
+              <span><RefreshCcw size={15} /> Updates from vendors</span>
             </div>
           </div>
           <div className="tracking-hero-art" aria-hidden="true">
@@ -367,20 +367,20 @@ export default function OrdersPage() {
                       {["open", "pending", "under_review", "escalated"].includes(String(order.dispute?.status || order.disputeStatus || "").toLowerCase()) ? (
                         <div className="tracking-dispute-open">
                           <strong>Dispute in progress</strong>
-                          <p>This order is under review. Seller payout eligibility is paused while the case remains active.</p>
+                          <p>This order is under review. Vendor payout eligibility is paused while the case remains active.</p>
                           <small>Case reason: {labelStatus(order.dispute?.reason)}</small>
                         </div>
                       ) : (
                         <details className="tracking-dispute-details">
                           <summary>Report a problem with this order</summary>
-                          <p>If something is wrong, open a case so Kejetia Market can review it before seller settlement.</p>
+                          <p>If something is wrong, open a case so Kejetia Online Mall can review it before vendor settlement.</p>
                           <label>Reason
                             <select value={disputeDrafts[order._id]?.reason || ""} onChange={(event) => setDisputeDrafts((current) => ({ ...current, [order._id]: { reason: event.target.value, description: current[order._id]?.description || "" } }))}>
                               <option value="">Select a reason</option>
                               <option value="item_not_received">Item not received</option>
                               <option value="damaged_or_defective">Damaged or defective item</option>
                               <option value="wrong_item">Wrong item received</option>
-                              <option value="seller_issue">Seller or delivery issue</option>
+                              <option value="seller_issue">Vendor or delivery issue</option>
                               <option value="payment_or_refund">Payment or refund issue</option>
                               <option value="other">Other</option>
                             </select>
@@ -395,7 +395,7 @@ export default function OrdersPage() {
                   )}
 
                   {delivery?.status === "delivered" && <div className="tracking-review">
-                    <div><strong>How was your experience?</strong><p>Rate the seller first, then share your experience with Kejetia Market Online Shopping Mall.</p></div>
+                    <div><strong>How was your experience?</strong><p>Rate the vendor first, then share your experience with Kejetia Online Mall.</p></div>
                     <label>Optional review<textarea value={reviewNotes[order._id] || ""} onChange={(event) => setReviewNotes((old) => ({ ...old, [order._id]: event.target.value.slice(0, 500) }))} maxLength={500} rows={2} placeholder="Share a brief note about your order." /></label>
                     <div className="tracking-rating-group"><span>Seller</span>{[1, 2, 3, 4, 5].map((number) => <button type="button" key={`seller-${number}`} aria-pressed={ratings[order._id]?.seller === number} className={ratings[order._id]?.seller === number ? "tracking-star selected" : "tracking-star"} onClick={() => setRatings((old) => ({ ...old, [order._id]: { ...old[order._id], seller: number } }))}>{number}★</button>)}<button className="button button-primary" type="button" onClick={() => void submitRating(order._id, "seller")}>Submit</button></div>
                     <div className="tracking-rating-group"><span>Platform</span>{[1, 2, 3, 4, 5].map((number) => <button type="button" key={`platform-${number}`} disabled={!order.reviews?.seller} aria-pressed={ratings[order._id]?.platform === number} className={ratings[order._id]?.platform === number ? "tracking-star selected" : "tracking-star"} onClick={() => setRatings((old) => ({ ...old, [order._id]: { ...old[order._id], platform: number } }))}>{number}★</button>)}<button className="button button-primary" type="button" disabled={!order.reviews?.seller} onClick={() => void submitRating(order._id, "platform")}>Submit</button></div>
