@@ -167,7 +167,7 @@ function CheckoutContent() {
             <div className="finance-row"><span>Taxes</span><strong>{money(summary.tax)}</strong></div>
             {summary.discount > 0 && <div className="finance-row"><span>Additional discount</span><strong>− {money(summary.discount)}</strong></div>}
             <div className="finance-row finance-total"><span>Total Due at Checkout</span><strong>{money(summary.total)}</strong></div>
-            <small className="checkout-note">Shipping fees are collected for Kejetia Market Online Shopping Mall. The 5% platform commission is deducted from seller proceeds and is not added to the buyer’s bill. Delivery is payable upon delivery.</small>
+            <small className="checkout-note">Shipping fees are collected for Kejetia Online Mall. The 5% platform commission is deducted from seller proceeds and is not added to the buyer’s bill. Delivery is payable upon delivery.</small>
           </section>
         ) : null}
 
@@ -226,7 +226,7 @@ function CheckoutContent() {
 
         {summary?.paid && <div className="form-message" role="status">This order is already paid.</div>}
         {message && <div className="form-message" role="alert">{message}</div>}
-        <small className="checkout-note">Never share your card PIN, OTP or payment credentials with Kejetia Market Online Shopping Mall support staff.</small>
+        <small className="checkout-note">Never share your card PIN, OTP or payment credentials with Kejetia Online Mall support staff.</small>
       </div>
     </div>
   );
