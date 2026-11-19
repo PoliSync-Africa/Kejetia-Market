@@ -128,7 +128,7 @@ export async function createOrderNotification(db: Db, input: OrderNotificationIn
   if (!recipientId) return;
   const normalizedRecipientId = recipientId.toHexString();
   const key = `order:${input.orderId}:${input.event}:${normalizedRecipientId}`;
-  let shouldSendPush = false;
+  let notificationPersisted = false;
   try {
     const notificationWrite = await db.collection("notifications").updateOne(
       { key },
@@ -148,13 +148,15 @@ export async function createOrderNotification(db: Db, input: OrderNotificationIn
       },
       { upsert: true }
     );
-    shouldSendPush = notificationWrite.upsertedCount === 1;
+    // Even if the in-app record already existed, its push outbox write may
+    // have failed during an earlier attempt. Re-enqueue idempotently every time.
+    notificationPersisted = notificationWrite.acknowledged === true;
   } catch {
     // In-app notification persistence must not change order/payment state.
   }
 
   if (!recipientId) return;
-  if (shouldSendPush) {
+  if (notificationPersisted) {
     // Persist the push job only. A separate authenticated cron worker performs
     // network delivery so push-provider latency cannot delay order transitions.
     // Push delivery is best-effort and must never change authoritative order state.
