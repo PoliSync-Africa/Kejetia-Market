@@ -4,6 +4,20 @@ import { getDatabase } from "@/lib/mongodb";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+function publicCreativeUrl(value: unknown): string {
+  if (typeof value !== "string" || !value || value.length > 2048) return "";
+  const configured = process.env.R2_PUBLIC_URL;
+  if (!configured) return "";
+  try {
+    const base = new URL(configured);
+    const candidate = new URL(value);
+    if (base.protocol !== "https:" || candidate.protocol !== "https:" || candidate.origin !== base.origin) return "";
+    if (candidate.search || candidate.hash || !candidate.pathname.includes("/campaigns/")) return "";
+    if (!/\.(?:webp|jpg|mp4|webm)$/.test(candidate.pathname)) return "";
+    return candidate.toString();
+  } catch { return ""; }
+}
+
 const PUBLIC_CAMPAIGN_FIELDS = {
   name: 1,
   placement: 1,
@@ -46,7 +60,7 @@ export async function GET() {
       name: typeof item.name === "string" ? item.name : "Sponsored campaign",
       placement: typeof item.placement === "string" ? item.placement : "",
       objective: typeof item.objective === "string" ? item.objective : "",
-      creativeUrl: typeof item.creativeUrl === "string" ? item.creativeUrl : "",
+      creativeUrl: publicCreativeUrl(item.creativeUrl),
       creativeText: typeof item.creativeText === "string" ? item.creativeText : "",
       destinationUrl: typeof item.destinationUrl === "string" ? item.destinationUrl : "",
       startAt: item.startAt instanceof Date ? item.startAt.toISOString() : "",
