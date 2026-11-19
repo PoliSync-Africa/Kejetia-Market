@@ -107,9 +107,6 @@ export default function AdvertiserSignupPage() {
         <Link className="back-link" href="/"><ArrowLeft size={16} /> Back to Kejetia Market Online Shopping Mall</Link>
         <div className="account-layout advertiser-signup-layout" style={{ display: "block", maxWidth: 760, margin: "0 auto" }}>
           <section className="account-card advertiser-signup-card" style={{ minWidth: 0 }}>
-            <div className="kejetia-auth-brand" style={{ display: "flex", justifyContent: "center", margin: "0 auto 18px" }}>
-  <img src="/favicon-32x32.png" width="28" height="28" alt="Kejetia Online Mall" style={{ display: "block", width: 28, height: 28, objectFit: "contain" }} />
-</div>
             <div className="signed-in-badge"><CheckCircle2 size={15} /> Business Account</div>
             <h2 style={{ marginTop: 12 }}>Create your Business Account</h2>
             <p className="muted-copy">Fields marked * are required. {signedInUser ? "Your business profile will be linked to your existing Kejetia Market Online Shopping Mall login." : "Your business email and password will be your login credentials."}</p>
