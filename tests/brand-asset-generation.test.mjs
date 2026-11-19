@@ -40,7 +40,7 @@ test("responsive horizontal logo variants are generated and size-checked", async
   assert.ok(generator.includes("kejetia-market-logo-${width}.webp"));
   assert.ok(generator.includes(".resize({ width: variant.width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 })"));
   assert.ok(generator.includes(".webp({ quality: 92, effort: 6, smartSubsample: false })"));
-  assert.match(homePage, /kejetia-market-logo-760\.webp 760w/);
-  assert.match(homePage, /kejetia-market-logo-1140\.webp 1140w/);
+  assert.match(homePage, /type="image\\/png"/);
+  assert.match(homePage, /srcSet="\\/public:kejetia-onlinemall-original-logo\\.PNG"/);
   assert.ok(assertion.includes("kejetia-market-logo-${width}.webp"));
 });
