@@ -7,7 +7,7 @@ export default async function MaintenancePage() {
   let message = "Kejetia Online Mall is undergoing maintenance. Please check back shortly.";
   try {
     const db = await getDatabase();
-    const settings = await db.collection("platform_settings").findOne({ _id: "marketplace" }, { projection: { maintenanceMessage: 1 } });
+    const settings = await db.collection<{ _id: string; maintenanceMessage?: string }>("platform_settings").findOne({ _id: "marketplace" }, { projection: { maintenanceMessage: 1 } });
     if (typeof settings?.maintenanceMessage === "string" && settings.maintenanceMessage.trim()) message = settings.maintenanceMessage;
   } catch {
     // The public maintenance screen must remain available even if settings cannot be read.
