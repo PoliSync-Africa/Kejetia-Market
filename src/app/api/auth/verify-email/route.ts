@@ -7,6 +7,7 @@ import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { createSession } from "@/lib/auth";
 import { destroySuperAdminSession } from "@/lib/super-admin-auth";
 import { hashEmailVerificationCode } from "@/lib/brevo-email";
+import { sendAccountWelcomeEmail } from "@/lib/account-welcome-email";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 
@@ -95,12 +96,26 @@ export async function POST(request: Request) {
   );
   if (!user) return NextResponse.json({ error: "We could not verify this account. Please sign in or contact support." }, { status: 400, headers: { "Cache-Control": "no-store" } });
 
+  const accountType = user.advertiserAccount ? "business" : String(user.role || "").toLowerCase() === "seller" ? "vendor" : "customer";
+  const nextStep = accountType === "business"
+    ? "Your email is verified. Your company application may still require review; we will notify you when its status changes."
+    : accountType === "vendor"
+      ? "Your account is verified. Vendor tools become available after any required account review is complete."
+      : "Your account is verified and ready. You can sign in and start shopping.";
+  if (user.email) {
+    try {
+      await sendAccountWelcomeEmail(user.email, String(user.firstName || ""), accountType, nextStep);
+    } catch {
+      console.error("Account welcome email delivery failed.");
+    }
+  }
+
   // Email verification creates a standard account session, not a privileged one.
   await destroySuperAdminSession();
   await createSession(user._id);
   return NextResponse.json({
     ok: true,
     user: { id: user._id.toString(), firstName: user.firstName, surname: user.surname, email: user.email || null, phone: user.phone || null, role: user.role, businessType: user.businessType || null, sellerStatus: user.sellerStatus || "not_seller", advertiserAccount: Boolean(user.advertiserAccount) },
-    message: "Email verified. Your account is ready."
+    message: "Your email has been verified successfully."
   }, { headers: { "Cache-Control": "no-store" } });
 }
