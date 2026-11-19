@@ -98,7 +98,13 @@ test("audit API supports bounded date/actor filters and safe, bounded CSV export
 test("executive overview uses protected aggregate counts and ledger totals", () => {
   const route = read("../src/app/api/super-admin/overview/route.ts");
   const component = read("../src/components/SuperAdminOverviewMetrics.tsx");
+  assert.ok(route.includes("getCurrentSuperAdmin()"));
   assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
+  assert.ok(route.includes('code: "SUPER_ADMIN_AUTH_REQUIRED"'));
+  assert.ok(route.includes('code: "RECENT_MFA_REQUIRED"'));
+  assert.ok(component.includes('payload.code === "RECENT_MFA_REQUIRED"'));
+  assert.ok(component.includes('href="/super-admin/step-up?next=%2Fsuper-admin"'));
+  assert.ok(component.includes("Verify identity to continue"));
   assert.ok(route.includes('collection("orders").countDocuments'));
   assert.ok(route.includes('collection("order_disputes").countDocuments'));
   assert.ok(route.includes('collection("financial_ledger").aggregate'));
