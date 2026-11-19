@@ -8437,12 +8437,12 @@ html body main .product-section a.button.button-primary[href="/seller/onboarding
 }
 
 
-/* Final auth wallpaper safeguard: keep the shared artwork visible across every
-   signed-out registration flow, including seller, buyer, and advertiser pages. */
+/* Keep the shared auth wallpaper visible while providing a calm, readable veil
+   for free-standing registration copy outside the solid form cards. */
 .app-page.account-auth-wallpaper {
   background-color: #f8f8f8 !important;
   background-image:
-    linear-gradient(rgba(248, 248, 248, 0.10), rgba(248, 248, 248, 0.10)),
+    linear-gradient(rgba(248, 248, 248, 0.58), rgba(248, 248, 248, 0.58)),
     url("/auth-wallpaper.png") !important;
   background-position: center center !important;
   background-size: cover !important;
