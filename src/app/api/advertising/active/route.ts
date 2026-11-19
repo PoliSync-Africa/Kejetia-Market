@@ -34,7 +34,7 @@ export async function GET() {
         pricingApprovedAt: { $exists: true, $ne: null },
         startAt: { $lte: now },
         endAt: { $gt: now },
-        placement: { $in: ["top_strip", "homepage_spotlight", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon"] }
+        placement: { $in: ["top_strip", "homepage_spotlight", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "dedicated_video"] }
       })
       .project(PUBLIC_CAMPAIGN_FIELDS)
       .sort({ startAt: 1, createdAt: 1 })
