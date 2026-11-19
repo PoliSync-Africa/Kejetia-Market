@@ -77,7 +77,7 @@ export default function SellerRegistrationCompletePage() {
           <div className="seller-success-icon"><Check size={30} /></div>
           <span className="section-kicker">WELCOME TO KEJETIA ONLINE MALL</span>
           <h1>Your shop has been successfully created</h1>
-          <p className="muted">Your shop <strong>{shopName}</strong> has been saved, and your seller registration has been received.</p>
+          <p className="muted">Your shop <strong>{shopName}</strong> has been saved, and your vendor registration has been received.</p>
           <div className="seller-review-steps">
             <span className="seller-review-step is-complete"><Check size={15} /> Registration completed</span>
             <span className="seller-review-step is-current"><Clock3 size={15} /> Verification in progress</span>
@@ -89,10 +89,10 @@ export default function SellerRegistrationCompletePage() {
           </div>
           <p className="muted">A confirmation email will be sent to your verified email address. Check your inbox and spam folder for updates.</p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center", marginTop: 24 }}>
-            <Link className="button button-primary" href="/seller">Seller Centre</Link>
+            <Link className="button button-primary" href="/seller">Vendor Centre</Link>
             <Link className="button button-soft" href="/">Return to marketplace</Link>
           </div>
-          <p className="muted" style={{ fontSize: 12, marginTop: 28 }}>© {new Date().getFullYear()} Kejetia Online Mall · <Link href="/seller/register">Seller Centre</Link></p>
+          <p className="muted" style={{ fontSize: 12, marginTop: 28 }}>© {new Date().getFullYear()} Kejetia Online Mall · <Link href="/seller/register">Vendor Centre</Link></p>
         </section>
       </div>
     </main>
