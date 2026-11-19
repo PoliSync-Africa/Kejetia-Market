@@ -60,6 +60,7 @@ export async function PATCH(request: Request) {
 
   let startAt: Date | null = null;
   let endAt: Date | null = null;
+  const db = await getDatabase();
   if (mode === "scheduled") {
     const rawStart = parsed.value.startAt;
     const rawEnd = parsed.value.endAt;
@@ -68,8 +69,18 @@ export async function PATCH(request: Request) {
     }
     startAt = new Date(rawStart);
     endAt = new Date(rawEnd);
-    if (!Number.isFinite(startAt.getTime()) || !Number.isFinite(endAt.getTime()) || startAt.getTime() <= Date.now() || endAt.getTime() <= startAt.getTime()) {
-      return NextResponse.json({ error: "Scheduled start must be in the future and the end must be later than the start." }, { status: 400 });
+    const currentSchedule = await db.collection<MaintenanceSettings>("platform_settings").findOne(
+      { _id: "marketplace" },
+      { projection: { maintenanceMode: 1, maintenanceStartAt: 1, maintenanceEndAt: 1 } }
+    );
+    const resavingActiveSchedule =
+      currentSchedule?.maintenanceMode === "scheduled" &&
+      currentSchedule.maintenanceStartAt instanceof Date &&
+      currentSchedule.maintenanceStartAt.getTime() === startAt.getTime() &&
+      currentSchedule.maintenanceEndAt instanceof Date &&
+      currentSchedule.maintenanceEndAt.getTime() > Date.now();
+    if (!Number.isFinite(startAt.getTime()) || !Number.isFinite(endAt.getTime()) || (startAt.getTime() <= Date.now() && !resavingActiveSchedule) || endAt.getTime() <= startAt.getTime()) {
+      return NextResponse.json({ error: "Scheduled start must be in the future unless you are updating an already active schedule; the end must be later than the start." }, { status: 400 });
     }
     if (endAt.getTime() - startAt.getTime() > 7 * 24 * 60 * 60 * 1000) {
       return NextResponse.json({ error: "A maintenance window cannot exceed 7 days." }, { status: 400 });
@@ -77,7 +88,6 @@ export async function PATCH(request: Request) {
   }
 
   const client = await getMongoClient();
-  const db = await getDatabase();
   const session = client.startSession();
   const now = new Date();
   try {
