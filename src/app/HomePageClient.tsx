@@ -350,6 +350,7 @@ export default function HomePage() {
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
   const [activeAdIndex, setActiveAdIndex] = useState(0);
+  const [videoAdIndex, setVideoAdIndex] = useState(0);
   useEffect(() => {
     let cancelled = false;
     const loadActiveCampaigns = async () => {
@@ -1177,7 +1178,7 @@ export default function HomePage() {
             </section>
             <section className="campaign-video-section" aria-label="Dedicated video advertisements">
               <div className="campaign-section-heading"><h2><span className="campaign-video-icon">▶</span> Video Ads <span>Ad</span></h2><Link href="/advertise">View all <ArrowRight size={13}/></Link></div>
-              {videoAds.length ? <div className="campaign-video-list">{videoAds.slice(0,2).map(c=><Link href={destination(c)} className="campaign-video-card" key={c.id}><video src={c.creativeUrl} muted playsInline preload="metadata" controls aria-label={c.name} onLoadedMetadata={event=>{if(event.currentTarget.duration>15){event.currentTarget.pause();}}}/><strong>{c.name}</strong><span className="campaign-ad-tag">Ad</span></Link>)}</div> : <div className="campaign-video-empty"><span className="campaign-video-play">▶</span><strong>Dedicated video ads</strong><span>Approved video campaigns will appear here, separately from image placements.</span><Link href="/advertise">Promote with video <ArrowUpRight size={14}/></Link></div>}
+              {videoAds.length ? (() => { const currentVideoAd = videoAds[videoAdIndex % videoAds.length]; return <div className="campaign-video-list"><Link href={destination(currentVideoAd)} className="campaign-video-card" key={currentVideoAd.id}><video src={currentVideoAd.creativeUrl} autoPlay muted playsInline preload="auto" controls aria-label={currentVideoAd.name} onTimeUpdate={event=>{if(event.currentTarget.currentTime>=15 && event.currentTarget.duration>15){event.currentTarget.pause();if(videoAds.length>1){setVideoAdIndex(index=>(index+1)%videoAds.length);}else{event.currentTarget.currentTime=0;void event.currentTarget.play().catch(()=>{});}}}} onError={()=>{if(videoAds.length>1){setVideoAdIndex(index=>(index+1)%videoAds.length);}}} onEnded={event=>{if(videoAds.length>1){setVideoAdIndex(index=>(index+1)%videoAds.length);}else{event.currentTarget.currentTime=0;void event.currentTarget.play().catch(()=>{});}}}/><strong>{currentVideoAd.name}</strong><span className="campaign-ad-tag">Video Ad</span>{videoAds.length>1 && <small className="campaign-video-position">Video {(videoAdIndex % videoAds.length)+1} of {videoAds.length} · Next video plays automatically</small>}</Link></div>; })() : <div className="campaign-video-empty"><span className="campaign-video-play">▶</span><strong>Dedicated video ads</strong><span>Approved video campaigns will appear here, separately from image placements.</span><Link href="/advertise">Promote with video <ArrowUpRight size={14}/></Link></div>}
           </section>
           </div>
         </section>;
