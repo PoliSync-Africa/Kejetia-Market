@@ -27,7 +27,10 @@ test("push outbox is idempotently repaired when the in-app notification already 
   assert.match(notifications, /notificationPersisted = notificationWrite\.acknowledged === true/);
   assert.match(notifications, /if \(notificationPersisted\)/);
   assert.match(notifications, /Re-enqueue idempotently every time/);
-  assert.match(notifications, /Repair the gap where an in-app notification was saved but its push-outbox insert failed/);
+  assert.match(notifications, /Repair the gap where an in-app notification was saved but its push-outbox/);
+  assert.match(notifications, /collection\("notifications"\)\.find/);
+  assert.match(notifications, /type: "order_update"/);
+  assert.match(notifications, /limit\(200\)/);
   assert.match(notifications, /recovered/);
 });
 
