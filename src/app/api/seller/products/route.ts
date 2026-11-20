@@ -119,5 +119,9 @@ export async function POST(request: Request) {
     storeName: (await db.collection("seller_profiles").findOne({ userId: user._id }, { projection: { storeName: 1 } }))?.storeName || "", featured: false,
     rating: 0, reviews: 0, createdAt: now, updatedAt: now
   });
-  return NextResponse.json({ id: result.insertedId.toString() }, { status: 201 });
+  return NextResponse.json({
+    id: result.insertedId.toString(),
+    status: "pending_review",
+    message: "Your listing has been submitted for review. It will appear publicly only after approval."
+  }, { status: 201 });
 }
