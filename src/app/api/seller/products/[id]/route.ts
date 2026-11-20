@@ -189,6 +189,9 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (existing.status === "archived") {
     return NextResponse.json({ error: "Archived products cannot be edited. Create a new listing if you need to relist this item." }, { status: 409 });
   }
+  if (hasStatus && body.status === "active" && existing.status !== "paused" && existing.status !== "active") {
+    return NextResponse.json({ error: "Listings awaiting review, suspended, or removed by moderation can only be restored by an authorised administrator." }, { status: 403 });
+  }
   if (hasStatus && existing.status === "pending_review" && body.status === "active") {
     return NextResponse.json({ error: "Listings awaiting moderation can only be approved by an authorised administrator." }, { status: 403 });
   }
