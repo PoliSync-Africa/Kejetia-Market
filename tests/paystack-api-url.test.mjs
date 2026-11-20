@@ -19,11 +19,14 @@ function withEnvironment(values, fn) {
   }
 }
 
-test("production always targets the official Paystack API even when mock environment variables are present", () => {
+test("production ignores mock flags unless the exact isolated synthetic E2E gates are satisfied", () => {
   withEnvironment({
     NODE_ENV: "production",
     KEJETIA_TEST_PAYSTACK_MOCK_ENABLED: "true",
     KEJETIA_TEST_PAYSTACK_MOCK_URL: "http://169.254.169.254:80",
+    PAYSTACK_SECRET_KEY: "real-looking-or-unexpected-key",
+    MONGODB_DB: "kejetia_shopping_journey_test",
+    MONGODB_URI: "mongodb://127.0.0.1:27017/?replicaSet=rs0",
   }, () => {
     assert.equal(
       getPaystackApiUrl("/transaction/verify/ref-123"),
