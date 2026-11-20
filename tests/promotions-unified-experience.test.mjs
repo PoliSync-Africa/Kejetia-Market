@@ -43,8 +43,11 @@ test("premium brand deals uses three replaceable slots while videos remain video
   assert.match(home, /campaign-catalogue-fallback/);
   assert.match(home, /Discover Products/);
   assert.match(home, /campaign-premium-reference-grid/);
-  assert.ok(css.includes(".campaign-premium-reference-grid .campaign-premium-tile:nth-child(n+2){display:none}"), "mobile should display one premium card at a time");
+  assert.doesNotMatch(css, /campaign-premium-reference-grid \.campaign-premium-tile:nth-child\(n\+2\)\{display:none\}/, "mobile should retain both visible carousel cards");
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumCount\), 7000\)/);
+  assert.match(home, /const premiumPageCount = Math\.ceil\(promoSlotCount \/ 2\)/);
+  assert.match(home, /\[0, 1\]\.map\(\(slot\) =>/);
+  assert.match(home, /aspect-ratio:16\/9/);
   assert.match(home, /aria-label="Next premium brand ads"/);
   assert.match(home, /campaign-sponsored-carousel/);
   assert.match(home, /campaign-spotlight-carousel/);
@@ -55,7 +58,7 @@ test("premium brand deals uses three replaceable slots while videos remain video
   assert.match(home, /campaign-announcement-track/);
   assert.match(home, /<video src=\{currentVideoAd\.creativeUrl\}/);
   assert.match(home, /campaign-premium-tile/);
-  assert.ok(css.includes(".campaign-premium-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}"), "premium ads should render two side-by-side replaceable slots on desktop");
+  assert.ok(css.includes(".campaign-premium-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:1080px;margin-inline:auto}"), "premium ads should render two compact side-by-side replaceable slots on desktop");
   assert.doesNotMatch(home, /Showing \\{premiumAds.length/, "premium ad count status should not be shown");
   assert.match(css, /\.campaign-sponsored-carousel\{display:flex;flex-direction:column/);
   assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
