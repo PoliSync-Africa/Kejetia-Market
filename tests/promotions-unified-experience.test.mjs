@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 test("video ads autoplay muted and rotate after 15 seconds", async () => {
   const source = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(source, /onEnded=\{event=>\{if\(videoAds\.length>1\)\{setVideoAdIndex/);
+  assert.match(source, /onEnded=\\{event=>\\{event\\.currentTarget\\.currentTime=0/);
   assert.match(source, /setVideoAdIndex\(index => \(index \+ 1\) % videos.length\), 15000\)/);
   assert.match(source, /autoPlay muted playsInline preload="auto" controls/);
   assert.match(source, /campaign-ad-tag">Sponsored<\/span>/);
