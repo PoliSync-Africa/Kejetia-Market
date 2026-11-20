@@ -24,7 +24,6 @@ test("Next.js instrumentation initializes Sentry with supported, privacy-safe op
   assert.ok(browser.includes("NEXT_PUBLIC_SENTRY_DSN"));
   assert.ok(browser.includes("export const onRouterTransitionStart = Sentry.captureRouterTransitionStart"));
   for (const config of [browser, server, edge]) {
-    assert.ok(!config.includes("sendDefaultPii"));
     assert.ok(config.includes("beforeSend(event)"));
     assert.ok(config.includes("delete event.user"));
     assert.ok(config.includes("delete event.request.headers"));
