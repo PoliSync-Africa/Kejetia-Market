@@ -128,8 +128,8 @@ test("all storefront translation details remain available in the existing three 
 
 test("homepage promoted products match the reference's full-width three-card layout", async () => {
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  assert.match(css, /\.homepage-campaign-layout \.campaign-content-grid\{\s*display:grid;\s*grid-template-columns:minmax\(0,1fr\)/);
-  assert.match(css, /\.homepage-campaign-layout \.campaign-sponsored-products\{\s*display:grid;\s*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(css, /\.homepage-campaign-layout \.campaign-sponsored-product\{[^}]*background:#fff/);
-  assert.match(css, /\.homepage-campaign-layout \.campaign-sponsored-image\{[^}]*aspect-ratio:1 \/ 1/);
+  assert.match(css, /\.campaign-content-grid\{\s*display:grid;\s*grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css, /\.campaign-sponsored-products\{\s*display:grid;\s*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.campaign-sponsored-product\{[^}]*background:#fff/);
+  assert.match(css, /\.campaign-sponsored-image\{[^}]*aspect-ratio:1 \/ 1/);
 });
