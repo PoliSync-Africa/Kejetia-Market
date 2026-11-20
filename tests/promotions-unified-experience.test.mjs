@@ -27,3 +27,19 @@ test("announcement carousel uses orange background and white hover text", async 
   assert.match(block, /color:\s*#ffffff/i);
   assert.match(block, /market-announcement-slide a:hover \{ color: #ffffff/i);
 });
+
+
+test("Premium Brand Deals sit on the homepage and rotate in sequential groups of three", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const premiumPosition = home.indexOf('className="campaign-premium-deals"');
+  const featurePosition = home.indexOf('className="campaign-feature-grid"');
+  assert.ok(premiumPosition >= 0 && featurePosition > premiumPosition, "premium deals should precede other homepage campaign content");
+  assert.match(home, /premiumAds\.slice\(premiumPageIndex \* 3, premiumPageIndex \* 3 \+ 3\)/);
+  assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % pageCount\), 7000\)/);
+  assert.match(home, /aria-label="Next premium brand ads"/);
+  assert.match(home, /campaign-premium-tile/);
+  assert.match(css, /\.campaign-premium-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
+  assert.match(css, /\.campaign-premium-grid\{display:flex;overflow-x:auto;scroll-snap-type:x mandatory/);
+});
