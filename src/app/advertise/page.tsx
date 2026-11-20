@@ -157,6 +157,7 @@ export default function AdvertisePage() {
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload.result) throw new Error(payload.error || "The Promotions Assistant could not prepare suggestions.");
       setAiResult(payload.result);
+      setAiCopyWarning("");
       setMessage(aiMode === "create" ? "AI campaign draft prepared. Review it before applying or submitting." : "AI conversion suggestions prepared using the details you supplied.");
     } catch (failure) {
       setAiError(failure instanceof Error ? failure.message : "AI assistance is temporarily unavailable.");
@@ -267,7 +268,7 @@ export default function AdvertisePage() {
       <div className="card-heading"><Sparkles color="#F97316"/><div><h2>AI Promotions Assistant</h2><p>Create campaign copy and creative briefs, get upload guidance, and receive conversion-improvement suggestions. AI suggestions never publish or pay for a campaign.</p></div></div>
       <div className="form-grid">
         <label className="field-label">What do you need?
-          <select value={aiMode} onChange={e=>{setAiMode(e.target.value as "create"|"conversion");setAiResult(null);setAiError("");}}>
+          <select value={aiMode} onChange={e=>{setAiMode(e.target.value as "create"|"conversion");setAiResult(null);setAiError("");setAiCopyWarning("");}}>
             <option value="create">Create a campaign draft</option><option value="conversion">Improve conversion potential</option>
           </select>
         </label>
