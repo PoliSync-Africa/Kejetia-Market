@@ -143,7 +143,8 @@ test("new seller listings remain private until explicit moderation approval", as
   assert.match(adminRoute, /product_listing_rejected/);
   assert.match(publicProducts, /status: "active"/);
   const sellerEditRoute = await readFile(new URL("../src/app/api/seller/products/[id]/route.ts", import.meta.url), "utf8");
-  assert.match(sellerEditRoute, /Listings awaiting moderation can only be approved/);
+  assert.match(sellerEditRoute, /moderation-blocked listings must never be routed through "paused"/);
+  assert.match(sellerEditRoute, /\["pending_review", "suspended", "removed"\]\.includes\(String\(existing\.status\)\)/);
   assert.match(sellerEditRoute, /updates\.status = "pending_review"/);
 });
 
