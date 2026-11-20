@@ -301,7 +301,6 @@ export async function PATCH(request: Request, context: RouteContext) {
     hasSizes || hasColors || hasBrand || hasSku || hasCondition || hasWarranty || hasShippingInfo;
   if (existing.status === "active" && hasProductDetails) {
     updates.status = "pending_review";
-    updates.status = "pending_review";
   }
 
   const clearPromotion = updates.__clearPromotion === true;
