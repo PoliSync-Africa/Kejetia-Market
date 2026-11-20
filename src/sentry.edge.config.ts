@@ -20,8 +20,8 @@ Sentry.init({
   },
   beforeSendSpan(span) {
     // Scrub URL/query and credential attributes from performance spans as well.
-    if (!span.data) return span;
-    const data = { ...span.data };
+    if (!span.attributes) return span;
+    const attributes = { ...span.attributes };
     for (const key of [
       "url",
       "url.full",
@@ -32,9 +32,9 @@ Sentry.init({
       "http.request.header.authorization",
       "http.request.header.set-cookie",
     ]) {
-      delete data[key];
+      delete attributes[key];
     }
-    return { ...span, data };
+    return { ...span, attributes };
   },
   debug: false,
 });
