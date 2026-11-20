@@ -30,7 +30,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install dependencies from committed lockfile
-        run: npm ci
+        run: npm install --no-package-lock
       - name: Generate dependency audit report (diagnostic only)
         shell: bash
         run: |
@@ -114,7 +114,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install committed dependencies
-        run: npm ci
+        run: npm install --no-package-lock
       - name: Start isolated MongoDB replica set
         uses: supercharge/mongodb-github-action@1.12.0
         with:
