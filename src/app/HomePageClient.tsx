@@ -75,7 +75,7 @@ const categoryTranslations: Record<Language, Record<string, string>> = {
 type SellerBusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
 const businessTypeLabels: Record<SellerBusinessType, string> = { retail: "Retail", wholesale: "Wholesale", suppliers: "Suppliers", manufacturers: "Manufacturers" };
 type MarketplacePromotion = { type?: string; status?: string; startsAt?: string | Date | null; endsAt?: string | Date | null };
-type MarketplaceProduct = Product & { brand?: string; businessType?: string; stock?: number; storeName?: string; description?: string; sku?: string; discountPercent?: number; promotion?: MarketplacePromotion; sellerBusinessVerified?: boolean };
+type MarketplaceProduct = Product & { brand?: string; businessType?: string; stock?: number; storeName?: string; description?: string; sku?: string; discountPercent?: number; promotion?: MarketplacePromotion; sellerBusinessVerified?: boolean; createdAt?: string };
 
 type ProductPricing = { price: number; listPrice: number; discountPercent: number; hasDiscount: boolean };
 
@@ -145,6 +145,7 @@ function mapCatalogueItems(rawItems: unknown): MarketplaceProduct[] {
       warranty: typeof item.warranty === "string" ? item.warranty : undefined,
       shippingInfo: typeof item.shippingInfo === "string" ? item.shippingInfo : undefined,
       condition: typeof item.condition === "string" ? item.condition : undefined,
+      createdAt: typeof item.createdAt === "string" ? item.createdAt : typeof item.publishedAt === "string" ? item.publishedAt : undefined,
       promoVideoUrl: typeof item.promoVideoUrl === "string" ? item.promoVideoUrl : typeof item.videoUrl === "string" ? item.videoUrl : undefined
     };
   });
@@ -373,6 +374,8 @@ export default function HomePage() {
     const timer = window.setInterval(() => setAnnouncementIndex(current => (current + 1) % 4), 4500);
     return () => window.clearInterval(timer);
   }, []);
+  useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
+  const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae">("featured");
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
   const [activeAdIndex, setActiveAdIndex] = useState(0);
   const [premiumPageIndex, setPremiumPageIndex] = useState(0);
@@ -555,6 +558,48 @@ export default function HomePage() {
     if (sort === "rating") result.sort((a, b) => b.rating - a.rating);
     return result;
   }, [catalogue, visualMatches, search, activeCategory, activeBusinessType, activeBrand, minPrice, maxPrice, minRating, stockStatus, dealsOnly, sort]);
+
+  const spotlightProducts = useMemo(() => {
+    const products = catalogue as MarketplaceProduct[];
+    const now = Date.now();
+    const thirtyDaysAgo = now - 30 * 24 * 60 * 60 * 1000;
+    const campaignText = (product: MarketplaceProduct) => {
+      const promotion = product.promotion;
+      if (!promotion?.type || promotion.status !== "active" || !promotion.startsAt || !promotion.endsAt) return "";
+      const startsAt = new Date(promotion.startsAt).getTime();
+      const endsAt = new Date(promotion.endsAt).getTime();
+      if (!Number.isFinite(startsAt) || startsAt > now || !Number.isFinite(endsAt) || endsAt <= now) return "";
+      return [promotion.type, activePromotionLabel(promotion)].filter(Boolean).join(" ").toLowerCase().replace(/[_-]+/g, " ");
+    };
+    switch (spotlightCollection) {
+      case "top-rated":
+        return products.filter(product => product.rating >= 4 && product.reviews >= 3)
+          .sort((a, b) => b.rating - a.rating || b.reviews - a.reviews).slice(0, 12);
+      case "new-arrivals":
+        return products.filter(product => {
+          const timestamp = product.createdAt ? new Date(product.createdAt).getTime() : NaN;
+          return Number.isFinite(timestamp) && timestamp <= now && timestamp >= thirtyDaysAgo;
+        }).sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()).slice(0, 12);
+      case "best-deals":
+        return products.filter(product => productPricing(product).hasDiscount)
+          .sort((a, b) => productPricing(b).discountPercent - productPricing(a).discountPercent).slice(0, 12);
+      case "popular-picks":
+        return products.filter(product => product.reviews > 0)
+          .sort((a, b) => b.reviews - a.reviews || b.rating - a.rating).slice(0, 12);
+      case "black-friday":
+        return products.filter(product => /black\s*friday/.test(campaignText(product))).slice(0, 12);
+      case "akwaaba":
+        return products.filter(product => /akwaaba/.test(campaignText(product))).slice(0, 12);
+      case "christmas":
+        return products.filter(product => /christmas|xmas|yuletide/.test(campaignText(product))).slice(0, 12);
+      case "eid":
+        return products.filter(product => /(^|\s)eid(\s|$)|ramadan/.test(campaignText(product))).slice(0, 12);
+      case "akwasidae":
+        return products.filter(product => /akwasidae/.test(campaignText(product))).slice(0, 12);
+      default:
+        return products.slice(0, 12);
+    }
+  }, [catalogue, spotlightCollection]);
 
   useEffect(() => {
     let active = true;
@@ -1306,7 +1351,7 @@ export default function HomePage() {
         <div className="sponsored-promo-empty" role="status"><span className="visually-hidden">{t("noSponsoredPromotions")}</span></div>
       </section>
 
-      {catalogue.length > 0 && <section className="spotlight-section container" aria-label="Marketplace product spotlight">
+      {catalogue.length > 0 && <section className="spotlight-section container" aria-label="Featured product collections">
         <div className="spotlight-heading">
           <div><span className="section-kicker"><Sparkles size={13}/> {t("spotlight")}</span><h2>{t("worthLook")}</h2><p>{t("availableProducts")}</p></div>
           <a href="#products" className="section-link">Explore all <ArrowRight size={16}/></a>
@@ -1316,8 +1361,30 @@ export default function HomePage() {
             {[...catalogue.slice(0,8), ...catalogue.slice(0,8)].map((product,index) => <button className="spotlight-card" key={product.id+"-spotlight-"+index} onClick={()=>{setSelectedProduct(product as typeof product & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string});setActivePhoto(0);setSelectedSize("");setSelectedColor("");}} aria-label={`View ${product.name}`}>
               <span className={`spotlight-image ${typeof product.stock === "number" && product.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt="" loading="lazy"/>{typeof product.stock === "number" && product.stock < 1 ? <i className="sold-out-badge">SOLD OUT</i> : <>{productPricing(product).hasDiscount && <i className="spotlight-discount">{productPricing(product).discountPercent}% OFF</i>}{activePromotionLabel((product as MarketplaceProduct).promotion) && <i>{activePromotionLabel((product as MarketplaceProduct).promotion)}</i>}{!productPricing(product).hasDiscount && !activePromotionLabel((product as MarketplaceProduct).promotion) && product.badge && <i>{product.badge}</i>}</>}{typeof product.stock === "number" && product.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">{t("soldOut")}</span>}</span>
               <span className="spotlight-card-info"><span className="spotlight-card-title"><b>{product.name}</b>{(product as MarketplaceProduct).sellerBusinessVerified && <span title={t("verifiedBusiness")} aria-label={t("verifiedBusiness")} style={{ display: "inline-flex", alignItems: "center", gap: 3, marginLeft: 6, padding: "2px 6px", borderRadius: 999, background: "#e7f6ec", color: "#176b3a", fontSize: 11, fontWeight: 700, verticalAlign: "middle", whiteSpace: "nowrap" }}><BadgeCheck size={12}/> Verified</span>}<button type="button" className={`spotlight-save ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? t("removeSaved") : t("saveProduct")} onClick={(event)=>{event.stopPropagation();toggleWishlist(product.id);}}><Heart size={15} fill={wishlist.includes(product.id) ? "currentColor" : "none"}/></button></span><span className="spotlight-rating">{(product.reviews || 0) > 0 && (product.rating || 0) > 0 ? <><Star size={13} fill="currentColor"/> {(product.rating || 0).toFixed(1)} <small>({product.reviews})</small></> : <small>New listing</small>}</span><span className="spotlight-price"><strong>{ghanaCedis(productPricing(product).price)}</strong>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</span><span className="spotlight-view">View product <ArrowRight size={13}/></span><span role="button" tabIndex={0} className="spotlight-add" onClick={(event)=>{event.stopPropagation();void addToCart(product.id);}} onKeyDown={(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();event.stopPropagation();void addToCart(product.id);}}}><ShoppingCart size={13}/> {cart[product.id] ? `Add to cart · ${cart[product.id]} in cart` : "Add to cart"}</span></span>
+          <div><span className="section-kicker"><Sparkles size={13}/> KEJETIA SPOTLIGHT</span><h2>{language === "tw" ? "Nneɛma a yɛapaw" : language === "fr" ? "Sélections à découvrir" : "Featured collections"}</h2><p>{language === "tw" ? "Hwe nneɛma a ɛfata wo ahiade ne afahyɛ bere." : language === "fr" ? "Découvrez les produits adaptés à vos envies et aux saisons." : "Explore trusted favourites, fresh arrivals and seasonal offers."}</p></div>
+          <a href="#products" className="section-link">{language === "fr" ? "Tout voir" : language === "tw" ? "Hwɛ nyinaa" : "Explore all"} <ArrowRight size={16}/></a>
+        </div>
+        <div className="spotlight-collection-tabs" role="tablist" aria-label="Featured product collections">
+          {([
+            ["featured", language === "tw" ? "Wɔapaw" : language === "fr" ? "À la une" : "Featured"],
+            ["top-rated", language === "tw" ? "Nneɛma a wɔkamfo" : language === "fr" ? "Les mieux notés" : "Top Rated"],
+            ["new-arrivals", language === "tw" ? "Nneɛma foforo" : language === "fr" ? "Nouveautés" : "New Arrivals"],
+            ["best-deals", language === "tw" ? "Bo pa" : language === "fr" ? "Bonnes affaires" : "Best Deals"],
+            ["popular-picks", language === "tw" ? "Nneɛma a wɔpɛ" : language === "fr" ? "Les plus populaires" : "Popular Picks"],
+            ["black-friday", "Black Friday"],
+            ["akwaaba", "Akwaaba Sales"],
+            ["christmas", language === "fr" ? "Offres de Noël" : language === "tw" ? "Buronyɛ afɔre" : "Christmas Offers"],
+            ["eid", "Happy Eid"],
+            ["akwasidae", "Akwasidae"]
+          ] as const).map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={spotlightCollection === key} className={spotlightCollection === key ? "spotlight-collection-tab is-active" : "spotlight-collection-tab"} onClick={() => setSpotlightCollection(key)}>{label}</button>)}
+        </div>
+        <div className="spotlight-viewport">
+          {spotlightProducts.length > 0 ? <div className="spotlight-track">
+            {[...spotlightProducts, ...spotlightProducts].map((product,index) => <button className="spotlight-card" key={product.id+"-spotlight-"+index} onClick={()=>{setSelectedProduct(product as typeof product & {images?:string[];description?:string;sizes?:string[];colors?:string[];options?:Record<string,string[]>;stock?:number;sku?:string;brand?:string;warranty?:string;shippingInfo?:string;condition?:string});setActivePhoto(0);setSelectedSize("");setSelectedColor("");}} aria-label={`View ${product.name}`}>
+              <span className={`spotlight-image ${typeof product.stock === "number" && product.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt="" loading="lazy"/>{typeof product.stock === "number" && product.stock < 1 ? <i className="sold-out-badge">SOLD OUT</i> : <>{productPricing(product).hasDiscount && <i className="spotlight-discount">{productPricing(product).discountPercent}% OFF</i>}{activePromotionLabel((product as MarketplaceProduct).promotion) && <i>{activePromotionLabel((product as MarketplaceProduct).promotion)}</i>}{!productPricing(product).hasDiscount && !activePromotionLabel((product as MarketplaceProduct).promotion) && product.badge && <i>{product.badge}</i>}</>}{typeof product.stock === "number" && product.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">SOLD OUT</span>}</span>
+              <span className="spotlight-card-info"><span className="spotlight-card-title"><b>{product.name}</b>{(product as MarketplaceProduct).sellerBusinessVerified && <span title="Verified business" aria-label="Verified business" style={{ display: "inline-flex", alignItems: "center", gap: 3, marginLeft: 6, padding: "2px 6px", borderRadius: 999, background: "#e7f6ec", color: "#176b3a", fontSize: 11, fontWeight: 700, verticalAlign: "middle", whiteSpace: "nowrap" }}><BadgeCheck size={12}/> Verified</span>}<button type="button" className={`spotlight-save ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? "Remove from saved items" : "Save product"} onClick={(event)=>{event.stopPropagation();toggleWishlist(product.id);}}><Heart size={15} fill={wishlist.includes(product.id) ? "currentColor" : "none"}/></button></span><span className="spotlight-rating">{(product.reviews || 0) > 0 && (product.rating || 0) > 0 ? <><Star size={13} fill="currentColor"/> {(product.rating || 0).toFixed(1)} <small>({product.reviews})</small></> : <small>New listing</small>}</span><span className="spotlight-price"><strong>{ghanaCedis(productPricing(product).price)}</strong>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</span><span className="spotlight-view">View product <ArrowRight size={13}/></span><span role="button" tabIndex={0} className="spotlight-add" onClick={(event)=>{event.stopPropagation();void addToCart(product.id);}} onKeyDown={(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();event.stopPropagation();void addToCart(product.id);}}}><ShoppingCart size={13}/> {cart[product.id] ? `Add to cart · ${cart[product.id]} in cart` : "Add to cart"}</span></span>
             </button>)}
-          </div>
+          </div> : <div className="spotlight-collection-empty" role="status"><strong>{language === "fr" ? "Aucun produit pour cette sélection pour le moment" : language === "tw" ? "Nneɛma biara nni saa paw yi mu seesei" : "No eligible products in this collection yet."}</strong><span>{language === "fr" ? "Les produits apparaîtront ici lorsqu’une offre active correspondante sera disponible." : language === "tw" ? "Nneɛma bɛba ha bere a wɔde saa promotion a ɛyɛ adwuma no bɛba." : "Products appear here when matching active promotions or qualifying listings are available."}</span></div>}
         </div>
       </section>}
 
