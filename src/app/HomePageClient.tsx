@@ -1098,16 +1098,12 @@ export default function HomePage() {
 
       <header className="header">
         <div className="market-announcement-carousel" role="group" aria-label="Kejetia Online Mall announcements">
-          <span className="market-announcement-leading" aria-hidden="true"><Megaphone size={16} strokeWidth={2.3}/><span>🔥</span></span>
+          <span className="market-announcement-leading" aria-hidden="true"><Megaphone size={17} strokeWidth={2.2}/></span>
           <div className="market-announcement-track" aria-live="off" aria-atomic="true">
             {announcementIndex === 0 ? <span className="market-announcement-slide market-announcement-current">SPECIAL OFFERS <span aria-hidden="true">•</span> NEW ARRIVALS <span aria-hidden="true">•</span> BIG SAVINGS ON TOP BRANDS <span aria-hidden="true">•</span> SHOP TODAY!</span> :
               announcementIndex === 1 ? <span className="market-announcement-slide market-announcement-current">Discover great finds at Kejetia Online Mall</span> :
               announcementIndex === 2 ? <span className="market-announcement-slide market-announcement-current">Shop from vendors across Ghana</span> :
               <span className="market-announcement-slide market-announcement-current"><Link href="/advertiser/signup">Promote your business on Kejetia Online Mall <ArrowUpRight size={12}/></Link></span>}
-          </div>
-          <div className="market-announcement-controls" aria-label="Announcement controls">
-            <button type="button" aria-label="Previous announcement" onClick={() => setAnnouncementIndex(current => (current - 1 + 4) % 4)}>‹</button>
-            <button type="button" aria-label="Next announcement" onClick={() => setAnnouncementIndex(current => (current + 1) % 4)}>›</button>
           </div>
         </div>
         <div className={mobileMenu ? "container header-main workspace-menu-is-open" : "container header-main"}>
