@@ -8613,6 +8613,8 @@ html body main .product-section a.button.button-primary[href="/seller/onboarding
 }
 @media (prefers-reduced-motion: reduce) {
   .spotlight-collection-tab { transition: none; }
+}
+
 /* Consistent compact mobile quick-navigation: every action uses the same
    icon-over-label layout; only an open panel receives selected styling. */
 @media (max-width: 760px) {
