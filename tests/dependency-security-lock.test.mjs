@@ -49,15 +49,24 @@ test("lockfile keeps minimatch on a version patched for pattern amplification", 
 test("lockfile preserves the ESLint-compatible root minimatch while scoping patched versions", () => {
   assert.equal(lock.packages["node_modules/minimatch"]?.version, "3.1.5");
 
-  // eslint-config-next uses @typescript-eslint/parser; typescript-estree has
-  // its own patched minimatch, while the root remains ESLint-compatible.
-  assert.ok(lock.packages["node_modules/eslint-config-next"], "eslint-config-next should be present");
-  assert.ok(lock.packages["node_modules/@typescript-eslint/parser"], "eslint-config-next parser should be present");
-  const eslintMinimatch = lock.packages["node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch"]?.version;
+  // eslint-config-next consumes @typescript-eslint/parser, which in turn
+  // resolves minimatch through typescript-estree. Keep that actual transitive
+  // resolution patched instead of requiring a nonexistent direct child entry.
+  assert.ok(lock.packages["node_modules/eslint-config-next"]?.dependencies?.["@typescript-eslint/parser"]);
+  assert.ok(lock.packages["node_modules/@typescript-eslint/parser"]?.dependencies?.["@typescript-eslint/typescript-estree"]);
+
+  const eslintMinimatch =
+    lock.packages["node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch"]?.version;
   const globMinimatch = lock.packages["node_modules/glob/node_modules/minimatch"]?.version;
 
-  assert.ok(eslintMinimatch, "typescript-estree should retain its scoped minimatch dependency");
+  assert.ok(eslintMinimatch, "eslint-config-next's TypeScript parser should retain its scoped minimatch dependency");
   assert.ok(globMinimatch, "glob should retain its scoped minimatch dependency");
-  assert.ok(atLeast(eslintMinimatch, "11.0.1"), "eslint-config-next dependency minimatch must include the pattern-amplification fix");
-  assert.ok(atLeast(globMinimatch, "11.0.1"), "glob minimatch must include the pattern-amplification fix");
+  assert.ok(
+    atLeast(eslintMinimatch, "11.0.1"),
+    "eslint-config-next's TypeScript parser minimatch must include the pattern-amplification fix",
+  );
+  assert.ok(
+    atLeast(globMinimatch, "11.0.1"),
+    "glob minimatch must include the pattern-amplification fix",
+  );
 });
