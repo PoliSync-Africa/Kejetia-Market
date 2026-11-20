@@ -8795,3 +8795,16 @@ html body .header .storefront-primary-nav{
 .campaign-premium-placeholder .campaign-example-art{object-fit:contain!important;padding:10%;background:linear-gradient(135deg,#fff8f0 0%,#ffe2c7 100%);}
 .campaign-premium-placeholder .campaign-image-shade{background:linear-gradient(90deg,rgba(25,22,48,.82) 0%,rgba(25,22,48,.48) 55%,rgba(25,22,48,.12) 100%);}
 .campaign-savings-placeholder img{width:140px;height:100px;object-fit:contain;border-radius:12px;mix-blend-mode:multiply;}
+
+
+/* Consistent image-ad carousels across all non-video campaign placements. */
+.campaign-premium-grid.campaign-single-slide{display:grid;grid-template-columns:minmax(0,1fr);}
+.campaign-single-slide .campaign-premium-tile{aspect-ratio:21/7;min-height:220px;}
+.campaign-sponsored-carousel{display:flex;flex-direction:column;gap:9px;min-width:0;}
+.campaign-sponsored-slide{width:100%;max-width:100%;}
+.campaign-sponsored-slide .campaign-sponsored-image{display:block;aspect-ratio:16/7;overflow:hidden;}
+.campaign-sponsored-slide .campaign-sponsored-image img{object-fit:cover;}
+.campaign-sponsored-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#777087;font-size:11px;}
+.campaign-sponsored-controls .campaign-carousel-controls{position:static;}
+.campaign-sponsored-controls .campaign-carousel-controls button{background:#202033;color:#fff;border-color:#ffffff;}
+@media(max-width:760px){.campaign-single-slide .campaign-premium-tile{flex-basis:100%;aspect-ratio:16/9;min-height:185px}.campaign-sponsored-slide .campaign-sponsored-image{aspect-ratio:16/9}.campaign-sponsored-controls{font-size:10px}}
