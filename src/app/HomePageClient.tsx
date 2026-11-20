@@ -227,11 +227,17 @@ export default function HomePage() {
     function closeDropdownsOutside(event: PointerEvent) {
       const target = event.target;
       if (!(target instanceof Element)) return;
+
+      // Keep the dropdown the user is interacting with open, but dismiss every
+      // other open dropdown when they tap/click elsewhere on the page.
       if (!target.closest(".notification-wrap, .mobile-notification-panel")) setNotificationsOpen(false);
+      if (!target.closest(".saved-wrap, .mobile-saved-panel")) setSavedOpen(false);
       if (!target.closest(".account-switcher-wrap")) setAccountSwitcherOpen(false);
       if (!target.closest(".header-filter-wrap, .mobile-filter-panel")) setHeaderFiltersOpen(false);
+      if (!target.closest(".all-categories-wrap, #all-categories-menu")) setCategoryMenuOpen(false);
       if (!target.closest(".workspace-menu-row, .workspace-menu-panel")) setMobileMenu(false);
     }
+
     document.addEventListener("pointerdown", closeDropdownsOutside);
     return () => document.removeEventListener("pointerdown", closeDropdownsOutside);
   }, []);
@@ -1483,11 +1489,11 @@ export default function HomePage() {
       <Link href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart&authReason=cart"} className={`floating-cart-summary ${cartCount > 0 ? "has-items" : ""}`} aria-label={`Open cart: ${cartCount} items`}><span className="floating-cart-icon"><ShoppingCart size={22}/><i>{cartCount}</i></span><span className="floating-cart-label">View cart</span></Link>
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice("")}><X size={16} /></button></div>}
       <nav className="mobile-bottom-nav" aria-label="Quick navigation">
-        <Link href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart&authReason=cart"} aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}><span className="mobile-nav-icon-wrap"><ShoppingCart />{cartCount > 0 && <i>{cartCount > 99 ? "99+" : cartCount}</i>}</span><span>Cart</span></Link>
-        <button type="button" className="mobile-saved-trigger" aria-label={`Saved items${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } setSavedOpen(value => !value); setNotificationsOpen(false); setHeaderFiltersOpen(false); }}><span className="mobile-nav-icon-wrap"><Heart fill={wishlist.length ? "currentColor" : "none"} />{wishlist.length > 0 && <i>{wishlist.length > 99 ? "99+" : wishlist.length}</i>}</span><span>Saved</span></button>
-        <button type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(value => !value); setSavedOpen(false); setHeaderFiltersOpen(false); }}><span className="mobile-nav-icon-wrap"><Bell /></span><span>Notifications</span></button>
-        <button type="button" aria-label="Product filters" aria-expanded={headerFiltersOpen} onClick={() => { setHeaderFiltersOpen(value => !value); setNotificationsOpen(false); setSavedOpen(false); }}><SlidersHorizontal /><span>Filters</span></button>
-        <Link href="/account" aria-label="Profile and account"><UserRound /><span>Account</span></Link>
+        <button type="button" className={`mobile-nav-action mobile-filter-trigger ${headerFiltersOpen ? "is-open" : ""}`} aria-label="Product filters" aria-expanded={headerFiltersOpen} onClick={() => { setHeaderFiltersOpen(value => !value); setNotificationsOpen(false); setSavedOpen(false); }}><span className="mobile-nav-icon-wrap"><SlidersHorizontal /></span><span>Filter</span></button>
+        <button type="button" className={`mobile-nav-action ${notificationsOpen ? "is-open" : ""}`} aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(value => !value); setSavedOpen(false); setHeaderFiltersOpen(false); }}><span className="mobile-nav-icon-wrap"><Bell /></span><span>Notifications</span></button>
+        <button type="button" className={`mobile-nav-action mobile-saved-trigger ${savedOpen ? "is-open" : ""}`} aria-label={`Saved items${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } setSavedOpen(value => !value); setNotificationsOpen(false); setHeaderFiltersOpen(false); }}><span className="mobile-nav-icon-wrap"><Heart fill={wishlist.length ? "currentColor" : "none"} />{wishlist.length > 0 && <i>{wishlist.length > 99 ? "99+" : wishlist.length}</i>}</span><span>Saved</span></button>
+        <Link className="mobile-nav-action" href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart&authReason=cart"} aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}><span className="mobile-nav-icon-wrap"><ShoppingCart />{cartCount > 0 && <i>{cartCount > 99 ? "99+" : cartCount}</i>}</span><span>Cart</span></Link>
+        <Link className="mobile-nav-action" href="/account" aria-label={isAuthenticated ? "Profile and account" : "Sign in"}><span className="mobile-nav-icon-wrap"><UserRound /></span><span>{isAuthenticated ? "Account" : "Sign in"}</span></Link>
         {savedOpen && <div className="mobile-bottom-panel mobile-saved-panel" role="dialog" aria-label="Saved items">
           <div className="notification-panel-heading"><strong>Saved items ({wishlist.length})</strong><button type="button" aria-label="Close saved items" onClick={() => setSavedOpen(false)}><X size={17}/></button></div>
           {wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>No saved items yet</strong><p>Tap the heart on a product to keep it here.</p><button type="button" onClick={() => {setSavedOpen(false);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>Explore products</button></div> : <div className="saved-items-list mobile-saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setActivePhoto(0);setSelectedSize("");setSelectedColor("");setSavedOpen(false);}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(productPricing(product).price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={16}/></button></div>;})}</div>}
