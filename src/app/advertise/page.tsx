@@ -58,6 +58,7 @@ export default function AdvertisePage() {
   const [aiBrief,setAiBrief] = useState("");
   const [aiResult,setAiResult] = useState<{headline:string;creativeText:string;callToAction:string;imagePrompt:string;videoScript:string;conversionTips:string[];uploadChecklist:string[];disclaimer:string}|null>(null);
   const [aiError,setAiError] = useState("");
+  const [aiCopyWarning,setAiCopyWarning] = useState("");
 
 
   const load = useCallback(async () => {
@@ -156,6 +157,7 @@ export default function AdvertisePage() {
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload.result) throw new Error(payload.error || "The Promotions Assistant could not prepare suggestions.");
       setAiResult(payload.result);
+      setAiCopyWarning("");
       setMessage(aiMode === "create" ? "AI campaign draft prepared. Review it before applying or submitting." : "AI conversion suggestions prepared using the details you supplied.");
     } catch (failure) {
       setAiError(failure instanceof Error ? failure.message : "AI assistance is temporarily unavailable.");
@@ -164,9 +166,15 @@ export default function AdvertisePage() {
 
   function applyAiDraft() {
     if (!aiResult) return;
+    const maxCreativeTextLength = 180;
+    if (aiResult.creativeText.length > maxCreativeTextLength) {
+      setAiCopyWarning(`This AI copy is ${aiResult.creativeText.length} characters, but the carousel allows ${maxCreativeTextLength}. Shorten it before applying so the ending is not cut off.`);
+      return;
+    }
     setCampaign(current => ({ ...current, name: current.name.trim() || aiResult.headline, creativeText: aiResult.creativeText }));
     setMessage("AI copy applied to your editable campaign draft. Review all details before submitting.");
     setAiError("");
+    setAiCopyWarning("");
   }
 
   async function submitApplicationAndCampaign(e:FormEvent) {
@@ -260,7 +268,7 @@ export default function AdvertisePage() {
       <div className="card-heading"><Sparkles color="#F97316"/><div><h2>AI Promotions Assistant</h2><p>Create campaign copy and creative briefs, get upload guidance, and receive conversion-improvement suggestions. AI suggestions never publish or pay for a campaign.</p></div></div>
       <div className="form-grid">
         <label className="field-label">What do you need?
-          <select value={aiMode} onChange={e=>{setAiMode(e.target.value as "create"|"conversion");setAiResult(null);setAiError("");}}>
+          <select value={aiMode} onChange={e=>{setAiMode(e.target.value as "create"|"conversion");setAiResult(null);setAiError("");setAiCopyWarning("");}}>
             <option value="create">Create a campaign draft</option><option value="conversion">Improve conversion potential</option>
           </select>
         </label>
@@ -274,6 +282,8 @@ export default function AdvertisePage() {
       </button>
       {!user&&<small>Sign in to use AI campaign assistance.</small>}
       {aiError&&<div className="form-message form-error" role="alert">{aiError}</div>}
+      {aiResult&&aiMode==="create"&&aiResult.creativeText.length>180&&<div className="form-message" role="status">Suggested copy: {aiResult.creativeText.length}/180 characters. Shorten it to fit the homepage carousel, or copy the full brief and edit it before applying.</div>}
+      {aiCopyWarning&&<div className="form-message form-error" role="alert">{aiCopyWarning}</div>}
       {aiResult&&<div className="dashboard-card" style={{marginTop:16,padding:16}}>
         <h3>{aiResult.headline}</h3><p><b>Suggested copy</b></p><p style={{whiteSpace:"pre-wrap"}}>{aiResult.creativeText}</p>
         <p><b>Call to action</b>: {aiResult.callToAction}</p><p><b>Image / banner creation brief</b></p><p>{aiResult.imagePrompt}</p>
