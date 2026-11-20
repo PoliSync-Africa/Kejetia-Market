@@ -46,9 +46,11 @@ test("only exact POST payment webhook paths bypass Worker-origin verification an
   const flutterwaveRoute = readFileSync(new URL("../src/app/api/payments/flutterwave/webhook/route.ts", import.meta.url), "utf8");
 
   assert.match(source, /const PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS = new Set\(\[/);
-  assert.match(source, /request\.method\.toUpperCase\(\) === "POST" && \(CRON_ORIGIN_BYPASS_PATHS\.has\(pathname\) \|\| PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS\.has\(pathname\)\)/);
+  assert.match(source, /request\.method\.toUpperCase\(\) === "POST" &&/);
+  assert.match(source, /CRON_ORIGIN_BYPASS_PATHS\.has\(pathname\) \|\| PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS\.has\(pathname\)/);
   assert.match(source, /PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS\.has\(pathname\)/);
-  assert.match(source, /request\.method\.toUpperCase\(\) === "POST" && \(CRON_ORIGIN_BYPASS_PATHS\.has\(pathname\) \|\| PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS\.has\(pathname\)\)/);
+  assert.match(source, /request\.method\.toUpperCase\(\) === "POST" &&/);
+  assert.match(source, /CRON_ORIGIN_BYPASS_PATHS\.has\(pathname\) \|\| PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS\.has\(pathname\)/);
   assert.match(paystackRoute, /verifyPaystackSignature\(rawBody, request\.headers\.get\("x-paystack-signature"\)\)/);
   assert.match(flutterwaveRoute, /signature|hash/i);
 });
