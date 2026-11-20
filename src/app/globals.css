@@ -8901,3 +8901,177 @@ html body main .product-section a.button.button-primary[href="/seller/onboarding
  .campaign-premium-title-group{gap:3px}
  .campaign-premium-subtitle{margin-left:24px;font-size:10px;line-height:1.35;max-width:46ch}
 }
+
+
+/* Reference implementation: inset announcement strip, manual slide controls and current Ghana currency. */
+html body .header .market-announcement-carousel{
+  width:calc(100% - 28px)!important;
+  height:30px!important;
+  min-height:30px!important;
+  margin:10px auto 6px!important;
+  padding:0 8px!important;
+  display:grid!important;
+  grid-template-columns:48px minmax(0,1fr) 48px!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  gap:0!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:2px!important;
+  background:#f97316!important;
+  color:#fff!important;
+}
+html body .header .market-announcement-leading{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+  min-width:0!important;
+  color:#fff!important;
+  font-size:15px!important;
+  line-height:1!important;
+}
+html body .header .market-announcement-leading svg{width:16px!important;height:16px!important;flex:0 0 auto!important}
+html body .header .market-announcement-track{
+  position:relative!important;
+  width:100%!important;
+  max-width:none!important;
+  height:30px!important;
+  min-height:30px!important;
+  min-width:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+  text-align:center!important;
+}
+html body .header .market-announcement-slide.market-announcement-current{
+  position:absolute!important;
+  inset:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  min-width:0!important;
+  padding:0 6px!important;
+  opacity:1!important;
+  transform:none!important;
+  animation:none!important;
+  background:transparent!important;
+  color:#fff!important;
+  font-size:11px!important;
+  font-weight:850!important;
+  line-height:1.15!important;
+  letter-spacing:.015em!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+html body .header .market-announcement-slide.market-announcement-current a{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:5px!important;
+  max-width:100%!important;
+  color:#fff!important;
+  font-size:11px!important;
+  font-weight:850!important;
+  text-decoration:none!important;
+}
+html body .header .market-announcement-controls{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:4px!important;
+  min-width:0!important;
+}
+html body .header .market-announcement-controls button{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:18px!important;
+  height:26px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:3px!important;
+  background:transparent!important;
+  color:#fff!important;
+  font-family:Arial,sans-serif!important;
+  font-size:25px!important;
+  font-weight:400!important;
+  line-height:1!important;
+  cursor:pointer!important;
+}
+html body .header .market-announcement-controls button:hover{background:rgba(255,255,255,.15)!important}
+html body .header .market-announcement-controls button:focus-visible{outline:2px solid #fff!important;outline-offset:-2px!important}
+html body .header .storefront-currency-wrap{position:relative!important;z-index:60!important;flex:0 0 auto!important}
+html body .header .storefront-currency-button{
+  min-height:34px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  padding:0 2px!important;
+  border:0!important;
+  border-radius:6px!important;
+  background:transparent!important;
+  color:#292524!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  line-height:1.1!important;
+  white-space:nowrap!important;
+  cursor:pointer!important;
+}
+html body .header .storefront-currency-button:hover,
+html body .header .storefront-currency-button[aria-expanded="true"]{color:#c2410c!important}
+html body .header .storefront-currency-flag{display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:18px!important;line-height:1!important}
+html body .header .storefront-currency-button svg{width:14px!important;height:14px!important;flex:0 0 auto!important}
+html body .header .storefront-currency-menu{
+  position:absolute!important;
+  top:calc(100% + 7px)!important;
+  right:0!important;
+  z-index:300!important;
+  width:280px!important;
+  max-width:calc(100vw - 28px)!important;
+  padding:13px!important;
+  border:1px solid #f0dfd1!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  color:#292524!important;
+  box-shadow:0 12px 32px rgba(40,25,12,.16)!important;
+  white-space:normal!important;
+}
+html body .header .storefront-currency-menu-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin-bottom:10px!important;font-size:13px!important}
+html body .header .storefront-currency-menu-heading button{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:26px!important;height:26px!important;border:0!important;border-radius:6px!important;background:#f7f5f3!important;color:#4b423a!important;cursor:pointer!important}
+html body .header .storefront-currency-selected{display:flex!important;align-items:center!important;gap:8px!important;padding:10px!important;border:1px solid #ffddbf!important;border-radius:8px!important;background:#fff8f1!important;font-size:12px!important}
+html body .header .storefront-currency-selected-label{margin-left:auto!important;padding:3px 6px!important;border-radius:999px!important;background:#ffedd5!important;color:#9a3412!important;font-size:10px!important;font-weight:800!important}
+html body .header .storefront-currency-menu p{margin:9px 0 0!important;color:#75695f!important;font-size:11px!important;line-height:1.45!important}
+@media(min-width:761px) and (max-width:1100px){
+  html body .header .storefront-nav-inner{gap:7px!important;width:calc(100% - 28px)!important}
+  html body .header .storefront-nav-link{font-size:10px!important}
+  html body .header .all-categories-trigger{gap:5px!important;padding-inline:8px!important;font-size:10px!important}
+  html body .header .premium-ads-nav-cta{display:none!important}
+  html body .header .storefront-currency-button{gap:4px!important;font-size:10px!important}
+  html body .header .storefront-currency-flag{font-size:16px!important}
+}
+@media(max-width:760px){
+  html body .header .market-announcement-carousel{
+    width:calc(100% - 16px)!important;
+    height:30px!important;
+    min-height:30px!important;
+    margin:7px auto 5px!important;
+    padding:0 4px!important;
+    grid-template-columns:36px minmax(0,1fr) 38px!important;
+  }
+  html body .header .market-announcement-leading{gap:3px!important;font-size:12px!important}
+  html body .header .market-announcement-leading svg{width:14px!important;height:14px!important}
+  html body .header .market-announcement-track{height:30px!important;min-height:30px!important}
+  html body .header .market-announcement-slide.market-announcement-current{gap:3px!important;padding:0 2px!important;font-size:8px!important;letter-spacing:0!important}
+  html body .header .market-announcement-slide.market-announcement-current a{font-size:8px!important;gap:2px!important}
+  html body .header .market-announcement-controls{gap:0!important}
+  html body .header .market-announcement-controls button{width:17px!important;height:24px!important;font-size:22px!important}
+  html body .header .storefront-currency-wrap{margin-left:auto!important}
+  html body .header .storefront-currency-button{min-height:30px!important;gap:4px!important;font-size:10px!important}
+  html body .header .storefront-currency-flag{font-size:15px!important}
+  html body .header .storefront-currency-menu{right:0!important;top:calc(100% + 5px)!important}
+}
