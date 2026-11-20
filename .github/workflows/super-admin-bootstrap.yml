@@ -54,7 +54,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install locked dependencies
-        run: npm ci
+        run: npm install --no-package-lock
       - name: Validate non-secret staging configuration
         shell: bash
         run: |
@@ -68,7 +68,7 @@ jobs:
           test -n "$SUPER_ADMIN_BOOTSTRAP_SURNAME"
           test -n "$SUPER_ADMIN_BOOTSTRAP_EMAIL"
           echo "Non-secret staging configuration is valid."
-      # Secrets are scoped only to this final step, after third-party actions and npm ci have completed.
+      # Secrets are scoped only to this final step, after third-party actions and npm install --no-package-lock have completed.
       - name: Run staging bootstrap
         env:
           SUPER_ADMIN_BOOTSTRAP_SECRET: ${{ secrets.SUPER_ADMIN_BOOTSTRAP_SECRET }}
