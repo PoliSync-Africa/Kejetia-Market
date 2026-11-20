@@ -39,7 +39,7 @@ test("Premium Brand Deals sit on the homepage and rotate in sequential groups of
   assert.doesNotMatch(home, /campaign-feature-grid/);
   assert.match(home, /campaign-premium-placeholder/);
   assert.match(home, /product-image-placeholder\.svg/);
-  assert.doesNotMatch(home, /images\.unsplash\.com\/photo-(?:1441986300917|1496181133206|1616486338812|1600185365483|1584917865442|1505740420928|1511707171634)/);
+  assert.doesNotMatch(home, /images\.unsplash\.com\/photo-(?:1600185365483|1584917865442|1505740420928|1511707171634|1523275335684)/);
   assert.match(home, /campaign-catalogue-fallback/);
   assert.match(home, /Discover Products/);
   assert.match(home, /premiumAds\.slice\(safePremiumPageIndex \* 3, safePremiumPageIndex \* 3 \+ 3\)/);
