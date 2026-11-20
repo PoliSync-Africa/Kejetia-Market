@@ -54,7 +54,7 @@ test("all image promotion placements use single-slide carousels while videos rem
   assert.match(home, /campaign-announcement-track/);
   assert.match(home, /<video src=\{currentVideoAd\.creativeUrl\}/);
   assert.match(home, /campaign-premium-tile/);
-  assert.match(css, /\.campaign-premium-grid\.campaign-single-slide\{display:grid;grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.ok(css.includes(".campaign-premium-grid.campaign-single-slide{display:grid;grid-template-columns:minmax(0,1fr);}"), "premium image ads should render as one-slide carousel panels");
   assert.match(css, /\.campaign-sponsored-carousel\{display:flex;flex-direction:column/);
   assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
   assert.match(css, /\.campaign-premium-grid\{display:flex;overflow-x:auto;scroll-snap-type:x mandatory/);
@@ -71,7 +71,7 @@ test("savings banner uses the branded placeholder instead of hardcoded product p
   assert.match(decor, /product-image-placeholder\.svg/);
   assert.doesNotMatch(decor, /images\.unsplash\.com/);
   assert.doesNotMatch(decor, /👟|👜|🎧|📱/, "decorative emoji icons should not be used for product artwork");
-  assert.ok(css.includes(".campaign-savings-product img{") && css.includes("object-fit:contain"), "the savings artwork styling should remain compatible");
+  assert.ok(css.includes(".campaign-savings-placeholder img{") && css.includes("object-fit:contain"), "the branded savings placeholder should use contained artwork");
 });
 
 
