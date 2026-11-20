@@ -1309,7 +1309,7 @@ export default function HomePage() {
             <div className="campaign-section-heading campaign-premium-heading"><div className="campaign-premium-title-group"><h2><Crown size={22} fill="currentColor" strokeWidth={2.4}/> {t("premiumDeals")} <span>{t("sponsored")}</span></h2><p className="campaign-premium-subtitle">{t("premiumSubtitle")}</p></div><Link className="campaign-advertise-brand-cta" href="/advertise"><Megaphone size={19} strokeWidth={2.1}/> {t("advertiseBrand")} <ArrowRight size={18} strokeWidth={2.4}/></Link></div>
             <div className="campaign-premium-grid campaign-reference-card-grid" aria-label="Premium brand promotions">
               {Array.from({ length: 3 }, (_, offset) => {
-                const slotIndex = safePremiumPageIndex + offset;
+                const slotIndex = (safePremiumPageIndex + offset) % promoSlotCount;
                 const ad = premiumAds[slotIndex] ?? null;
                 return ad ? <Link href={destination(ad)} className="campaign-premium-tile" key={ad.id}>
                   <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 88vw, (max-width: 1050px) 45vw, 33vw" unoptimized/>
@@ -1324,7 +1324,7 @@ export default function HomePage() {
                 </Link>;
               })}
             </div>
-            <div className="campaign-premium-controls"><span>Showing {safePremiumPageIndex + 1}–{Math.min(safePremiumPageIndex + 3, promoSlotCount)} of {promoSlotCount} premium ads</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous premium brand ads" onClick={() => setPremiumPageIndex(index => (index - 1 + promoSlotCount) % promoSlotCount)}>‹ Previous</button><button type="button" aria-label="Next premium brand ads" onClick={() => setPremiumPageIndex(index => (index + 1) % promoSlotCount)}>Next ›</button></div></div>
+            <div className="campaign-premium-controls"><span className="campaign-count-desktop">Showing {safePremiumPageIndex + 1}–{((safePremiumPageIndex + 2) % promoSlotCount) + 1} of {promoSlotCount} premium ads</span><span className="campaign-count-mobile">Showing {safePremiumPageIndex + 1} of {promoSlotCount} premium ads</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous premium brand ads" onClick={() => setPremiumPageIndex(index => (index - 1 + promoSlotCount) % promoSlotCount)}>‹ Previous</button><button type="button" aria-label="Next premium brand ads" onClick={() => setPremiumPageIndex(index => (index + 1) % promoSlotCount)}>Next ›</button></div></div>
           </section>
           {topStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcement"><span className="campaign-announcement-tag">AD</span><div className="campaign-announcement-track">{topStripAds.map((c,i)=><Link key={c.id} href={destination(c)}>{c.creativeText}{/\.gif(?:[?#]|$)/i.test(c.creativeUrl) && <Image src={c.creativeUrl} alt="" width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }}/>}{i<topStripAds.length-1?<span aria-hidden="true">　•　</span>:null}</Link>)}</div><span className="campaign-announcement-label">Sponsored</span></div>}
           <section className={spotlight ? "campaign-savings-banner campaign-spotlight-carousel" : "campaign-savings-banner"} aria-label={spotlight ? "Homepage spotlight promotion carousel" : "Promote your products"}>
@@ -1352,7 +1352,7 @@ export default function HomePage() {
               <div className="campaign-section-heading"><h2>{sponsoredAds.length ? <>{t("promotedProducts")} <span>{t("sponsored")}</span></> : <>{t("discoverProducts")} <span>{t("marketplace")}</span></>}</h2><Link href={sponsoredAds.length ? "/advertise" : "#products"}>{sponsoredAds.length ? t("viewMore") : t("viewProducts")} <ArrowRight size={13}/></Link></div>
               <div className="campaign-reference-promoted-grid" aria-label="Promoted product placements">
                 {Array.from({ length: 3 }, (_, offset) => {
-                  const slotIndex = safeSponsoredAdIndex + offset;
+                  const slotIndex = (safeSponsoredAdIndex + offset) % promoSlotCount;
                   const ad = sponsoredAds[slotIndex] ?? null;
                   const catalogueProduct = promoProducts[slotIndex] ?? null;
                   return ad ? <Link href={destination(ad)} className="campaign-sponsored-product campaign-reference-promoted-card" key={ad.id}>
@@ -1367,7 +1367,7 @@ export default function HomePage() {
                   </Link>;
                 })}
               </div>
-              <div className="campaign-sponsored-controls"><span>Showing {safeSponsoredAdIndex + 1}–{Math.min(safeSponsoredAdIndex + 3, promoSlotCount)} of {promoSlotCount} promoted placements</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous promoted products" onClick={() => setSponsoredAdIndex(index => (index - 1 + promoSlotCount) % promoSlotCount)}>‹ Previous</button><button type="button" aria-label="Next promoted products" onClick={() => setSponsoredAdIndex(index => (index + 1) % promoSlotCount)}>Next ›</button></div></div>
+              <div className="campaign-sponsored-controls"><span className="campaign-count-desktop">Showing {safeSponsoredAdIndex + 1}–{((safeSponsoredAdIndex + 2) % promoSlotCount) + 1} of {promoSlotCount} promoted placements</span><span className="campaign-count-mobile">Showing {safeSponsoredAdIndex + 1} of {promoSlotCount} promoted placements</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous promoted products" onClick={() => setSponsoredAdIndex(index => (index - 1 + promoSlotCount) % promoSlotCount)}>‹ Previous</button><button type="button" aria-label="Next promoted products" onClick={() => setSponsoredAdIndex(index => (index + 1) % promoSlotCount)}>Next ›</button></div></div>
             </section>
             <section className="campaign-video-section" aria-label={t("dedicatedVideo")}>
               <div className="campaign-section-heading"><h2><span className="campaign-video-icon">▶</span> {t("videoAds")} <span>Ad</span></h2><Link href="/advertise">View all <ArrowRight size={13}/></Link></div>
