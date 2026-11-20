@@ -36,6 +36,7 @@ test("production ignores mock flags unless the exact isolated synthetic E2E gate
 });
 
 test("production enables the mock only for the exact synthetic key and disposable loopback database", () => {
+test("production E2E uses the mock only with the synthetic key and disposable loopback database", () => {
   withEnvironment({
     NODE_ENV: "production",
     KEJETIA_TEST_PAYSTACK_MOCK_ENABLED: "true",
@@ -47,6 +48,24 @@ test("production enables the mock only for the exact synthetic key and disposabl
     assert.equal(
       getPaystackApiUrl("/transaction/verify/ref-123"),
       "http://127.0.0.1:43117/transaction/verify/ref-123",
+      getPaystackApiUrl("/transaction/initialize"),
+      "http://127.0.0.1:43117/transaction/initialize",
+    );
+  });
+});
+
+test("production mock mode stays disabled without the exact synthetic key and isolated database", () => {
+  withEnvironment({
+    NODE_ENV: "production",
+    KEJETIA_TEST_PAYSTACK_MOCK_ENABLED: "true",
+    KEJETIA_TEST_PAYSTACK_MOCK_URL: "http://127.0.0.1:43117",
+    PAYSTACK_SECRET_KEY: "some-other-key",
+    MONGODB_DB: "kejetia_shopping_journey_test",
+    MONGODB_URI: "mongodb://127.0.0.1:27017/?replicaSet=rs0",
+  }, () => {
+    assert.equal(
+      getPaystackApiUrl("/transaction/initialize"),
+      "https://api.paystack.co/transaction/initialize",
     );
   });
 });

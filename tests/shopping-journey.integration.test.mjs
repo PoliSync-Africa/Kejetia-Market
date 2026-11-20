@@ -67,6 +67,11 @@ test("buyer can browse, add to cart, create an order, initialize synthetic Payst
 
   const requestApi = async (path, options = {}) => {
     const headers = new Headers(options.headers || {});
+    // Production-mode CI exercises the same origin-verification middleware as
+    // deployment. Supply only the isolated workflow secret, never a live value.
+    if (process.env.ORIGIN_VERIFY_SECRET) {
+      headers.set("x-kejetia-origin-verify", process.env.ORIGIN_VERIFY_SECRET);
+    }
     if (options.auth !== false) headers.set("cookie", `kejetia_session=${sessionToken}`);
     headers.set("x-kejetia-origin-verify", process.env.ORIGIN_VERIFY_SECRET || "");
     if (options.body !== undefined) headers.set("content-type", "application/json");
