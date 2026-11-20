@@ -349,7 +349,7 @@ export default function HomePage() {
   const [language, setLanguage] = useState<Language>("en");
   useEffect(() => { try { const saved = window.localStorage.getItem("kejetia-language"); if (saved === "en" || saved === "tw" || saved === "fr") setLanguage(saved); } catch {} }, []);
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
-  const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "best-sellers" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae">("featured");
+  const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae">("featured");
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
   const [activeAdIndex, setActiveAdIndex] = useState(0);
   const [videoAdIndex, setVideoAdIndex] = useState(0);
@@ -549,7 +549,7 @@ export default function HomePage() {
       case "best-deals":
         return products.filter(product => productPricing(product).hasDiscount)
           .sort((a, b) => productPricing(b).discountPercent - productPricing(a).discountPercent).slice(0, 12);
-      case "best-sellers":
+      case "popular-picks":
         return products.filter(product => product.reviews > 0)
           .sort((a, b) => b.reviews - a.reviews || b.rating - a.rating).slice(0, 12);
       case "black-friday":
@@ -1299,7 +1299,7 @@ export default function HomePage() {
             ["top-rated", language === "tw" ? "Nneɛma a wɔkamfo" : language === "fr" ? "Les mieux notés" : "Top Rated"],
             ["new-arrivals", language === "tw" ? "Nneɛma foforo" : language === "fr" ? "Nouveautés" : "New Arrivals"],
             ["best-deals", language === "tw" ? "Bo pa" : language === "fr" ? "Bonnes affaires" : "Best Deals"],
-            ["best-sellers", language === "tw" ? "Nea wɔtɔ paa" : language === "fr" ? "Meilleures ventes" : "Best Sellers"],
+            ["popular-picks", language === "tw" ? "Nneɛma a wɔpɛ" : language === "fr" ? "Les plus populaires" : "Popular Picks"],
             ["black-friday", "Black Friday"],
             ["akwaaba", "Akwaaba Sales"],
             ["christmas", language === "fr" ? "Offres de Noël" : language === "tw" ? "Buronyɛ afɔre" : "Christmas Offers"],
