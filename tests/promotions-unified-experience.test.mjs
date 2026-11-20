@@ -78,6 +78,10 @@ test("header replaces Premium Ads and currency label with language selector and 
   assert.doesNotMatch(home, /className="premium-ads-nav-cta"/);
   assert.doesNotMatch(home, /Ghana \(GH₵\)|Ghanaian cedi \(GH₵\)|storefront-currency-menu/);
   assert.match(home, /className="storefront-country-flag" role="img" aria-label="Ghana flag"/);
+  assert.match(home, /storefront-country-flag-star/);
+  assert.doesNotMatch(home, /storefront-country-flag[^>]*>🇬🇭/);
+  assert.ok(css.includes("linear-gradient(to bottom,#ce1126 0 33.333%,#fcd116 33.333% 66.666%,#006b3f 66.666% 100%)"));
+  assert.match(css, /storefront-country-flag-star/);
   assert.match(css, /\.storefront-language-menu/);
   assert.match(css, /\.storefront-country-flag/);
 });
@@ -91,4 +95,24 @@ test("open workspace menu stacks above the primary category navigation", async (
   assert.ok(css.includes("html body .header .header-main.workspace-menu-is-open > .workspace-menu-row > .workspace-menu-panel{"), "the dropdown should be layered above navigation");
   assert.ok(css.includes("z-index:10003!important;"), "the menu panel should receive a high stacking level");
   assert.ok(css.includes("html body .header .storefront-primary-nav{") && css.includes("z-index:20!important;"), "category navigation should remain below the open workspace menu");
+});
+
+
+test("storefront has expanded English, Asante Twi and French detail translations", async () => {
+  const source = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.ok(source.includes('type Language = "en" | "tw" | "fr"'));
+  assert.ok(source.includes("Object.assign(translations.en,"));
+  assert.ok(source.includes("Object.assign(translations.tw,"));
+  assert.ok(source.includes("Object.assign(translations.fr,"));
+  for (const key of ["minimumPrice", "premiumSubtitle", "productDescriptionMissing", "ratingsReviews", "returnsRefunds", "clearFilters"]) {
+    assert.ok(source.includes(JSON.stringify(key)), "missing translation key: " + key);
+  }
+});
+
+test("language selection updates the page language and reacts to saved account changes", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const languageSettings = await readFile(new URL("../src/app/settings/language/page.tsx", import.meta.url), "utf8");
+  assert.ok(home.includes('document.documentElement.lang = language === "tw" ? "tw-GH" : language'));
+  assert.ok(home.includes('window.addEventListener("kejetia:language-change"'));
+  assert.ok(languageSettings.includes('new CustomEvent("kejetia:language-change"'));
 });

@@ -9142,16 +9142,18 @@ html body .header .storefront-language-menu button:hover{background:#fff7ed!impo
 html body .header .storefront-language-menu button.is-selected{background:#fff1e5!important;color:#c2410c!important;font-weight:800!important}
 html body .header .storefront-language-menu button>span{color:#ea580c!important;font-size:14px!important}
 html body .header .storefront-country-flag{
-  display:inline-flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  flex:0 0 auto!important;
-  margin-left:2px!important;
-  font-family:system-ui,sans-serif!important;
-  font-size:23px!important;
-  line-height:1!important;
-  cursor:default!important;
+  position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 22px!important;width:22px!important;height:14px!important;min-width:22px!important;margin:0 2px 0 0!important;
+  overflow:hidden!important;border:1px solid rgba(31,41,55,.22)!important;border-radius:2px!important;
+  background:linear-gradient(to bottom,#ce1126 0 33.333%,#fcd116 33.333% 66.666%,#006b3f 66.666% 100%)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.12)!important;line-height:1!important;cursor:default!important;
 }
+html body .header .storefront-country-flag-star{
+  position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-54%)!important;
+  color:#111!important;font-family:Arial,sans-serif!important;font-size:8px!important;line-height:1!important;
+  text-shadow:0 0 1px rgba(255,255,255,.3)!important;
+}
+html body .header .storefront-language-button .storefront-country-flag{display:inline-flex!important;opacity:1!important;visibility:visible!important}
 @media(min-width:761px) and (max-width:1100px){
   html body .header .storefront-language-button{gap:5px!important;padding-inline:8px!important;font-size:11px!important}
   html body .header .storefront-language-full{display:none!important}
@@ -9185,3 +9187,7 @@ html body .header .storefront-primary-nav{
   position:relative!important;
   z-index:20!important;
 }
+
+/* Keep the CSS-rendered Ghana flag visible beside the existing language selector. */
+html body .header .storefront-language-button{white-space:nowrap!important;overflow:visible!important}
+@media(max-width:760px){html body .header .storefront-country-flag{width:21px!important;min-width:21px!important;flex-basis:21px!important;height:14px!important}}
