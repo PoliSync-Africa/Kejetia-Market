@@ -152,3 +152,21 @@ test("public campaign feed does not impose a hard-coded campaign count cap", asy
   const route = await readFile(new URL("../src/app/api/advertising/active/route.ts", import.meta.url), "utf8");
   assert.doesNotMatch(route, /\.limit\(40\)/);
 });
+
+
+test("image promotion carousels reserve twenty replaceable slots and use branded white-bag artwork", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const placeholder = await readFile(new URL("../public/assets/product-image-placeholder.svg", import.meta.url), "utf8");
+  assert.match(home, /const promoSlotCount = 20/);
+  assert.match(home, /const spotlightCount = 20/);
+  assert.match(home, /const premiumCount = 20/);
+  assert.match(home, /const sponsoredCount = 20/);
+  assert.match(home, /Promotion \{safePremiumPageIndex \+ 1\} of \{promoSlotCount\}/);
+  assert.match(home, /Promotion \{safeSponsoredAdIndex \+ 1\} of \{promoSlotCount\}/);
+  assert.match(placeholder, /branded white shopping bag/i);
+  assert.match(placeholder, /KEJETIA/);
+  assert.match(placeholder, /MARKET/);
+  assert.match(placeholder, /fill="#ffffff"/i);
+  assert.match(home, /prefers-reduced-motion/);
+  assert.match(home, /<video src=\{currentVideoAd\.creativeUrl\}/);
+});

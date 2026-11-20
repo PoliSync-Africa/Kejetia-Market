@@ -8821,3 +8821,13 @@ html body .header .storefront-primary-nav{
 .campaign-spotlight-controls{position:absolute;z-index:3;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;color:#fff;font-size:11px;}
 .campaign-spotlight-controls .campaign-carousel-controls{position:static;}
 @media(max-width:760px){.campaign-spotlight-carousel{min-height:200px}.campaign-spotlight-slide{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:10px;padding:18px 16px 48px}.campaign-spotlight-carousel .campaign-savings-copy{max-width:100%}.campaign-spotlight-carousel .campaign-savings-cta{font-size:11px;padding:8px 11px}.campaign-spotlight-controls{right:10px;bottom:10px;font-size:9px}}
+
+
+/* Smooth, restrained transitions for replaceable promotion slots. */
+.campaign-single-slide .campaign-premium-tile,
+.campaign-sponsored-slide,
+.campaign-spotlight-slide{animation:kejetia-promo-enter .42s cubic-bezier(.2,.7,.2,1) both;}
+.campaign-slot-placeholder .campaign-sponsored-image{background:#fffaf5;}
+.campaign-slot-placeholder .campaign-sponsored-image img{object-fit:contain!important;padding:8%;background:#fffaf5;}
+@keyframes kejetia-promo-enter{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.campaign-single-slide .campaign-premium-tile,.campaign-sponsored-slide,.campaign-spotlight-slide{animation:none!important;transition:none!important}}
