@@ -390,7 +390,7 @@ export default function HomePage() {
   const [sponsoredAdIndex, setSponsoredAdIndex] = useState(0);
   const [videoAdIndex, setVideoAdIndex] = useState(0);
   useEffect(() => {
-    const videos = activeAdCampaigns.filter(c => c.placement === "dedicated_video" && /\\.(mp4|webm|mov)(?:[?#]|$)/i.test(c.creativeUrl));
+    const videos = activeAdCampaigns.filter(c => c.placement === "dedicated_video" && /\.(mp4|webm|mov)(?:[?#]|$)/i.test(c.creativeUrl));
     if (!videos.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setTimeout(() => setVideoAdIndex(index => (index + 1) % videos.length), 15000);
     return () => window.clearTimeout(timer);
