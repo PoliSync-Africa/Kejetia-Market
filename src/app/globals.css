@@ -8874,3 +8874,21 @@ html body main .product-section a.button.button-primary[href="/seller/onboarding
   html body .header .header-actions { gap: 8px !important; }
   html body .header .header-actions .header-action > span:not(.bag-icon):not(.account-dropdown-indicator):not(.account-profile-label) { font-size: 9px !important; }
 }
+
+
+/* Premium Brand Deals heading details requested from the approved reference. */
+.campaign-premium-heading h2{gap:9px;font-size:clamp(18px,1.65vw,25px);font-weight:850;letter-spacing:-.035em;color:#171717}
+.campaign-premium-heading h2>svg{flex:0 0 auto;color:#f6b900;stroke:#f6b900}
+.campaign-premium-heading h2>span:not(.campaign-video-icon){margin-left:3px;padding:4px 12px;border-radius:999px;background:#ffe0b2;color:#71330b;font-size:11px;font-weight:800;letter-spacing:0}
+.campaign-section-heading>.campaign-advertise-brand-cta{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:36px;color:#ed4b00;font-size:clamp(13px,1.15vw,19px);font-weight:850;letter-spacing:-.025em;text-decoration:none}
+.campaign-section-heading>.campaign-advertise-brand-cta svg{flex:0 0 auto}
+.campaign-section-heading>.campaign-advertise-brand-cta:hover{color:#b93800;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){
+ .campaign-premium-heading{align-items:flex-start;gap:8px}
+ .campaign-premium-heading h2{flex-wrap:wrap;gap:5px;font-size:16px}
+ .campaign-premium-heading h2>svg{width:19px;height:19px}
+ .campaign-premium-heading h2>span:not(.campaign-video-icon){padding:3px 7px;font-size:9px}
+ .campaign-section-heading>.campaign-advertise-brand-cta{gap:4px;min-height:28px;font-size:10px;white-space:nowrap}
+ .campaign-section-heading>.campaign-advertise-brand-cta svg:first-child{width:15px;height:15px}
+ .campaign-section-heading>.campaign-advertise-brand-cta svg:last-child{width:14px;height:14px}
+}
