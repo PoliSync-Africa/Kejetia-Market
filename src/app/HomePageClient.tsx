@@ -1034,7 +1034,7 @@ export default function HomePage() {
             <button type="button" aria-label="Next announcement" onClick={() => setAnnouncementIndex(current => (current + 1) % 4)}>›</button>
           </div>
         </div>
-        <div className="container header-main">
+        <div className={mobileMenu ? "container header-main workspace-menu-is-open" : "container header-main"}>
           <div className="workspace-menu-row">
             <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
             {mobileMenu && <div className="workspace-menu-panel" role="dialog" aria-label="Dashboard and workspace menu">

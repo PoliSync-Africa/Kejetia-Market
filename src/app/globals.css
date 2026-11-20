@@ -9166,3 +9166,22 @@ html body .header .storefront-country-flag{
   html body .header .storefront-language-menu{top:calc(100% + 5px)!important;right:0!important}
   html body .header .storefront-country-flag{font-size:19px!important}
 }
+
+
+/* Keep the open workspace dropdown above the category navigation bar on mobile. */
+html body .header .header-main.workspace-menu-is-open{
+  position:relative!important;
+  z-index:10000!important;
+  isolation:isolate!important;
+}
+html body .header .header-main.workspace-menu-is-open > .workspace-menu-row{
+  position:relative!important;
+  z-index:10002!important;
+}
+html body .header .header-main.workspace-menu-is-open > .workspace-menu-row > .workspace-menu-panel{
+  z-index:10003!important;
+}
+html body .header .storefront-primary-nav{
+  position:relative!important;
+  z-index:20!important;
+}

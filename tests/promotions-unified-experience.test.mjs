@@ -81,3 +81,13 @@ test("header replaces Premium Ads and currency label with language selector and 
   assert.match(css, /\.storefront-language-menu/);
   assert.match(css, /\.storefront-country-flag/);
 });
+
+
+test("open workspace menu stacks above the primary category navigation", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.match(home, /workspace-menu-is-open/);
+  assert.match(css, /header-main\\.workspace-menu-is-open\\s*\\{[^}]*z-index:10000!important/);
+  assert.match(css, /header-main\\.workspace-menu-is-open > \\.workspace-menu-row > \\.workspace-menu-panel\\s*\\{[^}]*z-index:10003!important/);
+  assert.match(css, /storefront-primary-nav\\s*\\{[^}]*z-index:20!important/);
+});
