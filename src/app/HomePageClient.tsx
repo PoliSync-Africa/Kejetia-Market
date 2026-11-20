@@ -624,15 +624,15 @@ export default function HomePage() {
       case "akwasidae":
         return products.filter(product => /akwasidae/.test(campaignText(product))).slice(0, 12);
       case "lucky-day-sales":
-        return products.filter(product => /lucky\\s*day/.test(campaignText(product))).slice(0, 12);
+        return products.filter(product => /lucky\s*day/.test(campaignText(product))).slice(0, 12);
       case "bronya-akyedee":
-        return products.filter(product => /bronya\\s*akyed[eɛ]/.test(campaignText(product))).slice(0, 12);
+        return products.filter(product => /bronya\s*akyed[eɛ]/.test(campaignText(product))).slice(0, 12);
       case "otekokooso":
         return products.filter(product => /otekokooso/.test(campaignText(product))).slice(0, 12);
       case "opemsuo":
         return products.filter(product => /opemsuo/.test(campaignText(product))).slice(0, 12);
       case "flash-sale":
-        return products.filter(product => /flash\\s*sale/.test(campaignText(product))).slice(0, 12);
+        return products.filter(product => /flash\s*sale/.test(campaignText(product))).slice(0, 12);
       case "limited-time":
         return products.filter(product => /limited[ -]*time/.test(campaignText(product))).slice(0, 12);
       case "percentage-off":
