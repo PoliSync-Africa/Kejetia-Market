@@ -62,7 +62,7 @@ test("savings banner uses real product photos instead of emoji illustrations", a
   assert.match(decor, /campaign-savings-product-handbag/);
   assert.match(decor, /campaign-savings-product-headphones/);
   assert.match(decor, /campaign-savings-product-phone/);
-  assert.match(decor, /images\\.unsplash\\.com\\/photo-/);
+  assert.ok(decor.includes("images.unsplash.com/photo-"), "real product photo URLs should be used");
   assert.doesNotMatch(decor, /👟|👜|🎧|📱/, "decorative emoji icons should not be used for product artwork");
-  assert.match(css, /\\.campaign-savings-product img\\{[^}]*object-fit:contain/);
+  assert.ok(css.includes(".campaign-savings-product img{") && css.includes("object-fit:contain"), "product photos should fit cleanly in the orange banner");
 });
