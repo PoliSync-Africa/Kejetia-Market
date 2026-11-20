@@ -8831,3 +8831,159 @@ html body .header .storefront-primary-nav{
 .campaign-slot-placeholder .campaign-sponsored-image img{object-fit:contain!important;padding:8%;background:#fffaf5;}
 @keyframes kejetia-promo-enter{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.campaign-single-slide .campaign-premium-tile,.campaign-sponsored-slide,.campaign-spotlight-slide{animation:none!important;transition:none!important}}
+
+
+/* Reference-aligned Kejetia storefront header: orange offer strip, compact white
+   search row, and white navigation with the orange category button. */
+.header{
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:#fff;
+  border-bottom:1px solid #e8e8e8;
+  box-shadow:0 2px 8px rgba(25,25,25,.035);
+  backdrop-filter:none;
+}
+.market-announcement-carousel{
+  height:29px;
+  min-height:29px;
+  margin:0 auto;
+  width:calc(100% - 10px);
+  background:#ff5b00;
+  border-bottom:0;
+}
+.market-announcement-track{height:29px}
+.market-announcement-slide{font-size:12px;font-weight:800;letter-spacing:0}
+.market-announcement-leading{position:absolute;left:calc(50% - 275px);z-index:2;display:flex;align-items:center;gap:6px;color:#fff}
+.market-announcement-controls{position:absolute;right:calc(max(14px,(100% - 1060px)/2));display:flex;align-items:center;gap:5px;z-index:3}
+.market-announcement-controls button{width:24px;height:27px;border:0;background:transparent;color:#fff;font-size:25px;line-height:1;cursor:pointer}
+.header-main{
+  width:min(950px,calc(100% - 32px));
+  min-height:50px;
+  gap:22px;
+  padding-top:5px;
+  padding-bottom:5px;
+}
+.header-main>.brand-logo-link{width:205px;max-width:205px;flex:0 0 205px;justify-content:flex-start}
+.header-main>.brand-logo-link .kejetia-official-logo{max-height:43px!important;object-position:left center!important}
+.workspace-menu-row{display:none}
+.search-bar{
+  height:34px;
+  max-width:none;
+  min-width:180px;
+  flex:1 1 360px;
+  border:1px solid #d8d8d8;
+  border-radius:7px;
+  padding:2px 3px 2px 11px;
+  gap:7px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04);
+}
+.search-bar:focus-within{border-color:#ff6a00;box-shadow:0 0 0 2px rgba(255,106,0,.12)}
+.search-bar input{font-size:12px}
+.search-bar input::placeholder{color:#737373}
+.search-bar .search-tool-button,
+.search-bar .search-submit-icon{display:none}
+.search-bar>button[type=submit]{background:#ff5b00;border-radius:5px;padding:0 17px;font-size:12px}
+.header-filter-wrap{display:none!important}
+.header-actions{flex:0 0 auto;margin-left:auto;gap:16px}
+.header-action{gap:5px;font-size:11px;color:#292929}
+.header-action>svg,.bag-icon>svg{width:18px;height:18px;color:#303030}
+.notification-wrap{display:none!important}
+.header-actions .account-switcher-wrap{order:1}
+.header-actions .saved-wrap{order:2}
+.header-actions .bag-action{order:3}
+.header-actions .account-header-action{flex-direction:row}
+.header-actions .account-profile-label{display:inline}
+.header-actions .account-avatar-fallback{display:none}
+.header-actions .account-dropdown-indicator svg{width:12px;height:12px}
+.header-actions .wishlist-head .saved-head-icon{display:inline-flex}
+.header-actions .bag-icon i{background:#ff5b00}
+.storefront-primary-nav{
+  background:#fff;
+  color:#292929;
+  border-top:1px solid #f0f0f0;
+  box-shadow:none;
+}
+.storefront-nav-inner{
+  width:min(950px,calc(100% - 32px));
+  min-height:36px;
+  gap:clamp(13px,1.8vw,23px);
+}
+.all-categories-trigger{
+  min-height:29px;
+  padding:0 10px;
+  gap:8px;
+  border-radius:5px;
+  background:#ff5b00;
+  color:#fff;
+  font-size:11px;
+}
+.all-categories-trigger:hover,.all-categories-trigger:focus-visible{background:#e95000;color:#fff}
+.all-categories-trigger svg:first-child{width:16px;height:16px}
+.all-categories-trigger svg:last-child{width:13px;height:13px}
+.storefront-nav-link{
+  min-height:36px;
+  color:#282828;
+  font-size:11px;
+  font-weight:700;
+}
+.storefront-nav-link:hover,.storefront-nav-link:focus-visible{color:#ff5b00}
+.storefront-nav-link.is-current{color:#c94300}
+.storefront-nav-link.is-current:after{height:2px;left:0;right:0;bottom:0;background:#ff5b00}
+.storefront-language-button{
+  min-height:30px;
+  padding:4px 6px;
+  border:0;
+  border-radius:4px;
+  background:#fff;
+  font-size:11px;
+  gap:5px;
+}
+.storefront-country-flag{flex-basis:20px;width:20px;height:14px;border-radius:2px}
+@media(max-width:1050px){
+  .header-main{gap:14px}
+  .header-main>.brand-logo-link{width:185px;max-width:185px;flex-basis:185px}
+  .header-actions{gap:11px}
+  .storefront-nav-inner{gap:clamp(9px,1.2vw,14px)}
+}
+@media(max-width:760px){
+  .market-announcement-carousel{width:100%;height:30px;min-height:30px}
+  .market-announcement-track{justify-content:flex-start;padding-left:27px}
+  .market-announcement-slide{justify-content:flex-start;font-size:10px;padding-right:50px}
+  .market-announcement-leading{left:8px}
+  .market-announcement-controls{right:7px}
+  .header-main{
+    width:calc(100% - 20px);
+    min-height:0;
+    display:grid;
+    grid-template-columns:minmax(112px, .8fr) minmax(0,1.2fr);
+    align-items:center;
+    gap:8px 10px;
+    padding:8px 0;
+  }
+  .header-main>.brand-logo-link{
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    flex:initial!important;
+    justify-content:flex-start!important;
+  }
+  .header-main>.brand-logo-link .kejetia-official-logo{max-height:38px!important}
+  .workspace-menu-row{display:none}
+  .search-bar{grid-column:1 / -1;grid-row:2;min-width:0;width:100%;height:38px}
+  .header-actions{grid-column:2;grid-row:1;justify-content:flex-end;gap:11px;min-width:0}
+  .header-actions .account-switcher-wrap{order:1}
+  .header-actions .saved-wrap{order:2}
+  .header-actions .bag-action{order:3}
+  .header-actions .account-profile-label{display:none}
+  .header-actions .account-dropdown-indicator{display:none}
+  .header-actions .account-header-action{padding:0}
+  .header-action{font-size:9px}
+  .header-action>svg,.bag-icon>svg{width:18px;height:18px}
+  .storefront-nav-inner{width:calc(100% - 20px);padding:4px 0 7px;gap:0;flex-wrap:wrap}
+  .all-categories-wrap{flex:1 0 100%;border-bottom:1px solid #eee}
+  .all-categories-trigger{min-height:35px}
+  .storefront-nav-link{min-height:32px;margin-right:13px;font-size:10px}
+  .storefront-language-wrap{margin-left:auto}
+  .storefront-language-button{min-height:28px}
+}
