@@ -1364,7 +1364,8 @@ export default function HomePage() {
             </button>)}
           </div>
         </div>
-        <div><span className="section-kicker"><Sparkles size={13}/> KEJETIA SPOTLIGHT</span><h2>{language === "tw" ? "Nneɛma a yɛapaw" : language === "fr" ? "Sélections à découvrir" : "Featured collections"}</h2><p>{language === "tw" ? "Hwe nneɛma a ɛfata wo ahiade ne afahyɛ bere." : language === "fr" ? "Découvrez les produits adaptés à vos envies et aux saisons." : "Explore trusted favourites, fresh arrivals and seasonal offers."}</p></div>
+        <div className="spotlight-heading">
+          <div><span className="section-kicker"><Sparkles size={13}/> KEJETIA SPOTLIGHT</span><h2>{language === "tw" ? "Nneɛma a yɛapaw" : language === "fr" ? "Sélections à découvrir" : "Featured collections"}</h2><p>{language === "tw" ? "Hwe nneɛma a ɛfata wo ahiade ne afahyɛ bere." : language === "fr" ? "Découvrez les produits adaptés à vos envies et aux saisons." : "Explore trusted favourites, fresh arrivals and seasonal offers."}</p></div>
           <a href="#products" className="section-link">{language === "fr" ? "Tout voir" : language === "tw" ? "Hwɛ nyinaa" : "Explore all"} <ArrowRight size={16}/></a>
         </div>
         <div className="spotlight-collection-tabs" role="tablist" aria-label="Featured product collections">
