@@ -66,3 +66,18 @@ test("savings banner uses real product photos instead of emoji illustrations", a
   assert.doesNotMatch(decor, /👟|👜|🎧|📱/, "decorative emoji icons should not be used for product artwork");
   assert.ok(css.includes(".campaign-savings-product img{") && css.includes("object-fit:contain"), "product photos should fit cleanly in the orange banner");
 });
+
+
+test("header replaces Premium Ads and currency label with language selector and Ghana flag", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.match(home, /className="storefront-language-wrap"/);
+  assert.match(home, /setLanguage\("en"\)/);
+  assert.match(home, /setLanguage\("tw"\)/);
+  assert.match(home, /setLanguage\("fr"\)/);
+  assert.doesNotMatch(home, /className="premium-ads-nav-cta"/);
+  assert.doesNotMatch(home, /Ghana \(GH₵\)|Ghanaian cedi \(GH₵\)|storefront-currency-menu/);
+  assert.match(home, /className="storefront-country-flag" role="img" aria-label="Ghana flag"/);
+  assert.match(css, /\.storefront-language-menu/);
+  assert.match(css, /\.storefront-country-flag/);
+});

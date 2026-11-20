@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2, Crown, Megaphone,
+  ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2, Crown, Megaphone, Globe,
   Clock3, CreditCard, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, LoaderCircle, Volume2, Send, MessageCircle,
   PackageCheck, Search, SlidersHorizontal, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, ShoppingCart, Settings, CircleHelp, Flag, Accessibility, LogOut
@@ -349,7 +349,7 @@ export default function HomePage() {
   useEffect(() => { try { const saved = window.localStorage.getItem("kejetia-language"); if (saved === "en" || saved === "tw" || saved === "fr") setLanguage(saved); } catch {} }, []);
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
   const [announcementIndex, setAnnouncementIndex] = useState(0);
-  const [currencyMenuOpen, setCurrencyMenuOpen] = useState(false);
+  const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => setAnnouncementIndex(current => (current + 1) % 4), 4500);
@@ -1164,17 +1164,20 @@ export default function HomePage() {
               <Link className="storefront-nav-link" href="/advertise">Advertise</Link>
               <Link className="storefront-nav-link" href="/seller/onboarding">Sell on Kejetia</Link>
               <span className="storefront-nav-spacer" />
-              <Link className="premium-ads-nav-cta" href="/advertise"><Sparkles size={15} fill="currentColor"/> Premium Ads <ArrowUpRight size={14}/></Link>
-              <div className="storefront-currency-wrap">
-                <button type="button" className="storefront-currency-button" aria-label="Current marketplace currency: Ghanaian cedi" aria-expanded={currencyMenuOpen} onClick={() => setCurrencyMenuOpen(open => !open)}>
-                  <span className="storefront-currency-flag" aria-hidden="true">🇬🇭</span><span>Ghana (GH₵)</span><ChevronDown size={14} aria-hidden="true"/>
+              <div className="storefront-language-wrap">
+                <button type="button" className="storefront-language-button" aria-label="Choose language" aria-haspopup="menu" aria-expanded={languageMenuOpen} onClick={() => setLanguageMenuOpen(open => !open)}>
+                  <Globe size={16} aria-hidden="true" />
+                  <span className="storefront-language-full">{language === "tw" ? "Asante Twi" : language === "fr" ? "Français" : "English"}</span>
+                  <span className="storefront-language-short">{language === "tw" ? "TW" : language === "fr" ? "FR" : "EN"}</span>
+                  <ChevronDown size={14} aria-hidden="true" />
                 </button>
-                {currencyMenuOpen && <div className="storefront-currency-menu" role="dialog" aria-label="Marketplace currency">
-                  <div className="storefront-currency-menu-heading"><strong>Marketplace currency</strong><button type="button" aria-label="Close currency details" onClick={() => setCurrencyMenuOpen(false)}><X size={15}/></button></div>
-                  <div className="storefront-currency-selected"><span aria-hidden="true">🇬🇭</span><strong>Ghanaian cedi (GH₵)</strong><span className="storefront-currency-selected-label">Current</span></div>
-                  <p>Prices are currently displayed in Ghanaian cedis. Other currencies are not enabled yet.</p>
+                {languageMenuOpen && <div className="storefront-language-menu" role="menu" aria-label="Choose language">
+                  <button type="button" role="menuitemradio" aria-checked={language === "en"} className={language === "en" ? "is-selected" : ""} onClick={() => { setLanguage("en"); setLanguageMenuOpen(false); }}>English <span aria-hidden="true">{language === "en" ? "✓" : ""}</span></button>
+                  <button type="button" role="menuitemradio" aria-checked={language === "tw"} className={language === "tw" ? "is-selected" : ""} onClick={() => { setLanguage("tw"); setLanguageMenuOpen(false); }}>Asante Twi <span aria-hidden="true">{language === "tw" ? "✓" : ""}</span></button>
+                  <button type="button" role="menuitemradio" aria-checked={language === "fr"} className={language === "fr" ? "is-selected" : ""} onClick={() => { setLanguage("fr"); setLanguageMenuOpen(false); }}>Français <span aria-hidden="true">{language === "fr" ? "✓" : ""}</span></button>
                 </div>}
               </div>
+              <span className="storefront-country-flag" role="img" aria-label="Ghana flag" title="Ghana">🇬🇭</span>
             </div>
           </nav>
 

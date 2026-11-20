@@ -9084,3 +9084,85 @@ html body .header .storefront-currency-menu p{margin:9px 0 0!important;color:#75
   html body .header .storefront-currency-flag{font-size:15px!important}
   html body .header .storefront-currency-menu{right:0!important;top:calc(100% + 5px)!important}
 }
+
+
+/* Header language selector replaces the Premium Ads button; country is represented by flag only. */
+html body .header .storefront-language-wrap{position:relative!important;z-index:80!important;flex:0 0 auto!important;margin-left:0!important}
+html body .header .storefront-language-button{
+  min-height:34px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  padding:0 11px!important;
+  border:1px solid #ecd8c8!important;
+  border-radius:9px!important;
+  background:#fffaf5!important;
+  color:#292524!important;
+  font-size:12px!important;
+  font-weight:750!important;
+  line-height:1.1!important;
+  white-space:nowrap!important;
+  cursor:pointer!important;
+}
+html body .header .storefront-language-button:hover,
+html body .header .storefront-language-button[aria-expanded="true"]{border-color:#f97316!important;background:#fff1e5!important;color:#c2410c!important}
+html body .header .storefront-language-button>svg{flex:0 0 auto!important;color:#c2410c!important}
+html body .header .storefront-language-short{display:none!important}
+html body .header .storefront-language-menu{
+  position:absolute!important;
+  top:calc(100% + 7px)!important;
+  right:0!important;
+  z-index:400!important;
+  width:190px!important;
+  padding:6px!important;
+  border:1px solid #f0dfd1!important;
+  border-radius:11px!important;
+  background:#fff!important;
+  box-shadow:0 12px 32px rgba(40,25,12,.16)!important;
+}
+html body .header .storefront-language-menu button{
+  width:100%!important;
+  min-height:38px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  padding:0 10px!important;
+  border:0!important;
+  border-radius:7px!important;
+  background:#fff!important;
+  color:#292524!important;
+  text-align:left!important;
+  font-size:12px!important;
+  font-weight:650!important;
+  cursor:pointer!important;
+}
+html body .header .storefront-language-menu button:hover{background:#fff7ed!important}
+html body .header .storefront-language-menu button.is-selected{background:#fff1e5!important;color:#c2410c!important;font-weight:800!important}
+html body .header .storefront-language-menu button>span{color:#ea580c!important;font-size:14px!important}
+html body .header .storefront-country-flag{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 auto!important;
+  margin-left:2px!important;
+  font-family:system-ui,sans-serif!important;
+  font-size:23px!important;
+  line-height:1!important;
+  cursor:default!important;
+}
+@media(min-width:761px) and (max-width:1100px){
+  html body .header .storefront-language-button{gap:5px!important;padding-inline:8px!important;font-size:11px!important}
+  html body .header .storefront-language-full{display:none!important}
+  html body .header .storefront-language-short{display:inline!important}
+  html body .header .storefront-country-flag{font-size:21px!important}
+}
+@media(max-width:760px){
+  html body .header .storefront-language-wrap{margin-left:auto!important}
+  html body .header .storefront-language-button{min-height:30px!important;gap:4px!important;padding-inline:7px!important;font-size:10px!important}
+  html body .header .storefront-language-full{display:none!important}
+  html body .header .storefront-language-short{display:inline!important}
+  html body .header .storefront-language-menu{top:calc(100% + 5px)!important;right:0!important}
+  html body .header .storefront-country-flag{font-size:19px!important}
+}
