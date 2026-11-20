@@ -187,10 +187,20 @@ jobs:
           done
           curl --silent --fail http://127.0.0.1:43117/health >/dev/null
 
+          # Build the isolated app before starting it. Running Next dev here can
+          # race the shopping journey tests against generated .next/dev manifests
+          # (for example server/pages/_app/build-manifest.json). Keep build and
+          # server startup sequential, and run the same production artifact tested
+          # elsewhere in this job rather than mutating .next while requests run.
           (
             cd "$app_dir"
-            NODE_ENV=development npm run dev -- --hostname 127.0.0.1 --port 3100
-          ) > /tmp/kejetia-shopping-journey-dev.log 2>&1 &
+            npm run build
+          ) > /tmp/kejetia-shopping-journey-build.log 2>&1
+
+          (
+            cd "$app_dir"
+            npm run start -- --hostname 127.0.0.1 --port 3100
+          ) > /tmp/kejetia-shopping-journey-start.log 2>&1 &
           echo $! > /tmp/kejetia-shopping-journey-dev.pid
 
           app_ready=false
@@ -202,8 +212,9 @@ jobs:
             sleep 2
           done
           if [ "$app_ready" != "true" ]; then
-            cat /tmp/kejetia-shopping-journey-dev.log
-            echo "Isolated development server did not become healthy" >&2
+            cat /tmp/kejetia-shopping-journey-build.log || true
+            cat /tmp/kejetia-shopping-journey-start.log || true
+            echo "Isolated shopping journey production server did not become healthy" >&2
             exit 1
           fi
 
@@ -233,7 +244,8 @@ jobs:
         if: failure()
         run: |
           cat /tmp/kejetia-next-start.log || true
-          cat /tmp/kejetia-shopping-journey-dev.log || true
+          cat /tmp/kejetia-shopping-journey-build.log || true
+          cat /tmp/kejetia-shopping-journey-start.log || true
           cat /tmp/kejetia-paystack-mock.log || true
 
   secret-scan:
