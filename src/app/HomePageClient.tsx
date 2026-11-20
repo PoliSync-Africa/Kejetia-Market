@@ -1429,7 +1429,7 @@ export default function HomePage() {
       </section>
 
       <section id="deals" className="deal-banner">
-        <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> {t("dealTag")}</span><h2>{t("dealHeadline1")}<br /><em>{t("dealHeadline2")}</em></h2><p>{t("dealDescription")}</p><a href="#products" className="button button-light">{t("shopTheEdit")} <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">{t("goodThings")}</span><Image src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=240&h=240&q=45" alt="Minimal watch product" width={240} height={240} sizes="240px" quality={45} loading="lazy" unoptimized /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
+        <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> {t("dealTag")}</span><h2>{t("dealHeadline1")}<br /><em>{t("dealHeadline2")}</em></h2><p>{t("dealDescription")}</p><a href="#products" className="button button-light">{t("shopTheEdit")} <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">{t("goodThings")}</span><Image src="/assets/product-image-placeholder.svg" alt="Kejetia Market promotion placeholder" width={240} height={240} sizes="240px" loading="lazy" unoptimized /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
       </section>
 
       <section id="products" className="section container product-section">
