@@ -33,8 +33,14 @@ test("Premium Brand Deals sit on the homepage and rotate in sequential groups of
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const premiumPosition = home.indexOf('className="campaign-premium-deals"');
-  const featurePosition = home.indexOf('className="campaign-feature-grid"');
-  assert.ok(premiumPosition >= 0 && featurePosition > premiumPosition, "premium deals should precede other homepage campaign content");
+  const savingsPosition = home.indexOf('className="campaign-savings-banner"');
+  const productsPosition = home.indexOf('className="campaign-content-grid"');
+  assert.ok(premiumPosition >= 0 && savingsPosition > premiumPosition && productsPosition > savingsPosition, "premium deals, savings banner, and products should follow the reference order");
+  assert.doesNotMatch(home, /campaign-feature-grid/);
+  assert.match(home, /campaign-premium-examples/);
+  assert.match(home, /EXAMPLE PLACEMENT/);
+  assert.match(home, /campaign-catalogue-fallback/);
+  assert.match(home, /Discover Products/);
   assert.match(home, /premiumAds\.slice\(safePremiumPageIndex \* 3, safePremiumPageIndex \* 3 \+ 3\)/);
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % pageCount\), 7000\)/);
   assert.match(home, /aria-label="Next premium brand ads"/);
