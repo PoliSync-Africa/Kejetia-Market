@@ -1320,7 +1320,7 @@ export default function HomePage() {
                 </Link>;
               })}
             </div>
-            <div className="campaign-premium-controls"><span className="campaign-count-desktop">Showing {safePremiumPageIndex + 1}–{((safePremiumPageIndex + 2) % promoSlotCount) + 1} of {promoSlotCount} premium ads</span><span className="campaign-count-mobile">Showing {safePremiumPageIndex + 1} of {promoSlotCount} premium ads</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous premium brand ads" onClick={() => setPremiumPageIndex(index => (index - 1 + promoSlotCount) % promoSlotCount)}>‹ Previous</button><button type="button" aria-label="Next premium brand ads" onClick={() => setPremiumPageIndex(index => (index + 1) % promoSlotCount)}>Next ›</button></div></div>
+            <div className="campaign-premium-controls"><span className="campaign-count-desktop">Showing {safePremiumPageIndex + 1}–{((safePremiumPageIndex + 2) % promoSlotCount) + 1} of {promoSlotCount} premium ads</span><span className="campaign-count-mobile">Showing {safePremiumPageIndex + 1} of {promoSlotCount} premium ads</span><div className="campaign-page-dots" aria-label="Premium ad pages">{Array.from({ length: 7 }, (_, page) => <button key={page} type="button" aria-label={`Show premium ads page ${page + 1}`} aria-current={Math.floor(safePremiumPageIndex / 3) === page ? "true" : undefined} onClick={() => setPremiumPageIndex(page * 3)} />)}</div><div className="campaign-carousel-controls"><button type="button" aria-label="Previous premium brand ad" onClick={() => setPremiumPageIndex(index => (index - 1 + promoSlotCount) % promoSlotCount)}>‹ Previous</button><button type="button" aria-label="Next premium brand ad" onClick={() => setPremiumPageIndex(index => (index + 1) % promoSlotCount)}>Next ›</button></div></div>
           </section>
           {topStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcement"><span className="campaign-announcement-tag">AD</span><div className="campaign-announcement-track">{topStripAds.map((c,i)=><Link key={c.id} href={destination(c)}>{c.creativeText}{/\.gif(?:[?#]|$)/i.test(c.creativeUrl) && <Image src={c.creativeUrl} alt="" width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }}/>}{i<topStripAds.length-1?<span aria-hidden="true">　•　</span>:null}</Link>)}</div><span className="campaign-announcement-label">Sponsored</span></div>}
           <section className={spotlight ? "campaign-savings-banner campaign-spotlight-carousel" : "campaign-savings-banner"} aria-label={spotlight ? "Homepage spotlight promotion carousel" : "Promote your products"}>
@@ -1334,10 +1334,10 @@ export default function HomePage() {
               {<div className="campaign-spotlight-controls"><span>Spotlight {activeAdIndex % promoSlotCount + 1} of {promoSlotCount}</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous spotlight promotion" onClick={() => setActiveAdIndex(index => (index - 1 + promoSlotCount) % promoSlotCount)}>‹</button><button type="button" aria-label="Next spotlight promotion" onClick={() => setActiveAdIndex(index => (index + 1) % promoSlotCount)}>›</button></div></div>}
             </> : <>
               <div className="campaign-savings-copy">
-                <strong>Bring your products to Kejetia Market</strong>
-                <span>Approved promotions appear here automatically. Every submission is reviewed before publication.</span>
+                <strong>Big Savings on Top Brands</strong>
+                <span>Shop quality products from trusted brands on Kejetia Market.</span>
               </div>
-              <Link href="/advertise" className="campaign-savings-cta">Submit a promotion <ArrowRight size={17}/></Link>
+              <Link href="/#products" className="campaign-savings-cta">Shop Deals Now <ArrowRight size={17}/></Link>
               <div className="campaign-savings-decor campaign-savings-placeholder" aria-hidden="true">
                 <Image src="/assets/product-image-placeholder.svg" alt="" width={140} height={100} unoptimized />
               </div>
