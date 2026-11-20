@@ -45,7 +45,7 @@ test("premium brand deals uses three replaceable slots while videos remain video
   assert.match(home, /campaign-premium-reference-grid/);
   assert.ok(css.includes(".campaign-premium-reference-grid .campaign-premium-tile:nth-child(n+2){display:none}"), "mobile should display one premium card at a time");
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumCount\), 7000\)/);
-  assert.match(home, /aria-label="Next premium brand ad"/);
+  assert.match(home, /aria-label="Next premium brand ads"/);
   assert.match(home, /campaign-sponsored-carousel/);
   assert.match(home, /campaign-spotlight-carousel/);
   assert.match(home, /setActiveAdIndex\(current => \(current \+ 1\) % spotlightCount\), 6500\)/);
