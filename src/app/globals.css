@@ -9333,3 +9333,157 @@ html body .header .storefront-primary-nav{
   .header .storefront-nav-link{margin-right:12px!important;font-size:10px!important}
   .header .storefront-language-button{font-size:11px!important;padding:4px!important}
 }
+
+
+/* Restore notifications and establish the requested top-right action order:
+   Notifications → Saved items (wishlist) → Cart → Sign in / Account. */
+.header .header-actions{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:clamp(14px,1.35vw,22px)!important;
+  flex-wrap:nowrap!important;
+  min-width:0!important;
+}
+.header .notification-wrap{
+  display:flex!important;
+  order:1!important;
+  position:relative!important;
+  flex:0 0 auto!important;
+}
+.header .header-actions .saved-wrap{
+  display:flex!important;
+  order:2!important;
+  flex:0 0 auto!important;
+}
+.header .header-actions .bag-action{
+  display:flex!important;
+  order:3!important;
+  flex:0 0 auto!important;
+}
+.header .header-actions .account-switcher-wrap{
+  display:flex!important;
+  order:4!important;
+  flex:0 0 auto!important;
+}
+.header .notification-trigger{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px!important;
+  min-width:62px!important;
+  min-height:48px!important;
+  padding:4px 2px!important;
+}
+.header .wishlist-head{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px!important;
+  min-width:68px!important;
+  min-height:48px!important;
+  padding:4px 2px!important;
+}
+.header .bag-action{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  min-width:56px!important;
+  min-height:48px!important;
+  padding:3px 5px!important;
+  border:1px solid #f0c9b2!important;
+  border-radius:10px!important;
+  background:#fffaf6!important;
+}
+.header .bag-action .bag-icon{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:26px!important;
+  min-height:26px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+}
+.header .account-switcher-wrap .account-header-action{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px!important;
+  min-width:62px!important;
+  min-height:48px!important;
+  padding:4px 2px!important;
+}
+.header .account-switcher-wrap .account-profile-label{display:inline!important}
+.header .account-switcher-wrap .account-avatar-fallback{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:24px!important;
+  height:24px!important;
+  border-radius:50%!important;
+}
+.header .account-switcher-wrap .account-dropdown-indicator{display:none!important}
+.header .notification-trigger>svg,
+.header .wishlist-head .saved-head-icon svg,
+.header .bag-action .bag-icon>svg,
+.header .account-header-action>svg,
+.header .account-header-action .account-avatar-fallback svg{
+  width:22px!important;
+  height:22px!important;
+}
+.header .header-actions .header-action>span:not(.bag-icon):not(.saved-head-icon){
+  font-size:11px!important;
+  line-height:1.15!important;
+  white-space:nowrap!important;
+}
+@media(max-width:900px){
+  .header .header-actions{
+    grid-column:1/-1!important;
+    grid-row:2!important;
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    flex-wrap:nowrap!important;
+    gap:clamp(12px,3vw,22px)!important;
+    overflow:visible!important;
+  }
+  .header .notification-trigger,
+  .header .wishlist-head,
+  .header .account-switcher-wrap .account-header-action{
+    min-width:54px!important;
+  }
+  .header .header-actions .header-action>span:not(.bag-icon):not(.saved-head-icon){font-size:10px!important}
+}
+@media(max-width:560px){
+  .header .header-actions{
+    grid-column:1/-1!important;
+    grid-row:3!important;
+    justify-content:space-between!important;
+    gap:6px!important;
+  }
+  .header .notification-trigger,
+  .header .wishlist-head,
+  .header .account-switcher-wrap .account-header-action{
+    min-width:50px!important;
+    padding:3px 0!important;
+  }
+  .header .bag-action{min-width:50px!important;min-height:44px!important}
+  .header .notification-trigger>svg,
+  .header .wishlist-head .saved-head-icon svg,
+  .header .bag-action .bag-icon>svg,
+  .header .account-header-action>svg,
+  .header .account-header-action .account-avatar-fallback svg{
+    width:20px!important;
+    height:20px!important;
+  }
+}
