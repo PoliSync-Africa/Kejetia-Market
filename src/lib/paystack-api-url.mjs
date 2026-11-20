@@ -26,9 +26,10 @@ function isExplicitIsolatedProductionTest() {
 }
 
 /**
- * Resolve a Paystack API endpoint. Production always uses Paystack's official
- * origin. A local mock is available only when explicitly enabled in a non-
- * production process and only on loopback, for isolated automated integration tests.
+ * Resolve a Paystack API endpoint. Production defaults to Paystack's official
+ * origin. The only production exception is the tightly gated synthetic E2E
+ * harness, which requires a fake key, a disposable loopback database, and a
+ * loopback-only mock URL.
  */
 export function getPaystackApiUrl(path) {
   if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) {
