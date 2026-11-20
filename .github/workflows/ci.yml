@@ -165,12 +165,14 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Use a separate app copy so Next dev has its own .next directory and
-          # cannot modify or interfere with the production build used above.
+          # Run the already-validated production build from an isolated app copy.
+          # Next dev in this copied workspace repeatedly fails to materialize its
+          # pages/_app build manifest in CI; production mode avoids that dev-only path.
           app_dir="/tmp/kejetia-shopping-journey-app"
           mkdir -p "$app_dir"
           tar -C "$GITHUB_WORKSPACE" --exclude=node_modules --exclude=.next --exclude=.git -cf - . | tar -C "$app_dir" -xf -
           ln -s "$GITHUB_WORKSPACE/node_modules" "$app_dir/node_modules"
+          cp -a "$GITHUB_WORKSPACE/.next" "$app_dir/.next"
 
           export MONGODB_DB=kejetia_shopping_journey_test
           export PAYSTACK_SECRET_KEY=kejetia-e2e-not-a-real-secret
@@ -189,7 +191,7 @@ jobs:
 
           (
             cd "$app_dir"
-            NODE_ENV=development npm run dev -- --hostname 127.0.0.1 --port 3100
+            NODE_ENV=production npm run start -- --hostname 127.0.0.1 --port 3100
           ) > /tmp/kejetia-shopping-journey-dev.log 2>&1 &
           echo $! > /tmp/kejetia-shopping-journey-dev.pid
 
