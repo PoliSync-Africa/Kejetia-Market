@@ -47,7 +47,7 @@ test("premium brand deals uses three replaceable slots while videos remain video
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumCount\), 7000\)/);
   assert.match(home, /const premiumPageCount = Math\.ceil\(promoSlotCount \/ 2\)/);
   assert.match(home, /\[0, 1\]\.map\(\(slot\) =>/);
-  assert.match(home, /aspect-ratio:16\/9/);
+  assert.match(css, /\.campaign-premium-reference-grid \.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
   assert.match(home, /aria-label="Next premium brand ads"/);
   assert.match(home, /campaign-sponsored-carousel/);
   assert.match(home, /campaign-spotlight-carousel/);
