@@ -29,6 +29,7 @@ async function postWebhook(payload, signatureOverride) {
     method: "POST",
     headers: {
       "content-type": "application/json",
+      "x-kejetia-origin-verify": process.env.ORIGIN_VERIFY_SECRET || "",
       "x-paystack-signature": signatureOverride ?? signed.signature
     },
     body: signed.body,
