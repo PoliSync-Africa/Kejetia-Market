@@ -1205,7 +1205,12 @@ export default function HomePage() {
               <span>Shop quality products from trusted brands on Kejetia Market.</span>
             </div>
             <Link href="#deals" className="campaign-savings-cta">Shop Deals Now <ArrowRight size={17}/></Link>
-            <div className="campaign-savings-decor" aria-hidden="true"><span>👟</span><span>👜</span><span>🎧</span><span>📱</span></div>
+            <div className="campaign-savings-decor" aria-hidden="true">
+              <span className="campaign-savings-product campaign-savings-product-sneaker"><Image src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=420&h=300&q=85" alt="" width={140} height={100} unoptimized /></span>
+              <span className="campaign-savings-product campaign-savings-product-handbag"><Image src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=420&h=300&q=85" alt="" width={140} height={100} unoptimized /></span>
+              <span className="campaign-savings-product campaign-savings-product-headphones"><Image src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=420&h=300&q=85" alt="" width={140} height={100} unoptimized /></span>
+              <span className="campaign-savings-product campaign-savings-product-phone"><Image src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=420&h=300&q=85" alt="" width={140} height={100} unoptimized /></span>
+            </div>
           </section>
           <div className="campaign-content-grid">
             <section className="campaign-sponsored-section" aria-label="Sponsored products">

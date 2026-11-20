@@ -49,3 +49,20 @@ test("Premium Brand Deals sit on the homepage and rotate in sequential groups of
   assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
   assert.match(css, /\.campaign-premium-grid\{display:flex;overflow-x:auto;scroll-snap-type:x mandatory/);
 });
+
+
+test("savings banner uses real product photos instead of emoji illustrations", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const start = home.indexOf('className="campaign-savings-decor"');
+  const end = home.indexOf("</div>", start);
+  assert.ok(start >= 0 && end > start, "savings product photo row should be present");
+  const decor = home.slice(start, end);
+  assert.match(decor, /campaign-savings-product-sneaker/);
+  assert.match(decor, /campaign-savings-product-handbag/);
+  assert.match(decor, /campaign-savings-product-headphones/);
+  assert.match(decor, /campaign-savings-product-phone/);
+  assert.match(decor, /images\\.unsplash\\.com\\/photo-/);
+  assert.doesNotMatch(decor, /👟|👜|🎧|📱/, "decorative emoji icons should not be used for product artwork");
+  assert.match(css, /\\.campaign-savings-product img\\{[^}]*object-fit:contain/);
+});
