@@ -1297,7 +1297,7 @@ export default function HomePage() {
         const destination = (c: typeof activeAdCampaigns[number]) => safeDestination(c.destinationUrl);
         const promoSlotCount = 20;
         const spotlight = spotlightAds[activeAdIndex % promoSlotCount] ?? null;
-        const safePremiumPageIndex = premiumPageIndex % promoSlotCount;
+        const safePremiumPageIndex = premiumAds.length ? premiumPageIndex % premiumAds.length : 0;
         const currentPremiumAd = premiumAds[safePremiumPageIndex] ?? null;
         const safeSponsoredAdIndex = sponsoredAdIndex % promoSlotCount;
         const currentSponsoredAd = sponsoredAds[safeSponsoredAdIndex] ?? null;
@@ -1308,8 +1308,22 @@ export default function HomePage() {
 
           <section className="campaign-premium-deals" aria-label={t("premiumDeals")}>
             <div className="campaign-section-heading campaign-premium-heading"><div className="campaign-premium-title-group"><h2><Crown size={22} fill="currentColor" strokeWidth={2.4}/> {t("premiumDeals")} <span>{t("sponsored")}</span></h2><p className="campaign-premium-subtitle">{t("premiumSubtitle")}</p></div><Link className="campaign-advertise-brand-cta" href="/advertise"><Megaphone size={19} strokeWidth={2.1}/> {t("advertiseBrand")} <ArrowRight size={18} strokeWidth={2.4}/></Link></div>
-            {currentPremiumAd ? <div className="campaign-premium-grid campaign-single-slide"><Link href={destination(currentPremiumAd)} className="campaign-premium-tile" key={currentPremiumAd.id}><Image src={currentPremiumAd.creativeUrl} alt={currentPremiumAd.name} fill sizes="(max-width: 760px) 100vw, 1200px" unoptimized/><span className="campaign-image-shade"/><span className="campaign-premium-copy"><small><Sparkles size={13}/> PREMIUM BRAND DEAL</small><strong>{currentPremiumAd.name}</strong><span>Discover more <ArrowRight size={14}/></span></span><span className="campaign-ad-tag">Ad</span></Link></div> : <div className="campaign-premium-grid campaign-premium-examples" aria-label="Premium promotion placeholder"><Link href="/advertise" className="campaign-premium-tile campaign-premium-example campaign-premium-placeholder"><Image className="campaign-example-art" src="/assets/product-image-placeholder.svg" alt="Kejetia Market promotion placeholder" fill sizes="(max-width: 760px) 88vw, 33vw" unoptimized/><span className="campaign-image-shade"/><span className="campaign-premium-copy"><small>KEJETIA MARKET</small><strong>Promote your brand here</strong><span>Submit a promotion for review <ArrowRight size={14}/></span></span><span className="campaign-example-tag">Awaiting approval</span></Link></div>}
-            {<div className="campaign-premium-controls"><span>Promotion {safePremiumPageIndex + 1} of {promoSlotCount}</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous premium brand ad" onClick={() => setPremiumPageIndex(index => (index - 1 + promoSlotCount) % promoSlotCount)}>‹</button><button type="button" aria-label="Next premium brand ad" onClick={() => setPremiumPageIndex(index => (index + 1) % promoSlotCount)}>›</button></div></div>}
+            {<div className="campaign-premium-grid campaign-premium-reference-grid" aria-label="Premium brand promotion slots">
+              {[0, 1, 2].map((slot) => {
+                const ad = premiumAds[safePremiumPageIndex + slot] ?? null;
+                return ad ? <Link href={destination(ad)} className="campaign-premium-tile" key={ad.id}>
+                  <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 88vw, 33vw" unoptimized/>
+                  <span className="campaign-image-shade"/>
+                  <span className="campaign-premium-copy"><small><Crown size={13} fill="currentColor"/> PREMIUM BRAND DEAL</small><strong>{ad.name}</strong>{ad.creativeText ? <span>{ad.creativeText}</span> : null}<span className="campaign-premium-discover">Discover more <ArrowRight size={14}/></span></span>
+                  <span className="campaign-ad-tag">Ad</span>
+                </Link> : <div className="campaign-premium-tile campaign-premium-slot" key={`premium-slot-${slot}`} aria-label={`Empty replaceable premium ad slot ${slot + 1}`}><span className="campaign-ad-tag">Ad</span></div>;
+              })}
+            </div>}
+            <div className="campaign-premium-controls">
+              <button type="button" className="campaign-page-button" aria-label="Previous premium brand ads" onClick={() => setPremiumPageIndex(index => (index - 1 + Math.max(1, premiumAds.length)) % Math.max(1, premiumAds.length))}><span aria-hidden="true">‹</span> Previous</button>
+              <span className="campaign-premium-page-status">Showing {premiumAds.length ? safePremiumPageIndex + 1 : 0}–{Math.min(safePremiumPageIndex + 3, premiumAds.length)} of {premiumAds.length} premium ads</span>
+              <button type="button" className="campaign-page-button" aria-label="Next premium brand ads" onClick={() => setPremiumPageIndex(index => (index + 1) % Math.max(1, premiumAds.length))}>Next <span aria-hidden="true">›</span></button>
+            </div>
           </section>
           {topStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcement"><span className="campaign-announcement-tag">AD</span><div className="campaign-announcement-track">{topStripAds.map((c,i)=><Link key={c.id} href={destination(c)}>{c.creativeText}{/\.gif(?:[?#]|$)/i.test(c.creativeUrl) && <Image src={c.creativeUrl} alt="" width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }}/>}{i<topStripAds.length-1?<span aria-hidden="true">　•　</span>:null}</Link>)}</div><span className="campaign-announcement-label">Sponsored</span></div>}
           <section className={spotlight ? "campaign-savings-banner campaign-spotlight-carousel" : "campaign-savings-banner"} aria-label={spotlight ? "Homepage spotlight promotion carousel" : "Promote your products"}>
@@ -1327,9 +1341,7 @@ export default function HomePage() {
                 <span>Approved promotions appear here automatically. Every submission is reviewed before publication.</span>
               </div>
               <Link href="/advertise" className="campaign-savings-cta">Submit a promotion <ArrowRight size={17}/></Link>
-              <div className="campaign-savings-decor campaign-savings-placeholder" aria-hidden="true">
-                <Image src="/assets/product-image-placeholder.svg" alt="" width={140} height={100} unoptimized />
-              </div>
+              <div className="campaign-savings-decor campaign-savings-placeholder" aria-hidden="true" />
             </>}
           </section>
           <div className="campaign-content-grid">
