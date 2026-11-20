@@ -1052,7 +1052,7 @@ export default function HomePage() {
             {mobileMenu && <div className="workspace-menu-panel" role="dialog" aria-label="Dashboard and workspace menu">
               <div className="workspace-menu-heading"><span className="section-kicker">KEJETIA WORKSPACE</span><button type="button" className="icon-button" aria-label="Close menu" onClick={() => setMobileMenu(false)}><X size={18}/></button></div>
               <Link href="/" onClick={() => setMobileMenu(false)}><ShoppingBag size={17}/> Home</Link>
-              <Link href="/?saved=1" onClick={() => setMobileMenu(false)}><Heart size={17}/> Saved items</Link>
+              <Link href="/?saved=1" onClick={() => setMobileMenu(false)}><Heart size={17}/> {t("savedItems")}</Link>
               <div className="workspace-menu-section-label">Explore marketplace</div>
               <a href="#products" onClick={() => setMobileMenu(false)}><Search size={17}/> {t("todaysFinds")}</a>
               <a href="#deals" onClick={() => setMobileMenu(false)}><Sparkles size={17}/> {t("deals")}</a>
