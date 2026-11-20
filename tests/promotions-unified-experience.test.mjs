@@ -33,7 +33,7 @@ test("all image promotion placements use single-slide carousels while videos rem
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const premiumPosition = home.indexOf('className="campaign-premium-deals"');
-  const savingsPosition = home.indexOf('className="campaign-savings-banner"');
+  const savingsPosition = home.indexOf('campaign-savings-banner');
   const productsPosition = home.indexOf('className="campaign-content-grid"');
   assert.ok(premiumPosition >= 0 && savingsPosition > premiumPosition && productsPosition > savingsPosition, "premium deals, savings banner, and products should follow the reference order");
   assert.doesNotMatch(home, /campaign-feature-grid/);
@@ -64,7 +64,7 @@ test("all image promotion placements use single-slide carousels while videos rem
 test("savings banner uses the branded placeholder instead of hardcoded product photos", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  const start = home.indexOf('className="campaign-savings-decor"');
+  const start = home.indexOf('className="campaign-savings-decor campaign-savings-placeholder"');
   const end = home.indexOf("</div>", start);
   assert.ok(start >= 0 && end > start, "savings product photo row should be present");
   const decor = home.slice(start, end);
