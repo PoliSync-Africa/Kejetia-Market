@@ -355,7 +355,6 @@ export default function HomePage() {
   useEffect(() => {
     const premiumCount = activeAdCampaigns.filter(c => ["festival_takeover", "brand_store"].includes(c.placement) && c.creativeUrl).length;
     const pageCount = Math.ceil(premiumCount / 3);
-    setPremiumPageIndex(current => pageCount > 0 ? current % pageCount : 0);
     if (pageCount < 2) return;
     const timer = window.setInterval(() => setPremiumPageIndex(current => (current + 1) % pageCount), 7000);
     return () => window.clearInterval(timer);
@@ -1168,13 +1167,14 @@ export default function HomePage() {
         const destination = (c: typeof activeAdCampaigns[number]) => safeDestination(c.destinationUrl);
         const spotlight = spotlightAds.length ? spotlightAds[activeAdIndex % spotlightAds.length] : null;
         const premiumPageCount = Math.ceil(premiumAds.length / 3);
-        const visiblePremiumAds = premiumAds.slice(premiumPageIndex * 3, premiumPageIndex * 3 + 3);
+        const safePremiumPageIndex = premiumPageCount > 0 ? premiumPageIndex % premiumPageCount : 0;
+        const visiblePremiumAds = premiumAds.slice(safePremiumPageIndex * 3, safePremiumPageIndex * 3 + 3);
         return <section className="homepage-campaign-layout" aria-label="Sponsored campaigns">
           {topStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcement"><span className="campaign-announcement-tag">AD</span><div className="campaign-announcement-track">{topStripAds.map((c,i)=><Link key={c.id} href={destination(c)}>{c.creativeText}{/\.gif(?:[?#]|$)/i.test(c.creativeUrl) && <Image src={c.creativeUrl} alt="" width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }}/>}{i<topStripAds.length-1?<span aria-hidden="true">　•　</span>:null}</Link>)}</div><span className="campaign-announcement-label">Sponsored</span></div>}
           <section className="campaign-premium-deals" aria-label="Premium Brand Deals">
             <div className="campaign-section-heading"><h2><Sparkles size={16}/> Premium Brand Deals <span>Sponsored</span></h2><Link href="/advertise">Advertise your brand <ArrowRight size={13}/></Link></div>
             {premiumAds.length ? <div className="campaign-premium-grid">{visiblePremiumAds.map(premium => <Link href={destination(premium)} className="campaign-premium-tile" key={premium.id}><Image src={premium.creativeUrl} alt={premium.name} fill sizes="(max-width: 760px) 100vw, (max-width: 1050px) 50vw, 33vw" unoptimized/><span className="campaign-image-shade"/><span className="campaign-premium-copy"><small><Sparkles size={13}/> PREMIUM BRAND DEAL</small><strong>{premium.name}</strong><span>Discover more <ArrowRight size={14}/></span></span><span className="campaign-ad-tag">Ad</span></Link>)}</div> : <div className="campaign-premium-empty"><Sparkles size={18}/><strong>Big moments. Great finds.</strong><span>Premium brand campaigns appear here after approval.</span><Link href="/advertise">Explore Premium Ads <ArrowUpRight size={14}/></Link></div>}
-            {premiumPageCount > 1 && <div className="campaign-premium-controls"><span>Showing {premiumPageIndex * 3 + 1}–{Math.min((premiumPageIndex + 1) * 3, premiumAds.length)} of {premiumAds.length} premium ads</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous premium brand ads" onClick={() => setPremiumPageIndex(index => (index - 1 + premiumPageCount) % premiumPageCount)}>‹</button><button type="button" aria-label="Next premium brand ads" onClick={() => setPremiumPageIndex(index => (index + 1) % premiumPageCount)}>›</button></div></div>}
+            {premiumPageCount > 1 && <div className="campaign-premium-controls"><span>Showing {safePremiumPageIndex * 3 + 1}–{Math.min((safePremiumPageIndex + 1) * 3, premiumAds.length)} of {premiumAds.length} premium ads</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous premium brand ads" onClick={() => setPremiumPageIndex(index => (index - 1 + premiumPageCount) % premiumPageCount)}>‹</button><button type="button" aria-label="Next premium brand ads" onClick={() => setPremiumPageIndex(index => (index + 1) % premiumPageCount)}>›</button></div></div>}
           </section>
           <div className="campaign-feature-grid">
             <section className="campaign-hero-card" aria-label="Featured image campaign">
