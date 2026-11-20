@@ -8675,3 +8675,47 @@ html body main .product-section a.button.button-primary[href="/seller/onboarding
     outline-offset: 1px !important;
   }
 }
+
+
+/* Campaign storefront regression fixes: product imagery, Ghana flag, and menu layering. */
+.campaign-savings-product img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.storefront-country-flag{
+  position:relative;
+  display:inline-block;
+  flex:0 0 20px;
+  width:20px;
+  height:14px;
+  overflow:hidden;
+  vertical-align:middle;
+  background:linear-gradient(to bottom,#ce1126 0 33.333%,#fcd116 33.333% 66.666%,#006b3f 66.666% 100%);
+  border-radius:2px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.12);
+}
+.storefront-country-flag-star{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#111;
+  font-size:8px;
+  line-height:1;
+}
+html body .header .header-main.workspace-menu-is-open{
+  position:relative!important;
+  z-index:10002!important;
+  overflow:visible!important;
+}
+html body .header .header-main.workspace-menu-is-open > .workspace-menu-row > .workspace-menu-panel{
+  position:absolute!important;
+  z-index:10003!important;
+}
+html body .header .storefront-primary-nav{
+  position:relative!important;
+  z-index:20!important;
+}
