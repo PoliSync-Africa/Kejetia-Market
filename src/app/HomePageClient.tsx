@@ -1181,7 +1181,7 @@ export default function HomePage() {
               <strong>Big Savings on Top Brands</strong>
               <span>Shop quality products from trusted brands on Kejetia Market.</span>
             </div>
-            <Link href="/deals" className="campaign-savings-cta">Shop Deals Now <ArrowRight size={17}/></Link>
+            <Link href="#deals" className="campaign-savings-cta">Shop Deals Now <ArrowRight size={17}/></Link>
             <div className="campaign-savings-decor" aria-hidden="true"><span>👟</span><span>👜</span><span>🎧</span><span>📱</span></div>
           </section>
           <div className="campaign-content-grid">
