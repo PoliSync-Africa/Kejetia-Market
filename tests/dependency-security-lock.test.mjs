@@ -56,4 +56,12 @@ test("lockfile preserves the ESLint-compatible root minimatch while scoping patc
     atLeast(lock.packages["node_modules/glob/node_modules/minimatch"]?.version ?? "0.0.0", "11.0.1"),
     "glob must resolve to a patched nested minimatch",
   );
+
+  const eslintMinimatch = lock.packages["node_modules/eslint-config-next/node_modules/minimatch"]?.version;
+  const globMinimatch = lock.packages["node_modules/glob/node_modules/minimatch"]?.version;
+
+  assert.ok(eslintMinimatch, "eslint-config-next should retain its scoped minimatch dependency");
+  assert.ok(globMinimatch, "glob should retain its scoped minimatch dependency");
+  assert.ok(atLeast(eslintMinimatch, "11.0.1"), "eslint-config-next minimatch must include the pattern-amplification fix");
+  assert.ok(atLeast(globMinimatch, "11.0.1"), "glob minimatch must include the pattern-amplification fix");
 });

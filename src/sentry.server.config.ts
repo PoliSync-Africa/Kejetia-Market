@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 
+// Keep options compatible with the installed @sentry/nextjs SDK; sendDefaultPii is not a supported option here.
 Sentry.init({
   dsn: process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN,
   environment: process.env.NODE_ENV,
