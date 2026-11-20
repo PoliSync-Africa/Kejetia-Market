@@ -33,9 +33,10 @@ test("Premium Brand Deals sit on the homepage and rotate in sequential groups of
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const premiumPosition = home.indexOf('className="campaign-premium-deals"');
+  const announcementPosition = home.indexOf('className="campaign-announcement-strip"');
   const savingsPosition = home.indexOf('className="campaign-savings-banner"');
   const productsPosition = home.indexOf('className="campaign-content-grid"');
-  assert.ok(premiumPosition >= 0 && savingsPosition > premiumPosition && productsPosition > savingsPosition, "premium deals, savings banner, and products should follow the reference order");
+  assert.ok(premiumPosition >= 0 && announcementPosition > premiumPosition && savingsPosition > announcementPosition && productsPosition > savingsPosition, "premium deals, announcement, savings banner, and products should follow the reference order");
   assert.doesNotMatch(home, /campaign-feature-grid/);
   assert.match(home, /campaign-premium-examples/);
   assert.match(home, /EXAMPLE PLACEMENT/);
@@ -48,6 +49,10 @@ test("Premium Brand Deals sit on the homepage and rotate in sequential groups of
   assert.match(css, /\.campaign-premium-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
   assert.match(css, /\.campaign-premium-grid\{display:flex;overflow-x:auto;scroll-snap-type:x mandatory/);
+  assert.match(css, /\.campaign-content-grid\{display:grid;grid-template-columns:minmax\(0,1fr\);gap:16px;width:100%/);
+  assert.match(css, /\.campaign-sponsored-products,\.campaign-sponsored-empty\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\);gap:12px\}/);
+  assert.match(css, /\.campaign-sponsored-product\{display:grid;grid-template-columns:minmax\(88px,38%\) minmax\(0,1fr\)/);
+  assert.match(css, /\.campaign-premium-empty,\.campaign-empty-premium\{background:#fff7ed;color:#302b27/);
 });
 
 
