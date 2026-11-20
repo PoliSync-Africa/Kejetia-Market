@@ -53,7 +53,7 @@ test("unsafe browser requests reject cross-origin and null origins", () => {
   assert.match(middleware, /isDirectPreviewRequest\(\{/);
   assert.match(middleware, /renderExternalHostname: process\.env\.RENDER_EXTERNAL_HOSTNAME/);
   assert.doesNotMatch(middleware, /kejetia-market-pr-\d+\.onrender\.com/);
-  assert.match(middleware, /if \(!isDirectStagingRequest && !isPaymentWebhookPost\)/);
+  assert.match(middleware, /request\.method\.toUpperCase\(\) === "POST" && \(CRON_ORIGIN_BYPASS_PATHS\.has\(pathname\) \|\| PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS\.has\(pathname\)\)/);
   assert.match(middleware, /forwardedProto !== "https"/);
   assert.match(middleware, /expectedOrigin = request\.nextUrl\.origin/);
   assert.match(middleware, /Cross-origin request rejected/);
