@@ -9019,3 +9019,317 @@ html body .header .storefront-primary-nav{
   .header-actions{grid-column:3}
   .search-bar{grid-column:1/-1;grid-row:2}
 }
+
+
+/* Header polish pass: compact, aligned and responsive to the supplied reference. */
+.header .market-announcement-carousel{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:32px!important;
+  min-height:32px!important;
+  margin:0!important;
+  padding:0 18px!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:0!important;
+  background:#ff650d!important;
+}
+.header .market-announcement-leading{
+  position:absolute!important;
+  left:max(18px,calc((100% - 1480px)/2))!important;
+  top:50%!important;
+  display:flex!important;
+  align-items:center!important;
+  transform:translateY(-50%)!important;
+  color:#fff!important;
+  line-height:1!important;
+}
+.header .market-announcement-track{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:32px!important;
+  padding:0 38px!important;
+  text-align:center!important;
+}
+.header .market-announcement-slide{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:32px!important;
+  color:#fff!important;
+  font-size:12px!important;
+  font-weight:750!important;
+  line-height:1.25!important;
+  letter-spacing:.01em!important;
+}
+.header .market-announcement-slide a{color:#fff!important;text-decoration:none!important}
+.header .market-announcement-controls{display:none!important}
+.header .header-main{
+  display:grid!important;
+  grid-template-columns:44px 205px minmax(260px,1fr) auto!important;
+  align-items:center!important;
+  gap:22px!important;
+  width:min(1480px,calc(100% - 48px))!important;
+  max-width:1480px!important;
+  min-height:78px!important;
+  margin:0 auto!important;
+  padding:12px 0!important;
+}
+.header .workspace-menu-row{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  width:44px!important;
+  min-width:44px!important;
+  margin:0!important;
+}
+.header .workspace-menu-toggle{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:44px!important;
+  height:44px!important;
+  padding:0!important;
+  border:1px solid #e8e8e8!important;
+  border-radius:10px!important;
+  background:#fff!important;
+  color:#ff650d!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.035)!important;
+}
+.header .brand-logo-link{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  width:205px!important;
+  max-width:205px!important;
+  min-width:0!important;
+  margin:0!important;
+}
+.header .brand-logo-link .kejetia-official-logo{
+  display:block!important;
+  width:100%!important;
+  max-width:205px!important;
+  height:auto!important;
+  max-height:58px!important;
+  object-fit:contain!important;
+  object-position:left center!important;
+}
+.header .search-bar{
+  display:flex!important;
+  align-items:center!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  height:44px!important;
+  margin:0!important;
+  padding:4px 5px 4px 16px!important;
+  gap:6px!important;
+  border:1px solid #dedede!important;
+  border-radius:24px!important;
+  background:#fff!important;
+  box-shadow:none!important;
+}
+.header .search-bar:focus-within{
+  border-color:#ff650d!important;
+  box-shadow:0 0 0 3px rgba(255,101,13,.10)!important;
+}
+.header .search-bar input{
+  min-width:0!important;
+  height:100%!important;
+  font-size:15px!important;
+  color:#242424!important;
+}
+.header .search-bar input::placeholder{color:#777!important;opacity:1!important}
+.header .search-bar .search-tool-button{
+  display:flex!important;
+  flex:0 0 38px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:38px!important;
+  height:38px!important;
+  padding:0!important;
+  border:1px solid #f0c7ae!important;
+  border-radius:50%!important;
+  background:#fffaf6!important;
+  color:#e95a08!important;
+}
+.header .search-bar .search-ask-button{display:flex!important}
+.header .search-bar .search-ask-label{display:none!important}
+.header .search-bar .search-submit-icon{
+  display:flex!important;
+  flex:0 0 42px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:42px!important;
+  height:42px!important;
+  margin:-4px -4px -4px 0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:#ff650d!important;
+  color:#fff!important;
+}
+.header .header-filter-wrap{display:none!important}
+.header .header-actions{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:18px!important;
+  min-width:0!important;
+  margin:0!important;
+}
+.header .header-action{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  min-height:40px!important;
+  padding:4px 0!important;
+  border:0!important;
+  background:transparent!important;
+  color:#252525!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  white-space:nowrap!important;
+}
+.header .header-action>svg,.header .header-action .saved-head-icon svg,
+.header .bag-icon>svg{width:21px!important;height:21px!important}
+.header .account-header-action{flex-direction:row!important}
+.header .account-profile-label{display:inline!important}
+.header .account-avatar-fallback{display:none!important}
+.header .notification-wrap{display:none!important}
+.header .bag-action{padding:0!important}
+.header .bag-action .bag-icon{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:48px!important;
+  min-height:48px!important;
+  padding:7px!important;
+  border:1px solid #f3c2a4!important;
+  border-radius:12px!important;
+  background:#fffaf6!important;
+}
+.header .storefront-primary-nav{
+  min-height:48px!important;
+  background:#fff!important;
+  border-top:1px solid #f0f0f0!important;
+  border-bottom:1px solid #e8e8e8!important;
+  box-shadow:none!important;
+}
+.header .storefront-nav-inner{
+  display:flex!important;
+  align-items:center!important;
+  gap:clamp(16px,1.7vw,28px)!important;
+  width:min(1480px,calc(100% - 48px))!important;
+  max-width:1480px!important;
+  min-height:48px!important;
+  margin:0 auto!important;
+  padding:0!important;
+}
+.header .all-categories-wrap{flex:0 0 auto!important}
+.header .all-categories-trigger{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:38px!important;
+  padding:0 16px!important;
+  gap:10px!important;
+  border:0!important;
+  border-radius:7px!important;
+  background:#ff650d!important;
+  color:#fff!important;
+  font-size:13px!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+}
+.header .storefront-nav-link{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-self:stretch!important;
+  position:relative!important;
+  min-height:48px!important;
+  margin:0!important;
+  padding:0!important;
+  color:#292929!important;
+  font-size:13px!important;
+  font-weight:650!important;
+  text-decoration:none!important;
+  white-space:nowrap!important;
+}
+.header .storefront-nav-link:hover,.header .storefront-nav-link:focus-visible{color:#e95200!important}
+.header .storefront-nav-link.is-current{color:#c94700!important}
+.header .storefront-nav-link.is-current:after{
+  content:""!important;
+  position:absolute!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  height:3px!important;
+  background:#ff650d!important;
+}
+.header .storefront-nav-spacer{flex:1 1 auto!important;min-width:12px!important}
+.header .storefront-language-wrap{flex:0 0 auto!important;margin-left:0!important}
+.header .storefront-language-button{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-height:38px!important;
+  padding:5px 8px!important;
+  border:0!important;
+  border-radius:6px!important;
+  background:#fff!important;
+  color:#242424!important;
+  font-size:13px!important;
+  font-weight:600!important;
+  white-space:nowrap!important;
+}
+.header .storefront-country-flag{width:22px!important;height:15px!important;flex:0 0 22px!important;border-radius:2px!important}
+@media(max-width:1250px){
+  .header .header-main{grid-template-columns:40px 170px minmax(220px,1fr) auto!important;gap:15px!important;width:calc(100% - 32px)!important}
+  .header .brand-logo-link{width:170px!important;max-width:170px!important}
+  .header .brand-logo-link .kejetia-official-logo{max-width:170px!important}
+  .header .header-actions{gap:12px!important}
+  .header .header-action{font-size:11px!important}
+  .header .storefront-nav-inner{width:calc(100% - 32px)!important;gap:clamp(10px,1.1vw,16px)!important}
+  .header .storefront-nav-link{font-size:12px!important}
+}
+@media(max-width:900px){
+  .header .header-main{grid-template-columns:36px minmax(130px,190px) minmax(0,1fr)!important;gap:12px!important;min-height:auto!important;padding:10px 0!important}
+  .header .workspace-menu-row{width:36px!important;min-width:36px!important}
+  .header .workspace-menu-toggle{width:36px!important;height:38px!important}
+  .header .brand-logo-link{width:100%!important;max-width:190px!important}
+  .header .brand-logo-link .kejetia-official-logo{max-width:190px!important;max-height:46px!important}
+  .header .header-actions{grid-column:1/-1!important;grid-row:2!important;justify-content:flex-end!important;gap:18px!important}
+  .header .search-bar{grid-column:2/4!important;grid-row:1!important}
+  .header .storefront-nav-inner{flex-wrap:wrap!important;gap:0 18px!important;padding:5px 0!important}
+  .header .all-categories-wrap{flex:0 0 100%!important;border-bottom:1px solid #eee!important}
+  .header .all-categories-trigger{width:100%!important;justify-content:flex-start!important}
+  .header .storefront-nav-link{min-height:36px!important;font-size:11px!important}
+  .header .storefront-language-wrap{margin-left:auto!important}
+}
+@media(max-width:560px){
+  .header .market-announcement-carousel{height:30px!important;min-height:30px!important;padding:0 8px!important}
+  .header .market-announcement-leading{left:8px!important}
+  .header .market-announcement-track{padding:0 28px!important}
+  .header .market-announcement-slide{font-size:10px!important;text-align:center!important}
+  .header .header-main{grid-template-columns:32px minmax(0,1fr)!important;gap:8px 10px!important;width:calc(100% - 24px)!important;padding:8px 0!important}
+  .header .workspace-menu-row{grid-column:1!important;grid-row:1!important;width:32px!important;min-width:32px!important}
+  .header .workspace-menu-toggle{width:32px!important;height:36px!important;border-radius:8px!important}
+  .header .brand-logo-link{grid-column:2!important;grid-row:1!important;width:100%!important;max-width:180px!important}
+  .header .brand-logo-link .kejetia-official-logo{max-width:180px!important;max-height:42px!important}
+  .header .search-bar{grid-column:1/-1!important;grid-row:2!important;height:42px!important}
+  .header .search-bar .search-tool-button{flex-basis:32px!important;width:32px!important;height:32px!important}
+  .header .search-bar .search-submit-icon{flex-basis:36px!important;width:36px!important;height:36px!important}
+  .header .header-actions{grid-column:1/-1!important;grid-row:3!important;justify-content:space-between!important;gap:10px!important}
+  .header .header-action{font-size:11px!important}
+  .header .storefront-nav-inner{width:calc(100% - 24px)!important}
+  .header .storefront-nav-link{margin-right:12px!important;font-size:10px!important}
+  .header .storefront-language-button{font-size:11px!important;padding:4px!important}
+}
