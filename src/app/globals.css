@@ -8535,3 +8535,67 @@ html body main .product-section a.button.button-primary[href="/seller/onboarding
 .campaign-carousel-controls{position:absolute;z-index:4;right:10px;bottom:10px;display:flex;gap:5px}
 .campaign-carousel-controls button{display:flex;align-items:center;justify-content:center;width:27px;height:27px;border:1px solid rgba(255,255,255,.75);border-radius:50%;background:rgba(24,20,40,.72);color:#fff;font-size:21px;line-height:1;cursor:pointer}
 .campaign-carousel-controls button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+
+/* Featured collection tabs: compact, accessible, and horizontally scrollable. */
+.spotlight-collection-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  padding: 0 24px 14px;
+  margin: 0;
+  -webkit-overflow-scrolling: touch;
+}
+.spotlight-collection-tab {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 8px 13px;
+  border: 1px solid #eadfd4;
+  border-radius: 999px;
+  background: #fff;
+  color: #4a4038;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.spotlight-collection-tab:hover { border-color: #e8752b; color: #b84400; }
+.spotlight-collection-tab.is-active,
+.spotlight-collection-tab[aria-selected="true"] {
+  border-color: #c94b00;
+  background: #c94b00;
+  color: #fff;
+}
+.spotlight-collection-tab:focus-visible {
+  outline: 2px solid #c94b00;
+  outline-offset: 2px;
+}
+.spotlight-collection-empty {
+  display: flex;
+  min-height: 132px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted, #68615b);
+  background: #fffaf5;
+  border: 1px dashed #e8cdb8;
+  border-radius: 14px;
+}
+.spotlight-collection-empty strong { color: #302821; font-size: 14px; }
+.spotlight-collection-empty span { max-width: 520px; font-size: 12px; line-height: 1.5; }
+@media (max-width: 760px) {
+  .spotlight-collection-tabs { padding: 0 15px 12px; gap: 7px; }
+  .spotlight-collection-tab { min-height: 34px; padding: 8px 11px; font-size: 11px; }
+  .spotlight-collection-empty { min-height: 118px; margin: 0 15px; padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-collection-tab { transition: none; }
+}
