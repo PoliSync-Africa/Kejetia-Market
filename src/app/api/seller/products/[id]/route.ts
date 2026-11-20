@@ -311,7 +311,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 
   const updateResult = await products.updateOne(
-    { _id: new ObjectId(id), sellerId: user._id.toString(), status: { $ne: "archived" } },
+    { _id: new ObjectId(id), sellerId: user._id.toString(), status: existing.status },
     updateDocument,
   );
   if (updateResult.matchedCount !== 1) {
