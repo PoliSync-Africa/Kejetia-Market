@@ -11,6 +11,14 @@ const directPreviewHost = getDirectPreviewHostname(process.env.RENDER_EXTERNAL_H
 // These exact POST endpoints validate an endpoint-specific Bearer secret before
 // any database work. They may be called by trusted automation without depending
 // on the public Cloudflare Worker path. Never broaden this allowlist.
+// Payment webhooks are server-to-server requests. Their handlers authenticate the raw
+// payload with provider signatures, so they must reach the handler before origin checks.
+// Keep this list exact and POST-only; do not bypass origin protection for other APIs.
+const PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS = new Set([
+  "/api/payments/paystack/webhook",
+  "/api/payments/flutterwave/webhook",
+]);
+
 const CRON_ORIGIN_BYPASS_PATHS = new Set([
   "/api/internal/migrations/seller-store-name",
   "/api/cron/expire-unpaid-orders",
@@ -167,7 +175,10 @@ export async function middleware(request: NextRequest) {
   // Only POST requests to the explicitly reviewed cron and maintenance handlers
   // bypass origin verification. Each handler must validate its Bearer secret
   // before side effects; unauthenticated direct-origin requests must receive HTTP 401.
-  if (request.method.toUpperCase() === "POST" && CRON_ORIGIN_BYPASS_PATHS.has(pathname)) {
+  if (
+    request.method.toUpperCase() === "POST" &&
+    (CRON_ORIGIN_BYPASS_PATHS.has(pathname) || PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS.has(pathname))
+  ) {
     return NextResponse.next();
   }
 
