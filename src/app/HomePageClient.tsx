@@ -1354,10 +1354,14 @@ export default function HomePage() {
                 {Array.from({ length: 3 }, (_, offset) => {
                   const slotIndex = safeSponsoredAdIndex + offset;
                   const ad = sponsoredAds[slotIndex] ?? null;
+                  const catalogueProduct = promoProducts[slotIndex] ?? null;
                   return ad ? <Link href={destination(ad)} className="campaign-sponsored-product campaign-reference-promoted-card" key={ad.id}>
                     <span className="campaign-sponsored-image"><Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 90vw, (max-width: 1050px) 45vw, 33vw" unoptimized/><span className="campaign-ad-tag">Ad</span></span>
                     <span className="campaign-reference-promoted-copy"><strong>{ad.name}</strong><small>{t("sponsoredPlacement")}</small></span>
-                  </Link> : <Link href="/advertise" className="campaign-sponsored-product campaign-reference-promoted-card campaign-slot-placeholder" key={`promoted-placeholder-${slotIndex}`}>
+                  </Link> : catalogueProduct ? <button type="button" className="campaign-sponsored-product campaign-reference-promoted-card campaign-catalogue-fallback" key={`catalogue-fallback-${catalogueProduct.id}`} onClick={() => { setSelectedProduct(catalogueProduct); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}>
+                    <span className="campaign-sponsored-image"><MarketplaceImage src={catalogueProduct.image} alt={catalogueProduct.name}/></span>
+                    <span className="campaign-reference-promoted-copy"><strong>{catalogueProduct.name}</strong><small>{catalogueProduct.category} · {ghanaCedis(productPricing(catalogueProduct).price)}</small></span>
+                  </button> : <Link href="/advertise" className="campaign-sponsored-product campaign-reference-promoted-card campaign-slot-placeholder" key={`promoted-placeholder-${slotIndex}`}>
                     <span className="campaign-sponsored-image"><Image src="/assets/product-image-placeholder.svg" alt="Kejetia Market promoted product placeholder" fill sizes="(max-width: 760px) 90vw, (max-width: 1050px) 45vw, 33vw" unoptimized/></span>
                     <span className="campaign-reference-promoted-copy"><strong>Promote your product</strong><small>Placeholder slot · awaiting an approved promotion</small></span>
                   </Link>;
