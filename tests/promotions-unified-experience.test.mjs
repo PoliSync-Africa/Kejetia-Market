@@ -1,0 +1,126 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+test("video ads rotate after playback rather than being cut off at 15 seconds", async () => {
+  const source = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(source, /onEnded=\{event=>\{if\(videoAds\.length>1\)\{setVideoAdIndex/);
+  assert.doesNotMatch(source, /currentTime>=15/);
+  assert.match(source, /autoPlay muted playsInline preload="auto" controls/);
+  assert.match(source, /campaign-ad-tag">Sponsored<\/span>/);
+});
+
+test("campaign creative feed accepts GIFs and Text Carousel can render them", async () => {
+  const api = await readFile(new URL("../src/app/api/advertising/active/route.ts", import.meta.url), "utf8");
+  const media = await readFile(new URL("../src/lib/campaign-media.ts", import.meta.url), "utf8");
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(api, /webp\|jpg\|gif\|mp4\|webm/);
+  assert.match(media, /webp\|jpg\|gif/);
+  assert.match(home, /gif/);
+});
+
+test("announcement carousel uses orange background and white hover text", async () => {
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const start = css.indexOf("/* Kejetia orange announcement carousel");
+  const block = css.slice(start, start + 2600);
+  assert.match(block, /background:\s*#F97316/i);
+  assert.match(block, /color:\s*#ffffff/i);
+  assert.match(block, /market-announcement-slide a:hover \{ color: #ffffff/i);
+});
+
+
+test("Premium Brand Deals sit on the homepage and rotate in sequential groups of three", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const premiumPosition = home.indexOf('className="campaign-premium-deals"');
+  const savingsPosition = home.indexOf('className="campaign-savings-banner"');
+  const productsPosition = home.indexOf('className="campaign-content-grid"');
+  assert.ok(premiumPosition >= 0 && savingsPosition > premiumPosition && productsPosition > savingsPosition, "premium deals, savings banner, and products should follow the reference order");
+  assert.doesNotMatch(home, /campaign-feature-grid/);
+  assert.match(home, /campaign-premium-examples/);
+  assert.match(home, /EXAMPLE PLACEMENT/);
+  assert.match(home, /campaign-catalogue-fallback/);
+  assert.match(home, /Discover Products/);
+  assert.match(home, /premiumAds\.slice\(safePremiumPageIndex \* 3, safePremiumPageIndex \* 3 \+ 3\)/);
+  assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % pageCount\), 7000\)/);
+  assert.match(home, /aria-label="Next premium brand ads"/);
+  assert.match(home, /campaign-premium-tile/);
+  assert.match(css, /\.campaign-premium-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
+  assert.match(css, /\.campaign-premium-grid\{display:flex;overflow-x:auto;scroll-snap-type:x mandatory/);
+});
+
+
+test("savings banner uses real product photos instead of emoji illustrations", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const start = home.indexOf('className="campaign-savings-decor"');
+  const end = home.indexOf("</div>", start);
+  assert.ok(start >= 0 && end > start, "savings product photo row should be present");
+  const decor = home.slice(start, end);
+  assert.match(decor, /campaign-savings-product-sneaker/);
+  assert.match(decor, /campaign-savings-product-handbag/);
+  assert.match(decor, /campaign-savings-product-headphones/);
+  assert.match(decor, /campaign-savings-product-phone/);
+  assert.ok(decor.includes("images.unsplash.com/photo-"), "real product photo URLs should be used");
+  assert.doesNotMatch(decor, /👟|👜|🎧|📱/, "decorative emoji icons should not be used for product artwork");
+  assert.ok(css.includes(".campaign-savings-product img{") && css.includes("object-fit:contain"), "product photos should fit cleanly in the orange banner");
+});
+
+
+test("header replaces Premium Ads and currency label with language selector and Ghana flag", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.match(home, /className="storefront-language-wrap"/);
+  assert.match(home, /setLanguage\("en"\)/);
+  assert.match(home, /setLanguage\("tw"\)/);
+  assert.match(home, /setLanguage\("fr"\)/);
+  assert.doesNotMatch(home, /className="premium-ads-nav-cta"/);
+  assert.doesNotMatch(home, /Ghana \(GH₵\)|Ghanaian cedi \(GH₵\)|storefront-currency-menu/);
+  assert.match(home, /className="storefront-country-flag" role="img" aria-label="Ghana flag"/);
+  assert.match(home, /storefront-country-flag-star/);
+  assert.doesNotMatch(home, /storefront-country-flag[^>]*>🇬🇭/);
+  assert.ok(css.includes("linear-gradient(to bottom,#ce1126 0 33.333%,#fcd116 33.333% 66.666%,#006b3f 66.666% 100%)"));
+  assert.match(css, /storefront-country-flag-star/);
+  assert.match(css, /\.storefront-language-menu/);
+  assert.match(css, /\.storefront-country-flag/);
+});
+
+
+test("open workspace menu stacks above the primary category navigation", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.ok(home.includes("workspace-menu-is-open"), "the header should expose an open-menu state");
+  assert.ok(css.includes("html body .header .header-main.workspace-menu-is-open{"), "the header stacking context should rise while open");
+  assert.ok(css.includes("html body .header .header-main.workspace-menu-is-open > .workspace-menu-row > .workspace-menu-panel{"), "the dropdown should be layered above navigation");
+  assert.ok(css.includes("z-index:10003!important;"), "the menu panel should receive a high stacking level");
+  assert.ok(css.includes("html body .header .storefront-primary-nav{") && css.includes("z-index:20!important;"), "category navigation should remain below the open workspace menu");
+});
+
+
+test("storefront has expanded English, Asante Twi and French detail translations", async () => {
+  const source = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.ok(source.includes('type Language = "en" | "tw" | "fr"'));
+  assert.ok(source.includes("Object.assign(translations.en,"));
+  assert.ok(source.includes("Object.assign(translations.tw,"));
+  assert.ok(source.includes("Object.assign(translations.fr,"));
+  for (const key of ["minimumPrice", "premiumSubtitle", "productDescriptionMissing", "ratingsReviews", "returnsRefunds", "clearFilters"]) {
+    assert.ok(source.includes(JSON.stringify(key)), "missing translation key: " + key);
+  }
+});
+
+test("language selection updates the page language and reacts to saved account changes", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const languageSettings = await readFile(new URL("../src/app/settings/language/page.tsx", import.meta.url), "utf8");
+  assert.ok(home.includes('document.documentElement.lang = language === "tw" ? "tw-GH" : language'));
+  assert.ok(home.includes('window.addEventListener("kejetia:language-change"'));
+  assert.ok(languageSettings.includes('new CustomEvent("kejetia:language-change"'));
+});
+
+test("all storefront translation details remain available in the existing three languages", async () => {
+  const source = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  for (const key of ["mainNavigation", "chooseLanguage", "allCategories", "productDescriptionMissing", "listingRatingsOnly", "noPublishedReviews", "knowWhatYouBuy", "worthLook"]) {
+    assert.ok(source.includes(JSON.stringify(key)), "expected translated detail key: " + key);
+  }
+  assert.ok(!source.includes("const expandedTranslationKeys = ["));
+});

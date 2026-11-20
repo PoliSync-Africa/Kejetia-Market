@@ -11,7 +11,7 @@ export function validateCampaignCreativeUrl(value: string, userId: string): stri
     const base = new URL(configuredPublicUrl);
     const candidate = new URL(value);
     if (base.protocol !== "https:" || candidate.protocol !== "https:" || candidate.origin !== base.origin) return null;
-    if (candidate.search || candidate.hash || !/\.(?:webp|jpg)$/i.test(candidate.pathname)) return null;
+    if (candidate.search || candidate.hash || !/\.(?:webp|jpg|gif)$/i.test(candidate.pathname)) return null;
 
     const basePath = base.pathname.replace(/\/+$/, "");
     const expectedPrefix = `${basePath}/campaigns/${encodeURIComponent(userId)}/`;

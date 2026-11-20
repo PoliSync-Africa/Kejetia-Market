@@ -48,6 +48,12 @@ test("lockfile keeps minimatch on a version patched for pattern amplification", 
 
 test("lockfile preserves the ESLint-compatible root minimatch while scoping patched versions", () => {
   assert.equal(lock.packages["node_modules/minimatch"]?.version, "3.1.5");
-  assert.equal(lock.packages["node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch"]?.version, "11.0.5");
-  assert.equal(lock.packages["node_modules/glob/node_modules/minimatch"]?.version, "11.0.5");
+
+  const eslintMinimatch = lock.packages["node_modules/eslint-config-next/node_modules/minimatch"]?.version;
+  const globMinimatch = lock.packages["node_modules/glob/node_modules/minimatch"]?.version;
+
+  assert.ok(eslintMinimatch, "eslint-config-next should retain its scoped minimatch dependency");
+  assert.ok(globMinimatch, "glob should retain its scoped minimatch dependency");
+  assert.ok(atLeast(eslintMinimatch, "11.0.1"), "eslint-config-next minimatch must include the pattern-amplification fix");
+  assert.ok(atLeast(globMinimatch, "11.0.1"), "glob minimatch must include the pattern-amplification fix");
 });

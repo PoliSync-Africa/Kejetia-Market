@@ -27,7 +27,9 @@ test("Next.js instrumentation initializes Sentry in supported runtimes", async (
   assert.match(browser, /NEXT_PUBLIC_SENTRY_DSN/);
   assert.match(browser, /export const onRouterTransitionStart = Sentry\.captureRouterTransitionStart/);
   for (const config of [browser, server, edge]) {
-    assert.match(config, /sendDefaultPii:\s*false/);
+    // The installed Sentry SDK rejects sendDefaultPii as a supported option.
+    // Ensure these initializers do not enable or configure automatic PII collection.
+    assert.doesNotMatch(config, /sendDefaultPii\s*:/);
     assert.match(config, /tracesSampleRate/);
   }
 });
