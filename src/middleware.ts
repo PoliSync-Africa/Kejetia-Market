@@ -11,6 +11,14 @@ const directPreviewHost = getDirectPreviewHostname(process.env.RENDER_EXTERNAL_H
 // These exact POST endpoints validate an endpoint-specific Bearer secret before
 // any database work. They may be called by trusted automation without depending
 // on the public Cloudflare Worker path. Never broaden this allowlist.
+// Provider-signed payment webhooks authenticate at their route handlers using
+// the raw request body. Allow only exact POST webhook paths past Worker-origin
+// verification so invalid signatures reach the handler and are rejected with 401.
+const PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS = new Set([
+  "/api/payments/paystack/webhook",
+  "/api/payments/flutterwave/webhook",
+]);
+
 const CRON_ORIGIN_BYPASS_PATHS = new Set([
   "/api/internal/migrations/seller-store-name",
   "/api/cron/expire-unpaid-orders",
@@ -208,8 +216,10 @@ export async function middleware(request: NextRequest) {
     renderExternalHostname: process.env.RENDER_EXTERNAL_HOSTNAME,
   });
 
+  const isPaymentWebhookPost = request.method.toUpperCase() === "POST" && PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS.has(pathname);
+
   const expectedSecret = process.env.ORIGIN_VERIFY_SECRET;
-  if (!isDirectStagingRequest) {
+  if (!isDirectStagingRequest && !isPaymentWebhookPost) {
     if (!expectedSecret || expectedSecret.length < MIN_SECRET_LENGTH) {
       return NextResponse.json(
         { error: "Service temporarily unavailable." },
@@ -229,7 +239,7 @@ export async function middleware(request: NextRequest) {
   // Reject cross-origin browser requests that can change state. This is an
   // additional CSRF defense alongside HttpOnly/SameSite session cookies. Do
   // not require Origin to exist: server-to-server webhooks commonly omit it.
-  if (isUnsafeMethod(request.method) && !hasValidRequestOrigin(request)) {
+  if (!isPaymentWebhookPost && isUnsafeMethod(request.method) && !hasValidRequestOrigin(request)) {
     return NextResponse.json(
       { error: "Cross-origin request rejected." },
       { status: 403, headers: { "Cache-Control": "no-store" } },
