@@ -46,6 +46,9 @@ test("all image promotion placements use single-slide carousels while videos rem
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumCount\), 7000\)/);
   assert.match(home, /aria-label="Next premium brand ad"/);
   assert.match(home, /campaign-sponsored-carousel/);
+  assert.match(home, /campaign-spotlight-carousel/);
+  assert.match(home, /setActiveAdIndex\(current => \(current \+ 1\) % spotlightCount\), 6500\)/);
+  assert.match(home, /aria-label="Next spotlight promotion"/);
   assert.match(home, /setSponsoredAdIndex\(current => \(current \+ 1\) % sponsoredCount\), 6000\)/);
   assert.match(home, /aria-label="Next sponsored promotion"/);
   assert.match(home, /campaign-announcement-track/);
