@@ -116,3 +116,11 @@ test("language selection updates the page language and reacts to saved account c
   assert.ok(home.includes('window.addEventListener("kejetia:language-change"'));
   assert.ok(languageSettings.includes('new CustomEvent("kejetia:language-change"'));
 });
+
+test("all storefront translation details remain available in the existing three languages", async () => {
+  const source = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  for (const key of ["mainNavigation", "chooseLanguage", "allCategories", "productDescriptionMissing", "listingRatingsOnly", "noPublishedReviews", "knowWhatYouBuy", "worthLook"]) {
+    assert.ok(source.includes(JSON.stringify(key)), "expected translated detail key: " + key);
+  }
+  assert.ok(!source.includes("const expandedTranslationKeys = ["));
+});
