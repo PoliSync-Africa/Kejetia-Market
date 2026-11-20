@@ -8593,3 +8593,284 @@ html body main .product-section a.button.button-primary[href="/seller/onboarding
  .campaign-sponsored-product strong{font-size:11px}
  .campaign-sponsored-product small{font-size:10px}
 }
+
+
+/* Reference-aligned storefront header: layout-only overrides.
+   Keep all existing controls, handlers, routes, menus, search tools and navigation intact. */
+@media (min-width: 761px) {
+  html body .header {
+    background: #fff !important;
+    border-bottom: 1px solid #f0e7df !important;
+    box-shadow: 0 3px 12px rgba(48, 31, 20, .045) !important;
+  }
+  html body .header .market-announcement-carousel {
+    min-height: 34px !important;
+    height: 34px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    background: #f97316 !important;
+    color: #fff !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    font-size: 11px !important;
+    font-weight: 750 !important;
+    letter-spacing: .025em !important;
+  }
+  html body .header .market-announcement-track {
+    width: 100% !important;
+    min-height: 34px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 0 !important;
+    text-align: center !important;
+  }
+  html body .header .market-announcement-slide {
+    min-height: 34px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 16px !important;
+    background: #f97316 !important;
+    color: #fff !important;
+    line-height: 1.2 !important;
+  }
+  html body .header .market-announcement-slide a {
+    color: #fff !important;
+    font-weight: 750 !important;
+  }
+  html body .header .header-main {
+    width: min(1540px, calc(100% - 48px)) !important;
+    min-height: 82px !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 14px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+  html body .header .header-main > .brand-logo-link {
+    order: 1 !important;
+    flex: 0 0 205px !important;
+    width: 205px !important;
+    min-width: 0 !important;
+    max-width: 205px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    margin: 0 !important;
+  }
+  html body .header .header-main > .brand-logo-link .kejetia-official-logo {
+    display: block !important;
+    width: 100% !important;
+    max-width: 205px !important;
+    max-height: 60px !important;
+    height: auto !important;
+    object-fit: contain !important;
+    object-position: left center !important;
+  }
+  html body .header .header-main > .workspace-menu-row {
+    order: 2 !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    max-width: 42px !important;
+    min-width: 42px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  html body .header .workspace-menu-toggle {
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    border: 1px solid #f6c5a4 !important;
+    border-radius: 10px !important;
+    background: #fffaf6 !important;
+    color: #e85d04 !important;
+    box-shadow: none !important;
+  }
+  html body .header .header-main > .search-bar {
+    order: 3 !important;
+    flex: 1 1 420px !important;
+    width: auto !important;
+    min-width: 190px !important;
+    max-width: none !important;
+    height: 46px !important;
+    margin: 0 !important;
+    padding: 3px 4px 3px 16px !important;
+    gap: 5px !important;
+    border: 1px solid #f97316 !important;
+    border-radius: 28px !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+  html body .header .search-bar input:not([type="file"]) {
+    min-width: 0 !important;
+    font-size: 13px !important;
+  }
+  html body .header .search-bar .search-tool-button {
+    flex: 0 0 32px !important;
+    width: 32px !important;
+    min-width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border: 1px solid #f7dfce !important;
+    border-radius: 50% !important;
+    background: #fff8f2 !important;
+    color: #c84d00 !important;
+  }
+  html body .header .search-bar .search-ask-button .search-ask-label {
+    display: none !important;
+  }
+  html body .header .search-bar .search-submit-icon {
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    display: grid !important;
+    place-items: center !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: #f97316 !important;
+    color: #fff !important;
+  }
+  html body .header .header-main > .header-filter-wrap {
+    order: 4 !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+  html body .header .header-filter-button {
+    min-height: 42px !important;
+    padding: 0 13px !important;
+    border: 1px solid #f1c8ad !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+    color: #b94b05 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+  }
+  html body .header .header-main > .header-actions {
+    order: 5 !important;
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: clamp(9px, 1.05vw, 17px) !important;
+    margin: 0 0 0 auto !important;
+  }
+  html body .header .header-actions .header-action {
+    min-width: 0 !important;
+    min-height: 42px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    padding: 3px 2px !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #2c2927 !important;
+    font-size: 10px !important;
+    font-weight: 650 !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+  html body .header .header-actions .header-action svg,
+  html body .header .header-actions .bag-icon > svg {
+    width: 19px !important;
+    height: 19px !important;
+    color: #c84d00 !important;
+  }
+  html body .header .header-actions .notification-wrap,
+  html body .header .header-actions .saved-wrap,
+  html body .header .header-actions .account-switcher-wrap {
+    flex: 0 0 auto !important;
+  }
+  html body .header .header-actions .bag-action {
+    min-width: 48px !important;
+    min-height: 50px !important;
+    padding: 5px 8px !important;
+    border: 1px solid #f3c8ad !important;
+    border-radius: 12px !important;
+    background: #fff8f2 !important;
+    color: #b94b05 !important;
+  }
+  html body .header .header-actions .account-avatar-only {
+    padding-inline: 3px !important;
+  }
+  html body .header .storefront-primary-nav {
+    min-height: 48px !important;
+    background: #fff8f2 !important;
+    border-top: 1px solid #f5e6db !important;
+    border-bottom: 1px solid #f0dfd2 !important;
+    box-shadow: none !important;
+  }
+  html body .header .storefront-nav-inner {
+    width: min(1540px, calc(100% - 48px)) !important;
+    min-height: 48px !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: clamp(12px, 1.5vw, 24px) !important;
+  }
+  html body .header .all-categories-trigger {
+    min-height: 36px !important;
+    padding: 0 12px !important;
+    gap: 8px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: #f97316 !important;
+    color: #fff !important;
+    font-size: 12px !important;
+    font-weight: 750 !important;
+    white-space: nowrap !important;
+  }
+  html body .header .storefront-nav-link {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: 48px !important;
+    padding: 0 1px !important;
+    color: #292524 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+  }
+  html body .header .storefront-nav-link.is-current {
+    color: #e85d04 !important;
+  }
+  html body .header .storefront-nav-link.is-current:after {
+    position: absolute !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    height: 3px !important;
+    background: #f97316 !important;
+    border-radius: 3px 3px 0 0 !important;
+    content: "" !important;
+  }
+  html body .header .premium-ads-nav-cta {
+    min-height: 35px !important;
+    padding: 0 12px !important;
+    border-radius: 9px !important;
+    background: #ffcf4d !important;
+    color: #211a0a !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1250px) {
+  html body .header .header-main { gap: 9px !important; }
+  html body .header .header-main > .brand-logo-link { flex-basis: 160px !important; width: 160px !important; max-width: 160px !important; }
+  html body .header .header-main > .brand-logo-link .kejetia-official-logo { max-width: 160px !important; }
+  html body .header .header-main > .workspace-menu-row { flex-basis: 36px !important; width: 36px !important; min-width: 36px !important; max-width: 36px !important; }
+  html body .header .workspace-menu-toggle { width: 36px !important; min-width: 36px !important; }
+  html body .header .header-main > .header-filter-wrap { display: none !important; }
+  html body .header .header-actions { gap: 8px !important; }
+  html body .header .header-actions .header-action > span:not(.bag-icon):not(.account-dropdown-indicator):not(.account-profile-label) { font-size: 9px !important; }
+}
