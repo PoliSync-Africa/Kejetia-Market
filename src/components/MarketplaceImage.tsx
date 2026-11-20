@@ -18,7 +18,7 @@ type MarketplaceImageProps = Omit<ImageProps, "src" | "onError"> & {
  */
 export default function MarketplaceImage({
   src,
-  fallbackSrc = "/assets/product-image-placeholder.svg",
+  fallbackSrc = "/kejetia-onlinemall-placeholder.jpg",
   alt,
   width,
   height,

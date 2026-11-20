@@ -125,7 +125,7 @@ function mapCatalogueItems(rawItems: unknown): MarketplaceProduct[] {
     const storeName = typeof item.sellerStoreName === "string" ? item.sellerStoreName.trim() : "";
     const businessType = typeof item.sellerBusinessType === "string" ? item.sellerBusinessType.trim() : "";
     const brand = typeof item.brand === "string" ? item.brand.trim() : "";
-    const image = typeof item.image === "string" && item.image.trim() ? item.image.trim() : images[0] || "/assets/product-image-placeholder.svg";
+    const image = typeof item.image === "string" && item.image.trim() ? item.image.trim() : images[0] || "/kejetia-onlinemall-placeholder.jpg";
     return {
       id: item._id as string, name: (item.name as string).trim(), category, price: item.price as number,
       rating: typeof item.rating === "number" && Number.isFinite(item.rating) ? item.rating : 0,
@@ -921,7 +921,7 @@ export default function HomePage() {
         price: Number(item.price || 0),
         rating: Number(item.rating || 0),
         reviews: Number(item.reviews || 0),
-        image: String(item.image || (Array.isArray(item.images) ? item.images[0] : "") || "/assets/product-image-placeholder.svg"),
+        image: String(item.image || (Array.isArray(item.images) ? item.images[0] : "") || "/kejetia-onlinemall-placeholder.jpg"),
         seller: String(item.sellerName || item.seller || "Marketplace vendor"),
         storeName: String(item.sellerStoreName || ""),
         businessType: String(item.sellerBusinessType || ""),
