@@ -1298,7 +1298,6 @@ export default function HomePage() {
         const promoSlotCount = 20;
         const spotlight = spotlightAds[activeAdIndex % promoSlotCount] ?? null;
         const safePremiumPageIndex = premiumAds.length ? premiumPageIndex % premiumAds.length : 0;
-        const currentPremiumAd = premiumAds[safePremiumPageIndex] ?? null;
         const safeSponsoredAdIndex = sponsoredAdIndex % promoSlotCount;
         const currentSponsoredAd = sponsoredAds[safeSponsoredAdIndex] ?? null;
         const catalogueCount = catalogue.length;
