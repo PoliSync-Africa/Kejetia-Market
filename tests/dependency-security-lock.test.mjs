@@ -19,7 +19,7 @@ function atLeast(version, target) {
 
 test("lockfile keeps glob on a version patched for abort-signal traversal", () => {
   const globPackages = Object.entries(lock.packages)
-    .filter(([path]) => /(?:^|\\/)node_modules\\/glob$/.test(path));
+    .filter(([path]) => path === "node_modules/glob" || path.endsWith("/node_modules/glob"));
   assert.ok(globPackages.length > 0, "glob should be present in the committed lockfile");
 
   const vulnerable = globPackages.filter(([, metadata]) => !atLeast(metadata.version, "14.0.4"));
@@ -32,7 +32,7 @@ test("lockfile keeps glob on a version patched for abort-signal traversal", () =
 
 test("lockfile keeps minimatch on a version patched for pattern amplification", () => {
   const minimatchPackages = Object.entries(lock.packages)
-    .filter(([path]) => /(?:^|\\/)node_modules\\/minimatch$/.test(path));
+    .filter(([path]) => path === "node_modules/minimatch" || path.endsWith("/node_modules/minimatch"));
   assert.ok(minimatchPackages.length > 0, "minimatch should be present in the committed lockfile");
 
   const vulnerable = minimatchPackages.filter(([, metadata]) => {
