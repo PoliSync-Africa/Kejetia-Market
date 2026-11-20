@@ -7,17 +7,36 @@ Sentry.init({
   replaysSessionSampleRate: 0,
   replaysOnErrorSampleRate: 0,
   beforeSend(event) {
-    // Keep diagnostic events useful without sending account identifiers or request secrets.
+    // Remove account identifiers and request secrets from error events.
     delete event.user;
     if (event.request) {
       delete event.request.cookies;
       delete event.request.headers;
       delete event.request.data;
+      delete event.request.query_string;
       if (event.request.url) {
         event.request.url = event.request.url.split("?")[0];
       }
     }
     return event;
+  },
+  beforeSendSpan(span) {
+    // Scrub URL/query and credential attributes from performance spans as well.
+    if (!span.data) return span;
+    const data = { ...span.data };
+    for (const key of [
+      "url",
+      "url.full",
+      "url.query",
+      "http.url",
+      "http.target",
+      "http.request.header.cookie",
+      "http.request.header.authorization",
+      "http.request.header.set-cookie",
+    ]) {
+      delete data[key];
+    }
+    return { ...span, data };
   },
   debug: false,
 });
