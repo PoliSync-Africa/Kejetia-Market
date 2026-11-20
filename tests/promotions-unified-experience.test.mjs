@@ -29,7 +29,7 @@ test("announcement carousel uses orange background and white hover text", async 
 });
 
 
-test("all image promotion placements use single-slide carousels while videos remain video players", async () => {
+test("premium brand deals uses three replaceable slots while videos remain video players", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const premiumPosition = home.indexOf('className="campaign-premium-deals"');
