@@ -8859,3 +8859,17 @@ html body .campaign-video-empty{min-height:116px;border:1px solid #f0e7fb}
  html body .campaign-savings-cta{transform:none!important}
  html body .campaign-sponsored-product{scroll-behavior:auto}
 }
+
+
+/* The announcement markup renders the active slide with this class; keep it visible. */
+html body .market-announcement-carousel .market-announcement-slide.market-announcement-current{
+  opacity:1!important;
+  transform:translateY(0)!important;
+  animation:none!important;
+  visibility:visible!important;
+}
+html body .market-announcement-carousel .market-announcement-track{overflow:hidden}
+html body .market-announcement-carousel .market-announcement-leading{display:flex;align-items:center;gap:5px;flex:0 0 auto;color:#fff}
+html body .market-announcement-carousel .market-announcement-controls{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+html body .market-announcement-carousel .market-announcement-controls button{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid rgba(255,255,255,.65);border-radius:5px;background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+html body .market-announcement-carousel .market-announcement-controls button:hover{background:rgba(255,255,255,.28)}
