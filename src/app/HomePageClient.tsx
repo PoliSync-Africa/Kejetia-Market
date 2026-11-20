@@ -348,6 +348,13 @@ export default function HomePage() {
   const [language, setLanguage] = useState<Language>("en");
   useEffect(() => { try { const saved = window.localStorage.getItem("kejetia-language"); if (saved === "en" || saved === "tw" || saved === "fr") setLanguage(saved); } catch {} }, []);
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
+  const [announcementIndex, setAnnouncementIndex] = useState(0);
+  const [currencyMenuOpen, setCurrencyMenuOpen] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setAnnouncementIndex(current => (current + 1) % 4), 4500);
+    return () => window.clearInterval(timer);
+  }, []);
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
   const [activeAdIndex, setActiveAdIndex] = useState(0);
   const [premiumPageIndex, setPremiumPageIndex] = useState(0);
@@ -1015,10 +1022,16 @@ export default function HomePage() {
 
       <header className="header">
         <div className="market-announcement-carousel" role="group" aria-label="Kejetia Online Mall announcements">
-          <div className="market-announcement-track" aria-live="off">
-            <span className="market-announcement-slide announcement-slide-one">Discover great finds at Kejetia Online Mall</span>
-            <span className="market-announcement-slide announcement-slide-two">Shop from vendors across Ghana</span>
-            <span className="market-announcement-slide announcement-slide-three"><Link href="/advertiser/signup">Promote your business on Kejetia Online Mall <ArrowUpRight size={12}/></Link></span>
+          <span className="market-announcement-leading" aria-hidden="true"><Megaphone size={16} strokeWidth={2.3}/><span>🔥</span></span>
+          <div className="market-announcement-track" aria-live="off" aria-atomic="true">
+            {announcementIndex === 0 ? <span className="market-announcement-slide market-announcement-current">SPECIAL OFFERS <span aria-hidden="true">•</span> NEW ARRIVALS <span aria-hidden="true">•</span> BIG SAVINGS ON TOP BRANDS <span aria-hidden="true">•</span> SHOP TODAY!</span> :
+              announcementIndex === 1 ? <span className="market-announcement-slide market-announcement-current">Discover great finds at Kejetia Online Mall</span> :
+              announcementIndex === 2 ? <span className="market-announcement-slide market-announcement-current">Shop from vendors across Ghana</span> :
+              <span className="market-announcement-slide market-announcement-current"><Link href="/advertiser/signup">Promote your business on Kejetia Online Mall <ArrowUpRight size={12}/></Link></span>}
+          </div>
+          <div className="market-announcement-controls" aria-label="Announcement controls">
+            <button type="button" aria-label="Previous announcement" onClick={() => setAnnouncementIndex(current => (current - 1 + 4) % 4)}>‹</button>
+            <button type="button" aria-label="Next announcement" onClick={() => setAnnouncementIndex(current => (current + 1) % 4)}>›</button>
           </div>
         </div>
         <div className="container header-main">
@@ -1152,6 +1165,16 @@ export default function HomePage() {
               <Link className="storefront-nav-link" href="/seller/onboarding">Sell on Kejetia</Link>
               <span className="storefront-nav-spacer" />
               <Link className="premium-ads-nav-cta" href="/advertise"><Sparkles size={15} fill="currentColor"/> Premium Ads <ArrowUpRight size={14}/></Link>
+              <div className="storefront-currency-wrap">
+                <button type="button" className="storefront-currency-button" aria-label="Current marketplace currency: Ghanaian cedi" aria-expanded={currencyMenuOpen} onClick={() => setCurrencyMenuOpen(open => !open)}>
+                  <span className="storefront-currency-flag" aria-hidden="true">🇬🇭</span><span>Ghana (GH₵)</span><ChevronDown size={14} aria-hidden="true"/>
+                </button>
+                {currencyMenuOpen && <div className="storefront-currency-menu" role="dialog" aria-label="Marketplace currency">
+                  <div className="storefront-currency-menu-heading"><strong>Marketplace currency</strong><button type="button" aria-label="Close currency details" onClick={() => setCurrencyMenuOpen(false)}><X size={15}/></button></div>
+                  <div className="storefront-currency-selected"><span aria-hidden="true">🇬🇭</span><strong>Ghanaian cedi (GH₵)</strong><span className="storefront-currency-selected-label">Current</span></div>
+                  <p>Prices are currently displayed in Ghanaian cedis. Other currencies are not enabled yet.</p>
+                </div>}
+              </div>
             </div>
           </nav>
 
