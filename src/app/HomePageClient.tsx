@@ -1265,10 +1265,12 @@ export default function HomePage() {
                 </div>}
               </div>
               <Link className="storefront-nav-link is-current" href="/" aria-current="page">{t("home")}</Link>
-              <a className="storefront-nav-link" href="#products">{t("shop")}</a>
-              <a className="storefront-nav-link" href="#deals">{t("deals")}</a>
-              <Link className="storefront-nav-link" href="/advertise">{t("advertise")}</Link>
-              <Link className="storefront-nav-link" href="/seller/onboarding">{t("startSelling")}</Link>
+              <a className="storefront-nav-link" href="#deals">Deals</a>
+              <a className="storefront-nav-link" href="#products">Brand Stores</a>
+              <Link className="storefront-nav-link" href="/advertise">Promotions</Link>
+              <a className="storefront-nav-link" href="#products">New Arrivals</a>
+              <a className="storefront-nav-link" href="#products">Best Sellers</a>
+              <Link className="storefront-nav-link" href="/seller/onboarding">Sell on Kejetia</Link>
               <span className="storefront-nav-spacer" />
               <div className="storefront-language-wrap">
                 <button type="button" className="storefront-language-button" aria-label={t("chooseLanguage") + " · Ghana"} title={t("chooseLanguage")} aria-haspopup="menu" aria-expanded={languageMenuOpen} onClick={() => setLanguageMenuOpen(open => !open)}>
