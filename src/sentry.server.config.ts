@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 
-// Keep options compatible with the installed @sentry/nextjs SDK and avoid automatic PII collection.
+// Keep options compatible with the installed @sentry/nextjs SDK; do not enable automatic PII collection.
 Sentry.init({
   dsn: process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN,
   environment: process.env.NODE_ENV,
