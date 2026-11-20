@@ -56,6 +56,9 @@
     "glob": "^14.0.4",
     "@typescript-eslint/typescript-estree": {
       "minimatch": "^11.0.5"
+    },
+    "eslint-config-next": {
+      "minimatch": "^11.0.5"
     }
   }
 }
