@@ -11,9 +11,9 @@ const directPreviewHost = getDirectPreviewHostname(process.env.RENDER_EXTERNAL_H
 // These exact POST endpoints validate an endpoint-specific Bearer secret before
 // any database work. They may be called by trusted automation without depending
 // on the public Cloudflare Worker path. Never broaden this allowlist.
-// Provider-signed payment webhooks authenticate at their route handlers using
-// the raw request body. Allow only exact POST webhook paths past Worker-origin
-// verification so invalid signatures reach the handler and are rejected with 401.
+// Payment webhooks are server-to-server requests. Their handlers authenticate the raw
+// payload with provider signatures, so they must reach the handler before origin checks.
+// Keep this list exact and POST-only; do not bypass origin protection for other APIs.
 const PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS = new Set([
   "/api/payments/paystack/webhook",
   "/api/payments/flutterwave/webhook",
@@ -172,10 +172,13 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Only POST requests to the explicitly reviewed cron and maintenance handlers
-  // bypass origin verification. Each handler must validate its Bearer secret
-  // before side effects; unauthenticated direct-origin requests must receive HTTP 401.
-  if (request.method.toUpperCase() === "POST" && CRON_ORIGIN_BYPASS_PATHS.has(pathname)) {
+  // Only the exact POST cron/migration endpoints and provider webhooks bypass
+  // origin verification. Cron/migration handlers validate Bearer secrets; payment
+  // webhook handlers validate their provider signatures before processing payloads.
+  if (
+    request.method.toUpperCase() === "POST" &&
+    (CRON_ORIGIN_BYPASS_PATHS.has(pathname) || PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS.has(pathname))
+  ) {
     return NextResponse.next();
   }
 
@@ -216,10 +219,8 @@ export async function middleware(request: NextRequest) {
     renderExternalHostname: process.env.RENDER_EXTERNAL_HOSTNAME,
   });
 
-  const isPaymentWebhookPost = request.method.toUpperCase() === "POST" && PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS.has(pathname);
-
   const expectedSecret = process.env.ORIGIN_VERIFY_SECRET;
-  if (!isDirectStagingRequest && !isPaymentWebhookPost) {
+  if (!isDirectStagingRequest) {
     if (!expectedSecret || expectedSecret.length < MIN_SECRET_LENGTH) {
       return NextResponse.json(
         { error: "Service temporarily unavailable." },
@@ -239,7 +240,7 @@ export async function middleware(request: NextRequest) {
   // Reject cross-origin browser requests that can change state. This is an
   // additional CSRF defense alongside HttpOnly/SameSite session cookies. Do
   // not require Origin to exist: server-to-server webhooks commonly omit it.
-  if (!isPaymentWebhookPost && isUnsafeMethod(request.method) && !hasValidRequestOrigin(request)) {
+  if (isUnsafeMethod(request.method) && !hasValidRequestOrigin(request)) {
     return NextResponse.json(
       { error: "Cross-origin request rejected." },
       { status: 403, headers: { "Cache-Control": "no-store" } },
