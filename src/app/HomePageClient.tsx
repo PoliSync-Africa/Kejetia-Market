@@ -1336,10 +1336,10 @@ export default function HomePage() {
               {<div className="campaign-spotlight-controls"><span>Spotlight {activeAdIndex % promoSlotCount + 1} of {promoSlotCount}</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous spotlight promotion" onClick={() => setActiveAdIndex(index => (index - 1 + promoSlotCount) % promoSlotCount)}>‹</button><button type="button" aria-label="Next spotlight promotion" onClick={() => setActiveAdIndex(index => (index + 1) % promoSlotCount)}>›</button></div></div>}
             </> : <>
               <div className="campaign-savings-copy">
-                <strong>Bring your products to Kejetia Market</strong>
-                <span>Approved promotions appear here automatically. Every submission is reviewed before publication.</span>
+                <strong>{t("savingsTitle")}</strong>
+                <span>{t("savingsSubtitle")}</span>
               </div>
-              <Link href="/advertise" className="campaign-savings-cta">Submit a promotion <ArrowRight size={17}/></Link>
+              <Link href="#products" className="campaign-savings-cta">{t("shopDeals")} <ArrowRight size={17}/></Link>
               <div className="campaign-savings-decor campaign-savings-placeholder" aria-hidden="true" />
             </>}
           </section>
