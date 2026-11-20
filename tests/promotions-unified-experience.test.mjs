@@ -37,8 +37,9 @@ test("Premium Brand Deals sit on the homepage and rotate in sequential groups of
   const productsPosition = home.indexOf('className="campaign-content-grid"');
   assert.ok(premiumPosition >= 0 && savingsPosition > premiumPosition && productsPosition > savingsPosition, "premium deals, savings banner, and products should follow the reference order");
   assert.doesNotMatch(home, /campaign-feature-grid/);
-  assert.match(home, /campaign-premium-examples/);
-  assert.match(home, /EXAMPLE PLACEMENT/);
+  assert.match(home, /campaign-premium-placeholder/);
+  assert.match(home, /product-image-placeholder\.svg/);
+  assert.doesNotMatch(home, /images\.unsplash\.com\/photo-(?:1441986300917|1496181133206|1616486338812|1600185365483|1584917865442|1505740420928|1511707171634)/);
   assert.match(home, /campaign-catalogue-fallback/);
   assert.match(home, /Discover Products/);
   assert.match(home, /premiumAds\.slice\(safePremiumPageIndex \* 3, safePremiumPageIndex \* 3 \+ 3\)/);
@@ -58,11 +59,8 @@ test("savings banner uses real product photos instead of emoji illustrations", a
   const end = home.indexOf("</div>", start);
   assert.ok(start >= 0 && end > start, "savings product photo row should be present");
   const decor = home.slice(start, end);
-  assert.match(decor, /campaign-savings-product-sneaker/);
-  assert.match(decor, /campaign-savings-product-handbag/);
-  assert.match(decor, /campaign-savings-product-headphones/);
-  assert.match(decor, /campaign-savings-product-phone/);
-  assert.ok(decor.includes("images.unsplash.com/photo-"), "real product photo URLs should be used");
+  assert.match(decor, /product-image-placeholder\.svg/);
+  assert.doesNotMatch(decor, /images\.unsplash\.com/);
   assert.doesNotMatch(decor, /👟|👜|🎧|📱/, "decorative emoji icons should not be used for product artwork");
   assert.ok(css.includes(".campaign-savings-product img{") && css.includes("object-fit:contain"), "product photos should fit cleanly in the orange banner");
 });
@@ -123,4 +121,21 @@ test("all storefront translation details remain available in the existing three 
     assert.ok(source.includes(JSON.stringify(key)), "expected translated detail key: " + key);
   }
   assert.ok(!source.includes("const expandedTranslationKeys = ["));
+});
+
+
+test("new seller listings remain private until explicit moderation approval", async () => {
+  const createRoute = await readFile(new URL("../src/app/api/seller/products/route.ts", import.meta.url), "utf8");
+  const adminRoute = await readFile(new URL("../src/app/api/admin/products/route.ts", import.meta.url), "utf8");
+  const publicProducts = await readFile(new URL("../src/app/api/products/route.ts", import.meta.url), "utf8");
+  assert.match(createRoute, /status: "pending_review"/);
+  assert.match(adminRoute, /pending_review: \["active", "suspended", "removed"\]/);
+  assert.match(adminRoute, /product_listing_approved/);
+  assert.match(adminRoute, /product_listing_rejected/);
+  assert.match(publicProducts, /status: "active"/);
+});
+
+test("public campaign feed does not impose a hard-coded campaign count cap", async () => {
+  const route = await readFile(new URL("../src/app/api/advertising/active/route.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(route, /\.limit\(40\)/);
 });
