@@ -43,7 +43,7 @@ test("premium brand deals uses three replaceable slots while videos remain video
   assert.match(home, /campaign-catalogue-fallback/);
   assert.match(home, /Discover Products/);
   assert.match(home, /campaign-premium-reference-grid/);
-  assert.match(css, /campaign-premium-reference-grid \\.campaign-premium-tile:nth-child\\(n\\+2\\)\\{display:none\\}/);
+  assert.ok(css.includes(".campaign-premium-reference-grid .campaign-premium-tile:nth-child(n+2){display:none}"), "mobile should display one premium card at a time");
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumCount\), 7000\)/);
   assert.match(home, /aria-label="Next premium brand ad"/);
   assert.match(home, /campaign-sponsored-carousel/);
@@ -162,7 +162,7 @@ test("image promotion carousels reserve twenty replaceable slots and use branded
   assert.match(home, /const spotlightCount = 20/);
   assert.match(home, /const premiumCount = 20/);
   assert.match(home, /const sponsoredCount = 20/);
-  assert.match(home, /Showing \{premiumAds.length \? safePremiumPageIndex \+ 1 : 0\}/);
+  assert.doesNotMatch(home, /Showing \{premiumAds\.length/, "premium carousel should not display ad-count status");
   assert.match(home, /Promotion \{safeSponsoredAdIndex \+ 1\} of \{promoSlotCount\}/);
   assert.match(placeholder, /branded white shopping bag/i);
   assert.match(placeholder, /KEJETIA/);
