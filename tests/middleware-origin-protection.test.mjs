@@ -38,3 +38,17 @@ test("direct Render page navigation redirects to the canonical domain without by
   assert.match(source, /"https:\/\/kejetiaonlinemall\.com"/);
   assert.match(source, /NextResponse\.redirect\(canonicalUrl, 308\)/);
 });
+
+
+test("only exact POST payment webhook paths bypass Worker-origin verification and retain handler signature checks", () => {
+  const source = readFileSync(middlewarePath, "utf8");
+  const paystackRoute = readFileSync(new URL("../src/app/api/payments/paystack/webhook/route.ts", import.meta.url), "utf8");
+  const flutterwaveRoute = readFileSync(new URL("../src/app/api/payments/flutterwave/webhook/route.ts", import.meta.url), "utf8");
+
+  assert.match(source, /const PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS = new Set\\(\\[/);
+  assert.match(source, /request\\.method\\.toUpperCase\\(\\) === "POST" && PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS\\.has\\(pathname\\)/);
+  assert.match(source, /!isDirectStagingRequest && !isPaymentWebhookPost/);
+  assert.match(source, /!isPaymentWebhookPost && isUnsafeMethod\\(request\\.method\\)/);
+  assert.match(paystackRoute, /verifyPaystackSignature\\(rawBody, request\\.headers\\.get\\("x-paystack-signature"\\)\\)/);
+  assert.match(flutterwaveRoute, /signature|hash/i);
+});
