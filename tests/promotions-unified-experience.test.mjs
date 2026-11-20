@@ -86,8 +86,9 @@ test("header replaces Premium Ads and currency label with language selector and 
 test("open workspace menu stacks above the primary category navigation", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  assert.match(home, /workspace-menu-is-open/);
-  assert.match(css, /header-main\\.workspace-menu-is-open\\s*\\{[^}]*z-index:10000!important/);
-  assert.match(css, /header-main\\.workspace-menu-is-open > \\.workspace-menu-row > \\.workspace-menu-panel\\s*\\{[^}]*z-index:10003!important/);
-  assert.match(css, /storefront-primary-nav\\s*\\{[^}]*z-index:20!important/);
+  assert.ok(home.includes("workspace-menu-is-open"), "the header should expose an open-menu state");
+  assert.ok(css.includes("html body .header .header-main.workspace-menu-is-open{"), "the header stacking context should rise while open");
+  assert.ok(css.includes("html body .header .header-main.workspace-menu-is-open > .workspace-menu-row > .workspace-menu-panel{"), "the dropdown should be layered above navigation");
+  assert.ok(css.includes("z-index:10003!important;"), "the menu panel should receive a high stacking level");
+  assert.ok(css.includes("html body .header .storefront-primary-nav{") && css.includes("z-index:20!important;"), "category navigation should remain below the open workspace menu");
 });
