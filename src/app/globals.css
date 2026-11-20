@@ -9038,6 +9038,9 @@ html body .header .storefront-primary-nav{
 .campaign-reference-card-grid .campaign-premium-copy>span{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;margin-top:2px;background:#ff5b00;border-radius:6px;font-size:10px;font-weight:800}
 .campaign-reference-card-grid .campaign-ad-tag,.campaign-reference-card-grid .campaign-example-tag{position:absolute;z-index:3;top:8px;left:8px}
 .campaign-premium-controls,.campaign-sponsored-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;color:#5e625d;font-size:11px}
+.campaign-page-dots{display:flex;align-items:center;justify-content:center;gap:5px;flex:1}
+.campaign-page-dots button{width:8px;height:8px;min-width:8px;min-height:8px;padding:0;border:0;border-radius:50%;background:#d5d5d5;cursor:pointer}
+.campaign-page-dots button[aria-current="true"]{background:#ff5b00}
 .campaign-count-mobile{display:none}
 .campaign-carousel-controls{display:flex;align-items:center;gap:8px}
 .campaign-carousel-controls button{min-height:29px;padding:0 12px;border:1px solid #d7d7d7;border-radius:6px;background:#fff;color:#242424;font-size:11px;font-weight:700;cursor:pointer}
@@ -9078,6 +9081,7 @@ html body .header .storefront-primary-nav{
  .campaign-reference-promoted-grid{grid-template-columns:1fr}
  .campaign-reference-promoted-card{flex-direction:row;align-items:center}
  .campaign-reference-promoted-card .campaign-sponsored-image{flex:0 0 40%;width:40%;height:82px}
+}
 /* Header polish pass: compact, aligned and responsive to the supplied reference. */
 .header .market-announcement-carousel{
   position:relative!important;
