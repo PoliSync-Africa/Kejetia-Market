@@ -52,7 +52,7 @@ test("Premium Brand Deals sit on the homepage and rotate in sequential groups of
 });
 
 
-test("savings banner uses real product photos instead of emoji illustrations", async () => {
+test("savings banner uses the branded placeholder instead of hardcoded product photos", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const start = home.indexOf('className="campaign-savings-decor"');
@@ -62,7 +62,7 @@ test("savings banner uses real product photos instead of emoji illustrations", a
   assert.match(decor, /product-image-placeholder\.svg/);
   assert.doesNotMatch(decor, /images\.unsplash\.com/);
   assert.doesNotMatch(decor, /👟|👜|🎧|📱/, "decorative emoji icons should not be used for product artwork");
-  assert.ok(css.includes(".campaign-savings-product img{") && css.includes("object-fit:contain"), "product photos should fit cleanly in the orange banner");
+  assert.ok(css.includes(".campaign-savings-product img{") && css.includes("object-fit:contain"), "the savings artwork styling should remain compatible");
 });
 
 
@@ -133,6 +133,9 @@ test("new seller listings remain private until explicit moderation approval", as
   assert.match(adminRoute, /product_listing_approved/);
   assert.match(adminRoute, /product_listing_rejected/);
   assert.match(publicProducts, /status: "active"/);
+  const sellerEditRoute = await readFile(new URL("../src/app/api/seller/products/[id]/route.ts", import.meta.url), "utf8");
+  assert.match(sellerEditRoute, /Listings awaiting moderation can only be approved/);
+  assert.match(sellerEditRoute, /updates\.status = "pending_review"/);
 });
 
 test("public campaign feed does not impose a hard-coded campaign count cap", async () => {
