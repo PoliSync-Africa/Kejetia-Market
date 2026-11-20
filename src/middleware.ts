@@ -164,10 +164,13 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Only POST requests to the explicitly reviewed cron and maintenance handlers
-  // bypass origin verification. Each handler must validate its Bearer secret
-  // before side effects; unauthenticated direct-origin requests must receive HTTP 401.
-  if (request.method.toUpperCase() === "POST" && CRON_ORIGIN_BYPASS_PATHS.has(pathname)) {
+  // Only the exact POST cron/migration endpoints and provider webhooks bypass
+  // origin verification. Cron/migration handlers validate Bearer secrets; payment
+  // webhook handlers validate their provider signatures before processing payloads.
+  if (
+    request.method.toUpperCase() === "POST" &&
+    (CRON_ORIGIN_BYPASS_PATHS.has(pathname) || PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS.has(pathname))
+  ) {
     return NextResponse.next();
   }
 
