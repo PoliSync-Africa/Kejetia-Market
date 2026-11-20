@@ -8552,7 +8552,8 @@ html body main .product-section a.button.button-primary[href="/seller/onboarding
 
 
 /* Reference-aligned homepage refinements: no oversized empty hero, and real catalogue fallback. */
-.campaign-premium-examples .campaign-premium-example{isolation:isolate;background:#35104d;cursor:default}
+.campaign-premium-examples .campaign-premium-example{isolation:isolate;background:#35104d;cursor:pointer}
+.campaign-premium-example .campaign-example-art{object-fit:cover}
 .campaign-premium-example .campaign-example-art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px);font-size:clamp(56px,7vw,110px);background:radial-gradient(circle at 70% 20%,rgba(255,255,255,.22),transparent 35%),linear-gradient(135deg,#54206f,#b23a8b 58%,#ef7c99)}
 .campaign-example-tech .campaign-example-art{background:radial-gradient(circle at 65% 20%,rgba(255,255,255,.32),transparent 30%),linear-gradient(135deg,#3d1d72,#9252d6 60%,#ce80e6)}
 .campaign-example-home .campaign-example-art{background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.3),transparent 28%),linear-gradient(135deg,#5a6a42,#c2a47f 62%,#e8c5a5)}
