@@ -68,6 +68,7 @@ test("buyer can browse, add to cart, create an order, initialize synthetic Payst
   const requestApi = async (path, options = {}) => {
     const headers = new Headers(options.headers || {});
     if (options.auth !== false) headers.set("cookie", `kejetia_session=${sessionToken}`);
+    headers.set("x-kejetia-origin-verify", process.env.ORIGIN_VERIFY_SECRET || "");
     if (options.body !== undefined) headers.set("content-type", "application/json");
     const response = await fetch(new URL(path, baseUrl), {
       method: options.method || "GET",
