@@ -8987,3 +8987,35 @@ html body .header .storefront-primary-nav{
   .storefront-language-wrap{margin-left:auto}
   .storefront-language-button{min-height:28px}
 }
+
+
+/* Keep the primary search action visible and preserve the workspace menu on mobile. */
+.search-bar>button[type=submit].search-submit-icon{
+  display:flex!important;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+}
+.search-bar>button[type=submit].search-submit-icon svg{display:none}
+.search-bar>button[type=submit].search-submit-icon::after{content:"Search";font-size:12px;font-weight:700}
+@media(max-width:760px){
+  .header-main{grid-template-columns:24px minmax(90px,.8fr) minmax(0,1.2fr)}
+  .workspace-menu-row{
+    display:block;
+    grid-column:1;
+    grid-row:1;
+    width:24px;
+    min-width:24px;
+    align-self:center;
+  }
+  .workspace-menu-toggle{
+    display:grid;
+    width:24px;
+    height:34px;
+    padding:0;
+    color:#303030;
+  }
+  .header-main>.brand-logo-link{grid-column:2}
+  .header-actions{grid-column:3}
+  .search-bar{grid-column:1/-1;grid-row:2}
+}
