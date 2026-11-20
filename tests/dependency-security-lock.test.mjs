@@ -48,6 +48,14 @@ test("lockfile keeps minimatch on a version patched for pattern amplification", 
 
 test("lockfile preserves the ESLint-compatible root minimatch while scoping patched versions", () => {
   assert.equal(lock.packages["node_modules/minimatch"]?.version, "3.1.5");
-  assert.equal(lock.packages["node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch"]?.version, "11.0.5");
-  assert.equal(lock.packages["node_modules/glob/node_modules/minimatch"]?.version, "11.0.5");
+
+  const scopedMinimatchVersions = [
+    lock.packages["node_modules/eslint-config-next/node_modules/minimatch"]?.version,
+    lock.packages["node_modules/glob/node_modules/minimatch"]?.version,
+  ];
+  assert.deepEqual(
+    scopedMinimatchVersions,
+    ["11.0.9", "11.0.5"],
+    "patched minimatch versions should remain scoped to consumers that need them"
+  );
 });
