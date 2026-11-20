@@ -112,3 +112,19 @@ test("mock routing requires an explicit feature flag and cannot alter the fixed 
     assert.throws(() => getPaystackApiUrl("//example.com/steal"), /absolute paths/);
   });
 });
+
+test("production mock mode stays disabled when the synthetic key points at a remote database", () => {
+  withEnvironment({
+    NODE_ENV: "production",
+    KEJETIA_TEST_PAYSTACK_MOCK_ENABLED: "true",
+    KEJETIA_TEST_PAYSTACK_MOCK_URL: "http://127.0.0.1:43117",
+    PAYSTACK_SECRET_KEY: "kejetia-e2e-not-a-real-secret",
+    MONGODB_DB: "kejetia_shopping_journey_test",
+    MONGODB_URI: "mongodb+srv://example.invalid/production",
+  }, () => {
+    assert.equal(
+      getPaystackApiUrl("/transaction/initialize"),
+      "https://api.paystack.co/transaction/initialize",
+    );
+  });
+});
