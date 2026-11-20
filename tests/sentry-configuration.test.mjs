@@ -28,6 +28,9 @@ test("Next.js instrumentation initializes Sentry with supported, privacy-safe op
     assert.ok(config.includes("beforeSend(event)"));
     assert.ok(config.includes("delete event.user"));
     assert.ok(config.includes("delete event.request.headers"));
+    assert.ok(config.includes("delete event.request.query_string"));
+    assert.ok(config.includes("beforeSendSpan(span)"));
+    assert.ok(config.includes("http.request.header.authorization"));
     assert.ok(config.includes("tracesSampleRate"));
   }
 });
