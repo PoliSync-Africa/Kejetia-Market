@@ -69,5 +69,5 @@ test("homepage remote images are sized for their rendered dimensions", () => {
   assert.ok(homepage.includes('alt="Fresh market produce" width={240} height={180} sizes="220px" quality={35}'));
   assert.ok(!homepage.includes("photo-1523275335684-37898b6baf30"), "removed demo watch artwork must not return to the homepage");
   assert.ok(homepage.includes("/assets/product-image-placeholder.svg"), "empty promotion slots should use the Kejetia placeholder");
-  assert.ok(homepage.includes('alt="Minimal watch product" width={240} height={240} sizes="240px" quality={45}'));
+  assert.ok(!homepage.includes("Minimal watch product"), "removed demo watch listing must not return to the homepage");
 });
