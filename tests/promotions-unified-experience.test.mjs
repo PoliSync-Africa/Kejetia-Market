@@ -29,7 +29,7 @@ test("announcement carousel uses orange background and white hover text", async 
 });
 
 
-test("all image promotion placements use single-slide carousels while videos remain video players", async () => {
+test("premium brand deals uses three replaceable slots while videos remain video players", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const premiumPosition = home.indexOf('className="campaign-premium-deals"');
@@ -37,14 +37,15 @@ test("all image promotion placements use single-slide carousels while videos rem
   const productsPosition = home.indexOf('className="campaign-content-grid"');
   assert.ok(premiumPosition >= 0 && savingsPosition > premiumPosition && productsPosition > savingsPosition, "premium deals, savings banner, and products should follow the reference order");
   assert.doesNotMatch(home, /campaign-feature-grid/);
-  assert.match(home, /campaign-premium-placeholder/);
+  assert.match(home, /campaign-premium-slot/);
   assert.match(home, /product-image-placeholder\.svg/);
   assert.doesNotMatch(home, /images\.unsplash\.com\/photo-(?:1600185365483|1584917865442|1505740420928|1511707171634|1523275335684)/);
   assert.match(home, /campaign-catalogue-fallback/);
   assert.match(home, /Discover Products/);
-  assert.match(home, /campaign-single-slide/);
+  assert.match(home, /campaign-premium-reference-grid/);
+  assert.ok(css.includes(".campaign-premium-reference-grid .campaign-premium-tile:nth-child(n+2){display:none}"), "mobile should display one premium card at a time");
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumCount\), 7000\)/);
-  assert.match(home, /aria-label="Next premium brand ad"/);
+  assert.match(home, /aria-label="Next premium brand ads"/);
   assert.match(home, /campaign-sponsored-carousel/);
   assert.match(home, /campaign-spotlight-carousel/);
   assert.match(home, /setActiveAdIndex\(current => \(current \+ 1\) % spotlightCount\), 6500\)/);
@@ -54,7 +55,8 @@ test("all image promotion placements use single-slide carousels while videos rem
   assert.match(home, /campaign-announcement-track/);
   assert.match(home, /<video src=\{currentVideoAd\.creativeUrl\}/);
   assert.match(home, /campaign-premium-tile/);
-  assert.ok(css.includes(".campaign-premium-grid.campaign-single-slide{display:grid;grid-template-columns:minmax(0,1fr);}"), "premium image ads should render as one-slide carousel panels");
+  assert.ok(css.includes(".campaign-premium-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}"), "premium ads should render two side-by-side replaceable slots on desktop");
+  assert.doesNotMatch(home, /Showing \\{premiumAds.length/, "premium ad count status should not be shown");
   assert.match(css, /\.campaign-sponsored-carousel\{display:flex;flex-direction:column/);
   assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
   assert.match(css, /\.campaign-premium-grid\{display:flex;overflow-x:auto;scroll-snap-type:x mandatory/);
@@ -65,13 +67,12 @@ test("savings banner uses the branded placeholder instead of hardcoded product p
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const start = home.indexOf('className="campaign-savings-decor campaign-savings-placeholder"');
-  const end = home.indexOf("</div>", start);
+  const end = home.indexOf("/>", start);
   assert.ok(start >= 0 && end > start, "savings product photo row should be present");
   const decor = home.slice(start, end);
-  assert.match(decor, /product-image-placeholder\.svg/);
-  assert.doesNotMatch(decor, /images\.unsplash\.com/);
-  assert.doesNotMatch(decor, /👟|👜|🎧|📱/, "decorative emoji icons should not be used for product artwork");
-  assert.ok(css.includes(".campaign-savings-placeholder img{") && css.includes("object-fit:contain"), "the branded savings placeholder should use contained artwork");
+  assert.match(decor, /campaign-savings-placeholder/);
+  assert.doesNotMatch(decor, /product-image-placeholder\\.svg|images\\.unsplash\\.com|👟|👜|🎧|📱/, "empty replaceable artwork slot must not contain sample art");
+  assert.ok(css.includes(".campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-placeholder{") && css.includes("border:1px dashed rgba(255,255,255,.9)"), "the savings banner should expose an empty replaceable artwork slot");
 });
 
 
@@ -161,7 +162,7 @@ test("image promotion carousels reserve twenty replaceable slots and use branded
   assert.match(home, /const spotlightCount = 20/);
   assert.match(home, /const premiumCount = 20/);
   assert.match(home, /const sponsoredCount = 20/);
-  assert.match(home, /Promotion \{safePremiumPageIndex \+ 1\} of \{promoSlotCount\}/);
+  assert.doesNotMatch(home, /Showing \{premiumAds\.length/, "premium carousel should not display ad-count status");
   assert.match(home, /Promotion \{safeSponsoredAdIndex \+ 1\} of \{promoSlotCount\}/);
   assert.match(placeholder, /branded white shopping bag/i);
   assert.match(placeholder, /KEJETIA/);
