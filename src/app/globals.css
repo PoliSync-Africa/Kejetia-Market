@@ -8808,3 +8808,16 @@ html body .header .storefront-primary-nav{
 .campaign-sponsored-controls .campaign-carousel-controls{position:static;}
 .campaign-sponsored-controls .campaign-carousel-controls button{background:#202033;color:#fff;border-color:#ffffff;}
 @media(max-width:760px){.campaign-single-slide .campaign-premium-tile{flex-basis:100%;aspect-ratio:16/9;min-height:185px}.campaign-sponsored-slide .campaign-sponsored-image{aspect-ratio:16/9}.campaign-sponsored-controls{font-size:10px}}
+
+.campaign-spotlight-carousel{position:relative;display:block;overflow:hidden;padding:0;min-height:clamp(170px,22vw,280px);}
+.campaign-spotlight-slide{position:absolute;inset:0;display:flex;align-items:flex-end;gap:16px;padding:clamp(18px,3vw,32px);color:#fff;text-decoration:none;isolation:isolate;}
+.campaign-spotlight-slide>img{z-index:-2;object-fit:cover;}
+.campaign-spotlight-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(22,19,39,.88),rgba(22,19,39,.44) 60%,rgba(22,19,39,.1));}
+.campaign-spotlight-carousel .campaign-savings-copy{position:relative;z-index:1;max-width:min(68%,680px);color:#fff;}
+.campaign-spotlight-carousel .campaign-savings-copy small{font-size:10px;font-weight:850;letter-spacing:.1em;}
+.campaign-spotlight-carousel .campaign-savings-copy strong{font-size:clamp(19px,2.4vw,32px);line-height:1.12;}
+.campaign-spotlight-carousel .campaign-savings-copy>span{color:rgba(255,255,255,.92);}
+.campaign-spotlight-carousel .campaign-savings-cta{position:relative;z-index:1;flex-shrink:0;}
+.campaign-spotlight-controls{position:absolute;z-index:3;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;color:#fff;font-size:11px;}
+.campaign-spotlight-controls .campaign-carousel-controls{position:static;}
+@media(max-width:760px){.campaign-spotlight-carousel{min-height:200px}.campaign-spotlight-slide{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:10px;padding:18px 16px 48px}.campaign-spotlight-carousel .campaign-savings-copy{max-width:100%}.campaign-spotlight-carousel .campaign-savings-cta{font-size:11px;padding:8px 11px}.campaign-spotlight-controls{right:10px;bottom:10px;font-size:9px}}
