@@ -1,19 +1,47 @@
 const PAYSTACK_API_ORIGIN = "https://api.paystack.co";
 const LOCAL_TEST_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
+const SYNTHETIC_PAYSTACK_KEY = "kejetia-e2e-not-a-real-secret";
+const ISOLATED_TEST_DATABASE = "kejetia_shopping_journey_test";
+
+function isExplicitIsolatedProductionTest() {
+  if (
+    process.env.KEJETIA_TEST_PAYSTACK_MOCK_ENABLED !== "true" ||
+    process.env.PAYSTACK_SECRET_KEY !== SYNTHETIC_PAYSTACK_KEY ||
+    process.env.MONGODB_DB !== ISOLATED_TEST_DATABASE
+  ) {
+    return false;
+  }
+
+  try {
+    const databaseUrl = new URL(process.env.MONGODB_URI || "");
+    return (
+      ["127.0.0.1", "localhost", "[::1]"].includes(databaseUrl.hostname.toLowerCase()) &&
+      (databaseUrl.protocol === "mongodb:" || databaseUrl.protocol === "mongodb+srv:") &&
+      !databaseUrl.username &&
+      !databaseUrl.password
+    );
+  } catch {
+    return false;
+  }
+}
 
 /**
- * Resolve a Paystack API endpoint. Production always uses Paystack's official
- * origin. A local mock is available only when explicitly enabled in a non-
- * production process and only on loopback, for isolated automated integration tests.
+ * Resolve a Paystack API endpoint. Production defaults to Paystack's official
+ * origin. The only production exception is the tightly gated synthetic E2E
+ * harness, which requires a fake key, a disposable loopback database, and a
+ * loopback-only mock URL.
  */
 export function getPaystackApiUrl(path) {
   if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) {
     throw new TypeError("Paystack API paths must be absolute paths on the provider origin.");
   }
 
+  // Production builds may use the local mock only in the fully isolated E2E
+  // harness: exact synthetic key + disposable loopback MongoDB + explicit flag.
+  // Every other production configuration is pinned to Paystack's official API.
   if (
-    process.env.NODE_ENV !== "production" &&
-    process.env.KEJETIA_TEST_PAYSTACK_MOCK_ENABLED === "true"
+    process.env.KEJETIA_TEST_PAYSTACK_MOCK_ENABLED === "true" &&
+    (process.env.NODE_ENV !== "production" || isExplicitIsolatedProductionTest())
   ) {
     const configured = process.env.KEJETIA_TEST_PAYSTACK_MOCK_URL;
     if (!configured) throw new Error("Local Paystack mock is enabled without a URL.");

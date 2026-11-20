@@ -7,9 +7,9 @@ import { ArrowLeft, Check, Globe2 } from "lucide-react";
 type Language = "en" | "tw" | "fr";
 type AuthResponse = { authenticated?: boolean; user?: { settings?: { language?: unknown } } };
 const options: { value: Language; label: string; native: string; description: string }[] = [
-  { value: "en", label: "English", native: "English", description: "Use English throughout supported marketplace screens." },
-  { value: "tw", label: "Asante Twi", native: "Twi", description: "Choose Asante Twi where translations are available." },
-  { value: "fr", label: "French", native: "Français", description: "Use French throughout supported marketplace screens." }
+  { value: "en", label: "English", native: "English", description: "Use English across the translated storefront and supported marketplace screens." },
+  { value: "tw", label: "Asante Twi", native: "Twi", description: "Use Asante Twi across the translated storefront and supported marketplace screens." },
+  { value: "fr", label: "French", native: "Français", description: "Use French across the translated storefront and supported marketplace screens." }
 ];
 const isLanguage = (value: unknown): value is Language => value === "en" || value === "tw" || value === "fr";
 
@@ -64,10 +64,10 @@ export default function LanguageSettingsPage() {
 
   return <main className="settings-page">
     <Link href="/settings" className="back-link"><ArrowLeft size={16}/> Back to settings</Link>
-    <header className="settings-heading"><span className="section-kicker">WORKSPACE PREFERENCES</span><h1><Globe2 size={25} style={{verticalAlign:"-4px"}}/> Language</h1><p>Choose your preferred language for the Kejetia Market workspace.</p></header>
+    <header className="settings-heading"><span className="section-kicker">WORKSPACE PREFERENCES</span><h1><Globe2 size={25} style={{verticalAlign:"-4px"}}/> Language</h1><p>Choose English, Asante Twi or French for the translated Kejetia Market storefront.</p></header>
     <section className="settings-card" aria-busy={loading || saving}>
       <h2>Display language</h2>
-      <p>Your choice is saved to your account. Some pages may remain in English until their translations are available.</p>
+      <p>Your choice is saved to your account. The storefront, filters, key shopping controls and product details are translated. Some specialist account and policy pages may still display English.</p>
       {!loading && !authenticated && <p role="status" className="settings-status">Sign in to save your language preference.</p>}
       <div className="form-stack">
         {options.map(option => <label key={option.value} className="setting-row" style={{border:"1px solid var(--line)",borderRadius:12,padding:16,cursor:authenticated ? "pointer" : "not-allowed",opacity:authenticated ? 1 : 0.7}}>

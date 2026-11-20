@@ -13,7 +13,7 @@ function publicCreativeUrl(value: unknown): string {
     const candidate = new URL(value);
     if (base.protocol !== "https:" || candidate.protocol !== "https:" || candidate.origin !== base.origin) return "";
     if (candidate.search || candidate.hash || !candidate.pathname.includes("/campaigns/")) return "";
-    if (!/\.(?:webp|jpg|mp4|webm)$/.test(candidate.pathname)) return "";
+    if (!/\.(?:webp|jpg|gif|mp4|webm)$/.test(candidate.pathname)) return "";
     return candidate.toString();
   } catch { return ""; }
 }
