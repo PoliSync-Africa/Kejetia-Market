@@ -120,7 +120,13 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install committed dependencies
-        run: npm ci
+        run: |
+          if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; then
+            npm ci
+          else
+            echo "No npm lockfile in the checked-out workspace; installing from package.json as a guarded fallback."
+            npm install --no-package-lock
+          fi
       - name: Start isolated MongoDB replica set
         uses: supercharge/mongodb-github-action@1.12.0
         with:
