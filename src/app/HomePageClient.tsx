@@ -528,9 +528,14 @@ export default function HomePage() {
     const products = catalogue as MarketplaceProduct[];
     const now = Date.now();
     const thirtyDaysAgo = now - 30 * 24 * 60 * 60 * 1000;
-    const campaignText = (product: MarketplaceProduct) =>
-      [product.promotion?.type, activePromotionLabel(product.promotion), product.badge]
-        .filter(Boolean).join(" ").toLowerCase().replace(/[_-]+/g, " ");
+    const campaignText = (product: MarketplaceProduct) => {
+      const promotion = product.promotion;
+      if (!promotion?.type || promotion.status !== "active" || !promotion.startsAt || !promotion.endsAt) return "";
+      const startsAt = new Date(promotion.startsAt).getTime();
+      const endsAt = new Date(promotion.endsAt).getTime();
+      if (!Number.isFinite(startsAt) || startsAt > now || !Number.isFinite(endsAt) || endsAt <= now) return "";
+      return [promotion.type, activePromotionLabel(promotion)].filter(Boolean).join(" ").toLowerCase().replace(/[_-]+/g, " ");
+    };
     switch (spotlightCollection) {
       case "top-rated":
         return products.filter(product => product.rating >= 4 && product.reviews >= 3)
