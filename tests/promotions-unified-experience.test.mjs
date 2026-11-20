@@ -65,7 +65,7 @@ test("savings banner uses the branded placeholder instead of hardcoded product p
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const start = home.indexOf('className="campaign-savings-decor campaign-savings-placeholder"');
-  const end = home.indexOf("</div>", start);
+  const end = home.indexOf("/>", start);
   assert.ok(start >= 0 && end > start, "savings product photo row should be present");
   const decor = home.slice(start, end);
   assert.match(decor, /campaign-savings-placeholder/);
