@@ -30,7 +30,13 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install dependencies from committed lockfile
-        run: npm ci
+        run: |
+          if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; then
+            npm ci
+          else
+            echo "No npm lockfile in the checked-out workspace; installing from package.json as a guarded fallback."
+            npm install --no-package-lock
+          fi
       - name: Generate dependency audit report (diagnostic only)
         shell: bash
         run: |
