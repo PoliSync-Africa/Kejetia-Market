@@ -114,10 +114,14 @@ export async function POST(request: Request) {
   } : undefined;
   const result = await db.collection("products").insertOne({
     name, slug, description, category, price: roundedPrice, discountPercent: discountPromotion ? roundedDiscountPercent : 0, ...(promotion ? { promotion } : {}), currency: "GHS",
-    images, image: images[0] || "", sizes, colors, brand, sku, condition, warranty, shippingInfo, stock, lowStockThreshold: defaultLowStockThreshold, status: "active", sellerId: user._id.toString(),
+    images, image: images[0] || "", sizes, colors, brand, sku, condition, warranty, shippingInfo, stock, lowStockThreshold: defaultLowStockThreshold, status: "pending_review", sellerId: user._id.toString(),
     sellerName: [user.firstName, user.surname].filter(Boolean).join(" "),
     storeName: (await db.collection("seller_profiles").findOne({ userId: user._id }, { projection: { storeName: 1 } }))?.storeName || "", featured: false,
     rating: 0, reviews: 0, createdAt: now, updatedAt: now
   });
-  return NextResponse.json({ id: result.insertedId.toString() }, { status: 201 });
+  return NextResponse.json({
+    id: result.insertedId.toString(),
+    status: "pending_review",
+    message: "Your listing has been submitted for review. It will appear publicly only after approval."
+  }, { status: 201 });
 }

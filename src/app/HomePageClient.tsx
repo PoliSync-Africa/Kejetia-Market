@@ -380,12 +380,24 @@ export default function HomePage() {
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
   const [activeAdIndex, setActiveAdIndex] = useState(0);
   const [premiumPageIndex, setPremiumPageIndex] = useState(0);
+  useEffect(() => {
+    const spotlightCount = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl).length;
+    if (spotlightCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setActiveAdIndex(current => (current + 1) % spotlightCount), 6500);
+    return () => window.clearInterval(timer);
+  }, [activeAdCampaigns]);
+  const [sponsoredAdIndex, setSponsoredAdIndex] = useState(0);
   const [videoAdIndex, setVideoAdIndex] = useState(0);
   useEffect(() => {
     const premiumCount = activeAdCampaigns.filter(c => ["festival_takeover", "brand_store"].includes(c.placement) && c.creativeUrl).length;
-    const pageCount = Math.ceil(premiumCount / 3);
-    if (pageCount < 2) return;
-    const timer = window.setInterval(() => setPremiumPageIndex(current => (current + 1) % pageCount), 7000);
+    if (premiumCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setPremiumPageIndex(current => (current + 1) % premiumCount), 7000);
+    return () => window.clearInterval(timer);
+  }, [activeAdCampaigns]);
+  useEffect(() => {
+    const sponsoredCount = activeAdCampaigns.filter(c => ["sponsored_product", "category_feature"].includes(c.placement) && c.creativeUrl).length;
+    if (sponsoredCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setSponsoredAdIndex(current => (current + 1) % sponsoredCount), 6000);
     return () => window.clearInterval(timer);
   }, [activeAdCampaigns]);
   useEffect(() => {
@@ -1286,34 +1298,45 @@ export default function HomePage() {
         const safeDestination = (url: string) => { try { const parsed = new URL(url); return ["https:", "http:"].includes(parsed.protocol) ? parsed.toString() : "/advertise"; } catch { return "/advertise"; } };
         const destination = (c: typeof activeAdCampaigns[number]) => safeDestination(c.destinationUrl);
         const spotlight = spotlightAds.length ? spotlightAds[activeAdIndex % spotlightAds.length] : null;
-        const premiumPageCount = Math.ceil(premiumAds.length / 3);
-        const safePremiumPageIndex = premiumPageCount > 0 ? premiumPageIndex % premiumPageCount : 0;
-        const visiblePremiumAds = premiumAds.slice(safePremiumPageIndex * 3, safePremiumPageIndex * 3 + 3);
+        const safePremiumPageIndex = premiumAds.length > 0 ? premiumPageIndex % premiumAds.length : 0;
+        const currentPremiumAd = premiumAds[safePremiumPageIndex];
+        const safeSponsoredAdIndex = sponsoredAds.length > 0 ? sponsoredAdIndex % sponsoredAds.length : 0;
+        const currentSponsoredAd = sponsoredAds[safeSponsoredAdIndex];
+        const catalogueCount = catalogue.length;
+        const safeCatalogueIndex = catalogueCount > 0 ? sponsoredAdIndex % catalogueCount : 0;
+        const currentCatalogueProduct = catalogue[safeCatalogueIndex];
         return <section className="homepage-campaign-layout" aria-label="Sponsored campaigns">
 
           <section className="campaign-premium-deals" aria-label={t("premiumDeals")}>
             <div className="campaign-section-heading campaign-premium-heading"><div className="campaign-premium-title-group"><h2><Crown size={22} fill="currentColor" strokeWidth={2.4}/> {t("premiumDeals")} <span>{t("sponsored")}</span></h2><p className="campaign-premium-subtitle">{t("premiumSubtitle")}</p></div><Link className="campaign-advertise-brand-cta" href="/advertise"><Megaphone size={19} strokeWidth={2.1}/> {t("advertiseBrand")} <ArrowRight size={18} strokeWidth={2.4}/></Link></div>
-            {premiumAds.length ? <div className="campaign-premium-grid">{visiblePremiumAds.map(premium => <Link href={destination(premium)} className="campaign-premium-tile" key={premium.id}><Image src={premium.creativeUrl} alt={premium.name} fill sizes="(max-width: 760px) 100vw, (max-width: 1050px) 50vw, 33vw" unoptimized/><span className="campaign-image-shade"/><span className="campaign-premium-copy"><small><Sparkles size={13}/> PREMIUM BRAND DEAL</small><strong>{premium.name}</strong><span>Discover more <ArrowRight size={14}/></span></span><span className="campaign-ad-tag">Ad</span></Link>)}</div> : <div className="campaign-premium-grid campaign-premium-examples" aria-label="Examples of premium ad placements"><Link href="/advertise" className="campaign-premium-tile campaign-premium-example campaign-example-fashion"><Image className="campaign-example-art" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&h=520&q=75" alt="" fill sizes="(max-width: 760px) 88vw, 33vw" unoptimized/><span className="campaign-image-shade"/><span className="campaign-premium-copy"><small>{t("examplePlacement")}</small><strong>{t("fashionStyle")}</strong><span>{t("advertiseHere")} <ArrowRight size={14}/></span></span><span className="campaign-example-tag">{t("preview")}</span></Link><Link href="/advertise" className="campaign-premium-tile campaign-premium-example campaign-example-tech"><Image className="campaign-example-art" src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&h=520&q=75" alt="" fill sizes="(max-width: 760px) 88vw, 33vw" unoptimized/><span className="campaign-image-shade"/><span className="campaign-premium-copy"><small>{t("examplePlacement")}</small><strong>{t("topElectronics")}</strong><span>{t("advertiseHere")} <ArrowRight size={14}/></span></span><span className="campaign-example-tag">{t("preview")}</span></Link><Link href="/advertise" className="campaign-premium-tile campaign-premium-example campaign-example-home"><Image className="campaign-example-art" src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&h=520&q=75" alt="" fill sizes="(max-width: 760px) 88vw, 33vw" unoptimized/><span className="campaign-image-shade"/><span className="campaign-premium-copy"><small>{t("examplePlacement")}</small><strong>{t("homeBeauty")}</strong><span>{t("advertiseHere")} <ArrowRight size={14}/></span></span><span className="campaign-example-tag">{t("preview")}</span></Link></div>}
-            {premiumPageCount > 1 && <div className="campaign-premium-controls"><span>Showing {safePremiumPageIndex * 3 + 1}–{Math.min((safePremiumPageIndex + 1) * 3, premiumAds.length)} of {premiumAds.length} premium ads</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous premium brand ads" onClick={() => setPremiumPageIndex(index => (index - 1 + premiumPageCount) % premiumPageCount)}>‹</button><button type="button" aria-label="Next premium brand ads" onClick={() => setPremiumPageIndex(index => (index + 1) % premiumPageCount)}>›</button></div></div>}
+            {currentPremiumAd ? <div className="campaign-premium-grid campaign-single-slide"><Link href={destination(currentPremiumAd)} className="campaign-premium-tile" key={currentPremiumAd.id}><Image src={currentPremiumAd.creativeUrl} alt={currentPremiumAd.name} fill sizes="(max-width: 760px) 100vw, 1200px" unoptimized/><span className="campaign-image-shade"/><span className="campaign-premium-copy"><small><Sparkles size={13}/> PREMIUM BRAND DEAL</small><strong>{currentPremiumAd.name}</strong><span>Discover more <ArrowRight size={14}/></span></span><span className="campaign-ad-tag">Ad</span></Link></div> : <div className="campaign-premium-grid campaign-premium-examples" aria-label="Premium promotion placeholder"><Link href="/advertise" className="campaign-premium-tile campaign-premium-example campaign-premium-placeholder"><Image className="campaign-example-art" src="/assets/product-image-placeholder.svg" alt="Kejetia Market promotion placeholder" fill sizes="(max-width: 760px) 88vw, 33vw" unoptimized/><span className="campaign-image-shade"/><span className="campaign-premium-copy"><small>KEJETIA MARKET</small><strong>Promote your brand here</strong><span>Submit a promotion for review <ArrowRight size={14}/></span></span><span className="campaign-example-tag">Awaiting approval</span></Link></div>}
+            {premiumAds.length > 1 && <div className="campaign-premium-controls"><span>Promotion {safePremiumPageIndex + 1} of {premiumAds.length}</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous premium brand ad" onClick={() => setPremiumPageIndex(index => (index - 1 + premiumAds.length) % premiumAds.length)}>‹</button><button type="button" aria-label="Next premium brand ad" onClick={() => setPremiumPageIndex(index => (index + 1) % premiumAds.length)}>›</button></div></div>}
           </section>
           {topStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcement"><span className="campaign-announcement-tag">AD</span><div className="campaign-announcement-track">{topStripAds.map((c,i)=><Link key={c.id} href={destination(c)}>{c.creativeText}{/\.gif(?:[?#]|$)/i.test(c.creativeUrl) && <Image src={c.creativeUrl} alt="" width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }}/>}{i<topStripAds.length-1?<span aria-hidden="true">　•　</span>:null}</Link>)}</div><span className="campaign-announcement-label">Sponsored</span></div>}
-          <section className="campaign-savings-banner" aria-label={t("savingsTitle")}>
-            <div className="campaign-savings-copy">
-              <strong>{t("savingsTitle")}</strong>
-              <span>{t("savingsSubtitle")}</span>
-            </div>
-            <Link href="#deals" className="campaign-savings-cta">{t("shopDeals")} <ArrowRight size={17}/></Link>
-            <div className="campaign-savings-decor" aria-hidden="true">
-              <span className="campaign-savings-product campaign-savings-product-sneaker"><Image src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=420&h=300&q=85" alt="" width={140} height={100} unoptimized /></span>
-              <span className="campaign-savings-product campaign-savings-product-handbag"><Image src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=420&h=300&q=85" alt="" width={140} height={100} unoptimized /></span>
-              <span className="campaign-savings-product campaign-savings-product-headphones"><Image src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=420&h=300&q=85" alt="" width={140} height={100} unoptimized /></span>
-              <span className="campaign-savings-product campaign-savings-product-phone"><Image src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=420&h=300&q=85" alt="" width={140} height={100} unoptimized /></span>
-            </div>
+          <section className={spotlight ? "campaign-savings-banner campaign-spotlight-carousel" : "campaign-savings-banner"} aria-label={spotlight ? "Homepage spotlight promotion carousel" : "Promote your products"}>
+            {spotlight ? <>
+              <Link href={destination(spotlight)} className="campaign-spotlight-slide" key={spotlight.id}>
+                <Image src={spotlight.creativeUrl} alt={spotlight.name} fill sizes="(max-width: 760px) 100vw, 1200px" unoptimized/>
+                <span className="campaign-spotlight-shade"/>
+                <span className="campaign-savings-copy"><small>SPONSORED SPOTLIGHT</small><strong>{spotlight.name}</strong><span>{spotlight.creativeText || "Discover this approved promotion on Kejetia Market."}</span></span>
+                <span className="campaign-savings-cta">Discover promotion <ArrowRight size={17}/></span>
+              </Link>
+              {spotlightAds.length > 1 && <div className="campaign-spotlight-controls"><span>Spotlight {activeAdIndex % spotlightAds.length + 1} of {spotlightAds.length}</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous spotlight promotion" onClick={() => setActiveAdIndex(index => (index - 1 + spotlightAds.length) % spotlightAds.length)}>‹</button><button type="button" aria-label="Next spotlight promotion" onClick={() => setActiveAdIndex(index => (index + 1) % spotlightAds.length)}>›</button></div></div>}
+            </> : <>
+              <div className="campaign-savings-copy">
+                <strong>Bring your products to Kejetia Market</strong>
+                <span>Approved promotions appear here automatically. Every submission is reviewed before publication.</span>
+              </div>
+              <Link href="/advertise" className="campaign-savings-cta">Submit a promotion <ArrowRight size={17}/></Link>
+              <div className="campaign-savings-decor campaign-savings-placeholder" aria-hidden="true">
+                <Image src="/assets/product-image-placeholder.svg" alt="" width={140} height={100} unoptimized />
+              </div>
+            </>}
           </section>
           <div className="campaign-content-grid">
             <section className="campaign-sponsored-section" aria-label={t("promotedProducts")}>
               <div className="campaign-section-heading"><h2>{sponsoredAds.length ? <>{t("promotedProducts")} <span>{t("sponsored")}</span></> : <>{t("discoverProducts")} <span>{t("marketplace")}</span></>}</h2><Link href={sponsoredAds.length ? "/advertise" : "#products"}>{sponsoredAds.length ? t("viewMore") : t("viewProducts")} <ArrowRight size={13}/></Link></div>
-              {sponsoredAds.length ? <div className="campaign-sponsored-products">{sponsoredAds.slice(0,3).map(c=><Link href={destination(c)} className="campaign-sponsored-product" key={c.id}><span className="campaign-sponsored-image"><Image src={c.creativeUrl} alt={c.name} fill sizes="(max-width: 760px) 40vw, 220px" unoptimized/><span className="campaign-ad-tag">Ad</span></span><strong>{c.name}</strong><small>{t("sponsoredPlacement")}</small></Link>)}</div> : catalogue.length ? <div className="campaign-sponsored-products campaign-catalogue-fallback">{catalogue.slice(0,3).map(product=><button type="button" className="campaign-sponsored-product campaign-catalogue-product" key={product.id} onClick={() => { setSelectedProduct(product); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}><span className="campaign-sponsored-image"><MarketplaceImage src={product.image} alt={product.name}/></span><strong>{product.name}</strong><small>{product.category} · {ghanaCedis(productPricing(product).price)}</small></button>)}</div> : <div className="campaign-products-empty"><ShoppingBag size={22}/><strong>{t("promotedWillAppear")}</strong><span>{t("approvedPlacements")}</span><Link href="#products">{t("browseProducts")} <ArrowRight size={14}/></Link></div>}
+              {currentSponsoredAd ? <div className="campaign-sponsored-carousel"><Link href={destination(currentSponsoredAd)} className="campaign-sponsored-product campaign-sponsored-slide" key={currentSponsoredAd.id}><span className="campaign-sponsored-image"><Image src={currentSponsoredAd.creativeUrl} alt={currentSponsoredAd.name} fill sizes="(max-width: 760px) 90vw, 520px" unoptimized/><span className="campaign-ad-tag">Ad</span></span><strong>{currentSponsoredAd.name}</strong><small>{t("sponsoredPlacement")}</small></Link>{sponsoredAds.length > 1 && <div className="campaign-sponsored-controls"><span>Promotion {safeSponsoredAdIndex + 1} of {sponsoredAds.length}</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous sponsored promotion" onClick={() => setSponsoredAdIndex(index => (index - 1 + sponsoredAds.length) % sponsoredAds.length)}>‹</button><button type="button" aria-label="Next sponsored promotion" onClick={() => setSponsoredAdIndex(index => (index + 1) % sponsoredAds.length)}>›</button></div></div>}</div> : currentCatalogueProduct ? <div className="campaign-sponsored-carousel campaign-catalogue-fallback"><button type="button" className="campaign-sponsored-product campaign-catalogue-product campaign-sponsored-slide" key={currentCatalogueProduct.id} onClick={() => { setSelectedProduct(currentCatalogueProduct); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}><span className="campaign-sponsored-image"><MarketplaceImage src={currentCatalogueProduct.image} alt={currentCatalogueProduct.name}/></span><strong>{currentCatalogueProduct.name}</strong><small>{currentCatalogueProduct.category} · {ghanaCedis(productPricing(currentCatalogueProduct).price)}</small></button>{catalogueCount > 1 && <div className="campaign-sponsored-controls"><span>Product {safeCatalogueIndex + 1} of {catalogueCount}</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous marketplace product" onClick={() => setSponsoredAdIndex(index => (index - 1 + catalogueCount) % catalogueCount)}>‹</button><button type="button" aria-label="Next marketplace product" onClick={() => setSponsoredAdIndex(index => (index + 1) % catalogueCount)}>›</button></div></div>}</div> : <div className="campaign-products-empty"><ShoppingBag size={22}/><strong>{t("promotedWillAppear")}</strong><span>{t("approvedPlacements")}</span><Link href="#products">{t("browseProducts")} <ArrowRight size={14}/></Link></div>}
             </section>
             <section className="campaign-video-section" aria-label={t("dedicatedVideo")}>
               <div className="campaign-section-heading"><h2><span className="campaign-video-icon">▶</span> {t("videoAds")} <span>Ad</span></h2><Link href="/advertise">View all <ArrowRight size={13}/></Link></div>
@@ -1432,7 +1455,7 @@ export default function HomePage() {
       </section>
 
       <section id="deals" className="deal-banner">
-        <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> {t("dealTag")}</span><h2>{t("dealHeadline1")}<br /><em>{t("dealHeadline2")}</em></h2><p>{t("dealDescription")}</p><a href="#products" className="button button-light">{t("shopTheEdit")} <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">{t("goodThings")}</span><Image src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=240&h=240&q=45" alt="Minimal watch product" width={240} height={240} sizes="240px" quality={45} loading="lazy" unoptimized /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
+        <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> {t("dealTag")}</span><h2>{t("dealHeadline1")}<br /><em>{t("dealHeadline2")}</em></h2><p>{t("dealDescription")}</p><a href="#products" className="button button-light">{t("shopTheEdit")} <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">{t("goodThings")}</span><Image src="/assets/product-image-placeholder.svg" alt="Kejetia Market promotion placeholder" width={240} height={240} sizes="240px" loading="lazy" unoptimized /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
       </section>
 
       <section id="products" className="section container product-section">
