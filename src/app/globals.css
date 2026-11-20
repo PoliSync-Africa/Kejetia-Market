@@ -8536,3 +8536,67 @@ html body main .product-section a.button.button-primary[href="/seller/onboarding
 .campaign-carousel-controls{position:absolute;z-index:4;right:10px;bottom:10px;display:flex;gap:5px}
 .campaign-carousel-controls button{display:flex;align-items:center;justify-content:center;width:27px;height:27px;border:1px solid rgba(255,255,255,.75);border-radius:50%;background:rgba(24,20,40,.72);color:#fff;font-size:21px;line-height:1;cursor:pointer}
 .campaign-carousel-controls button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+
+/* Consistent compact mobile quick-navigation: every action uses the same
+   icon-over-label layout; only an open panel receives selected styling. */
+@media (max-width: 760px) {
+  .mobile-bottom-nav > .mobile-nav-action {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 54px !important;
+    max-width: none !important;
+    padding: 5px 2px !important;
+    border: 1px solid transparent !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    color: var(--ink, #202a24) !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    line-height: 1.1 !important;
+    text-align: center !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+  .mobile-bottom-nav > .mobile-nav-action > .mobile-nav-icon-wrap {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 24px !important;
+    height: 24px !important;
+    flex: 0 0 24px !important;
+  }
+  .mobile-bottom-nav > .mobile-nav-action > .mobile-nav-icon-wrap > svg {
+    display: block !important;
+    width: 21px !important;
+    height: 21px !important;
+    color: var(--brand-orange, #ff6a00) !important;
+    stroke: currentColor !important;
+  }
+  .mobile-bottom-nav > .mobile-nav-action > span:last-child {
+    display: block !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    color: inherit !important;
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+    text-overflow: ellipsis !important;
+  }
+  .mobile-bottom-nav > .mobile-nav-action.is-open {
+    border-color: rgba(255, 106, 0, .32) !important;
+    background: #fff5ec !important;
+    color: #a93d00 !important;
+  }
+  .mobile-bottom-nav > .mobile-nav-action:focus-visible {
+    outline: 2px solid var(--brand-orange, #ff6a00) !important;
+    outline-offset: 1px !important;
+  }
+}
