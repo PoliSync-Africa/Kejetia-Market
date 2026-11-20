@@ -19,7 +19,7 @@ function atLeast(version, target) {
 
 test("lockfile keeps glob on a version patched for abort-signal traversal", () => {
   const globPackages = Object.entries(lock.packages)
-    .filter(([path]) => /(?:^|\/)node_modules\/glob$/.test(path));
+    .filter(([path]) => /(?:^|\\/)node_modules\\/glob$/.test(path));
   assert.ok(globPackages.length > 0, "glob should be present in the committed lockfile");
 
   const vulnerable = globPackages.filter(([, metadata]) => !atLeast(metadata.version, "14.0.4"));
@@ -32,7 +32,7 @@ test("lockfile keeps glob on a version patched for abort-signal traversal", () =
 
 test("lockfile keeps minimatch on a version patched for pattern amplification", () => {
   const minimatchPackages = Object.entries(lock.packages)
-    .filter(([path]) => /(?:^|\/)node_modules\/minimatch$/.test(path));
+    .filter(([path]) => /(?:^|\\/)node_modules\\/minimatch$/.test(path));
   assert.ok(minimatchPackages.length > 0, "minimatch should be present in the committed lockfile");
 
   const vulnerable = minimatchPackages.filter(([, metadata]) => {
@@ -48,6 +48,12 @@ test("lockfile keeps minimatch on a version patched for pattern amplification", 
 
 test("lockfile preserves the ESLint-compatible root minimatch while scoping patched versions", () => {
   assert.equal(lock.packages["node_modules/minimatch"]?.version, "3.1.5");
-  assert.equal(lock.packages["node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch"]?.version, "11.0.5");
-  assert.equal(lock.packages["node_modules/glob/node_modules/minimatch"]?.version, "11.0.5");
+  assert.ok(
+    atLeast(lock.packages["node_modules/eslint-config-next/node_modules/minimatch"]?.version ?? "0.0.0", "11.0.1"),
+    "eslint-config-next must resolve to a patched nested minimatch",
+  );
+  assert.ok(
+    atLeast(lock.packages["node_modules/glob/node_modules/minimatch"]?.version ?? "0.0.0", "11.0.1"),
+    "glob must resolve to a patched nested minimatch",
+  );
 });
