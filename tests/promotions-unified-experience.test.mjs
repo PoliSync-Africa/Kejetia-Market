@@ -160,7 +160,7 @@ test("image promotion carousels reserve twenty replaceable slots and use branded
   assert.match(home, /const spotlightCount = 20/);
   assert.match(home, /const premiumCount = 20/);
   assert.match(home, /const sponsoredCount = 20/);
-  assert.match(home, /Promotion \{safePremiumPageIndex \+ 1\} of \{promoSlotCount\}/);
+  assert.match(home, /Showing \{premiumAds.length \? safePremiumPageIndex \+ 1 : 0\}/);
   assert.match(home, /Promotion \{safeSponsoredAdIndex \+ 1\} of \{promoSlotCount\}/);
   assert.match(placeholder, /branded white shopping bag/i);
   assert.match(placeholder, /KEJETIA/);
