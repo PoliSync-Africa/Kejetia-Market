@@ -9672,3 +9672,13 @@ html body .header .storefront-primary-nav{
   .campaign-premium-reference-grid .campaign-premium-tile:hover,
   .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-cta:hover{transform:none}
 }
+
+
+/* Responsive carousel sizing: premium brands show two desktop cards and one mobile card. */
+.campaign-premium-reference-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+.campaign-premium-reference-grid .campaign-premium-tile{aspect-ratio:16/9;min-height:0;max-height:304px;width:100%;}
+@media(max-width:760px){.campaign-premium-reference-grid{grid-template-columns:minmax(0,1fr);gap:8px}.campaign-premium-reference-grid .campaign-premium-tile{aspect-ratio:16/9;min-height:0;max-height:none}.campaign-premium-reference-grid .campaign-premium-tile:nth-child(n+2){display:none}}
+.campaign-spotlight-carousel{aspect-ratio:16/7;min-height:0;height:auto;}
+.campaign-spotlight-slide{min-height:0;}
+@media(max-width:760px){.campaign-spotlight-carousel{aspect-ratio:16/9;min-height:0}.campaign-spotlight-slide{flex-direction:row;align-items:flex-end;justify-content:space-between;padding:14px;gap:10px}.campaign-spotlight-carousel .campaign-savings-copy{max-width:68%}.campaign-spotlight-carousel .campaign-savings-copy strong{font-size:clamp(15px,4vw,22px)}.campaign-spotlight-carousel .campaign-savings-copy>span{font-size:11px}.campaign-spotlight-carousel .campaign-savings-cta{font-size:10px;padding:7px 9px}}
+.featured-product-badge{background:#7c3aed!important;color:#fff!important;border:1px solid #6d28d9;font-weight:900;}
