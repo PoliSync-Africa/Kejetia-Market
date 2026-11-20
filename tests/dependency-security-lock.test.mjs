@@ -68,5 +68,16 @@ test("lockfile preserves the ESLint-compatible root minimatch while scoping patc
   assert.ok(eslintMinimatch, "eslint-config-next's TypeScript parser should retain its scoped minimatch dependency");
   assert.ok(globMinimatch, "glob should retain its scoped minimatch dependency");
   assert.ok(atLeast(eslintMinimatch, "11.0.1"), "eslint-config-next's TypeScript parser minimatch must include the pattern-amplification fix");
+
+  // eslint-config-next uses @typescript-eslint/parser; typescript-estree has
+  // its own patched minimatch, while the root remains ESLint-compatible.
+  assert.ok(lock.packages["node_modules/eslint-config-next"], "eslint-config-next should be present");
+  assert.ok(lock.packages["node_modules/@typescript-eslint/parser"], "eslint-config-next parser should be present");
+  const eslintMinimatch = lock.packages["node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch"]?.version;
+  const globMinimatch = lock.packages["node_modules/glob/node_modules/minimatch"]?.version;
+
+  assert.ok(eslintMinimatch, "typescript-estree should retain its scoped minimatch dependency");
+  assert.ok(globMinimatch, "glob should retain its scoped minimatch dependency");
+  assert.ok(atLeast(eslintMinimatch, "11.0.1"), "eslint-config-next dependency minimatch must include the pattern-amplification fix");
   assert.ok(atLeast(globMinimatch, "11.0.1"), "glob minimatch must include the pattern-amplification fix");
 });

@@ -33,9 +33,11 @@ test("health checks and public framework assets remain available", () => {
   assert.match(middleware, /pathname === "\/favicon\.ico"/);
 });
 
-test("only explicit POST cron and internal maintenance routes bypass origin verification", () => {
+test("only explicit POST cron, migration, and payment webhook routes bypass origin verification", () => {
   assert.match(middleware, /CRON_ORIGIN_BYPASS_PATHS = new Set\(\[/);
-  assert.match(middleware, /request\.method\.toUpperCase\(\) === "POST" && CRON_ORIGIN_BYPASS_PATHS\.has\(pathname\)/);
+  assert.match(middleware, /PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS = new Set\(\[/);
+  assert.match(middleware, /request\.method\.toUpperCase\(\) === "POST"/);
+  assert.match(middleware, /PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS\.has\(pathname\)/);
   assert.doesNotMatch(middleware, /pathname\.startsWith\("\/api\/cron/);
   for (const [route, file] of cronRoutes) {
     assert.ok(middleware.includes(`"${route}"`), `origin bypass must explicitly list ${route}`);
@@ -44,6 +46,13 @@ test("only explicit POST cron and internal maintenance routes bypass origin veri
     assert.match(handler, /function authorized\(request: Request\)/);
     assert.match(handler, /timingSafeEqual/);
     assert.match(handler, /if \(!authorized\(request\)\)/);
+  }
+  for (const [route, file, verifier] of [
+    ["/api/payments/paystack/webhook", "../src/app/api/payments/paystack/webhook/route.ts", "verifyPaystackSignature"],
+    ["/api/payments/flutterwave/webhook", "../src/app/api/payments/flutterwave/webhook/route.ts", "verifyFlutterwaveSignature"],
+  ]) {
+    assert.ok(middleware.includes(`"${route}"`), `origin bypass must explicitly list ${route}`);
+    assert.match(read(file), new RegExp(verifier));
   }
   const migrationPath = "/api/internal/migrations/seller-store-name";
   const migrationHandler = read("../src/app/api/internal/migrations/seller-store-name/route.ts");
