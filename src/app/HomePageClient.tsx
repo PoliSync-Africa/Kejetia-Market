@@ -380,6 +380,12 @@ export default function HomePage() {
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
   const [activeAdIndex, setActiveAdIndex] = useState(0);
   const [premiumPageIndex, setPremiumPageIndex] = useState(0);
+  useEffect(() => {
+    const spotlightCount = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl).length;
+    if (spotlightCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setActiveAdIndex(current => (current + 1) % spotlightCount), 6500);
+    return () => window.clearInterval(timer);
+  }, [activeAdCampaigns]);
   const [sponsoredAdIndex, setSponsoredAdIndex] = useState(0);
   const [videoAdIndex, setVideoAdIndex] = useState(0);
   useEffect(() => {
@@ -1307,15 +1313,25 @@ export default function HomePage() {
             {premiumAds.length > 1 && <div className="campaign-premium-controls"><span>Promotion {safePremiumPageIndex + 1} of {premiumAds.length}</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous premium brand ad" onClick={() => setPremiumPageIndex(index => (index - 1 + premiumAds.length) % premiumAds.length)}>‹</button><button type="button" aria-label="Next premium brand ad" onClick={() => setPremiumPageIndex(index => (index + 1) % premiumAds.length)}>›</button></div></div>}
           </section>
           {topStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcement"><span className="campaign-announcement-tag">AD</span><div className="campaign-announcement-track">{topStripAds.map((c,i)=><Link key={c.id} href={destination(c)}>{c.creativeText}{/\.gif(?:[?#]|$)/i.test(c.creativeUrl) && <Image src={c.creativeUrl} alt="" width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }}/>}{i<topStripAds.length-1?<span aria-hidden="true">　•　</span>:null}</Link>)}</div><span className="campaign-announcement-label">Sponsored</span></div>}
-          <section className="campaign-savings-banner" aria-label="Promote your products">
-            <div className="campaign-savings-copy">
-              <strong>Bring your products to Kejetia Market</strong>
-              <span>Approved promotions appear here automatically. Every submission is reviewed before publication.</span>
-            </div>
-            <Link href="/advertise" className="campaign-savings-cta">Submit a promotion <ArrowRight size={17}/></Link>
-            <div className="campaign-savings-decor campaign-savings-placeholder" aria-hidden="true">
-              <Image src="/assets/product-image-placeholder.svg" alt="" width={140} height={100} unoptimized />
-            </div>
+          <section className={spotlight ? "campaign-savings-banner campaign-spotlight-carousel" : "campaign-savings-banner"} aria-label={spotlight ? "Homepage spotlight promotion carousel" : "Promote your products"}>
+            {spotlight ? <>
+              <Link href={destination(spotlight)} className="campaign-spotlight-slide" key={spotlight.id}>
+                <Image src={spotlight.creativeUrl} alt={spotlight.name} fill sizes="(max-width: 760px) 100vw, 1200px" unoptimized/>
+                <span className="campaign-spotlight-shade"/>
+                <span className="campaign-savings-copy"><small>SPONSORED SPOTLIGHT</small><strong>{spotlight.name}</strong><span>{spotlight.creativeText || "Discover this approved promotion on Kejetia Market."}</span></span>
+                <span className="campaign-savings-cta">Discover promotion <ArrowRight size={17}/></span>
+              </Link>
+              {spotlightAds.length > 1 && <div className="campaign-spotlight-controls"><span>Spotlight {activeAdIndex % spotlightAds.length + 1} of {spotlightAds.length}</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous spotlight promotion" onClick={() => setActiveAdIndex(index => (index - 1 + spotlightAds.length) % spotlightAds.length)}>‹</button><button type="button" aria-label="Next spotlight promotion" onClick={() => setActiveAdIndex(index => (index + 1) % spotlightAds.length)}>›</button></div></div>}
+            </> : <>
+              <div className="campaign-savings-copy">
+                <strong>Bring your products to Kejetia Market</strong>
+                <span>Approved promotions appear here automatically. Every submission is reviewed before publication.</span>
+              </div>
+              <Link href="/advertise" className="campaign-savings-cta">Submit a promotion <ArrowRight size={17}/></Link>
+              <div className="campaign-savings-decor campaign-savings-placeholder" aria-hidden="true">
+                <Image src="/assets/product-image-placeholder.svg" alt="" width={140} height={100} unoptimized />
+              </div>
+            </>}
           </section>
           <div className="campaign-content-grid">
             <section className="campaign-sponsored-section" aria-label={t("promotedProducts")}>
