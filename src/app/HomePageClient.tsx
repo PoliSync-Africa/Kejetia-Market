@@ -229,11 +229,17 @@ export default function HomePage() {
     function closeDropdownsOutside(event: PointerEvent) {
       const target = event.target;
       if (!(target instanceof Element)) return;
+
+      // Keep the dropdown the user is interacting with open, but dismiss every
+      // other open dropdown when they tap/click elsewhere on the page.
       if (!target.closest(".notification-wrap, .mobile-notification-panel")) setNotificationsOpen(false);
+      if (!target.closest(".saved-wrap, .mobile-saved-panel")) setSavedOpen(false);
       if (!target.closest(".account-switcher-wrap")) setAccountSwitcherOpen(false);
       if (!target.closest(".header-filter-wrap, .mobile-filter-panel")) setHeaderFiltersOpen(false);
+      if (!target.closest(".all-categories-wrap, #all-categories-menu")) setCategoryMenuOpen(false);
       if (!target.closest(".workspace-menu-row, .workspace-menu-panel")) setMobileMenu(false);
     }
+
     document.addEventListener("pointerdown", closeDropdownsOutside);
     return () => document.removeEventListener("pointerdown", closeDropdownsOutside);
   }, []);
