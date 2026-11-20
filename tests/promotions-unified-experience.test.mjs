@@ -29,7 +29,7 @@ test("announcement carousel uses orange background and white hover text", async 
 });
 
 
-test("Premium Brand Deals sit on the homepage and rotate in sequential groups of three", async () => {
+test("all image promotion placements use single-slide carousels while videos remain video players", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const premiumPosition = home.indexOf('className="campaign-premium-deals"');
@@ -42,11 +42,17 @@ test("Premium Brand Deals sit on the homepage and rotate in sequential groups of
   assert.doesNotMatch(home, /images\.unsplash\.com\/photo-(?:1600185365483|1584917865442|1505740420928|1511707171634|1523275335684)/);
   assert.match(home, /campaign-catalogue-fallback/);
   assert.match(home, /Discover Products/);
-  assert.match(home, /premiumAds\.slice\(safePremiumPageIndex \* 3, safePremiumPageIndex \* 3 \+ 3\)/);
-  assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % pageCount\), 7000\)/);
-  assert.match(home, /aria-label="Next premium brand ads"/);
+  assert.match(home, /campaign-single-slide/);
+  assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumCount\), 7000\)/);
+  assert.match(home, /aria-label="Next premium brand ad"/);
+  assert.match(home, /campaign-sponsored-carousel/);
+  assert.match(home, /setSponsoredAdIndex\(current => \(current \+ 1\) % sponsoredCount\), 6000\)/);
+  assert.match(home, /aria-label="Next sponsored promotion"/);
+  assert.match(home, /campaign-announcement-track/);
+  assert.match(home, /<video src=\{currentVideoAd\.creativeUrl\}/);
   assert.match(home, /campaign-premium-tile/);
-  assert.match(css, /\.campaign-premium-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.campaign-premium-grid\.campaign-single-slide\{display:grid;grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.match(css, /\.campaign-sponsored-carousel\{display:flex;flex-direction:column/);
   assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
   assert.match(css, /\.campaign-premium-grid\{display:flex;overflow-x:auto;scroll-snap-type:x mandatory/);
 });
