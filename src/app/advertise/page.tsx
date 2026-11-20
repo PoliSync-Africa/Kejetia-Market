@@ -157,7 +157,9 @@ export default function AdvertisePage() {
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload.result) throw new Error(payload.error || "The Promotions Assistant could not prepare suggestions.");
       setAiResult(payload.result);
-      setAiCopyWarning("");
+      setAiCopyWarning(payload.result?.creativeText?.length > 180
+        ? `AI suggested copy is ${payload.result.creativeText.length} characters; the homepage carousel allows 180. Shorten it before applying.`
+        : "");
       setMessage(aiMode === "create" ? "AI campaign draft prepared. Review it before applying or submitting." : "AI conversion suggestions prepared using the details you supplied.");
     } catch (failure) {
       setAiError(failure instanceof Error ? failure.message : "AI assistance is temporarily unavailable.");
