@@ -165,12 +165,10 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Use a separate app copy so Next dev has its own .next directory and
-          # cannot modify or interfere with the production build used above.
-          app_dir="/tmp/kejetia-shopping-journey-app"
-          mkdir -p "$app_dir"
-          tar -C "$GITHUB_WORKSPACE" --exclude=node_modules --exclude=.next --exclude=.git -cf - . | tar -C "$app_dir" -xf -
-          ln -s "$GITHUB_WORKSPACE/node_modules" "$app_dir/node_modules"
+          # Reuse the already-built application artifact. Starting a second
+          # Next.js production server is read-only with respect to build manifests;
+          # do not run next dev or rebuild .next while the first server is serving tests.
+          app_dir="$GITHUB_WORKSPACE"
 
           export MONGODB_DB=kejetia_shopping_journey_test
           export PAYSTACK_SECRET_KEY=kejetia-e2e-not-a-real-secret
@@ -179,7 +177,7 @@ jobs:
           export KEJETIA_TEST_PAYSTACK_MOCK_PORT=43117
           export NEXT_TELEMETRY_DISABLED=1
 
-          node "$app_dir/scripts/mock-paystack-server.mjs" > /tmp/kejetia-paystack-mock.log 2>&1 &
+          node "$GITHUB_WORKSPACE/scripts/mock-paystack-server.mjs" > /tmp/kejetia-paystack-mock.log 2>&1 &
           echo $! > /tmp/kejetia-paystack-mock.pid
           for attempt in $(seq 1 30); do
             if curl --silent --fail http://127.0.0.1:43117/health >/dev/null; then break; fi
@@ -187,18 +185,8 @@ jobs:
           done
           curl --silent --fail http://127.0.0.1:43117/health >/dev/null
 
-          # Build the isolated app before starting it. Running Next dev here can
-          # race the shopping journey tests against generated .next/dev manifests
-          # (for example server/pages/_app/build-manifest.json). Keep build and
-          # server startup sequential, and run the same production artifact tested
-          # elsewhere in this job rather than mutating .next while requests run.
           (
-            cd "$app_dir"
-            npm run build
-          ) > /tmp/kejetia-shopping-journey-build.log 2>&1
-
-          (
-            cd "$app_dir"
+            cd "$GITHUB_WORKSPACE"
             npm run start -- --hostname 127.0.0.1 --port 3100
           ) > /tmp/kejetia-shopping-journey-start.log 2>&1 &
           echo $! > /tmp/kejetia-shopping-journey-dev.pid
@@ -212,7 +200,6 @@ jobs:
             sleep 2
           done
           if [ "$app_ready" != "true" ]; then
-            cat /tmp/kejetia-shopping-journey-build.log || true
             cat /tmp/kejetia-shopping-journey-start.log || true
             echo "Isolated shopping journey production server did not become healthy" >&2
             exit 1
@@ -244,7 +231,6 @@ jobs:
         if: failure()
         run: |
           cat /tmp/kejetia-next-start.log || true
-          cat /tmp/kejetia-shopping-journey-build.log || true
           cat /tmp/kejetia-shopping-journey-start.log || true
           cat /tmp/kejetia-paystack-mock.log || true
 
