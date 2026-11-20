@@ -354,6 +354,7 @@ export default function HomePage() {
   const [selectedColor, setSelectedColor] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
+  const categoryMenuRef = useRef<HTMLDivElement | null>(null);
   const [headerFiltersOpen, setHeaderFiltersOpen] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
   useEffect(() => { try { const saved = window.localStorage.getItem("kejetia-language"); if (saved === "en" || saved === "tw" || saved === "fr") setLanguage(saved); } catch {} }, []);
@@ -1210,8 +1211,38 @@ export default function HomePage() {
         </div>
         <nav className="storefront-primary-nav" aria-label={t("mainNavigation")}>
             <div className="storefront-nav-inner">
-              <div className="all-categories-wrap">
-                <button type="button" className="all-categories-trigger" aria-expanded={categoryMenuOpen} aria-controls="all-categories-menu" onClick={() => setCategoryMenuOpen(open => !open)}>
+              <div className="all-categories-wrap" ref={categoryMenuRef} onKeyDown={(event) => {
+                if (!categoryMenuOpen) return;
+                const items = Array.from(categoryMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  setCategoryMenuOpen(false);
+                  categoryMenuRef.current?.querySelector<HTMLButtonElement>(".all-categories-trigger")?.focus();
+                  return;
+                }
+                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                  event.preventDefault();
+                  if (!items.length) return;
+                  const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+                  const nextIndex = event.key === "ArrowDown"
+                    ? (currentIndex + 1) % items.length
+                    : (currentIndex <= 0 ? items.length - 1 : currentIndex - 1);
+                  items[nextIndex]?.focus();
+                } else if (event.key === "Home" || event.key === "End") {
+                  event.preventDefault();
+                  (event.key === "Home" ? items[0] : items[items.length - 1])?.focus();
+                }
+              }}>
+                <button type="button" className="all-categories-trigger" aria-expanded={categoryMenuOpen} aria-controls="all-categories-menu" onClick={() => setCategoryMenuOpen(open => !open)} onKeyDown={(event) => {
+                  if (event.key === "ArrowDown" && !categoryMenuOpen) {
+                    event.preventDefault();
+                    setCategoryMenuOpen(true);
+                    window.requestAnimationFrame(() => categoryMenuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus());
+                  } else if (event.key === "Escape" && categoryMenuOpen) {
+                    event.preventDefault();
+                    setCategoryMenuOpen(false);
+                  }
+                }}>
                   <Menu size={19} strokeWidth={2.4} aria-hidden="true" />
                   <span>{t("allCategories")}</span>
                   <ChevronDown size={15} aria-hidden="true" />
