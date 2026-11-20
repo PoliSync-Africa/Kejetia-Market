@@ -8789,3 +8789,9 @@ html body .header .storefront-primary-nav{
   position:relative!important;
   z-index:20!important;
 }
+
+
+/* Branded fallback artwork for promotion placements without an approved creative. */
+.campaign-premium-placeholder .campaign-example-art{object-fit:contain!important;padding:10%;background:linear-gradient(135deg,#fff8f0 0%,#ffe2c7 100%);}
+.campaign-premium-placeholder .campaign-image-shade{background:linear-gradient(90deg,rgba(25,22,48,.82) 0%,rgba(25,22,48,.48) 55%,rgba(25,22,48,.12) 100%);}
+.campaign-savings-placeholder img{width:140px;height:100px;object-fit:contain;border-radius:12px;mix-blend-mode:multiply;}
