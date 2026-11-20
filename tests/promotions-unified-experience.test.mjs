@@ -29,7 +29,7 @@ test("announcement carousel uses orange background and white hover text", async 
 });
 
 
-test("all image promotion placements use single-slide carousels while videos remain video players", async () => {
+test("premium promotions show three desktop cards with responsive mobile layout while videos remain video players", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const premiumPosition = home.indexOf('className="campaign-premium-deals"');
@@ -42,7 +42,7 @@ test("all image promotion placements use single-slide carousels while videos rem
   assert.doesNotMatch(home, /images\.unsplash\.com\/photo-(?:1600185365483|1584917865442|1505740420928|1511707171634|1523275335684)/);
   assert.match(home, /campaign-catalogue-fallback/);
   assert.match(home, /Discover Products/);
-  assert.match(home, /campaign-single-slide/);
+  assert.match(home, /campaign-reference-card-grid/);
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumCount\), 7000\)/);
   assert.match(home, /aria-label="Next premium brand ad"/);
   assert.match(home, /campaign-sponsored-carousel/);
@@ -54,7 +54,8 @@ test("all image promotion placements use single-slide carousels while videos rem
   assert.match(home, /campaign-announcement-track/);
   assert.match(home, /<video src=\{currentVideoAd\.creativeUrl\}/);
   assert.match(home, /campaign-premium-tile/);
-  assert.ok(css.includes(".campaign-premium-grid.campaign-single-slide{display:grid;grid-template-columns:minmax(0,1fr);}"), "premium image ads should render as one-slide carousel panels");
+  assert.ok(css.includes(".campaign-reference-card-grid.campaign-premium-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}"), "premium promotions should show three cards side by side on desktop");
+  assert.ok(css.includes(".campaign-reference-card-grid .campaign-premium-tile:nth-child(n+2){display:none}"), "mobile should show one premium card at a time");
   assert.match(css, /\.campaign-sponsored-carousel\{display:flex;flex-direction:column/);
   assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
   assert.match(css, /\.campaign-premium-grid\{display:flex;overflow-x:auto;scroll-snap-type:x mandatory/);
@@ -161,8 +162,8 @@ test("image promotion carousels reserve twenty replaceable slots and use branded
   assert.match(home, /const spotlightCount = 20/);
   assert.match(home, /const premiumCount = 20/);
   assert.match(home, /const sponsoredCount = 20/);
-  assert.match(home, /Promotion \{safePremiumPageIndex \+ 1\} of \{promoSlotCount\}/);
-  assert.match(home, /Promotion \{safeSponsoredAdIndex \+ 1\} of \{promoSlotCount\}/);
+  assert.match(home, /Showing \{safePremiumPageIndex \+ 1\} of \{promoSlotCount\} premium ads/);
+  assert.match(home, /Showing \{safeSponsoredAdIndex \+ 1\} of \{promoSlotCount\} promoted placements/);
   assert.match(placeholder, /branded white shopping bag/i);
   assert.match(placeholder, /KEJETIA/);
   assert.match(placeholder, /MARKET/);
