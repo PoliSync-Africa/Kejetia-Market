@@ -553,7 +553,7 @@ export default function HomePage() {
       case "christmas":
         return products.filter(product => /christmas|xmas|yuletide/.test(campaignText(product))).slice(0, 12);
       case "eid":
-        return products.filter(product => /(^|\\s)eid(\\s|$)|ramadan/.test(campaignText(product))).slice(0, 12);
+        return products.filter(product => /(^|\s)eid(\s|$)|ramadan/.test(campaignText(product))).slice(0, 12);
       case "akwasidae":
         return products.filter(product => /akwasidae/.test(campaignText(product))).slice(0, 12);
       default:
