@@ -44,7 +44,7 @@ test("premium brand deals use responsive replaceable slots while videos remain v
   assert.match(home, /Discover Products/);
   assert.match(home, /campaign-premium-reference-grid/);
   assert.match(css, /campaign-premium-reference-grid \.campaign-premium-tile:nth-child\(n\+2\)\{display:none\}/, "mobile should show one premium card at a time");
-  assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumCount\), 7000\)/);
+  assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumPageCount\), 7000\)/);
   assert.match(home, /const premiumPageCount = Math\.ceil\(promoSlotCount \/ premiumCardsPerPage\)/);
   assert.match(home, /\[0, 1\]\.map\(\(slot\) =>/);
   assert.match(css, /\.campaign-premium-reference-grid \.campaign-premium-tile\{aspect-ratio:16\/9/);
