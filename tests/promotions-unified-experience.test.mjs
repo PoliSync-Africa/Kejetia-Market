@@ -35,7 +35,7 @@ test("Premium Brand Deals sit on the homepage and rotate in sequential groups of
   const premiumPosition = home.indexOf('className="campaign-premium-deals"');
   const featurePosition = home.indexOf('className="campaign-feature-grid"');
   assert.ok(premiumPosition >= 0 && featurePosition > premiumPosition, "premium deals should precede other homepage campaign content");
-  assert.match(home, /premiumAds\.slice\(premiumPageIndex \* 3, premiumPageIndex \* 3 \+ 3\)/);
+  assert.match(home, /premiumAds\.slice\(safePremiumPageIndex \* 3, safePremiumPageIndex \* 3 \+ 3\)/);
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % pageCount\), 7000\)/);
   assert.match(home, /aria-label="Next premium brand ads"/);
   assert.match(home, /campaign-premium-tile/);
