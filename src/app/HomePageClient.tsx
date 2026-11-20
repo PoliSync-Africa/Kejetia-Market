@@ -142,6 +142,7 @@ function mapCatalogueItems(rawItems: unknown): MarketplaceProduct[] {
       warranty: typeof item.warranty === "string" ? item.warranty : undefined,
       shippingInfo: typeof item.shippingInfo === "string" ? item.shippingInfo : undefined,
       condition: typeof item.condition === "string" ? item.condition : undefined,
+      createdAt: typeof item.createdAt === "string" ? item.createdAt : typeof item.publishedAt === "string" ? item.publishedAt : undefined,
       promoVideoUrl: typeof item.promoVideoUrl === "string" ? item.promoVideoUrl : typeof item.videoUrl === "string" ? item.videoUrl : undefined
     };
   });
