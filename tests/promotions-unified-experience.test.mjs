@@ -43,7 +43,6 @@ test("premium brand deals uses three replaceable slots while videos remain video
   assert.match(home, /campaign-catalogue-fallback/);
   assert.match(home, /Discover Products/);
   assert.match(home, /campaign-premium-reference-grid/);
-  assert.match(home, /campaign-premium-status-mobile/);
   assert.match(css, /campaign-premium-reference-grid \\.campaign-premium-tile:nth-child\\(n\\+2\\)\\{display:none\\}/);
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumCount\), 7000\)/);
   assert.match(home, /aria-label="Next premium brand ad"/);
@@ -56,7 +55,8 @@ test("premium brand deals uses three replaceable slots while videos remain video
   assert.match(home, /campaign-announcement-track/);
   assert.match(home, /<video src=\{currentVideoAd\.creativeUrl\}/);
   assert.match(home, /campaign-premium-tile/);
-  assert.ok(css.includes(".campaign-premium-reference-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}"), "premium ads should render in three side-by-side replaceable slots");
+  assert.ok(css.includes(".campaign-premium-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}"), "premium ads should render two side-by-side replaceable slots on desktop");
+  assert.doesNotMatch(home, /Showing \\{premiumAds.length/, "premium ad count status should not be shown");
   assert.match(css, /\.campaign-sponsored-carousel\{display:flex;flex-direction:column/);
   assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
   assert.match(css, /\.campaign-premium-grid\{display:flex;overflow-x:auto;scroll-snap-type:x mandatory/);
