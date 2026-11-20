@@ -1320,7 +1320,7 @@ export default function HomePage() {
             </div>}
             <div className="campaign-premium-controls">
               <button type="button" className="campaign-page-button" aria-label="Previous premium brand ads" onClick={() => setPremiumPageIndex(index => (index - 1 + Math.max(1, premiumAds.length)) % Math.max(1, premiumAds.length))}><span aria-hidden="true">‹</span> Previous</button>
-              <span className="campaign-premium-page-status">Showing {premiumAds.length ? safePremiumPageIndex + 1 : 0}–{Math.min(safePremiumPageIndex + 3, premiumAds.length)} of {premiumAds.length} premium ads</span>
+              <span className="campaign-premium-page-status campaign-premium-status-desktop">Showing {premiumAds.length ? safePremiumPageIndex + 1 : 0}–{Math.min(safePremiumPageIndex + 3, premiumAds.length)} of {premiumAds.length} premium ads</span><span className="campaign-premium-page-status campaign-premium-status-mobile">Showing {premiumAds.length ? Math.min(safePremiumPageIndex + 1, premiumAds.length) : 0} of {premiumAds.length} premium ads</span>
               <button type="button" className="campaign-page-button" aria-label="Next premium brand ads" onClick={() => setPremiumPageIndex(index => (index + 1) % Math.max(1, premiumAds.length))}>Next <span aria-hidden="true">›</span></button>
             </div>
           </section>
