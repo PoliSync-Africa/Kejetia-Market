@@ -161,27 +161,30 @@ jobs:
         env:
           RUN_SHOPPING_JOURNEY_INTEGRATION: "true"
           SHOPPING_JOURNEY_TEST_BASE_URL: http://127.0.0.1:3100
+          MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
+          MONGODB_DB: kejetia_shopping_journey_test
+          PAYSTACK_SECRET_KEY: kejetia-e2e-not-a-real-secret
+          ORIGIN_VERIFY_SECRET: isolated-origin-verification-secret-32-chars-minimum
+          KEJETIA_TEST_PAYSTACK_MOCK_ENABLED: "true"
           KEJETIA_TEST_PAYSTACK_MOCK_URL: http://127.0.0.1:43117
         run: |
           set -euo pipefail
 
-          # Run the already-validated production build from an isolated app copy.
-          # Next dev in this copied workspace repeatedly fails to materialize its
-          # pages/_app build manifest in CI; production mode avoids that dev-only path.
-          app_dir="/tmp/kejetia-shopping-journey-app"
-          mkdir -p "$app_dir"
-          tar -C "$GITHUB_WORKSPACE" --exclude=node_modules --exclude=.next --exclude=.git -cf - . | tar -C "$app_dir" -xf -
-          ln -s "$GITHUB_WORKSPACE/node_modules" "$app_dir/node_modules"
-          cp -a "$GITHUB_WORKSPACE/.next" "$app_dir/.next"
+          # Reuse the already-built application artifact. Starting a second
+          # Next.js production server is read-only with respect to build manifests;
+          # do not run next dev or rebuild .next while the first server is serving tests.
+          app_dir="$GITHUB_WORKSPACE"
 
+          export MONGODB_URI=mongodb://127.0.0.1:27017/?replicaSet=rs0
           export MONGODB_DB=kejetia_shopping_journey_test
           export PAYSTACK_SECRET_KEY=kejetia-e2e-not-a-real-secret
+          export ORIGIN_VERIFY_SECRET=isolated-origin-verification-secret-32-chars-minimum
           export KEJETIA_TEST_PAYSTACK_MOCK_ENABLED=true
           export KEJETIA_TEST_PAYSTACK_MOCK_URL=http://127.0.0.1:43117
           export KEJETIA_TEST_PAYSTACK_MOCK_PORT=43117
           export NEXT_TELEMETRY_DISABLED=1
 
-          node "$app_dir/scripts/mock-paystack-server.mjs" > /tmp/kejetia-paystack-mock.log 2>&1 &
+          node "$GITHUB_WORKSPACE/scripts/mock-paystack-server.mjs" > /tmp/kejetia-paystack-mock.log 2>&1 &
           echo $! > /tmp/kejetia-paystack-mock.pid
           for attempt in $(seq 1 30); do
             if curl --silent --fail http://127.0.0.1:43117/health >/dev/null; then break; fi
@@ -190,9 +193,10 @@ jobs:
           curl --silent --fail http://127.0.0.1:43117/health >/dev/null
 
           (
-            cd "$app_dir"
-            NODE_ENV=production npm run start -- --hostname 127.0.0.1 --port 3100
-          ) > /tmp/kejetia-shopping-journey-dev.log 2>&1 &
+            cd "$GITHUB_WORKSPACE"
+            export NODE_ENV=production
+            npm run start -- --hostname 127.0.0.1 --port 3100
+          ) > /tmp/kejetia-shopping-journey-start.log 2>&1 &
           echo $! > /tmp/kejetia-shopping-journey-dev.pid
 
           app_ready=false
@@ -204,8 +208,8 @@ jobs:
             sleep 2
           done
           if [ "$app_ready" != "true" ]; then
-            cat /tmp/kejetia-shopping-journey-dev.log
-            echo "Isolated development server did not become healthy" >&2
+            cat /tmp/kejetia-shopping-journey-start.log || true
+            echo "Isolated shopping journey production server did not become healthy" >&2
             exit 1
           fi
 
@@ -215,6 +219,7 @@ jobs:
         env:
           RUN_PAYMENT_REFUND_INTEGRATION: "true"
           PAYMENT_REFUND_TEST_BASE_URL: http://127.0.0.1:3100
+          ORIGIN_VERIFY_SECRET: isolated-origin-verification-secret-32-chars-minimum
           MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
           MONGODB_DB: kejetia_shopping_journey_test
           PAYSTACK_SECRET_KEY: kejetia-e2e-not-a-real-secret
@@ -235,7 +240,7 @@ jobs:
         if: failure()
         run: |
           cat /tmp/kejetia-next-start.log || true
-          cat /tmp/kejetia-shopping-journey-dev.log || true
+          cat /tmp/kejetia-shopping-journey-start.log || true
           cat /tmp/kejetia-paystack-mock.log || true
 
   secret-scan:
