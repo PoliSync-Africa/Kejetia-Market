@@ -47,7 +47,7 @@ test("premium brand deals use responsive replaceable slots while videos remain v
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumPageCount\), 7000\)/);
   assert.match(home, /Math\.ceil\(premiumAdCount \/ premiumCardsPerPage\)/);
   assert.match(home, /premiumAds\[slotIndex % premiumAds\.length\]/);
-  assert.match(home, /Array\.from\(\{ length: premiumCardsPerPage \}, \(_, slot\) => slot\)\.map\(slot =>/);
+  assert.match(home, /Array\.from\(\{ length: premiumAds\.length > 0 \? Math\.min\(premiumCardsPerPage, premiumAds\.length\) : premiumCardsPerPage \}, \(_, slot\) => slot\)\.map\(slot =>/);
   assert.match(css, /\.campaign-premium-reference-grid \.campaign-premium-tile\{display:block;aspect-ratio:16\/9;min-height:0;max-height:258px;width:100%;border-radius:10px;\}/);
   assert.doesNotMatch(home, /aria-label="(?:Previous|Next) premium brand ads"/, "premium carousel should rotate automatically without buttons beneath the cards");
   assert.match(home, /campaign-sponsored-carousel/);

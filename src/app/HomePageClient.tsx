@@ -1373,7 +1373,7 @@ export default function HomePage() {
           <section className="campaign-premium-deals" aria-label={t("premiumDeals")}>
             <div className="campaign-section-heading campaign-premium-heading"><div className="campaign-premium-title-group"><h2><Crown size={22} fill="currentColor" strokeWidth={2.4}/> {t("premiumDeals")} <span>{t("sponsored")}</span></h2><p className="campaign-premium-subtitle">{t("premiumSubtitle")}</p></div><Link className="campaign-advertise-brand-cta" href="/advertise"><Megaphone size={19} strokeWidth={2.1}/> {t("advertiseBrand")} <ArrowRight size={18} strokeWidth={2.4}/></Link></div>
             <div className="campaign-premium-grid campaign-premium-reference-grid" aria-label="Premium brand promotion slots">
-              {Array.from({ length: premiumCardsPerPage }, (_, slot) => slot).map(slot => {
+              {Array.from({ length: premiumAds.length > 0 ? Math.min(premiumCardsPerPage, premiumAds.length) : premiumCardsPerPage }, (_, slot) => slot).map(slot => {
                 const slotIndex = safePremiumPageIndex * premiumCardsPerPage + slot;
                 const ad = premiumAds.length > 0
                   ? premiumAds[slotIndex % premiumAds.length] ?? null
