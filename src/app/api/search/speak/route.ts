@@ -30,13 +30,13 @@ export async function POST(request: Request) {
     if (text.length < 1) return NextResponse.json({ error: "There is no response text to speak." }, { status: 400 });
 
     const style = language === "tw"
-      ? "Speak the supplied Asante Twi (Akan of the Ashanti region in Ghana) naturally and conversationally, as a warm, patient local shopping assistant talking to one person. Use clear pronunciation, a friendly pace, gentle natural intonation, and short pauses at sentence boundaries. Respect the Twi spelling and letters ɛ and ɔ. Read the supplied text exactly as written; do not translate it, rewrite it, add greetings, or insert words that are not present."
+      ? "Use a friendly, warm adult female Ghanaian voice with a natural Ghanaian cadence, as a patient local shopping assistant speaking to one person. Speak at a moderate, unhurried everyday pace, not fast, robotic, exaggerated, or theatrical, with clear articulation, relaxed intonation, and short natural pauses. For Asante Twi (Akan of the Ashanti region), use locally natural pronunciation and syllable rhythm; distinguish ɛ from e and ɔ from o, preserve the written Twi words, and avoid imposing an English or foreign accent. Read the supplied text exactly as written; do not translate, rewrite, add greetings, or insert words that are not present."
       : language === "fr"
         ? "Warm, friendly, clear conversational delivery in French. Read the supplied text verbatim; do not translate or add words."
-        : "Warm, friendly, clear conversational delivery in English. Read the supplied text verbatim; do not translate or add words.";
+        : "Use a friendly, warm adult female Ghanaian voice with a natural Ghanaian English accent and cadence. Speak at a moderate, unhurried pace with clear articulation and gentle intonation. Read the supplied text verbatim; do not translate or add words.";
 
     const model = process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-lite-tts";
-    const voice = process.env.GEMINI_TTS_VOICE || "Kore";
+    const voice = process.env.GEMINI_TTS_VOICE || "Aoede";
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
       method: "POST",
       headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
