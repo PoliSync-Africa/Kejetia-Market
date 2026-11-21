@@ -103,12 +103,14 @@ export async function PATCH(request: Request) {
         moderationUpdatedBy: admin._id,
         moderationReason: reason
       };
-      if (current.status === "pending_review" && status === "active") {
-        set.reviewReturnStatus = null;
-      }
       const update = await db.collection("products").updateOne(
         { _id: targetId, status: current.status },
-        { $set: set, ...(current.status === "pending_review" && status === "active" ? { $unset: { reviewReturnStatus: "" } } : {}) },
+        {
+          $set: set,
+          ...(current.status === "pending_review" && status === "active"
+            ? { $unset: { reviewReturnStatus: "" } }
+            : {})
+        },
         { session }
       );
       if (update.modifiedCount !== 1) { outcome = "conflict"; return; }
