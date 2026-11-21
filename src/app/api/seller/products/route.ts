@@ -89,7 +89,7 @@ export async function POST(request: Request) {
   }
 
   const db = await getDatabase();
-  const calendarSettings = await db.collection("platform_settings").findOne({ _id: "featured_promotion_calendar" }, { projection: { schedule: 1 } });
+  const calendarSettings = await db.collection<{ _id: string; schedule?: unknown; updatedAt?: Date; updatedBy?: unknown; defaultLowStockThreshold?: number }>("platform_settings").findOne({ _id: "featured_promotion_calendar" }, { projection: { schedule: 1 } });
   const activeSeasonalKey = resolveActiveFeaturedPromotionKey(calendarSettings?.schedule);
   if (promotionType && !isProductPromotionAllowedByCalendar(promotionType, activeSeasonalKey)) {
     return NextResponse.json({ error: "This seasonal promotion is not currently approved in the Super Admin promotion calendar. Choose the scheduled seasonal promotion or wait for its approved window." }, { status: 409, headers: { "Cache-Control": "no-store" } });
