@@ -89,3 +89,15 @@ test("homepage seller CTA directs prospective sellers to the dedicated onboardin
   assert.match(storefront, /<a className="text-link" href="\/seller\/onboarding">\{t\("sellPrompt"\)\}/);
   assert.doesNotMatch(storefront, /<a className="text-link" href="\/seller\/register">\{t\("sellPrompt"\)\}/);
 });
+
+
+test("homepage footer includes accessible order-support shortcuts and responsive layout rules", () => {
+  assert.match(storefront, /className="footer-help-band" aria-labelledby="footer-help-band-title"/);
+  assert.match(storefront, /Need a hand with your order\?/);
+  assert.match(storefront, /<Link href="\/help" className="footer-help-primary">Visit Help Centre/);
+  assert.match(storefront, /<Link href="\/orders" className="footer-help-secondary">Track an order/);
+  assert.match(storefront, /href="https:\/\/wa\.me\/233540992581\?text=Hello%20Kejetia%20Market%20Support"/);
+  assert.match(storefrontStyles, /\.footer-premium \.footer-help-band/);
+  assert.match(storefrontStyles, /@media \(max-width: 1100px\)[\s\S]*?\.footer-premium \.footer-premium-main/);
+  assert.match(storefrontStyles, /@media \(max-width: 390px\)[\s\S]*?\.footer-premium \.footer-help-band-actions/);
+});
