@@ -67,7 +67,11 @@ export async function POST(request: Request) {
     const imagePart = parts.find(part => part.inlineData?.data || part.inline_data?.data);
     const data = imagePart?.inlineData?.data || imagePart?.inline_data?.data;
     const generatedMime = imagePart?.inlineData?.mimeType || imagePart?.inline_data?.mime_type || "image/png";
-    if (!data || !generatedMime.startsWith("image/")) return NextResponse.json({ error: "Gemini did not return a usable image. Upload another image and try again." }, { status: 502 });
+    const maxGeneratedBase64Length = Math.ceil(MAX_IMAGE_BYTES * 4 / 3) + 16;
+    const validBase64 = typeof data === "string" && /^[A-Za-z0-9+/]*={0,2}$/.test(data);
+    if (!validBase64 || data.length === 0 || data.length > maxGeneratedBase64Length || !mimeTypes.has(generatedMime)) {
+      return NextResponse.json({ error: "Gemini did not return a supported image within the size limit. Try another image." }, { status: 502, headers: { "Cache-Control": "no-store" } });
+    }
     return NextResponse.json({ imageBase64: data, mimeType: generatedMime }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Gemini image generation timed out or could not be reached. Your original image remains available." }, { status: 502 });
