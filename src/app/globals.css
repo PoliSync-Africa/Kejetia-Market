@@ -10845,12 +10845,51 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
 .super-admin-premium-theme .app-page > section :is(h1,h2,h3,strong,label) {
   color: #fff !important;
 }
-.super-admin-premium-theme .app-page > section :is(div[style*="background: #f5f6f3"],div[style*="background: rgb(245, 246, 243)"],div[style*="background: #f5f6f3"]) {
+/* Keep nested operational details dark-on-dark, including CSS-variable fallbacks
+   used by delivery tracking tables and their expanded record cards. */
+.super-admin-premium-theme .app-page tr[id^="tracking-details-"] > td {
+  background: var(--sa-premium-panel) !important;
+  color: #e7edf3 !important;
+  border-color: var(--sa-premium-border) !important;
+}
+.super-admin-premium-theme .app-page tr[id^="tracking-details-"] > td :is(section,article) {
+  background: var(--sa-premium-raised) !important;
+  border-color: var(--sa-premium-border) !important;
+  color: #e7edf3 !important;
+}
+.super-admin-premium-theme .app-page tr[id^="tracking-details-"] > td :is(p,small,span,div) {
+  color: #d7dfe8;
+}
+.super-admin-premium-theme .app-page tr[id^="tracking-details-"] > td :is(h3,strong,b,code) {
+  color: #fff !important;
+}
+.super-admin-premium-theme .app-page tr[id^="tracking-details-"] > td code {
+  background: #0b1016 !important;
+  border: 1px solid var(--sa-premium-border);
+  border-radius: 4px;
+  padding: 2px 5px;
+}
+
+/* MFA recovery codes and the warning card must use the same dark surface as
+   the surrounding secure setup panel; otherwise the shared white text is lost. */
+.super-admin-premium-theme .app-page > section :is(
+  div[style*="background: #f5f6f3"],
+  div[style*="background: rgb(245, 246, 243)"],
+  div[style*="background: #fff8e8"],
+  div[style*="background: rgb(255, 248, 232)"]
+) {
   background: #171f28 !important;
   border-color: var(--sa-premium-border) !important;
   color: #fff !important;
 }
-.super-admin-premium-theme .app-page > section :is(code,pre) {
+.super-admin-premium-theme .app-page > section code {
+  color: #fff !important;
+  background: #0b1016 !important;
+  border: 1px solid var(--sa-premium-border);
+  border-radius: 5px;
+}
+.super-admin-premium-theme .app-page > section code[style*="background: #f5f6f3"] {
+  background: #0b1016 !important;
   color: #fff !important;
 }
 .super-admin-premium-theme .app-page > section button[style*="background: #285944"] {
