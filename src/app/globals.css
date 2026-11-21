@@ -9448,7 +9448,7 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
     font-size:10px!important;
     text-align:center!important;
   }
-  .header .market-announcement-slide>span,
+  /* Preserve aria-hidden bullet separators as inline glyphs; constrain only real links. */
   .header .market-announcement-slide>a{
     display:block!important;
     width:100%!important;
