@@ -6,6 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const catalogueRoute = read("../src/app/api/products/route.ts");
 const storefront = read("../src/app/HomePageClient.tsx");
 const storefrontStyles = read("../src/app/pro-storefront.css");
+const footerStyles = read("../src/app/footer-fixes.css");
 
 test("public catalogue supports bounded deterministic pagination", () => {
   assert.match(catalogueRoute, /rawOffset = Number\(request\.nextUrl\.searchParams\.get\("offset"\)/);
@@ -97,7 +98,7 @@ test("homepage footer includes accessible order-support shortcuts and responsive
   assert.match(storefront, /<Link href="\/help" className="footer-help-primary">Visit Help Centre/);
   assert.match(storefront, /<Link href="\/orders" className="footer-help-secondary">Track an order/);
   assert.match(storefront, /href="https:\/\/wa\.me\/233540992581\?text=Hello%20Kejetia%20Market%20Support"/);
-  assert.match(storefrontStyles, /\.footer-premium \.footer-help-band/);
-  assert.match(storefrontStyles, /@media \(max-width: 1100px\)[\s\S]*?\.footer-premium \.footer-premium-main/);
-  assert.match(storefrontStyles, /@media \(max-width: 390px\)[\s\S]*?\.footer-premium \.footer-help-band-actions/);
+  assert.match(footerStyles, /\.footer-premium \.footer-help-band/);
+  assert.match(footerStyles, /@media \(max-width: 1100px\)[\s\S]*?\.footer-premium \.footer-premium-main/);
+  assert.match(footerStyles, /@media \(max-width: 390px\)[\s\S]*?\.footer-premium \.footer-help-band-actions/);
 });
