@@ -109,9 +109,29 @@ export async function PATCH(request: Request) {
         const startAt = typeof body.startAt === "string" ? new Date(body.startAt) : campaign.startAt;
         const endAt = typeof body.endAt === "string" ? new Date(body.endAt) : campaign.endAt;
         const budget = body.budget === undefined ? campaign.budget : Number(body.budget);
+        const creativeText = body.creativeText === undefined ? String(campaign.creativeText || "") : typeof body.creativeText === "string" ? body.creativeText.trim().slice(0, 180) : "";
+        const creativeUrl = body.creativeUrl === undefined ? String(campaign.creativeUrl || "") : typeof body.creativeUrl === "string" ? body.creativeUrl.trim() : "";
+        const destinationUrl = body.destinationUrl === undefined ? String(campaign.destinationUrl || "") : typeof body.destinationUrl === "string" ? body.destinationUrl.trim() : "";
+        let safeCreativeUrl = "";
+        if (placement === "top_strip") {
+          if (!creativeText || creativeUrl) { outcome = { ok: false, error: "Top carousel campaigns require text only and no image URL." }; return; }
+        } else {
+          const configured = process.env.R2_PUBLIC_URL;
+          try {
+            const base = new URL(configured || "");
+            const candidate = new URL(creativeUrl);
+            if (base.protocol !== "https:" || candidate.protocol !== "https:" || candidate.origin !== base.origin || candidate.search || candidate.hash || !candidate.pathname.startsWith(base.pathname.replace(/\\/+$/, "") + "/campaigns/") || !/\\.(?:webp|jpg|gif)$/i.test(candidate.pathname)) throw new Error("invalid creative");
+            safeCreativeUrl = candidate.toString();
+          } catch { outcome = { ok: false, error: "Image placements require a secure campaign image in the configured R2 bucket." }; return; }
+        }
+        let safeDestination = "";
+        if (destinationUrl) {
+          try { const target = new URL(destinationUrl); if (!["https:", "http:"].includes(target.protocol) || !target.hostname) throw new Error("invalid"); safeDestination = target.toString(); }
+          catch { outcome = { ok: false, error: "Enter a valid http(s) destination URL." }; return; }
+        }
         if (!name || !objective || !allowedPlacements.includes(placement) || !(startAt instanceof Date) || Number.isNaN(startAt.getTime()) || !(endAt instanceof Date) || Number.isNaN(endAt.getTime()) || endAt <= startAt || typeof budget !== "number" || !Number.isFinite(budget) || budget < 0) { outcome = { ok: false, error: "Provide a name, objective, valid placement, dates and non-negative final price." }; return; }
         nextStatus = campaign.status === "rejected" ? "pending_review" : String(campaign.status);
-        extraSet = { name, objective, placement, startAt, endAt, budget: Math.round(budget * 100) / 100, currency: "GHS", adminEditedAt: now, adminEditedBy: admin._id };
+        extraSet = { name, objective, placement, startAt, endAt, budget: Math.round(budget * 100) / 100, currency: "GHS", creativeText, creativeUrl: safeCreativeUrl, destinationUrl: safeDestination, adminEditedAt: now, adminEditedBy: admin._id };
         if (campaign.status === "rejected") extraSet.reviewNote = "";
         auditAction = "advertising_campaign_admin_edited";
       } else if (action === "pause") {
