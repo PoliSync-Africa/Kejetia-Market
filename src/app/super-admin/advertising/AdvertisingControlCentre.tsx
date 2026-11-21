@@ -2,10 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Activity, AlertTriangle, BadgeCheck, CircleDollarSign, Eye, Megaphone, Pause, Play, RefreshCw, ShieldAlert, Square, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Activity, AlertTriangle, BadgeCheck, CalendarClock, CircleDollarSign, Eye, Megaphone, Pause, Play, Plus, RefreshCw, ShieldAlert, Square, Trash2, TriangleAlert } from "lucide-react";
 
 type Campaign = { _id: string; name?: string; businessName?: string; placement?: string; objective?: string; status: string; billingStatus?: string; budget?: number | null; currency?: string; startAt?: string; endAt?: string; pricingApprovedAt?: string | null; reviewNote?: string };
 type Investigation = { _id: string; campaignId?: string; campaignName?: string; reason: string; evidenceSummary: string; evidenceRefs: string[]; status: string; outcome?: string | null; openedAt?: string; resolutionNote?: string };
+type SeasonalKey = "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae" | "lucky-day-sales" | "bronya-akyedee" | "otekokooso" | "opemsuo";
+type ScheduleEntry = { key: SeasonalKey; startsAt: string; endsAt: string };
+type CalendarPayload = { schedule: ScheduleEntry[]; options: { key: SeasonalKey; label: string }[]; updatedAt?: string | null };
+const toLocalDateTime = (value: string) => { const date = new Date(value); if (!Number.isFinite(date.getTime())) return ""; const offset = date.getTimezoneOffset(); return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 16); };
 type Payload = { campaigns: Campaign[]; investigations: Investigation[]; pagination: { pageSize: number; campaigns: { page: number; total: number; totalPages: number }; investigations: { page: number; total: number; totalPages: number } }; metrics: { campaignCount: number; statusCounts: Record<string, number>; billingCounts: Record<string, number>; paidBudgetGhs: number; paidCampaignsOtherCurrencyCount: number; performance: { impressions: number | null; clicks: number | null; conversions: number | null; note: string } } };
 
 const money = (value: number, currency = "GHS") => new Intl.NumberFormat("en-GH", { style: "currency", currency }).format(value);
@@ -27,6 +31,12 @@ export default function AdvertisingControlCentre() {
   const [caseStatus, setCaseStatus] = useState("reviewing");
   const [caseOutcome, setCaseOutcome] = useState("inconclusive");
   const [caseNote, setCaseNote] = useState("");
+  const [calendar, setCalendar] = useState<CalendarPayload>({ schedule: [], options: [] });
+  const [calendarKey, setCalendarKey] = useState<SeasonalKey>("eid");
+  const [calendarStart, setCalendarStart] = useState("");
+  const [calendarEnd, setCalendarEnd] = useState("");
+  const [calendarReason, setCalendarReason] = useState("");
+  const [calendarBusy, setCalendarBusy] = useState(false);
 
   const load = useCallback(async () => {
     setMessage("Refreshing records…");
@@ -42,6 +52,39 @@ export default function AdvertisingControlCentre() {
     }
   }, [campaignPage, investigationPage]);
   useEffect(() => { void load(); }, [load]);
+
+  const loadCalendar = useCallback(async () => {
+    try {
+      const response = await fetch("/api/super-admin/featured-promotion-calendar", { cache: "no-store" });
+      const payload = await response.json().catch(() => ({}));
+      if (response.ok) setCalendar({ schedule: Array.isArray(payload.schedule) ? payload.schedule : [], options: Array.isArray(payload.options) ? payload.options : [], updatedAt: payload.updatedAt });
+      else setMessage(payload.error || "Could not load the seasonal promotion calendar.");
+    } catch { setMessage("Could not reach the seasonal promotion calendar API."); }
+  }, []);
+  useEffect(() => { void loadCalendar(); }, [loadCalendar]);
+
+  function addCalendarEntry() {
+    if (!calendarStart || !calendarEnd || new Date(calendarEnd) <= new Date(calendarStart)) {
+      setMessage("Choose a valid start and end time for the seasonal promotion.");
+      return;
+    }
+    setCalendar(current => ({ ...current, schedule: [...current.schedule, { key: calendarKey, startsAt: new Date(calendarStart).toISOString(), endsAt: new Date(calendarEnd).toISOString() }].sort((a,b) => Date.parse(a.startsAt)-Date.parse(b.startsAt)) }));
+    setCalendarStart(""); setCalendarEnd(""); setMessage("");
+  }
+
+  async function saveCalendar() {
+    if (calendarReason.trim().length < 8) { setMessage("Add an audit reason of at least 8 characters before saving the promotion calendar."); return; }
+    setCalendarBusy(true);
+    try {
+      const response = await fetch("/api/super-admin/featured-promotion-calendar", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ schedule: calendar.schedule, reason: calendarReason }) });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) { setMessage(payload.error || "Could not save the seasonal promotion calendar."); return; }
+      setCalendar(current => ({ ...current, schedule: payload.schedule || current.schedule }));
+      setCalendarReason(""); setMessage("Seasonal promotion calendar saved and audited.");
+      await loadCalendar();
+    } catch { setMessage("Calendar save failed. Refresh and verify the saved schedule before retrying."); }
+    finally { setCalendarBusy(false); }
+  }
 
   async function lifecycle(item: Campaign, action: "pause" | "resume" | "end") {
     const promptText = action === "pause" ? "Reason for pausing this campaign (minimum 10 characters):" : action === "resume" ? "Reason for resuming this campaign (minimum 10 characters):" : "Reason for ending this campaign (minimum 10 characters):";
@@ -107,6 +150,19 @@ export default function AdvertisingControlCentre() {
       <div style={{display:"flex",gap:10,flexWrap:"wrap",margin:"12px 0"}}>{Object.entries(counts).map(([status,count])=><span key={status} className="account-role">{status}: {count}</span>)}</div>
       <p>{data?.metrics.performance.note || "Validated impression, click and conversion counts are not available."} Billing totals include only records explicitly marked paid with currency GHS; they are not a bank settlement reconciliation.</p>
       {!!data?.metrics.paidCampaignsOtherCurrencyCount && <p role="status">Attention: {data.metrics.paidCampaignsOtherCurrencyCount} paid campaign record(s) use a missing or non-GHS currency and are excluded from the GHS total. Reconcile these records before relying on the report.</p>}
+    </section>
+    <section className="dashboard-card" style={{marginBottom:22}}>
+      <div className="card-heading"><CalendarClock/><div><h2>Featured seasonal promotion calendar</h2><p>Super Admin controls which seasonal promotion is allowed to appear in Featured Products. Scheduled windows must not overlap; vendor-selected seasonal types are suppressed outside their approved window.</p></div></div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,190px),1fr))",gap:12,alignItems:"end",marginTop:14}}>
+        <div><label className="field-label" htmlFor="featured-promo-key">Seasonal promotion</label><select id="featured-promo-key" className="form-input" value={calendarKey} onChange={event=>setCalendarKey(event.target.value as SeasonalKey)}>{calendar.options.map(option=><option key={option.key} value={option.key}>{option.label}</option>)}</select></div>
+        <div><label className="field-label" htmlFor="featured-promo-start">Starts (your local time)</label><input id="featured-promo-start" className="form-input" type="datetime-local" value={calendarStart} onChange={event=>setCalendarStart(event.target.value)} /></div>
+        <div><label className="field-label" htmlFor="featured-promo-end">Ends (your local time)</label><input id="featured-promo-end" className="form-input" type="datetime-local" value={calendarEnd} onChange={event=>setCalendarEnd(event.target.value)} /></div>
+        <button type="button" className="button button-soft" onClick={addCalendarEntry} disabled={calendarBusy}><Plus size={15}/> Add schedule</button>
+      </div>
+      <div style={{display:"grid",gap:10,marginTop:16}}>
+        {calendar.schedule.length===0 ? <p>No seasonal promotion windows are scheduled. Seasonal vendor promotions stay hidden until Super Admin schedules an approved season.</p> : calendar.schedule.map((entry,index)=><article key={entry.key+entry.startsAt} className="advertise-review-item"><div style={{minWidth:0,flex:1}}><b>{calendar.options.find(option=>option.key===entry.key)?.label || entry.key}</b><small style={{display:"block"}}>{date(entry.startsAt)} – {date(entry.endsAt)}</small><small style={{display:"block"}}>{Date.parse(entry.startsAt)<=Date.now()&&Date.parse(entry.endsAt)>Date.now() ? "Currently scheduled" : Date.parse(entry.startsAt)>Date.now() ? "Upcoming" : "Past window"}</small></div><button type="button" className="button button-soft" disabled={calendarBusy} aria-label={"Remove "+entry.key+" schedule"} onClick={()=>setCalendar(current=>({...current,schedule:current.schedule.filter((_,i)=>i!==index)}))}><Trash2 size={15}/> Remove</button></article>)}
+      </div>
+      <div style={{display:"grid",gap:8,marginTop:16}}><label className="field-label" htmlFor="featured-promo-reason">Audit reason (minimum 8 characters)</label><textarea id="featured-promo-reason" className="form-input" rows={2} minLength={8} maxLength={500} value={calendarReason} onChange={event=>setCalendarReason(event.target.value)} placeholder="e.g. Eid campaign window approved for the seasonal calendar" /><div><button type="button" className="button button-primary" onClick={()=>void saveCalendar()} disabled={calendarBusy}>{calendarBusy?"Saving…":"Save promotion calendar"}</button></div></div>
     </section>
     <section className="dashboard-card" style={{marginBottom:22}}><div className="card-heading"><Megaphone/><div><h2>Campaign lifecycle</h2><p>Approval does not imply payment or delivery. Every lifecycle change requires a reason and creates an audit record.</p></div></div>
       <label className="field-label" htmlFor="campaign-status-filter">Filter by status</label><select id="campaign-status-filter" className="form-input" value={campaignFilter} onChange={e=>setCampaignFilter(e.target.value)} style={{maxWidth:260,marginBottom:14}}><option value="all">All statuses</option>{["pending_review","approved","active","paused","ended","rejected"].map(s=><option key={s} value={s}>{s}</option>)}</select>
