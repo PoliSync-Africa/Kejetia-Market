@@ -24,6 +24,12 @@ test("active percentage discounts remain consistent with seller price edits", ()
   assert.match(productRoute, /const listPrice = Math\.round\(Number\(updates\.price \?\? existing\.price\) \* 100\) \/ 100/);
 });
 
+test("seller detail edits always require review, including paused listings and resume requests", () => {
+  assert.match(productRoute, /if \(hasProductDetails\) \{\s*updates\.status = "pending_review";/);
+  assert.doesNotMatch(productRoute, /if \(existing\.status === "active" && hasProductDetails\)/);
+  assert.match(productRoute, /Any substantive seller edit requires moderation/);
+});
+
 test("seller delete is a soft archive and preserves order history", () => {
   assert.match(productRoute, /export async function DELETE/);
   assert.match(productRoute, /status: "archived"/);
