@@ -1328,6 +1328,7 @@ export default function HomePage() {
         const spotlight = spotlightAds[activeAdIndex % promoSlotCount] ?? null;
         const premiumPageCount = Math.ceil(promoSlotCount / premiumCardsPerPage);
         const safePremiumPageIndex = ((premiumPageIndex % premiumPageCount) + premiumPageCount) % premiumPageCount;
+        const visiblePremiumAds = premiumAds.slice(safePremiumPageIndex * premiumCardsPerPage, (safePremiumPageIndex + 1) * premiumCardsPerPage);
         const safeSponsoredAdIndex = sponsoredAdIndex % promoSlotCount;
         const currentSponsoredAd = sponsoredAds[safeSponsoredAdIndex] ?? null;
         const catalogueCount = catalogue.length;
