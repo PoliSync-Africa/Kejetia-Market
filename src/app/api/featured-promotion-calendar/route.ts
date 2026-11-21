@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export async function GET() {
   try {
     const db = await getDatabase();
-    const settings = await db.collection("platform_settings").findOne(
+    const settings = await db.collection<{ _id: string; schedule?: unknown; updatedAt?: Date; updatedBy?: unknown; defaultLowStockThreshold?: number }>("platform_settings").findOne(
       { _id: "featured_promotion_calendar" },
       { projection: { schedule: 1 } }
     );
