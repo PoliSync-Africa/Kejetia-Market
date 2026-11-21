@@ -208,7 +208,7 @@ export default function HomePage() {
   const [assistantBusy, setAssistantBusy] = useState(false);
   const [assistantSpeechBusy, setAssistantSpeechBusy] = useState(false);
   const [assistantAudioUrl, setAssistantAudioUrl] = useState("");
-  const [assistantAutoSpeak, setAssistantAutoSpeak] = useState(false);
+  const [assistantAutoSpeak, setAssistantAutoSpeak] = useState(true);
   const assistantAudioRef = useRef<HTMLAudioElement | null>(null);
   const playAssistantAudioOnReadyRef = useRef(false);
   const imageSearchInputRef = useRef<HTMLInputElement | null>(null);
@@ -1006,6 +1006,30 @@ export default function HomePage() {
     }
   }
 
+  function speakWithBrowserVoice(text: string, selectedLanguage: Language): boolean {
+    if (typeof window === "undefined" || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      return false;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = selectedLanguage === "fr" ? "fr-FR" : selectedLanguage === "tw" ? "ak-GH" : "en-GH";
+      utterance.rate = 0.96;
+      utterance.pitch = 1.02;
+      utterance.onerror = () => setNotice(
+        selectedLanguage === "fr"
+          ? "La voix du navigateur n’est pas disponible. Vous pouvez toujours lire la réponse."
+          : selectedLanguage === "tw"
+            ? "Nne a browser no de kasa no nni hɔ. Wubetumi akan mmuaeɛ no."
+            : "Voice playback is unavailable in this browser. You can still read the answer."
+      );
+      window.speechSynthesis.speak(utterance);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function speakAssistantReply(text: string, selectedLanguage: Language) {
     const cleanText = text.trim().slice(0, 1400);
     if (!cleanText) return;
@@ -1026,9 +1050,18 @@ export default function HomePage() {
       if (!audioBlob.size) throw new Error("No audio was returned. You can still read the answer.");
       const audioUrl = URL.createObjectURL(audioBlob);
       setAssistantAudioUrl(audioUrl);
-    } catch (error) {
+    } catch {
       playAssistantAudioOnReadyRef.current = false;
-      setNotice(error instanceof Error ? error.message : "Spoken reply is not available right now.");
+      setAssistantAudioUrl("");
+      if (!speakWithBrowserVoice(cleanText, selectedLanguage)) {
+        setNotice(
+          selectedLanguage === "fr"
+            ? "La réponse est prête, mais la synthèse vocale n’est pas disponible dans ce navigateur."
+            : selectedLanguage === "tw"
+              ? "Mmuaeɛ no ayɛ krado, nanso browser no ntumi nkenkan no nkyerɛ wo."
+              : "The answer is ready, but voice playback is unavailable. Please check your browser's audio support."
+        );
+      }
     } finally {
       setAssistantSpeechBusy(false);
     }
