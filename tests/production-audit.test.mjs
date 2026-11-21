@@ -219,6 +219,7 @@ test("new campaign images are stored in R2 and campaign documents keep a validat
   const campaignCreate = read("../src/app/api/advertising/campaigns/route.ts");
   const campaignEdit = read("../src/app/api/advertising/campaigns/[id]/route.ts");
   const advertisePage = read("../src/app/advertise/page.tsx");
+  const advertiseStudio = read("../src/app/advertise/AdvertisingTemplateStudio.tsx");
 
   assert.ok(upload.includes('request.headers.get("x-upload-purpose")'));
   assert.ok(upload.includes('purpose === "campaign" ? "campaigns" : "products"'));
@@ -230,8 +231,8 @@ test("new campaign images are stored in R2 and campaign documents keep a validat
   assert.ok(campaignCreate.includes("storedCreativeUrl = validatedUrl"));
   assert.ok(campaignEdit.includes("campaign.creativeUrl !== creativeUrl"));
   assert.ok(campaignEdit.includes("storedCreativeUrl = validatedUrl"));
-  assert.ok(advertisePage.includes('"x-upload-purpose": "campaign"'));
-  assert.ok(advertisePage.includes('setCampaign(current => ({ ...current, creativeUrl: result.payload.url }))'));
+  assert.ok(advertiseStudio.includes('"x-upload-purpose": "campaign"'), "the extracted banner studio must upload creatives using the campaign purpose");
+  assert.ok(advertisePage.includes('onCreativeReady={(url, templateId) => { setCampaign(current => ({ ...current, creativeUrl: url, templateId }))'), "the studio must persist the accepted creative URL and selected template to the campaign draft");
   assert.doesNotMatch(advertisePage, /new FileReader\(\)/);
 });
 

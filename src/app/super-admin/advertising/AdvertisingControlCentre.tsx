@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import AdvertisingTemplateControls from "./AdvertisingTemplateControls";
 import { ArrowLeft, Activity, AlertTriangle, BadgeCheck, CalendarClock, CircleDollarSign, Eye, Megaphone, Pause, Play, Plus, RefreshCw, ShieldAlert, Square, Trash2, TriangleAlert } from "lucide-react";
 
 type Campaign = { _id: string; name?: string; businessName?: string; placement?: string; objective?: string; status: string; billingStatus?: string; budget?: number | null; currency?: string; startAt?: string; endAt?: string; pricingApprovedAt?: string | null; reviewNote?: string; creativeText?: string; creativeUrl?: string; destinationUrl?: string };
@@ -203,6 +204,7 @@ export default function AdvertisingControlCentre() {
       <article className="dashboard-card"><div className="card-heading"><CircleDollarSign/><div><h2>Paid campaign budgets</h2><p>GHS · recorded paid state only</p></div></div><strong style={{fontSize:24}}>{money(data?.metrics.paidBudgetGhs ?? 0)}</strong></article>
       <article className="dashboard-card"><div className="card-heading"><Eye/><div><h2>Performance events</h2><p>Validated tracking</p></div></div><strong style={{fontSize:22}}>Not available</strong></article>
     </section>
+    <AdvertisingTemplateControls />
     <section className="dashboard-card" style={{marginBottom:22}}><div className="card-heading"><Activity/><div><h2>Evidence-based reporting</h2><p>Metrics are derived from current campaign records, not estimates.</p></div></div>
       <div style={{display:"flex",gap:10,flexWrap:"wrap",margin:"12px 0"}}>{Object.entries(counts).map(([status,count])=><span key={status} className="account-role">{status}: {count}</span>)}</div>
       <p>{data?.metrics.performance.note || "Validated impression, click and conversion counts are not available."} Billing totals include only records explicitly marked paid with currency GHS; they are not a bank settlement reconciliation.</p>
