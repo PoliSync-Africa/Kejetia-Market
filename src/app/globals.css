@@ -9943,3 +9943,10 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
 /* Seller onboarding links remain distinct from the seller registration shortcut. */
 .campaign-seller-register-link{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;margin-top:4px;padding:8px 13px;border-radius:999px;background:#f45100;color:#fff;font-size:11px;font-weight:900;text-decoration:none}
 .campaign-seller-cta .text-link{align-self:flex-start;margin-top:2px;color:#9a3412;font-size:11px;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+
+
+/* Keep campaign section heading links inside the narrowest supported mobile viewport. */
+@media(max-width:340px){
+ .campaign-brand-spotlight .campaign-section-heading{flex-wrap:wrap;align-items:flex-start}
+ .campaign-brand-spotlight .campaign-section-heading>a{margin-left:auto}
+}
