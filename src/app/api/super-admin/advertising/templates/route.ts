@@ -47,7 +47,7 @@ export async function PATCH(request: Request) {
   const now = new Date();
   const db = await getDatabase();
   await db.collection("platform_settings").updateOne(
-    { _id: "advertising_template_settings" },
+    ({ _id: "advertising_template_settings" } as Filter<Document>),
     { $set: { templates: cleanTemplates, updatedAt: now, updatedBy: admin._id } },
     { upsert: true }
   );
