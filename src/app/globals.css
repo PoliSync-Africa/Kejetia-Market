@@ -9714,3 +9714,14 @@ html body .header .storefront-primary-nav{
  .product-section .product-image{aspect-ratio:1/1;height:auto;}
 }
 @media(prefers-reduced-motion:reduce){.campaign-premium-reference-grid .campaign-premium-tile,.campaign-sponsored-slide{transition:none!important;}}
+
+
+/* Approved premium ad-slot preview: full-viewport width with a 5% shorter desktop slot height. */
+.campaign-premium-deals{width:100vw;max-width:none;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);border-radius:0;padding:clamp(12px,1vw,18px);}
+.campaign-premium-reference-grid{width:100%;max-width:none;margin-inline:0;gap:12px;}
+.campaign-premium-reference-grid .campaign-premium-tile{max-height:245px;}
+@media(max-width:760px){
+ .campaign-premium-deals{padding:10px;}
+ .campaign-premium-reference-grid{max-width:none;gap:8px;}
+ .campaign-premium-reference-grid .campaign-premium-tile{max-height:none;}
+}
