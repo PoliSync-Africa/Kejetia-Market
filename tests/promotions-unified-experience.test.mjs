@@ -162,6 +162,9 @@ test("new seller listings remain private until explicit moderation approval", as
   const publicProducts = await readFile(new URL("../src/app/api/products/route.ts", import.meta.url), "utf8");
   assert.match(createRoute, /status: "pending_review"/);
   assert.match(adminRoute, /pending_review: \["active", "suspended", "removed"\]/);
+  assert.match(adminRoute, /reviewReturnStatus: 1/);
+  assert.match(adminRoute, /current\.reviewReturnStatus === "paused" \? "paused" : "active"/);
+  assert.match(adminRoute, /\$unset: \{ reviewReturnStatus: "" \}/);
   assert.match(adminRoute, /product_listing_approved/);
   assert.match(adminRoute, /product_listing_rejected/);
   assert.match(publicProducts, /status: "active"/);

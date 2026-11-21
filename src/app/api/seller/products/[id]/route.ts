@@ -308,9 +308,11 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   const hasProductDetails = hasName || hasDescription || hasCategory || hasPrice || hasImages ||
     hasSizes || hasColors || hasBrand || hasSku || hasCondition || hasWarranty || hasShippingInfo;
-  // Any substantive seller edit requires moderation, regardless of whether the listing
-  // was active or paused. If the same request asks to resume it, moderation takes priority.
+  // Record the listing's intended visibility before moderation so approval does not
+  // accidentally publish a listing that the seller had paused.
   if (hasProductDetails) {
+    const reviewReturnStatus = existing.status === "paused" ? "paused" : "active";
+    updates.reviewReturnStatus = reviewReturnStatus;
     updates.status = "pending_review";
   }
 
@@ -329,14 +331,14 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "This product changed while you were editing it. Refresh your inventory and try again." }, { status: 409 });
   }
 
-  const message = endPromotion
-    ? "Promotion ended successfully."
-    : hasPromotion
-      ? "Product promotion updated successfully."
-      : hasStatus
-        ? (body.status === "paused" ? "Product paused and hidden from the marketplace." : "Product reactivated and visible on the marketplace.")
-        : hasProductDetails
-          ? (existing.status === "active" ? "Product details saved and sent for approval before being shown publicly." : "Product details updated successfully.")
+  const message = hasProductDetails
+    ? "Product details saved and submitted for approval. The listing remains hidden until an authorised moderator approves it."
+    : endPromotion
+      ? "Promotion ended successfully."
+      : hasPromotion
+        ? "Product promotion updated successfully."
+        : hasStatus
+          ? (body.status === "paused" ? "Product paused and hidden from the marketplace." : "Product reactivated and visible on the marketplace.")
           : "Inventory updated successfully.";
   return NextResponse.json({ message }, { headers: { "Cache-Control": "no-store" } });
 }
