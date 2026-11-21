@@ -80,7 +80,7 @@ test("Super Admin can approve, edit, reject and publish campaigns free with an a
   assert.match(api, /action === "edit"/);
   assert.match(page, /Create platform campaign/);
   assert.match(page, /Publish free/);
-  assert.match(page, /campaignAdminAction\(item, "edit"\)/);
+  assert.match(page, /campaignAdminAction\(item,\s*"edit"\)/);
 });
 
 test("public advertising feed allows paid campaigns or explicit Super Admin-comped campaigns only", () => {
