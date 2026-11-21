@@ -1316,6 +1316,8 @@ export default function HomePage() {
 
       </header>
 
+      <h1 className="visually-hidden">Kejetia Market — Shop Smart, Save More</h1>
+
       {(() => {
         const topStripAds = activeAdCampaigns.filter(c => c.placement === "top_strip" && (c.creativeText || /\.gif(?:[?#]|$)/i.test(c.creativeUrl)));
         const spotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
