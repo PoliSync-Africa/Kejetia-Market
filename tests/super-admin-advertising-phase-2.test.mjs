@@ -16,9 +16,9 @@ test("advertising control API requires recent Super Admin MFA for every handler"
 });
 
 test("campaign lifecycle is limited to explicit safe transitions with reason and audit", () => {
-  assert.match(api, /\["pause", "resume", "end"\]/);
+  assert.match(api, /"pause", "resume", "end", "approve", "reject", "publish_free", "edit"/);
   assert.match(api, /note\.length < 10/);
-  assert.match(api, /campaign\.billingStatus !== "paid" && campaign\.billingStatus !== "configured"/);
+  assert.match(api, /!\["paid", "configured", "admin_comped"\]\.includes\(String\(campaign\.billingStatus\)\)/);
   assert.match(api, /advertising_campaign_\$\{String\(action\)\}/);
   assert.match(api, /previousStatus: campaign\.status, nextStatus/);
   assert.match(api, /updatedAt: campaign\.updatedAt \?\? null/);
@@ -48,7 +48,7 @@ test("control centre is linked from the Super Admin dashboard", () => {
 
 test("unpaid campaigns cannot be paused into a state that blocks payment processing", () => {
   assert.match(api, /Campaigns must have an eligible billing state before they can be paused/);
-  assert.match(api, /!\["paid", "configured"\]\.includes\(String\(campaign\.billingStatus\)\)/);
+  assert.match(api, /!\["paid", "configured", "admin_comped"\]\.includes\(String\(campaign\.billingStatus\)\)/);
   assert.match(api, /Unpaid campaigns must remain eligible for payment processing/);
 });
 
@@ -68,4 +68,31 @@ test("GHS paid-budget totals exclude other or missing currencies and surface exc
   assert.match(page, /excluded from the GHS total/);
   assert.match(page, /money\(item\.budget, item\.currency\)/);
   assert.match(page, /Currency unknown/);
+});
+
+test("Super Admin can approve, edit, reject and publish campaigns free with an audited fee waiver", () => {
+  assert.match(api, /action === "publish_free"/);
+  assert.match(api, /billingStatus: "admin_comped"/);
+  assert.match(api, /adminCompedReason: note/);
+  assert.match(api, /advertising_campaign_published_free/);
+  assert.match(api, /action === "approve"/);
+  assert.match(api, /action === "reject"/);
+  assert.match(api, /action === "edit"/);
+  assert.match(page, /Create platform campaign/);
+  assert.match(page, /Publish free/);
+  assert.match(page, /campaignAdminAction\(item,\s*"edit"\)/);
+});
+
+test("public advertising feed allows paid campaigns or explicit Super Admin-comped campaigns only", () => {
+  const activeApi = readFile(new URL("../src/app/api/advertising/active/route.ts", import.meta.url), "utf8");
+  return activeApi.then(source => {
+    assert.match(source, /billingStatus: \{ \$in: \["paid", "admin_comped"\] \}/);
+    assert.match(source, /pricingApprovedAt: \{ \$exists: true, \$ne: null \}/);
+  });
+});
+
+test("fee-waived campaigns cannot enter paid checkout", async () => {
+  const paymentApi = await readFile(new URL("../src/app/api/advertising/payments/initialize/route.ts", import.meta.url), "utf8");
+  assert.match(paymentApi, /campaign\.billingStatus === "admin_comped"/);
+  assert.match(paymentApi, /no payment is due/);
 });
