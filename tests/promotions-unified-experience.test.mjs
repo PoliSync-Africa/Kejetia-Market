@@ -214,7 +214,7 @@ test("approved homepage paid-promotion layout keeps premium hero, deal tiles, pr
   assert.doesNotMatch(categoryMarkup, /category-rail-title|All products/, "the category row should not repeat the heading or All Products chip");
   for (const tile of ["campaign-deal-flash", "campaign-deal-black-friday", "campaign-deal-christmas", "campaign-deal-top", "campaign-deal-best", "campaign-deal-verified"]) assert.ok(home.includes(tile), `missing promotion tile: ${tile}`);
   assert.match(home, /AKWAABA · \{t\("premiumPromotion"\)\}/, "premium promotion eyebrow should retain the Akwaaba branding while using the localized label");
-  for (const language of ["en", "tw", "fr"]) assert.match(home, new RegExp(`${language}:\\s*\\{[\\s\\S]*?premiumPromotion:`), `premium promotion label should be translated for ${language}`);
+  for (const [language, label] of [["en", "PREMIUM PROMOTION"], ["tw", "DAWURUBƆ TITIRIW"], ["fr", "PROMOTION PREMIUM"]]) assert.ok(home.includes(`"premiumPromotion":"${label}"`), `premium promotion label should be translated for ${language}`);
   assert.match(home, /campaign-brand-spotlight/);
   assert.match(home, /SEASONAL CAMPAIGN · SPONSORED/);
   assert.match(home, /campaign-advertiser-cta/);
