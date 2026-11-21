@@ -1370,6 +1370,7 @@ export default function HomePage() {
               {<div className="campaign-spotlight-controls"><span>Spotlight {activeAdIndex % promoSlotCount + 1} of {promoSlotCount}</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous spotlight promotion" onClick={() => setActiveAdIndex(index => (index - 1 + promoSlotCount) % promoSlotCount)}>‹</button><button type="button" aria-label="Next spotlight promotion" onClick={() => setActiveAdIndex(index => (index + 1) % promoSlotCount)}>›</button></div></div>}
             </> : <>
               <div className="campaign-savings-copy">
+                <small className="campaign-paid-label">SPONSORED CAMPAIGN · PAID PLACEMENT</small>
                 <strong>{t("savingsTitle")}</strong>
                 <span>{t("savingsSubtitle")}</span>
               </div>
