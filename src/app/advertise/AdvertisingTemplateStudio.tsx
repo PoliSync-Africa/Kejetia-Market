@@ -34,15 +34,6 @@ export default function AdvertisingTemplateStudio({ businessName, templateId: se
       if (!active) return;
       const items = Array.isArray(payload.templates) ? payload.templates as AdTemplate[] : [];
       setTemplates(items);
-      const selected = items.find(item => item.id === selectedTemplateId);
-      const preferred = selected || items.find(item => item.isDefault) || items[0];
-      if (preferred) {
-        setTemplateId(preferred.id);
-        if (!selected) onTemplateChange(preferred.id);
-        setHeadline(current => current || templateCopy[preferred.id]?.headline || "DISCOVER MORE");
-        setOffer(current => current || templateCopy[preferred.id]?.offer || "Shop Kejetia Market");
-        setCta(current => current || templateCopy[preferred.id]?.cta || "SHOP NOW");
-      }
     }).catch(() => setProblem("Templates could not be loaded. Refresh and try again."));
     return () => { active = false; };
   }, []);
@@ -50,6 +41,18 @@ export default function AdvertisingTemplateStudio({ businessName, templateId: se
   useEffect(() => {
     setTemplateId(selectedTemplateId);
   }, [selectedTemplateId]);
+
+  useEffect(() => {
+    if (templates.length === 0) return;
+    const selected = templates.find(item => item.id === selectedTemplateId);
+    const preferred = selected || templates.find(item => item.isDefault) || templates[0];
+    if (!preferred) return;
+    if (!selected) onTemplateChange(preferred.id);
+    setTemplateId(preferred.id);
+    setHeadline(current => current || templateCopy[preferred.id]?.headline || "DISCOVER MORE");
+    setOffer(current => current || templateCopy[preferred.id]?.offer || "Shop Kejetia Market");
+    setCta(current => current || templateCopy[preferred.id]?.cta || "SHOP NOW");
+  }, [templates, selectedTemplateId, onTemplateChange]);
 
   const drawPreview = useCallback((source: HTMLImageElement) => {
     const canvas = canvasRef.current;
