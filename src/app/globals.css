@@ -9938,3 +9938,8 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
  .campaign-deal-tile{transition:none}
  .campaign-deal-tile:hover{transform:none}
 }
+
+
+/* Seller onboarding links remain distinct from the seller registration shortcut. */
+.campaign-seller-register-link{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;margin-top:4px;padding:8px 13px;border-radius:999px;background:#f45100;color:#fff;font-size:11px;font-weight:900;text-decoration:none}
+.campaign-seller-cta .text-link{align-self:flex-start;margin-top:2px;color:#9a3412;font-size:11px;font-weight:750;text-decoration:underline;text-underline-offset:3px}
