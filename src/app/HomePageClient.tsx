@@ -191,6 +191,9 @@ function shouldAskAssistant(query: string, language: Language): boolean {
 
 type AssistantMessage = { role: "user" | "assistant"; text: string };
 
+// Keep the number of replaceable homepage promotion slots consistent across all carousels.
+const HOMEPAGE_PROMOTION_SLOT_COUNT = 20;
+
 export default function HomePage() {
   const [search, setSearch] = useState("");
   const [visualMatches, setVisualMatches] = useState<MarketplaceProduct[] | null>(null);
@@ -410,7 +413,7 @@ export default function HomePage() {
 
   const [premiumCardsPerPage, setPremiumCardsPerPage] = useState(2);
   useEffect(() => {
-    const spotlightCount = 20;
+    const spotlightCount = HOMEPAGE_PROMOTION_SLOT_COUNT;
     if (spotlightCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => setActiveAdIndex(current => (current + 1) % spotlightCount), 6500);
     return () => window.clearInterval(timer);
@@ -431,14 +434,14 @@ export default function HomePage() {
     return () => media.removeEventListener("change", updateCardsPerPage);
   }, []);
   useEffect(() => {
-    const promoSlotCount = 20;
+    const promoSlotCount = HOMEPAGE_PROMOTION_SLOT_COUNT;
     const premiumPageCount = Math.ceil(promoSlotCount / premiumCardsPerPage);
     if (premiumPageCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => setPremiumPageIndex(current => (current + 1) % premiumPageCount), 7000);
     return () => window.clearInterval(timer);
   }, [activeAdCampaigns, premiumCardsPerPage]);
   useEffect(() => {
-    const sponsoredCount = 20;
+    const sponsoredCount = HOMEPAGE_PROMOTION_SLOT_COUNT;
     if (sponsoredCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => setSponsoredAdIndex(current => (current + 1) % sponsoredCount), 6000);
     return () => window.clearInterval(timer);
@@ -1358,7 +1361,7 @@ export default function HomePage() {
         const premiumAds = activeAdCampaigns.filter(c => ["festival_takeover", "brand_store"].includes(c.placement) && c.creativeUrl);
         const safeDestination = (url: string) => { try { const parsed = new URL(url); return ["https:", "http:"].includes(parsed.protocol) ? parsed.toString() : "/advertise"; } catch { return "/advertise"; } };
         const destination = (c: typeof activeAdCampaigns[number]) => safeDestination(c.destinationUrl);
-        const promoSlotCount = 20;
+        const promoSlotCount = HOMEPAGE_PROMOTION_SLOT_COUNT;
         const spotlight = spotlightAds[activeAdIndex % promoSlotCount] ?? null;
         const premiumPageCount = Math.ceil(promoSlotCount / premiumCardsPerPage);
         const safePremiumPageIndex = ((premiumPageIndex % premiumPageCount) + premiumPageCount) % premiumPageCount;
@@ -1507,7 +1510,7 @@ export default function HomePage() {
         const videoAds = activeAdCampaigns.filter(c => c.placement === "dedicated_video" && /\.(mp4|webm|mov)(?:[?#]|$)/i.test(c.creativeUrl));
         const safeDestination = (url: string) => { try { const parsed = new URL(url); return ["https:", "http:"].includes(parsed.protocol) ? parsed.toString() : "/advertise"; } catch { return "/advertise"; } };
         const destination = (c: typeof activeAdCampaigns[number]) => safeDestination(c.destinationUrl);
-        const promoSlotCount = 20;
+        const promoSlotCount = HOMEPAGE_PROMOTION_SLOT_COUNT;
         const safeSponsoredAdIndex = sponsoredAdIndex % promoSlotCount;
         const currentSponsoredAd = sponsoredAds[safeSponsoredAdIndex] ?? null;
         const catalogueCount = catalogue.length;
