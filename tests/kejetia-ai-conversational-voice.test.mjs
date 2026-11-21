@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const homepage = read("../src/app/HomePageClient.tsx");
 const assistant = read("../src/app/api/search/assistant/route.ts");
+const voice = read("../src/app/api/search/voice/route.ts");
+const speak = read("../src/app/api/search/speak/route.ts");
 
 test("Kejetia AI speaks new answers by default and falls back to browser speech", () => {
   assert.match(homepage, /const \[assistantAutoSpeak, setAssistantAutoSpeak\] = useState\(true\)/);
@@ -24,4 +26,23 @@ test("Kejetia AI prompt encourages warm, natural, context-aware conversation", (
   assert.match(assistant, /warm, attentive conversational shopping companion/i);
   assert.match(assistant, /Answer greetings and small talk naturally/i);
   assert.match(assistant, /remember the recent conversation history/i);
+});
+
+test("Asante Twi conversation mode explicitly supports natural Twi and code-switching", () => {
+  assert.match(assistant, /natural, everyday Asante Twi/i);
+  assert.match(assistant, /mixed Asante Twi–Ghanaian English code-switching/i);
+  assert.match(assistant, /handle conversational turns rather than treating every message as a product-search query/i);
+  assert.match(assistant, /ask the shopper to repeat or explain/i);
+});
+
+test("voice transcription preserves Asante Twi rather than translating it into English", () => {
+  assert.match(voice, /selected language is Asante Twi \(Akan\) as spoken in Ashanti, Ghana/i);
+  assert.match(voice, /Do not translate the speech into English/i);
+  assert.match(voice, /asante-twi-contextual-verbatim-best-effort/);
+  assert.match(voice, /"medaase"/);
+});
+
+test("spoken replies request conversational Asante Twi pronunciation", () => {
+  assert.match(speak, /Speak the supplied Asante Twi .* naturally and conversationally/i);
+  assert.match(speak, /Respect the Twi spelling and letters ɛ and ɔ/i);
 });

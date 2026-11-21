@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     if (text.length < 1) return NextResponse.json({ error: "There is no response text to speak." }, { status: 400 });
 
     const style = language === "tw"
-      ? "Warm, friendly, clear conversational delivery in Akan (Asante Twi) as spoken in Ghana. Read the supplied text verbatim; do not translate or add words."
+      ? "Speak the supplied Asante Twi (Akan of the Ashanti region in Ghana) naturally and conversationally, as a warm, patient local shopping assistant talking to one person. Use clear pronunciation, a friendly pace, gentle natural intonation, and short pauses at sentence boundaries. Respect the Twi spelling and letters ɛ and ɔ. Read the supplied text exactly as written; do not translate it, rewrite it, add greetings, or insert words that are not present."
       : language === "fr"
         ? "Warm, friendly, clear conversational delivery in French. Read the supplied text verbatim; do not translate or add words."
         : "Warm, friendly, clear conversational delivery in English. Read the supplied text verbatim; do not translate or add words.";
