@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { calculateProductPricing } from "@/lib/product-pricing";
 import { getDatabase } from "@/lib/mongodb";
 import { toPublicProduct } from "@/lib/public-product";
+import { resolveActiveFeaturedPromotionKey, isProductPromotionAllowedByCalendar } from "@/lib/featured-promotion-calendar";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +68,8 @@ export async function GET(request: NextRequest) {
 
   try {
     const db = await getDatabase();
+    const calendarSettings = await db.collection("platform_settings").findOne({ _id: "featured_promotion_calendar" }, { projection: { schedule: 1 } });
+    const activeSeasonalKey = resolveActiveFeaturedPromotionKey(calendarSettings?.schedule, now);
     const baseFilter: Record<string, unknown> = { status: "active" };
     if (category) baseFilter.category = category;
     if (query) {
@@ -277,7 +280,9 @@ export async function GET(request: NextRequest) {
       const rawPromotion = item.promotion && typeof item.promotion === "object" && !Array.isArray(item.promotion)
         ? item.promotion as Record<string, unknown>
         : null;
-      const promotion = rawPromotion ? {
+      const promotionAllowed = isProductPromotionAllowedByCalendar(rawPromotion?.type, activeSeasonalKey);
+      const promotion = rawPromotion && promotionAllowed ? {
+        type: rawPromotion.type,
         status: rawPromotion.status,
         startsAt: rawPromotion.startsAt,
         endsAt: rawPromotion.endsAt,
@@ -312,6 +317,7 @@ export async function GET(request: NextRequest) {
         previousPrice: displayPrice < listPrice ? listPrice : undefined,
         discountPercent,
         promotionLabel,
+        promotion,
         sellerStoreName: storeName,
         sellerBusinessType: sellerProfiles.get(String(item.sellerId))?.businessType,
         sellerBusinessVerified: sellerBusinessVerified.get(String(item.sellerId)) === true
