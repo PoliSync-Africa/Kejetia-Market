@@ -2,6 +2,7 @@ export type ProductPromotionPricingInput = {
   price?: unknown;
   discountPercent?: unknown;
   promotion?: {
+    type?: unknown;
     status?: unknown;
     startsAt?: unknown;
     endsAt?: unknown;
