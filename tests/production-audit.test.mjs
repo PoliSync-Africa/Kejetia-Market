@@ -302,3 +302,16 @@ test("public product routes retain approved-seller eligibility checks", () => {
   assert.match(publicProductDetails, /sellerStatus: "approved"/);
   assert.match(publicProductDetails, /!sellerUser \|\| !sellerProfile/);
 });
+
+
+test("advertising studio only reports saved creatives and bounds Gemini image output", () => {
+  const advertisePage = read("../src/app/advertise/page.tsx");
+  const studio = read("../src/app/advertise/AdvertisingTemplateStudio.tsx");
+  const imageRoute = read("../src/app/api/advertising/template-image/route.ts");
+
+  assert.match(advertisePage, /onCreativeReady=\{\(url, templateId\) => \{[\s\S]*?setMessage\(url \? "Banner preview accepted and saved to your campaign draft\." : ""\)/);
+  assert.match(studio, /onCreativeReady\("", templateId\)/);
+  assert.match(imageRoute, /maxGeneratedBase64Length = Math\.ceil\(MAX_IMAGE_BYTES \* 4 \/ 3\) \+ 16/);
+  assert.match(imageRoute, /typeof data === "string" && \/\^\[A-Za-z0-9\+\/\]\*={0,2}\$\//);
+  assert.match(imageRoute, /!mimeTypes\.has\(generatedMime\)/);
+});
