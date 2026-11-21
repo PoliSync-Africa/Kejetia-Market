@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-test("video ads rotate after playback rather than being cut off at 15 seconds", async () => {
+test("video ads autoplay muted and rotate after 15 seconds", async () => {
   const source = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(source, /onEnded=\{event=>\{if\(videoAds\.length>1\)\{setVideoAdIndex/);
-  assert.doesNotMatch(source, /currentTime>=15/);
+  assert.match(source, /onEnded=\{event=>\{event\.currentTarget\.currentTime=0/);
+  assert.match(source, /setVideoAdIndex\(index => \(index \+ 1\) % videos.length\), 15000\)/);
   assert.match(source, /autoPlay muted playsInline preload="auto" controls/);
   assert.match(source, /campaign-ad-tag">Sponsored<\/span>/);
 });
@@ -29,7 +29,7 @@ test("announcement carousel uses orange background and white hover text", async 
 });
 
 
-test("premium brand deals uses three replaceable slots while videos remain video players", async () => {
+test("premium brand deals use responsive replaceable slots while videos remain video players", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const premiumPosition = home.indexOf('className="campaign-premium-deals"');
@@ -43,8 +43,11 @@ test("premium brand deals uses three replaceable slots while videos remain video
   assert.match(home, /campaign-catalogue-fallback/);
   assert.match(home, /Discover Products/);
   assert.match(home, /campaign-premium-reference-grid/);
-  assert.ok(css.includes(".campaign-premium-reference-grid .campaign-premium-tile:nth-child(n+2){display:none}"), "mobile should display one premium card at a time");
-  assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumCount\), 7000\)/);
+  assert.match(css, /campaign-premium-reference-grid \.campaign-premium-tile:nth-child\(n\+2\)\{display:none\}/, "mobile should show one premium card at a time");
+  assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumPageCount\), 7000\)/);
+  assert.match(home, /const premiumPageCount = Math\.ceil\(promoSlotCount \/ premiumCardsPerPage\)/);
+  assert.match(home, /\[0, 1\]\.map\(\(slot\) =>/);
+  assert.match(css, /\.campaign-premium-reference-grid \.campaign-premium-tile\{aspect-ratio:16\/9/);
   assert.match(home, /aria-label="Next premium brand ads"/);
   assert.match(home, /campaign-sponsored-carousel/);
   assert.match(home, /campaign-spotlight-carousel/);
@@ -54,8 +57,12 @@ test("premium brand deals uses three replaceable slots while videos remain video
   assert.match(home, /aria-label="Next sponsored promotion"/);
   assert.match(home, /campaign-announcement-track/);
   assert.match(home, /<video src=\{currentVideoAd\.creativeUrl\}/);
+  assert.match(home, /\["lucky-day-sales", "Lucky Day Sales"\]/);
+  assert.match(home, /\["bronya-akyedee", "Bronya Akyedeɛ"\]/);
+  assert.match(home, /featured-product-badge/);
+  assert.match(home, /aria-live="polite"/);
   assert.match(home, /campaign-premium-tile/);
-  assert.ok(css.includes(".campaign-premium-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}"), "premium ads should render two side-by-side replaceable slots on desktop");
+  assert.ok(css.includes(".campaign-premium-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:1080px;margin-inline:auto}"), "premium ads should render two compact side-by-side replaceable slots on desktop");
   assert.doesNotMatch(home, /Showing \\{premiumAds.length/, "premium ad count status should not be shown");
   assert.match(css, /\.campaign-sponsored-carousel\{display:flex;flex-direction:column/);
   assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
@@ -160,7 +167,7 @@ test("image promotion carousels reserve twenty replaceable slots and use branded
   const placeholder = await readFile(new URL("../public/assets/product-image-placeholder.svg", import.meta.url), "utf8");
   assert.match(home, /const promoSlotCount = 20/);
   assert.match(home, /const spotlightCount = 20/);
-  assert.match(home, /const premiumCount = 20/);
+  assert.match(home, /const promoSlotCount = 20/);
   assert.match(home, /const sponsoredCount = 20/);
   assert.doesNotMatch(home, /Showing \{premiumAds\.length/, "premium carousel should not display ad-count status");
   assert.match(home, /Promotion \{safeSponsoredAdIndex \+ 1\} of \{promoSlotCount\}/);

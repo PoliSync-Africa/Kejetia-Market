@@ -376,10 +376,11 @@ export default function HomePage() {
     return () => window.clearInterval(timer);
   }, []);
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
-  const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae">("featured");
+  const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae" | "lucky-day-sales" | "bronya-akyedee" | "otekokooso" | "opemsuo" | "flash-sale" | "limited-time" | "percentage-off">("featured");
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
   const [activeAdIndex, setActiveAdIndex] = useState(0);
   const [premiumPageIndex, setPremiumPageIndex] = useState(0);
+  const [premiumCardsPerPage, setPremiumCardsPerPage] = useState(2);
   useEffect(() => {
     const spotlightCount = 20;
     if (spotlightCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -389,11 +390,24 @@ export default function HomePage() {
   const [sponsoredAdIndex, setSponsoredAdIndex] = useState(0);
   const [videoAdIndex, setVideoAdIndex] = useState(0);
   useEffect(() => {
-    const premiumCount = 20;
-    if (premiumCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => setPremiumPageIndex(current => (current + 1) % premiumCount), 7000);
+    const videos = activeAdCampaigns.filter(c => c.placement === "dedicated_video" && /\.(mp4|webm|mov)(?:[?#]|$)/i.test(c.creativeUrl));
+    if (!videos.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => setVideoAdIndex(index => (index + 1) % videos.length), 15000);
+    return () => window.clearTimeout(timer);
+  }, [activeAdCampaigns, videoAdIndex]);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 760px)");
+    const updateCardsPerPage = () => setPremiumCardsPerPage(media.matches ? 1 : 2);
+    updateCardsPerPage();
+    media.addEventListener("change", updateCardsPerPage);
+    return () => media.removeEventListener("change", updateCardsPerPage);
+  }, []);
+  useEffect(() => {
+    const premiumPageCount = Math.ceil(20 / premiumCardsPerPage);
+    if (premiumPageCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setPremiumPageIndex(current => (current + 1) % premiumPageCount), 7000);
     return () => window.clearInterval(timer);
-  }, [activeAdCampaigns]);
+  }, [activeAdCampaigns, premiumCardsPerPage]);
   useEffect(() => {
     const sponsoredCount = 20;
     if (sponsoredCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -609,6 +623,20 @@ export default function HomePage() {
         return products.filter(product => /(^|\s)eid(\s|$)|ramadan/.test(campaignText(product))).slice(0, 12);
       case "akwasidae":
         return products.filter(product => /akwasidae/.test(campaignText(product))).slice(0, 12);
+      case "lucky-day-sales":
+        return products.filter(product => /lucky\s*day/.test(campaignText(product))).slice(0, 12);
+      case "bronya-akyedee":
+        return products.filter(product => /bronya\s*akyed[eɛ]/.test(campaignText(product))).slice(0, 12);
+      case "otekokooso":
+        return products.filter(product => /otekokooso/.test(campaignText(product))).slice(0, 12);
+      case "opemsuo":
+        return products.filter(product => /opemsuo/.test(campaignText(product))).slice(0, 12);
+      case "flash-sale":
+        return products.filter(product => /flash\s*sale/.test(campaignText(product))).slice(0, 12);
+      case "limited-time":
+        return products.filter(product => /limited[ -]*time/.test(campaignText(product))).slice(0, 12);
+      case "percentage-off":
+        return products.filter(product => /percentage[ -]*off|percent[ -]*off/.test(campaignText(product))).slice(0, 12);
       default:
         return products.slice(0, 12);
     }
@@ -1097,7 +1125,7 @@ export default function HomePage() {
 
 
       <header className="header">
-        <div className="market-announcement-carousel" role="group" aria-label="Kejetia Online Mall announcements">
+        <div className="market-announcement-carousel" role="group" aria-label="Kejetia Online Mall announcements" aria-live="polite">
           <span className="market-announcement-leading" aria-hidden="true"><Megaphone size={17} strokeWidth={2.2}/></span>
           <div className="market-announcement-track" aria-live="off" aria-atomic="true">
             {announcementIndex === 0 ? <span className="market-announcement-slide market-announcement-current">SPECIAL OFFERS <span aria-hidden="true">•</span> NEW ARRIVALS <span aria-hidden="true">•</span> BIG SAVINGS ON TOP BRANDS <span aria-hidden="true">•</span> SHOP TODAY!</span> :
@@ -1297,7 +1325,8 @@ export default function HomePage() {
         const destination = (c: typeof activeAdCampaigns[number]) => safeDestination(c.destinationUrl);
         const promoSlotCount = 20;
         const spotlight = spotlightAds[activeAdIndex % promoSlotCount] ?? null;
-        const safePremiumPageIndex = premiumAds.length ? premiumPageIndex % premiumAds.length : 0;
+        const premiumPageCount = Math.ceil(promoSlotCount / premiumCardsPerPage);
+        const safePremiumPageIndex = ((premiumPageIndex % premiumPageCount) + premiumPageCount) % premiumPageCount;
         const safeSponsoredAdIndex = sponsoredAdIndex % promoSlotCount;
         const currentSponsoredAd = sponsoredAds[safeSponsoredAdIndex] ?? null;
         const catalogueCount = catalogue.length;
@@ -1308,20 +1337,22 @@ export default function HomePage() {
           <section className="campaign-premium-deals" aria-label={t("premiumDeals")}>
             <div className="campaign-section-heading campaign-premium-heading"><div className="campaign-premium-title-group"><h2><Crown size={22} fill="currentColor" strokeWidth={2.4}/> {t("premiumDeals")} <span>{t("sponsored")}</span></h2><p className="campaign-premium-subtitle">{t("premiumSubtitle")}</p></div><Link className="campaign-advertise-brand-cta" href="/advertise"><Megaphone size={19} strokeWidth={2.1}/> {t("advertiseBrand")} <ArrowRight size={18} strokeWidth={2.4}/></Link></div>
             {<div className="campaign-premium-grid campaign-premium-reference-grid" aria-label="Premium brand promotion slots">
-              {[0, 1, 2].map((slot) => {
-                const ad = premiumAds[safePremiumPageIndex + slot] ?? null;
+              {[0, 1].map((slot) => {
+                if (slot >= premiumCardsPerPage) return null;
+                const slotIndex = safePremiumPageIndex * premiumCardsPerPage + slot;
+                const ad = premiumAds[slotIndex] ?? null;
                 return ad ? <Link href={destination(ad)} className="campaign-premium-tile" key={ad.id}>
-                  <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 88vw, 33vw" unoptimized/>
+                  <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 100vw, 33vw" unoptimized/>
                   <span className="campaign-image-shade"/>
                   <span className="campaign-premium-copy"><small><Crown size={13} fill="currentColor"/> PREMIUM BRAND DEAL</small><strong>{ad.name}</strong>{ad.creativeText ? <span>{ad.creativeText}</span> : null}<span className="campaign-premium-discover">Discover more <ArrowRight size={14}/></span></span>
                   <span className="campaign-ad-tag">Ad</span>
-                </Link> : <div className="campaign-premium-tile campaign-premium-slot" key={`premium-slot-${slot}`} aria-label={`Empty replaceable premium ad slot ${slot + 1}`}><span className="campaign-ad-tag">Ad</span></div>;
+                </Link> : <div className="campaign-premium-tile campaign-premium-slot" key={`premium-slot-${slot}`} aria-label={`Empty replaceable premium ad slot ${slotIndex + 1}`}><span className="campaign-ad-tag">Ad</span></div>;
               })}
             </div>}
             <div className="campaign-premium-controls">
-              <button type="button" className="campaign-page-button" aria-label="Previous premium brand ads" onClick={() => setPremiumPageIndex(index => (index - 1 + Math.max(1, premiumAds.length)) % Math.max(1, premiumAds.length))}><span aria-hidden="true">‹</span> Previous</button>
+              <button type="button" className="campaign-page-button" aria-label="Previous premium brand ads" onClick={() => setPremiumPageIndex(index => (index - 1 + premiumPageCount) % premiumPageCount)}><span aria-hidden="true">‹</span> Previous</button>
               
-              <button type="button" className="campaign-page-button" aria-label="Next premium brand ads" onClick={() => setPremiumPageIndex(index => (index + 1) % Math.max(1, premiumAds.length))}>Next <span aria-hidden="true">›</span></button>
+              <button type="button" className="campaign-page-button" aria-label="Next premium brand ads" onClick={() => setPremiumPageIndex(index => (index + 1) % premiumPageCount)}>Next <span aria-hidden="true">›</span></button>
             </div>
           </section>
           {topStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcement"><span className="campaign-announcement-tag">AD</span><div className="campaign-announcement-track">{topStripAds.map((c,i)=><Link key={c.id} href={destination(c)}>{c.creativeText}{/\.gif(?:[?#]|$)/i.test(c.creativeUrl) && <Image src={c.creativeUrl} alt="" width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }}/>}{i<topStripAds.length-1?<span aria-hidden="true">　•　</span>:null}</Link>)}</div><span className="campaign-announcement-label">Sponsored</span></div>}
@@ -1350,7 +1381,7 @@ export default function HomePage() {
             </section>
             <section className="campaign-video-section" aria-label={t("dedicatedVideo")}>
               <div className="campaign-section-heading"><h2><span className="campaign-video-icon">▶</span> {t("videoAds")} <span>Ad</span></h2><Link href="/advertise">View all <ArrowRight size={13}/></Link></div>
-              {videoAds.length ? (() => { const currentVideoAd = videoAds[videoAdIndex % videoAds.length]; return <div className="campaign-video-list"><Link href={destination(currentVideoAd)} className="campaign-video-card" key={currentVideoAd.id}><video src={currentVideoAd.creativeUrl} autoPlay muted playsInline preload="auto" controls aria-label={currentVideoAd.name} onError={()=>{if(videoAds.length>1){setVideoAdIndex(index=>(index+1)%videoAds.length);}}} onEnded={event=>{if(videoAds.length>1){setVideoAdIndex(index=>(index+1)%videoAds.length);}else{event.currentTarget.currentTime=0;void event.currentTarget.play().catch(()=>{});}}}/><strong>{currentVideoAd.name}</strong><span className="campaign-ad-tag">Sponsored</span>{videoAds.length>1 && <small className="campaign-video-position">Video {(videoAdIndex % videoAds.length)+1} of {videoAds.length} · Next video plays automatically</small>}</Link></div>; })() : <div className="campaign-video-empty"><span className="campaign-video-play">▶</span><strong>{t("dedicatedVideo")}</strong><span>{t("approvedVideos")}</span><Link href="/advertise">{t("promoteVideo")} <ArrowUpRight size={14}/></Link></div>}
+              {videoAds.length ? (() => { const currentVideoAd = videoAds[videoAdIndex % videoAds.length]; return <div className="campaign-video-list"><Link href={destination(currentVideoAd)} className="campaign-video-card" key={currentVideoAd.id}><video src={currentVideoAd.creativeUrl} autoPlay muted playsInline preload="auto" controls aria-label={currentVideoAd.name} onError={()=>{if(videoAds.length>1){setVideoAdIndex(index=>(index+1)%videoAds.length);}}} onEnded={event=>{event.currentTarget.currentTime=0;void event.currentTarget.play().catch(()=>{});}}/><strong>{currentVideoAd.name}</strong><span className="campaign-ad-tag">Sponsored</span>{videoAds.length>1 && <small className="campaign-video-position">Video {(videoAdIndex % videoAds.length)+1} of {videoAds.length} · Next video plays automatically</small>}</Link></div>; })() : <div className="campaign-video-empty"><span className="campaign-video-play">▶</span><strong>{t("dedicatedVideo")}</strong><span>{t("approvedVideos")}</span><Link href="/advertise">{t("promoteVideo")} <ArrowUpRight size={14}/></Link></div>}
           </section>
           </div>
         </section>;
@@ -1444,7 +1475,14 @@ export default function HomePage() {
             ["akwaaba", "Akwaaba Sales"],
             ["christmas", language === "fr" ? "Offres de Noël" : language === "tw" ? "Buronyɛ afɔre" : "Christmas Offers"],
             ["eid", "Happy Eid"],
-            ["akwasidae", "Akwasidae"]
+            ["akwasidae", "Akwasidae"],
+            ["lucky-day-sales", "Lucky Day Sales"],
+            ["bronya-akyedee", "Bronya Akyedeɛ"],
+            ["otekokooso", "Otekokooso"],
+            ["opemsuo", "Opemsuo"],
+            ["flash-sale", "Flash Sale"],
+            ["limited-time", language === "fr" ? "Offre à durée limitée" : language === "tw" ? "Mfaso a bere sua" : "Limited-Time Offers"],
+            ["percentage-off", language === "fr" ? "Réductions en pourcentage" : language === "tw" ? "Boɔ a wɔate" : "Percentage-Off Sales"]
           ] as const).map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={spotlightCollection === key} className={spotlightCollection === key ? "spotlight-collection-tab is-active" : "spotlight-collection-tab"} onClick={() => setSpotlightCollection(key)}>{label}</button>)}
         </div>
         <div className="spotlight-viewport">
@@ -1476,7 +1514,7 @@ export default function HomePage() {
           const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
           
           return <article key={product.id} className="product-card" role="button" tabIndex={0} aria-label={`${t("viewProductDetails")} ${product.name}`} onClick={() => { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} onKeyDown={(event) => { if(event.key === "Enter" || event.key === " "){ event.preventDefault(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } }}>
-            <div className={`product-image ${typeof productRecord.stock === "number" && productRecord.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt={product.name} loading="lazy" />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? <span className="product-badge sold-out-badge">{t("soldOut")}</span> : <>{productPricing(product).hasDiscount && <span className="product-badge discount-percentage-badge">{productPricing(product).discountPercent}% OFF</span>}{activePromotionLabel(productRecord.promotion) && <span className="product-badge">{activePromotionLabel(productRecord.promotion)}</span>}{!productPricing(product).hasDiscount && !activePromotionLabel(productRecord.promotion) && product.badge && <span className="product-badge">{product.badge}</span>}</>}{typeof productRecord.stock === "number" && productRecord.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">{t("soldOut")}</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? t("removeSaved") : t("saveProduct")} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button></div>
+            <div className={`product-image ${typeof productRecord.stock === "number" && productRecord.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt={product.name} loading="lazy" />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? <span className="product-badge sold-out-badge">{t("soldOut")}</span> : <>{spotlightCollection === "featured" && spotlightProducts.some(featuredProduct => featuredProduct.id === product.id) && <span className="product-badge featured-product-badge">Featured</span>}{productPricing(product).hasDiscount && <span className="product-badge discount-percentage-badge">{productPricing(product).discountPercent}% OFF</span>}{activePromotionLabel(productRecord.promotion) && <span className="product-badge">{activePromotionLabel(productRecord.promotion)}</span>}{!productPricing(product).hasDiscount && !activePromotionLabel(productRecord.promotion) && product.badge && <span className="product-badge">{product.badge}</span>}</>}{typeof productRecord.stock === "number" && productRecord.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">{t("soldOut")}</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? t("removeSaved") : t("saveProduct")} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button></div>
             <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3>{product.reviews > 0 && product.rating > 0 ? <div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div> : <div className="rating rating-unrated"><span>{t("newListing")}</span></div>}<div className="product-price"><b>{ghanaCedis(productPricing(product).price)}</b>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</div>{(product as MarketplaceProduct).storeName?.trim() && <button type="button" className="seller-name seller-store-search" onClick={(event) => { event.stopPropagation(); const store = (product as MarketplaceProduct).storeName?.trim(); if (store) { setSearch(store); refreshCatalogueWithFilters({}, store); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }} aria-label={`Find products from ${(product as MarketplaceProduct).storeName}`}><Store size={12} /> {(product as MarketplaceProduct).storeName}</button>}{(product as MarketplaceProduct).sellerBusinessVerified && <span title={t("verifiedBusiness")} aria-label={t("verifiedBusiness")} style={{ display: "inline-flex", alignItems: "center", gap: 3, margin: "4px 0", padding: "3px 7px", borderRadius: 999, background: "#e7f6ec", color: "#176b3a", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}><BadgeCheck size={12}/> {t("verifiedBusiness")}</span>}<button type="button" className="product-card-add" disabled={typeof productRecord.stock === "number" && productRecord.stock < 1} onClick={(event) => { event.stopPropagation(); const hasVariants = Boolean((productRecord.sizes?.length || productRecord.options?.size?.length || productRecord.colors?.length || productRecord.options?.color?.length)); if (hasVariants) { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } else { void addToCart(product.id); } }}><ShoppingCart size={16} />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? t("soldOut") : cart[product.id] ? `${t("addAnother")} · ${cart[product.id]} ${t("inCart")}` : t("addToCart")}</button></div>
           </article>;
         })}
