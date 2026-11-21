@@ -10561,3 +10561,212 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
   .super-admin-console .admin-dashboard-hero h1 { font-size: 22px !important; }
   .super-admin-console .admin-dashboard-role-card { display: none; }
 }
+
+
+/* Premium black Super Admin theme — shared across every /super-admin route. */
+.super-admin-premium-theme {
+  --sa-premium-bg: #080b0f;
+  --sa-premium-panel: #11171e;
+  --sa-premium-raised: #171f28;
+  --sa-premium-border: #303b47;
+  --sa-premium-text: #ffffff;
+  --sa-premium-muted: #c4ccd5;
+  --sa-premium-orange: #ff7417;
+  --sa-premium-orange-hover: #ff8a36;
+  --sa-premium-green: #22c878;
+  min-height: 100vh;
+  color: var(--sa-premium-text);
+  background:
+    radial-gradient(ellipse at 85% -15%, rgb(255 116 23 / 9%), transparent 36%),
+    var(--sa-premium-bg);
+  color-scheme: dark;
+}
+.super-admin-premium-theme :is(main, section, article, .app-page, .app-shell, .admin-shell, .page-container) {
+  color: var(--sa-premium-text);
+}
+.super-admin-premium-theme .app-page {
+  min-height: 100vh;
+  background: transparent !important;
+}
+.super-admin-premium-theme :is(.app-shell, .app-container, .page-container) {
+  background: transparent !important;
+}
+.super-admin-premium-theme :is(h1,h2,h3,h4,h5,h6,strong,b,label,legend,summary,th) {
+  color: #fff;
+}
+.super-admin-premium-theme :is(p,small,figcaption,.muted,.text-muted,.description,.helper-text,.section-kicker,.back-link) {
+  color: var(--sa-premium-muted);
+}
+.super-admin-premium-theme :is(.page-title,.page-header,.section-header,.card-heading) {
+  color: #fff;
+}
+.super-admin-premium-theme :is(.dashboard-card,.admin-card,.panel,.panel-card,.stat-card,.metric-card,.metric-tile,.table-card,.content-card,.settings-card,.form-card,.auth-card,.auth-panel,.login-card,.surface,.surface-card,.account-card,.review-card,.queue-card,.chart-card,.data-card,.empty-state,.security-card,.step-up-card,.mfa-card) {
+  background: var(--sa-premium-panel) !important;
+  color: #fff !important;
+  border: 1px solid var(--sa-premium-border) !important;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 20%);
+}
+.super-admin-premium-theme :is(.dashboard-card,.admin-card,.panel,.panel-card,.stat-card,.metric-card,.metric-tile,.table-card,.content-card,.settings-card,.form-card,.auth-card,.auth-panel,.login-card,.surface,.surface-card,.account-card,.review-card,.queue-card,.chart-card,.data-card,.security-card,.step-up-card,.mfa-card) :is(h1,h2,h3,h4,strong,label) {
+  color: #fff !important;
+}
+.super-admin-premium-theme :is(.page-title h1,.page-header h1) {
+  color: #fff !important;
+  letter-spacing: -.035em;
+}
+.super-admin-premium-theme :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) {
+  color: #fff !important;
+  background: #0b1016 !important;
+  border: 1px solid #3b4856 !important;
+  border-radius: 9px;
+  accent-color: var(--sa-premium-orange);
+}
+.super-admin-premium-theme :is(input,select,textarea)::placeholder {
+  color: #aeb8c4 !important;
+  opacity: 1;
+}
+.super-admin-premium-theme :is(input,select,textarea):focus {
+  border-color: var(--sa-premium-orange) !important;
+  outline: 2px solid rgb(255 116 23 / 24%);
+  outline-offset: 1px;
+}
+.super-admin-premium-theme input[type="checkbox"],
+.super-admin-premium-theme input[type="radio"] { accent-color: var(--sa-premium-orange); }
+.super-admin-premium-theme :is(button,.button,.button-primary,.button-secondary,.button-soft,.back-link-button) {
+  border-radius: 9px;
+  transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+.super-admin-premium-theme :is(button:not(.button-soft):not(.button-secondary):not(.button-ghost):not(.button-danger):not(.button-success),.button-primary) {
+  background: var(--sa-premium-orange) !important;
+  border-color: var(--sa-premium-orange) !important;
+  color: #fff !important;
+  font-weight: 750;
+}
+.super-admin-premium-theme :is(button:not(:disabled),.button):hover {
+  border-color: var(--sa-premium-orange-hover);
+}
+.super-admin-premium-theme :is(button:disabled,.button:disabled) {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.super-admin-premium-theme :is(.button-soft,.button-secondary,.button-ghost) {
+  background: #1a232d !important;
+  color: #fff !important;
+  border: 1px solid #43505e !important;
+}
+.super-admin-premium-theme :is(.button-success,.button-approve,.status-success,.badge-success,.success-badge) {
+  background: #103b2a !important;
+  color: #a8f5c8 !important;
+  border-color: #23784f !important;
+}
+.super-admin-premium-theme :is(.button-danger,.button-reject,.status-danger,.badge-danger,.error-badge) {
+  background: #431c20 !important;
+  color: #ffc2c5 !important;
+  border-color: #87333b !important;
+}
+.super-admin-premium-theme a:not(.button):not(.super-admin-brand) {
+  color: #ffad73;
+}
+.super-admin-premium-theme a:not(.button):not(.super-admin-brand):hover {
+  color: #ffd0ad;
+}
+.super-admin-premium-theme :is(.back-link,.back-link a) {
+  color: #ffad73 !important;
+}
+.super-admin-premium-theme :is(table,.data-table) {
+  background: transparent;
+  color: #fff;
+  border-color: var(--sa-premium-border);
+}
+.super-admin-premium-theme :is(thead,tr,th,td) {
+  border-color: var(--sa-premium-border) !important;
+}
+.super-admin-premium-theme th {
+  background: #1a232d !important;
+  color: #fff !important;
+}
+.super-admin-premium-theme td {
+  color: #e7edf3;
+}
+.super-admin-premium-theme tbody tr:nth-child(even) {
+  background: rgb(255 255 255 / 2%);
+}
+.super-admin-premium-theme tbody tr:hover {
+  background: rgb(255 116 23 / 7%);
+}
+.super-admin-premium-theme :is(.form-message,[role="status"],.notice,.alert,.info-banner) {
+  background: #171f28 !important;
+  color: #f8fafc !important;
+  border-color: #3b4856 !important;
+}
+.super-admin-premium-theme :is(.success,.success-message,.alert-success,.notice-success) {
+  background: #103b2a !important;
+  color: #b4f6d0 !important;
+  border-color: #23784f !important;
+}
+.super-admin-premium-theme :is(.error,.error-message,.alert-error,.notice-error) {
+  background: #431c20 !important;
+  color: #ffd1d4 !important;
+  border-color: #87333b !important;
+}
+.super-admin-premium-theme :is(.badge,.status-badge,.account-role,.pill,.chip) {
+  border-color: #3c4957;
+}
+.super-admin-premium-theme :is(hr,.divider,.section-divider) {
+  border-color: var(--sa-premium-border);
+}
+.super-admin-premium-theme :is(svg) {
+  flex-shrink: 0;
+}
+.super-admin-premium-theme :is(.super-admin-console) {
+  --sa-bg: var(--sa-premium-bg);
+  --sa-surface: var(--sa-premium-panel);
+  --sa-surface-raised: var(--sa-premium-raised);
+  --sa-border: var(--sa-premium-border);
+  --sa-text: #fff;
+  --sa-muted: var(--sa-premium-muted);
+  background: transparent !important;
+}
+.super-admin-premium-theme .super-admin-console .super-admin-sidebar {
+  background: #0b1016 !important;
+  border-color: #28323d !important;
+}
+.super-admin-premium-theme .super-admin-console .super-admin-main {
+  background: transparent !important;
+}
+.super-admin-premium-theme .super-admin-console .super-admin-nav-link {
+  color: #d8e0e8 !important;
+}
+.super-admin-premium-theme .super-admin-console .super-admin-nav-link.active {
+  color: #fff !important;
+  background: linear-gradient(90deg,#e95d0a,#ff7417) !important;
+}
+.super-admin-premium-theme .super-admin-console :is(.dashboard-card,.metric-card,.admin-dashboard-panel-card,.admin-dashboard-security-note) {
+  background: var(--sa-premium-panel) !important;
+  color: #fff !important;
+  border-color: var(--sa-premium-border) !important;
+}
+.super-admin-premium-theme .super-admin-console .admin-dashboard-security-note :is(strong,p) {
+  color: #e7edf3 !important;
+}
+.super-admin-premium-theme .super-admin-console .admin-dashboard-security-icon {
+  background: #103b2a !important;
+  color: #8ef0b7 !important;
+}
+.super-admin-premium-theme .super-admin-console .admin-dashboard-metric-card strong,
+.super-admin-premium-theme .super-admin-console .metric-card strong {
+  color: #fff !important;
+}
+.super-admin-premium-theme .super-admin-console .admin-dashboard-panel-icon {
+  background: #3a2116 !important;
+  color: #ffad73 !important;
+}
+.super-admin-premium-theme :is(button,a,input,select,textarea):focus-visible {
+  outline: 2px solid #ffad73 !important;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .super-admin-premium-theme .app-shell { padding-left: 12px; padding-right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .super-admin-premium-theme * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
