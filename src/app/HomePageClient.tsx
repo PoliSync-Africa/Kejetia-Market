@@ -381,6 +381,7 @@ export default function HomePage() {
   const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae" | "lucky-day-sales" | "bronya-akyedee" | "otekokooso" | "opemsuo" | "flash-sale" | "limited-time" | "percentage-off">("featured");
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
   const [activeFeaturedSeasonalKey, setActiveFeaturedSeasonalKey] = useState<string | null>(null);
+  const previousFeaturedSeasonalKey = useRef<string | null | undefined>(undefined);
   const [activeAdIndex, setActiveAdIndex] = useState(0);
   useEffect(() => {
     let active = true;
@@ -400,6 +401,13 @@ export default function HomePage() {
   }, []);
 
   const [premiumPageIndex, setPremiumPageIndex] = useState(0);
+  useEffect(() => {
+    if (previousFeaturedSeasonalKey.current !== undefined && previousFeaturedSeasonalKey.current !== activeFeaturedSeasonalKey) {
+      setCatalogueQueryVersion(current => current + 1);
+    }
+    previousFeaturedSeasonalKey.current = activeFeaturedSeasonalKey;
+  }, [activeFeaturedSeasonalKey]);
+
   const [premiumCardsPerPage, setPremiumCardsPerPage] = useState(2);
   useEffect(() => {
     const spotlightCount = 20;
