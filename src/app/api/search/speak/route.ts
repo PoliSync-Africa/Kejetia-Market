@@ -59,17 +59,17 @@ export async function POST(request: Request) {
       const status = response.status;
       return NextResponse.json({
         error: status === 429
-          ? "Gemini's free-tier speech quota is temporarily exhausted. The text response is still available."
+          ? "Kejetia AI's speech service is temporarily busy. The text response is still available."
           : status === 401 || status === 403
-            ? "Gemini could not authorize spoken replies. Check the API key in Render."
-            : "Gemini could not generate audio right now. You can still read the text response."
+            ? "Kejetia AI could not start spoken replies. Please try again later."
+            : "Kejetia AI could not generate audio right now. You can still read the text response."
       }, { status: status === 429 ? 429 : status === 401 || status === 403 ? 503 : 502 });
     }
 
     const payload = await response.json();
     const encodedAudio = payload?.output_audio?.data;
     if (typeof encodedAudio !== "string" || !encodedAudio) {
-      return NextResponse.json({ error: "Gemini returned no audio. Please use the text response." }, { status: 502 });
+      return NextResponse.json({ error: "Kejetia AI returned no audio. Please use the text response." }, { status: 502 });
     }
     const audio = Buffer.from(encodedAudio, "base64");
     if (!audio.length || audio.length > 10 * 1024 * 1024) {
