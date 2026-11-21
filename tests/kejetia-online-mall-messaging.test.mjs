@@ -108,6 +108,10 @@ test("shared navigation, checkout, registration completion and authenticator lab
   const superAdminMfaSetup = read("../src/app/super-admin/mfa/setup/page.tsx");
   const serviceWorker = read("../public/sw.js");
 
+  assert.match(sharedHeader, /className="kejetia-official-logo"/);
+  assert.match(sharedHeader, /src="\/kejetia-market-full-logo\.png"/);
+  assert.match(sharedHeader, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
+  assert.match(sharedHeader, /aria-label="Kejetia Market branding"/);
   assert.ok(sharedHeader.includes('kejetia-original-brand-card'));
   assert.ok(sharedHeader.includes('src="/kejetia-market-full-logo.png"'));
   assert.ok(sharedHeader.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'));
