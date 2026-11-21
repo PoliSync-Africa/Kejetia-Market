@@ -25,7 +25,7 @@ export async function GET(request: Request) {
   const investigationsCollection = db.collection("advertising_investigations");
   const [campaigns, campaignTotal, statusCounts, billingCounts, paidCampaigns, otherCurrencyPaidCount, investigations, investigationTotal] = await Promise.all([
     campaignsCollection.find({})
-      .project({ name: 1, businessName: 1, placement: 1, objective: 1, creativeUrl: 1, creativeText: 1, destinationUrl: 1, status: 1, billingStatus: 1, budget: 1, currency: 1, startAt: 1, endAt: 1, pricingApprovedAt: 1, adminCompedAt: 1, createdAt: 1, updatedAt: 1, reviewNote: 1 })
+      .project({ name: 1, businessName: 1, placement: 1, objective: 1, creativeText: 1, destinationUrl: 1, status: 1, billingStatus: 1, budget: 1, currency: 1, startAt: 1, endAt: 1, pricingApprovedAt: 1, adminCompedAt: 1, createdAt: 1, updatedAt: 1, reviewNote: 1 })
       .sort({ updatedAt: -1, _id: -1 }).skip((campaignPage - 1) * pageSize).limit(pageSize).toArray(),
     campaignsCollection.countDocuments({}),
     campaignsCollection.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]).toArray(),
@@ -87,7 +87,7 @@ export async function PATCH(request: Request) {
       if (action === "approve") {
         if (!["pending_review", "rejected", "approved"].includes(String(campaign.status))) { outcome = { ok: false, error: "Only campaigns awaiting review, rejected campaigns, or approved campaigns can be approved." }; return; }
         if (!(campaign.startAt instanceof Date) || !(campaign.endAt instanceof Date) || campaign.endAt <= now) { outcome = { ok: false, error: "Campaign dates are missing or expired; edit the campaign dates before approval." }; return; }
-        if (!(typeof campaign.budget === "number" && Number.isFinite(campaign.budget) && campaign.budget >= 0)) { outcome = { ok: false, error: "Set a valid final campaign price before approval, or use Publish free to waive it." }; return; }
+        if (!(typeof campaign.budget === "number" && Number.isFinite(campaign.budget) && (campaign.budget > 0 || campaign.billingStatus === "admin_comped"))) { outcome = { ok: false, error: "Set a positive final campaign price before approval, or use Publish free to waive it." }; return; }
         nextStatus = "approved";
         extraSet = { pricingApprovedAt: now, pricingApprovedBy: admin._id, reviewNote: typeof body.note === "string" ? body.note.trim().slice(0, 500) : "Approved by Super Admin" };
       } else if (action === "reject") {
@@ -96,6 +96,7 @@ export async function PATCH(request: Request) {
         extraSet = { reviewNote: note };
       } else if (action === "publish_free") {
         if (!["pending_review", "approved", "paused", "rejected"].includes(String(campaign.status))) { outcome = { ok: false, error: "This campaign cannot be published from its current status." }; return; }
+        if (["paid", "payment_pending"].includes(String(campaign.billingStatus))) { outcome = { ok: false, error: "Paid campaigns and campaigns with an in-flight payment cannot be waived. Reconcile or resolve the existing payment first." }; return; }
         if (!(campaign.startAt instanceof Date) || !(campaign.endAt instanceof Date) || campaign.endAt <= now) { outcome = { ok: false, error: "Campaign dates are missing or expired; edit the campaign dates before publishing." }; return; }
         nextStatus = "approved";
         auditAction = "advertising_campaign_published_free";
@@ -108,14 +109,17 @@ export async function PATCH(request: Request) {
         const allowedPlacements = ["top_strip", "homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
         const startAt = typeof body.startAt === "string" ? new Date(body.startAt) : campaign.startAt;
         const endAt = typeof body.endAt === "string" ? new Date(body.endAt) : campaign.endAt;
+        if (body.budget !== undefined && (typeof body.budget !== "number" && typeof body.budget !== "string" || typeof body.budget === "string" && body.budget.trim() === "")) { outcome = { ok: false, error: "Enter a valid campaign price. Leave the field unchanged to keep the current price." }; return; }
         const budget = body.budget === undefined ? campaign.budget : Number(body.budget);
+        if (body.budget !== undefined && budget <= 0 && campaign.billingStatus !== "admin_comped") { outcome = { ok: false, error: "Campaign prices must be positive unless the campaign already has an audited Super Admin fee waiver. Use Publish free to waive a fee." }; return; }
         const creativeText = body.creativeText === undefined ? String(campaign.creativeText || "") : typeof body.creativeText === "string" ? body.creativeText.trim().slice(0, 180) : "";
-        const creativeUrl = body.creativeUrl === undefined ? String(campaign.creativeUrl || "") : typeof body.creativeUrl === "string" ? body.creativeUrl.trim() : "";
+        const creativeUrl = body.creativeUrl === undefined ? "" : typeof body.creativeUrl === "string" ? body.creativeUrl.trim() : "";
+        const keepExistingCreative = body.creativeUrl === undefined && placement === String(campaign.placement || "") && placement !== "top_strip";
         const destinationUrl = body.destinationUrl === undefined ? String(campaign.destinationUrl || "") : typeof body.destinationUrl === "string" ? body.destinationUrl.trim() : "";
-        let safeCreativeUrl = "";
+        let safeCreativeUrl = keepExistingCreative ? String(campaign.creativeUrl || "") : "";
         if (placement === "top_strip") {
           if (!creativeText || creativeUrl) { outcome = { ok: false, error: "Top carousel campaigns require text only and no image URL." }; return; }
-        } else {
+        } else if (!keepExistingCreative) {
           const configured = process.env.R2_PUBLIC_URL;
           try {
             const base = new URL(configured || "");
@@ -148,7 +152,7 @@ export async function PATCH(request: Request) {
         nextStatus = "ended";
       }
       const updated = await campaigns.updateOne(
-        { _id: campaign._id, status: campaign.status, updatedAt: campaign.updatedAt ?? null },
+        { _id: campaign._id, status: campaign.status, updatedAt: campaign.updatedAt ?? null, ...(action === "publish_free" ? { billingStatus: { $nin: ["paid", "payment_pending"] } } : {}) },
         { $set: { ...extraSet, status: nextStatus, updatedAt: now, lifecycleUpdatedAt: now, lifecycleUpdatedBy: admin._id, lifecycleNote: note } },
         { session }
       );

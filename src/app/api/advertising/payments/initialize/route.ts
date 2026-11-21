@@ -151,7 +151,7 @@ export async function POST(request: Request) {
 
   const reference = `KMADPS_${campaign._id.toString()}_${Date.now()}`;
   const claim = await campaigns.updateOne(
-    { _id: campaign._id, advertiserUserId: user._id, status: "approved", billingStatus: { $ne: "paid" }, $or: [{ "payment.reference": { $exists: false } }, { "payment.reference": null }, { "payment.reference": "" }] },
+    { _id: campaign._id, advertiserUserId: user._id, status: "approved", billingStatus: { $nin: ["paid", "admin_comped", "payment_pending"] }, $or: [{ "payment.reference": { $exists: false } }, { "payment.reference": null }, { "payment.reference": "" }] },
     { $set: { "payment.provider": provider, "payment.reference": reference, "payment.amount": amount, "payment.currency": "GHS", "payment.initializedAt": new Date(), billingStatus: "payment_pending", updatedAt: new Date() } }
   );
   if (claim.modifiedCount !== 1) return NextResponse.json({ error: "Payment is already in progress or this campaign is no longer eligible for payment." }, { status: 409 });
