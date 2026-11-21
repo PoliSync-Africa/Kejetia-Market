@@ -47,8 +47,8 @@ test("premium brand deals use responsive replaceable slots while videos remain v
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumPageCount\), 7000\)/);
   assert.match(home, /const premiumPageCount = Math\.ceil\(promoSlotCount \/ premiumCardsPerPage\)/);
   assert.match(home, /\[0, 1\]\.map\(\(slot\) =>/);
-  assert.match(css, /\.campaign-premium-reference-grid \.campaign-premium-tile\{aspect-ratio:16\/9/);
-  assert.match(home, /aria-label="Next premium brand ads"/);
+  assert.match(css, /\.campaign-premium-reference-grid \.campaign-premium-tile\{display:block;aspect-ratio:16\/9;min-height:0;max-height:258px;width:100%;border-radius:10px;\}/);
+  assert.doesNotMatch(home, /aria-label="(?:Previous|Next) premium brand ads"/, "premium carousel should rotate automatically without buttons beneath the cards");
   assert.match(home, /campaign-sponsored-carousel/);
   assert.match(home, /campaign-spotlight-carousel/);
   assert.match(home, /setActiveAdIndex\(current => \(current \+ 1\) % spotlightCount\), 6500\)/);
@@ -62,7 +62,7 @@ test("premium brand deals use responsive replaceable slots while videos remain v
   assert.match(home, /featured-product-badge/);
   assert.match(home, /aria-live="polite"/);
   assert.match(home, /campaign-premium-tile/);
-  assert.ok(css.includes(".campaign-premium-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:1080px;margin-inline:auto}"), "premium ads should render two compact side-by-side replaceable slots on desktop");
+  assert.ok(css.includes(".campaign-premium-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:920px;margin-inline:auto;}"), "premium ads should render two compact side-by-side replaceable slots on desktop");
   assert.doesNotMatch(home, /Showing \\{premiumAds.length/, "premium ad count status should not be shown");
   assert.match(css, /\.campaign-sponsored-carousel\{display:flex;flex-direction:column/);
   assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
