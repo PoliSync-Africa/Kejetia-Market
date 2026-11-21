@@ -10852,13 +10852,18 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
   color: #e7edf3 !important;
   border-color: var(--sa-premium-border) !important;
 }
-.super-admin-premium-theme .app-page tr[id^="tracking-details-"] > td :is(section,article) {
+.super-admin-premium-theme .app-page tr[id^="tracking-details-"] > td :is(section,article,div[style*="background: var(--background"],div[style*="background: var(--surface"]) {
   background: var(--sa-premium-raised) !important;
   border-color: var(--sa-premium-border) !important;
   color: #e7edf3 !important;
 }
-.super-admin-premium-theme .app-page tr[id^="tracking-details-"] > td :is(p,small,span,div) {
-  color: #d7dfe8;
+.super-admin-premium-theme .app-page tr[id^="tracking-details-"] > td :is(p,small,span,div,li) {
+  color: #d7dfe8 !important;
+}
+.super-admin-premium-theme .app-page tr[id^="tracking-details-"] > td :is(ol,ul) > li > span[style*="background: var(--surface"] {
+  background: var(--sa-premium-panel) !important;
+  border-color: var(--sa-premium-border) !important;
+  color: #e7edf3 !important;
 }
 .super-admin-premium-theme .app-page tr[id^="tracking-details-"] > td :is(h3,strong,b,code) {
   color: #fff !important;
