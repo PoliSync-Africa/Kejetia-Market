@@ -3,6 +3,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { consumeAiRateLimit } from "@/lib/ai-rate-limit";
 import { readJsonObjectLimited } from "@/lib/limited-json";
+import type { Document, Filter } from "mongodb";
+import { getDatabase } from "@/lib/mongodb";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +25,9 @@ export async function POST(request: Request) {
   const mimeType = typeof body.mimeType === "string" ? body.mimeType : "";
   const imageBase64 = typeof body.imageBase64 === "string" ? body.imageBase64 : "";
   if (!templates.has(templateId)) return NextResponse.json({ error: "Choose an available advertising template." }, { status: 400 });
+  const templateSettings = await (await getDatabase()).collection("platform_settings").findOne(({ _id: "advertising_template_settings" } as Filter<Document>));
+  const enabledTemplates = Array.isArray(templateSettings?.templates) ? templateSettings.templates : [{ id: "hero-sale", enabled: true }, { id: "brand-spotlight", enabled: true }, { id: "seasonal-event", enabled: true }];
+  if (!enabledTemplates.some((item: { id?: string; enabled?: boolean }) => item.id === templateId && item.enabled !== false)) return NextResponse.json({ error: "This advertising template is disabled by the platform administrator. Choose another enabled template." }, { status: 400 });
   if (!mimeTypes.has(mimeType) || !imageBase64 || imageBase64.length > Math.ceil(MAX_IMAGE_BYTES * 4 / 3) + 16) return NextResponse.json({ error: "Upload a JPEG, PNG or WebP image up to 8 MB." }, { status: 400 });
 
   const rate = await consumeAiRateLimit(request, "advertising-template-image", 5).catch(() => null);
