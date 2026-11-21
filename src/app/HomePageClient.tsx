@@ -1580,8 +1580,8 @@ export default function HomePage() {
   <div className="container footer-main footer-temu-main footer-premium-main">
     <div className="footer-brand footer-temu-brand footer-premium-brand">
       <div className="footer-brand-name" role="img" aria-label="Kejetia Online Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">ONLINE</span><span className="footer-brand-tagline">MALL</span></div>
-      <p>Discover more. Shop with confidence. Find great products from businesses across Ghana.</p>
-      <div className="footer-region"><span aria-hidden="true">●</span> Proudly serving Ghana</div>
+      <p>Discover quality finds from Ghanaian businesses, with clear order information and support when you need it.</p>
+      <div className="footer-region"><span aria-hidden="true">●</span> Proudly serving shoppers across Ghana</div>
     </div>
     <section className="footer-column footer-premium-column" aria-labelledby="footer-customer-title">
       <h2 id="footer-customer-title">{t("customerCare")}</h2>
@@ -1609,6 +1609,18 @@ export default function HomePage() {
       <Link href="/privacy">{t("privacyPolicy")}</Link>
       <Link href="/cookies">{t("cookiePreferences")}</Link>
       <Link href="/policies">{t("allPolicies")}</Link>
+    </section>
+    <section className="footer-help-band" aria-labelledby="footer-help-band-title">
+      <div className="footer-help-band-copy">
+        <span className="footer-help-eyebrow">HERE WHEN YOU NEED US</span>
+        <h2 id="footer-help-band-title">Need a hand with your order?</h2>
+        <p>Find answers, track a delivery, or contact our support team.</p>
+      </div>
+      <div className="footer-help-band-actions">
+        <Link href="/help" className="footer-help-primary">Visit Help Centre <ArrowRight size={15} /></Link>
+        <Link href="/orders" className="footer-help-secondary">Track an order</Link>
+        <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noopener noreferrer" className="footer-help-secondary">Chat on WhatsApp</a>
+      </div>
     </section>
     <div className="footer-social-row" role="group" aria-label={t("socialMedia")}>
       <span className="footer-social-icon footer-social-facebook" role="img" aria-label="Facebook" title="Facebook">
