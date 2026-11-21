@@ -9073,15 +9073,15 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
 }
 
 
-/* Keep the primary search action visible and preserve the workspace menu on mobile. */
+/* Keep the primary search action visible as an icon and preserve the workspace menu on mobile. */
 .search-bar>button[type=submit].search-submit-icon{
   display:flex!important;
   align-items:center;
   justify-content:center;
-  gap:5px;
+  gap:0;
 }
-.search-bar>button[type=submit].search-submit-icon svg{display:none}
-.search-bar>button[type=submit].search-submit-icon::after{content:"Search";font-size:12px;font-weight:700}
+.search-bar>button[type=submit].search-submit-icon svg{display:block!important;flex-shrink:0}
+.search-bar>button[type=submit].search-submit-icon::after{content:none!important;display:none!important}
 @media(max-width:760px){
   .header-main{grid-template-columns:24px minmax(90px,.8fr) minmax(0,1.2fr)}
   .workspace-menu-row{
