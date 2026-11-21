@@ -15,3 +15,19 @@ test("all Super Admin routes inherit the premium black theme", async () => {
   assert.match(css, /Secure entry, MFA and provisioning screens share the same dark surfaces/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
+
+
+test("delivery tracking details and MFA recovery codes retain readable contrast", async () => {
+  const css = await read("src/app/globals.css");
+  const deliveryPanel = await read("src/app/super-admin/delivery-tracking/DeliveryTrackingPanel.tsx");
+  const mfaSetup = await read("src/app/super-admin/mfa/setup/page.tsx");
+
+  assert.match(deliveryPanel, /tracking-details-/);
+  assert.match(deliveryPanel, /background: "var\(--background, #fff\)"/);
+  assert.match(css, /tr\[id\^="tracking-details-"\] > td/);
+  assert.match(css, /tr\[id\^="tracking-details-"\] > td :is\(section,article\)/);
+  assert.match(mfaSetup, /background: "#f5f6f3"/);
+  assert.match(mfaSetup, /background: "#fff8e8"/);
+  assert.match(css, /div\[style\*="background: #fff8e8"\]/);
+  assert.match(css, /app-page > section code\[style\*="background: #f5f6f3"\]/);
+});
