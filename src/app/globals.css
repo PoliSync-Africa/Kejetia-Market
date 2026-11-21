@@ -9948,8 +9948,10 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
 .campaign-seller-cta .text-link{align-self:flex-start;margin-top:2px;color:#9a3412;font-size:11px;font-weight:750;text-decoration:underline;text-underline-offset:3px}
 
 
-/* Keep campaign section heading links inside the narrowest supported mobile viewport. */
+/* Keep Featured Stores heading content within the 320px viewport. */
 @media(max-width:340px){
- .campaign-brand-spotlight .campaign-section-heading{flex-wrap:wrap;align-items:flex-start}
- .campaign-brand-spotlight .campaign-section-heading>a{margin-left:auto}
+ .campaign-brand-spotlight .campaign-section-heading{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;min-width:0}
+ .campaign-brand-spotlight .campaign-section-heading h2{max-width:100%;min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
+ .campaign-brand-spotlight .campaign-section-heading>a{display:inline-flex;align-self:flex-start;max-width:100%;margin-left:0;white-space:normal;overflow-wrap:anywhere}
+ .campaign-brand-spotlight .campaign-section-heading>a svg{flex-shrink:0}
 }
