@@ -576,7 +576,7 @@ async function postWebhook(request: Request) {
         _id: campaign._id,
         "payment.reference": reference,
         "payment.provider": "paystack",
-        billingStatus: { $ne: "paid" },
+        billingStatus: "payment_pending",
         // Do not activate a campaign if its review state changed after checks.
         status: eligible ? "approved" : campaign.status
       },

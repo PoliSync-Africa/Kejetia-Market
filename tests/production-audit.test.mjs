@@ -318,3 +318,33 @@ test("advertising studio only reports saved creatives and bounds Gemini image ou
   assert.ok(imageRoute.includes("!isValidBase64ImageData(data, MAX_IMAGE_BYTES) || !mimeTypes.has(generatedMime)"));
   assert.ok(imageRoute.includes("!mimeTypes.has(mimeType) || !isValidBase64ImageData(imageBase64, MAX_IMAGE_BYTES)"));
 });
+
+
+const superAdminAdvertising = read("../src/app/api/super-admin/advertising/route.ts");
+const superAdminAdvertisingUi = read("../src/app/super-admin/advertising/AdvertisingControlCentre.tsx");
+const advertisingPaymentInitialize = read("../src/app/api/advertising/payments/initialize/route.ts");
+const advertisingPaystackWebhook = read("../src/app/api/payments/paystack/webhook/route.ts");
+
+test("Super Admin free publishing cannot waive paid or in-flight campaigns, including concurrent payment updates", () => {
+  assert.ok(superAdminAdvertising.includes('["paid", "payment_pending"].includes(String(campaign.billingStatus))'));
+  assert.ok(superAdminAdvertising.includes('...(action === "publish_free" ? { billingStatus: { $nin: ["paid", "payment_pending"] } } : {})'));
+  assert.ok(superAdminAdvertisingUi.includes('!["paid","payment_pending"].includes(String(item.billingStatus))'));
+  assert.ok(advertisingPaymentInitialize.includes('billingStatus: { $nin: ["paid", "admin_comped", "payment_pending"] }'));
+  const campaignWebhookUpdate = advertisingPaystackWebhook.slice(advertisingPaystackWebhook.indexOf("const campaignUpdate = await campaigns.updateOne("));
+  assert.ok(campaignWebhookUpdate.includes('billingStatus: "payment_pending"'));
+});
+
+test("Super Admin campaign listing omits huge legacy creative URLs and edits preserve unchanged creatives", () => {
+  const listProjection = superAdminAdvertising.slice(superAdminAdvertising.indexOf("campaignsCollection.find({})"), superAdminAdvertising.indexOf("campaignsCollection.countDocuments({})"));
+  assert.ok(!listProjection.includes("creativeUrl: 1"));
+  assert.ok(superAdminAdvertising.includes("keepExistingCreative"));
+  assert.ok(superAdminAdvertisingUi.includes("leave blank to preserve the current creative"));
+  assert.ok(!superAdminAdvertisingUi.includes("item.creativeUrl ||"));
+});
+
+test("Super Admin campaign edits reject blank, invalid, and non-positive paid prices", () => {
+  assert.ok(superAdminAdvertising.includes('body.budget !== undefined && (typeof body.budget !== "number" && typeof body.budget !== "string" || typeof body.budget === "string" && body.budget.trim() === "")'));
+  assert.ok(superAdminAdvertising.includes('body.budget !== undefined && budget <= 0 && campaign.billingStatus !== "admin_comped"'));
+  assert.ok(superAdminAdvertisingUi.includes('budget.trim() === "" || !Number.isFinite(Number(budget)) || (Number(budget) <= 0 && item.billingStatus !== "admin_comped")'));
+  assert.ok(superAdminAdvertising.includes('campaign.budget > 0 || campaign.billingStatus === "admin_comped"'));
+});
