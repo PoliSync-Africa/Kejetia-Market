@@ -189,6 +189,15 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (existing.status === "archived") {
     return NextResponse.json({ error: "Archived products cannot be edited. Create a new listing if you need to relist this item." }, { status: 409 });
   }
+  // Moderation-blocked listings must never be routed through "paused" to bypass approval.
+  if (hasStatus && ["pending_review", "suspended", "removed"].includes(String(existing.status))) {
+    return NextResponse.json({
+      error: "Listings awaiting review or blocked by moderation can only be changed by an authorised administrator."
+    }, { status: 403 });
+  }
+  if (hasStatus && body.status === "active" && existing.status !== "paused" && existing.status !== "active") {
+    return NextResponse.json({ error: "Listings awaiting review, suspended, or removed by moderation can only be restored by an authorised administrator." }, { status: 403 });
+  }
 
   if (hasName) {
     const baseSlug = slugify(String(updates.name)) || `product-${id.slice(-8)}`;
@@ -291,6 +300,12 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "No supported inventory or promotion changes were supplied." }, { status: 400 });
   }
 
+  const hasProductDetails = hasName || hasDescription || hasCategory || hasPrice || hasImages ||
+    hasSizes || hasColors || hasBrand || hasSku || hasCondition || hasWarranty || hasShippingInfo;
+  if (existing.status === "active" && hasProductDetails) {
+    updates.status = "pending_review";
+  }
+
   const clearPromotion = updates.__clearPromotion === true;
   delete updates.__clearPromotion;
   const updateDocument: { $set: Record<string, unknown>; $unset?: Record<string, ""> } = { $set: updates };
@@ -299,15 +314,13 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 
   const updateResult = await products.updateOne(
-    { _id: new ObjectId(id), sellerId: user._id.toString(), status: { $ne: "archived" } },
+    { _id: new ObjectId(id), sellerId: user._id.toString(), status: existing.status },
     updateDocument,
   );
   if (updateResult.matchedCount !== 1) {
     return NextResponse.json({ error: "This product changed while you were editing it. Refresh your inventory and try again." }, { status: 409 });
   }
 
-  const hasProductDetails = hasName || hasDescription || hasCategory || hasPrice || hasImages ||
-    hasSizes || hasColors || hasBrand || hasSku || hasCondition || hasWarranty || hasShippingInfo;
   const message = endPromotion
     ? "Promotion ended successfully."
     : hasPromotion
@@ -315,7 +328,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       : hasStatus
         ? (body.status === "paused" ? "Product paused and hidden from the marketplace." : "Product reactivated and visible on the marketplace.")
         : hasProductDetails
-          ? "Product details updated successfully."
+          ? (existing.status === "active" ? "Product details saved and sent for approval before being shown publicly." : "Product details updated successfully.")
           : "Inventory updated successfully.";
   return NextResponse.json({ message }, { headers: { "Cache-Control": "no-store" } });
 }

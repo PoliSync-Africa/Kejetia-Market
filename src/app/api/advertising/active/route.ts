@@ -52,7 +52,6 @@ export async function GET() {
       })
       .project(PUBLIC_CAMPAIGN_FIELDS)
       .sort({ startAt: 1, createdAt: 1 })
-      .limit(40)
       .toArray();
 
     const campaigns = items.map((item) => ({

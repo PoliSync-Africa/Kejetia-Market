@@ -376,16 +376,42 @@ export default function HomePage() {
     return () => window.clearInterval(timer);
   }, []);
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
-  const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae">("featured");
+  const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae" | "lucky-day-sales" | "bronya-akyedee" | "otekokooso" | "opemsuo" | "flash-sale" | "limited-time" | "percentage-off">("featured");
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
   const [activeAdIndex, setActiveAdIndex] = useState(0);
   const [premiumPageIndex, setPremiumPageIndex] = useState(0);
+  const [premiumCardsPerPage, setPremiumCardsPerPage] = useState(2);
+  useEffect(() => {
+    const spotlightCount = 20;
+    if (spotlightCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setActiveAdIndex(current => (current + 1) % spotlightCount), 6500);
+    return () => window.clearInterval(timer);
+  }, [activeAdCampaigns]);
+  const [sponsoredAdIndex, setSponsoredAdIndex] = useState(0);
   const [videoAdIndex, setVideoAdIndex] = useState(0);
   useEffect(() => {
-    const premiumCount = activeAdCampaigns.filter(c => ["festival_takeover", "brand_store"].includes(c.placement) && c.creativeUrl).length;
-    const pageCount = Math.ceil(premiumCount / 3);
-    if (pageCount < 2) return;
-    const timer = window.setInterval(() => setPremiumPageIndex(current => (current + 1) % pageCount), 7000);
+    const videos = activeAdCampaigns.filter(c => c.placement === "dedicated_video" && /\.(mp4|webm|mov)(?:[?#]|$)/i.test(c.creativeUrl));
+    if (!videos.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => setVideoAdIndex(index => (index + 1) % videos.length), 15000);
+    return () => window.clearTimeout(timer);
+  }, [activeAdCampaigns, videoAdIndex]);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 760px)");
+    const updateCardsPerPage = () => setPremiumCardsPerPage(media.matches ? 1 : 2);
+    updateCardsPerPage();
+    media.addEventListener("change", updateCardsPerPage);
+    return () => media.removeEventListener("change", updateCardsPerPage);
+  }, []);
+  useEffect(() => {
+    const premiumPageCount = Math.ceil(20 / premiumCardsPerPage);
+    if (premiumPageCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setPremiumPageIndex(current => (current + 1) % premiumPageCount), 7000);
+    return () => window.clearInterval(timer);
+  }, [activeAdCampaigns, premiumCardsPerPage]);
+  useEffect(() => {
+    const sponsoredCount = 20;
+    if (sponsoredCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setSponsoredAdIndex(current => (current + 1) % sponsoredCount), 6000);
     return () => window.clearInterval(timer);
   }, [activeAdCampaigns]);
   useEffect(() => {
@@ -597,6 +623,20 @@ export default function HomePage() {
         return products.filter(product => /(^|\s)eid(\s|$)|ramadan/.test(campaignText(product))).slice(0, 12);
       case "akwasidae":
         return products.filter(product => /akwasidae/.test(campaignText(product))).slice(0, 12);
+      case "lucky-day-sales":
+        return products.filter(product => /lucky\s*day/.test(campaignText(product))).slice(0, 12);
+      case "bronya-akyedee":
+        return products.filter(product => /bronya\s*akyed[eɛ]/.test(campaignText(product))).slice(0, 12);
+      case "otekokooso":
+        return products.filter(product => /otekokooso/.test(campaignText(product))).slice(0, 12);
+      case "opemsuo":
+        return products.filter(product => /opemsuo/.test(campaignText(product))).slice(0, 12);
+      case "flash-sale":
+        return products.filter(product => /flash\s*sale/.test(campaignText(product))).slice(0, 12);
+      case "limited-time":
+        return products.filter(product => /limited[ -]*time/.test(campaignText(product))).slice(0, 12);
+      case "percentage-off":
+        return products.filter(product => /percentage[ -]*off|percent[ -]*off/.test(campaignText(product))).slice(0, 12);
       default:
         return products.slice(0, 12);
     }
@@ -1085,17 +1125,13 @@ export default function HomePage() {
 
 
       <header className="header">
-        <div className="market-announcement-carousel" role="group" aria-label="Kejetia Online Mall announcements">
-          <span className="market-announcement-leading" aria-hidden="true"><Megaphone size={16} strokeWidth={2.3}/><span>🔥</span></span>
+        <div className="market-announcement-carousel" role="group" aria-label="Kejetia Online Mall announcements" aria-live="polite">
+          <span className="market-announcement-leading" aria-hidden="true"><Megaphone size={17} strokeWidth={2.2}/></span>
           <div className="market-announcement-track" aria-live="off" aria-atomic="true">
             {announcementIndex === 0 ? <span className="market-announcement-slide market-announcement-current">SPECIAL OFFERS <span aria-hidden="true">•</span> NEW ARRIVALS <span aria-hidden="true">•</span> BIG SAVINGS ON TOP BRANDS <span aria-hidden="true">•</span> SHOP TODAY!</span> :
               announcementIndex === 1 ? <span className="market-announcement-slide market-announcement-current">Discover great finds at Kejetia Online Mall</span> :
               announcementIndex === 2 ? <span className="market-announcement-slide market-announcement-current">Shop from vendors across Ghana</span> :
               <span className="market-announcement-slide market-announcement-current"><Link href="/advertiser/signup">Promote your business on Kejetia Online Mall <ArrowUpRight size={12}/></Link></span>}
-          </div>
-          <div className="market-announcement-controls" aria-label="Announcement controls">
-            <button type="button" aria-label="Previous announcement" onClick={() => setAnnouncementIndex(current => (current - 1 + 4) % 4)}>‹</button>
-            <button type="button" aria-label="Next announcement" onClick={() => setAnnouncementIndex(current => (current + 1) % 4)}>›</button>
           </div>
         </div>
         <div className={mobileMenu ? "container header-main workspace-menu-is-open" : "container header-main"}>
@@ -1162,8 +1198,8 @@ export default function HomePage() {
           <div className="header-actions">
             <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label={t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>{t("notifications")}</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label={t("notifications")}><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}</div>}</div>
             <div className="saved-wrap">
-              <button type="button" className="header-action wishlist-head" aria-label={`Saved items${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } setSavedOpen(value => !value); setNotificationsOpen(false); setHeaderFiltersOpen(false); }}>
-                <span className="saved-head-icon"><Heart fill={wishlist.length ? "currentColor" : "none"}/>{wishlist.length > 0 && <i>{wishlist.length > 99 ? "99+" : wishlist.length}</i>}</span><span>{t("savedItems")}</span>
+              <button type="button" className="header-action wishlist-head" aria-label={`Wishlist${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } setSavedOpen(value => !value); setNotificationsOpen(false); setHeaderFiltersOpen(false); }}>
+                <span className="saved-head-icon"><Heart fill={wishlist.length ? "currentColor" : "none"}/>{wishlist.length > 0 && <i>{wishlist.length > 99 ? "99+" : wishlist.length}</i>}</span><span>Wishlist</span>
               </button>
               {savedOpen && <div className="saved-panel" role="dialog" aria-label={t("savedItems")}>
                 <div className="saved-panel-heading"><strong>{t("savedItems")} ({wishlist.length})</strong><button type="button" aria-label={t("savedItems")} onClick={() => setSavedOpen(false)}><X size={16}/></button></div>
@@ -1253,10 +1289,12 @@ export default function HomePage() {
                 </div>}
               </div>
               <Link className="storefront-nav-link is-current" href="/" aria-current="page">{t("home")}</Link>
-              <a className="storefront-nav-link" href="#products">{t("shop")}</a>
-              <a className="storefront-nav-link" href="#deals">{t("deals")}</a>
-              <Link className="storefront-nav-link" href="/advertise">{t("advertise")}</Link>
-              <Link className="storefront-nav-link" href="/seller/onboarding">{t("startSelling")}</Link>
+              <a className="storefront-nav-link" href="#deals">Deals</a>
+              <a className="storefront-nav-link" href="#products">Brand Stores</a>
+              <Link className="storefront-nav-link" href="/advertise">Promotions</Link>
+              <a className="storefront-nav-link" href="#products">New Arrivals</a>
+              <a className="storefront-nav-link" href="#products">Best Sellers</a>
+              <Link className="storefront-nav-link" href="/seller/onboarding">Sell on Kejetia</Link>
               <span className="storefront-nav-spacer" />
               <div className="storefront-language-wrap">
                 <button type="button" className="storefront-language-button" aria-label={t("chooseLanguage") + " · Ghana"} title={t("chooseLanguage")} aria-haspopup="menu" aria-expanded={languageMenuOpen} onClick={() => setLanguageMenuOpen(open => !open)}>
@@ -1285,38 +1323,62 @@ export default function HomePage() {
         const videoAds = activeAdCampaigns.filter(c => c.placement === "dedicated_video" && /\.(mp4|webm|mov)(?:[?#]|$)/i.test(c.creativeUrl));
         const safeDestination = (url: string) => { try { const parsed = new URL(url); return ["https:", "http:"].includes(parsed.protocol) ? parsed.toString() : "/advertise"; } catch { return "/advertise"; } };
         const destination = (c: typeof activeAdCampaigns[number]) => safeDestination(c.destinationUrl);
-        const spotlight = spotlightAds.length ? spotlightAds[activeAdIndex % spotlightAds.length] : null;
-        const premiumPageCount = Math.ceil(premiumAds.length / 3);
-        const safePremiumPageIndex = premiumPageCount > 0 ? premiumPageIndex % premiumPageCount : 0;
-        const visiblePremiumAds = premiumAds.slice(safePremiumPageIndex * 3, safePremiumPageIndex * 3 + 3);
+        const promoSlotCount = 20;
+        const spotlight = spotlightAds[activeAdIndex % promoSlotCount] ?? null;
+        const premiumPageCount = Math.ceil(promoSlotCount / premiumCardsPerPage);
+        const safePremiumPageIndex = ((premiumPageIndex % premiumPageCount) + premiumPageCount) % premiumPageCount;
+        const safeSponsoredAdIndex = sponsoredAdIndex % promoSlotCount;
+        const currentSponsoredAd = sponsoredAds[safeSponsoredAdIndex] ?? null;
+        const catalogueCount = catalogue.length;
+        const safeCatalogueIndex = catalogueCount > 0 ? sponsoredAdIndex % catalogueCount : 0;
+        const currentCatalogueProduct = catalogue[safeCatalogueIndex];
         return <section className="homepage-campaign-layout" aria-label="Sponsored campaigns">
-          {topStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcement"><span className="campaign-announcement-tag">AD</span><div className="campaign-announcement-track">{topStripAds.map((c,i)=><Link key={c.id} href={destination(c)}>{c.creativeText}{/\.gif(?:[?#]|$)/i.test(c.creativeUrl) && <Image src={c.creativeUrl} alt="" width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }}/>}{i<topStripAds.length-1?<span aria-hidden="true">　•　</span>:null}</Link>)}</div><span className="campaign-announcement-label">Sponsored</span></div>}
+
           <section className="campaign-premium-deals" aria-label={t("premiumDeals")}>
             <div className="campaign-section-heading campaign-premium-heading"><div className="campaign-premium-title-group"><h2><Crown size={22} fill="currentColor" strokeWidth={2.4}/> {t("premiumDeals")} <span>{t("sponsored")}</span></h2><p className="campaign-premium-subtitle">{t("premiumSubtitle")}</p></div><Link className="campaign-advertise-brand-cta" href="/advertise"><Megaphone size={19} strokeWidth={2.1}/> {t("advertiseBrand")} <ArrowRight size={18} strokeWidth={2.4}/></Link></div>
             {premiumAds.length ? <div className="campaign-premium-grid">{visiblePremiumAds.map(premium => <Link href={destination(premium)} className="campaign-premium-tile" key={premium.id}><Image src={premium.creativeUrl} alt={premium.name} fill sizes="(max-width: 760px) 100vw, (max-width: 1050px) 50vw, 33vw" unoptimized/><span className="campaign-image-shade"/><span className="campaign-premium-copy"><small><Sparkles size={13}/> PREMIUM BRAND DEAL</small><strong>{premium.name}</strong><span>Discover more <ArrowRight size={14}/></span></span><span className="campaign-ad-tag">Ad</span></Link>)}</div> : <div className="campaign-premium-grid campaign-premium-examples" aria-label="Examples of premium ad placements"><Link href="/advertise" className="campaign-premium-tile campaign-premium-example campaign-example-fashion"><Image className="campaign-example-art" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&h=520&q=75" alt="" fill sizes="(max-width: 760px) 88vw, 33vw" unoptimized/><span className="campaign-image-shade"/><span className="campaign-premium-copy"><small><Crown size={13} fill="currentColor"/> PREMIUM BRAND DEAL</small><strong>{t("fashionStyle")}</strong><span>Discover more <ArrowRight size={14}/></span></span><span className="campaign-example-tag">{t("preview")}</span></Link><Link href="/advertise" className="campaign-premium-tile campaign-premium-example campaign-example-tech"><Image className="campaign-example-art" src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&h=520&q=75" alt="" fill sizes="(max-width: 760px) 88vw, 33vw" unoptimized/><span className="campaign-image-shade"/><span className="campaign-premium-copy"><small><Crown size={13} fill="currentColor"/> PREMIUM BRAND DEAL</small><strong>{t("topElectronics")}</strong><span>Discover more <ArrowRight size={14}/></span></span><span className="campaign-example-tag">{t("preview")}</span></Link><Link href="/advertise" className="campaign-premium-tile campaign-premium-example campaign-example-home"><Image className="campaign-example-art" src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&h=520&q=75" alt="" fill sizes="(max-width: 760px) 88vw, 33vw" unoptimized/><span className="campaign-image-shade"/><span className="campaign-premium-copy"><small><Crown size={13} fill="currentColor"/> PREMIUM BRAND DEAL</small><strong>{t("homeBeauty")}</strong><span>Discover more <ArrowRight size={14}/></span></span><span className="campaign-example-tag">{t("preview")}</span></Link></div>}
             {premiumPageCount > 1 && <div className="campaign-premium-controls"><span>Showing {safePremiumPageIndex * 3 + 1}–{Math.min((safePremiumPageIndex + 1) * 3, premiumAds.length)} of {premiumAds.length} premium ads</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous premium brand ads" onClick={() => setPremiumPageIndex(index => (index - 1 + premiumPageCount) % premiumPageCount)}>‹</button><button type="button" aria-label="Next premium brand ads" onClick={() => setPremiumPageIndex(index => (index + 1) % premiumPageCount)}>›</button></div></div>}
+            {<div className="campaign-premium-grid campaign-premium-reference-grid" aria-label="Premium brand promotion slots">
+              {[0, 1].map((slot) => {
+                if (slot >= premiumCardsPerPage) return null;
+                const slotIndex = safePremiumPageIndex * premiumCardsPerPage + slot;
+                const ad = premiumAds[slotIndex] ?? null;
+                return ad ? <Link href={destination(ad)} className="campaign-premium-tile" key={ad.id}>
+                  <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 100vw, 33vw" unoptimized/>
+                  <span className="campaign-image-shade"/>
+                  <span className="campaign-premium-copy"><small><Crown size={13} fill="currentColor"/> PREMIUM BRAND DEAL</small><strong>{ad.name}</strong>{ad.creativeText ? <span>{ad.creativeText}</span> : null}<span className="campaign-premium-discover">Discover more <ArrowRight size={14}/></span></span>
+                  <span className="campaign-ad-tag">Ad</span>
+                </Link> : <div className="campaign-premium-tile campaign-premium-slot" key={`premium-slot-${slot}`} aria-label={`Empty replaceable premium ad slot ${slotIndex + 1}`}><span className="campaign-ad-tag">Ad</span></div>;
+              })}
+            </div>}
           </section>
-          <section className="campaign-savings-banner" aria-label={t("savingsTitle")}>
-            <div className="campaign-savings-copy">
-              <strong>{t("savingsTitle")}</strong>
-              <span>{t("savingsSubtitle")}</span>
-            </div>
-            <Link href="#deals" className="campaign-savings-cta">{t("shopDeals")} <ArrowRight size={17}/></Link>
-            <div className="campaign-savings-decor" aria-hidden="true">
-              <span className="campaign-savings-product campaign-savings-product-sneaker"><Image src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=420&h=300&q=85" alt="" width={140} height={100} unoptimized /></span>
-              <span className="campaign-savings-product campaign-savings-product-handbag"><Image src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=420&h=300&q=85" alt="" width={140} height={100} unoptimized /></span>
-              <span className="campaign-savings-product campaign-savings-product-headphones"><Image src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=420&h=300&q=85" alt="" width={140} height={100} unoptimized /></span>
-              <span className="campaign-savings-product campaign-savings-product-phone"><Image src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=420&h=300&q=85" alt="" width={140} height={100} unoptimized /></span>
-            </div>
+          {topStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcement"><span className="campaign-announcement-tag">AD</span><div className="campaign-announcement-track">{topStripAds.map((c,i)=><Link key={c.id} href={destination(c)}>{c.creativeText}{/\.gif(?:[?#]|$)/i.test(c.creativeUrl) && <Image src={c.creativeUrl} alt="" width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }}/>}{i<topStripAds.length-1?<span aria-hidden="true">　•　</span>:null}</Link>)}</div><span className="campaign-announcement-label">Sponsored</span></div>}
+          <section className={spotlight ? "campaign-savings-banner campaign-spotlight-carousel" : "campaign-savings-banner"} aria-label={spotlight ? "Homepage spotlight promotion carousel" : "Promote your products"}>
+            {spotlight ? <>
+              <Link href={destination(spotlight)} className="campaign-spotlight-slide" key={spotlight.id}>
+                <Image src={spotlight.creativeUrl} alt={spotlight.name} fill sizes="(max-width: 760px) 100vw, 1200px" unoptimized/>
+                <span className="campaign-spotlight-shade"/>
+                <span className="campaign-savings-copy"><small>SPONSORED SPOTLIGHT</small><strong>{spotlight.name}</strong><span>{spotlight.creativeText || "Discover this approved promotion on Kejetia Market."}</span></span>
+                <span className="campaign-savings-cta">Discover promotion <ArrowRight size={17}/></span>
+              </Link>
+              {<div className="campaign-spotlight-controls"><span>Spotlight {activeAdIndex % promoSlotCount + 1} of {promoSlotCount}</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous spotlight promotion" onClick={() => setActiveAdIndex(index => (index - 1 + promoSlotCount) % promoSlotCount)}>‹</button><button type="button" aria-label="Next spotlight promotion" onClick={() => setActiveAdIndex(index => (index + 1) % promoSlotCount)}>›</button></div></div>}
+            </> : <>
+              <div className="campaign-savings-copy">
+                <strong>{t("savingsTitle")}</strong>
+                <span>{t("savingsSubtitle")}</span>
+              </div>
+              <Link href="#products" className="campaign-savings-cta">{t("shopDeals")} <ArrowRight size={17}/></Link>
+              <div className="campaign-savings-decor campaign-savings-placeholder" aria-hidden="true" />
+            </>}
           </section>
           <div className="campaign-content-grid">
             <section className="campaign-sponsored-section" aria-label={t("promotedProducts")}>
               <div className="campaign-section-heading"><h2>{sponsoredAds.length ? <>{t("promotedProducts")} <span>{t("sponsored")}</span></> : <>{t("discoverProducts")} <span>{t("marketplace")}</span></>}</h2><Link href={sponsoredAds.length ? "/advertise" : "#products"}>{sponsoredAds.length ? t("viewMore") : t("viewProducts")} <ArrowRight size={13}/></Link></div>
-              {sponsoredAds.length ? <div className="campaign-sponsored-products">{sponsoredAds.slice(0,3).map(c=><Link href={destination(c)} className="campaign-sponsored-product" key={c.id}><span className="campaign-sponsored-image"><Image src={c.creativeUrl} alt={c.name} fill sizes="(max-width: 760px) 40vw, 220px" unoptimized/><span className="campaign-ad-tag">Ad</span></span><strong>{c.name}</strong><small>{t("sponsoredPlacement")}</small></Link>)}</div> : catalogue.length ? <div className="campaign-sponsored-products campaign-catalogue-fallback">{catalogue.slice(0,3).map(product=><button type="button" className="campaign-sponsored-product campaign-catalogue-product" key={product.id} onClick={() => { setSelectedProduct(product); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}><span className="campaign-sponsored-image"><MarketplaceImage src={product.image} alt={product.name}/></span><strong>{product.name}</strong><small>{product.category} · {ghanaCedis(productPricing(product).price)}</small></button>)}</div> : <div className="campaign-products-empty"><ShoppingBag size={22}/><strong>{t("promotedWillAppear")}</strong><span>{t("approvedPlacements")}</span><Link href="#products">{t("browseProducts")} <ArrowRight size={14}/></Link></div>}
+              {currentSponsoredAd ? <div className="campaign-sponsored-carousel"><Link href={destination(currentSponsoredAd)} className="campaign-sponsored-product campaign-sponsored-slide" key={currentSponsoredAd.id}><span className="campaign-sponsored-image"><Image src={currentSponsoredAd.creativeUrl} alt={currentSponsoredAd.name} fill sizes="(max-width: 760px) 90vw, 520px" unoptimized/><span className="campaign-ad-tag">Ad</span></span><strong>{currentSponsoredAd.name}</strong><small>{t("sponsoredPlacement")}</small></Link>{<div className="campaign-sponsored-controls"><span>Promotion {safeSponsoredAdIndex + 1} of {promoSlotCount}</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous sponsored promotion" onClick={() => setSponsoredAdIndex(index => (index - 1 + promoSlotCount) % promoSlotCount)}>‹</button><button type="button" aria-label="Next sponsored promotion" onClick={() => setSponsoredAdIndex(index => (index + 1) % promoSlotCount)}>›</button></div></div>}</div> : safeSponsoredAdIndex >= sponsoredAds.length ? <div className="campaign-sponsored-carousel campaign-slot-placeholder"><Link href="/advertise" className="campaign-sponsored-product campaign-sponsored-slide"><span className="campaign-sponsored-image"><Image src="/assets/product-image-placeholder.svg" alt="Kejetia Market promotion placeholder" fill sizes="(max-width: 760px) 90vw, 520px" unoptimized/></span><strong>Promote your brand on Kejetia Market</strong><small>Placeholder slot · awaiting an approved promotion</small></Link></div> : currentCatalogueProduct ? <div className="campaign-sponsored-carousel campaign-catalogue-fallback"><button type="button" className="campaign-sponsored-product campaign-catalogue-product campaign-sponsored-slide" key={currentCatalogueProduct.id} onClick={() => { setSelectedProduct(currentCatalogueProduct); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}><span className="campaign-sponsored-image"><MarketplaceImage src={currentCatalogueProduct.image} alt={currentCatalogueProduct.name}/></span><strong>{currentCatalogueProduct.name}</strong><small>{currentCatalogueProduct.category} · {ghanaCedis(productPricing(currentCatalogueProduct).price)}</small></button>{catalogueCount > 1 && <div className="campaign-sponsored-controls"><span>Product {safeCatalogueIndex + 1} of {catalogueCount}</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous marketplace product" onClick={() => setSponsoredAdIndex(index => (index - 1 + catalogueCount) % catalogueCount)}>‹</button><button type="button" aria-label="Next marketplace product" onClick={() => setSponsoredAdIndex(index => (index + 1) % catalogueCount)}>›</button></div></div>}</div> : <div className="campaign-products-empty"><ShoppingBag size={22}/><strong>{t("promotedWillAppear")}</strong><span>{t("approvedPlacements")}</span><Link href="#products">{t("browseProducts")} <ArrowRight size={14}/></Link></div>}
             </section>
             <section className="campaign-video-section" aria-label={t("dedicatedVideo")}>
               <div className="campaign-section-heading"><h2><span className="campaign-video-icon">▶</span> {t("videoAds")} <span>Ad</span></h2><Link href="/advertise">View all <ArrowRight size={13}/></Link></div>
-              {videoAds.length ? (() => { const currentVideoAd = videoAds[videoAdIndex % videoAds.length]; return <div className="campaign-video-list"><Link href={destination(currentVideoAd)} className="campaign-video-card" key={currentVideoAd.id}><video src={currentVideoAd.creativeUrl} autoPlay muted playsInline preload="auto" controls aria-label={currentVideoAd.name} onError={()=>{if(videoAds.length>1){setVideoAdIndex(index=>(index+1)%videoAds.length);}}} onEnded={event=>{if(videoAds.length>1){setVideoAdIndex(index=>(index+1)%videoAds.length);}else{event.currentTarget.currentTime=0;void event.currentTarget.play().catch(()=>{});}}}/><strong>{currentVideoAd.name}</strong><span className="campaign-ad-tag">Sponsored</span>{videoAds.length>1 && <small className="campaign-video-position">Video {(videoAdIndex % videoAds.length)+1} of {videoAds.length} · Next video plays automatically</small>}</Link></div>; })() : <div className="campaign-video-empty"><span className="campaign-video-play">▶</span><strong>{t("dedicatedVideo")}</strong><span>{t("approvedVideos")}</span><Link href="/advertise">{t("promoteVideo")} <ArrowUpRight size={14}/></Link></div>}
+              {videoAds.length ? (() => { const currentVideoAd = videoAds[videoAdIndex % videoAds.length]; return <div className="campaign-video-list"><Link href={destination(currentVideoAd)} className="campaign-video-card" key={currentVideoAd.id}><video src={currentVideoAd.creativeUrl} autoPlay muted playsInline preload="auto" controls aria-label={currentVideoAd.name} onError={()=>{if(videoAds.length>1){setVideoAdIndex(index=>(index+1)%videoAds.length);}}} onEnded={event=>{event.currentTarget.currentTime=0;void event.currentTarget.play().catch(()=>{});}}/><strong>{currentVideoAd.name}</strong><span className="campaign-ad-tag">Sponsored</span>{videoAds.length>1 && <small className="campaign-video-position">Video {(videoAdIndex % videoAds.length)+1} of {videoAds.length} · Next video plays automatically</small>}</Link></div>; })() : <div className="campaign-video-empty"><span className="campaign-video-play">▶</span><strong>{t("dedicatedVideo")}</strong><span>{t("approvedVideos")}</span><Link href="/advertise">{t("promoteVideo")} <ArrowUpRight size={14}/></Link></div>}
           </section>
           </div>
         </section>;
@@ -1410,7 +1472,14 @@ export default function HomePage() {
             ["akwaaba", "Akwaaba Sales"],
             ["christmas", language === "fr" ? "Offres de Noël" : language === "tw" ? "Buronyɛ afɔre" : "Christmas Offers"],
             ["eid", "Happy Eid"],
-            ["akwasidae", "Akwasidae"]
+            ["akwasidae", "Akwasidae"],
+            ["lucky-day-sales", "Lucky Day Sales"],
+            ["bronya-akyedee", "Bronya Akyedeɛ"],
+            ["otekokooso", "Otekokooso"],
+            ["opemsuo", "Opemsuo"],
+            ["flash-sale", "Flash Sale"],
+            ["limited-time", language === "fr" ? "Offre à durée limitée" : language === "tw" ? "Mfaso a bere sua" : "Limited-Time Offers"],
+            ["percentage-off", language === "fr" ? "Réductions en pourcentage" : language === "tw" ? "Boɔ a wɔate" : "Percentage-Off Sales"]
           ] as const).map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={spotlightCollection === key} className={spotlightCollection === key ? "spotlight-collection-tab is-active" : "spotlight-collection-tab"} onClick={() => setSpotlightCollection(key)}>{label}</button>)}
         </div>
         <div className="spotlight-viewport">
@@ -1431,7 +1500,7 @@ export default function HomePage() {
       </section>
 
       <section id="deals" className="deal-banner">
-        <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> {t("dealTag")}</span><h2>{t("dealHeadline1")}<br /><em>{t("dealHeadline2")}</em></h2><p>{t("dealDescription")}</p><a href="#products" className="button button-light">{t("shopTheEdit")} <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">{t("goodThings")}</span><Image src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=240&h=240&q=45" alt="Minimal watch product" width={240} height={240} sizes="240px" quality={45} loading="lazy" unoptimized /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
+        <div className="container deal-inner"><div><span className="deal-tag"><Clock3 size={13} /> {t("dealTag")}</span><h2>{t("dealHeadline1")}<br /><em>{t("dealHeadline2")}</em></h2><p>{t("dealDescription")}</p><a href="#products" className="button button-light">{t("shopTheEdit")} <ArrowRight size={16} /></a></div><div className="deal-orbit"><span className="orbit-word">{t("goodThings")}</span><Image src="/assets/product-image-placeholder.svg" alt="Kejetia Market promotion placeholder" width={240} height={240} sizes="240px" loading="lazy" unoptimized /><span className="orbit-dot" /></div><span className="deal-decoration">K.</span></div>
       </section>
 
       <section id="products" className="section container product-section">
@@ -1442,7 +1511,7 @@ export default function HomePage() {
           const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
           
           return <article key={product.id} className="product-card" role="button" tabIndex={0} aria-label={`${t("viewProductDetails")} ${product.name}`} onClick={() => { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} onKeyDown={(event) => { if(event.key === "Enter" || event.key === " "){ event.preventDefault(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } }}>
-            <div className={`product-image ${typeof productRecord.stock === "number" && productRecord.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt={product.name} loading="lazy" />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? <span className="product-badge sold-out-badge">{t("soldOut")}</span> : <>{productPricing(product).hasDiscount && <span className="product-badge discount-percentage-badge">{productPricing(product).discountPercent}% OFF</span>}{activePromotionLabel(productRecord.promotion) && <span className="product-badge">{activePromotionLabel(productRecord.promotion)}</span>}{!productPricing(product).hasDiscount && !activePromotionLabel(productRecord.promotion) && product.badge && <span className="product-badge">{product.badge}</span>}</>}{typeof productRecord.stock === "number" && productRecord.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">{t("soldOut")}</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? t("removeSaved") : t("saveProduct")} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button></div>
+            <div className={`product-image ${typeof productRecord.stock === "number" && productRecord.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt={product.name} loading="lazy" />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? <span className="product-badge sold-out-badge">{t("soldOut")}</span> : <>{spotlightCollection === "featured" && spotlightProducts.some(featuredProduct => featuredProduct.id === product.id) && <span className="product-badge featured-product-badge">Featured</span>}{productPricing(product).hasDiscount && <span className="product-badge discount-percentage-badge">{productPricing(product).discountPercent}% OFF</span>}{activePromotionLabel(productRecord.promotion) && <span className="product-badge">{activePromotionLabel(productRecord.promotion)}</span>}{!productPricing(product).hasDiscount && !activePromotionLabel(productRecord.promotion) && product.badge && <span className="product-badge">{product.badge}</span>}</>}{typeof productRecord.stock === "number" && productRecord.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">{t("soldOut")}</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? t("removeSaved") : t("saveProduct")} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button></div>
             <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3>{product.reviews > 0 && product.rating > 0 ? <div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div> : <div className="rating rating-unrated"><span>{t("newListing")}</span></div>}<div className="product-price"><b>{ghanaCedis(productPricing(product).price)}</b>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</div>{(product as MarketplaceProduct).storeName?.trim() && <button type="button" className="seller-name seller-store-search" onClick={(event) => { event.stopPropagation(); const store = (product as MarketplaceProduct).storeName?.trim(); if (store) { setSearch(store); refreshCatalogueWithFilters({}, store); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }} aria-label={`Find products from ${(product as MarketplaceProduct).storeName}`}><Store size={12} /> {(product as MarketplaceProduct).storeName}</button>}{(product as MarketplaceProduct).sellerBusinessVerified && <span title={t("verifiedBusiness")} aria-label={t("verifiedBusiness")} style={{ display: "inline-flex", alignItems: "center", gap: 3, margin: "4px 0", padding: "3px 7px", borderRadius: 999, background: "#e7f6ec", color: "#176b3a", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}><BadgeCheck size={12}/> {t("verifiedBusiness")}</span>}<button type="button" className="product-card-add" disabled={typeof productRecord.stock === "number" && productRecord.stock < 1} onClick={(event) => { event.stopPropagation(); const hasVariants = Boolean((productRecord.sizes?.length || productRecord.options?.size?.length || productRecord.colors?.length || productRecord.options?.color?.length)); if (hasVariants) { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } else { void addToCart(product.id); } }}><ShoppingCart size={16} />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? t("soldOut") : cart[product.id] ? `${t("addAnother")} · ${cart[product.id]} ${t("inCart")}` : t("addToCart")}</button></div>
           </article>;
         })}
