@@ -11614,9 +11614,20 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
   color: #ff650d !important;
   stroke: #ff650d !important;
 }
-.header .account-header-action .account-dropdown-indicator {
+.header .account-header-action .account-dropdown-indicator,
+.header-main > .header-actions .account-header-action .account-dropdown-indicator {
   display: none !important;
 }
+
+/* Keep keyboard focus visible while preserving the approved capsule-free layout. */
+.header .brand-logo-link:focus-visible,
+.header .header-action.bag-action:focus-visible,
+.header .header-action.account-header-action:focus-visible {
+  outline: 2px solid #ff650d !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 2px #fff !important;
+}
+
 @media (min-width: 901px) {
   .header .header-main {
     min-height: 72px !important;
