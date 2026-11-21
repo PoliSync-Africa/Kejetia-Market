@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Activity, AlertTriangle, BadgeCheck, CalendarClock, CircleDollarSign, Eye, Megaphone, Pause, Play, Plus, RefreshCw, ShieldAlert, Square, Trash2, TriangleAlert } from "lucide-react";
 
-type Campaign = { _id: string; name?: string; businessName?: string; placement?: string; objective?: string; status: string; billingStatus?: string; budget?: number | null; currency?: string; startAt?: string; endAt?: string; pricingApprovedAt?: string | null; reviewNote?: string };
+type Campaign = { _id: string; name?: string; businessName?: string; placement?: string; objective?: string; status: string; billingStatus?: string; budget?: number | null; currency?: string; startAt?: string; endAt?: string; pricingApprovedAt?: string | null; reviewNote?: string; creativeText?: string; creativeUrl?: string; destinationUrl?: string };
 type Investigation = { _id: string; campaignId?: string; campaignName?: string; reason: string; evidenceSummary: string; evidenceRefs: string[]; status: string; outcome?: string | null; openedAt?: string; resolutionNote?: string };
 type SeasonalKey = "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae" | "lucky-day-sales" | "bronya-akyedee" | "otekokooso" | "opemsuo";
 type ScheduleEntry = { key: SeasonalKey; startsAt: string; endsAt: string };
@@ -36,7 +36,7 @@ export default function AdvertisingControlCentre() {
   const [calendarStart, setCalendarStart] = useState("");
   const [calendarEnd, setCalendarEnd] = useState("");
   const [calendarReason, setCalendarReason] = useState("");
-  const [calendarBusy, setCalendarBusy] = useState(false);
+  const [calendarBusy, setCalendarBusy] = useState(false);\n  const [createBusy, setCreateBusy] = useState(false);
 
   const load = useCallback(async () => {
     setMessage("Refreshing records…");
@@ -102,6 +102,55 @@ export default function AdvertisingControlCentre() {
     finally { setBusy(""); }
   }
 
+  async function campaignAdminAction(item: Campaign, action: "approve" | "reject" | "publish_free" | "edit") {
+    let body: Record<string, unknown> = { id: item._id, action };
+    if (action === "edit") {
+      const name = window.prompt("Campaign name:", item.name || "");
+      if (name === null) return;
+      const objective = window.prompt("Campaign objective:", item.objective || "");
+      if (objective === null) return;
+      const placement = window.prompt("Placement (top_strip, homepage_spotlight, sponsored_search, sponsored_product, category_feature, brand_store, festival_takeover, deals_coupon, wholesale_spotlight):", item.placement || "top_strip");
+      if (placement === null) return;
+      const budget = window.prompt("Final campaign price in GHS (use 0 for a free campaign):", String(item.budget ?? 0));
+      if (budget === null) return;
+      const startAt = window.prompt("Start date/time (ISO format):", item.startAt ? new Date(item.startAt).toISOString() : "");
+      if (startAt === null) return;
+      const endAt = window.prompt("End date/time (ISO format):", item.endAt ? new Date(item.endAt).toISOString() : "");
+      if (endAt === null) return;
+      body = { ...body, name, objective, placement, budget: Number(budget), startAt, endAt };
+    }
+    const note = window.prompt(action === "publish_free" ? "Reason for waiving the advertising fee and publishing this campaign for free (minimum 10 characters):" : action === "approve" ? "Approval note (minimum 10 characters):" : action === "reject" ? "Reason for rejecting this campaign (minimum 10 characters):" : "Reason for editing this campaign (minimum 10 characters):");
+    if (note === null) return;
+    if (note.trim().length < 10) { setMessage("Enter an audit reason of at least 10 characters."); return; }
+    body.note = note;
+    setBusy(item._id);
+    try {
+      const response = await fetch("/api/super-admin/advertising", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) { setMessage(payload.error || "Campaign action failed."); return; }
+      setMessage(action === "publish_free" ? "Campaign published with an audited Super Admin fee waiver; no payment was recorded." : `Campaign updated to ${payload.status}.`);
+      await load();
+    } catch { setMessage("Campaign action failed. Refresh and verify its current state before retrying."); }
+    finally { setBusy(""); }
+  }
+
+  async function createPlatformCampaign(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const body = Object.fromEntries(form.entries());
+    body.action = "create_campaign";
+    setCreateBusy(true);
+    try {
+      const response = await fetch("/api/super-admin/advertising", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) { setMessage(payload.error || "Could not create campaign."); return; }
+      event.currentTarget.reset();
+      setMessage("Platform campaign draft created. Review it and then approve or publish free.");
+      await load();
+    } catch { setMessage("Campaign creation failed. Verify records before retrying."); }
+    finally { setCreateBusy(false); }
+  }
+
   async function openInvestigation(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const refs = evidenceRefs.split("\n").map(value => value.trim()).filter(Boolean);
@@ -164,10 +213,25 @@ export default function AdvertisingControlCentre() {
       </div>
       <div style={{display:"grid",gap:8,marginTop:16}}><label className="field-label" htmlFor="featured-promo-reason">Audit reason (minimum 8 characters)</label><textarea id="featured-promo-reason" className="form-input" rows={2} minLength={8} maxLength={500} value={calendarReason} onChange={event=>setCalendarReason(event.target.value)} placeholder="e.g. Eid campaign window approved for the seasonal calendar" /><div><button type="button" className="button button-primary" onClick={()=>void saveCalendar()} disabled={calendarBusy}>{calendarBusy?"Saving…":"Save promotion calendar"}</button></div></div>
     </section>
+    <section className="dashboard-card" style={{marginBottom:22}}>
+      <div className="card-heading"><Plus/><div><h2>Create platform campaign</h2><p>Create a Kejetia Market campaign draft. Text-only top carousel campaigns need no image; other placements require an existing secure campaign image in the configured R2 bucket.</p></div></div>
+      <form onSubmit={createPlatformCampaign} style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,220px),1fr))",gap:12,marginTop:14}}>
+        <div><label className="field-label" htmlFor="platform-campaign-name">Campaign name</label><input id="platform-campaign-name" className="form-input" name="name" required maxLength={120}/></div>
+        <div><label className="field-label" htmlFor="platform-campaign-objective">Objective</label><input id="platform-campaign-objective" className="form-input" name="objective" required maxLength={80} defaultValue="Platform promotion"/></div>
+        <div><label className="field-label" htmlFor="platform-campaign-placement">Placement</label><select id="platform-campaign-placement" className="form-input" name="placement" defaultValue="top_strip">{[["top_strip","Top media carousel"],["homepage_spotlight","Homepage Spotlight"],["sponsored_search","Sponsored Search"],["sponsored_product","Sponsored Product"],["category_feature","Category Feature"],["brand_store","Brand Store Spotlight"],["festival_takeover","Festival Takeover"],["deals_coupon","Deals & Coupons"],["wholesale_spotlight","Wholesale Spotlight"]].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div>
+        <div><label className="field-label" htmlFor="platform-campaign-budget">Listed price (GHS)</label><input id="platform-campaign-budget" className="form-input" type="number" name="budget" min="0" step="0.01" defaultValue="0" required/></div>
+        <div><label className="field-label" htmlFor="platform-campaign-start">Start</label><input id="platform-campaign-start" className="form-input" type="datetime-local" name="startAt" required/></div>
+        <div><label className="field-label" htmlFor="platform-campaign-end">End</label><input id="platform-campaign-end" className="form-input" type="datetime-local" name="endAt" required/></div>
+        <div style={{gridColumn:"1 / -1"}}><label className="field-label" htmlFor="platform-campaign-text">Carousel text (required for top carousel)</label><input id="platform-campaign-text" className="form-input" name="creativeText" maxLength={180} placeholder="Short promotion headline"/></div>
+        <div style={{gridColumn:"1 / -1"}}><label className="field-label" htmlFor="platform-campaign-image">Secure campaign image URL (required for image placements)</label><input id="platform-campaign-image" className="form-input" name="creativeUrl" type="url" placeholder="https://your-configured-r2-domain/.../campaigns/..."/></div>
+        <div style={{gridColumn:"1 / -1"}}><label className="field-label" htmlFor="platform-campaign-destination">Destination URL (optional)</label><input id="platform-campaign-destination" className="form-input" name="destinationUrl" type="url" placeholder="https://..."/></div>
+        <div style={{gridColumn:"1 / -1"}}><button className="button button-primary" type="submit" disabled={createBusy}>{createBusy?"Creating draft…":"Create campaign draft"}</button></div>
+      </form>
+    </section>
     <section className="dashboard-card" style={{marginBottom:22}}><div className="card-heading"><Megaphone/><div><h2>Campaign lifecycle</h2><p>Approval does not imply payment or delivery. Every lifecycle change requires a reason and creates an audit record.</p></div></div>
       <label className="field-label" htmlFor="campaign-status-filter">Filter by status</label><select id="campaign-status-filter" className="form-input" value={campaignFilter} onChange={e=>setCampaignFilter(e.target.value)} style={{maxWidth:260,marginBottom:14}}><option value="all">All statuses</option>{["pending_review","approved","active","paused","ended","rejected"].map(s=><option key={s} value={s}>{s}</option>)}</select>
       <p>Showing page {data?.pagination.campaigns.page ?? 1} of {data?.pagination.campaigns.totalPages ?? 1} · {data?.pagination.campaigns.total ?? 0} campaigns total (25 per page).</p>
-      {campaigns.length===0 ? <p>No campaign records match this filter.</p> : <div className="advertise-status-list">{campaigns.map(item=><article className="advertise-review-item" key={item._id}><div style={{minWidth:0,flex:1}}><b>{item.name || "Unnamed campaign"}</b><p>{item.businessName || "Business not recorded"} · {item.placement || "Placement not recorded"}</p><small>Status: {item.status} · Billing: {item.billingStatus || "unknown"} · {typeof item.budget === "number" ? (typeof item.currency === "string" && /^[A-Z]{3}$/.test(item.currency) ? money(item.budget, item.currency) : `Currency unknown · ${item.budget.toFixed(2)}`) : "Price not set"}</small><small style={{display:"block"}}>{date(item.startAt)} – {date(item.endAt)}</small>{item.reviewNote&&<small style={{display:"block"}}>Review note: {item.reviewNote}</small>}</div><div className="advertise-review-actions">{["approved","active"].includes(item.status)&&<button className="button button-soft" disabled={!!busy} onClick={()=>void lifecycle(item,"pause")}><Pause size={15}/> Pause</button>}{item.status==="paused"&&<button className="button button-primary" disabled={!!busy} onClick={()=>void lifecycle(item,"resume")}><Play size={15}/> Resume</button>}{!["ended","rejected"].includes(item.status)&&<button className="button button-soft" disabled={!!busy} onClick={()=>void lifecycle(item,"end")}><Square size={15}/> End</button>}</div></article>)}</div>}
+      {campaigns.length===0 ? <p>No campaign records match this filter.</p> : <div className="advertise-status-list">{campaigns.map(item=><article className="advertise-review-item" key={item._id}><div style={{minWidth:0,flex:1}}><b>{item.name || "Unnamed campaign"}</b><p>{item.businessName || "Business not recorded"} · {item.placement || "Placement not recorded"}</p><small>Status: {item.status} · Billing: {item.billingStatus || "unknown"} · {typeof item.budget === "number" ? (typeof item.currency === "string" && /^[A-Z]{3}$/.test(item.currency) ? money(item.budget, item.currency) : `Currency unknown · ${item.budget.toFixed(2)}`) : "Price not set"}</small><small style={{display:"block"}}>{date(item.startAt)} – {date(item.endAt)}</small>{item.reviewNote&&<small style={{display:"block"}}>Review note: {item.reviewNote}</small>}{item.billingStatus==="admin_comped"&&<small style={{display:"block",fontWeight:700}}>Super Admin fee waiver · published free</small>}</div><div className="advertise-review-actions"><button className="button button-soft" disabled={!!busy} onClick={()=>void campaignAdminAction(item,"edit")}>Edit</button>{!["ended","rejected"].includes(item.status)&&<button className="button button-soft" disabled={!!busy} onClick={()=>void campaignAdminAction(item,"approve")}>Approve</button>}{!["ended","rejected"].includes(item.status)&&<button className="button button-soft" disabled={!!busy} onClick={()=>void campaignAdminAction(item,"reject")}>Reject</button>}{item.billingStatus!=="admin_comped"&&!["ended"].includes(item.status)&&<button className="button button-primary" disabled={!!busy} onClick={()=>void campaignAdminAction(item,"publish_free")}>Publish free</button>}{["approved","active"].includes(item.status)&&<button className="button button-soft" disabled={!!busy} onClick={()=>void lifecycle(item,"pause")}><Pause size={15}/> Pause</button>}{item.status==="paused"&&<button className="button button-primary" disabled={!!busy} onClick={()=>void lifecycle(item,"resume")}><Play size={15}/> Resume</button>}{!["ended","rejected"].includes(item.status)&&<button className="button button-soft" disabled={!!busy} onClick={()=>void lifecycle(item,"end")}><Square size={15}/> End</button>}</div></article>)}</div>}
       <div style={{display:"flex",gap:8,marginTop:12}}><button className="button button-soft" disabled={!!busy||campaignPage<=1} onClick={()=>setCampaignPage(value=>Math.max(1,value-1))}>Previous campaigns</button><button className="button button-soft" disabled={!!busy||campaignPage>=(data?.pagination.campaigns.totalPages??1)} onClick={()=>setCampaignPage(value=>value+1)}>Next campaigns</button></div>
     </section>
     <section className="dashboard-card" style={{marginBottom:22}}><div className="card-heading"><AlertTriangle/><div><h2>Open an evidence-based investigation</h2><p>Use a specific campaign, a factual summary, and at least one internal evidence reference. Allegations are not treated as findings.</p></div></div>
