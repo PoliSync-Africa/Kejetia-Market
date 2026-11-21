@@ -16,7 +16,7 @@ export async function GET() {
   const admin = await adminSession();
   if (!admin) return NextResponse.json({ error: "A Super Admin session with recent MFA is required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const db = await getDatabase();
-  const saved = await db.collection("platform_settings").findOne(({ _id: "advertising_template_settings" } as Filter<Document>));
+  const saved = await db.collection("platform_settings").findOne(({ _id: "advertising_template_settings" } as unknown as Filter<Document>));
   return NextResponse.json({ templates: Array.isArray(saved?.templates) ? saved.templates : DEFAULT_AD_TEMPLATES, updatedAt: saved?.updatedAt || null }, { headers: { "Cache-Control": "no-store" } });
 }
 
@@ -47,7 +47,7 @@ export async function PATCH(request: Request) {
   const now = new Date();
   const db = await getDatabase();
   await db.collection("platform_settings").updateOne(
-    ({ _id: "advertising_template_settings" } as Filter<Document>),
+    ({ _id: "advertising_template_settings" } as unknown as Filter<Document>),
     { $set: { templates: cleanTemplates, updatedAt: now, updatedBy: admin._id } },
     { upsert: true }
   );
