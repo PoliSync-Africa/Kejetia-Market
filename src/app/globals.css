@@ -11060,3 +11060,31 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
   .super-admin-premium-theme :is(p, li, label, td, th) { font-size: 12px; }
   .super-admin-premium-theme :is(td, th) { padding: 8px; }
 }
+
+
+/* Video advertising: featured player with a compact recommended-ad rail. */
+.campaign-content-grid{grid-template-columns:minmax(0,1fr)}
+.campaign-video-section{width:100%;min-width:0}
+.campaign-video-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(220px,.8fr);gap:14px;align-items:start}
+.campaign-video-feature{display:flex;flex-direction:column;gap:8px;min-width:0}
+.campaign-video-player{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:8px;background:#171717}
+.campaign-video-feature-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.campaign-video-feature-meta>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.campaign-video-feature-meta strong{font-size:13px;line-height:1.35;color:#222}
+.campaign-video-visit{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0;padding:7px 10px;border-radius:5px;background:#f97316;color:#fff;text-decoration:none;font-size:11px;font-weight:750}
+.campaign-video-visit:hover{background:#ea580c}
+.campaign-video-position{color:#777;font-size:10px;line-height:1.4}
+.campaign-video-recommended{min-width:0;padding-left:12px;border-left:1px solid #e5e7eb}
+.campaign-video-recommended h3{margin:0 0 9px;color:#202124;font-size:15px;font-weight:750;line-height:1.3}
+.campaign-video-recommended-list{display:flex;flex-direction:column;gap:6px}
+.campaign-video-recommendation{display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:7px;border:1px solid transparent;border-radius:7px;background:#f5f6f7;color:#202124;text-align:left;cursor:pointer}
+.campaign-video-recommendation:hover{background:#fff7ed;border-color:#fed7aa}
+.campaign-video-recommendation.is-active{background:#fff7ed;border-color:#fb923c}
+.campaign-video-recommendation:focus-visible{outline:2px solid #f97316;outline-offset:2px}
+.campaign-video-recommendation-preview{position:relative;display:block;flex:0 0 72px;width:72px;aspect-ratio:16/10;overflow:hidden;border-radius:4px;background:#222}
+.campaign-video-recommendation-preview video{display:block;width:100%;height:100%;object-fit:cover}
+.campaign-video-recommendation-preview>span{position:absolute;right:4px;bottom:4px;display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#111c;color:#fff;font-size:9px}
+.campaign-video-recommendation-copy{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+.campaign-video-recommendation-copy strong{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:11px;line-height:1.3;font-weight:750}
+.campaign-video-recommendation-copy small{color:#6b7280;font-size:10px}
+@media(max-width:760px){.campaign-video-layout{grid-template-columns:minmax(0,1fr);gap:12px}.campaign-video-recommended{padding:0;border:0}.campaign-video-recommended-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.campaign-video-recommendation{align-items:flex-start;padding:6px}.campaign-video-recommendation-preview{flex-basis:58px;width:58px}.campaign-video-recommendation-copy strong{font-size:10px}.campaign-video-feature-meta{align-items:flex-start}.campaign-video-visit{padding:7px 8px}}
