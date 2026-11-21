@@ -302,3 +302,16 @@ test("public product routes retain approved-seller eligibility checks", () => {
   assert.match(publicProductDetails, /sellerStatus: "approved"/);
   assert.match(publicProductDetails, /!sellerUser \|\| !sellerProfile/);
 });
+
+
+test("advertising studio only reports saved creatives and bounds Gemini image output", () => {
+  const advertisePage = read("../src/app/advertise/page.tsx");
+  const studio = read("../src/app/advertise/AdvertisingTemplateStudio.tsx");
+  const imageRoute = read("../src/app/api/advertising/template-image/route.ts");
+
+  assert.ok(advertisePage.includes('setMessage(url ? "Banner preview accepted and saved to your campaign draft." : "")'));
+  assert.ok(studio.includes('onCreativeReady("", templateId)'));
+  assert.ok(imageRoute.includes("const maxGeneratedBase64Length = Math.ceil(MAX_IMAGE_BYTES * 4 / 3) + 16"));
+  assert.ok(imageRoute.includes('const validBase64 = typeof data === "string" && /^[A-Za-z0-9+/]*={0,2}$/.test(data);'));
+  assert.ok(imageRoute.includes("!mimeTypes.has(generatedMime)"));
+});
