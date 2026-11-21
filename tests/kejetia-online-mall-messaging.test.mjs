@@ -112,7 +112,7 @@ test("shared navigation, checkout, registration completion and authenticator lab
   assert.match(sharedHeader, /src="\/public:kejetia-onlinemall-original-logo\.PNG"/);
   assert.match(sharedHeader, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.match(sharedHeader, /aria-label="Kejetia Market branding"/);
-  assert.ok(sharedHeader.includes('kejetia-original-brand-card'));
+  assert.doesNotMatch(sharedHeader, /kejetia-original-brand-card/);
   assert.ok(sharedHeader.includes('src="/public:kejetia-onlinemall-original-logo.PNG"'));
   assert.ok(sharedHeader.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'));
   assert.ok(sharedHeader.includes('className="kejetia-official-logo"'));
