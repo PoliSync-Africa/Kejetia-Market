@@ -1166,7 +1166,7 @@ export default function HomePage() {
 
 
       <header className="header">
-        <div className="market-announcement-carousel" role="group" aria-label="Kejetia Online Mall announcements">
+        <div className="market-announcement-carousel" role="group" aria-label="Kejetia Online Mall announcements" aria-live="polite">
           <span className="market-announcement-leading" aria-hidden="true"><Megaphone size={17} strokeWidth={2.2}/></span>
           <div className="market-announcement-track" aria-live="off" aria-atomic="true">
             {announcementIndex === 0 ? <span className="market-announcement-slide market-announcement-current">SPECIAL OFFERS <span aria-hidden="true">•</span> NEW ARRIVALS <span aria-hidden="true">•</span> BIG SAVINGS ON TOP BRANDS <span aria-hidden="true">•</span> SHOP TODAY!</span> :
