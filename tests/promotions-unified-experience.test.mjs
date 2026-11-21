@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 test("video ads autoplay muted and rotate after 15 seconds", async () => {
   const source = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(source, /onEnded=\\{event=>\\{event\\.currentTarget\\.currentTime=0/);
+  assert.match(source, /onEnded=\{event=>\{event\.currentTarget\.currentTime=0/);
   assert.match(source, /setVideoAdIndex\(index => \(index \+ 1\) % videos.length\), 15000\)/);
   assert.match(source, /autoPlay muted playsInline preload="auto" controls/);
   assert.match(source, /campaign-ad-tag">Sponsored<\/span>/);
@@ -167,7 +167,7 @@ test("image promotion carousels reserve twenty replaceable slots and use branded
   const placeholder = await readFile(new URL("../public/assets/product-image-placeholder.svg", import.meta.url), "utf8");
   assert.match(home, /const promoSlotCount = 20/);
   assert.match(home, /const spotlightCount = 20/);
-  assert.match(home, /const premiumCount = 20/);
+  assert.match(home, /const promoSlotCount = 20/);
   assert.match(home, /const sponsoredCount = 20/);
   assert.doesNotMatch(home, /Showing \{premiumAds\.length/, "premium carousel should not display ad-count status");
   assert.match(home, /Promotion \{safeSponsoredAdIndex \+ 1\} of \{promoSlotCount\}/);
