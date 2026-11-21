@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { Document, Filter } from "mongodb";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
@@ -15,7 +16,7 @@ export async function GET() {
   const admin = await adminSession();
   if (!admin) return NextResponse.json({ error: "A Super Admin session with recent MFA is required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const db = await getDatabase();
-  const saved = await db.collection("platform_settings").findOne({ _id: "advertising_template_settings" });
+  const saved = await db.collection("platform_settings").findOne(({ _id: "advertising_template_settings" } as Filter<Document>));
   return NextResponse.json({ templates: Array.isArray(saved?.templates) ? saved.templates : DEFAULT_AD_TEMPLATES, updatedAt: saved?.updatedAt || null }, { headers: { "Cache-Control": "no-store" } });
 }
 
@@ -30,11 +31,11 @@ export async function PATCH(request: Request) {
   if (reason.length < 10) return NextResponse.json({ error: "Provide an audit reason of at least 10 characters." }, { status: 400 });
   if (!Array.isArray(body.templates) || body.templates.length !== DEFAULT_AD_TEMPLATES.length) return NextResponse.json({ error: "All three approved template records must be included." }, { status: 400 });
 
-  const known = new Map(DEFAULT_AD_TEMPLATES.map(item => [item.id, item]));
+  const findKnown = (id: unknown) => DEFAULT_AD_TEMPLATES.find(template => template.id === id);
   const templates = body.templates.map((candidate: unknown) => {
     if (!candidate || typeof candidate !== "object") return null;
     const item = candidate as Record<string, unknown>;
-    const base = known.get(String(item.id));
+    const base = findKnown(item.id);
     if (!base || typeof item.enabled !== "boolean" || typeof item.isDefault !== "boolean") return null;
     return { ...base, enabled: item.enabled, isDefault: item.isDefault };
   });
