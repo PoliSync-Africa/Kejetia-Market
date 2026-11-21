@@ -18,7 +18,7 @@ test("advertising control API requires recent Super Admin MFA for every handler"
 test("campaign lifecycle is limited to explicit safe transitions with reason and audit", () => {
   assert.match(api, /"pause", "resume", "end", "approve", "reject", "publish_free", "edit"/);
   assert.match(api, /note\.length < 10/);
-  assert.match(api, /campaign\.billingStatus !== "paid" && campaign\.billingStatus !== "configured"/);
+  assert.match(api, /!\["paid", "configured", "admin_comped"\]\.includes\(String\(campaign\.billingStatus\)\)/);
   assert.match(api, /advertising_campaign_\$\{String\(action\)\}/);
   assert.match(api, /previousStatus: campaign\.status, nextStatus/);
   assert.match(api, /updatedAt: campaign\.updatedAt \?\? null/);
@@ -48,7 +48,7 @@ test("control centre is linked from the Super Admin dashboard", () => {
 
 test("unpaid campaigns cannot be paused into a state that blocks payment processing", () => {
   assert.match(api, /Campaigns must have an eligible billing state before they can be paused/);
-  assert.match(api, /!\["paid", "configured"\]\.includes\(String\(campaign\.billingStatus\)\)/);
+  assert.match(api, /!\["paid", "configured", "admin_comped"\]\.includes\(String\(campaign\.billingStatus\)\)/);
   assert.match(api, /Unpaid campaigns must remain eligible for payment processing/);
 });
 
