@@ -28,10 +28,14 @@ function validateSchedule(value: unknown): { ok: true; schedule: FeaturedPromoti
     schedule.push({ key: row.key as FeaturedPromotionScheduleEntry["key"], startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() });
   }
   const sorted = [...schedule].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
-  for (let i = 1; i < sorted.length; i++) {
-    if (Date.parse(sorted[i].startsAt) < Date.parse(sorted[i - 1].endsAt)) {
+  let latestEnd = Number.NEGATIVE_INFINITY;
+  for (const entry of sorted) {
+    const startsAt = Date.parse(entry.startsAt);
+    const endsAt = Date.parse(entry.endsAt);
+    if (startsAt < latestEnd) {
       return { ok: false, error: "Seasonal promotion windows cannot overlap. Schedule only one seasonal promotion at a time." };
     }
+    latestEnd = Math.max(latestEnd, endsAt);
   }
   return { ok: true, schedule: sorted };
 }
