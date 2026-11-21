@@ -58,6 +58,9 @@ export const PROMOTION_LABELS: Record<string, string> = {
   black_friday: "Black Friday",
   lucky_day_sales: "Lucky Day Sales",
   akwaaba_promo: "Akwaaba Promo",
+  christmas: "Christmas Offers",
+  eid: "Happy Eid",
+  ramadan: "Ramadan Offers",
   new_arrivals: "New Arrivals"
 };
 
