@@ -24,6 +24,14 @@ test("active percentage discounts remain consistent with seller price edits", ()
   assert.match(productRoute, /const listPrice = Math\.round\(Number\(updates\.price \?\? existing\.price\) \* 100\) \/ 100/);
 });
 
+test("seller status updates reject moderation-controlled states and permit only active/paused transitions", () => {
+  assert.match(productRoute, /const sellerManageableStatuses = \["active", "paused"\]/);
+  assert.match(productRoute, /if \(hasStatus && !sellerManageableStatuses\.includes\(String\(existing\.status\)\)\)/);
+  assert.match(productRoute, /Listings awaiting review or blocked by moderation can only be changed by an authorised administrator/);
+  assert.match(productRoute, /if \(hasStatus\)/);
+  assert.match(productRoute, /body\.status !== "active" && body\.status !== "paused"/);
+});
+
 test("seller delete is a soft archive and preserves order history", () => {
   assert.match(productRoute, /export async function DELETE/);
   assert.match(productRoute, /status: "archived"/);
