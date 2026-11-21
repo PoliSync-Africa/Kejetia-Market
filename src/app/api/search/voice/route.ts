@@ -92,7 +92,7 @@ export async function POST(request: Request) {
 
     const audioBytes = Buffer.from(await audio.arrayBuffer());
     const selectedLanguagePrompt = language === "tw"
-      ? "Transcribe the speaker's words as accurately as possible in the original language. The selected language is Asante Twi (Akan) as spoken in Ashanti, Ghana. This may include natural code-switching between Asante Twi and Ghanaian English. Preserve the actual Twi words, tone-marked letters where supported (ɛ, ɔ), names, brands, quantities, and prices. Do not translate the speech into English, paraphrase it, or replace unfamiliar Twi with guessed English words. Use surrounding context only to resolve clearly audible words. If a short section is unintelligible, omit only that section rather than inventing a sentence. Return only the transcript."
+      ? "Transcribe verbatim in the original language: Asante Twi (Ashanti-region Akan) and natural Ghanaian English code-switching where present. Be careful with Twi vowel letters ɛ and ɔ, consonant distinctions, word boundaries, common particles, names, and each word's syllable sequence. Preserve the actual Twi words, tone-marked letters where supported (ɛ, ɔ), names, brands, quantities, and prices. Preserve what was spoken rather than normalizing Twi into English spelling or pronunciation. Do not translate, paraphrase, silently correct grammar, or replace unfamiliar Twi with guessed English words. Use surrounding context only to resolve clearly audible words. If a short section is unintelligible, omit only that section rather than inventing a sentence. Return only the transcript."
       : language === "fr"
         ? "Transcribe the spoken French verbatim in French. Preserve product names, numbers and prices. Do not translate. Return only the transcript."
         : "Transcribe the spoken English verbatim in English. Preserve product names, numbers and prices. Do not translate. Return only the transcript.";
@@ -171,7 +171,7 @@ export async function POST(request: Request) {
               "oil", "soap", "water", "Twi", "Asante Twi", "Akan", "Ashanti",
               "akwaaba", "medaase", "maakye", "maaha", "maadwo", "ɛte sɛn",
               "yɛn", "ɛhe", "boɔ", "tɔ", "tɔn", "sika", "fɛ", "pɛ", "wopɛ",
-              "mepɛ", "yɛ", "wɔ", "ɔyɛ", "ɛyɛ", "dɛn", "ɛnɛ", "kyɛ"
+              "mepɛ", "yɛ", "wɔ", "ɔyɛ", "ɛyɛ", "dɛn", "ɛnɛ", "kyɛ", "yɛbɛyɛ dɛn", "wo ho te sɛn", "mepa wo kyɛw", "ɛhe na", "mete ase", "mente ase", "ka bio", "kasa brɛoo", "ma me boɔ", "ɛwɔ hɔ", "meda wo ase"
             ]
           }
         }
