@@ -117,7 +117,13 @@ export default function AdvertisingControlCentre() {
       if (startAt === null) return;
       const endAt = window.prompt("End date/time (ISO format):", item.endAt ? new Date(item.endAt).toISOString() : "");
       if (endAt === null) return;
-      body = { ...body, name, objective, placement, budget: Number(budget), startAt, endAt };
+      const creativeText = window.prompt("Carousel text (required for top_strip; otherwise leave blank):", item.creativeText || "");
+      if (creativeText === null) return;
+      const creativeUrl = window.prompt("Secure R2 campaign image URL (required for image placements; leave blank for top_strip):", item.creativeUrl || "");
+      if (creativeUrl === null) return;
+      const destinationUrl = window.prompt("Destination URL (optional):", item.destinationUrl || "");
+      if (destinationUrl === null) return;
+      body = { ...body, name, objective, placement, budget: Number(budget), startAt, endAt, creativeText, creativeUrl, destinationUrl };
     }
     const note = window.prompt(action === "publish_free" ? "Reason for waiving the advertising fee and publishing this campaign for free (minimum 10 characters):" : action === "approve" ? "Approval note (minimum 10 characters):" : action === "reject" ? "Reason for rejecting this campaign (minimum 10 characters):" : "Reason for editing this campaign (minimum 10 characters):");
     if (note === null) return;
