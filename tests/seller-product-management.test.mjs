@@ -30,6 +30,13 @@ test("seller detail edits always require review, including paused listings and r
   assert.match(productRoute, /Any substantive seller edit requires moderation/);
 });
 
+test("seller edits preserve active or paused visibility intent and report moderation accurately", () => {
+  assert.match(productRoute, /const reviewReturnStatus = existing\.status === "paused" \? "paused" : "active"/);
+  assert.match(productRoute, /updates\.reviewReturnStatus = reviewReturnStatus/);
+  assert.match(productRoute, /Product details saved and submitted for approval/);
+  assert.match(productRoute, /listing remains hidden until an authorised moderator approves it/);
+});
+
 test("seller delete is a soft archive and preserves order history", () => {
   assert.match(productRoute, /export async function DELETE/);
   assert.match(productRoute, /status: "archived"/);
