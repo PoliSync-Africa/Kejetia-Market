@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import SuperAdminSignOutButton from "@/components/SuperAdminSignOutButton";
 import SuperAdminOverviewMetrics from "@/components/SuperAdminOverviewMetrics";
-import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Scale, Activity, Sparkles, ReceiptText, Truck, BarChart3, ShieldAlert } from "lucide-react";
+import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Scale, Activity, Sparkles, ReceiptText, Truck, BarChart3, ShieldAlert, Search, Bell, BrainCircuit } from "lucide-react";
 
 const panels = [
   { title: "Accounts & staff", description: "Manage staff access, approved permissions and account status.", href: "/admin/staff", icon: Users, status: "Existing panel" },
@@ -29,8 +29,11 @@ const panels = [
   { title: "Platform settings", description: "Review locked marketplace policies and manage the supported low-stock default.", href: "/admin/settings", icon: Settings, status: "Limited write access" }
 ];
 
-export default async function SuperAdminDashboardPage() {
+export default async function SuperAdminDashboardPage({ searchParams }: { searchParams?: Promise<{ q?: string }> }) {
   const superAdmin = await getCurrentSuperAdmin();
+  const params = searchParams ? await searchParams : {};
+  const query = (params.q ?? "").trim().toLowerCase();
+  const visiblePanels = query ? panels.filter(panel => `${panel.title} ${panel.description} ${panel.status}`.toLowerCase().includes(query)) : panels;
   if (!superAdmin) redirect("/super-admin/login");
 
   return (
@@ -55,7 +58,20 @@ export default async function SuperAdminDashboardPage() {
       </aside>
       <div className="super-admin-main">
       <div className="app-shell">
-        <div className="super-admin-topbar"><div><span className="super-admin-breadcrumb">CONTROL CENTRE</span><span className="super-admin-topbar-title"> / Dashboard</span></div><div className="super-admin-topbar-actions"><span className="super-admin-topbar-status"><i /> Secure workspace</span><span className="super-admin-topbar-user"><ShieldCheck size={15} /> {superAdmin.firstName} {superAdmin.surname}</span><SuperAdminSignOutButton /></div></div>
+        <div className="super-admin-topbar">
+          <div className="super-admin-topbar-heading"><span className="super-admin-breadcrumb">CONTROL CENTRE</span><span className="super-admin-topbar-title"> / Dashboard</span></div>
+          <div className="super-admin-topbar-tools">
+            <form className="super-admin-search" action="/super-admin" role="search">
+              <Search size={16} aria-hidden="true" />
+              <input type="search" name="q" defaultValue={params.q ?? ""} placeholder="Search admin tools…" aria-label="Search admin tools" />
+              <button type="submit">Search</button>
+            </form>
+            <Link href="/super-admin/analytics" className="super-admin-ai-link"><BrainCircuit size={16} /> <span>AI Analyser</span></Link>
+            <Link href="/admin/audit-logs" className="super-admin-notification-link" aria-label="Notifications and security events" title="Notifications and security events"><Bell size={18} /><span className="super-admin-notification-dot" aria-hidden="true" /></Link>
+            <span className="super-admin-country" aria-label="Ghana"><span aria-hidden="true">🇬🇭</span><strong>GH</strong></span>
+          </div>
+          <div className="super-admin-topbar-actions"><span className="super-admin-topbar-status"><i /> Secure workspace</span><span className="super-admin-topbar-user"><ShieldCheck size={15} /> {superAdmin.firstName} {superAdmin.surname}</span><SuperAdminSignOutButton /></div>
+        </div>
         <header className="admin-dashboard-hero super-admin-dashboard-hero">
           <div className="admin-dashboard-hero-top">
             <span className="admin-dashboard-secure-label"><LockKeyhole size={14} /> Secure administration</span>
@@ -88,10 +104,10 @@ export default async function SuperAdminDashboardPage() {
         <section aria-labelledby="control-panels-title">
           <div className="admin-dashboard-section-heading">
             <div><span className="admin-dashboard-eyebrow">OPERATIONS & GOVERNANCE</span><h2 id="control-panels-title">Platform control panels</h2><p>Essential tools for secure marketplace oversight.</p></div>
-            <span className="admin-dashboard-section-count">{panels.length} available tools</span>
+            <span className="admin-dashboard-section-count">{visiblePanels.length} {query ? "matching tools" : "available tools"}</span>
           </div>
           <div className="super-admin-panel-grid">
-            {panels.map(panel => {
+            {visiblePanels.map(panel => {
               const Icon = panel.icon;
               const available = ["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access"].includes(panel.status);
               return <article key={panel.title} className={`admin-dashboard-panel-card${available ? " is-available" : " is-planned"}`}>
@@ -104,6 +120,7 @@ export default async function SuperAdminDashboardPage() {
                 </div>
               </article>;
             })}
+            {visiblePanels.length === 0 && <p className="super-admin-no-search-results">No tools match “{params.q}”. Try a different search term.</p>}
           </div>
         </section>
         <p className="admin-dashboard-footnote">Financial summaries are read-only; reconciliation decisions record a review outcome and do not initiate payouts. Platform settings allow a limited low-stock threshold change. Maintenance mode requires recent MFA and records every change in the audit log.</p>
