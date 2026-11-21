@@ -13,6 +13,14 @@ const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const templates = new Set(["hero-sale", "brand-spotlight", "seasonal-event"]);
 const mimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 
+function isValidBase64ImageData(value: unknown, maxBytes: number): value is string {
+  if (typeof value !== "string" || value.length === 0) return false;
+  // Canonical Base64 must have complete 4-character groups and only valid terminal padding.
+  if (value.length % 4 !== 0 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) return false;
+  const decoded = Buffer.from(value, "base64");
+  return decoded.length > 0 && decoded.length <= maxBytes && decoded.toString("base64") === value;
+}
+
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to use the advertising studio." }, { status: 401 });
@@ -28,7 +36,7 @@ export async function POST(request: Request) {
   const templateSettings = await (await getDatabase()).collection("platform_settings").findOne(({ _id: "advertising_template_settings" } as unknown as Filter<Document>));
   const enabledTemplates = Array.isArray(templateSettings?.templates) ? templateSettings.templates : [{ id: "hero-sale", enabled: true }, { id: "brand-spotlight", enabled: true }, { id: "seasonal-event", enabled: true }];
   if (!enabledTemplates.some((item: { id?: string; enabled?: boolean }) => item.id === templateId && item.enabled !== false)) return NextResponse.json({ error: "This advertising template is disabled by the platform administrator. Choose another enabled template." }, { status: 400 });
-  if (!mimeTypes.has(mimeType) || !imageBase64 || imageBase64.length > Math.ceil(MAX_IMAGE_BYTES * 4 / 3) + 16) return NextResponse.json({ error: "Upload a JPEG, PNG or WebP image up to 8 MB." }, { status: 400 });
+  if (!mimeTypes.has(mimeType) || !isValidBase64ImageData(imageBase64, MAX_IMAGE_BYTES)) return NextResponse.json({ error: "Upload a valid JPEG, PNG or WebP image up to 8 MB." }, { status: 400 });
 
   // Fail closed: neither an exceeded limit nor a rate-limit infrastructure failure may reach Gemini.
   const rate = await consumeAiRateLimit(request, "advertising-template-image", 5).catch(() => null);
@@ -67,7 +75,9 @@ export async function POST(request: Request) {
     const imagePart = parts.find(part => part.inlineData?.data || part.inline_data?.data);
     const data = imagePart?.inlineData?.data || imagePart?.inline_data?.data;
     const generatedMime = imagePart?.inlineData?.mimeType || imagePart?.inline_data?.mime_type || "image/png";
-    if (!data || !generatedMime.startsWith("image/")) return NextResponse.json({ error: "Gemini did not return a usable image. Upload another image and try again." }, { status: 502 });
+    if (!isValidBase64ImageData(data, MAX_IMAGE_BYTES) || !mimeTypes.has(generatedMime)) {
+      return NextResponse.json({ error: "Gemini did not return a supported image within the size limit. Try another image." }, { status: 502, headers: { "Cache-Control": "no-store" } });
+    }
     return NextResponse.json({ imageBase64: data, mimeType: generatedMime }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Gemini image generation timed out or could not be reached. Your original image remains available." }, { status: 502 });
