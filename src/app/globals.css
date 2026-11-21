@@ -10869,3 +10869,150 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
 .super-admin-premium-theme .app-page > section p[role="alert"] {
   border-left: 3px solid #ff6b72;
 }
+
+
+/* Unified executive Super Admin system: dashboard-scale type and charcoal surfaces
+   apply to every route wrapped by SuperAdminLayout without changing route logic. */
+.super-admin-premium-theme {
+  --sa-canvas: #17191d;
+  --sa-surface: #202329;
+  --sa-surface-raised: #262a31;
+  --sa-surface-soft: #1c1f24;
+  --sa-border: #373c45;
+  --sa-text: #f8fafc;
+  --sa-muted-text: #c3c8d0;
+  --sa-subtle-text: #9da5b1;
+  --sa-accent: #ff6a00;
+  --sa-success: #34d399;
+  min-height: 100vh;
+  background: var(--sa-canvas);
+  color: var(--sa-text);
+  color-scheme: dark;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.super-admin-premium-theme,
+.super-admin-premium-theme * {
+  box-sizing: border-box;
+}
+.super-admin-premium-theme :is(main, section, article, aside, header, footer, form, fieldset, [role="region"]) {
+  font-family: inherit;
+}
+.super-admin-premium-theme :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--sa-text) !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+  font-weight: 650 !important;
+  letter-spacing: -.018em !important;
+  line-height: 1.3 !important;
+  text-wrap: pretty;
+}
+.super-admin-premium-theme h1 { font-size: 22px !important; }
+.super-admin-premium-theme h2 { font-size: 18px !important; }
+.super-admin-premium-theme h3 { font-size: 15px !important; }
+.super-admin-premium-theme :is(h4, h5, h6) { font-size: 13px !important; }
+.super-admin-premium-theme :is(p, li, label, dt, dd, th, td, summary, blockquote) {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.super-admin-premium-theme :is(small, .text-xs, .text-sm, [data-text-size="xs"], [data-text-size="sm"]) {
+  font-size: 11px !important;
+  line-height: 1.45;
+}
+.super-admin-premium-theme :is(p, li, label, dt, dd, th, td, summary, blockquote, small) {
+  color: var(--sa-muted-text);
+}
+.super-admin-premium-theme :is(strong, b, legend, caption) {
+  color: var(--sa-text);
+}
+.super-admin-premium-theme a:not(.super-admin-nav-link):not(.super-admin-brand):not(.super-admin-panel-link) {
+  text-underline-offset: 3px;
+}
+.super-admin-premium-theme :is(main, section, article, form, fieldset, [class*="card"], [class*="panel"], [class*="surface"], [class*="table-wrap"], [class*="table-container"], [class*="content-card"]) {
+  border-color: var(--sa-border);
+}
+.super-admin-premium-theme :is(input, select, textarea) {
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid #454b55 !important;
+  border-radius: 7px;
+  background: #191c21 !important;
+  color: var(--sa-text) !important;
+  font: inherit !important;
+  font-size: 12px !important;
+  box-shadow: none;
+}
+.super-admin-premium-theme :is(input, select, textarea)::placeholder {
+  color: #929aa6 !important;
+  opacity: 1;
+}
+.super-admin-premium-theme :is(button, [role="button"]) {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+.super-admin-premium-theme :is(table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.super-admin-premium-theme :is(th) {
+  color: #e8ebef !important;
+  background: #292d34 !important;
+  font-size: 11px !important;
+  font-weight: 700;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+.super-admin-premium-theme :is(td, th) {
+  padding: 10px 12px;
+  border-color: var(--sa-border) !important;
+}
+.super-admin-premium-theme :is(tr:hover td) {
+  background: rgba(255,255,255,.025);
+}
+.super-admin-premium-theme :is([class*="status"], [class*="badge"], [class*="pill"]) {
+  font-size: 11px;
+  line-height: 1.35;
+}
+.super-admin-premium-theme :is([class*="success"], [class*="approved"], [class*="healthy"], [class*="active-status"]) {
+  --sa-status-color: var(--sa-success);
+}
+.super-admin-premium-theme :is(.super-admin-console) {
+  min-height: 100vh;
+  background: var(--sa-canvas);
+  color: var(--sa-text);
+}
+.super-admin-premium-theme :is(.super-admin-main, .super-admin-main .app-shell) {
+  min-width: 0;
+  background: var(--sa-canvas);
+  color: var(--sa-text);
+}
+.super-admin-premium-theme :is(.admin-dashboard-hero, .admin-dashboard-security-note, .admin-dashboard-panel-card, .super-admin-overview-metrics, .super-admin-metric-card) {
+  background: var(--sa-surface) !important;
+  border-color: var(--sa-border) !important;
+  color: var(--sa-text);
+  box-shadow: none;
+}
+.super-admin-premium-theme :is(.admin-dashboard-panel-card h3, .admin-dashboard-section-heading h2, .admin-dashboard-hero h1) {
+  color: var(--sa-text) !important;
+}
+.super-admin-premium-theme :is(.admin-dashboard-panel-description, .admin-dashboard-section-heading p, .admin-dashboard-hero p) {
+  color: var(--sa-muted-text) !important;
+}
+.super-admin-premium-theme :is(.admin-dashboard-panel-icon, .admin-dashboard-eyebrow, .admin-dashboard-panel-link, .super-admin-ai-link) {
+  color: var(--sa-accent) !important;
+}
+.super-admin-premium-theme :is(button[type="submit"], .admin-dashboard-panel-link:hover) {
+  accent-color: var(--sa-accent);
+}
+@media (max-width: 760px) {
+  .super-admin-premium-theme { font-size: 12px; }
+  .super-admin-premium-theme h1 { font-size: 20px !important; }
+  .super-admin-premium-theme h2 { font-size: 17px !important; }
+  .super-admin-premium-theme h3 { font-size: 14px !important; }
+  .super-admin-premium-theme :is(p, li, label, td, th) { font-size: 12px; }
+  .super-admin-premium-theme :is(td, th) { padding: 8px; }
+}
