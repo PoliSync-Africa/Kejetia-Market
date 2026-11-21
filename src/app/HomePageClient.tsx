@@ -643,6 +643,12 @@ export default function HomePage() {
     }
   }, [catalogue, spotlightCollection]);
 
+  const displayedProducts = useMemo(() => {
+    if (spotlightCollection === "featured") return filtered;
+    const matchingIds = new Set(spotlightProducts.map(product => product.id));
+    return filtered.filter(product => matchingIds.has(product.id));
+  }, [filtered, spotlightCollection, spotlightProducts]);
+
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
@@ -1410,9 +1416,30 @@ export default function HomePage() {
 
       <section id="products" className="section container product-section">
         <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{language === "fr" ? "Produits à la une" : language === "tw" ? "Nneɛma a yɛapaw" : "Featured Products"}</h2><p>{language === "fr" ? "Sélectionnés pour vous" : language === "tw" ? "Wɔapaw ama wo" : "Handpicked for you"}</p>{catalogueStatus === "error" && <small className="catalogue-note" role="status">We couldn’t load products right now. Please try again shortly.</small>}</div><div className="product-controls"><span>{catalogueStatus === "loading" ? t("loadingProducts") : `${visualMatches !== null ? filtered.length : catalogueTotal} ${t("items")}`}</span></div></div>
+        <div className="spotlight-collection-tabs" role="tablist" aria-label="Featured product collections">
+          {([
+            ["featured", language === "tw" ? "Wɔapaw" : language === "fr" ? "À la une" : "Featured"],
+            ["top-rated", language === "tw" ? "Nneɛma a wɔkamfo" : language === "fr" ? "Les mieux notés" : "Top Rated"],
+            ["new-arrivals", language === "tw" ? "Nneɛma foforo" : language === "fr" ? "Nouveautés" : "New Arrivals"],
+            ["best-deals", language === "tw" ? "Bo pa" : language === "fr" ? "Bonnes affaires" : "Best Deals"],
+            ["popular-picks", language === "tw" ? "Nneɛma a wɔpɛ" : language === "fr" ? "Les plus populaires" : "Popular Picks"],
+            ["black-friday", "Black Friday"],
+            ["akwaaba", "Akwaaba Sales"],
+            ["christmas", language === "fr" ? "Offres de Noël" : language === "tw" ? "Buronyɛ afɔre" : "Christmas Offers"],
+            ["eid", "Happy Eid"],
+            ["akwasidae", "Akwasidae"],
+            ["lucky-day-sales", "Lucky Day Sales"],
+            ["bronya-akyedee", "Bronya Akyedeɛ"],
+            ["otekokooso", "Otekokooso"],
+            ["opemsuo", "Opemsuo"],
+            ["flash-sale", "Flash Sale"],
+            ["limited-time", language === "fr" ? "Offre à durée limitée" : language === "tw" ? "Mfaso a bere sua" : "Limited-Time Offers"],
+            ["percentage-off", language === "fr" ? "Réductions en pourcentage" : language === "tw" ? "Boɔ a wɔate" : "Percentage-Off Sales"]
+          ] as const).map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={spotlightCollection === key} className={spotlightCollection === key ? "spotlight-collection-tab is-active" : "spotlight-collection-tab"} onClick={() => setSpotlightCollection(key)}>{label}</button>)}
+        </div>
         <div className="active-filters">{activeCategory !== "All" && <button onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); }}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => { setActiveBusinessType(""); refreshCatalogueWithFilters({}, search, activeCategory, ""); }}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{activeBrand && <button onClick={() => { setActiveBrand(""); refreshCatalogueWithFilters({ brand: "" }); }}>Brand: {activeBrand} <X size={13} /></button>}{minPrice !== "" && <button onClick={() => { setMinPrice(""); refreshCatalogueWithFilters({ minPrice: "" }); }}>From GH₵{minPrice} <X size={13} /></button>}{maxPrice !== "" && <button onClick={() => { setMaxPrice(""); refreshCatalogueWithFilters({ maxPrice: "" }); }}>To GH₵{maxPrice} <X size={13} /></button>}{minRating !== "" && <button onClick={() => { setMinRating(""); refreshCatalogueWithFilters({ minRating: "" }); }}>{minRating}+ stars <X size={13} /></button>}{stockStatus && <button onClick={() => { setStockStatus(""); refreshCatalogueWithFilters({ stockStatus: "" }); }}>{stockStatus === "in-stock" ? "In stock" : "Sold out"} <X size={13} /></button>}{dealsOnly && <button onClick={() => { setDealsOnly(false); refreshCatalogueWithFilters({ dealsOnly: false }); }}>Discounted only <X size={13} /></button>}{search && <button onClick={() => { setSearch(""); refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType); }}>Search: {search} <X size={13} /></button>}</div>
-        {filtered.length ? <><div className="product-grid">
-          {filtered.map((product) => {
+        {displayedProducts.length ? <><div className="product-grid">
+          {displayedProducts.map((product) => {
           const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
           
           return <article key={product.id} className="product-card" role="button" tabIndex={0} aria-label={`${t("viewProductDetails")} ${product.name}`} onClick={() => { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} onKeyDown={(event) => { if(event.key === "Enter" || event.key === " "){ event.preventDefault(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } }}>
@@ -1496,7 +1523,7 @@ export default function HomePage() {
       </section>
 
       <section className="campaign-seller-ctas container" aria-label="Seller and advertiser opportunities">
-        <Link href="/seller/register" className="campaign-seller-cta"><span className="campaign-seller-cta-icon"><Store size={28}/></span><span><strong>Sell More on Kejetia Market</strong><small>Grow your business and reach shoppers across Ghana.</small><b>Become a seller <ArrowRight size={14}/></b></span></Link>
+        <div className="campaign-seller-cta"><span className="campaign-seller-cta-icon"><Store size={28}/></span><span><strong>Sell More on Kejetia Market</strong><small>Grow your business and reach shoppers across Ghana.</small><Link href="/seller/register" className="campaign-seller-register-link">Become a seller <ArrowRight size={14}/></Link><a className="text-link" href="/seller/onboarding">{t("sellPrompt")}</a></span></div>
         <Link href="/advertiser/signup" className="campaign-seller-cta campaign-advertiser-cta"><span className="campaign-seller-cta-icon"><Megaphone size={28}/></span><span><strong>Advertise Your Products</strong><small>Reach more shoppers with paid campaign placements.</small><b>Get started <ArrowRight size={14}/></b></span></Link>
       </section>
 
