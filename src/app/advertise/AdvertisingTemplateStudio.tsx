@@ -94,7 +94,7 @@ export default function AdvertisingTemplateStudio({ businessName, disabled = fal
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size < 1 || file.size > 8 * 1024 * 1024) {
       setProblem("Choose a JPEG, PNG or WebP image up to 8 MB."); return;
     }
-    setSourceFile(file); setAccepted(false); setNotice(""); setProblem("");
+    setSourceFile(file); setAccepted(false); setNotice(""); setProblem(""); onCreativeReady("", templateId);
     const url = URL.createObjectURL(file);
     const image = new window.Image();
     image.onload = () => { previewImageRef.current = image; drawPreview(image); URL.revokeObjectURL(url); };
@@ -138,14 +138,14 @@ export default function AdvertisingTemplateStudio({ businessName, disabled = fal
 
   return <section className="dashboard-card" style={{ padding: 16, marginTop: 8 }}>
     <div className="card-heading"><Sparkles /><div><h3 style={{ margin: 0 }}>AI promotional banner studio</h3><p>Choose an enabled fixed template, upload a product photo, then preview and approve the final banner.</p></div></div>
-    <label className="field-label">Professional template<select value={templateId} onChange={event => { const id = event.target.value; setTemplateId(id); setHeadline(templateCopy[id]?.headline || "DISCOVER MORE"); setOffer(templateCopy[id]?.offer || "Shop Kejetia Market"); setCta(templateCopy[id]?.cta || "SHOP NOW"); setAccepted(false); }} disabled={disabled || busy || templates.length === 0}>{templates.map(item => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? " · Default" : ""}</option>)}</select></label>
+    <label className="field-label">Professional template<select value={templateId} onChange={event => { const id = event.target.value; setTemplateId(id); setHeadline(templateCopy[id]?.headline || "DISCOVER MORE"); setOffer(templateCopy[id]?.offer || "Shop Kejetia Market"); setCta(templateCopy[id]?.cta || "SHOP NOW"); setAccepted(false); onCreativeReady("", id); }} disabled={disabled || busy || templates.length === 0}>{templates.map(item => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? " · Default" : ""}</option>)}</select></label>
     <p className="muted-copy">{templates.find(item => item.id === templateId)?.description || "No advertising templates are currently enabled. Contact the platform team."} The layout, typography, spacing and canvas dimensions are locked for consistent display.</p>
     <label className="field-label">Upload product or campaign image <input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} disabled={disabled || busy} /><small className="muted-copy">JPEG, PNG or WebP, up to 8 MB. You can upload another image at any time.</small></label>
     <div className="form-grid">
-      <label className="field-label">Headline <input value={headline} onChange={event => { setHeadline(event.target.value.slice(0, 70)); setAccepted(false); }} maxLength={70} disabled={disabled || busy} /></label>
-      <label className="field-label">Offer / supporting text <input value={offer} onChange={event => { setOffer(event.target.value.slice(0, 90)); setAccepted(false); }} maxLength={90} disabled={disabled || busy} /></label>
+      <label className="field-label">Headline <input value={headline} onChange={event => { setHeadline(event.target.value.slice(0, 70)); setAccepted(false); onCreativeReady("", templateId); }} maxLength={70} disabled={disabled || busy} /></label>
+      <label className="field-label">Offer / supporting text <input value={offer} onChange={event => { setOffer(event.target.value.slice(0, 90)); setAccepted(false); onCreativeReady("", templateId); }} maxLength={90} disabled={disabled || busy} /></label>
     </div>
-    <label className="field-label">Call-to-action <select value={cta} onChange={event => { setCta(event.target.value); setAccepted(false); }} disabled={disabled || busy}><option>SHOP NOW</option><option>EXPLORE NOW</option><option>DISCOVER DEALS</option><option>LEARN MORE</option><option>VIEW COLLECTION</option></select></label>
+    <label className="field-label">Call-to-action <select value={cta} onChange={event => { setCta(event.target.value); setAccepted(false); onCreativeReady("", templateId); }} disabled={disabled || busy}><option>SHOP NOW</option><option>EXPLORE NOW</option><option>DISCOVER DEALS</option><option>LEARN MORE</option><option>VIEW COLLECTION</option></select></label>
     <div className="advertise-creative-preview" style={{ background: "#fff7ed", padding: 8 }}>
       {imageUrl ? <img src={imageUrl} alt="Live preview of the fixed-layout promotional banner" style={{ display: "block", width: "100%", height: "auto", borderRadius: 8 }} /> : <div style={{ padding: 32, textAlign: "center" }}><ImagePlus size={32} /><p>Upload an image to preview your banner.</p></div>}
       <canvas ref={canvasRef} width={1200} height={628} style={{ display: "none" }} />
