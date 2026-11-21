@@ -1,7 +1,7 @@
 "use client";
 
 import { ChangeEvent, useEffect, useRef, useState } from "react";
-import { CheckCircle2, Eye, ImagePlus, RefreshCw, Sparkles, Upload } from "lucide-react";
+import { CheckCircle2, Eye, ImagePlus, RefreshCw, Sparkles } from "lucide-react";
 
 type AdTemplate = { id: string; name: string; description: string; enabled: boolean; isDefault: boolean };
 type Props = { businessName: string; disabled?: boolean; onCreativeReady: (url: string, templateId: string) => void };
