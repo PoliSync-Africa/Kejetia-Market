@@ -120,7 +120,7 @@ export async function PATCH(request: Request) {
           try {
             const base = new URL(configured || "");
             const candidate = new URL(creativeUrl);
-            if (base.protocol !== "https:" || candidate.protocol !== "https:" || candidate.origin !== base.origin || candidate.search || candidate.hash || !candidate.pathname.startsWith(base.pathname.replace(/\\/+$/, "") + "/campaigns/") || !/\\.(?:webp|jpg|gif)$/i.test(candidate.pathname)) throw new Error("invalid creative");
+            if (base.protocol !== "https:" || candidate.protocol !== "https:" || candidate.origin !== base.origin || candidate.search || candidate.hash || !candidate.pathname.startsWith(base.pathname.replace(/\/+$/, "") + "/campaigns/") || !/\.(?:webp|jpg|gif)$/i.test(candidate.pathname)) throw new Error("invalid creative");
             safeCreativeUrl = candidate.toString();
           } catch { outcome = { ok: false, error: "Image placements require a secure campaign image in the configured R2 bucket." }; return; }
         }
@@ -196,7 +196,7 @@ export async function POST(request: Request) {
       try {
         const base = new URL(configured || "");
         const candidate = new URL(creativeUrl);
-        if (base.protocol !== "https:" || candidate.protocol !== "https:" || candidate.origin !== base.origin || candidate.search || candidate.hash || !candidate.pathname.startsWith(base.pathname.replace(/\\/+$/, "") + "/campaigns/") || !/\\.(?:webp|jpg|gif)$/i.test(candidate.pathname)) throw new Error("invalid creative");
+        if (base.protocol !== "https:" || candidate.protocol !== "https:" || candidate.origin !== base.origin || candidate.search || candidate.hash || !candidate.pathname.startsWith(base.pathname.replace(/\/+$/, "") + "/campaigns/") || !/\.(?:webp|jpg|gif)$/i.test(candidate.pathname)) throw new Error("invalid creative");
         storedCreativeUrl = candidate.toString();
       } catch {
         return NextResponse.json({ error: "For image placements, use a secure campaign image already stored in Kejetia Market's configured R2 bucket." }, { status: 415 });
