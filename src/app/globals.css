@@ -8459,7 +8459,7 @@ html body main .product-section a.button.button-primary[href="/seller/onboarding
 
 
 /* Storefront navigation inspired by the approved campaign preview. */
-.storefront-primary-nav{position:relative;z-index:30;background:#17172f;color:#fff;border-top:1px solid rgba(255,255,255,.08);box-shadow:0 5px 14px rgba(20,20,45,.08)}
+.storefront-primary-nav{position:relative;z-index:30;background:#fff;color:#25263a;border-top:1px solid #f1eee9;box-shadow:0 3px 12px rgba(30,25,15,.08)}
 .storefront-nav-inner{width:min(1380px,calc(100% - 48px));min-height:48px;margin:0 auto;display:flex;align-items:center;gap:clamp(16px,2.25vw,34px)}
 .all-categories-wrap{position:relative;flex:0 0 auto}
 .all-categories-trigger{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 13px 0 0;border:0;background:transparent;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -8791,6 +8791,90 @@ html body .header .storefront-primary-nav{
 }
 
 
+/* Storefront reference alignment: clean white navigation and complete campaign sections. */
+html body .storefront-primary-nav{background:#fff!important;color:#25263a!important;border-top:1px solid #f0ece7!important;box-shadow:0 3px 12px rgba(30,25,15,.08)!important}
+html body .all-categories-trigger{min-height:40px;margin-block:4px;padding:0 16px!important;border-radius:7px;background:#f97316!important;color:#fff!important;gap:9px!important}
+html body .all-categories-trigger:hover,html body .all-categories-trigger:focus-visible{background:#ea580c!important;color:#fff!important}
+html body .storefront-nav-link{color:#292638!important;min-height:48px;font-weight:700}
+html body .storefront-nav-link:hover,html body .storefront-nav-link:focus-visible{color:#f97316!important}
+html body .storefront-nav-link.is-current:after{background:#f97316!important}
+html body .storefront-language-button{min-height:34px;padding:7px 10px;border:1px solid #e8e4df;border-radius:7px;background:#fff;color:#25263a;box-shadow:none}
+html body .storefront-language-button:hover,html body .storefront-language-button:focus-visible{border-color:#f97316;background:#fff7ed;color:#9a3412}
+html body .campaign-premium-tile{box-shadow:0 2px 8px rgba(24,15,35,.12)}
+html body .campaign-premium-tile .campaign-premium-copy small{color:#fff;font-size:10px;letter-spacing:.035em;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+html body .campaign-premium-tile .campaign-premium-copy strong{max-width:22ch;text-shadow:0 2px 7px rgba(0,0,0,.48)}
+html body .campaign-premium-example .campaign-image-shade{background:linear-gradient(0deg,rgba(16,12,26,.88),rgba(16,12,26,.02) 88%)}
+html body .campaign-example-tag{position:absolute;top:9px;left:9px;z-index:3;padding:3px 7px;border-radius:5px;background:rgba(255,255,255,.96);color:#262238;font-size:10px;font-weight:800}
+html body .campaign-savings-banner{position:relative;isolation:isolate;display:flex;align-items:center;gap:clamp(12px,2vw,28px);min-height:82px;overflow:hidden;padding:13px clamp(16px,3vw,34px);border-radius:12px;background:linear-gradient(105deg,#f04400 0%,#ff6a00 52%,#ff9b22 100%);color:#fff;box-shadow:0 5px 15px rgba(232,83,0,.16)}
+html body .campaign-savings-copy{position:relative;z-index:2;display:grid;gap:4px;min-width:0;flex:1 1 44%}
+html body .campaign-savings-copy strong{font-size:clamp(21px,2.4vw,32px);font-weight:900;line-height:1.05;letter-spacing:-.035em;color:#fff}
+html body .campaign-savings-copy span{font-size:clamp(11px,1.2vw,15px);line-height:1.35;color:#fff}
+html body .campaign-savings-cta{position:relative;z-index:3;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;padding:11px 18px;border:0;border-radius:24px;background:#ffcf00;color:#2c2100;text-decoration:none;font-size:13px;font-weight:900;box-shadow:0 3px 7px rgba(50,30,0,.18);white-space:nowrap}
+html body .campaign-savings-cta:hover,html body .campaign-savings-cta:focus-visible{background:#ffe45c;color:#211900;transform:translateY(-1px)}
+html body .campaign-savings-decor{position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-end;gap:0;flex:0 1 34%;height:60px;min-width:100px}
+html body .campaign-savings-product{display:flex;align-items:center;justify-content:center;width:25%;height:62px;min-width:0;margin-left:-5px;overflow:hidden;transform:rotate(-4deg)}
+html body .campaign-savings-product img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(80,30,0,.2))}
+html body .campaign-content-grid{grid-template-columns:minmax(0,1.65fr) minmax(250px,1fr);gap:22px}
+html body .campaign-sponsored-section .campaign-section-heading h2{font-size:clamp(16px,1.6vw,21px);font-weight:850}
+html body .campaign-sponsored-section .campaign-section-heading>a{font-size:12px;color:#e84d00}
+html body .campaign-sponsored-products{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+html body .campaign-sponsored-product{position:relative;min-height:116px;display:grid;grid-template-columns:minmax(74px,42%) minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:10px;row-gap:5px;padding:9px;border:1px solid #eee9e4;border-radius:10px;background:#fff;box-shadow:0 2px 5px rgba(30,25,15,.08);font-size:12px}
+html body .campaign-sponsored-image,html body .campaign-placeholder-image{grid-column:1;grid-row:1 / span 2;aspect-ratio:1;align-self:center;background:#faf8f5;border-radius:7px}
+html body .campaign-sponsored-product strong{grid-column:2;grid-row:1;align-self:end;color:#242332;font-size:13px;line-height:1.25}
+html body .campaign-sponsored-product small{grid-column:2;grid-row:2;align-self:start;color:#5e5966;font-size:11px;line-height:1.35}
+html body .campaign-catalogue-product{width:100%;text-align:left;cursor:pointer}
+html body .campaign-catalogue-product:hover{border-color:#ff9b63;box-shadow:0 4px 12px rgba(225,82,0,.12)}
+html body .campaign-products-empty{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-height:116px;padding:18px;border:1px dashed #f5b48e;border-radius:10px;background:linear-gradient(120deg,#fff7f0,#fff 70%);color:#292638}
+html body .campaign-products-empty>svg{flex:0 0 auto;color:#f97316}
+html body .campaign-products-empty strong{font-size:14px;line-height:1.4}
+html body .campaign-products-empty span{flex:1 1 220px;color:#625c68;font-size:12px;line-height:1.5}
+html body .campaign-products-empty a{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:7px;background:#f97316;color:#fff;text-decoration:none;font-size:12px;font-weight:800}
+html body .campaign-products-empty a:hover{background:#ea580c}
+html body .campaign-video-section .campaign-section-heading h2{font-size:16px;font-weight:850}
+html body .campaign-video-empty{min-height:116px;border:1px solid #f0e7fb}
+@media(max-width:900px){
+ html body .campaign-content-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+ html body .campaign-sponsored-products{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html body .campaign-savings-decor{flex-basis:24%}
+}
+@media(max-width:760px){
+ html body .storefront-primary-nav{background:#fff!important}
+ html body .storefront-nav-inner{padding:0 0 6px!important}
+ html body .all-categories-wrap{border-bottom:1px solid #eee8e2!important}
+ html body .all-categories-trigger{margin:4px 0!important}
+ html body .storefront-nav-link{margin-right:14px!important;color:#292638!important}
+ html body .campaign-savings-banner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;min-height:112px;padding:15px;border-radius:10px}
+ html body .campaign-savings-copy{grid-column:1;grid-row:1}
+ html body .campaign-savings-copy strong{font-size:21px}
+ html body .campaign-savings-copy span{font-size:11px}
+ html body .campaign-savings-cta{grid-column:1;grid-row:2;justify-self:start;padding:9px 13px;font-size:11px}
+ html body .campaign-savings-decor{position:absolute;right:3px;bottom:8px;width:38%;height:54px;opacity:.95}
+ html body .campaign-savings-product{height:52px}
+ html body .campaign-content-grid{grid-template-columns:minmax(0,1fr)}
+ html body .campaign-sponsored-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ html body .campaign-sponsored-product{grid-template-columns:minmax(62px,38%) minmax(0,1fr);min-height:102px;padding:7px;column-gap:7px;font-size:10px}
+ html body .campaign-sponsored-product strong{font-size:11px}
+ html body .campaign-sponsored-product small{font-size:10px}
+ html body .campaign-products-empty{align-items:flex-start;padding:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ html body .campaign-savings-cta{transform:none!important}
+ html body .campaign-sponsored-product{scroll-behavior:auto}
+}
+
+
+/* The announcement markup renders the active slide with this class; keep it visible. */
+html body .market-announcement-carousel .market-announcement-slide.market-announcement-current{
+  opacity:1!important;
+  transform:translateY(0)!important;
+  animation:none!important;
+  visibility:visible!important;
+}
+html body .market-announcement-carousel .market-announcement-track{overflow:hidden}
+html body .market-announcement-carousel .market-announcement-leading{display:flex;align-items:center;gap:5px;flex:0 0 auto;color:#fff}
+html body .market-announcement-carousel .market-announcement-controls{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+html body .market-announcement-carousel .market-announcement-controls button{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid rgba(255,255,255,.65);border-radius:5px;background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+html body .market-announcement-carousel .market-announcement-controls button:hover{background:rgba(255,255,255,.28)}
 /* Branded fallback artwork for promotion placements without an approved creative. */
 .campaign-premium-placeholder .campaign-example-art{object-fit:contain!important;padding:10%;background:linear-gradient(135deg,#fff8f0 0%,#ffe2c7 100%);}
 .campaign-premium-placeholder .campaign-image-shade{background:linear-gradient(90deg,rgba(25,22,48,.82) 0%,rgba(25,22,48,.48) 55%,rgba(25,22,48,.12) 100%);}
