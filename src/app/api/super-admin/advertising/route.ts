@@ -211,20 +211,19 @@ export async function POST(request: Request) {
     const db = await getDatabase();
     const client = await getMongoClient();
     const session = client.startSession();
-    let createdId: ObjectId | null = null;
+    const createdId = new ObjectId();
     try {
       await session.withTransaction(async () => {
-        const result = await db.collection("advertising_campaigns").insertOne({
-          name, businessName: "Kejetia Market Platform", objective, placement, creativeUrl: storedCreativeUrl, creativeText,
+        await db.collection("advertising_campaigns").insertOne({
+          _id: createdId, name, businessName: "Kejetia Market Platform", objective, placement, creativeUrl: storedCreativeUrl, creativeText,
           destinationUrl: safeDestination, startAt, endAt, budget: Math.round(budget * 100) / 100, currency: "GHS",
           advertiserUserId: admin._id, createdBySuperAdmin: admin._id, status: "pending_review", billingStatus: "not_configured",
           pricingApprovedAt: null, pricingApprovedBy: null, createdAt: now, updatedAt: now
         }, { session });
-        createdId = result.insertedId;
-        await db.collection("admin_audit_log").insertOne({ actorId: admin._id, action: "advertising_campaign_created_by_super_admin", targetId: result.insertedId, note: "Super Admin created a campaign draft", createdAt: now }, { session });
+        await db.collection("admin_audit_log").insertOne({ actorId: admin._id, action: "advertising_campaign_created_by_super_admin", targetId: createdId, note: "Super Admin created a campaign draft", createdAt: now }, { session });
       });
     } finally { await session.endSession(); }
-    return NextResponse.json({ ok: true, id: createdId?.toString(), status: "pending_review", message: "Campaign draft created and audited. Review and publish it when ready." }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ok: true, id: createdId.toString(), status: "pending_review", message: "Campaign draft created and audited. Review and publish it when ready." }, { status: 201, headers: { "Cache-Control": "no-store" } });
   }
   const campaignId = typeof body.campaignId === "string" ? body.campaignId : "";
   const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 120) : "";
