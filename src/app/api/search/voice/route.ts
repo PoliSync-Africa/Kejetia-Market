@@ -36,8 +36,6 @@ function extractTranscript(payload: unknown): string {
     }>;
   };
 
-  // output_text is provided by the SDK convenience property. REST responses
-  // return model text inside steps[].content[].
   if (typeof value.output_text === "string" && value.output_text.trim()) {
     return value.output_text.trim().slice(0, 500);
   }
@@ -94,13 +92,11 @@ export async function POST(request: Request) {
 
     const audioBytes = Buffer.from(await audio.arrayBuffer());
     const selectedLanguagePrompt = language === "tw"
-      ? "Transcribe this recording verbatim in the original language. The shopper selected Asante Twi (Akan) as spoken in Ghana. Listen carefully for everyday market vocabulary and possible code-switching with Ghanaian English. Preserve Twi words and product names; do not translate into English or guess words that are not audible. Return only the transcript. Twi support may be imperfect."
+      ? "Transcribe the speaker's words as accurately as possible in the original language. The selected language is Asante Twi (Akan) as spoken in Ashanti, Ghana. This may include natural code-switching between Asante Twi and Ghanaian English. Preserve the actual Twi words, tone-marked letters where supported (ɛ, ɔ), names, brands, quantities, and prices. Do not translate the speech into English, paraphrase it, or replace unfamiliar Twi with guessed English words. Use surrounding context only to resolve clearly audible words. If a short section is unintelligible, omit only that section rather than inventing a sentence. Return only the transcript."
       : language === "fr"
         ? "Transcribe the spoken French verbatim in French. Preserve product names, numbers and prices. Do not translate. Return only the transcript."
         : "Transcribe the spoken English verbatim in English. Preserve product names, numbers and prices. Do not translate. Return only the transcript.";
 
-    // Gemini 3.5 Transcribe's documented REST input requires a Files API URI.
-    // Upload audio first rather than sending an unsupported inline base64 field.
     const uploadStart = await fetch(`${GEMINI_API_BASE}/upload/v1beta/files`, {
       method: "POST",
       headers: {
@@ -156,7 +152,7 @@ export async function POST(request: Request) {
     }
 
     const model = process.env.GEMINI_TRANSCRIPTION_MODEL || "gemini-3.5-transcribe";
-    const transcriptionResponse = await fetch(`${GEMINI_API_BASE}/v1beta/interactions`, {
+    const response = await fetch(`${GEMINI_API_BASE}/v1beta/interactions`, {
       method: "POST",
       headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -170,27 +166,29 @@ export async function POST(request: Request) {
             mode: { type: "verbatim" },
             ...(language === "en" ? { language_codes: ["en-US"] } : language === "fr" ? { language_codes: ["fr-FR"] } : {}),
             custom_vocabulary: [
-              "Kejetia Market", "market", "price", "how much", "discount", "cheap",
-              "clothes", "shirt", "dress", "shoes", "phone", "charger", "bag",
-              "food", "rice", "oil", "soap", "water", "Twi", "Asante Twi", "Akan",
-              "yɛn", "ɛhe", "boɔ", "tɔ", "tɔn", "sika", "fɛ", "pɛ"
+              "Kejetia Market", "market", "price", "discount", "cheap", "clothes",
+              "shirt", "dress", "shoes", "phone", "charger", "bag", "food", "rice",
+              "oil", "soap", "water", "Twi", "Asante Twi", "Akan", "Ashanti",
+              "akwaaba", "medaase", "maakye", "maaha", "maadwo", "ɛte sɛn",
+              "yɛn", "ɛhe", "boɔ", "tɔ", "tɔn", "sika", "fɛ", "pɛ", "wopɛ",
+              "mepɛ", "yɛ", "wɔ", "ɔyɛ", "ɛyɛ", "dɛn", "ɛnɛ", "kyɛ"
             ]
           }
         }
       })
     });
 
-    if (!transcriptionResponse.ok) {
-      const issue = geminiError(transcriptionResponse.status);
+    if (!response.ok) {
+      const issue = geminiError(response.status);
       return NextResponse.json({ error: issue.error }, { status: issue.status });
     }
 
-    const payload: unknown = await transcriptionResponse.json();
+    const payload: unknown = await response.json();
     const transcript = extractTranscript(payload);
     return NextResponse.json({
       text: transcript,
       language,
-      recognition: language === "tw" ? "akan-prompted-best-effort" : "gemini-multilingual-transcription"
+      recognition: language === "tw" ? "asante-twi-contextual-verbatim-best-effort" : "gemini-multilingual-transcription"
     }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json(
@@ -198,8 +196,6 @@ export async function POST(request: Request) {
       { status: 503 }
     );
   } finally {
-    // Uploaded audio is temporary; delete it promptly instead of relying only
-    // on the Files API's automatic expiration.
     if (uploadedFileName && /^files\/[a-z0-9-]+$/.test(uploadedFileName)) {
       await fetch(`${GEMINI_API_BASE}/v1beta/${uploadedFileName}`, {
         method: "DELETE",
