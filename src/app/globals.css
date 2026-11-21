@@ -10561,3 +10561,63 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
   .super-admin-console .admin-dashboard-hero h1 { font-size: 22px !important; }
   .super-admin-console .admin-dashboard-role-card { display: none; }
 }
+
+
+/* Super Admin: white-first contrast and platform-independent Ghana flag */
+.super-admin-console .admin-dashboard-panel-card,
+.super-admin-console .admin-dashboard-security-note { color: #fff !important; }
+.super-admin-console .admin-dashboard-panel-card h3,
+.super-admin-console .admin-dashboard-panel-card p,
+.super-admin-console .admin-dashboard-panel-card .admin-dashboard-panel-status,
+.super-admin-console .admin-dashboard-panel-card .admin-dashboard-panel-disabled,
+.super-admin-console .admin-dashboard-security-note strong,
+.super-admin-console .admin-dashboard-security-note p,
+.super-admin-console .admin-dashboard-section-heading h2,
+.super-admin-console .admin-dashboard-section-heading p,
+.super-admin-console .admin-dashboard-footnote { color: #fff !important; }
+.super-admin-console .admin-dashboard-panel-card .admin-dashboard-panel-link,
+.super-admin-console .super-admin-breadcrumb,
+.super-admin-console .super-admin-topbar-title { color: #fff !important; }
+.super-admin-console .super-admin-country { gap: 7px; }
+.super-admin-console .super-admin-country .super-admin-ghana-flag {
+ display: inline-flex; position: relative; flex-direction: column; overflow: hidden;
+ width: 24px; height: 16px; border-radius: 2px; flex: 0 0 24px;
+ box-shadow: 0 0 0 1px rgba(255,255,255,.24);
+}
+.super-admin-console .super-admin-country .super-admin-ghana-flag i { display: block; width: 100%; height: 33.333%; }
+.super-admin-console .super-admin-country .super-admin-ghana-flag i:nth-child(1) { background: #ed2939; }
+.super-admin-console .super-admin-country .super-admin-ghana-flag i:nth-child(2) { background: #fcd116; }
+.super-admin-console .super-admin-country .super-admin-ghana-flag i:nth-child(3) { background: #009739; }
+.super-admin-console .super-admin-country .super-admin-ghana-flag b { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-55%); color: #111; font-size: 8px; line-height: 1; font-style: normal; }
+.sa-notifications-page { min-height: 100vh; padding: 26px 24px 48px; color: #fff; background: radial-gradient(ellipse at 10% 0%, rgba(255,106,0,.16), transparent 36%), #111821; }
+.sa-notifications-shell { width: min(1320px, 100%); margin: 0 auto; }
+.sa-notifications-back { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; margin-bottom: 18px; }
+.sa-notifications-back:hover, .sa-notifications-link:hover strong { color: #ff9a4c; }
+.sa-notifications-hero { padding: clamp(22px,4vw,38px); border: 1px solid #3a4655; border-radius: 18px; background: linear-gradient(115deg,#202a36,#171e27 70%); box-shadow: 0 18px 44px rgba(0,0,0,.2); }
+.sa-notifications-kicker { display: inline-flex; align-items: center; gap: 8px; color: #ff9a4c; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; }
+.sa-notifications-hero h1 { margin: 12px 0 10px; color: #fff; font-size: clamp(28px,4vw,42px); line-height: 1.12; letter-spacing: -.8px; }
+.sa-notifications-hero > p { max-width: 850px; margin: 0; color: #f1f4f8; font-size: 15px; line-height: 1.7; }
+.sa-notifications-note { display: flex; align-items: flex-start; gap: 10px; margin-top: 22px; padding: 13px 15px; border: 1px solid #465365; border-radius: 10px; color: #fff; background: #121a23; font-size: 13px; line-height: 1.55; }
+.sa-notifications-note svg { flex: 0 0 auto; color: #ff9a4c; margin-top: 1px; }
+.sa-notifications-section-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin: 30px 0 15px; }
+.sa-notifications-section-heading > div > span { color: #ff9a4c; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; }
+.sa-notifications-section-heading h2 { color: #fff; margin: 6px 0 0; font-size: clamp(21px,3vw,28px); }
+.sa-notifications-count { color: #fff; border: 1px solid #465365; border-radius: 999px; padding: 7px 11px; white-space: nowrap; font-size: 12px; font-weight: 700; }
+.sa-notifications-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.sa-notifications-group { min-width: 0; overflow: hidden; border: 1px solid #3a4655; border-radius: 14px; background: #1a232d; }
+.sa-notifications-group-heading { padding: 19px 20px 13px; border-bottom: 1px solid #354150; }
+.sa-notifications-group-heading h2 { margin: 0 0 6px; color: #fff; font-size: 17px; }
+.sa-notifications-group-heading p { margin: 0; color: #e0e6ed; font-size: 12px; line-height: 1.55; }
+.sa-notifications-links { padding: 5px 12px 10px; }
+.sa-notifications-link { display: flex; align-items: center; gap: 12px; padding: 13px 8px; color: #fff; border-bottom: 1px solid #34404d; border-radius: 7px; }
+.sa-notifications-link:last-child { border-bottom: 0; }
+.sa-notifications-link:hover { background: #26313e; }
+.sa-notifications-link-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px; color: #fff; background: #343e4b; border: 1px solid #536071; border-radius: 10px; }
+.sa-notifications-link-copy { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.sa-notifications-link-copy strong { color: #fff; font-size: 13px; }
+.sa-notifications-link-copy small { color: #e0e6ed; font-size: 11px; line-height: 1.5; }
+.sa-notifications-arrow { color: #ff9a4c; flex: 0 0 auto; }
+.sa-notifications-footer { color: #f1f4f8; margin: 20px 0 0; font-size: 12px; line-height: 1.7; }
+.sa-notifications-link:focus-visible, .sa-notifications-back:focus-visible { outline: 2px solid #ff9a4c; outline-offset: 3px; }
+@media (max-width: 800px) { .sa-notifications-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .sa-notifications-page { padding: 16px 12px 32px; } .sa-notifications-section-heading { align-items: flex-start; flex-direction: column; } .sa-notifications-link { gap: 9px; } .sa-notifications-link-copy small { font-size: 10px; } }
