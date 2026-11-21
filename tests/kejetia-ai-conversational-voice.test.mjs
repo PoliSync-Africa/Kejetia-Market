@@ -36,15 +36,15 @@ test("Asante Twi conversation mode explicitly supports natural Twi and code-swit
 });
 
 test("voice transcription preserves Asante Twi rather than translating it into English", () => {
-  assert.match(voice, /selected language is Asante Twi \(Akan\) as spoken in Ashanti, Ghana/i);
-  assert.match(voice, /Do not translate the speech into English/i);
+  assert.match(voice, /Asante Twi \(Ashanti-region Akan\)/i);
+  assert.match(voice, /Do not translate, paraphrase/i);
   assert.match(voice, /asante-twi-contextual-verbatim-best-effort/);
   assert.match(voice, /"medaase"/);
 });
 
 test("spoken replies request conversational Asante Twi pronunciation", () => {
-  assert.match(speak, /Speak the supplied Asante Twi .* naturally and conversationally/i);
-  assert.match(speak, /Respect the Twi spelling and letters ɛ and ɔ/i);
+  assert.match(speak, /For Asante Twi .* locally natural pronunciation and syllable rhythm/i);
+  assert.match(speak, /distinguish ɛ from e and ɔ from o/i);
 });
 
 
