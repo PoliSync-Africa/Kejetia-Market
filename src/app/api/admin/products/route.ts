@@ -79,7 +79,10 @@ export async function PATCH(request: Request) {
   let outcome: "updated" | "not_found" | "conflict" = "conflict";
   try {
     await session.withTransaction(async () => {
-      const current = await db.collection("products").findOne({ _id: targetId }, { session, projection: { status: 1 } });
+      const current = await db.collection("products").findOne(
+        { _id: targetId },
+        { session, projection: { status: 1, reviewReturnStatus: 1 } }
+      );
       if (!current) { outcome = "not_found"; return; }
       const allowedTransitions: Record<string, string[]> = {
         pending_review: ["active", "suspended", "removed"],
@@ -88,12 +91,31 @@ export async function PATCH(request: Request) {
         removed: []
       };
       if (!allowedTransitions[current.status]?.includes(status)) { outcome = "conflict"; return; }
-      const update = await db.collection("products").updateOne({ _id: targetId, status: current.status }, { $set: { status, updatedAt: now, moderationUpdatedAt: now, moderationUpdatedBy: admin._id, moderationReason: reason } }, { session });
+      // An edited paused listing must remain paused when its new details are approved.
+      // New listings and active listings default to active when approved.
+      const nextStatus = current.status === "pending_review" && status === "active"
+        ? (current.reviewReturnStatus === "paused" ? "paused" : "active")
+        : status;
+      const set: Record<string, unknown> = {
+        status: nextStatus,
+        updatedAt: now,
+        moderationUpdatedAt: now,
+        moderationUpdatedBy: admin._id,
+        moderationReason: reason
+      };
+      if (current.status === "pending_review" && status === "active") {
+        set.reviewReturnStatus = null;
+      }
+      const update = await db.collection("products").updateOne(
+        { _id: targetId, status: current.status },
+        { $set: set, ...(current.status === "pending_review" && status === "active" ? { $unset: { reviewReturnStatus: "" } } : {}) },
+        { session }
+      );
       if (update.modifiedCount !== 1) { outcome = "conflict"; return; }
       await db.collection("admin_audit_log").insertOne({
         actorId: admin._id, actorType: "super_admin",
         action: current.status === "pending_review" && status === "active" ? "product_listing_approved" : status === "removed" ? "product_listing_rejected" : status === "suspended" ? "product_suspended" : "product_restored",
-        targetType: "product", targetId, reason, previousStatus: current.status, nextStatus: status, createdAt: now
+        targetType: "product", targetId, reason, previousStatus: current.status, nextStatus, createdAt: now
       }, { session });
       outcome = "updated";
     });
