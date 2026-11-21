@@ -3,7 +3,6 @@
 import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { prepareImageFileForUpload } from "@/lib/image-client";
 import AdvertisingTemplateStudio from "./AdvertisingTemplateStudio";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, BarChart3, Building2, CalendarDays, CheckCircle2, Megaphone, ShieldCheck, Sparkles, Search, Eye, WalletCards, Target, Clock3 } from "lucide-react";
@@ -47,7 +46,6 @@ export default function AdvertisePage() {
   const [campaigns,setCampaigns] = useState<Campaign[]>([]);
   const [user,setUser] = useState<{firstName:string;role:string;sellerStatus?:string}|null>(null);
   const [busy,setBusy] = useState(false);
-  const [uploadingCreative,setUploadingCreative] = useState(false);
   const [editingCampaignId,setEditingCampaignId] = useState<string|null>(null);
   const [message,setMessage] = useState("");
   const [error,setError] = useState("");
@@ -95,56 +93,6 @@ export default function AdvertisePage() {
     } catch (paymentError) {
       setError(paymentError instanceof Error ? paymentError.message : "Unable to start secure campaign checkout.");
       setPaymentBusyId(null);
-    }
-  }
-
-  async function handleCreativeImageChange(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    if (file.size <= 0 || file.size > 15 * 1024 * 1024) {
-      setError("Campaign image source must be 15 MB or smaller. It will be optimized automatically.");
-      return;
-    }
-    if (file.type === "image/svg+xml") {
-      setError("SVG/vector files are not accepted for campaign photos. Choose a raster photo instead.");
-      return;
-    }
-
-    setUploadingCreative(true);
-    setError("");
-    setMessage("");
-    try {
-      async function upload(source: File) {
-        const formData = new FormData();
-        formData.append("file", source);
-        const response = await fetch("/api/uploads", {
-          method: "POST",
-          headers: { "x-upload-purpose": "campaign" },
-          body: formData
-        });
-        const payload = await response.json().catch(() => ({}));
-        return { response, payload };
-      }
-
-      let result = await upload(file);
-      if (!result.response.ok && result.response.status === 415) {
-        try {
-          result = await upload(await prepareImageFileForUpload(file, "campaign"));
-        } catch {
-          // The server still validates and converts the actual source bytes.
-        }
-      }
-      if (!result.response.ok || typeof result.payload.url !== "string" || !result.payload.url.startsWith("https://")) {
-        setError(result.payload.error || "Campaign image upload failed. Please choose another raster image.");
-        return;
-      }
-      setCampaign(current => ({ ...current, creativeUrl: result.payload.url }));
-      setMessage("Campaign image uploaded and optimized in secure object storage.");
-    } catch {
-      setError("Unable to upload this image. Check your connection and try again.");
-    } finally {
-      setUploadingCreative(false);
     }
   }
 
@@ -336,10 +284,9 @@ export default function AdvertisePage() {
           <div className="card-heading"><Eye/><div><h3 style={{margin:0}}>Campaign setup preview</h3><p>Preview the content shoppers will see in the selected placement.</p></div></div>
           {campaign.placement === "top_strip" && <div className="advertise-creative-preview"><p>{campaign.creativeText || "Your carousel text preview will appear here."}</p></div>}
           {campaign.placement !== "top_strip" && (campaign.creativeUrl.startsWith("https://") || campaign.creativeUrl.startsWith("data:image/")) && <div className="advertise-creative-preview"><Image src={campaign.creativeUrl} alt="Campaign image preview" loading="lazy" width={800} height={450} unoptimized style={{ width: "100%", height: "auto", objectFit: "contain" }} /></div>}
-          {campaign.placement !== "top_strip" && campaign.creativeUrl && <button type="button" className="button" onClick={()=>setCampaign({...campaign,creativeUrl:""})} disabled={busy || uploadingCreative}>Remove selected image</button>}
-          {uploadingCreative && <p className="muted-copy" role="status">Uploading and optimizing campaign image…</p>}
-        </div>
-        <div className="form-grid"><button className="button button-primary campaign-submit-button" disabled={busy||uploadingCreative||!canPlanCampaign}>{busy?(editingCampaignId?"Saving changes…":"Submitting for review…"):(editingCampaignId?"Save campaign changes":"Submit campaign for review")}</button>{editingCampaignId&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(null);setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",destinationUrl:"",startAt:"",endAt:"",budget:"285"});setError("");setMessage("Campaign editing cancelled.");}}>Cancel editing</button>}</div>
+          {campaign.placement !== "top_strip" && campaign.creativeUrl && <button type="button" className="button" onClick={()=>setCampaign({...campaign,creativeUrl:""})} disabled={busy}>Remove selected image</button>}
+          </div>
+        <div className="form-grid"><button className="button button-primary campaign-submit-button" disabled={busy||!canPlanCampaign}>{busy?(editingCampaignId?"Saving changes…":"Submitting for review…"):(editingCampaignId?"Save campaign changes":"Submit campaign for review")}</button>{editingCampaignId&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(null);setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",destinationUrl:"",startAt:"",endAt:"",budget:"285"});setError("");setMessage("Campaign editing cancelled.");}}>Cancel editing</button>}</div>
         <small className="muted-copy">Policy summary: campaigns must use lawful, accurate creative and assets you are authorised to use; sponsored content must be clearly labelled; prohibited, misleading or unsafe ads may be rejected or removed. Submission does not reserve inventory or purchase placement. Verified payment and automated eligibility checks trigger immediate launch or scheduling; campaigns may be paused or removed if subsequent policy checks identify a violation. Any final price, discount, payment processing fee and applicable tax will be shown before payment.</small>
       </form>
     </section>
