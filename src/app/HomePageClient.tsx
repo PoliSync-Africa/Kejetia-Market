@@ -1541,8 +1541,8 @@ export default function HomePage() {
             </section>
             <section className="campaign-video-section" aria-label={t("dedicatedVideo")}>
               <div className="campaign-section-heading"><h2><span className="campaign-video-icon">▶</span> {t("videoAds")} <span>Ad</span></h2><Link href="/advertise">View all <ArrowRight size={13}/></Link></div>
-              {videoAds.length ? (() => { const currentVideoAd = videoAds[videoAdIndex % videoAds.length]; return <div className="campaign-video-list"><Link href={destination(currentVideoAd)} className="campaign-video-card" key={currentVideoAd.id}><video
-                    src={currentVideoAd.creativeUrl}
+              {videoAds.length ? (() => { const currentVideoAd = videoAds[videoAdIndex % videoAds.length]; return <div className="campaign-video-list"><Link href={destination(currentVideoAd)} className="campaign-video-card" key={currentVideoAd.id}><video src={currentVideoAd.creativeUrl}
+                    
                     autoPlay
                     muted
                     playsInline
