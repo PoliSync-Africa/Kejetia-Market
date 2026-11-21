@@ -1349,11 +1349,11 @@ export default function HomePage() {
                   <span className="campaign-ad-tag">Ad</span>
                 </Link>;
                 const womanSlide = slotIndex % 2 === 0;
-                return <Link href="/advertise" className={`campaign-premium-tile campaign-premium-slot campaign-premium-akwaaba ${womanSlide ? "campaign-premium-akwaaba-welcome" : "campaign-premium-akwaaba-deals"}`} key={`premium-slot-${slotIndex}`} aria-label={`Replaceable premium promotion slot ${slotIndex + 1}`}>
+                return <Link href="#products" className={`campaign-premium-tile campaign-premium-slot campaign-premium-akwaaba ${womanSlide ? "campaign-premium-akwaaba-welcome" : "campaign-premium-akwaaba-deals"}`} key={`premium-slot-${slotIndex}`} aria-label={`Replaceable premium promotion slot ${slotIndex + 1}`}>
                   <Image src={womanSlide ? "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=675&q=80" : "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&h=675&q=80"} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
                   <span className="campaign-image-shade" />
-                  <span className="campaign-premium-copy"><small><Sparkles size={13} /> AKWAABA · PREMIUM PROMOTION</small><strong>{womanSlide ? "Shop Smart, Save More" : "Welcome Deals"}</strong><span>{womanSlide ? "Your favourite marketplace" : "Great products at special prices"}</span><span className="campaign-premium-discover">Advertise here <ArrowRight size={14} /></span></span>
-                  <span className="campaign-ad-tag">Preview</span>
+                  <span className="campaign-premium-copy"><small><Sparkles size={13} /> AKWAABA · PREMIUM PROMOTION</small><strong>{womanSlide ? "Shop Smart, Save More" : "Welcome Deals"}</strong><span>{womanSlide ? "Your favourite marketplace" : "Great products at special prices"}</span><span className="campaign-premium-discover">Shop now <ArrowRight size={14} /></span></span>
+                  <span className="campaign-ad-tag">Akwaaba</span>
                 </Link>;
               })}
             </div>
