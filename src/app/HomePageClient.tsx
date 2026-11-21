@@ -1174,6 +1174,10 @@ export default function HomePage() {
               announcementIndex === 2 ? <span className="market-announcement-slide market-announcement-current">Shop from vendors across Ghana</span> :
               <span className="market-announcement-slide market-announcement-current"><Link href="/advertiser/signup">Promote your business on Kejetia Online Mall <ArrowUpRight size={12}/></Link></span>}
           </div>
+          <div className="market-announcement-controls" aria-label="Announcement navigation">
+            <button type="button" aria-label="Previous announcement" onClick={() => setAnnouncementIndex(current => (current - 1 + 4) % 4)}>‹</button>
+            <button type="button" aria-label="Next announcement" onClick={() => setAnnouncementIndex(current => (current + 1) % 4)}>›</button>
+          </div>
         </div>
         <div className={mobileMenu ? "container header-main workspace-menu-is-open" : "container header-main"}>
           <div className="workspace-menu-row">
