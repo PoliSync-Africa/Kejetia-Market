@@ -627,66 +627,32 @@ export default function HomePage() {
     return result;
   }, [catalogue, visualMatches, search, activeCategory, activeBusinessType, activeBrand, minPrice, maxPrice, minRating, stockStatus, dealsOnly, sort]);
 
-  const spotlightProducts = useMemo(() => {
-    const products = catalogue as MarketplaceProduct[];
-    const now = Date.now();
-    const thirtyDaysAgo = now - 30 * 24 * 60 * 60 * 1000;
-    const campaignText = (product: MarketplaceProduct) => {
-      const promotion = product.promotion;
-      if (!promotion?.type || promotion.status !== "active" || !promotion.startsAt || !promotion.endsAt) return "";
-      const startsAt = new Date(promotion.startsAt).getTime();
-      const endsAt = new Date(promotion.endsAt).getTime();
-      if (!Number.isFinite(startsAt) || startsAt > now || !Number.isFinite(endsAt) || endsAt <= now) return "";
-      return [promotion.type, activePromotionLabel(promotion)].filter(Boolean).join(" ").toLowerCase().replace(/[_-]+/g, " ");
-    };
-    switch (spotlightCollection) {
-      case "top-rated":
-        return products.filter(product => product.rating >= 4 && product.reviews >= 3)
-          .sort((a, b) => b.rating - a.rating || b.reviews - a.reviews).slice(0, 12);
-      case "new-arrivals":
-        return products.filter(product => {
-          const timestamp = product.createdAt ? new Date(product.createdAt).getTime() : NaN;
-          return Number.isFinite(timestamp) && timestamp <= now && timestamp >= thirtyDaysAgo;
-        }).sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()).slice(0, 12);
-      case "best-deals":
-        return products.filter(product => productPricing(product).hasDiscount)
-          .sort((a, b) => productPricing(b).discountPercent - productPricing(a).discountPercent).slice(0, 12);
-      case "popular-picks":
-        return products.filter(product => product.reviews > 0)
-          .sort((a, b) => b.reviews - a.reviews || b.rating - a.rating).slice(0, 12);
-      case "black-friday":
-        return products.filter(product => /black\s*friday/.test(campaignText(product))).slice(0, 12);
-      case "akwaaba":
-        return products.filter(product => /akwaaba/.test(campaignText(product))).slice(0, 12);
-      case "christmas":
-        return products.filter(product => /christmas|xmas|yuletide/.test(campaignText(product))).slice(0, 12);
-      case "eid":
-        return products.filter(product => /(^|\s)eid(\s|$)|ramadan/.test(campaignText(product))).slice(0, 12);
-      case "akwasidae":
-        return products.filter(product => /akwasidae/.test(campaignText(product))).slice(0, 12);
-      case "lucky-day-sales":
-        return products.filter(product => /lucky\s*day/.test(campaignText(product))).slice(0, 12);
-      case "bronya-akyedee":
-        return products.filter(product => /bronya\s*akyed[eɛ]/.test(campaignText(product))).slice(0, 12);
-      case "otekokooso":
-        return products.filter(product => /otekokooso/.test(campaignText(product))).slice(0, 12);
-      case "opemsuo":
-        return products.filter(product => /opemsuo/.test(campaignText(product))).slice(0, 12);
-      case "flash-sale":
-        return products.filter(product => /flash\s*sale/.test(campaignText(product))).slice(0, 12);
-      case "limited-time":
-        return products.filter(product => /limited[ -]*time/.test(campaignText(product))).slice(0, 12);
-      case "percentage-off":
-        return products.filter(product => /percentage[ -]*off|percent[ -]*off/.test(campaignText(product))).slice(0, 12);
-      default:
-        return products.slice(0, 12);
+  const [spotlightProducts, setSpotlightProducts] = useState<MarketplaceProduct[]>([]);
+
+  useEffect(() => {
+    if (spotlightCollection === "featured") {
+      setSpotlightProducts([]);
+      return;
     }
-  }, [catalogue, spotlightCollection]);
+    const controller = new AbortController();
+    setSpotlightProducts([]);
+    const params = new URLSearchParams({ spotlight: spotlightCollection, limit: "12", offset: "0" });
+    fetch(`/api/products?${params.toString()}`, { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Featured products are temporarily unavailable.");
+        const payload = await response.json();
+        setSpotlightProducts(mapCatalogueItems(Array.isArray(payload.items) ? payload.items : []));
+      })
+      .catch((error) => {
+        if (error instanceof Error && error.name === "AbortError") return;
+        setSpotlightProducts([]);
+      });
+    return () => controller.abort();
+  }, [spotlightCollection]);
 
   const displayedProducts = useMemo(() => {
     if (spotlightCollection === "featured") return filtered;
-    const matchingIds = new Set(spotlightProducts.map(product => product.id));
-    return filtered.filter(product => matchingIds.has(product.id));
+    return spotlightProducts;
   }, [filtered, spotlightCollection, spotlightProducts]);
 
   useEffect(() => {
