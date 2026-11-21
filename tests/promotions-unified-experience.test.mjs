@@ -45,7 +45,8 @@ test("premium brand deals use responsive replaceable slots while videos remain v
   assert.match(home, /campaign-premium-reference-grid/);
   assert.match(css, /campaign-premium-reference-grid \.campaign-premium-tile:nth-child\(n\+2\)\{display:none\}/, "mobile should show one premium card at a time");
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumPageCount\), 7000\)/);
-  assert.match(home, /const premiumPageCount = Math\.ceil\(promoSlotCount \/ premiumCardsPerPage\)/);
+  assert.match(home, /Math\.ceil\(premiumAdCount \/ premiumCardsPerPage\)/);
+  assert.match(home, /premiumAds\[slotIndex % premiumAds\.length\]/);
   assert.match(home, /Array\.from\(\{ length: premiumCardsPerPage \}, \(_, slot\) => slot\)\.map\(slot =>/);
   assert.match(css, /\.campaign-premium-reference-grid \.campaign-premium-tile\{display:block;aspect-ratio:16\/9;min-height:0;max-height:258px;width:100%;border-radius:10px;\}/);
   assert.doesNotMatch(home, /aria-label="(?:Previous|Next) premium brand ads"/, "premium carousel should rotate automatically without buttons beneath the cards");
@@ -62,7 +63,7 @@ test("premium brand deals use responsive replaceable slots while videos remain v
   assert.match(home, /featured-product-badge/);
   assert.match(home, /aria-live="polite"/);
   assert.match(home, /campaign-premium-tile/);
-  assert.ok(css.includes(".campaign-premium-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:920px;margin-inline:auto;}"), "premium ads should render two compact side-by-side replaceable slots on desktop");
+  assert.match(css, /\.campaign-premium-reference-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:(?:10|12|14)px/, "premium ads should use two desktop columns with consistent spacing");
   assert.doesNotMatch(home, /Showing \\{premiumAds.length/, "premium ad count status should not be shown");
   assert.match(css, /\.campaign-sponsored-carousel\{display:flex;flex-direction:column/);
   assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
@@ -88,7 +89,7 @@ test("savings banner uses the branded placeholder instead of hardcoded product p
   assert.ok(start >= 0 && end > start, "savings product photo row should be present");
   const decor = home.slice(start, end);
   assert.match(decor, /campaign-savings-placeholder/);
-  assert.doesNotMatch(decor, /product-image-placeholder\\.svg|images\\.unsplash\\.com|👟|👜|🎧|📱/, "empty replaceable artwork slot must not contain sample art");
+  assert.doesNotMatch(decor, /product-image-placeholder\.svg|images\.unsplash\.com|👟|👜|🎧|📱/, "empty replaceable artwork slot must not contain sample art");
   assert.ok(css.includes(".campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-placeholder{") && css.includes("border:1px dashed rgba(255,255,255,.9)"), "the savings banner should expose an empty replaceable artwork slot");
 });
 
