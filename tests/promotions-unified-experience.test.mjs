@@ -213,10 +213,52 @@ test("approved homepage paid-promotion layout keeps premium hero, deal tiles, pr
   const categoryMarkup = home.slice(categoryStart, categoryEnd);
   assert.doesNotMatch(categoryMarkup, /category-rail-title|All products/, "the category row should not repeat the heading or All Products chip");
   for (const tile of ["campaign-deal-flash", "campaign-deal-black-friday", "campaign-deal-christmas", "campaign-deal-top", "campaign-deal-best", "campaign-deal-verified"]) assert.ok(home.includes(tile), `missing promotion tile: ${tile}`);
-  assert.match(home, /AKWAABA · PREMIUM PROMOTION/);
+  assert.match(home, /AKWAABA · \{t\("premiumPromotion"\)\}/, "premium promotion eyebrow should retain the Akwaaba branding while using the localized label");
+  for (const [language, label] of [["en", "PREMIUM PROMOTION"], ["tw", "DAWURUBƆ TITIRIW"], ["fr", "PROMOTION PREMIUM"]]) assert.ok(home.includes(`"premiumPromotion":"${label}"`), `premium promotion label should be translated for ${language}`);
   assert.match(home, /campaign-brand-spotlight/);
   assert.match(home, /SEASONAL CAMPAIGN · SPONSORED/);
   assert.match(home, /campaign-advertiser-cta/);
   assert.match(css, /\.campaign-deal-tiles\.container\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
   assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.campaign-premium-reference-grid \.campaign-premium-tile:nth-child\(n\+2\)\{display:none\}/);
+});
+
+test("premium promotion labels and fallback tile copy use localized translation keys", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+
+  for (const key of [
+    "premiumBrandDeal",
+    "discoverMore",
+    "premiumPromotion",
+    "shopSmartSaveMore",
+    "welcomeDeals",
+    "favouriteMarketplace",
+    "greatProductsSpecialPrices",
+    "shopNow",
+  ]) {
+    assert.match(home, new RegExp('"'+key+'"'), `missing localized promotion key: ${key}`);
+  }
+
+  assert.match(home, /\{t\("premiumBrandDeal"\)\}/);
+  assert.match(home, /\{t\("discoverMore"\)\}/);
+  assert.match(home, /\{t\("premiumPromotion"\)\}/);
+  assert.match(home, /\{t\("shopNow"\)\}/);
+  assert.doesNotMatch(home, /<small><Crown size=\{13\} fill="currentColor" \/> PREMIUM BRAND DEAL/);
+  assert.doesNotMatch(home, /className="campaign-premium-discover">Discover more/);
+
+  for (const lang of ["en", "tw", "fr"]) {
+    const line = home.split("\n").find((sourceLine) => sourceLine.startsWith(`Object.assign(translations.${lang},`));
+    assert.ok(line, `missing translation dictionary for ${lang}`);
+    for (const key of [
+      "premiumBrandDeal",
+      "discoverMore",
+      "premiumPromotion",
+      "shopSmartSaveMore",
+      "welcomeDeals",
+      "favouriteMarketplace",
+      "greatProductsSpecialPrices",
+      "shopNow",
+    ]) {
+      assert.ok(line.includes('"'+key+'"'), `missing ${lang} translation: ${key}`);
+    }
+  }
 });
