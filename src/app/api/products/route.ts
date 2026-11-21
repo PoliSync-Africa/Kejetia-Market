@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { calculateProductPricing } from "@/lib/product-pricing";
 import { getDatabase } from "@/lib/mongodb";
 import { toPublicProduct } from "@/lib/public-product";
+import { FEATURED_SEASONAL_PROMOTIONS, resolveActiveFeaturedPromotionKey, isProductPromotionAllowedByCalendar } from "@/lib/featured-promotion-calendar";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +68,8 @@ export async function GET(request: NextRequest) {
 
   try {
     const db = await getDatabase();
+    const calendarSettings = await db.collection<{ _id: string; schedule?: unknown; updatedAt?: Date; updatedBy?: unknown; defaultLowStockThreshold?: number }>("platform_settings").findOne({ _id: "featured_promotion_calendar" }, { projection: { schedule: 1 } });
+    const activeSeasonalKey = resolveActiveFeaturedPromotionKey(calendarSettings?.schedule, new Date());
     const baseFilter: Record<string, unknown> = { status: "active" };
     if (category) baseFilter.category = category;
     if (query) {
@@ -196,6 +199,12 @@ export async function GET(request: NextRequest) {
           __promotionActive: {
             $and: [
               "$__promotionWindowActive",
+              {
+                $or: [
+                  { $not: [{ $in: ["$promotion.type", FEATURED_SEASONAL_PROMOTIONS.flatMap((item) => [...item.types])] }] },
+                  { $in: ["$promotion.type", (FEATURED_SEASONAL_PROMOTIONS.find((item) => item.key === activeSeasonalKey)?.types || []).slice()] }
+                ]
+              },
               { $gt: ["$__promotionDiscountPrice", 0] },
               { $lt: ["$__promotionDiscountPrice", "$__listPrice"] }
             ]
@@ -277,7 +286,9 @@ export async function GET(request: NextRequest) {
       const rawPromotion = item.promotion && typeof item.promotion === "object" && !Array.isArray(item.promotion)
         ? item.promotion as Record<string, unknown>
         : null;
-      const promotion = rawPromotion ? {
+      const promotionAllowed = isProductPromotionAllowedByCalendar(rawPromotion?.type, activeSeasonalKey);
+      const promotion = rawPromotion && promotionAllowed ? {
+        type: rawPromotion.type,
         status: rawPromotion.status,
         startsAt: rawPromotion.startsAt,
         endsAt: rawPromotion.endsAt,
@@ -299,6 +310,9 @@ export async function GET(request: NextRequest) {
         black_friday: "Black Friday",
         lucky_day_sales: "Lucky Day Sales",
         akwaaba_promo: "Akwaaba Promo",
+        christmas: "Christmas Offers",
+        eid: "Happy Eid",
+        ramadan: "Ramadan Offers",
         new_arrivals: "New Arrivals"
       };
       const promotionType = rawPromotion?.type;
@@ -312,6 +326,7 @@ export async function GET(request: NextRequest) {
         previousPrice: displayPrice < listPrice ? listPrice : undefined,
         discountPercent,
         promotionLabel,
+        promotion,
         sellerStoreName: storeName,
         sellerBusinessType: sellerProfiles.get(String(item.sellerId))?.businessType,
         sellerBusinessVerified: sellerBusinessVerified.get(String(item.sellerId)) === true

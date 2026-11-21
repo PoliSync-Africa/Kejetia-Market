@@ -3,6 +3,7 @@ import { readJsonObjectLimited } from "@/lib/limited-json";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
+import { resolveActiveFeaturedPromotionKey, isProductPromotionAllowedByCalendar } from "@/lib/featured-promotion-calendar";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ type RouteContext = { params: Promise<{ id: string }> };
 const allowedPromotions = [
   "flash_sale", "limited_time_discount", "percentage_off_sale", "akwasidae",
   "bronya_akyedɛ", "otekokooso", "opemsuo", "black_friday", "lucky_day_sales",
-  "akwaaba_promo", "new_arrivals"
+  "akwaaba_promo", "christmas", "eid", "ramadan", "new_arrivals"
 ];
 const discountPromotions = ["flash_sale", "limited_time_discount", "percentage_off_sale"];
 const maxPromotionDuration = 14 * 24 * 60 * 60 * 1000;
@@ -180,6 +181,8 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 
   const db = await getDatabase();
+  const calendarSettings = await db.collection<{ _id: string; schedule?: unknown; updatedAt?: Date; updatedBy?: unknown; defaultLowStockThreshold?: number }>("platform_settings").findOne({ _id: "featured_promotion_calendar" }, { projection: { schedule: 1 } });
+  const activeSeasonalKey = resolveActiveFeaturedPromotionKey(calendarSettings?.schedule);
   const products = db.collection("products");
   // Always scope the write by the authenticated seller, not just the supplied product ID.
   const existing = await products.findOne({ _id: new ObjectId(id), sellerId: user._id.toString() });
@@ -248,6 +251,9 @@ export async function PATCH(request: Request, context: RouteContext) {
         return NextResponse.json({ error: "Choose a valid promotion type." }, { status: 400 });
       }
       const type = promotionObject.type;
+      if (!isProductPromotionAllowedByCalendar(type, activeSeasonalKey)) {
+        return NextResponse.json({ error: "This seasonal promotion is not currently approved in the Super Admin promotion calendar. Choose the scheduled seasonal promotion or wait for its approved window." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+      }
       const isDiscount = discountPromotions.includes(type);
       const listPrice = Math.round(Number(updates.price ?? existing.price) * 100) / 100;
       const discountPercent = Number(body.discountPercent ?? 0);
