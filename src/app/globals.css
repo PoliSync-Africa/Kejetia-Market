@@ -9507,6 +9507,17 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
   padding:4px 2px!important;
 }
 .header .account-switcher-wrap .account-profile-label{display:inline!important}
+.header .account-switcher-wrap .account-switcher-current .account-avatar-fallback{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:24px!important;
+  height:24px!important;
+  min-width:24px!important;
+  min-height:24px!important;
+  flex:0 0 24px!important;
+  border-radius:50%!important;
+}
 .header .account-switcher-wrap>.account-header-action .account-avatar-fallback{
   display:inline-flex!important;
   align-items:center!important;
