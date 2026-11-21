@@ -1507,28 +1507,36 @@ export default function HomePage() {
             </section>
             <section className="campaign-video-section" aria-label={t("dedicatedVideo")}>
               <div className="campaign-section-heading"><h2><span className="campaign-video-icon">▶</span> {t("videoAds")} <span>Ad</span></h2><Link href="/advertise">View all <ArrowRight size={13}/></Link></div>
-              {videoAds.length ? (() => { const currentVideoAd = videoAds[videoAdIndex % videoAds.length]; return <div className="campaign-video-list"><Link href={destination(currentVideoAd)} className="campaign-video-card" key={currentVideoAd.id}><video src={currentVideoAd.creativeUrl}
-                    
-                    autoPlay
-                    muted
-                    playsInline
-                    preload="auto"
-                    controls
+              {videoAds.length ? (() => { const currentVideoAd = videoAds[videoAdIndex % videoAds.length]; return <div className="campaign-video-layout">
+                <div className="campaign-video-feature" key={currentVideoAd.id}>
+                  <video className="campaign-video-player" src={currentVideoAd.creativeUrl}
+                    autoPlay muted playsInline preload="auto" controls
                     aria-label={currentVideoAd.name}
                     onError={advanceVideoAd}
                     onEnded={advanceVideoAd}
                     onLoadedMetadata={event => {
                       const video = event.currentTarget;
-                      if (Number.isFinite(video.duration) && video.duration > 15) {
-                        video.currentTime = 15;
-                      }
+                      if (Number.isFinite(video.duration) && video.duration > 15) video.currentTime = 15;
                     }}
                     onTimeUpdate={event => {
                       if (event.currentTarget.currentTime >= 15) advanceVideoAd();
                     }}
                     onPlay={() => { videoAdAdvanceLock.current = false; }}
                     onStalled={advanceVideoAd}
-                  /><strong>{currentVideoAd.name}</strong><span className="campaign-ad-tag">Sponsored</span>{videoAds.length>1 && <small className="campaign-video-position">Video {(videoAdIndex % videoAds.length)+1} of {videoAds.length} · Next video plays automatically</small>}</Link></div>; })() : <div className="campaign-video-empty"><span className="campaign-video-play">▶</span><strong>{t("dedicatedVideo")}</strong><span>{t("approvedVideos")}</span><Link href="/advertise">{t("promoteVideo")} <ArrowUpRight size={14}/></Link></div>}
+                  />
+                  <div className="campaign-video-feature-meta"><div><strong>{currentVideoAd.name}</strong><span className="campaign-ad-tag">Sponsored</span></div><Link href={destination(currentVideoAd)} className="campaign-video-visit">Visit advertiser <ArrowUpRight size={14}/></Link></div>
+                  {videoAds.length > 1 && <small className="campaign-video-position">Video {(videoAdIndex % videoAds.length) + 1} of {videoAds.length} · Next video plays automatically</small>}
+                </div>
+                <aside className="campaign-video-recommended" aria-label="Recommended video ads">
+                  <h3>Recommended</h3>
+                  <div className="campaign-video-recommended-list">
+                    {videoAds.map((ad, index) => <button type="button" className={index === videoAdIndex % videoAds.length ? "campaign-video-recommendation is-active" : "campaign-video-recommendation"} key={ad.id} onClick={() => setVideoAdIndex(index)} aria-pressed={index === videoAdIndex % videoAds.length}>
+                      <span className="campaign-video-recommendation-preview"><video src={ad.creativeUrl} muted playsInline preload="metadata" tabIndex={-1} aria-hidden="true"/><span>▶</span></span>
+                      <span className="campaign-video-recommendation-copy"><strong>{ad.name}</strong><small>{index === videoAdIndex % videoAds.length ? "Now playing" : "Sponsored video"}</small></span>
+                    </button>)}
+                  </div>
+                </aside>
+              </div>; })() : <div className="campaign-video-empty"><span className="campaign-video-play">▶</span><strong>{t("dedicatedVideo")}</strong><span>{t("approvedVideos")}</span><Link href="/advertise">{t("promoteVideo")} <ArrowUpRight size={14}/></Link></div>}
           </section>
           </div>
           <section id="featured-stores" className="campaign-brand-spotlight" aria-label="Sponsored brand and seller spotlight">
