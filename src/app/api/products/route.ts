@@ -69,7 +69,7 @@ export async function GET(request: NextRequest) {
   try {
     const db = await getDatabase();
     const calendarSettings = await db.collection("platform_settings").findOne({ _id: "featured_promotion_calendar" }, { projection: { schedule: 1 } });
-    const activeSeasonalKey = resolveActiveFeaturedPromotionKey(calendarSettings?.schedule, now);
+    const activeSeasonalKey = resolveActiveFeaturedPromotionKey(calendarSettings?.schedule, new Date());
     const baseFilter: Record<string, unknown> = { status: "active" };
     if (category) baseFilter.category = category;
     if (query) {
