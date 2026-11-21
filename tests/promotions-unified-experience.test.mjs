@@ -70,6 +70,16 @@ test("premium brand deals use responsive replaceable slots while videos remain v
 });
 
 
+
+test("homepage promotion carousels share one canonical replaceable-slot count", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /const HOMEPAGE_PROMOTION_SLOT_COUNT = 20/);
+  assert.match(home, /const spotlightCount = HOMEPAGE_PROMOTION_SLOT_COUNT/);
+  assert.match(home, /const promoSlotCount = HOMEPAGE_PROMOTION_SLOT_COUNT/);
+  assert.match(home, /const sponsoredCount = HOMEPAGE_PROMOTION_SLOT_COUNT/);
+  assert.doesNotMatch(home, /const (?:spotlightCount|promoSlotCount|sponsoredCount) = 20/);
+});
+
 test("savings banner uses the branded placeholder instead of hardcoded product photos", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
@@ -165,10 +175,10 @@ test("public campaign feed does not impose a hard-coded campaign count cap", asy
 test("image promotion carousels reserve twenty replaceable slots and use branded white-bag artwork", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const placeholder = await readFile(new URL("../public/assets/product-image-placeholder.svg", import.meta.url), "utf8");
-  assert.match(home, /const promoSlotCount = 20/);
-  assert.match(home, /const spotlightCount = 20/);
-  assert.match(home, /const promoSlotCount = 20/);
-  assert.match(home, /const sponsoredCount = 20/);
+  assert.match(home, /const HOMEPAGE_PROMOTION_SLOT_COUNT = 20/);
+  assert.match(home, /const HOMEPAGE_PROMOTION_SLOT_COUNT = 20/);
+  assert.match(home, /const HOMEPAGE_PROMOTION_SLOT_COUNT = 20/);
+  assert.match(home, /const HOMEPAGE_PROMOTION_SLOT_COUNT = 20/);
   assert.doesNotMatch(home, /Showing \{premiumAds\.length/, "premium carousel should not display ad-count status");
   assert.match(home, /Promotion \{safeSponsoredAdIndex \+ 1\} of \{promoSlotCount\}/);
   assert.match(placeholder, /branded white shopping bag/i);
