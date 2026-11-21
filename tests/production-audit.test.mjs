@@ -311,8 +311,10 @@ test("advertising studio only reports saved creatives and bounds Gemini image ou
 
   assert.ok(advertisePage.includes('setMessage(url ? "Banner preview accepted and saved to your campaign draft." : "")'));
   assert.ok(studio.includes('onCreativeReady("", templateId)'));
-  assert.ok(imageRoute.includes("const maxGeneratedBase64Length = Math.ceil(MAX_IMAGE_BYTES * 4 / 3) + 16"));
-  assert.ok(imageRoute.includes('typeof data !== "string" || data.length === 0'));
-  assert.ok(imageRoute.includes('/^[A-Za-z0-9+/]*={0,2}$/.test(data)'));
-  assert.ok(imageRoute.includes("!mimeTypes.has(generatedMime)"));
+  assert.ok(imageRoute.includes("function isValidBase64ImageData(value: unknown, maxBytes: number)"));
+  assert.ok(imageRoute.includes("value.length % 4 !== 0"));
+  assert.ok(imageRoute.includes("decoded.length <= maxBytes"));
+  assert.ok(imageRoute.includes('decoded.toString("base64") === value'));
+  assert.ok(imageRoute.includes("!isValidBase64ImageData(data, MAX_IMAGE_BYTES) || !mimeTypes.has(generatedMime)"));
+  assert.ok(imageRoute.includes("!mimeTypes.has(mimeType) || !isValidBase64ImageData(imageBase64, MAX_IMAGE_BYTES)"));
 });
