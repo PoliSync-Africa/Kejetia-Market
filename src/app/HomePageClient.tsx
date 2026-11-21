@@ -1320,20 +1320,12 @@ export default function HomePage() {
         const topStripAds = activeAdCampaigns.filter(c => c.placement === "top_strip" && (c.creativeText || /\.gif(?:[?#]|$)/i.test(c.creativeUrl)));
         const spotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
         const premiumAds = activeAdCampaigns.filter(c => ["festival_takeover", "brand_store"].includes(c.placement) && c.creativeUrl);
-        const sponsoredAds = activeAdCampaigns.filter(c => ["sponsored_product", "category_feature"].includes(c.placement) && c.creativeUrl);
-        const videoAds = activeAdCampaigns.filter(c => c.placement === "dedicated_video" && /\.(mp4|webm|mov)(?:[?#]|$)/i.test(c.creativeUrl));
         const safeDestination = (url: string) => { try { const parsed = new URL(url); return ["https:", "http:"].includes(parsed.protocol) ? parsed.toString() : "/advertise"; } catch { return "/advertise"; } };
         const destination = (c: typeof activeAdCampaigns[number]) => safeDestination(c.destinationUrl);
         const promoSlotCount = 20;
         const spotlight = spotlightAds[activeAdIndex % promoSlotCount] ?? null;
         const premiumPageCount = Math.ceil(promoSlotCount / premiumCardsPerPage);
         const safePremiumPageIndex = ((premiumPageIndex % premiumPageCount) + premiumPageCount) % premiumPageCount;
-        const visiblePremiumAds = premiumAds.slice(safePremiumPageIndex * premiumCardsPerPage, (safePremiumPageIndex + 1) * premiumCardsPerPage);
-        const safeSponsoredAdIndex = sponsoredAdIndex % promoSlotCount;
-        const currentSponsoredAd = sponsoredAds[safeSponsoredAdIndex] ?? null;
-        const catalogueCount = catalogue.length;
-        const safeCatalogueIndex = catalogueCount > 0 ? sponsoredAdIndex % catalogueCount : 0;
-        const currentCatalogueProduct = catalogue[safeCatalogueIndex];
         return <section className="homepage-campaign-layout" aria-label="Sponsored campaigns">
 
           <section className="campaign-premium-deals" aria-label={t("premiumDeals")}>
