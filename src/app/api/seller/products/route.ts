@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
+import { resolveActiveFeaturedPromotionKey, isProductPromotionAllowedByCalendar } from "@/lib/featured-promotion-calendar";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
   const discountPercent = Number(body?.discountPercent ?? 0);
   const rawPromotion = body.promotion && typeof body.promotion === "object" && !Array.isArray(body.promotion) ? body.promotion as Record<string, unknown> : null;
   const promotionProvided = body?.promotion !== undefined && body?.promotion !== null;
-  const allowedPromotions = ["flash_sale", "limited_time_discount", "percentage_off_sale", "akwasidae", "bronya_akyedɛ", "otekokooso", "opemsuo", "black_friday", "lucky_day_sales", "akwaaba_promo", "new_arrivals"];
+  const allowedPromotions = ["flash_sale", "limited_time_discount", "percentage_off_sale", "akwasidae", "bronya_akyedɛ", "otekokooso", "opemsuo", "black_friday", "lucky_day_sales", "akwaaba_promo", "christmas", "eid", "ramadan", "new_arrivals"];
   const promotionType = typeof rawPromotion?.type === "string" && allowedPromotions.includes(rawPromotion.type) ? rawPromotion.type : "";
   const promotionTypeValid = !promotionProvided || Boolean(rawPromotion && promotionType);
   const promotionStartsAt = promotionType === "new_arrivals" ? null : (typeof rawPromotion?.startsAt === "string" && rawPromotion.startsAt ? new Date(rawPromotion.startsAt) : null);
@@ -88,6 +89,11 @@ export async function POST(request: Request) {
   }
 
   const db = await getDatabase();
+  const calendarSettings = await db.collection("platform_settings").findOne({ _id: "featured_promotion_calendar" }, { projection: { schedule: 1 } });
+  const activeSeasonalKey = resolveActiveFeaturedPromotionKey(calendarSettings?.schedule);
+  if (promotionType && !isProductPromotionAllowedByCalendar(promotionType, activeSeasonalKey)) {
+    return NextResponse.json({ error: "This seasonal promotion is not currently approved in the Super Admin promotion calendar. Choose the scheduled seasonal promotion or wait for its approved window." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  }
   const baseSlug = slugify(name) || `product-${Date.now()}`;
   let slug = "";
   for (let suffix = 1; suffix <= 100; suffix++) {
