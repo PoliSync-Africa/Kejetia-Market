@@ -10,6 +10,6 @@ export async function GET() {
     const templates = Array.isArray(settings?.templates) ? settings.templates : DEFAULT_AD_TEMPLATES;
     return NextResponse.json({ templates: templates.filter((item: { enabled?: boolean }) => item.enabled !== false), updatedAt: settings?.updatedAt || null }, { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return NextResponse.json({ templates: DEFAULT_AD_TEMPLATES, updatedAt: null }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ templates: [], updatedAt: null, error: "Template settings are temporarily unavailable." }, { headers: { "Cache-Control": "no-store" }, status: 503 });
   }
 }
