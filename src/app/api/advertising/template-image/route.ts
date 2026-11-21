@@ -30,8 +30,15 @@ export async function POST(request: Request) {
   if (!enabledTemplates.some((item: { id?: string; enabled?: boolean }) => item.id === templateId && item.enabled !== false)) return NextResponse.json({ error: "This advertising template is disabled by the platform administrator. Choose another enabled template." }, { status: 400 });
   if (!mimeTypes.has(mimeType) || !imageBase64 || imageBase64.length > Math.ceil(MAX_IMAGE_BYTES * 4 / 3) + 16) return NextResponse.json({ error: "Upload a JPEG, PNG or WebP image up to 8 MB." }, { status: 400 });
 
+  // Fail closed: neither an exceeded limit nor a rate-limit infrastructure failure may reach Gemini.
   const rate = await consumeAiRateLimit(request, "advertising-template-image", 5).catch(() => null);
-  if (!rate) return NextResponse.json({ error: "Image regeneration limit reached or AI service temporarily unavailable. Please wait and try again." }, { status: 429 });
+  if (!rate || !rate.allowed) {
+    const retryAfterSeconds = rate?.retryAfterSeconds ?? 60;
+    return NextResponse.json(
+      { error: rate ? "Image regeneration limit reached. Please wait before trying again." : "Image regeneration is temporarily unavailable. Please wait and try again." },
+      { status: 429, headers: { "Retry-After": String(retryAfterSeconds), "Cache-Control": "no-store" } }
+    );
+  }
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "AI image regeneration is not configured yet. An administrator must add GEMINI_API_KEY to the server environment." }, { status: 503 });
