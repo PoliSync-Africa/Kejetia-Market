@@ -25,7 +25,7 @@ export async function GET(request: Request) {
   const investigationsCollection = db.collection("advertising_investigations");
   const [campaigns, campaignTotal, statusCounts, billingCounts, paidCampaigns, otherCurrencyPaidCount, investigations, investigationTotal] = await Promise.all([
     campaignsCollection.find({})
-      .project({ name: 1, businessName: 1, placement: 1, objective: 1, status: 1, billingStatus: 1, budget: 1, currency: 1, startAt: 1, endAt: 1, pricingApprovedAt: 1, createdAt: 1, updatedAt: 1, reviewNote: 1 })
+      .project({ name: 1, businessName: 1, placement: 1, objective: 1, creativeUrl: 1, creativeText: 1, destinationUrl: 1, status: 1, billingStatus: 1, budget: 1, currency: 1, startAt: 1, endAt: 1, pricingApprovedAt: 1, adminCompedAt: 1, createdAt: 1, updatedAt: 1, reviewNote: 1 })
       .sort({ updatedAt: -1, _id: -1 }).skip((campaignPage - 1) * pageSize).limit(pageSize).toArray(),
     campaignsCollection.countDocuments({}),
     campaignsCollection.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]).toArray(),
@@ -154,6 +154,58 @@ export async function POST(request: Request) {
   if (parsed.kind === "too_large") return NextResponse.json({ error: "Request body is too large." }, { status: 413 });
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   const body = parsed.value;
+  if (body.action === "create_campaign") {
+    const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : "";
+    const objective = typeof body.objective === "string" ? body.objective.trim().slice(0, 80) : "";
+    const placement = typeof body.placement === "string" ? body.placement : "";
+    const creativeText = typeof body.creativeText === "string" ? body.creativeText.trim().slice(0, 180) : "";
+    const creativeUrl = typeof body.creativeUrl === "string" ? body.creativeUrl.trim() : "";
+    const destinationUrl = typeof body.destinationUrl === "string" ? body.destinationUrl.trim() : "";
+    const startAt = typeof body.startAt === "string" ? new Date(body.startAt) : new Date("invalid");
+    const endAt = typeof body.endAt === "string" ? new Date(body.endAt) : new Date("invalid");
+    const budget = Number(body.budget ?? 0);
+    const placements = ["top_strip", "homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
+    if (!name || !objective || !placements.includes(placement) || Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime()) || endAt <= startAt || endAt <= new Date() || !Number.isFinite(budget) || budget < 0) {
+      return NextResponse.json({ error: "Provide a campaign name, objective, valid placement, future end date, start/end dates and non-negative price." }, { status: 400 });
+    }
+    let storedCreativeUrl = "";
+    if (placement === "top_strip") {
+      if (!creativeText || creativeUrl) return NextResponse.json({ error: "Top carousel campaigns require text only and no image URL." }, { status: 400 });
+    } else {
+      const configured = process.env.R2_PUBLIC_URL;
+      try {
+        const base = new URL(configured || "");
+        const candidate = new URL(creativeUrl);
+        if (base.protocol !== "https:" || candidate.protocol !== "https:" || candidate.origin !== base.origin || candidate.search || candidate.hash || !candidate.pathname.startsWith(base.pathname.replace(/\\/+$/, "") + "/campaigns/") || !/\\.(?:webp|jpg|gif)$/i.test(candidate.pathname)) throw new Error("invalid creative");
+        storedCreativeUrl = candidate.toString();
+      } catch {
+        return NextResponse.json({ error: "For image placements, use a secure campaign image already stored in Kejetia Market's configured R2 bucket." }, { status: 415 });
+      }
+    }
+    let safeDestination = "";
+    if (destinationUrl) {
+      try { const target = new URL(destinationUrl); if (!["https:", "http:"].includes(target.protocol) || !target.hostname) throw new Error("invalid"); safeDestination = target.toString(); }
+      catch { return NextResponse.json({ error: "Enter a valid http(s) destination URL." }, { status: 400 }); }
+    }
+    const now = new Date();
+    const db = await getDatabase();
+    const client = await getMongoClient();
+    const session = client.startSession();
+    let createdId: ObjectId | null = null;
+    try {
+      await session.withTransaction(async () => {
+        const result = await db.collection("advertising_campaigns").insertOne({
+          name, businessName: "Kejetia Market Platform", objective, placement, creativeUrl: storedCreativeUrl, creativeText,
+          destinationUrl: safeDestination, startAt, endAt, budget: Math.round(budget * 100) / 100, currency: "GHS",
+          advertiserUserId: admin._id, createdBySuperAdmin: admin._id, status: "pending_review", billingStatus: "not_configured",
+          pricingApprovedAt: null, pricingApprovedBy: null, createdAt: now, updatedAt: now
+        }, { session });
+        createdId = result.insertedId;
+        await db.collection("admin_audit_log").insertOne({ actorId: admin._id, action: "advertising_campaign_created_by_super_admin", targetId: result.insertedId, note: "Super Admin created a campaign draft", createdAt: now }, { session });
+      });
+    } finally { await session.endSession(); }
+    return NextResponse.json({ ok: true, id: createdId?.toString(), status: "pending_review", message: "Campaign draft created and audited. Review and publish it when ready." }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  }
   const campaignId = typeof body.campaignId === "string" ? body.campaignId : "";
   const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 120) : "";
   const evidenceSummary = typeof body.evidenceSummary === "string" ? body.evidenceSummary.trim().slice(0, 2000) : "";
