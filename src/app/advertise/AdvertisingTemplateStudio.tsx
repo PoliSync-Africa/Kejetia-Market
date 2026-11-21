@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Eye, ImagePlus, RefreshCw, Sparkles } from "lucide-react";
 
 type AdTemplate = { id: string; name: string; description: string; enabled: boolean; isDefault: boolean };
@@ -39,7 +39,7 @@ export default function AdvertisingTemplateStudio({ businessName, disabled = fal
     return () => { active = false; };
   }, []);
 
-  function drawPreview(source: HTMLImageElement) {
+  const drawPreview = useCallback((source: HTMLImageElement) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const context = canvas.getContext("2d");
@@ -79,14 +79,12 @@ export default function AdvertisingTemplateStudio({ businessName, disabled = fal
     context.fillText(cta.trim().toUpperCase().slice(0, 24), 86, 551);
     if (businessName.trim()) { context.font = "600 17px Arial"; context.fillStyle = seasonal ? "#ffe3a6" : spotlight ? "#4b5563" : "#fff"; context.fillText(businessName.trim().slice(0, 42), 58, 602); }
     setImageUrl(canvas.toDataURL("image/jpeg", 0.92));
-  }
+  }, [templateId, headline, offer, cta, businessName]);
 
   useEffect(() => {
-    if (!previewImageRef.current || !imageUrl) return;
+    if (!previewImageRef.current) return;
     drawPreview(previewImageRef.current);
-    // Preview redraw is intentionally driven by editable text/template changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [headline, offer, cta, templateId, businessName]);
+  }, [drawPreview]);
 
   async function chooseImage(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]; event.target.value = "";
