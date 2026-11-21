@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { CheckCircle2, Eye, ImagePlus, RefreshCw, Sparkles } from "lucide-react";
 
 type AdTemplate = { id: string; name: string; description: string; enabled: boolean; isDefault: boolean };
@@ -145,7 +146,7 @@ export default function AdvertisingTemplateStudio({ businessName, disabled = fal
     </div>
     <label className="field-label">Call-to-action <select value={cta} onChange={event => { setCta(event.target.value); setAccepted(false); onCreativeReady("", templateId); }} disabled={disabled || busy}><option>SHOP NOW</option><option>EXPLORE NOW</option><option>DISCOVER DEALS</option><option>LEARN MORE</option><option>VIEW COLLECTION</option></select></label>
     <div className="advertise-creative-preview" style={{ background: "#fff7ed", padding: 8 }}>
-      {imageUrl ? <img src={imageUrl} alt="Live preview of the fixed-layout promotional banner" style={{ display: "block", width: "100%", height: "auto", borderRadius: 8 }} /> : <div style={{ padding: 32, textAlign: "center" }}><ImagePlus size={32} /><p>Upload an image to preview your banner.</p></div>}
+      {imageUrl ? <Image src={imageUrl} alt="Live preview of the fixed-layout promotional banner" width={1200} height={628} unoptimized style={{ display: "block", width: "100%", height: "auto", borderRadius: 8 }} /> : <div style={{ padding: 32, textAlign: "center" }}><ImagePlus size={32} /><p>Upload an image to preview your banner.</p></div>}
       <canvas ref={canvasRef} width={1200} height={628} style={{ display: "none" }} />
     </div>
     {problem && <p className="form-message form-error" role="alert">{problem}</p>}
