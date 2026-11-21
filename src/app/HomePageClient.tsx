@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -420,12 +420,18 @@ export default function HomePage() {
   }, [activeAdCampaigns]);
   const [sponsoredAdIndex, setSponsoredAdIndex] = useState(0);
   const [videoAdIndex, setVideoAdIndex] = useState(0);
+  const videoAdAdvanceLock = useRef(false);
+  const advanceVideoAd = useCallback(() => {
+    const videoCount = activeAdCampaigns.filter(c =>
+      c.placement === "dedicated_video" && /\.(mp4|webm|mov)(?:[?#]|$)/i.test(c.creativeUrl)
+    ).length;
+    if (videoCount < 2 || videoAdAdvanceLock.current) return;
+    videoAdAdvanceLock.current = true;
+    setVideoAdIndex(index => (index + 1) % videoCount);
+  }, [activeAdCampaigns]);
   useEffect(() => {
-    const videos = activeAdCampaigns.filter(c => c.placement === "dedicated_video" && /\.(mp4|webm|mov)(?:[?#]|$)/i.test(c.creativeUrl));
-    if (!videos.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setTimeout(() => setVideoAdIndex(index => (index + 1) % videos.length), 15000);
-    return () => window.clearTimeout(timer);
-  }, [activeAdCampaigns, videoAdIndex]);
+    videoAdAdvanceLock.current = false;
+  }, [videoAdIndex, activeAdCampaigns]);
   useEffect(() => {
     const media = window.matchMedia("(max-width: 760px)");
     const updateCardsPerPage = () => setPremiumCardsPerPage(media.matches ? 1 : 2);
@@ -1535,7 +1541,28 @@ export default function HomePage() {
             </section>
             <section className="campaign-video-section" aria-label={t("dedicatedVideo")}>
               <div className="campaign-section-heading"><h2><span className="campaign-video-icon">▶</span> {t("videoAds")} <span>Ad</span></h2><Link href="/advertise">View all <ArrowRight size={13}/></Link></div>
-              {videoAds.length ? (() => { const currentVideoAd = videoAds[videoAdIndex % videoAds.length]; return <div className="campaign-video-list"><Link href={destination(currentVideoAd)} className="campaign-video-card" key={currentVideoAd.id}><video src={currentVideoAd.creativeUrl} autoPlay muted playsInline preload="auto" controls aria-label={currentVideoAd.name} onError={()=>{if(videoAds.length>1){setVideoAdIndex(index=>(index+1)%videoAds.length);}}} onEnded={event=>{event.currentTarget.currentTime=0;void event.currentTarget.play().catch(()=>{});}}/><strong>{currentVideoAd.name}</strong><span className="campaign-ad-tag">Sponsored</span>{videoAds.length>1 && <small className="campaign-video-position">Video {(videoAdIndex % videoAds.length)+1} of {videoAds.length} · Next video plays automatically</small>}</Link></div>; })() : <div className="campaign-video-empty"><span className="campaign-video-play">▶</span><strong>{t("dedicatedVideo")}</strong><span>{t("approvedVideos")}</span><Link href="/advertise">{t("promoteVideo")} <ArrowUpRight size={14}/></Link></div>}
+              {videoAds.length ? (() => { const currentVideoAd = videoAds[videoAdIndex % videoAds.length]; return <div className="campaign-video-list"><Link href={destination(currentVideoAd)} className="campaign-video-card" key={currentVideoAd.id}><video src={currentVideoAd.creativeUrl}
+                    
+                    autoPlay
+                    muted
+                    playsInline
+                    preload="auto"
+                    controls
+                    aria-label={currentVideoAd.name}
+                    onError={advanceVideoAd}
+                    onEnded={advanceVideoAd}
+                    onLoadedMetadata={event => {
+                      const video = event.currentTarget;
+                      if (Number.isFinite(video.duration) && video.duration > 15) {
+                        video.currentTime = 15;
+                      }
+                    }}
+                    onTimeUpdate={event => {
+                      if (event.currentTarget.currentTime >= 15) advanceVideoAd();
+                    }}
+                    onPlay={() => { videoAdAdvanceLock.current = false; }}
+                    onStalled={advanceVideoAd}
+                  /><strong>{currentVideoAd.name}</strong><span className="campaign-ad-tag">Sponsored</span>{videoAds.length>1 && <small className="campaign-video-position">Video {(videoAdIndex % videoAds.length)+1} of {videoAds.length} · Next video plays automatically</small>}</Link></div>; })() : <div className="campaign-video-empty"><span className="campaign-video-play">▶</span><strong>{t("dedicatedVideo")}</strong><span>{t("approvedVideos")}</span><Link href="/advertise">{t("promoteVideo")} <ArrowUpRight size={14}/></Link></div>}
           </section>
           </div>
           <section id="featured-stores" className="campaign-brand-spotlight" aria-label="Sponsored brand and seller spotlight">

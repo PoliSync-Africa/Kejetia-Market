@@ -2,11 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-test("video ads autoplay muted and rotate after 15 seconds", async () => {
+test("video ads advance after 15 seconds and recover from media errors or stalls", async () => {
   const source = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(source, /onEnded=\{event=>\{event\.currentTarget\.currentTime=0/);
-  assert.match(source, /setVideoAdIndex\(index => \(index \+ 1\) % videos.length\), 15000\)/);
-  assert.match(source, /autoPlay muted playsInline preload="auto" controls/);
+  assert.match(source, /const advanceVideoAd = useCallback\(/);
+  assert.match(source, /onError=\{advanceVideoAd\}/);
+  assert.match(source, /onEnded=\{advanceVideoAd\}/);
+  assert.match(source, /onStalled=\{advanceVideoAd\}/);
+  assert.match(source, /onTimeUpdate=\{event => \{\s*if \(event\.currentTarget\.currentTime >= 15\) advanceVideoAd\(\);/);
+  assert.match(source, /video\.currentTime = 15/);
+  assert.match(source, /autoPlay[\s\S]*?muted[\s\S]*?playsInline[\s\S]*?preload="auto"[\s\S]*?controls/);
   assert.match(source, /campaign-ad-tag">Sponsored<\/span>/);
 });
 
