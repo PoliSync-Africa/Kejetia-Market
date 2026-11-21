@@ -5,7 +5,7 @@ import Image from "next/image";
 import { CheckCircle2, Eye, ImagePlus, RefreshCw, Sparkles } from "lucide-react";
 
 type AdTemplate = { id: string; name: string; description: string; enabled: boolean; isDefault: boolean };
-type Props = { businessName: string; disabled?: boolean; onCreativeReady: (url: string, templateId: string) => void };
+type Props = { businessName: string; templateId: string; disabled?: boolean; onTemplateChange: (templateId: string) => void; onCreativeReady: (url: string, templateId: string) => void };
 
 const templateCopy: Record<string, { headline: string; offer: string; cta: string }> = {
   "hero-sale": { headline: "A GREAT DEAL IS HERE", offer: "Discover the offer", cta: "SHOP NOW" },
@@ -13,9 +13,9 @@ const templateCopy: Record<string, { headline: string; offer: string; cta: strin
   "seasonal-event": { headline: "CELEBRATE WITH SOMETHING SPECIAL", offer: "Seasonal offers inside", cta: "DISCOVER DEALS" }
 };
 
-export default function AdvertisingTemplateStudio({ businessName, disabled = false, onCreativeReady }: Props) {
+export default function AdvertisingTemplateStudio({ businessName, templateId: selectedTemplateId, disabled = false, onTemplateChange, onCreativeReady }: Props) {
   const [templates, setTemplates] = useState<AdTemplate[]>([]);
-  const [templateId, setTemplateId] = useState("");
+  const [templateId, setTemplateId] = useState(selectedTemplateId);
   const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [imageUrl, setImageUrl] = useState("");
   const [headline, setHeadline] = useState("");
@@ -34,11 +34,22 @@ export default function AdvertisingTemplateStudio({ businessName, disabled = fal
       if (!active) return;
       const items = Array.isArray(payload.templates) ? payload.templates as AdTemplate[] : [];
       setTemplates(items);
-      const preferred = items.find(item => item.isDefault) || items[0];
-      if (preferred) { setTemplateId(preferred.id); setHeadline(templateCopy[preferred.id]?.headline || "DISCOVER MORE"); setOffer(templateCopy[preferred.id]?.offer || "Shop Kejetia Market"); setCta(templateCopy[preferred.id]?.cta || "SHOP NOW"); }
+      const selected = items.find(item => item.id === selectedTemplateId);
+      const preferred = selected || items.find(item => item.isDefault) || items[0];
+      if (preferred) {
+        setTemplateId(preferred.id);
+        if (!selected) onTemplateChange(preferred.id);
+        setHeadline(current => current || templateCopy[preferred.id]?.headline || "DISCOVER MORE");
+        setOffer(current => current || templateCopy[preferred.id]?.offer || "Shop Kejetia Market");
+        setCta(current => current || templateCopy[preferred.id]?.cta || "SHOP NOW");
+      }
     }).catch(() => setProblem("Templates could not be loaded. Refresh and try again."));
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    setTemplateId(selectedTemplateId);
+  }, [selectedTemplateId]);
 
   const drawPreview = useCallback((source: HTMLImageElement) => {
     const canvas = canvasRef.current;
@@ -137,7 +148,7 @@ export default function AdvertisingTemplateStudio({ businessName, disabled = fal
 
   return <section className="dashboard-card" style={{ padding: 16, marginTop: 8 }}>
     <div className="card-heading"><Sparkles /><div><h3 style={{ margin: 0 }}>AI promotional banner studio</h3><p>Choose an enabled fixed template, upload a product photo, then preview and approve the final banner.</p></div></div>
-    <label className="field-label">Professional template<select value={templateId} onChange={event => { const id = event.target.value; setTemplateId(id); setHeadline(templateCopy[id]?.headline || "DISCOVER MORE"); setOffer(templateCopy[id]?.offer || "Shop Kejetia Market"); setCta(templateCopy[id]?.cta || "SHOP NOW"); setAccepted(false); onCreativeReady("", id); }} disabled={disabled || busy || templates.length === 0}>{templates.map(item => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? " · Default" : ""}</option>)}</select></label>
+    <label className="field-label">Professional template<select value={templateId} onChange={event => { const id = event.target.value; setTemplateId(id); onTemplateChange(id); setHeadline(templateCopy[id]?.headline || "DISCOVER MORE"); setOffer(templateCopy[id]?.offer || "Shop Kejetia Market"); setCta(templateCopy[id]?.cta || "SHOP NOW"); setAccepted(false); onCreativeReady("", id); }} disabled={disabled || busy || templates.length === 0}>{templates.map(item => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? " · Default" : ""}</option>)}</select></label>
     <p className="muted-copy">{templates.find(item => item.id === templateId)?.description || "No advertising templates are currently enabled. Contact the platform team."} The layout, typography, spacing and canvas dimensions are locked for consistent display.</p>
     <label className="field-label">Upload product or campaign image <input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} disabled={disabled || busy} /><small className="muted-copy">JPEG, PNG or WebP, up to 8 MB. You can upload another image at any time.</small></label>
     <div className="form-grid">
