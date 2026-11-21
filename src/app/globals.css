@@ -9435,8 +9435,28 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
 @media(max-width:560px){
   .header .market-announcement-carousel{height:30px!important;min-height:30px!important;padding:0 8px!important}
   .header .market-announcement-leading{left:8px!important}
-  .header .market-announcement-track{padding:0 28px!important}
-  .header .market-announcement-slide{font-size:10px!important;text-align:center!important}
+  /* Reserve the full control cluster width on the right; keep compact left spacing. */
+  .header .market-announcement-track{padding:0 68px 0 28px!important;min-width:0!important}
+  .header .market-announcement-slide{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+    font-size:10px!important;
+    text-align:center!important;
+  }
+  .header .market-announcement-slide>span,
+  .header .market-announcement-slide>a{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+  }
   .header .header-main{grid-template-columns:32px minmax(0,1fr)!important;gap:8px 10px!important;width:calc(100% - 24px)!important;padding:8px 0!important}
   .header .workspace-menu-row{grid-column:1!important;grid-row:1!important;width:32px!important;min-width:32px!important}
   .header .workspace-menu-toggle{width:32px!important;height:36px!important;border-radius:8px!important}
