@@ -1102,7 +1102,7 @@ export default function HomePage() {
     }
   }
 
-  async function startOrStopVoiceSearch() {
+  async function startOrStopVoiceSearch(assistantConversation = false) {
     if (voiceRecorderRef.current && voiceListening) {
       voiceRecorderRef.current.stop();
       return;
@@ -1137,7 +1137,7 @@ export default function HomePage() {
           if (!transcript) throw new Error("No words were recognized. Try speaking clearly and again.");
           setVisualMatches(null);
           setSearch(transcript);
-          if (shouldAskAssistant(transcript, language)) {
+          if (assistantConversation || shouldAskAssistant(transcript, language)) {
             void askAssistant(transcript);
           } else {
             setNotice(language === "tw" ? "Asante Twi voice search transcribed. Review the words and search." : language === "fr" ? "Recherche vocale transcrite. Relisez puis lancez la recherche." : "Voice search transcribed. Review the words and search.");
@@ -1448,6 +1448,7 @@ export default function HomePage() {
         {assistantAnswer && !assistantBusy && <div className="shopping-assistant-response">
           <div className="shopping-assistant-response-copy"><MessageCircle size={17}/><p>{assistantAnswer}</p></div>
           <div className="shopping-assistant-actions">
+            <button type="button" className="shopping-assistant-speak" disabled={voiceTranscribing || assistantBusy} onClick={() => void startOrStopVoiceSearch(true)}><Mic size={16}/><span>{voiceListening ? (language === "fr" ? "Touchez pour terminer l’écoute" : language === "tw" ? "Mia bio na wie" : "Tap to finish listening") : (language === "fr" ? "Parler à Kejetia AI" : language === "tw" ? "Ka kyerɛ Kejetia AI" : "Talk to Kejetia AI")}</span></button>
             <button type="button" className="shopping-assistant-speak" disabled={assistantSpeechBusy} onClick={() => void speakAssistantReply(assistantAnswer, assistantAnswerLanguage)}>{assistantSpeechBusy ? <LoaderCircle size={16} className="search-spin"/> : <Volume2 size={16}/>}<span>{assistantSpeechBusy ? (language === "fr" ? "Préparation audio…" : language === "tw" ? "Wɔreyɛ nne…" : "Preparing audio…") : (language === "fr" ? "Écouter la réponse" : language === "tw" ? "Tie mmuaeɛ no" : "Talk back / Listen")}</span></button>
             <label className="shopping-assistant-auto-speak"><input type="checkbox" checked={assistantAutoSpeak} onChange={(event) => setAssistantAutoSpeak(event.target.checked)} /><span>{language === "fr" ? "Lire les prochaines réponses automatiquement" : language === "tw" ? "Kenkan mmuaeɛ foforo no ma me" : "Speak new answers automatically"}</span></label>
           </div>
