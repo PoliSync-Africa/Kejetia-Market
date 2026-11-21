@@ -36,7 +36,8 @@ export default function AdvertisingControlCentre() {
   const [calendarStart, setCalendarStart] = useState("");
   const [calendarEnd, setCalendarEnd] = useState("");
   const [calendarReason, setCalendarReason] = useState("");
-  const [calendarBusy, setCalendarBusy] = useState(false);\n  const [createBusy, setCreateBusy] = useState(false);
+  const [calendarBusy, setCalendarBusy] = useState(false);
+  const [createBusy, setCreateBusy] = useState(false);
 
   const load = useCallback(async () => {
     setMessage("Refreshing records…");
