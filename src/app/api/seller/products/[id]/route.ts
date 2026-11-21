@@ -181,7 +181,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 
   const db = await getDatabase();
-  const calendarSettings = await db.collection("platform_settings").findOne({ _id: "featured_promotion_calendar" }, { projection: { schedule: 1 } });
+  const calendarSettings = await db.collection<{ _id: string; schedule?: unknown; updatedAt?: Date; updatedBy?: unknown; defaultLowStockThreshold?: number }>("platform_settings").findOne({ _id: "featured_promotion_calendar" }, { projection: { schedule: 1 } });
   const activeSeasonalKey = resolveActiveFeaturedPromotionKey(calendarSettings?.schedule);
   const products = db.collection("products");
   // Always scope the write by the authenticated seller, not just the supplied product ID.
