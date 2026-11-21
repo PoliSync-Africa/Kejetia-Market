@@ -1509,7 +1509,7 @@ export default function HomePage() {
               <div className="campaign-section-heading"><h2><span className="campaign-video-icon">▶</span> {t("videoAds")} <span>Ad</span></h2><Link href="/advertise">View all <ArrowRight size={13}/></Link></div>
               {videoAds.length ? (() => { const currentVideoAd = videoAds[videoAdIndex % videoAds.length]; return <div className="campaign-video-layout">
                 <div className="campaign-video-feature" key={currentVideoAd.id}>
-                  <video className="campaign-video-player" src={currentVideoAd.creativeUrl}
+                  <video src={currentVideoAd.creativeUrl} className="campaign-video-player"
                     autoPlay muted playsInline preload="auto" controls
                     aria-label={currentVideoAd.name}
                     onError={advanceVideoAd}
