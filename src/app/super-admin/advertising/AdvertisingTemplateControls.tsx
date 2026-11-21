@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, Eye, Save, ShieldCheck } from "lucide-react";
+import { Save, ShieldCheck } from "lucide-react";
 
 type Template = { id: string; name: string; description: string; enabled: boolean; isDefault: boolean; version: number };
 
