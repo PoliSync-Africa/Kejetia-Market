@@ -39,6 +39,9 @@ test("calendar exposes supported seasonal tabs and fail-closed homepage enforcem
   }
   assert.match(home, /key === activeFeaturedSeasonalKey/);
   assert.match(productsApi, /isProductPromotionAllowedByCalendar\(rawPromotion\?\.type, activeSeasonalKey\)/);
+  assert.match(productsApi, /__promotionActive:[\s\S]*?FEATURED_SEASONAL_PROMOTIONS\.flatMap/);
+  assert.match(home, /disabled=\{activeFeaturedSeasonalKey !== "black-friday"\}/);
+  assert.match(home, /disabled=\{activeFeaturedSeasonalKey !== "christmas"\}/);
   assert.match(sellerCreate, /isProductPromotionAllowedByCalendar\(promotionType, activeSeasonalKey\)/);
   assert.match(sellerEdit, /isProductPromotionAllowedByCalendar\(type, activeSeasonalKey\)/);
   assert.match(adminApi, /requireRecentMfa: true/);
