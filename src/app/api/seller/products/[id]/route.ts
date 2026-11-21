@@ -193,7 +193,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Archived products cannot be edited. Create a new listing if you need to relist this item." }, { status: 409 });
   }
   // Moderation-blocked listings must never be routed through "paused" to bypass approval.
-  if (hasStatus && ["pending_review", "suspended", "removed"].includes(String(existing.status))) {
+  if (["pending_review", "suspended", "removed"].includes(String(existing.status))) {
     return NextResponse.json({
       error: "Listings awaiting review or blocked by moderation can only be changed by an authorised administrator."
     }, { status: 403 });
