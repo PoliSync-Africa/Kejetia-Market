@@ -136,7 +136,8 @@ export default function AdvertisingControlCentre() {
 
   async function createPlatformCampaign(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const body = Object.fromEntries(form.entries());
     body.action = "create_campaign";
     setCreateBusy(true);
@@ -144,7 +145,7 @@ export default function AdvertisingControlCentre() {
       const response = await fetch("/api/super-admin/advertising", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) { setMessage(payload.error || "Could not create campaign."); return; }
-      event.currentTarget.reset();
+      formElement.reset();
       setMessage("Platform campaign draft created. Review it and then approve or publish free.");
       await load();
     } catch { setMessage("Campaign creation failed. Verify records before retrying."); }
