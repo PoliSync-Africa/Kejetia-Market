@@ -38,6 +38,7 @@ export async function POST(request: Request) {
   const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: "approved" });
   if (!application) return NextResponse.json({ error: "Your company application must be approved before campaign payment can be accepted." }, { status: 409 });
   if (campaign.billingStatus === "paid") return NextResponse.json({ error: "This campaign has already been paid." }, { status: 409 });
+  if (campaign.billingStatus === "admin_comped") return NextResponse.json({ error: "This campaign has an audited Super Admin fee waiver; no payment is due." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   const startAt = new Date(campaign.startAt);
   const endAt = new Date(campaign.endAt);
   if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime()) || endAt <= startAt || endAt <= new Date()) {
