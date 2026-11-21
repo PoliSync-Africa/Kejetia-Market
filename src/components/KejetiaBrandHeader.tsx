@@ -11,35 +11,24 @@ export default function KejetiaBrandHeader() {
   if (!pathname || pathname === "/") return null;
 
   return (
-    <header className="kejetia-global-brandbar" aria-label="Kejetia Online Mall branding">
+    <header className="kejetia-global-brandbar" aria-label="Kejetia Market branding">
       <div className="kejetia-global-brandbar-inner">
-        <div className="kejetia-global-brand-stack">
-          <Link
-            className="kejetia-global-brand-link"
-            href="/"
-            aria-label="Kejetia Online Mall home"
-          >
-            <Image
-              className="kejetia-favicon-mark"
-              src="/kejetia-logo-square-512.png"
-              alt=""
-              aria-hidden="true"
-              width={44}
-              height={44}
-              sizes="44px"
-              quality={75}
-              unoptimized
-              priority
-            />
-            <span className="kejetia-global-brand-copy">
-              <span className="kejetia-global-wordmark">
-                <span className="kejetia-global-wordmark-kejetia">KEJETIA</span>{" "}
-                <span className="kejetia-global-wordmark-market">ONLINE</span>
-              </span>
-              <span className="kejetia-global-tagline">SHOPPING MALL</span>
-            </span>
-          </Link>
-        </div>
+        <Link
+          className="kejetia-global-brand-link kejetia-original-brand-card"
+          href="/"
+          aria-label="Kejetia Market Online Shopping Mall home"
+        >
+          <Image
+            className="kejetia-official-logo"
+            src="/kejetia-market-full-logo.png"
+            alt="KEJETIA MARKET ONLINE SHOPPING MALL"
+            width={380}
+            height={127}
+            sizes="(max-width: 600px) 300px, 380px"
+            unoptimized
+            priority
+          />
+        </Link>
       </div>
     </header>
   );
