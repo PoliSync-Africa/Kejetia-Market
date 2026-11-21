@@ -10770,3 +10770,42 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
 @media (prefers-reduced-motion: reduce) {
   .super-admin-premium-theme * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+
+/* Secure entry, MFA and provisioning screens share the same dark surfaces. */
+.super-admin-premium-theme .app-page > section {
+  background: var(--sa-premium-panel) !important;
+  color: #fff !important;
+  border-color: var(--sa-premium-border) !important;
+  box-shadow: 0 20px 55px rgb(0 0 0 / 35%) !important;
+}
+.super-admin-premium-theme .app-page > section :is(p,li,span:not(.section-kicker),label) {
+  color: #d7dfe8;
+}
+.super-admin-premium-theme .app-page > section :is(h1,h2,h3,strong,label) {
+  color: #fff !important;
+}
+.super-admin-premium-theme .app-page > section :is(div[style*="background: #f5f6f3"],div[style*="background: rgb(245, 246, 243)"],div[style*="background: #f5f6f3"]) {
+  background: #171f28 !important;
+  border-color: var(--sa-premium-border) !important;
+  color: #fff !important;
+}
+.super-admin-premium-theme .app-page > section :is(code,pre) {
+  color: #fff !important;
+}
+.super-admin-premium-theme .app-page > section button[style*="background: #285944"] {
+  background: var(--sa-premium-orange) !important;
+  border-color: var(--sa-premium-orange) !important;
+  color: #fff !important;
+}
+.super-admin-premium-theme .app-page > section :is(p[role="status"],p[role="alert"]) {
+  background: #171f28 !important;
+  color: #fff !important;
+  border: 1px solid var(--sa-premium-border);
+}
+.super-admin-premium-theme .app-page > section p[role="status"] {
+  border-left: 3px solid var(--sa-premium-green);
+}
+.super-admin-premium-theme .app-page > section p[role="alert"] {
+  border-left: 3px solid #ff6b72;
+}
