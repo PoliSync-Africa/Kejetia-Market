@@ -433,13 +433,16 @@ export default function HomePage() {
     media.addEventListener("change", updateCardsPerPage);
     return () => media.removeEventListener("change", updateCardsPerPage);
   }, []);
+  const premiumAdCount = useMemo(
+    () => activeAdCampaigns.filter(c => ["festival_takeover", "brand_store"].includes(c.placement) && c.creativeUrl).length,
+    [activeAdCampaigns]
+  );
+  const premiumPageCount = Math.max(1, Math.ceil(premiumAdCount / premiumCardsPerPage));
   useEffect(() => {
-    const promoSlotCount = HOMEPAGE_PROMOTION_SLOT_COUNT;
-    const premiumPageCount = Math.ceil(promoSlotCount / premiumCardsPerPage);
     if (premiumPageCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => setPremiumPageIndex(current => (current + 1) % premiumPageCount), 7000);
     return () => window.clearInterval(timer);
-  }, [activeAdCampaigns, premiumCardsPerPage]);
+  }, [premiumPageCount]);
   useEffect(() => {
     const sponsoredCount = HOMEPAGE_PROMOTION_SLOT_COUNT;
     if (sponsoredCount < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -1363,7 +1366,7 @@ export default function HomePage() {
         const destination = (c: typeof activeAdCampaigns[number]) => safeDestination(c.destinationUrl);
         const promoSlotCount = HOMEPAGE_PROMOTION_SLOT_COUNT;
         const spotlight = spotlightAds[activeAdIndex % promoSlotCount] ?? null;
-        const premiumPageCount = Math.ceil(promoSlotCount / premiumCardsPerPage);
+        const premiumPageCount = Math.max(1, Math.ceil(premiumAds.length / premiumCardsPerPage));
         const safePremiumPageIndex = ((premiumPageIndex % premiumPageCount) + premiumPageCount) % premiumPageCount;
         return <section className="homepage-campaign-layout" aria-label="Sponsored campaigns">
 
@@ -1372,7 +1375,9 @@ export default function HomePage() {
             <div className="campaign-premium-grid campaign-premium-reference-grid" aria-label="Premium brand promotion slots">
               {Array.from({ length: premiumCardsPerPage }, (_, slot) => slot).map(slot => {
                 const slotIndex = safePremiumPageIndex * premiumCardsPerPage + slot;
-                const ad = premiumAds[slotIndex] ?? null;
+                const ad = premiumAds.length > 0
+                  ? premiumAds[slotIndex % premiumAds.length] ?? null
+                  : null;
                 if (ad) return <Link href={destination(ad)} className="campaign-premium-tile" key={ad.id}>
                   <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
                   <span className="campaign-image-shade" />
