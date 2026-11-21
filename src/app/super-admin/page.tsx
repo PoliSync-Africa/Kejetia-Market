@@ -67,8 +67,8 @@ export default async function SuperAdminDashboardPage({ searchParams }: { search
               <button type="submit">Search</button>
             </form>
             <Link href="/super-admin/analytics" className="super-admin-ai-link"><BrainCircuit size={16} /> <span>AI Analyser</span></Link>
-            <Link href="/admin/audit-logs" className="super-admin-notification-link" aria-label="Notifications and security events" title="Notifications and security events"><Bell size={18} /><span className="super-admin-notification-dot" aria-hidden="true" /></Link>
-            <span className="super-admin-country" aria-label="Ghana"><span aria-hidden="true">🇬🇭</span><strong>GH</strong></span>
+            <Link href="/super-admin/notifications" className="super-admin-notification-link" aria-label="Notifications, alerts, reports, applications and updates" title="Notifications & updates"><Bell size={18} /><span className="super-admin-notification-dot" aria-hidden="true" /></Link>
+            <span className="super-admin-country" aria-label="Ghana"><span className="super-admin-ghana-flag" role="img" aria-label="Ghana flag"><i /><i /><i /><b>★</b></span><strong>GH</strong></span>
           </div>
           <div className="super-admin-topbar-actions"><span className="super-admin-topbar-status"><i /> Secure workspace</span><span className="super-admin-topbar-user"><ShieldCheck size={15} /> {superAdmin.firstName} {superAdmin.surname}</span><SuperAdminSignOutButton /></div>
         </div>
