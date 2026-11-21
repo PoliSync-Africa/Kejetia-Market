@@ -46,3 +46,18 @@ test("spoken replies request conversational Asante Twi pronunciation", () => {
   assert.match(speak, /Speak the supplied Asante Twi .* naturally and conversationally/i);
   assert.match(speak, /Respect the Twi spelling and letters ɛ and ɔ/i);
 });
+
+
+test("Asante Twi voice uses moderate Ghanaian female delivery and a warm default voice", () => {
+  assert.match(speak, /friendly, warm adult female Ghanaian voice/i);
+  assert.match(speak, /moderate, unhurried/i);
+  assert.match(speak, /avoid imposing an English or foreign accent/i);
+  assert.match(speak, /GEMINI_TTS_VOICE \|\| "Aoede"/);
+});
+
+test("Asante Twi prompts attend to pronunciation contrasts and user corrections", () => {
+  assert.match(assistant, /distinct Asante Twi vowels ɛ and ɔ/i);
+  assert.match(assistant, /apply it consistently for the rest of this conversation/i);
+  assert.match(voice, /word boundaries, common particles/i);
+  assert.match(voice, /"kasa brɛoo"/);
+});
