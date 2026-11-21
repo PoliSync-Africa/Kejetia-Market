@@ -11088,3 +11088,73 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
 .campaign-video-recommendation-copy strong{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:11px;line-height:1.3;font-weight:750}
 .campaign-video-recommendation-copy small{color:#6b7280;font-size:10px}
 @media(max-width:760px){.campaign-video-layout{grid-template-columns:minmax(0,1fr);gap:12px}.campaign-video-recommended{padding:0;border:0}.campaign-video-recommended-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.campaign-video-recommendation{align-items:flex-start;padding:6px}.campaign-video-recommendation-preview{flex-basis:58px;width:58px}.campaign-video-recommendation-copy strong{font-size:10px}.campaign-video-feature-meta{align-items:flex-start}.campaign-video-visit{padding:7px 8px}}
+
+/* Restore the desktop catalogue filter and give the official logo room to fit. */
+@media (min-width: 901px) {
+  .header .header-main {
+    grid-template-columns: 36px minmax(220px, 250px) minmax(240px, 1fr) auto auto !important;
+    gap: 14px !important;
+  }
+  .header .header-filter-wrap {
+    display: block !important;
+    grid-column: 4 !important;
+    min-width: max-content !important;
+  }
+  .header .header-filter-button {
+    min-height: 42px !important;
+    padding: 0 14px !important;
+    border: 1px solid #dedede !important;
+    border-radius: 22px !important;
+    background: #fff !important;
+    color: #303030 !important;
+  }
+  .header .header-filter-button:hover,
+  .header .header-filter-button[aria-expanded="true"] {
+    border-color: #ff6a00 !important;
+    background: #fff5ed !important;
+    color: #bd4700 !important;
+  }
+  .header .brand-logo-link {
+    width: 250px !important;
+    max-width: 250px !important;
+    flex: 0 0 250px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    outline: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .header .brand-logo-link .kejetia-official-logo {
+    width: 100% !important;
+    max-width: 250px !important;
+    max-height: 72px !important;
+    height: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    outline: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    object-fit: contain !important;
+  }
+}
+@media (min-width: 901px) and (max-width: 1250px) {
+  .header .header-main {
+    grid-template-columns: 32px minmax(185px, 205px) minmax(180px, 1fr) auto auto !important;
+    gap: 10px !important;
+  }
+  .header .brand-logo-link {
+    width: 205px !important;
+    max-width: 205px !important;
+    flex-basis: 205px !important;
+  }
+  .header .brand-logo-link .kejetia-official-logo {
+    max-width: 205px !important;
+    max-height: 64px !important;
+  }
+}
+@media (max-width: 900px) {
+  .header .header-filter-wrap { display: none !important; }
+}
+
