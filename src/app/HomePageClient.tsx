@@ -1349,11 +1349,6 @@ export default function HomePage() {
                 </Link> : <div className="campaign-premium-tile campaign-premium-slot" key={`premium-slot-${slot}`} aria-label={`Empty replaceable premium ad slot ${slotIndex + 1}`}><span className="campaign-ad-tag">Ad</span></div>;
               })}
             </div>}
-            <div className="campaign-premium-controls">
-              <button type="button" className="campaign-page-button" aria-label="Previous premium brand ads" onClick={() => setPremiumPageIndex(index => (index - 1 + premiumPageCount) % premiumPageCount)}><span aria-hidden="true">‹</span> Previous</button>
-              
-              <button type="button" className="campaign-page-button" aria-label="Next premium brand ads" onClick={() => setPremiumPageIndex(index => (index + 1) % premiumPageCount)}>Next <span aria-hidden="true">›</span></button>
-            </div>
           </section>
           {topStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcement"><span className="campaign-announcement-tag">AD</span><div className="campaign-announcement-track">{topStripAds.map((c,i)=><Link key={c.id} href={destination(c)}>{c.creativeText}{/\.gif(?:[?#]|$)/i.test(c.creativeUrl) && <Image src={c.creativeUrl} alt="" width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }}/>}{i<topStripAds.length-1?<span aria-hidden="true">　•　</span>:null}</Link>)}</div><span className="campaign-announcement-label">Sponsored</span></div>}
           <section className={spotlight ? "campaign-savings-banner campaign-spotlight-carousel" : "campaign-savings-banner"} aria-label={spotlight ? "Homepage spotlight promotion carousel" : "Promote your products"}>

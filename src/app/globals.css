@@ -9682,3 +9682,35 @@ html body .header .storefront-primary-nav{
 .campaign-spotlight-slide{min-height:0;}
 @media(max-width:760px){.campaign-spotlight-carousel{aspect-ratio:16/9;min-height:0}.campaign-spotlight-slide{flex-direction:row;align-items:flex-end;justify-content:space-between;padding:14px;gap:10px}.campaign-spotlight-carousel .campaign-savings-copy{max-width:68%}.campaign-spotlight-carousel .campaign-savings-copy strong{font-size:clamp(15px,4vw,22px)}.campaign-spotlight-carousel .campaign-savings-copy>span{font-size:11px}.campaign-spotlight-carousel .campaign-savings-cta{font-size:10px;padding:7px 9px}}
 .featured-product-badge{background:#7c3aed!important;color:#fff!important;border:1px solid #6d28d9;font-weight:900;}
+
+
+/* Standardized storefront card system: compact premium ads, consistent catalogue tiles. */
+.campaign-premium-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:920px;margin-inline:auto;}
+.campaign-premium-reference-grid .campaign-premium-tile{display:block;aspect-ratio:16/9;min-height:0;max-height:258px;width:100%;border-radius:10px;}
+.campaign-premium-reference-grid .campaign-premium-copy{left:clamp(12px,1.4vw,18px);right:12px;bottom:12px;gap:4px;}
+.campaign-premium-reference-grid .campaign-premium-copy strong{font-size:clamp(14px,1.25vw,19px);}
+.campaign-premium-reference-grid .campaign-premium-discover{padding:5px 10px;font-size:11px;}
+.campaign-premium-controls{display:none!important;}
+.campaign-sponsored-carousel{width:100%;max-width:920px;margin-inline:auto;gap:7px;}
+.campaign-sponsored-slide{width:100%;min-width:0;border-radius:10px;overflow:hidden;}
+.campaign-sponsored-slide .campaign-sponsored-image{aspect-ratio:16/9;min-height:0;max-height:258px;width:100%;}
+.campaign-sponsored-slide .campaign-sponsored-image img{object-fit:cover;}
+.campaign-sponsored-controls{display:none!important;}
+.campaign-content-grid{align-items:start;}
+.product-section .product-grid{align-items:stretch;}
+.product-section .product-card{height:100%;min-width:0;}
+.product-section .product-image{width:100%;aspect-ratio:1/1;height:auto;min-height:0;flex:0 0 auto;overflow:hidden;}
+.product-section .product-info{display:flex;flex:1 1 auto;flex-direction:column;min-width:0;}
+.product-section .product-info h3{min-height:2.7em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+.product-section .product-card-add{margin-top:auto;}
+@media(max-width:760px){
+ .campaign-premium-reference-grid{grid-template-columns:minmax(0,1fr);gap:8px;max-width:520px;}
+ .campaign-premium-reference-grid .campaign-premium-tile{aspect-ratio:16/9;min-height:0;max-height:none;width:100%;}
+ .campaign-premium-reference-grid .campaign-premium-tile:nth-child(n+2){display:none;}
+ .campaign-premium-reference-grid .campaign-premium-copy strong{font-size:clamp(14px,4vw,18px);}
+ .campaign-sponsored-carousel{max-width:520px;}
+ .campaign-sponsored-slide .campaign-sponsored-image{aspect-ratio:16/9;max-height:none;}
+ .product-section .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;}
+ .product-section .product-image{aspect-ratio:1/1;height:auto;}
+}
+@media(prefers-reduced-motion:reduce){.campaign-premium-reference-grid .campaign-premium-tile,.campaign-sponsored-slide{transition:none!important;}}
