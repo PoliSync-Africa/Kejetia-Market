@@ -90,3 +90,9 @@ test("public advertising feed allows paid campaigns or explicit Super Admin-comp
     assert.match(source, /pricingApprovedAt: \{ \$exists: true, \$ne: null \}/);
   });
 });
+
+test("fee-waived campaigns cannot enter paid checkout", async () => {
+  const paymentApi = await readFile(new URL("../src/app/api/advertising/payments/initialize/route.ts", import.meta.url), "utf8");
+  assert.match(paymentApi, /campaign\.billingStatus === "admin_comped"/);
+  assert.match(paymentApi, /no payment is due/);
+});
