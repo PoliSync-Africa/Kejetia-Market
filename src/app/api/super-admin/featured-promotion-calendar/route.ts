@@ -44,7 +44,7 @@ export async function GET() {
   const admin = await requireAdmin();
   if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const db = await getDatabase();
-  const settings = await db.collection("platform_settings").findOne({ _id: "featured_promotion_calendar" });
+  const settings = await db.collection<{ _id: string; schedule?: unknown; updatedAt?: Date; updatedBy?: unknown; defaultLowStockThreshold?: number }>("platform_settings").findOne({ _id: "featured_promotion_calendar" });
   return NextResponse.json({
     schedule: Array.isArray(settings?.schedule) ? settings.schedule : [],
     options: FEATURED_SEASONAL_PROMOTIONS.map(({ key, label }) => ({ key, label })),
@@ -70,7 +70,7 @@ export async function PATCH(request: Request) {
   let previousSchedule: FeaturedPromotionScheduleEntry[] = [];
   try {
     await session.withTransaction(async () => {
-      const settings = db.collection("platform_settings");
+      const settings = db.collection<{ _id: string; schedule?: unknown; updatedAt?: Date; updatedBy?: unknown; defaultLowStockThreshold?: number }>("platform_settings");
       const current = await settings.findOne({ _id: "featured_promotion_calendar" }, { session, projection: { schedule: 1 } });
       previousSchedule = Array.isArray(current?.schedule) ? current.schedule as FeaturedPromotionScheduleEntry[] : [];
       await settings.updateOne(
