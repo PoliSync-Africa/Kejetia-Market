@@ -78,7 +78,7 @@ export async function PATCH(request: Request) {
 
   const db = await getDatabase();
   if (placement !== "top_strip") {
-    const settings = await db.collection("platform_settings").findOne(({ _id: "advertising_template_settings" } as Filter<Document>));
+    const settings = await db.collection("platform_settings").findOne(({ _id: "advertising_template_settings" } as unknown as Filter<Document>));
     const availableTemplates = Array.isArray(settings?.templates) ? settings.templates : [
       { id: "hero-sale", enabled: true }, { id: "brand-spotlight", enabled: true }, { id: "seasonal-event", enabled: true }
     ];
