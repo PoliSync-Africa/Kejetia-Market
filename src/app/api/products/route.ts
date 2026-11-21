@@ -304,6 +304,9 @@ export async function GET(request: NextRequest) {
         black_friday: "Black Friday",
         lucky_day_sales: "Lucky Day Sales",
         akwaaba_promo: "Akwaaba Promo",
+        christmas: "Christmas Offers",
+        eid: "Happy Eid",
+        ramadan: "Ramadan Offers",
         new_arrivals: "New Arrivals"
       };
       const promotionType = rawPromotion?.type;
