@@ -9137,8 +9137,23 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
   justify-content:center!important;
   width:100%!important;
   height:32px!important;
-  padding:0 38px!important;
+  padding:0 68px!important;
   text-align:center!important;
+}
+
+/* Keep long announcements clear of the absolutely positioned controls on phones. */
+@media(max-width:760px){
+  .header .market-announcement-track{
+    padding-right:68px!important;
+    padding-left:38px!important;
+  }
+  .header .market-announcement-slide{
+    min-width:0!important;
+    max-width:100%!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+  }
 }
 .header .market-announcement-slide{
   display:inline-flex!important;
