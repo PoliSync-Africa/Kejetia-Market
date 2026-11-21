@@ -75,7 +75,6 @@ export default async function SuperAdminDashboardPage() {
                 <span className="admin-dashboard-role-icon"><ShieldCheck size={21} /></span>
                 <span><small>ACTIVE ROLE</small><strong>Super Admin</strong><em>Privileged account</em></span>
               </div>
-              <SuperAdminSignOutButton />
             </div>
           </div>
           <div className="admin-dashboard-brand-rule" aria-hidden="true"><span /></div>
