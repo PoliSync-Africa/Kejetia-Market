@@ -81,6 +81,8 @@ type ProductPricing = { price: number; listPrice: number; discountPercent: numbe
 
 
 
+const seasonalFeaturedKeys = new Set<string>(["black-friday", "akwaaba", "christmas", "eid", "akwasidae", "lucky-day-sales", "bronya-akyedee", "otekokooso", "opemsuo"]);
+
 const activePromotionLabel = (promotion?: MarketplacePromotion): string | null => {
   if (!promotion?.type || (promotion.status && promotion.status !== "active")) return null;
   const now = Date.now();
@@ -378,7 +380,25 @@ export default function HomePage() {
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
   const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae" | "lucky-day-sales" | "bronya-akyedee" | "otekokooso" | "opemsuo" | "flash-sale" | "limited-time" | "percentage-off">("featured");
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
+  const [activeFeaturedSeasonalKey, setActiveFeaturedSeasonalKey] = useState<string | null>(null);
   const [activeAdIndex, setActiveAdIndex] = useState(0);
+  useEffect(() => {
+    let active = true;
+    const refreshSeasonalCalendar = async () => {
+      try {
+        const response = await fetch("/api/featured-promotion-calendar", { cache: "no-store" });
+        const payload = await response.json().catch(() => ({}));
+        if (!active || !response.ok) return;
+        const key = typeof payload.activeKey === "string" && seasonalFeaturedKeys.has(payload.activeKey) ? payload.activeKey : null;
+        setActiveFeaturedSeasonalKey(key);
+        setSpotlightCollection(current => seasonalFeaturedKeys.has(current) && current !== key ? "featured" : current);
+      } catch { if (active) setActiveFeaturedSeasonalKey(null); }
+    };
+    void refreshSeasonalCalendar();
+    const timer = window.setInterval(() => void refreshSeasonalCalendar(), 60_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, []);
+
   const [premiumPageIndex, setPremiumPageIndex] = useState(0);
   const [premiumCardsPerPage, setPremiumCardsPerPage] = useState(2);
   useEffect(() => {
@@ -1435,7 +1455,7 @@ export default function HomePage() {
             ["flash-sale", "Flash Sale"],
             ["limited-time", language === "fr" ? "Offre à durée limitée" : language === "tw" ? "Mfaso a bere sua" : "Limited-Time Offers"],
             ["percentage-off", language === "fr" ? "Réductions en pourcentage" : language === "tw" ? "Boɔ a wɔate" : "Percentage-Off Sales"]
-          ] as const).map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={spotlightCollection === key} className={spotlightCollection === key ? "spotlight-collection-tab is-active" : "spotlight-collection-tab"} onClick={() => setSpotlightCollection(key)}>{label}</button>)}
+          ] as const).filter(([key]) => !seasonalFeaturedKeys.has(key) || key === activeFeaturedSeasonalKey).map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={spotlightCollection === key} className={spotlightCollection === key ? "spotlight-collection-tab is-active" : "spotlight-collection-tab"} onClick={() => setSpotlightCollection(key)}>{label}</button>)}
         </div>
         <div className="active-filters">{activeCategory !== "All" && <button onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); }}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => { setActiveBusinessType(""); refreshCatalogueWithFilters({}, search, activeCategory, ""); }}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{activeBrand && <button onClick={() => { setActiveBrand(""); refreshCatalogueWithFilters({ brand: "" }); }}>Brand: {activeBrand} <X size={13} /></button>}{minPrice !== "" && <button onClick={() => { setMinPrice(""); refreshCatalogueWithFilters({ minPrice: "" }); }}>From GH₵{minPrice} <X size={13} /></button>}{maxPrice !== "" && <button onClick={() => { setMaxPrice(""); refreshCatalogueWithFilters({ maxPrice: "" }); }}>To GH₵{maxPrice} <X size={13} /></button>}{minRating !== "" && <button onClick={() => { setMinRating(""); refreshCatalogueWithFilters({ minRating: "" }); }}>{minRating}+ stars <X size={13} /></button>}{stockStatus && <button onClick={() => { setStockStatus(""); refreshCatalogueWithFilters({ stockStatus: "" }); }}>{stockStatus === "in-stock" ? "In stock" : "Sold out"} <X size={13} /></button>}{dealsOnly && <button onClick={() => { setDealsOnly(false); refreshCatalogueWithFilters({ dealsOnly: false }); }}>Discounted only <X size={13} /></button>}{search && <button onClick={() => { setSearch(""); refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType); }}>Search: {search} <X size={13} /></button>}</div>
         {displayedProducts.length ? <><div className="product-grid">
