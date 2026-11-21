@@ -566,3 +566,98 @@ html body .kejetia-global-brand-copy .kejetia-global-tagline {
   }
 }
 
+
+
+/* Restore the supplied original Kejetia Market horizontal brand lockup. */
+.header-main > .brand.brand-logo-link,
+.header-main > .brand-logo-link {
+  box-sizing: border-box !important;
+  width: min(300px, calc(100% - 88px)) !important;
+  max-width: min(300px, calc(100% - 88px)) !important;
+  min-width: 0 !important;
+  flex: 0 1 300px !important;
+  justify-content: center !important;
+  padding: 8px 10px !important;
+  border: 1px solid #e2e7e3 !important;
+  border-radius: 24px !important;
+  background: #ffffff !important;
+  box-shadow: 0 4px 18px rgba(24, 34, 28, .045) !important;
+  overflow: hidden !important;
+}
+.header-main > .brand.brand-logo-link .kejetia-official-logo,
+.header-main > .brand-logo-link .kejetia-official-logo {
+  display: block !important;
+  width: 100% !important;
+  max-width: 280px !important;
+  height: auto !important;
+  max-height: 68px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.kejetia-global-brandbar {
+  background: #ffffff !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid #e5e7eb !important;
+}
+.kejetia-global-brandbar-inner {
+  min-height: 96px !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding: 8px 0 !important;
+}
+.kejetia-original-brand-card {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: min(380px, 100%) !important;
+  max-width: 100% !important;
+  padding: 8px 10px !important;
+  border: 1px solid #e2e7e3 !important;
+  border-radius: 24px !important;
+  background: #ffffff !important;
+  box-shadow: 0 4px 18px rgba(24, 34, 28, .045) !important;
+}
+.kejetia-original-brand-card .kejetia-official-logo {
+  display: block !important;
+  width: 100% !important;
+  max-width: 360px !important;
+  height: auto !important;
+  max-height: 76px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+@media (max-width: 760px) {
+  .header-main > .brand.brand-logo-link,
+  .header-main > .brand-logo-link {
+    width: min(300px, calc(100% - 84px)) !important;
+    max-width: min(300px, calc(100% - 84px)) !important;
+    flex: 0 1 300px !important;
+    padding: 7px 8px !important;
+    border-radius: 21px !important;
+  }
+  .header-main > .brand.brand-logo-link .kejetia-official-logo,
+  .header-main > .brand-logo-link .kejetia-official-logo {
+    max-height: 64px !important;
+  }
+  .kejetia-global-brandbar-inner {
+    width: calc(100% - 24px) !important;
+    min-height: 82px !important;
+  }
+  .kejetia-original-brand-card {
+    width: min(380px, 100%) !important;
+    padding: 6px 8px !important;
+    border-radius: 20px !important;
+  }
+  .kejetia-original-brand-card .kejetia-official-logo {
+    max-height: 64px !important;
+  }
+}
