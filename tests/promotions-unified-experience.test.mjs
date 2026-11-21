@@ -46,7 +46,7 @@ test("premium brand deals use responsive replaceable slots while videos remain v
   assert.match(css, /campaign-premium-reference-grid \.campaign-premium-tile:nth-child\(n\+2\)\{display:none\}/, "mobile should show one premium card at a time");
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumPageCount\), 7000\)/);
   assert.match(home, /const premiumPageCount = Math\.ceil\(promoSlotCount \/ premiumCardsPerPage\)/);
-  assert.match(home, /\[0, 1\]\.map\(\(slot\) =>/);
+  assert.match(home, /Array\.from\(\{ length: premiumCardsPerPage \}, \(_, slot\) => slot\)\.map\(slot =>/);
   assert.match(css, /\.campaign-premium-reference-grid \.campaign-premium-tile\{display:block;aspect-ratio:16\/9;min-height:0;max-height:258px;width:100%;border-radius:10px;\}/);
   assert.doesNotMatch(home, /aria-label="(?:Previous|Next) premium brand ads"/, "premium carousel should rotate automatically without buttons beneath the cards");
   assert.match(home, /campaign-sponsored-carousel/);
@@ -177,4 +177,31 @@ test("image promotion carousels reserve twenty replaceable slots and use branded
   assert.match(placeholder, /fill="#ffffff"/i);
   assert.match(home, /prefers-reduced-motion/);
   assert.match(home, /<video src=\{currentVideoAd\.creativeUrl\}/);
+});
+
+
+test("approved homepage paid-promotion layout keeps premium hero, deal tiles, products, category rail, and secondary ads in order", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const premium = home.indexOf('className="campaign-premium-deals"');
+  const dealTiles = home.indexOf('className="campaign-deal-tiles');
+  const campaignBanner = home.indexOf('campaign-savings-banner');
+  const products = home.indexOf('id="products"');
+  const paidZone = home.indexOf('className="homepage-paid-promotions');
+  const category = home.indexOf('className="category-rail"');
+  const sellerCtas = home.indexOf('className="campaign-seller-ctas');
+  assert.ok(premium >= 0 && dealTiles > premium && campaignBanner > dealTiles && products > campaignBanner, "premium cards, deal tiles, sponsored campaign banner, and featured products should appear in order");
+  assert.ok(paidZone > products && category > paidZone && sellerCtas > category, "additional paid placements, category navigation, and seller CTAs should follow featured products");
+  assert.equal((home.match(/className="category-rail"/g) || []).length, 1, "category rail must not be duplicated");
+  const categoryStart = home.indexOf('className="category-rail"');
+  const categoryEnd = home.indexOf('className="campaign-seller-ctas', categoryStart);
+  const categoryMarkup = home.slice(categoryStart, categoryEnd);
+  assert.doesNotMatch(categoryMarkup, /category-rail-title|All products/, "the category row should not repeat the heading or All Products chip");
+  for (const tile of ["campaign-deal-flash", "campaign-deal-black-friday", "campaign-deal-christmas", "campaign-deal-top", "campaign-deal-best", "campaign-deal-verified"]) assert.ok(home.includes(tile), `missing promotion tile: ${tile}`);
+  assert.match(home, /AKWAABA · PREMIUM PROMOTION/);
+  assert.match(home, /campaign-brand-spotlight/);
+  assert.match(home, /SEASONAL CAMPAIGN · SPONSORED/);
+  assert.match(home, /campaign-advertiser-cta/);
+  assert.match(css, /\.campaign-deal-tiles\.container\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.campaign-premium-reference-grid \.campaign-premium-tile:nth-child\(n\+2\)\{display:none\}/);
 });
