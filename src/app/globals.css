@@ -9955,3 +9955,21 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
  .campaign-brand-spotlight .campaign-section-heading>a{display:inline-flex;align-self:flex-start;max-width:100%;margin-left:0;white-space:normal;overflow-wrap:anywhere}
  .campaign-brand-spotlight .campaign-section-heading>a svg{flex-shrink:0}
 }
+
+
+/* Corrective overrides for announcement accessibility and mobile header layout. */
+@media (min-width:761px){
+  html body .header .header-main .header-actions{
+    display:flex!important;
+    flex:0 0 auto!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    gap:15px!important;
+    margin:0 0 0 auto!important;
+  }
+}
+@media(max-width:760px){
+  html body .header .header-main .header-actions{display:none!important}
+  html body .header .market-announcement-slide{font-size:12px!important}
+  html body .header .header-main .header-action{font-size:12px!important}
+}
