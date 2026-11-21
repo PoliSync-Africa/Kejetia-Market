@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { Document, Filter } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
   }
   let storedCreativeUrl = "";
   if (placement !== "top_strip") {
-    const settings = await db.collection("platform_settings").findOne({ _id: "advertising_template_settings" });
+    const settings = await db.collection("platform_settings").findOne(({ _id: "advertising_template_settings" } as Filter<Document>));
     const availableTemplates = Array.isArray(settings?.templates) ? settings.templates : [
       { id: "hero-sale", enabled: true }, { id: "brand-spotlight", enabled: true }, { id: "seasonal-event", enabled: true }
     ];
