@@ -66,8 +66,8 @@ export async function PATCH(request: Request) {
   const id = typeof body.id === "string" ? body.id : "";
   const action = body.action;
   const note = typeof body.note === "string" ? body.note.trim().slice(0, 1000) : "";
-  if (!ObjectId.isValid(id) || !["pause", "resume", "end"].includes(String(action))) {
-    return NextResponse.json({ error: "Provide a valid campaign ID and lifecycle action." }, { status: 400 });
+  if (!ObjectId.isValid(id) || !["pause", "resume", "end", "approve", "reject", "publish_free", "edit"].includes(String(action))) {
+    return NextResponse.json({ error: "Provide a valid campaign ID and supported campaign action." }, { status: 400 });
   }
   if (note.length < 10) return NextResponse.json({ error: "Provide a reason of at least 10 characters for the audit record." }, { status: 400 });
 
@@ -82,13 +82,45 @@ export async function PATCH(request: Request) {
       const campaign = await campaigns.findOne({ _id: new ObjectId(id) }, { session });
       if (!campaign) { outcome = { ok: false, error: "Campaign not found." }; return; }
       let nextStatus: string;
-      if (action === "pause") {
+      let auditAction = `advertising_campaign_${String(action)}`;
+      let extraSet: Record<string, unknown> = {};
+      if (action === "approve") {
+        if (!["pending_review", "rejected", "approved"].includes(String(campaign.status))) { outcome = { ok: false, error: "Only campaigns awaiting review, rejected campaigns, or approved campaigns can be approved." }; return; }
+        if (!(campaign.startAt instanceof Date) || !(campaign.endAt instanceof Date) || campaign.endAt <= now) { outcome = { ok: false, error: "Campaign dates are missing or expired; edit the campaign dates before approval." }; return; }
+        if (!(typeof campaign.budget === "number" && Number.isFinite(campaign.budget) && campaign.budget >= 0)) { outcome = { ok: false, error: "Set a valid final campaign price before approval, or use Publish free to waive it." }; return; }
+        nextStatus = "approved";
+        extraSet = { pricingApprovedAt: now, pricingApprovedBy: admin._id, reviewNote: typeof body.note === "string" ? body.note.trim().slice(0, 500) : "Approved by Super Admin" };
+      } else if (action === "reject") {
+        if (["ended", "rejected"].includes(String(campaign.status))) { outcome = { ok: false, error: "This campaign is already ended or rejected." }; return; }
+        nextStatus = "rejected";
+        extraSet = { reviewNote: note };
+      } else if (action === "publish_free") {
+        if (!["pending_review", "approved", "paused", "rejected"].includes(String(campaign.status))) { outcome = { ok: false, error: "This campaign cannot be published from its current status." }; return; }
+        if (!(campaign.startAt instanceof Date) || !(campaign.endAt instanceof Date) || campaign.endAt <= now) { outcome = { ok: false, error: "Campaign dates are missing or expired; edit the campaign dates before publishing." }; return; }
+        nextStatus = "approved";
+        auditAction = "advertising_campaign_published_free";
+        extraSet = { billingStatus: "admin_comped", pricingApprovedAt: now, pricingApprovedBy: admin._id, adminCompedAt: now, adminCompedBy: admin._id, adminCompedReason: note, reviewNote: typeof body.reviewNote === "string" ? body.reviewNote.trim().slice(0, 500) : "Published free by Super Admin" };
+      } else if (action === "edit") {
+        if (["ended"].includes(String(campaign.status))) { outcome = { ok: false, error: "Ended campaigns cannot be edited." }; return; }
+        const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : String(campaign.name || "");
+        const objective = typeof body.objective === "string" ? body.objective.trim().slice(0, 80) : String(campaign.objective || "");
+        const placement = typeof body.placement === "string" ? body.placement : String(campaign.placement || "");
+        const allowedPlacements = ["top_strip", "homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
+        const startAt = typeof body.startAt === "string" ? new Date(body.startAt) : campaign.startAt;
+        const endAt = typeof body.endAt === "string" ? new Date(body.endAt) : campaign.endAt;
+        const budget = body.budget === undefined ? campaign.budget : Number(body.budget);
+        if (!name || !objective || !allowedPlacements.includes(placement) || !(startAt instanceof Date) || Number.isNaN(startAt.getTime()) || !(endAt instanceof Date) || Number.isNaN(endAt.getTime()) || endAt <= startAt || typeof budget !== "number" || !Number.isFinite(budget) || budget < 0) { outcome = { ok: false, error: "Provide a name, objective, valid placement, dates and non-negative final price." }; return; }
+        nextStatus = campaign.status === "rejected" ? "pending_review" : String(campaign.status);
+        extraSet = { name, objective, placement, startAt, endAt, budget: Math.round(budget * 100) / 100, currency: "GHS", adminEditedAt: now, adminEditedBy: admin._id };
+        if (campaign.status === "rejected") extraSet.reviewNote = "";
+        auditAction = "advertising_campaign_admin_edited";
+      } else if (action === "pause") {
         if (!["approved", "active"].includes(String(campaign.status))) { outcome = { ok: false, error: "Only approved or active campaigns can be paused." }; return; }
-        if (!["paid", "configured"].includes(String(campaign.billingStatus))) { outcome = { ok: false, error: "Campaigns must have an eligible billing state before they can be paused. Unpaid campaigns must remain eligible for payment processing." }; return; }
+        if (!["paid", "configured", "admin_comped"].includes(String(campaign.billingStatus))) { outcome = { ok: false, error: "Campaigns must have an eligible billing state before they can be paused. Unpaid campaigns must remain eligible for payment processing." }; return; }
         nextStatus = "paused";
       } else if (action === "resume") {
         if (campaign.status !== "paused") { outcome = { ok: false, error: "Only paused campaigns can be resumed." }; return; }
-        if (campaign.billingStatus !== "paid" && campaign.billingStatus !== "configured") { outcome = { ok: false, error: "Campaign must have a confirmed eligible billing state before resuming." }; return; }
+        if (!["paid", "configured", "admin_comped"].includes(String(campaign.billingStatus))) { outcome = { ok: false, error: "Campaign must have a confirmed eligible billing state before resuming." }; return; }
         if (!(campaign.endAt instanceof Date) || campaign.endAt <= now) { outcome = { ok: false, error: "Expired campaigns cannot be resumed." }; return; }
         nextStatus = campaign.startAt instanceof Date && campaign.startAt > now ? "approved" : "active";
       } else {
@@ -97,13 +129,13 @@ export async function PATCH(request: Request) {
       }
       const updated = await campaigns.updateOne(
         { _id: campaign._id, status: campaign.status, updatedAt: campaign.updatedAt ?? null },
-        { $set: { status: nextStatus, updatedAt: now, lifecycleUpdatedAt: now, lifecycleUpdatedBy: admin._id, lifecycleNote: note } },
+        { $set: { ...extraSet, status: nextStatus, updatedAt: now, lifecycleUpdatedAt: now, lifecycleUpdatedBy: admin._id, lifecycleNote: note } },
         { session }
       );
       if (updated.matchedCount !== 1) { outcome = { ok: false, error: "Campaign changed concurrently. Refresh and try again." }; return; }
       await db.collection("admin_audit_log").insertOne({
-        actorId: admin._id, action: `advertising_campaign_${String(action)}`, targetId: campaign._id,
-        note, previousStatus: campaign.status, nextStatus, createdAt: now
+        actorId: admin._id, action: auditAction, targetId: campaign._id,
+        note, previousStatus: campaign.status, nextStatus, billingStatus: extraSet.billingStatus ?? campaign.billingStatus, createdAt: now
       }, { session });
       outcome = { ok: true, status: nextStatus };
     });
