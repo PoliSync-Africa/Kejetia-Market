@@ -11158,3 +11158,323 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
   .header .header-filter-wrap { display: none !important; }
 }
 
+
+
+/* Professional marketplace header: remove the logo capsule and align every
+   control to a consistent grid without changing header functionality. */
+@media (min-width: 901px) {
+  .header .header-main {
+    display: grid !important;
+    grid-template-columns: 44px 172px minmax(260px, 1fr) auto auto !important;
+    align-items: center !important;
+    gap: clamp(10px, 1vw, 18px) !important;
+    min-height: 82px !important;
+    padding-block: 8px !important;
+  }
+  .header .workspace-menu-row {
+    grid-column: 1;
+    width: 44px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .header .workspace-menu-toggle {
+    width: 44px !important;
+    height: 44px !important;
+    border: 1px solid #ff6a00 !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    color: #f15a00 !important;
+  }
+  .header .brand.brand-logo-link,
+  .header .brand-logo-link {
+    grid-column: 2;
+    width: 172px !important;
+    max-width: 172px !important;
+    min-width: 0 !important;
+    flex: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    outline: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    justify-content: flex-start !important;
+  }
+  .header .brand.brand-logo-link .kejetia-official-logo,
+  .header .brand-logo-link .kejetia-official-logo {
+    display: block !important;
+    width: 100% !important;
+    max-width: 172px !important;
+    max-height: 58px !important;
+    height: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    outline: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    object-fit: contain !important;
+    object-position: center !important;
+  }
+  .header .search-bar {
+    grid-column: 3;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: 48px !important;
+    margin: 0 !important;
+    padding: 4px 5px 4px 20px !important;
+    gap: 8px !important;
+    border: 1px solid #dedede !important;
+    border-radius: 999px !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+  .header .search-bar:focus-within {
+    border-color: #ffb27d !important;
+    box-shadow: 0 0 0 3px rgba(255, 106, 0, .08) !important;
+  }
+  .header .search-bar input {
+    font-size: 14px !important;
+  }
+  .header .search-tool-button {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    flex: 0 0 42px !important;
+    border: 1px solid #ffd0b3 !important;
+    border-radius: 50% !important;
+    background: #fffaf7 !important;
+    color: #f15a00 !important;
+  }
+  .header .search-tool-button:hover {
+    background: #fff0e6 !important;
+    border-color: #ff9b63 !important;
+  }
+  .header .search-ask-label {
+    display: none !important;
+  }
+  .header .search-submit-icon {
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    flex: 0 0 42px !important;
+    padding: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    border-radius: 50% !important;
+    background: #ff5b0a !important;
+    color: #fff !important;
+  }
+  .header .header-filter-wrap {
+    grid-column: 4 !important;
+    display: block !important;
+    min-width: max-content !important;
+    margin: 0 !important;
+  }
+  .header .header-filter-button {
+    min-height: 42px !important;
+    padding: 0 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    border: 1px solid #dedede !important;
+    border-radius: 999px !important;
+    background: #fff !important;
+    color: #252525 !important;
+    font-size: 13px !important;
+    font-weight: 650 !important;
+  }
+  .header .header-actions {
+    grid-column: 5;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: clamp(12px, 1.25vw, 24px) !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  .header .header-action {
+    min-width: 58px;
+    min-height: 48px;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    padding: 4px 5px !important;
+    border: 1px solid transparent !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    color: #262626 !important;
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+    font-weight: 650 !important;
+  }
+  .header .header-action > svg,
+  .header .bag-icon > svg {
+    width: 24px !important;
+    height: 24px !important;
+    stroke-width: 1.8 !important;
+  }
+  .header .header-action.bag-action {
+    min-width: 70px !important;
+    min-height: 66px !important;
+    padding: 6px 10px !important;
+    border-color: #ffc8a6 !important;
+    border-radius: 17px !important;
+    background: #fffaf7 !important;
+  }
+  .header .header-action:hover {
+    background: #fff4ed !important;
+    border-color: #ffe0cc !important;
+  }
+}
+@media (min-width: 901px) and (max-width: 1250px) {
+  .header .header-main {
+    grid-template-columns: 40px 148px minmax(210px, 1fr) auto auto !important;
+    gap: 9px !important;
+  }
+  .header .brand.brand-logo-link,
+  .header .brand-logo-link {
+    width: 148px !important;
+    max-width: 148px !important;
+  }
+  .header .brand.brand-logo-link .kejetia-official-logo,
+  .header .brand-logo-link .kejetia-official-logo {
+    max-width: 148px !important;
+  }
+  .header .header-actions { gap: 7px !important; }
+  .header .header-action { min-width: 48px; font-size: 10px !important; }
+  .header .header-action.bag-action { min-width: 58px !important; }
+  .header .search-tool-button,
+  .header .search-submit-icon { width: 36px !important; min-width: 36px !important; height: 36px !important; flex-basis: 36px !important; }
+}
+@media (max-width: 900px) {
+  .header .header-main {
+    gap: 10px !important;
+  }
+  .header .brand.brand-logo-link,
+  .header .brand-logo-link {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .header .brand.brand-logo-link .kejetia-official-logo,
+  .header .brand-logo-link .kejetia-official-logo {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
+
+/* Final reference-matched header refinements. */
+@media (min-width: 901px) {
+  .header .header-main {
+    grid-template-columns: 44px minmax(190px, 250px) minmax(260px, 1fr) auto auto !important;
+    gap: clamp(12px, 1vw, 18px) !important;
+  }
+  .header .workspace-menu-toggle {
+    border: 1px solid #ff650d !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    color: #ff650d !important;
+  }
+  .header .brand-logo-link,
+  .header .brand-logo-link:hover,
+  .header .brand-logo-link:focus-visible {
+    border: 0 !important;
+    outline: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .header .header-actions,
+  .header .header-filter-wrap,
+  .header .notification-wrap {
+    border-left: 0 !important;
+    border-right: 0 !important;
+    box-shadow: none !important;
+  }
+  .header .header-actions::before,
+  .header .header-actions::after,
+  .header .brand-logo-link::before,
+  .header .brand-logo-link::after,
+  .header .header-filter-wrap::before,
+  .header .header-filter-wrap::after,
+  .header .notification-wrap::before,
+  .header .notification-wrap::after {
+    content: none !important;
+    display: none !important;
+    border: 0 !important;
+  }
+  .header .notification-wrap {
+    display: block !important;
+  }
+  .header .header-filter-button {
+    border: 1px solid #dedede !important;
+    border-radius: 999px !important;
+    background: #fff !important;
+    color: #262626 !important;
+  }
+  .header .header-filter-button svg,
+  .header .header-action > svg,
+  .header .header-action .saved-head-icon svg,
+  .header .bag-icon > svg,
+  .header .account-header-action svg {
+    color: #f15a00 !important;
+    stroke: #f15a00 !important;
+  }
+  .header .search-bar .search-tool-button {
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    flex: 0 0 42px !important;
+    border-radius: 50% !important;
+  }
+  .header .search-bar .search-submit-icon {
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    flex: 0 0 42px !important;
+    border-radius: 50% !important;
+  }
+}
+@media (min-width: 901px) and (max-width: 1250px) {
+  .header .header-main {
+    grid-template-columns: 40px minmax(160px, 205px) minmax(180px, 1fr) auto auto !important;
+    gap: 10px !important;
+  }
+  .header .brand-logo-link {
+    width: 100% !important;
+    max-width: 205px !important;
+  }
+  .header .brand-logo-link .kejetia-official-logo {
+    max-width: 205px !important;
+  }
+  .header .header-actions { gap: 8px !important; }
+  .header .header-action { min-width: 48px !important; font-size: 10px !important; }
+}
+@media (max-width: 900px) {
+  .header .workspace-menu-toggle {
+    border: 1px solid #ff650d !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+  }
+  .header .brand-logo-link,
+  .header .brand-logo-link .kejetia-official-logo {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
