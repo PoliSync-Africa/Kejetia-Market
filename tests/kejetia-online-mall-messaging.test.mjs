@@ -112,6 +112,14 @@ test("shared navigation, checkout, registration completion and authenticator lab
   assert.match(sharedHeader, /src="\/kejetia-market-full-logo\.png"/);
   assert.match(sharedHeader, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.match(sharedHeader, /aria-label="Kejetia Market branding"/);
+  assert.ok(sharedHeader.includes('kejetia-original-brand-card'));
+  assert.ok(sharedHeader.includes('src="/kejetia-market-full-logo.png"'));
+  assert.ok(sharedHeader.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'));
+  assert.ok(sharedHeader.includes('className="kejetia-official-logo"'));
+  assert.ok(sharedHeader.includes('src="/kejetia-market-full-logo.png"'));
+  assert.ok(sharedHeader.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'));
+  // The approved horizontal logo already contains the tagline; avoid requiring the retired text-only lockup.
+  assert.doesNotMatch(sharedHeader, /kejetia-global-tagline/);
   assert.match(sharedHeader, /aria-label="Kejetia Market Online Shopping Mall home"/);
   assert.doesNotMatch(checkout, /Kejetia Market Online Shopping Mall/);
   assert.match(accountMfa, /encodeURIComponent\("Kejetia Online Mall"\)/);
