@@ -191,7 +191,7 @@ jobs:
 
           (
             cd "$app_dir"
-            NODE_ENV=production npm run start -- --hostname 127.0.0.1 --port 3100
+            MONGODB_URI="$MONGODB_URI" MONGODB_DB="$MONGODB_DB" NODE_ENV=production npm run start -- --hostname 127.0.0.1 --port 3100
           ) > /tmp/kejetia-shopping-journey-dev.log 2>&1 &
           echo $! > /tmp/kejetia-shopping-journey-dev.pid
 
