@@ -11,7 +11,7 @@ const textField = (value: unknown, max: number) =>
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Sign in to apply to advertise." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Sign in to your existing Customer or Vendor Account before creating a Business Account." }, { status: 401 });
   if (!canUseAdvertiserSelfService(user.role, user.sellerStatus)) {
     return NextResponse.json({ error: "Only customer or seller accounts may apply to advertise. Staff and Super Admin accounts cannot use advertiser self-service." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
@@ -49,22 +49,34 @@ export async function POST(request: Request) {
     userId: user._id,
     status: { $in: ["pending", "approved"] }
   });
-  if (existing) return NextResponse.json({ error: "You already have a pending or approved advertiser application.", status: existing.status }, { status: 409 });
+  if (existing) return NextResponse.json({ error: "You already have a Business Account linked to this login.", status: existing.status }, { status: 409 });
 
   const now = new Date();
   const result = await db.collection("advertiser_applications").insertOne({
     userId: user._id,
     businessName, contactName, email, phone, country, category, website,
     registrationNumber, objective,
-    status: "pending",
-    createdAt: now, updatedAt: now
+    status: "approved",
+    accountType: "business",
+    createdAt: now, updatedAt: now, approvedAt: now, approvedBy: "self-service-registration"
   });
+
+  await db.collection("users").updateOne(
+    { _id: user._id },
+    { $set: { advertiserAccount: true, updatedAt: now } }
+  );
+  const notificationKey = `business-account-created:${result.insertedId.toString()}`;
+  await db.collection("notifications").updateOne(
+    { key: notificationKey },
+    { $setOnInsert: { key: notificationKey, recipientId: user._id, type: "business_update", businessId: result.insertedId.toString(), event: "business_account_created", title: "Business Account created", message: `${businessName} has been linked to your existing Kejetia Market account. You can now manage advertisements; each campaign still requires applicable review and verified payment.`, metadata: { href: "/advertise" }, read: false, createdAt: now } },
+    { upsert: true }
+  );
 
   return NextResponse.json({
     ok: true,
     applicationId: result.insertedId.toString(),
-    status: "pending",
-    message: "Your advertiser application has been submitted for review."
+    status: "approved",
+    message: "Your Business Account has been created and linked. You can now manage advertisements; campaign approval and payment requirements still apply."
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
 
@@ -107,13 +119,13 @@ export async function PATCH(request: Request) {
   const db = await getDatabase();
   const now = new Date();
   const result = await db.collection("advertiser_applications").updateOne(
-    { userId: user._id, status: "pending" },
+    { userId: user._id, status: { $in: ["pending", "approved"] } },
     { $set: { businessName, contactName, email, phone, country, category, website, registrationNumber, objective, updatedAt: now } }
   );
   if (!result.matchedCount) {
     return NextResponse.json({ error: "Only a pending application can be edited here. Approved or rejected applications need administrator review." }, { status: 409 });
   }
-  return NextResponse.json({ ok: true, status: "pending", message: "Company details updated. Your application remains under review." }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ ok: true, status: "approved", message: "Business Account details updated. Campaigns remain subject to applicable review and payment checks." }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function GET() {
