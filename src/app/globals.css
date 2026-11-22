@@ -12078,3 +12078,47 @@ html body .header .storefront-language-button{
     min-height: 34px !important;
   }
 }
+
+
+/* Further compact desktop header height, without changing its horizontal layout. */
+@media (min-width: 1251px) {
+  html body .header .header-main.container {
+    min-height: 52px !important;
+    padding-block: 2px !important;
+  }
+
+  html body .header .header-main .brand-logo-link .kejetia-official-logo {
+    max-height: 40px !important;
+  }
+
+  html body .header .header-main .workspace-menu-toggle {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  html body .header .header-main .search-bar {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding-block: 2px !important;
+  }
+
+  html body .header .header-main .search-submit-icon {
+    width: 36px !important;
+    height: 36px !important;
+    flex-basis: 36px !important;
+  }
+
+  html body .header .storefront-primary-nav,
+  html body .header .storefront-nav-inner {
+    min-height: 34px !important;
+  }
+
+  html body .header .storefront-nav-link {
+    min-height: 34px !important;
+  }
+
+  html body .header .all-categories-trigger,
+  html body .header .storefront-language-button {
+    min-height: 30px !important;
+  }
+}
