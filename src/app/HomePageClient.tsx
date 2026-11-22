@@ -1014,8 +1014,8 @@ export default function HomePage() {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = selectedLanguage === "fr" ? "fr-FR" : selectedLanguage === "tw" ? "ak-GH" : "en-GH";
-      utterance.rate = 0.96;
-      utterance.pitch = 1.02;
+      utterance.rate = 0.82;
+      utterance.pitch = 0.9;
       utterance.onerror = () => setNotice(
         selectedLanguage === "fr"
           ? "La voix du navigateur n’est pas disponible. Vous pouvez toujours lire la réponse."

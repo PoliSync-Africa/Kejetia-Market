@@ -48,11 +48,13 @@ test("spoken replies request conversational Asante Twi pronunciation", () => {
 });
 
 
-test("Asante Twi voice uses moderate Ghanaian female delivery and a warm default voice", () => {
-  assert.match(speak, /friendly, warm adult female Ghanaian voice/i);
-  assert.match(speak, /moderate, unhurried/i);
+test("Kejetia AI voice uses slow, warm Ghanaian female delivery and a soft default voice", () => {
+  assert.match(speak, /adult Ghanaian woman/i);
+  assert.match(speak, /slowly and deliberately at about 0\.8x normal conversational speed/i);
+  assert.match(speak, /gently romantic and reassuring tone/i);
+  assert.match(speak, /lower-mid, relaxed pitch/i);
   assert.match(speak, /avoid imposing an English or foreign accent/i);
-  assert.match(speak, /GEMINI_TTS_VOICE \|\| "Aoede"/);
+  assert.match(speak, /GEMINI_TTS_VOICE.*"Sulafat"/);
 });
 
 test("Asante Twi prompts attend to pronunciation contrasts and user corrections", () => {
