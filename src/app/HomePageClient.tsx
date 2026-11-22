@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2, Crown, Megaphone, Globe,
-  Clock3, CreditCard, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, LoaderCircle, Volume2, Send, MessageCircle,
+  Clock3, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, LoaderCircle, Volume2, Send, MessageCircle,
   PackageCheck, Phone, Search, SlidersHorizontal, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, ShoppingCart, Settings, CircleHelp, Flag, Accessibility, LogOut
 } from "lucide-react";
@@ -485,7 +485,6 @@ export default function HomePage() {
   }, []);
   const [promoIndex, setPromoIndex] = useState(0);
   const [promoOrder, setPromoOrder] = useState<string[]>([]);
-  const promoTouchStartX = useRef<number | null>(null);
   const categoryRailRef = useRef<HTMLDivElement | null>(null);
   const [categoryRailPaused, setCategoryRailPaused] = useState(false);
   const t = (key: string) => translations[language][key] || translations.en[key] || key;
@@ -908,17 +907,6 @@ export default function HomePage() {
       .map((id) => promoProducts.find((product) => product.id === id))
       .filter((product): product is (typeof promoProducts)[number] => Boolean(product));
   }, [promoProducts, promoOrder]);
-
-  const promoDotCount = Math.min(5, orderedPromoProducts.length);
-  const promoDotTargets = Array.from(
-    { length: promoDotCount },
-    (_, index) => promoDotCount <= 1
-      ? 0
-      : Math.round(index * (orderedPromoProducts.length - 1) / (promoDotCount - 1))
-  );
-  const activePromoDotIndex = orderedPromoProducts.length <= 5
-    ? promoIndex
-    : Math.round(promoIndex * (promoDotTargets.length - 1) / Math.max(1, orderedPromoProducts.length - 1));
 
   useEffect(() => {
     if (orderedPromoProducts.length < 2) return;
