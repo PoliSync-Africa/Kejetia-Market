@@ -14,7 +14,7 @@ async function expireSubscriptions(request: Request) {
   const db = await getDatabase();
   const now = new Date();
   // Persist one transition anchor; repeated cron runs must never reset deadlines.
-  const settings = db.collection("platform_settings");
+  const settings = db.collection<{ _id: string; startedAt?: Date; endsAt?: Date; createdAt?: Date }>("platform_settings");
   let transition = await settings.findOne({ _id: "vendor_subscription_transition" });
   if (!transition) {
     try {
