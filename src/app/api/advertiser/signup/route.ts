@@ -137,11 +137,15 @@ export async function POST(request: Request) {
       status: "approved", accountType: "business", approvedAt: now, approvedBy: "self-service-registration", createdAt: now, updatedAt: now
     });
     const notificationKey = `business-account-created:${businessResult.insertedId.toString()}`;
-    await db.collection("notifications").updateOne(
-      { key: notificationKey },
-      { $setOnInsert: { key: notificationKey, recipientId: accountId, type: "business_update", businessId: businessResult.insertedId.toString(), event: "business_account_created", title: "Business Account created", message: `${businessName} has been linked to your existing Kejetia Market account. You can now manage advertisements; each campaign still requires applicable review and verified payment.`, metadata: { href: "/advertise" }, read: false, createdAt: now } },
-      { upsert: true }
-    );
+    try {
+      await db.collection("notifications").updateOne(
+        { key: notificationKey },
+        { $setOnInsert: { key: notificationKey, recipientId: accountId, type: "business_update", businessId: businessResult.insertedId.toString(), event: "business_account_created", title: "Business Account created", message: `${businessName} has been linked to your existing Kejetia Market account. You can now manage advertisements; each campaign still requires applicable review and verified payment.`, metadata: { href: "/advertise" }, read: false, createdAt: now } },
+        { upsert: true }
+      );
+    } catch {
+      // Notification persistence is best-effort; account creation remains authoritative.
+    }
 
     if (createdAccount && accountId) {
       const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
