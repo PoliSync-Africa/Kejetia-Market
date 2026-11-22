@@ -58,7 +58,7 @@ must not disclose secrets, credentials, or detailed configuration.
 
 ## 4. Authenticated scheduled jobs
 
-GitHub Actions calls the four scheduled endpoints directly on
+GitHub Actions calls the five scheduled endpoints directly on
 `https://kejetia-market.onrender.com/api/cron/...` rather than routing these
 server-to-server calls through the public Cloudflare Worker. This avoids making
 critical order, email, payout-eligibility, and account-cleanup jobs dependent on
@@ -67,6 +67,7 @@ the public proxy path.
 The middleware bypass is limited to POST requests for these exact paths:
 
 - `/api/cron/expire-unpaid-orders`
+- `/api/cron/expire-vendor-subscriptions`
 - `/api/cron/retry-order-emails`
 - `/api/cron/auto-confirm-delivery`
 - `/api/cron/purge-scheduled-account-deletions`
