@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { Document, Filter } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
@@ -55,6 +56,7 @@ export async function POST(request: Request) {
   const objective = valueText(body.objective, 80);
   const creativeUrl = typeof body?.creativeUrl === "string" ? body.creativeUrl.trim() : "";
   const creativeText = valueText(body.creativeText, 180);
+  const templateId = valueText(body.templateId, 40);
   const rawDestinationUrl = valueText(body.destinationUrl, 1000);
   let destinationUrl = "";
   if (rawDestinationUrl) {
@@ -67,6 +69,15 @@ export async function POST(request: Request) {
     }
   }
   let storedCreativeUrl = "";
+  if (placement !== "top_strip") {
+    const settings = await db.collection("platform_settings").findOne(({ _id: "advertising_template_settings" } as unknown as Filter<Document>));
+    const availableTemplates = Array.isArray(settings?.templates) ? settings.templates : [
+      { id: "hero-sale", enabled: true }, { id: "brand-spotlight", enabled: true }, { id: "seasonal-event", enabled: true }
+    ];
+    if (!templateId || !availableTemplates.some((item: { id?: string; enabled?: boolean }) => item.id === templateId && item.enabled !== false)) {
+      return NextResponse.json({ error: "Choose a currently enabled promotional template and accept its final preview before submitting." }, { status: 400 });
+    }
+  }
   if (placement === "top_strip") {
     if (!creativeText) return NextResponse.json({ error: "Enter the text to display in the homepage top carousel." }, { status: 400 });
     if (creativeUrl) return NextResponse.json({ error: "The homepage top carousel supports text only." }, { status: 400 });
@@ -94,7 +105,7 @@ export async function POST(request: Request) {
     advertiserApplicationId: application._id,
     advertiserUserId: user._id,
     businessName: application.businessName,
-    name, placement, objective, creativeUrl: storedCreativeUrl, creativeText, destinationUrl,
+    name, placement, objective, templateId: placement === "top_strip" ? null : templateId, creativeUrl: storedCreativeUrl, creativeText, destinationUrl,
     startAt, endAt,
     budget: null,
     currency: "GHS",
@@ -121,7 +132,7 @@ export async function GET() {
   const db = await getDatabase();
   const items = await db.collection("advertising_campaigns")
     .find({ advertiserUserId: user._id })
-    .project({ name: 1, placement: 1, objective: 1, creativeUrl: 1, creativeText: 1, destinationUrl: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, pricingApprovedAt: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
+     .project({ name: 1, placement: 1, objective: 1, templateId: 1, creativeUrl: 1, creativeText: 1, destinationUrl: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, pricingApprovedAt: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
     .sort({ updatedAt: -1 }).limit(50).toArray();
   return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -1,14 +1,14 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { prepareImageFileForUpload } from "@/lib/image-client";
+import AdvertisingTemplateStudio from "./AdvertisingTemplateStudio";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, BarChart3, Building2, CalendarDays, CheckCircle2, Megaphone, ShieldCheck, Sparkles, Search, Eye, WalletCards, Target, Clock3 } from "lucide-react";
 
 type Application = { _id: string; businessName: string; contactName?: string; email?: string; phone?: string; country: string; category: string; website?: string; registrationNumber?: string; objective?: string; status: string; createdAt: string; reviewNote?: string };
-type Campaign = { _id: string; name: string; placement: string; objective: string; status: string; billingStatus: string; startAt: string; endAt: string; budget?: number | null; creativeUrl?: string; creativeText?: string; destinationUrl?: string; reviewNote?: string };
+type Campaign = { _id: string; name: string; placement: string; templateId?: string; objective: string; status: string; billingStatus: string; startAt: string; endAt: string; budget?: number | null; creativeUrl?: string; creativeText?: string; destinationUrl?: string; reviewNote?: string };
 
 const campaignPackages = [
   { id: "category_banner", name: "Category banner", price: 250, days: 7, placement: "category_feature", description: "Image-led banner at the top of a relevant category page." },
@@ -41,12 +41,11 @@ const placementRates: Record<string,{price:number;days:number;note?:string}> = {
 export default function AdvertisePage() {
   const router = useRouter();
   const [form,setForm] = useState({businessName:"",contactName:"",email:"",phone:"",country:"Ghana",category:"Retail / Consumer brand",website:"",registrationNumber:"",objective:"Reach and brand awareness"});
-  const [campaign,setCampaign] = useState({name:"",packageId:"homepage_banner",placement:"top_strip",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",destinationUrl:"",startAt:"",endAt:"",budget:"285"});
+  const [campaign,setCampaign] = useState({name:"",packageId:"homepage_banner",placement:"top_strip",templateId:"hero-sale",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",destinationUrl:"",startAt:"",endAt:"",budget:"285"});
   const [applications,setApplications] = useState<Application[]>([]);
   const [campaigns,setCampaigns] = useState<Campaign[]>([]);
   const [user,setUser] = useState<{firstName:string;role:string;sellerStatus?:string}|null>(null);
   const [busy,setBusy] = useState(false);
-  const [uploadingCreative,setUploadingCreative] = useState(false);
   const [editingCampaignId,setEditingCampaignId] = useState<string|null>(null);
   const [message,setMessage] = useState("");
   const [error,setError] = useState("");
@@ -94,56 +93,6 @@ export default function AdvertisePage() {
     } catch (paymentError) {
       setError(paymentError instanceof Error ? paymentError.message : "Unable to start secure campaign checkout.");
       setPaymentBusyId(null);
-    }
-  }
-
-  async function handleCreativeImageChange(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    if (file.size <= 0 || file.size > 15 * 1024 * 1024) {
-      setError("Campaign image source must be 15 MB or smaller. It will be optimized automatically.");
-      return;
-    }
-    if (file.type === "image/svg+xml") {
-      setError("SVG/vector files are not accepted for campaign photos. Choose a raster photo instead.");
-      return;
-    }
-
-    setUploadingCreative(true);
-    setError("");
-    setMessage("");
-    try {
-      async function upload(source: File) {
-        const formData = new FormData();
-        formData.append("file", source);
-        const response = await fetch("/api/uploads", {
-          method: "POST",
-          headers: { "x-upload-purpose": "campaign" },
-          body: formData
-        });
-        const payload = await response.json().catch(() => ({}));
-        return { response, payload };
-      }
-
-      let result = await upload(file);
-      if (!result.response.ok && result.response.status === 415) {
-        try {
-          result = await upload(await prepareImageFileForUpload(file, "campaign"));
-        } catch {
-          // The server still validates and converts the actual source bytes.
-        }
-      }
-      if (!result.response.ok || typeof result.payload.url !== "string" || !result.payload.url.startsWith("https://")) {
-        setError(result.payload.error || "Campaign image upload failed. Please choose another raster image.");
-        return;
-      }
-      setCampaign(current => ({ ...current, creativeUrl: result.payload.url }));
-      setMessage("Campaign image uploaded and optimized in secure object storage.");
-    } catch {
-      setError("Unable to upload this image. Check your connection and try again.");
-    } finally {
-      setUploadingCreative(false);
     }
   }
 
@@ -227,7 +176,7 @@ export default function AdvertisePage() {
       }
       setMessage(editingCampaignId ? "Your campaign changes have been saved and returned for review." : "Your campaign application has been submitted successfully and is now under review. Please allow our team time to review it. We will contact you with an update.");
       setEditingCampaignId(null);
-      setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",destinationUrl:"",startAt:"",endAt:"",budget:"285"});
+      setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",templateId:"hero-sale",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",destinationUrl:"",startAt:"",endAt:"",budget:"285"});
       await load();
     } catch { setError("Unable to connect. Please try again."); }
     finally { setBusy(false); }
@@ -330,15 +279,14 @@ export default function AdvertisePage() {
         <label className="field-label">Destination link (optional)<input type="url" placeholder="https://your-website.com/product-or-offer" value={campaign.destinationUrl} onChange={e=>setCampaign({...campaign,destinationUrl:e.target.value})} maxLength={1000} disabled={!canPlanCampaign || busy}/><small className="muted-copy">If provided, this link will be reviewed with your campaign and can direct shoppers to your website or offer.</small></label>
         <label className="field-label">Campaign objective<select value={campaign.objective} onChange={e=>setCampaign({...campaign,objective:e.target.value})} disabled={!canPlanCampaign}><option>Reach and brand awareness</option><option>Product discovery</option><option>Website traffic</option><option>Sales and promotions</option><option>Festival sponsorship</option><option>Wholesale enquiries</option></select></label>
         <div className="form-grid"><label className="field-label">Start date and time<input type="datetime-local" value={campaign.startAt} onChange={e=>setCampaign({...campaign,startAt:e.target.value})} required disabled={!canPlanCampaign}/></label><label className="field-label">End date and time<input type="datetime-local" value={campaign.endAt} onChange={e=>setCampaign({...campaign,endAt:e.target.value})} required disabled={!canPlanCampaign}/></label></div>
-        <div className="form-grid"><label className="field-label">Estimated package budget (GHS)<input placeholder="Estimated package budget" type="number" min="0" step="0.01" value={campaign.budget} onChange={e=>setCampaign({...campaign,budget:e.target.value})} disabled={!canPlanCampaign}/><small className="muted-copy">You may adjust this estimate for review. The approved quote and checkout amount, when available, will be confirmed separately.</small></label><label className="field-label">{campaign.placement === "top_strip" ? "Carousel text (required)" : "Campaign image (required)"}{campaign.placement === "top_strip" ? <textarea placeholder="Enter the short message shoppers will see in the top carousel" value={campaign.creativeText} onChange={e=>setCampaign({...campaign,creativeText:e.target.value})} maxLength={180} required disabled={!canPlanCampaign || busy}/> : <><input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/tiff" onChange={handleCreativeImageChange} disabled={!canPlanCampaign || busy || uploadingCreative}/><small className="muted-copy">Image only: readable raster photo formats are converted to optimized WebP automatically and stored separately from campaign records. Maximum source size 15 MB. SVG, external URLs and video submissions are not accepted.</small></>}</label></div>
+        <div className="form-grid"><label className="field-label">Estimated package budget (GHS)<input placeholder="Estimated package budget" type="number" min="0" step="0.01" value={campaign.budget} onChange={e=>setCampaign({...campaign,budget:e.target.value})} disabled={!canPlanCampaign}/><small className="muted-copy">You may adjust this estimate for review. The approved quote and checkout amount, when available, will be confirmed separately.</small></label><label className="field-label">{campaign.placement === "top_strip" ? "Carousel text (required)" : "Campaign image (required)"}{campaign.placement === "top_strip" ? <textarea placeholder="Enter the short message shoppers will see in the top carousel" value={campaign.creativeText} onChange={e=>setCampaign({...campaign,creativeText:e.target.value})} maxLength={180} required disabled={!canPlanCampaign || busy}/> : <AdvertisingTemplateStudio businessName={form.businessName} templateId={campaign.templateId} onTemplateChange={templateId => setCampaign(current => ({ ...current, templateId }))} disabled={!canPlanCampaign || busy} onCreativeReady={(url, templateId) => { setCampaign(current => ({ ...current, creativeUrl: url, templateId })); setMessage(url ? "Banner preview accepted and saved to your campaign draft." : ""); }} />}</label></div>
         <div className="dashboard-card" style={{padding:16}}>
           <div className="card-heading"><Eye/><div><h3 style={{margin:0}}>Campaign setup preview</h3><p>Preview the content shoppers will see in the selected placement.</p></div></div>
           {campaign.placement === "top_strip" && <div className="advertise-creative-preview"><p>{campaign.creativeText || "Your carousel text preview will appear here."}</p></div>}
           {campaign.placement !== "top_strip" && (campaign.creativeUrl.startsWith("https://") || campaign.creativeUrl.startsWith("data:image/")) && <div className="advertise-creative-preview"><Image src={campaign.creativeUrl} alt="Campaign image preview" loading="lazy" width={800} height={450} unoptimized style={{ width: "100%", height: "auto", objectFit: "contain" }} /></div>}
-          {campaign.placement !== "top_strip" && campaign.creativeUrl && <button type="button" className="button" onClick={()=>setCampaign({...campaign,creativeUrl:""})} disabled={busy || uploadingCreative}>Remove selected image</button>}
-          {uploadingCreative && <p className="muted-copy" role="status">Uploading and optimizing campaign image…</p>}
-        </div>
-        <div className="form-grid"><button className="button button-primary campaign-submit-button" disabled={busy||uploadingCreative||!canPlanCampaign}>{busy?(editingCampaignId?"Saving changes…":"Submitting for review…"):(editingCampaignId?"Save campaign changes":"Submit campaign for review")}</button>{editingCampaignId&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(null);setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",destinationUrl:"",startAt:"",endAt:"",budget:"285"});setError("");setMessage("Campaign editing cancelled.");}}>Cancel editing</button>}</div>
+          {campaign.placement !== "top_strip" && campaign.creativeUrl && <button type="button" className="button" onClick={()=>setCampaign({...campaign,creativeUrl:""})} disabled={busy}>Remove selected image</button>}
+          </div>
+        <div className="form-grid"><button className="button button-primary campaign-submit-button" disabled={busy||!canPlanCampaign}>{busy?(editingCampaignId?"Saving changes…":"Submitting for review…"):(editingCampaignId?"Save campaign changes":"Submit campaign for review")}</button>{editingCampaignId&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(null);setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",templateId:"hero-sale",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",destinationUrl:"",startAt:"",endAt:"",budget:"285"});setError("");setMessage("Campaign editing cancelled.");}}>Cancel editing</button>}</div>
         <small className="muted-copy">Policy summary: campaigns must use lawful, accurate creative and assets you are authorised to use; sponsored content must be clearly labelled; prohibited, misleading or unsafe ads may be rejected or removed. Submission does not reserve inventory or purchase placement. Verified payment and automated eligibility checks trigger immediate launch or scheduling; campaigns may be paused or removed if subsequent policy checks identify a violation. Any final price, discount, payment processing fee and applicable tax will be shown before payment.</small>
       </form>
     </section>
@@ -352,7 +300,7 @@ export default function AdvertisePage() {
         <label className="field-label">Search campaigns<input value={campaignSearch} onChange={e=>setCampaignSearch(e.target.value)} placeholder="Search by name, placement or objective"/></label>
         <label className="field-label">Filter status<select value={campaignStatusFilter} onChange={e=>setCampaignStatusFilter(e.target.value)}><option value="all">All statuses</option><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="active">Active</option><option value="scheduled">Scheduled</option><option value="paused">Paused</option><option value="ended">Ended</option><option value="rejected">Rejected</option></select></label>
       </div>
-      {campaigns.length===0?<div className="loading-card">No campaigns submitted yet.</div>:filteredCampaigns.length===0?<div className="loading-card">No campaigns match this search or status filter.</div>:<div className="advertise-status-list">{filteredCampaigns.map(c=><div className="advertise-status-row" key={c._id}><span><b>{c.name}</b><small>{placementNames[c.placement]||c.placement} · {new Date(c.startAt).toLocaleString()}</small></span><span className={`status-pill status-${c.status}`}>{c.status.replaceAll("_"," ")}</span><span>{money(c.budget)}</span><small>Billing: {c.billingStatus}</small>{c.reviewNote&&<small>{c.reviewNote}</small>}{c.status==="approved"&&c.billingStatus!=="paid"&&<div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button type="button" className="button button-primary" disabled={paymentBusyId===c._id} onClick={()=>void startCampaignPayment(c._id)}>{paymentBusyId===c._id?"Opening checkout…":"Pay with Paystack"}</button></div>}{c.billingStatus==="paid"&&<small>Payment confirmed. Campaign status: {c.status.replaceAll("_"," ")}.</small>}{(["pending_review","rejected"].includes(c.status))&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(c._id);setCampaign({name:c.name,packageId:"homepage_banner",placement:c.placement,objective:c.objective,creativeUrl:c.creativeUrl||"",creativeText:c.creativeText||"",destinationUrl:c.destinationUrl||"",startAt:toLocalDateTimeInput(c.startAt),endAt:toLocalDateTimeInput(c.endAt),budget:c.budget==null?"":String(c.budget)});setError("");setMessage(`Editing “${c.name}”. Save your changes to resubmit it for review.`);window.scrollTo({top:0,behavior:"smooth"});}}>Edit campaign</button>}</div>)}</div>}
+      {campaigns.length===0?<div className="loading-card">No campaigns submitted yet.</div>:filteredCampaigns.length===0?<div className="loading-card">No campaigns match this search or status filter.</div>:<div className="advertise-status-list">{filteredCampaigns.map(c=><div className="advertise-status-row" key={c._id}><span><b>{c.name}</b><small>{placementNames[c.placement]||c.placement} · {new Date(c.startAt).toLocaleString()}</small></span><span className={`status-pill status-${c.status}`}>{c.status.replaceAll("_"," ")}</span><span>{money(c.budget)}</span><small>Billing: {c.billingStatus}</small>{c.reviewNote&&<small>{c.reviewNote}</small>}{c.status==="approved"&&c.billingStatus!=="paid"&&<div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button type="button" className="button button-primary" disabled={paymentBusyId===c._id} onClick={()=>void startCampaignPayment(c._id)}>{paymentBusyId===c._id?"Opening checkout…":"Pay with Paystack"}</button></div>}{c.billingStatus==="paid"&&<small>Payment confirmed. Campaign status: {c.status.replaceAll("_"," ")}.</small>}{(["pending_review","rejected"].includes(c.status))&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(c._id);setCampaign({name:c.name,packageId:"homepage_banner",placement:c.placement,templateId:c.templateId || "hero-sale",objective:c.objective,creativeUrl:c.creativeUrl||"",creativeText:c.creativeText||"",destinationUrl:c.destinationUrl||"",startAt:toLocalDateTimeInput(c.startAt),endAt:toLocalDateTimeInput(c.endAt),budget:c.budget==null?"":String(c.budget)});setError("");setMessage(`Editing “${c.name}”. Save your changes to resubmit it for review.`);window.scrollTo({top:0,behavior:"smooth"});}}>Edit campaign</button>}</div>)}</div>}
     </section>}
   </div></main>;
 }

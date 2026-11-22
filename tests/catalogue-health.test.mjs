@@ -62,3 +62,23 @@ test("display accessibility preview does not fabricate a product, rating, or pri
   assert.doesNotMatch(page, /Everyday backpack|4\.8 \(320\)|GH₵ 249\.00/);
   assert.match(page, /Real product cards will appear here once approved sellers publish listings/);
 });
+
+
+test("featured collections are queried independently from shopper filters and pagination", () => {
+  const page = read("../src/app/HomePageClient.tsx");
+  assert.match(page, /new URLSearchParams\(\{ spotlight: spotlightCollection, limit: "12", offset: "0" \}\)/);
+  assert.match(page, /if \(spotlightCollection === "featured"\) return filtered;\s*return spotlightProducts;/);
+  assert.doesNotMatch(page, /return filtered\.filter\(product => matchingIds\.has\(product\.id\)\)/);
+});
+
+test("featured collection ranking and filters run server-side before catalogue pagination", () => {
+  const route = read("../src/app/api/products/route.ts");
+  assert.match(route, /const allowedSpotlights = \[/);
+  assert.match(route, /spotlight === "top-rated"/);
+  assert.match(route, /spotlight === "new-arrivals"/);
+  assert.match(route, /spotlight === "best-deals"/);
+  assert.match(route, /spotlight === "popular-picks"/);
+  assert.match(route, /advancedConditions\.push\(\{ __promotionActive: true, "promotion\.type": \{ \$in: types \} \}\)/);
+  assert.match(route, /pipeline\.push\(\{\s*\$facet:\s*\{/);
+  assert.match(route, /items:\s*\[\{ \$sort: sortStage \}, \{ \$skip: offset \}, \{ \$limit: limit \+ 1 \}\]/);
+});

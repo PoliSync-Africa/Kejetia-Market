@@ -34,7 +34,7 @@ const PUBLIC_CAMPAIGN_FIELDS = {
 
 /**
  * Public homepage feed. Only campaigns that have passed human approval,
- * have completed payment, and are inside their approved flight window may render.
+ * have completed payment or received an explicit audited Super Admin fee waiver, and are inside their approved flight window may render.
  * Never expose advertiser contact details, internal notes, or billing records.
  */
 export async function GET() {
@@ -44,7 +44,7 @@ export async function GET() {
     const items = await db.collection("advertising_campaigns")
       .find({
         status: "approved",
-        billingStatus: "paid",
+        billingStatus: { $in: ["paid", "admin_comped"] },
         pricingApprovedAt: { $exists: true, $ne: null },
         startAt: { $lte: now },
         endAt: { $gt: now },

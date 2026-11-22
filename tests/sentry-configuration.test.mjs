@@ -23,8 +23,11 @@ test("Next.js instrumentation initializes Sentry with supported, privacy-safe op
   assert.ok(instrumentation.includes('NEXT_RUNTIME === "edge"'));
   assert.ok(browser.includes("NEXT_PUBLIC_SENTRY_DSN"));
   assert.ok(browser.includes("export const onRouterTransitionStart = Sentry.captureRouterTransitionStart"));
-  for (const config of [browser, server, edge]) {
+  for (const [name, config] of [["browser", browser], ["server", server], ["edge", edge]]) {
     assert.ok(!config.includes("sendDefaultPii"));
+    // Sentry SDK v11's installed option types do not support sendDefaultPii.
+    // The privacy contract is instead enforced by scrubbing event, transaction,
+    // span, and request fields below; do not require the unsupported option.
     assert.ok(config.includes("beforeSend(event)"));
     assert.ok(config.includes("delete event.user"));
     assert.ok(config.includes("delete event.request.headers"));

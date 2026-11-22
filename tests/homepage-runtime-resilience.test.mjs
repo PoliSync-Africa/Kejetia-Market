@@ -30,6 +30,7 @@ test("official homepage header logo bypasses the failing Next.js image optimizer
   assert.notEqual(imageEnd, -1);
   const image = homePage.slice(imageStart, imageEnd);
   assert.match(image, /src="\/public:kejetia-onlinemall-original-logo\.PNG"/);
+  assert.match(image, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.ok(image.includes("unoptimized"));
 });
 

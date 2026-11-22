@@ -219,6 +219,7 @@ test("new campaign images are stored in R2 and campaign documents keep a validat
   const campaignCreate = read("../src/app/api/advertising/campaigns/route.ts");
   const campaignEdit = read("../src/app/api/advertising/campaigns/[id]/route.ts");
   const advertisePage = read("../src/app/advertise/page.tsx");
+  const advertiseStudio = read("../src/app/advertise/AdvertisingTemplateStudio.tsx");
 
   assert.ok(upload.includes('request.headers.get("x-upload-purpose")'));
   assert.ok(upload.includes('purpose === "campaign" ? "campaigns" : "products"'));
@@ -230,8 +231,8 @@ test("new campaign images are stored in R2 and campaign documents keep a validat
   assert.ok(campaignCreate.includes("storedCreativeUrl = validatedUrl"));
   assert.ok(campaignEdit.includes("campaign.creativeUrl !== creativeUrl"));
   assert.ok(campaignEdit.includes("storedCreativeUrl = validatedUrl"));
-  assert.ok(advertisePage.includes('"x-upload-purpose": "campaign"'));
-  assert.ok(advertisePage.includes('setCampaign(current => ({ ...current, creativeUrl: result.payload.url }))'));
+  assert.ok(advertiseStudio.includes('"x-upload-purpose": "campaign"'), "the extracted banner studio must upload creatives using the campaign purpose");
+  assert.ok(advertisePage.includes('onCreativeReady={(url, templateId) => { setCampaign(current => ({ ...current, creativeUrl: url, templateId }))'), "the studio must persist the accepted creative URL and selected template to the campaign draft");
   assert.doesNotMatch(advertisePage, /new FileReader\(\)/);
 });
 
@@ -300,4 +301,50 @@ test("public product routes retain approved-seller eligibility checks", () => {
   assert.match(publicCatalogue, /baseFilter\.sellerId = \{ \$in: approvedSellerIds \}/);
   assert.match(publicProductDetails, /sellerStatus: "approved"/);
   assert.match(publicProductDetails, /!sellerUser \|\| !sellerProfile/);
+});
+
+
+test("advertising studio only reports saved creatives and bounds Gemini image output", () => {
+  const advertisePage = read("../src/app/advertise/page.tsx");
+  const studio = read("../src/app/advertise/AdvertisingTemplateStudio.tsx");
+  const imageRoute = read("../src/app/api/advertising/template-image/route.ts");
+
+  assert.ok(advertisePage.includes('setMessage(url ? "Banner preview accepted and saved to your campaign draft." : "")'));
+  assert.ok(studio.includes('onCreativeReady("", templateId)'));
+  assert.ok(imageRoute.includes("function isValidBase64ImageData(value: unknown, maxBytes: number)"));
+  assert.ok(imageRoute.includes("value.length % 4 !== 0"));
+  assert.ok(imageRoute.includes("decoded.length <= maxBytes"));
+  assert.ok(imageRoute.includes('decoded.toString("base64") === value'));
+  assert.ok(imageRoute.includes("!isValidBase64ImageData(data, MAX_IMAGE_BYTES) || !mimeTypes.has(generatedMime)"));
+  assert.ok(imageRoute.includes("!mimeTypes.has(mimeType) || !isValidBase64ImageData(imageBase64, MAX_IMAGE_BYTES)"));
+});
+
+
+const superAdminAdvertising = read("../src/app/api/super-admin/advertising/route.ts");
+const superAdminAdvertisingUi = read("../src/app/super-admin/advertising/AdvertisingControlCentre.tsx");
+const advertisingPaymentInitialize = read("../src/app/api/advertising/payments/initialize/route.ts");
+const advertisingPaystackWebhook = read("../src/app/api/payments/paystack/webhook/route.ts");
+
+test("Super Admin free publishing cannot waive paid or in-flight campaigns, including concurrent payment updates", () => {
+  assert.ok(superAdminAdvertising.includes('["paid", "payment_pending"].includes(String(campaign.billingStatus))'));
+  assert.ok(superAdminAdvertising.includes('...(action === "publish_free" ? { billingStatus: { $nin: ["paid", "payment_pending"] } } : {})'));
+  assert.ok(superAdminAdvertisingUi.includes('!["paid","payment_pending"].includes(String(item.billingStatus))'));
+  assert.ok(advertisingPaymentInitialize.includes('billingStatus: { $nin: ["paid", "admin_comped", "payment_pending"] }'));
+  const campaignWebhookUpdate = advertisingPaystackWebhook.slice(advertisingPaystackWebhook.indexOf("const campaignUpdate = await campaigns.updateOne("));
+  assert.ok(campaignWebhookUpdate.includes('billingStatus: "payment_pending"'));
+});
+
+test("Super Admin campaign listing omits huge legacy creative URLs and edits preserve unchanged creatives", () => {
+  const listProjection = superAdminAdvertising.slice(superAdminAdvertising.indexOf("campaignsCollection.find({})"), superAdminAdvertising.indexOf("campaignsCollection.countDocuments({})"));
+  assert.ok(!listProjection.includes("creativeUrl: 1"));
+  assert.ok(superAdminAdvertising.includes("keepExistingCreative"));
+  assert.ok(superAdminAdvertisingUi.includes("leave blank to preserve the current creative"));
+  assert.ok(!superAdminAdvertisingUi.includes("item.creativeUrl ||"));
+});
+
+test("Super Admin campaign edits reject blank, invalid, and non-positive paid prices", () => {
+  assert.ok(superAdminAdvertising.includes('body.budget !== undefined && (typeof body.budget !== "number" && typeof body.budget !== "string" || typeof body.budget === "string" && body.budget.trim() === "")'));
+  assert.ok(superAdminAdvertising.includes('body.budget !== undefined && budget <= 0 && campaign.billingStatus !== "admin_comped"'));
+  assert.ok(superAdminAdvertisingUi.includes('budget.trim() === "" || !Number.isFinite(Number(budget)) || (Number(budget) <= 0 && item.billingStatus !== "admin_comped")'));
+  assert.ok(superAdminAdvertising.includes('campaign.budget > 0 || campaign.billingStatus === "admin_comped"'));
 });

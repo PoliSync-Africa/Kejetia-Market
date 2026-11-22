@@ -311,6 +311,16 @@ export default function SellerPage() {
     flash_sale: "Flash Sale",
     percentage_off_sale: "Percentage-Off Sale",
     limited_time_discount: "Limited-Time Discount",
+    black_friday: "Black Friday",
+    akwaaba_promo: "Akwaaba Promo",
+    christmas: "Christmas Offers",
+    eid: "Happy Eid",
+    ramadan: "Ramadan Offers",
+    akwasidae: "Akwasidae Promo",
+    bronya_akyedɛ: "Bronya Akyedeɛ Promo",
+    otekokooso: "Otekokooso Promo",
+    opemsuo: "Opemsuo Promo",
+    lucky_day_sales: "Lucky Day Sales",
   };
 
   const lowStockProducts = products.filter((item) => {
@@ -1391,6 +1401,9 @@ export default function SellerPage() {
                     <option value="black_friday">Black Friday</option>
                     <option value="lucky_day_sales">Lucky Day Sales</option>
                     <option value="akwaaba_promo">Akwaaba Promo</option>
+                    <option value="christmas">Christmas Offers</option>
+                    <option value="eid">Happy Eid</option>
+                    <option value="ramadan">Ramadan Offers</option>
                     <option value="new_arrivals">New Arrivals</option>
                   </select>
                   <small>Free promotion. The system can recommend a suitable option, but you choose which one to use.</small>
@@ -1713,6 +1726,9 @@ export default function SellerPage() {
                         <option value="black_friday">Black Friday</option>
                         <option value="lucky_day_sales">Lucky Day Sales</option>
                         <option value="akwaaba_promo">Akwaaba Promo</option>
+                        <option value="christmas">Christmas Offers</option>
+                        <option value="eid">Happy Eid</option>
+                        <option value="ramadan">Ramadan Offers</option>
                         <option value="new_arrivals">New Arrivals</option>
                       </select>
                     </label>

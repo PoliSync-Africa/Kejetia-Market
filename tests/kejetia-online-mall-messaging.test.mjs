@@ -108,9 +108,19 @@ test("shared navigation, checkout, registration completion and authenticator lab
   const superAdminMfaSetup = read("../src/app/super-admin/mfa/setup/page.tsx");
   const serviceWorker = read("../public/sw.js");
 
-  assert.ok(sharedHeader.includes('kejetia-global-wordmark-market">ONLINE</span>'));
-  assert.ok(sharedHeader.includes('kejetia-global-tagline">SHOPPING MALL</span>'));
-  assert.doesNotMatch(sharedHeader, /aria-label="Kejetia Market/);
+  assert.match(sharedHeader, /className="kejetia-official-logo"/);
+  assert.match(sharedHeader, /src="\/public:kejetia-onlinemall-original-logo\.PNG"/);
+  assert.match(sharedHeader, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
+  assert.match(sharedHeader, /aria-label="Kejetia Market branding"/);
+  assert.doesNotMatch(sharedHeader, /kejetia-original-brand-card/);
+  assert.ok(sharedHeader.includes('src="/public:kejetia-onlinemall-original-logo.PNG"'));
+  assert.ok(sharedHeader.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'));
+  assert.ok(sharedHeader.includes('className="kejetia-official-logo"'));
+  assert.ok(sharedHeader.includes('src="/public:kejetia-onlinemall-original-logo.PNG"'));
+  assert.ok(sharedHeader.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'));
+  // The approved horizontal logo already contains the tagline; avoid requiring the retired text-only lockup.
+  assert.doesNotMatch(sharedHeader, /kejetia-global-tagline/);
+  assert.match(sharedHeader, /aria-label="Kejetia Market Online Shopping Mall home"/);
   assert.doesNotMatch(checkout, /Kejetia Market Online Shopping Mall/);
   assert.match(accountMfa, /encodeURIComponent\("Kejetia Online Mall"\)/);
   assert.match(superAdminMfa, /encodeURIComponent\("Kejetia Online Mall"\)/);
