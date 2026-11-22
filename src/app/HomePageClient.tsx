@@ -1638,9 +1638,9 @@ export default function HomePage() {
               {featuredStores.length ? featuredStores.map(store => <Link href={destination(store)} className="campaign-brand-card" key={store.id}><span className="campaign-brand-image"><Image src={store.creativeUrl} alt={store.name} fill sizes="(max-width: 760px) 44vw, 180px" unoptimized/></span><strong>{store.name}</strong><small>Sponsored store</small><span className="campaign-brand-cta">Visit store <ArrowRight size={13}/></span></Link>) : <Link href="/advertise" className="campaign-brand-empty"><Store size={26}/><strong>Your brand could appear here</strong><span>Book a sponsored store spotlight on Kejetia Market.</span><b>Advertise your store <ArrowRight size={14}/></b></Link>}
             </div>
           </section>}
-          {seasonalCampaign && <section className="campaign-seasonal-banner has-campaign" aria-label="Seasonal paid campaign">
-            <Link href={destination(seasonalCampaign)} className="campaign-seasonal-content"><Image src={seasonalCampaign.creativeUrl} alt={seasonalCampaign.name} fill sizes="100vw" unoptimized/><span className="campaign-seasonal-shade"/><span className="campaign-seasonal-copy"><small>SEASONAL CAMPAIGN · SPONSORED</small><strong>{seasonalCampaign.name}</strong><span>{seasonalCampaign.creativeText || "Explore seasonal offers on Kejetia Market."}</span><b>Shop now <ArrowRight size={15}/></b></span></Link>
-          </section>}
+          {seasonalCampaign && ((campaign: NonNullable<typeof seasonalCampaign>) => <section className="campaign-seasonal-banner has-campaign" aria-label="Seasonal paid campaign">
+            <Link href={destination(campaign)} className="campaign-seasonal-content"><Image src={campaign.creativeUrl} alt={campaign.name} fill sizes="100vw" unoptimized/><span className="campaign-seasonal-shade"/><span className="campaign-seasonal-copy"><small>SEASONAL CAMPAIGN · SPONSORED</small><strong>{campaign.name}</strong><span>{campaign.creativeText || "Explore seasonal offers on Kejetia Market."}</span><b>Shop now <ArrowRight size={15}/></b></span></Link>
+          </section>)(seasonalCampaign)}
         </section>;
       })()}
 
@@ -1671,7 +1671,7 @@ export default function HomePage() {
           <section className="product-modal" role="dialog" aria-modal="true" aria-label={detail.name} onClick={(event) => event.stopPropagation()}>
             <button className="product-modal-close" onClick={() => setSelectedProduct(null)} aria-label={t("closeProductDetails")}><X /></button>
             <div className="detail-grid">
-              <div className="detail-gallery"><div className="detail-main-image"><MarketplaceImage src={photos[Math.min(activePhoto, photos.length-1)] || detail.image} alt={detail.name} /></div>
+              <div className="detail-gallery"><div className="detail-main-image"><MarketplaceImage src={(photos[Math.min(activePhoto, photos.length-1)] ?? detail.image)} alt={detail.name} /></div>
                 {photos.length>1 && <div className="detail-thumbnails">{photos.map((photo,index)=><button className={activePhoto===index?"active":""} key={photo+index} onClick={()=>setActivePhoto(index)} aria-label={`${t("viewPhoto")} ${index+1}`}><MarketplaceImage src={photo} alt={`${detail.name} ${t("productPhoto")} ${index+1}`}/></button>)}</div>}
                 <p className="detail-photo-caption">{t("productPhoto")} {Math.min(activePhoto+1,photos.length)} of {photos.length} · {t("upToFivePhotos")}</p>
               </div>
