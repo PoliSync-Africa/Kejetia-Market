@@ -87,5 +87,5 @@ test("subscription checkout treats uncertain provider starts as unresolved and s
   assert.match(initialize, /vendor_subscription_checkout_locks/);
   assert.match(initialize, /leaseUntil/);
   assert.match(initialize, /error\.code === 11000/);
-  assert.match(initialize, /status: \{ \$in: \["initializing", "pending"\] \}/);
+  assert.match(initialize, /status: \{ \$in: \["initializing", "initialization_unknown"\] \}/);
 });
