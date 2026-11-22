@@ -74,7 +74,7 @@ export async function POST(request: Request) {
           "vendorSubscription.updatedAt": now
         }
       }, { session });
-      if (profileUpdate.modifiedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_UPDATE_CONFLICT");
+      if (profileUpdate.matchedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_UPDATE_CONFLICT");
       await db.collection("admin_audit_log").insertOne({
         action: "vendor_subscription_payment_verified", actorId: user._id, actorRole: "vendor",
         targetType: "vendor_subscription", targetId: user._id, reference, amountGhs: 100,
