@@ -44,7 +44,9 @@ test("direct product details enforce approved seller and business-type eligibili
   const route = read("../src/app/api/products/[id]/route.ts");
   assert.match(route, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
   assert.match(route, /ALLOWED_BUSINESS_TYPES\.includes/);
-  assert.match(route, /status: "approved", \$or: \[\{ userId: rawSellerId \}, \{ userId: sellerIdObject \}\]/);\n  assert.match(route, /sellerProfile\.status !== "approved"/);\n  assert.match(route, /if \(!sellerUser \|\| !sellerProfile \|\| sellerProfile\.status !== "approved" \|\| !ALLOWED_BUSINESS_TYPES\.includes/);
+  assert.match(route, /status: "approved", \$or: \[\{ userId: rawSellerId \}, \{ userId: sellerIdObject \}\]/);
+  assert.match(route, /sellerProfile\.status !== "approved"/);
+  assert.match(route, /if \(!sellerUser \|\| !sellerProfile \|\| sellerProfile\.status !== "approved" \|\| !ALLOWED_BUSINESS_TYPES\.includes/);
   assert.match(route, /status: 404/);
 });
 
