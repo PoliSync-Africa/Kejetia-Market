@@ -44,7 +44,7 @@ test("direct product details enforce approved seller and business-type eligibili
   const route = read("../src/app/api/products/[id]/route.ts");
   assert.match(route, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
   assert.match(route, /ALLOWED_BUSINESS_TYPES\.includes/);
-  assert.match(route, /if \(!sellerUser \|\| !sellerProfile \|\| !ALLOWED_BUSINESS_TYPES\.includes/);
+  assert.match(route, /status: "approved", \$or: \[\{ userId: rawSellerId \}, \{ userId: sellerIdObject \}\]/);\n  assert.match(route, /sellerProfile\.status !== "approved"/);\n  assert.match(route, /if \(!sellerUser \|\| !sellerProfile \|\| sellerProfile\.status !== "approved" \|\| !ALLOWED_BUSINESS_TYPES\.includes/);
   assert.match(route, /status: 404/);
 });
 
@@ -88,4 +88,12 @@ test("featured collection ranking and filters run server-side before catalogue p
   assert.match(route, /advancedConditions\.push\(\{ __promotionActive: true, "promotion\.type": \{ \$in: types \} \}\)/);
   assert.match(route, /pipeline\.push\(\{\s*\$facet:\s*\{/);
   assert.match(route, /items:\s*\[\{ \$sort: sortStage \}, \{ \$skip: offset \}, \{ \$limit: limit \+ 1 \}\]/);
+});
+
+
+test("direct product contact respects a separate WhatsApp number setting", () => {
+  const route = read("../src/app/api/products/[id]/route.ts");
+  assert.match(route, /const whatsappSameAsPhone = sellerProfile\.whatsappSameAsPhone !== false/);
+  assert.match(route, /typeof sellerProfile\.whatsappPhone === "string" && sellerProfile\.whatsappPhone\.trim\(\)/);
+  assert.match(route, /\(whatsappSameAsPhone \? phone : ""\)/);
 });
