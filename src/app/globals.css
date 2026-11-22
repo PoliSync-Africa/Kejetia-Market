@@ -9241,3 +9241,44 @@ html body .header .storefront-language-button{
   html body .header .storefront-nav-link{min-height:32px!important;margin-right:0!important;font-size:10px!important}
   html body .header .storefront-language-wrap{margin-left:auto!important}
 }
+
+
+/* Approved storefront direction: one calm, static announcement strip. */
+.market-announcement-carousel {
+  min-height: 38px !important;
+  height: auto !important;
+  padding: 0 18px !important;
+  background: linear-gradient(90deg, #ed5200 0%, #ff6a00 55%, #f45b00 100%) !important;
+  border: 0 !important;
+}
+.market-announcement-track {
+  min-height: 38px !important;
+  height: auto !important;
+  max-width: 1440px !important;
+}
+.market-announcement-static {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: .005em;
+  text-align: center;
+}
+.market-announcement-static > svg { flex: 0 0 auto; }
+.market-announcement-separator { color: rgba(255,255,255,.78); }
+@media (max-width: 760px) {
+  .market-announcement-carousel { min-height: 34px !important; padding-inline: 8px !important; }
+  .market-announcement-track { min-height: 34px !important; }
+  .market-announcement-static { gap: 6px; font-size: 10px; }
+  .market-announcement-static > span:nth-of-type(2),
+  .market-announcement-static > .market-announcement-separator:last-of-type { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .market-announcement-static { animation: none !important; }
+}
