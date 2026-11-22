@@ -34,7 +34,11 @@ export default function VendorSubscriptionPanel() {
     try {
       const response = await fetch("/api/seller/subscription/status", { credentials: "same-origin", cache: "no-store" });
       const data = await response.json().catch(() => ({}));
-      if (response.ok) setStatus(data as SubscriptionStatus);
+      if (response.ok) {
+        const nextStatus = data as SubscriptionStatus;
+        setStatus(nextStatus);
+        if (nextStatus.plan === "yearly" || nextStatus.plan === "monthly") setPlan(nextStatus.plan);
+      }
       else setError(data.error || "Subscription status is unavailable.");
     } catch {
       setError("Subscription status is temporarily unavailable.");
