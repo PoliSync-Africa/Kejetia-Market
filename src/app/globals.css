@@ -13340,3 +13340,43 @@ html body .storefront-rebuild-v1 .campaign-seller-ctas.container {
     gap: 10px !important;
   }
 }
+
+
+/* Responsive smoke follow-up: keep the logo and language control inside the viewport. */
+@media (max-width: 380px) {
+  .storefront-rebuild-v1 .header-main > .brand.brand-logo-link,
+  .storefront-rebuild-v1 .header-main > .brand-logo-link {
+    width: min(190px, calc(100vw - 174px)) !important;
+    max-width: min(190px, calc(100vw - 174px)) !important;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 820px) {
+  .storefront-rebuild-v1 .storefront-nav-inner {
+    gap: 10px !important;
+    padding-inline: 12px !important;
+    min-width: 0 !important;
+  }
+
+  .storefront-rebuild-v1 .storefront-nav-link,
+  .storefront-rebuild-v1 .all-categories-button {
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    font-size: 12px !important;
+  }
+
+  .storefront-rebuild-v1 .storefront-language-full {
+    display: none !important;
+  }
+
+  .storefront-rebuild-v1 .storefront-language-button {
+    gap: 6px !important;
+    padding-inline: 8px !important;
+    min-width: 0 !important;
+  }
+
+  .storefront-rebuild-v1 .storefront-language-wrap {
+    flex: 0 0 auto !important;
+    max-width: 100% !important;
+  }
+}
