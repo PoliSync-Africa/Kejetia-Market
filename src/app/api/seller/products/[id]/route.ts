@@ -192,14 +192,14 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (existing.status === "archived") {
     return NextResponse.json({ error: "Archived products cannot be edited. Create a new listing if you need to relist this item." }, { status: 409 });
   }
-  // Moderation-blocked listings must never be routed through "paused" to bypass approval.
-  if (["pending_review", "suspended", "removed"].includes(String(existing.status))) {
+  // Sellers may only manage listings that are already active or paused.
+  // This also blocks inactive listings disabled by subscription expiry: editing
+  // their details must not route them through review and restore marketplace visibility.
+  const sellerManageableStatuses = ["active", "paused"];
+  if (!sellerManageableStatuses.includes(String(existing.status))) {
     return NextResponse.json({
-      error: "Listings awaiting review or blocked by moderation can only be changed by an authorised administrator."
-    }, { status: 403 });
-  }
-  if (hasStatus && body.status === "active" && existing.status !== "paused" && existing.status !== "active") {
-    return NextResponse.json({ error: "Listings awaiting review, suspended, or removed by moderation can only be restored by an authorised administrator." }, { status: 403 });
+      error: "Listings that are inactive, awaiting review, or blocked by moderation can only be restored by an authorised administrator or the applicable subscription renewal."
+    }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   if (hasName) {
