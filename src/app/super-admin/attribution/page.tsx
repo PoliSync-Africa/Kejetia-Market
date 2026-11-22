@@ -35,7 +35,7 @@ export default function SuperAdminAttributionPage() {
       const params = new URLSearchParams();
       if (from) params.set("from", from);
       if (to) params.set("to", to);
-      const response = await fetch("/api/super-admin/attribution" + (params.size ? "?" + params.toString() : ""), {
+      const response = await fetch("/api/super-admin/attribution" + (params.toString() ? "?" + params.toString() : ""), {
         credentials: "same-origin", cache: "no-store"
       });
       const data = await response.json().catch(() => ({}));
