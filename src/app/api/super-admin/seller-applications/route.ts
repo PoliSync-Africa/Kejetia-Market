@@ -189,7 +189,7 @@ export async function POST(request: Request) {
       outcome = "conflict";
       const profile = await db.collection("seller_profiles").findOne(
         { _id: profileId, status: "pending" },
-        { session, projection: { userId: 1, businessType: 1, businessDocumentKeys: 1, ownershipType: 1, phoneVerifiedAt: 1, storeName: 1, dateOfBirth: 1 } }
+        { session, projection: { userId: 1, businessType: 1, businessDocumentKeys: 1, ownershipType: 1, phoneVerifiedAt: 1, storeName: 1, dateOfBirth: 1, vendorSubscription: 1 } }
       );
       if (!profile) {
         outcome = "not_found";
@@ -241,10 +241,25 @@ export async function POST(request: Request) {
           );
       if (userUpdate.modifiedCount !== 1) throw new Error("SELLER_REVIEW_CONFLICT");
 
+      const existingPeriodEnd = profile.vendorSubscription?.currentPeriodEndAt
+        ? new Date(profile.vendorSubscription.currentPeriodEndAt)
+        : null;
+      const hasCurrentPaidSubscription = ["active", "paid"].includes(String(profile.vendorSubscription?.status || "")) &&
+        Boolean(existingPeriodEnd && Number.isFinite(existingPeriodEnd.getTime()) && existingPeriodEnd > reviewedAt);
+      const trialEndAt = new Date(reviewedAt.getTime() + 30 * 24 * 60 * 60 * 1000);
       const profileUpdate = await db.collection("seller_profiles").updateOne(
         { _id: profileId, status: "pending" },
         {
           $set: {
+            ...(decision === "approve" && !hasCurrentPaidSubscription ? {
+              "vendorSubscription.status": "trial",
+              "vendorSubscription.trialStartedAt": reviewedAt,
+              "vendorSubscription.trialEndsAt": trialEndAt,
+              "vendorSubscription.currentPeriodEndAt": trialEndAt,
+              "vendorSubscription.currency": "GHS",
+              "vendorSubscription.monthlyPriceGhs": 100,
+              "vendorSubscription.updatedAt": reviewedAt,
+            } : {}),
             status: nextStatus,
             businessCertificateVerified: decision === "approve" && Array.isArray(profile.businessDocumentKeys) && profile.businessDocumentKeys.length > 0,
             reviewedAt,

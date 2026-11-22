@@ -1,0 +1,73 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+const onboarding = read("../src/app/seller/onboarding/page.tsx");
+const signup = read("../src/app/api/auth/signup/route.ts");
+const onboardApi = read("../src/app/api/seller/onboard/route.ts");
+const approval = read("../src/app/api/super-admin/seller-applications/route.ts");
+const initialize = read("../src/app/api/seller/subscription/initialize/route.ts");
+const verify = read("../src/app/api/seller/subscription/verify/route.ts");
+const webhook = read("../src/app/api/payments/paystack/webhook/route.ts");
+const expiry = read("../src/app/api/cron/expire-vendor-subscriptions/route.ts");
+const catalogue = read("../src/app/api/products/route.ts");
+const productDetail = read("../src/app/api/products/[id]/route.ts");
+const attributionApi = read("../src/app/api/super-admin/attribution/route.ts");
+const attributionPage = read("../src/app/super-admin/attribution/page.tsx");
+const migration = read("../scripts/grant-existing-vendor-trials.mjs");
+
+test("vendor registration requires attribution and an explanation for Other", () => {
+  assert.match(onboarding, /Where did you hear about Kejetia Online Mall\? <strong>Required<\/strong>/);
+  assert.match(onboarding, /form\.referralSource === "other"/);
+  assert.match(signup, /Choose where you heard about Kejetia Online Mall/);
+  assert.match(signup, /Please specify where you heard about Kejetia Online Mall/);
+  assert.match(onboardApi, /Choose where you heard about Kejetia Online Mall/);
+});
+
+test("vendor registration supports separate WhatsApp number and same-number option", () => {
+  assert.match(onboarding, /whatsappSameAsPhone/);
+  assert.match(onboarding, /whatsappPhone/);
+  assert.match(signup, /whatsappPhone/);
+  assert.match(onboardApi, /whatsappPhone/);
+  assert.match(productDetail, /https|vendorContact/);
+  assert.match(read("../src/app/HomePageClient.tsx"), /https:\/\/wa\.me\//);
+  assert.match(read("../src/app/HomePageClient.tsx"), /tel:/);
+});
+
+test("approved vendor applications start a 30-day trial", () => {
+  assert.match(approval, /30 \* 24 \* 60 \* 60 \* 1000/);
+  assert.match(approval, /vendorSubscription\.trialStartedAt/);
+  assert.match(approval, /vendorSubscription\.trialEndsAt/);
+  assert.match(approval, /hasCurrentPaidSubscription/);
+});
+
+test("monthly subscription checkout and verification bind payment to GHS 100", () => {
+  assert.match(initialize, /amountSubunit = 10000/);
+  assert.match(initialize, /vendor_monthly_subscription/);
+  assert.match(verify, /Number\(data\.amount\) !== 10000/);
+  assert.match(verify, /String\(data\.currency \|\| ""\)\.toUpperCase\(\) !== "GHS"/);
+  assert.match(webhook, /reference\.startsWith\("vendor-sub-"\)/);
+  assert.match(webhook, /vendor_subscription_amount_currency_mismatch/);
+});
+
+test("expired subscriptions deactivate active listings and public routes enforce entitlement", () => {
+  assert.match(expiry, /status: "inactive"/);
+  assert.match(expiry, /vendorSubscription\.currentPeriodEndAt/);
+  assert.match(catalogue, /vendorSubscription/);
+  assert.match(productDetail, /Product not found/);
+});
+
+test("existing vendor trial rollout is dry-run by default and excludes paid trials", () => {
+  assert.match(migration, /const apply = process\.argv\.includes\("--apply"\)/);
+  assert.match(migration, /DRY RUN ONLY/);
+  assert.match(migration, /"vendorSubscription\.status": \{ \$nin: \["active", "paid"\] \}/);
+  assert.match(migration, /"vendorSubscription\.trialStartedAt": \{ \$exists: false \}/);
+});
+
+test("attribution reporting requires recent Super Admin verification", () => {
+  assert.match(attributionApi, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
+  assert.match(attributionApi, /sourceCounts/);
+  assert.match(attributionPage, /Vendor registration attribution/);
+  assert.match(read("../src/app/super-admin/page.tsx"), /href: "\/super-admin\/attribution"/);
+});

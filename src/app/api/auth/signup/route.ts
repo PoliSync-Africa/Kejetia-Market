@@ -27,7 +27,7 @@ const LEGAL_VERSION = "2026-10-27";
 const SELLER_LEGAL_VERSION = "2026-11-07";
 const BUSINESS_TYPES = ["retail", "wholesale", "suppliers", "manufacturers"] as const;
 const OWNERSHIP_TYPES = ["individual", "company"] as const;
-const REFERRAL_SOURCES = ["facebook", "tiktok", "instagram", "google", "friend", "whatsapp", "advertisement", "other"] as const;
+const REFERRAL_SOURCES = ["facebook", "tiktok", "instagram", "google", "friend", "whatsapp", "advertisement", "radio", "television", "influencer", "event", "other"] as const;
 const GOOGLE_SIGNUP_COOKIE = "kejetia_google_signup_pending";
 
 function clearGoogleSignupCookie(response: NextResponse) {
@@ -263,6 +263,14 @@ export async function POST(request: Request) {
   const ownershipType = textValue(body.ownershipType).toLowerCase();
   const companyName = textValue(body.companyName).slice(0, 150);
   const referralSource = textValue(body.referralSource).toLowerCase();
+  const referralOther = textValue(body.referralOther).slice(0, 160);
+  const whatsappSameAsPhone = body.whatsappSameAsPhone === true || body.whatsappSameAsPhone === "true";
+  const submittedWhatsappPhone = textValue(body.whatsappPhone);
+  const whatsappPhone = whatsappSameAsPhone ? phone : (submittedWhatsappPhone ? (normalizeGhanaMobilePhone(submittedWhatsappPhone) || "") : "");
+  if (wantsSeller && !whatsappPhone) return jsonError("Enter a valid WhatsApp number or choose to use your verified phone number for WhatsApp.");
+  if (wantsSeller && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose where you heard about Kejetia Online Mall.");
+  if (wantsSeller && referralSource === "other" && !referralOther) return jsonError("Please specify where you heard about Kejetia Online Mall.");
+  if (wantsSeller && referralSource !== "other" && referralOther) return jsonError("Only provide an explanation when you select Other.");
   const phoneVerificationChallengeId = textValue(body.phoneVerificationChallengeId);
   const phoneVerificationToken = textValue(body.phoneVerificationToken);
   const emailVerificationChallengeId = textValue(body.emailVerificationChallengeId);
@@ -315,6 +323,9 @@ export async function POST(request: Request) {
     companyName,
     dispatchLocation: textValue(body.dispatchLocation).slice(0, 200),
     referralSource: REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number]) ? referralSource : "",
+    referralOther: referralSource === "other" ? referralOther : "",
+    whatsappPhone,
+    whatsappSameAsPhone,
     ghanaPostGpsAddress: textValue(body.ghanaPostGpsAddress).toUpperCase().slice(0, 30),
     shopLocation: textValue(body.shopLocation).slice(0, 200),
     townCity: textValue(body.townCity).slice(0, 100),

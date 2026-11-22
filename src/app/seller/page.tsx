@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Compass, PackagePlus, ShoppingCart, Store } from "lucide-react";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import { formatGhanaMobileInput } from "@/lib/ghana-mobile";
+import VendorSubscriptionPanel from "@/components/VendorSubscriptionPanel";
 
 type Product = {
   _id: string;
@@ -920,6 +921,8 @@ export default function SellerPage() {
             </>
           )}
         </div>
+
+        {sellerStatus === "approved" && <VendorSubscriptionPanel />}
 
         {sellerStatus === "pending" && (
           <section className="seller-review-panel">

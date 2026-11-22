@@ -13,6 +13,7 @@ Create the database and indexes with a controlled migration/setup step. Index se
 
 ## Payment providers
 - Paystack: `PAYSTACK_SECRET_KEY`; configure its webhook signature verification in the provider dashboard.
+- Vendor subscriptions use Paystack for GH₵100 monthly payments. Set `APP_URL` to the canonical HTTPS origin used for checkout callbacks (for example, `https://your-production-domain`) and keep `PAYSTACK_SECRET_KEY` server-only. Configure the Paystack webhook URL as `/api/payments/paystack/webhook`.
 - Flutterwave: `FLW_SECRET_KEY` and `FLUTTERWAVE_SECRET_HASH`. Configure the webhook URL as `/api/payments/flutterwave/webhook` and set the webhook secret hash to the same value as `FLUTTERWAVE_SECRET_HASH`.
 - Keep all provider secrets server-side. Configure live credentials only after merchant-account approval and end-to-end sandbox tests for both providers.
 - Payment status comes from verified server-to-server provider responses/webhooks, never from a success query parameter on the client.
@@ -20,6 +21,11 @@ Create the database and indexes with a controlled migration/setup step. Index se
 ## Media
 - Configure an object-storage bucket and CDN with private write access, file size/type limits, and generated object names.
 - Do not expose storage credentials to the browser or trust a client-supplied image URL as proof of upload validation.
+
+## Vendor subscription rollout
+- The approval flow starts a 30-day trial for newly approved vendors. The migration for existing approved vendors is dry-run by default: run `npm run vendor:trials:migrate` to review counts, then use `npm run vendor:trials:migrate -- --apply` only after confirming the target database and rollout date.
+- Do not run the migration against production without a reviewed dry-run and explicit rollout approval. The script does not change existing paid subscriptions.
+- Configure a scheduled authenticated request to `/api/cron/expire-vendor-subscriptions` with `Authorization: Bearer $CRON_SECRET`. The scheduler must use the server-side `CRON_SECRET`; never expose it to the browser. The job marks expired subscriptions and deactivates their active listings.
 
 ## Hosting
 1. Provision MongoDB and a production service.
