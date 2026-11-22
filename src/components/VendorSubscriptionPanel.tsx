@@ -41,7 +41,6 @@ export default function VendorSubscriptionPanel() {
   async function renew() {
     setBusy(true);
     setError("");
-    setMessage("");
     try {
       const response = await fetch("/api/seller/subscription/initialize", {
         method: "POST", credentials: "same-origin", cache: "no-store",
