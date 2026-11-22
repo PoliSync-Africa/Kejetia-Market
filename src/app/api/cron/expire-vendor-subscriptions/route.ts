@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
+import { sendBrevoEmail } from "@/lib/brevo-email";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -12,6 +13,30 @@ async function expireSubscriptions(request: Request) {
   }
   const db = await getDatabase();
   const now = new Date();
+  // Persist one transition anchor; repeated cron runs must never reset deadlines.
+  const settings = db.collection("platform_settings");
+  let transition = await settings.findOne({ _id: "vendor_subscription_transition" });
+  if (!transition) {
+    try {
+      await settings.insertOne({ _id: "vendor_subscription_transition", startedAt: now, endsAt: new Date(now.getTime() + 30 * 86400000), createdAt: now });
+    } catch (error) {
+      if (!(error && typeof error === "object" && "code" in error && error.code === 11000)) throw error;
+    }
+    transition = await settings.findOne({ _id: "vendor_subscription_transition" });
+  }
+  let transitionInitialized = 0;
+  if (transition?.startedAt instanceof Date && transition?.endsAt instanceof Date) {
+    const legacy = await db.collection("seller_profiles").find({ status: "approved", "vendorSubscription.transitionPeriod": { $ne: true } }, { projection: { _id: 1, reviewedAt: 1, createdAt: 1 } }).limit(1000).toArray();
+    for (const profile of legacy) {
+      const approvedAt = profile.reviewedAt instanceof Date ? profile.reviewedAt : profile.createdAt instanceof Date ? profile.createdAt : null;
+      if (approvedAt && approvedAt >= transition.startedAt) continue;
+      const result = await db.collection("seller_profiles").updateOne(
+        { _id: profile._id, status: "approved", "vendorSubscription.transitionPeriod": { $ne: true } },
+        { $set: { "vendorSubscription.status": "active", "vendorSubscription.transitionPeriod": true, "vendorSubscription.transitionStartedAt": transition.startedAt, "vendorSubscription.currentPeriodEndAt": transition.endsAt, "vendorSubscription.updatedAt": now } }
+      );
+      if (result.modifiedCount === 1) transitionInitialized++;
+    }
+  }
   const expired = await db.collection("seller_profiles").find({
     status: "approved",
     "vendorSubscription.currentPeriodEndAt": { $type: "date", $lte: now },
@@ -50,7 +75,57 @@ async function expireSubscriptions(request: Request) {
       createdAt: now
     });
   }
-  return NextResponse.json({ ok: true, profilesExpired, listingsDeactivated }, { headers: NO_STORE });
+  // The daily cron sends one reminder for each period ending in seven days.
+  const reminderStart = new Date(now.getTime() + 7 * 86400000);
+  const reminderEnd = new Date(now.getTime() + 8 * 86400000);
+  const due = await db.collection("seller_profiles").find({
+    status: "approved",
+    "vendorSubscription.status": { $in: ["trial", "active"] },
+    "vendorSubscription.currentPeriodEndAt": { $gt: reminderStart, $lte: reminderEnd },
+    $or: [
+      { "vendorSubscription.renewalReminderSentForEndAt": { $exists: false } },
+      { $expr: { $ne: ["$vendorSubscription.renewalReminderSentForEndAt", "$vendorSubscription.currentPeriodEndAt"] } }
+    ]
+  }, { projection: { _id: 1, userId: 1, vendorSubscription: 1 } }).limit(1000).toArray();
+  let remindersSent = 0;
+  for (const profile of due) {
+    const endAt = profile.vendorSubscription?.currentPeriodEndAt;
+    if (!(endAt instanceof Date) || !profile.userId) continue;
+    const claim = await db.collection("seller_profiles").updateOne({
+      _id: profile._id,
+      status: "approved",
+      "vendorSubscription.currentPeriodEndAt": endAt,
+      $or: [
+        { "vendorSubscription.renewalReminderClaimedForEndAt": { $exists: false } },
+        { "vendorSubscription.renewalReminderClaimedForEndAt": { $ne: endAt } }
+      ]
+    }, { $set: { "vendorSubscription.renewalReminderClaimedForEndAt": endAt, "vendorSubscription.renewalReminderClaimedAt": now } });
+    if (claim.modifiedCount !== 1) continue;
+    try {
+      const user = await db.collection("users").findOne({ _id: profile.userId }, { projection: { email: 1, firstName: 1 } });
+      if (typeof user?.email !== "string" || !user.email) throw new Error("VENDOR_EMAIL_MISSING");
+      const label = profile.vendorSubscription?.status === "trial" ? "free trial" : "subscription";
+      const endDate = endAt.toLocaleDateString("en-GH", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+      const safeName = String(user.firstName || "Vendor").replace(/[&<>"]/g, "");
+      await sendBrevoEmail({
+        to: user.email,
+        subject: "Kejetia Market vendor renewal reminder",
+        textContent: "Hello " + String(user.firstName || "Vendor") + ", your Kejetia Market " + label + " ends on " + endDate + ". Renew before expiry to keep your shop and listings visible. Monthly: GH₵100. Yearly: GH₵1,050.",
+        htmlContent: "<p>Hello " + safeName + ",</p><p>Your Kejetia Market " + label + " ends on <strong>" + endDate + "</strong>. Renew before expiry to keep your shop and listings visible.</p><p>Monthly: <strong>GH₵100</strong>. Yearly: <strong>GH₵1,050</strong>.</p>"
+      });
+      await db.collection("seller_profiles").updateOne(
+        { _id: profile._id, "vendorSubscription.currentPeriodEndAt": endAt },
+        { $set: { "vendorSubscription.renewalReminderSentForEndAt": endAt, "vendorSubscription.renewalReminderSentAt": now }, $unset: { "vendorSubscription.renewalReminderClaimedForEndAt": "", "vendorSubscription.renewalReminderClaimedAt": "" } }
+      );
+      remindersSent++;
+    } catch {
+      await db.collection("seller_profiles").updateOne(
+        { _id: profile._id, "vendorSubscription.currentPeriodEndAt": endAt, "vendorSubscription.renewalReminderClaimedForEndAt": endAt },
+        { $unset: { "vendorSubscription.renewalReminderClaimedForEndAt": "", "vendorSubscription.renewalReminderClaimedAt": "" } }
+      );
+    }
+  }
+  return NextResponse.json({ ok: true, transitionInitialized, profilesExpired, listingsDeactivated, remindersSent }, { headers: NO_STORE });
 }
 
 export async function GET(request: Request) { return expireSubscriptions(request); }
