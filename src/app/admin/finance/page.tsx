@@ -10,7 +10,7 @@ type FinanceOverview = {
   currency: string;
   orders: { paid: number; pendingPayment: number; cancelled: number };
   ledger: { gross: number; platformFee: number; sellerNet: number };
-  commissionBps: number;
+  subscriptions: { revenueGhs: number; paidPayments: number };
   payoutRecords: number;
   payouts: { status: string; count: number; gross: number; platformFee: number; sellerNet: number; paidAmount: number }[];
 };
@@ -45,15 +45,16 @@ export default function FinancePage() {
           <div>
             <span className="section-kicker">SUPER ADMIN / FINANCE</span>
             <h1>Marketplace finance</h1>
-            <p>Read-only financial overview based on verified paid orders and the internal ledger. The current standard commission is {data ? `${(data.commissionBps / 100).toFixed(1)}%` : "loading"} on new orders; existing orders retain their saved rate.</p>
+            <p>Read-only financial overview based on verified paid orders and the internal ledger. New vendor revenue is subscription-based; historical orders and ledger entries remain unchanged.</p>
           </div>
         </div>
         {data ? (
           <div className="metric-grid">
             <div className="metric-card"><ReceiptText /><span>Paid orders</span><strong>{data.orders.paid}</strong></div>
             <div className="metric-card"><Coins /><span>Gross processed</span><strong>{money(data.ledger.gross)}</strong></div>
-            <div className="metric-card"><BarChart3 /><span>Platform fees</span><strong>{money(data.ledger.platformFee)}</strong></div>
+            <div className="metric-card"><BarChart3 /><span>Platform allocation</span><strong>{money(data.ledger.platformFee)}</strong></div>
             <div className="metric-card"><ShieldCheck /><span>Seller net</span><strong>{money(data.ledger.sellerNet)}</strong></div>
+            <div className="metric-card"><Coins /><span>Subscription revenue</span><strong>{money(data.subscriptions.revenueGhs)}</strong><small>{data.subscriptions.paidPayments} verified payment(s)</small></div>
           </div>
         ) : <div className="form-message">{message}</div>}
         {data && <section style={{ marginTop: 28 }} aria-labelledby="payout-oversight-title">
@@ -67,7 +68,7 @@ export default function FinancePage() {
           <div className="dashboard-card" style={{ overflowX: "auto" }}>
             <h3>Payout status breakdown</h3>
             <p>{data.payoutRecords} payout accounting record(s) across all recorded statuses.</p>
-            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 700 }}><thead><tr>{["Status", "Records", "Gross", "Platform fee", "Seller net", "Paid amount recorded"].map((label) => <th scope="col" key={label} style={{ textAlign: "left", padding: 10 }}>{label}</th>)}</tr></thead><tbody>{data.payouts.map((payout) => <tr key={payout.status} style={{ borderTop: "1px solid var(--border,#ddd)" }}><td style={{ padding: 10 }}>{payout.status.replaceAll("_", " ")}</td><td style={{ padding: 10 }}>{payout.count}</td><td style={{ padding: 10 }}>{money(payout.gross)}</td><td style={{ padding: 10 }}>{money(payout.platformFee)}</td><td style={{ padding: 10 }}>{money(payout.sellerNet)}</td><td style={{ padding: 10 }}>{money(payout.paidAmount)}</td></tr>)}</tbody></table>
+            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 700 }}><thead><tr>{["Status", "Records", "Gross", "Platform allocation", "Seller net", "Paid amount recorded"].map((label) => <th scope="col" key={label} style={{ textAlign: "left", padding: 10 }}>{label}</th>)}</tr></thead><tbody>{data.payouts.map((payout) => <tr key={payout.status} style={{ borderTop: "1px solid var(--border,#ddd)" }}><td style={{ padding: 10 }}>{payout.status.replaceAll("_", " ")}</td><td style={{ padding: 10 }}>{payout.count}</td><td style={{ padding: 10 }}>{money(payout.gross)}</td><td style={{ padding: 10 }}>{money(payout.platformFee)}</td><td style={{ padding: 10 }}>{money(payout.sellerNet)}</td><td style={{ padding: 10 }}>{money(payout.paidAmount)}</td></tr>)}</tbody></table>
             {data.payouts.length === 0 && <p>No seller payout accounting records are currently recorded.</p>}
           </div>
         </section>}

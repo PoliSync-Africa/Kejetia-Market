@@ -36,12 +36,16 @@ export async function POST(request: Request) {
   if (!response.ok || payload?.status !== true || data?.status !== "success") {
     return NextResponse.json({ paid: false, status: data?.status || "unverified", message: "Paystack has not confirmed a successful payment." }, { status: 409, headers: NO_STORE });
   }
-  if (String(data.reference || "") !== reference || Number(data.amount) !== 10000 ||
+  const plan = payment.plan === "yearly" ? "yearly" : "monthly";
+  const expectedAmountSubunit = plan === "yearly" ? 105000 : 10000;
+  const expectedAmountGhs = expectedAmountSubunit / 100;
+  if (String(data.reference || "") !== reference || Number(data.amount) !== expectedAmountSubunit ||
+      Number(payment.amountSubunit) !== expectedAmountSubunit ||
       String(data.currency || "").toUpperCase() !== "GHS") {
     await payments.updateOne({ _id: payment._id, status: { $ne: "paid" } }, {
       $set: { status: "manual_review", mismatchDetectedAt: new Date(), verifiedAmountSubunit: data.amount ?? null, verifiedCurrency: data.currency ?? null, verifiedReference: data.reference ?? null, updatedAt: new Date() }
     });
-    return NextResponse.json({ error: "The verified transaction does not match the expected GH₵100 subscription. It has been flagged for manual review; no subscription was activated." }, { status: 409, headers: NO_STORE });
+    return NextResponse.json({ error: "The verified transaction does not match the expected subscription plan amount. It has been flagged for manual review; no subscription was activated." }, { status: 409, headers: NO_STORE });
   }
   const client = await getMongoClient();
   const session = client.startSession();
@@ -60,9 +64,10 @@ export async function POST(request: Request) {
       const parsedExistingEnd = rawExistingEnd instanceof Date ? rawExistingEnd : typeof rawExistingEnd === "string" ? new Date(rawExistingEnd) : null;
       const existingEnd = parsedExistingEnd && Number.isFinite(parsedExistingEnd.getTime()) ? parsedExistingEnd : now;
       const periodStartAt = existingEnd > now ? existingEnd : now;
-      const periodEndAt = new Date(periodStartAt.getTime() + 30 * 24 * 60 * 60 * 1000);
+      const periodDays = plan === "yearly" ? 365 : 30;
+      const periodEndAt = new Date(periodStartAt.getTime() + periodDays * 24 * 60 * 60 * 1000);
       const paymentUpdate = await payments.updateOne({ _id: payment._id, status: current.status }, {
-        $set: { status: "paid", paidAt: now, providerTransactionId: String(data.id || ""), verifiedAmountSubunit: 10000, verifiedCurrency: "GHS", updatedAt: now }
+        $set: { status: "paid", paidAt: now, providerTransactionId: String(data.id || ""), verifiedAmountSubunit: expectedAmountSubunit, verifiedCurrency: "GHS", updatedAt: now }
       }, { session });
       if (paymentUpdate.modifiedCount !== 1) throw new Error("SUBSCRIPTION_PAYMENT_CONFLICT");
       const profileUpdate = await profiles.updateOne({ userId: user._id, status: "approved" }, {
@@ -70,11 +75,15 @@ export async function POST(request: Request) {
           "vendorSubscription.status": "active",
           "vendorSubscription.currency": "GHS",
           "vendorSubscription.monthlyPriceGhs": 100,
+          "vendorSubscription.plan": plan,
+          "vendorSubscription.yearlyPriceGhs": 1050,
+          "vendorSubscription.lastPaidPlan": plan,
           "vendorSubscription.lastPaymentReference": reference,
           "vendorSubscription.lastPaidPeriodStartAt": periodStartAt,
           "vendorSubscription.currentPeriodEndAt": periodEndAt,
           "vendorSubscription.updatedAt": now
-        }
+        },
+        $unset: { "vendorSubscription.transitionPeriod": "", "vendorSubscription.transitionStartedAt": "", "vendorSubscription.transitionIssuedBy": "" }
       }, { session });
       if (profileUpdate.matchedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_UPDATE_CONFLICT");
       // Re-enable only listings this expiry job deactivated. Seller/admin
@@ -86,7 +95,7 @@ export async function POST(request: Request) {
       );
       await db.collection("admin_audit_log").insertOne({
         action: "vendor_subscription_payment_verified", actorId: user._id, actorRole: "vendor",
-        targetType: "vendor_subscription", targetId: user._id, reference, amountGhs: 100,
+        targetType: "vendor_subscription", targetId: user._id, reference, amountGhs: expectedAmountGhs, plan,
         currency: "GHS", periodStartAt, periodEndAt, createdAt: now
       }, { session });
       result = { paid: true, periodEndAt };
