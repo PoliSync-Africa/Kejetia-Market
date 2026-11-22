@@ -648,6 +648,7 @@ export default function HomePage() {
   const [spotlightHasMore, setSpotlightHasMore] = useState(false);
   const [spotlightLoadingMore, setSpotlightLoadingMore] = useState(false);
   const [spotlightTotal, setSpotlightTotal] = useState(0);
+  const [spotlightRefreshVersion, setSpotlightRefreshVersion] = useState(0);
 
   useEffect(() => {
     if (spotlightCollection === "featured") {
@@ -687,7 +688,7 @@ export default function HomePage() {
         setSpotlightStatus("error");
       });
     return () => controller.abort();
-  }, [spotlightCollection]);
+  }, [spotlightCollection, spotlightRefreshVersion]);
 
   const displayedProducts = useMemo(() => {
     if (spotlightCollection === "featured") return filtered;
@@ -1540,7 +1541,7 @@ export default function HomePage() {
             <CircleHelp size={30} />
             <h3>{t("catalogueUnavailable")}</h3>
             <p>{spotlightCollection === "featured" ? t("catalogueUnavailableDescription") : "This collection couldn’t be loaded. Please try again shortly."}</p>
-            <button className="button button-primary" onClick={() => { if (spotlightCollection === "featured") window.location.reload(); else setSpotlightCollection(current => current); }}>{t("retry")}</button>
+            <button className="button button-primary" onClick={() => { if (spotlightCollection === "featured") window.location.reload(); else setSpotlightRefreshVersion(current => current + 1); }}>{t("retry")}</button>
           </> : spotlightCollection === "featured" && catalogue.length === 0 ? <>
             <Store size={30} />
             <h3>{t("emptyCatalogueTitle")}</h3>
