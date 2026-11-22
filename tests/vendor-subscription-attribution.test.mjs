@@ -85,6 +85,8 @@ test("successful subscription renewal restores only listings disabled by subscri
 test("subscription checkout treats uncertain provider starts as unresolved and serializes concurrent starts", () => {
   assert.match(initialize, /status: "initialization_unknown"/);
   assert.match(initialize, /vendor_subscription_checkout_locks/);
+  assert.match(initialize, /pendingAfterLock/);
+  assert.match(initialize, /Recheck while holding the lock/);
   assert.match(initialize, /leaseUntil/);
   assert.match(initialize, /error\.code === 11000/);
   assert.match(initialize, /status: \{ \$in: \["initializing", "initialization_unknown"\] \}/);
