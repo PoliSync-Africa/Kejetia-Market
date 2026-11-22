@@ -24,7 +24,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     const [sellerProfile, sellerUser] = await Promise.all([
       db.collection("seller_profiles").findOne(
         { status: "approved", $or: [{ userId: rawSellerId }, { userId: sellerIdObject }] },
-        { projection: { storeName: 1, publishStoreName: 1, userId: 1, businessType: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1, vendorSubscription: 1 } },
+        { projection: { status: 1, storeName: 1, publishStoreName: 1, userId: 1, businessType: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1, vendorSubscription: 1 } },
       ),
       db.collection("users").findOne(
         { _id: sellerIdObject, role: "seller", sellerStatus: "approved" },
