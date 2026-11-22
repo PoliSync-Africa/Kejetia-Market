@@ -1638,9 +1638,13 @@ export default function HomePage() {
               {featuredStores.length ? featuredStores.map(store => <Link href={destination(store)} className="campaign-brand-card" key={store.id}><span className="campaign-brand-image"><Image src={store.creativeUrl} alt={store.name} fill sizes="(max-width: 760px) 44vw, 180px" unoptimized/></span><strong>{store.name}</strong><small>Sponsored store</small><span className="campaign-brand-cta">Visit store <ArrowRight size={13}/></span></Link>) : <Link href="/advertise" className="campaign-brand-empty"><Store size={26}/><strong>Your brand could appear here</strong><span>Book a sponsored store spotlight on Kejetia Market.</span><b>Advertise your store <ArrowRight size={14}/></b></Link>}
             </div>
           </section>}
-          {seasonalCampaign != null && <section className="campaign-seasonal-banner has-campaign" aria-label="Seasonal paid campaign">
-            <Link href={destination(seasonalCampaign)} className="campaign-seasonal-content"><Image src={seasonalCampaign.creativeUrl} alt={seasonalCampaign.name} fill sizes="100vw" unoptimized/><span className="campaign-seasonal-shade"/><span className="campaign-seasonal-copy"><small>SEASONAL CAMPAIGN · SPONSORED</small><strong>{seasonalCampaign.name}</strong><span>{seasonalCampaign.creativeText || "Explore seasonal offers on Kejetia Market."}</span><b>Shop now <ArrowRight size={15}/></b></span></Link>
-          </section>}
+          {(() => {
+            const campaign = activeAdCampaigns.find(c => c.placement === "festival_takeover" && c.creativeUrl)!;
+            if (!campaign) return null;
+            return <section className="campaign-seasonal-banner has-campaign" aria-label="Seasonal paid campaign">
+              <Link href={destination(campaign)} className="campaign-seasonal-content"><Image src={campaign.creativeUrl} alt={campaign.name} fill sizes="100vw" unoptimized/><span className="campaign-seasonal-shade"/><span className="campaign-seasonal-copy"><small>SEASONAL CAMPAIGN · SPONSORED</small><strong>{campaign.name}</strong><span>{campaign.creativeText || "Explore seasonal offers on Kejetia Market."}</span><b>Shop now <ArrowRight size={15}/></b></span></Link>
+            </section>;
+          })()}
         </section>;
       })()}
 
@@ -1663,10 +1667,14 @@ export default function HomePage() {
 
       {selectedProduct && (() => {
         const detail = selectedProduct!;
-        const photos = (Array.isArray(detail.images) && detail.images.length > 0 ? detail.images : [detail.image ?? ""]).filter((photo): photo is string => typeof photo === "string" && photo.length > 0).slice(0,5);
-        const mainPhoto = photos.at(Math.min(activePhoto, Math.max(photos.length - 1, 0))) ?? detail.image ?? "";
+        const imageValue = detail.images;
+        const imageList: string[] = Array.isArray(imageValue) ? imageValue : [];
+        const photos = (imageList.length > 0 ? imageList : [detail.image ?? ""]).filter((photo): photo is string => typeof photo === "string" && photo.trim().length > 0).slice(0,5);
+        const photoIndex = typeof activePhoto === "number" && Number.isFinite(activePhoto) ? activePhoto : 0;
+        const mainPhoto = photos[Math.min(photoIndex, Math.max(photos.length - 1, 0))] ?? detail.image ?? "";
         const stock = detail.stock;
-        const stockCount = typeof stock === "number" && Number.isFinite(stock) ? Math.max(0, Math.floor(stock)) : null;
+        const hasStockCount = typeof stock === "number" && Number.isFinite(stock);
+        const stockCount = typeof stock === "number" ? Math.max(0, Math.floor(Number.isFinite(stock) ? stock : 0)) : 0;
 
         const sizes = detail.sizes || detail.options?.size || []; 
         const colors = detail.colors || detail.options?.color || [];
@@ -1690,8 +1698,8 @@ export default function HomePage() {
                 <p className="detail-description">{detail.description || t("productDescriptionMissing")}</p>
                 {sizes.length>0 && <fieldset className="variant-field"><legend>{t("chooseSize")}</legend><div className="variant-options">{sizes.map((size:string)=><button type="button" className={selectedSize===size?"selected":""} key={size} onClick={()=>setSelectedSize(size)}>{size}</button>)}</div></fieldset>}
                 {colors.length>0 && <fieldset className="variant-field"><legend>{t("chooseColour")}</legend><div className="variant-options">{colors.map((color:string)=><button type="button" className={selectedColor===color?"selected":""} key={color} onClick={()=>setSelectedColor(color)}>{color}</button>)}</div></fieldset>}
-                <div className="detail-facts"><span><b>{t("availabilityLabel")}</b>{stockCount !== null ? (stockCount > 0 ? `${stockCount} in stock` : t("outOfStockNow")) : t("checkAvailability")}</span><span><b>{t("condition")}</b>{detail.condition||t("vendorSpecified")}</span><span><b>{t("sku")}</b>{detail.sku||t("notProvided")}</span><span><b>{t("warranty")}</b>{detail.warranty||t("asStatedVendor")}</span><span><b>{t("delivery")}</b>{detail.shippingInfo||t("deliveryCheckout")}</span></div>
-                <button className="button button-primary detail-add" disabled={stockCount !== null && stockCount < 1} onClick={()=>{ if(sizes.length&&!selectedSize){setNotice(t("chooseSizeFirst"));return;} if(colors.length&&!selectedColor){setNotice(t("chooseColourFirst"));return;} void addToCart(detail.id); }}>{stockCount !== null && stockCount < 1 ? t("outOfStock") : t("addToCart")} <ShoppingCart size={17}/></button>
+                <div className="detail-facts"><span><b>{t("availabilityLabel")}</b>{hasStockCount ? (stockCount > 0 ? `${stockCount} in stock` : t("outOfStockNow")) : t("checkAvailability")}</span><span><b>{t("condition")}</b>{detail.condition||t("vendorSpecified")}</span><span><b>{t("sku")}</b>{detail.sku||t("notProvided")}</span><span><b>{t("warranty")}</b>{detail.warranty||t("asStatedVendor")}</span><span><b>{t("delivery")}</b>{detail.shippingInfo||t("deliveryCheckout")}</span></div>
+                <button className="button button-primary detail-add" disabled={hasStockCount && stockCount < 1} onClick={()=>{ if(sizes.length&&!selectedSize){setNotice(t("chooseSizeFirst"));return;} if(colors.length&&!selectedColor){setNotice(t("chooseColourFirst"));return;} void addToCart(detail.id); }}>{hasStockCount && stockCount < 1 ? t("outOfStock") : t("addToCart")} <ShoppingCart size={17}/></button>
                 <button className="detail-save" onClick={()=>toggleWishlist(detail.id)}><Heart size={16} fill={wishlist.includes(detail.id)?"currentColor":"none"}/>{wishlist.includes(detail.id)?t("savedWishlist"):t("saveWishlist")}</button>
               </div>
             </div>
