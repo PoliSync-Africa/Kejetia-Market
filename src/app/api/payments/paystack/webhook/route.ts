@@ -447,7 +447,7 @@ async function postWebhook(request: Request) {
           $set: { status: "paid", paidAt: now, providerTransactionId: String(data.id || ""), verifiedAmountSubunit: 10000, verifiedCurrency: "GHS", updatedAt: now }
         }, { session });
         if (paymentUpdate.modifiedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_PAYMENT_CONFLICT");
-        await db.collection("seller_profiles").updateOne({ userId: payment.userId, status: "approved" }, {
+        const profileUpdate = await db.collection("seller_profiles").updateOne({ userId: payment.userId, status: "approved" }, {
           $set: {
             "vendorSubscription.status": "active",
             "vendorSubscription.currency": "GHS",
@@ -458,6 +458,7 @@ async function postWebhook(request: Request) {
             "vendorSubscription.updatedAt": now
           }
         }, { session });
+        if (profileUpdate.matchedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_UPDATE_CONFLICT");
         await db.collection("admin_audit_log").insertOne({
           action: "vendor_subscription_payment_verified", actorId: payment.userId, actorRole: "system_webhook",
           targetType: "vendor_subscription", targetId: payment.userId, reference, amountGhs: 100,
