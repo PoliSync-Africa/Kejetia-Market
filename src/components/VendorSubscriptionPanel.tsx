@@ -82,7 +82,7 @@ export default function VendorSubscriptionPanel() {
       <label className="subscription-plan-option"><input type="radio" name="subscription-plan" value="monthly" checked={plan === "monthly"} onChange={() => setPlan("monthly")} disabled={busy}/> <strong>Monthly</strong><span>GH₵100 / 30 days</span></label>
       <label className="subscription-plan-option"><input type="radio" name="subscription-plan" value="yearly" checked={plan === "yearly"} onChange={() => setPlan("yearly")} disabled={busy}/> <strong>Yearly</strong><span>GH₵1,050 / 365 days</span></label>
     </div>
-    {status.daysRemaining > 0 && status.daysRemaining <= 7 && <p className="form-message" role="status">Renewal reminder: your {status.status === "trial" ? "free trial" : "subscription"} ends in {status.daysRemaining} day(s). Renew before expiry to keep your shop and listings visible.</p>}
+    {status && status.daysRemaining > 0 && status.daysRemaining <= 7 && <p className="form-message" role="status">Renewal reminder: your {status.status === "trial" ? "free trial" : "subscription"} ends in {status.daysRemaining} day(s). Renew before expiry to keep your shop and listings visible.</p>}
     <button type="button" className="button button-primary" onClick={() => void renew()} disabled={busy || !status?.canRenew}><CreditCard size={16}/>{busy ? "Opening secure checkout…" : `Continue with ${plan === "yearly" ? "yearly plan — GH₵1,050" : "monthly plan — GH₵100"}`}</button>
     <button type="button" className="button button-soft" onClick={() => void load()} disabled={busy}><RefreshCw size={15}/> Refresh status</button>
   </section>;
