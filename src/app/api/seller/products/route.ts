@@ -89,6 +89,12 @@ export async function POST(request: Request) {
   }
 
   const db = await getDatabase();
+  const vendorProfile = await db.collection("seller_profiles").findOne({ userId: user._id, status: "approved" }, { projection: { vendorSubscription: 1 } });
+  const vendorSubscription = vendorProfile?.vendorSubscription;
+  const subscriptionEnd = vendorSubscription?.currentPeriodEndAt instanceof Date ? vendorSubscription.currentPeriodEndAt : null;
+  if (!subscriptionEnd || subscriptionEnd <= new Date() || !["trial", "active"].includes(String(vendorSubscription?.status || ""))) {
+    return NextResponse.json({ error: "An active vendor trial or subscription is required to publish new listings. Subscribe or renew from your Vendor Centre." }, { status: 402, headers: { "Cache-Control": "no-store" } });
+  }
   const calendarSettings = await db.collection<{ _id: string; schedule?: unknown; updatedAt?: Date; updatedBy?: unknown; defaultLowStockThreshold?: number }>("platform_settings").findOne({ _id: "featured_promotion_calendar" }, { projection: { schedule: 1 } });
   const activeSeasonalKey = resolveActiveFeaturedPromotionKey(calendarSettings?.schedule);
   if (promotionType && !isProductPromotionAllowedByCalendar(promotionType, activeSeasonalKey)) {
