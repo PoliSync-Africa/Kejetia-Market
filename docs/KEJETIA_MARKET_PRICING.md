@@ -9,7 +9,7 @@
 - There is no grace period after expiry. The shop and listings are hidden at expiry and restored only after verified renewal; manually paused or rejected listings are not restored automatically.
 - New successful sales have no platform commission. Preserve historical order, payment, payout, refund, and ledger records without retroactive repricing.
 - Optional promotions and advertising remain separately disclosed and charged under their applicable schedules.
-- Review actual operating costs quarterly and maintain a separately tracked operating reserve. The 5% rate is gross commission revenue, not guaranteed net profit.
+- Review actual operating costs quarterly and maintain a separately tracked operating reserve. Subscription receipts are gross revenue, not guaranteed net profit; monitor payment-provider fees, refunds, operating costs, and taxes separately.
 
 
 All prices are introductory planning prices in Ghana cedis (GHS), before applicable taxes. These prices are configurable and are not market-performance guarantees.
