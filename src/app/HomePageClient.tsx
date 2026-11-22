@@ -1035,10 +1035,10 @@ export default function HomePage() {
       setAssistantAudioUrl("");
       setNotice(
         selectedLanguage === "fr"
-          ? "La réponse est prête, mais la voix de haute qualité est temporairement indisponible. Vous pouvez lire le texte ou réessayer."
+          ? "La réponse est prête, mais la voix de Kejetia AI est temporairement indisponible. Vous pouvez lire le texte ou réessayer."
           : selectedLanguage === "tw"
-            ? "Mmuaeɛ no ayɛ krado, nanso nne a ɛyɛ papa no nni hɔ seesei. Kenkan mmuaeɛ no anaa san sɔ bio."
-            : "The answer is ready, but clear AI voice is temporarily unavailable. Read the text or try speaking it again."
+            ? "Mmuaeɛ no ayɛ krado, nanso Kejetia AI nne no nni hɔ seesei. Kenkan mmuaeɛ no anaa san sɔ bio."
+            : "The answer is ready, but Kejetia AI voice is temporarily unavailable. Read the text or try speaking it again."
       );
     } finally {
       setAssistantSpeechBusy(false);

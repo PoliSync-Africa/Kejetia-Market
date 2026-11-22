@@ -10,7 +10,7 @@ const speak = read("../src/app/api/search/speak/route.ts");
 
 test("Kejetia AI speaks new answers by default and avoids silently switching to poor-quality browser speech", () => {
   assert.match(homepage, /const \[assistantAutoSpeak, setAssistantAutoSpeak\] = useState\(true\)/);
-  assert.match(homepage, /clear AI voice is temporarily unavailable/i);
+  assert.match(homepage, /Kejetia AI voice is temporarily unavailable/i);
   assert.doesNotMatch(homepage, /speakWithBrowserVoice/);
 });
 
