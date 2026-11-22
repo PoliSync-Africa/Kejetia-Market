@@ -10,7 +10,6 @@ type FinanceOverview = {
   currency: string;
   orders: { paid: number; pendingPayment: number; cancelled: number };
   ledger: { gross: number; platformFee: number; sellerNet: number };
-  commissionBps: number;
   payoutRecords: number;
   payouts: { status: string; count: number; gross: number; platformFee: number; sellerNet: number; paidAmount: number }[];
 };
@@ -45,7 +44,7 @@ export default function FinancePage() {
           <div>
             <span className="section-kicker">SUPER ADMIN / FINANCE</span>
             <h1>Marketplace finance</h1>
-            <p>Read-only financial overview based on verified paid orders and the internal ledger. The current standard commission is {data ? `${(data.commissionBps / 100).toFixed(1)}%` : "loading"} on new orders; existing orders retain their saved rate.</p>
+            <p>Read-only financial overview based on verified paid orders and the internal ledger. New vendor revenue is subscription-based; historical orders and ledger entries remain unchanged.</p>
           </div>
         </div>
         {data ? (
