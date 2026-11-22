@@ -1639,7 +1639,7 @@ export default function HomePage() {
             </div>
           </section>}
           {(() => {
-            const campaign = activeAdCampaigns.find(c => c.placement === "festival_takeover" && c.creativeUrl);
+            const campaign = activeAdCampaigns.find(c => c.placement === "festival_takeover" && c.creativeUrl)!;
             if (!campaign) return null;
             return <section className="campaign-seasonal-banner has-campaign" aria-label="Seasonal paid campaign">
               <Link href={destination(campaign)} className="campaign-seasonal-content"><Image src={campaign.creativeUrl} alt={campaign.name} fill sizes="100vw" unoptimized/><span className="campaign-seasonal-shade"/><span className="campaign-seasonal-copy"><small>SEASONAL CAMPAIGN · SPONSORED</small><strong>{campaign.name}</strong><span>{campaign.creativeText || "Explore seasonal offers on Kejetia Market."}</span><b>Shop now <ArrowRight size={15}/></b></span></Link>
