@@ -368,13 +368,7 @@ export default function HomePage() {
     window.addEventListener("kejetia:language-change", onLanguageChange);
     return () => window.removeEventListener("kejetia:language-change", onLanguageChange);
   }, [language]);
-  const [announcementIndex, setAnnouncementIndex] = useState(0);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => setAnnouncementIndex(current => (current + 1) % 4), 4500);
-    return () => window.clearInterval(timer);
-  }, []);
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
   const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae">("featured");
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
@@ -1097,13 +1091,16 @@ export default function HomePage() {
 
 
       <header className="header">
-        <div className="market-announcement-carousel" role="group" aria-label="Kejetia Online Mall announcements">
-          
-          <div className="market-announcement-track" aria-live="off" aria-atomic="true">
-            {announcementIndex === 0 ? <span className="market-announcement-slide market-announcement-current">SPECIAL OFFERS <span aria-hidden="true">•</span> NEW ARRIVALS <span aria-hidden="true">•</span> BIG SAVINGS ON TOP BRANDS <span aria-hidden="true">•</span> SHOP TODAY!</span> :
-              announcementIndex === 1 ? <span className="market-announcement-slide market-announcement-current">Discover great finds at Kejetia Online Mall</span> :
-              announcementIndex === 2 ? <span className="market-announcement-slide market-announcement-current">Shop from vendors across Ghana</span> :
-              <span className="market-announcement-slide market-announcement-current"><Link href="/advertiser/signup">Promote your business on Kejetia Online Mall <ArrowUpRight size={12}/></Link></span>}
+        <div className="market-announcement-carousel" role="region" aria-label="Kejetia Market announcement">
+          <div className="market-announcement-track">
+            <div className="market-announcement-static">
+              <Megaphone size={15} strokeWidth={2.2} aria-hidden="true" />
+              <span>Discover great finds at Kejetia Market</span>
+              <span className="market-announcement-separator" aria-hidden="true">•</span>
+              <span>Shop from vendors across Ghana</span>
+              <span className="market-announcement-separator" aria-hidden="true">•</span>
+              <span>Explore new arrivals and deals</span>
+            </div>
           </div>
         </div>
         <div className={mobileMenu ? "container header-main workspace-menu-is-open" : "container header-main"}>
