@@ -1,13 +1,16 @@
 const PAYSTACK_API_ORIGIN = "https://api.paystack.co";
 const LOCAL_TEST_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const SYNTHETIC_PAYSTACK_KEY = "kejetia-e2e-not-a-real-secret";
-const ISOLATED_TEST_DATABASE = "kejetia_shopping_journey_test";
+const ISOLATED_TEST_DATABASES = new Set([
+  "kejetia_shopping_journey_test",
+  "kejetia_vendor_subscription_test",
+]);
 
 function isExplicitIsolatedProductionTest() {
   if (
     process.env.KEJETIA_TEST_PAYSTACK_MOCK_ENABLED !== "true" ||
     process.env.PAYSTACK_SECRET_KEY !== SYNTHETIC_PAYSTACK_KEY ||
-    process.env.MONGODB_DB !== ISOLATED_TEST_DATABASE
+    !ISOLATED_TEST_DATABASES.has(process.env.MONGODB_DB || "")
   ) {
     return false;
   }
@@ -28,7 +31,7 @@ function isExplicitIsolatedProductionTest() {
 /**
  * Resolve a Paystack API endpoint. Production defaults to Paystack's official
  * origin. The only production exception is the tightly gated synthetic E2E
- * harness, which requires a fake key, a disposable loopback database, and a
+ * harnesses, which requires a fake key, a disposable loopback database, and a
  * loopback-only mock URL.
  */
 export function getPaystackApiUrl(path) {
