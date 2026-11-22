@@ -60,6 +60,7 @@ test("legacy vendor transition preserves paid periods and handles expired listin
   assert.match(cron, /existingEnd > transition\.endsAt/);
   assert.match(cron, /currentPeriodEndAt": nextEnd/);
   assert.match(cron, /existingStatus === "expired"/);
+  assert.match(cron, /existingEnd && existingEnd <= now/);
   assert.match(cron, /transition_window_ended/);
   assert.match(cron, /subscriptionDeactivatedAt: \{ \$exists: true \}/);
   assert.match(cron, /\$unset: \{ subscriptionDeactivatedAt: "" \}/);
