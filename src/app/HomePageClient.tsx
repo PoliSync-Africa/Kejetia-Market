@@ -1409,7 +1409,7 @@ export default function HomePage() {
 
       </header>
 
-      {false && (
+      {true && (
         <>
       <h1 className="visually-hidden">Kejetia Market — Shop Smart, Save More</h1>
 
