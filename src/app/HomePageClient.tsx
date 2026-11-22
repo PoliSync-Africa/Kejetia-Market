@@ -75,7 +75,7 @@ const categoryTranslations: Record<Language, Record<string, string>> = {
 type SellerBusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
 const businessTypeLabels: Record<SellerBusinessType, string> = { retail: "Retail", wholesale: "Wholesale", suppliers: "Suppliers", manufacturers: "Manufacturers" };
 type MarketplacePromotion = { type?: string; status?: string; startsAt?: string | Date | null; endsAt?: string | Date | null };
-type MarketplaceProduct = Product & { brand?: string; businessType?: string; stock?: number; storeName?: string; description?: string; sku?: string; discountPercent?: number; promotion?: MarketplacePromotion; sellerBusinessVerified?: boolean; createdAt?: string };
+type MarketplaceProduct = Product & { brand?: string; businessType?: string; stock?: number; storeName?: string; description?: string; sku?: string; discountPercent?: number; promotion?: MarketplacePromotion; sellerBusinessVerified?: boolean; createdAt?: string; featured?: boolean };
 
 type ProductPricing = { price: number; listPrice: number; discountPercent: number; hasDiscount: boolean };
 
@@ -130,6 +130,7 @@ function mapCatalogueItems(rawItems: unknown): MarketplaceProduct[] {
     const image = typeof item.image === "string" && item.image.trim() ? item.image.trim() : images[0] || "/assets/product-image-placeholder.svg";
     return {
       id: item._id as string, name: (item.name as string).trim(), category, price: item.price as number,
+      featured: item.featured === true,
       rating: typeof item.rating === "number" && Number.isFinite(item.rating) ? item.rating : 0,
       reviews: typeof item.reviews === "number" && Number.isFinite(item.reviews) ? item.reviews : 0,
       image, seller: sellerName, storeName, sellerBusinessVerified: item.sellerBusinessVerified === true,
@@ -642,24 +643,48 @@ export default function HomePage() {
   }, [catalogue, visualMatches, search, activeCategory, activeBusinessType, activeBrand, minPrice, maxPrice, minRating, stockStatus, dealsOnly, sort]);
 
   const [spotlightProducts, setSpotlightProducts] = useState<MarketplaceProduct[]>([]);
+  const [spotlightStatus, setSpotlightStatus] = useState<"loading" | "loaded" | "error">("loaded");
+  const [spotlightOffset, setSpotlightOffset] = useState(0);
+  const [spotlightHasMore, setSpotlightHasMore] = useState(false);
+  const [spotlightLoadingMore, setSpotlightLoadingMore] = useState(false);
+  const [spotlightTotal, setSpotlightTotal] = useState(0);
 
   useEffect(() => {
     if (spotlightCollection === "featured") {
       setSpotlightProducts([]);
+      setSpotlightStatus("loaded");
+      setSpotlightOffset(0);
+      setSpotlightHasMore(false);
+      setSpotlightTotal(0);
       return;
     }
     const controller = new AbortController();
     setSpotlightProducts([]);
+    setSpotlightStatus("loading");
+    setSpotlightOffset(0);
+    setSpotlightHasMore(false);
+    setSpotlightTotal(0);
     const params = new URLSearchParams({ spotlight: spotlightCollection, limit: "12", offset: "0" });
     fetch(`/api/products?${params.toString()}`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
-        if (!response.ok) throw new Error("Featured products are temporarily unavailable.");
-        const payload = await response.json();
-        setSpotlightProducts(mapCatalogueItems(Array.isArray(payload.items) ? payload.items : []));
+        if (!response.ok) throw new Error("This collection is temporarily unavailable.");
+        return await response.json() as CatalogueApiPayload;
+      })
+      .then((payload) => {
+        if (controller.signal.aborted) return;
+        const items = mapCatalogueItems(payload.items);
+        setSpotlightProducts(items);
+        setSpotlightOffset(typeof payload.pagination?.nextOffset === "number" ? payload.pagination.nextOffset : items.length);
+        setSpotlightHasMore(payload.pagination?.hasMore === true);
+        setSpotlightTotal(typeof payload.pagination?.total === "number" && Number.isFinite(payload.pagination.total) ? Math.max(0, payload.pagination.total) : items.length);
+        setSpotlightStatus("loaded");
       })
       .catch((error) => {
         if (error instanceof Error && error.name === "AbortError") return;
         setSpotlightProducts([]);
+        setSpotlightHasMore(false);
+        setSpotlightTotal(0);
+        setSpotlightStatus("error");
       });
     return () => controller.abort();
   }, [spotlightCollection]);
@@ -668,6 +693,32 @@ export default function HomePage() {
     if (spotlightCollection === "featured") return filtered;
     return spotlightProducts;
   }, [filtered, spotlightCollection, spotlightProducts]);
+  const activeCollectionStatus = spotlightCollection === "featured" ? catalogueStatus : spotlightStatus;
+  const activeCollectionHasMore = spotlightCollection === "featured" ? catalogueHasMore : spotlightHasMore;
+
+  async function loadMoreSpotlightProducts() {
+    if (spotlightLoadingMore || !spotlightHasMore || spotlightCollection === "featured") return;
+    setSpotlightLoadingMore(true);
+    try {
+      const params = new URLSearchParams({ spotlight: spotlightCollection, limit: "12", offset: String(spotlightOffset) });
+      const response = await fetch(`/api/products?${params.toString()}`, { cache: "no-store" });
+      const payload = await response.json().catch(() => ({})) as CatalogueApiPayload;
+      if (!response.ok) throw new Error("More collection products are temporarily unavailable.");
+      const items = mapCatalogueItems(payload.items);
+      const rawCount = Array.isArray(payload.items) ? payload.items.length : items.length;
+      setSpotlightProducts((current) => {
+        const knownIds = new Set(current.map((product) => product.id));
+        return [...current, ...items.filter((product) => !knownIds.has(product.id))];
+      });
+      setSpotlightOffset(typeof payload.pagination?.nextOffset === "number" ? payload.pagination.nextOffset : spotlightOffset + rawCount);
+      setSpotlightHasMore(payload.pagination?.hasMore === true);
+      if (typeof payload.pagination?.total === "number" && Number.isFinite(payload.pagination.total)) setSpotlightTotal(Math.max(0, payload.pagination.total));
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "More collection products are temporarily unavailable.");
+    } finally {
+      setSpotlightLoadingMore(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -1448,7 +1499,7 @@ export default function HomePage() {
 
 
       <section id="products" className="section container product-section">
-        <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{language === "fr" ? "Produits à la une" : language === "tw" ? "Nneɛma a yɛapaw" : "Featured Products"}</h2><p>{language === "fr" ? "Sélectionnés pour vous" : language === "tw" ? "Wɔapaw ama wo" : "Handpicked for you"}</p>{catalogueStatus === "error" && <small className="catalogue-note" role="status">We couldn’t load products right now. Please try again shortly.</small>}</div><div className="product-controls"><span>{catalogueStatus === "loading" ? t("loadingProducts") : `${visualMatches !== null ? filtered.length : catalogueTotal} ${t("items")}`}</span></div></div>
+        <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{language === "fr" ? "Produits à la une" : language === "tw" ? "Nneɛma a yɛapaw" : "Featured Products"}</h2><p>{language === "fr" ? "Sélectionnés pour vous" : language === "tw" ? "Wɔapaw ama wo" : "Handpicked for you"}</p>{catalogueStatus === "error" && <small className="catalogue-note" role="status">We couldn’t load products right now. Please try again shortly.</small>}</div><div className="product-controls"><span>{activeCollectionStatus === "loading" ? t("loadingProducts") : `${spotlightCollection === "featured" ? (visualMatches !== null ? filtered.length : catalogueTotal) : spotlightTotal} ${t("items")}`}</span></div></div>
         <div className="spotlight-collection-tabs" role="tablist" aria-label="Featured product collections">
           {([
             ["featured", language === "tw" ? "Wɔapaw" : language === "fr" ? "À la une" : "Featured"],
@@ -1476,21 +1527,21 @@ export default function HomePage() {
           const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
           
           return <article key={product.id} className="product-card" role="button" tabIndex={0} aria-label={`${t("viewProductDetails")} ${product.name}`} onClick={() => { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} onKeyDown={(event) => { if(event.key === "Enter" || event.key === " "){ event.preventDefault(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } }}>
-            <div className={`product-image ${typeof productRecord.stock === "number" && productRecord.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt={product.name} loading="lazy" />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? <span className="product-badge sold-out-badge">{t("soldOut")}</span> : <>{spotlightCollection === "featured" && spotlightProducts.some(featuredProduct => featuredProduct.id === product.id) && <span className="product-badge featured-product-badge">Featured</span>}{productPricing(product).hasDiscount && <span className="product-badge discount-percentage-badge">{productPricing(product).discountPercent}% OFF</span>}{activePromotionLabel(productRecord.promotion) && <span className="product-badge">{activePromotionLabel(productRecord.promotion)}</span>}{!productPricing(product).hasDiscount && !activePromotionLabel(productRecord.promotion) && product.badge && <span className="product-badge">{product.badge}</span>}</>}{typeof productRecord.stock === "number" && productRecord.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">{t("soldOut")}</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? t("removeSaved") : t("saveProduct")} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button></div>
+            <div className={`product-image ${typeof productRecord.stock === "number" && productRecord.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt={product.name} loading="lazy" />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? <span className="product-badge sold-out-badge">{t("soldOut")}</span> : <>{spotlightCollection === "featured" && product.featured === true && <span className="product-badge featured-product-badge">Featured</span>}{productPricing(product).hasDiscount && <span className="product-badge discount-percentage-badge">{productPricing(product).discountPercent}% OFF</span>}{activePromotionLabel(productRecord.promotion) && <span className="product-badge">{activePromotionLabel(productRecord.promotion)}</span>}{!productPricing(product).hasDiscount && !activePromotionLabel(productRecord.promotion) && product.badge && <span className="product-badge">{product.badge}</span>}</>}{typeof productRecord.stock === "number" && productRecord.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">{t("soldOut")}</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? t("removeSaved") : t("saveProduct")} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button></div>
             <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3>{product.reviews > 0 && product.rating > 0 ? <div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div> : <div className="rating rating-unrated"><span>{t("newListing")}</span></div>}<div className="product-price"><b>{ghanaCedis(productPricing(product).price)}</b>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</div>{(product as MarketplaceProduct).storeName?.trim() && <button type="button" className="seller-name seller-store-search" onClick={(event) => { event.stopPropagation(); const store = (product as MarketplaceProduct).storeName?.trim(); if (store) { setSearch(store); refreshCatalogueWithFilters({}, store); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }} aria-label={`Find products from ${(product as MarketplaceProduct).storeName}`}><Store size={12} /> {(product as MarketplaceProduct).storeName}</button>}{(product as MarketplaceProduct).sellerBusinessVerified && <span title={t("verifiedBusiness")} aria-label={t("verifiedBusiness")} style={{ display: "inline-flex", alignItems: "center", gap: 3, margin: "4px 0", padding: "3px 7px", borderRadius: 999, background: "#e7f6ec", color: "#176b3a", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}><BadgeCheck size={12}/> {t("verifiedBusiness")}</span>}<button type="button" className="product-card-add" disabled={typeof productRecord.stock === "number" && productRecord.stock < 1} onClick={(event) => { event.stopPropagation(); const hasVariants = Boolean((productRecord.sizes?.length || productRecord.options?.size?.length || productRecord.colors?.length || productRecord.options?.color?.length)); if (hasVariants) { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } else { void addToCart(product.id); } }}><ShoppingCart size={16} />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? t("soldOut") : cart[product.id] ? `${t("addAnother")} · ${cart[product.id]} ${t("inCart")}` : t("addToCart")}</button></div>
           </article>;
         })}
-        </div>{catalogueHasMore && <div className="catalogue-pagination"><button type="button" className="button button-primary" onClick={() => void loadMoreProducts()} disabled={catalogueLoadingMore} aria-busy={catalogueLoadingMore}>{catalogueLoadingMore ? <><LoaderCircle size={16} className="search-spin"/> Loading products…</> : "Load more products"}</button></div>}</> : <div className="empty-state">
-          {catalogueStatus === "loading" ? <>
+        </div>{activeCollectionHasMore && <div className="catalogue-pagination"><button type="button" className="button button-primary" onClick={() => void (spotlightCollection === "featured" ? loadMoreProducts() : loadMoreSpotlightProducts())} disabled={spotlightCollection === "featured" ? catalogueLoadingMore : spotlightLoadingMore} aria-busy={spotlightCollection === "featured" ? catalogueLoadingMore : spotlightLoadingMore}>{(spotlightCollection === "featured" ? catalogueLoadingMore : spotlightLoadingMore) ? <><LoaderCircle size={16} className="search-spin"/> Loading products…</> : "Load more products"}</button></div>}</> : <div className="empty-state">
+          {activeCollectionStatus === "loading" ? <>
             <LoaderCircle size={30} className="search-spin" />
             <h3>{t("loadingProducts")}</h3>
             <p>{t("loadingProductsDescription")}</p>
-          </> : catalogueStatus === "error" ? <>
+          </> : activeCollectionStatus === "error" ? <>
             <CircleHelp size={30} />
             <h3>{t("catalogueUnavailable")}</h3>
-            <p>{t("catalogueUnavailableDescription")}</p>
-            <button className="button button-primary" onClick={() => window.location.reload()}>{t("retry")}</button>
-          </> : catalogue.length === 0 ? <>
+            <p>{spotlightCollection === "featured" ? t("catalogueUnavailableDescription") : "This collection couldn’t be loaded. Please try again shortly."}</p>
+            <button className="button button-primary" onClick={() => { if (spotlightCollection === "featured") window.location.reload(); else setSpotlightCollection(current => current); }}>{t("retry")}</button>
+          </> : spotlightCollection === "featured" && catalogue.length === 0 ? <>
             <Store size={30} />
             <h3>{t("emptyCatalogueTitle")}</h3>
             <p>{t("emptyCatalogueDescription")}</p>
@@ -1500,7 +1551,7 @@ export default function HomePage() {
             <h3>{t("noMatches")}</h3>
             <p>{t("tryAnother")}</p>
             {search.trim() && <button className="button button-primary" onClick={() => void askAssistant(search)}><Sparkles size={16}/>{language === "fr" ? "Demander à l’IA de m’aider" : language === "tw" ? "Ma AI boa me" : "Ask AI to help me find it"}</button>}
-            {catalogueHasMore && <button className="button button-primary" onClick={() => void loadMoreProducts()} disabled={catalogueLoadingMore}>{catalogueLoadingMore ? t("loadingMore") : t("loadMoreResults")}</button>}
+            {activeCollectionHasMore && <button className="button button-primary" onClick={() => void (spotlightCollection === "featured" ? loadMoreProducts() : loadMoreSpotlightProducts())} disabled={spotlightCollection === "featured" ? catalogueLoadingMore : spotlightLoadingMore}>{(spotlightCollection === "featured" ? catalogueLoadingMore : spotlightLoadingMore) ? t("loadingMore") : t("loadMoreResults")}</button>}
             <button className="button button-primary" onClick={resetFilters}>{t("showAll")}</button>
           </>}
         </div>}
