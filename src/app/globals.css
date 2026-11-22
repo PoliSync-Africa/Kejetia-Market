@@ -11979,3 +11979,28 @@ html body .header .storefront-language-button{
     font-size: 12px !important;
   }
 }
+
+
+/* Desktop header spacing: use more of the available viewport and let search absorb spare width.
+   Scoped to wide desktop so tablet/mobile layouts and announcement rotation remain unchanged. */
+@media (min-width: 1251px) {
+  html body .header .header-main {
+    box-sizing: border-box !important;
+    width: min(1700px, calc(100% - 64px)) !important;
+    max-width: 1700px !important;
+    margin-inline: auto !important;
+    grid-template-columns: 44px minmax(220px, 300px) minmax(0, 1fr) auto auto !important;
+    column-gap: clamp(14px, 1.1vw, 22px) !important;
+  }
+
+  html body .header .header-main .search-bar {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+
+  html body .header .header-main .header-actions {
+    min-width: max-content !important;
+    margin-left: 0 !important;
+  }
+}
