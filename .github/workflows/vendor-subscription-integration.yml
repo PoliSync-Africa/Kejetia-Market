@@ -17,6 +17,7 @@ jobs:
       MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
       MONGODB_DB: kejetia_vendor_subscription_test
       CRON_SECRET: isolated-vendor-subscription-cron-secret
+      PAYSTACK_SECRET_KEY: isolated-test-paystack-secret
       RUN_VENDOR_SUBSCRIPTION_INTEGRATION: "true"
       VENDOR_SUBSCRIPTION_TEST_BASE_URL: http://127.0.0.1:3200
       BREVO_API_KEY: ""
