@@ -56,6 +56,4 @@ test("legacy vendor transition deadline is anchored once rather than reset on ev
   assert.match(cron, /transitionPeriod: true/);
   assert.match(cron, /transitionPeriodApplied: true/);
   assert.match(cron, /transitionPeriodApplied.*\$ne: true/);
-  assert.match(cron, /transitionPeriodApplied: true/);
-  assert.match(cron, /transitionPeriodApplied": \\{ \\$ne: true \\}/);
 });
