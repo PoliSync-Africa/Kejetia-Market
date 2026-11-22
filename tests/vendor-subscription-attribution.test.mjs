@@ -67,7 +67,7 @@ test("existing vendor transition rollout is dry-run by default and applies one o
   assert.match(migration, /_id: "vendor_subscription_transition"/);
   assert.match(migration, /transitionDurationDays: 30/);
   assert.match(migration, /"vendorSubscription\.transitionPeriodApplied": \{ \$ne: true \}/);
-  assert.match(migration, /transitionEndsAt": endsAt/);
+  assert.match(migration, /transitionEndsAt: endsAt/);
 });
 
 test("attribution reporting requires recent Super Admin verification", () => {
