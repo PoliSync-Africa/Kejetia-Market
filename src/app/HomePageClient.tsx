@@ -1662,7 +1662,9 @@ export default function HomePage() {
       </section>
 
       {selectedProduct && (() => {
-        const detail = selectedProduct!;
+        const detail = selectedProduct;
+        if (!detail) return null;
+        const stock = detail.stock;
         const photos = (detail.images?.length ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
 
         const sizes = detail.sizes || detail.options?.size || []; 
