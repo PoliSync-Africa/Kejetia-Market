@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import AdvertisingTemplateControls from "./AdvertisingTemplateControls";
-import { ArrowLeft, Activity, AlertTriangle, BadgeCheck, CalendarClock, CircleDollarSign, Eye, Megaphone, Pause, Play, Plus, RefreshCw, ShieldAlert, Square, Trash2, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Activity, AlertTriangle, BadgeCheck, Building2, CalendarClock, CircleDollarSign, Eye, Megaphone, Pause, Play, Plus, RefreshCw, ShieldAlert, Square, Trash2, TriangleAlert } from "lucide-react";
 
 type Campaign = { _id: string; name?: string; businessName?: string; placement?: string; objective?: string; status: string; billingStatus?: string; budget?: number | null; currency?: string; startAt?: string; endAt?: string; pricingApprovedAt?: string | null; reviewNote?: string; creativeText?: string; creativeUrl?: string; destinationUrl?: string };
 type Investigation = { _id: string; campaignId?: string; campaignName?: string; reason: string; evidenceSummary: string; evidenceRefs: string[]; status: string; outcome?: string | null; openedAt?: string; resolutionNote?: string };
@@ -11,7 +11,7 @@ type SeasonalKey = "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae
 type ScheduleEntry = { key: SeasonalKey; startsAt: string; endsAt: string };
 type CalendarPayload = { schedule: ScheduleEntry[]; options: { key: SeasonalKey; label: string }[]; updatedAt?: string | null };
 const toLocalDateTime = (value: string) => { const date = new Date(value); if (!Number.isFinite(date.getTime())) return ""; const offset = date.getTimezoneOffset(); return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 16); };
-type Payload = { campaigns: Campaign[]; investigations: Investigation[]; metrics: { businessAccounts?: { total: number; statusCounts: Record<string, number> } }; pagination: { pageSize: number; campaigns: { page: number; total: number; totalPages: number }; investigations: { page: number; total: number; totalPages: number } }; metrics: { campaignCount: number; statusCounts: Record<string, number>; billingCounts: Record<string, number>; paidBudgetGhs: number; paidCampaignsOtherCurrencyCount: number; performance: { impressions: number | null; clicks: number | null; conversions: number | null; note: string } } };
+type Payload = { campaigns: Campaign[]; investigations: Investigation[]; pagination: { pageSize: number; campaigns: { page: number; total: number; totalPages: number }; investigations: { page: number; total: number; totalPages: number } }; metrics: { campaignCount: number; statusCounts: Record<string, number>; billingCounts: Record<string, number>; paidBudgetGhs: number; paidCampaignsOtherCurrencyCount: number; businessAccounts?: { total: number; statusCounts: Record<string, number> }; performance: { impressions: number | null; clicks: number | null; conversions: number | null; note: string } } };
 
 const money = (value: number, currency = "GHS") => new Intl.NumberFormat("en-GH", { style: "currency", currency }).format(value);
 const date = (value?: string) => value ? new Date(value).toLocaleString() : "—";
