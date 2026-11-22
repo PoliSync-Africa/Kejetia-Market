@@ -11329,7 +11329,7 @@ html body .header .storefront-language-button{
 
 
 /* Video advertising: featured player with a compact recommended-ad rail. */
-.campaign-content-grid{grid-template-columns:minmax(0,1fr)}
+.homepage-paid-promotions .campaign-content-grid{grid-template-columns:minmax(0,1fr)}
 .campaign-video-section{width:100%;min-width:0}
 .campaign-video-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(220px,.8fr);gap:14px;align-items:start}
 .campaign-video-feature{display:flex;flex-direction:column;gap:8px;min-width:0}
