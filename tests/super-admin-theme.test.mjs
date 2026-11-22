@@ -26,7 +26,10 @@ test("delivery tracking details and MFA recovery codes retain readable contrast"
   assert.match(deliveryPanel, /background: "var\(--background, #fff\)"/);
   assert.match(css, /tr\[id\^="tracking-details-"\] > td/);
   assert.match(css, /tr\[id\^="tracking-details-"\] > td :is\(section,article,div\[style\*="background: var\(--background"\]/);
-  assert.match(css, /tr\[id\^="tracking-details-"\] > td :is\(p,small,span,div,li\) \{\s*color: #d7dfe8 !important/);
+  assert.match(css, /tr\[id\^="tracking-details-"\] > td\s*:is\(p,\s*small,\s*span,\s*div,\s*li\):not\(\[style\*="background"\]\)\s*\{\s*color: #d7dfe8 !important/);
+  assert.match(deliveryPanel, /background: "#dcfce7", color: "#166534"/);
+  assert.match(deliveryPanel, /background: "#dbeafe", color: "#1d4ed8"/);
+  assert.match(deliveryPanel, /background: "#fff7ed", color: "#9a3412"/);
   assert.match(css, /ol,ul\) > li > span\[style\*="background: var\(--surface"\]/);
   assert.match(mfaSetup, /background: "#f5f6f3"/);
   assert.match(mfaSetup, /background: "#fff8e8"/);
