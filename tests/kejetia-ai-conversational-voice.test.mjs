@@ -62,3 +62,19 @@ test("Asante Twi prompts attend to pronunciation contrasts and user corrections"
   assert.match(voice, /word boundaries, common particles/i);
   assert.match(voice, /"kasa brɛoo"/);
 });
+
+
+test("spoken replies extract audio from raw Gemini Interactions REST response steps", () => {
+  assert.match(speak, /payload\?\.steps/);
+  assert.match(speak, /step\?\.type === "model_output"/);
+  assert.match(speak, /item\?\.type === "audio"/);
+  assert.match(speak, /payload\?\.output_audio\?\.data/);
+  assert.match(speak, /"Content-Type": audioMimeType/);
+});
+
+test("spoken replies log safe TTS failure diagnostics without logging response content or credentials", () => {
+  assert.match(speak, /Rate-limit check failed/);
+  assert.match(speak, /Provider request failed/);
+  assert.match(speak, /Provider response contained no audio block/);
+  assert.match(speak, /error instanceof Error \? error\.name/);
+});
