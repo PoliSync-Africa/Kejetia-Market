@@ -2,20 +2,24 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-test("storefront campaign sections use responsive full-width grids and readable content flow", async () => {
+test("rebuilt storefront uses a scoped responsive layout system", async () => {
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  const start = css.lastIndexOf("Storefront recovery: align the homepage to the viewport and restore clean campaign layouts.");
-  assert.notEqual(start, -1, "the storefront layout recovery layer should exist");
+  const start = css.lastIndexOf("Clean storefront rebuild v1");
+  assert.notEqual(start, -1, "the scoped storefront rebuild layer should exist");
   const fix = css.slice(start);
-  assert.match(fix, /\.homepage-campaign-layout\s*\{[\s\S]*?width:\s*100% !important;/);
-  assert.match(fix, /\.campaign-premium-grid,[\s\S]*?grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\) !important;/);
-  assert.match(fix, /\.campaign-deal-tiles\.container\s*\{[\s\S]*?display:\s*grid !important;/);
-  assert.match(fix, /\.campaign-brand-empty\s*\{[\s\S]*?flex-wrap:\s*wrap !important;/);
-  assert.match(fix, /@media \(max-width: 760px\)[\s\S]*?\.campaign-premium-reference-grid\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) !important;/);
+  assert.match(fix, /\.storefront-rebuild-v1\s*\{[\s\S]*?width:\s*100%/);
+  assert.match(fix, /\.storefront-rebuild-v1 \.header-main\.container\s*\{[\s\S]*?min-height:\s*76px/);
+  assert.match(fix, /\.storefront-rebuild-v1 \.storefront-nav-inner\s*\{[\s\S]*?width:\s*100%/);
+  assert.match(fix, /\.storefront-rebuild-v1 \.campaign-premium-grid\s*\{[\s\S]*?display:\s*grid/);
+  assert.match(fix, /\.storefront-rebuild-v1 \.campaign-deal-tile\s*\{[\s\S]*?flex-direction:\s*column/);
+  assert.match(fix, /\.storefront-rebuild-v1 \.campaign-brand-empty[\s\S]*?flex-direction:\s*column/);
+  assert.match(fix, /\.storefront-rebuild-v1 \.campaign-seller-cta > span:last-child[\s\S]*?flex-direction:\s*column/);
+  assert.match(fix, /@media \(max-width: 760px\)[\s\S]*?\.storefront-rebuild-v1 \.product-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
 });
 
-test("storefront layout recovery preserves announcement rotation and existing promotion markup", async () => {
+test("rebuilt storefront scopes the new visual system without removing announcement rotation or homepage functionality", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /<main className="storefront-rebuild-v1">/);
   assert.match(home, /market-announcement-carousel/);
   assert.match(home, /announcementIndex === 0/);
   assert.match(home, /announcementIndex === 1/);
@@ -25,15 +29,23 @@ test("storefront layout recovery preserves announcement rotation and existing pr
   assert.match(home, /campaign-brand-spotlight/);
 });
 
-test("final storefront repair prevents campaign copy from collapsing and keeps the header compact and full width", async () => {
+
+test("scoped storefront rules outrank retained legacy important overrides", async () => {
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  const start = css.lastIndexOf("Final storefront rendering repair:");
-  assert.notEqual(start, -1, "the final rendering repair layer should exist");
-  const fix = css.slice(start);
-  assert.match(fix, /\.header \.header-main\.container[\s\S]*?height:\s*74px !important;/);
-  assert.match(fix, /\.homepage-campaign-layout \.campaign-deal-tiles > \.campaign-deal-tile[\s\S]*?flex-direction:\s*column !important;/);
-  assert.match(fix, /\.campaign-brand-spotlight \.campaign-brand-empty[\s\S]*?flex-direction:\s*column !important;/);
-  assert.match(fix, /\.campaign-seasonal-banner \.campaign-seasonal-empty > span[\s\S]*?flex-direction:\s*column !important;/);
-  assert.match(fix, /\.campaign-seller-ctas \.campaign-seller-cta > span:last-child[\s\S]*?flex-direction:\s*column !important;/);
-  assert.match(fix, /@media \(max-width: 760px\)[\s\S]*?\.campaign-deal-tiles\.container[\s\S]*?grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\) !important;/);
+  const start = css.lastIndexOf("Cascade guard: keep legacy global !important rules");
+  assert.notEqual(start, -1, "cascade guard should be present after legacy rules");
+  const guard = css.slice(start);
+  assert.match(guard, /html body \.storefront-rebuild-v1 \.header \.header-main\.container[\s\S]*?height: auto !important/);
+  assert.match(guard, /html body \.storefront-rebuild-v1 \.homepage-campaign-layout \.campaign-deal-tiles\.container[\s\S]*?grid-template-columns: repeat\(6, minmax\(0, 1fr\)\) !important/);
+  assert.match(guard, /@media \(max-width: 760px\)[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
+});
+
+
+test("empty sponsored, video, brand and seasonal placements are not rendered without approved content", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /if \(!sponsoredAds\.length && !catalogue\.length && !videoAds\.length && !featuredStores\.length && !seasonalCampaign\) return null/);
+  assert.match(home, /\(sponsoredAds\.length > 0 \|\| catalogue\.length > 0\) && <section className="campaign-sponsored-section"/);
+  assert.match(home, /videoAds\.length > 0 && <section className="campaign-video-section"/);
+  assert.match(home, /featuredStores\.length > 0 && <section id="featured-stores"/);
+  assert.match(home, /seasonalCampaign && <section className="campaign-seasonal-banner has-campaign"/);
 });
