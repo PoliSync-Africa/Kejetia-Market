@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   const campaignsCollection = db.collection("advertising_campaigns");
   const investigationsCollection = db.collection("advertising_investigations");
   const businessAccountsCollection = db.collection("advertiser_applications");
-  const [campaigns, campaignTotal, statusCounts, billingCounts, paidCampaigns, otherCurrencyPaidCount, investigations, investigationTotal, businessAccountTotal, businessAccountStatusCounts] = await Promise.all([
+  const [campaigns, campaignTotal, statusCounts, billingCounts, paidCampaigns, otherCurrencyPaidCount, investigations, investigationTotal, businessAccountTotal, businessAccountStatusCounts, businessAccountItems] = await Promise.all([
     campaignsCollection.find({})
       .project({ name: 1, businessName: 1, placement: 1, objective: 1, creativeText: 1, destinationUrl: 1, status: 1, billingStatus: 1, budget: 1, currency: 1, startAt: 1, endAt: 1, pricingApprovedAt: 1, adminCompedAt: 1, createdAt: 1, updatedAt: 1, reviewNote: 1 })
       .sort({ updatedAt: -1, _id: -1 }).skip((campaignPage - 1) * pageSize).limit(pageSize).toArray(),
@@ -38,7 +38,8 @@ export async function GET(request: Request) {
       .sort({ updatedAt: -1, _id: -1 }).skip((investigationPage - 1) * pageSize).limit(pageSize).toArray(),
     investigationsCollection.countDocuments({}),
     businessAccountsCollection.countDocuments({}),
-    businessAccountsCollection.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]).toArray()
+    businessAccountsCollection.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]).toArray(),
+    businessAccountsCollection.find({}).project({ businessName: 1, category: 1, country: 1, status: 1, createdAt: 1, updatedAt: 1 }).sort({ updatedAt: -1, _id: -1 }).limit(10).toArray()
   ]);
 
   const paidBudgetGhs = paidCampaigns.reduce((sum, item) => sum + (typeof item.budget === "number" && Number.isFinite(item.budget) ? item.budget : 0), 0);
@@ -46,6 +47,7 @@ export async function GET(request: Request) {
   return NextResponse.json({
     campaigns,
     investigations,
+    businessAccounts: { items: businessAccountItems },
     pagination: { pageSize, campaigns: { page: campaignPage, total: campaignTotal, totalPages: Math.max(1, Math.ceil(campaignTotal / pageSize)) }, investigations: { page: investigationPage, total: investigationTotal, totalPages: Math.max(1, Math.ceil(investigationTotal / pageSize)) } },
     metrics: {
       campaignCount: campaignTotal,
