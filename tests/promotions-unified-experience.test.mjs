@@ -40,6 +40,7 @@ test("premium brand deals use responsive replaceable slots while videos remain v
   const savingsPosition = home.indexOf('campaign-savings-banner');
   const productsPosition = home.indexOf('className="campaign-content-grid"');
   assert.ok(premiumPosition >= 0 && savingsPosition > premiumPosition && productsPosition > savingsPosition, "premium deals, savings banner, and products should follow the reference order");
+  assert.doesNotMatch(home, /\{false\s*&&\s*\(\s*<>\s*<h1 className="visually-hidden">Kejetia Market — Shop Smart, Save More<\/h1>/, "homepage campaign layout must not be disabled behind a false render guard");
   assert.doesNotMatch(home, /campaign-feature-grid/);
   assert.match(home, /campaign-premium-slot/);
   assert.match(home, /product-image-placeholder\.svg/);
