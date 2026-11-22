@@ -66,11 +66,15 @@ export async function POST(request: Request) {
     { $set: { advertiserAccount: true, updatedAt: now } }
   );
   const notificationKey = `business-account-created:${result.insertedId.toString()}`;
-  await db.collection("notifications").updateOne(
-    { key: notificationKey },
-    { $setOnInsert: { key: notificationKey, recipientId: user._id, type: "business_update", businessId: result.insertedId.toString(), event: "business_account_created", title: "Business Account created", message: `${businessName} has been linked to your existing Kejetia Market account. You can now manage advertisements; each campaign still requires applicable review and verified payment.`, metadata: { href: "/advertise" }, read: false, createdAt: now } },
-    { upsert: true }
-  );
+  try {
+    await db.collection("notifications").updateOne(
+      { key: notificationKey },
+      { $setOnInsert: { key: notificationKey, recipientId: user._id, type: "business_update", businessId: result.insertedId.toString(), event: "business_account_created", title: "Business Account created", message: `${businessName} has been linked to your existing Kejetia Market account. You can now manage advertisements; each campaign still requires applicable review and verified payment.`, metadata: { href: "/advertise" }, read: false, createdAt: now } },
+      { upsert: true }
+    );
+  } catch {
+    // Notification persistence is best-effort and must not undo Business Account creation.
+  }
 
   return NextResponse.json({
     ok: true,
