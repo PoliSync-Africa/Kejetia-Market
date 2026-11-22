@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { getDatabase } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { sendBrevoEmail } from "@/lib/brevo-email";
 import { decideLegacyVendorTransition } from "@/lib/vendor-subscription-transition-policy";
 
@@ -87,7 +87,7 @@ async function expireSubscriptions(request: Request) {
         // or seller-disabled listings do not carry this marker and stay hidden.
         if (!hasLongerExistingPeriod && transition.endsAt > now && profile.userId) {
           await db.collection("products").updateMany(
-            { sellerId: String(profile.userId), subscriptionDeactivatedAt: { $exists: true } },
+            { sellerId: String(profile.userId), status: "inactive", subscriptionDeactivatedAt: { $exists: true } },
             { $set: { status: "active", updatedAt: now }, $unset: { subscriptionDeactivatedAt: "" } }
           );
         }
@@ -104,33 +104,53 @@ async function expireSubscriptions(request: Request) {
   for (const profile of expired) {
     const endAt = profile.vendorSubscription?.currentPeriodEndAt;
     const currentStatus = profile.vendorSubscription?.status;
-    const result = await db.collection("seller_profiles").updateOne({
-      _id: profile._id,
-      status: "approved",
-      "vendorSubscription.status": currentStatus,
-      "vendorSubscription.currentPeriodEndAt": endAt
-    }, {
-      $set: { "vendorSubscription.status": "expired", "vendorSubscription.expiredAt": now, "vendorSubscription.updatedAt": now }
-    });
-    if (result.modifiedCount !== 1) continue;
+    // The profile transition and listing deactivation must commit atomically.
+    // Paystack renewal updates the same profile inside a transaction, so MongoDB
+    // write conflicts serialize the two operations instead of allowing a stale
+    // expiry pass to deactivate listings after renewal has restored them.
+    const client = await getMongoClient();
+    const session = client.startSession();
+    let expiredThisProfile = false;
+    let listingsThisProfile = 0;
+    try {
+      await session.withTransaction(async () => {
+        expiredThisProfile = false;
+        listingsThisProfile = 0;
+        const result = await db.collection("seller_profiles").updateOne({
+          _id: profile._id,
+          status: "approved",
+          "vendorSubscription.status": currentStatus,
+          "vendorSubscription.currentPeriodEndAt": endAt
+        }, {
+          $set: { "vendorSubscription.status": "expired", "vendorSubscription.expiredAt": now, "vendorSubscription.updatedAt": now }
+        }, { session });
+        if (result.modifiedCount !== 1) return;
+        const sellerId = String(profile.userId || "");
+        const productResult = await db.collection("products").updateMany(
+          { sellerId, status: "active" },
+          { $set: { status: "inactive", subscriptionDeactivatedAt: now, updatedAt: now } },
+          { session }
+        );
+        listingsThisProfile = productResult.modifiedCount;
+        await db.collection("admin_audit_log").insertOne({
+          action: "vendor_subscription_expired",
+          actorRole: "system_cron",
+          targetType: "vendor_subscription",
+          targetId: profile.userId,
+          previousStatus: currentStatus,
+          resultingStatus: "expired",
+          listingsDeactivated: productResult.modifiedCount,
+          periodEndAt: endAt,
+          createdAt: now
+        }, { session });
+        expiredThisProfile = true;
+      });
+    } finally {
+      await session.endSession();
+    }
+    if (!expiredThisProfile) continue;
     profilesExpired++;
-    const sellerId = String(profile.userId || "");
-    const productResult = await db.collection("products").updateMany(
-      { sellerId, status: "active" },
-      { $set: { status: "inactive", subscriptionDeactivatedAt: now, updatedAt: now } }
-    );
-    listingsDeactivated += productResult.modifiedCount;
-    await db.collection("admin_audit_log").insertOne({
-      action: "vendor_subscription_expired",
-      actorRole: "system_cron",
-      targetType: "vendor_subscription",
-      targetId: profile.userId,
-      previousStatus: currentStatus,
-      resultingStatus: "expired",
-      listingsDeactivated: productResult.modifiedCount,
-      periodEndAt: endAt,
-      createdAt: now
-    });
+    listingsDeactivated += listingsThisProfile;
   }
   // The daily cron sends one reminder for each period ending in seven days.
   const reminderStart = new Date(now.getTime() + 7 * 86400000);
