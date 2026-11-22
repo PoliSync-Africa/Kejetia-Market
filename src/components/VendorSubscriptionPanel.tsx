@@ -23,7 +23,6 @@ function formatDate(value: string | null) {
 export default function VendorSubscriptionPanel() {
   const [status, setStatus] = useState<SubscriptionStatus | null>(null);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -64,7 +63,6 @@ export default function VendorSubscriptionPanel() {
       <ShieldCheck size={24} aria-hidden="true" />
     </div>
     {error && <p className="form-message" role="alert">{error}</p>}
-    {message && <p className="form-message is-success" role="status">{message}</p>}
     {status && <div className="form-grid">
       <div><small className="muted">Status</small><p><strong>{status.status === "trial" ? "30-day trial" : status.status === "active" ? "Active subscription" : "Expired"}</strong></p></div>
       <div><small className="muted">Days remaining</small><p><strong>{status.daysRemaining}</strong></p></div>
