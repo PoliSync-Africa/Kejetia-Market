@@ -43,12 +43,12 @@ test("approved vendor applications start a 30-day trial", () => {
 });
 
 test("monthly and yearly subscription checkout and verification bind exact GHS prices", () => {
-  assert.match(initialize, /plan === "yearly" \\? 1050 : 100/);
-  assert.match(initialize, /amountSubunit = amountGhs \\* 100/);
+  assert.match(initialize, /plan === "yearly" \? 1050 : 100/);
+  assert.match(initialize, /amountSubunit = amountGhs \* 100/);
   assert.match(initialize, /purpose: "vendor_subscription", plan/);
-  assert.match(verify, /expectedAmountSubunit = plan === "yearly" \\? 105000 : 10000/);
+  assert.match(verify, /expectedAmountSubunit = plan === "yearly" \? 105000 : 10000/);
   assert.match(verify, /Number\(data\.amount\) !== expectedAmountSubunit/);
-  assert.match(webhook, /expectedSubscriptionAmount = subscriptionPlan === "yearly" \\? 105000 : 10000/);
+  assert.match(webhook, /expectedSubscriptionAmount = subscriptionPlan === "yearly" \? 105000 : 10000/);
   assert.match(verify, /String\(data\.currency \|\| ""\)\.toUpperCase\(\) !== "GHS"/);
   assert.match(webhook, /reference\.startsWith\("vendor-sub-"\)/);
   assert.match(webhook, /vendor_subscription_amount_currency_mismatch/);
