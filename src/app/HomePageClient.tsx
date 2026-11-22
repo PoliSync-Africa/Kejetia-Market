@@ -1590,7 +1590,7 @@ export default function HomePage() {
         const safeCatalogueIndex = catalogueCount > 0 ? sponsoredAdIndex % catalogueCount : 0;
         const currentCatalogueProduct = catalogue[safeCatalogueIndex];
         const featuredStores = activeAdCampaigns.filter(c => c.placement === "brand_store" && c.creativeUrl).slice(0, 5);
-        const seasonalCampaign = activeAdCampaigns.find(c => c.placement === "festival_takeover" && c.creativeUrl);
+        const seasonalCampaign = activeAdCampaigns.find(c => c.placement === "festival_takeover" && c.creativeUrl) ?? null;
         if (!sponsoredAds.length && !catalogue.length && !videoAds.length && !featuredStores.length && !seasonalCampaign) return null;
         return <section className="homepage-paid-promotions container" aria-label="Additional paid promotions">
                     {(sponsoredAds.length > 0 || catalogue.length > 0 || videoAds.length > 0) && <div className="campaign-content-grid">
@@ -1662,9 +1662,8 @@ export default function HomePage() {
       </section>
 
       {selectedProduct && (() => {
-        if (!selectedProduct) return null;
-
         const detail = selectedProduct;
+        if (!detail) return null;
         const photos = (detail.images?.length ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
 
         const sizes = detail.sizes || detail.options?.size || [];
