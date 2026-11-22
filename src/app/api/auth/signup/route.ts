@@ -258,10 +258,6 @@ export async function POST(request: Request) {
   if ((wantsSeller || submittedPhone) && !phone) {
     return jsonError("Enter a valid Ghana mobile number in the exact format +233xxxxxxxxx.");
   }
-  if (wantsSeller && !whatsappPhone) return jsonError("Enter a valid WhatsApp number or choose to use your verified phone number for WhatsApp.");
-  if (wantsSeller && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose where you heard about Kejetia Online Mall.");
-  if (wantsSeller && referralSource === "other" && !referralOther) return jsonError("Please specify where you heard about Kejetia Online Mall.");
-  if (wantsSeller && referralSource !== "other" && referralOther) return jsonError("Only provide an explanation when you select Other.");
   const password = typeof body.password === "string" ? body.password : "";
   const businessType = textValue(body.businessType).toLowerCase();
   const ownershipType = textValue(body.ownershipType).toLowerCase();
@@ -271,6 +267,10 @@ export async function POST(request: Request) {
   const whatsappSameAsPhone = body.whatsappSameAsPhone === true || body.whatsappSameAsPhone === "true";
   const submittedWhatsappPhone = textValue(body.whatsappPhone);
   const whatsappPhone = whatsappSameAsPhone ? phone : (submittedWhatsappPhone ? (normalizeGhanaMobilePhone(submittedWhatsappPhone) || "") : "");
+  if (wantsSeller && !whatsappPhone) return jsonError("Enter a valid WhatsApp number or choose to use your verified phone number for WhatsApp.");
+  if (wantsSeller && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose where you heard about Kejetia Online Mall.");
+  if (wantsSeller && referralSource === "other" && !referralOther) return jsonError("Please specify where you heard about Kejetia Online Mall.");
+  if (wantsSeller && referralSource !== "other" && referralOther) return jsonError("Only provide an explanation when you select Other.");
   const phoneVerificationChallengeId = textValue(body.phoneVerificationChallengeId);
   const phoneVerificationToken = textValue(body.phoneVerificationToken);
   const emailVerificationChallengeId = textValue(body.emailVerificationChallengeId);
