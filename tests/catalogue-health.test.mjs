@@ -45,7 +45,7 @@ test("direct product details enforce approved seller and business-type eligibili
   assert.match(route, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
   assert.match(route, /ALLOWED_BUSINESS_TYPES\.includes/);
   assert.match(route, /status: "approved", \$or: \[\{ userId: rawSellerId \}, \{ userId: sellerIdObject \}\]/);
-  assert.match(route, /projection: \\{ status: 1,/);
+  assert.match(route, /projection: \{ status: 1,/);
   assert.match(route, /sellerProfile\.status !== "approved"/);
   assert.match(route, /if \(!sellerUser \|\| !sellerProfile \|\| sellerProfile\.status !== "approved" \|\| !ALLOWED_BUSINESS_TYPES\.includes/);
   assert.match(route, /status: 404/);
