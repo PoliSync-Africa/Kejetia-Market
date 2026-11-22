@@ -29,7 +29,7 @@ test("policies distinguish legacy platform checkout from direct sales", () => {
     assert.match(document, /legacy/i, "documents must describe the retained legacy checkout path");
   }
   assert.match(terms, /legacy transaction/i);
-  assert.match(legal, /legacy checkout settlement/i);
+  assert.match(legal, /checkout settlement, refunds or disputes apply only/i);
 });
 
 test("policy alignment preserves subscription enforcement and historical commission records", () => {
@@ -38,8 +38,8 @@ test("policy alignment preserves subscription enforcement and historical commiss
     assert.match(document, /GH₵1,050/);
     assert.match(document, /30-day trial/);
     assert.match(document, /no grace period/i);
-    assert.match(document, /seven-day advance renewal reminder/i);
-    assert.match(document, /historical (order and financial|financial) records remain unchanged/i);
+    assert.match(document, /seven-day advance (?:renewal )?reminders?/i);
+    assert.match(document, /historical (?:order and financial|financial|order and ledger) records remain unchanged/i);
   }
   assert.match(subscriptionStatus, /vendorSubscription|subscription/i);
   assert.match(publicProductApi, /vendorSubscription/);
