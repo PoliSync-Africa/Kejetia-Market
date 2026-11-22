@@ -96,7 +96,7 @@ jobs:
 
       - name: Enforce high and critical dependency audit findings
         if: always()
-        run: npm audit --audit-level=high
+        run: node scripts/check-npm-audit-report.mjs npm-audit-report.json
 
   delivery-timeout-api-integration:
     name: Delivery timeout API integration (isolated MongoDB)
