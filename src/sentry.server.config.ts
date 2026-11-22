@@ -13,10 +13,10 @@ const SENSITIVE_SPAN_DATA_KEYS = [
   "http.request.header.set-cookie",
 ];
 
-function scrubSpanData<T extends Record<string, any> | undefined>(data: T): T {
-  const scrubbed = { ...(data ?? {}) };
+function scrubSpanData(data: Record<string, any> | undefined): Record<string, any> {
+  const scrubbed: Record<string, any> = { ...(data ?? {}) };
   for (const key of SENSITIVE_SPAN_DATA_KEYS) delete scrubbed[key];
-  return scrubbed as T;
+  return scrubbed;
 }
 
 Sentry.init({
