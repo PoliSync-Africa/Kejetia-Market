@@ -12004,3 +12004,29 @@ html body .header .storefront-language-button{
     margin-left: 0 !important;
   }
 }
+
+
+/* Follow-up: align the desktop header and navigation to a wider shared content rail.
+   The previous adjustment widened only the header row; the navigation retained its
+   older 1480px cap, leaving both rows visually inset on large screens. */
+@media (min-width: 1251px) {
+  html body .header .header-main.container {
+    width: min(1800px, calc(100% - 48px)) !important;
+    max-width: 1800px !important;
+    margin-inline: auto !important;
+    grid-template-columns: 44px minmax(220px, 300px) minmax(0, 1fr) auto !important;
+    column-gap: clamp(14px, 1.1vw, 22px) !important;
+  }
+
+  html body .header .storefront-nav-inner {
+    width: min(1800px, calc(100% - 48px)) !important;
+    max-width: 1800px !important;
+    margin-inline: auto !important;
+  }
+
+  html body .header .header-main.container .search-bar {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+}
