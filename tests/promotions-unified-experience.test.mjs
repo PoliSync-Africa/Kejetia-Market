@@ -269,6 +269,6 @@ test("premium promotion labels and fallback tile copy use localized translation 
 
 test("paid promotions video and sponsored content use a single full-width column", async () => {
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  assert.match(css, /\\.homepage-paid-promotions \\.campaign-content-grid\\{grid-template-columns:minmax\\(0,1fr\\)\\}/, "paid promotions must override the earlier two-column desktop rule with a full-width layout");
-  assert.match(css, /@media\\(max-width:760px\\)[\\s\\S]*?\\.homepage-paid-promotions \\.campaign-content-grid\\{grid-template-columns:minmax\\(0,1fr\\);gap:14px\\}/, "the paid promotions layout should remain single-column on mobile");
+  assert.match(css, /\.homepage-paid-promotions \.campaign-content-grid\{grid-template-columns:minmax\(0,1fr\)\}/, "paid promotions must override the earlier two-column desktop rule with a full-width layout");
+  assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.homepage-paid-promotions \.campaign-content-grid\{grid-template-columns:minmax\(0,1fr\);gap:14px\}/, "the paid promotions layout should remain single-column on mobile");
 });
