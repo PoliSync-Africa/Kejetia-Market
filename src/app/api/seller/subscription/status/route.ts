@@ -16,7 +16,9 @@ export async function GET() {
   if (!profile) return NextResponse.json({ error: "Approved vendor profile not found." }, { status: 404, headers: NO_STORE });
   const subscription = profile.vendorSubscription || {};
   const now = new Date();
-  const end = subscription.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
+  const rawEnd = subscription.currentPeriodEndAt;
+  const parsedEnd = rawEnd instanceof Date ? rawEnd : typeof rawEnd === "string" ? new Date(rawEnd) : null;
+  const end = parsedEnd && Number.isFinite(parsedEnd.getTime()) ? parsedEnd : null;
   const isWithinPeriod = Boolean(end && end > now);
   const status = isWithinPeriod && subscription.status === "trial" ? "trial"
     : isWithinPeriod && subscription.status === "active" ? "active"
