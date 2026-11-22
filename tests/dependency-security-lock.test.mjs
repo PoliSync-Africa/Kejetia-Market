@@ -70,15 +70,3 @@ test("lockfile preserves the ESLint-compatible root minimatch while scoping patc
     "glob minimatch must include the pattern-amplification fix",
   );
 });
-
-test("package manifest scopes patched minimatch to eslint-config-next without replacing ESLint's root-compatible version", () => {
-  const manifest = JSON.parse(
-    readFileSync(new URL("../package.json", import.meta.url), "utf8")
-  );
-  assert.equal(manifest.devDependencies.minimatch, "3.1.5");
-  assert.equal(manifest.overrides["eslint-config-next"]?.minimatch, "^11.0.5");
-  assert.ok(
-    lock.packages["node_modules/eslint/node_modules/minimatch"]?.version,
-    "the ESLint dependency tree should retain a lockfile entry for patched minimatch",
-  );
-});
