@@ -16,7 +16,8 @@ test("product detail directs buyers to the seller instead of adding to cart", ()
   assert.match(modal, /Contact seller to arrange purchase/);
   assert.match(modal, /Call seller/);
   assert.match(modal, /WhatsApp seller/);
-  assert.match(modal, /href=\{"tel:" \+ vendorContact\.phone\}/);
+  assert.match(modal, /href=\{"tel:" \+ \(vendorContact\?\.phone \?\? ""\)\}/,
+    "seller phone links should remain null-safe");
   assert.match(modal, /https:\/\/wa\.me\//);
   assert.doesNotMatch(modal, /addToCart\(detail\.id\)/,
     "product detail must not initiate a cart/checkout action");
