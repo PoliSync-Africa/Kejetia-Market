@@ -72,8 +72,8 @@ test("premium brand deals use responsive replaceable slots while videos remain v
   assert.doesNotMatch(home, /Showing \\{premiumAds.length/, "premium ad count status should not be shown");
   assert.match(css, /\.campaign-sponsored-carousel\{display:flex;flex-direction:column/);
   assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
-  assert.ok(css.includes(".campaign-reference-promoted-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}"), "promoted placements should adapt to tablet widths");
-  assert.ok(css.includes(".campaign-reference-promoted-grid{grid-template-columns:1fr}"), "promoted placements should stack on narrow mobile screens");
+  assert.match(css, /\.campaign-premium-reference-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:14px/, "premium campaign cards should use a responsive two-column tablet/desktop grid");
+  assert.match(css, /@media\(max-width:760px\)\{[\s\S]*?\.campaign-premium-reference-grid\{grid-template-columns:minmax\(0,1fr\)/, "premium campaign cards should stack on narrow mobile screens");
 });
 
 
