@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { makeReference } from "@/lib/payments";
+import { readJsonObjectLimited } from "@/lib/limited-json";
 import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,13 @@ export async function POST(request: Request) {
   if (!user.email) return NextResponse.json({ error: "A verified account email is required for subscription payment." }, { status: 400, headers: NO_STORE });
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return NextResponse.json({ error: "Paystack checkout is not configured." }, { status: 503, headers: NO_STORE });
+
+  const parsed = await readJsonObjectLimited(request, 8 * 1024);
+  if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid subscription plan request." }, { status: parsed.kind === "too_large" ? 413 : 400, headers: NO_STORE });
+  const plan = parsed.value.plan === "yearly" ? "yearly" : parsed.value.plan === "monthly" || parsed.value.plan == null ? "monthly" : null;
+  if (!plan) return NextResponse.json({ error: "Choose a monthly or yearly subscription plan." }, { status: 400, headers: NO_STORE });
+  const amountGhs = plan === "yearly" ? 1050 : 100;
+  const amountSubunit = amountGhs * 100;
 
   const db = await getDatabase();
   const profiles = db.collection("seller_profiles");
@@ -72,10 +80,9 @@ export async function POST(request: Request) {
   }
 
   const reference = makeReference("vendor-sub", user._id);
-  const amountSubunit = 10000;
   try {
     await payments.insertOne({
-      reference, userId: user._id, provider: "paystack", amountSubunit, amountGhs: 100,
+      reference, userId: user._id, provider: "paystack", plan, amountSubunit, amountGhs,
       currency: "GHS", status: "initializing", createdAt: now, updatedAt: now
     });
   } finally {
@@ -104,7 +111,7 @@ export async function POST(request: Request) {
         currency: "GHS",
         reference,
         callback_url: callbackUrl,
-        metadata: { purpose: "vendor_monthly_subscription", vendorUserId: user._id.toString(), amountGhs: 100 }
+        metadata: { purpose: "vendor_subscription", plan, vendorUserId: user._id.toString(), amountGhs }
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(10000)
