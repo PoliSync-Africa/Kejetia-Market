@@ -12122,3 +12122,733 @@ html body .header .storefront-language-button{
     min-height: 30px !important;
   }
 }
+
+
+/* Approved storefront refinement: compact, edge-to-edge desktop header.
+   Keep announcement rotation and all existing controls/links in the React markup;
+   this layer only removes wasted horizontal margins and excess vertical height. */
+@media (min-width: 1251px) {
+  html body .header .header-main.container {
+    display: flex !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 60px !important;
+    height: 60px !important;
+    margin: 0 !important;
+    padding: 4px 16px !important;
+    gap: clamp(10px, 1vw, 18px) !important;
+    align-items: center !important;
+  }
+
+  html body .header .header-main > .workspace-menu-row {
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    margin: 0 !important;
+  }
+
+  html body .header .header-main > .workspace-menu-row .workspace-menu-toggle {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  html body .header .header-main > .brand-logo-link {
+    flex: 0 0 clamp(205px, 15vw, 260px) !important;
+    width: clamp(205px, 15vw, 260px) !important;
+    max-width: clamp(205px, 15vw, 260px) !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  html body .header .header-main > .brand-logo-link .kejetia-official-logo {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 44px !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+
+  html body .header .header-main > .search-bar {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 160px !important;
+    max-width: none !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    padding-block: 2px !important;
+  }
+
+  html body .header .header-main > .search-bar .search-tool-button {
+    height: 32px !important;
+  }
+
+  html body .header .header-main > .search-bar > .search-submit-icon[type="submit"] {
+    width: 34px !important;
+    height: 34px !important;
+    flex-basis: 34px !important;
+  }
+
+  html body .header .header-main > .header-filter-wrap {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+
+  html body .header .header-main > .header-actions {
+    flex: 0 0 auto !important;
+    min-width: max-content !important;
+    margin: 0 0 0 auto !important;
+    gap: clamp(8px, .8vw, 14px) !important;
+    align-items: center !important;
+  }
+
+  html body .header .storefront-primary-nav {
+    width: 100% !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    margin: 0 !important;
+  }
+
+  html body .header .storefront-nav-inner {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    margin: 0 !important;
+    padding: 0 16px !important;
+    gap: clamp(12px, 1.2vw, 22px) !important;
+    flex-wrap: nowrap !important;
+  }
+
+  html body .header .storefront-nav-link {
+    min-height: 40px !important;
+    white-space: nowrap !important;
+  }
+
+  html body .header .all-categories-trigger,
+  html body .header .storefront-language-button {
+    min-height: 32px !important;
+  }
+}
+
+/* Storefront recovery: align the homepage to the viewport and restore clean campaign layouts.
+   Keep the existing React structure, links, announcement rotation and responsive interactions. */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+html body .header {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html body .header .market-announcement-carousel {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+
+html body .header .market-announcement-track {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+}
+
+html body .header .market-announcement-static {
+  display: flex !important;
+  width: 100% !important;
+  min-height: 38px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  padding: 7px 16px !important;
+  text-align: center !important;
+  line-height: 1.35 !important;
+}
+
+html body .header .header-main.container {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+
+html body .header .storefront-primary-nav {
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+
+html body .header .storefront-nav-inner {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+
+html body .homepage-campaign-layout {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 22px clamp(16px, 2.4vw, 42px) 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+}
+
+html body .campaign-premium-deals {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+html body .campaign-section-heading {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 8px 20px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 0 14px !important;
+}
+
+html body .campaign-premium-title-group {
+  min-width: 0 !important;
+}
+
+html body .campaign-section-heading h2 {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  line-height: 1.25 !important;
+}
+
+html body .campaign-section-heading p {
+  display: block !important;
+  margin: 5px 0 0 !important;
+  max-width: 72ch !important;
+  line-height: 1.45 !important;
+}
+
+html body .campaign-advertise-brand-cta,
+html body .campaign-section-heading > a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  line-height: 1.35 !important;
+}
+
+html body .campaign-premium-grid,
+html body .campaign-premium-reference-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+html body .campaign-premium-tile {
+  position: relative !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 220px !important;
+  height: clamp(220px, 15vw, 286px) !important;
+  overflow: hidden !important;
+  border-radius: 18px !important;
+  isolation: isolate !important;
+}
+
+html body .campaign-premium-tile > img {
+  object-fit: cover !important;
+  object-position: center !important;
+}
+
+html body .campaign-image-shade {
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(90deg, rgba(15, 20, 31, .78) 0%, rgba(15, 20, 31, .42) 52%, rgba(15, 20, 31, .04) 100%) !important;
+  z-index: 1 !important;
+}
+
+html body .campaign-premium-copy {
+  position: absolute !important;
+  z-index: 2 !important;
+  left: clamp(18px, 2vw, 30px) !important;
+  right: clamp(16px, 2vw, 28px) !important;
+  bottom: 20px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  max-width: min(70%, 420px) !important;
+  color: #fff !important;
+  line-height: 1.35 !important;
+}
+
+html body .campaign-premium-copy small {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: .035em !important;
+  line-height: 1.35 !important;
+}
+
+html body .campaign-premium-copy strong {
+  display: block !important;
+  margin: 0 !important;
+  font-size: clamp(21px, 1.7vw, 30px) !important;
+  line-height: 1.15 !important;
+  font-weight: 800 !important;
+  text-wrap: balance !important;
+}
+
+html body .campaign-premium-copy > span:not(.campaign-premium-discover) {
+  display: block !important;
+  font-size: 15px !important;
+  line-height: 1.45 !important;
+}
+
+html body .campaign-premium-discover {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 2px !important;
+  font-weight: 750 !important;
+  line-height: 1.4 !important;
+}
+
+html body .campaign-ad-tag {
+  position: absolute !important;
+  z-index: 3 !important;
+  top: 12px !important;
+  right: 12px !important;
+  max-width: calc(100% - 24px) !important;
+  padding: 5px 9px !important;
+  border-radius: 6px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+
+html body .campaign-deal-tiles.container {
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html body .campaign-deal-tile {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+  min-height: 78px !important;
+  padding: 12px 14px !important;
+  border: 1px solid #f1d9cb !important;
+  border-radius: 14px !important;
+  background: #fff7f2 !important;
+  text-align: left !important;
+  line-height: 1.35 !important;
+  white-space: normal !important;
+  text-decoration: none !important;
+}
+
+html body .campaign-deal-tile strong,
+html body .campaign-deal-tile small,
+html body .campaign-deal-cta {
+  display: block !important;
+  max-width: 100% !important;
+  line-height: 1.35 !important;
+}
+
+html body .campaign-deal-tile strong {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+
+html body .campaign-deal-tile small {
+  font-size: 12px !important;
+  color: #59636e !important;
+}
+
+html body .campaign-deal-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+}
+
+html body .campaign-deal-cta {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin-top: 2px !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+  color: #c44700 !important;
+}
+
+html body .campaign-savings-banner {
+  position: relative !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 18px !important;
+  width: 100% !important;
+  min-height: 92px !important;
+  margin: 0 !important;
+  padding: 18px 22px !important;
+  overflow: hidden !important;
+  border: 1px solid #ffe0cf !important;
+  border-radius: 14px !important;
+  background: linear-gradient(100deg, #fff0e6 0%, #fff8f4 100%) !important;
+}
+
+html body .campaign-savings-copy {
+  position: relative !important;
+  z-index: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+  max-width: 75% !important;
+  line-height: 1.4 !important;
+}
+
+html body .campaign-savings-copy small {
+  display: block !important;
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+  font-weight: 800 !important;
+  letter-spacing: .04em !important;
+}
+
+html body .campaign-savings-copy strong {
+  display: block !important;
+  margin: 0 !important;
+  font-size: clamp(17px, 1.35vw, 22px) !important;
+  line-height: 1.25 !important;
+}
+
+html body .campaign-savings-copy > span {
+  display: block !important;
+  line-height: 1.45 !important;
+}
+
+html body .campaign-savings-cta {
+  position: relative !important;
+  z-index: 3 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+  min-height: 42px !important;
+  padding: 10px 16px !important;
+  border-radius: 10px !important;
+  white-space: nowrap !important;
+  line-height: 1.3 !important;
+}
+
+html body .campaign-brand-spotlight {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 22px clamp(16px, 2.4vw, 42px) 0 !important;
+}
+
+html body .campaign-brand-spotlight .campaign-section-heading {
+  margin-bottom: 12px !important;
+}
+
+html body .campaign-brand-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+html body .campaign-brand-card {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  min-height: 150px !important;
+  padding: 14px !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  text-align: center !important;
+  text-decoration: none !important;
+  line-height: 1.4 !important;
+}
+
+html body .campaign-brand-image {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  height: 64px !important;
+  flex: 0 0 64px !important;
+  overflow: hidden !important;
+}
+
+html body .campaign-brand-image img {
+  object-fit: contain !important;
+}
+
+html body .campaign-brand-card strong,
+html body .campaign-brand-card small,
+html body .campaign-brand-cta {
+  display: block !important;
+  max-width: 100% !important;
+  line-height: 1.35 !important;
+}
+
+html body .campaign-brand-empty {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 12px 24px !important;
+  width: 100% !important;
+  min-height: 82px !important;
+  grid-column: 1 / -1 !important;
+  padding: 16px 20px !important;
+  border: 1px solid #ffe0cf !important;
+  border-radius: 12px !important;
+  background: #fff5ef !important;
+  text-align: left !important;
+  text-decoration: none !important;
+  line-height: 1.45 !important;
+}
+
+html body .campaign-brand-empty > strong,
+html body .campaign-brand-empty > span,
+html body .campaign-brand-empty > b {
+  display: block !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  line-height: 1.45 !important;
+}
+
+html body .campaign-brand-empty > strong {
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  color: #b83218 !important;
+}
+
+html body .campaign-brand-empty > span {
+  flex: 1 1 320px !important;
+  color: #6a3a2c !important;
+}
+
+html body .campaign-brand-empty > b {
+  flex: 0 0 auto !important;
+  color: #c44700 !important;
+}
+
+html body .homepage-paid-promotions.container {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  padding-inline: clamp(16px, 2.4vw, 42px) !important;
+}
+
+html body .homepage-paid-promotions .campaign-content-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) !important;
+  gap: 18px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+html body .homepage-paid-promotions .campaign-sponsored-section,
+html body .homepage-paid-promotions .campaign-video-section {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid #e6e8ec !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  padding: 16px !important;
+}
+
+@media (min-width: 1251px) {
+  html body .header .header-main.container {
+    padding-inline: clamp(20px, 2.5vw, 44px) !important;
+    gap: clamp(12px, 1.25vw, 24px) !important;
+  }
+
+  html body .header .header-main > .brand-logo-link {
+    flex-basis: clamp(220px, 17vw, 300px) !important;
+    width: clamp(220px, 17vw, 300px) !important;
+    max-width: clamp(220px, 17vw, 300px) !important;
+  }
+
+  html body .header .header-main > .search-bar {
+    flex: 1 1 0 !important;
+    min-width: 220px !important;
+  }
+
+  html body .header .storefront-nav-inner {
+    padding-inline: clamp(20px, 2.5vw, 44px) !important;
+    gap: clamp(14px, 1.4vw, 26px) !important;
+  }
+
+  html body .header .storefront-nav-spacer {
+    flex: 1 1 auto !important;
+    min-width: 18px !important;
+  }
+}
+
+@media (max-width: 1250px) {
+  html body .homepage-campaign-layout {
+    padding: 18px 18px 0 !important;
+  }
+
+  html body .campaign-deal-tiles.container {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  html body .campaign-brand-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  html body .homepage-paid-promotions .campaign-content-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 760px) {
+  html body .header .market-announcement-static {
+    min-height: 34px !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+
+  html body .homepage-campaign-layout {
+    padding: 16px 12px 0 !important;
+    gap: 14px !important;
+  }
+
+  html body .campaign-section-heading {
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+
+  html body .campaign-premium-grid,
+  html body .campaign-premium-reference-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  html body .campaign-premium-tile {
+    min-height: 205px !important;
+    height: 220px !important;
+    border-radius: 14px !important;
+  }
+
+  html body .campaign-premium-copy {
+    left: 16px !important;
+    right: 14px !important;
+    bottom: 16px !important;
+    max-width: 82% !important;
+    gap: 6px !important;
+  }
+
+  html body .campaign-premium-copy strong {
+    font-size: 22px !important;
+  }
+
+  html body .campaign-premium-copy > span:not(.campaign-premium-discover) {
+    font-size: 13px !important;
+  }
+
+  html body .campaign-deal-tiles.container {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  html body .campaign-deal-tile {
+    min-height: 86px !important;
+    padding: 11px !important;
+  }
+
+  html body .campaign-savings-banner {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    padding: 16px !important;
+  }
+
+  html body .campaign-savings-copy {
+    max-width: 100% !important;
+  }
+
+  html body .campaign-savings-cta {
+    white-space: normal !important;
+  }
+
+  html body .campaign-brand-spotlight {
+    padding: 18px 12px 0 !important;
+  }
+
+  html body .campaign-brand-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  html body .campaign-brand-empty {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding: 14px !important;
+  }
+
+  html body .homepage-paid-promotions.container {
+    padding-inline: 12px !important;
+  }
+
+  html body .homepage-paid-promotions .campaign-content-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+}
+
