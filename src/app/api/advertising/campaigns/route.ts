@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to create a campaign." }, { status: 401 });
   if (!canUseAdvertiserSelfService(user.role, user.sellerStatus)) {
-    return NextResponse.json({ error: "Only customer or seller accounts may manage advertiser campaigns. Staff and Super Admin accounts must use their assigned administrative tools." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Only Customer or Vendor Accounts may manage Business Account advertising. Staff and Super Admin accounts must use their assigned administrative tools." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   const contentLengthHeader = request.headers.get("content-length");
@@ -138,7 +138,7 @@ export async function POST(request: Request) {
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to view campaigns." }, { status: 401 });
-  if (!canUseAdvertiserSelfService(user.role, user.sellerStatus)) return NextResponse.json({ error: "Advertiser self-service is available to customer and eligible seller accounts only." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!canUseAdvertiserSelfService(user.role, user.sellerStatus)) return NextResponse.json({ error: "Business Account advertising is available to Customer and eligible Vendor Accounts only." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const db = await getDatabase();
   const items = await db.collection("advertising_campaigns")
     .find({ advertiserUserId: user._id })
