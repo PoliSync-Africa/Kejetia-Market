@@ -1688,10 +1688,6 @@ export default function HomePage() {
                 <p className="detail-photo-caption">{t("productPhoto")} {Math.min(photoIndex+1,photos.length)} of {photos.length} · {t("upToFivePhotos")}</p>
               </div>
               <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2>{(detail as typeof detail & { storeName?: string }).storeName?.trim() && <p className="detail-seller"><Store size={15}/> {(detail as typeof detail & { storeName?: string }).storeName}</p>}
-                {vendorContact && <div className="vendor-contact-actions" aria-label="Contact vendor">
-                  {vendorContact!.phone && <a className="button button-soft" href={"tel:" + vendorContact!.phone}><Phone size={16}/> Call vendor</a>}
-                  {vendorContact!.whatsappPhone && <a className="button button-soft" href={"https://wa.me/" + vendorContact!.whatsappPhone.replace(/\D/g, "")} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/> Chat on WhatsApp</a>}
-                </div>}
                 <p className="detail-market-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={28} height={28} sizes="28px" quality={75} unoptimized /> {t("listedOnKejetia")}</p>
                 <div className="detail-rating">{(detail.reviews || 0) > 0 && (detail.rating || 0) > 0 ? <><Star size={18} fill="currentColor"/><b>{(detail.rating || 0).toFixed(1)}/5</b><span>{detail.reviews} ratings/reviews</span></> : <span>{t("noReviews")}</span>}<a href="#detail-reviews">{t("readReviews")}</a></div>
                 <div className="detail-price">{ghanaCedis(productPricing(detail).price)} {productPricing(detail).hasDiscount && <del>{ghanaCedis(productPricing(detail).listPrice)}</del>} {productPricing(detail).hasDiscount && <span className="detail-discount-label">{productPricing(detail).discountPercent}% off</span>}</div>
@@ -1700,7 +1696,16 @@ export default function HomePage() {
                 {sizes.length>0 && <fieldset className="variant-field"><legend>{t("chooseSize")}</legend><div className="variant-options">{sizes.map((size:string)=><button type="button" className={selectedSize===size?"selected":""} key={size} onClick={()=>setSelectedSize(size)}>{size}</button>)}</div></fieldset>}
                 {colors.length>0 && <fieldset className="variant-field"><legend>{t("chooseColour")}</legend><div className="variant-options">{colors.map((color:string)=><button type="button" className={selectedColor===color?"selected":""} key={color} onClick={()=>setSelectedColor(color)}>{color}</button>)}</div></fieldset>}
                 <div className="detail-facts"><span><b>{t("availabilityLabel")}</b>{hasStockCount ? (stockCount > 0 ? `${stockCount} in stock` : t("outOfStockNow")) : t("checkAvailability")}</span><span><b>{t("condition")}</b>{detail.condition||t("vendorSpecified")}</span><span><b>{t("sku")}</b>{detail.sku||t("notProvided")}</span><span><b>{t("warranty")}</b>{detail.warranty||t("asStatedVendor")}</span><span><b>{t("delivery")}</b>{detail.shippingInfo||t("deliveryCheckout")}</span></div>
-                <button className="button button-primary detail-add" disabled={hasStockCount && stockCount < 1} onClick={()=>{ if(sizes.length&&!selectedSize){setNotice(t("chooseSizeFirst"));return;} if(colors.length&&!selectedColor){setNotice(t("chooseColourFirst"));return;} void addToCart(detail.id); }}>{hasStockCount && stockCount < 1 ? t("outOfStock") : t("addToCart")} <ShoppingCart size={17}/></button>
+                <section className="vendor-contact-panel" aria-label="Arrange purchase directly with seller">
+                  <h3>Contact seller to arrange purchase</h3>
+                  <p>Confirm availability, product options, delivery and payment directly with the seller before you agree to buy.</p>
+                  {vendorContact?.phone && <p className="vendor-contact-phone"><Phone size={15}/> <a href={"tel:" + vendorContact.phone}>{vendorContact.phone}</a></p>}
+                  <div className="vendor-contact-actions">
+                    {vendorContact?.phone && <a className="button button-primary" href={"tel:" + vendorContact.phone}><Phone size={16}/> Call seller</a>}
+                    {vendorContact?.whatsappPhone && <a className="button button-soft" href={"https://wa.me/" + vendorContact.whatsappPhone.replace(/\D/g, "")} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/> WhatsApp seller</a>}
+                    {!vendorContact?.phone && !vendorContact?.whatsappPhone && <p role="status">Seller contact details are not available for this listing yet.</p>}
+                  </div>
+                </section>
                 <button className="detail-save" onClick={()=>toggleWishlist(detail.id)}><Heart size={16} fill={wishlist.includes(detail.id)?"currentColor":"none"}/>{wishlist.includes(detail.id)?t("savedWishlist"):t("saveWishlist")}</button>
               </div>
             </div>
