@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { decideLegacyVendorTransition } from "../src/lib/vendor-subscription-transition-policy.ts";
 import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -52,16 +53,51 @@ test("expiry is immediate, listings are hidden, and reminders are deduplicated",
   assert.match(sellerProducts, /subscriptionEnd <= new Date\(\)/);
 });
 
-test("legacy vendor transition preserves paid periods and handles expired listings safely", () => {
-  assert.match(cron, /_id: "vendor_subscription_transition"/);
-  assert.match(cron, /endsAt: new Date\(now\.getTime\(\) \+ 30 \* 86400000\)/);
+
+const fixedNow = new Date("2026-11-22T12:00:00.000Z");
+const transitionEnd = new Date("2026-12-22T12:00:00.000Z");
+
+test("legacy transition grants an eligible profile only through the shared deadline", () => {
+  assert.deepEqual(decideLegacyVendorTransition({
+    now: fixedNow, transitionEndsAt: transitionEnd, existingEnd: null, existingStatus: undefined
+  }), { kind: "grant", status: "active", endAt: transitionEnd, transitionPeriod: true });
+});
+
+test("legacy transition preserves a longer valid paid period and status", () => {
+  const paidEnd = new Date("2027-02-01T00:00:00.000Z");
+  assert.deepEqual(decideLegacyVendorTransition({
+    now: fixedNow, transitionEndsAt: transitionEnd, existingEnd: paidEnd, existingStatus: "trial"
+  }), { kind: "grant", status: "trial", endAt: paidEnd, transitionPeriod: false });
+});
+
+test("legacy transition skips explicitly expired subscriptions", () => {
+  assert.deepEqual(decideLegacyVendorTransition({
+    now: fixedNow, transitionEndsAt: transitionEnd,
+    existingEnd: new Date("2027-01-01T00:00:00.000Z"), existingStatus: "expired"
+  }), { kind: "skip", reason: "existing_subscription_expired" });
+});
+
+test("legacy transition skips lapsed active and trial periods even if status is stale", () => {
+  for (const status of ["active", "trial"]) {
+    assert.deepEqual(decideLegacyVendorTransition({
+      now: fixedNow, transitionEndsAt: transitionEnd,
+      existingEnd: new Date("2026-11-22T11:59:59.999Z"), existingStatus: status
+    }), { kind: "skip", reason: "existing_subscription_expired" });
+  }
+});
+
+test("legacy transition skips at or after the shared transition deadline", () => {
+  assert.deepEqual(decideLegacyVendorTransition({
+    now: transitionEnd, transitionEndsAt: transitionEnd,
+    existingEnd: null, existingStatus: undefined
+  }), { kind: "skip", reason: "transition_window_ended" });
+});
+
+test("cron persists policy decisions and restores only expiry-deactivated listings", () => {
+  assert.match(cron, /decideLegacyVendorTransition\(/);
   assert.match(cron, /transitionPeriodApplied": true/);
   assert.match(cron, /transitionPeriodApplied.*\$ne: true/);
-  assert.match(cron, /existingEnd > transition\.endsAt/);
   assert.match(cron, /currentPeriodEndAt": nextEnd/);
-  assert.match(cron, /existingStatus === "expired"/);
-  assert.match(cron, /existingEnd && existingEnd <= now/);
-  assert.match(cron, /transition_window_ended/);
   assert.match(cron, /subscriptionDeactivatedAt: \{ \$exists: true \}/);
   assert.match(cron, /\$unset: \{ subscriptionDeactivatedAt: "" \}/);
 });
