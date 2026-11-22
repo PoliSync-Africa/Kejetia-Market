@@ -9107,7 +9107,6 @@ html body .market-announcement-carousel .market-announcement-controls button:hov
 
 /* Final storefront header alignment polish. Keep the announcement strip clean:
    centered copy only, with no decorative fire icon or carousel arrows. */
-html body .header .market-announcement-carousel{
 /* Header polish pass: compact, aligned and responsive to the supplied reference. */
 .header .market-announcement-carousel{
   position:relative!important;
