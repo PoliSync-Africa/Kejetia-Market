@@ -73,7 +73,6 @@ Sentry.init({
       event.spans = event.spans.map((span) =>
         span.data ? { ...span, data: scrubSpanData(span.data) } : span,
       );
-
     }
     return event;
   },
@@ -82,14 +81,13 @@ Sentry.init({
     const links = span.links?.map((link) => ({
       ...link,
       ...(link.attributes ? { attributes: scrubSpanData(link.attributes) } : {}),
-      ...(link.data ? { data: scrubSpanData(link.data) } : {}),
     }));
     return {
       ...span,
       ...(span.data ? { data: scrubSpanData(span.data) } : {}),
       ...(links ? { links } : {}),
     };
-  })
+  }),
   debug: false,
 });
 
