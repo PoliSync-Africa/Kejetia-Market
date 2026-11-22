@@ -24,11 +24,11 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     const [sellerProfile, sellerUser] = await Promise.all([
       db.collection("seller_profiles").findOne(
         { $or: [{ userId: rawSellerId }, { userId: sellerIdObject }] },
-        { projection: { storeName: 1, publishStoreName: 1, userId: 1, businessType: 1 } },
+        { projection: { storeName: 1, publishStoreName: 1, userId: 1, businessType: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1, vendorSubscription: 1 } },
       ),
       db.collection("users").findOne(
         { _id: sellerIdObject, role: "seller", sellerStatus: "approved" },
-        { projection: { _id: 1, businessVerified: 1 } },
+        { projection: { _id: 1, businessVerified: 1, phone: 1 } },
       ),
     ]);
 
@@ -37,6 +37,11 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       return NextResponse.json({ error: "Product not found." }, { status: 404 });
     }
 
+    const subscription = sellerProfile.vendorSubscription;
+    const periodEnd = subscription?.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
+    if (!periodEnd || periodEnd <= new Date() || !["trial", "active"].includes(String(subscription?.status || ""))) {
+      return NextResponse.json({ error: "Product not found." }, { status: 404 });
+    }
     const publishStoreName = sellerProfile.publishStoreName === true && typeof sellerProfile.storeName === "string";
     const storeName = publishStoreName ? sellerProfile.storeName.trim() : "";
     const publicItem = toPublicProduct(product, {
@@ -45,7 +50,14 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       sellerStoreName: storeName,
       sellerBusinessVerified: sellerUser.businessVerified === true,
     });
-    return NextResponse.json({ item: publicItem }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({
+      item: publicItem,
+      vendorContact: {
+        phone: typeof sellerProfile.phone === "string" ? sellerProfile.phone : (typeof sellerUser.phone === "string" ? sellerUser.phone : ""),
+        whatsappPhone: typeof sellerProfile.whatsappPhone === "string" ? sellerProfile.whatsappPhone : (typeof sellerProfile.phone === "string" ? sellerProfile.phone : ""),
+        whatsappSameAsPhone: sellerProfile.whatsappSameAsPhone !== false
+      }
+    }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "The product catalogue is temporarily unavailable." }, { status: 503 });
   }
