@@ -12004,3 +12004,121 @@ html body .header .storefront-language-button{
     margin-left: 0 !important;
   }
 }
+
+
+/* Follow-up: align the desktop header and navigation to a wider shared content rail.
+   The previous adjustment widened only the header row; the navigation retained its
+   older 1480px cap, leaving both rows visually inset on large screens. */
+@media (min-width: 1251px) {
+  html body .header .header-main.container {
+    width: min(1800px, calc(100% - 48px)) !important;
+    max-width: 1800px !important;
+    margin-inline: auto !important;
+    grid-template-columns: 44px minmax(220px, 300px) minmax(0, 1fr) auto !important;
+    column-gap: clamp(14px, 1.1vw, 22px) !important;
+  }
+
+  html body .header .storefront-nav-inner {
+    width: min(1800px, calc(100% - 48px)) !important;
+    max-width: 1800px !important;
+    margin-inline: auto !important;
+  }
+
+  html body .header .header-main.container .search-bar {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+}
+
+
+/* Final desktop header refinement: near-edge-to-edge width with a shorter vertical profile.
+   Keep the sizing rules desktop-only so the existing responsive layouts and rotating
+   announcement content remain untouched. */
+@media (min-width: 1251px) {
+  html body .header .header-main.container {
+    width: calc(100% - 24px) !important;
+    max-width: none !important;
+    min-height: 62px !important;
+    padding-block: 5px !important;
+    margin-inline: 12px !important;
+    grid-template-columns: 44px minmax(220px, 300px) minmax(0, 1fr) auto !important;
+    column-gap: clamp(12px, 1vw, 18px) !important;
+  }
+
+  html body .header .header-main .brand-logo-link .kejetia-official-logo {
+    max-height: 48px !important;
+  }
+
+  html body .header .header-main .search-bar {
+    min-width: 0 !important;
+  }
+
+  html body .header .storefront-nav-inner {
+    width: calc(100% - 24px) !important;
+    max-width: none !important;
+    min-height: 40px !important;
+    margin-inline: 12px !important;
+    gap: clamp(12px, 1.25vw, 22px) !important;
+  }
+
+  html body .header .storefront-primary-nav {
+    min-height: 40px !important;
+  }
+
+  html body .header .storefront-nav-link {
+    min-height: 40px !important;
+  }
+
+  html body .header .all-categories-trigger {
+    min-height: 34px !important;
+  }
+
+  html body .header .storefront-language-button {
+    min-height: 34px !important;
+  }
+}
+
+
+/* Further compact desktop header height, without changing its horizontal layout. */
+@media (min-width: 1251px) {
+  html body .header .header-main.container {
+    min-height: 52px !important;
+    padding-block: 2px !important;
+  }
+
+  html body .header .header-main .brand-logo-link .kejetia-official-logo {
+    max-height: 40px !important;
+  }
+
+  html body .header .header-main .workspace-menu-toggle {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  html body .header .header-main .search-bar {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding-block: 2px !important;
+  }
+
+  html body .header .header-main .search-submit-icon {
+    width: 36px !important;
+    height: 36px !important;
+    flex-basis: 36px !important;
+  }
+
+  html body .header .storefront-primary-nav,
+  html body .header .storefront-nav-inner {
+    min-height: 34px !important;
+  }
+
+  html body .header .storefront-nav-link {
+    min-height: 34px !important;
+  }
+
+  html body .header .all-categories-trigger,
+  html body .header .storefront-language-button {
+    min-height: 30px !important;
+  }
+}
