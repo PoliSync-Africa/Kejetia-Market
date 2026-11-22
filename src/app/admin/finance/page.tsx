@@ -10,6 +10,7 @@ type FinanceOverview = {
   currency: string;
   orders: { paid: number; pendingPayment: number; cancelled: number };
   ledger: { gross: number; platformFee: number; sellerNet: number };
+  subscriptions: { revenueGhs: number; paidPayments: number };
   payoutRecords: number;
   payouts: { status: string; count: number; gross: number; platformFee: number; sellerNet: number; paidAmount: number }[];
 };
@@ -53,6 +54,7 @@ export default function FinancePage() {
             <div className="metric-card"><Coins /><span>Gross processed</span><strong>{money(data.ledger.gross)}</strong></div>
             <div className="metric-card"><BarChart3 /><span>Historical platform fees</span><strong>{money(data.ledger.platformFee)}</strong></div>
             <div className="metric-card"><ShieldCheck /><span>Seller net</span><strong>{money(data.ledger.sellerNet)}</strong></div>
+            <div className="metric-card"><Coins /><span>Subscription revenue</span><strong>{money(data.subscriptions.revenueGhs)}</strong><small>{data.subscriptions.paidPayments} verified payment(s)</small></div>
           </div>
         ) : <div className="form-message">{message}</div>}
         {data && <section style={{ marginTop: 28 }} aria-labelledby="payout-oversight-title">
