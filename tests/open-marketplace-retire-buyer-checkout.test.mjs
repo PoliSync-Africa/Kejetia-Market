@@ -40,6 +40,8 @@ test("buyer payment initialization endpoints are retired without changing reconc
 });
 
 test("seller subscription payments remain a separate workflow", () => {
-  const fs = read("../src/app/api/vendor-subscription/route.ts");
-  assert.match(fs, /POST|subscription/i);
+  const subscriptionInitialize = read("../src/app/api/seller/subscription/initialize/route.ts");
+  const subscriptionVerify = read("../src/app/api/seller/subscription/verify/route.ts");
+  assert.match(subscriptionInitialize, /POST|subscription/i);
+  assert.match(subscriptionVerify, /POST|subscription/i);
 });
