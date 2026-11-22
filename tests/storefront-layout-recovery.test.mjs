@@ -27,6 +27,8 @@ test("rebuilt storefront scopes the new visual system without removing announcem
   assert.match(home, /setAnnouncementIndex/);
   assert.match(home, /campaign-premium-reference-grid/);
   assert.match(home, /campaign-brand-spotlight/);
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /html body \.header \.market-announcement-carousel\{\s*\/\* Header polish pass/);
 });
 
 
@@ -47,5 +49,6 @@ test("empty sponsored, video, brand and seasonal placements are not rendered wit
   assert.match(home, /\(sponsoredAds\.length > 0 \|\| catalogue\.length > 0\) && <section className="campaign-sponsored-section"/);
   assert.match(home, /videoAds\.length > 0 && <section className="campaign-video-section"/);
   assert.match(home, /featuredStores\.length > 0 && <section id="featured-stores"/);
-  assert.match(home, /seasonalCampaign && <section className="campaign-seasonal-banner has-campaign"/);
+  assert.match(home, /seasonalCampaign && \(\(\) => \{/);
+  assert.match(home, /const campaign = seasonalCampaign;\s*if \(!campaign\) return null;/);
 });
