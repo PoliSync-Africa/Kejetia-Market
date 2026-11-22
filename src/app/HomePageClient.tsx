@@ -1671,7 +1671,7 @@ export default function HomePage() {
           <section className="product-modal" role="dialog" aria-modal="true" aria-label={detail.name} onClick={(event) => event.stopPropagation()}>
             <button className="product-modal-close" onClick={() => setSelectedProduct(null)} aria-label={t("closeProductDetails")}><X /></button>
             <div className="detail-grid">
-              <div className="detail-gallery"><div className="detail-main-image"><MarketplaceImage src={photos[Math.min(activePhoto, photos.length-1)] || detail.image} alt={detail.name} /></div>
+              <div className="detail-gallery"><div className="detail-main-image"><MarketplaceImage src={photos[Math.max(0, Math.min(activePhoto, photos.length - 1))] || detail.image} alt={detail.name} /></div>
                 {photos.length>1 && <div className="detail-thumbnails">{photos.map((photo,index)=><button className={activePhoto===index?"active":""} key={photo+index} onClick={()=>setActivePhoto(index)} aria-label={`${t("viewPhoto")} ${index+1}`}><MarketplaceImage src={photo} alt={`${detail.name} ${t("productPhoto")} ${index+1}`}/></button>)}</div>}
                 <p className="detail-photo-caption">{t("productPhoto")} {Math.min(activePhoto+1,photos.length)} of {photos.length} · {t("upToFivePhotos")}</p>
               </div>
