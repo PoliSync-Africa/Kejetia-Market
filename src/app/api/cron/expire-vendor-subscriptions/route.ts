@@ -78,6 +78,7 @@ async function expireSubscriptions(request: Request) {
   // The daily cron sends one reminder for each period ending in seven days.
   const reminderStart = new Date(now.getTime() + 7 * 86400000);
   const reminderEnd = new Date(now.getTime() + 8 * 86400000);
+  const staleClaimBefore = new Date(now.getTime() - 30 * 60 * 1000);
   const due = await db.collection("seller_profiles").find({
     status: "approved",
     "vendorSubscription.status": { $in: ["trial", "active"] },
@@ -97,7 +98,9 @@ async function expireSubscriptions(request: Request) {
       "vendorSubscription.currentPeriodEndAt": endAt,
       $or: [
         { "vendorSubscription.renewalReminderClaimedForEndAt": { $exists: false } },
-        { "vendorSubscription.renewalReminderClaimedForEndAt": { $ne: endAt } }
+        { "vendorSubscription.renewalReminderClaimedForEndAt": { $ne: endAt } },
+        { "vendorSubscription.renewalReminderClaimedAt": { $exists: false } },
+        { "vendorSubscription.renewalReminderClaimedAt": { $lte: staleClaimBefore } }
       ]
     }, { $set: { "vendorSubscription.renewalReminderClaimedForEndAt": endAt, "vendorSubscription.renewalReminderClaimedAt": now } });
     if (claim.modifiedCount !== 1) continue;
