@@ -1637,7 +1637,7 @@ export default function HomePage() {
             </div>
           </section>}
           {seasonalCampaign && <section className="campaign-seasonal-banner has-campaign" aria-label="Seasonal paid campaign">
-            <Link href={destination(seasonalCampaign)} className="campaign-seasonal-content"><Image src={seasonalCampaign.creativeUrl} alt={seasonalCampaign.name} fill sizes="100vw" unoptimized/><span className="campaign-seasonal-shade"/><span className="campaign-seasonal-copy"><small>SEASONAL CAMPAIGN · SPONSORED</small><strong>{seasonalCampaign.name}</strong><span>{seasonalCampaign.creativeText || "Explore seasonal offers on Kejetia Market."}</span><b>Shop now <ArrowRight size={15}/></b></span></Link>
+            {seasonalCampaign ? <Link href={destination(seasonalCampaign)} className="campaign-seasonal-content"><Image src={seasonalCampaign.creativeUrl} alt={seasonalCampaign.name} fill sizes="100vw" unoptimized/><span className="campaign-seasonal-shade"/><span className="campaign-seasonal-copy"><small>SEASONAL CAMPAIGN · SPONSORED</small><strong>{seasonalCampaign.name}</strong><span>{seasonalCampaign.creativeText || "Explore seasonal offers on Kejetia Market."}</span><b>Shop now <ArrowRight size={15}/></b></span></Link> : <Link href="/advertise" className="campaign-seasonal-empty"><span><small>SEASONAL CAMPAIGN · PAID PLACEMENT</small><strong>Bring your seasonal promotion to Kejetia Market</strong><span>Reserve this banner for Christmas, Black Friday, Eid and other campaigns.</span></span><b>Advertise a campaign <ArrowRight size={15}/></b></Link>}
           </section>}
         </section>;
       })()}
@@ -1660,7 +1660,9 @@ export default function HomePage() {
       </section>
 
       {selectedProduct && (() => {
-        const detail = selectedProduct!;
+        if (!selectedProduct) return null;
+        const detail = selectedProduct;
+        const stock = detail.stock;
         const photos = (detail.images?.length ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
 
         const sizes = detail.sizes || detail.options?.size || [];
@@ -1675,8 +1677,8 @@ export default function HomePage() {
               </div>
               <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2>{(detail as typeof detail & { storeName?: string }).storeName?.trim() && <p className="detail-seller"><Store size={15}/> {(detail as typeof detail & { storeName?: string }).storeName}</p>}
                 {vendorContact && <div className="vendor-contact-actions" aria-label="Contact vendor">
-                  {vendorContact!.phone && <a className="button button-soft" href={"tel:" + vendorContact!.phone}><Phone size={16}/> Call vendor</a>}
-                  {vendorContact!.whatsappPhone && <a className="button button-soft" href={"https://wa.me/" + vendorContact!.whatsappPhone.replace(/\D/g, "")} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/> Chat on WhatsApp</a>}
+                  {vendorContact.phone && <a className="button button-soft" href={"tel:" + vendorContact.phone}><Phone size={16}/> Call vendor</a>}
+                  {vendorContact.whatsappPhone && <a className="button button-soft" href={"https://wa.me/" + vendorContact.whatsappPhone.replace(/\D/g, "")} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/> Chat on WhatsApp</a>}
                 </div>}
                 <p className="detail-market-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={28} height={28} sizes="28px" quality={75} unoptimized /> {t("listedOnKejetia")}</p>
                 <div className="detail-rating">{(detail.reviews || 0) > 0 && (detail.rating || 0) > 0 ? <><Star size={18} fill="currentColor"/><b>{(detail.rating || 0).toFixed(1)}/5</b><span>{detail.reviews} ratings/reviews</span></> : <span>{t("noReviews")}</span>}<a href="#detail-reviews">{t("readReviews")}</a></div>
@@ -1685,8 +1687,8 @@ export default function HomePage() {
                 <p className="detail-description">{detail.description || t("productDescriptionMissing")}</p>
                 {sizes.length>0 && <fieldset className="variant-field"><legend>{t("chooseSize")}</legend><div className="variant-options">{sizes.map((size:string)=><button type="button" className={selectedSize===size?"selected":""} key={size} onClick={()=>setSelectedSize(size)}>{size}</button>)}</div></fieldset>}
                 {colors.length>0 && <fieldset className="variant-field"><legend>{t("chooseColour")}</legend><div className="variant-options">{colors.map((color:string)=><button type="button" className={selectedColor===color?"selected":""} key={color} onClick={()=>setSelectedColor(color)}>{color}</button>)}</div></fieldset>}
-                <div className="detail-facts"><span><b>{t("availabilityLabel")}</b>{typeof detail.stock==="number"?(detail.stock>0?`${detail.stock} in stock`:t("outOfStockNow")):t("checkAvailability")}</span><span><b>{t("condition")}</b>{detail.condition||t("vendorSpecified")}</span><span><b>{t("sku")}</b>{detail.sku||t("notProvided")}</span><span><b>{t("warranty")}</b>{detail.warranty||t("asStatedVendor")}</span><span><b>{t("delivery")}</b>{detail.shippingInfo||t("deliveryCheckout")}</span></div>
-                <button className="button button-primary detail-add" disabled={typeof detail.stock==="number" && detail.stock<1} onClick={()=>{ if(sizes.length&&!selectedSize){setNotice(t("chooseSizeFirst"));return;} if(colors.length&&!selectedColor){setNotice(t("chooseColourFirst"));return;} void addToCart(detail.id); }}>{typeof detail.stock==="number"&&detail.stock<1?t("outOfStock"):t("addToCart")} <ShoppingCart size={17}/></button>
+                <div className="detail-facts"><span><b>{t("availabilityLabel")}</b>{typeof stock==="number"?(stock>0?`${stock} in stock`:t("outOfStockNow")):t("checkAvailability")}</span><span><b>{t("condition")}</b>{detail.condition||t("vendorSpecified")}</span><span><b>{t("sku")}</b>{detail.sku||t("notProvided")}</span><span><b>{t("warranty")}</b>{detail.warranty||t("asStatedVendor")}</span><span><b>{t("delivery")}</b>{detail.shippingInfo||t("deliveryCheckout")}</span></div>
+                <button className="button button-primary detail-add" disabled={typeof stock==="number" && stock<1} onClick={()=>{ if(sizes.length&&!selectedSize){setNotice(t("chooseSizeFirst"));return;} if(colors.length&&!selectedColor){setNotice(t("chooseColourFirst"));return;} void addToCart(detail.id); }}>{typeof stock==="number"&&stock<1?t("outOfStock"):t("addToCart")} <ShoppingCart size={17}/></button>
                 <button className="detail-save" onClick={()=>toggleWishlist(detail.id)}><Heart size={16} fill={wishlist.includes(detail.id)?"currentColor":"none"}/>{wishlist.includes(detail.id)?t("savedWishlist"):t("saveWishlist")}</button>
               </div>
             </div>
