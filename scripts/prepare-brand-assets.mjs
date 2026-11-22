@@ -25,7 +25,8 @@ const horizontalOutputs = [240, 380, 480, 760, 1140].map((width) => ({
 for (const variant of horizontalOutputs) {
   await sharp(horizontalSource)
     .resize({ width: variant.width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 })
-    .webp({ quality: 92, effort: 6, smartSubsample: false })
+    // Favor visual fidelity: high-quality WebP with full effort and no chroma subsampling.
+    .webp({ quality: 96, effort: 6, smartSubsample: false })
     .toFile(variant.output);
 }
 
