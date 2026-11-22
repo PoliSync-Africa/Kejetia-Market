@@ -1638,9 +1638,13 @@ export default function HomePage() {
               {featuredStores.length ? featuredStores.map(store => <Link href={destination(store)} className="campaign-brand-card" key={store.id}><span className="campaign-brand-image"><Image src={store.creativeUrl} alt={store.name} fill sizes="(max-width: 760px) 44vw, 180px" unoptimized/></span><strong>{store.name}</strong><small>Sponsored store</small><span className="campaign-brand-cta">Visit store <ArrowRight size={13}/></span></Link>) : <Link href="/advertise" className="campaign-brand-empty"><Store size={26}/><strong>Your brand could appear here</strong><span>Book a sponsored store spotlight on Kejetia Market.</span><b>Advertise your store <ArrowRight size={14}/></b></Link>}
             </div>
           </section>}
-          {seasonalCampaign && <section className="campaign-seasonal-banner has-campaign" aria-label="Seasonal paid campaign">
-            <Link href={destination(seasonalCampaign)} className="campaign-seasonal-content"><Image src={seasonalCampaign.creativeUrl} alt={seasonalCampaign.name} fill sizes="100vw" unoptimized/><span className="campaign-seasonal-shade"/><span className="campaign-seasonal-copy"><small>SEASONAL CAMPAIGN · SPONSORED</small><strong>{seasonalCampaign.name}</strong><span>{seasonalCampaign.creativeText || "Explore seasonal offers on Kejetia Market."}</span><b>Shop now <ArrowRight size={15}/></b></span></Link>
-          </section>}
+          {(() => {
+            if (!seasonalCampaign) return null;
+            const campaign = seasonalCampaign;
+            return <section className="campaign-seasonal-banner has-campaign" aria-label="Seasonal paid campaign">
+              <Link href={destination(campaign)} className="campaign-seasonal-content"><Image src={campaign.creativeUrl} alt={campaign.name} fill sizes="100vw" unoptimized/><span className="campaign-seasonal-shade"/><span className="campaign-seasonal-copy"><small>SEASONAL CAMPAIGN · SPONSORED</small><strong>{campaign.name}</strong><span>{campaign.creativeText || "Explore seasonal offers on Kejetia Market."}</span><b>Shop now <ArrowRight size={15}/></b></span></Link>
+            </section>;
+          })()}
         </section>;
       })()}
 
@@ -1663,7 +1667,8 @@ export default function HomePage() {
 
       {selectedProduct && (() => {
         const detail = selectedProduct!;
-        const photos = (detail.images?.length ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
+        const photos = (detail.images && detail.images.length > 0 ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
+        const stock = detail.stock;
 
         const sizes = detail.sizes || detail.options?.size || []; 
         const colors = detail.colors || detail.options?.color || [];
