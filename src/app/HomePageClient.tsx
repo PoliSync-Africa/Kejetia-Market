@@ -1673,8 +1673,9 @@ export default function HomePage() {
         const photoIndex = typeof activePhoto === "number" && Number.isFinite(activePhoto) ? activePhoto : 0;
         const mainPhoto = photos[Math.min(photoIndex, Math.max(photos.length - 1, 0))] ?? detail.image ?? "";
         const stock = detail.stock;
-        const hasStockCount = typeof stock === "number" && Number.isFinite(stock);
-        const stockCount = typeof stock === "number" ? Math.max(0, Math.floor(Number.isFinite(stock) ? stock : 0)) : 0;
+        const stockNumber = typeof stock === "number" ? stock : 0;
+        const hasStockCount = typeof stock === "number" && Number.isFinite(stockNumber);
+        const stockCount = Number.isFinite(stockNumber) ? Math.max(0, Math.floor(stockNumber)) : 0;
 
         const sizes = detail.sizes || detail.options?.size || []; 
         const colors = detail.colors || detail.options?.color || [];
