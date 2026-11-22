@@ -23,7 +23,8 @@ export async function GET(request: Request) {
   const db = await getDatabase();
   const campaignsCollection = db.collection("advertising_campaigns");
   const investigationsCollection = db.collection("advertising_investigations");
-  const [campaigns, campaignTotal, statusCounts, billingCounts, paidCampaigns, otherCurrencyPaidCount, investigations, investigationTotal] = await Promise.all([
+  const businessAccountsCollection = db.collection("advertiser_applications");
+  const [campaigns, campaignTotal, statusCounts, billingCounts, paidCampaigns, otherCurrencyPaidCount, investigations, investigationTotal, businessAccountTotal, businessAccountStatusCounts] = await Promise.all([
     campaignsCollection.find({})
       .project({ name: 1, businessName: 1, placement: 1, objective: 1, creativeText: 1, destinationUrl: 1, status: 1, billingStatus: 1, budget: 1, currency: 1, startAt: 1, endAt: 1, pricingApprovedAt: 1, adminCompedAt: 1, createdAt: 1, updatedAt: 1, reviewNote: 1 })
       .sort({ updatedAt: -1, _id: -1 }).skip((campaignPage - 1) * pageSize).limit(pageSize).toArray(),
@@ -35,7 +36,9 @@ export async function GET(request: Request) {
     investigationsCollection.find({})
       .project({ campaignId: 1, campaignName: 1, reason: 1, evidenceSummary: 1, evidenceRefs: 1, status: 1, outcome: 1, openedBy: 1, openedAt: 1, updatedAt: 1, resolutionNote: 1 })
       .sort({ updatedAt: -1, _id: -1 }).skip((investigationPage - 1) * pageSize).limit(pageSize).toArray(),
-    investigationsCollection.countDocuments({})
+    investigationsCollection.countDocuments({}),
+    businessAccountsCollection.countDocuments({ accountType: "business" }),
+    businessAccountsCollection.aggregate([{ $match: { accountType: "business" } }, { $group: { _id: "$status", count: { $sum: 1 } } }]).toArray()
   ]);
 
   const paidBudgetGhs = paidCampaigns.reduce((sum, item) => sum + (typeof item.budget === "number" && Number.isFinite(item.budget) ? item.budget : 0), 0);
@@ -50,6 +53,7 @@ export async function GET(request: Request) {
       billingCounts: asCounts(billingCounts),
       paidBudgetGhs: Math.round(paidBudgetGhs * 100) / 100,
       paidCampaignsOtherCurrencyCount: otherCurrencyPaidCount,
+      businessAccounts: { total: businessAccountTotal, statusCounts: asCounts(businessAccountStatusCounts) },
       performance: { impressions: null, clicks: null, conversions: null, note: "Not available: validated, deduplicated campaign event tracking is not currently established." }
     }
   }, { headers: { "Cache-Control": "no-store" } });
