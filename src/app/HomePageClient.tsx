@@ -1421,6 +1421,8 @@ export default function HomePage() {
 
       </header>
 
+      {false && (
+        <>
       <h1 className="visually-hidden">Kejetia Market — Shop Smart, Save More</h1>
 
       {(() => {
@@ -1790,34 +1792,27 @@ export default function HomePage() {
   <div className="container footer-bottom footer-temu-bottom footer-premium-bottom"><span>© {new Date().getFullYear()} Kejetia Online Mall. {t("allRightsReserved")}</span><Link href="/policies">{t("legalPolicies")}</Link></div>
 </footer>
 
+        </>
+      )}
+      <section
+        className="storefront-clean-preview"
+        aria-label="Clean storefront preview for approval"
+        style={{ minHeight: "min(68vh, 680px)", display: "grid", placeItems: "center", padding: "clamp(24px, 5vw, 64px) 20px", background: "#fffaf5" }}
+      >
+        <div style={{ width: "100%", maxWidth: 960, minHeight: 360, display: "grid", placeContent: "center", justifyItems: "center", gap: 16, padding: "clamp(24px, 5vw, 64px)", textAlign: "center", border: "1px dashed #f4b183", borderRadius: 24, background: "#ffffff" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", borderRadius: 999, padding: "7px 12px", background: "#fff0e3", color: "#9a3412", fontSize: 12, fontWeight: 800, letterSpacing: ".12em" }}>PREVIEW · AWAITING APPROVAL</span>
+          <h1 style={{ maxWidth: 680, margin: 0, color: "#191919", fontSize: "clamp(28px, 4vw, 46px)", lineHeight: 1.12, fontWeight: 800 }}>A clean canvas for the new Kejetia Market storefront</h1>
+          <p style={{ maxWidth: 600, margin: 0, color: "#666666", fontSize: 16, lineHeight: 1.7 }}>Promotions, campaign banners, product sections, listings, and the storefront footer are hidden in this preview. The existing header and essential account and cart access remain available.</p>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 8 }}>
+            {["Promotions hidden", "Listings hidden", "Header retained", "No production changes"].map((item) => <span key={item} style={{ border: "1px solid #e7e5e4", borderRadius: 999, padding: "8px 12px", color: "#44403c", background: "#fafaf9", fontSize: 13 }}>{item}</span>)}
+          </div>
+        </div>
+      </section>
       <Link href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart&authReason=cart"} className={`floating-cart-summary ${cartCount > 0 ? "has-items" : ""}`} aria-label={`Open cart: ${cartCount} items`}><span className="floating-cart-icon"><ShoppingCart size={22}/><i>{cartCount}</i></span><span className="floating-cart-label">{t("viewCart")}</span></Link>
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label={t("closeMessage")} onClick={() => setNotice("")}><X size={16} /></button></div>}
       <nav className="mobile-bottom-nav" aria-label={t("quickNavigation")}>
         <Link href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart&authReason=cart"} aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}><span className="mobile-nav-icon-wrap"><ShoppingCart />{cartCount > 0 && <i>{cartCount > 99 ? "99+" : cartCount}</i>}</span><span>{t("cart")}</span></Link>
-        <button type="button" className="mobile-saved-trigger" aria-label={`Saved items${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } setSavedOpen(value => !value); setNotificationsOpen(false); setHeaderFiltersOpen(false); }}><span className="mobile-nav-icon-wrap"><Heart fill={wishlist.length ? "currentColor" : "none"} />{wishlist.length > 0 && <i>{wishlist.length > 99 ? "99+" : wishlist.length}</i>}</span><span>{t("savedItems")}</span></button>
-        <button type="button" aria-label={t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(value => !value); setSavedOpen(false); setHeaderFiltersOpen(false); }}><span className="mobile-nav-icon-wrap"><Bell /></span><span>Notifications</span></button>
-        <button type="button" aria-label="Product filters" aria-expanded={headerFiltersOpen} onClick={() => { setHeaderFiltersOpen(value => !value); setNotificationsOpen(false); setSavedOpen(false); }}><SlidersHorizontal /><span>{t("filters")}</span></button>
         <Link href="/account" aria-label="Profile and account"><UserRound /><span>Account</span></Link>
-        {savedOpen && <div className="mobile-bottom-panel mobile-saved-panel" role="dialog" aria-label={t("savedItems")}>
-          <div className="notification-panel-heading"><strong>{t("savedItems")} ({wishlist.length})</strong><button type="button" aria-label={t("savedItems")} onClick={() => setSavedOpen(false)}><X size={17}/></button></div>
-          {wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>{t("noSaved")}</strong><p>{t("tapHeart")}</p><button type="button" onClick={() => {setSavedOpen(false);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("exploreProducts")}</button></div> : <div className="saved-items-list mobile-saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setActivePhoto(0);setSelectedSize("");setSelectedColor("");setSavedOpen(false);}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(productPricing(product).price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={16}/></button></div>;})}</div>}
-          <div className="saved-panel-footer"><button type="button" onClick={() => {setSavedOpen(false);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("continueShopping")} <ArrowRight size={14}/></button></div>
-        </div>}
-        {notificationsOpen && <div className="mobile-bottom-panel mobile-notification-panel" role="dialog" aria-label={t("notifications")}>
-          <div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(notification.createdAt).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}
-        </div>}
-        {headerFiltersOpen && <div className="mobile-bottom-panel mobile-filter-panel" role="dialog" aria-label="Product filters">
-          <div className="header-filter-panel-heading"><strong>{t("filterProducts")}</strong><button type="button" aria-label="Close filters" onClick={() => setHeaderFiltersOpen(false)}><X size={16}/></button></div>
-          <label htmlFor="mobile-filter-category">{t("category")}<select id="mobile-filter-category" value={activeCategory} onChange={event => { const value = event.target.value; setActiveCategory(value); refreshCatalogueWithFilters({}, search, value, activeBusinessType); }}><option value="All">{t("allCategoriesOption")}</option>{categories.map(category => <option key={category.name} value={category.name}>{categoryName(category.name)}</option>)}</select></label>
-          <label htmlFor="mobile-filter-brand">{t("brand")}<select id="mobile-filter-brand" value={activeBrand} onChange={event => setActiveBrand(event.target.value)}><option value="">{t("allBrands")}</option>{availableBrands.map(brand => <option key={brand} value={brand}>{brand}</option>)}</select></label>
-          <label htmlFor="mobile-filter-business-type">{t("vendorType")}<select id="mobile-filter-business-type" value={activeBusinessType} onChange={event => { const value = event.target.value; setActiveBusinessType(value); refreshCatalogueWithFilters({}, search, activeCategory, value); }}><option value="">{t("allBusinessTypes")}</option><option value="retail">{t("retail")}</option><option value="wholesale">{t("wholesale")}</option><option value="suppliers">{t("suppliers")}</option><option value="manufacturers">{t("manufacturers")}</option></select></label>
-          <div className="filter-price-range"><span>{t("priceRange")}</span><div><input aria-label={t("minimumPrice")} type="number" min="0" inputMode="decimal" placeholder={t("priceMinShort")} value={minPrice} onChange={event => setMinPrice(event.target.value)} /><input aria-label={t("maximumPrice")} type="number" min="0" inputMode="decimal" placeholder={t("priceMaxShort")} value={maxPrice} onChange={event => setMaxPrice(event.target.value)} /></div></div>
-          <label htmlFor="mobile-filter-rating">{t("minimumRating")}<select id="mobile-filter-rating" value={minRating} onChange={event => setMinRating(event.target.value)}><option value="">{t("anyRating")}</option><option value="4">{t("stars4")}</option><option value="3">{t("stars3")}</option><option value="2">{t("stars2")}</option></select></label>
-          <label htmlFor="mobile-filter-stock">{t("availability")}<select id="mobile-filter-stock" value={stockStatus} onChange={event => setStockStatus(event.target.value)}><option value="">{t("allAvailability")}</option><option value="in-stock">{t("inStock")}</option><option value="sold-out">{t("soldOut")}</option></select></label>
-          <label className="filter-deals-toggle"><input type="checkbox" checked={dealsOnly} onChange={event => setDealsOnly(event.target.checked)} /> {t("discountedOnly")}</label>
-          <label htmlFor="mobile-sort-products">{t("sortProducts")}<select id="mobile-sort-products" value={sort} onChange={event => setSort(event.target.value)}><option value="featured">{t("featured")}</option><option value="rating">{t("topRated")}</option><option value="price-low">{t("priceLow")}</option><option value="price-high">{t("priceHigh")}</option></select></label>
-          <div className="mobile-filter-actions"><button type="button" onClick={resetFilters}>Clear all</button><button type="button" onClick={() => { if (refreshCatalogueWithFilters()) { setHeaderFiltersOpen(false); document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"}); } }}>{t("applyFilters")}</button></div>
-        </div>}
       </nav>
     </main>
   );
