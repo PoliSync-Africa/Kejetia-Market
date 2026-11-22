@@ -29,6 +29,7 @@ export async function GET() {
     monthlyPriceGhs: 100,
     yearlyPriceGhs: 1050,
     plan: subscription.plan === "yearly" ? "yearly" : null,
+    transitionPeriod: subscription.transitionPeriod === true,
     renewalReminderDays: 7,
     trialStartedAt: subscription.trialStartedAt || null,
     trialEndsAt: subscription.trialEndsAt || null,
