@@ -115,6 +115,16 @@ export async function POST(request: Request) {
     status: "pending_review",
     createdAt: now, updatedAt: now
   });
+  try {
+    const notificationKey = `business-campaign-submitted:${result.insertedId.toString()}`;
+    await db.collection("notifications").updateOne(
+      { key: notificationKey },
+      { $setOnInsert: { key: notificationKey, recipientId: user._id, type: "business_update", businessId: application._id.toString(), campaignId: result.insertedId.toString(), event: "advertising_campaign_submitted", title: "Advertisement submitted for review", message: `${name} was submitted successfully. The campaign must be reviewed and its final price approved before payment becomes available.`, metadata: { href: "/advertise" }, read: false, createdAt: now } },
+      { upsert: true }
+    );
+  } catch {
+    // Notification persistence must not undo a successfully submitted campaign.
+  }
 
   return NextResponse.json({
     ok: true,
