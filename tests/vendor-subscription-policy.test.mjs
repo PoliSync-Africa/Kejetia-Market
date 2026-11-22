@@ -53,7 +53,7 @@ test("expiry is immediate, listings are hidden, and reminders are deduplicated",
 test("legacy vendor transition deadline is anchored once rather than reset on every cron run", () => {
   assert.match(cron, /_id: "vendor_subscription_transition"/);
   assert.match(cron, /endsAt: new Date\(now\.getTime\(\) \+ 30 \* 86400000\)/);
-  assert.match(cron, /transitionPeriod: true/);
+  assert.match(cron, /transitionPeriod": true/);
   assert.match(cron, /transitionPeriodApplied: true/);
   assert.match(cron, /transitionPeriodApplied.*\$ne: true/);
 });
