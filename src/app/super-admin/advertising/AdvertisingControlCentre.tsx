@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import AdvertisingTemplateControls from "./AdvertisingTemplateControls";
-import { ArrowLeft, Activity, AlertTriangle, BadgeCheck, CalendarClock, CircleDollarSign, Eye, Megaphone, Pause, Play, Plus, RefreshCw, ShieldAlert, Square, Trash2, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Activity, AlertTriangle, BadgeCheck, Building2, CalendarClock, CircleDollarSign, Eye, Megaphone, Pause, Play, Plus, RefreshCw, ShieldAlert, Square, Trash2, TriangleAlert } from "lucide-react";
 
 type Campaign = { _id: string; name?: string; businessName?: string; placement?: string; objective?: string; status: string; billingStatus?: string; budget?: number | null; currency?: string; startAt?: string; endAt?: string; pricingApprovedAt?: string | null; reviewNote?: string; creativeText?: string; creativeUrl?: string; destinationUrl?: string };
 type Investigation = { _id: string; campaignId?: string; campaignName?: string; reason: string; evidenceSummary: string; evidenceRefs: string[]; status: string; outcome?: string | null; openedAt?: string; resolutionNote?: string };
@@ -11,7 +11,7 @@ type SeasonalKey = "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae
 type ScheduleEntry = { key: SeasonalKey; startsAt: string; endsAt: string };
 type CalendarPayload = { schedule: ScheduleEntry[]; options: { key: SeasonalKey; label: string }[]; updatedAt?: string | null };
 const toLocalDateTime = (value: string) => { const date = new Date(value); if (!Number.isFinite(date.getTime())) return ""; const offset = date.getTimezoneOffset(); return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 16); };
-type Payload = { campaigns: Campaign[]; investigations: Investigation[]; pagination: { pageSize: number; campaigns: { page: number; total: number; totalPages: number }; investigations: { page: number; total: number; totalPages: number } }; metrics: { campaignCount: number; statusCounts: Record<string, number>; billingCounts: Record<string, number>; paidBudgetGhs: number; paidCampaignsOtherCurrencyCount: number; performance: { impressions: number | null; clicks: number | null; conversions: number | null; note: string } } };
+type Payload = { campaigns: Campaign[]; investigations: Investigation[]; businessAccounts?: { items: Array<{ _id: string; businessName?: string; category?: string; country?: string; status?: string; createdAt?: string; updatedAt?: string }> }; pagination: { pageSize: number; campaigns: { page: number; total: number; totalPages: number }; investigations: { page: number; total: number; totalPages: number } }; metrics: { campaignCount: number; statusCounts: Record<string, number>; billingCounts: Record<string, number>; paidBudgetGhs: number; paidCampaignsOtherCurrencyCount: number; businessAccounts?: { total: number; statusCounts: Record<string, number> }; performance: { impressions: number | null; clicks: number | null; conversions: number | null; note: string } } };
 
 const money = (value: number, currency = "GHS") => new Intl.NumberFormat("en-GH", { style: "currency", currency }).format(value);
 const date = (value?: string) => value ? new Date(value).toLocaleString() : "—";
@@ -196,14 +196,18 @@ export default function AdvertisingControlCentre() {
   const counts = data?.metrics.statusCounts || {};
   return <main className="app-page admin-dashboard-orange"><div className="app-shell">
     <Link href="/super-admin" className="back-link"><ArrowLeft size={16}/> Super Admin Dashboard</Link>
-    <header className="page-title"><div><span className="section-kicker">SUPER ADMIN / GOVERNANCE</span><h1>Promotions & Advertising Control Centre</h1><p>Review campaign lifecycle, reconcile recorded billing states, and investigate concerns using documented evidence.</p></div><span className="account-role"><ShieldAlert size={15}/> MFA protected</span></header>
+    <header className="page-title"><div><span className="section-kicker">SUPER ADMIN / GOVERNANCE</span><h1>Promotions & Advertising Control Centre</h1><p>Manage Business Account advertising campaigns separately from Vendor Promotions. Business Account creation is self-service; campaign review, verified payment and audited lifecycle controls remain enforced.</p></div><span className="account-role"><ShieldAlert size={15}/> MFA protected</span></header>
     {message && <div className="form-message" role="status">{message}</div>}
     <div style={{display:"flex",justifyContent:"flex-end",marginBottom:14}}><button className="button button-soft" onClick={() => void load()} disabled={!!busy}><RefreshCw size={15}/> Refresh records</button></div>
     <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,190px),1fr))",gap:14,marginBottom:22}}>
       <article className="dashboard-card"><div className="card-heading"><Megaphone/><div><h2>Campaigns</h2><p>Recorded total</p></div></div><strong style={{fontSize:28}}>{data?.metrics.campaignCount ?? "—"}</strong></article>
       <article className="dashboard-card"><div className="card-heading"><Activity/><div><h2>Active</h2><p>Stored status</p></div></div><strong style={{fontSize:28}}>{counts.active ?? 0}</strong></article>
       <article className="dashboard-card"><div className="card-heading"><CircleDollarSign/><div><h2>Paid campaign budgets</h2><p>GHS · recorded paid state only</p></div></div><strong style={{fontSize:24}}>{money(data?.metrics.paidBudgetGhs ?? 0)}</strong></article>
+      <article className="dashboard-card"><div className="card-heading"><Building2/><div><h2>Business Accounts</h2><p>Linked advertiser profiles</p></div></div><strong style={{fontSize:28}}>{data?.metrics.businessAccounts?.total ?? "—"}</strong><p style={{marginBottom:0}}>Active profiles: {data?.metrics.businessAccounts?.statusCounts.approved ?? 0} · Legacy pending: {data?.metrics.businessAccounts?.statusCounts.pending ?? 0}</p></article>
       <article className="dashboard-card"><div className="card-heading"><Eye/><div><h2>Performance events</h2><p>Validated tracking</p></div></div><strong style={{fontSize:22}}>Not available</strong></article>
+    </section>
+    <section className="dashboard-card" style={{marginBottom:22}}><div className="card-heading"><Building2/><div><h2>Business Account oversight</h2><p>Recent linked advertising profiles. Account creation is self-service; this queue is for visibility, not account approval.</p></div></div>
+      {(data?.businessAccounts?.items || []).length === 0 ? <p>No Business Account records are available.</p> : <div className="advertise-status-list">{(data?.businessAccounts?.items || []).map(item => <article className="advertise-review-item" key={item._id}><div style={{minWidth:0,flex:1}}><b>{item.businessName || "Unnamed Business Account"}</b><p>{item.category || "Category not recorded"} · {item.country || "Country not recorded"}</p><small>Status: {item.status || "legacy status"} · Updated {date(item.updatedAt || item.createdAt)}</small></div><Link className="button button-soft" href="/admin/advertising">Review campaigns</Link></article>)}</div>}
     </section>
     <AdvertisingTemplateControls />
     <section className="dashboard-card" style={{marginBottom:22}}><div className="card-heading"><Activity/><div><h2>Evidence-based reporting</h2><p>Metrics are derived from current campaign records, not estimates.</p></div></div>
