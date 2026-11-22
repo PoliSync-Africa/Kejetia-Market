@@ -12030,3 +12030,51 @@ html body .header .storefront-language-button{
     max-width: none !important;
   }
 }
+
+
+/* Final desktop header refinement: near-edge-to-edge width with a shorter vertical profile.
+   Keep the sizing rules desktop-only so the existing responsive layouts and rotating
+   announcement content remain untouched. */
+@media (min-width: 1251px) {
+  html body .header .header-main.container {
+    width: calc(100% - 24px) !important;
+    max-width: none !important;
+    min-height: 62px !important;
+    padding-block: 5px !important;
+    margin-inline: 12px !important;
+    grid-template-columns: 44px minmax(220px, 300px) minmax(0, 1fr) auto !important;
+    column-gap: clamp(12px, 1vw, 18px) !important;
+  }
+
+  html body .header .header-main .brand-logo-link .kejetia-official-logo {
+    max-height: 48px !important;
+  }
+
+  html body .header .header-main .search-bar {
+    min-width: 0 !important;
+  }
+
+  html body .header .storefront-nav-inner {
+    width: calc(100% - 24px) !important;
+    max-width: none !important;
+    min-height: 40px !important;
+    margin-inline: 12px !important;
+    gap: clamp(12px, 1.25vw, 22px) !important;
+  }
+
+  html body .header .storefront-primary-nav {
+    min-height: 40px !important;
+  }
+
+  html body .header .storefront-nav-link {
+    min-height: 40px !important;
+  }
+
+  html body .header .all-categories-trigger {
+    min-height: 34px !important;
+  }
+
+  html body .header .storefront-language-button {
+    min-height: 34px !important;
+  }
+}
