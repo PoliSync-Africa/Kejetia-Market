@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
 import { sendBrevoEmail } from "@/lib/brevo-email";
@@ -7,8 +8,14 @@ export const runtime = "nodejs";
 const NO_STORE = { "Cache-Control": "no-store" };
 
 async function expireSubscriptions(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  const secret = process.env.CRON_SECRET?.trim();
+  const supplied = request.headers.get("authorization") || "";
+  const token = supplied.startsWith("Bearer ") ? supplied.slice(7).trim() : "";
+  const expectedBuffer = Buffer.from(secret || "");
+  const suppliedBuffer = Buffer.from(token);
+  const authorized = Boolean(secret) && supplied.startsWith("Bearer ") &&
+    expectedBuffer.length === suppliedBuffer.length && timingSafeEqual(expectedBuffer, suppliedBuffer);
+  if (!authorized) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401, headers: NO_STORE });
   }
   const db = await getDatabase();
