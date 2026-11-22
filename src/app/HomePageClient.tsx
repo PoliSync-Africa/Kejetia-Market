@@ -524,7 +524,10 @@ export default function HomePage() {
   useEffect(() => {
     if (!assistantAudioUrl) return;
     const player = assistantAudioRef.current;
-    if (!player || !playAssistantAudioOnReadyRef.current) return;
+    if (!player) return;
+    // Slow the generated audio itself; prompt instructions alone do not control playback speed.
+    player.playbackRate = 0.78;
+    if (!playAssistantAudioOnReadyRef.current) return;
     playAssistantAudioOnReadyRef.current = false;
     void player.play().catch(() => {
       setNotice("Audio is ready. Press Play in the response player if automatic playback is blocked.");
@@ -1006,29 +1009,6 @@ export default function HomePage() {
     }
   }
 
-  function speakWithBrowserVoice(text: string, selectedLanguage: Language): boolean {
-    if (typeof window === "undefined" || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-      return false;
-    }
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = selectedLanguage === "fr" ? "fr-FR" : selectedLanguage === "tw" ? "ak-GH" : "en-GH";
-      utterance.rate = 0.82;
-      utterance.pitch = 0.9;
-      utterance.onerror = () => setNotice(
-        selectedLanguage === "fr"
-          ? "La voix du navigateur n’est pas disponible. Vous pouvez toujours lire la réponse."
-          : selectedLanguage === "tw"
-            ? "Nne a browser no de kasa no nni hɔ. Wubetumi akan mmuaeɛ no."
-            : "Voice playback is unavailable in this browser. You can still read the answer."
-      );
-      window.speechSynthesis.speak(utterance);
-      return true;
-    } catch {
-      return false;
-    }
-  }
 
   async function speakAssistantReply(text: string, selectedLanguage: Language) {
     const cleanText = text.trim().slice(0, 1400);
@@ -1053,15 +1033,13 @@ export default function HomePage() {
     } catch {
       playAssistantAudioOnReadyRef.current = false;
       setAssistantAudioUrl("");
-      if (!speakWithBrowserVoice(cleanText, selectedLanguage)) {
-        setNotice(
-          selectedLanguage === "fr"
-            ? "La réponse est prête, mais la synthèse vocale n’est pas disponible dans ce navigateur."
-            : selectedLanguage === "tw"
-              ? "Mmuaeɛ no ayɛ krado, nanso browser no ntumi nkenkan no nkyerɛ wo."
-              : "The answer is ready, but voice playback is unavailable. Please check your browser's audio support."
-        );
-      }
+      setNotice(
+        selectedLanguage === "fr"
+          ? "La réponse est prête, mais la voix de haute qualité est temporairement indisponible. Vous pouvez lire le texte ou réessayer."
+          : selectedLanguage === "tw"
+            ? "Mmuaeɛ no ayɛ krado, nanso nne a ɛyɛ papa no nni hɔ seesei. Kenkan mmuaeɛ no anaa san sɔ bio."
+            : "The answer is ready, but clear AI voice is temporarily unavailable. Read the text or try speaking it again."
+      );
     } finally {
       setAssistantSpeechBusy(false);
     }
