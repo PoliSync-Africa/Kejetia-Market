@@ -1666,7 +1666,7 @@ export default function HomePage() {
 
       {selectedProduct && (() => {
         const detail = selectedProduct!;
-        const photos = [...(detail.images ?? []), detail.image].filter((photo): photo is string => Boolean(photo)).slice(0,5);
+        const photos = Array.from(new Set([...(detail.images ?? []), detail.image].filter((photo): photo is string => Boolean(photo)))).slice(0,5);
         const stock = detail.stock;
 
         const sizes = detail.sizes || detail.options?.size || []; 
