@@ -67,7 +67,18 @@ test("homepage remote images are sized for their rendered dimensions", () => {
   assert.ok(homepage.includes("photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=675&q=80"));
   assert.ok(homepage.includes("photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&h=675&q=80"));
   assert.match(homepage, /sizes="\(max-width: 760px\) 100vw, 50vw"[^>]*unoptimized/, "premium hero images should use responsive sizing");
-  assert.match(homepage, /priority=\{slot === 0\} fetchPriority=\{slot === 0 \? "high" : "auto"\}/, "only the first visible promotion image should receive high loading priority");
+  const promotionImageElements = [...homepage.matchAll(/<Image\\b[^>]*>/g)]
+    .map(([element]) => element)
+    .filter((element) => element.includes("campaign-premium-tile") || element.includes("ad.creativeUrl") || element.includes("premiumPromotion"));
+  const priorityImages = [...homepage.matchAll(/<Image\\b[^>]*priority=\\{slot === 0\\}[^>]*>/g)]
+    .map(([element]) => element);
+  assert.ok(priorityImages.length >= 1, "promotion images should conditionally prioritize the first visible slot");
+  for (const image of priorityImages) {
+    assert.match(image, /priority\\s*=\\s*\\{\\s*slot\\s*===\\s*0\\s*\\}/, "promotion image priority should depend on the first slot");
+    assert.match(image, /fetchPriority\\s*=\\s*\\{\\s*slot\\s*===\\s*0\\s*\\?\\s*"high"\\s*:\\s*"auto"\\s*\\}/, "fetch priority should be high only for the first slot");
+  }
+  assert.ok(homepage.includes('priority={slot === 0}'), "promotion images should conditionally prioritize the first visible slot");
+  assert.ok(homepage.includes('fetchPriority={slot === 0 ? "high" : "auto"}'), "remaining promotion images should use normal fetch priority");
   assert.ok(!homepage.includes("photo-1523275335684-37898b6baf30"), "removed demo watch artwork must not return to the homepage");
   assert.ok(homepage.includes("/assets/product-image-placeholder.svg"), "empty promotion slots should use the Kejetia placeholder");
   assert.ok(!homepage.includes("Minimal watch product"), "removed demo watch listing must not return to the homepage");
