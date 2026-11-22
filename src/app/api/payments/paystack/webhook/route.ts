@@ -420,8 +420,10 @@ async function postWebhook(request: Request) {
       }, { upsert: true });
       return NextResponse.json({ ok: true, manualReview: true });
     }
-    if (Number(data.amount) !== 10000 || String(data.currency || "").toUpperCase() !== "GHS" ||
-        Number(payment.amountSubunit) !== 10000 || String(payment.currency || "").toUpperCase() !== "GHS") {
+    const subscriptionPlan = payment.plan === "yearly" ? "yearly" : "monthly";
+    const expectedSubscriptionAmount = subscriptionPlan === "yearly" ? 105000 : 10000;
+    if (Number(data.amount) !== expectedSubscriptionAmount || String(data.currency || "").toUpperCase() !== "GHS" ||
+        Number(payment.amountSubunit) !== expectedSubscriptionAmount || String(payment.currency || "").toUpperCase() !== "GHS") {
       await payments.updateOne({ _id: payment._id, status: { $ne: "paid" } }, {
         $set: { status: "manual_review", mismatchDetectedAt: new Date(), verifiedAmountSubunit: data.amount ?? null, verifiedCurrency: data.currency ?? null, updatedAt: new Date() }
       });
@@ -444,9 +446,10 @@ async function postWebhook(request: Request) {
         const parsedExistingEnd = rawExistingEnd instanceof Date ? rawExistingEnd : typeof rawExistingEnd === "string" ? new Date(rawExistingEnd) : null;
         const existingEnd = parsedExistingEnd && Number.isFinite(parsedExistingEnd.getTime()) ? parsedExistingEnd : now;
         const periodStartAt = existingEnd > now ? existingEnd : now;
-        const periodEndAt = new Date(periodStartAt.getTime() + 30 * 24 * 60 * 60 * 1000);
+        const periodDays = subscriptionPlan === "yearly" ? 365 : 30;
+        const periodEndAt = new Date(periodStartAt.getTime() + periodDays * 24 * 60 * 60 * 1000);
         const paymentUpdate = await payments.updateOne({ _id: payment._id, status: current.status }, {
-          $set: { status: "paid", paidAt: now, providerTransactionId: String(data.id || ""), verifiedAmountSubunit: 10000, verifiedCurrency: "GHS", updatedAt: now }
+          $set: { status: "paid", paidAt: now, providerTransactionId: String(data.id || ""), verifiedAmountSubunit: expectedSubscriptionAmount, verifiedCurrency: "GHS", updatedAt: now }
         }, { session });
         if (paymentUpdate.modifiedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_PAYMENT_CONFLICT");
         const profileUpdate = await db.collection("seller_profiles").updateOne({ userId: payment.userId, status: "approved" }, {
@@ -454,6 +457,9 @@ async function postWebhook(request: Request) {
             "vendorSubscription.status": "active",
             "vendorSubscription.currency": "GHS",
             "vendorSubscription.monthlyPriceGhs": 100,
+            "vendorSubscription.yearlyPriceGhs": 1050,
+            "vendorSubscription.plan": subscriptionPlan,
+            "vendorSubscription.lastPaidPlan": subscriptionPlan,
             "vendorSubscription.lastPaymentReference": reference,
             "vendorSubscription.lastPaidPeriodStartAt": periodStartAt,
             "vendorSubscription.currentPeriodEndAt": periodEndAt,
@@ -470,7 +476,7 @@ async function postWebhook(request: Request) {
         );
         await db.collection("admin_audit_log").insertOne({
           action: "vendor_subscription_payment_verified", actorId: payment.userId, actorRole: "system_webhook",
-          targetType: "vendor_subscription", targetId: payment.userId, reference, amountGhs: 100,
+          targetType: "vendor_subscription", targetId: payment.userId, reference, amountGhs: expectedSubscriptionAmount / 100, plan: subscriptionPlan,
           currency: "GHS", periodStartAt, periodEndAt, createdAt: now
         }, { session });
       });
