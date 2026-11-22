@@ -72,6 +72,8 @@ test("homepage remote images are sized for their rendered dimensions", () => {
     .filter((element) => element.includes("ad.creativeUrl") || element.includes("photo-1483985988355") || element.includes("photo-1496181133206"));
   assert.equal(promotionImages.length, 2, "homepage should have two promotion Image elements checked for priority");
   for (const image of promotionImages) {
+    assert.match(image, /sizes\s*=\s*"\(max-width: 760px\) 100vw, 50vw"/, "promotion images should declare responsive rendered sizes");
+    assert.match(image, /\bunoptimized\b/, "promotion images should bypass the app image optimizer");
     assert.match(image, /priority\s*=\s*\{\s*slot\s*===\s*0\s*\}/, "promotion image priority should depend on the first slot");
     assert.match(image, /fetchPriority\s*=\s*\{\s*slot\s*===\s*0\s*\?\s*"high"\s*:\s*"auto"\s*\}/, "fetch priority should be high only for the first slot");
   }
