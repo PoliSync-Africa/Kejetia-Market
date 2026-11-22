@@ -9,6 +9,7 @@ type SubscriptionStatus = {
   monthlyPriceGhs: number;
   yearlyPriceGhs: number;
   plan: "monthly" | "yearly" | null;
+  transitionPeriod: boolean;
   renewalReminderDays: number;
   trialStartedAt: string | null;
   trialEndsAt: string | null;
@@ -67,7 +68,7 @@ export default function VendorSubscriptionPanel() {
     </div>
     {error && <p className="form-message" role="alert">{error}</p>}
     {status && <div className="form-grid">
-      <div><small className="muted">Status</small><p><strong>{status.status === "trial" ? "30-day trial" : status.status === "active" ? "Active subscription" : "Expired"}</strong></p></div>
+      <div><small className="muted">Status</small><p><strong>{status.status === "trial" ? "30-day trial" : status.status === "active" && status.transitionPeriod ? "30-day transition period" : status.status === "active" ? "Active subscription" : "Expired"}</strong></p></div>
       <div><small className="muted">Days remaining</small><p><strong>{status.daysRemaining}</strong></p></div>
       <div><small className="muted">Current period ends</small><p><strong>{formatDate(status.currentPeriodEndAt)}</strong></p></div>
       {status.trialStartedAt && <div><small className="muted">Trial started</small><p><strong>{formatDate(status.trialStartedAt)}</strong></p></div>}
