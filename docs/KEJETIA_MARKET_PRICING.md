@@ -1,12 +1,14 @@
 # Kejetia Market Pricing — Launch Schedule
 
-## Uniform marketplace sales commission
+## Vendor subscription plans
 
-- Platform commission: **5% (500 basis points)** on eligible merchandise value for every seller and product category for new orders.
-- The commission is deducted from seller merchandise proceeds; it is not added as a separate buyer checkout fee.
-- Product listings remain free. Optional promotions and advertising are charged separately under the schedules below.
-- The commission is snapshotted on each order line at order creation. A future rate change applies only to new orders; do not rewrite existing order snapshots, payment totals, seller entitlements, or historical ledger entries.
-- Refunds, cancellations, discounts, delivery charges, taxes, and payment-provider costs must follow explicit server-side accounting rules and must not be silently charged outside the disclosed commission.
+- Monthly vendor subscription: **GH₵100**.
+- Yearly vendor subscription: **GH₵1,050**.
+- Newly approved vendors receive a 30-day trial beginning at application approval. Existing vendors receive a one-time 30-day transition period anchored to the rollout date.
+- Paystack-confirmed payment is required to activate or renew a paid plan. Both trials and paid periods receive a seven-day advance renewal reminder.
+- There is no grace period after expiry. The shop and listings are hidden at expiry and restored only after verified renewal; manually paused or rejected listings are not restored automatically.
+- New successful sales have no platform commission. Preserve historical order, payment, payout, refund, and ledger records without retroactive repricing.
+- Optional promotions and advertising remain separately disclosed and charged under their applicable schedules.
 - Review actual operating costs quarterly and maintain a separately tracked operating reserve. The 5% rate is gross commission revenue, not guaranteed net profit.
 
 
