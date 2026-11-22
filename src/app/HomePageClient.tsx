@@ -1668,7 +1668,7 @@ export default function HomePage() {
       {selectedProduct && (() => {
         const detail = selectedProduct!;
         const imageValue = detail.images;
-        const imageList: string[] = Array.isArray(imageValue) ? imageValue : [];
+        const imageList = (Array.isArray(imageValue) ? imageValue : []) as string[];
         const photos = (imageList.length > 0 ? imageList : [detail.image ?? ""]).filter((photo): photo is string => typeof photo === "string" && photo.trim().length > 0).slice(0,5);
         const photoIndex = typeof activePhoto === "number" && Number.isFinite(activePhoto) ? activePhoto : 0;
         const mainPhoto = photos[Math.min(photoIndex, Math.max(photos.length - 1, 0))] ?? detail.image ?? "";
@@ -1684,7 +1684,7 @@ export default function HomePage() {
             <div className="detail-grid">
               <div className="detail-gallery"><div className="detail-main-image"><MarketplaceImage src={mainPhoto} alt={detail.name} /></div>
                 {photos.length>1 && <div className="detail-thumbnails">{photos.map((photo,index)=><button className={activePhoto===index?"active":""} key={photo+index} onClick={()=>setActivePhoto(index)} aria-label={`${t("viewPhoto")} ${index+1}`}><MarketplaceImage src={photo} alt={`${detail.name} ${t("productPhoto")} ${index+1}`}/></button>)}</div>}
-                <p className="detail-photo-caption">{t("productPhoto")} {Math.min(activePhoto+1,photos.length)} of {photos.length} · {t("upToFivePhotos")}</p>
+                <p className="detail-photo-caption">{t("productPhoto")} {Math.min(photoIndex+1,photos.length)} of {photos.length} · {t("upToFivePhotos")}</p>
               </div>
               <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2>{(detail as typeof detail & { storeName?: string }).storeName?.trim() && <p className="detail-seller"><Store size={15}/> {(detail as typeof detail & { storeName?: string }).storeName}</p>}
                 {vendorContact && <div className="vendor-contact-actions" aria-label="Contact vendor">
