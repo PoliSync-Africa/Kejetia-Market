@@ -1636,9 +1636,12 @@ export default function HomePage() {
               {featuredStores.length ? featuredStores.map(store => <Link href={destination(store)} className="campaign-brand-card" key={store.id}><span className="campaign-brand-image"><Image src={store.creativeUrl} alt={store.name} fill sizes="(max-width: 760px) 44vw, 180px" unoptimized/></span><strong>{store.name}</strong><small>Sponsored store</small><span className="campaign-brand-cta">Visit store <ArrowRight size={13}/></span></Link>) : <Link href="/advertise" className="campaign-brand-empty"><Store size={26}/><strong>Your brand could appear here</strong><span>Book a sponsored store spotlight on Kejetia Market.</span><b>Advertise your store <ArrowRight size={14}/></b></Link>}
             </div>
           </section>}
-          {seasonalCampaign && <section className="campaign-seasonal-banner has-campaign" aria-label="Seasonal paid campaign">
-            {seasonalCampaign ? <Link href={destination(seasonalCampaign)} className="campaign-seasonal-content"><Image src={seasonalCampaign.creativeUrl} alt={seasonalCampaign.name} fill sizes="100vw" unoptimized/><span className="campaign-seasonal-shade"/><span className="campaign-seasonal-copy"><small>SEASONAL CAMPAIGN · SPONSORED</small><strong>{seasonalCampaign.name}</strong><span>{seasonalCampaign.creativeText || "Explore seasonal offers on Kejetia Market."}</span><b>Shop now <ArrowRight size={15}/></b></span></Link> : <Link href="/advertise" className="campaign-seasonal-empty"><span><small>SEASONAL CAMPAIGN · PAID PLACEMENT</small><strong>Bring your seasonal promotion to Kejetia Market</strong><span>Reserve this banner for Christmas, Black Friday, Eid and other campaigns.</span></span><b>Advertise a campaign <ArrowRight size={15}/></b></Link>}
-          </section>}
+          {seasonalCampaign && (() => {
+            const campaign = seasonalCampaign;
+            return <section className="campaign-seasonal-banner has-campaign" aria-label="Seasonal paid campaign">
+              <Link href={destination(campaign)} className="campaign-seasonal-content"><Image src={campaign.creativeUrl} alt={campaign.name} fill sizes="100vw" unoptimized/><span className="campaign-seasonal-shade"/><span className="campaign-seasonal-copy"><small>SEASONAL CAMPAIGN · SPONSORED</small><strong>{campaign.name}</strong><span>{campaign.creativeText || "Explore seasonal offers on Kejetia Market."}</span><b>Shop now <ArrowRight size={15}/></b></span></Link>
+            </section>;
+          })()}
         </section>;
       })()}
 
@@ -1660,10 +1663,11 @@ export default function HomePage() {
       </section>
 
       {selectedProduct && (() => {
-        const detail = selectedProduct;
-        if (!detail) return null;
+        // The enclosing condition guarantees a product; keep the narrowed value stable
+        // inside JSX callbacks, where TypeScript otherwise widens captured state.
+        const detail = selectedProduct as NonNullable<typeof selectedProduct>;
         const contact = vendorContact;
-        const stock = detail.stock;
+        const stock = detail.stock ?? null;
         const photos = (detail.images?.length ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
 
         const sizes = detail.sizes || detail.options?.size || []; 
@@ -1678,8 +1682,8 @@ export default function HomePage() {
               </div>
               <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2>{(detail as typeof detail & { storeName?: string }).storeName?.trim() && <p className="detail-seller"><Store size={15}/> {(detail as typeof detail & { storeName?: string }).storeName}</p>}
                 {contact && <div className="vendor-contact-actions" aria-label="Contact vendor">
-                  {contact.phone && <a className="button button-soft" href={"tel:" + contact.phone}><Phone size={16}/> Call vendor</a>}
-                  {contact.whatsappPhone && <a className="button button-soft" href={"https://wa.me/" + contact.whatsappPhone.replace(/\D/g, "")} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/> Chat on WhatsApp</a>}
+                  {contact?.phone && <a className="button button-soft" href={"tel:" + contact!.phone}><Phone size={16}/> Call vendor</a>}
+                  {contact?.whatsappPhone && <a className="button button-soft" href={"https://wa.me/" + contact!.whatsappPhone.replace(/\D/g, "")} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/> Chat on WhatsApp</a>}
                 </div>}
                 <p className="detail-market-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={28} height={28} sizes="28px" quality={75} unoptimized /> {t("listedOnKejetia")}</p>
                 <div className="detail-rating">{(detail.reviews || 0) > 0 && (detail.rating || 0) > 0 ? <><Star size={18} fill="currentColor"/><b>{(detail.rating || 0).toFixed(1)}/5</b><span>{detail.reviews} ratings/reviews</span></> : <span>{t("noReviews")}</span>}<a href="#detail-reviews">{t("readReviews")}</a></div>
