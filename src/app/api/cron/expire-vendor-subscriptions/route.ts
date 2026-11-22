@@ -35,6 +35,13 @@ async function expireSubscriptions(request: Request) {
       if (approvedAt && approvedAt >= transition.startedAt) continue;
 
       const subscription = profile.vendorSubscription || {};
+      if (transition.endsAt <= now) {
+        await db.collection("seller_profiles").updateOne(
+          { _id: profile._id, status: "approved", "vendorSubscription.transitionPeriodApplied": { $ne: true } },
+          { $set: { "vendorSubscription.transitionPeriodApplied": true, "vendorSubscription.transitionSkippedReason": "transition_window_ended", "vendorSubscription.updatedAt": now } }
+        );
+        continue;
+      }
       const existingEnd = subscription.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
       const existingStatus = subscription.status;
       // The shared transition is not a reason to erase paid time or resurrect
