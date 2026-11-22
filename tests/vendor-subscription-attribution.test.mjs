@@ -18,7 +18,7 @@ const attributionPage = read("../src/app/super-admin/attribution/page.tsx");
 const migration = read("../scripts/grant-existing-vendor-trials.mjs");
 
 test("vendor registration requires attribution and an explanation for Other", () => {
-  assert.match(onboarding, /Where did you hear about Kejetia Online Mall? <strong>Required<\/strong>/);
+  assert.match(onboarding, /Where did you hear about Kejetia Online Mall\? <strong>Required<\/strong>/);
   assert.match(onboarding, /form\.referralSource === "other"/);
   assert.match(signup, /Choose where you heard about Kejetia Online Mall/);
   assert.match(signup, /Please specify where you heard about Kejetia Online Mall/);
