@@ -11,9 +11,10 @@ const SENSITIVE_SPAN_DATA_KEYS = [
   "http.request.header.set-cookie",
 ];
 
-function scrubSpanData<T extends Record<string, unknown>>(data: T | undefined): T {
+function scrubSpanData<T extends object>(data: T | undefined): T {
   const scrubbed = { ...(data ?? ({} as T)) } as T;
-  for (const key of SENSITIVE_SPAN_DATA_KEYS) delete scrubbed[key];
+  const attributes = scrubbed as Record<string, unknown>;
+  for (const key of SENSITIVE_SPAN_DATA_KEYS) delete attributes[key];
   return scrubbed;
 }
 
