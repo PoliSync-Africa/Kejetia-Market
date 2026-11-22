@@ -35,7 +35,9 @@ test("Next.js instrumentation initializes Sentry with supported, privacy-safe op
     assert.ok(config.includes("beforeSendTransaction(event)"));
     assert.ok(config.includes('traceLifecycle: "static"'));
     assert.ok(config.includes("delete event.extra"));
-    assert.ok(config.includes("beforeSendSpan(span)"));
+    assert.ok(config.includes("contexts.trace ="));
+    assert.ok(config.includes("scrubSpanData(traceContext.data)"));
+    assert.ok(config.includes("beforeSendSpan: Sentry.withStaticSpan((span) => {"));
     assert.ok(config.includes("http.request.header.authorization"));
     assert.ok(config.includes("tracesSampleRate"));
     // The installed Sentry SDK rejects sendDefaultPii as a supported option.
