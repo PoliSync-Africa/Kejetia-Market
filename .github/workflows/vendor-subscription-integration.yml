@@ -17,7 +17,10 @@ jobs:
       MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
       MONGODB_DB: kejetia_vendor_subscription_test
       CRON_SECRET: isolated-vendor-subscription-cron-secret
-      PAYSTACK_SECRET_KEY: isolated-test-paystack-secret
+      PAYSTACK_SECRET_KEY: kejetia-e2e-not-a-real-secret
+      KEJETIA_TEST_PAYSTACK_MOCK_ENABLED: "true"
+      KEJETIA_TEST_PAYSTACK_MOCK_URL: http://127.0.0.1:43117
+      KEJETIA_TEST_PAYSTACK_MOCK_PORT: "43117"
       RUN_VENDOR_SUBSCRIPTION_INTEGRATION: "true"
       VENDOR_SUBSCRIPTION_TEST_BASE_URL: http://127.0.0.1:3200
       BREVO_API_KEY: ""
@@ -38,6 +41,19 @@ jobs:
           mongodb-replica-set: rs0
       - name: Build application
         run: npm run build
+      - name: Start isolated Paystack mock
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/mock-paystack-server.mjs > /tmp/kejetia-vendor-subscription-paystack-mock.log 2>&1 &
+          echo $! > /tmp/kejetia-vendor-subscription-paystack-mock.pid
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:43117/health >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/kejetia-vendor-subscription-paystack-mock.log
+          echo "Isolated Paystack mock did not start" >&2
+          exit 1
       - name: Start app against dedicated disposable database
         shell: bash
         run: |
@@ -57,10 +73,14 @@ jobs:
         run: node --test tests/vendor-subscription-lifecycle.integration.test.mjs
       - name: Show application logs on failure
         if: failure()
-        run: cat /tmp/kejetia-vendor-subscription-app.log || true
-      - name: Stop isolated application
+        run: |
+          cat /tmp/kejetia-vendor-subscription-app.log || true
+          cat /tmp/kejetia-vendor-subscription-paystack-mock.log || true
+      - name: Stop isolated application and Paystack mock
         if: always()
         run: |
-          if [ -f /tmp/kejetia-vendor-subscription-app.pid ]; then
-            kill "$(cat /tmp/kejetia-vendor-subscription-app.pid)" 2>/dev/null || true
-          fi
+          for pid_file in /tmp/kejetia-vendor-subscription-app.pid /tmp/kejetia-vendor-subscription-paystack-mock.pid; do
+            if [ -f "$pid_file" ]; then
+              kill "$(cat "$pid_file")" 2>/dev/null || true
+            fi
+          done
