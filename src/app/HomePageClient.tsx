@@ -1388,14 +1388,14 @@ export default function HomePage() {
                   ? premiumAds[slotIndex % premiumAds.length] ?? null
                   : null;
                 if (ad) return <Link href={destination(ad)} className="campaign-premium-tile" key={ad.id}>
-                  <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
+                  <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 100vw, 50vw" priority={slot === 0} fetchPriority={slot === 0 ? "high" : "auto"} unoptimized />
                   <span className="campaign-image-shade" />
                   <span className="campaign-premium-copy"><small><Crown size={13} fill="currentColor" /> {t("premiumBrandDeal")}</small><strong>{ad.name}</strong>{ad.creativeText ? <span>{ad.creativeText}</span> : null}<span className="campaign-premium-discover">{t("discoverMore")} <ArrowRight size={14} /></span></span>
                   <span className="campaign-ad-tag">Ad</span>
                 </Link>;
                 const womanSlide = slotIndex % 2 === 0;
                 return <Link href="#products" className={`campaign-premium-tile campaign-premium-slot campaign-premium-akwaaba ${womanSlide ? "campaign-premium-akwaaba-welcome" : "campaign-premium-akwaaba-deals"}`} key={`premium-slot-${slotIndex}`} aria-label={`Replaceable premium promotion slot ${slotIndex + 1}`}>
-                  <Image src={womanSlide ? "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=675&q=80" : "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&h=675&q=80"} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
+                  <Image src={womanSlide ? "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=675&q=80" : "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&h=675&q=80"} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" priority={slot === 0} fetchPriority={slot === 0 ? "high" : "auto"} unoptimized />
                   <span className="campaign-image-shade" />
                   <span className="campaign-premium-copy"><small><Sparkles size={13} /> AKWAABA · {t("premiumPromotion")}</small><strong>{womanSlide ? t("shopSmartSaveMore") : t("welcomeDeals")}</strong><span>{womanSlide ? t("favouriteMarketplace") : t("greatProductsSpecialPrices")}</span><span className="campaign-premium-discover">{t("shopNow")} <ArrowRight size={14} /></span></span>
                   <span className="campaign-ad-tag">Akwaaba</span>
