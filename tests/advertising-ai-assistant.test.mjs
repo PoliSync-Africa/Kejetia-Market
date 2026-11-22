@@ -28,4 +28,5 @@ test("AI promotions suggestions are bounded and do not claim to generate or publ
   assert.match(route, /Never recommend fake reviews, dark patterns, forced clicks/);
   assert.match(route, /responseMimeType:\s*"application\/json"/);
   assert.match(route, /safeResult\(decoded\)/);
+  assert.match(route, /creativeText:\s*strings\("creativeText",\s*420\)/, "preserve bounded AI copy so the client can warn before applying it");
 });
