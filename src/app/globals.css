@@ -12122,3 +12122,113 @@ html body .header .storefront-language-button{
     min-height: 30px !important;
   }
 }
+
+
+/* Approved storefront refinement: compact, edge-to-edge desktop header.
+   Keep announcement rotation and all existing controls/links in the React markup;
+   this layer only removes wasted horizontal margins and excess vertical height. */
+@media (min-width: 1251px) {
+  html body .header .header-main.container {
+    display: flex !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 60px !important;
+    height: 60px !important;
+    margin: 0 !important;
+    padding: 4px 16px !important;
+    gap: clamp(10px, 1vw, 18px) !important;
+    align-items: center !important;
+  }
+
+  html body .header .header-main > .workspace-menu-row {
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    margin: 0 !important;
+  }
+
+  html body .header .header-main > .workspace-menu-row .workspace-menu-toggle {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  html body .header .header-main > .brand-logo-link {
+    flex: 0 0 clamp(205px, 15vw, 260px) !important;
+    width: clamp(205px, 15vw, 260px) !important;
+    max-width: clamp(205px, 15vw, 260px) !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  html body .header .header-main > .brand-logo-link .kejetia-official-logo {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 44px !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+
+  html body .header .header-main > .search-bar {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 160px !important;
+    max-width: none !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    padding-block: 2px !important;
+  }
+
+  html body .header .header-main > .search-bar .search-tool-button {
+    height: 32px !important;
+  }
+
+  html body .header .header-main > .search-bar > .search-submit-icon[type="submit"] {
+    width: 34px !important;
+    height: 34px !important;
+    flex-basis: 34px !important;
+  }
+
+  html body .header .header-main > .header-filter-wrap {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+
+  html body .header .header-main > .header-actions {
+    flex: 0 0 auto !important;
+    min-width: max-content !important;
+    margin: 0 0 0 auto !important;
+    gap: clamp(8px, .8vw, 14px) !important;
+    align-items: center !important;
+  }
+
+  html body .header .storefront-primary-nav {
+    width: 100% !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    margin: 0 !important;
+  }
+
+  html body .header .storefront-nav-inner {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    margin: 0 !important;
+    padding: 0 16px !important;
+    gap: clamp(12px, 1.2vw, 22px) !important;
+    flex-wrap: nowrap !important;
+  }
+
+  html body .header .storefront-nav-link {
+    min-height: 40px !important;
+    white-space: nowrap !important;
+  }
+
+  html body .header .all-categories-trigger,
+  html body .header .storefront-language-button {
+    min-height: 32px !important;
+  }
+}
