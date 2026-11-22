@@ -33,15 +33,16 @@ test("seller inventory rejects empty stock or threshold before numeric conversio
 });
 
 test("new Paystack buyer checkout initialization is disabled", () => {
-  assert.match(paystackInitialize, /status:\\s*410/);
+  assert.ok(paystackInitialize.includes("status: 410"));
   assert.match(paystackInitialize, /Contact the seller directly/i);
-  assert.doesNotMatch(paystackInitialize, /transaction\\/initialize|collection\\("orders"\\)\\.updateOne/);
+  assert.ok(!paystackInitialize.includes("transaction/initialize"));
+  assert.ok(!paystackInitialize.includes('collection("orders").updateOne'));
 });
 test("historical Paystack reconciliation remains separate from new checkout initialization", () => {
-  assert.match(paystackVerify, /transaction\\/verify/);
-  assert.ok(paystackVerify.includes("sessionExpectedAmount") || paystackVerify.includes("expectedAmount"));
+  assert.ok(paystackVerify.includes("transaction/verify"));
+  assert.ok(paystackVerify.includes("expectedAmount"));
   assert.match(paystackWebhook, /verifyPaystackSignature/);
-  assert.match(paystackInitialize, /status:\\s*410/);
+  assert.ok(paystackInitialize.includes("status: 410"));
 });
 test("Paystack verification and webhook require the exact provider reference", () => {
   assert.match(paystackVerify, /String\(data\.reference\)\s*!==\s*reference/);
@@ -59,12 +60,13 @@ test("Flutterwave legacy verification and webhooks remain while buyer initializa
     assert.ok(route.length > 0);
     assert.match(route, /flutterwave/i);
   }
-  assert.match(flutterwaveVerify, /FLW_SECRET_KEY/);
-  assert.match(flutterwaveVerify, /tx_ref/);
-  assert.match(flutterwaveVerify, /verifiedAmount/);
+  assert.ok(flutterwaveVerify.includes("FLW_SECRET_KEY"));
+  assert.ok(flutterwaveVerify.includes("tx_ref"));
+  assert.ok(flutterwaveVerify.includes("verifiedAmount"));
   assert.match(flutterwaveWebhook, /verifyFlutterwaveSignature/);
-  assert.match(flutterwaveInitialize, /status:\\s*410/);
-  assert.doesNotMatch(checkoutPage, /start\\("paystack"\\)|start\\("flutterwave"\\)/);
+  assert.ok(flutterwaveInitialize.includes("status: 410"));
+  assert.ok(!checkoutPage.includes('start("paystack")'));
+  assert.ok(!checkoutPage.includes('start("flutterwave")'));
 });
 test("historical Paystack verification and webhooks preserve saved order-level commission snapshots", () => {
   for (const route of [paystackVerify, paystackWebhook]) {
@@ -89,9 +91,11 @@ test("Paystack webhooks authenticate signatures and payment marking is state gua
 });
 
 test("new buyer order creation is disabled while historical order reads and cart stock checks remain", () => {
-  assert.match(orders, /export async function GET\\(/);
-  assert.match(orders, /status:\\s*410/);
-  assert.doesNotMatch(orders, /session\\.withTransaction|collection\\("orders"\\)\\.insertOne|collection\\("products"\\)\\.updateOne/);
+  assert.ok(orders.includes("export async function GET("));
+  assert.ok(orders.includes("status: 410"));
+  assert.ok(!orders.includes("session.withTransaction"));
+  assert.ok(!orders.includes('collection("orders").insertOne'));
+  assert.ok(!orders.includes('collection("products").updateOne'));
   assert.match(cart, /Authentication required/);
   assert.match(cart, /Not enough stock available/);
 });
@@ -122,9 +126,12 @@ test("unpaid expiry count increments only after a successful transaction callbac
 });
 test("checkout page directs buyers to sellers and has no platform payment controls", () => {
   assert.match(checkoutPage, /Arrange your purchase directly with the seller/);
-  assert.doesNotMatch(checkoutPage, /Pay with Paystack|Pay with Flutterwave|start\\("paystack"\\)|start\\("flutterwave"\\)/);
-  assert.match(paystackInitialize, /status:\\s*410/);
-  assert.match(flutterwaveInitialize, /status:\\s*410/);
+  assert.ok(!checkoutPage.includes("Pay with Paystack"));
+  assert.ok(!checkoutPage.includes("Pay with Flutterwave"));
+  assert.ok(!checkoutPage.includes('start("paystack")'));
+  assert.ok(!checkoutPage.includes('start("flutterwave")'));
+  assert.ok(paystackInitialize.includes("status: 410"));
+  assert.ok(flutterwaveInitialize.includes("status: 410"));
 });
 test("authentication JSON endpoints enforce bounded request bodies", () => {
   const authRoutes = [
