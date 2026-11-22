@@ -8,11 +8,10 @@ const assistant = read("../src/app/api/search/assistant/route.ts");
 const voice = read("../src/app/api/search/voice/route.ts");
 const speak = read("../src/app/api/search/speak/route.ts");
 
-test("Kejetia AI speaks new answers by default and falls back to browser speech", () => {
+test("Kejetia AI speaks new answers by default and avoids silently switching to poor-quality browser speech", () => {
   assert.match(homepage, /const \[assistantAutoSpeak, setAssistantAutoSpeak\] = useState\(true\)/);
-  assert.match(homepage, /function speakWithBrowserVoice\(text: string, selectedLanguage: Language\)/);
-  assert.match(homepage, /window\.speechSynthesis\.speak\(utterance\)/);
-  assert.match(homepage, /if \(!speakWithBrowserVoice\(cleanText, selectedLanguage\)\)/);
+  assert.match(homepage, /clear AI voice is temporarily unavailable/i);
+  assert.doesNotMatch(homepage, /speakWithBrowserVoice/);
 });
 
 test("Kejetia AI offers a dedicated voice conversation path", () => {
@@ -48,13 +47,13 @@ test("spoken replies request conversational Asante Twi pronunciation", () => {
 });
 
 
-test("Kejetia AI voice uses slow, warm Ghanaian female delivery and a soft default voice", () => {
+test("Kejetia AI voice prioritizes clear, unhurried Ghanaian delivery and a clearer default voice", () => {
   assert.match(speak, /adult Ghanaian woman/i);
-  assert.match(speak, /slowly and deliberately at about 0\.8x normal conversational speed/i);
-  assert.match(speak, /gently romantic and reassuring tone/i);
-  assert.match(speak, /lower-mid, relaxed pitch/i);
+  assert.match(speak, /Prioritize intelligibility over dramatic expression/i);
+  assert.match(speak, /unhurried cadence/i);
   assert.match(speak, /avoid imposing an English or foreign accent/i);
-  assert.match(speak, /GEMINI_TTS_VOICE.*"Sulafat"/);
+  assert.match(speak, /GEMINI_TTS_VOICE.*"Kore"/);
+  assert.match(homepage, /player\.playbackRate = 0\.78/);
 });
 
 test("Asante Twi prompts attend to pronunciation contrasts and user corrections", () => {
