@@ -167,8 +167,8 @@ test("vendor-facing workspace and messages use the approved brand and vendor ter
   assert.match(onboardingApi, /Vendor registration is currently available in Ghana only/);
   assert.match(adminApplicationApi, /A valid vendor application ID is required/);
   assert.match(adminApplicationApi, /Vendor approval is limited to applicants aged 21 or older/);
-  assert.match(checkout, /vendor proceeds/);
-  assert.match(checkout, /The vendor has not provided a detailed description/);
+  assert.match(checkout, /Arrange your purchase directly with the seller/);
+  assert.match(checkout, /no longer creates buyer orders or collects payment for marketplace purchases/);
   assert.match(help, /KEJETIA ONLINE MALL · Effective 1 November 2026/);
   assert.match(returnsPolicy, /Kejetia Online Mall is an online marketplace connecting buyers with independent vendors/);
   assert.match(returnsPolicy, /Buyer and vendor responsibilities/);

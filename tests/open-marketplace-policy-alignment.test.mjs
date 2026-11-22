@@ -44,7 +44,7 @@ test("policy alignment preserves subscription enforcement and historical commiss
   assert.match(subscriptionStatus, /vendorSubscription|subscription/i);
   assert.match(publicProductApi, /vendorSubscription/);
   assert.match(productDetailApi, /vendorSubscription/);
-  assert.match(commissionPolicy, /preserving historical snapshots/);
+  assert.match(commissionPolicy, /preserves legacy order-level commission snapshots/);
 });
 
 test("open marketplace policies do not categorically prohibit off-platform payment for direct listings", () => {

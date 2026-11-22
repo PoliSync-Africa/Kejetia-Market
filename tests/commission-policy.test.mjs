@@ -18,19 +18,18 @@ const sellerPolicies = read("../src/app/seller-policies/page.tsx");
 const sellerGuide = read("../src/app/legal/seller-guide/page.tsx");
 const payoutTests = read("../tests/seller-payout-accounting.test.mjs");
 
-test("new orders use zero platform commission while preserving historical snapshots", () => {
+test("open marketplace disables new orders while preserving historical commission handling", () => {
   assert.match(payments, /DEFAULT_PLATFORM_FEE_BPS = 0/);
-  assert.match(orders, /platformFeeBps: DEFAULT_PLATFORM_FEE_BPS/);
-  assert.match(orders, /calculateOrderPlatformFee/);
+  assert.match(orders, /status:\s*410/);
+  assert.doesNotMatch(orders, /platformFeeBps: DEFAULT_PLATFORM_FEE_BPS|calculateOrderPlatformFee/);
   assert.doesNotMatch(adminSettings, /platformFeePercent/);
   assert.doesNotMatch(financeOverview, /commissionBps|commissionRatePercent/);
   assert.match(financePage, /subscription-based/);
-  assert.match(checkout, /No per-sale platform commission is deducted/);
+  assert.match(checkout, /no longer creates buyer orders or collects payment/);
   assert.match(payments, /const savedOrderFeeBps = order\.platformFeeBps == null \? Number\.NaN : Number\(order\.platformFeeBps\)/);
   assert.match(payments, /Number\.isSafeInteger\(savedRate\)/);
   assert.match(payoutTests, /preserves legacy order-level commission snapshots/);
 });
-
 test("subscription pricing and renewal policy are consistent across customer-facing documents", () => {
   for (const document of [readme, pricing, legal, terms, supportPolicy, sellerPolicies, sellerGuide]) {
     assert.ok(document.includes("GH₵100"), "monthly price must be disclosed");
