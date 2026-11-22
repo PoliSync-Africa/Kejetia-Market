@@ -38,7 +38,7 @@ async function main() {
     const candidates = ids.length ? await profiles.find({
       userId: { $in: ids },
       status: "approved",
-      "vendorSubscription.transitionPeriod": { $ne: true }
+      "vendorSubscription.transitionPeriodApplied": { $ne: true }
     }, { projection: { _id: 1, userId: 1, reviewedAt: 1, createdAt: 1 } }).toArray() : [];
     const eligible = candidates.filter((profile) => {
       const approvedAt = profile.reviewedAt instanceof Date ? profile.reviewedAt : profile.createdAt instanceof Date ? profile.createdAt : null;
@@ -57,11 +57,12 @@ async function main() {
       const result = await profiles.updateOne({
         _id: profile._id,
         status: "approved",
-        "vendorSubscription.transitionPeriod": { $ne: true }
+        "vendorSubscription.transitionPeriodApplied": { $ne: true }
       }, {
         $set: {
           "vendorSubscription.status": "active",
           "vendorSubscription.transitionPeriod": true,
+          "vendorSubscription.transitionPeriodApplied": true,
           "vendorSubscription.transitionStartedAt": startedAt,
           "vendorSubscription.currentPeriodEndAt": endsAt,
           "vendorSubscription.currency": "GHS",
