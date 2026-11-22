@@ -6,6 +6,8 @@ Sentry.init({
   dsn: process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN,
   environment: process.env.NODE_ENV,
   tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
+  // Keep transaction-level privacy scrubbing active; the default stream lifecycle ignores beforeSendTransaction.
+  traceLifecycle: "static",
   beforeSend(event) {
     // Remove account identifiers and request secrets from error events.
     delete event.user;
