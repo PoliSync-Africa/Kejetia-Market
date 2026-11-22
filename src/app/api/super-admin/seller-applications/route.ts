@@ -241,9 +241,11 @@ export async function POST(request: Request) {
           );
       if (userUpdate.modifiedCount !== 1) throw new Error("SELLER_REVIEW_CONFLICT");
 
-      const hasCurrentPaidSubscription = profile.vendorSubscription?.status === "active" &&
-        profile.vendorSubscription?.currentPeriodEndAt instanceof Date &&
-        profile.vendorSubscription.currentPeriodEndAt > reviewedAt;
+      const existingPeriodEnd = profile.vendorSubscription?.currentPeriodEndAt
+        ? new Date(profile.vendorSubscription.currentPeriodEndAt)
+        : null;
+      const hasCurrentPaidSubscription = ["active", "paid"].includes(String(profile.vendorSubscription?.status || "")) &&
+        Boolean(existingPeriodEnd && Number.isFinite(existingPeriodEnd.getTime()) && existingPeriodEnd > reviewedAt);
       const trialEndAt = new Date(reviewedAt.getTime() + 30 * 24 * 60 * 60 * 1000);
       const profileUpdate = await db.collection("seller_profiles").updateOne(
         { _id: profileId, status: "pending" },
