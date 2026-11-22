@@ -1670,8 +1670,8 @@ export default function HomePage() {
         const images = detail.images ?? [];
         const photos = (images.length > 0 ? images : [detail.image]).filter((photo): photo is string => Boolean(photo)).slice(0,5);
         const stock = typeof detail.stock === "number" ? detail.stock : null;
-        const isOutOfStock = stock !== null && stock < 1;
-        const stockLabel = stock === null ? t("checkAvailability") : stock > 0 ? `${stock} in stock` : t("outOfStockNow");
+        const isOutOfStock = typeof stock === "number" && stock < 1;
+        const stockLabel = typeof stock !== "number" ? t("checkAvailability") : stock > 0 ? `${stock} in stock` : t("outOfStockNow");
 
         const sizes = detail.sizes || detail.options?.size || []; 
         const colors = detail.colors || detail.options?.color || [];
