@@ -39,3 +39,13 @@ test("scoped storefront rules outrank retained legacy important overrides", asyn
   assert.match(guard, /html body \.storefront-rebuild-v1 \.homepage-campaign-layout \.campaign-deal-tiles\.container[\s\S]*?grid-template-columns: repeat\(6, minmax\(0, 1fr\)\) !important/);
   assert.match(guard, /@media \(max-width: 760px\)[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
 });
+
+
+test("empty sponsored, video, brand and seasonal placements are not rendered without approved content", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /if \(!sponsoredAds\.length && !catalogue\.length && !videoAds\.length && !featuredStores\.length && !seasonalCampaign\) return null/);
+  assert.match(home, /\(sponsoredAds\.length > 0 \|\| catalogue\.length > 0\) && <section className="campaign-sponsored-section"/);
+  assert.match(home, /videoAds\.length > 0 && <section className="campaign-video-section"/);
+  assert.match(home, /featuredStores\.length > 0 && <section id="featured-stores"/);
+  assert.match(home, /seasonalCampaign && <section className="campaign-seasonal-banner has-campaign"/);
+});
