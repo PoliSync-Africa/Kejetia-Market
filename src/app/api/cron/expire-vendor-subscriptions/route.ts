@@ -26,15 +26,61 @@ async function expireSubscriptions(request: Request) {
   }
   let transitionInitialized = 0;
   if (transition?.startedAt instanceof Date && transition?.endsAt instanceof Date) {
-    const legacy = await db.collection("seller_profiles").find({ status: "approved", "vendorSubscription.transitionPeriodApplied": { $ne: true } }, { projection: { _id: 1, reviewedAt: 1, createdAt: 1 } }).limit(1000).toArray();
+    const legacy = await db.collection("seller_profiles").find(
+      { status: "approved", "vendorSubscription.transitionPeriodApplied": { $ne: true } },
+      { projection: { _id: 1, userId: 1, reviewedAt: 1, createdAt: 1, vendorSubscription: 1 } }
+    ).limit(1000).toArray();
     for (const profile of legacy) {
       const approvedAt = profile.reviewedAt instanceof Date ? profile.reviewedAt : profile.createdAt instanceof Date ? profile.createdAt : null;
       if (approvedAt && approvedAt >= transition.startedAt) continue;
+
+      const subscription = profile.vendorSubscription || {};
+      const existingEnd = subscription.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
+      const existingStatus = subscription.status;
+      // The shared transition is not a reason to erase paid time or resurrect
+      // a subscription that has already expired. Expired sellers must renew
+      // through the verified payment flow, which restores expiry-hidden listings.
+      if (existingStatus === "expired" || (existingEnd && existingEnd <= now && existingStatus !== "active" && existingStatus !== "trial")) {
+        await db.collection("seller_profiles").updateOne(
+          { _id: profile._id, status: "approved", "vendorSubscription.transitionPeriodApplied": { $ne: true } },
+          { $set: { "vendorSubscription.transitionPeriodApplied": true, "vendorSubscription.transitionSkippedReason": "existing_subscription_expired", "vendorSubscription.updatedAt": now } }
+        );
+        continue;
+      }
+
+      // A currently valid paid/trial period that extends past the shared
+      // transition deadline must retain its existing status and end date.
+      const hasLongerExistingPeriod = existingEnd && existingEnd > transition.endsAt;
+      const nextStatus = hasLongerExistingPeriod ? existingStatus : "active";
+      const nextEnd = hasLongerExistingPeriod ? existingEnd : transition.endsAt;
       const result = await db.collection("seller_profiles").updateOne(
-        { _id: profile._id, status: "approved", "vendorSubscription.transitionPeriodApplied": { $ne: true } },
-        { $set: { "vendorSubscription.status": "active", "vendorSubscription.transitionPeriod": true, "vendorSubscription.transitionPeriodApplied": true, "vendorSubscription.transitionStartedAt": transition.startedAt, "vendorSubscription.currentPeriodEndAt": transition.endsAt, "vendorSubscription.updatedAt": now } }
+        {
+          _id: profile._id,
+          status: "approved",
+          "vendorSubscription.transitionPeriodApplied": { $ne: true },
+          ...(existingEnd ? { "vendorSubscription.currentPeriodEndAt": existingEnd } : {})
+        },
+        { $set: {
+          "vendorSubscription.status": nextStatus,
+          "vendorSubscription.transitionPeriod": !hasLongerExistingPeriod,
+          "vendorSubscription.transitionPeriodApplied": true,
+          "vendorSubscription.transitionStartedAt": transition.startedAt,
+          "vendorSubscription.currentPeriodEndAt": nextEnd,
+          "vendorSubscription.updatedAt": now
+        } }
       );
-      if (result.modifiedCount === 1) transitionInitialized++;
+      if (result.modifiedCount === 1) {
+        transitionInitialized++;
+        // Restore only listings explicitly hidden by subscription expiry, and
+        // only when this transition grants a current entitlement. Moderation-
+        // or seller-disabled listings do not carry this marker and stay hidden.
+        if (!hasLongerExistingPeriod && transition.endsAt > now && profile.userId) {
+          await db.collection("products").updateMany(
+            { sellerId: String(profile.userId), subscriptionDeactivatedAt: { $exists: true } },
+            { $set: { status: "active", updatedAt: now }, $unset: { subscriptionDeactivatedAt: "" } }
+          );
+        }
+      }
     }
   }
   const expired = await db.collection("seller_profiles").find({
