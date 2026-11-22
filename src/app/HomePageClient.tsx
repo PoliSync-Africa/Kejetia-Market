@@ -368,7 +368,13 @@ export default function HomePage() {
     window.addEventListener("kejetia:language-change", onLanguageChange);
     return () => window.removeEventListener("kejetia:language-change", onLanguageChange);
   }, [language]);
+  const [announcementIndex, setAnnouncementIndex] = useState(0);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setAnnouncementIndex(current => (current + 1) % 4), 4500);
+    return () => window.clearInterval(timer);
+  }, []);
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
   const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae">("featured");
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
@@ -1091,15 +1097,14 @@ export default function HomePage() {
 
 
       <header className="header">
-        <div className="market-announcement-carousel" role="region" aria-label="Kejetia Market announcement">
-          <div className="market-announcement-track">
-            <div className="market-announcement-static">
+        <div className="market-announcement-carousel" role="region" aria-label="Kejetia Market announcements">
+          <div className="market-announcement-track" aria-live="polite" aria-atomic="true">
+            <div className="market-announcement-static" key={announcementIndex}>
               <Megaphone size={15} strokeWidth={2.2} aria-hidden="true" />
-              <span>Discover great finds at Kejetia Market</span>
-              <span className="market-announcement-separator" aria-hidden="true">•</span>
-              <span>Shop from vendors across Ghana</span>
-              <span className="market-announcement-separator" aria-hidden="true">•</span>
-              <span>Explore new arrivals and deals</span>
+              {announcementIndex === 0 ? <span>SPECIAL OFFERS <span aria-hidden="true">•</span> NEW ARRIVALS <span aria-hidden="true">•</span> BIG SAVINGS ON TOP BRANDS <span aria-hidden="true">•</span> SHOP TODAY!</span> :
+                announcementIndex === 1 ? <span>Discover great finds at Kejetia Market</span> :
+                announcementIndex === 2 ? <span>Shop from vendors across Ghana</span> :
+                <Link href="/advertiser/signup">Promote your business on Kejetia Market <ArrowUpRight size={12}/></Link>}
             </div>
           </div>
         </div>
