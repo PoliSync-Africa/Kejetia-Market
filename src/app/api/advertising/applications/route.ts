@@ -53,7 +53,10 @@ export async function POST(request: Request) {
 
   const now = new Date();
   const result = await db.collection("advertiser_applications").insertOne({
+    // Self-service Business Accounts are already owned by the signed-in account.
+    // Set both ownership fields so legacy activation invitations cannot claim them.
     userId: user._id,
+    advertiserUserId: user._id,
     businessName, contactName, email, phone, country, category, website,
     registrationNumber, objective,
     status: "approved",
