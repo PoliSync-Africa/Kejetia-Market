@@ -24,6 +24,13 @@ test("active percentage discounts remain consistent with seller price edits", ()
   assert.match(productRoute, /const listPrice = Math\.round\(Number\(updates\.price \?\? existing\.price\) \* 100\) \/ 100/);
 });
 
+test("seller cannot reactivate subscription-expired or moderation-controlled listings by editing details", () => {
+  assert.match(productRoute, /const sellerManageableStatuses = \["active", "paused"\]/);
+  assert.match(productRoute, /if \(!sellerManageableStatuses\.includes\(String\(existing\.status\)\)\)/);
+  assert.match(productRoute, /Listings that are inactive, awaiting review, or blocked by moderation/);
+  assert.match(productRoute, /subscription renewal/);
+});
+
 test("seller detail edits always require review, including paused listings and resume requests", () => {
   assert.match(
     productRoute,
