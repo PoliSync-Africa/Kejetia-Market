@@ -649,8 +649,14 @@ export default function HomePage() {
   const [spotlightLoadingMore, setSpotlightLoadingMore] = useState(false);
   const [spotlightTotal, setSpotlightTotal] = useState(0);
   const [spotlightRefreshVersion, setSpotlightRefreshVersion] = useState(0);
+  const spotlightActiveKeyRef = useRef(`${spotlightCollection}:${spotlightRefreshVersion}`);
+  const spotlightPaginationControllerRef = useRef<AbortController | null>(null);
+  spotlightActiveKeyRef.current = `${spotlightCollection}:${spotlightRefreshVersion}`;
 
   useEffect(() => {
+    spotlightPaginationControllerRef.current?.abort();
+    spotlightPaginationControllerRef.current = null;
+    setSpotlightLoadingMore(false);
     if (spotlightCollection === "featured") {
       setSpotlightProducts([]);
       setSpotlightStatus("loaded");
@@ -687,7 +693,11 @@ export default function HomePage() {
         setSpotlightTotal(0);
         setSpotlightStatus("error");
       });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      spotlightPaginationControllerRef.current?.abort();
+      spotlightPaginationControllerRef.current = null;
+    };
   }, [spotlightCollection, spotlightRefreshVersion]);
 
   const displayedProducts = useMemo(() => {
@@ -699,11 +709,16 @@ export default function HomePage() {
 
   async function loadMoreSpotlightProducts() {
     if (spotlightLoadingMore || !spotlightHasMore || spotlightCollection === "featured") return;
+    const requestKey = `${spotlightCollection}:${spotlightRefreshVersion}`;
+    const controller = new AbortController();
+    spotlightPaginationControllerRef.current?.abort();
+    spotlightPaginationControllerRef.current = controller;
     setSpotlightLoadingMore(true);
     try {
       const params = new URLSearchParams({ spotlight: spotlightCollection, limit: "12", offset: String(spotlightOffset) });
-      const response = await fetch(`/api/products?${params.toString()}`, { cache: "no-store" });
+      const response = await fetch(`/api/products?${params.toString()}`, { cache: "no-store", signal: controller.signal });
       const payload = await response.json().catch(() => ({})) as CatalogueApiPayload;
+      if (requestKey !== spotlightActiveKeyRef.current || controller.signal.aborted) return;
       if (!response.ok) throw new Error("More collection products are temporarily unavailable.");
       const items = mapCatalogueItems(payload.items);
       const rawCount = Array.isArray(payload.items) ? payload.items.length : items.length;
@@ -715,9 +730,11 @@ export default function HomePage() {
       setSpotlightHasMore(payload.pagination?.hasMore === true);
       if (typeof payload.pagination?.total === "number" && Number.isFinite(payload.pagination.total)) setSpotlightTotal(Math.max(0, payload.pagination.total));
     } catch (error) {
+      if (controller.signal.aborted || requestKey !== spotlightActiveKeyRef.current) return;
       setNotice(error instanceof Error ? error.message : "More collection products are temporarily unavailable.");
     } finally {
-      setSpotlightLoadingMore(false);
+      if (requestKey === spotlightActiveKeyRef.current) setSpotlightLoadingMore(false);
+      if (spotlightPaginationControllerRef.current === controller) spotlightPaginationControllerRef.current = null;
     }
   }
 
