@@ -23,9 +23,10 @@ Create the database and indexes with a controlled migration/setup step. Index se
 - Do not expose storage credentials to the browser or trust a client-supplied image URL as proof of upload validation.
 
 ## Vendor subscription rollout
-- The approval flow starts a 30-day trial for newly approved vendors. The migration for existing approved vendors is dry-run by default: run `npm run vendor:trials:migrate` to review counts, then use `npm run vendor:trials:migrate -- --apply` only after confirming the target database and rollout date.
-- Do not run the migration against production without a reviewed dry-run and explicit rollout approval. The script does not change existing paid subscriptions.
-- Configure a scheduled authenticated request to `/api/cron/expire-vendor-subscriptions` with `Authorization: Bearer $CRON_SECRET`. The scheduler must use the server-side `CRON_SECRET`; never expose it to the browser. The job marks expired subscriptions and deactivates their active listings.
+- Vendor plans are GH₵100 monthly or GH₵1,050 yearly, paid through Paystack. Newly approved vendors receive a 30-day trial starting at approval. Existing approved vendors receive one shared 30-day transition window anchored once in `platform_settings.vendor_subscription_transition`.
+- Before rollout, run `npm run vendor:transition:migrate` as a dry run and review the target database, eligible count, and transition dates. Only after explicit rollout approval, run `npm run vendor:transition:migrate -- --apply`. The legacy `vendor:trials:migrate` command remains as a compatibility alias but now applies the transition policy, not additional trials.
+- Both trials and paid subscriptions receive a seven-day advance email reminder. Expiry has zero grace days: public listings are hidden at the period end and the cron deactivates listings; verified renewal is required to restore listings that were deactivated by expiry.
+- Configure `/api/cron/expire-vendor-subscriptions` as an authenticated hourly scheduled request with `Authorization: Bearer $CRON_SECRET`. The server-side scheduler must keep `CRON_SECRET` private. The job initializes the one-time transition anchor if needed, sends deduplicated reminders, and expires subscriptions.
 
 ## Hosting
 1. Provision MongoDB and a production service.
