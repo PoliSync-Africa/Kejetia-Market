@@ -23,7 +23,8 @@ export async function GET(request: Request) {
   const db = await getDatabase();
   const campaignsCollection = db.collection("advertising_campaigns");
   const investigationsCollection = db.collection("advertising_investigations");
-  const [campaigns, campaignTotal, statusCounts, billingCounts, paidCampaigns, otherCurrencyPaidCount, investigations, investigationTotal] = await Promise.all([
+  const businessAccountsCollection = db.collection("advertiser_applications");
+  const [campaigns, campaignTotal, statusCounts, billingCounts, paidCampaigns, otherCurrencyPaidCount, investigations, investigationTotal, businessAccountTotal, businessAccountStatusCounts, businessAccountItems] = await Promise.all([
     campaignsCollection.find({})
       .project({ name: 1, businessName: 1, placement: 1, objective: 1, creativeText: 1, destinationUrl: 1, status: 1, billingStatus: 1, budget: 1, currency: 1, startAt: 1, endAt: 1, pricingApprovedAt: 1, adminCompedAt: 1, createdAt: 1, updatedAt: 1, reviewNote: 1 })
       .sort({ updatedAt: -1, _id: -1 }).skip((campaignPage - 1) * pageSize).limit(pageSize).toArray(),
@@ -35,7 +36,10 @@ export async function GET(request: Request) {
     investigationsCollection.find({})
       .project({ campaignId: 1, campaignName: 1, reason: 1, evidenceSummary: 1, evidenceRefs: 1, status: 1, outcome: 1, openedBy: 1, openedAt: 1, updatedAt: 1, resolutionNote: 1 })
       .sort({ updatedAt: -1, _id: -1 }).skip((investigationPage - 1) * pageSize).limit(pageSize).toArray(),
-    investigationsCollection.countDocuments({})
+    investigationsCollection.countDocuments({}),
+    businessAccountsCollection.countDocuments({}),
+    businessAccountsCollection.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]).toArray(),
+    businessAccountsCollection.find({}).project({ businessName: 1, category: 1, country: 1, status: 1, createdAt: 1, updatedAt: 1 }).sort({ updatedAt: -1, _id: -1 }).limit(10).toArray()
   ]);
 
   const paidBudgetGhs = paidCampaigns.reduce((sum, item) => sum + (typeof item.budget === "number" && Number.isFinite(item.budget) ? item.budget : 0), 0);
@@ -43,6 +47,7 @@ export async function GET(request: Request) {
   return NextResponse.json({
     campaigns,
     investigations,
+    businessAccounts: { items: businessAccountItems },
     pagination: { pageSize, campaigns: { page: campaignPage, total: campaignTotal, totalPages: Math.max(1, Math.ceil(campaignTotal / pageSize)) }, investigations: { page: investigationPage, total: investigationTotal, totalPages: Math.max(1, Math.ceil(investigationTotal / pageSize)) } },
     metrics: {
       campaignCount: campaignTotal,
@@ -50,6 +55,7 @@ export async function GET(request: Request) {
       billingCounts: asCounts(billingCounts),
       paidBudgetGhs: Math.round(paidBudgetGhs * 100) / 100,
       paidCampaignsOtherCurrencyCount: otherCurrencyPaidCount,
+      businessAccounts: { total: businessAccountTotal, statusCounts: asCounts(businessAccountStatusCounts) },
       performance: { impressions: null, clicks: null, conversions: null, note: "Not available: validated, deduplicated campaign event tracking is not currently established." }
     }
   }, { headers: { "Cache-Control": "no-store" } });
@@ -167,6 +173,25 @@ export async function PATCH(request: Request) {
     await session.endSession();
   }
   if (!outcome.ok) return NextResponse.json({ error: outcome.error }, { status: outcome.error === "Campaign not found." ? 404 : 409, headers: { "Cache-Control": "no-store" } });
+  try {
+    const changedCampaign = await db.collection("advertising_campaigns").findOne({ _id: new ObjectId(id) }, { projection: { advertiserUserId: 1, name: 1, status: 1, updatedAt: 1, reviewNote: 1 } });
+    if (changedCampaign?.advertiserUserId instanceof ObjectId) {
+      const ownerExists = await db.collection("users").findOne({ _id: changedCampaign.advertiserUserId }, { projection: { _id: 1 } });
+      if (ownerExists) {
+        const changedAt = changedCampaign.updatedAt instanceof Date ? changedCampaign.updatedAt.getTime() : Date.now();
+        const notificationKey = `business-campaign-status:${changedCampaign._id.toString()}:${changedAt}`;
+        const statusText = String(changedCampaign.status || outcome.status || "updated").replaceAll("_", " ");
+        const reviewNote = typeof changedCampaign.reviewNote === "string" ? changedCampaign.reviewNote.trim().slice(0, 300) : "";
+        await db.collection("notifications").updateOne(
+          { key: notificationKey },
+          { $setOnInsert: { key: notificationKey, recipientId: changedCampaign.advertiserUserId, type: "business_update", businessId: null, campaignId: changedCampaign._id.toString(), event: `advertising_campaign_${String(outcome.status || "updated")}`, title: "Advertisement status updated", message: `${String(changedCampaign.name || "Your advertisement")} status is now ${statusText}.${reviewNote ? ` Review note: ${reviewNote}` : ""} Open your Business Account to review the next steps.`, metadata: { href: "/advertise" }, read: false, createdAt: new Date() } },
+          { upsert: true }
+        );
+      }
+    }
+  } catch {
+    // Campaign state and audit records are authoritative; notifications are best-effort.
+  }
   return NextResponse.json({ ok: true, status: outcome.status }, { headers: { "Cache-Control": "no-store" } });
 }
 

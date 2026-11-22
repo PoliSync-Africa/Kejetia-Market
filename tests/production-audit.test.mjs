@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const paystackVerify = read("../src/app/api/payments/paystack/verify/route.ts");
@@ -32,23 +32,18 @@ test("seller inventory rejects empty stock or threshold before numeric conversio
   assert.equal(Number(""), 0, "documents why empty input must be rejected before Number conversion");
 });
 
-test("legacy Paystack references without initialization timestamps are verified before retry", () => {
-  assert.match(paystackInitialize, /!Number\.isFinite\(startedAtMs\) \|\| Date\.now\(\) - startedAtMs > recoveryAgeMs/);
-  assert.ok(paystackInitialize.includes("transaction/verify/${encodeURIComponent(existingReference)}"));
-  assert.match(paystackInitialize, /terminalFailureConfirmed/);
-  assert.match(paystackInitialize, /notFoundConfirmed/);
+test("new Paystack buyer checkout initialization is disabled", () => {
+  assert.ok(paystackInitialize.includes("status: 410"));
+  assert.match(paystackInitialize, /Contact the seller directly/i);
+  assert.ok(!paystackInitialize.includes("transaction/initialize"));
+  assert.ok(!paystackInitialize.includes('collection("orders").updateOne'));
 });
-
-test("saved Paystack checkout sessions are verified against the matching order before resume", () => {
-  assert.match(paystackInitialize, /function isPaystackAuthorizationUrl/);
-  assert.ok(paystackInitialize.includes('url.hostname.toLowerCase() === "checkout.paystack.com"'));
-  assert.ok(paystackInitialize.includes("sessionExpectedAmount"));
-  assert.ok(paystackInitialize.includes("sessionVerifiedAmount === sessionExpectedAmount"));
-  assert.ok(paystackInitialize.includes('String(verifiedSession?.currency || "").toUpperCase() === "GHS"'));
-  assert.ok(paystackInitialize.includes("sessionStatus === \"success\""));
-  assert.ok(paystackInitialize.includes("resumed: true"));
+test("historical Paystack reconciliation remains separate from new checkout initialization", () => {
+  assert.ok(paystackVerify.includes("transaction/verify"));
+  assert.ok(paystackVerify.includes("expectedAmount"));
+  assert.match(paystackWebhook, /verifyPaystackSignature/);
+  assert.ok(paystackInitialize.includes("status: 410"));
 });
-
 test("Paystack verification and webhook require the exact provider reference", () => {
   assert.match(paystackVerify, /String\(data\.reference\)\s*!==\s*reference/);
   assert.match(paystackWebhook, /String\(data\.reference\)\s*!==\s*reference/);
@@ -60,29 +55,25 @@ test("Paystack verification and webhook require the exact provider reference", (
   assert.match(paystackWebhook, /String\(data\.currency\)\.toUpperCase\(\)/);
 });
 
-test("Flutterwave is available beside Paystack with verified server-side payment flows", () => {
-  for (const route of [flutterwaveInitialize, flutterwaveVerify, flutterwaveWebhook]) {
+test("Flutterwave legacy verification and webhooks remain while buyer initialization is disabled", () => {
+  for (const route of [flutterwaveVerify, flutterwaveWebhook]) {
     assert.ok(route.length > 0);
     assert.match(route, /flutterwave/i);
   }
-  assert.match(flutterwaveInitialize, /FLW_SECRET_KEY/);
-  assert.match(flutterwaveInitialize, /payment\.provider/);
-  assert.match(flutterwaveVerify, /FLW_SECRET_KEY/);
-  assert.match(flutterwaveVerify, /tx_ref/);
-  assert.match(flutterwaveVerify, /verifiedAmount/);
+  assert.ok(flutterwaveVerify.includes("FLW_SECRET_KEY"));
+  assert.ok(flutterwaveVerify.includes("tx_ref"));
+  assert.ok(flutterwaveVerify.includes("verifiedAmount"));
   assert.match(flutterwaveWebhook, /verifyFlutterwaveSignature/);
-  assert.ok(flutterwaveWebhook.includes("/v3/transactions/"));
-  assert.match(checkoutPage, /start\("paystack"\)/);
-  assert.match(checkoutPage, /start\("flutterwave"\)/);
+  assert.ok(flutterwaveInitialize.includes("status: 410"));
+  assert.ok(!checkoutPage.includes('start("paystack")'));
+  assert.ok(!checkoutPage.includes('start("flutterwave")'));
 });
-
-test("Paystack checkout, verification, and webhooks preserve saved order-level commission snapshots", () => {
-  for (const route of [paystackInitialize, paystackVerify, paystackWebhook]) {
+test("historical Paystack verification and webhooks preserve saved order-level commission snapshots", () => {
+  for (const route of [paystackVerify, paystackWebhook]) {
     assert.ok(route.includes("const savedOrderFeeBps = order.platformFeeBps == null ? undefined : Number(order.platformFeeBps);"));
     assert.ok(route.includes("savedOrderFeeBps)"));
   }
 });
-
 test("order summary preserves saved commission rates and zero-valued fees", () => {
   assert.ok(orderSummary.includes("const savedOrderFeeBps = order.platformFeeBps == null ? Number.NaN : Number(order.platformFeeBps);"));
   assert.ok(orderSummary.includes("Number.isSafeInteger(savedOrderFeeBps) && savedOrderFeeBps >= 0 && savedOrderFeeBps <= 10000"));
@@ -95,19 +86,19 @@ test("Paystack webhooks authenticate signatures and payment marking is state gua
   assert.ok(paystackWebhook.includes("verifyPaystackSignature(rawBody"));
   assert.ok(payments.includes('status: "pending_payment"'));
   assert.ok(payments.includes("createIndex({ orderId: 1, type: 1 }, { unique: true"));
-  assert.ok(payments.includes("DEFAULT_PLATFORM_FEE_BPS = 500"));
+  assert.ok(payments.includes("DEFAULT_PLATFORM_FEE_BPS = 0"));
   assert.ok(payments.includes("calculateOrderPayableTotal"));
 });
 
-test("checkout uses a database transaction and conditional stock decrement", () => {
-  assert.match(orders, /session\.withTransaction/);
-  assert.match(orders, /stock:\s*\{\s*\$gte:\s*item\.quantity\s*\}/);
-  assert.match(orders, /\$inc:\s*\{ stock: -item\.quantity \}/);
-  assert.match(orders, /promotionWindowActive/);
+test("new buyer order creation is disabled while historical order reads and cart stock checks remain", () => {
+  assert.ok(orders.includes("export async function GET("));
+  assert.ok(orders.includes("status: 410"));
+  assert.ok(!orders.includes("session.withTransaction"));
+  assert.ok(!orders.includes('collection("orders").insertOne'));
+  assert.ok(!orders.includes('collection("products").updateOne'));
   assert.match(cart, /Authentication required/);
   assert.match(cart, /Not enough stock available/);
 });
-
 test("delivery tracking is seller-scoped and requires verified payment", () => {
   assert.match(tracking, /user\.role !== "seller"/);
   assert.match(tracking, /order\.items \|\| \[\]\)\.some\(\(item\) => item\.sellerId === sellerId\)/);
@@ -133,15 +124,15 @@ test("unpaid expiry count increments only after a successful transaction callbac
   const callback = expiry.slice(expiry.indexOf("await session.withTransaction"), expiry.indexOf("// Count only after withTransaction resolves successfully"));
   assert.doesNotMatch(callback, /expired\s*\+=\s*1/);
 });
-test("checkout prevents stale order summaries from being displayed or paid", () => {
-  assert.ok(checkoutPage.includes("setSummary(null);"));
-  assert.ok(checkoutPage.includes("setSummaryLoading(true);"));
-  assert.ok(checkoutPage.includes("setSummaryOrderId(orderId);"));
-  assert.ok(checkoutPage.includes("summaryOrderId === orderId"));
-  assert.ok(checkoutPage.includes("summaryOrderId !== orderId"));
+test("checkout page directs buyers to sellers and has no platform payment controls", () => {
+  assert.match(checkoutPage, /Arrange your purchase directly with the seller/);
+  assert.ok(!checkoutPage.includes("Pay with Paystack"));
+  assert.ok(!checkoutPage.includes("Pay with Flutterwave"));
+  assert.ok(!checkoutPage.includes('start("paystack")'));
+  assert.ok(!checkoutPage.includes('start("flutterwave")'));
+  assert.ok(paystackInitialize.includes("status: 410"));
+  assert.ok(flutterwaveInitialize.includes("status: 410"));
 });
-
-
 test("authentication JSON endpoints enforce bounded request bodies", () => {
   const authRoutes = [
     "../src/app/api/auth/signin/route.ts",

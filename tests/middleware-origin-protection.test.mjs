@@ -52,3 +52,18 @@ test("only exact POST payment webhook paths bypass Worker-origin verification an
   assert.match(paystackRoute, /verifyPaystackSignature\(rawBody, request\.headers\.get\("x-paystack-signature"\)\)/);
   assert.match(flutterwaveRoute, /signature|hash/i);
 });
+
+
+test("vendor subscription cron bypasses Worker-origin middleware only for POST and keeps Bearer authentication", () => {
+  const source = readFileSync(middlewarePath, "utf8");
+  const route = readFileSync(new URL("../src/app/api/cron/expire-vendor-subscriptions/route.ts", import.meta.url), "utf8");
+
+  assert.match(source, /const CRON_ORIGIN_BYPASS_PATHS = new Set\(\[/);
+  assert.match(source, /["']\/api\/cron\/expire-vendor-subscriptions["']/);
+  assert.match(source, /request\.method\.toUpperCase\(\) === "POST" &&/);
+  assert.match(source, /CRON_ORIGIN_BYPASS_PATHS\.has\(pathname\)/);
+  assert.match(route, /timingSafeEqual\(expectedBuffer, suppliedBuffer\)/);
+  assert.match(route, /process\.env\.CRON_SECRET\?\.trim\(\)/);
+  assert.match(route, /expectedBuffer\.length === suppliedBuffer\.length/);
+  assert.match(route, /status: 401/);
+});

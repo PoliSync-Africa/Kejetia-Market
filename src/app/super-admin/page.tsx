@@ -12,8 +12,8 @@ const panels = [
   { title: "Mobile Money payout review", description: "Verify wallet ownership using provider evidence before a seller destination becomes payout-eligible.", href: "/super-admin/payout-verification", icon: WalletCards, status: "Security control" },
   { title: "Seller reconciliation", description: "Review delivery-related seller requests and record audited decisions without initiating payouts.", href: "/admin/reconciliation", icon: ReceiptText, status: "Manual review" },
   { title: "Unpaid payment-expiry review", description: "Inspect inconclusive payment checks, retry timing and attempts; record an audit note without releasing inventory.", href: "/super-admin/payment-expiry-review", icon: ClipboardList, status: "Security control" },
-  { title: "Advertising", description: "Review advertising submissions and campaign operations.", href: "/admin/advertising", icon: Megaphone, status: "Existing panel" },
-  { title: "Promotions & advertising control centre", description: "Manage campaign lifecycle, review paid-state reporting and document evidence-based advertising investigations.", href: "/super-admin/advertising", icon: Megaphone, status: "Security control" },
+  { title: "Business Account advertising review", description: "Review submitted advertisements and campaign content. Business Account creation is self-service; each campaign still requires review.", href: "/admin/advertising", icon: Megaphone, status: "Campaign approval" },
+  { title: "Vendor Promotions & Business Advertising", description: "Manage Vendor Promotion scheduling separately from Business Account campaigns, monitor business profiles and billing evidence, and investigate campaign issues.", href: "/super-admin/advertising", icon: Megaphone, status: "Security control" },
   { title: "Order disputes", description: "Review buyer disputes, record decisions and keep unsafe payouts on hold.", href: "/super-admin/disputes", icon: Scale, status: "Existing panel" },
   { title: "Fraud Detection Intelligence", description: "Surface suspicious payment, order, dispute and payout patterns for evidence-based human review.", href: "/super-admin/fraud-intelligence", icon: ShieldAlert, status: "Security control" },
   { title: "Verify sensitive actions", description: "Refresh your password and MFA verification before privileged changes.", href: "/super-admin/step-up", icon: LockKeyhole, status: "Security control" },
@@ -24,17 +24,21 @@ const panels = [
   { title: "Audit & security", description: "Review privileged actions and access-control events with searchable, paginated records.", href: "/admin/audit-logs", icon: ClipboardList, status: "Read-only" },
   { title: "Anti-Hacker Security Surveillance", description: "Monitor failed sign-ins, rate-limit events and privileged activity with masked identifiers and severity-ranked evidence.", href: "/super-admin/security-surveillance", icon: ShieldAlert, status: "Security control" },
   { title: "Analytics & AI Intelligence", description: "Monitor search visibility, consented visitors, marketplace performance, AI insights and scheduled reports.", href: "/super-admin/analytics", icon: BarChart3, status: "Existing panel" },
+  { title: "Vendor registration attribution", description: "Review registration sources, date-range trends and attribution coverage.", href: "/super-admin/attribution", icon: BarChart3, status: "Read-only analytics" },
   { title: "System health", description: "Check the application health endpoint and primary database connectivity.", href: "/super-admin/system-health", icon: Activity, status: "Read-only checks" },
   { title: "Maintenance mode", description: "Turn public marketplace access off or on, or schedule a maintenance window with an audited reason.", href: "/super-admin/maintenance", icon: Settings, status: "Security control" },
   { title: "Platform settings", description: "Review locked marketplace policies and manage the supported low-stock default.", href: "/admin/settings", icon: Settings, status: "Limited write access" }
 ];
 
-export default async function SuperAdminDashboardPage({ searchParams }: { searchParams?: Promise<{ q?: string }> }) {
+export default async function SuperAdminDashboardPage({ searchParams }: { searchParams?: Promise<{ q?: string | string[] }> }) {
   const superAdmin = await getCurrentSuperAdmin();
-  const params = searchParams ? await searchParams : {};
-  const query = (params.q ?? "").trim().toLowerCase();
-  const visiblePanels = query ? panels.filter(panel => `${panel.title} ${panel.description} ${panel.status}`.toLowerCase().includes(query)) : panels;
   if (!superAdmin) redirect("/super-admin/login");
+
+  const params = searchParams ? await searchParams : {};
+  const rawQuery = Array.isArray(params.q) ? params.q[0] : params.q;
+  const searchValue = (rawQuery ?? "").trim();
+  const query = searchValue.toLowerCase();
+  const visiblePanels = query ? panels.filter(panel => `${panel.title} ${panel.description} ${panel.status}`.toLowerCase().includes(query)) : panels;
 
   return (
     <main className="super-admin-console">
@@ -63,7 +67,7 @@ export default async function SuperAdminDashboardPage({ searchParams }: { search
           <div className="super-admin-topbar-tools">
             <form className="super-admin-search" action="/super-admin" role="search">
               <Search size={16} aria-hidden="true" />
-              <input type="search" name="q" defaultValue={params.q ?? ""} placeholder="Search admin tools…" aria-label="Search admin tools" />
+              <input type="search" name="q" defaultValue={searchValue} placeholder="Search admin tools…" aria-label="Search admin tools" />
               <button type="submit">Search</button>
             </form>
             <Link href="/super-admin/analytics" className="super-admin-ai-link"><BrainCircuit size={16} /> <span>AI Analyser</span></Link>
@@ -120,7 +124,7 @@ export default async function SuperAdminDashboardPage({ searchParams }: { search
                 </div>
               </article>;
             })}
-            {visiblePanels.length === 0 && <p className="super-admin-no-search-results">No tools match “{params.q}”. Try a different search term.</p>}
+            {visiblePanels.length === 0 && <p className="super-admin-no-search-results">No tools match “{searchValue}”. Try a different search term.</p>}
           </div>
         </section>
         <p className="admin-dashboard-footnote">Financial summaries are read-only; reconciliation decisions record a review outcome and do not initiate payouts. Platform settings allow a limited low-stock threshold change. Maintenance mode requires recent MFA and records every change in the audit log.</p>

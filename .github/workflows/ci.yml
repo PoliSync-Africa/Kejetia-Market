@@ -30,7 +30,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install dependencies from committed lockfile
-        run: npm install --no-package-lock
+        run: npm ci
       - name: Generate dependency audit report (diagnostic only)
         shell: bash
         run: |
@@ -62,6 +62,7 @@ jobs:
           path: npm-audit-report.json
           if-no-files-found: warn
           retention-days: 7
+
       - name: Analyze dependency fixes (dry run only)
         shell: bash
         run: |
@@ -93,6 +94,10 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Enforce high and critical dependency audit findings
+        if: always()
+        run: node scripts/check-npm-audit-report.mjs npm-audit-report.json
+
   delivery-timeout-api-integration:
     name: Delivery timeout API integration (isolated MongoDB)
     runs-on: ubuntu-latest
@@ -114,7 +119,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install committed dependencies
-        run: npm install --no-package-lock
+        run: npm ci
       - name: Start isolated MongoDB replica set
         uses: supercharge/mongodb-github-action@1.12.0
         with:
@@ -191,7 +196,7 @@ jobs:
 
           (
             cd "$app_dir"
-            NODE_ENV=production npm run start -- --hostname 127.0.0.1 --port 3100
+            MONGODB_URI="$MONGODB_URI" MONGODB_DB="$MONGODB_DB" NODE_ENV=production npm run start -- --hostname 127.0.0.1 --port 3100
           ) > /tmp/kejetia-shopping-journey-dev.log 2>&1 &
           echo $! > /tmp/kejetia-shopping-journey-dev.pid
 

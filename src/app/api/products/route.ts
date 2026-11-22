@@ -89,10 +89,14 @@ export async function GET(request: NextRequest) {
       }));
     }
 
-    const profiles = await db.collection("seller_profiles").find(
-      { businessType: { $in: businessType ? [businessType] : allowedBusinessTypes } },
-      { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } },
-    ).toArray();
+    const profiles = (await db.collection("seller_profiles").find(
+      { status: "approved", businessType: { $in: businessType ? [businessType] : allowedBusinessTypes } },
+      { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1, vendorSubscription: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1 } },
+    ).toArray()).filter((profile) => {
+      const subscription = profile.vendorSubscription;
+      const periodEnd = subscription?.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
+      return Boolean(periodEnd && periodEnd > new Date() && ["trial", "active"].includes(String(subscription?.status || "")));
+    });
     if (query) {
       const normalizedQuery = query.toLocaleLowerCase();
       const matchingPublicStoreIds = profiles

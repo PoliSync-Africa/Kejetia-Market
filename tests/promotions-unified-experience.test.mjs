@@ -40,6 +40,7 @@ test("premium brand deals use responsive replaceable slots while videos remain v
   const savingsPosition = home.indexOf('campaign-savings-banner');
   const productsPosition = home.indexOf('className="campaign-content-grid"');
   assert.ok(premiumPosition >= 0 && savingsPosition > premiumPosition && productsPosition > savingsPosition, "premium deals, savings banner, and products should follow the reference order");
+  assert.doesNotMatch(home, /\{false\s*&&\s*\(\s*<>\s*<h1 className="visually-hidden">Kejetia Market — Shop Smart, Save More<\/h1>/, "homepage campaign layout must not be disabled behind a false render guard");
   assert.doesNotMatch(home, /campaign-feature-grid/);
   assert.match(home, /campaign-premium-slot/);
   assert.match(home, /product-image-placeholder\.svg/);
@@ -71,7 +72,8 @@ test("premium brand deals use responsive replaceable slots while videos remain v
   assert.doesNotMatch(home, /Showing \\{premiumAds.length/, "premium ad count status should not be shown");
   assert.match(css, /\.campaign-sponsored-carousel\{display:flex;flex-direction:column/);
   assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
-  assert.match(css, /\.campaign-premium-grid\{display:flex;overflow-x:auto;scroll-snap-type:x mandatory/);
+  assert.match(css, /\.campaign-premium-reference-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:14px/, "premium campaign cards should use a responsive two-column tablet/desktop grid");
+  assert.match(css, /@media\(max-width:760px\)\{[\s\S]*?\.campaign-premium-reference-grid\{grid-template-columns:minmax\(0,1fr\)/, "premium campaign cards should stack on narrow mobile screens");
 });
 
 
@@ -162,12 +164,16 @@ test("new seller listings remain private until explicit moderation approval", as
   const publicProducts = await readFile(new URL("../src/app/api/products/route.ts", import.meta.url), "utf8");
   assert.match(createRoute, /status: "pending_review"/);
   assert.match(adminRoute, /pending_review: \["active", "suspended", "removed"\]/);
+  assert.match(adminRoute, /reviewReturnStatus: 1/);
+  assert.match(adminRoute, /current\.reviewReturnStatus === "paused" \? "paused" : "active"/);
+  assert.match(adminRoute, /\$unset: \{ reviewReturnStatus: "" \}/);
   assert.match(adminRoute, /product_listing_approved/);
   assert.match(adminRoute, /product_listing_rejected/);
   assert.match(publicProducts, /status: "active"/);
   const sellerEditRoute = await readFile(new URL("../src/app/api/seller/products/[id]/route.ts", import.meta.url), "utf8");
-  assert.match(sellerEditRoute, /Listings awaiting review or blocked by moderation can only be changed by an authorised administrator/);
-  assert.match(sellerEditRoute, /\["pending_review", "suspended", "removed"\]\.includes\(String\(existing\.status\)\)/);
+  assert.match(sellerEditRoute, /Listings that are inactive, awaiting review, or blocked by moderation can only be restored by an authorised administrator or the applicable subscription renewal/);
+  assert.match(sellerEditRoute, /const sellerManageableStatuses = \["active", "paused"\]/);
+  assert.match(sellerEditRoute, /!sellerManageableStatuses\.includes\(String\(existing\.status\)\)/);
   assert.match(sellerEditRoute, /updates\.status = "pending_review"/);
 });
 
@@ -261,4 +267,11 @@ test("premium promotion labels and fallback tile copy use localized translation 
       assert.ok(line.includes('"'+key+'"'), `missing ${lang} translation: ${key}`);
     }
   }
+});
+
+
+test("paid promotions video and sponsored content use a single full-width column", async () => {
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.homepage-paid-promotions \.campaign-content-grid\{grid-template-columns:minmax\(0,1fr\)\}/, "paid promotions must override the earlier two-column desktop rule with a full-width layout");
+  assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.homepage-paid-promotions \.campaign-content-grid\{grid-template-columns:minmax\(0,1fr\);gap:14px\}/, "the paid promotions layout should remain single-column on mobile");
 });

@@ -411,6 +411,85 @@ async function postWebhook(request: Request) {
     );
     return NextResponse.json({ ok: true });
   }
+  if (reference.startsWith("vendor-sub-")) {
+    const payments = db.collection("vendor_subscription_payments");
+    const payment = await payments.findOne({ reference, provider: "paystack" });
+    if (!payment) {
+      await recordReconciliation(db, { reference, provider: "paystack" }, {
+        $setOnInsert: { reference, provider: "paystack", reason: "vendor_subscription_webhook_without_local_payment", status: "manual_review", detectedAt: new Date() }
+      }, { upsert: true });
+      return NextResponse.json({ ok: true, manualReview: true });
+    }
+    const subscriptionPlan = payment.plan === "yearly" ? "yearly" : "monthly";
+    const expectedSubscriptionAmount = subscriptionPlan === "yearly" ? 105000 : 10000;
+    if (Number(data.amount) !== expectedSubscriptionAmount || String(data.currency || "").toUpperCase() !== "GHS" ||
+        Number(payment.amountSubunit) !== expectedSubscriptionAmount || String(payment.currency || "").toUpperCase() !== "GHS") {
+      await payments.updateOne({ _id: payment._id, status: { $ne: "paid" } }, {
+        $set: { status: "manual_review", mismatchDetectedAt: new Date(), verifiedAmountSubunit: data.amount ?? null, verifiedCurrency: data.currency ?? null, updatedAt: new Date() }
+      });
+      await recordReconciliation(db, { reference, provider: "paystack" }, {
+        $setOnInsert: { reference, provider: "paystack", reason: "vendor_subscription_amount_currency_mismatch", status: "manual_review", detectedAt: new Date() }
+      }, { upsert: true });
+      return NextResponse.json({ ok: true, manualReview: true });
+    }
+    if (payment.status === "paid") return NextResponse.json({ ok: true });
+    const session = client.startSession();
+    try {
+      await session.withTransaction(async () => {
+        const current = await payments.findOne({ _id: payment._id }, { session });
+        if (!current || current.status === "paid") return;
+        if (!["pending", "initializing", "initialization_unknown"].includes(String(current.status))) throw new Error("VENDOR_SUBSCRIPTION_PAYMENT_NOT_PAYABLE");
+        const profile = await db.collection("seller_profiles").findOne({ userId: payment.userId, status: "approved" }, { session, projection: { vendorSubscription: 1 } });
+        if (!profile) throw new Error("APPROVED_VENDOR_PROFILE_NOT_FOUND");
+        const now = new Date();
+        const rawExistingEnd = profile.vendorSubscription?.currentPeriodEndAt;
+        const parsedExistingEnd = rawExistingEnd instanceof Date ? rawExistingEnd : typeof rawExistingEnd === "string" ? new Date(rawExistingEnd) : null;
+        const existingEnd = parsedExistingEnd && Number.isFinite(parsedExistingEnd.getTime()) ? parsedExistingEnd : now;
+        const periodStartAt = existingEnd > now ? existingEnd : now;
+        const periodDays = subscriptionPlan === "yearly" ? 365 : 30;
+        const periodEndAt = new Date(periodStartAt.getTime() + periodDays * 24 * 60 * 60 * 1000);
+        const paymentUpdate = await payments.updateOne({ _id: payment._id, status: current.status }, {
+          $set: { status: "paid", paidAt: now, providerTransactionId: String(data.id || ""), verifiedAmountSubunit: expectedSubscriptionAmount, verifiedCurrency: "GHS", updatedAt: now }
+        }, { session });
+        if (paymentUpdate.modifiedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_PAYMENT_CONFLICT");
+        const profileUpdate = await db.collection("seller_profiles").updateOne({ userId: payment.userId, status: "approved" }, {
+          $set: {
+            "vendorSubscription.status": "active",
+            "vendorSubscription.currency": "GHS",
+            "vendorSubscription.monthlyPriceGhs": 100,
+            "vendorSubscription.yearlyPriceGhs": 1050,
+            "vendorSubscription.plan": subscriptionPlan,
+            "vendorSubscription.lastPaidPlan": subscriptionPlan,
+            "vendorSubscription.lastPaymentReference": reference,
+            "vendorSubscription.lastPaidPeriodStartAt": periodStartAt,
+            "vendorSubscription.currentPeriodEndAt": periodEndAt,
+            "vendorSubscription.updatedAt": now
+          },
+          $unset: { "vendorSubscription.transitionPeriod": "", "vendorSubscription.transitionStartedAt": "", "vendorSubscription.transitionIssuedBy": "" }
+        }, { session });
+        if (profileUpdate.matchedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_UPDATE_CONFLICT");
+        // Keep webhook and callback renewal behavior consistent. Restore only
+        // listings explicitly marked as deactivated by subscription expiry.
+        await db.collection("products").updateMany(
+          { sellerId: String(payment.userId), status: "inactive", subscriptionDeactivatedAt: { $exists: true } },
+          { $set: { status: "active", updatedAt: now }, $unset: { subscriptionDeactivatedAt: "" } },
+          { session }
+        );
+        await db.collection("admin_audit_log").insertOne({
+          action: "vendor_subscription_payment_verified", actorId: payment.userId, actorRole: "system_webhook",
+          targetType: "vendor_subscription", targetId: payment.userId, reference, amountGhs: expectedSubscriptionAmount / 100, plan: subscriptionPlan,
+          currency: "GHS", periodStartAt, periodEndAt, createdAt: now
+        }, { session });
+      });
+    } catch (error) {
+      console.error("Vendor subscription webhook could not be applied:", error);
+      return new NextResponse("Vendor subscription payment requires retry or manual reconciliation", { status: 503 });
+    } finally {
+      await session.endSession();
+    }
+    return NextResponse.json({ ok: true });
+  }
+
   const order = await db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" });
   if (order) {
     if (!["pending_payment", "paid"].includes(String(order.status))) {

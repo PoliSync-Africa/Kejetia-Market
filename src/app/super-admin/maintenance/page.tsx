@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { ArrowLeft, CalendarClock, CheckCircle2, RefreshCw, ShieldAlert, ShieldCheck, Wrench } from "lucide-react";
+import { ArrowLeft, CalendarClock, ShieldAlert, ShieldCheck, Wrench } from "lucide-react";
 import AdminWorkspaceBrand from "@/components/AdminWorkspaceBrand";
 
 type Mode = "off" | "on" | "scheduled";

@@ -75,7 +75,7 @@ export async function GET() {
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
  if(!canAccessSellerOnboarding(user.role)) return NextResponse.json({error:"Vendor onboarding is available to buyer and vendor accounts only."},{status:403,headers:{"Cache-Control":"no-store"}});
  const db=await getDatabase();
- const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,phone:1,phoneVerifiedAt:1,ghanaPostGpsAddress:1,shopLocation:1,dispatchLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,ownershipType:1,companyName:1,referralSource:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
+ const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,phone:1,phoneVerifiedAt:1,ghanaPostGpsAddress:1,shopLocation:1,dispatchLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,ownershipType:1,companyName:1,referralSource:1,referralOther:1,whatsappPhone:1,whatsappSameAsPhone:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
  return NextResponse.json({
   status:user.sellerStatus||profile?.status||"not_applied",
   storeName:profile?.storeName||"",
@@ -83,6 +83,9 @@ export async function GET() {
   companyName:profile?.companyName||"",
   ownershipType:profile?.ownershipType||"individual",
   referralSource:profile?.referralSource||"",
+  referralOther:profile?.referralOther||"",
+  whatsappPhone:profile?.whatsappPhone||profile?.phone||user.phone||"",
+  whatsappSameAsPhone:profile?.whatsappSameAsPhone !== false,
   phoneVerified:Boolean(profile?.phoneVerifiedAt),
   businessCertificateNumber:profile?.businessCertificateNumber||"",
   businessType:profile?.businessType||user.businessType||"",
@@ -188,11 +191,15 @@ export async function POST(request: Request) {
   const ownershipType = typeof body?.ownershipType === "string" ? body.ownershipType.trim().toLowerCase() : "";
   const companyName = typeof body?.companyName === "string" ? body.companyName.trim().slice(0, 150) : "";
   const referralSource = typeof body?.referralSource === "string" ? body.referralSource.trim().toLowerCase() : "";
+  const referralOther = typeof body?.referralOther === "string" ? body.referralOther.trim().slice(0, 160) : "";
+  const whatsappSameAsPhone = body?.whatsappSameAsPhone === true || body?.whatsappSameAsPhone === "true";
+  const submittedWhatsappPhone = typeof body?.whatsappPhone === "string" ? body.whatsappPhone.trim() : "";
+  const whatsappPhone = whatsappSameAsPhone ? phone : (normalizeGhanaMobilePhone(submittedWhatsappPhone) || "");
   const legalConsent = body?.legalConsent === true;
   const legalVersion = typeof body?.legalVersion === "string" ? body.legalVersion.trim() : "";
   const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
   const allowedOwnershipTypes = ["individual", "company"];
-  const allowedReferralSources = ["facebook", "tiktok", "instagram", "google", "friend", "whatsapp", "advertisement", "other"];
+  const allowedReferralSources = ["facebook", "tiktok", "instagram", "google", "friend", "whatsapp", "advertisement", "radio", "television", "influencer", "event", "other"];
   const allowedGhanaRegions = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
   const businessType = typeof body?.businessType === "string" ? body.businessType.trim().toLowerCase() : "";
   const consent = body?.consent === true;
@@ -238,8 +245,17 @@ export async function POST(request: Request) {
   if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !shopLocation || !dispatchLocation || !storeName || !country || !townCity || !isAllowedSellerRegion || !allowedGhanaRegions.some((allowed) => allowed.toLocaleLowerCase("en") === normalizedRegion) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
     return NextResponse.json({ error: "Complete all required identity, contact and store fields. Vendor shops must be located in Ashanti Region or Greater Accra Region." }, { status: 400 });
   }
-  if (referralSource && !allowedReferralSources.includes(referralSource)) {
-    return NextResponse.json({ error: "Choose a valid referral source." }, { status: 400 });
+  if (!allowedReferralSources.includes(referralSource)) {
+    return NextResponse.json({ error: "Choose where you heard about Kejetia Online Mall." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (referralSource === "other" && !referralOther) {
+    return NextResponse.json({ error: "Please specify where you heard about Kejetia Online Mall." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (referralSource !== "other" && referralOther) {
+    return NextResponse.json({ error: "Only provide an explanation when you select Other." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (!whatsappPhone) {
+    return NextResponse.json({ error: "Enter a valid WhatsApp number or choose to use your verified phone number for WhatsApp." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   if (ownershipType === "company" && !companyName) {
     return NextResponse.json({ error: "Company accounts require the registered company name. The business certificate number is optional." }, { status: 400 });
@@ -430,6 +446,9 @@ export async function POST(request: Request) {
             ownershipType,
             companyName,
             referralSource,
+            referralOther: referralSource === "other" ? referralOther : "",
+            whatsappPhone,
+            whatsappSameAsPhone,
             phoneVerifiedAt: submittedAt,
             consentGivenAt: submittedAt,
             ageEligibilityConfirmedAt: submittedAt,

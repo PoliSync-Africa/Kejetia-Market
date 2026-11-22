@@ -24,18 +24,26 @@ test("active percentage discounts remain consistent with seller price edits", ()
   assert.match(productRoute, /const listPrice = Math\.round\(Number\(updates\.price \?\? existing\.price\) \* 100\) \/ 100/);
 });
 
-test("seller status updates reject moderation-controlled states and permit only active/paused transitions", () => {
+test("seller cannot reactivate subscription-expired or moderation-controlled listings by editing details", () => {
   assert.match(productRoute, /const sellerManageableStatuses = \["active", "paused"\]/);
-  assert.match(productRoute, /if \(hasStatus && !sellerManageableStatuses\.includes\(String\(existing\.status\)\)\)/);
-  assert.match(productRoute, /Listings awaiting review or blocked by moderation can only be changed by an authorised administrator/);
-  assert.match(productRoute, /if \(hasStatus\)/);
-  assert.match(productRoute, /body\.status !== "active" && body\.status !== "paused"/);
+  assert.match(productRoute, /if \(!sellerManageableStatuses\.includes\(String\(existing\.status\)\)\)/);
+  assert.match(productRoute, /Listings that are inactive, awaiting review, or blocked by moderation/);
+  assert.match(productRoute, /subscription renewal/);
 });
 
 test("seller detail edits always require review, including paused listings and resume requests", () => {
-  assert.match(productRoute, /if \(hasProductDetails\) \{\s*updates\.status = "pending_review";/);
+  assert.match(
+    productRoute,
+    /if \(hasProductDetails\) \{\s*const reviewReturnStatus = existing\.status === "paused" \? "paused" : "active";\s*updates\.reviewReturnStatus = reviewReturnStatus;\s*updates\.status = "pending_review";/
+  );
   assert.doesNotMatch(productRoute, /if \(existing\.status === "active" && hasProductDetails\)/);
-  assert.match(productRoute, /Any substantive seller edit requires moderation/);
+});
+
+test("seller edits preserve active or paused visibility intent and report moderation accurately", () => {
+  assert.match(productRoute, /const reviewReturnStatus = existing\.status === "paused" \? "paused" : "active"/);
+  assert.match(productRoute, /updates\.reviewReturnStatus = reviewReturnStatus/);
+  assert.match(productRoute, /Product details saved and submitted for approval/);
+  assert.match(productRoute, /listing remains hidden until an authorised moderator approves it/);
 });
 
 test("seller delete is a soft archive and preserves order history", () => {

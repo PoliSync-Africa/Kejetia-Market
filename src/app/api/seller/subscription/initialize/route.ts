@@ -1,0 +1,137 @@
+import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { getDatabase } from "@/lib/mongodb";
+import { makeReference } from "@/lib/payments";
+import { readJsonObjectLimited } from "@/lib/limited-json";
+import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
+
+export const dynamic = "force-dynamic";
+const NO_STORE = { "Cache-Control": "no-store" };
+
+export async function POST(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Sign in to manage your vendor subscription." }, { status: 401, headers: NO_STORE });
+  if (user.role !== "seller" || user.sellerStatus !== "approved") return NextResponse.json({ error: "Only approved Vendor Accounts can subscribe." }, { status: 403, headers: NO_STORE });
+  if (!user.email) return NextResponse.json({ error: "A verified account email is required for subscription payment." }, { status: 400, headers: NO_STORE });
+  const secret = process.env.PAYSTACK_SECRET_KEY;
+  if (!secret) return NextResponse.json({ error: "Paystack checkout is not configured." }, { status: 503, headers: NO_STORE });
+
+  const parsed = await readJsonObjectLimited(request, 8 * 1024);
+  if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid subscription plan request." }, { status: parsed.kind === "too_large" ? 413 : 400, headers: NO_STORE });
+  const plan = parsed.value.plan === "yearly" ? "yearly" : parsed.value.plan === "monthly" || parsed.value.plan == null ? "monthly" : null;
+  if (!plan) return NextResponse.json({ error: "Choose a monthly or yearly subscription plan." }, { status: 400, headers: NO_STORE });
+  const amountGhs = plan === "yearly" ? 1050 : 100;
+  const amountSubunit = amountGhs * 100;
+
+  const db = await getDatabase();
+  const profiles = db.collection("seller_profiles");
+  const profile = await profiles.findOne({ userId: user._id, status: "approved" }, { projection: { vendorSubscription: 1 } });
+  if (!profile) return NextResponse.json({ error: "An approved vendor profile is required." }, { status: 403, headers: NO_STORE });
+  const now = new Date();
+  const payments = db.collection("vendor_subscription_payments");
+  const pending = await payments.findOne({
+    userId: user._id,
+    $or: [
+      // A process may stop while the provider request is in flight. Treat
+      // initializing and unknown references as unresolved regardless of age.
+      { status: { $in: ["initializing", "initialization_unknown"] } },
+      { status: "pending", createdAt: { $gt: new Date(now.getTime() - 15 * 60 * 1000) } }
+    ]
+  }, { sort: { createdAt: -1 } });
+  if (pending) {
+    const pendingPlan = pending.plan === "yearly" ? "yearly" : "monthly";
+    if (pendingPlan !== plan) return NextResponse.json({ error: "A checkout for the other subscription plan is already pending. Complete or reconcile it before choosing a different plan." }, { status: 409, headers: NO_STORE });
+    if (typeof pending.checkoutUrl === "string" && /^https:\/\/checkout\.paystack\.com\//.test(pending.checkoutUrl)) {
+      return NextResponse.json({ reference: pending.reference, authorizationUrl: pending.checkoutUrl, resumed: true }, { headers: NO_STORE });
+    }
+    return NextResponse.json({ error: "A recent payment initialization is still being reconciled. Refresh in a moment before starting another checkout." }, { status: 409, headers: NO_STORE });
+  }
+  // Serialize the check-and-create sequence per seller. The unique _id
+  // makes simultaneous requests contend on one lock document; the lease lets a
+  // later request recover if a process dies while holding the lock.
+  const locks = db.collection("vendor_subscription_checkout_locks");
+  const lockUntil = new Date(now.getTime() + 60 * 1000);
+  try {
+    await locks.findOneAndUpdate(
+      { _id: user._id, $or: [{ leaseUntil: { $lte: now } }, { leaseUntil: { $exists: false } }] },
+      { $set: { leaseUntil: lockUntil, updatedAt: now } },
+      { upsert: true, returnDocument: "after" }
+    );
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === 11000) {
+      return NextResponse.json({ error: "A subscription checkout is already being started. Wait a moment and refresh before retrying." }, { status: 409, headers: NO_STORE });
+    }
+    throw error;
+  }
+
+  // Recheck while holding the lock: another request may have created a payment
+  // after our first lookup but before this request acquired the lease.
+  const pendingAfterLock = await payments.findOne({
+    userId: user._id,
+    $or: [
+      { status: { $in: ["initializing", "initialization_unknown"] } },
+      { status: "pending", createdAt: { $gt: new Date(now.getTime() - 15 * 60 * 1000) } }
+    ]
+  }, { sort: { createdAt: -1 } });
+  if (pendingAfterLock) {
+    await locks.deleteOne({ _id: user._id, leaseUntil: lockUntil });
+    const pendingPlan = pendingAfterLock.plan === "yearly" ? "yearly" : "monthly";
+    if (pendingPlan !== plan) return NextResponse.json({ error: "A checkout for the other subscription plan is already pending. Complete or reconcile it before choosing a different plan." }, { status: 409, headers: NO_STORE });
+    if (typeof pendingAfterLock.checkoutUrl === "string" && /^https:\/\/checkout\.paystack\.com\//.test(pendingAfterLock.checkoutUrl)) {
+      return NextResponse.json({ reference: pendingAfterLock.reference, authorizationUrl: pendingAfterLock.checkoutUrl, resumed: true }, { headers: NO_STORE });
+    }
+    return NextResponse.json({ error: "A recent payment initialization is still being reconciled. Refresh in a moment before starting another checkout." }, { status: 409, headers: NO_STORE });
+  }
+
+  const reference = makeReference("vendor-sub", user._id);
+  try {
+    await payments.insertOne({
+      reference, userId: user._id, provider: "paystack", plan, amountSubunit, amountGhs,
+      currency: "GHS", status: "initializing", createdAt: now, updatedAt: now
+    });
+  } finally {
+    await locks.deleteOne({ _id: user._id, leaseUntil: lockUntil });
+  }
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL;
+  let callbackUrl = "";
+  try {
+    if (!appUrl) throw new Error("APP_URL_MISSING");
+    const base = new URL(appUrl);
+    if (process.env.NODE_ENV === "production" && base.protocol !== "https:") throw new Error("APP_URL_MUST_USE_HTTPS");
+    callbackUrl = new URL("/seller/subscription/callback", base).toString();
+  } catch {
+    await payments.updateOne({ reference, status: "initializing" }, { $set: { status: "initialization_failed", updatedAt: new Date() } });
+    return NextResponse.json({ error: "Configure APP_URL as the canonical application origin before enabling subscription checkout." }, { status: 503, headers: NO_STORE });
+  }
+  let response: Response;
+  let payload: { status?: boolean; message?: string; data?: { authorization_url?: string; access_code?: string; reference?: string } } | null;
+  try {
+    response = await fetch(getPaystackApiUrl("/transaction/initialize"), {
+      method: "POST",
+      headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: user.email,
+        amount: amountSubunit,
+        currency: "GHS",
+        reference,
+        callback_url: callbackUrl,
+        metadata: { purpose: "vendor_subscription", plan, vendorUserId: user._id.toString(), amountGhs }
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000)
+    });
+    payload = await response.json().catch(() => null);
+  } catch {
+    await payments.updateOne({ reference, status: "initializing" }, { $set: { status: "initialization_unknown", updatedAt: new Date() } });
+    return NextResponse.json({ error: "Paystack could not be reached. The payment reference was preserved; refresh before retrying." }, { status: 502, headers: NO_STORE });
+  }
+  const checkout = payload?.data?.authorization_url;
+  if (!response.ok || payload?.status !== true || typeof checkout !== "string" || !checkout.startsWith("https://checkout.paystack.com/") || payload.data?.reference !== reference) {
+    await payments.updateOne({ reference, status: "initializing" }, { $set: { status: "initialization_failed", providerMessage: String(payload?.message || "Paystack initialization failed").slice(0, 200), updatedAt: new Date() } });
+    return NextResponse.json({ error: "Paystack did not return a valid checkout session. No subscription was activated." }, { status: 502, headers: NO_STORE });
+  }
+  await payments.updateOne({ reference, status: "initializing" }, {
+    $set: { status: "pending", checkoutUrl: checkout, accessCode: payload.data?.access_code || null, initializedAt: new Date(), updatedAt: new Date() }
+  });
+  return NextResponse.json({ reference, authorizationUrl: checkout }, { headers: NO_STORE });
+}

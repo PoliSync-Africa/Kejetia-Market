@@ -37,15 +37,15 @@ test("invalid server cart quantities are excluded from the local snapshot", () =
   );
 });
 
-test("the cart page persists the authoritative snapshot after a successful server read", () => {
-  assert.match(cartPage, /The server cart is authoritative after a successful authenticated read/);
-  assert.match(cartPage, /createServerCartSnapshot\(remoteItems\)/);
-  assert.match(cartPage, /window\.localStorage\.setItem\("kejetia-market-cart",JSON\.stringify\(reconciledLocalCart\)\)/);
-  assert.match(cartPage, /If this product is already in the server cart, keep the server quantity/);
-  assert.doesNotMatch(cartPage, /Math\.max\(item\.quantity,quantity\)/);
+test("cart page displays the authenticated server cart snapshot", () => {
+  assert.match(cartPage, /fetch\("\/api\/cart", \{ cache: "no-store", credentials: "same-origin" \}\)/);
+  assert.match(cartPage, /setItems\(payload\.items as CartItem\[\]\)/);
+  assert.match(cartPage, /saved items could not be loaded/);
+  assert.doesNotMatch(cartPage, /window\.localStorage\.setItem\("kejetia-market-cart"/);
 });
-
-test("checkout submits each reconciled cart quantity", () => {
-  assert.match(cartPage, /items:validItems\.map\(item=>\(\{productId:item\.productId,quantity:item\.quantity\}\)\)/);
-  assert.doesNotMatch(cartPage, /mergedQuantity\s*=\s*Math\.max/);
+test("cart no longer submits orders and instead directs buyers to seller contact", () => {
+  assert.match(cartPage, /View details and contact seller/);
+  assert.match(cartPage, /contact seller/i);
+  assert.doesNotMatch(cartPage, /fetch\(["'`]\/api\/orders/);
+  assert.doesNotMatch(cartPage, /Continue to secure payment|Creating order/);
 });

@@ -43,11 +43,12 @@ test("public health endpoint does not disclose provider or authentication config
 test("direct product details enforce approved seller and business-type eligibility", () => {
   const route = read("../src/app/api/products/[id]/route.ts");
   assert.match(route, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
+  assert.match(route, /status:\s*"approved",\s*\$or:/);
+  assert.match(route, /sellerProfile\.status !== "approved"/);
   assert.match(route, /ALLOWED_BUSINESS_TYPES\.includes/);
-  assert.match(route, /if \(!sellerUser \|\| !sellerProfile \|\| !ALLOWED_BUSINESS_TYPES\.includes/);
+  assert.match(route, /if \(!sellerUser \|\| !sellerProfile \|\| sellerProfile\.status !== "approved"/);
   assert.match(route, /status: 404/);
 });
-
 
 test("AI image search restricts listings to active products from approved sellers", () => {
   const route = read("../src/app/api/products/image-search/route.ts");
@@ -63,12 +64,18 @@ test("display accessibility preview does not fabricate a product, rating, or pri
   assert.match(page, /Real product cards will appear here once approved sellers publish listings/);
 });
 
-
 test("featured collections are queried independently from shopper filters and pagination", () => {
   const page = read("../src/app/HomePageClient.tsx");
   assert.match(page, /new URLSearchParams\(\{ spotlight: spotlightCollection, limit: "12", offset: "0" \}\)/);
   assert.match(page, /if \(spotlightCollection === "featured"\) return filtered;\s*return spotlightProducts;/);
   assert.doesNotMatch(page, /return filtered\.filter\(product => matchingIds\.has\(product\.id\)\)/);
+  assert.match(page, /featured: item\.featured === true/);
+  assert.match(page, /spotlightCollection === "featured" && product\.featured === true/);
+  assert.match(page, /const activeCollectionStatus = spotlightCollection === "featured" \? catalogueStatus : spotlightStatus/);
+  assert.match(page, /const activeCollectionHasMore = spotlightCollection === "featured" \? catalogueHasMore : spotlightHasMore/);
+  assert.match(page, /async function loadMoreSpotlightProducts\(\)/);
+  assert.match(page, /setSpotlightStatus\("error"\)/);
+  assert.match(page, /setSpotlightRefreshVersion\(current => current \+ 1\)/);
 });
 
 test("featured collection ranking and filters run server-side before catalogue pagination", () => {
