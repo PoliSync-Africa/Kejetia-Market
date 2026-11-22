@@ -45,7 +45,7 @@ test("premium promotions show three desktop cards with responsive mobile layout 
   assert.match(home, /campaign-reference-card-grid/);
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumCount\), 7000\)/);
   assert.match(home, /aria-label="Next premium brand ad"/);
-  assert.match(home, /campaign-sponsored-carousel/);
+  assert.match(home, /campaign-reference-promoted-grid/);
   assert.match(home, /campaign-spotlight-carousel/);
   assert.match(home, /setActiveAdIndex\(current => \(current \+ 1\) % spotlightCount\), 6500\)/);
   assert.match(home, /aria-label="Next spotlight promotion"/);
@@ -56,9 +56,10 @@ test("premium promotions show three desktop cards with responsive mobile layout 
   assert.match(home, /campaign-premium-tile/);
   assert.ok(css.includes(".campaign-reference-card-grid.campaign-premium-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}"), "premium promotions should show three cards side by side on desktop");
   assert.ok(css.includes(".campaign-reference-card-grid .campaign-premium-tile:nth-child(n+2){display:none}"), "mobile should show one premium card at a time");
-  assert.match(css, /\.campaign-sponsored-carousel\{display:flex;flex-direction:column/);
+  assert.ok(css.includes(".campaign-reference-promoted-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}"), "promoted placements should use a three-column desktop grid");
   assert.match(css, /\.campaign-premium-tile\{[^}]*aspect-ratio:16\/9/);
-  assert.match(css, /\.campaign-premium-grid\{display:flex;overflow-x:auto;scroll-snap-type:x mandatory/);
+  assert.ok(css.includes(".campaign-reference-promoted-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}"), "promoted placements should adapt to tablet widths");
+  assert.ok(css.includes(".campaign-reference-promoted-grid{grid-template-columns:1fr}"), "promoted placements should stack on narrow mobile screens");
 });
 
 
