@@ -1661,8 +1661,7 @@ export default function HomePage() {
         <Link href="/advertiser/signup" className="campaign-seller-cta campaign-advertiser-cta"><span className="campaign-seller-cta-icon"><Megaphone size={28}/></span><span><strong>Advertise Your Products</strong><small>Reach more shoppers with paid campaign placements.</small><b>Get started <ArrowRight size={14}/></b></span></Link>
       </section>
 
-      {selectedProduct && (() => {
-        const detail = selectedProduct as NonNullable<typeof selectedProduct>;
+      {selectedProduct && ((detail: NonNullable<typeof selectedProduct>) => {
         const stock: number | undefined = typeof detail.stock === "number" ? detail.stock : undefined;
         const photos = (detail.images?.length ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
 
@@ -1713,7 +1712,7 @@ export default function HomePage() {
             </section>
           </section>
         </div>;
-      })()}
+      })(selectedProduct)}
       <section className="trust-strip"><div className="container trust-inner"><div><PackageCheck /><span><b>Clear product details</b><small>Know what you&apos;re buying</small></span></div><div><BadgeCheck /><span><b>Vendor transparency</b><small>Shop with more context</small></span></div><div><ShieldCheck /><span><b>Safety by design</b><small>Trust and security matter</small></span></div></div></section>
 
       <footer id="help" className="footer footer-temu-style footer-premium">
