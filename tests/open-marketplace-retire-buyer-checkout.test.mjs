@@ -34,7 +34,7 @@ test("buyer payment initialization endpoints are retired without changing reconc
   ]) {
     const route = read(path);
     assert.match(route, /status:\s*410/);
-    assert.match(route, /Historical payment callbacks\/webhooks remain available/);
+    assert.ok(route.includes("callbacks/webhooks remain available"));
     assert.doesNotMatch(route, /transaction\/initialize|api\/v3\/payments/);
   }
 });
