@@ -13,41 +13,25 @@ test("checkout callback routes Flutterwave redirects to Flutterwave verification
   assert.match(callback, /"\/api\/payments\/paystack\/verify"/);
 });
 
-test("Flutterwave initialization resumes an existing valid checkout URL without creating another session", () => {
+test("Flutterwave buyer checkout initialization is disabled", () => {
   const initialize = source("../src/app/api/payments/flutterwave/initialize/route.ts");
-  assert.match(initialize, /const existingCheckoutUrl = order\.payment\?\.authorizationUrl/);
-  assert.match(initialize, /isFlutterwaveCheckoutUrl\(existingCheckoutUrl\)/);
-  assert.match(initialize, /reference: existingReference/);
-  assert.match(initialize, /checkoutUrl: existingCheckoutUrl/);
-  assert.match(initialize, /resumed: true/);
-  assert.match(initialize, /The existing checkout session needs support review/);
+  assert.match(initialize, /status:\s*410/);
+  assert.match(initialize, /Contact the seller directly/i);
+  assert.doesNotMatch(initialize, /api\.flutterwave\.com\/v3\/payments/);
 });
-
-test("Flutterwave initialization only reclaims stale references when no checkout URL was issued", () => {
+test("disabled Flutterwave initialization does not mutate legacy payment references", () => {
   const initialize = source("../src/app/api/payments/flutterwave/initialize/route.ts");
-  assert.match(initialize, /15 \* 60 \* 1000/);
-  assert.match(initialize, /order\.payment\?\.provider === "flutterwave"/);
-  assert.match(initialize, /!order\.payment\?\.authorizationUrl/);
-  assert.match(initialize, /"payment\.initializationStartedAt": \{ \$lte: staleBefore \}/);
-  assert.match(initialize, /"payment\.authorizationUrl": \{ \$exists: false \}/);
-  assert.match(initialize, /referenceAlreadyClaimed/);
+  assert.match(initialize, /status:\s*410/);
+  assert.doesNotMatch(initialize, /collection\("orders"\)\.updateOne|payment\.initializationStartedAt/);
 });
-
-test("Flutterwave validates order totals and customer email before reclaiming a stale reference", () => {
+test("Flutterwave historical verification remains available after buyer checkout is retired", () => {
   const initialize = source("../src/app/api/payments/flutterwave/initialize/route.ts");
-  const totalsValidation = initialize.indexOf("if (!Number.isFinite(platformFee)");
-  const emailValidation = initialize.indexOf("if (!email || email.length > 254");
-  const staleReferenceReclaim = initialize.indexOf('const reclaimed = await db.collection("orders").updateOne(');
-
-  assert.notEqual(totalsValidation, -1, "order total and platform fee validation must exist");
-  assert.notEqual(emailValidation, -1, "customer email validation must exist");
-  assert.notEqual(staleReferenceReclaim, -1, "the conditional stale-reference reclaim must exist");
-  assert.ok(totalsValidation < staleReferenceReclaim,
-    "invalid order totals must not reset the payment initialization timestamp");
-  assert.ok(emailValidation < staleReferenceReclaim,
-    "invalid customer email must not reclaim or replace a payment reference");
+  const verify = source("../src/app/api/payments/flutterwave/verify/route.ts");
+  assert.match(initialize, /status:\s*410/);
+  assert.match(verify, /FLW_SECRET_KEY/);
+  assert.match(verify, /tx_ref/);
+  assert.match(verify, /verifiedAmount/);
 });
-
 test("Flutterwave webhook requests provider retries for transient verification failures", () => {
   const webhook = source("../src/app/api/payments/flutterwave/webhook/route.ts");
   const transientGuard = webhook.indexOf("verifyResponse.status >= 500");
