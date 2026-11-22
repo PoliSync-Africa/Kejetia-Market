@@ -1699,10 +1699,10 @@ export default function HomePage() {
                 <section className="vendor-contact-panel" aria-label="Arrange purchase directly with seller">
                   <h3>Contact seller to arrange purchase</h3>
                   <p>Confirm availability, product options, delivery and payment directly with the seller before you agree to buy.</p>
-                  {vendorContact?.phone && <p className="vendor-contact-phone"><Phone size={15}/> <a href={"tel:" + vendorContact.phone}>{vendorContact.phone}</a></p>}
+                  {vendorContact?.phone && <p className="vendor-contact-phone"><Phone size={15}/> <a href={"tel:" + (vendorContact?.phone ?? "")}>{vendorContact?.phone}</a></p>}
                   <div className="vendor-contact-actions">
-                    {vendorContact?.phone && <a className="button button-primary" href={"tel:" + vendorContact.phone}><Phone size={16}/> Call seller</a>}
-                    {vendorContact?.whatsappPhone && <a className="button button-soft" href={"https://wa.me/" + vendorContact.whatsappPhone.replace(/\D/g, "")} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/> WhatsApp seller</a>}
+                    {vendorContact?.phone && <a className="button button-primary" href={"tel:" + (vendorContact?.phone ?? "")}><Phone size={16}/> Call seller</a>}
+                    {vendorContact?.whatsappPhone && <a className="button button-soft" href={"https://wa.me/" + (vendorContact?.whatsappPhone ?? "").replace(/\D/g, "")} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/> WhatsApp seller</a>}
                     {!vendorContact?.phone && !vendorContact?.whatsappPhone && <p role="status">Seller contact details are not available for this listing yet.</p>}
                   </div>
                 </section>
