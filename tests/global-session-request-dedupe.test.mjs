@@ -71,7 +71,7 @@ test("remote product images bypass the app server's Next.js image optimizer", ()
 test("homepage remote images are sized for their rendered dimensions", () => {
   assert.ok(homepage.includes("photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=675&q=80"));
   assert.ok(homepage.includes("photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&h=675&q=80"));
-  assert.ok(homepage.includes('sizes="(max-width: 760px) 100vw, 50vw" unoptimized'), "premium hero images should use responsive sizing");
+  assert.match(homepage, /sizes="\(max-width: 760px\) 100vw, 50vw"[^>]*unoptimized/, "premium hero images should use responsive sizing");
   assert.ok(!homepage.includes("photo-1523275335684-37898b6baf30"), "removed demo watch artwork must not return to the homepage");
   assert.ok(homepage.includes("/assets/product-image-placeholder.svg"), "empty promotion slots should use the Kejetia placeholder");
   assert.ok(!homepage.includes("Minimal watch product"), "removed demo watch listing must not return to the homepage");
