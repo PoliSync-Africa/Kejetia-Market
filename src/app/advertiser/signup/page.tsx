@@ -43,7 +43,7 @@ export default function AdvertiserSignupPage() {
       const payload = await response.json();
       return payload.user || null;
     }).then(async user => {
-      if (!user) return;
+      if (!user) { router.replace("/account?next=%2Fadvertiser%2Fsignup"); return; }
       setSignedInUser(user);
       setForm(current => ({ ...current, firstName: user.firstName || current.firstName, surname: user.surname || current.surname, email: user.email || current.email, phone: formatGhanaLocalPhone(user.phone || current.phone) }));
       const applicationsResponse = await fetch("/api/advertising/applications", { cache: "no-store" }).catch(() => null);
@@ -149,8 +149,8 @@ export default function AdvertiserSignupPage() {
               </section>}
               {step === 2 && <section className="advertiser-form-step" aria-label="Account security and consent">
               {!signedInUser && <><h3 className="form-section-title">Secure your account</h3>
-              <label className="field-label">Password *<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} type={showPassword ? "text" : "password"} value={form.password} onChange={e => update("password", e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required disabled={busy} aria-describedby="advertiser-password-help" /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(value => !value)} disabled={busy}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div><small id="advertiser-password-help" className="muted-copy">Use 8–128 characters. Choose a unique password you do not use on other websites.</small></label>
-              <label className="field-label">Confirm password *<input type={showPassword ? "text" : "password"} value={form.confirmPassword} onChange={e => update("confirmPassword", e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required disabled={busy} /></label></>}
+              <label className="field-label">Password *<div style={{ display: "flex", gap: 8, alignItems: "center" }}><input style={{ flex: 1, minWidth: 0 }} type={showPassword ? "text" : "password"} value={form.password} onChange={e => update("password", e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required={!signedInUser} disabled={busy} aria-describedby="advertiser-password-help" /><button type="button" className="button button-soft" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(value => !value)} disabled={busy}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div><small id="advertiser-password-help" className="muted-copy">Use 8–128 characters. Choose a unique password you do not use on other websites.</small></label>
+              <label className="field-label">Confirm password *<input type={showPassword ? "text" : "password"} value={form.confirmPassword} onChange={e => update("confirmPassword", e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required={!signedInUser} disabled={busy} /></label></>}
 
               <div className="advertiser-legal-consent">
                 <label className="advertiser-consent-check">
@@ -170,7 +170,7 @@ export default function AdvertiserSignupPage() {
                 </div>
                 <p className="advertiser-consent-note">Version 29 October 2026. These policies apply to advertising only and do not make this company a marketplace seller.</p>
               </div>
-              <p className="muted-copy">Creating an account does not itself verify the company. Campaign payment may be completed while review is pending. Once the payment provider confirms the exact amount and currency and automated checks pass, the campaign launches immediately if its start time has arrived or is scheduled for that time. This avoids an additional manual activation delay, but does not prevent later moderation, legal restrictions, or a pause/removal if the company or campaign fails applicable checks.</p>
+              <p className="muted-copy">Your Business Account is linked to your existing Kejetia Market login after registration; no separate admin approval is required to create it. Each advertisement is reviewed separately, and payment becomes available only when the campaign and final price are approved. Campaign activation still requires verified payment and all applicable policy checks.</p>
               </section>}
               <div className="advertiser-step-actions">
                 {step > 0 && <button type="button" className="button button-soft" disabled={busy} onClick={() => setStep(current => Math.max(0, current - 1))}>Back</button>}
