@@ -127,7 +127,20 @@ export async function PATCH(request: Request) {
     { $set: { businessName, contactName, email, phone, country, category, website, registrationNumber, objective, updatedAt: now } }
   );
   if (!result.matchedCount) {
-    return NextResponse.json({ error: "Only a pending application can be edited here. Approved or rejected applications need administrator review." }, { status: 409 });
+    return NextResponse.json({ error: "No editable Business Account is linked to this login. Create one from your existing account first." }, { status: 409 });
+  }
+  try {
+    const account = await db.collection("advertiser_applications").findOne({ userId: user._id, status: { $in: ["pending", "approved"] } }, { projection: { _id: 1, businessName: 1 } });
+    if (account) {
+      const notificationKey = `business-account-updated:${account._id.toString()}:${now.getTime()}`;
+      await db.collection("notifications").updateOne(
+        { key: notificationKey },
+        { $setOnInsert: { key: notificationKey, recipientId: user._id, type: "business_update", businessId: account._id.toString(), event: "business_account_updated", title: "Business Account updated", message: `${String(account.businessName || businessName)} profile details were updated. Existing advertisements remain subject to their individual review and payment status.`, metadata: { href: "/advertise" }, read: false, createdAt: now } },
+        { upsert: true }
+      );
+    }
+  } catch {
+    // Notifications are best-effort; successful profile edits must remain saved.
   }
   return NextResponse.json({ ok: true, status: "approved", message: "Business Account details updated. Campaigns remain subject to applicable review and payment checks." }, { headers: { "Cache-Control": "no-store" } });
 }
