@@ -1639,8 +1639,8 @@ export default function HomePage() {
             </div>
           </section>}
           {(() => {
-            if (!seasonalCampaign) return null;
-            const campaign = seasonalCampaign;
+            const campaign = seasonalCampaign as NonNullable<typeof seasonalCampaign>;
+            if (!campaign) return null;
             return <section className="campaign-seasonal-banner has-campaign" aria-label="Seasonal paid campaign">
               <Link href={destination(campaign)} className="campaign-seasonal-content"><Image src={campaign.creativeUrl} alt={campaign.name} fill sizes="100vw" unoptimized/><span className="campaign-seasonal-shade"/><span className="campaign-seasonal-copy"><small>SEASONAL CAMPAIGN · SPONSORED</small><strong>{campaign.name}</strong><span>{campaign.creativeText || "Explore seasonal offers on Kejetia Market."}</span><b>Shop now <ArrowRight size={15}/></b></span></Link>
             </section>;
@@ -1667,8 +1667,9 @@ export default function HomePage() {
 
       {selectedProduct && (() => {
         const detail = selectedProduct!;
-        const photos = (detail.images && detail.images.length > 0 ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
-        const stock = detail.stock;
+        const images = detail.images ?? [];
+        const photos = (images.length > 0 ? images : [detail.image]).filter((photo): photo is string => Boolean(photo)).slice(0,5);
+        const stock = typeof detail.stock === "number" ? detail.stock : null;
 
         const sizes = detail.sizes || detail.options?.size || []; 
         const colors = detail.colors || detail.options?.color || [];
