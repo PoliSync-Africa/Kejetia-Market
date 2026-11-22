@@ -1657,7 +1657,7 @@ export default function HomePage() {
         const detail = selectedProduct!;
         const imageValue = detail.images;
         const imageList = (Array.isArray(imageValue) ? imageValue : []) as string[];
-        const photos = (imageList.length > 0 ? imageList : [detail.image ?? ""]).filter((photo): photo is string => typeof photo === "string" && photo.trim().length > 0).slice(0,5);
+        const photos = Array.from(new Set((imageList.length > 0 ? imageList : [detail.image ?? ""]).filter((photo): photo is string => typeof photo === "string" && photo.trim().length > 0))).slice(0,5);
         const photoIndex = typeof activePhoto === "number" && Number.isFinite(activePhoto) ? activePhoto : 0;
         const mainPhoto = photos[Math.min(photoIndex, Math.max(photos.length - 1, 0))] ?? detail.image ?? "";
         const stock = detail.stock;
