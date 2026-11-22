@@ -7,6 +7,9 @@ type SubscriptionStatus = {
   status: "trial" | "active" | "expired";
   currency: string;
   monthlyPriceGhs: number;
+  yearlyPriceGhs: number;
+  plan: "monthly" | "yearly" | null;
+  renewalReminderDays: number;
   trialStartedAt: string | null;
   trialEndsAt: string | null;
   currentPeriodEndAt: string | null;
@@ -23,6 +26,7 @@ function formatDate(value: string | null) {
 export default function VendorSubscriptionPanel() {
   const [status, setStatus] = useState<SubscriptionStatus | null>(null);
   const [busy, setBusy] = useState(false);
+  const [plan, setPlan] = useState<"monthly" | "yearly">("monthly");
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -44,7 +48,7 @@ export default function VendorSubscriptionPanel() {
     try {
       const response = await fetch("/api/seller/subscription/initialize", {
         method: "POST", credentials: "same-origin", cache: "no-store",
-        headers: { "Content-Type": "application/json" }, body: JSON.stringify({})
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || typeof data.authorizationUrl !== "string") throw new Error(data.error || "Could not start Paystack checkout.");
@@ -58,7 +62,7 @@ export default function VendorSubscriptionPanel() {
   if (!status && !error) return <section className="seller-review-panel" aria-live="polite">Loading subscription details…</section>;
   return <section className="seller-review-panel vendor-subscription-panel" aria-labelledby="vendor-subscription-title">
     <div className="page-title">
-      <div><span className="section-kicker">VENDOR SUBSCRIPTION</span><h2 id="vendor-subscription-title">Your shop subscription</h2><p>Monthly subscription: <strong>GH₵100</strong>. Customer–vendor transactions remain direct.</p></div>
+      <div><span className="section-kicker">VENDOR SUBSCRIPTION</span><h2 id="vendor-subscription-title">Your shop subscription</h2><p>Choose monthly (GH₵100) or yearly (GH₵1,050). Customer–vendor transactions remain direct; there is no per-sale platform commission.</p></div>
       <ShieldCheck size={24} aria-hidden="true" />
     </div>
     {error && <p className="form-message" role="alert">{error}</p>}
@@ -69,7 +73,12 @@ export default function VendorSubscriptionPanel() {
       {status.trialStartedAt && <div><small className="muted">Trial started</small><p><strong>{formatDate(status.trialStartedAt)}</strong></p></div>}
     </div>}
     <p className="muted"><CalendarClock size={15} style={{ verticalAlign: "middle" }} /> Renewals are verified with Paystack before subscription access is extended. A successful checkout returns you to a verification page.</p>
-    <button type="button" className="button button-primary" onClick={() => void renew()} disabled={busy || !status?.canRenew}><CreditCard size={16}/>{busy ? "Opening secure checkout…" : status?.status === "active" ? "Renew subscription" : "Subscribe for GH₵100"}</button>
+    <div className="form-grid" role="group" aria-label="Subscription plan">
+      <label className="subscription-plan-option"><input type="radio" name="subscription-plan" value="monthly" checked={plan === "monthly"} onChange={() => setPlan("monthly")} disabled={busy}/> <strong>Monthly</strong><span>GH₵100 / 30 days</span></label>
+      <label className="subscription-plan-option"><input type="radio" name="subscription-plan" value="yearly" checked={plan === "yearly"} onChange={() => setPlan("yearly")} disabled={busy}/> <strong>Yearly</strong><span>GH₵1,050 / 365 days</span></label>
+    </div>
+    {status.daysRemaining > 0 && status.daysRemaining <= 7 && <p className="form-message" role="status">Renewal reminder: your {status.status === "trial" ? "free trial" : "subscription"} ends in {status.daysRemaining} day(s). Renew before expiry to keep your shop and listings visible.</p>}
+    <button type="button" className="button button-primary" onClick={() => void renew()} disabled={busy || !status?.canRenew}><CreditCard size={16}/>{busy ? "Opening secure checkout…" : `Continue with ${plan === "yearly" ? "yearly plan — GH₵1,050" : "monthly plan — GH₵100"}`}</button>
     <button type="button" className="button button-soft" onClick={() => void load()} disabled={busy}><RefreshCw size={15}/> Refresh status</button>
   </section>;
 }
