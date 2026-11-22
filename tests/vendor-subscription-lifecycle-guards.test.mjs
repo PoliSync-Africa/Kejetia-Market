@@ -8,10 +8,12 @@ const verify = read("../src/app/api/seller/subscription/verify/route.ts");
 const webhook = read("../src/app/api/payments/paystack/webhook/route.ts");
 const approval = read("../src/app/api/super-admin/seller-applications/route.ts");
 
-test("expiry uses compare-and-set guards so a concurrent renewal is not overwritten", () => {
+test("expiry and renewal coordinate profile and listing changes transactionally", () => {
   assert.match(cron, /"vendorSubscription\.status": currentStatus/);
   assert.match(cron, /"vendorSubscription\.currentPeriodEndAt": endAt/);
-  assert.match(cron, /if \(result\.modifiedCount !== 1\) continue/);
+  assert.match(cron, /await session\.withTransaction/);
+  assert.match(cron, /updateMany\([\s\S]*?status: "active"[\s\S]*?\{ session \}/);
+  assert.match(cron, /admin_audit_log[\s\S]*?\{ session \}/);
   assert.match(verify, /await session\.withTransaction/);
   assert.match(webhook, /await session\.withTransaction/);
 });
