@@ -5,6 +5,9 @@ import { readFile } from "node:fs/promises";
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
 const applicationsApi = await read("../src/app/api/advertising/applications/route.ts");
 const businessSignupApi = await read("../src/app/api/advertiser/signup/route.ts");
+const inviteApi = await read("../src/app/api/admin/advertising/invite/route.ts");
+const activationApi = await read("../src/app/api/advertiser/activate/route.ts");
+const adminAdvertisingPage = await read("../src/app/admin/advertising/page.tsx");
 const campaignApi = await read("../src/app/api/advertising/campaigns/route.ts");
 const superAdminApi = await read("../src/app/api/super-admin/advertising/route.ts");
 const superAdminPanel = await read("../src/app/super-admin/advertising/AdvertisingControlCentre.tsx");
@@ -47,4 +50,27 @@ test("Customer and Business Account labels are distinct from Vendor Account", ()
   assert.match(profileSwitcher, /<strong>Customer Account<\/strong>/);
   assert.match(profileSwitcher, /<strong>Vendor Account<\/strong>/);
   assert.match(profileSwitcher, /<strong>Business Account<\/strong>/);
+});
+
+test("Self-service Business Accounts record both ownership fields", () => {
+  assert.match(applicationsApi, /userId: user\._id,[\s\S]*?advertiserUserId: user\._id/);
+});
+
+test("Admin invitations reject applications that already have an owner", () => {
+  assert.match(inviteApi, /application\.userId != null \|\| application\.advertiserUserId != null/);
+  assert.match(inviteApi, /application_already_owned/);
+  assert.match(inviteApi, /Activation invitations cannot be used to replace account ownership/);
+});
+
+test("Advertiser activation checks ownership and atomically claims unowned applications", () => {
+  assert.match(activationApi, /application\.userId != null \|\| application\.advertiserUserId != null/);
+  assert.match(activationApi, /userId: \{ \$in: \[null\] \}, advertiserUserId: \{ \$in: \[null\] \}/);
+  assert.match(activationApi, /withTransaction/);
+  assert.match(activationApi, /advertiserApplicationId: application\._id/);
+  assert.match(activationApi, /Activation cannot replace account ownership/);
+});
+
+test("Admin review queue treats either ownership field as linked and disables activation", () => {
+  assert.match(adminAdvertisingPage, /item\.advertiserUserId\|\|item\.userId\?"Account linked"/);
+  assert.match(adminAdvertisingPage, /disabled=\{!!busy\|\|!!item\.advertiserUserId\|\|!!item\.userId\}/);
 });
