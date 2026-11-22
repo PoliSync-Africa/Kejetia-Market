@@ -261,6 +261,9 @@ export default function SellerRegistrationPage() {
           ownershipType: profileData.ownershipType === "company" ? "company" : current.ownershipType,
           companyName: profileData.companyName || current.companyName,
           referralSource: profileData.referralSource || current.referralSource,
+          referralOther: profileData.referralOther || current.referralOther,
+          whatsappPhone: profileData.whatsappPhone || current.whatsappPhone,
+          whatsappSameAsPhone: profileData.whatsappSameAsPhone !== false,
         }));
       } catch {
         if (active) setAuthState("guest");
