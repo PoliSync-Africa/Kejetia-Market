@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to your existing Customer or Vendor Account before creating a Business Account." }, { status: 401 });
   if (!canUseAdvertiserSelfService(user.role, user.sellerStatus)) {
-    return NextResponse.json({ error: "Only customer or seller accounts may apply to advertise. Staff and Super Admin accounts cannot use advertiser self-service." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Only Customer or Vendor Accounts may create a Business Account. Staff and Super Admin accounts cannot use Business Account self-service." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
@@ -89,7 +89,7 @@ export async function PATCH(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to update your advertiser application." }, { status: 401 });
   if (!canUseAdvertiserSelfService(user.role, user.sellerStatus)) {
-    return NextResponse.json({ error: "Only eligible customer or seller accounts may update advertiser applications." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Only eligible Customer or Vendor Accounts may update Business Account details." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
@@ -148,7 +148,7 @@ export async function PATCH(request: Request) {
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to view advertiser applications." }, { status: 401 });
-  if (!canUseAdvertiserSelfService(user.role, user.sellerStatus)) return NextResponse.json({ error: "Advertiser self-service is available to customer and eligible seller accounts only." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!canUseAdvertiserSelfService(user.role, user.sellerStatus)) return NextResponse.json({ error: "Business Account self-service is available to Customer and eligible Vendor Accounts only." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const db = await getDatabase();
   const items = await db.collection("advertiser_applications")
     .find({ userId: user._id })
