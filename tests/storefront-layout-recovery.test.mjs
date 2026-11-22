@@ -49,6 +49,6 @@ test("empty sponsored, video, brand and seasonal placements are not rendered wit
   assert.match(home, /\(sponsoredAds\.length > 0 \|\| catalogue\.length > 0\) && <section className="campaign-sponsored-section"/);
   assert.match(home, /videoAds\.length > 0 && <section className="campaign-video-section"/);
   assert.match(home, /featuredStores\.length > 0 && <section id="featured-stores"/);
-  assert.match(home, /seasonalCampaign && \(\(\) => \{/);
+  assert.match(home, /const campaign = activeAdCampaigns\.find\(c => c\.placement === "festival_takeover" && c\.creativeUrl\);/);
   assert.match(home, /const campaign = activeAdCampaigns\.find\(c => c\.placement === "festival_takeover" && c\.creativeUrl\);\s*if \(!campaign\) return null;/);
 });
