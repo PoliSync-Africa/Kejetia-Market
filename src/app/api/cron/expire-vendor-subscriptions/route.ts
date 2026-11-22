@@ -47,7 +47,7 @@ async function expireSubscriptions(request: Request) {
       // The shared transition is not a reason to erase paid time or resurrect
       // a subscription that has already expired. Expired sellers must renew
       // through the verified payment flow, which restores expiry-hidden listings.
-      if (existingStatus === "expired" || (existingEnd && existingEnd <= now && existingStatus !== "active" && existingStatus !== "trial")) {
+      if (existingStatus === "expired" || (existingEnd && existingEnd <= now)) {
         await db.collection("seller_profiles").updateOne(
           { _id: profile._id, status: "approved", "vendorSubscription.transitionPeriodApplied": { $ne: true } },
           { $set: { "vendorSubscription.transitionPeriodApplied": true, "vendorSubscription.transitionSkippedReason": "existing_subscription_expired", "vendorSubscription.updatedAt": now } }
