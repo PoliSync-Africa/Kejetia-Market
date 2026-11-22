@@ -1,4 +1,5 @@
 import test from "node:test";
+import { createHmac } from "node:crypto";
 import assert from "node:assert/strict";
 import { MongoClient, ObjectId } from "mongodb";
 
@@ -119,6 +120,106 @@ test("vendor subscription cron expires profiles, deactivates only active listing
     const anchorAfterSecondRun = await settings.findOne({ _id: "vendor_subscription_transition" });
     assert.equal(anchorAfterSecondRun?.startedAt?.getTime(), anchorAfterFirstRun?.startedAt?.getTime());
     assert.equal(anchorAfterSecondRun?.endsAt?.getTime(), anchorAfterFirstRun?.endsAt?.getTime());
+  } finally {
+    await db.dropDatabase().catch(() => {});
+    await client.close().catch(() => {});
+  }
+});
+
+
+test("verified subscription webhook renews an expired seller and restores only expiry-disabled listings during a concurrent cron run", {
+  skip: !enabled ? "Set RUN_VENDOR_SUBSCRIPTION_INTEGRATION=true for the isolated vendor subscription integration test." : false,
+  timeout: 60_000,
+}, async () => {
+  assert.equal(dbName, "kejetia_vendor_subscription_test", "refusing to run outside the dedicated disposable vendor subscription database");
+  const parsed = new URL(uri);
+  assert.equal(parsed.protocol, "mongodb:");
+  assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(parsed.hostname), "refusing to connect to remote MongoDB");
+  assert.equal(new URL(baseUrl).hostname, "127.0.0.1", "application must be bound to loopback");
+  const paystackSecret = process.env.PAYSTACK_SECRET_KEY;
+  assert.ok(paystackSecret, "test-only Paystack secret is required");
+
+  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 8_000, appName: "KejetiaVendorSubscriptionRenewalIntegrationTest" });
+  await client.connect();
+  const db = client.db(dbName);
+  const profiles = db.collection("seller_profiles");
+  const products = db.collection("products");
+  const payments = db.collection("vendor_subscription_payments");
+  const marker = new ObjectId().toHexString();
+  const userId = new ObjectId();
+  const reference = "vendor-sub-" + userId.toHexString() + "-" + marker;
+  const profileId = new ObjectId();
+  const now = new Date();
+  const oldEnd = new Date(now.getTime() - 60_000);
+  const cronUrl = new URL("/api/cron/expire-vendor-subscriptions", baseUrl);
+  const webhookUrl = new URL("/api/payments/paystack/webhook", baseUrl);
+
+  try {
+    await db.dropDatabase();
+    await profiles.insertOne({
+      _id: profileId,
+      userId,
+      status: "approved",
+      reviewedAt: new Date(now.getTime() - 60 * 86400000),
+      vendorSubscription: { status: "active", plan: "monthly", currentPeriodEndAt: oldEnd }
+    });
+    await products.insertMany([
+      { sellerId: userId.toHexString(), status: "inactive", subscriptionDeactivatedAt: oldEnd, name: "Expiry-disabled listing" },
+      { sellerId: userId.toHexString(), status: "inactive", name: "Seller-disabled listing" }
+    ]);
+    await payments.insertOne({
+      _id: new ObjectId(),
+      userId,
+      reference,
+      provider: "paystack",
+      plan: "monthly",
+      amountSubunit: 10000,
+      currency: "GHS",
+      status: "pending",
+      createdAt: now
+    });
+
+    const payload = {
+      event: "charge.success",
+      data: { reference, id: 99887766, status: "success", amount: 10000, currency: "GHS" }
+    };
+    const rawBody = JSON.stringify(payload);
+    const signature = createHmac("sha512", paystackSecret).update(rawBody).digest("hex");
+    const webhookRequest = () => fetch(webhookUrl, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-paystack-signature": signature },
+      body: rawBody,
+      cache: "no-store"
+    });
+    const cronRequest = () => fetch(cronUrl, {
+      method: "POST",
+      headers: { authorization: "Bearer " + process.env.CRON_SECRET },
+      cache: "no-store"
+    });
+
+    const [webhookResponse, cronResponse] = await Promise.all([webhookRequest(), cronRequest()]);
+    assert.equal(cronResponse.status, 200, "concurrent expiry cron should complete");
+    const cronPayload = await cronResponse.json();
+    assert.equal(cronPayload.ok, true);
+    let finalWebhookResponse = webhookResponse;
+    // A transient transaction conflict is expected to be retried by Paystack;
+    // exercise that retry once so the final persisted state is authoritative.
+    if (finalWebhookResponse.status === 503) finalWebhookResponse = await webhookRequest();
+    assert.equal(finalWebhookResponse.status, 200, "verified webhook should apply renewal or succeed on retry");
+
+    const profile = await profiles.findOne({ _id: profileId });
+    assert.equal(profile?.vendorSubscription?.status, "active", "verified renewal must win over expiry in the final state");
+    assert.ok(profile?.vendorSubscription?.currentPeriodEndAt instanceof Date);
+    assert.ok(profile.vendorSubscription.currentPeriodEndAt > new Date());
+    const restored = await products.findOne({ sellerId: userId.toHexString(), name: "Expiry-disabled listing" });
+    const sellerDisabled = await products.findOne({ sellerId: userId.toHexString(), name: "Seller-disabled listing" });
+    assert.equal(restored?.status, "active", "renewal should restore the listing marked as subscription-deactivated");
+    assert.equal(restored?.subscriptionDeactivatedAt, undefined);
+    assert.equal(sellerDisabled?.status, "inactive", "renewal must not restore a seller-disabled listing");
+    assert.equal(sellerDisabled?.subscriptionDeactivatedAt, undefined);
+    const payment = await payments.findOne({ reference, provider: "paystack" });
+    assert.equal(payment?.status, "paid");
+    assert.equal(await db.collection("admin_audit_log").countDocuments({ action: "vendor_subscription_payment_verified", targetId: userId }), 1);
   } finally {
     await db.dropDatabase().catch(() => {});
     await client.close().catch(() => {});
