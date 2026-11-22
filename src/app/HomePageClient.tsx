@@ -1663,6 +1663,7 @@ export default function HomePage() {
         if (!selectedProduct) return null;
         const detail = selectedProduct;
         const stock = detail.stock;
+        const contact = vendorContact;
         const photos = (detail.images?.length ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
 
         const sizes = detail.sizes || detail.options?.size || [];
@@ -1676,9 +1677,9 @@ export default function HomePage() {
                 <p className="detail-photo-caption">{t("productPhoto")} {Math.min(activePhoto+1,photos.length)} of {photos.length} · {t("upToFivePhotos")}</p>
               </div>
               <div className="detail-summary"><span className="product-category">{detail.category}</span><h2>{detail.name}</h2>{(detail as typeof detail & { storeName?: string }).storeName?.trim() && <p className="detail-seller"><Store size={15}/> {(detail as typeof detail & { storeName?: string }).storeName}</p>}
-                {vendorContact && <div className="vendor-contact-actions" aria-label="Contact vendor">
-                  {vendorContact.phone && <a className="button button-soft" href={"tel:" + vendorContact.phone}><Phone size={16}/> Call vendor</a>}
-                  {vendorContact.whatsappPhone && <a className="button button-soft" href={"https://wa.me/" + vendorContact.whatsappPhone.replace(/\D/g, "")} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/> Chat on WhatsApp</a>}
+                {contact && <div className="vendor-contact-actions" aria-label="Contact vendor">
+                  {contact.phone && <a className="button button-soft" href={"tel:" + contact.phone}><Phone size={16}/> Call vendor</a>}
+                  {contact.whatsappPhone && <a className="button button-soft" href={"https://wa.me/" + contact.whatsappPhone.replace(/\D/g, "")} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/> Chat on WhatsApp</a>}
                 </div>}
                 <p className="detail-market-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={28} height={28} sizes="28px" quality={75} unoptimized /> {t("listedOnKejetia")}</p>
                 <div className="detail-rating">{(detail.reviews || 0) > 0 && (detail.rating || 0) > 0 ? <><Star size={18} fill="currentColor"/><b>{(detail.rating || 0).toFixed(1)}/5</b><span>{detail.reviews} ratings/reviews</span></> : <span>{t("noReviews")}</span>}<a href="#detail-reviews">{t("readReviews")}</a></div>
