@@ -26,8 +26,11 @@ export async function POST(request: Request) {
     status: { $in: ["initializing", "pending"] },
     createdAt: { $gt: new Date(now.getTime() - 15 * 60 * 1000) }
   }, { sort: { createdAt: -1 } });
-  if (pending?.checkoutUrl && /^https:\/\/checkout\.paystack\.com\//.test(pending.checkoutUrl)) {
-    return NextResponse.json({ reference: pending.reference, authorizationUrl: pending.checkoutUrl, resumed: true }, { headers: NO_STORE });
+  if (pending) {
+    if (typeof pending.checkoutUrl === "string" && /^https:\/\/checkout\.paystack\.com\//.test(pending.checkoutUrl)) {
+      return NextResponse.json({ reference: pending.reference, authorizationUrl: pending.checkoutUrl, resumed: true }, { headers: NO_STORE });
+    }
+    return NextResponse.json({ error: "A recent payment initialization is still being reconciled. Refresh in a moment before starting another checkout." }, { status: 409, headers: NO_STORE });
   }
   const reference = makeReference("vendor-sub", user._id);
   const amountSubunit = 10000;
@@ -36,9 +39,15 @@ export async function POST(request: Request) {
     currency: "GHS", status: "initializing", createdAt: now, updatedAt: now
   });
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL;
-  if (!appUrl) {
+  let callbackUrl = "";
+  try {
+    if (!appUrl) throw new Error("APP_URL_MISSING");
+    const base = new URL(appUrl);
+    if (process.env.NODE_ENV === "production" && base.protocol !== "https:") throw new Error("APP_URL_MUST_USE_HTTPS");
+    callbackUrl = new URL("/seller/subscription/callback", base).toString();
+  } catch {
     await payments.updateOne({ reference, status: "initializing" }, { $set: { status: "initialization_failed", updatedAt: new Date() } });
-    return NextResponse.json({ error: "The application URL is not configured for secure subscription checkout." }, { status: 503, headers: NO_STORE });
+    return NextResponse.json({ error: "Configure APP_URL as the canonical application origin before enabling subscription checkout." }, { status: 503, headers: NO_STORE });
   }
   let response: Response;
   let payload: { status?: boolean; message?: string; data?: { authorization_url?: string; access_code?: string; reference?: string } } | null;
@@ -51,7 +60,7 @@ export async function POST(request: Request) {
         amount: amountSubunit,
         currency: "GHS",
         reference,
-        callback_url: new URL("/seller/subscription/callback", appUrl).toString(),
+        callback_url: callbackUrl,
         metadata: { purpose: "vendor_monthly_subscription", vendorUserId: user._id.toString(), amountGhs: 100 }
       }),
       cache: "no-store",
