@@ -9282,3 +9282,17 @@ html body .header .storefront-language-button{
 @media (prefers-reduced-motion: reduce) {
   .market-announcement-static { animation: none !important; }
 }
+
+
+/* Automatic announcement rotation stays enabled; controls remain intentionally absent. */
+.market-announcement-static {
+  animation: kejetiaAnnouncementFade 4500ms ease-in-out both;
+}
+@keyframes kejetiaAnnouncementFade {
+  0% { opacity: .35; transform: translateY(3px); }
+  10%, 86% { opacity: 1; transform: translateY(0); }
+  100% { opacity: .96; transform: translateY(-1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .market-announcement-static { animation: none !important; }
+}
