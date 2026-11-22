@@ -82,7 +82,8 @@ export async function POST(request: Request) {
           "vendorSubscription.lastPaidPeriodStartAt": periodStartAt,
           "vendorSubscription.currentPeriodEndAt": periodEndAt,
           "vendorSubscription.updatedAt": now
-        }
+        },
+        $unset: { "vendorSubscription.transitionPeriod": "", "vendorSubscription.transitionStartedAt": "", "vendorSubscription.transitionIssuedBy": "" }
       }, { session });
       if (profileUpdate.matchedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_UPDATE_CONFLICT");
       // Re-enable only listings this expiry job deactivated. Seller/admin
