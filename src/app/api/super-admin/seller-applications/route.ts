@@ -258,6 +258,7 @@ export async function POST(request: Request) {
               "vendorSubscription.currentPeriodEndAt": trialEndAt,
               "vendorSubscription.currency": "GHS",
               "vendorSubscription.monthlyPriceGhs": 100,
+              "vendorSubscription.yearlyPriceGhs": 1050,
               "vendorSubscription.updatedAt": reviewedAt,
             } : {}),
             status: nextStatus,
