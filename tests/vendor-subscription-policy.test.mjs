@@ -50,4 +50,6 @@ test("legacy vendor transition deadline is anchored once rather than reset on ev
   assert.match(cron, /_id: "vendor_subscription_transition"/);
   assert.match(cron, /endsAt: new Date\(now\.getTime\(\) \+ 30 \* 86400000\)/);
   assert.match(cron, /transitionPeriod: true/);
+  assert.match(cron, /transitionPeriodApplied: true/);
+  assert.match(cron, /transitionPeriodApplied": \\{ \\$ne: true \\}/);
 });
