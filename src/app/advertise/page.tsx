@@ -197,8 +197,8 @@ export default function AdvertisePage() {
     </section>
 
     {error&&<div className="form-message form-error" role="alert">{error}</div>}{message&&<div className="form-message" role="status">{message}</div>}
-    {!user&&<div className="form-message">Please <Link href="/account" className="text-link">sign in or create an account</Link> before submitting your campaign application.</div>}
-    {user && !canUseAdvertiserPortal && <div className="form-message form-error" role="alert">This portal is for buyer and seller accounts. Staff and Super Admin accounts must use their assigned review and administration tools. Suspended seller accounts must contact support for review.</div>}
+    {!user&&<div className="form-message">Please <Link href="/account" className="text-link">sign in</Link> with your existing Customer or Vendor Account before creating a Business Account or submitting an advertisement.</div>}
+    {user && !canUseAdvertiserPortal && <div className="form-message form-error" role="alert">This portal is available to Customer and eligible Vendor Accounts. Staff and Super Admin accounts must use their assigned review and administration tools. Suspended Vendor Accounts must contact support for review.</div>}
 
     <section className="dashboard-card" style={{marginBottom:22}}>
       <div className="card-heading"><Target/><div><h2>Choose the right advertising placement</h2><p>Plan for your audience and campaign objective. Final availability and price are confirmed during review.</p></div></div>
