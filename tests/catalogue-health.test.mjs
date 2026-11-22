@@ -89,3 +89,21 @@ test("featured collection ranking and filters run server-side before catalogue p
   assert.match(route, /pipeline\.push\(\{\s*\$facet:\s*\{/);
   assert.match(route, /items:\s*\[\{ \$sort: sortStage \}, \{ \$skip: offset \}, \{ \$limit: limit \+ 1 \}\]/);
 });
+
+
+test("direct product contact requires an active or trial subscription and respects separate WhatsApp settings", () => {
+  const route = read("../src/app/api/products/[id]/route.ts");
+  assert.match(route, /const subscription = sellerProfile\.vendorSubscription/);
+  assert.match(route, /!periodEnd \|\| periodEnd <= new Date\(\) \|\| !\["trial", "active"\]\.includes\(String\(subscription\?\.status \|\| ""\)\)/);
+  assert.match(route, /const whatsappSameAsPhone = sellerProfile\.whatsappSameAsPhone !== false/);
+  assert.match(route, /: \(whatsappSameAsPhone \? phone : ""\)/);
+  assert.match(route, /vendorContact: \{ phone, whatsappPhone, whatsappSameAsPhone \}/);
+});
+
+test("direct product details fail closed when seller profile or user is not approved and eligible", () => {
+  const route = read("../src/app/api/products/[id]/route.ts");
+  assert.match(route, /status: "approved", \$or:/);
+  assert.match(route, /role: "seller", sellerStatus: "approved"/);
+  assert.match(route, /!sellerUser \|\| !sellerProfile \|\| sellerProfile\.status !== "approved" \|\| !ALLOWED_BUSINESS_TYPES\.includes/);
+  assert.match(route, /return NextResponse\.json\(\{ error: "Product not found\." \}, \{ status: 404 \}\)/);
+});
