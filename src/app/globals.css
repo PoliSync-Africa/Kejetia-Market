@@ -11122,7 +11122,8 @@ html body .header .storefront-language-button{
   border-color: var(--sa-premium-border) !important;
   color: #e7edf3 !important;
 }
-.super-admin-premium-theme .app-page tr[id^="tracking-details-"] > td :is(p,small,span,div,li) {
+.super-admin-premium-theme .app-page tr[id^="tracking-details-"] > td
+:is(p, small, span, div, li):not([style*="background"]) {
   color: #d7dfe8 !important;
 }
 .super-admin-premium-theme .app-page tr[id^="tracking-details-"] > td :is(ol,ul) > li > span[style*="background: var(--surface"] {
