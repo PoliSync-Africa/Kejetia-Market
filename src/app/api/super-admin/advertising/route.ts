@@ -173,6 +173,25 @@ export async function PATCH(request: Request) {
     await session.endSession();
   }
   if (!outcome.ok) return NextResponse.json({ error: outcome.error }, { status: outcome.error === "Campaign not found." ? 404 : 409, headers: { "Cache-Control": "no-store" } });
+  try {
+    const changedCampaign = await db.collection("advertising_campaigns").findOne({ _id: new ObjectId(id) }, { projection: { advertiserUserId: 1, name: 1, status: 1, updatedAt: 1, reviewNote: 1 } });
+    if (changedCampaign?.advertiserUserId instanceof ObjectId) {
+      const ownerExists = await db.collection("users").findOne({ _id: changedCampaign.advertiserUserId }, { projection: { _id: 1 } });
+      if (ownerExists) {
+        const changedAt = changedCampaign.updatedAt instanceof Date ? changedCampaign.updatedAt.getTime() : Date.now();
+        const notificationKey = `business-campaign-status:${changedCampaign._id.toString()}:${changedAt}`;
+        const statusText = String(changedCampaign.status || outcome.status || "updated").replaceAll("_", " ");
+        const reviewNote = typeof changedCampaign.reviewNote === "string" ? changedCampaign.reviewNote.trim().slice(0, 300) : "";
+        await db.collection("notifications").updateOne(
+          { key: notificationKey },
+          { $setOnInsert: { key: notificationKey, recipientId: changedCampaign.advertiserUserId, type: "business_update", businessId: null, campaignId: changedCampaign._id.toString(), event: `advertising_campaign_${String(outcome.status || "updated")}`, title: "Advertisement status updated", message: `${String(changedCampaign.name || "Your advertisement")} status is now ${statusText}.${reviewNote ? ` Review note: ${reviewNote}` : ""} Open your Business Account to review the next steps.`, metadata: { href: "/advertise" }, read: false, createdAt: new Date() } },
+          { upsert: true }
+        );
+      }
+    }
+  } catch {
+    // Campaign state and audit records are authoritative; notifications are best-effort.
+  }
   return NextResponse.json({ ok: true, status: outcome.status }, { headers: { "Cache-Control": "no-store" } });
 }
 
