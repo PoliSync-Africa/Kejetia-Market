@@ -28,3 +28,14 @@ test("rebuilt storefront scopes the new visual system without removing announcem
   assert.match(home, /campaign-premium-reference-grid/);
   assert.match(home, /campaign-brand-spotlight/);
 });
+
+
+test("scoped storefront rules outrank retained legacy important overrides", async () => {
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const start = css.lastIndexOf("Cascade guard: keep legacy global !important rules");
+  assert.notEqual(start, -1, "cascade guard should be present after legacy rules");
+  const guard = css.slice(start);
+  assert.match(guard, /html body \.storefront-rebuild-v1 \.header \.header-main\.container[\s\S]*?height: auto !important/);
+  assert.match(guard, /html body \.storefront-rebuild-v1 \.homepage-campaign-layout \.campaign-deal-tiles\.container[\s\S]*?grid-template-columns: repeat\(6, minmax\(0, 1fr\)\) !important/);
+  assert.match(guard, /@media \(max-width: 760px\)[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
+});
