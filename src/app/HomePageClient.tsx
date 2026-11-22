@@ -1224,7 +1224,7 @@ export default function HomePage() {
   }
 
   return (
-    <main>
+    <main className="storefront-rebuild-v1">
       <VisitorSignInPrompt sessionState={accountAuthLoading ? "checking" : isAuthenticated ? "signed-in" : "signed-out"} privilegedSessionState={superAdminSessionState} />
 
 
