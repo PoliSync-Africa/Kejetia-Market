@@ -13232,3 +13232,111 @@ html body .homepage-paid-promotions .campaign-video-section {
   .storefront-rebuild-v1 .campaign-seller-cta { padding:15px; }
   .storefront-rebuild-v1 .category-rail { margin:18px 0; padding:14px 0; }
 }
+
+
+/* Cascade guard: keep legacy global !important rules from defeating the scoped storefront rebuild. */
+html body .storefront-rebuild-v1 .header .header-main.container {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 76px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 9px clamp(16px, 3vw, 44px) !important;
+  gap: clamp(12px, 1.8vw, 26px) !important;
+}
+html body .storefront-rebuild-v1 .header .storefront-nav-inner {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 52px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding-inline: clamp(16px, 3vw, 44px) !important;
+}
+html body .storefront-rebuild-v1 .homepage-campaign-layout .campaign-deal-tiles.container {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  gap: 10px !important;
+}
+html body .storefront-rebuild-v1 .homepage-campaign-layout .campaign-deal-tiles > .campaign-deal-tile {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 112px !important;
+  height: auto !important;
+  padding: 15px !important;
+  white-space: normal !important;
+}
+html body .storefront-rebuild-v1 .product-section .product-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+html body .storefront-rebuild-v1 .campaign-seller-ctas.container {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  width: min(100% - 40px, 1440px) !important;
+  max-width: 1440px !important;
+  margin: 24px auto !important;
+  padding: 0 !important;
+}
+@media (max-width: 1100px) {
+  html body .storefront-rebuild-v1 .homepage-campaign-layout .campaign-deal-tiles.container {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  html body .storefront-rebuild-v1 .product-section .product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 760px) {
+  html body .storefront-rebuild-v1 .header .header-main.container {
+    min-height: unset !important;
+    height: auto !important;
+    padding: 8px 12px !important;
+    gap: 9px !important;
+    flex-wrap: wrap !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main > .brand-logo-link {
+    flex: 0 1 165px !important;
+    width: 165px !important;
+    max-width: 165px !important;
+    min-width: 0 !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main > .search-bar {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    order: 5 !important;
+  }
+  html body .storefront-rebuild-v1 .header .storefront-nav-inner {
+    min-height: 46px !important;
+    height: auto !important;
+    padding: 4px 12px !important;
+    gap: 14px !important;
+    overflow-x: auto !important;
+  }
+  html body .storefront-rebuild-v1 .homepage-campaign-layout .campaign-deal-tiles.container {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  html body .storefront-rebuild-v1 .homepage-campaign-layout .campaign-deal-tiles > .campaign-deal-tile {
+    min-height: 100px !important;
+    padding: 12px !important;
+  }
+  html body .storefront-rebuild-v1 .product-section .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  html body .storefront-rebuild-v1 .campaign-seller-ctas.container {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: calc(100% - 24px) !important;
+    gap: 10px !important;
+  }
+}
