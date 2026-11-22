@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, RefreshCw, Search, Users, ChartNoAxesColumn } from "lucide-react";
+import { ArrowLeft, RefreshCw, Search, Users, BarChart3 } from "lucide-react";
 
 type SourceCount = { source: string; count: number };
 type AttributionRecord = { accountId: string; source: string; sourceDetail: string; registeredAt: string | null; approvalStatus: string };
