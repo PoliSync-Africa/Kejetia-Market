@@ -15,7 +15,7 @@ test("storefront validates catalogue fields before using string methods", () => 
 });
 
 test("storefront distinguishes loading, catalogue failure, empty approved catalogue, and filtered no-results", () => {
-  assert.match(homePage, /catalogueStatus === "loading" \? t\("loadingProducts"\)/);
+  assert.match(homePage, /catalogueStatus === "loading" \\? <>[\\s\\S]*?t\\("loadingProducts"\\)/);
   assert.match(homePage, /catalogueStatus === "error" \?/);
   assert.match(homePage, /catalogue.length === 0 \?/);
   assert.match(homePage, /emptyCatalogueTitle:/);
