@@ -30,7 +30,7 @@ Eligible businesses may apply for company advertising access. Campaigns are subj
 
 ## Marketplace fees and payments
 
-- Vendor access is subscription-based: GH₵100 monthly or GH₵1,050 yearly, paid through verified Paystack checkout. Newly approved vendors receive a 30-day trial starting at approval; existing vendors receive a one-time 30-day transition period. Seven-day advance renewal reminders apply to trials and paid subscriptions. Access ends at expiry with no grace period; the shop and listings remain hidden until verified renewal. New sales have no platform commission. Historical orders and financial records are preserved.
+- Vendor access is subscription-based: GH₵100 monthly or GH₵1,050 yearly, paid through verified Paystack checkout. Newly approved vendors receive a 30-day trial starting at approval; existing vendors receive a one-time 30-day transition period. Seven-day advance renewal reminders apply to trials and paid subscriptions. Access ends at expiry with no grace period; the shop and listings remain hidden until verified renewal. No per-sale platform commission applies to new sales. Historical orders and financial records are preserved.
 - Product discounts are reflected in the merchandise amount shown at checkout.
 - Shipping and delivery charges, where applicable, are shown before the buyer confirms payment.
 - Any additional seller fee or paid service must be disclosed before the seller commits to it.
