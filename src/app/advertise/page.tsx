@@ -158,7 +158,7 @@ export default function AdvertisePage() {
         });
         const applicationPayload = await applicationResponse.json().catch(()=>({}));
         if (!applicationResponse.ok) {
-          setError(applicationPayload.error || "Your company and campaign application could not be submitted. Please check the details and try again.");
+          setError(applicationPayload.error || "Your Business Account or campaign could not be saved. Please check the details and try again.");
           await load();
           return;
         }
@@ -191,9 +191,9 @@ export default function AdvertisePage() {
 
   return <main className="app-page"><div className="app-shell">
     <Link href="/" className="back-link"><ArrowLeft size={16}/> Kejetia Market Online Shopping Mall</Link>
-    <div className="page-title"><div><span className="section-kicker">KEJETIA MARKET ONLINE SHOPPING MALL · BUSINESS</span><h1>Put your brand in the market.</h1><p>Reach shoppers with clear campaign status. Payment opens only after your company, campaign, and final price are approved.</p></div><span className="account-role"><Megaphone size={15}/> Advertiser portal</span></div>
+    <div className="page-title"><div><span className="section-kicker">KEJETIA MARKET ONLINE SHOPPING MALL · BUSINESS</span><h1>Put your brand in the market.</h1><p>Manage advertising from your existing Kejetia Market login. Business Account creation is automatic; each campaign and final price must be approved before payment opens.</p></div><span className="account-role"><Megaphone size={15}/> Advertiser portal</span></div>
     <section className="dashboard-card" style={{marginBottom:22}}>
-      <div className="advertise-hero-grid"><div><span className="section-kicker">GROW WITH KEJETIA MARKET ONLINE SHOPPING MALL</span><h2>More discovery.<br/>More opportunity.</h2><p>Submit your business details and campaign creative for review. Once your company, campaign, and final price are approved, secure payment becomes available. Paid campaigns launch or schedule according to the approved dates. Ongoing moderation can pause policy-breaking content.</p><div className="advertise-points"><span><ShieldCheck size={17}/> Verified businesses</span><span><BarChart3 size={17}/> Campaign reporting</span><span><Sparkles size={17}/> Festival sponsorships</span></div></div><div className="advertise-mini-cards"><div><Building2/><b>Business advertising</b><small>Business and brand campaigns</small></div><div><CalendarDays/><b>Kejetia Big Market Festival</b><small>Signature event sponsorship</small></div><div><CheckCircle2/><b>Reviewed placements</b><small>Clear approval and status</small></div></div></div>
+      <div className="advertise-hero-grid"><div><span className="section-kicker">GROW WITH KEJETIA MARKET ONLINE SHOPPING MALL</span><h2>More discovery.<br/>More opportunity.</h2><p>Create or update your Business Account without waiting for admin approval. Submit each advertisement for review; secure payment becomes available only after the campaign and final price are approved. Paid campaigns launch or schedule according to approved dates, and later moderation can pause policy-breaking content.</p><div className="advertise-points"><span><ShieldCheck size={17}/> Verified businesses</span><span><BarChart3 size={17}/> Campaign reporting</span><span><Sparkles size={17}/> Festival sponsorships</span></div></div><div className="advertise-mini-cards"><div><Building2/><b>Business advertising</b><small>Business and brand campaigns</small></div><div><CalendarDays/><b>Kejetia Big Market Festival</b><small>Signature event sponsorship</small></div><div><CheckCircle2/><b>Reviewed placements</b><small>Clear approval and status</small></div></div></div>
     </section>
 
     {error&&<div className="form-message form-error" role="alert">{error}</div>}{message&&<div className="form-message" role="status">{message}</div>}
@@ -251,11 +251,11 @@ export default function AdvertisePage() {
 
     <div className="seller-dashboard">
       <section className="dashboard-card campaign-planner-card"><div className="card-heading"><Megaphone/><div><h2>Campaign planner</h2><p>Choose a package, select where your creative should appear, set dates and submit for review. Payment becomes available only after approval and confirmation of the final price.</p></div></div>
-      {!approved&&<div className="form-message">Your company and campaign must be approved before payment is enabled. Once the approved payment is verified, the campaign launches or is scheduled for the selected start time. Campaigns can still be paused if a later safety or policy check finds a violation.</div>}
+      {!approved&&<div className="form-message">Your Business Account is created without admin approval. Each campaign must be approved before payment is enabled. Once payment is verified, the campaign launches or is scheduled for its selected start time. Campaigns can still be paused if a later safety or policy check finds a violation.</div>}
       <form className="form-stack campaign-planner-form" onSubmit={submitApplicationAndCampaign}>
         <div className="dashboard-card" style={{padding:16,marginBottom:8}}>
           <p className="muted-copy">{applications.some(app=>app.status==="pending")?"Your business application is pending review. You can update these details and edit your campaign before the review is complete.":applications.some(app=>app.status==="approved")?"Your business is approved. Confirm the business details below and submit or edit campaigns as needed.":"Complete these details together with your campaign in one submission."}</p>
-          <div className="card-heading"><Building2/><div><h3 style={{margin:0}}>Business details</h3><p>Complete these details once; they will be submitted together with your campaign for review.</p></div></div>
+          <div className="card-heading"><Building2/><div><h3 style={{margin:0}}>Business details</h3><p>Complete these details once to create or update your linked Business Account. Campaigns are reviewed separately.</p></div></div>
           <input placeholder="Business or brand name" value={form.businessName} onChange={e=>setForm({...form,businessName:e.target.value})} required maxLength={160} disabled={busy}/>
           <input placeholder="Contact person's full name" value={form.contactName} onChange={e=>setForm({...form,contactName:e.target.value})} required maxLength={120} disabled={busy}/>
           <div className="form-grid">
