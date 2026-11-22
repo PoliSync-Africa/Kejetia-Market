@@ -17,6 +17,8 @@ test("Kejetia AI speaks new answers by default and avoids silently switching to 
 test("Kejetia AI offers a dedicated voice conversation path", () => {
   assert.match(homepage, /async function startOrStopVoiceSearch\(assistantConversation = false\)/);
   assert.match(homepage, /assistantConversation \|\| shouldAskAssistant\(transcript, language\)/);
+  assert.match(homepage, /onClick=\{\(\) => void startOrStopVoiceSearch\(\)\}/);
+  assert.doesNotMatch(homepage, /onClick=\{startOrStopVoiceSearch\}/);
   assert.match(homepage, /Talk to Kejetia AI/);
   assert.match(homepage, /Parler à Kejetia AI/);
 });
