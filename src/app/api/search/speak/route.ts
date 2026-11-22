@@ -30,13 +30,13 @@ export async function POST(request: Request) {
     if (text.length < 1) return NextResponse.json({ error: "There is no response text to speak." }, { status: 400 });
 
     const style = language === "tw"
-      ? "Use a friendly, warm adult female Ghanaian voice with a natural Ghanaian cadence, as a patient local shopping assistant speaking to one person. Speak at a moderate, unhurried everyday pace, not fast, robotic, exaggerated, or theatrical, with clear articulation, relaxed intonation, and short natural pauses. For Asante Twi (Akan of the Ashanti region), use locally natural pronunciation and syllable rhythm; distinguish ɛ from e and ɔ from o, preserve the written Twi words, and avoid imposing an English or foreign accent. Read the supplied text exactly as written; do not translate, rewrite, add greetings, or insert words that are not present."
+      ? "Use a natural-sounding adult Ghanaian woman’s voice with a soft, warm, tender, gently romantic and reassuring tone, like a calm caring person speaking close by. Speak slowly and deliberately at about 0.8x normal conversational speed, with a lower-mid, relaxed pitch, smooth connected phrasing, clear articulation, and gentle pauses between thoughts. Do not rush, raise the pitch, sound bright or chirpy, use a fast cadence, or exaggerate the romance. For Asante Twi (Akan of the Ashanti region), prioritize natural local pronunciation and syllable rhythm; distinguish ɛ from e and ɔ from o, preserve the written Twi words, and avoid imposing an English or foreign accent. Read the supplied text exactly as written; do not translate, rewrite, add greetings, or insert words that are not present."
       : language === "fr"
-        ? "Warm, friendly, clear conversational delivery in French. Read the supplied text verbatim; do not translate or add words."
-        : "Use a friendly, warm adult female Ghanaian voice with a natural Ghanaian English accent and cadence. Speak at a moderate, unhurried pace with clear articulation and gentle intonation. Read the supplied text verbatim; do not translate or add words.";
+        ? "Use a soft, warm, tender, gently romantic and reassuring French voice. Speak slowly and deliberately at about 0.8x normal conversational speed, with a lower-mid relaxed pitch, clear articulation, and gentle pauses. Do not rush, sound chirpy, or exaggerate the romance. Read the supplied text verbatim; do not translate or add words."
+        : "Use a natural-sounding adult Ghanaian woman’s voice with a soft, warm, tender, gently romantic and reassuring tone, like a calm caring person speaking close by. Speak slowly and deliberately at about 0.8x normal conversational speed, with a lower-mid, relaxed pitch, smooth phrasing, clear articulation, and gentle pauses between thoughts. Do not rush, raise the pitch, sound bright or chirpy, or exaggerate the romance. Read the supplied text verbatim; do not translate or add words.";
 
     const model = process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-lite-tts";
-    const voice = process.env.GEMINI_TTS_VOICE || "Aoede";
+    const voice = process.env.GEMINI_TTS_VOICE || "Sulafat";
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
       method: "POST",
       headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
