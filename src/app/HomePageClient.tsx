@@ -1662,6 +1662,8 @@ export default function HomePage() {
       </section>
 
       {selectedProduct && (() => {
+        if (!selectedProduct) return null;
+
         const detail = selectedProduct;
         const photos = (detail.images?.length ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
 
