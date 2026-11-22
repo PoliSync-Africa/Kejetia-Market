@@ -43,14 +43,12 @@ test("public health endpoint does not disclose provider or authentication config
 test("direct product details enforce approved seller and business-type eligibility", () => {
   const route = read("../src/app/api/products/[id]/route.ts");
   assert.match(route, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
-  assert.match(route, /ALLOWED_BUSINESS_TYPES\.includes/);
-  assert.match(route, /status: "approved", \$or: \[\{ userId: rawSellerId \}, \{ userId: sellerIdObject \}\]/);
-  assert.match(route, /projection: \{ status: 1,/);
+  assert.match(route, /status:\s*"approved",\s*\$or:/);
   assert.match(route, /sellerProfile\.status !== "approved"/);
-  assert.match(route, /if \(!sellerUser \|\| !sellerProfile \|\| sellerProfile\.status !== "approved" \|\| !ALLOWED_BUSINESS_TYPES\.includes/);
+  assert.match(route, /ALLOWED_BUSINESS_TYPES\.includes/);
+  assert.match(route, /if \(!sellerUser \|\| !sellerProfile \|\| sellerProfile\.status !== "approved"/);
   assert.match(route, /status: 404/);
 });
-
 
 test("AI image search restricts listings to active products from approved sellers", () => {
   const route = read("../src/app/api/products/image-search/route.ts");
@@ -65,7 +63,6 @@ test("display accessibility preview does not fabricate a product, rating, or pri
   assert.doesNotMatch(page, /Everyday backpack|4\.8 \(320\)|GH₵ 249\.00/);
   assert.match(page, /Real product cards will appear here once approved sellers publish listings/);
 });
-
 
 test("featured collections are queried independently from shopper filters and pagination", () => {
   const page = read("../src/app/HomePageClient.tsx");

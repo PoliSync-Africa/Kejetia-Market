@@ -13,7 +13,7 @@ function safeResult(value: unknown) {
   const item = value && typeof value === "object" ? value as Record<string, unknown> : {};
   const strings = (key: string, max = 500) => clean(item[key], max);
   const list = (key: string) => Array.isArray(item[key]) ? (item[key] as unknown[]).filter((v): v is string => typeof v === "string").map(v => v.trim().slice(0, 320)).filter(Boolean).slice(0, 5) : [];
-  return { headline: strings("headline",120), creativeText: strings("creativeText",180), callToAction: strings("callToAction",80), imagePrompt: strings("imagePrompt",500), videoScript: strings("videoScript",700), conversionTips: list("conversionTips"), uploadChecklist: list("uploadChecklist"), disclaimer: strings("disclaimer",300) || "AI suggestions are drafts, not a guarantee of sales. Verify all claims, prices, stock and offer terms before publishing." };
+  return { headline: strings("headline",120), creativeText: strings("creativeText",420), callToAction: strings("callToAction",80), imagePrompt: strings("imagePrompt",500), videoScript: strings("videoScript",700), conversionTips: list("conversionTips"), uploadChecklist: list("uploadChecklist"), disclaimer: strings("disclaimer",300) || "AI suggestions are drafts, not a guarantee of sales. Verify all claims, prices, stock and offer terms before publishing." };
 }
 
 export async function POST(request: Request) {
