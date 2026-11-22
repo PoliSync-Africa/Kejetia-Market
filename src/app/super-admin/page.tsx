@@ -30,12 +30,15 @@ const panels = [
   { title: "Platform settings", description: "Review locked marketplace policies and manage the supported low-stock default.", href: "/admin/settings", icon: Settings, status: "Limited write access" }
 ];
 
-export default async function SuperAdminDashboardPage({ searchParams }: { searchParams?: Promise<{ q?: string }> }) {
+export default async function SuperAdminDashboardPage({ searchParams }: { searchParams?: Promise<{ q?: string | string[] }> }) {
   const superAdmin = await getCurrentSuperAdmin();
-  const params = searchParams ? await searchParams : {};
-  const query = (params.q ?? "").trim().toLowerCase();
-  const visiblePanels = query ? panels.filter(panel => `${panel.title} ${panel.description} ${panel.status}`.toLowerCase().includes(query)) : panels;
   if (!superAdmin) redirect("/super-admin/login");
+
+  const params = searchParams ? await searchParams : {};
+  const rawQuery = Array.isArray(params.q) ? params.q[0] : params.q;
+  const searchValue = (rawQuery ?? "").trim();
+  const query = searchValue.toLowerCase();
+  const visiblePanels = query ? panels.filter(panel => `${panel.title} ${panel.description} ${panel.status}`.toLowerCase().includes(query)) : panels;
 
   return (
     <main className="super-admin-console">
@@ -64,7 +67,7 @@ export default async function SuperAdminDashboardPage({ searchParams }: { search
           <div className="super-admin-topbar-tools">
             <form className="super-admin-search" action="/super-admin" role="search">
               <Search size={16} aria-hidden="true" />
-              <input type="search" name="q" defaultValue={params.q ?? ""} placeholder="Search admin tools…" aria-label="Search admin tools" />
+              <input type="search" name="q" defaultValue={searchValue} placeholder="Search admin tools…" aria-label="Search admin tools" />
               <button type="submit">Search</button>
             </form>
             <Link href="/super-admin/analytics" className="super-admin-ai-link"><BrainCircuit size={16} /> <span>AI Analyser</span></Link>
@@ -121,7 +124,7 @@ export default async function SuperAdminDashboardPage({ searchParams }: { search
                 </div>
               </article>;
             })}
-            {visiblePanels.length === 0 && <p className="super-admin-no-search-results">No tools match “{params.q}”. Try a different search term.</p>}
+            {visiblePanels.length === 0 && <p className="super-admin-no-search-results">No tools match “{searchValue}”. Try a different search term.</p>}
           </div>
         </section>
         <p className="admin-dashboard-footnote">Financial summaries are read-only; reconciliation decisions record a review outcome and do not initiate payouts. Platform settings allow a limited low-stock threshold change. Maintenance mode requires recent MFA and records every change in the audit log.</p>
