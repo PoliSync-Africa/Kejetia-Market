@@ -43,6 +43,7 @@ export async function POST(request: Request) {
   if (parsedBody.kind !== "ok") return fail("Invalid request.");
   const body = parsedBody.value;
   const currentUser = await getCurrentUser();
+  if (!currentUser) return fail("Create a Customer Account or sign in first. A Business Account must be linked to your existing Kejetia Market account.", 401);
 
   const firstName = typeof body.firstName === "string" ? body.firstName.trim().slice(0, 60) : "";
   const surname = typeof body.surname === "string" ? body.surname.trim().slice(0, 60) : "";
@@ -128,13 +129,19 @@ export async function POST(request: Request) {
   }
 
   try {
-    await db.collection("advertiser_applications").insertOne({
+    const businessResult = await db.collection("advertiser_applications").insertOne({
       userId: accountId,
       advertiserUserId: accountId,
       businessName, contactName: `${firstName} ${surname}`, email, phone,
       country, category, website, registrationNumber,
-      status: "pending", createdAt: now, updatedAt: now
+      status: "approved", accountType: "business", approvedAt: now, approvedBy: "self-service-registration", createdAt: now, updatedAt: now
     });
+    const notificationKey = `business-account-created:${businessResult.insertedId.toString()}`;
+    await db.collection("notifications").updateOne(
+      { key: notificationKey },
+      { $setOnInsert: { key: notificationKey, recipientId: accountId, type: "business_update", businessId: businessResult.insertedId.toString(), event: "business_account_created", title: "Business Account created", message: `${businessName} has been linked to your existing Kejetia Market account. You can now manage advertisements; each campaign still requires applicable review and verified payment.`, metadata: { href: "/advertise" }, read: false, createdAt: now } },
+      { upsert: true }
+    );
 
     if (createdAccount && accountId) {
       const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
@@ -178,8 +185,6 @@ export async function POST(request: Request) {
     ok: true,
     user: { firstName, surname, email, phone, role: currentUser?.role || "buyer", sellerStatus: currentUser?.sellerStatus || "not_seller", advertiserAccount: true },
     redirectTo: "/advertise",
-    message: currentUser
-      ? "Your business profile has been linked to your existing login. Your company application is pending review."
-      : "Your login and personal buyer profile are ready, and your company advertising profile is linked. Use the profile switcher to move between shopping, seller tools when approved, and company campaigns."
+    message: "Your Business Account has been linked to your existing login. You can now manage advertisements; individual campaigns still require review and verified payment."
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
