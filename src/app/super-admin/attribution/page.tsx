@@ -61,7 +61,7 @@ export default function SuperAdminAttributionPage() {
     {error && <p className="form-message" role="alert">{error}</p>}
     <section className="dashboard-metrics-grid" aria-label="Attribution summary">
       <article className="dashboard-metric-card"><Users size={20}/><span>Total vendor registrations</span><strong>{report?.metrics.totalRegistrations ?? "—"}</strong></article>
-      <article className="dashboard-metric-card"><ChartNoAxesColumn size={20}/><span>Attribution coverage</span><strong>{report ? report.metrics.attributionCoverage + "%" : "—"}</strong></article>
+      <article className="dashboard-metric-card"><BarChart3 size={20}/><span>Attribution coverage</span><strong>{report ? report.metrics.attributionCoverage + "%" : "—"}</strong></article>
       <article className="dashboard-metric-card"><Search size={20}/><span>Missing attribution</span><strong>{report?.metrics.missingAttribution ?? "—"}</strong></article>
     </section>
     <section className="seller-review-panel">
