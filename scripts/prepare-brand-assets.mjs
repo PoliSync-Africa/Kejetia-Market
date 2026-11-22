@@ -26,7 +26,8 @@ for (const variant of horizontalOutputs) {
   await sharp(horizontalSource)
     .resize({ width: variant.width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 })
     // Favor visual fidelity: high-quality WebP with full effort and no chroma subsampling.
-    .webp({ quality: 96, effort: 6, smartSubsample: false })
+    // Use maximum lossy WebP quality to prioritize visual fidelity over file size.
+    .webp({ quality: 100, effort: 6, smartSubsample: false })
     .toFile(variant.output);
 }
 
