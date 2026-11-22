@@ -8,7 +8,7 @@ test("native authentication entry points revoke any existing Super Admin session
   const files = [
     ["../src/app/api/auth/signin/route.ts", "await createSession(user._id);"],
     ["../src/app/api/auth/verify-email/route.ts", "await createSession(user._id);"],
-    ["../src/app/api/advertiser/activate/route.ts", "await createSession(userResult.insertedId);"],
+    ["../src/app/api/advertiser/activate/route.ts", "await createSession(activatedUserId"],
   ];
 
   for (const [path, issueSession] of files) {

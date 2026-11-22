@@ -8,7 +8,7 @@
  * Attach this Worker to both custom-domain routes before enabling
  * ORIGIN_VERIFY_SECRET enforcement in the production Render service.
  */
-export default {
+const originProxy = {
   async fetch(request, env) {
     if (!env.ORIGIN_URL || !env.ORIGIN_VERIFY_SECRET || env.ORIGIN_VERIFY_SECRET.length < 32) {
       return new Response("Origin proxy is not configured.", {
@@ -59,3 +59,5 @@ export default {
     return fetch(new Request(origin.toString(), init));
   },
 };
+
+export default originProxy;

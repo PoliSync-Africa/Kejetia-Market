@@ -10,11 +10,6 @@ const uri = process.env.MONGODB_URI;
 const dbName = process.env.MONGODB_DB || "";
 const secret = "kejetia-e2e-not-a-real-secret";
 
-async function readJson(response) {
-  const body = await response.text();
-  try { return body ? JSON.parse(body) : {}; } catch { return { body }; }
-}
-
 function signedPayload(payload) {
   const body = JSON.stringify(payload);
   return {

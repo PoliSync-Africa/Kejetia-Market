@@ -8,7 +8,7 @@ export function makeReference(prefix: string, id: ObjectId) {
   return `${prefix}-${id.toString()}-${randomBytes(5).toString("hex")}`;
 }
 
-export const DEFAULT_PLATFORM_FEE_BPS = 500; // 5% uniform seller commission on new orders, deducted from seller merchandise proceeds only.
+export const DEFAULT_PLATFORM_FEE_BPS = 0; // Vendor revenue is subscription-based; preserve saved historical order fee snapshots.
 
 export function calculateStandardShippingFee(totalItems: number) {
   if (!Number.isFinite(totalItems) || totalItems <= 0) return 0;

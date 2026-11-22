@@ -23,13 +23,12 @@ test("sign-in page shows contextual guidance only for recognized protected actio
   assert.match(account, /signupContinuation \|\| "\/signup"/);
 });
 
-test("cart, order tracking, and checkout redirect unauthenticated visitors", () => {
+test("cart and order history require sign-in while checkout now provides public marketplace guidance", () => {
   assert.match(cart, /returnTo=%2Fcart&authReason=cart/);
   assert.match(orders, /returnTo=%2Forders&authReason=orders/);
-  assert.match(checkout, /authReason=checkout/);
-  assert.match(checkout, /fetch\("\/api\/auth\/me"/);
+  assert.match(checkout, /Arrange your purchase directly with the seller/);
+  assert.doesNotMatch(checkout, /authReason=checkout|fetch\("\/api\/auth\/me"/);
 });
-
 test("signup only returns to an allowlisted destination", () => {
   assert.ok(signup.includes('"/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"'));
   assert.match(signup, /checkout.*orderId/);

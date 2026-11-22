@@ -32,6 +32,7 @@ const PUBLIC_DERIVED_FIELDS = new Set([
   "seller",
   "previousPrice",
   "promotionLabel",
+  "promotion",
   "sellerStoreName",
   "sellerBusinessType",
   "sellerBusinessVerified",

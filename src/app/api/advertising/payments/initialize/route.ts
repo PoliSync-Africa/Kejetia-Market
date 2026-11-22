@@ -38,6 +38,7 @@ export async function POST(request: Request) {
   const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: "approved" });
   if (!application) return NextResponse.json({ error: "Your company application must be approved before campaign payment can be accepted." }, { status: 409 });
   if (campaign.billingStatus === "paid") return NextResponse.json({ error: "This campaign has already been paid." }, { status: 409 });
+  if (campaign.billingStatus === "admin_comped") return NextResponse.json({ error: "This campaign has an audited Super Admin fee waiver; no payment is due." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   const startAt = new Date(campaign.startAt);
   const endAt = new Date(campaign.endAt);
   if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime()) || endAt <= startAt || endAt <= new Date()) {
@@ -150,7 +151,7 @@ export async function POST(request: Request) {
 
   const reference = `KMADPS_${campaign._id.toString()}_${Date.now()}`;
   const claim = await campaigns.updateOne(
-    { _id: campaign._id, advertiserUserId: user._id, status: "approved", billingStatus: { $ne: "paid" }, $or: [{ "payment.reference": { $exists: false } }, { "payment.reference": null }, { "payment.reference": "" }] },
+    { _id: campaign._id, advertiserUserId: user._id, status: "approved", billingStatus: { $nin: ["paid", "admin_comped", "payment_pending"] }, $or: [{ "payment.reference": { $exists: false } }, { "payment.reference": null }, { "payment.reference": "" }] },
     { $set: { "payment.provider": provider, "payment.reference": reference, "payment.amount": amount, "payment.currency": "GHS", "payment.initializedAt": new Date(), billingStatus: "payment_pending", updatedAt: new Date() } }
   );
   if (claim.modifiedCount !== 1) return NextResponse.json({ error: "Payment is already in progress or this campaign is no longer eligible for payment." }, { status: 409 });
