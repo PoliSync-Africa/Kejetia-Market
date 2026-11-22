@@ -47,5 +47,5 @@ test("empty sponsored, video, brand and seasonal placements are not rendered wit
   assert.match(home, /\(sponsoredAds\.length > 0 \|\| catalogue\.length > 0\) && <section className="campaign-sponsored-section"/);
   assert.match(home, /videoAds\.length > 0 && <section className="campaign-video-section"/);
   assert.match(home, /featuredStores\.length > 0 && <section id="featured-stores"/);
-  assert.match(home, /seasonalCampaign && <section className="campaign-seasonal-banner has-campaign"/);
+  assert.match(home, /seasonalCampaign != null && <section className="campaign-seasonal-banner has-campaign"/);
 });
