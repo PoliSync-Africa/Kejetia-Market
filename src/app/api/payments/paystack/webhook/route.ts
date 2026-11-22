@@ -440,7 +440,9 @@ async function postWebhook(request: Request) {
         const profile = await db.collection("seller_profiles").findOne({ userId: payment.userId, status: "approved" }, { session, projection: { vendorSubscription: 1 } });
         if (!profile) throw new Error("APPROVED_VENDOR_PROFILE_NOT_FOUND");
         const now = new Date();
-        const existingEnd = profile.vendorSubscription?.currentPeriodEndAt instanceof Date ? profile.vendorSubscription.currentPeriodEndAt : now;
+        const rawExistingEnd = profile.vendorSubscription?.currentPeriodEndAt;
+        const parsedExistingEnd = rawExistingEnd instanceof Date ? rawExistingEnd : typeof rawExistingEnd === "string" ? new Date(rawExistingEnd) : null;
+        const existingEnd = parsedExistingEnd && Number.isFinite(parsedExistingEnd.getTime()) ? parsedExistingEnd : now;
         const periodStartAt = existingEnd > now ? existingEnd : now;
         const periodEndAt = new Date(periodStartAt.getTime() + 30 * 24 * 60 * 60 * 1000);
         const paymentUpdate = await payments.updateOne({ _id: payment._id, status: current.status }, {
