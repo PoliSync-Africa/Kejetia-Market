@@ -39,7 +39,7 @@ test("responsive horizontal logo variants are generated and size-checked", async
   assert.match(generator, /\[240, 380, 480, 760, 1140\]\.map\(\(width\)/);
   assert.ok(generator.includes("kejetia-market-logo-${width}.webp"));
   assert.ok(generator.includes(".resize({ width: variant.width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 })"));
-  assert.ok(generator.includes(".webp({ quality: 92, effort: 6, smartSubsample: false })"));
+  assert.ok(generator.includes(".webp({ quality: 100, effort: 6, smartSubsample: false })"));
 
   // Scope the no-<picture> assertion to the header logo only; other homepage
   // components may legitimately use picture/source for responsive product media.
