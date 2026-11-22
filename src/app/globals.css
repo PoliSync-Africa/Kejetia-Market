@@ -9401,9 +9401,11 @@ html body .header .storefront-language-button{
 }
 @media (prefers-reduced-motion: reduce) {
   .market-announcement-static { animation: none !important; }
-  height:32px!important;
-  padding:0 68px!important;
-  text-align:center!important;
+}
+.market-announcement-carousel {
+  height: 32px !important;
+  padding: 0 68px !important;
+  text-align: center !important;
 }
 
 /* Keep long announcements clear of the absolutely positioned controls on phones. */
