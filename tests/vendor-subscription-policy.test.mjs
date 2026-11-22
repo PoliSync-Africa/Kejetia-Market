@@ -24,6 +24,10 @@ test("Paystack checkout supports both approved subscription plans", () => {
   assert.match(verify, /periodDays = plan === "yearly" \? 365 : 30/);
   assert.match(webhook, /subscriptionPlan === "yearly" \? 105000 : 10000/);
   assert.match(webhook, /periodDays = subscriptionPlan === "yearly" \? 365 : 30/);
+  assert.match(verify, /status: "manual_review"/);
+  assert.match(webhook, /payment.status === "paid".*NextResponse.json/);
+  assert.match(verify, /subscriptionDeactivatedAt:.*\$exists: true/);
+  assert.match(webhook, /subscriptionDeactivatedAt:.*\$exists: true/);
 });
 
 test("trial begins on approval and vendor panel discloses pricing and advance reminder", () => {
@@ -50,6 +54,8 @@ test("legacy vendor transition deadline is anchored once rather than reset on ev
   assert.match(cron, /_id: "vendor_subscription_transition"/);
   assert.match(cron, /endsAt: new Date\(now\.getTime\(\) \+ 30 \* 86400000\)/);
   assert.match(cron, /transitionPeriod: true/);
+  assert.match(cron, /transitionPeriodApplied: true/);
+  assert.match(cron, /transitionPeriodApplied.*\$ne: true/);
   assert.match(cron, /transitionPeriodApplied: true/);
   assert.match(cron, /transitionPeriodApplied": \\{ \\$ne: true \\}/);
 });
