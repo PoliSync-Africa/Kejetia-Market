@@ -63,10 +63,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Enforce high and critical dependency audit findings
-        if: always()
-        run: npm audit --audit-level=high
-
       - name: Analyze dependency fixes (dry run only)
         shell: bash
         run: |
@@ -97,6 +93,10 @@ jobs:
         run: npm run lint
       - name: Production build
         run: npm run build
+
+      - name: Enforce high and critical dependency audit findings
+        if: always()
+        run: npm audit --audit-level=high
 
   delivery-timeout-api-integration:
     name: Delivery timeout API integration (isolated MongoDB)
