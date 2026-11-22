@@ -165,7 +165,7 @@ test("buyer can browse, add to cart, create an order, initialize synthetic Payst
     const catalogue = await requestApi("/api/products?limit=60");
     assert.equal(catalogue.response.status, 200, JSON.stringify(catalogue.payload));
     const product = catalogue.payload.items?.find((item) => item.sku === sku);
-    assert.ok(product, "approved seller's synthetic product should appear in public catalogue");
+    assert.ok(product, "approved seller's synthetic product should appear in public catalogue; response: " + JSON.stringify(catalogue.payload));
     assert.equal(Number(product.stock), 5);
     assert.equal(Number(product.price), 100);
     const publicProductId = objectIdString(product._id);
