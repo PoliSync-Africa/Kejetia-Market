@@ -77,6 +77,13 @@ export async function POST(request: Request) {
         }
       }, { session });
       if (profileUpdate.matchedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_UPDATE_CONFLICT");
+      // Re-enable only listings this expiry job deactivated. Seller/admin
+      // disabled listings have no subscriptionDeactivatedAt marker and stay off.
+      await db.collection("products").updateMany(
+        { sellerId: String(user._id), status: "inactive", subscriptionDeactivatedAt: { $exists: true } },
+        { $set: { status: "active", updatedAt: now }, $unset: { subscriptionDeactivatedAt: "" } },
+        { session }
+      );
       await db.collection("admin_audit_log").insertOne({
         action: "vendor_subscription_payment_verified", actorId: user._id, actorRole: "vendor",
         targetType: "vendor_subscription", targetId: user._id, reference, amountGhs: 100,

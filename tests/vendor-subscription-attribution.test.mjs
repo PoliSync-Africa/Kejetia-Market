@@ -71,3 +71,23 @@ test("attribution reporting requires recent Super Admin verification", () => {
   assert.match(attributionPage, /Vendor registration attribution/);
   assert.match(read("../src/app/super-admin/page.tsx"), /href: "\/super-admin\/attribution"/);
 });
+
+
+test("successful subscription renewal restores only listings disabled by subscription expiry", () => {
+  for (const handler of [verify, webhook]) {
+    assert.match(handler, /subscriptionDeactivatedAt: \{ \$exists: true \}/);
+    assert.match(handler, /\$unset: \{ subscriptionDeactivatedAt: "" \}/);
+    assert.match(handler, /status: "active"/);
+  }
+  assert.match(expiry, /subscriptionDeactivatedAt: now/);
+});
+
+test("subscription checkout treats uncertain provider starts as unresolved and serializes concurrent starts", () => {
+  assert.match(initialize, /status: "initialization_unknown"/);
+  assert.match(initialize, /vendor_subscription_checkout_locks/);
+  assert.match(initialize, /pendingAfterLock/);
+  assert.match(initialize, /Recheck while holding the lock/);
+  assert.match(initialize, /leaseUntil/);
+  assert.match(initialize, /error\.code === 11000/);
+  assert.match(initialize, /status: \{ \$in: \["initializing", "initialization_unknown"\] \}/);
+});

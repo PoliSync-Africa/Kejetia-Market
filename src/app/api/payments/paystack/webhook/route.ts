@@ -461,6 +461,13 @@ async function postWebhook(request: Request) {
           }
         }, { session });
         if (profileUpdate.matchedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_UPDATE_CONFLICT");
+        // Keep webhook and callback renewal behavior consistent. Restore only
+        // listings explicitly marked as deactivated by subscription expiry.
+        await db.collection("products").updateMany(
+          { sellerId: String(payment.userId), status: "inactive", subscriptionDeactivatedAt: { $exists: true } },
+          { $set: { status: "active", updatedAt: now }, $unset: { subscriptionDeactivatedAt: "" } },
+          { session }
+        );
         await db.collection("admin_audit_log").insertOne({
           action: "vendor_subscription_payment_verified", actorId: payment.userId, actorRole: "system_webhook",
           targetType: "vendor_subscription", targetId: payment.userId, reference, amountGhs: 100,

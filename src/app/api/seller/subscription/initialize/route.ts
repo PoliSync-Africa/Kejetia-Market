@@ -23,8 +23,12 @@ export async function POST(request: Request) {
   const payments = db.collection("vendor_subscription_payments");
   const pending = await payments.findOne({
     userId: user._id,
-    status: { $in: ["initializing", "pending"] },
-    createdAt: { $gt: new Date(now.getTime() - 15 * 60 * 1000) }
+    $or: [
+      // A process may stop while the provider request is in flight. Treat
+      // initializing and unknown references as unresolved regardless of age.
+      { status: { $in: ["initializing", "initialization_unknown"] } },
+      { status: "pending", createdAt: { $gt: new Date(now.getTime() - 15 * 60 * 1000) } }
+    ]
   }, { sort: { createdAt: -1 } });
   if (pending) {
     if (typeof pending.checkoutUrl === "string" && /^https:\/\/checkout\.paystack\.com\//.test(pending.checkoutUrl)) {
@@ -32,12 +36,51 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ error: "A recent payment initialization is still being reconciled. Refresh in a moment before starting another checkout." }, { status: 409, headers: NO_STORE });
   }
+  // Serialize the check-and-create sequence per seller. The unique _id
+  // makes simultaneous requests contend on one lock document; the lease lets a
+  // later request recover if a process dies while holding the lock.
+  const locks = db.collection("vendor_subscription_checkout_locks");
+  const lockUntil = new Date(now.getTime() + 60 * 1000);
+  try {
+    await locks.findOneAndUpdate(
+      { _id: user._id, $or: [{ leaseUntil: { $lte: now } }, { leaseUntil: { $exists: false } }] },
+      { $set: { leaseUntil: lockUntil, updatedAt: now } },
+      { upsert: true, returnDocument: "after" }
+    );
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === 11000) {
+      return NextResponse.json({ error: "A subscription checkout is already being started. Wait a moment and refresh before retrying." }, { status: 409, headers: NO_STORE });
+    }
+    throw error;
+  }
+
+  // Recheck while holding the lock: another request may have created a payment
+  // after our first lookup but before this request acquired the lease.
+  const pendingAfterLock = await payments.findOne({
+    userId: user._id,
+    $or: [
+      { status: { $in: ["initializing", "initialization_unknown"] } },
+      { status: "pending", createdAt: { $gt: new Date(now.getTime() - 15 * 60 * 1000) } }
+    ]
+  }, { sort: { createdAt: -1 } });
+  if (pendingAfterLock) {
+    await locks.deleteOne({ _id: user._id, leaseUntil: lockUntil });
+    if (typeof pendingAfterLock.checkoutUrl === "string" && /^https:\/\/checkout\.paystack\.com\//.test(pendingAfterLock.checkoutUrl)) {
+      return NextResponse.json({ reference: pendingAfterLock.reference, authorizationUrl: pendingAfterLock.checkoutUrl, resumed: true }, { headers: NO_STORE });
+    }
+    return NextResponse.json({ error: "A recent payment initialization is still being reconciled. Refresh in a moment before starting another checkout." }, { status: 409, headers: NO_STORE });
+  }
+
   const reference = makeReference("vendor-sub", user._id);
   const amountSubunit = 10000;
-  await payments.insertOne({
-    reference, userId: user._id, provider: "paystack", amountSubunit, amountGhs: 100,
-    currency: "GHS", status: "initializing", createdAt: now, updatedAt: now
-  });
+  try {
+    await payments.insertOne({
+      reference, userId: user._id, provider: "paystack", amountSubunit, amountGhs: 100,
+      currency: "GHS", status: "initializing", createdAt: now, updatedAt: now
+    });
+  } finally {
+    await locks.deleteOne({ _id: user._id, leaseUntil: lockUntil });
+  }
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL;
   let callbackUrl = "";
   try {

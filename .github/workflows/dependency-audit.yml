@@ -33,7 +33,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install locked dependencies
-        run: npm install --no-package-lock
+        run: npm ci
       - name: Run npm audit and save full report
         id: audit
         shell: bash
