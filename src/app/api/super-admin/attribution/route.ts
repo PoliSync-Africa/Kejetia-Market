@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
 
@@ -42,7 +43,7 @@ export async function GET(request: Request) {
     const rows = await profiles.find(dateFilter, {
       projection: { userId: 1, referralSource: 1, referralOther: 1, submittedAt: 1, createdAt: 1, updatedAt: 1, status: 1, storeName: 1 }
     }).sort({ submittedAt: -1, createdAt: -1, updatedAt: -1 }).limit(250).toArray();
-    const userIds = rows.map(row => row.userId).filter((id): id is import("mongodb").ObjectId => id instanceof (requireObjectId()));
+    const userIds = rows.map(row => row.userId).filter((id): id is import("mongodb").ObjectId => id instanceof ObjectId);
     const users = userIds.length ? await db.collection("users").find({ _id: { $in: userIds } }, {
       projection: { _id: 1, sellerStatus: 1, role: 1 }
     }).toArray() : [];
@@ -68,8 +69,3 @@ export async function GET(request: Request) {
   }
 }
 
-// Keep the ObjectId check tied to the MongoDB package without trusting client input.
-function requireObjectId() {
-  return ObjectIdClass;
-}
-import { ObjectId as ObjectIdClass } from "mongodb";
