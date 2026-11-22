@@ -42,10 +42,13 @@ test("approved vendor applications start a 30-day trial", () => {
   assert.match(approval, /hasCurrentPaidSubscription/);
 });
 
-test("monthly subscription checkout and verification bind payment to GHS 100", () => {
-  assert.match(initialize, /amountSubunit = 10000/);
-  assert.match(initialize, /vendor_monthly_subscription/);
-  assert.match(verify, /Number\(data\.amount\) !== 10000/);
+test("monthly and yearly subscription checkout and verification bind exact GHS prices", () => {
+  assert.match(initialize, /plan === "yearly" \\? 1050 : 100/);
+  assert.match(initialize, /amountSubunit = amountGhs \\* 100/);
+  assert.match(initialize, /purpose: "vendor_subscription", plan/);
+  assert.match(verify, /expectedAmountSubunit = plan === "yearly" \\? 105000 : 10000/);
+  assert.match(verify, /Number\(data\.amount\) !== expectedAmountSubunit/);
+  assert.match(webhook, /expectedSubscriptionAmount = subscriptionPlan === "yearly" \\? 105000 : 10000/);
   assert.match(verify, /String\(data\.currency \|\| ""\)\.toUpperCase\(\) !== "GHS"/);
   assert.match(webhook, /reference\.startsWith\("vendor-sub-"\)/);
   assert.match(webhook, /vendor_subscription_amount_currency_mismatch/);
@@ -58,11 +61,13 @@ test("expired subscriptions deactivate active listings and public routes enforce
   assert.match(productDetail, /Product not found/);
 });
 
-test("existing vendor trial rollout is dry-run by default and excludes paid trials", () => {
+test("existing vendor transition rollout is dry-run by default and applies one one-time 30-day window", () => {
   assert.match(migration, /const apply = process\.argv\.includes\("--apply"\)/);
   assert.match(migration, /DRY RUN ONLY/);
-  assert.match(migration, /"vendorSubscription\.status": \{ \$nin: \["active", "paid"\] \}/);
-  assert.match(migration, /"vendorSubscription\.trialStartedAt": \{ \$exists: false \}/);
+  assert.match(migration, /_id: "vendor_subscription_transition"/);
+  assert.match(migration, /transitionDurationDays: 30/);
+  assert.match(migration, /"vendorSubscription\.transitionPeriodApplied": \{ \$ne: true \}/);
+  assert.match(migration, /transitionEndsAt: endsAt/);
 });
 
 test("attribution reporting requires recent Super Admin verification", () => {
