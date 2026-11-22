@@ -127,6 +127,10 @@ test("buyer can browse, add to cart, create an order, initialize synthetic Payst
       businessType: "retail",
       storeName: "Synthetic E2E Seller",
       publishStoreName: true,
+      vendorSubscription: {
+        status: "active",
+        currentPeriodEndAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+      },
       createdAt: now,
       updatedAt: now,
     });
