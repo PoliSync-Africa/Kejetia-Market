@@ -11,10 +11,10 @@ const SENSITIVE_SPAN_DATA_KEYS = [
   "http.request.header.set-cookie",
 ];
 
-function scrubSpanData(data: Record<string, unknown> | undefined) {
+function scrubSpanData<T extends Record<string, any> | undefined>(data: T): T {
   const scrubbed = { ...(data ?? {}) };
   for (const key of SENSITIVE_SPAN_DATA_KEYS) delete scrubbed[key];
-  return scrubbed;
+  return scrubbed as T;
 }
 
 Sentry.init({
@@ -56,9 +56,7 @@ Sentry.init({
       delete contexts.request;
       delete contexts.response;
       // Static lifecycle keeps root-span attributes under contexts.trace.data.
-      const traceContext = contexts.trace as
-        | (Record<string, unknown> & { data?: Record<string, unknown> })
-        | undefined;
+      const traceContext = contexts.trace;
       if (traceContext?.data) {
         contexts.trace = {
           ...traceContext,
