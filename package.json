@@ -18,6 +18,7 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "seller:store-name:migrate": "node scripts/migrate-seller-store-name-index.mjs",
     "vendor:trials:migrate": "node scripts/grant-existing-vendor-trials.mjs",
+    "vendor:transition:migrate": "node scripts/grant-existing-vendor-trials.mjs",
     "super-admin:bootstrap": "node scripts/bootstrap-super-admin.mjs",
     "test:payout-accounting": "node --experimental-strip-types --test tests/seller-payout-accounting.test.mjs",
     "test:payout-accounting:integration": "node --experimental-strip-types --test tests/seller-payout-accounting.integration.test.mjs",
