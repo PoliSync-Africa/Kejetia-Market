@@ -1662,7 +1662,7 @@ export default function HomePage() {
       </section>
 
       {selectedProduct && (() => {
-        const detail = selectedProduct;
+        const detail = selectedProduct as NonNullable<typeof selectedProduct>;
         if (!detail) return null;
         const stock = typeof detail.stock === "number" ? detail.stock : undefined;
         const photos = (detail.images?.length ? detail.images : [detail.image]).filter(Boolean).slice(0,5);
