@@ -69,6 +69,13 @@ test("featured collections are queried independently from shopper filters and pa
   assert.match(page, /new URLSearchParams\(\{ spotlight: spotlightCollection, limit: "12", offset: "0" \}\)/);
   assert.match(page, /if \(spotlightCollection === "featured"\) return filtered;\s*return spotlightProducts;/);
   assert.doesNotMatch(page, /return filtered\.filter\(product => matchingIds\.has\(product\.id\)\)/);
+  assert.match(page, /featured: item\.featured === true/);
+  assert.match(page, /spotlightCollection === "featured" && product\.featured === true/);
+  assert.match(page, /const activeCollectionStatus = spotlightCollection === "featured" \? catalogueStatus : spotlightStatus/);
+  assert.match(page, /const activeCollectionHasMore = spotlightCollection === "featured" \? catalogueHasMore : spotlightHasMore/);
+  assert.match(page, /async function loadMoreSpotlightProducts\(\)/);
+  assert.match(page, /setSpotlightStatus\("error"\)/);
+  assert.match(page, /setSpotlightRefreshVersion\(current => current \+ 1\)/);
 });
 
 test("featured collection ranking and filters run server-side before catalogue pagination", () => {
