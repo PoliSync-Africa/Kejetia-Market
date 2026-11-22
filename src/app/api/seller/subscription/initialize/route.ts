@@ -24,10 +24,10 @@ export async function POST(request: Request) {
   const pending = await payments.findOne({
     userId: user._id,
     $or: [
-      { status: { $in: ["initializing", "pending"] }, createdAt: { $gt: new Date(now.getTime() - 15 * 60 * 1000) } },
-      // A timed-out provider request is ambiguous: never start a second charge
-      // until the original reference has been reconciled.
-      { status: "initialization_unknown" }
+      // A process may stop while the provider request is in flight. Treat
+      // initializing and unknown references as unresolved regardless of age.
+      { status: { $in: ["initializing", "initialization_unknown"] } },
+      { status: "pending", createdAt: { $gt: new Date(now.getTime() - 15 * 60 * 1000) } }
     ]
   }, { sort: { createdAt: -1 } });
   if (pending) {
