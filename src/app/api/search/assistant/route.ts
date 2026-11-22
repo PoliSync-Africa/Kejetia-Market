@@ -141,6 +141,23 @@ export async function POST(request: Request) {
 
     if (!response.ok) {
       const status = response.status;
+      // Log only provider metadata; never log the API key, prompt, or response body.
+      const providerError = await response.clone().json().catch(() => null) as {
+        error?: { status?: unknown; code?: unknown };
+      } | null;
+      const providerStatus = typeof providerError?.error?.status === "string" &&
+        /^[A-Z_]{1,80}$/.test(providerError.error.status)
+        ? providerError.error.status
+        : undefined;
+      const providerCode = typeof providerError?.error?.code === "number"
+        ? providerError.error.code
+        : undefined;
+      console.error("[Kejetia AI] Gemini request failed", {
+        model,
+        httpStatus: status,
+        providerStatus,
+        providerCode
+      });
       return NextResponse.json({
         error: status === 429
           ? "Kejetia AI has reached its current Gemini free-tier limit. Please try again later or use normal search."
@@ -156,7 +173,16 @@ export async function POST(request: Request) {
       .join("\n")
       .trim()
       .slice(0, 2200);
-    if (!answer) return NextResponse.json({ error: "Kejetia AI did not return an answer. Please try asking another way." }, { status: 502 });
+    if (!answer) {
+      const finishReason = payload?.candidates?.[0]?.finishReason;
+      console.error("[Kejetia AI] Gemini returned no usable answer", {
+        model,
+        finishReason: typeof finishReason === "string" && /^[A-Z_]{1,80}$/.test(finishReason)
+          ? finishReason
+          : undefined
+      });
+      return NextResponse.json({ error: "Kejetia AI did not return an answer. Please try asking another way." }, { status: 502 });
+    }
     return NextResponse.json({ answer, language, catalogueMatches: catalogue.length }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Kejetia AI is temporarily unavailable. Please try again." }, { status: 503 });
