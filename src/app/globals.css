@@ -9402,6 +9402,11 @@ html body .header .storefront-language-button{
 @media (prefers-reduced-motion: reduce) {
   .market-announcement-static { animation: none !important; }
 }
+.market-announcement-carousel {
+  height: 32px !important;
+  padding: 0 68px !important;
+  text-align: center !important;
+}
 
 /* Keep long announcements clear of the absolutely positioned controls on phones. */
 @media(max-width:760px){
@@ -13375,5 +13380,26 @@ html body .storefront-rebuild-v1 .campaign-seller-ctas.container {
   .storefront-rebuild-v1 .storefront-language-wrap {
     flex: 0 0 auto !important;
     max-width: 100% !important;
+  }
+}
+
+
+/* Live smoke regression: reserve enough space for the tablet navigation language control. */
+@media (min-width: 761px) and (max-width: 820px) {
+  .storefront-rebuild-v1 .storefront-language-wrap {
+    flex: 0 1 112px !important;
+    width: 112px !important;
+    min-width: 0 !important;
+    max-width: 112px !important;
+  }
+
+  .storefront-rebuild-v1 .storefront-language-button {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    padding-inline: 4px !important;
   }
 }
