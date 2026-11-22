@@ -1153,7 +1153,7 @@ export default function HomePage() {
             <div className="market-announcement-static" key={announcementIndex}>
               <Megaphone size={15} strokeWidth={2.2} aria-hidden="true" />
               {announcementIndex === 0 ? <span>SPECIAL OFFERS <span aria-hidden="true">•</span> NEW ARRIVALS <span aria-hidden="true">•</span> BIG SAVINGS ON TOP BRANDS <span aria-hidden="true">•</span> SHOP TODAY!</span> :
-                announcementIndex === 1 ? <span>Discover great finds at Kejetia Market</span> :
+                announcementIndex === 1 ? <span>Discover great finds at Kejetia Online Mall</span> :
                 announcementIndex === 2 ? <span>Shop from vendors across Ghana</span> :
                 <Link href="/advertiser/signup">Promote your business on Kejetia Market <ArrowUpRight size={12}/></Link>}
             </div>
