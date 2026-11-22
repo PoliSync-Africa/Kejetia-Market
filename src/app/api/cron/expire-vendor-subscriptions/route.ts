@@ -26,13 +26,13 @@ async function expireSubscriptions(request: Request) {
   }
   let transitionInitialized = 0;
   if (transition?.startedAt instanceof Date && transition?.endsAt instanceof Date) {
-    const legacy = await db.collection("seller_profiles").find({ status: "approved", "vendorSubscription.transitionPeriod": { $ne: true } }, { projection: { _id: 1, reviewedAt: 1, createdAt: 1 } }).limit(1000).toArray();
+    const legacy = await db.collection("seller_profiles").find({ status: "approved", "vendorSubscription.transitionPeriodApplied": { $ne: true } }, { projection: { _id: 1, reviewedAt: 1, createdAt: 1 } }).limit(1000).toArray();
     for (const profile of legacy) {
       const approvedAt = profile.reviewedAt instanceof Date ? profile.reviewedAt : profile.createdAt instanceof Date ? profile.createdAt : null;
       if (approvedAt && approvedAt >= transition.startedAt) continue;
       const result = await db.collection("seller_profiles").updateOne(
-        { _id: profile._id, status: "approved", "vendorSubscription.transitionPeriod": { $ne: true } },
-        { $set: { "vendorSubscription.status": "active", "vendorSubscription.transitionPeriod": true, "vendorSubscription.transitionStartedAt": transition.startedAt, "vendorSubscription.currentPeriodEndAt": transition.endsAt, "vendorSubscription.updatedAt": now } }
+        { _id: profile._id, status: "approved", "vendorSubscription.transitionPeriodApplied": { $ne: true } },
+        { $set: { "vendorSubscription.status": "active", "vendorSubscription.transitionPeriod": true, "vendorSubscription.transitionPeriodApplied": true, "vendorSubscription.transitionStartedAt": transition.startedAt, "vendorSubscription.currentPeriodEndAt": transition.endsAt, "vendorSubscription.updatedAt": now } }
       );
       if (result.modifiedCount === 1) transitionInitialized++;
     }
