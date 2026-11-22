@@ -37,8 +37,8 @@ export async function GET(request: Request) {
       .project({ campaignId: 1, campaignName: 1, reason: 1, evidenceSummary: 1, evidenceRefs: 1, status: 1, outcome: 1, openedBy: 1, openedAt: 1, updatedAt: 1, resolutionNote: 1 })
       .sort({ updatedAt: -1, _id: -1 }).skip((investigationPage - 1) * pageSize).limit(pageSize).toArray(),
     investigationsCollection.countDocuments({}),
-    businessAccountsCollection.countDocuments({ accountType: "business" }),
-    businessAccountsCollection.aggregate([{ $match: { accountType: "business" } }, { $group: { _id: "$status", count: { $sum: 1 } } }]).toArray()
+    businessAccountsCollection.countDocuments({}),
+    businessAccountsCollection.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]).toArray()
   ]);
 
   const paidBudgetGhs = paidCampaigns.reduce((sum, item) => sum + (typeof item.budget === "number" && Number.isFinite(item.budget) ? item.budget : 0), 0);
