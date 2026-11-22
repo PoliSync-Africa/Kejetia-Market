@@ -11946,3 +11946,35 @@ html body .header .storefront-language-button{
     box-shadow: none !important;
   }
 }
+
+
+/* Accessibility and responsive overrides for the approved storefront header. */
+@media (max-width: 760px) {
+  html body .header .header-main .header-actions {
+    display: none !important;
+  }
+  html body .header .market-announcement-carousel,
+  html body .header .market-announcement-track {
+    min-height: 36px !important;
+    height: auto !important;
+  }
+  html body .header .market-announcement-static {
+    gap: 6px !important;
+    padding: 5px 0 !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  html body .header .storefront-nav-link {
+    font-size: 12px !important;
+  }
+}
+@media (min-width: 761px) {
+  html body .header .header-main .header-actions {
+    display: flex !important;
+  }
+  html body .header .market-announcement-static {
+    font-size: 12px !important;
+  }
+}
