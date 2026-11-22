@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
 import { sendBrevoEmail } from "@/lib/brevo-email";
+import { decideLegacyVendorTransition } from "@/lib/vendor-subscription-transition-policy";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -35,31 +36,27 @@ async function expireSubscriptions(request: Request) {
       if (approvedAt && approvedAt >= transition.startedAt) continue;
 
       const subscription = profile.vendorSubscription || {};
-      if (transition.endsAt <= now) {
-        await db.collection("seller_profiles").updateOne(
-          { _id: profile._id, status: "approved", "vendorSubscription.transitionPeriodApplied": { $ne: true } },
-          { $set: { "vendorSubscription.transitionPeriodApplied": true, "vendorSubscription.transitionSkippedReason": "transition_window_ended", "vendorSubscription.updatedAt": now } }
-        );
-        continue;
-      }
       const existingEnd = subscription.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
-      const existingStatus = subscription.status;
-      // The shared transition is not a reason to erase paid time or resurrect
-      // a subscription that has already expired. Expired sellers must renew
-      // through the verified payment flow, which restores expiry-hidden listings.
-      if (existingStatus === "expired" || (existingEnd && existingEnd <= now)) {
+      const decision = decideLegacyVendorTransition({
+        now,
+        transitionEndsAt: transition.endsAt,
+        existingEnd,
+        existingStatus: subscription.status
+      });
+      if (decision.kind === "skip") {
         await db.collection("seller_profiles").updateOne(
           { _id: profile._id, status: "approved", "vendorSubscription.transitionPeriodApplied": { $ne: true } },
-          { $set: { "vendorSubscription.transitionPeriodApplied": true, "vendorSubscription.transitionSkippedReason": "existing_subscription_expired", "vendorSubscription.updatedAt": now } }
+          { $set: {
+            "vendorSubscription.transitionPeriodApplied": true,
+            "vendorSubscription.transitionSkippedReason": decision.reason,
+            "vendorSubscription.updatedAt": now
+          } }
         );
         continue;
       }
-
-      // A currently valid paid/trial period that extends past the shared
-      // transition deadline must retain its existing status and end date.
-      const hasLongerExistingPeriod = existingEnd && existingEnd > transition.endsAt;
-      const nextStatus = hasLongerExistingPeriod ? existingStatus : "active";
-      const nextEnd = hasLongerExistingPeriod ? existingEnd : transition.endsAt;
+      const hasLongerExistingPeriod = !decision.transitionPeriod;
+      const nextStatus = decision.status;
+      const nextEnd = decision.endAt;
       const result = await db.collection("seller_profiles").updateOne(
         {
           _id: profile._id,
