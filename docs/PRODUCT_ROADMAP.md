@@ -19,8 +19,8 @@
 - [ ] MongoDB models, validation, indexes and migration/seed strategy
 - [ ] Seller product, variant, pricing, image, quantity and inventory management
 - [ ] Search/filter pagination and SEO metadata
-- [x] Persistent cart and server-side price/stock revalidation
-- [x] Order state machine foundation, transactional stock reservation and cancellation
+- [x] Legacy cart and order infrastructure retained for historical compatibility; active new-purchase journey uses direct seller contact
+- [x] Historical order state and financial records preserved; no new platform-managed buyer checkout
 - [ ] Email/SMS notifications and order history
 
 ## Phase 4 — Payments and fulfilment
