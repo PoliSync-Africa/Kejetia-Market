@@ -16,7 +16,7 @@ test("Super Admin uses compact dashboard-scale typography and charcoal surfaces"
   assert.match(css, /--sa-canvas:\s*#17191d/);
   assert.match(css, /--sa-surface:\s*#202329/);
   assert.match(css, /--sa-text:\s*#f8fafc/);
-  assert.match(css, /--sa-accent:\s*#ff6a00/);
+  assert.match(css, /--sa-accent:\s*#FF5A00/);
   assert.match(css, /--sa-success:\s*#34d399/);
 });
 
