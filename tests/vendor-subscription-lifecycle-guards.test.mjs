@@ -18,6 +18,16 @@ test("expiry and renewal coordinate profile and listing changes transactionally"
   assert.match(webhook, /await session\.withTransaction/);
 });
 
+test("legacy transition uses compare-and-set guards for both status and period end", () => {
+  assert.match(cron, /const observedEnd = subscription\.currentPeriodEndAt/);
+  assert.match(cron, /const observedStatus = subscription\.status/);
+  assert.match(cron, /currentPeriodEndAt": \{ \$exists: false \}/);
+  assert.match(cron, /"vendorSubscription\.currentPeriodEndAt": observedEnd/);
+  assert.match(cron, /"vendorSubscription\.status": observedStatus/);
+  assert.equal((cron.match(/legacyProfileGuard/g) || []).length, 3,
+    "one guard definition must be reused by both the skipped and applied transition writes");
+});
+
 test("reminder claim prevents concurrent duplicate sends and permits stale-claim recovery", () => {
   assert.match(cron, /renewalReminderClaimedForEndAt/);
   assert.match(cron, /renewalReminderClaimedAt.*\$lte: staleClaimBefore/);
