@@ -31,7 +31,7 @@ test("cart and order history require sign-in while checkout now provides public 
   assert.doesNotMatch(checkout, /authReason=checkout|fetch\("\/api\/auth\/me"/);
 });
 test("signup only returns to an allowlisted destination", () => {
-  assert.match(signup, /requestedReturnToRaw === "\/cart" \? "\/?saved=1"/);
-  assert.match(signup, /normalizedReturnTo = requestedReturnTo === "\/cart" \? "\/?saved=1"/);
+  assert.match(signup, /requestedReturnToRaw === "\/cart" \? "\/\?saved=1"/);
+  assert.match(signup, /normalizedReturnTo = requestedReturnTo === "\/cart" \? "\/\?saved=1"/);
   assert.match(signup, /checkout.*orderId/);
 });
