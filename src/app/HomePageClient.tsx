@@ -1314,6 +1314,7 @@ export default function HomePage() {
     setWishlist((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   }
 
+  const activeAnnouncementSet = HEADER_ANNOUNCEMENT_GROUPS[announcementIndex % HEADER_ANNOUNCEMENT_GROUPS.length];
   const megaMenuTileLabels = MEGA_MENU_SUBCATEGORY_LABELS[megaMenuActiveCategory] || MEGA_MENU_SUBCATEGORY_LABELS.Featured;
   const megaMenuTiles = megaMenuTileLabels.map((label, index) => {
     const normalizedLabel = label.toLowerCase();
