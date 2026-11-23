@@ -8,6 +8,8 @@ const homepage = read("../src/app/HomePageClient.tsx");
 const client = read("../src/components/MessagesClient.tsx");
 const page = read("../src/app/messages/page.tsx");
 const workspace = read("../src/app/workspace/page.tsx");
+const account = read("../src/app/account/page.tsx");
+const signup = read("../src/app/signup/page.tsx");
 
 test("buyer-seller messages require authentication and bounded, validated text", () => {
   assert.match(route, /getCurrentUser\(\)/);
@@ -44,6 +46,10 @@ test("product details offer in-platform messaging without reviving cart checkout
   assert.match(page, /MessagesClient/);
   assert.match(workspace, /href: "\/messages"/);
   assert.match(workspace, /href="\/messages"/);
+  assert.ok(account.includes('"/messages"'));
+  assert.ok(account.includes('/messages\\?(?:productId|conversationId)='));
+  assert.ok(signup.includes('"/messages"'));
+  assert.ok(signup.includes('/messages\\?(?:productId|conversationId)='));
   assert.match(client, /fetch\("\/api\/messages"/);
   assert.match(client, /Direct buyer–seller transactions/);
 });
