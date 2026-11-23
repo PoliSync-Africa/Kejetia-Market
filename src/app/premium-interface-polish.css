@@ -1569,3 +1569,146 @@ html body main.storefront-rebuild-v1 .header-actions .account-avatar-only:active
   }
 }
 
+/* Option C refined: compact marketplace service row; secondary links must not
+   compete with hero content or products for first-screen space. */
+html body main.storefront-rebuild-v1 .campaign-seller-ctas.campaign-seller-service-row {
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  width: min(100% - 40px, 1180px) !important;
+  max-width: 1180px !important;
+  margin: 10px auto 18px !important;
+  padding: 5px 0 !important;
+  border-top: 1px solid #eceef1 !important;
+  border-bottom: 1px solid #eceef1 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-item {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  min-height: 34px !important;
+  margin: 0 !important;
+  padding: 5px 8px !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: #374151 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  text-decoration: none !important;
+  white-space: normal !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-item:hover {
+  background: #fff7f1 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-service-icon {
+  display: block !important;
+  flex: 0 0 15px !important;
+  width: 15px !important;
+  height: 15px !important;
+  color: #e94b08 !important;
+  stroke-width: 1.7 !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-service-name {
+  flex: 0 0 auto !important;
+  color: #26313d !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-service-detail {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  color: #6b7280 !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1.35 !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-service-action {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  gap: 3px !important;
+  color: #cf4308 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  white-space: nowrap !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-service-divider {
+  flex: 0 0 1px !important;
+  width: 1px !important;
+  align-self: stretch !important;
+  margin: 3px 0 !important;
+  background: #e6e8ec !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-service-item:focus-visible {
+  outline: 2px solid rgba(244, 81, 11, .32) !important;
+  outline-offset: 1px !important;
+}
+@media (max-width: 900px) {
+  html body main.storefront-rebuild-v1 .campaign-seller-ctas.campaign-seller-service-row {
+    width: calc(100% - 28px) !important;
+    gap: 8px !important;
+    margin-top: 8px !important;
+    margin-bottom: 14px !important;
+  }
+  html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-item {
+    gap: 6px !important;
+    padding-inline: 4px !important;
+  }
+  html body main.storefront-rebuild-v1 .campaign-seller-service-detail {
+    font-size: 10.5px !important;
+  }
+}
+@media (max-width: 650px) {
+  html body main.storefront-rebuild-v1 .campaign-seller-ctas.campaign-seller-service-row {
+    flex-direction: column !important;
+    gap: 0 !important;
+    width: calc(100% - 24px) !important;
+    margin-top: 6px !important;
+    margin-bottom: 12px !important;
+    padding: 3px 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-item {
+    flex: 0 0 auto !important;
+    min-height: 32px !important;
+    padding: 5px 4px !important;
+    gap: 7px !important;
+  }
+  html body main.storefront-rebuild-v1 .campaign-seller-service-divider {
+    flex: 0 0 1px !important;
+    width: 100% !important;
+    min-height: 1px !important;
+    margin: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .campaign-seller-service-name { font-size: 11.5px !important; }
+  html body main.storefront-rebuild-v1 .campaign-seller-service-detail { font-size: 10.5px !important; }
+  html body main.storefront-rebuild-v1 .campaign-seller-service-action { font-size: 10.5px !important; }
+}
+@media (max-width: 390px) {
+  html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-item {
+    flex-wrap: wrap !important;
+    row-gap: 3px !important;
+  }
+  html body main.storefront-rebuild-v1 .campaign-seller-service-detail {
+    flex: 1 1 calc(100% - 30px) !important;
+  }
+  html body main.storefront-rebuild-v1 .campaign-seller-service-action {
+    margin-left: 22px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body main.storefront-rebuild-v1 .campaign-seller-service-item {
+    transition: none !important;
+  }
+}
+
