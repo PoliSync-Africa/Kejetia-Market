@@ -482,15 +482,15 @@ export async function POST(request: Request) {
     if (body.shopGps !== undefined && body.shopGps !== null && body.shopGps !== "" && body.shopGps !== "null") {
       try {
         verifiedShopGps = await verifySignupShopGpsLocation(body.shopGps);
-    } catch (error) {
-      const code = error instanceof Error ? error.message : "";
-      if (code === "SELLER_GPS_REQUIRED" || code === "SELLER_GPS_INVALID") {
-        return jsonError("Capture a fresh, accurate GPS location at your physical shop before submitting. GPS accuracy must be within 1,000 metres.");
-      }
-      if (code === "SELLER_GPS_OUTSIDE_ALLOWED_REGION") {
-        return jsonError("GPS verification indicates that the shop is outside Ashanti Region and Greater Accra Region.", 403);
-      }
-      if (code === "SELLER_GPS_REGION_UNRESOLVED") return jsonError("We could not reliably identify the GPS region. Check your device location and try again.", 503);
+      } catch (error) {
+        const code = error instanceof Error ? error.message : "";
+        if (code === "SELLER_GPS_REQUIRED" || code === "SELLER_GPS_INVALID") {
+          return jsonError("The optional GPS reading is invalid. Recapture it or continue without GPS.");
+        }
+        if (code === "SELLER_GPS_OUTSIDE_ALLOWED_REGION") {
+          return jsonError("GPS verification indicates that the shop is outside Ashanti Region and Greater Accra Region.", 403);
+        }
+        if (code === "SELLER_GPS_REGION_UNRESOLVED") return jsonError("We could not reliably identify the GPS region. Check your device location and try again.", 503);
         return jsonError("The location verification service is temporarily unavailable. Your application was not submitted; please try again later.", 503);
       }
     }
