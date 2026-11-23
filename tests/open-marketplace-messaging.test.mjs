@@ -33,13 +33,13 @@ test("message access is participant-scoped and cannot target an unavailable or s
   assert.match(route, /seller_conversation_product_buyer_seller/);
 });
 
-test("sending a message creates an in-app notification linking to the private conversation", () => {
-  assert.match(route, /collection\("notifications"\)\.updateOne/);
-  assert.match(route, /type: "seller_message"/);
-  assert.match(route, /link: "\/messages\?conversationId="/);
+test("messages stay in the inbox and do not create notification-center records", () => {
+  assert.doesNotMatch(route, /collection\("notifications"\)\.updateOne/);
+  assert.doesNotMatch(route, /type: "seller_message"/);
+  assert.match(route, /seller_messages_recipient_unread/);
+  assert.match(route, /unreadCount/);
   assert.match(accountPurge, /collection\("seller_messages"\)\.deleteMany/);
   assert.match(accountPurge, /collection\("seller_conversations"\)\.deleteMany/);
-  assert.match(accountPurge, /type: "seller_message", link: \{ \$in: conversationLinks \}/);
   assert.match(route, /recipientId,/);
 });
 
