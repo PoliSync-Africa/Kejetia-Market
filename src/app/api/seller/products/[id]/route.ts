@@ -193,9 +193,8 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Archived products cannot be edited. Create a new listing if you need to relist this item." }, { status: 409 });
   }
   // Sellers may only manage listings that are already active or paused.
-  // Apply this guard to every update, not just requests that include a status field:
-  // detail edits must never move suspended, removed, pending-review, or inactive
-  // listings back into the moderation queue or marketplace.
+  // This also blocks inactive listings disabled by subscription expiry: editing
+  // their details must not route them through review and restore marketplace visibility.
   const sellerManageableStatuses = ["active", "paused"];
   if (!sellerManageableStatuses.includes(String(existing.status))) {
     return NextResponse.json({
@@ -309,9 +308,11 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   const hasProductDetails = hasName || hasDescription || hasCategory || hasPrice || hasImages ||
     hasSizes || hasColors || hasBrand || hasSku || hasCondition || hasWarranty || hasShippingInfo;
+  // Record the listing's intended visibility before moderation so approval does not
+  // accidentally publish a listing that the seller had paused.
   if (hasProductDetails) {
-    // Any seller-visible content edit requires moderation, including edits to paused listings.
-    // This prevents a seller from editing while paused and later resuming unreviewed content.
+    const reviewReturnStatus = existing.status === "paused" ? "paused" : "active";
+    updates.reviewReturnStatus = reviewReturnStatus;
     updates.status = "pending_review";
   }
 
@@ -330,14 +331,14 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "This product changed while you were editing it. Refresh your inventory and try again." }, { status: 409 });
   }
 
-  const message = endPromotion
-    ? "Promotion ended successfully."
-    : hasPromotion
-      ? "Product promotion updated successfully."
-      : hasStatus
-        ? (body.status === "paused" ? "Product paused and hidden from the marketplace." : "Product reactivated and visible on the marketplace.")
-        : hasProductDetails
-          ? "Product details saved and sent for approval before being shown publicly."
+  const message = hasProductDetails
+    ? "Product details saved and submitted for approval. The listing remains hidden until an authorised moderator approves it."
+    : endPromotion
+      ? "Promotion ended successfully."
+      : hasPromotion
+        ? "Product promotion updated successfully."
+        : hasStatus
+          ? (body.status === "paused" ? "Product paused and hidden from the marketplace." : "Product reactivated and visible on the marketplace.")
           : "Inventory updated successfully.";
   return NextResponse.json({ message }, { headers: { "Cache-Control": "no-store" } });
 }
