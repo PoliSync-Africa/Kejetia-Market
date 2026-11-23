@@ -1300,7 +1300,7 @@ export default function HomePage() {
               <label htmlFor="header-filter-stock">{t("availability")}<select id="header-filter-stock" value={stockStatus} onChange={event => setStockStatus(event.target.value)}><option value="">{t("allAvailability")}</option><option value="in-stock">{t("inStock")}</option><option value="sold-out">{t("soldOut")}</option></select></label>
               <label className="filter-deals-toggle"><input type="checkbox" checked={dealsOnly} onChange={event => setDealsOnly(event.target.checked)} /> {t("discountedOnly")}</label>
               <label htmlFor="header-sort-products">{t("sortProducts")}<select id="header-sort-products" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">{t("featured")}</option><option value="rating">{t("topRated")}</option><option value="price-low">{t("priceLow")}</option><option value="price-high">{t("priceHigh")}</option></select></label>
-              <button type="button" className="button button-primary" onClick={() => { if (refreshCatalogueWithFilters()) { setSearchResultsVisible(true); setHeaderFiltersOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }}>{t("applyFilters")}</button>
+              <button type="button" className="button button-primary" onClick={() => { if (refreshCatalogueWithFilters()) { setSearchResultsVisible(true); setHeaderFiltersOpen(false); window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" })); } }}>{t("applyFilters")}</button>
               <button type="button" className="header-filter-reset" onClick={resetFilters}>{t("clearFilters")}</button>
             </div>}
           </div>
