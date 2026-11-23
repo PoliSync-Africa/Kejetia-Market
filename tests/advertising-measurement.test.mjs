@@ -7,7 +7,9 @@ const source = path => readFile(new URL(path, import.meta.url), "utf8");
 test("advertising event ingestion requires consent, validates campaign eligibility, and deduplicates daily events", async () => {
   const route = await source("../src/app/api/advertising/events/route.ts");
   assert.match(route, /body\.consent !== true/);
-  assert.match(route, /\["impression", "click"\]/);
+  assert.match(route, /typeof eventType !== "string"/);
+  assert.match(route, /\["impression", "click"\]\.includes\(eventType\)/);
+  assert.doesNotMatch(route, /includes\(String\(eventType\)\)/);
   assert.match(route, /ObjectId\.isValid\(campaignId\)/);
   assert.match(route, /status: \{ \$in: \["approved", "active"\] \}/);
   assert.match(route, /if \(!expectedOrigin\)/);
@@ -20,6 +22,8 @@ test("advertising event ingestion requires consent, validates campaign eligibili
   assert.match(route, /hashIdentifier\(visitorId\)/);
   assert.match(route, /\$setOnInsert/);
   assert.match(route, /visitorKey, day/);
+  assert.match(route, /hashIdentifier\(\[campaign\._id\.toString\(\), eventType, visitorKey, day\]\.join\(":"\)\)/);
+  assert.doesNotMatch(route, /hashIdentifier\(\[campaignId, String\(eventType\)/);
   assert.doesNotMatch(route, /x-forwarded-for|userAgent|document\.referrer/i);
 });
 
