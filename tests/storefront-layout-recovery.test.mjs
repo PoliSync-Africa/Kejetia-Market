@@ -164,7 +164,7 @@ test("global and premium styles use the exact sampled Kejetia orange for strong 
   assert.match(globalCss, /--brand-orange-contrast:#B83F00/);
   assert.match(premiumCss, /--km-premium-orange: #FF5A00/);
   assert.match(premiumCss, /Accessible storefront service-card contrast: orange headings, green supporting text/);
-  assert.match(premiumCss, /campaign-seller-service-name\s*\{\s*color: #B83F00 !important/);
+  assert.match(premiumCss, /campaign-seller-service-name\s*\{[^}]*color: #B83F00 !important;/);
   assert.match(premiumCss, /search-tool-button\s*\{[\s\S]*?color: #FF5A00 !important/);
 });
 
