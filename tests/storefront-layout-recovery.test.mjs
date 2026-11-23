@@ -138,3 +138,13 @@ test("service cards use high-contrast orange headings and green supporting text"
   assert.match(css, /campaign-seller-service-row \.campaign-seller-service-icon\s*\{\s*color: #b93800 !important/);
 });
 
+test("search tools use Kejetia orange and desktop search gets more horizontal space", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(css, /Stronger orange search-tool accents and a longer desktop search field/);
+  assert.match(css, /@media \(min-width: 761px\)[\s\S]*?header-main > \.search-bar\s*\{[\s\S]*?flex: 3 1 620px !important;[\s\S]*?max-width: none !important/);
+  assert.match(css, /header-main > \.search-bar \.search-tool-button\s*\{[\s\S]*?color: #e94b08 !important/);
+  assert.match(css, /header-main > \.search-bar \.search-tool-button svg\s*\{[\s\S]*?stroke: #e94b08 !important/);
+  assert.match(css, /header-main > \.search-bar \.search-submit-icon\s*\{[\s\S]*?background: #f4510b !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?header-main > \.search-bar\s*\{[\s\S]*?width: 100% !important/);
+});
+
