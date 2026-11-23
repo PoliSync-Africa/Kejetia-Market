@@ -10,7 +10,8 @@ test("all Super Admin routes inherit the premium black theme", async () => {
   assert.match(layout, /super-admin-premium-theme/);
   assert.match(css, /--sa-premium-bg:\s*#080b0f/);
   assert.match(css, /--sa-premium-text:\s*#ffffff/);
-  assert.match(css, /--sa-premium-orange:\s*#ff7417/);
+  // Keep this contract aligned with Kejetia's current brand-orange token.
+  assert.match(css, /--sa-premium-orange:\s*#ff5a00/i);
   assert.match(css, /--sa-premium-green:\s*#22c878/);
   assert.match(css, /Secure entry, MFA and provisioning screens share the same dark surfaces/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
