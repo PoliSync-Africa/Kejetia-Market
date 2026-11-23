@@ -39,6 +39,8 @@ test("seller detail edits cannot promote suspended, removed, inactive, or pendin
   assert.ok(detailModeration > guard, "the status guard must run before detail edits trigger moderation");
   assert.match(productRoute, /if \(!sellerManageableStatuses\.includes\(String\(existing\.status\)\)\)/);
   assert.doesNotMatch(productRoute, /if \(hasStatus && !sellerManageableStatuses\.includes/);
+  assert.match(productRoute, /if \(hasProductDetails\) \{[\s\S]*?updates\.status = "pending_review"/, "detail edits on paused listings must also require moderation");
+  assert.doesNotMatch(productRoute, /if \(existing\.status === "active" && hasProductDetails\)/);
 });
 
 test("seller delete is a soft archive and preserves order history", () => {
