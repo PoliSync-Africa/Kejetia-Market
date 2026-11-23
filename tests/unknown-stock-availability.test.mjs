@@ -14,9 +14,11 @@ test("the in-stock catalogue filter requires a numeric positive stock value", ()
   assert.match(home, /stockStatus === "in-stock" \? typeof stock === "number" && Number\.isFinite\(stock\) && stock > 0/);
 });
 
-test("unknown stock is not reported as sold out, and cart checkout requires a known stock count", () => {
+test("unknown stock is not reported as sold out, and legacy cart writes are disabled", () => {
   assert.match(home, /Check availability with vendor/);
-  assert.match(cart, /!Number\.isSafeInteger\(product\.stock\) \|\| product\.stock < 0 \|\| product\.stock < quantity/);
+  assert.match(cart, /export async function POST\(\)/);
+  assert.match(cart, /status: 410/);
+  assert.doesNotMatch(cart, /!Number\.isSafeInteger\(product\.stock\) \|\| product\.stock < 0 \|\| product\.stock < quantity/);
 });
 
 test("catalogue integration test covers a product whose stock field is missing", () => {

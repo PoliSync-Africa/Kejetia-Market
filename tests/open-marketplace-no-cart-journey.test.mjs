@@ -10,6 +10,7 @@ const mfa = read("../src/app/account/mfa/page.tsx");
 const verifyEmail = read("../src/app/verify-email/page.tsx");
 const workspace = read("../src/app/workspace/page.tsx");
 const cartPage = read("../src/app/cart/page.tsx");
+const cartApi = read("../src/app/api/cart/route.ts");
 const checkout = read("../src/app/checkout/page.tsx");
 const readiness = read("../docs/STORE_FRONTEND_READINESS.md");
 const mobile = read("../docs/MOBILE.md");
@@ -39,6 +40,15 @@ test("workspace buyer journey links to saved items instead of cart and checkout"
   assert.doesNotMatch(workspace, /href="\/cart"|Cart & checkout|ShoppingCart/);
   assert.match(workspace, /Saved items/);
   assert.match(workspace, /Contact the seller to agree on payment and delivery/);
+});
+
+test("legacy cart API rejects new cart writes while retaining saved-item reads and deletes", () => {
+  const post = cartApi.slice(cartApi.indexOf("export async function POST()"), cartApi.indexOf("export async function DELETE"));
+  assert.match(post, /status:\s*410/);
+  assert.match(post, /contact sellers directly/i);
+  assert.doesNotMatch(post, /updateOne|insertOne|readJsonBodyLimited/);
+  assert.match(cartApi, /export async function GET\(\)/);
+  assert.match(cartApi, /export async function DELETE\(request: Request\)/);
 });
 
 test("legacy cart route remains a saved-item list for existing records, without order creation", () => {

@@ -111,10 +111,20 @@ test("open marketplace allows browsing and saved items but rejects new platform 
     assert.equal(Number(product.stock), 5);
     assert.equal(objectIdString(product._id), productId.toString());
 
+    // Preserve a legacy saved-item record to verify the cutover does not erase it.
+    await db.collection("carts").insertOne({
+      userId: buyerId,
+      items: [{ productId, quantity: 2 }],
+      createdAt: now,
+      updatedAt: now,
+    });
+
     const addToCart = await requestApi("/api/cart", {
       method: "POST", body: { productId: productId.toString(), quantity: 2 },
     });
-    assert.equal(addToCart.response.status, 200, JSON.stringify(addToCart.payload));
+    assert.equal(addToCart.response.status, 410, JSON.stringify(addToCart.payload));
+    assert.match(addToCart.payload.error, /contact sellers directly/i);
+
     const cart = await requestApi("/api/cart");
     assert.equal(cart.response.status, 200, JSON.stringify(cart.payload));
     assert.equal(cart.payload.items.length, 1);
