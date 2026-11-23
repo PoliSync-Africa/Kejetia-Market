@@ -25,7 +25,7 @@ test("homepage category chips and arrows use WCAG AA contrast-safe brand colors"
   assert.match(styles, /\.category-rail \.category-rail-card:hover\s*\{[^}]*background: #a83b00 !important;[^}]*color: #ffffff !important;/i);
   assert.match(styles, /\.category-rail \.category-rail-card\.active\s*\{[^}]*background: #963700 !important;[^}]*color: #ffffff !important;/i);
   assert.match(globals, /\.category-rail-arrow/);
-  assert.match(styles, /html body \.category-rail \.category-rail-card:focus-visible,[\s\S]*?outline:\s*3px solid #202a24\s*!important;/i);
+  assert.match(globals, /\.category-rail-card:focus-visible,[\s\S]*?outline:3px solid rgba\(255,90,0, \.5\)/i);
 
   for (const background of [brandOrangeContrast, "#a83b00", "#963700"]) {
     assert.ok(contrastRatio("#ffffff", background) >= 4.5, `white text must reach 4.5:1 on ${background}`);
