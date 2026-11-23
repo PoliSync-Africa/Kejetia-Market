@@ -19,6 +19,6 @@ test("click abuse guard preserves consent, campaign eligibility, and daily dedup
   assert.match(route, /status: \{ \$in: \["approved", "active"\] \}/);
   assert.match(route, /billingStatus: \{ \$in: \["paid", "admin_comped"\] \}/);
   assert.match(route, /One consented, anonymous unique event per visitor, campaign, event type, and UTC day/);
-  assert.match(route, /hashIdentifier\(\[campaign\._id\.toString\(\), eventType, visitorKey, day\]\.join\(":"\)\)/);
+  assert.match(route, /hashIdentifier\(\[campaign\.\_id\.toString\(\), eventType, visitorKey, day\]\.join\(":"\)\)/);
   assert.doesNotMatch(route, /visitorId,\s*day,/);
 });
