@@ -31,7 +31,8 @@ export async function POST(request: Request) {
   const campaign = await campaigns.findOne({ _id: new ObjectId(campaignId), advertiserUserId: user._id });
   if (!campaign || campaign.payment?.reference !== reference) return NextResponse.json({ error: "Payment reference does not match this campaign." }, { status: 409 });
   if (campaign.billingStatus === "paid") return NextResponse.json({ paid: true, status: campaign.status, message: "This campaign is already paid." });
-  if (!["pending_review", "approved"].includes(campaign.status)) return NextResponse.json({ error: "This campaign is not eligible for payment verification." }, { status: 409 });
+  // Verify the provider transaction even if campaign eligibility changed after checkout.
+  // Captured funds must be recorded and sent to manual review, never left uncredited.
   const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: "approved" });
   const validApplication = Boolean(application);
 
@@ -173,7 +174,9 @@ export async function POST(request: Request) {
       {
         _id: campaign._id,
         advertiserUserId: user._id,
-        status: { $in: ["pending_review", "approved"] },
+        // Preserve the observed campaign status while recording captured funds.
+        // A concurrent status change fails closed and is reconciled on retry.
+        status: campaign.status,
         billingStatus: "payment_pending",
         "payment.provider": "paystack",
         "payment.reference": reference
