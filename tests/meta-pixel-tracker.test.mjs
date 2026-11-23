@@ -31,3 +31,19 @@ test("Meta Pixel tracker is mounted once from the shared root layout", async () 
   assert.match(layout, /import MetaPixelTracker from "@\/components\/MetaPixelTracker"/);
   assert.match(layout, /<MetaPixelTracker \/>/);
 });
+
+test("Meta Pixel reports load failures, supports retry, and disables automatic history tracking", async () => {
+  const tracker = await source("../src/components/MetaPixelTracker.tsx");
+  const dashboard = await source("../src/components/SuperAdminAnalyticsCentre.tsx");
+  const policy = await source("../src/lib/analytics-path-policy.ts");
+  assert.match(tracker, /script\.onload/);
+  assert.match(tracker, /script\.onerror/);
+  assert.match(tracker, /reportPixelStatus\("failed"\)/);
+  assert.match(tracker, /kejetia-meta-pixel-retry/);
+  assert.match(tracker, /disablePushState = true/);
+  assert.match(tracker, /isAnalyticsPublicPath\(pathname\)/);
+  assert.match(policy, /"\/verify-email"/);
+  assert.match(dashboard, /Meta Pixel tracking/);
+  assert.match(dashboard, /Not loaded — this browser has not granted advertising-cookie consent/);
+  assert.match(dashboard, /Retry Pixel/);
+});
