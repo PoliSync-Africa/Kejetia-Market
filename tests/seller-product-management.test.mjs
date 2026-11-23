@@ -26,10 +26,19 @@ test("active percentage discounts remain consistent with seller price edits", ()
 
 test("seller status updates reject moderation-controlled states and permit only active/paused transitions", () => {
   assert.match(productRoute, /const sellerManageableStatuses = \["active", "paused"\]/);
-  assert.match(productRoute, /if \(hasStatus && !sellerManageableStatuses\.includes\(String\(existing\.status\)\)\)/);
-  assert.match(productRoute, /Listings awaiting review or blocked by moderation can only be changed by an authorised administrator/);
+  assert.match(productRoute, /if \(!sellerManageableStatuses\.includes\(String\(existing\.status\)\)\)/);
+  assert.match(productRoute, /Listings that are inactive, awaiting review, or blocked by moderation can only be restored/);
   assert.match(productRoute, /if \(hasStatus\)/);
   assert.match(productRoute, /body\.status !== "active" && body\.status !== "paused"/);
+});
+
+test("seller detail edits cannot promote suspended, removed, inactive, or pending-review listings", () => {
+  const guard = productRoute.indexOf("if (!sellerManageableStatuses.includes(String(existing.status)))");
+  const detailModeration = productRoute.indexOf("if (hasProductDetails)");
+  assert.ok(guard >= 0, "all updates must pass the seller-manageable status guard");
+  assert.ok(detailModeration > guard, "the status guard must run before detail edits trigger moderation");
+  assert.match(productRoute, /if \(!sellerManageableStatuses\.includes\(String\(existing\.status\)\)\)/);
+  assert.doesNotMatch(productRoute, /if \(hasStatus && !sellerManageableStatuses\.includes/);
 });
 
 test("seller delete is a soft archive and preserves order history", () => {
