@@ -32,10 +32,9 @@ export async function POST(request: Request) {
   const pending = await payments.findOne({
     userId: user._id,
     $or: [
-      // A process may stop while the provider request is in flight. Treat
-      // initializing and unknown references as unresolved regardless of age.
-      { status: { $in: ["initializing", "initialization_unknown"] } },
-      { status: "pending", createdAt: { $gt: new Date(now.getTime() - 15 * 60 * 1000) } }
+      // A pending provider checkout can still settle after 15 minutes. Keep it
+      // unresolved until verification/reconciliation rather than risk a second charge.
+      { status: { $in: ["initializing", "initialization_unknown", "pending"] } }
     ]
   }, { sort: { createdAt: -1 } });
   if (pending) {
@@ -44,7 +43,7 @@ export async function POST(request: Request) {
     if (typeof pending.checkoutUrl === "string" && /^https:\/\/checkout\.paystack\.com\//.test(pending.checkoutUrl)) {
       return NextResponse.json({ reference: pending.reference, authorizationUrl: pending.checkoutUrl, resumed: true }, { headers: NO_STORE });
     }
-    return NextResponse.json({ error: "A recent payment initialization is still being reconciled. Refresh in a moment before starting another checkout." }, { status: 409, headers: NO_STORE });
+    return NextResponse.json({ error: "An earlier subscription payment is still unresolved. Complete its checkout or contact support for reconciliation before starting another payment." }, { status: 409, headers: NO_STORE });
   }
   // Serialize the check-and-create sequence per seller. The unique _id
   // makes simultaneous requests contend on one lock document; the lease lets a
@@ -69,8 +68,7 @@ export async function POST(request: Request) {
   const pendingAfterLock = await payments.findOne({
     userId: user._id,
     $or: [
-      { status: { $in: ["initializing", "initialization_unknown"] } },
-      { status: "pending", createdAt: { $gt: new Date(now.getTime() - 15 * 60 * 1000) } }
+      { status: { $in: ["initializing", "initialization_unknown", "pending"] } }
     ]
   }, { sort: { createdAt: -1 } });
   if (pendingAfterLock) {
@@ -80,7 +78,7 @@ export async function POST(request: Request) {
     if (typeof pendingAfterLock.checkoutUrl === "string" && /^https:\/\/checkout\.paystack\.com\//.test(pendingAfterLock.checkoutUrl)) {
       return NextResponse.json({ reference: pendingAfterLock.reference, authorizationUrl: pendingAfterLock.checkoutUrl, resumed: true }, { headers: NO_STORE });
     }
-    return NextResponse.json({ error: "A recent payment initialization is still being reconciled. Refresh in a moment before starting another checkout." }, { status: 409, headers: NO_STORE });
+    return NextResponse.json({ error: "An earlier subscription payment is still unresolved. Complete its checkout or contact support for reconciliation before starting another payment." }, { status: 409, headers: NO_STORE });
   }
 
   const reference = makeReference("vendor-sub", user._id);
