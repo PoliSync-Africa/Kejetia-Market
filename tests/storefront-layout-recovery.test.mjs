@@ -122,3 +122,10 @@ test("search and filter controls have rounded iPhone-like corners, flexible widt
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?header-main > \.search-bar[\s\S]*?border-radius: 22px !important/);
 });
 
+test("promotional carousel cards use square corners on desktop and mobile", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(css, /Keep the promotional carousel cards square-cornered; header rounding is separate/);
+  assert.match(css, /\.fresh-home-pair > \.fresh-home-card,[\s\S]*?border-radius: 0 !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.fresh-home-pair > \.fresh-home-card[\s\S]*?border-radius: 0 !important/);
+});
+
