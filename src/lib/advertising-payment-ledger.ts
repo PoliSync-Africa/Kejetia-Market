@@ -59,11 +59,25 @@ export async function recordAdvertisingPaymentLedger(
     createdAt: verifiedAt
   };
 
-  await ledger.updateOne(
-    { provider: input.provider, reference: input.reference },
-    { $setOnInsert: entry },
-    { upsert: true }
-  );
+  try {
+    await ledger.updateOne(
+      { provider: input.provider, reference: input.reference },
+      { $setOnInsert: entry },
+      { upsert: true }
+    );
+  } catch (error) {
+    // Concurrent writers can race on either unique index. Only duplicate-key
+    // errors are potentially idempotent; other database errors must still fail.
+    const isDuplicateKeyError =
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === 11000;
+
+    if (!isDuplicateKeyError) throw error;
+    // Re-read below and accept only if the existing record matches all payment
+    // fields. Duplicate transaction IDs on another reference remain conflicts.
+  }
 
   const persisted = await ledger.findOne({
     provider: input.provider,
