@@ -119,7 +119,6 @@ export default function MetaPixelStatusCard() {
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             <button type="button" className="button button-soft" onClick={() => setStatus(readPixelStatus())}><RefreshCw size={15} /> Recheck status</button>
-            {status === "failed" && <button type="button" className="button button-soft" onClick={() => window.dispatchEvent(new Event("kejetia-meta-pixel-retry"))}><RefreshCw size={15} /> Retry Pixel</button>}
             <Link href="/cookies" className="button button-soft"><ShieldCheck size={15} /> Cookie preferences</Link>
             <Link href="/" className="button button-primary"><ExternalLink size={15} /> Open public storefront</Link>
           </div>

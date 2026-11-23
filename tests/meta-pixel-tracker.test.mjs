@@ -46,7 +46,7 @@ test("Meta Pixel reports load failures, supports retry, and disables automatic h
   assert.match(policy, /"\/verify-email"/);
   assert.match(dashboard, /Meta Pixel tracking/);
   assert.match(dashboard, /Not loaded — this browser has not granted advertising-cookie consent/);
-  assert.match(dashboard, /Retry Pixel/);
+  assert.match(dashboard, /Open public storefront to retry/);
 });
 
 
@@ -56,7 +56,8 @@ test("Super Admin dashboard includes consent-aware Meta Pixel diagnostics withou
   assert.ok(dashboard.includes('import MetaPixelStatusCard from "@/components/MetaPixelStatusCard";'));
   assert.match(dashboard, /<MetaPixelStatusCard \/>/);
   assert.match(statusCard, /kejetia-meta-pixel-status/);
-  assert.match(statusCard, /kejetia-meta-pixel-retry/);
+  assert.doesNotMatch(statusCard, /kejetia-meta-pixel-retry/);
+  assert.match(statusCard, /Open public storefront/);
   assert.match(statusCard, /advertising consent/);
   assert.match(statusCard, /Private admin page views and workspace URLs are excluded from Meta PageView tracking/);
 });
@@ -67,7 +68,34 @@ test("Meta Pixel follows queue contract, retries failures, and never initializes
   assert.match(tracker, /pixel\.push = pixel/);
   assert.match(tracker, /function isPixelEligiblePath\(pathname: string\)/);
   assert.match(tracker, /if \(isPixelEligiblePath\(pathname\)\)/);
-  assert.match(tracker, /window\.addEventListener\("online", onRetry\)/);
+  assert.match(tracker, /const onOnline = \(\) =>/);
+  assert.match(tracker, /window\.addEventListener\("online", onOnline\)/);
+  assert.match(tracker, /window\.__kejetiaMetaPixelStatus !== "failed"/);
+  assert.match(tracker, /existingScript\?\.dataset\.status === "loading"/);
+  assert.match(tracker, /window\.fbq\?\.loaded/);
   assert.match(tracker, /pixel\.queue = pixel\.queue\.filter/);
   assert.match(tracker, /args\[1\] === "revoke"/);
+});
+
+test("Meta Pixel does not overwrite consent withdrawal when the script finishes loading late", async () => {
+  const tracker = await source("../src/components/MetaPixelTracker.tsx");
+  const onloadStart = tracker.indexOf("script.onload");
+  const onerrorStart = tracker.indexOf("script.onerror", onloadStart);
+  assert.ok(onloadStart >= 0 && onerrorStart > onloadStart, "script handlers should exist in order");
+  const onloadHandler = tracker.slice(onloadStart, onerrorStart);
+  assert.match(onloadHandler, /if \(!hasAdvertisingConsent\(\)\)/);
+  assert.match(onloadHandler, /pixel\("consent", "revoke"\)/);
+  assert.match(onloadHandler, /pixel\("consent", "grant"\)/);
+  assert.match(onloadHandler, /reportPixelStatus\("revoked"\)/);
+  assert.match(onloadHandler, /reportPixelStatus\("loaded"\)/);
+});
+
+test("Meta Pixel failure after consent withdrawal keeps the revoked status", async () => {
+  const tracker = await source("../src/components/MetaPixelTracker.tsx");
+  const onerrorStart = tracker.indexOf("script.onerror");
+  assert.ok(onerrorStart >= 0, "script error handler should exist");
+  const onerrorHandler = tracker.slice(onerrorStart, tracker.indexOf("reportPixelStatus(consentStillAllowed", onerrorStart) + 90);
+  assert.match(onerrorHandler, /const consentStillAllowed = hasAdvertisingConsent\(\)/);
+  assert.match(onerrorHandler, /script\.dataset\.status = consentStillAllowed \? "failed" : "revoked"/);
+  assert.match(onerrorHandler, /reportPixelStatus\(consentStillAllowed \? "failed" : "revoked"\)/);
 });
