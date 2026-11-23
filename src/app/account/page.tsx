@@ -55,7 +55,7 @@ export default function AccountPage() {
     const params = new URLSearchParams(window.location.search);
     const noticeByReason: Record<string, string> = {
       cart: "Your saved items are available in the marketplace wishlist.",
-      checkout: "Sign in to continue to secure checkout. You can create an account if you are new to Kejetia Online Mall.",
+      checkout: "Kejetia no longer provides checkout for new marketplace purchases. Open a product listing to contact the seller and agree on payment and delivery directly.",
       orders: "Sign in to track your orders and view delivery updates. New here? You can create an account.",
       notifications: "Sign in to continue to your notifications. If you are new to Kejetia Online Mall, create an account to get started.",
       saved: "Sign in to view and manage your saved items. You can create an account if you do not have one yet.",

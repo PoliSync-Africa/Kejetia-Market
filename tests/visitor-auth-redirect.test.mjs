@@ -18,7 +18,8 @@ test("sensitive homepage actions preserve destination and contextual sign-in rea
 });
 
 test("sign-in page shows contextual guidance only for recognized protected actions", () => {
-  for (const reason of ["checkout", "orders", "notifications", "saved", "profile"]) assert.ok(account.includes(`${reason}: "Sign in to`));
+  for (const reason of ["orders", "notifications", "saved", "profile"]) assert.ok(account.includes(`${reason}: "Sign in to`));
+  assert.match(account, /checkout: "Kejetia no longer provides checkout for new marketplace purchases/);
   assert.match(account, /cart: "Your saved items are available in the marketplace wishlist\."/);
   assert.match(account, /redirectNotice && !user/);
   assert.match(account, /signupContinuation \|\| "\/signup"/);

@@ -12,8 +12,8 @@ The collector currently measures:
 - Page views.
 - Product views when a product detail route or storefront product-detail modal is opened.
 - Storefront search submissions and search routes.
-- Add-to-cart actions on the storefront.
-- Checkout starts when an unpaid order summary is loaded.
+- Legacy `add_to_cart` event definitions may remain in historical analytics data, but the active open-marketplace journey does not create cart items.
+- Legacy `begin_checkout` and purchase events may remain for historical platform transactions; they must not be interpreted as active checkout activity for new direct seller-arranged sales.
 - Purchases only after the Paystack verification endpoint confirms the order is paid.
 
 These events are not a substitute for server-side order and payment records. Compare tracked purchase events with verified paid orders when reviewing conversions. Events may be missing for users who do not consent, browsers that block storage, or routes not instrumented.
@@ -51,6 +51,6 @@ The cron endpoint requires `Authorization: Bearer <CRON_SECRET>`. Its POST path 
 1. Deploy only after CI passes and the PR is reviewed and merged through the normal release process.
 2. Configure Search Console credentials and the two scheduled-workflow secrets separately from Git.
 3. Verify analytics consent and withdrawal in a browser before interpreting visitor counts.
-4. Verify that test add-to-cart, checkout, and confirmed-payment flows produce events only when analytics consent is enabled.
+4. Verify consent gating and public product-view, search, seller-contact, and registration events. Treat legacy cart/checkout event totals as historical or inactive unless instrumentation is explicitly reintroduced and approved.
 5. Compare marketplace order and ledger metrics with the existing finance view; these are sourced independently of optional visitor analytics.
 6. Confirm the scheduled workflow succeeds before relying on periodic snapshots.

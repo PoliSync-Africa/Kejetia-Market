@@ -20,6 +20,10 @@ test("active storefront offers seller contact and saved items, not cart checkout
   assert.doesNotMatch(homepage, /async function addToCart|void addToCart\(|product-card-add|\/api\/cart|kejetia-market-cart|cartCount|ShoppingCart/);
   assert.doesNotMatch(homepage, /href=\{isAuthenticated \? "\/cart"/);
   assert.match(homepage, /Contact seller to arrange purchase/);
+  assert.match(homepage, /saved:"Saved", bag:"Saved"/);
+  assert.match(homepage, /saved:"Nneɛma a wɔakora so", bag:"Nneɛma a wɔakora so"/);
+  assert.match(homepage, /saved:"Favoris", bag:"Favoris"/);
+  assert.doesNotMatch(homepage, /bag:"Cart"|bag:"Kɛntɛn"|bag:"Panier"/);
   assert.match(homepage, /\/\?saved=1/);
 });
 
