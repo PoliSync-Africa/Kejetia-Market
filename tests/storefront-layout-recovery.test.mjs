@@ -82,7 +82,8 @@ test("three compact marketplace service cards fit desktop and mobile and launch 
   assert.match(home, /href="\/advertiser\/signup" className="campaign-seller-cta campaign-advertiser-cta campaign-seller-service-item"/);
   assert.match(home, /List products · 1-month free trial/);
   assert.match(home, /Promote products · Reviewed campaigns/);
-  assert.match(home, /AI speaks Asante Twi/);
+  assert.match(home, /campaign-seller-service-name">Kejetia AI<\/span>/);
+  assert.match(home, /campaign-seller-service-action">Try Kejetia AI/);
   assert.match(home, /Ask in Twi and listen to spoken replies/);
   assert.match(home, /setLanguage\("tw"\)/);
   assert.match(home, /setAssistantAutoSpeak\(true\)/);
