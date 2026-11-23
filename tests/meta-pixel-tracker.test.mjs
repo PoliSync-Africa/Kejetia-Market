@@ -39,7 +39,7 @@ test("Meta Pixel reports load failures, supports retry, and disables automatic h
   const policy = await source("../src/lib/analytics-path-policy.ts");
   assert.match(tracker, /script\.onload/);
   assert.match(tracker, /script\.onerror/);
-  assert.match(tracker, /reportPixelStatus\("failed"\)/);
+  assert.match(tracker, /reportPixelStatus\(consentStillAllowed \? "failed" : "revoked"\)/);
   assert.match(tracker, /kejetia-meta-pixel-retry/);
   assert.match(tracker, /disablePushState = true/);
   assert.match(tracker, /isAnalyticsPublicPath\(pathname\)/);
