@@ -40,7 +40,7 @@ test("products without reviews are not shown with artificial zero-star scores", 
   assert.doesNotMatch(storefront, /Reviews added here are a local preview/);
   assert.doesNotMatch(storefront, /reviewsByProduct/);
   assert.doesNotMatch(storefront, /cartTotal/);
-  assert.match(storefront, /aria-label=\{\`Open cart: \$\{cartCount\} items\`\}/);
+  assert.doesNotMatch(storefront, /Open cart:|product-card-add|ShoppingCart|cartCount/);
 });
 
 

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import "./workspace.css";
 import Link from "next/link";
-import { ArrowRight, CircleHelp, FileText, LayoutDashboard, LockKeyhole, Megaphone, PackageCheck, Settings2, ShieldCheck, ShoppingBag, ShoppingCart, Store, Truck, UserRound, Workflow } from "lucide-react";
+import { ArrowRight, CircleHelp, FileText, LayoutDashboard, LockKeyhole, Megaphone, PackageCheck, Settings2, ShieldCheck, ShoppingBag, Store, Truck, UserRound, Workflow } from "lucide-react";
 
 type Account = { firstName?: string; email?: string; role?: string; sellerStatus?: string; profilePhotoUrl?: string | null };
 type SellerApplicationStatus = "not_applied" | "pending" | "approved" | "rejected" | "suspended" | "loading";
@@ -15,7 +15,6 @@ const groups = [
   { title: "Contact support", description: "Contact the customer care team by email.", href: "mailto:support@kejetiaonlinemall.com", icon: CircleHelp }
  ]},
  { title: "Shopping & orders", subtitle: "Shopping tools remain separate from profile and account settings.", links: [
-  { title: "Cart & checkout", description: "Review cart items and proceed through checkout.", href: "/cart", icon: ShoppingCart },
   { title: "Saved items", description: "Return to products you saved for later.", href: "/?saved=1", icon: ShoppingBag }
  ]},
  { title: "Sell with us", subtitle: "Vendor operations, guidance, and advertising have their own destinations.", links: [
@@ -78,7 +77,7 @@ export default function WorkspacePage() {
   <section className="workspace-language" aria-label="Language preferences"><div><strong>Language</strong><p>Choose your preferred marketplace language.</p></div><select aria-label="Marketplace language" value={language} onChange={event => setLanguage(event.target.value)}><option value="en">English</option><option value="tw">Asante Twi</option><option value="fr">Français</option></select></section>
   <section className="workspace-quick" aria-label="Quick actions">
    <Link href="/orders"><PackageCheck/><span><strong>Orders</strong><small>Purchases & tracking</small></span><ArrowRight/></Link>
-   <Link href="/cart"><ShoppingBag/><span><strong>Cart</strong><small>Review your items</small></span><ArrowRight/></Link>
+   <Link href="/?saved=1"><ShoppingBag/><span><strong>Saved items</strong><small>Review products you saved</small></span><ArrowRight/></Link>
    <Link href="/seller"><Store/><span><strong>Vendor Centre</strong><small>Shop & products</small></span><ArrowRight/></Link>
    <Link href="/advertise"><Megaphone/><span><strong>Campaign planner</strong><small>Promote your brand</small></span><ArrowRight/></Link>
   </section>
@@ -86,7 +85,7 @@ export default function WorkspacePage() {
   <div className="workspace-groups">{filtered.map(group => <section className="workspace-group" id={group.title === "Shopping & orders" ? "saved-items" : undefined} key={group.title}><div className="workspace-group-title"><div><h3>{group.title}</h3><p>{group.subtitle}</p></div><span>{group.links.length} tools</span></div><div className="workspace-tool-grid">{group.links.map(link => { const Icon = link.icon; return <Link href={link.href} key={link.title} className="workspace-tool"><span className="workspace-tool-icon"><Icon size={20}/></span><span><strong>{link.title}</strong><small>{link.description}</small></span><ArrowRight className="workspace-tool-arrow" size={16}/></Link>; })}</div></section>)}
    {!filtered.length && <div className="workspace-empty"><Workflow size={25}/><strong>No matching tools</strong><p>Try orders, vendor, campaign, settings or help.</p><button onClick={() => setQuery("")}>Show all tools</button></div>}
   </div>
-  <section className="workspace-workflow"><div className="workspace-workflow-title"><Workflow size={21}/><div><span className="workspace-eyebrow">STANDARDIZED WORKFLOW</span><h2>Follow the right sequence</h2><p>Use clear stages for marketplace actions and check status in the relevant tool.</p></div></div><div className="workspace-steps"><div><b>01</b><strong>Set up</strong><p>Keep account and contact details current.</p></div><div><b>02</b><strong>Prepare</strong><p>{isApprovedSeller ? "Review your cart, listing or campaign details." : "Review your cart and checkout details."}</p></div><div><b>03</b><strong>Submit</strong><p>{isApprovedSeller ? "Send your order, listing or campaign for processing." : "Place your order when you are ready."}</p></div><div><b>04</b><strong>Track</strong><p>Check your order or approved vendor workspace for updates.</p></div></div></section>
+  <section className="workspace-workflow"><div className="workspace-workflow-title"><Workflow size={21}/><div><span className="workspace-eyebrow">STANDARDIZED WORKFLOW</span><h2>Follow the right sequence</h2><p>Use clear stages for marketplace actions and check status in the relevant tool.</p></div></div><div className="workspace-steps"><div><b>01</b><strong>Set up</strong><p>Keep account and contact details current.</p></div><div><b>02</b><strong>Prepare</strong><p>{isApprovedSeller ? "Review your listing or campaign details." : "Review product details and seller contact information."}</p></div><div><b>03</b><strong>Submit</strong><p>{isApprovedSeller ? "Send your order, listing or campaign for processing." : "Contact the seller to agree on payment and delivery."}</p></div><div><b>04</b><strong>Track</strong><p>Check your order or approved vendor workspace for updates.</p></div></div></section>
   <footer className="workspace-footer"><span>Kejetia Online Mall · Workspace</span><div><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/help">Support</Link></div></footer>
  </div></main>;
 }
