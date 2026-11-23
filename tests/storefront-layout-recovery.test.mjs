@@ -66,7 +66,7 @@ test("header utility icons use consistent professional controls with accessible 
     assert.ok(css.includes("header-actions ." + selector), "missing styling for header action: " + selector);
   }
   assert.match(css, /Consistent header utility controls: messages, alerts, saved items and account/);
-  assert.match(css, /:focus-visible[\s\S]*?outline: 3px solid rgba\(244, 81, 11, \.28\)/);
+  assert.match(css, /:focus-visible[\s\S]*?outline: 3px solid rgba\(255,90,0, \.28\)/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?header-actions \.messages-header-action[\s\S]*?width: 36px !important/);
   assert.match(css, /Header utility cards with compact captions/);
   assert.match(css, /messages-header-action > span\.messages-head-icon \+ span[\s\S]*?font-size: 9px !important;[\s\S]*?font-weight: 400 !important/);
