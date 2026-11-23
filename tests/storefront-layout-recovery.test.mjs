@@ -203,3 +203,12 @@ test("Kejetia AI card offers image-based product search without adding a fifth s
   assert.match(css, /campaign-seller-service-row\s*\{[\s\S]*?grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
 });
 
+test("homepage keeps Featured Products close below the hero carousel", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(css, /Tighten the transition from the hero carousel to Featured Products/);
+  assert.match(css, /main\.storefront-rebuild-v1 \.fresh-home-hero\s*\{\s*padding-bottom: 8px !important/);
+  assert.match(css, /main\.storefront-rebuild-v1 \.fresh-home-pagination\s*\{\s*padding-top: 12px !important/);
+  assert.match(css, /main\.storefront-rebuild-v1 #products\.product-section\.section\.container\s*\{\s*margin-top: 8px !important;\s*padding-top: 0 !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?main\.storefront-rebuild-v1 #products\.product-section\.section\.container\s*\{\s*margin-top: 6px !important;\s*padding-top: 0 !important/);
+});
+
