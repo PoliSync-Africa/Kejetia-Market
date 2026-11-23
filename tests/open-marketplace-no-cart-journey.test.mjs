@@ -41,11 +41,12 @@ test("workspace buyer journey links to saved items instead of cart and checkout"
   assert.match(workspace, /Contact the seller to agree on payment and delivery/);
 });
 
-test("legacy cart URL redirects to saved items without deleting historical records", () => {
-  assert.match(cartPage, /redirect\("\/\?saved=1"\)/);
-  assert.doesNotMatch(cartPage, /deleteMany|deleteOne|collection\(/);
+test("legacy cart route remains a saved-item list for existing records, without order creation", () => {
+  assert.match(cartPage, /SAVED MARKETPLACE ITEMS/);
+  assert.match(cartPage, /View details and contact seller/);
+  assert.doesNotMatch(cartPage, /fetch\(["\x27`]\/api\/orders/);
+  assert.doesNotMatch(cartPage, /Continue to secure payment|Creating order/);
 });
-
 test("checkout remains informational and preserves historical order access", () => {
   assert.match(checkout, /arrange your purchase directly with the seller/i);
   assert.match(checkout, /no longer creates buyer orders/i);
