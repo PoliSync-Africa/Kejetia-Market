@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+const route = read("../src/app/api/messages/route.ts");
+const homepage = read("../src/app/HomePageClient.tsx");
+const client = read("../src/components/MessagesClient.tsx");
+const page = read("../src/app/messages/page.tsx");
+
+test("buyer-seller messages require authentication and bounded, validated text", () => {
+  assert.match(route, /getCurrentUser\(\)/);
+  assert.match(route, /readJsonObjectLimited\(request, 8 \* 1024\)/);
+  assert.match(route, /MAX_MESSAGE_LENGTH = 2000/);
+  assert.match(route, /if \(!text \|\| text\.length > MAX_MESSAGE_LENGTH\)/);
+  assert.match(route, /consumeAuthRateLimit\(db, "seller-message:"/);
+});
+
+test("message access is participant-scoped and cannot target an unavailable or self-owned listing", () => {
+  assert.match(route, /participantIds: user\._id/);
+  assert.match(route, /status: "active"/);
+  assert.match(route, /status: "approved"/);
+  assert.match(route, /You cannot message yourself/);
+  assert.match(route, /seller_conversation_product_buyer_seller/);
+});
+
+test("sending a message creates an in-app notification linking to the private conversation", () => {
+  assert.match(route, /collection\("notifications"\)\.updateOne/);
+  assert.match(route, /type: "seller_message"/);
+  assert.match(route, /link: "\/messages\?conversationId="/);
+  assert.match(route, /recipientId,/);
+});
+
+test("product details offer in-platform messaging without reviving cart checkout", () => {
+  assert.match(homepage, /\/messages\?productId=/);
+  assert.match(homepage, /Message seller/);
+  assert.doesNotMatch(homepage, /async function addToCart|void addToCart\(|\/api\/cart|cartCount/);
+  assert.match(page, /MessagesClient/);
+  assert.match(client, /fetch\("\/api\/messages"/);
+  assert.match(client, /Direct buyer–seller transactions/);
+});
