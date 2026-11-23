@@ -20,6 +20,7 @@ export default function MessagesClient() {
   const [sending, setSending] = useState(false);
   const [authRequired, setAuthRequired] = useState(false);
   const [error, setError] = useState("");
+  const [returnTo, setReturnTo] = useState("/messages");
 
   const load = useCallback(async (query: string) => {
     setLoading(true);
@@ -48,6 +49,7 @@ export default function MessagesClient() {
   }, []);
 
   useEffect(() => {
+    setReturnTo(window.location.pathname + window.location.search);
     const params = new URLSearchParams(window.location.search);
     const product = params.get("productId") || "";
     const conversation = params.get("conversationId") || "";
@@ -101,8 +103,6 @@ export default function MessagesClient() {
   }
 
   const activeProductName = conversation?.productName || product?.name || "Product enquiry";
-  const returnTo = typeof window === "undefined" ? "/messages" : window.location.pathname + window.location.search;
-
   return (
     <main className="app-shell" style={{ maxWidth: 1120, margin: "0 auto", padding: "28px 16px 56px" }}>
       <header style={{ marginBottom: 22 }}>
