@@ -60,7 +60,7 @@ Do not commit credentials. Before production rollout, test each delivery service
 - [ ] CI type-check, lint, production build, secret scan and isolated MongoDB integration tests pass on the final commit.
 - [ ] Verify email OTP and SMS OTP delivery, expiry, wrong-code limits and resend throttling.
 - [ ] Test duplicate email/phone rejection and confirm verified values cannot be changed or reused.
-- [ ] Test the age boundary (under 21 and 21+), Accra/Kumasi-only city-region pairing with GPS both omitted and supplied, optional certificate number and applicable Company document validation.
+- [ ] Test the age boundary (under 21 and 21+), all 16 Ghana regions and town/city acceptance with GPS both omitted and supplied, optional business certificate number, and applicable Company document validation.
 - [ ] Test both new seller signup and a signed-in buyer applying without creating a duplicate account.
 - [ ] Confirm KYC files stay private and product APIs reject pending sellers.
 - [ ] Verify the deployed flow against this document after each registration UI or API change.
