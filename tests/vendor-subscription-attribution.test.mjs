@@ -103,7 +103,8 @@ test("subscription checkout treats uncertain provider starts as unresolved and s
   assert.match(verify, /providerTerminalAt/);
   assert.match(verify, /This checkout remains unresolved/);
   assert.match(initialize, /reference: pending\.reference/);
-  assert.match(initialize, /reference: pendingAfterLock\.reference/);
+  assert.match(initialize, /Select its original plan to resume it/);
+  assert.match(initialize, /if \(pendingPlan !== plan\) return NextResponse\.json\(\{ error:/);
   assert.match(subscriptionPanel, /unresolvedReference/);
   assert.match(subscriptionPanel, /Verify previous payment/);
   assert.match(subscriptionPanel, /data\.terminal === true/);
