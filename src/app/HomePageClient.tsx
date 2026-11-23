@@ -7,7 +7,7 @@ import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2, Crown, Megaphone, Globe,
   Clock3, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, LoaderCircle, Volume2, Send, MessageCircle,
   PackageCheck, Phone, Search, SlidersHorizontal, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
-  Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, ShoppingCart, Settings, CircleHelp, Flag, Accessibility, LogOut
+  Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, Settings, CircleHelp, Flag, Accessibility, LogOut
 } from "lucide-react";
 import { categories } from "@/data/products";
 import type { Product } from "@/data/products";
@@ -349,8 +349,6 @@ export default function HomePage() {
   const [stockStatus, setStockStatus] = useState("");
   const [dealsOnly, setDealsOnly] = useState(false);
   const [sort, setSort] = useState("featured");
-  const [cart, setCart] = useState<Record<string, number>>({});
-  const [cartReady, setCartReady] = useState(false);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [wishlistReady, setWishlistReady] = useState(false);
   const [notice, setNotice] = useState("");
@@ -771,22 +769,6 @@ export default function HomePage() {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem("kejetia-market-cart");
-      if (saved) {
-        const parsed = JSON.parse(saved) as Record<string, number>;
-        if (parsed && typeof parsed === "object") setCart(Object.fromEntries(Object.entries(parsed).filter(([, quantity]) => Number.isInteger(quantity) && quantity > 0)));
-      }
-    } catch { /* Ignore unavailable or invalid local cart data. */ }
-    setCartReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!cartReady) return;
-    try { window.localStorage.setItem("kejetia-market-cart", JSON.stringify(cart)); } catch { /* Cart remains available for this session. */ }
-  }, [cart, cartReady]);
-
-  useEffect(() => {
-    try {
       const saved = window.localStorage.getItem("kejetia-market-saved-products");
       if (saved) { const parsed: unknown = JSON.parse(saved); if (Array.isArray(parsed)) setWishlist(parsed.filter((id): id is string => typeof id === "string")); }
     } catch { /* Ignore invalid saved-product data. */ }
@@ -880,8 +862,6 @@ export default function HomePage() {
     } catch { /* Keep the notification unread if marking it read fails. */ }
   }
 
-  const cartCount = Object.values(cart).reduce((sum, count) => sum + count, 0);
-
   const promoProducts = useMemo(() => {
     const unique = new Map(catalogue.map((product) => [product.id, product]));
     return Array.from(unique.values()).filter((product) => product.image);
@@ -964,38 +944,6 @@ export default function HomePage() {
       });
     }
   }, [orderedPromoProducts]);
-
-  async function addToCart(id: string) {
-    const quantity = (cart[id] || 0) + 1;
-    try {
-      const response = await fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId: id, quantity })
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (response.status === 401) {
-        setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
-        void trackMarketplaceEvent("add_to_cart");
-        setNotice("Added to your cart on this device. Sign in to sync across devices.");
-        window.setTimeout(() => setNotice(""), 3000);
-        return;
-      }
-      if (!response.ok) {
-        setNotice(payload.error || "Unable to add this product to your cart.");
-        return;
-      }
-      setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
-      void trackMarketplaceEvent("add_to_cart");
-      setNotice("Added to your cart");
-      window.setTimeout(() => setNotice(""), 2400);
-    } catch {
-      setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
-      void trackMarketplaceEvent("add_to_cart");
-      setNotice("Added to your cart on this device. Sign in to sync across devices.");
-      window.setTimeout(() => setNotice(""), 3000);
-    }
-  }
 
   async function loadMoreProducts() {
     if (catalogueLoadingMore || !catalogueHasMore) return;
@@ -1302,7 +1250,6 @@ export default function HomePage() {
                 {wishlist.length > 0 && <div className="saved-panel-footer"><button type="button" onClick={() => {setSavedOpen(false);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("continueShopping")} <ArrowRight size={14}/></button></div>}
               </div>}
             </div>
-            <Link className="header-action bag-action" href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart&authReason=cart"} aria-label="Shopping cart"><span className="bag-icon"><ShoppingCart />{cartCount > 0 && <i>{cartCount}</i>}</span><span>{t("bag")}</span></Link>
             <div className="account-switcher-wrap">
               <button type="button" className="header-action account-header-action account-avatar-only" aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"); return; } setAccountSwitcherOpen(open => !open); setNotificationsOpen(false); }}>
                 {isAuthenticated && profilePhotoUrl ? <Image className="header-profile-photo" src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
@@ -1808,16 +1755,15 @@ export default function HomePage() {
         <div style={{ width: "100%", maxWidth: 960, minHeight: 360, display: "grid", placeContent: "center", justifyItems: "center", gap: 16, padding: "clamp(24px, 5vw, 64px)", textAlign: "center", border: "1px dashed #f4b183", borderRadius: 24, background: "#ffffff" }}>
           <span style={{ display: "inline-flex", alignItems: "center", borderRadius: 999, padding: "7px 12px", background: "#fff0e3", color: "#9a3412", fontSize: 12, fontWeight: 800, letterSpacing: ".12em" }}>PREVIEW · AWAITING APPROVAL</span>
           <h1 style={{ maxWidth: 680, margin: 0, color: "#191919", fontSize: "clamp(28px, 4vw, 46px)", lineHeight: 1.12, fontWeight: 800 }}>A clean canvas for the new Kejetia Market storefront</h1>
-          <p style={{ maxWidth: 600, margin: 0, color: "#666666", fontSize: 16, lineHeight: 1.7 }}>Promotions, campaign banners, product sections, listings, and the storefront footer are hidden in this preview. The existing header and essential account and cart access remain available.</p>
+          <p style={{ maxWidth: 600, margin: 0, color: "#666666", fontSize: 16, lineHeight: 1.7 }}>Promotions, campaign banners, product sections, listings, and the storefront footer are hidden in this preview. The existing header and essential account and saved-item access remain available.</p>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 8 }}>
             {["Promotions hidden", "Listings hidden", "Header retained", "No production changes"].map((item) => <span key={item} style={{ border: "1px solid #e7e5e4", borderRadius: 999, padding: "8px 12px", color: "#44403c", background: "#fafaf9", fontSize: 13 }}>{item}</span>)}
           </div>
         </div>
       </section>
-      <Link href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart&authReason=cart"} className={`floating-cart-summary ${cartCount > 0 ? "has-items" : ""}`} aria-label={`Open cart: ${cartCount} items`}><span className="floating-cart-icon"><ShoppingCart size={22}/><i>{cartCount}</i></span><span className="floating-cart-label">{t("viewCart")}</span></Link>
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label={t("closeMessage")} onClick={() => setNotice("")}><X size={16} /></button></div>}
       <nav className="mobile-bottom-nav" aria-label={t("quickNavigation")}>
-        <Link href={isAuthenticated ? "/cart" : "/account?returnTo=%2Fcart&authReason=cart"} aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}><span className="mobile-nav-icon-wrap"><ShoppingCart />{cartCount > 0 && <i>{cartCount > 99 ? "99+" : cartCount}</i>}</span><span>{t("cart")}</span></Link>
+        <Link href="/?saved=1" aria-label="Saved items"><span className="mobile-nav-icon-wrap"><Heart /></span><span>Saved</span></Link>
         <Link href="/account" aria-label="Profile and account"><UserRound /><span>Account</span></Link>
       </nav>
     </main>
