@@ -129,3 +129,12 @@ test("promotional carousel cards use square corners on desktop and mobile", asyn
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.fresh-home-pair > \.fresh-home-card[\s\S]*?border-radius: 0 !important/);
 });
 
+test("service cards use high-contrast orange headings and green supporting text", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(css, /Accessible storefront service-card contrast: orange headings, green supporting text/);
+  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-name\s*\{\s*color: #b93800 !important/);
+  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-detail\s*\{\s*color: #216342 !important/);
+  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-action\s*\{\s*color: #216342 !important/);
+  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-icon\s*\{\s*color: #b93800 !important/);
+});
+
