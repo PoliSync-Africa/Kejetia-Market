@@ -194,7 +194,7 @@ test("Kejetia AI card offers image-based product search without adding a fifth s
   const rowStart = home.indexOf('className="campaign-seller-ctas container campaign-seller-service-row"');
   const rowEnd = home.indexOf("</section>", rowStart);
   const row = home.slice(rowStart, rowEnd);
-  assert.equal((row.match(/className="campaign-seller-cta campaign-seller-service-item/g) || []).length, 3);
+  assert.equal((row.match(/campaign-seller-service-item/g) || []).length, 4);
   assert.match(row, /campaign-seller-ai-service/);
   assert.match(row, /Search by photo/);
   assert.match(row, /onClick=\{\(\) => imageSearchInputRef\.current\?\.click\(\)\}/);
