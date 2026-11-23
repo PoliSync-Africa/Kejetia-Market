@@ -192,14 +192,15 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (existing.status === "archived") {
     return NextResponse.json({ error: "Archived products cannot be edited. Create a new listing if you need to relist this item." }, { status: 409 });
   }
-  // Sellers may only pause/resume listings that are already seller-manageable.
-  // A pending-review, suspended, removed, or otherwise moderation-controlled listing
-  // cannot be moved to either seller status; only an authorised moderator can restore it.
+  // Sellers may only manage listings that are already active or paused.
+  // Apply this guard to every update, not just requests that include a status field:
+  // detail edits must never move suspended, removed, pending-review, or inactive
+  // listings back into the moderation queue or marketplace.
   const sellerManageableStatuses = ["active", "paused"];
-  if (hasStatus && !sellerManageableStatuses.includes(String(existing.status))) {
+  if (!sellerManageableStatuses.includes(String(existing.status))) {
     return NextResponse.json({
-      error: "Listings awaiting review or blocked by moderation can only be changed by an authorised administrator."
-    }, { status: 403 });
+      error: "Listings that are inactive, awaiting review, or blocked by moderation can only be restored by an authorised administrator or the applicable subscription renewal."
+    }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   if (hasName) {
