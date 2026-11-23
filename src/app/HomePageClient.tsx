@@ -1610,6 +1610,17 @@ export default function HomePage() {
                 </>}
               </div>}
             </div>
+            <Link href="/help" className="header-action header-support-action" aria-label="Support and help centre" title="Support and help centre" onClick={() => {
+              setNotificationsOpen(false);
+              setSavedOpen(false);
+              setAccountSwitcherOpen(false);
+              setHeaderFiltersOpen(false);
+              setLanguageMenuOpen(false);
+              setMegaMenuOpen(false);
+            }}>
+              <Headphones size={18} strokeWidth={2} aria-hidden="true" />
+              <span>Support</span>
+            </Link>
           </div>
         </div>
         <nav className="storefront-primary-nav" aria-label={t("mainNavigation")}>
