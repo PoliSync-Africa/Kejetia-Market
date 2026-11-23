@@ -2509,3 +2509,71 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
   }
 }
 
+/* Keep four service cards in one desktop row; offer visual product search within Kejetia AI. */
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-ai-service {
+  cursor: default !important;
+  align-items: center !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-ai-service .campaign-seller-service-copy {
+  gap: 4px !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-ai-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px 10px !important;
+  min-width: 0 !important;
+  margin-top: 2px !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-ai-actions .campaign-seller-service-action {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+  min-height: 20px !important;
+  margin: 0 !important;
+  padding: 1px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #FF5A00 !important;
+  box-shadow: none !important;
+  font-family: inherit !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-ai-actions .campaign-seller-service-action:hover {
+  color: #c74300 !important;
+  background: transparent !important;
+  text-decoration: underline !important;
+  transform: none !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-ai-actions .campaign-seller-service-action:focus-visible {
+  outline: 2px solid rgba(255,90,0,.28) !important;
+  outline-offset: 2px !important;
+  border-radius: 3px !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-ai-actions .campaign-seller-service-action svg {
+  flex: 0 0 12px !important;
+  width: 12px !important;
+  height: 12px !important;
+}
+@media (max-width: 900px) {
+  html body main.storefront-rebuild-v1 .campaign-seller-ai-actions {
+    gap: 4px 8px !important;
+  }
+}
+@media (max-width: 680px) {
+  html body main.storefront-rebuild-v1 .campaign-seller-ai-actions {
+    gap: 8px !important;
+  }
+  html body main.storefront-rebuild-v1 .campaign-seller-ai-actions .campaign-seller-service-action {
+    font-size: 10.5px !important;
+  }
+}
+
