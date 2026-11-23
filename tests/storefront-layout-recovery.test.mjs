@@ -140,10 +140,8 @@ test("promotional carousel cards use square corners on desktop and mobile", asyn
 test("service cards use WCAG AA contrast-safe orange headings and green supporting text", async () => {
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(css, /Accessible storefront service-card contrast: orange headings, green supporting text/);
-  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-name\s*\{\s*color: #C44700 !important/);
-  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-detail\s*\{\s*color: #216342 !important/);
-  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-action\s*\{\s*color: #216342 !important/);
-  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-icon\s*\{\s*color: #C44700 !important/);
+  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-name,[\s\S]*?campaign-seller-service-icon\s*\{[\s\S]*?color: var\(--brand-orange-contrast, #C44700\) !important/);
+  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-detail,[\s\S]*?campaign-seller-service-action\s*\{[\s\S]*?color: #216342 !important/);
 });
 
 test("search tools use Kejetia orange and desktop search gets more horizontal space", async () => {
