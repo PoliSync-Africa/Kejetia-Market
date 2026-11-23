@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getPublicSiteUrl } from "@/lib/site-url";
 
 type PublicProfile = {
   id: string;
@@ -10,8 +11,8 @@ type PublicProfile = {
 
 type ProfileResponse = { profile?: PublicProfile };
 
-const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://kejetiaonlinemall.com").replace(/\/$/, "");
-const brand = "Kejetia Market Online Shopping Mall";
+const siteUrl = getPublicSiteUrl();
+const brand = "Kejetia Online Mall";
 
 async function getPublicProfile(id: string): Promise<PublicProfile | null> {
   try {

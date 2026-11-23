@@ -3,27 +3,76 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const host = read("../src/components/RouteAwareWorkspaceUi.tsx");
-const workspace = read("../src/components/GlobalWorkspaceMenu.tsx");
-const prompt = read("../src/components/VisitorSignInPrompt.tsx");
+const layout = read("../src/app/layout.tsx");
+const routeAwareUi = read("../src/components/RouteAwareWorkspaceUi.tsx");
+const workspaceMenu = read("../src/components/GlobalWorkspaceMenu.tsx");
+const visitorPrompt = read("../src/components/VisitorSignInPrompt.tsx");
+const homepage = read("../src/app/HomePageClient.tsx");
+const marketplaceImage = read("../src/components/MarketplaceImage.tsx");
+const globalStyles = read("../src/app/globals.css");
 
-test("global workspace and sign-in controls share one standard-session request per refresh", () => {
-  assert.equal(host.split('fetch("/api/auth/me"').length - 1, 1);
-  assert.equal(host.split('fetch("/api/super-admin/auth/me"').length - 1, 1);
-  assert.doesNotMatch(workspace, /fetch\(["']\/api\/auth\/me/);
-  assert.doesNotMatch(prompt, /fetch\(["']\/api\/auth\/me/);
-  assert.match(host, /Promise\.all\(/);
+test("storefront does not eagerly render internal workspace UI", () => {
+  assert.match(layout, /RouteAwareWorkspaceUi/);
+  assert.doesNotMatch(layout, /import GlobalWorkspaceMenu from/);
+  assert.doesNotMatch(layout, /import VisitorSignInPrompt from/);
+  assert.match(routeAwareUi, /dynamic\(\(\) => import\("\.\/GlobalWorkspaceMenu"\)\)/);
+  assert.match(homepage, /import VisitorSignInPrompt from "@\/components\/VisitorSignInPrompt"/);
+  assert.match(homepage, /<VisitorSignInPrompt sessionState=/);
+  assert.match(routeAwareUi, /return pathname !== "\/" \?/);
+  assert.doesNotMatch(routeAwareUi, /VisitorSignInPrompt/);
 });
 
-test("shared session refresh deduplicates focus and visibility events", () => {
-  assert.match(host, /if \(activeRequest\) return/);
-  assert.match(host, /now - lastRefreshAt < 500/);
-  assert.match(host, /window\.addEventListener\("focus", refreshSharedSession\)/);
-  assert.match(host, /window\.addEventListener\("pageshow", refreshSharedSession\)/);
-  assert.match(host, /document\.addEventListener\("visibilitychange", onVisibilityChange\)/);
+test("global account UI shares one session lookup and skips global checks on the homepage", () => {
+  assert.ok(routeAwareUi.includes('if (pathname === "/")'));
+  assert.match(routeAwareUi, /fetch\("\/api\/auth\/me"/);
+  assert.match(routeAwareUi, /fetch\("\/api\/super-admin\/auth\/me"/);
+  assert.match(routeAwareUi, /Promise\.all\(/);
+  assert.doesNotMatch(workspaceMenu, /fetch\(["']\/api\/auth\/me/);
+  assert.doesNotMatch(visitorPrompt, /fetch\(["']\/api\/auth\/me/);
+  assert.match(workspaceMenu, /accessMode: AccessMode; staffPermissions: string\[\]/);
+  assert.match(visitorPrompt, /sessionState: SessionState/);
 });
 
-test("the public home page still uses its dedicated account UI and skips global session lookups", () => {
-  assert.match(host, /if \(pathname === "\/"\) return/);
-  assert.match(workspace, /if \(pathname === "\/"\) return null/);
+test("workspace privilege is never inferred from a URL or session lookup failure", () => {
+  assert.doesNotMatch(routeAwareUi, /pathname\.startsWith\("\/super-admin"\)[\s\S]*?setAccessMode\("super-admin"\)/);
+  assert.doesNotMatch(routeAwareUi, /catch \{[\s\S]*?setAccessMode\("super-admin"\)/);
+  assert.match(routeAwareUi, /Fail closed: network errors never grant privileged visual access/);
+  assert.match(routeAwareUi, /if \(privilegedData\?\.authenticated === true\)/);
+});
+
+test("category rail animation respects visibility and reduced motion", () => {
+  assert.match(homepage, /prefers-reduced-motion: reduce/);
+  assert.match(homepage, /new IntersectionObserver/);
+  assert.match(homepage, /document\.visibilityState !== "visible"/);
+  assert.match(homepage, /scrollLeft \+= 0\.6/);
+  assert.match(globalStyles, /\.category-rail-track\{[^}]*scroll-snap-type:none/);
+  assert.doesNotMatch(globalStyles, /\.category-rail-track\{[^}]*scroll-snap-type:x mandatory/);
+  assert.match(globalStyles, /\.category-rail-card,[\s\S]*?color: #ffffff !important/);
+  assert.match(globalStyles, /\.button-primary,[\s\S]*?color: #ffffff !important/);
+  assert.match(homepage, /\}, 100\)/);
+});
+
+test("promotion carousel does not auto-rotate off-screen or for reduced motion", () => {
+  assert.match(homepage, /const stage = document\.querySelector<HTMLElement>\("\.promo-ad-stage"\)/);
+  assert.match(homepage, /if \(motionPreference\.matches\) return/);
+  assert.match(homepage, /if \(!visible \|\| document\.visibilityState !== "visible" \|\| motionPreference\.matches/);
+});
+
+test("remote product images bypass the app server's Next.js image optimizer", () => {
+  assert.match(marketplaceImage, /unoptimized=\{isRemoteImage\}/);
+  assert.doesNotMatch(marketplaceImage, /canOptimizeRemoteImage/);
+  assert.doesNotMatch(marketplaceImage, /NEXT_PUBLIC_R2_PUBLIC_URL/);
+  assert.match(marketplaceImage, /imageUrl\.hostname !== "images\.unsplash\.com"/);
+  assert.match(marketplaceImage, /imageUrl\.searchParams\.set\("w"/);
+  assert.match(marketplaceImage, /sizes = "\(max-width: 640px\) 45vw, 300px"/);
+  assert.match(marketplaceImage, /sizes=\{sizes\}/);
+});
+
+test("homepage remote images are sized for their rendered dimensions", () => {
+  assert.ok(homepage.includes("photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=675&q=80"));
+  assert.ok(homepage.includes("photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&h=675&q=80"));
+  assert.match(homepage, /sizes="\(max-width: 760px\) 100vw, 50vw"[^>]*unoptimized/, "premium hero images should use responsive sizing");
+  assert.ok(!homepage.includes("photo-1523275335684-37898b6baf30"), "removed demo watch artwork must not return to the homepage");
+  assert.ok(homepage.includes("/assets/product-image-placeholder.svg"), "empty promotion slots should use the Kejetia placeholder");
+  assert.ok(!homepage.includes("Minimal watch product"), "removed demo watch listing must not return to the homepage");
 });

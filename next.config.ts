@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 const r2PublicImagePattern = (() => {
@@ -11,7 +12,7 @@ const r2PublicImagePattern = (() => {
       protocol: "https" as const,
       hostname: parsed.hostname,
       ...(parsed.port ? { port: parsed.port } : {}),
-      pathname: `${basePath}/**`,
+      pathname: basePath + "/**",
     };
   } catch {
     return null;
@@ -45,11 +46,20 @@ const nextConfig: NextConfig = {
           { key: "X-DNS-Prefetch-Control", value: "off" },
           { key: "Origin-Agent-Cluster", value: "?1" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" }
+          // Seller onboarding needs location access; camera and microphone remain disabled.
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" }
         ]
       }
     ];
   }
 };
 
-export default nextConfig;
+// Keep Sentry source-map uploads opt-in through SENTRY_AUTH_TOKEN in the build
+// environment. No tunnel route is configured, preserving origin verification.
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: true,
+  widenClientFileUpload: true,
+});

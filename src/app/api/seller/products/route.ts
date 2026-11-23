@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
+import { resolveActiveFeaturedPromotionKey, isProductPromotionAllowedByCalendar } from "@/lib/featured-promotion-calendar";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
   const discountPercent = Number(body?.discountPercent ?? 0);
   const rawPromotion = body.promotion && typeof body.promotion === "object" && !Array.isArray(body.promotion) ? body.promotion as Record<string, unknown> : null;
   const promotionProvided = body?.promotion !== undefined && body?.promotion !== null;
-  const allowedPromotions = ["flash_sale", "limited_time_discount", "percentage_off_sale", "akwasidae", "bronya_akyedɛ", "otekokooso", "opemsuo", "black_friday", "lucky_day_sales", "akwaaba_promo", "new_arrivals"];
+  const allowedPromotions = ["flash_sale", "limited_time_discount", "percentage_off_sale", "akwasidae", "bronya_akyedɛ", "otekokooso", "opemsuo", "black_friday", "lucky_day_sales", "akwaaba_promo", "christmas", "eid", "ramadan", "new_arrivals"];
   const promotionType = typeof rawPromotion?.type === "string" && allowedPromotions.includes(rawPromotion.type) ? rawPromotion.type : "";
   const promotionTypeValid = !promotionProvided || Boolean(rawPromotion && promotionType);
   const promotionStartsAt = promotionType === "new_arrivals" ? null : (typeof rawPromotion?.startsAt === "string" && rawPromotion.startsAt ? new Date(rawPromotion.startsAt) : null);
@@ -88,6 +89,17 @@ export async function POST(request: Request) {
   }
 
   const db = await getDatabase();
+  const vendorProfile = await db.collection("seller_profiles").findOne({ userId: user._id, status: "approved" }, { projection: { vendorSubscription: 1 } });
+  const vendorSubscription = vendorProfile?.vendorSubscription;
+  const subscriptionEnd = vendorSubscription?.currentPeriodEndAt instanceof Date ? vendorSubscription.currentPeriodEndAt : null;
+  if (!subscriptionEnd || subscriptionEnd <= new Date() || !["trial", "active"].includes(String(vendorSubscription?.status || ""))) {
+    return NextResponse.json({ error: "An active vendor trial or subscription is required to publish new listings. Subscribe or renew from your Vendor Centre." }, { status: 402, headers: { "Cache-Control": "no-store" } });
+  }
+  const calendarSettings = await db.collection<{ _id: string; schedule?: unknown; updatedAt?: Date; updatedBy?: unknown; defaultLowStockThreshold?: number }>("platform_settings").findOne({ _id: "featured_promotion_calendar" }, { projection: { schedule: 1 } });
+  const activeSeasonalKey = resolveActiveFeaturedPromotionKey(calendarSettings?.schedule);
+  if (promotionType && !isProductPromotionAllowedByCalendar(promotionType, activeSeasonalKey)) {
+    return NextResponse.json({ error: "This seasonal promotion is not currently approved in the Super Admin promotion calendar. Choose the scheduled seasonal promotion or wait for its approved window." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  }
   const baseSlug = slugify(name) || `product-${Date.now()}`;
   let slug = "";
   for (let suffix = 1; suffix <= 100; suffix++) {
@@ -114,10 +126,14 @@ export async function POST(request: Request) {
   } : undefined;
   const result = await db.collection("products").insertOne({
     name, slug, description, category, price: roundedPrice, discountPercent: discountPromotion ? roundedDiscountPercent : 0, ...(promotion ? { promotion } : {}), currency: "GHS",
-    images, image: images[0] || "", sizes, colors, brand, sku, condition, warranty, shippingInfo, stock, lowStockThreshold: defaultLowStockThreshold, status: "active", sellerId: user._id.toString(),
+    images, image: images[0] || "", sizes, colors, brand, sku, condition, warranty, shippingInfo, stock, lowStockThreshold: defaultLowStockThreshold, status: "pending_review", sellerId: user._id.toString(),
     sellerName: [user.firstName, user.surname].filter(Boolean).join(" "),
     storeName: (await db.collection("seller_profiles").findOne({ userId: user._id }, { projection: { storeName: 1 } }))?.storeName || "", featured: false,
     rating: 0, reviews: 0, createdAt: now, updatedAt: now
   });
-  return NextResponse.json({ id: result.insertedId.toString() }, { status: 201 });
+  return NextResponse.json({
+    id: result.insertedId.toString(),
+    status: "pending_review",
+    message: "Your listing has been submitted for review. It will appear publicly only after approval."
+  }, { status: 201 });
 }

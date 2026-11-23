@@ -9,7 +9,7 @@ const siteUrl = read("../src/lib/site-url.ts");
 const middleware = read("../src/middleware.ts");
 
 test("sitemap emits absolute canonical URLs for a deliberate public-page allowlist", () => {
-  assert.match(sitemap, /export default function sitemap\(\): MetadataRoute\.Sitemap/);
+  assert.ok(sitemap.includes("export default async function sitemap(): Promise<MetadataRoute.Sitemap>"));
   assert.match(sitemap, /getPublicSiteUrl\(\)/);
   assert.match(sitemap, /new URL\(path, siteUrl\)\.toString\(\)/);
 

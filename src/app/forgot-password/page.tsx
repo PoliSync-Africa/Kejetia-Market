@@ -20,7 +20,7 @@ export default function ForgotPasswordPage() {
 
   return <main className="app-page account-auth-wallpaper"><div className="app-shell"><section className="account-card" style={{ maxWidth: 560, margin: "48px auto" }}>
     <h1>Forgot your password?</h1>
-    <p className="muted">Enter the email address associated with your Kejetia Market account. If an account matches, we&apos;ll send a secure reset link.</p>
+    <p className="muted">Enter the email address associated with your Kejetia Online Mall account. If an account matches, we&apos;ll send a secure recovery code.</p>
     <form className="form-stack" onSubmit={submit}>
       <label>Email address<input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required /></label>
       <button className="button button-primary full" disabled={busy}>{busy ? "Sending…" : "Send recovery code"}</button>

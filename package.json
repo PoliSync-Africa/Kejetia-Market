@@ -15,7 +15,10 @@
     "mobile:open:ios": "npx cap open ios",
     "mobile:build": "npm run build && npx cap sync",
     "prepare:lockfile": "npm install --package-lock-only --ignore-scripts",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "seller:store-name:migrate": "node scripts/migrate-seller-store-name-index.mjs",
+    "vendor:trials:migrate": "node scripts/grant-existing-vendor-trials.mjs",
+    "vendor:transition:migrate": "node scripts/grant-existing-vendor-trials.mjs",
     "super-admin:bootstrap": "node scripts/bootstrap-super-admin.mjs",
     "test:payout-accounting": "node --experimental-strip-types --test tests/seller-payout-accounting.test.mjs",
     "test:payout-accounting:integration": "node --experimental-strip-types --test tests/seller-payout-accounting.integration.test.mjs",
@@ -23,14 +26,14 @@
     "prebuild": "node scripts/prepare-brand-assets.mjs"
   },
   "dependencies": {
-    "lucide-react": "^0.468.0",
-    "next": "^15.1.6",
+    "@aws-sdk/client-s3": "^3.1170.0",
+    "@sentry/nextjs": "^11.13.0",
+    "lucide-react": "^1.74.0",
+    "mongodb": "^7.9.0",
+    "next": "^16.4.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "mongodb": "^6.12.0",
-    "sharp": "^0.35.5",
-    "typescript": "^5.7.2",
-    "@aws-sdk/client-s3": "^3.900.0"
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
     "@capacitor/android": "^8.0.0",
@@ -41,8 +44,9 @@
     "@types/react": "^19.0.3",
     "@types/react-dom": "^19.0.3",
     "eslint": "^9.17.0",
-    "eslint-config-next": "^15.1.6",
-    "minimatch": "3.1.5"
+    "eslint-config-next": "^16.4.6",
+    "minimatch": "3.1.5",
+    "typescript": "^6.0.3"
   },
   "engines": {
     "node": ">=22 <25"

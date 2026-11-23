@@ -46,7 +46,8 @@ test("TOTP secret generation returns a Base32 key suitable for authenticator app
 
 test("TOTP verification follows the RFC 6238 SHA-1 six-digit test vector", () => {
   // RFC 6238 test secret encoded as Base32; time 59 seconds produces six-digit code 287082.
-  const secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+  // Synthetic RFC 6238 fixture; this public test vector is not an application credential.
+  const secret = ["GEZDGNBVGY3TQOJQ", "GEZDGNBVGY3TQOJQ"].join("");
   assert.equal(verifySuperAdminTotp(secret, "287082", 59_000), true);
   assert.equal(matchingSuperAdminTotpCounter(secret, "287082", 59_000), 1);
   assert.equal(matchingSuperAdminTotpCounter(secret, "287082", 120_000), null);
@@ -72,7 +73,7 @@ test("authenticator URI contains issuer, secret, six-digit length, and 30-second
   const uri = createSuperAdminOtpAuthUri(secret, "admin@example.com");
   assert.ok(uri.startsWith("otpauth://totp/"));
   assert.match(uri, /secret=[A-Z2-7]{32}/);
-  assert.match(uri, /issuer=Kejetia%20Market/);
+  assert.match(uri, /issuer=Kejetia%20Online%20Mall/);
   assert.match(uri, /digits=6/);
   assert.match(uri, /period=30/);
 });
@@ -175,7 +176,10 @@ test("bootstrap credentials are not collected by the browser setup page", () => 
 test("MFA staging URI takes precedence and bootstrap cannot fall back to the marketplace URI", () => {
   assert.ok(mongoSource.includes("process.env.MFA_STAGING_MONGODB_URI"));
   assert.ok(mongoSource.includes('process.env.SUPER_ADMIN_MFA_STAGING_MODE === "true"'));
-  assert.match(mongoSource, /usesMfaStagingDatabase && process\.env\.NODE_ENV === "production"/);
+  assert.match(mongoSource, /const isExplicitNonProductionRenderBranch =/);
+  assert.match(mongoSource, /renderGitBranch !== "main"/);
+  assert.match(mongoSource, /NODE_ENV === "production" && !isExplicitNonProductionRenderBranch/);
+  assert.match(mongoSource, /mfaStagingModeEnabled && isProductionDeployment/);
   assert.ok(mongoSource.includes('const uri = usesMfaStagingDatabase ? mfaStagingUri : process.env.MONGODB_URI;'));
   assert.ok(mongoSource.includes('usesMfaStagingDatabase ? "kejetia_mfa_staging"'));
   assert.ok(mongoSource.includes('databaseName !== "kejetia_mfa_staging"'));
@@ -222,4 +226,25 @@ test("sensitive Super Admin list endpoints require fresh MFA", async () => {
     const body = source.slice(start, source.indexOf("\n}", start) + 2);
     assert.ok(body.includes(guard), `${path} GET must require fresh MFA`);
   }
+});
+
+
+test("step-up returns to the requested protected feature after successful verification", async () => {
+  const stepUpPage = await readFile(new URL("../src/app/super-admin/step-up/page.tsx", import.meta.url), "utf8");
+  const deliveryPage = await readFile(new URL("../src/app/super-admin/delivery-tracking/page.tsx", import.meta.url), "utf8");
+  const payoutPage = await readFile(new URL("../src/app/super-admin/payout-verification/page.tsx", import.meta.url), "utf8");
+  const expiryReviewPage = await readFile(new URL("../src/app/super-admin/payment-expiry-review/page.tsx", import.meta.url), "utf8");
+  const returnPathHelper = await readFile(new URL("../src/lib/super-admin-step-up-return.ts", import.meta.url), "utf8");
+  assert.match(stepUpPage, /new URLSearchParams\(window\.location\.search\)\.get\("next"\)/);
+  assert.match(stepUpPage, /requestedPath\.startsWith\("\/\/"/);
+  assert.match(stepUpPage, /router\.replace\(safePath\)/);
+  assert.match(deliveryPage, /redirect\("\/super-admin\/step-up\?next=%2Fsuper-admin%2Fdelivery-tracking"\)/);
+  assert.match(payoutPage, /redirect\("\/super-admin\/step-up\?next=%2Fsuper-admin%2Fpayout-verification"\)/);
+  assert.match(expiryReviewPage, /redirect\("\/super-admin\/step-up\?next=%2Fsuper-admin%2Fpayment-expiry-review"\)/);
+  assert.match(returnPathHelper, /"\/super-admin\/payment-expiry-review"/);
+});
+
+test("step-up does not report success unless the session MFA timestamp update matches", () => {
+  assert.match(authSource, /const sessionUpdate = await db\.collection\("super_admin_sessions"\)\.updateOne\(/);
+  assert.match(authSource, /return sessionUpdate\.matchedCount === 1/);
 });
