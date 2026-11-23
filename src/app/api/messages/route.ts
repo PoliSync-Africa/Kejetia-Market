@@ -78,23 +78,6 @@ async function getActiveProduct(db: Db, productId: ObjectId) {
   return { id: product._id as ObjectId, name: String(product.name || "Marketplace product"), sellerId };
 }
 
-async function loadMessages(db: Db, conversation: Conversation, userId: ObjectId) {
-  const messages = await db.collection<SellerMessage>("seller_messages")
-    .find({ conversationId: conversation._id, participantGuard: { $exists: false } })
-    .sort({ createdAt: 1, _id: 1 })
-    .limit(MESSAGE_PAGE_SIZE)
-    .toArray();
-  await db.collection<SellerMessage>("seller_messages").updateMany(
-    { conversationId: conversation._id, recipientId: userId, readAt: { $exists: false } },
-    { $set: { readAt: new Date() } }
-  );
-  return messages.map(message => ({
-    id: message._id.toString(),
-    senderId: message.senderId.toString(),
-    text: message.text,
-    createdAt: message.createdAt
-  }));
-}
 
 export async function GET(request: Request) {
   const user = await getCurrentUser();
