@@ -37,7 +37,7 @@ test("storefront secondary copy and orange controls meet WCAG AA contrast", asyn
     ["#595959", "#ffffff"],
     [orangeContrast, "#ffffff"],
     ["#ffffff", orangeContrast],
-    ["#171717", orangeHover],
+    ["#ffffff", orangeHover],
   ]) {
     assert.ok(
       contrastRatio(foreground, background) >= 4.5,

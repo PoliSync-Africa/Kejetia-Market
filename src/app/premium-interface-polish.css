@@ -1619,7 +1619,8 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-icon {
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-name {
   flex: 0 0 auto !important;
-  color: #26313d !important;
+  /* Keep the base service label contrast-safe; the scoped row rule below agrees. */
+  color: #C44700 !important;
   font-size: 12px !important;
   font-weight: 500 !important;
   line-height: 1.35 !important;
@@ -2349,7 +2350,7 @@ html body main.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card {
 
 /* Accessible storefront service-card contrast: orange headings, green supporting text. */
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-name {
-  color: #FF5A00 !important;
+  color: #C44700 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-detail {
   color: #216342 !important;
@@ -3539,66 +3540,38 @@ html body main.storefront-rebuild-v1 .kejetia-benefit-item small {
 }
 
 
-/* Accessibility correction: preserve the vivid brand orange for accents while
-   using a contrast-safe orange for small text and filled controls. */
+/* Accessible mobile and announcement contrast recovery.
+   Retain Kejetia orange branding while meeting readable contrast for text and
+   interactive category states on light surfaces. */
 html body main.storefront-rebuild-v1 .market-announcement-carousel,
-html body main.storefront-rebuild-v1 .market-announcement-static {
-  background-color: #C44700 !important;
+html body main.storefront-rebuild-v1 .market-announcement-track {
+  background-color: #A83B00 !important;
   color: #ffffff !important;
 }
-html body main.storefront-rebuild-v1 .market-announcement-carousel a,
-html body main.storefront-rebuild-v1 .market-announcement-static a,
-html body main.storefront-rebuild-v1 .storefront-rebuild-v1 .contrast-safe-orange,
-html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover {
+html body main.storefront-rebuild-v1 .market-announcement-promo,
+html body main.storefront-rebuild-v1 .market-announcement-promo:hover,
+html body main.storefront-rebuild-v1 .market-announcement-promo:focus-visible,
+html body main.storefront-rebuild-v1 .market-announcement-promo-icon,
+html body main.storefront-rebuild-v1 .market-announcement-promo-arrow,
+html body main.storefront-rebuild-v1 .market-announcement-promo-copy,
+html body main.storefront-rebuild-v1 .market-announcement-promo-copy small {
   color: #ffffff !important;
-}
-html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover {
-  background-color: #8f3300 !important;
-}
-html body main.storefront-rebuild-v1 .fresh-home-card-copy > b,
-html body main.storefront-rebuild-v1 .header-support-action,
-html body main.storefront-rebuild-v1 .market-button-primary {
-  background-color: #C44700 !important;
-  color: #ffffff !important;
-}
-
-
-/* WCAG AA storefront contrast guard. Keep vivid Kejetia orange for accents;
-   use the darker shared contrast token for small text and filled announcements. */
-html body main.storefront-rebuild-v1 .market-announcement-carousel,
-html body main.storefront-rebuild-v1 .market-announcement-static {
-  background: var(--brand-orange-contrast, #C44700) !important;
-  background-color: var(--brand-orange-contrast, #C44700) !important;
-  color: #ffffff !important;
-}
-html body main.storefront-rebuild-v1 .market-announcement-carousel a,
-html body main.storefront-rebuild-v1 .market-announcement-static a {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
 }
 html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover {
-  background-color: var(--brand-orange-hover, #A83B00) !important;
+  background: #a83b00 !important;
+  border-color: #a83b00 !important;
   color: #ffffff !important;
 }
-html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover * {
+html body main.storefront-rebuild-v1 .category-rail .category-rail-card.active {
+  background: #963700 !important;
+  border-color: #963700 !important;
   color: #ffffff !important;
 }
-html body main.storefront-rebuild-v1 .header-support-action,
-html body main.storefront-rebuild-v1 .market-button-primary {
-  background-color: var(--brand-orange-contrast, #C44700) !important;
-  border-color: var(--brand-orange-contrast, #C44700) !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-name {
+  color: #C44700 !important;
 }
-
-/* Accessible storefront service-card contrast: orange headings, green supporting text. */
-html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-name,
-html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-icon {
-  color: var(--brand-orange-contrast, #C44700) !important;
-  -webkit-text-fill-color: var(--brand-orange-contrast, #C44700) !important;
-}
-html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-detail,
-html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-action {
-  color: #216342 !important;
-  -webkit-text-fill-color: #216342 !important;
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .campaign-premium-reference-grid .campaign-premium-tile:nth-child(n+2) {
+    display: none !important;
+  }
 }

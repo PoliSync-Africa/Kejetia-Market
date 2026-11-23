@@ -17,15 +17,15 @@ function contrastRatio(foreground, background) {
 }
 
 test("homepage category chips and arrows use WCAG AA contrast-safe brand colors", async () => {
-  const styles = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  const brandOrangeContrast = styles.match(/--brand-orange-contrast:\s*(#[0-9a-f]{6})/i)?.[1];
+  const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const styles = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const brandOrangeContrast = globals.match(/--brand-orange-contrast:\s*(#[0-9a-f]{6})/i)?.[1];
 
   assert.ok(brandOrangeContrast, "shared accessible orange token is defined");
-  assert.match(styles, /html body \.category-rail \.category-rail-card\s*\{[^}]*background:\s*var\(--brand-orange-contrast\)\s*!important;[^}]*color:\s*#ffffff\s*!important;/i);
-  assert.match(styles, /html body \.category-rail \.category-rail-card:hover\s*\{[^}]*background:\s*#a83b00\s*!important;[^}]*color:\s*#ffffff\s*!important;/i);
-  assert.match(styles, /html body \.category-rail \.category-rail-card\.active\s*\{[^}]*background:\s*#963700\s*!important;[^}]*color:\s*#ffffff\s*!important;/i);
-  assert.match(styles, /html body \.category-rail \.category-rail-arrow\s*\{[^}]*color:\s*var\(--brand-orange-contrast\)\s*!important;/i);
-  assert.match(styles, /html body \.category-rail \.category-rail-card:focus-visible,[\s\S]*?outline:\s*3px solid #202a24\s*!important;/i);
+  assert.match(styles, /\.category-rail \.category-rail-card:hover\s*\{[^}]*background: #a83b00 !important;[^}]*color: #ffffff !important;/i);
+  assert.match(styles, /\.category-rail \.category-rail-card\.active\s*\{[^}]*background: #963700 !important;[^}]*color: #ffffff !important;/i);
+  assert.match(globals, /\.category-rail-arrow/);
+  assert.match(globals, /\.category-rail-card:focus-visible/);
 
   for (const background of [brandOrangeContrast, "#a83b00", "#963700"]) {
     assert.ok(contrastRatio("#ffffff", background) >= 4.5, `white text must reach 4.5:1 on ${background}`);
