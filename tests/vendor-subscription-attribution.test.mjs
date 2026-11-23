@@ -97,4 +97,8 @@ test("subscription checkout treats uncertain provider starts as unresolved and s
   assert.match(initialize, /status: \{ \$in: \["initializing", "initialization_unknown", "pending"\] \}/);
   assert.doesNotMatch(initialize, /status: "pending", createdAt: \{ \$gt: new Date\(now\.getTime\(\) - 15 \* 60 \* 1000\) \}/,
     "a pending provider checkout must not be treated as abandoned solely because it is older than 15 minutes");
+  assert.match(verify, /String\(data\.reference \|\| ""\) !== reference/);
+  assert.match(verify, /new Set\(\["failed", "abandoned"\]\)/);
+  assert.match(verify, /providerTerminalAt/);
+  assert.match(verify, /This checkout remains unresolved/);
 });
