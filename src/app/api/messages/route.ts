@@ -75,11 +75,17 @@ async function getActiveProduct(db: Db, productId: ObjectId) {
   if (!product) return null;
   const sellerId = idFrom(product.sellerId);
   if (!sellerId) return null;
-  const sellerProfile = await db.collection("seller_profiles").findOne({
-    status: "approved",
-    $or: [{ userId: sellerId.toString() }, { userId: sellerId }]
-  }, { projection: { _id: 1 } });
-  if (!sellerProfile) return null;
+  const [sellerProfile, sellerUser] = await Promise.all([
+    db.collection("seller_profiles").findOne({
+      status: "approved",
+      $or: [{ userId: sellerId.toString() }, { userId: sellerId }]
+    }, { projection: { _id: 1, businessType: 1, vendorSubscription: 1 } }),
+    db.collection("users").findOne({ _id: sellerId, role: "seller", sellerStatus: "approved" }, { projection: { _id: 1 } })
+  ]);
+  if (!sellerProfile || !sellerUser || !["retail", "wholesale", "suppliers", "manufacturers"].includes(String(sellerProfile.businessType || ""))) return null;
+  const subscription = sellerProfile.vendorSubscription as { currentPeriodEndAt?: unknown; status?: unknown } | undefined;
+  const periodEnd = subscription?.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
+  if (!periodEnd || periodEnd <= new Date() || !["trial", "active"].includes(String(subscription?.status || ""))) return null;
   return { id: product._id as ObjectId, name: String(product.name || "Marketplace product"), sellerId };
 }
 
