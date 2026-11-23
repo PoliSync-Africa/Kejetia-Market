@@ -567,10 +567,6 @@ export default function SellerRegistrationPage() {
         setMessage("Tell us briefly where you heard about Kejetia Online Mall.");
         return false;
       }
-      if (!shopGps) {
-        setMessage("Capture the physical shop location with GPS before continuing.");
-        return false;
-      }
       if (!isExistingAccount && !passwordValid) {
         setMessage("Complete all five password requirements before continuing.");
         return false;
@@ -1004,7 +1000,7 @@ export default function SellerRegistrationPage() {
               <textarea value={form.description} onChange={(event) => update("description", event.target.value)} maxLength={1000} rows={3} required placeholder="Describe the products you sell and what customers can expect." />
             </label>
             <h3>Shop and dispatch location</h3>
-            <p className="muted">Enter your shop address and dispatch location, then capture your current GPS location while at the physical shop.</p>
+            <p className="muted">Enter your shop address and dispatch location. GPS verification is optional and can provide an additional location check.</p>
             <div className="field-label">
               <button type="button" onClick={captureShopGps} disabled={gpsBusy || busy} className="secondary-button">
                 {gpsBusy ? "Getting GPS location…" : shopGps ? "Capture GPS again" : "Verify shop location with GPS"}
@@ -1012,7 +1008,7 @@ export default function SellerRegistrationPage() {
               {shopGps ? (
                 <small className="muted">GPS captured (accuracy ±{Math.round(shopGps.accuracy)} m). Coordinates will be checked by the server; GPS alone does not prove shop ownership.</small>
               ) : (
-                <small className="muted">Location permission is required. Capture the location from the physical shop; do not use a remote location.</small>
+                <small className="muted">Optional: capture GPS at the physical shop for an additional location check. You can continue without granting location permission.</small>
               )}
             </div>
             <div className="form-grid">
@@ -1022,10 +1018,10 @@ export default function SellerRegistrationPage() {
                   <option value="Ashanti">Ashanti Region</option>
                   <option value="Greater Accra">Greater Accra Region</option>
                 </select>
-                <small className="muted">The physical shop must be in Ashanti Region or Greater Accra Region.</small>
+                <small className="muted">Region is matched to your selected city: Accra is Greater Accra; Kumasi is Ashanti.</small>
               </label>
               <label className="field-label">Town / city <strong>Required</strong>
-                <input value={form.townCity} onChange={(event) => update("townCity", event.target.value)} autoComplete="address-level2" maxLength={100} required placeholder="Enter your town or city" />
+                <select value={form.townCity} onChange={(event) => { const city = event.target.value; update("townCity", city); update("region", city === "Accra" ? "Greater Accra" : city === "Kumasi" ? "Ashanti" : ""); }} autoComplete="address-level2" required><option value="">Choose your shop city</option><option value="Accra">Accra</option><option value="Kumasi">Kumasi</option></select>
               </label>
               <label className="field-label">Shop area / street address
                 <input value={form.shopLocation} onChange={(event) => update("shopLocation", event.target.value)} autoComplete="street-address" maxLength={200} required placeholder="Market, street, shop number or landmark" />
@@ -1205,7 +1201,7 @@ export default function SellerRegistrationPage() {
           {draftRestored && <p className="seller-draft-note" role="status">Saved shop details were restored for this browser tab. Passwords, contact details, payout details, registration numbers, identity numbers, OTPs and uploaded files are never saved in the draft.</p>}
         </form>
       </section>
-      <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-footnote-copy">Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a physical shop in Ashanti Region or Greater Accra Region. GPS location is checked during submission; product publishing is available after seller approval.</span></p>
+      <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-footnote-copy">Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a physical shop in Ashanti Region or Greater Accra Region. GPS verification is optional; the declared shop city and region must be Accra/Greater Accra or Kumasi/Ashanti. Product publishing is available after seller approval.</span></p>
       <div className="seller-registration-links"><Link href="/account">Already have an account? Sign in</Link><Link href="/seller-guide">Vendor guide</Link><Link href="/seller-policies">Vendor policies</Link></div>
     </div>
   </main>;
