@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { createHash, randomBytes, scrypt as nodeScrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { getDatabase } from "@/lib/mongodb";
+import { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import type { ObjectId } from "mongodb";
 
 const scrypt = promisify(nodeScrypt);
@@ -29,6 +30,7 @@ export type AuthUser = {
   businessType?: "retail" | "wholesale" | "suppliers" | "manufacturers" | null;
   verified: boolean;
   profilePhotoUrl?: string | null;
+  settings?: { language?: "en" | "tw" | "fr" };
 };
 
 function normalizeEmail(value: unknown) {
@@ -36,7 +38,7 @@ function normalizeEmail(value: unknown) {
 }
 
 function normalizePhone(value: unknown) {
-  return typeof value === "string" ? value.replace(/[\s()-]/g, "") : "";
+  return normalizeGhanaMobilePhone(value) || "";
 }
 
 export async function hashPassword(password: string) {
@@ -77,15 +79,29 @@ function hashSessionToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-export async function createSession(userId: ObjectId) {
+export async function createSession(userId: ObjectId, options: { mfaVerified?: boolean } = {}) {
+  const db = await getDatabase();
+  const account = await db.collection("users").findOne(
+    { _id: userId },
+    { projection: { accountMfaEnabledAt: 1 } }
+  );
+  const mfaEnabled = Boolean(account?.accountMfaEnabledAt);
+  if (mfaEnabled && options.mfaVerified !== true) {
+    throw new Error("Account authenticator verification is required before issuing a session.");
+  }
+  if (!mfaEnabled && options.mfaVerified === true) {
+    throw new Error("This account no longer requires an authenticator challenge. Sign in again.");
+  }
+
   const token = randomBytes(32).toString("base64url");
   const tokenHash = hashSessionToken(token);
-  const db = await getDatabase();
+  const now = new Date();
   await db.collection("sessions").insertOne({
     tokenHash,
     userId,
-    createdAt: new Date(),
-    expiresAt: new Date(Date.now() + SESSION_TTL_MS)
+    createdAt: now,
+    expiresAt: new Date(now.getTime() + SESSION_TTL_MS),
+    ...(mfaEnabled ? { mfaVerifiedAt: now } : {})
   });
 
   const store = await cookies();
@@ -97,7 +113,6 @@ export async function createSession(userId: ObjectId) {
     maxAge: SESSION_TTL_MS / 1000
   });
 }
-
 export async function destroySession() {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
@@ -127,7 +142,18 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   if (!session) return null;
 
   let user = await db.collection("users").findOne({ _id: session.userId });
-  if (!user || user.disabledAt) return null;
+  // Re-check governance on every request, not only at login. This prevents stale
+  // sessions and inconsistent legacy flags from bypassing suspension/deletion.
+  if (
+    !user ||
+    user.disabledAt ||
+    user.suspendedAt ||
+    user.accountGovernance?.status === "suspended" ||
+    (user.deletionRequestedAt && user.scheduledDeletionAt)
+  ) return null;
+
+  // A session issued before MFA enrollment must never remain valid after MFA is enabled.
+  if (user.accountMfaEnabledAt && !session.mfaVerifiedAt) return null;
 
   // Privileged identities must never be interpreted as ordinary marketplace
   // users. Super Admin uses the separate super_admin_accounts/session system;
@@ -172,7 +198,10 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     sellerStatus: user.role === "seller" ? (user.sellerStatus && user.sellerStatus !== "not_seller" ? user.sellerStatus : "not_applied") : "not_seller",
     businessType: ["retail", "wholesale", "suppliers", "manufacturers"].includes(user.businessType) ? user.businessType : null,
     verified: Boolean(user.verified),
-    profilePhotoUrl: typeof user.profilePhotoUrl === "string" ? user.profilePhotoUrl : null
+    profilePhotoUrl: typeof user.profilePhotoUrl === "string" ? user.profilePhotoUrl : null,
+    settings: {
+      language: ["en", "tw", "fr"].includes(user.settings?.language) ? user.settings.language as "en" | "tw" | "fr" : undefined
+    }
   };
 }
 

@@ -2,17 +2,20 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-test("homepage brand uses the committed logo asset to avoid broken image requests", async () => {
+test("homepage brand loads the official horizontal logo directly without the Next.js optimizer", async () => {
   const homePage = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  const imageStart = homePage.indexOf('className="kejetia-brand-frame kejetia-brand-icon"');
+  const imageStart = homePage.indexOf('className="kejetia-official-logo"');
   const imageEnd = homePage.indexOf("/>", imageStart);
   assert.notEqual(imageStart, -1);
   assert.notEqual(imageEnd, -1);
   const image = homePage.slice(imageStart, imageEnd);
-  assert.match(image, /src="\/kejetia-logo-square-512\.png"/);
+  assert.match(image, /src="\/public:kejetia-onlinemall-original-logo\.PNG"/);
+  assert.match(image, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.match(image, /unoptimized/);
-  assert.match(image, /width=\{56\}/);
-  assert.match(image, /height=\{56\}/);
+  assert.match(image, /width=\{380\}/);
+  assert.match(image, /height=\{127\}/);
+  await readFile(new URL("../public/public:kejetia-onlinemall-original-logo.PNG", import.meta.url));
+  await readFile(new URL("../public/kejetia-market-full-logo.png", import.meta.url));
 });
 
 test("brand WebP is generated from the original PNG during dev and production builds", async () => {
@@ -27,4 +30,26 @@ test("brand WebP is generated from the original PNG during dev and production bu
   assert.match(generator, /kejetia-logo-square-112\.webp/);
   assert.match(generator, /\.resize\(112, 112/);
   assert.match(generator, /\.webp\(\{ quality: 82/);
+});
+
+test("responsive horizontal logo variants are generated and size-checked", async () => {
+  const homePage = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const generator = await readFile(new URL("../scripts/prepare-brand-assets.mjs", import.meta.url), "utf8");
+  const assertion = await readFile(new URL("../scripts/assert-brand-assets.mjs", import.meta.url), "utf8");
+  assert.match(generator, /\[240, 380, 480, 760, 1140\]\.map\(\(width\)/);
+  assert.ok(generator.includes("kejetia-market-logo-${width}.webp"));
+  assert.ok(generator.includes(".resize({ width: variant.width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 })"));
+  assert.ok(generator.includes(".webp({ quality: 100, effort: 6, smartSubsample: false })"));
+
+  // Scope the no-<picture> assertion to the header logo only; other homepage
+  // components may legitimately use picture/source for responsive product media.
+  const logoStart = homePage.indexOf('className="brand brand-logo-link brand-lockup-motion"');
+  const logoEnd = homePage.indexOf("</Link>", logoStart);
+  assert.notEqual(logoStart, -1);
+  assert.notEqual(logoEnd, -1);
+  const logoLockup = homePage.slice(logoStart, logoEnd);
+  assert.ok(!logoLockup.includes("<picture>"));
+  assert.ok(!logoLockup.includes('type="image/webp"'));
+  assert.ok(logoLockup.includes('src="/public:kejetia-onlinemall-original-logo.PNG"'));
+  assert.ok(assertion.includes("kejetia-market-logo-${width}.webp"));
 });

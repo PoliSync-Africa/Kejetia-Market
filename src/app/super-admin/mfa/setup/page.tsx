@@ -91,7 +91,7 @@ export default function SuperAdminMfaSetupPage() {
           </>
         ) : setup ? (
           <>
-            <p style={{ color: "#70766f", lineHeight: 1.65 }}>Add Kejetia Market to an authenticator app such as Google Authenticator, Microsoft Authenticator, 1Password or another TOTP-compatible app. Choose manual setup and enter this key.</p>
+            <p style={{ color: "#70766f", lineHeight: 1.65 }}>Add Kejetia Online Mall to an authenticator app such as Google Authenticator, Microsoft Authenticator, 1Password or another TOTP-compatible app. Choose manual setup and enter this key.</p>
             <div style={{ background: "#f5f6f3", border: "1px solid #e0e5dc", borderRadius: 10, padding: 16, margin: "16px 0" }}>
               <span style={{ display: "block", color: "#70766f", fontSize: 12, marginBottom: 8 }}>Authenticator setup key</span>
               <code style={{ display: "block", fontSize: 18, fontWeight: 700, letterSpacing: ".12em", overflowWrap: "anywhere" }}>{setup.secret}</code>

@@ -15,7 +15,7 @@ test("the in-stock catalogue filter requires a numeric positive stock value", ()
 });
 
 test("unknown stock is not reported as sold out, and cart checkout requires a known stock count", () => {
-  assert.match(home, /Check availability with seller/);
+  assert.match(home, /Check availability with vendor/);
   assert.match(cart, /!Number\.isSafeInteger\(product\.stock\) \|\| product\.stock < 0 \|\| product\.stock < quantity/);
 });
 
