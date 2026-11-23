@@ -33,8 +33,46 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Paystack verification is temporarily unavailable. No subscription state was changed." }, { status: 502, headers: NO_STORE });
   }
   const data = payload?.data;
-  if (!response.ok || payload?.status !== true || data?.status !== "success") {
-    return NextResponse.json({ paid: false, status: data?.status || "unverified", message: "Paystack has not confirmed a successful payment." }, { status: 409, headers: NO_STORE });
+  // Never reconcile a local payment from a response for a different reference.
+  if (!response.ok || payload?.status !== true || !data?.status || String(data.reference || "") !== reference) {
+    return NextResponse.json({ paid: false, status: "unverified", message: "Paystack has not returned a conclusive result for this payment reference." }, { status: 409, headers: NO_STORE });
+  }
+  const providerStatus = String(data.status).toLowerCase();
+  if (providerStatus !== "success") {
+    // Only provider-confirmed terminal outcomes release the checkout guard.
+    // "pending", "ongoing", and unknown statuses remain unresolved to prevent
+    // a second charge while the original transaction could still settle.
+    const terminalProviderStatuses = new Set(["failed", "abandoned"]);
+    if (terminalProviderStatuses.has(providerStatus)) {
+      await payments.updateOne(
+        { _id: payment._id, status: { $in: ["pending", "initializing", "initialization_unknown"] } },
+        { $set: { status: providerStatus, providerStatus, providerTerminalAt: new Date(), updatedAt: new Date() } }
+      );
+      // A concurrent webhook/verification may have won the state transition.
+      // Re-read before telling the seller this payment is safe to replace.
+      const latestPayment = await payments.findOne({ _id: payment._id }, { projection: { status: 1 } });
+      if (latestPayment?.status === "paid") {
+        return NextResponse.json({ paid: true, message: "Subscription payment is already verified." }, { headers: NO_STORE });
+      }
+      if (latestPayment?.status !== providerStatus) {
+        return NextResponse.json({
+          paid: false,
+          status: latestPayment?.status || "unverified",
+          message: "The payment state changed during reconciliation. Refresh and verify again before starting another checkout."
+        }, { status: 409, headers: NO_STORE });
+      }
+      return NextResponse.json({
+        paid: false,
+        status: providerStatus,
+        terminal: true,
+        message: "Paystack confirmed this checkout did not complete. You can safely start a new subscription checkout."
+      }, { status: 409, headers: NO_STORE });
+    }
+    return NextResponse.json({
+      paid: false,
+      status: providerStatus || "unverified",
+      message: "Paystack has not confirmed a successful or terminal payment outcome. This checkout remains unresolved."
+    }, { status: 409, headers: NO_STORE });
   }
   const plan = payment.plan === "yearly" ? "yearly" : "monthly";
   const expectedAmountSubunit = plan === "yearly" ? 105000 : 10000;
