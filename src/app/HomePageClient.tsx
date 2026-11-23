@@ -1374,6 +1374,99 @@ export default function HomePage() {
               priority
             />
           </Link>
+          <div className="kejetia-category-mega-wrap">
+            <button
+              type="button"
+              className="kejetia-category-mega-trigger"
+              aria-expanded={megaMenuOpen}
+              aria-controls="kejetia-category-mega-menu"
+              onClick={() => {
+                setMegaMenuOpen((open) => {
+                  if (!open) setMegaMenuActiveCategory("Featured");
+                  return !open;
+                });
+                setHeaderFiltersOpen(false);
+                setLanguageMenuOpen(false);
+                setCategoryMenuOpen(false);
+              }}
+            >
+              <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
+              <span>Categories</span>
+              <ChevronDown size={14} aria-hidden="true" />
+            </button>
+            {megaMenuOpen && <>
+              <button
+                type="button"
+                className="kejetia-category-backdrop"
+                aria-label="Close category menu"
+                tabIndex={-1}
+                onClick={() => setMegaMenuOpen(false)}
+              />
+              <section className="kejetia-category-mega-menu" id="kejetia-category-mega-menu" role="dialog" aria-modal="true" aria-labelledby="kejetia-category-mega-title">
+                <aside className="kejetia-category-sidebar">
+                  <div className="kejetia-category-sidebar-heading">
+                    <div>
+                      <small>EXPLORE KEJETIA</small>
+                      <strong id="kejetia-category-mega-title">Shop by category</strong>
+                    </div>
+                    <button type="button" className="kejetia-category-close" aria-label="Close categories" onClick={() => setMegaMenuOpen(false)}><X size={16} /></button>
+                  </div>
+                  <button
+                    type="button"
+                    className={megaMenuActiveCategory === "Featured" ? "kejetia-category-option is-active" : "kejetia-category-option"}
+                    aria-pressed={megaMenuActiveCategory === "Featured"}
+                    onMouseEnter={() => setMegaMenuActiveCategory("Featured")}
+                    onFocus={() => setMegaMenuActiveCategory("Featured")}
+                    onClick={() => setMegaMenuActiveCategory("Featured")}
+                  >
+                    <span className="kejetia-category-option-label"><Sparkles size={16} aria-hidden="true" /> Featured</span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </button>
+                  {categories.map((category) => {
+                    const CategoryIcon = iconMap[category.icon] || ShoppingBag;
+                    const isActive = megaMenuActiveCategory === category.name;
+                    return <button
+                      key={category.name}
+                      type="button"
+                      className={isActive ? "kejetia-category-option is-active" : "kejetia-category-option"}
+                      aria-pressed={isActive}
+                      onMouseEnter={() => setMegaMenuActiveCategory(category.name)}
+                      onFocus={() => setMegaMenuActiveCategory(category.name)}
+                      onClick={() => setMegaMenuActiveCategory(category.name)}
+                    >
+                      <span className="kejetia-category-option-label"><CategoryIcon size={16} aria-hidden="true" /> {categoryName(category.name)}</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </button>;
+                  })}
+                </aside>
+                <div className="kejetia-category-mega-content">
+                  <div className="kejetia-category-mega-heading">
+                    <div>
+                      <small>DISCOVER SOMETHING NEW</small>
+                      <h2>{megaMenuActiveCategory === "Featured" ? "Popular categories and finds" : categoryName(megaMenuActiveCategory)}</h2>
+                      <p>Explore popular picks from sellers across Ghana.</p>
+                    </div>
+                    <button type="button" className="kejetia-category-view-all" onClick={() => applyMegaMenuSelection("", megaMenuActiveCategory === "Featured" ? "All" : megaMenuActiveCategory)}>
+                      View all <ArrowRight size={14} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div className="kejetia-category-tile-grid">
+                    {megaMenuTiles.map((tile, index) => <button
+                      key={tile.label}
+                      type="button"
+                      className="kejetia-category-tile"
+                      onClick={() => applyMegaMenuSelection(tile.label, megaMenuActiveCategory === "Featured" ? "All" : megaMenuActiveCategory)}
+                    >
+                      <span className="kejetia-category-tile-image">
+                        <MarketplaceImage src={tile.image} alt="" width={96} height={96} sizes="96px" loading={index > 4 ? "lazy" : "eager"} />
+                      </span>
+                      <span className="kejetia-category-tile-label">{tile.label}</span>
+                    </button>)}
+                  </div>
+                </div>
+              </section>
+            </>}
+          </div>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setSearchResultsVisible(true); if (search.trim()) void trackMarketplaceEvent("search"); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); refreshCatalogueWithFilters(); window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })); } }}>
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); setSearchResultsVisible(false); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
             {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);setSearchResultsVisible(false);refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType);}}><X size={16} /></button>}
