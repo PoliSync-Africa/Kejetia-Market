@@ -568,3 +568,6 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   }
   .storefront-rebuild-v1 .storefront-reference-category-icon { width: 48px; height: 48px; }
 }
+
+.storefront-rebuild-v1 .storefront-reference-section-head button { display:inline-flex; align-items:center; gap:6px; border:0; padding:0; background:transparent; color:#f4510b; font:inherit; font-size:13px; font-weight:750; white-space:nowrap; cursor:pointer; }
+@media(max-width:760px){.storefront-rebuild-v1 .storefront-reference-section-head button{font-size:12px}}
