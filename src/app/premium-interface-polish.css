@@ -574,7 +574,6 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 
 
 /* Fresh storefront hero: one paired carousel, one shared pagination row, no arrow controls. */
-.storefront-rebuild-v1 > :first-child { display: none !important; }
 .storefront-rebuild-v1 > header ~ *:not(.fresh-home-hero):not(.toast):not(.product-modal-backdrop) {
   display: none !important;
 }
