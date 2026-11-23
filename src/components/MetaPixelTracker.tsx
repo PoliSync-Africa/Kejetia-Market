@@ -239,6 +239,9 @@ export default function MetaPixelTracker() {
     const pageKey = "page:" + pathname;
     if (lastPageEvent.current === pageKey) return;
 
+    // Never send query strings or fragments (which may contain email addresses,
+    // tokens, search terms, or other user-provided values) to Meta as page URLs.
+    getPixel()?.("set", "page", pathname);
     getPixel()?.("track", "PageView");
     lastPageEvent.current = pageKey;
 
