@@ -17,6 +17,10 @@ test("advertising payment ledger is append-only and idempotent by provider refer
     assert.match(ledger, new RegExp(field));
   }
   assert.match(ledger, /ADVERTISING_PAYMENT_LEDGER_CONFLICT/);
+  assert.match(ledger, /catch \(error\)/);
+  assert.match(ledger, /error\.code === 11000/);
+  assert.match(ledger, /if \(!isDuplicateKeyError\) throw error/);
+  assert.match(ledger, /const persisted = await ledger\.findOne/);
 });
 
 test("advertiser verification writes the verified ledger before changing campaign billing state", () => {
