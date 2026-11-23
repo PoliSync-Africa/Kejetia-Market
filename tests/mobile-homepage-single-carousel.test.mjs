@@ -22,3 +22,18 @@ test("mobile workspace and category menus remain full-width and inside the viewp
   assert.match(css, /\.kejetia-category-mega-menu\s*\{[\s\S]*?position: fixed !important;[\s\S]*?grid-template-columns: minmax\(112px, 34%\) minmax\(0, 1fr\) !important/);
   assert.match(css, /\.kejetia-category-sidebar,\s*html body main\.storefront-rebuild-v1 \.kejetia-category-mega-content/);
 });
+
+
+test("mobile premium promotion carousel displays one card at a time", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?campaign-premium-reference-grid \.campaign-premium-tile:nth-child\(n\+2\)\s*\{\s*display: none !important;/);
+});
+
+test("small orange text and announcement elements use contrast-safe colors", async () => {
+  const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(globals, /--brand-orange-contrast:#C44700/);
+  assert.match(css, /Accessible mobile and announcement contrast recovery/);
+  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-name\s*\{[^}]*color: #C44700 !important;/);
+  assert.match(css, /market-announcement-promo-copy small\s*\{\s*color: #ffffff !important;/);
+});
