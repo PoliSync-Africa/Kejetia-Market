@@ -43,6 +43,15 @@ test("sending a message creates an in-app notification linking to the private co
   assert.match(route, /recipientId,/);
 });
 
+test("header keeps the messages inbox separate from notifications and displays unread counts", () => {
+  assert.ok(homepage.includes('className="header-action messages-header-action"'));
+  assert.ok(homepage.includes('href={isAuthenticated ? "/messages" : "/account?returnTo=%2Fmessages"}'));
+  assert.ok(homepage.includes('className="notification-wrap"'));
+  assert.ok(homepage.includes('setMessagesUnreadCount(unreadCount)'));
+  assert.ok(homepage.includes('className="messages-head-icon"'));
+  assert.ok(homepage.includes('notificationsUnreadCount'));
+});
+
 test("product details offer in-platform messaging without reviving cart checkout", () => {
   assert.match(homepage, /\/messages\?productId=/);
   assert.match(homepage, /"messageSeller":"Message seller"/);
