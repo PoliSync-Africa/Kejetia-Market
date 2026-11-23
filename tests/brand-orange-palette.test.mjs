@@ -15,9 +15,9 @@ const layout = read("../src/app/layout.tsx");
 const sellerConfirmationEmail = read("../src/lib/seller-confirmation-email.ts");
 
 test("brand palette defines one shared orange and accessible action variants", () => {
-  assert.match(globals, /--brand-orange:#ff6a00;/i);
-  assert.match(globals, /--brand-orange-contrast:#c44700;/i);
-  assert.match(globals, /--brand-orange-hover:#e85d00;/i);
+  assert.match(globals, /--brand-orange:#FF5A00;/i);
+  assert.match(globals, /--brand-orange-contrast:#FF5A00;/i);
+  assert.match(globals, /--brand-orange-hover:#FF5A00;/i);
   assert.match(globals, /--orange:\s*var\(--brand-orange\)/i);
   assert.match(globals, /--market-orange:\s*var\(--brand-orange\)/i);
   assert.match(storefront, /--pro-orange:\s*var\(--brand-orange\)/i);
@@ -34,7 +34,7 @@ test("account, registration, error, and footer accents consume the shared palett
   assert.match(errorPage, /background: "var\(--brand-orange-contrast\)"/);
   assert.match(footer, /color: var\(--brand-orange\)/);
   // The browser theme-color metadata requires a literal color and stays aligned with the palette.
-  assert.match(layout, /themeColor:\s*"#FF6A00"/);
+  assert.match(layout, /themeColor:\s*"#FF5A00"/);
 });
 
 test("legacy duplicate orange literals are absent from the primary brand stylesheets", () => {
@@ -53,7 +53,7 @@ test("primary actions use the shared accessible orange across web and mobile sur
   assert.match(finalPalette, /background-color: var\(--brand-orange-hover\) !important;/);
   assert.match(finalPalette, /!important/);
   assert.match(storefront, /accent-color: var\(--brand-orange-contrast\)/);
-  assert.match(sellerConfirmationEmail, /background:#ff6a00;color:#171717/i);
-  assert.match(sellerConfirmationEmail, /background:#c44700;border-radius:9px;color:#ffffff/i);
+  assert.match(sellerConfirmationEmail, /background:#FF5A00;color:#171717/i);
+  assert.match(sellerConfirmationEmail, /background:#FF5A00;border-radius:9px;color:#ffffff/i);
   assert.doesNotMatch(sellerConfirmationEmail, /#f97316|#c2410c/i);
 });

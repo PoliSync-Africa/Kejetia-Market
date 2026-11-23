@@ -65,7 +65,7 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   assert.match(layout, /title:\s*\{\s*default: "Kejetia Online Mall/);
   assert.match(layout, /applicationName: "Kejetia Online Mall"/);
   assert.match(manifest, /"name": "Kejetia Online Mall"/);
-  assert.match(manifest, /"theme_color": "#ff6a00"/);
+  assert.match(manifest, /"theme_color": "#FF5A00"/);
   assert.match(home, /Shop from vendors across Ghana/);
   assert.match(home, /Vendor and product transparency/);
   assert.match(home, /Product description has not been provided by the vendor yet/);

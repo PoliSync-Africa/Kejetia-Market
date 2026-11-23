@@ -28,7 +28,7 @@ const labelStyle: React.CSSProperties = { color: "#626262", fontSize: 13, fontWe
 const headingStyle: React.CSSProperties = { fontSize: 22, fontWeight: 800, letterSpacing: "-.025em", margin: "0 0 8px", color: "#171717" };
 const numberStyle: React.CSSProperties = { display: "block", fontSize: 28, fontWeight: 800, letterSpacing: "-.04em", lineHeight: 1.25, color: "#191919" };
 const subStyle: React.CSSProperties = { color: "#666", fontSize: 12, marginTop: 7, lineHeight: 1.5 };
-const buttonStyle: React.CSSProperties = { border: 0, borderRadius: 10, padding: "10px 14px", background: "#ff6a00", color: "#fff", fontWeight: 750, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer" };
+const buttonStyle: React.CSSProperties = { border: 0, borderRadius: 10, padding: "10px 14px", background: "#FF5A00", color: "#fff", fontWeight: 750, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer" };
 
 function fmt(value: number) { return new Intl.NumberFormat("en-GH", { maximumFractionDigits: 0 }).format(value || 0); }
 function money(value: number) { return new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS", maximumFractionDigits: 2 }).format(value || 0); }
@@ -136,7 +136,7 @@ export default function SuperAdminAnalyticsCentre() {
           </select>
         </label>
         <button type="button" onClick={() => void refresh()} disabled={busy} style={{ ...buttonStyle, background: "#fff", color: "#171717" }}><RefreshCw size={15}/>{busy ? "Refreshing…" : "Refresh data"}</button>
-        <button type="button" onClick={exportCsv} disabled={!data} style={{ ...buttonStyle, background: "#ff6a00" }}><Download size={15}/> Export CSV</button>
+        <button type="button" onClick={exportCsv} disabled={!data} style={{ ...buttonStyle, background: "#FF5A00" }}><Download size={15}/> Export CSV</button>
         <button type="button" onClick={() => window.print()} style={{ ...buttonStyle, background: "transparent", border: "1px solid #bdb2aa" }}><FileText size={15}/> Print / Save PDF</button>
       </div>
     </header>
@@ -145,7 +145,7 @@ export default function SuperAdminAnalyticsCentre() {
     <section aria-labelledby="meta-pixel-status-heading" style={{ ...cardStyle, marginBottom: 18, borderColor: pixelStatus === "loaded" ? "#b8e4c6" : pixelStatus === "failed" ? "#f1c1b8" : "#ffe0c9", background: pixelStatus === "loaded" ? "#f2fbf5" : pixelStatus === "failed" ? "#fff5f3" : "#fff8f2" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
         <div style={{ minWidth: 0, flex: "1 1 280px" }}>
-          <h2 id="meta-pixel-status-heading" style={{ ...headingStyle, fontSize: 17, display: "flex", alignItems: "center", gap: 8 }}><Activity size={19} color="#ff6a00"/> Meta Pixel tracking</h2>
+          <h2 id="meta-pixel-status-heading" style={{ ...headingStyle, fontSize: 17, display: "flex", alignItems: "center", gap: 8 }}><Activity size={19} color="#FF5A00"/> Meta Pixel tracking</h2>
           <p style={{ ...subStyle, marginBottom: 6 }}>Pixel ID: 1126045026692581 · Status applies to this browser session, not every visitor.</p>
           <p role="status" aria-live="polite" style={{ margin: 0, color: pixelStatus === "failed" ? "#9d2e1b" : pixelStatus === "loaded" ? "#146c38" : "#5c514a", fontSize: 13, lineHeight: 1.6, fontWeight: 650 }}>
             {pixelStatus === "loaded" && "Loaded — advertising consent is enabled and the Meta Pixel script loaded successfully in this browser."}
@@ -161,7 +161,7 @@ export default function SuperAdminAnalyticsCentre() {
     {data && <>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", margin: "0 0 12px" }}>
         <div><h2 style={headingStyle}>Performance overview</h2><p style={{ margin: 0, color: "#666", fontSize: 13 }}>{date(data.range.from)} – {date(data.range.to)} · Values are sourced from current database records.</p></div>
-        <span style={{ background: data.analytics.available ? "#e8f7ed" : "#fff1e5", color: data.analytics.available ? "#146c38" : "#8c3c00", padding: "7px 11px", borderRadius: 999, fontSize: 12, fontWeight: 800 }}>{data.analytics.available ? "Analytics collecting" : "Awaiting consented traffic"}</span>
+        <span style={{ background: data.analytics.available ? "#e8f7ed" : "#fff1e5", color: data.analytics.available ? "#146c38" : "#FF5A00", padding: "7px 11px", borderRadius: 999, fontSize: 12, fontWeight: 800 }}>{data.analytics.available ? "Analytics collecting" : "Awaiting consented traffic"}</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,190px),1fr))", gap: 12, marginBottom: 24 }}>
         {[
@@ -173,7 +173,7 @@ export default function SuperAdminAnalyticsCentre() {
           { label: "Paid orders", value: fmt(data.marketplace.paidOrders), note: "Marketplace order records", icon: FileText },
           { label: "Gross sales", value: money(data.marketplace.grossSalesGhs), note: "GHS · financial ledger", icon: BarChart3 },
           { label: "Platform fees", value: money(data.marketplace.platformFeesGhs), note: "GHS · financial ledger", icon: Activity }
-        ].map(item => { const Icon = item.icon; return <article key={item.label} style={cardStyle}><Icon size={19} color="#ff6a00"/><span style={{ ...labelStyle, marginTop: 13 }}>{item.label}</span><strong style={{ ...numberStyle, fontSize: 25 }}>{item.value}</strong><p style={subStyle}>{item.note}</p></article>; })}
+        ].map(item => { const Icon = item.icon; return <article key={item.label} style={cardStyle}><Icon size={19} color="#FF5A00"/><span style={{ ...labelStyle, marginTop: 13 }}>{item.label}</span><strong style={{ ...numberStyle, fontSize: 25 }}>{item.value}</strong><p style={subStyle}>{item.note}</p></article>; })}
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))", gap: 16, marginBottom: 24 }}>
@@ -181,7 +181,7 @@ export default function SuperAdminAnalyticsCentre() {
           {data.topPages.length ? <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}><thead><tr><th align="left" style={{ padding: "10px 6px", color: "#666" }}>Page path</th><th align="right" style={{ padding: "10px 6px", color: "#666" }}>Views</th><th align="right" style={{ padding: "10px 6px", color: "#666" }}>Visitors</th></tr></thead><tbody>{data.topPages.map(row => <tr key={row.path}><td style={{ borderTop: "1px solid #eee", padding: "11px 6px", overflowWrap: "anywhere" }}>{row.path}</td><td align="right" style={{ borderTop: "1px solid #eee", padding: "11px 6px", fontWeight: 800 }}>{fmt(row.views)}</td><td align="right" style={{ borderTop: "1px solid #eee", padding: "11px 6px" }}>{fmt(row.uniqueVisitors)}</td></tr>)}</tbody></table></div> : <p style={subStyle}>No page-view records yet. Visitors who have not opted into analytics are intentionally excluded.</p>}
         </section>
         <section style={cardStyle}><h2 style={headingStyle}>Traffic sources &amp; devices</h2><p style={subStyle}>Source labels are reduced to host or campaign identifiers; no full referrer URLs are stored.</p>
-          {[...data.trafficSources.map(row => ({ label: row.source, value: row.visits, group: "Source" })), ...data.devices.map(row => ({ label: row.device, value: row.views, group: "Device" }))].length ? <div style={{ display: "grid", gap: 10 }}>{[...data.trafficSources.map(row => ({ label: row.source, value: row.visits, group: "Source" })), ...data.devices.map(row => ({ label: row.device, value: row.views, group: "Device" }))].map((row, index) => <div key={row.group + row.label} style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8, alignItems: "center" }}><span style={{ fontSize: 13, color: "#555" }}>{row.group} · {row.label}</span><strong style={{ fontSize: 13 }}>{fmt(row.value)}</strong><span style={{ gridColumn: "1 / -1", height: 5, borderRadius: 99, background: "#f1f1f1", overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: (row.value / Math.max(1, ...data.trafficSources.map(item => item.visits), ...data.devices.map(item => item.views)) * 100) + "%", background: index < data.trafficSources.length ? "#ff6a00" : "#3d3d3d" }}/></span></div>)}</div> : <p style={subStyle}>No consented source/device records available for this period.</p>}
+          {[...data.trafficSources.map(row => ({ label: row.source, value: row.visits, group: "Source" })), ...data.devices.map(row => ({ label: row.device, value: row.views, group: "Device" }))].length ? <div style={{ display: "grid", gap: 10 }}>{[...data.trafficSources.map(row => ({ label: row.source, value: row.visits, group: "Source" })), ...data.devices.map(row => ({ label: row.device, value: row.views, group: "Device" }))].map((row, index) => <div key={row.group + row.label} style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8, alignItems: "center" }}><span style={{ fontSize: 13, color: "#555" }}>{row.group} · {row.label}</span><strong style={{ fontSize: 13 }}>{fmt(row.value)}</strong><span style={{ gridColumn: "1 / -1", height: 5, borderRadius: 99, background: "#f1f1f1", overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: (row.value / Math.max(1, ...data.trafficSources.map(item => item.visits), ...data.devices.map(item => item.views)) * 100) + "%", background: index < data.trafficSources.length ? "#FF5A00" : "#3d3d3d" }}/></span></div>)}</div> : <p style={subStyle}>No consented source/device records available for this period.</p>}
           <p style={subStyle}>Catalogue: {fmt(data.marketplace.activeListings)} active listings · Sellers: {fmt(data.marketplace.approvedSellers)} approved</p>
         </section>
       </div>
@@ -189,21 +189,21 @@ export default function SuperAdminAnalyticsCentre() {
 
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,340px),1fr))", gap: 16, marginBottom: 24 }}>
       <section style={cardStyle}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Search color="#ff6a00" size={22}/><h2 style={headingStyle}>Search engine visibility</h2></div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Search color="#FF5A00" size={22}/><h2 style={headingStyle}>Search engine visibility</h2></div>
         <p style={subStyle}>Google Search Console reports measured clicks, impressions, CTR and average position. Search performance usually has a reporting delay.</p>
         <button type="button" style={buttonStyle} onClick={() => void loadSearchConsole()}><RefreshCw size={15}/> Check Search Console</button>
         <p role="status" style={{ ...subStyle, marginTop: 12 }}>{searchMessage}</p>
         {search?.connected && <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}><thead><tr>{["Search query","Clicks","Impressions","CTR","Avg. position"].map(title => <th key={title} align={title === "Search query" ? "left" : "right"} style={{ padding: "8px 5px", borderBottom: "1px solid #eee" }}>{title}</th>)}</tr></thead><tbody>{search.rows.map(row => <tr key={row.query}><td style={{ padding: "9px 5px", borderBottom: "1px solid #f2f2f2" }}>{row.query}</td><td align="right">{fmt(row.clicks)}</td><td align="right">{fmt(row.impressions)}</td><td align="right">{row.ctr}%</td><td align="right">{row.averagePosition}</td></tr>)}</tbody></table></div>}
       </section>
       <section style={cardStyle}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Sparkles color="#ff6a00" size={22}/><h2 style={headingStyle}>Kejetia AI Analyst</h2></div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Sparkles color="#FF5A00" size={22}/><h2 style={headingStyle}>Kejetia AI Analyst</h2></div>
         <p style={subStyle}>Generate evidence-grounded insights from aggregated analytics and marketplace records. If Gemini is not configured, deterministic rules are used instead.</p>
         <button type="button" style={buttonStyle} onClick={() => void runAnalyst()}><Sparkles size={15}/> Analyse selected period</button>
         {analystMessage && <p role="status" style={subStyle}>{analystMessage}</p>}
         {analyst && <div style={{ marginTop: 14 }}>
-          <span style={{ display: "inline-block", borderRadius: 999, background: "#fff1e5", color: "#8c3c00", padding: "5px 9px", fontSize: 11, fontWeight: 800 }}>{analyst.analystMode.replace(/_/g, " ")}</span>
+          <span style={{ display: "inline-block", borderRadius: 999, background: "#fff1e5", color: "#FF5A00", padding: "5px 9px", fontSize: 11, fontWeight: 800 }}>{analyst.analystMode.replace(/_/g, " ")}</span>
           <p style={{ lineHeight: 1.65, whiteSpace: "pre-wrap", fontSize: 14 }}>{analyst.aiSummary}</p>
-          {analyst.insights.map(item => <article key={item.title} style={{ borderTop: "1px solid #eee", padding: "12px 0" }}><strong>{item.title}</strong><p style={subStyle}>{item.explanation}</p><p style={{ ...subStyle, color: "#8c3c00" }}>Recommended: {item.recommendation}</p></article>)}
+          {analyst.insights.map(item => <article key={item.title} style={{ borderTop: "1px solid #eee", padding: "12px 0" }}><strong>{item.title}</strong><p style={subStyle}>{item.explanation}</p><p style={{ ...subStyle, color: "#FF5A00" }}>Recommended: {item.recommendation}</p></article>)}
           <p style={subStyle}>Limitations: {analyst.limitations.join(" ")}</p>
         </div>}
       </section>
@@ -213,7 +213,7 @@ export default function SuperAdminAnalyticsCentre() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}><div><h2 style={headingStyle}>Reporting calendar</h2><p style={subStyle}>Create a verified report snapshot for the selected period. Scheduled generation runs daily and rolls up weekly, monthly, quarterly and annually.</p></div><button type="button" style={buttonStyle} onClick={() => void generateReport()}><CalendarDays size={16}/> Generate report</button></div>
       {reportMessage && <p role="status" style={subStyle}>{reportMessage}</p>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(145px,1fr))", gap: 10, margin: "18px 0" }}>
-        {[["Daily","Every day"],["Weekly","Every Monday"],["Monthly","First day of month"],["Quarterly","Quarter start"],["Annual","January 1"]].map(item => <div key={item[0]} style={{ border: "1px solid #eee", borderRadius: 12, padding: 13 }}><CalendarDays size={17} color="#ff6a00"/><strong style={{ display: "block", marginTop: 8 }}>{item[0]}</strong><span style={subStyle}>{item[1]}</span></div>)}
+        {[["Daily","Every day"],["Weekly","Every Monday"],["Monthly","First day of month"],["Quarterly","Quarter start"],["Annual","January 1"]].map(item => <div key={item[0]} style={{ border: "1px solid #eee", borderRadius: 12, padding: 13 }}><CalendarDays size={17} color="#FF5A00"/><strong style={{ display: "block", marginTop: 8 }}>{item[0]}</strong><span style={subStyle}>{item[1]}</span></div>)}
       </div>
       <h3 style={{ fontSize: 16, fontWeight: 800, margin: "20px 0 8px" }}>Recent report snapshots</h3>
       {reports.length ? <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}><thead><tr>{["Report","Period","Created","Status"].map(title => <th key={title} align="left" style={{ padding: "10px 8px", borderBottom: "1px solid #eee", color: "#666" }}>{title}</th>)}</tr></thead><tbody>{reports.map(report => <tr key={report.reportId}><td style={{ padding: "11px 8px", borderBottom: "1px solid #f0f0f0", fontWeight: 700 }}>{report.title}</td><td style={{ padding: "11px 8px", borderBottom: "1px solid #f0f0f0" }}>{report.period}</td><td style={{ padding: "11px 8px", borderBottom: "1px solid #f0f0f0" }}>{date(report.createdAt)}</td><td style={{ padding: "11px 8px", borderBottom: "1px solid #f0f0f0" }}>{report.status}</td></tr>)}</tbody></table></div> : <p style={subStyle}>No report snapshots saved for this date range yet.</p>}

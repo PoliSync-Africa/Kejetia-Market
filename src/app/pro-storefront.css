@@ -90,7 +90,7 @@ body { background: #fff !important; color: var(--pro-ink) !important; }
 }
 .category-tile:hover, .category-tile.selected {
   border-color: #f4b17c !important;
-  box-shadow: 0 10px 24px rgba(160,80,20,.10) !important;
+  box-shadow: 0 10px 24px rgba(255,90,0, .10) !important;
   transform: translateY(-2px);
 }
 .category-tile .category-icon { background: #fff0e1 !important; color: var(--pro-orange-dark) !important; border-radius: 14px !important; }
@@ -99,7 +99,7 @@ body { background: #fff !important; color: var(--pro-ink) !important; }
   border: 1px solid #f4ddc7 !important;
   border-radius: 24px !important;
   background: linear-gradient(115deg, #fff0df, #fffaf5 62%, #ffe6d0) !important;
-  box-shadow: 0 12px 30px rgba(115,60,18,.055) !important;
+  box-shadow: 0 12px 30px rgba(255,90,0, .055) !important;
   overflow: hidden !important;
 }
 .deal-inner { padding: clamp(24px, 4vw, 42px) !important; }
@@ -278,7 +278,7 @@ footer a:hover,
   color: var(--brand-orange-soft) !important;
 }
 .footer-modern .footer-bottom {
-  border-top-color: rgba(255, 106, 0, .55) !important;
+  border-top-color: rgba(255,90,0, .55) !important;
 }
 
 
@@ -641,11 +641,11 @@ a.support-float * {
   gap: 10px;
   min-height: 48px;
   padding: 10px 18px !important;
-  border: 2px solid #B94700 !important;
+  border: 2px solid #FF5A00 !important;
   border-radius: 16px !important;
   background: #ffffff !important;
-  color: #B94700 !important;
-  -webkit-text-fill-color: #B94700 !important;
+  color: #FF5A00 !important;
+  -webkit-text-fill-color: #FF5A00 !important;
   font-size: clamp(.92rem, 1.5vw, 1.2rem) !important;
   font-weight: 800 !important;
   line-height: 1.25;
@@ -656,8 +656,8 @@ a.support-float * {
 }
 .app-page.account-auth-wallpaper .vendor-registration-cta:hover {
   background: #fff7f1 !important;
-  color: #9B3C00 !important;
-  -webkit-text-fill-color: #9B3C00 !important;
+  color: #FF5A00 !important;
+  -webkit-text-fill-color: #FF5A00 !important;
   transform: translateY(-1px);
 }
 .app-page.account-auth-wallpaper .registration-footer {

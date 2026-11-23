@@ -210,13 +210,13 @@ export default function AdvertisePage() {
           {icon:<CalendarDays size={20}/>,name:"Festival takeover",detail:"Time-bound seasonal brand campaign",placement:"festival_takeover"},
           {icon:<WalletCards size={20}/>,name:"Deals and coupons",detail:"Promote an offer with a clear call to action",placement:"deals_coupon"},
           {icon:<BarChart3 size={20}/>,name:"Wholesale spotlight",detail:"Reach business and bulk-buying customers",placement:"wholesale_spotlight"}
-        ].map(item=><button type="button" key={item.placement} className="dashboard-card" style={{textAlign:"left",cursor:"pointer",minWidth:0}} onClick={()=>setCampaign({...campaign,placement:item.placement})}><span style={{display:"inline-flex",marginBottom:8}}>{item.icon}</span><b style={{display:"block"}}>{item.name}</b><small>{item.detail}</small><small style={{display:"block",marginTop:8,color:"var(--color-primary,#e87518)"}}>Select placement</small></button>)}
+        ].map(item=><button type="button" key={item.placement} className="dashboard-card" style={{textAlign:"left",cursor:"pointer",minWidth:0}} onClick={()=>setCampaign({...campaign,placement:item.placement})}><span style={{display:"inline-flex",marginBottom:8}}>{item.icon}</span><b style={{display:"block"}}>{item.name}</b><small>{item.detail}</small><small style={{display:"block",marginTop:8,color:"var(--color-primary,#FF5A00)"}}>Select placement</small></button>)}
       </div>
       <div className="advertise-points"><span><ShieldCheck size={16}/> Creative and destination reviewed</span><span><Clock3 size={16}/> Schedule and status tracking</span><span><BarChart3 size={16}/> Reporting only when measured data exists</span></div>
     </section>
 
     <section className="dashboard-card" style={{marginBottom:22,border:"1px solid #fed7aa"}}>
-      <div className="card-heading"><Sparkles color="#F97316"/><div><h2>AI Promotions Assistant</h2><p>Create campaign copy and creative briefs, get upload guidance, and receive conversion-improvement suggestions. AI suggestions never publish or pay for a campaign.</p></div></div>
+      <div className="card-heading"><Sparkles color="#FF5A00"/><div><h2>AI Promotions Assistant</h2><p>Create campaign copy and creative briefs, get upload guidance, and receive conversion-improvement suggestions. AI suggestions never publish or pay for a campaign.</p></div></div>
       <div className="form-grid">
         <label className="field-label">What do you need?
           <select value={aiMode} onChange={e=>{setAiMode(e.target.value as "create"|"conversion");setAiResult(null);setAiError("");setAiCopyWarning("");}}>
@@ -294,7 +294,7 @@ export default function AdvertisePage() {
 
     {existingApplication && <section className="dashboard-card inventory-card"><div className="card-heading"><BarChart3/><div><h2>Campaign management</h2><p>Track real submissions, approval status and billing readiness. Performance metrics appear only when reliable measurement is available.</p></div></div>
       <div className="advertise-mini-cards">
-        {[{label:"All campaigns",value:campaignCounts.all,status:"all"},{label:"Awaiting review",value:campaignCounts.pending_review,status:"pending_review"},{label:"Active",value:campaignCounts.active,status:"active"},{label:"Ended",value:campaignCounts.ended,status:"ended"}].map(item=><button type="button" key={item.status} onClick={()=>setCampaignStatusFilter(item.status)} className="dashboard-card" style={{textAlign:"left",cursor:"pointer",border:campaignStatusFilter===item.status?"2px solid var(--color-primary,#e87518)":undefined}}><small>{item.label}</small><strong style={{display:"block",fontSize:24}}>{item.value}</strong></button>)}
+        {[{label:"All campaigns",value:campaignCounts.all,status:"all"},{label:"Awaiting review",value:campaignCounts.pending_review,status:"pending_review"},{label:"Active",value:campaignCounts.active,status:"active"},{label:"Ended",value:campaignCounts.ended,status:"ended"}].map(item=><button type="button" key={item.status} onClick={()=>setCampaignStatusFilter(item.status)} className="dashboard-card" style={{textAlign:"left",cursor:"pointer",border:campaignStatusFilter===item.status?"2px solid var(--color-primary,#FF5A00)":undefined}}><small>{item.label}</small><strong style={{display:"block",fontSize:24}}>{item.value}</strong></button>)}
       </div>
       <div className="form-grid" style={{margin:"16px 0"}}>
         <label className="field-label">Search campaigns<input value={campaignSearch} onChange={e=>setCampaignSearch(e.target.value)} placeholder="Search by name, placement or objective"/></label>

@@ -52,4 +52,7 @@ test("push opt-in is explicit and disabled when VAPID is not configured", () => 
   assert.match(component, /pathname !== "\/"/);
   assert.match(component, /Sign in to manage order alerts/);
   assert.match(component, /installfirst/);
+  assert.match(component, /Dismiss order-alert installation tip/);
+  assert.match(component, /INSTALL_FIRST_DISMISSAL_KEY/);
+  assert.match(component, /localStorage\.setItem\(INSTALL_FIRST_DISMISSAL_KEY, "true"\)/);
 });
