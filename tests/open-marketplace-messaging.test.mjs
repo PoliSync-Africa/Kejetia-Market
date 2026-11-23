@@ -7,6 +7,7 @@ const route = read("../src/app/api/messages/route.ts");
 const homepage = read("../src/app/HomePageClient.tsx");
 const client = read("../src/components/MessagesClient.tsx");
 const page = read("../src/app/messages/page.tsx");
+const workspace = read("../src/app/workspace/page.tsx");
 
 test("buyer-seller messages require authentication and bounded, validated text", () => {
   assert.match(route, /getCurrentUser\(\)/);
@@ -36,6 +37,8 @@ test("product details offer in-platform messaging without reviving cart checkout
   assert.match(homepage, /Message seller/);
   assert.doesNotMatch(homepage, /async function addToCart|void addToCart\(|\/api\/cart|cartCount/);
   assert.match(page, /MessagesClient/);
+  assert.match(workspace, /href: "\/messages"/);
+  assert.match(workspace, /href="\/messages"/);
   assert.match(client, /fetch\("\/api\/messages"/);
   assert.match(client, /Direct buyer–seller transactions/);
 });
