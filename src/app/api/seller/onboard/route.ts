@@ -221,7 +221,7 @@ export async function POST(request: Request) {
     }
   }
   let verifiedShopGps: Awaited<ReturnType<typeof verifyShopGpsLocation>> | null = null;
-  if (body.shopGps !== undefined && body.shopGps !== null) {
+  if (body.shopGps !== undefined && body.shopGps !== null && body.shopGps !== "" && body.shopGps !== "null") {
     try {
       verifiedShopGps = await verifyShopGpsLocation(body.shopGps);
     } catch (error) {
