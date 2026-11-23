@@ -1045,7 +1045,7 @@ export default function SellerRegistrationPage() {
                 <input value={form.ghanaPostGpsAddress} onChange={(event) => update("ghanaPostGpsAddress", event.target.value.toUpperCase())} maxLength={30} placeholder="e.g. GA-123-4567" />
               </label>
             </div>
-            <label className="field-label">Stock / dispatch address
+            <label className="field-label">Stock / dispatch address <span className="muted">(optional)</span>
               <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} placeholder="Dispatch address anywhere in Ghana (optional)" />
               <small className="muted">Use an address within your selected shop city.</small>
             </label>
