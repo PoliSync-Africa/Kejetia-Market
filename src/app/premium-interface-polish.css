@@ -1618,6 +1618,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-icon {
   stroke-width: 1.7 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-name {
+  color: #B83F00 !important;
   flex: 0 0 auto !important;
   color: #26313d !important;
   font-size: 12px !important;
