@@ -87,6 +87,7 @@ test("Meta Pixel does not overwrite consent withdrawal when the script finishes 
   assert.match(onloadHandler, /pixel\("consent", "revoke"\)/);
   assert.match(onloadHandler, /pixel\("consent", "grant"\)/);
   assert.match(onloadHandler, /reportPixelStatus\("revoked"\)/);
+  assert.match(onloadHandler, /script\.dataset\.status = "revoked"[\s\S]*?pixel\.loaded = true/);
   assert.match(onloadHandler, /reportPixelStatus\("loaded"\)/);
 });
 
