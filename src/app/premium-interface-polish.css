@@ -574,7 +574,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 
 
 /* Fresh storefront hero: one paired carousel, one shared pagination row, no arrow controls. */
-.storefront-rebuild-v1 > header ~ *:not(.fresh-home-hero):not(.toast):not(.product-modal-backdrop) {
+.storefront-rebuild-v1:not(.storefront-search-active) > header ~ *:not(.fresh-home-hero):not(.toast):not(.product-modal-backdrop) {
   display: none !important;
 }
 .storefront-rebuild-v1 > header ~ .fresh-home-hero { display: block !important; }
@@ -639,7 +639,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   height: 19px !important;
   flex: 0 0 28px !important;
 }
-.storefront-rebuild-v1 .header-actions .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.notification-head-icon),
+.storefront-rebuild-v1 .header-actions .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.notification-head-icon):not(.account-profile-label),
 .storefront-rebuild-v1 .header-actions .header-action > span.messages-head-icon + span,
 .storefront-rebuild-v1 .header-actions .header-action > span.saved-head-icon + span {
   font-size: 0 !important;
@@ -785,7 +785,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   .storefront-rebuild-v1 .brand-logo-link { flex: 0 0 118px !important; max-width: 118px !important; }
   .storefront-rebuild-v1 .kejetia-official-logo { max-height: 42px !important; }
   .storefront-rebuild-v1 .search-bar { flex: 1 1 calc(100% - 130px) !important; min-width: 0 !important; }
-  .storefront-rebuild-v1 .header-filter-wrap { display: none !important; }
+  .storefront-rebuild-v1 .header-filter-wrap { display: flex !important; flex: 0 0 auto !important; }
   .storefront-rebuild-v1 .header-actions { width: 100%; justify-content: space-between !important; gap: 4px !important; order: 3; }
   .storefront-rebuild-v1 .header-actions .storefront-language-wrap { margin-right: auto; }
   .storefront-rebuild-v1 .header-actions .header-action { min-width: 34px !important; padding: 4px !important; }
