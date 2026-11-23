@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
-import { readJsonBodyLimited } from "@/lib/limited-json";
 import { calculateProductPricing, getPromotionLabel } from "@/lib/product-pricing";
 import { ObjectId, type Document, type UpdateFilter } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { assertQuantity } from "@/lib/marketplace";
 import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -102,75 +100,12 @@ export async function GET() {
   return NextResponse.json({ items, total: Math.round(total * 100) / 100, savings: Math.round(savings * 100) / 100, currency: "GHS", ...(unavailableItems.length ? { warning: `${unavailableItems.length} unavailable product(s) were removed from your cart. Review your updated cart before checkout.` } : {}) }, { headers: { "Cache-Control": "no-store" } });
 }
 
-export async function POST(request: Request) {
-  const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-
-  const parsedBody = await readJsonBodyLimited(request, 16 * 1024);
-  if (parsedBody.kind === "too_large") {
-    return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
-  }
-  if (parsedBody.kind !== "ok" || !parsedBody.value || typeof parsedBody.value !== "object" || Array.isArray(parsedBody.value)) {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: { "Cache-Control": "no-store" } });
-  }
-  const body = parsedBody.value as Record<string, unknown>;
-  const productId = typeof body?.productId === "string" ? body.productId : "";
-  const quantity = assertQuantity(body?.quantity);
-  if (!ObjectId.isValid(productId) || !quantity) return NextResponse.json({ error: "Valid productId and quantity are required." }, { status: 400 });
-
-  const db = await getDatabase();
-  const product = await db.collection("products").findOne({ _id: new ObjectId(productId), status: "active" });
-  if (!product) return NextResponse.json({ error: "Product not found." }, { status: 404 });
-  if (typeof product.currency === "string" && product.currency.trim().toUpperCase() !== "GHS") {
-    return NextResponse.json({ error: "Kejetia Market accepts Ghanaian cedis (GHS) only. This product has an unsupported currency; contact the seller to correct its price." }, { status: 409 });
-  }
-  if (!Number.isFinite(Number(product.price)) || Number(product.price) <= 0) {
-    return NextResponse.json({ error: "This product has an invalid price. Contact the seller to correct the listing." }, { status: 409 });
-  }
-  if (!Number.isSafeInteger(product.stock) || product.stock < 0 || product.stock < quantity) return NextResponse.json({ error: "Not enough stock available." }, { status: 409 });
-
-  const carts = db.collection<Document>("carts");
-  const now = new Date();
-  const cart = await carts.findOne({ userId: user._id }, { projection: { _id: 1 } });
-  const targetId = cart?._id || user._id;
-
-  // Replace the target product entry atomically. Filtering it out before
-  // appending ensures concurrent requests cannot create duplicate lines in
-  // the same cart document, including when older data already has duplicates.
-  const updatePipeline = [
-    {
-      $set: {
-        userId: { $ifNull: ["$userId", { $literal: user._id }] },
-        createdAt: { $ifNull: ["$createdAt", { $literal: now }] },
-        updatedAt: { $literal: now },
-        items: {
-          $concatArrays: [
-            {
-              $filter: {
-                input: { $ifNull: ["$items", []] },
-                as: "item",
-                cond: { $ne: ["$item.productId", { $literal: product._id }] }
-              }
-            },
-            [{ productId: { $literal: product._id }, quantity: { $literal: quantity } }]
-          ]
-        }
-      }
-    }
-  ];
-
-  try {
-    await carts.updateOne({ _id: targetId, userId: user._id }, updatePipeline, { upsert: !cart });
-  } catch (error) {
-    // If two first-time requests race to create the deterministic cart _id,
-    // one insert may hit the _id index. Retry as an update of the winner.
-    const duplicateKey = typeof error === "object" && error !== null && "code" in error &&
-      (error as { code?: unknown }).code === 11000;
-    if (!duplicateKey || cart) throw error;
-    await carts.updateOne({ _id: user._id, userId: user._id }, updatePipeline);
-  }
-
-  return NextResponse.json({ ok: true });
+// The open marketplace no longer creates cart items or platform checkout intents.
+// Keep GET and DELETE temporarily for backward-compatible access to legacy saved entries.
+export async function POST() {
+  return NextResponse.json({
+    error: "Cart checkout is no longer available. Save products from the marketplace and contact sellers directly to arrange purchases."
+  }, { status: 410, headers: { "Cache-Control": "no-store" } });
 }
 
 export async function DELETE(request: Request) {
