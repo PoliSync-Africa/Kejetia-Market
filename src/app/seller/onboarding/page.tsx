@@ -559,10 +559,6 @@ export default function SellerRegistrationPage() {
       }
     }
     if (step === 2) {
-      if (!form.referralSource) {
-        setMessage("Choose where you heard about Kejetia Online Mall.");
-        return false;
-      }
       if (form.referralSource === "other" && !form.referralOther.trim()) {
         setMessage("Tell us briefly where you heard about Kejetia Online Mall.");
         return false;
@@ -697,7 +693,7 @@ export default function SellerRegistrationPage() {
             ownershipType: form.ownershipType,
             companyName: form.companyName,
             referralSource: form.referralSource,
-            referralOther: form.referralOther.trim(),
+            referralOther: form.referralSource === "other" ? form.referralOther.trim() : "",
             whatsappPhone: form.whatsappSameAsPhone ? formatGhanaMobileInput(form.phone) : formatGhanaMobileInput(form.whatsappPhone),
             whatsappSameAsPhone: form.whatsappSameAsPhone,
             consent: sellerConsent,
@@ -751,7 +747,7 @@ export default function SellerRegistrationPage() {
         region: form.region,
         businessCertificateNumber: form.businessCertificateNumber.trim(),
         referralSource: form.referralSource,
-        referralOther: form.referralOther.trim(),
+        referralOther: form.referralSource === "other" ? form.referralOther.trim() : "",
         whatsappPhone: form.whatsappSameAsPhone ? formatGhanaMobileInput(form.phone) : formatGhanaMobileInput(form.whatsappPhone),
         whatsappSameAsPhone: String(form.whatsappSameAsPhone),
         shopGps: JSON.stringify(shopGps),
@@ -1045,24 +1041,24 @@ export default function SellerRegistrationPage() {
               <label className="field-label">Shop area / street address
                 <input value={form.shopLocation} onChange={(event) => update("shopLocation", event.target.value)} autoComplete="street-address" maxLength={200} required placeholder="Market, street, shop number or landmark" />
               </label>
-              <label className="field-label">GhanaPostGPS digital address
-                <input value={form.ghanaPostGpsAddress} onChange={(event) => update("ghanaPostGpsAddress", event.target.value.toUpperCase())} maxLength={30} required placeholder="e.g. GA-123-4567" />
+              <label className="field-label">GhanaPostGPS digital address <span className="muted">(optional)</span>
+                <input value={form.ghanaPostGpsAddress} onChange={(event) => update("ghanaPostGpsAddress", event.target.value.toUpperCase())} maxLength={30} placeholder="e.g. GA-123-4567" />
               </label>
             </div>
-            <label className="field-label">Stock / dispatch address
-              <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} required placeholder="Dispatch address anywhere in Ghana" />
+            <label className="field-label">Stock / dispatch address <span className="muted">(optional)</span>
+              <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} placeholder="Dispatch address anywhere in Ghana (optional)" />
               <small className="muted">Use an address within your selected shop city.</small>
             </label>
             <section className="form-stack" aria-label="Vendor contact options">
               <h3>Customer contact options</h3>
               <label className="legal-consent"><input type="checkbox" checked={form.whatsappSameAsPhone} onChange={(event) => update("whatsappSameAsPhone", event.target.checked)} /><span>Use my verified phone number for WhatsApp too</span></label>
-              <label className="field-label">WhatsApp number <strong>Required</strong>
-                <input type="tel" value={form.whatsappSameAsPhone ? formatGhanaMobileInput(form.phone) : formatGhanaMobileInput(form.whatsappPhone)} onChange={(event) => update("whatsappPhone", formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" required readOnly={form.whatsappSameAsPhone} />
+              <label className="field-label">WhatsApp number <span className="muted">(optional)</span>
+                <input type="tel" value={form.whatsappSameAsPhone ? formatGhanaMobileInput(form.phone) : formatGhanaMobileInput(form.whatsappPhone)} onChange={(event) => update("whatsappPhone", formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" readOnly={form.whatsappSameAsPhone} />
                 <small className="muted">Customers can choose to call or open a WhatsApp chat. In-app messaging remains available.</small>
               </label>
             </section>
-            <label className="field-label">Where did you hear about Kejetia Online Mall? <strong>Required</strong>
-              <select value={form.referralSource} onChange={(event) => update("referralSource", event.target.value as ReferralSource | "")} required>
+            <label className="field-label">Where did you hear about Kejetia Online Mall? <span className="muted">(optional)</span>
+              <select value={form.referralSource} onChange={(event) => update("referralSource", event.target.value as ReferralSource | "")}>
                 <option value="">Choose a source</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="instagram">Instagram</option><option value="google">Google / another search engine</option><option value="friend">Friend or family referral</option><option value="whatsapp">WhatsApp</option><option value="advertisement">Online advertisement</option><option value="radio">Radio</option><option value="television">Television</option><option value="influencer">Influencer / content creator</option><option value="event">Event / community outreach</option><option value="other">Other</option>
               </select>
             </label>

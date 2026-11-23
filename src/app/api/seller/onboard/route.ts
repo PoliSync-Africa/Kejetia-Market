@@ -253,10 +253,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "The selected shop region does not match the optional GPS reading. Correct the region or recapture GPS at the physical shop." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
-  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !shopLocation || !dispatchLocation || !storeName || !country || !townCity || !isAllowedSellerRegion || !allowedGhanaRegions.some((allowed) => allowed.toLocaleLowerCase("en") === normalizedRegion) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
+  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !shopLocation || !storeName || !country || !townCity || !isAllowedSellerRegion || !allowedGhanaRegions.some((allowed) => allowed.toLocaleLowerCase("en") === normalizedRegion) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
     return NextResponse.json({ error: "Complete all required identity, contact and store fields. Seller shops may be located anywhere in Ghana." }, { status: 400 });
   }
-  if (!allowedReferralSources.includes(referralSource)) {
+  if (referralSource && !allowedReferralSources.includes(referralSource)) {
     return NextResponse.json({ error: "Choose where you heard about Kejetia Online Mall." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   if (referralSource === "other" && !referralOther) {
@@ -265,8 +265,8 @@ export async function POST(request: Request) {
   if (referralSource !== "other" && referralOther) {
     return NextResponse.json({ error: "Only provide an explanation when you select Other." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
-  if (!whatsappPhone) {
-    return NextResponse.json({ error: "Enter a valid WhatsApp number or choose to use your verified phone number for WhatsApp." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  if (!whatsappSameAsPhone && submittedWhatsappPhone && !whatsappPhone) {
+    return NextResponse.json({ error: "Enter a valid WhatsApp number or leave it blank to offer phone contact only." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   if (ownershipType === "company" && !companyName) {
     return NextResponse.json({ error: "Company accounts require the registered company name. The business certificate number is optional." }, { status: 400 });
