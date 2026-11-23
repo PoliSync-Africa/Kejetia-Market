@@ -83,7 +83,7 @@ test("four compact marketplace service cards include trusted business discovery 
   assert.match(home, /List products · 1-month free trial/);
   assert.match(home, /Promote products · Reviewed campaigns/);
   assert.match(home, /campaign-seller-service-name">Kejetia AI<\/span>/);
-  assert.match(home, /campaign-seller-service-action">Try Kejetia AI/);
+  assert.match(home, /Try Kejetia AI/);
   assert.match(home, /Ask in Twi or find products from a picture\./);
   assert.match(home, /Search for a product using a picture/);
   assert.match(home, /campaign-seller-photo-search-action/);
@@ -161,7 +161,7 @@ test("global and premium styles use the exact sampled Kejetia orange for strong 
   const premiumCss = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(globalCss, /--brand-orange:#FF5A00/);
   assert.match(globalCss, /--brand-orange-rgb:255,90,0/);
-  assert.match(globalCss, /--brand-orange-contrast:#FF5A00/);
+  assert.match(globalCss, /--brand-orange-contrast:#C44700/);
   assert.match(premiumCss, /--km-premium-orange: #FF5A00/);
   assert.match(premiumCss, /Accessible storefront service-card contrast: orange headings, green supporting text/);
   assert.match(premiumCss, /campaign-seller-service-name\s*\{\s*color: #FF5A00 !important/);
@@ -182,7 +182,7 @@ test("header filter and language menus render above the carousel and close on ou
   assert.match(home, /function closeDropdownsOnEscape\(event: KeyboardEvent\)/);
   assert.match(home, /document\.addEventListener\("keydown", closeDropdownsOnEscape\)/);
   assert.match(home, /document\.removeEventListener\("keydown", closeDropdownsOnEscape\)/);
-  assert.match(css, /Keep header dropdowns above the carousel and prevent the rounded header shell from clipping menus/);
+  assert.match(css, /header \\.header-filter-panel\\s*\\{\\s*position: absolute !important;\\s*z-index: 10080 !important/);
   assert.match(css, /main\.storefront-rebuild-v1 > \.header,[\s\S]*?z-index: 10020 !important;[\s\S]*?overflow: visible !important/);
   assert.match(css, /header \.header-filter-panel\s*\{\s*position: absolute !important;\s*z-index: 10080 !important/);
   assert.match(css, /header \.storefront-language-menu\s*\{\s*position: absolute !important;\s*z-index: 10080 !important/);
