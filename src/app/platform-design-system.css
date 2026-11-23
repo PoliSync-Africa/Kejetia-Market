@@ -6,9 +6,9 @@
 :root {
   color-scheme: light;
   --km-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-  --km-brand: #f4510b;
-  --km-brand-hover: #d94305;
-  --km-brand-pressed: #a93200;
+  --km-brand: #FF5A00;
+  --km-brand-hover: #FF5A00;
+  --km-brand-pressed: #FF5A00;
   --km-brand-soft: #fff1e9;
   --km-brand-border: #ffbd98;
   --km-ink: #171b24;
@@ -22,7 +22,7 @@
   --km-surface-raised: #ffffff;
   --km-success: #10271e;
   --km-success-bg: #f3f6f4;
-  --km-warning: #8a4b08;
+  --km-warning: #FF5A00;
   --km-warning-bg: #fff7e8;
   --km-danger: #b42318;
   --km-danger-bg: #fff1f0;
@@ -98,7 +98,7 @@ p, li, dd, dt { line-height: var(--km-line-body); }
 p { text-wrap: pretty; }
 small { font-size: var(--km-text-xs); line-height: 1.45; }
 ::selection { color: #fff; background: var(--km-brand); }
-:focus-visible { outline: 3px solid rgba(244, 81, 11, .52); outline-offset: 3px; }
+:focus-visible { outline: 3px solid rgba(255,90,0, .52); outline-offset: 3px; }
 
 a { text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 1px; }
@@ -286,7 +286,7 @@ main :is(.success-message, .alert-success) {
 .product-badge { border-radius: var(--km-radius-sm); }
 .category-tile { border-radius: var(--km-radius-lg) !important; }
 .search-bar { border-radius: var(--km-radius-md) !important; }
-.search-bar:focus-within { border-color: var(--km-brand) !important; box-shadow: 0 0 0 3px rgba(255,106,0,.12) !important; }
+.search-bar:focus-within { border-color: var(--km-brand) !important; box-shadow: 0 0 0 3px rgba(255,90,0, .12) !important; }
 .section-link, .text-link { color: var(--km-brand-pressed); }
 .section-kicker, .eyebrow { color: var(--km-brand-pressed); }
 
