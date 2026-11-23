@@ -80,9 +80,9 @@ test("Admin review queue treats either ownership field as linked and disables ac
 });
 
 
-test("Campaign checkout and payment verification accept only the account-owned R2 creative URL", () => {
-  assert.match(campaignPaymentInitialize, /isValidStoredCampaignCreative\\(campaign\\.creativeUrl, user\\._id\\.toString\\(\\)\\)/);
-  assert.match(campaignPaymentVerify, /isValidStoredCampaignCreative\\(campaign\\.creativeUrl, user\\._id\\.toString\\(\\)\\)/);
+test("Campaign checkout, verification and webhook share R2 validation with bounded legacy compatibility", () => {
+  assert.match(campaignPaymentInitialize, /isValidStoredCampaignCreative\(campaign\.creativeUrl, user\._id\.toString\(\)\)/);
+  assert.match(campaignPaymentVerify, /isValidStoredCampaignCreative\(campaign\.creativeUrl, user\._id\.toString\(\)\)/);
   assert.match(campaignMedia, /candidate\.origin !== base\.origin/);
   assert.match(campaignMedia, /campaigns\/\$\{encodeURIComponent\(userId\)\}\//);
   assert.match(campaignMedia, /candidate\.protocol !== "https:"/);
@@ -92,5 +92,5 @@ test("Campaign checkout and payment verification accept only the account-owned R
   assert.match(campaignPaymentVerify, /manual_review/);
   assert.match(campaignMedia, /export function isValidStoredCampaignCreative/);
   assert.match(campaignMedia, /data:image/);
-  assert.match(paystackWebhook, /isValidStoredCampaignCreative\\(campaign\\.creativeUrl, String\\(campaign\\.advertiserUserId\\)\\)/);
+  assert.match(paystackWebhook, /isValidStoredCampaignCreative\(campaign\.creativeUrl, String\(campaign\.advertiserUserId\)\)/);
 });
