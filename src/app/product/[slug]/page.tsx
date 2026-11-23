@@ -40,13 +40,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           {firstImage ? <Image src={firstImage} alt={title} width={1100} height={1100} unoptimized sizes="(max-width: 640px) 100vw, 50vw" style={{ width: "100%", height: "auto", maxHeight: 560, objectFit: "contain" }} /> : <span>No product image available</span>}
         </div>
         <section>
-          <p style={{ color: "#b84b00", fontWeight: 700 }}>{String(publicProduct.category || "Product")}</p>
+          <p style={{ color: "#FF5A00", fontWeight: 700 }}>{String(publicProduct.category || "Product")}</p>
           <h1 style={{ fontSize: "clamp(1.8rem, 4vw, 2.5rem)", lineHeight: 1.15 }}>{title}</h1>
           {typeof publicProduct.brand === "string" && publicProduct.brand.trim() && <p>Brand: {publicProduct.brand}</p>}
           {price !== null && <p style={{ fontSize: "1.8rem", fontWeight: 800, margin: "20px 0" }}>GH₵ {price.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>}
           <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.7 }}>{description}</p>
           <p style={{ marginTop: 20, color: "#444" }}>{typeof publicProduct.stock === "number" && publicProduct.stock > 0 ? "In stock" : "Availability confirmed by seller"}</p>
-          <Link href="/#products" style={{ display: "inline-block", marginTop: 16, background: "#ff6a00", color: "#fff", padding: "12px 20px", borderRadius: 8, fontWeight: 700, textDecoration: "none" }}>Continue shopping</Link>
+          <Link href="/#products" style={{ display: "inline-block", marginTop: 16, background: "#FF5A00", color: "#fff", padding: "12px 20px", borderRadius: 8, fontWeight: 700, textDecoration: "none" }}>Continue shopping</Link>
         </section>
       </article>
     </main>
