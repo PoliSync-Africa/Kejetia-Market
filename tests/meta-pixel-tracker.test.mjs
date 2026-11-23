@@ -89,3 +89,13 @@ test("Meta Pixel does not overwrite consent withdrawal when the script finishes 
   assert.match(onloadHandler, /reportPixelStatus\("revoked"\)/);
   assert.match(onloadHandler, /reportPixelStatus\("loaded"\)/);
 });
+
+test("Meta Pixel failure after consent withdrawal keeps the revoked status", async () => {
+  const tracker = await source("../src/components/MetaPixelTracker.tsx");
+  const onerrorStart = tracker.indexOf("script.onerror");
+  assert.ok(onerrorStart >= 0, "script error handler should exist");
+  const onerrorHandler = tracker.slice(onerrorStart, tracker.indexOf("reportPixelStatus(consentStillAllowed", onerrorStart) + 90);
+  assert.match(onerrorHandler, /const consentStillAllowed = hasAdvertisingConsent\(\)/);
+  assert.match(onerrorHandler, /script\.dataset\.status = consentStillAllowed \? "failed" : "revoked"/);
+  assert.match(onerrorHandler, /reportPixelStatus\(consentStillAllowed \? "failed" : "revoked"\)/);
+});
