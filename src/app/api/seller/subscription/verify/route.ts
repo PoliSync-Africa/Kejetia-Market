@@ -48,6 +48,19 @@ export async function POST(request: Request) {
         { _id: payment._id, status: { $in: ["pending", "initializing", "initialization_unknown"] } },
         { $set: { status: providerStatus, providerStatus, providerTerminalAt: new Date(), updatedAt: new Date() } }
       );
+      // A concurrent webhook/verification may have won the state transition.
+      // Re-read before telling the seller this payment is safe to replace.
+      const latestPayment = await payments.findOne({ _id: payment._id }, { projection: { status: 1 } });
+      if (latestPayment?.status === "paid") {
+        return NextResponse.json({ paid: true, message: "Subscription payment is already verified." }, { headers: NO_STORE });
+      }
+      if (latestPayment?.status !== providerStatus) {
+        return NextResponse.json({
+          paid: false,
+          status: latestPayment?.status || "unverified",
+          message: "The payment state changed during reconciliation. Refresh and verify again before starting another checkout."
+        }, { status: 409, headers: NO_STORE });
+      }
       return NextResponse.json({
         paid: false,
         status: providerStatus,
