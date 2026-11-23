@@ -13,6 +13,10 @@ const superAdminApi = await read("../src/app/api/super-admin/advertising/route.t
 const superAdminPanel = await read("../src/app/super-admin/advertising/AdvertisingControlCentre.tsx");
 const profileSwitcher = await read("../src/components/AccountProfileSwitcher.tsx");
 const advertisePage = await read("../src/app/advertise/page.tsx");
+const campaignPaymentInitialize = await read("../src/app/api/advertising/payments/initialize/route.ts");
+const campaignPaymentVerify = await read("../src/app/api/advertising/payments/verify/route.ts");
+const campaignMedia = await read("../src/lib/campaign-media.ts");
+const paystackWebhook = await read("../src/app/api/payments/paystack/webhook/route.ts");
 
 test("Business Account registration requires an existing signed-in account", () => {
   assert.match(applicationsApi, /if \(!user\).*Sign in to your existing Customer or Vendor Account/s);
@@ -73,4 +77,20 @@ test("Advertiser activation checks ownership and atomically claims unowned appli
 test("Admin review queue treats either ownership field as linked and disables activation", () => {
   assert.match(adminAdvertisingPage, /item\.advertiserUserId\|\|item\.userId\?"Account linked"/);
   assert.match(adminAdvertisingPage, /disabled=\{!!busy\|\|!!item\.advertiserUserId\|\|!!item\.userId\}/);
+});
+
+
+test("Campaign checkout, verification and webhook share R2 validation with bounded legacy compatibility", () => {
+  assert.match(campaignPaymentInitialize, /isValidStoredCampaignCreative\(campaign\.creativeUrl, user\._id\.toString\(\)\)/);
+  assert.match(campaignPaymentVerify, /isValidStoredCampaignCreative\(campaign\.creativeUrl, user\._id\.toString\(\)\)/);
+  assert.match(campaignMedia, /candidate\.origin !== base\.origin/);
+  assert.match(campaignMedia, /campaigns\/\$\{encodeURIComponent\(userId\)\}\//);
+  assert.match(campaignMedia, /candidate\.protocol !== "https:"/);
+  assert.match(campaignPaymentInitialize, /campaign\.status !== "approved"/);
+  assert.match(campaignPaymentInitialize, /pricingApprovedAt/);
+  assert.match(campaignPaymentVerify, /verifiedAmount !== expectedAmount/);
+  assert.match(campaignPaymentVerify, /manual_review/);
+  assert.match(campaignMedia, /export function isValidStoredCampaignCreative/);
+  assert.match(campaignMedia, /data:image/);
+  assert.match(paystackWebhook, /isValidStoredCampaignCreative\(campaign\.creativeUrl, String\(campaign\.advertiserUserId\)\)/);
 });
