@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import SuperAdminSignOutButton from "@/components/SuperAdminSignOutButton";
 import SuperAdminOverviewMetrics from "@/components/SuperAdminOverviewMetrics";
+import MetaPixelStatusCard from "@/components/MetaPixelStatusCard";
 import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Scale, Activity, Sparkles, ReceiptText, Truck, BarChart3, ShieldAlert, Search, Bell, BrainCircuit } from "lucide-react";
 
 const panels = [
@@ -105,6 +106,7 @@ export default async function SuperAdminDashboardPage({ searchParams }: { search
           <span className="admin-dashboard-live"><i /> Session active</span>
         </section>
         <SuperAdminOverviewMetrics />
+        <MetaPixelStatusCard />
         <section aria-labelledby="control-panels-title">
           <div className="admin-dashboard-section-heading">
             <div><span className="admin-dashboard-eyebrow">OPERATIONS & GOVERNANCE</span><h2 id="control-panels-title">Platform control panels</h2><p>Essential tools for secure marketplace oversight.</p></div>
