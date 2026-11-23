@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     from, to, createdAt: new Date(), createdBy: admin.email, status: "generated",
     metrics: { consentedUniqueVisitors: visitors.length, sessions: sessions.length, pageViews: map.page_view || 0, productViews: map.product_view || 0, internalSearches: map.search || 0, cartAdds: map.add_to_cart || 0, checkoutStarts: map.begin_checkout || 0, trackedPurchases: map.purchase || 0, paidOrders: orders, grossSalesGhs: Number(ledger[0]?.gross || 0), platformFeesGhs: Number(ledger[0]?.platformFee || 0) },
     topPages: topPages.map(row => ({ path: row._id, views: row.views })),
-    caveat: "Visitor metrics include only analytics events recorded after consent. Paid order and financial totals come from marketplace records. Tracked purchases may differ until purchase-event instrumentation is verified."
+    caveat: "Visitor metrics include only analytics events recorded after consent. Paid order and financial totals come from marketplace records. Cart and checkout metrics are legacy historical signals, not active funnel events for the open marketplace. Direct buyer–seller transactions are not represented in platform paid-order totals."
   };
 
   // Persist the report and its audit event atomically: never leave a generated
