@@ -1745,24 +1745,27 @@ export default function HomePage() {
           </span>
           <span className="campaign-seller-service-action">Explore <ArrowRight size={12} aria-hidden="true" /></span>
         </Link>
-        <button type="button" className="campaign-seller-cta campaign-seller-service-item campaign-seller-ai-service" aria-label="Try Kejetia AI spoken assistance in Asante Twi" onClick={() => {
-          setLanguage("tw");
-          window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "tw" }));
-          setAssistantAutoSpeak(true);
-          setAssistantQuestion("Mepa wo kyɛw, boa me ma menhu nneɛma wɔ Kejetia Market.");
-          setAssistantAnswer("");
-          setAssistantAnswerLanguage("tw");
-          setAssistantAudioUrl("");
-          setAssistantOpen(true);
-          window.requestAnimationFrame(() => document.getElementById("kejetia-ai-assistant")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-        }}>
+        <div className="campaign-seller-cta campaign-seller-service-item campaign-seller-ai-service" role="group" aria-label="Kejetia AI and visual product search">
           <Volume2 className="campaign-seller-service-icon" size={16} aria-hidden="true" />
           <span className="campaign-seller-service-copy">
             <span className="campaign-seller-service-name">Kejetia AI</span>
-            <span className="campaign-seller-service-detail">Ask in Twi and listen to spoken replies</span>
+            <span className="campaign-seller-service-detail">Ask in Twi or find products from a picture.</span>
+            <span className="campaign-seller-ai-actions">
+              <button type="button" className="campaign-seller-service-action campaign-seller-ai-launch" aria-label="Try Kejetia AI in Asante Twi" onClick={() => {
+                setLanguage("tw");
+                window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "tw" }));
+                setAssistantAutoSpeak(true);
+                setAssistantQuestion("Mepa wo kyɛw, boa me ma menhu nneɛma wɔ Kejetia Market.");
+                setAssistantAnswer("");
+                setAssistantAnswerLanguage("tw");
+                setAssistantAudioUrl("");
+                setAssistantOpen(true);
+                window.requestAnimationFrame(() => document.getElementById("kejetia-ai-assistant")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+              }}>Try Kejetia AI <ArrowRight size={12} aria-hidden="true" /></button>
+              <button type="button" className="campaign-seller-service-action campaign-seller-photo-search-action" aria-label="Search for a product using a picture" title="Search for a product using a picture" onClick={() => imageSearchInputRef.current?.click()}><ImagePlus size={12} aria-hidden="true" /> Search by photo</button>
+            </span>
           </span>
-          <span className="campaign-seller-service-action">Try Kejetia AI <ArrowRight size={12} aria-hidden="true" /></span>
-        </button>
+        </div>
         <button type="button" className="campaign-seller-cta campaign-seller-service-item campaign-seller-discovery-service" aria-label="Discover trusted brands and business partners on Kejetia Online Mall" onClick={() => {
           setSpotlightCollection("featured");
           resetFilters();
