@@ -575,7 +575,11 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 
 /* Fresh storefront hero: one paired carousel, one shared pagination row, no arrow controls. */
 .storefront-rebuild-v1 .visitor-signin-prompt { display: none !important; }
-.storefront-rebuild-v1:not(.storefront-search-active) > header ~ *:not(.fresh-home-hero):not(.toast):not(.product-modal-backdrop) {
+/* Only suppress named legacy homepage blocks while the fresh hero is active.
+   Never hide arbitrary siblings: product results, feedback and navigation remain usable. */
+.storefront-rebuild-v1:not(.storefront-search-active) > .homepage-campaign-layout,
+.storefront-rebuild-v1:not(.storefront-search-active) > .legacy-home-hero,
+.storefront-rebuild-v1:not(.storefront-search-active) > .legacy-storefront-intro {
   display: none !important;
 }
 .storefront-rebuild-v1 > header ~ .fresh-home-hero { display: block !important; }
