@@ -95,3 +95,15 @@ test("three compact marketplace service cards fit desktop and mobile and launch 
   assert.match(css, /@media \(max-width: 680px\)[\s\S]*?campaign-seller-service-row\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) !important/);
 });
 
+test("header has iPhone-inspired rounded top corners and orange Save to Wishlist label", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(home, /aria-label={\x60Wishlist\$\{wishlist\.length \? \x60, \$\{wishlist\.length\} saved\x60 : ""\}\x60}/);
+  assert.match(home, /<span className="wishlist-action-label">Save to Wishlist<\/span>/);
+  assert.match(css, /iPhone-inspired rounded upper silhouette and orange Wishlist action/);
+  assert.match(css, /border-top-left-radius: 25px !important/);
+  assert.match(css, /border-top-right-radius: 25px !important/);
+  assert.match(css, /wishlist-head \.wishlist-action-label[\s\S]*?color: #e94b08 !important;[\s\S]*?font-size: 8px !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?border-top-left-radius: 21px !important/);
+});
+
