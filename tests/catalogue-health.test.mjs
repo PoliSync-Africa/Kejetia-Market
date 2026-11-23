@@ -89,3 +89,11 @@ test("featured collection ranking and filters run server-side before catalogue p
   assert.match(route, /pipeline\.push\(\{\s*\$facet:\s*\{/);
   assert.match(route, /items:\s*\[\{ \$sort: sortStage \}, \{ \$skip: offset \}, \{ \$limit: limit \+ 1 \}\]/);
 });
+
+
+test("direct product contact respects a separate WhatsApp number setting", () => {
+  const route = read("../src/app/api/products/[id]/route.ts");
+  assert.match(route, /const whatsappSameAsPhone = sellerProfile\.whatsappSameAsPhone !== false/);
+  assert.match(route, /typeof sellerProfile\.whatsappPhone === "string" && sellerProfile\.whatsappPhone\.trim\(\)/);
+  assert.match(route, /\(whatsappSameAsPhone \? phone : ""\)/);
+});
