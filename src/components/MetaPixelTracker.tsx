@@ -8,18 +8,27 @@ const PREFERENCES_KEY = "kejetia-cookie-preferences";
 const PIXEL_ID = "1126045026692581";
 const SCRIPT_ID = "kejetia-meta-pixel";
 
+type MetaPixelStatus = "consent-required" | "loading" | "loaded" | "failed" | "revoked";
 type Pixel = ((...args: unknown[]) => void) & {
   callMethod?: (...args: unknown[]) => void;
   queue?: unknown[][];
   loaded?: boolean;
   version?: string;
+  disablePushState?: boolean;
 };
 
 declare global {
   interface Window {
     fbq?: Pixel;
     _fbq?: Pixel;
+    __kejetiaMetaPixelStatus?: MetaPixelStatus;
   }
+}
+
+function reportPixelStatus(status: MetaPixelStatus) {
+  if (typeof window === "undefined") return;
+  window.__kejetiaMetaPixelStatus = status;
+  window.dispatchEvent(new CustomEvent<MetaPixelStatus>("kejetia-meta-pixel-status", { detail: status }));
 }
 
 function hasAdvertisingConsent(): boolean {
@@ -34,38 +43,65 @@ function getPixel(): Pixel | undefined {
   return window.fbq;
 }
 
-function ensurePixel(): boolean {
-  if (typeof window === "undefined" || !hasAdvertisingConsent()) return false;
-
-  if (!window.fbq) {
-    const pixel = function (...args: unknown[]) {
-      if (pixel.callMethod) pixel.callMethod(...args);
-      else (pixel.queue ||= []).push(args);
-    } as Pixel;
-    pixel.queue = [];
-    pixel.loaded = true;
-    pixel.version = "2.0";
-    window.fbq = pixel;
-    window._fbq = pixel;
-    pixel("init", PIXEL_ID);
-
-    if (!document.getElementById(SCRIPT_ID)) {
-      const script = document.createElement("script");
-      script.id = SCRIPT_ID;
-      script.async = true;
-      script.src = "https://connect.facebook.net/en_US/fbevents.js";
-      const nonce = document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce;
-      if (nonce) script.nonce = nonce;
-      script.onerror = () => {
-        // Advertising measurement must never interrupt marketplace functionality.
-      };
-      document.head.appendChild(script);
-    }
-  } else {
-    getPixel()?.("consent", "grant");
+function ensurePixel(retry = false): void {
+  if (typeof window === "undefined" || !hasAdvertisingConsent()) {
+    reportPixelStatus("consent-required");
+    return;
   }
 
-  return true;
+  const existingScript = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
+  if (!retry && window.fbq?.loaded) {
+    window.fbq("consent", "grant");
+    reportPixelStatus("loaded");
+    return;
+  }
+  if (!retry && existingScript) {
+    reportPixelStatus(existingScript.dataset.status === "failed" ? "failed" : "loading");
+    return;
+  }
+
+  if (retry || window.fbq) {
+    existingScript?.remove();
+    delete window.fbq;
+    delete window._fbq;
+  }
+
+  const pixel = function (...args: unknown[]) {
+    if (pixel.callMethod) pixel.callMethod(...args);
+    else (pixel.queue ||= []).push(args);
+  } as Pixel;
+  pixel.queue = [];
+  pixel.loaded = false;
+  pixel.version = "2.0";
+  // We emit PageView manually after public-route checks. Disable Meta's automatic
+  // History API page views so it cannot bypass private-route filtering or duplicate events.
+  pixel.disablePushState = true;
+  window.fbq = pixel;
+  window._fbq = pixel;
+  pixel("consent", "grant");
+  pixel("init", PIXEL_ID);
+
+  const script = document.createElement("script");
+  script.id = SCRIPT_ID;
+  script.dataset.status = "loading";
+  script.async = true;
+  script.src = "https://connect.facebook.net/en_US/fbevents.js";
+  const nonce = document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce;
+  if (nonce) script.nonce = nonce;
+  script.onload = () => {
+    script.dataset.status = "loaded";
+    pixel.loaded = true;
+    reportPixelStatus("loaded");
+  };
+  script.onerror = () => {
+    script.dataset.status = "failed";
+    script.remove();
+    if (window.fbq === pixel) delete window.fbq;
+    if (window._fbq === pixel) delete window._fbq;
+    reportPixelStatus("failed");
+  };
+  reportPixelStatus("loading");
+  document.head.appendChild(script);
 }
 
 export default function MetaPixelTracker() {
@@ -79,33 +115,41 @@ export default function MetaPixelTracker() {
       const allowed = hasAdvertisingConsent();
       setAdvertisingConsent(allowed);
       if (!allowed) {
+        const pixelExists = Boolean(getPixel());
         getPixel()?.("consent", "revoke");
+        setPixelReady(false);
         lastPageEvent.current = "";
-      } else if (ensurePixel()) {
-        setPixelReady(true);
+        reportPixelStatus(pixelExists ? "revoked" : "consent-required");
+        return;
       }
+      ensurePixel();
+    };
+    const onPixelStatus = (event: Event) => {
+      const status = (event as CustomEvent<MetaPixelStatus>).detail;
+      setPixelReady(status === "loaded");
+    };
+    const onRetry = () => {
+      if (hasAdvertisingConsent()) ensurePixel(true);
+      else reportPixelStatus("consent-required");
     };
 
-    syncConsent();
     window.addEventListener("kejetia-cookie-preferences-updated", syncConsent);
     window.addEventListener("storage", syncConsent);
+    window.addEventListener("kejetia-meta-pixel-status", onPixelStatus);
+    window.addEventListener("kejetia-meta-pixel-retry", onRetry);
+    syncConsent();
     return () => {
       window.removeEventListener("kejetia-cookie-preferences-updated", syncConsent);
       window.removeEventListener("storage", syncConsent);
+      window.removeEventListener("kejetia-meta-pixel-status", onPixelStatus);
+      window.removeEventListener("kejetia-meta-pixel-retry", onRetry);
     };
   }, []);
-
-  useEffect(() => {
-    if (!advertisingConsent || !ensurePixel()) return;
-    setPixelReady(true);
-  }, [advertisingConsent]);
 
   useEffect(() => {
     if (!advertisingConsent || !pixelReady || !hasAdvertisingConsent()) return;
 
     const lowerPath = pathname.toLowerCase();
-    // Registration completion is a meaningful conversion, but seller workspace
-    // routes must never be sent to Meta as page URLs.
     if (/^\/seller\/registration-complete\/?$/.test(lowerPath)) {
       const conversionKey = "registration:" + lowerPath;
       if (lastPageEvent.current !== conversionKey) {
@@ -135,10 +179,10 @@ export default function MetaPixelTracker() {
   }, [pathname, advertisingConsent, pixelReady]);
 
   useEffect(() => {
-    if (!advertisingConsent || !pixelReady) return;
+    if (!advertisingConsent || !pixelReady || !isAnalyticsPublicPath(pathname)) return;
 
     const onContact = (event: MouseEvent) => {
-      if (!hasAdvertisingConsent()) return;
+      if (!hasAdvertisingConsent() || !isAnalyticsPublicPath(pathname)) return;
       const target = event.target;
       if (!(target instanceof Element)) return;
       const element = target.closest("a,button,[role='button']");
@@ -152,7 +196,7 @@ export default function MetaPixelTracker() {
 
     document.addEventListener("click", onContact, true);
     return () => document.removeEventListener("click", onContact, true);
-  }, [advertisingConsent, pixelReady]);
+  }, [advertisingConsent, pathname, pixelReady]);
 
   return null;
 }
