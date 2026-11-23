@@ -103,7 +103,7 @@ test("header has iPhone-inspired rounded top corners and orange Save to Wishlist
   assert.match(css, /iPhone-inspired rounded upper silhouette and orange Wishlist action/);
   assert.match(css, /border-top-left-radius: 25px !important/);
   assert.match(css, /border-top-right-radius: 25px !important/);
-  assert.match(css, /wishlist-head \.wishlist-action-label[\s\S]*?color: #e94b08 !important;[\s\S]*?font-size: 8px !important/);
+  assert.match(css, /wishlist-head \.wishlist-action-label[\s\S]*?color: #FF5A00 !important;[\s\S]*?font-size: 8px !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?border-top-left-radius: 21px !important/);
 });
 
@@ -132,19 +132,31 @@ test("promotional carousel cards use square corners on desktop and mobile", asyn
 test("service cards use high-contrast orange headings and green supporting text", async () => {
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(css, /Accessible storefront service-card contrast: orange headings, green supporting text/);
-  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-name\s*\{\s*color: #b93800 !important/);
+  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-name\s*\{\s*color: #FF5A00 !important/);
   assert.match(css, /campaign-seller-service-row \.campaign-seller-service-detail\s*\{\s*color: #216342 !important/);
   assert.match(css, /campaign-seller-service-row \.campaign-seller-service-action\s*\{\s*color: #216342 !important/);
-  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-icon\s*\{\s*color: #b93800 !important/);
+  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-icon\s*\{\s*color: #FF5A00 !important/);
 });
 
 test("search tools use Kejetia orange and desktop search gets more horizontal space", async () => {
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(css, /Stronger orange search-tool accents and a longer desktop search field/);
   assert.match(css, /@media \(min-width: 761px\)[\s\S]*?header-main > \.search-bar\s*\{[\s\S]*?flex: 3 1 620px !important;[\s\S]*?max-width: none !important/);
-  assert.match(css, /header-main > \.search-bar \.search-tool-button\s*\{[\s\S]*?color: #e94b08 !important/);
-  assert.match(css, /header-main > \.search-bar \.search-tool-button svg\s*\{[\s\S]*?stroke: #e94b08 !important/);
-  assert.match(css, /header-main > \.search-bar \.search-submit-icon\s*\{[\s\S]*?background: #f4510b !important/);
+  assert.match(css, /header-main > \.search-bar \.search-tool-button\s*\{[\s\S]*?color: #FF5A00 !important/);
+  assert.match(css, /header-main > \.search-bar \.search-tool-button svg\s*\{[\s\S]*?stroke: #FF5A00 !important/);
+  assert.match(css, /header-main > \.search-bar \.search-submit-icon\s*\{[\s\S]*?background: #FF5A00 !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?header-main > \.search-bar\s*\{[\s\S]*?width: 100% !important/);
+});
+
+test("global and premium styles use the exact sampled Kejetia orange for strong orange accents", async () => {
+  const globalCss = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const premiumCss = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(globalCss, /--brand-orange:#FF5A00/);
+  assert.match(globalCss, /--brand-orange-rgb:255,90,0/);
+  assert.match(globalCss, /--brand-orange-contrast:#FF5A00/);
+  assert.match(premiumCss, /--km-premium-orange: #FF5A00/);
+  assert.match(premiumCss, /Accessible storefront service-card contrast: orange headings, green supporting text/);
+  assert.match(premiumCss, /campaign-seller-service-name\s*\{\s*color: #FF5A00 !important/);
+  assert.match(premiumCss, /search-tool-button\s*\{[\s\S]*?color: #FF5A00 !important/);
 });
 
