@@ -8,11 +8,11 @@ Kejetia Online Mall helps customers discover products, compare seller offers, pl
 
 - Browse products across categories and search for items.
 - View seller information, product descriptions, prices, availability and promotions.
-- Save products, maintain a shopping cart and place orders.
+- Save products, open product details, and contact sellers directly to agree on payment and delivery.
 - Review order and delivery updates.
 - Contact support about orders, payments, returns and refunds.
 
-Before paying, review the seller, product details, discounts, delivery charges and final checkout amount. Use only the payment methods displayed in the official checkout. A payment is confirmed only after the relevant payment provider verifies it. A screenshot, debit alert or pending message is not proof of a completed payment.
+Before paying a seller directly, review the seller and product details, confirm availability and agree on the final price, payment method and delivery or collection. Kejetia does not collect payment for these direct sales. Never share a PIN, password, card security code or one-time code with a seller.
 
 ## For sellers
 
@@ -31,14 +31,14 @@ Eligible businesses may apply for company advertising access. Campaigns are subj
 ## Marketplace fees and payments
 
 - Vendor access is subscription-based: GH₵100 monthly or GH₵1,050 yearly, paid through verified Paystack checkout. Newly approved vendors receive a 30-day trial starting at approval; existing vendors receive a one-time 30-day transition period. Seven-day advance renewal reminders apply to trials and paid subscriptions. Access ends at expiry with no grace period; the shop and listings remain hidden until verified renewal. No per-sale platform commission applies to new sales. Historical orders and financial records are preserved.
-- Product discounts are reflected in the merchandise amount shown at checkout.
-- Shipping and delivery charges, where applicable, are shown before the buyer confirms payment.
+- Any discounts shown on a listing are subject to the seller's confirmation and the terms agreed directly with the seller.
+- Buyers and sellers agree directly on delivery or collection arrangements and any related charges.
 - Any additional seller fee or paid service must be disclosed before the seller commits to it.
 - Payment processing is provided by the payment provider shown at checkout. Provider terms, fees, eligibility checks, transaction limits, refund rules and service availability may apply.
 - Payment-provider settlement to the marketplace is separate from seller payouts. Seller proceeds are subject to the published controlled-payout rules, delivery confirmation, any applicable delivery-confirmation fallback, and dispute or refund checks. Any marketplace collection or seller-transfer arrangement is offered only where approved by the relevant provider and permitted by applicable law.
 - No payment or seller payout should be described as completed until the relevant provider confirms it.
 
-Never share a password, mobile-money PIN, card security code or one-time payment authorisation code with a seller, delivery person or support representative. Kejetia Online Mall will not ask you to pay for an order by sending money to a personal account outside the official checkout.
+Never share a password, mobile-money PIN, card security code or one-time payment authorisation code with a seller, delivery person or support representative. Verify the seller and payment details independently before sending money; Kejetia cannot verify or reverse direct payments.
 
 ## Delivery, returns and refunds
 
