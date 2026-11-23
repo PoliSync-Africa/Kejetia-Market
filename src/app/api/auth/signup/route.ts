@@ -69,7 +69,8 @@ function textValue(value: FormDataEntryValue | null | unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-type SignupGpsVerification = { latitude: number; longitude: number; accuracy: number; region: "Ashanti" | "Greater Accra"; placeName: string };
+const GHANA_SELLER_REGIONS = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"] as const;
+type SignupGpsVerification = { latitude: number; longitude: number; accuracy: number; region: string; placeName: string };
 
 function normalizeSellerRegion(value: string) {
   return value.trim().toLocaleLowerCase("en").replace(/\s+region$/i, "").replace(/\s+/g, " ");
@@ -106,9 +107,10 @@ async function verifySignupShopGpsLocation(value: unknown): Promise<SignupGpsVer
   catch { throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE"); }
   const address = result.address;
   if (!address) throw new Error("SELLER_GPS_REGION_UNRESOLVED");
-  const regions = [address.state, address.region].filter((item): item is string => typeof item === "string").map(normalizeSellerRegion);
-  const region = regions.includes("ashanti") ? "Ashanti" : regions.includes("greater accra") ? "Greater Accra" : null;
-  if (!region) throw new Error("SELLER_GPS_OUTSIDE_ALLOWED_REGION");
+  if (typeof address.country_code !== "string" || address.country_code.toLowerCase() !== "gh") throw new Error("SELLER_GPS_OUTSIDE_ALLOWED_REGION");
+  const normalizedRegions = [address.state, address.region].filter((item): item is string => typeof item === "string").map(normalizeSellerRegion);
+  const region = GHANA_SELLER_REGIONS.find((allowed) => normalizedRegions.includes(normalizeSellerRegion(allowed)));
+  if (!region) throw new Error("SELLER_GPS_REGION_UNRESOLVED");
   return { latitude, longitude, accuracy, region, placeName: typeof result.display_name === "string" ? result.display_name.slice(0, 300) : "" };
 }
 
@@ -476,8 +478,8 @@ export async function POST(request: Request) {
     if (todayUtc.getUTCMonth() < birth.getUTCMonth() || (todayUtc.getUTCMonth() === birth.getUTCMonth() && todayUtc.getUTCDate() < birth.getUTCDate())) age--;
     if (birth >= todayUtc || age < 21) return jsonError("Seller registration is available only to applicants aged 21 or older.");
     if (!phone) return jsonError("A phone number is required for seller verification.");
-    if (!sellerDetails.ghanaPostGpsAddress || !sellerDetails.shopLocation || !sellerDetails.dispatchLocation || !sellerDetails.storeName || !sellerDetails.country || !sellerDetails.townCity || !["Ashanti", "Greater Accra"].includes(sellerDetails.region)) {
-      return jsonError("Complete your GhanaPostGPS address, shop address, dispatch address, town/city and shop name. Seller shops must be in Ashanti Region or Greater Accra Region.");
+    if (!sellerDetails.ghanaPostGpsAddress || !sellerDetails.shopLocation || !sellerDetails.dispatchLocation || !sellerDetails.storeName || !sellerDetails.country || !sellerDetails.townCity.trim() || !GHANA_SELLER_REGIONS.some((allowed) => normalizeSellerRegion(allowed) === normalizeSellerRegion(sellerDetails.region))) {
+      return jsonError("Complete your GhanaPostGPS address, shop address, dispatch address, town/city and shop name, and select one of Ghana’s 16 regions.");
     }
     if (body.shopGps !== undefined && body.shopGps !== null && body.shopGps !== "" && body.shopGps !== "null") {
       try {
@@ -488,16 +490,16 @@ export async function POST(request: Request) {
           return jsonError("The optional GPS reading is invalid. Recapture it or continue without GPS.");
         }
         if (code === "SELLER_GPS_OUTSIDE_ALLOWED_REGION") {
-          return jsonError("GPS verification indicates that the shop is outside Ashanti Region and Greater Accra Region.", 403);
+          return jsonError("GPS verification indicates that the shop is outside Ghana. Choose a shop location in Ghana or continue without optional GPS.", 403);
         }
         if (code === "SELLER_GPS_REGION_UNRESOLVED") return jsonError("We could not reliably identify the GPS region. Check your device location and try again.", 503);
         return jsonError("The location verification service is temporarily unavailable. Your application was not submitted; please try again later.", 503);
       }
     }
-    const normalizedCity = sellerDetails.townCity.trim().toLocaleLowerCase("en");
     const normalizedRegion = normalizeSellerRegion(sellerDetails.region);
-    const cityMatchesRegion = (normalizedCity === "kumasi" && normalizedRegion === "ashanti") || (normalizedCity === "accra" && normalizedRegion === "greater accra");
-    if (!cityMatchesRegion) return jsonError("Seller shops must be in Accra (Greater Accra Region) or Kumasi (Ashanti Region). Check your town/city and region details.");
+    if (!sellerDetails.townCity.trim() || !GHANA_SELLER_REGIONS.some((allowed) => normalizeSellerRegion(allowed) === normalizedRegion)) {
+      return jsonError("Enter a town or city and one of Ghana’s 16 regions for your shop location.");
+    }
     if (verifiedShopGps && normalizeSellerRegion(sellerDetails.region) !== normalizeSellerRegion(verifiedShopGps.region)) {
       return jsonError("The selected shop region does not match the optional GPS reading. Correct the region or recapture GPS at the physical shop.", 403);
     }
