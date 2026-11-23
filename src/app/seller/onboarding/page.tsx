@@ -1005,6 +1005,11 @@ export default function SellerRegistrationPage() {
               <button type="button" onClick={captureShopGps} disabled={gpsBusy || busy} className="secondary-button">
                 {gpsBusy ? "Getting GPS location…" : shopGps ? "Capture GPS again" : "Verify shop location with GPS"}
               </button>
+              {shopGps && (
+                <button type="button" onClick={() => { setShopGps(null); setMessage("GPS cleared. You can continue using your declared shop address."); }} disabled={gpsBusy || busy} className="secondary-button">
+                  Continue without GPS
+                </button>
+              )}
               {shopGps ? (
                 <small className="muted">GPS captured (accuracy ±{Math.round(shopGps.accuracy)} m). Coordinates will be checked by the server; GPS alone does not prove shop ownership.</small>
               ) : (
