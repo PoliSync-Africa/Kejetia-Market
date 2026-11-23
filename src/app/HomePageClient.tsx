@@ -1712,27 +1712,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="campaign-seller-ctas container" aria-label="Grow your business with Kejetia Market">
-        <article className="campaign-seller-cta campaign-seller-cta--seller">
-          <span className="campaign-seller-cta-icon" aria-hidden="true"><Store size={25} strokeWidth={2.1} /></span>
-          <span className="campaign-seller-cta-content">
-            <small className="campaign-seller-cta-eyebrow">FOR SELLERS</small>
-            <strong>Open your shop on Kejetia</strong>
-            <span className="campaign-seller-cta-description">List your products, showcase your business and connect directly with buyers across Ghana.</span>
-            <span className="campaign-seller-cta-note">Start with a 1-month free trial</span>
-            <Link href="/seller/register" className="campaign-seller-cta-action">Start selling <ArrowRight size={16} aria-hidden="true" /></Link>
-          </span>
-        </article>
-        <article className="campaign-seller-cta campaign-advertiser-cta">
-          <span className="campaign-seller-cta-icon" aria-hidden="true"><Megaphone size={25} strokeWidth={2.1} /></span>
-          <span className="campaign-seller-cta-content">
-            <small className="campaign-seller-cta-eyebrow">FOR ADVERTISERS</small>
-            <strong>Put your products in the spotlight</strong>
-            <span className="campaign-seller-cta-description">Promote selected listings with reviewed campaigns that help shoppers discover your products.</span>
-            <span className="campaign-seller-cta-note">Campaigns are reviewed before launch</span>
-            <Link href="/advertiser/signup" className="campaign-seller-cta-action">Explore advertising <ArrowRight size={16} aria-hidden="true" /></Link>
-          </span>
-        </article>
+      <section className="campaign-seller-ctas container campaign-seller-service-row" aria-label="Marketplace business services">
+        <Link href="/seller/register" className="campaign-seller-cta campaign-seller-service-item" aria-label="Start selling on Kejetia Market">
+          <Store className="campaign-seller-service-icon" size={15} aria-hidden="true" />
+          <span className="campaign-seller-service-name">Sell on Kejetia</span>
+          <span className="campaign-seller-service-detail">List products · 1-month free trial</span>
+          <span className="campaign-seller-service-action">Start selling <ArrowRight size={13} aria-hidden="true" /></span>
+        </Link>
+        <span className="campaign-seller-service-divider" aria-hidden="true" />
+        <Link href="/advertiser/signup" className="campaign-seller-cta campaign-advertiser-cta campaign-seller-service-item" aria-label="Advertise with Kejetia Market">
+          <Megaphone className="campaign-seller-service-icon" size={15} aria-hidden="true" />
+          <span className="campaign-seller-service-name">Advertise with us</span>
+          <span className="campaign-seller-service-detail">Promote products · Reviewed campaigns</span>
+          <span className="campaign-seller-service-action">Explore ads <ArrowRight size={13} aria-hidden="true" /></span>
+        </Link>
       </section>
 
       {selectedProduct && (() => {
