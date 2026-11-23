@@ -229,7 +229,7 @@ export async function POST(request: Request) {
     (typeof rawShopGps === "string" && rawShopGps.trim().toLowerCase() === "null");
   if (!gpsIsAbsent) {
     try {
-      verifiedShopGps = await verifyShopGpsLocation(rawShopGps);
+      verifiedShopGps = await verifyShopGpsLocation(body.shopGps);
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
       if (code === "SELLER_GPS_REQUIRED" || code === "SELLER_GPS_INVALID") {
