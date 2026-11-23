@@ -337,7 +337,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       : hasStatus
         ? (body.status === "paused" ? "Product paused and hidden from the marketplace." : "Product reactivated and visible on the marketplace.")
         : hasProductDetails
-          ? (existing.status === "active" ? "Product details saved and sent for approval before being shown publicly." : "Product details updated successfully.")
+          ? "Product details saved and sent for approval before being shown publicly."
           : "Inventory updated successfully.";
   return NextResponse.json({ message }, { headers: { "Cache-Control": "no-store" } });
 }
