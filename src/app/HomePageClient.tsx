@@ -1468,7 +1468,7 @@ export default function HomePage() {
           <section id="categories" className="storefront-reference-categories container" aria-labelledby="storefront-reference-categories-title">
             <div className="storefront-reference-section-head">
               <h2 id="storefront-reference-categories-title">Shop by Category</h2>
-              <a href="#products">View all categories <ArrowUpRight size={17} aria-hidden="true" /></a>
+              <button type="button" onClick={() => { setCategoryMenuOpen(true); document.querySelector(".all-categories-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>View all categories <ArrowUpRight size={17} aria-hidden="true" /></button>
             </div>
             <div className="storefront-reference-category-grid">
               {categories.slice(0, 7).map((category) => {
