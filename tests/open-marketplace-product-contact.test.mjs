@@ -8,7 +8,7 @@ const productDetailRoute = read("../src/app/api/products/[id]/route.ts");
 
 test("product detail directs buyers to the seller instead of adding to cart", () => {
   const modalStart = homepage.indexOf("{selectedProduct &&");
-  const modalEnd = homepage.indexOf('<section className="trust-strip"', modalStart);
+  const modalEnd = homepage.indexOf("\n      })()}", modalStart);
   assert.notEqual(modalStart, -1, "product detail modal should exist");
   assert.notEqual(modalEnd, -1, "product detail modal should have a clear boundary");
   const modal = homepage.slice(modalStart, modalEnd);
