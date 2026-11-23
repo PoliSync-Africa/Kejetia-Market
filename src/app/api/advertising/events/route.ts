@@ -54,7 +54,31 @@ export async function POST(request: Request) {
 
   const db = await getDatabase();
   const visitorKey = hashIdentifier(visitorId);
-  const allowed = await consumeAuthRateLimit(db, "advertising-measurement:" + visitorKey, 120, 15 * 60 * 1000);
+  const rateLimitWindowMs = 15 * 60 * 1000;
+
+  // Clicks have a tighter ceiling than impressions because bursts of clicks are
+  // a stronger invalid-traffic signal. Keys use only the server-side visitor hash.
+  if (eventType === "click") {
+    const clickAllowed = await consumeAuthRateLimit(
+      db,
+      "advertising-click-measurement:" + visitorKey,
+      20,
+      rateLimitWindowMs
+    );
+    if (!clickAllowed) {
+      return NextResponse.json(
+        { error: "Advertising click rate limit exceeded." },
+        { status: 429, headers: { ...noStore, "Retry-After": "900" } }
+      );
+    }
+  }
+
+  const allowed = await consumeAuthRateLimit(
+    db,
+    "advertising-measurement:" + visitorKey,
+    120,
+    rateLimitWindowMs
+  );
   if (!allowed) return NextResponse.json({ error: "Advertising event rate limit exceeded." }, { status: 429, headers: { ...noStore, "Retry-After": "900" } });
 
   const now = new Date();
