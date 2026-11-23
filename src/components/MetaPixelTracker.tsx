@@ -98,12 +98,16 @@ function ensurePixel(retry = false): void {
   script.src = "https://connect.facebook.net/en_US/fbevents.js";
   const nonce = document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce;
   if (nonce) script.nonce = nonce;
+  // Ignore callbacks from stale/replaced script instances or pixels. A late callback
+  // must not overwrite the current status or mutate the active Pixel state.
+  const isCurrentRequest = () =>
+    document.getElementById(SCRIPT_ID) === script &&
+    window.fbq === pixel &&
+    window._fbq === pixel;
   script.onload = () => {
-    script.dataset.status = "loaded";
-    pixel.loaded = true;
+    if (!isCurrentRequest()) return;
     if (!hasAdvertisingConsent()) {
-      // Consent can be withdrawn while the network request is in flight. Keep the
-      // final state revoked and discard queued events that were not consented to.
+      script.dataset.status = "revoked";
       pixel("consent", "revoke");
       if (Array.isArray(pixel.queue)) {
         pixel.queue = pixel.queue.filter(args =>
@@ -113,12 +117,15 @@ function ensurePixel(retry = false): void {
       reportPixelStatus("revoked");
       return;
     }
+    script.dataset.status = "loaded";
+    pixel.loaded = true;
     // Apply the latest consent decision after load in case the user withdrew and
     // then re-enabled consent while the request was still in flight.
     pixel("consent", "grant");
     reportPixelStatus("loaded");
   };
   script.onerror = () => {
+    if (!isCurrentRequest()) return;
     const consentStillAllowed = hasAdvertisingConsent();
     script.dataset.status = consentStillAllowed ? "failed" : "revoked";
     script.remove();
