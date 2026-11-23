@@ -34,7 +34,7 @@ Eligible businesses may apply for company advertising access. Campaigns are subj
 - Any discounts shown on a listing are subject to the seller's confirmation and the terms agreed directly with the seller.
 - Buyers and sellers agree directly on delivery or collection arrangements and any related charges.
 - Any additional seller fee or paid service must be disclosed before the seller commits to it.
-- Payment processing is provided by the payment provider shown at checkout. Provider terms, fees, eligibility checks, transaction limits, refund rules and service availability may apply.
+- Paystack processes supported platform payments such as seller subscriptions and paid promotions. Buyers and sellers independently arrange payment for new marketplace purchases; provider terms, fees, eligibility checks, transaction limits and service availability may apply to platform payments.
 - Payment-provider settlement to the marketplace is separate from seller payouts. Seller proceeds are subject to the published controlled-payout rules, delivery confirmation, any applicable delivery-confirmation fallback, and dispute or refund checks. Any marketplace collection or seller-transfer arrangement is offered only where approved by the relevant provider and permitted by applicable law.
 - No payment or seller payout should be described as completed until the relevant provider confirms it.
 
