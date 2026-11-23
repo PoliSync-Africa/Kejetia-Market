@@ -3590,3 +3590,15 @@ html body main.storefront-rebuild-v1 .market-button-primary {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
+
+/* Service-card text uses the accessible brand shade, not the decorative bright orange. */
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-name,
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-icon {
+  color: var(--brand-orange-contrast, #C44700) !important;
+  -webkit-text-fill-color: var(--brand-orange-contrast, #C44700) !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-detail,
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-action {
+  color: #216342 !important;
+  -webkit-text-fill-color: #216342 !important;
+}
