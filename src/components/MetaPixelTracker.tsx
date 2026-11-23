@@ -101,6 +101,18 @@ function ensurePixel(retry = false): void {
   script.onload = () => {
     script.dataset.status = "loaded";
     pixel.loaded = true;
+    if (!hasAdvertisingConsent()) {
+      // Consent can be withdrawn while the network request is in flight. Keep the
+      // final state revoked and discard queued events that were not consented to.
+      pixel("consent", "revoke");
+      if (Array.isArray(pixel.queue)) {
+        pixel.queue = pixel.queue.filter(args =>
+          args[0] === "init" || (args[0] === "consent" && args[1] === "revoke")
+        );
+      }
+      reportPixelStatus("revoked");
+      return;
+    }
     reportPixelStatus("loaded");
   };
   script.onerror = () => {
