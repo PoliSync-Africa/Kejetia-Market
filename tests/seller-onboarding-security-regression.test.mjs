@@ -32,8 +32,9 @@ test("seller onboarding enforces minimum age and allowed city-region pairs while
   assert.match(onboard, /if \(!ageEligibilityConsent\)/);
   assert.match(onboard, /if \(age < 21\)/);
   assert.match(signup, /age < 21/);
-  assert.match(onboard, /if \(body\.shopGps !== undefined && body\.shopGps !== null\)/);
-  assert.match(onboard, /body\.shopGps !== "" && body\.shopGps !== "null"/);
+  assert.match(onboard, /const gpsIsAbsent =/);
+  assert.match(onboard, /rawShopGps\\.trim\\(\\)\\.toLowerCase\\(\\) === "null"/);
+  assert.match(onboard, /if \\(!gpsIsAbsent\\)/);
   assert.match(onboard, /verifiedShopGps && normalizeRegionName\(region\) !== normalizeRegionName\(verifiedShopGps\.region\)/);
   assert.match(onboard, /normalizedTownCity === "kumasi" \|\| normalizedTownCity === "accra"/);
   assert.match(signup, /body\.shopGps !== "null"/);
