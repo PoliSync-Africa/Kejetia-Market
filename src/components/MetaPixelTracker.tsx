@@ -108,6 +108,9 @@ function ensurePixel(retry = false): void {
     if (!isCurrentRequest()) return;
     if (!hasAdvertisingConsent()) {
       script.dataset.status = "revoked";
+      // The library script has loaded even though consent is currently revoked.
+      // Mark it loaded so a later consent grant can reuse it instead of waiting forever.
+      pixel.loaded = true;
       pixel("consent", "revoke");
       if (Array.isArray(pixel.queue)) {
         pixel.queue = pixel.queue.filter(args =>
