@@ -3,13 +3,13 @@
  * Visual-only overrides: preserve application flows, component behavior and brand orange.
  */
 :root {
-  --km-premium-orange: #ff6a00;
-  --km-premium-orange-hover: #e85d00;
-  --km-premium-ink: #17191c;
-  --km-premium-muted: #5d6670;
-  --km-premium-line: #e5e7eb;
+  --km-premium-orange: #f4510b;
+  --km-premium-orange-hover: #d94305;
+  --km-premium-ink: #171b24;
+  --km-premium-muted: #59636e;
+  --km-premium-line: #e1e5eb;
   --km-premium-surface: #ffffff;
-  --km-premium-soft: #fff7f0;
+  --km-premium-soft: #fff1e9;
   --km-premium-radius: 16px;
   --km-premium-shadow: 0 8px 26px rgba(17, 24, 39, .065);
   --km-premium-shadow-hover: 0 15px 34px rgba(17, 24, 39, .11);
@@ -27,7 +27,7 @@ body {
 }
 button, input, select, textarea { font: inherit; }
 ::selection { color: #fff; background: var(--km-premium-orange); }
-:focus-visible { outline: 3px solid rgba(255,106,0,.52); outline-offset: 3px; }
+:focus-visible { outline: 3px solid rgba(244,81,11,.52); outline-offset: 3px; }
 h1, h2, h3, h4, h5, h6 {
   color: #17191c;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -57,7 +57,7 @@ input, select, textarea {
 }
 input::placeholder, textarea::placeholder { color: #69727d; opacity: 1; }
 label, .field-label, .form-label { color: #272b31; }
-.top-strip { color: #fff !important; background: #17231e !important; }
+.top-strip { color: #fff !important; background: #202630 !important; }
 .top-strip a, .top-strip span { color: #f8faf9; }
 .header {
   background: rgba(255,255,255,.96) !important;
@@ -73,7 +73,7 @@ label, .field-label, .form-label { color: #272b31; }
   background: #f9fafb !important;
   box-shadow: inset 0 1px 1px rgba(17,24,39,.025) !important;
 }
-.search-bar:focus-within { border-color: var(--km-premium-orange) !important; box-shadow: 0 0 0 4px rgba(255,106,0,.12) !important; }
+.search-bar:focus-within { border-color: var(--km-premium-orange) !important; box-shadow: 0 0 0 4px rgba(244,81,11,.12) !important; }
 .search-bar input { background: transparent; }
 .header-action { color: #252a30; border-radius: 10px; }
 .header-action:hover { color: #a83d00; background: #fff2e8; }

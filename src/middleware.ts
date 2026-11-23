@@ -20,6 +20,7 @@ const PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS = new Set([
 ]);
 
 const CRON_ORIGIN_BYPASS_PATHS = new Set([
+  "/api/cron/expire-vendor-subscriptions",
   "/api/internal/migrations/seller-store-name",
   "/api/cron/expire-unpaid-orders",
   "/api/cron/retry-order-emails",

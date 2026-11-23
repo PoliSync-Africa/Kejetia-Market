@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { Activity, BarChart3, CalendarDays, Download, Eye, FileText, RefreshCw, Search, Sparkles, Users } from "lucide-react";
 
 type AnalyticsData = {
@@ -44,6 +45,28 @@ export default function SuperAdminAnalyticsCentre() {
   const [searchMessage, setSearchMessage] = useState("Search Console has not been checked yet.");
   const [analystMessage, setAnalystMessage] = useState("");
   const [reportMessage, setReportMessage] = useState("");
+  const [pixelStatus, setPixelStatus] = useState<"consent-required" | "loading" | "loaded" | "failed" | "revoked">("consent-required");
+
+  useEffect(() => {
+    type PixelStatus = "consent-required" | "loading" | "loaded" | "failed" | "revoked";
+    const getInitialStatus = (): PixelStatus => {
+      const current = window.__kejetiaMetaPixelStatus;
+      if (current) return current;
+      try {
+        const preferences = JSON.parse(window.localStorage.getItem("kejetia-cookie-preferences") || "null");
+        return preferences?.advertising === true ? "loading" : "consent-required";
+      } catch {
+        return "consent-required";
+      }
+    };
+    const syncStatus = (event?: Event) => {
+      const detail = (event as CustomEvent<PixelStatus> | undefined)?.detail;
+      setPixelStatus(detail || getInitialStatus());
+    };
+    syncStatus();
+    window.addEventListener("kejetia-meta-pixel-status", syncStatus);
+    return () => window.removeEventListener("kejetia-meta-pixel-status", syncStatus);
+  }, []);
 
   const refresh = useCallback(async () => {
     setBusy(true); setMessage("Loading verified analytics…");
@@ -119,6 +142,22 @@ export default function SuperAdminAnalyticsCentre() {
     </header>
 
     {message && <p role="status" style={{ ...cardStyle, color: "#5b4a3f" }}>{message}</p>}
+    <section aria-labelledby="meta-pixel-status-heading" style={{ ...cardStyle, marginBottom: 18, borderColor: pixelStatus === "loaded" ? "#b8e4c6" : pixelStatus === "failed" ? "#f1c1b8" : "#ffe0c9", background: pixelStatus === "loaded" ? "#f2fbf5" : pixelStatus === "failed" ? "#fff5f3" : "#fff8f2" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
+        <div style={{ minWidth: 0, flex: "1 1 280px" }}>
+          <h2 id="meta-pixel-status-heading" style={{ ...headingStyle, fontSize: 17, display: "flex", alignItems: "center", gap: 8 }}><Activity size={19} color="#ff6a00"/> Meta Pixel tracking</h2>
+          <p style={{ ...subStyle, marginBottom: 6 }}>Pixel ID: 1126045026692581 · Status applies to this browser session, not every visitor.</p>
+          <p role="status" aria-live="polite" style={{ margin: 0, color: pixelStatus === "failed" ? "#9d2e1b" : pixelStatus === "loaded" ? "#146c38" : "#5c514a", fontSize: 13, lineHeight: 1.6, fontWeight: 650 }}>
+            {pixelStatus === "loaded" && "Loaded — advertising consent is enabled and the Meta Pixel script loaded successfully in this browser."}
+            {pixelStatus === "loading" && "Loading — waiting for the Meta Pixel script to finish loading."}
+            {pixelStatus === "failed" && "Load failed — the browser, network, extension, or Content Security Policy may be blocking Meta Pixel. Open the public storefront to retry after checking consent and connectivity."}
+            {pixelStatus === "revoked" && "Consent withdrawn — Meta Pixel tracking is disabled in this browser."}
+            {pixelStatus === "consent-required" && "Not loaded — this browser has not granted advertising-cookie consent. Meta Pixel stays disabled until advertising consent is enabled."}
+          </p>
+        </div>
+        {pixelStatus === "failed" && <Link href="/" style={buttonStyle}>Open public storefront to retry</Link>}
+      </div>
+    </section>
     {data && <>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", margin: "0 0 12px" }}>
         <div><h2 style={headingStyle}>Performance overview</h2><p style={{ margin: 0, color: "#666", fontSize: 13 }}>{date(data.range.from)} – {date(data.range.to)} · Values are sourced from current database records.</p></div>

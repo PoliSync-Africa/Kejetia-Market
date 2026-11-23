@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { DEFAULT_PLATFORM_FEE_BPS } from "@/lib/payments";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
 
@@ -10,7 +9,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Super-admin access required." }, { status: 403 });
 
   const db = await getDatabase();
-  const [paid, pending, cancelled, ledger, payoutRows] = await Promise.all([
+  const [paid, pending, cancelled, ledger, payoutRows, subscriptionRows] = await Promise.all([
     db.collection("orders").countDocuments({ status: { $in: ["paid", "processing", "packed", "shipped", "out_for_delivery", "partially_fulfilled", "delivered"] } }),
     db.collection("orders").countDocuments({ status: "pending_payment" }),
     db.collection("orders").countDocuments({ status: "cancelled" }),
@@ -28,10 +27,15 @@ export async function GET() {
         paidAmount: { $sum: { $ifNull: ["$paidAmount", 0] } }
       } },
       { $sort: { _id: 1 } }
+    ]).toArray(),
+    db.collection("vendor_subscription_payments").aggregate([
+      { $match: { status: "paid", currency: "GHS" } },
+      { $group: { _id: null, revenueGhs: { $sum: { $ifNull: ["$amountGhs", 0] } }, paidPayments: { $sum: 1 } } }
     ]).toArray()
   ]);
 
   const totals = ledger[0] || { gross: 0, platformFee: 0, sellerNet: 0 };
+  const subscriptionTotals = subscriptionRows[0] || { revenueGhs: 0, paidPayments: 0 };
   const payouts = payoutRows.map((row) => ({
     status: typeof row._id === "string" ? row._id : "unknown",
     count: Number.isSafeInteger(row.count) ? row.count : 0,
@@ -44,8 +48,7 @@ export async function GET() {
     currency: "GHS",
     orders: { paid, pendingPayment: pending, cancelled },
     ledger: totals,
-    commissionBps: DEFAULT_PLATFORM_FEE_BPS,
-    commissionRatePercent: DEFAULT_PLATFORM_FEE_BPS / 100,
+    subscriptions: { revenueGhs: Number.isFinite(subscriptionTotals.revenueGhs) ? subscriptionTotals.revenueGhs : 0, paidPayments: Number.isSafeInteger(subscriptionTotals.paidPayments) ? subscriptionTotals.paidPayments : 0 },
     payoutRecords: payouts.reduce((sum, payout) => sum + payout.count, 0),
     payouts
   }, { headers: { "Cache-Control": "no-store" } });

@@ -84,7 +84,14 @@ const server = createServer(async (request, response) => {
   if (verificationMatch && request.method === "GET") {
     verifyRequests += 1;
     const reference = decodeURIComponent(verificationMatch[1]);
-    const transaction = transactions.get(reference);
+    // The vendor-subscription integration seeds its pending payment directly
+    // in the disposable database rather than calling checkout initialization.
+    // Support only its synthetic monthly reference format in this mock.
+    const transaction = transactions.get(reference) || (
+      /^vendor-sub-[a-f0-9]{24}-[a-f0-9]{24}$/.test(reference)
+        ? { reference, amount: 10000, currency: "GHS", transactionId: 99887766 }
+        : null
+    );
     if (!transaction) return send(response, 404, { status: false, message: "Transaction reference not found" });
     return send(response, 200, {
       status: true,

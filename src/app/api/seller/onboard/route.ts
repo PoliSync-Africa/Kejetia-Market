@@ -13,12 +13,13 @@ import { createGhanaCardApplicantDetailsFingerprint } from "@/lib/seller-ghana-c
 export const dynamic = "force-dynamic";
 
 type ReverseGeocodeResult = { address?: Record<string, unknown>; display_name?: string };
+const GHANA_SELLER_REGIONS = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"] as const;
 
 function normalizeRegionName(value: string) {
   return value.trim().toLocaleLowerCase("en").replace(/\s+region$/i, "").replace(/\s+/g, " ");
 }
 
-async function verifyShopGpsLocation(value: unknown): Promise<{ latitude: number; longitude: number; accuracy: number; region: "Ashanti" | "Greater Accra"; placeName: string }> {
+async function verifyShopGpsLocation(value: unknown): Promise<{ latitude: number; longitude: number; accuracy: number; region: string; placeName: string }> {
   if (!value || typeof value !== "object") throw new Error("SELLER_GPS_REQUIRED");
   const gps = value as Record<string, unknown>;
   const latitude = gps.latitude;
@@ -55,13 +56,11 @@ async function verifyShopGpsLocation(value: unknown): Promise<{ latitude: number
   try { result = await response.json() as ReverseGeocodeResult; } catch { throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE"); }
   const address = result.address;
   if (!address || typeof address !== "object") throw new Error("SELLER_GPS_REGION_UNRESOLVED");
+  if (typeof address.country_code !== "string" || address.country_code.toLowerCase() !== "gh") throw new Error("SELLER_GPS_OUTSIDE_ALLOWED_REGION");
   const possibleRegions = [address.state, address.region]
-    .filter((item): item is string => typeof item === "string");
-  const normalized = possibleRegions.map(normalizeRegionName);
-  let region: "Ashanti" | "Greater Accra" | null = null;
-  if (normalized.includes("ashanti")) region = "Ashanti";
-  if (normalized.includes("greater accra")) region = "Greater Accra";
-  if (!region) throw new Error("SELLER_GPS_OUTSIDE_ALLOWED_REGION");
+    .filter((item): item is string => typeof item === "string").map(normalizeRegionName);
+  const region = GHANA_SELLER_REGIONS.find((allowed) => possibleRegions.includes(normalizeRegionName(allowed)));
+  if (!region) throw new Error("SELLER_GPS_REGION_UNRESOLVED");
   return {
     latitude,
     longitude,
@@ -75,7 +74,7 @@ export async function GET() {
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
  if(!canAccessSellerOnboarding(user.role)) return NextResponse.json({error:"Vendor onboarding is available to buyer and vendor accounts only."},{status:403,headers:{"Cache-Control":"no-store"}});
  const db=await getDatabase();
- const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,phone:1,phoneVerifiedAt:1,ghanaPostGpsAddress:1,shopLocation:1,dispatchLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,ownershipType:1,companyName:1,referralSource:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
+ const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,phone:1,phoneVerifiedAt:1,ghanaPostGpsAddress:1,shopLocation:1,dispatchLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,ownershipType:1,companyName:1,referralSource:1,referralOther:1,whatsappPhone:1,whatsappSameAsPhone:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
  return NextResponse.json({
   status:user.sellerStatus||profile?.status||"not_applied",
   storeName:profile?.storeName||"",
@@ -83,6 +82,9 @@ export async function GET() {
   companyName:profile?.companyName||"",
   ownershipType:profile?.ownershipType||"individual",
   referralSource:profile?.referralSource||"",
+  referralOther:profile?.referralOther||"",
+  whatsappPhone:profile?.whatsappPhone||profile?.phone||user.phone||"",
+  whatsappSameAsPhone:profile?.whatsappSameAsPhone !== false,
   phoneVerified:Boolean(profile?.phoneVerifiedAt),
   businessCertificateNumber:profile?.businessCertificateNumber||"",
   businessType:profile?.businessType||user.businessType||"",
@@ -188,11 +190,15 @@ export async function POST(request: Request) {
   const ownershipType = typeof body?.ownershipType === "string" ? body.ownershipType.trim().toLowerCase() : "";
   const companyName = typeof body?.companyName === "string" ? body.companyName.trim().slice(0, 150) : "";
   const referralSource = typeof body?.referralSource === "string" ? body.referralSource.trim().toLowerCase() : "";
+  const referralOther = typeof body?.referralOther === "string" ? body.referralOther.trim().slice(0, 160) : "";
+  const whatsappSameAsPhone = body?.whatsappSameAsPhone === true || body?.whatsappSameAsPhone === "true";
+  const submittedWhatsappPhone = typeof body?.whatsappPhone === "string" ? body.whatsappPhone.trim() : "";
+  const whatsappPhone = whatsappSameAsPhone ? phone : (normalizeGhanaMobilePhone(submittedWhatsappPhone) || "");
   const legalConsent = body?.legalConsent === true;
   const legalVersion = typeof body?.legalVersion === "string" ? body.legalVersion.trim() : "";
   const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
   const allowedOwnershipTypes = ["individual", "company"];
-  const allowedReferralSources = ["facebook", "tiktok", "instagram", "google", "friend", "whatsapp", "advertisement", "other"];
+  const allowedReferralSources = ["facebook", "tiktok", "instagram", "google", "friend", "whatsapp", "advertisement", "radio", "television", "influencer", "event", "other"];
   const allowedGhanaRegions = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
   const businessType = typeof body?.businessType === "string" ? body.businessType.trim().toLowerCase() : "";
   const consent = body?.consent === true;
@@ -213,33 +219,54 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Choose a supported mobile-money network and enter a valid Ghana mobile number." }, { status: 400, headers: { "Cache-Control": "no-store" } });
     }
   }
-  let verifiedShopGps: Awaited<ReturnType<typeof verifyShopGpsLocation>>;
-  try {
-    verifiedShopGps = await verifyShopGpsLocation(body.shopGps);
-  } catch (error) {
-    const code = error instanceof Error ? error.message : "";
-    if (code === "SELLER_GPS_REQUIRED" || code === "SELLER_GPS_INVALID") {
-      return NextResponse.json({ error: "Capture a fresh, accurate GPS location at your physical shop before submitting. GPS accuracy must be within 1,000 metres." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  let verifiedShopGps: Awaited<ReturnType<typeof verifyShopGpsLocation>> | null = null;
+  const rawShopGps = body.shopGps;
+  const gpsIsAbsent =
+    rawShopGps === undefined ||
+    rawShopGps === null ||
+    rawShopGps === "" ||
+    (typeof rawShopGps === "string" && rawShopGps.trim().toLowerCase() === "null");
+  if (!gpsIsAbsent) {
+    try {
+      verifiedShopGps = await verifyShopGpsLocation(body.shopGps);
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      if (code === "SELLER_GPS_REQUIRED" || code === "SELLER_GPS_INVALID") {
+        return NextResponse.json({ error: "The optional GPS reading is invalid. Recapture it or continue without GPS." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+      }
+      if (code === "SELLER_GPS_OUTSIDE_ALLOWED_REGION") {
+        return NextResponse.json({ error: "GPS verification indicates that the shop is outside Ghana. Choose a shop location in Ghana or continue without optional GPS." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+      }
+      if (code === "SELLER_GPS_REGION_UNRESOLVED") {
+        return NextResponse.json({ error: "We could not reliably identify the GPS region. Check your device location and try again." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+      }
+      return NextResponse.json({ error: "The location verification service is temporarily unavailable. Your application was not submitted; please try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
     }
-    if (code === "SELLER_GPS_OUTSIDE_ALLOWED_REGION") {
-      return NextResponse.json({ error: "GPS verification indicates that the shop is outside Ashanti Region and Greater Accra Region. Vendor applications are restricted to those regions." }, { status: 403, headers: { "Cache-Control": "no-store" } });
-    }
-    if (code === "SELLER_GPS_REGION_UNRESOLVED") {
-      return NextResponse.json({ error: "We could not reliably identify the GPS region. Check your device location and try again." }, { status: 503, headers: { "Cache-Control": "no-store" } });
-    }
-    return NextResponse.json({ error: "The location verification service is temporarily unavailable. Your application was not submitted; please try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
-  const normalizedRegion = region.trim().toLocaleLowerCase("en");
-  const isAllowedSellerRegion = normalizedRegion === "ashanti" || normalizedRegion === "greater accra";
-  if (!isAllowedSellerRegion || normalizeRegionName(region) !== normalizeRegionName(verifiedShopGps.region)) {
-    return NextResponse.json({ error: "The selected shop region does not match the GPS-verified region. Correct the region or capture GPS at the physical shop." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  const normalizedRegion = normalizeRegionName(region);
+  const normalizedTownCity = townCity.trim();
+  const isAllowedSellerRegion = GHANA_SELLER_REGIONS.some((allowed) => normalizeRegionName(allowed) === normalizedRegion);
+  if (!normalizedTownCity || !isAllowedSellerRegion) {
+    return NextResponse.json({ error: "Enter a town or city and one of Ghana’s 16 regions for your shop location." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (verifiedShopGps && normalizeRegionName(region) !== normalizeRegionName(verifiedShopGps.region)) {
+    return NextResponse.json({ error: "The selected shop region does not match the optional GPS reading. Correct the region or recapture GPS at the physical shop." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !shopLocation || !dispatchLocation || !storeName || !country || !townCity || !isAllowedSellerRegion || !allowedGhanaRegions.some((allowed) => allowed.toLocaleLowerCase("en") === normalizedRegion) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
-    return NextResponse.json({ error: "Complete all required identity, contact and store fields. Vendor shops must be located in Ashanti Region or Greater Accra Region." }, { status: 400 });
+    return NextResponse.json({ error: "Complete all required identity, contact and store fields. Seller shops may be located anywhere in Ghana." }, { status: 400 });
   }
-  if (referralSource && !allowedReferralSources.includes(referralSource)) {
-    return NextResponse.json({ error: "Choose a valid referral source." }, { status: 400 });
+  if (!allowedReferralSources.includes(referralSource)) {
+    return NextResponse.json({ error: "Choose where you heard about Kejetia Online Mall." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (referralSource === "other" && !referralOther) {
+    return NextResponse.json({ error: "Please specify where you heard about Kejetia Online Mall." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (referralSource !== "other" && referralOther) {
+    return NextResponse.json({ error: "Only provide an explanation when you select Other." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (!whatsappPhone) {
+    return NextResponse.json({ error: "Enter a valid WhatsApp number or choose to use your verified phone number for WhatsApp." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   if (ownershipType === "company" && !companyName) {
     return NextResponse.json({ error: "Company accounts require the registered company name. The business certificate number is optional." }, { status: 400 });
@@ -417,7 +444,7 @@ export async function POST(request: Request) {
             phone,
             ghanaPostGpsAddress,
             townCity,
-            shopGps: { latitude: verifiedShopGps.latitude, longitude: verifiedShopGps.longitude, accuracy: verifiedShopGps.accuracy, placeName: verifiedShopGps.placeName, verifiedRegion: verifiedShopGps.region, verifiedAt: submittedAt },
+            ...(verifiedShopGps ? { shopGps: { latitude: verifiedShopGps.latitude, longitude: verifiedShopGps.longitude, accuracy: verifiedShopGps.accuracy, placeName: verifiedShopGps.placeName, verifiedRegion: verifiedShopGps.region, verifiedAt: submittedAt } } : {}),
             shopLocation,
             dispatchLocation,
             businessCertificateNumber,
@@ -430,6 +457,9 @@ export async function POST(request: Request) {
             ownershipType,
             companyName,
             referralSource,
+            referralOther: referralSource === "other" ? referralOther : "",
+            whatsappPhone,
+            whatsappSameAsPhone,
             phoneVerifiedAt: submittedAt,
             consentGivenAt: submittedAt,
             ageEligibilityConfirmedAt: submittedAt,

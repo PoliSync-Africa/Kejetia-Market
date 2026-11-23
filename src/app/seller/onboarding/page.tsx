@@ -10,7 +10,7 @@ import {
 
 type OwnershipType = "individual" | "company";
 type BusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
-type ReferralSource = "facebook" | "tiktok" | "instagram" | "google" | "friend" | "whatsapp" | "advertisement" | "other";
+type ReferralSource = "facebook" | "tiktok" | "instagram" | "google" | "friend" | "whatsapp" | "advertisement" | "radio" | "television" | "influencer" | "event" | "other";
 type PayoutMethod = "mobile_money" | "bank" | "later";
 type PaystackBankOption = { name: string; code: string };
 type AccountUser = {
@@ -34,6 +34,9 @@ type SellerForm = {
   dateOfBirth: string;
   email: string;
   phone: string;
+  whatsappPhone: string;
+  whatsappSameAsPhone: boolean;
+  referralOther: string;
   ghanaCardNumber: string;
   ghanaPostGpsAddress: string;
   region: string;
@@ -76,6 +79,9 @@ const INITIAL_FORM: SellerForm = {
   dateOfBirth: "",
   email: "",
   phone: "",
+  whatsappPhone: "",
+  whatsappSameAsPhone: true,
+  referralOther: "",
   ghanaCardNumber: "",
   ghanaPostGpsAddress: "",
   region: "",
@@ -145,6 +151,7 @@ function safeDraftFromForm(form: SellerForm) {
     businessType: form.businessType,
     publishStoreName: form.publishStoreName,
     referralSource: form.referralSource,
+    referralOther: form.referralOther,
   };
 }
 
@@ -254,6 +261,9 @@ export default function SellerRegistrationPage() {
           ownershipType: profileData.ownershipType === "company" ? "company" : current.ownershipType,
           companyName: profileData.companyName || current.companyName,
           referralSource: profileData.referralSource || current.referralSource,
+          referralOther: profileData.referralOther || current.referralOther,
+          whatsappPhone: profileData.whatsappPhone || current.whatsappPhone,
+          whatsappSameAsPhone: profileData.whatsappSameAsPhone !== false,
         }));
       } catch {
         if (active) setAuthState("guest");
@@ -549,8 +559,12 @@ export default function SellerRegistrationPage() {
       }
     }
     if (step === 2) {
-      if (!shopGps) {
-        setMessage("Capture the physical shop location with GPS before continuing.");
+      if (!form.referralSource) {
+        setMessage("Choose where you heard about Kejetia Online Mall.");
+        return false;
+      }
+      if (form.referralSource === "other" && !form.referralOther.trim()) {
+        setMessage("Tell us briefly where you heard about Kejetia Online Mall.");
         return false;
       }
       if (!isExistingAccount && !passwordValid) {
@@ -683,6 +697,9 @@ export default function SellerRegistrationPage() {
             ownershipType: form.ownershipType,
             companyName: form.companyName,
             referralSource: form.referralSource,
+            referralOther: form.referralOther.trim(),
+            whatsappPhone: form.whatsappSameAsPhone ? formatGhanaMobileInput(form.phone) : formatGhanaMobileInput(form.whatsappPhone),
+            whatsappSameAsPhone: form.whatsappSameAsPhone,
             consent: sellerConsent,
             legalConsent,
             legalVersion: LEGAL_VERSION,
@@ -734,6 +751,9 @@ export default function SellerRegistrationPage() {
         region: form.region,
         businessCertificateNumber: form.businessCertificateNumber.trim(),
         referralSource: form.referralSource,
+        referralOther: form.referralOther.trim(),
+        whatsappPhone: form.whatsappSameAsPhone ? formatGhanaMobileInput(form.phone) : formatGhanaMobileInput(form.whatsappPhone),
+        whatsappSameAsPhone: String(form.whatsappSameAsPhone),
         shopGps: JSON.stringify(shopGps),
         payoutMethod: form.payoutMethod,
         payoutProvider: form.payoutProvider,
@@ -980,28 +1000,47 @@ export default function SellerRegistrationPage() {
               <textarea value={form.description} onChange={(event) => update("description", event.target.value)} maxLength={1000} rows={3} required placeholder="Describe the products you sell and what customers can expect." />
             </label>
             <h3>Shop and dispatch location</h3>
-            <p className="muted">Enter your shop address and dispatch location, then capture your current GPS location while at the physical shop.</p>
+            <p className="muted">Enter your shop address and dispatch location. GPS verification is optional and can provide an additional location check.</p>
             <div className="field-label">
               <button type="button" onClick={captureShopGps} disabled={gpsBusy || busy} className="secondary-button">
                 {gpsBusy ? "Getting GPS location…" : shopGps ? "Capture GPS again" : "Verify shop location with GPS"}
               </button>
+              {shopGps && (
+                <button type="button" onClick={() => { setShopGps(null); setMessage("GPS cleared. You can continue using your declared shop address."); }} disabled={gpsBusy || busy} className="secondary-button">
+                  Continue without GPS
+                </button>
+              )}
               {shopGps ? (
                 <small className="muted">GPS captured (accuracy ±{Math.round(shopGps.accuracy)} m). Coordinates will be checked by the server; GPS alone does not prove shop ownership.</small>
               ) : (
-                <small className="muted">Location permission is required. Capture the location from the physical shop; do not use a remote location.</small>
+                <small className="muted">Optional: capture GPS at the physical shop for an additional location check. You can continue without granting location permission.</small>
               )}
             </div>
             <div className="form-grid">
               <label className="field-label">Shop region <strong>Required</strong>
                 <select value={form.region} onChange={(event) => update("region", event.target.value)} autoComplete="address-level1" required>
                   <option value="">Choose your shop region</option>
+                  <option value="Ahafo">Ahafo Region</option>
                   <option value="Ashanti">Ashanti Region</option>
+                  <option value="Bono">Bono Region</option>
+                  <option value="Bono East">Bono East Region</option>
+                  <option value="Central">Central Region</option>
+                  <option value="Eastern">Eastern Region</option>
                   <option value="Greater Accra">Greater Accra Region</option>
+                  <option value="North East">North East Region</option>
+                  <option value="Northern">Northern Region</option>
+                  <option value="Oti">Oti Region</option>
+                  <option value="Savannah">Savannah Region</option>
+                  <option value="Upper East">Upper East Region</option>
+                  <option value="Upper West">Upper West Region</option>
+                  <option value="Volta">Volta Region</option>
+                  <option value="Western">Western Region</option>
+                  <option value="Western North">Western North Region</option>
                 </select>
-                <small className="muted">The physical shop must be in Ashanti Region or Greater Accra Region.</small>
+                <small className="muted">Choose the region where your shop is physically located. Sellers may register from anywhere in Ghana.</small>
               </label>
               <label className="field-label">Town / city <strong>Required</strong>
-                <input value={form.townCity} onChange={(event) => update("townCity", event.target.value)} autoComplete="address-level2" maxLength={100} required placeholder="Enter your town or city" />
+                <input value={form.townCity} onChange={(event) => update("townCity", event.target.value)} autoComplete="address-level2" maxLength={100} required placeholder="Enter your town or city in Ghana" />
               </label>
               <label className="field-label">Shop area / street address
                 <input value={form.shopLocation} onChange={(event) => update("shopLocation", event.target.value)} autoComplete="street-address" maxLength={200} required placeholder="Market, street, shop number or landmark" />
@@ -1011,14 +1050,23 @@ export default function SellerRegistrationPage() {
               </label>
             </div>
             <label className="field-label">Stock / dispatch address
-              <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} required placeholder="Dispatch address in Ashanti or Greater Accra" />
+              <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} required placeholder="Dispatch address anywhere in Ghana" />
               <small className="muted">Use an address within your selected shop city.</small>
             </label>
-            <label className="field-label">Where did you hear about Kejetia Online Mall? <span className="muted">(optional)</span>
-              <select value={form.referralSource} onChange={(event) => update("referralSource", event.target.value as ReferralSource | "")}>
-                <option value="">Prefer not to say</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="instagram">Instagram</option><option value="google">Google / online search</option><option value="friend">Friend or family</option><option value="whatsapp">WhatsApp</option><option value="advertisement">Advertisement</option><option value="other">Other</option>
+            <section className="form-stack" aria-label="Vendor contact options">
+              <h3>Customer contact options</h3>
+              <label className="legal-consent"><input type="checkbox" checked={form.whatsappSameAsPhone} onChange={(event) => update("whatsappSameAsPhone", event.target.checked)} /><span>Use my verified phone number for WhatsApp too</span></label>
+              <label className="field-label">WhatsApp number <strong>Required</strong>
+                <input type="tel" value={form.whatsappSameAsPhone ? formatGhanaMobileInput(form.phone) : formatGhanaMobileInput(form.whatsappPhone)} onChange={(event) => update("whatsappPhone", formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" required readOnly={form.whatsappSameAsPhone} />
+                <small className="muted">Customers can choose to call or open a WhatsApp chat. In-app messaging remains available.</small>
+              </label>
+            </section>
+            <label className="field-label">Where did you hear about Kejetia Online Mall? <strong>Required</strong>
+              <select value={form.referralSource} onChange={(event) => update("referralSource", event.target.value as ReferralSource | "")} required>
+                <option value="">Choose a source</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="instagram">Instagram</option><option value="google">Google / another search engine</option><option value="friend">Friend or family referral</option><option value="whatsapp">WhatsApp</option><option value="advertisement">Online advertisement</option><option value="radio">Radio</option><option value="television">Television</option><option value="influencer">Influencer / content creator</option><option value="event">Event / community outreach</option><option value="other">Other</option>
               </select>
             </label>
+            {form.referralSource === "other" && <label className="field-label">Please specify <strong>Required</strong><input value={form.referralOther} onChange={(event) => update("referralOther", event.target.value)} maxLength={160} required placeholder="Tell us where you heard about us" /></label>}
             <label className="legal-consent"><input type="checkbox" checked={form.publishStoreName} onChange={(event) => update("publishStoreName", event.target.checked)} /><span>Show my shop name on my product listings. If unchecked, the shop name will not be displayed publicly where this setting applies.</span></label>
           </section>}
 
@@ -1172,7 +1220,7 @@ export default function SellerRegistrationPage() {
           {draftRestored && <p className="seller-draft-note" role="status">Saved shop details were restored for this browser tab. Passwords, contact details, payout details, registration numbers, identity numbers, OTPs and uploaded files are never saved in the draft.</p>}
         </form>
       </section>
-      <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-footnote-copy">Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a physical shop in Ashanti Region or Greater Accra Region. GPS location is checked during submission; product publishing is available after seller approval.</span></p>
+      <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-footnote-copy">Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a physical shop anywhere in Ghana. Choose the correct region and enter your town or city. GPS verification is optional; when provided, it must verify a location in Ghana. Product publishing is available after seller approval.</span></p>
       <div className="seller-registration-links"><Link href="/account">Already have an account? Sign in</Link><Link href="/seller-guide">Vendor guide</Link><Link href="/seller-policies">Vendor policies</Link></div>
     </div>
   </main>;

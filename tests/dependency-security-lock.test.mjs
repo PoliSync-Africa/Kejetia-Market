@@ -49,11 +49,21 @@ test("lockfile keeps minimatch on a version patched for pattern amplification", 
 test("lockfile preserves the ESLint-compatible root minimatch while scoping patched versions", () => {
   assert.equal(lock.packages["node_modules/minimatch"]?.version, "3.1.5");
 
-  // eslint-config-next consumes @typescript-eslint/parser, which in turn
-  // resolves minimatch through typescript-estree. Keep that actual transitive
-  // resolution patched instead of requiring a nonexistent direct child entry.
-  assert.ok(lock.packages["node_modules/eslint-config-next"]?.dependencies?.["@typescript-eslint/parser"]);
-  assert.ok(lock.packages["node_modules/@typescript-eslint/parser"]?.dependencies?.["@typescript-eslint/typescript-estree"]);
+  // eslint-config-next v16 consumes the typescript-eslint package entry point.
+  // Verify its actual parser chain, which then resolves minimatch through
+  // typescript-estree, rather than requiring the removed direct parser edge.
+  assert.ok(
+    lock.packages["node_modules/eslint-config-next"]?.dependencies?.["typescript-eslint"],
+    "eslint-config-next should depend on typescript-eslint"
+  );
+  assert.ok(
+    lock.packages["node_modules/typescript-eslint"]?.dependencies?.["@typescript-eslint/parser"],
+    "typescript-eslint should depend on the TypeScript parser"
+  );
+  assert.ok(
+    lock.packages["node_modules/@typescript-eslint/parser"]?.dependencies?.["@typescript-eslint/typescript-estree"],
+    "the TypeScript parser should depend on typescript-estree"
+  );
 
   const eslintMinimatch =
     lock.packages["node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch"]?.version;
@@ -69,4 +79,20 @@ test("lockfile preserves the ESLint-compatible root minimatch while scoping patc
     atLeast(globMinimatch, "11.0.1"),
     "glob minimatch must include the pattern-amplification fix",
   );
+});
+
+test("TypeScript is declared only as a development dependency and lockfile root matches the manifest", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const lockRoot = lock.packages[""];
+
+  assert.equal(manifest.dependencies?.typescript, undefined,
+    "TypeScript should not be duplicated as a production dependency");
+  assert.ok(manifest.devDependencies?.typescript,
+    "TypeScript should remain a development dependency for type-checking");
+  assert.equal(lockRoot.dependencies?.typescript, undefined,
+    "lockfile root should not retain TypeScript as a production dependency");
+  assert.equal(lockRoot.devDependencies?.typescript, manifest.devDependencies.typescript,
+    "lockfile root TypeScript development range should match package.json");
+  assert.equal(lock.packages["node_modules/typescript"]?.dev, true,
+    "the resolved TypeScript package should remain development-only");
 });

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { Document, Filter } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to create a campaign." }, { status: 401 });
   if (!canUseAdvertiserSelfService(user.role, user.sellerStatus)) {
-    return NextResponse.json({ error: "Only customer or seller accounts may manage advertiser campaigns. Staff and Super Admin accounts must use their assigned administrative tools." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Only Customer or Vendor Accounts may manage Business Account advertising. Staff and Super Admin accounts must use their assigned administrative tools." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   const contentLengthHeader = request.headers.get("content-length");
@@ -55,6 +56,7 @@ export async function POST(request: Request) {
   const objective = valueText(body.objective, 80);
   const creativeUrl = typeof body?.creativeUrl === "string" ? body.creativeUrl.trim() : "";
   const creativeText = valueText(body.creativeText, 180);
+  const templateId = valueText(body.templateId, 40);
   const rawDestinationUrl = valueText(body.destinationUrl, 1000);
   let destinationUrl = "";
   if (rawDestinationUrl) {
@@ -67,6 +69,15 @@ export async function POST(request: Request) {
     }
   }
   let storedCreativeUrl = "";
+  if (placement !== "top_strip") {
+    const settings = await db.collection("platform_settings").findOne(({ _id: "advertising_template_settings" } as unknown as Filter<Document>));
+    const availableTemplates = Array.isArray(settings?.templates) ? settings.templates : [
+      { id: "hero-sale", enabled: true }, { id: "brand-spotlight", enabled: true }, { id: "seasonal-event", enabled: true }
+    ];
+    if (!templateId || !availableTemplates.some((item: { id?: string; enabled?: boolean }) => item.id === templateId && item.enabled !== false)) {
+      return NextResponse.json({ error: "Choose a currently enabled promotional template and accept its final preview before submitting." }, { status: 400 });
+    }
+  }
   if (placement === "top_strip") {
     if (!creativeText) return NextResponse.json({ error: "Enter the text to display in the homepage top carousel." }, { status: 400 });
     if (creativeUrl) return NextResponse.json({ error: "The homepage top carousel supports text only." }, { status: 400 });
@@ -94,7 +105,7 @@ export async function POST(request: Request) {
     advertiserApplicationId: application._id,
     advertiserUserId: user._id,
     businessName: application.businessName,
-    name, placement, objective, creativeUrl: storedCreativeUrl, creativeText, destinationUrl,
+    name, placement, objective, templateId: placement === "top_strip" ? null : templateId, creativeUrl: storedCreativeUrl, creativeText, destinationUrl,
     startAt, endAt,
     budget: null,
     currency: "GHS",
@@ -104,6 +115,16 @@ export async function POST(request: Request) {
     status: "pending_review",
     createdAt: now, updatedAt: now
   });
+  try {
+    const notificationKey = `business-campaign-submitted:${result.insertedId.toString()}`;
+    await db.collection("notifications").updateOne(
+      { key: notificationKey },
+      { $setOnInsert: { key: notificationKey, recipientId: user._id, type: "business_update", businessId: application._id.toString(), campaignId: result.insertedId.toString(), event: "advertising_campaign_submitted", title: "Advertisement submitted for review", message: `${name} was submitted successfully. The campaign must be reviewed and its final price approved before payment becomes available.`, metadata: { href: "/advertise" }, read: false, createdAt: now } },
+      { upsert: true }
+    );
+  } catch {
+    // Notification persistence must not undo a successfully submitted campaign.
+  }
 
   return NextResponse.json({
     ok: true,
@@ -117,11 +138,29 @@ export async function POST(request: Request) {
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to view campaigns." }, { status: 401 });
-  if (!canUseAdvertiserSelfService(user.role, user.sellerStatus)) return NextResponse.json({ error: "Advertiser self-service is available to customer and eligible seller accounts only." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!canUseAdvertiserSelfService(user.role, user.sellerStatus)) return NextResponse.json({ error: "Business Account advertising is available to Customer and eligible Vendor Accounts only." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const db = await getDatabase();
   const items = await db.collection("advertising_campaigns")
     .find({ advertiserUserId: user._id })
-    .project({ name: 1, placement: 1, objective: 1, creativeUrl: 1, creativeText: 1, destinationUrl: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, pricingApprovedAt: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
+     .project({ name: 1, placement: 1, objective: 1, templateId: 1, creativeUrl: 1, creativeText: 1, destinationUrl: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, pricingApprovedAt: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
     .sort({ updatedAt: -1 }).limit(50).toArray();
-  return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
+  const ids = items.map(item => item._id);
+  const eventCounts = ids.length ? await db.collection("advertising_campaign_events").aggregate([
+    { $match: { campaignId: { $in: ids } } },
+    { $group: { _id: { campaignId: "$campaignId", eventType: "$eventType" }, count: { $sum: 1 } } }
+  ]).toArray() : [];
+  const metricsByCampaign = new Map<string, { impressions: number; clicks: number }>();
+  for (const row of eventCounts) {
+    const campaignId = row._id?.campaignId?.toString?.();
+    if (!campaignId) continue;
+    const metrics = metricsByCampaign.get(campaignId) || { impressions: 0, clicks: 0 };
+    if (row._id.eventType === "impression") metrics.impressions = Number(row.count || 0);
+    if (row._id.eventType === "click") metrics.clicks = Number(row.count || 0);
+    metricsByCampaign.set(campaignId, metrics);
+  }
+  const reportedItems = items.map(item => {
+    const metrics = metricsByCampaign.get(item._id.toString()) || { impressions: 0, clicks: 0 };
+    return { ...item, performance: { ...metrics, ctr: metrics.impressions > 0 ? Math.round(metrics.clicks / metrics.impressions * 10000) / 100 : 0, metricBasis: "consented unique visitors per UTC day" } };
+  });
+  return NextResponse.json({ items: reportedItems }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -54,7 +54,7 @@ export default function AccountPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const noticeByReason: Record<string, string> = {
-      cart: "Sign in to continue to your cart. If you do not have an account, you can create one here.",
+      cart: "Your saved items are available in the marketplace wishlist.",
       checkout: "Sign in to continue to secure checkout. You can create an account if you are new to Kejetia Online Mall.",
       orders: "Sign in to track your orders and view delivery updates. New here? You can create an account.",
       notifications: "Sign in to continue to your notifications. If you are new to Kejetia Online Mall, create an account to get started.",
@@ -68,7 +68,7 @@ export default function AccountPage() {
     const requestedReturnToForSignup = params.get("returnTo");
     const requestedReasonParam = params.get("authReason") || "";
     const requestedReasonForSignup = allowedAuthReasons.includes(requestedReasonParam) ? requestedReasonParam : null;
-    const allowedReturnTo = ["/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"];
+    const allowedReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"];
     const safeReturnToForSignup = allowedReturnTo.includes(requestedReturnToForSignup || "") || String(requestedReturnToForSignup || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnToForSignup : null;
     setSignupContinuation(safeReturnToForSignup ? `/signup?returnTo=${encodeURIComponent(safeReturnToForSignup)}${requestedReasonForSignup ? `&authReason=${encodeURIComponent(requestedReasonForSignup)}` : ""}` : "/signup");
     if (params.get("google") === "mfa-required") {
@@ -130,42 +130,6 @@ export default function AccountPage() {
     };
   }, []);
 
-  async function syncGuestCart() {
-    try {
-      const raw = window.localStorage.getItem("kejetia-market-cart");
-      const parsed: unknown = raw ? JSON.parse(raw) : {};
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
-      const guestCart = Object.fromEntries(Object.entries(parsed as Record<string, unknown>).filter(
-        ([productId, quantity]) => /^[a-f\d]{24}$/i.test(productId) && Number.isInteger(quantity) && Number(quantity) > 0
-      )) as Record<string, number>;
-      const currentResponse = await fetch("/api/cart", { cache: "no-store", credentials: "same-origin" });
-      const currentData = currentResponse.ok ? await currentResponse.json().catch(() => ({})) : {};
-      const accountQuantities = new Map<string, number>(
-        (Array.isArray(currentData.items) ? currentData.items : [])
-          .filter((item: { productId?: unknown; quantity?: unknown }) => typeof item.productId === "string" && Number.isInteger(item.quantity) && Number(item.quantity) > 0)
-          .map((item: { productId: string; quantity: number }): [string, number] => [item.productId, item.quantity])
-      );
-      const mergedCart = { ...guestCart };
-      for (const [productId, quantity] of Object.entries(guestCart)) {
-        const mergedQuantity = Math.max(quantity, accountQuantities.get(productId) || 0);
-        const response = await fetch("/api/cart", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "same-origin",
-          body: JSON.stringify({ productId, quantity: mergedQuantity }),
-        });
-        if (!response.ok) {
-          const data = await response.json().catch(() => ({}));
-          setMessage(data.error || "Some cart items could not be synced. Your local cart is preserved.");
-          continue;
-        }
-        mergedCart[productId] = mergedQuantity;
-      }
-      window.localStorage.setItem("kejetia-market-cart", JSON.stringify(mergedCart));
-    } catch {
-      setMessage("Could not sync cart items. Your local cart is preserved.");
-    }
-  }
   function selectSellerDocument(field: keyof SellerDocuments, event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0] || null;
     if (file && (file.size <= 0 || file.size > 15 * 1024 * 1024)) {
@@ -331,13 +295,13 @@ export default function AccountPage() {
       const data = await response.json().catch(() => ({}));
       if (mode === "signin" && data.mfaRequired === true) {
         const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
-      const safeReturnTo = ["/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnTo : null;
+      const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnTo : null;
         window.location.assign(safeReturnTo ? "/account/mfa?returnTo=" + encodeURIComponent(safeReturnTo) : "/account/mfa");
         return;
       }
       if (data.requiresEmailVerification === true) {
         const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
-      const safeReturnTo = ["/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnTo : null;
+      const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnTo : null;
         window.location.assign(`/verify-email?email=${encodeURIComponent(data.email || form.email || form.identifier)}${safeReturnTo ? `&returnTo=${encodeURIComponent(safeReturnTo)}` : ""}`);
         return;
       }
@@ -361,7 +325,6 @@ export default function AccountPage() {
 
       setUser(data.user);
       setAuthLoading(false);
-      await syncGuestCart();
 
       const continueToSeller = new URLSearchParams(window.location.search).get("continue") === "seller";
       if (continueToSeller && (mode === "signin" || mode === "signup")) {
@@ -370,7 +333,7 @@ export default function AccountPage() {
       }
       const redirectParams = new URLSearchParams(window.location.search);
       const requestedReturnTo = redirectParams.get("returnTo");
-      const safeReturnTo = ["/cart", "/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnTo : null;
+      const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnTo : null;
       if (safeReturnTo) {
         window.location.assign(safeReturnTo);
         return;
@@ -498,7 +461,7 @@ export default function AccountPage() {
           <h1>{redirectNotice ? "Sign in to continue" : "Welcome back to Kejetia Online Mall"}</h1>
           <p>Sign in securely to manage your account, orders and shopping preferences.</p>
           <div className="account-benefits">
-            <span><ShoppingBag size={18} /> Cart and orders</span>
+            <span><ShoppingBag size={18} /> Saved items and orders</span>
             <span><Store size={18} /> Seller tools</span>
             <span><UserRound size={18} /> Secure access</span>
           </div>
@@ -516,7 +479,7 @@ export default function AccountPage() {
             </div>
             {profileLinkMessage && <p className="form-message" role="status">{profileLinkMessage}</p>}
             <div className="account-actions">
-              <Link className="button button-primary" href="/cart">Open my cart</Link>
+              <Link className="button button-primary" href="/?saved=1">View saved items</Link>
               <Link className="button button-soft" href="/orders">My orders</Link>
               {user.role === "buyer" && <Link className="button button-soft" href="/seller/register"><Store size={16} /> Apply to become a seller</Link>}
               <Link className="button button-soft" href="/settings">Settings</Link>
