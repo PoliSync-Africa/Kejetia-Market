@@ -17,10 +17,13 @@ function readPixelStatus(): PixelStatus {
   } catch {
     advertisingConsent = false;
   }
-  if (!advertisingConsent) return "consent-required";
+
+  const current = (window as Window & { __kejetiaMetaPixelStatus?: PixelStatus }).__kejetiaMetaPixelStatus;
+  // Preserve the explicit withdrawal state, but never let a stale loaded/loading
+  // status override the current consent decision.
+  if (!advertisingConsent) return current === "revoked" ? "revoked" : "consent-required";
 
   const script = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
-  const current = (window as Window & { __kejetiaMetaPixelStatus?: PixelStatus }).__kejetiaMetaPixelStatus;
   if (current) return current;
   const status = script?.dataset.status;
   if (status === "loaded" || status === "loading" || status === "failed" || status === "revoked") return status;
