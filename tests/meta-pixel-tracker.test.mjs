@@ -53,7 +53,7 @@ test("Meta Pixel reports load failures, supports retry, and disables automatic h
 test("Super Admin dashboard includes consent-aware Meta Pixel diagnostics without loading tracking from the card", async () => {
   const dashboard = await source("../src/app/super-admin/page.tsx");
   const statusCard = await source("../src/components/MetaPixelStatusCard.tsx");
-  assert.match(dashboard, /import MetaPixelStatusCard from "@\\/components\\/MetaPixelStatusCard"/);
+  assert.ok(dashboard.includes('import MetaPixelStatusCard from "@/components/MetaPixelStatusCard";'));
   assert.match(dashboard, /<MetaPixelStatusCard \/>/);
   assert.match(statusCard, /kejetia-meta-pixel-status/);
   assert.match(statusCard, /kejetia-meta-pixel-retry/);
