@@ -119,11 +119,13 @@ function ensurePixel(retry = false): void {
     reportPixelStatus("loaded");
   };
   script.onerror = () => {
-    script.dataset.status = "failed";
+    const consentStillAllowed = hasAdvertisingConsent();
+    script.dataset.status = consentStillAllowed ? "failed" : "revoked";
     script.remove();
     if (window.fbq === pixel) delete window.fbq;
     if (window._fbq === pixel) delete window._fbq;
-    reportPixelStatus("failed");
+    // A late network error must not overwrite a consent revocation in the UI.
+    reportPixelStatus(consentStillAllowed ? "failed" : "revoked");
   };
   reportPixelStatus("loading");
   document.head.appendChild(script);
