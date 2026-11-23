@@ -12,14 +12,18 @@ const noStore = { "Cache-Control": "no-store" };
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   const expectedOrigin = process.env.NEXT_PUBLIC_APP_URL;
-  if (origin && expectedOrigin) {
-    try {
-      if (new URL(origin).origin !== new URL(expectedOrigin).origin) {
-        return NextResponse.json({ error: "Origin not allowed." }, { status: 403, headers: noStore });
-      }
-    } catch {
-      return NextResponse.json({ error: "Advertising measurement is not configured for this origin." }, { status: 403, headers: noStore });
+  if (!expectedOrigin) {
+    return NextResponse.json({ error: "Advertising measurement is not configured." }, { status: 503, headers: noStore });
+  }
+  if (!origin) {
+    return NextResponse.json({ error: "Origin header is required." }, { status: 403, headers: noStore });
+  }
+  try {
+    if (new URL(origin).origin !== new URL(expectedOrigin).origin) {
+      return NextResponse.json({ error: "Origin not allowed." }, { status: 403, headers: noStore });
     }
+  } catch {
+    return NextResponse.json({ error: "Advertising measurement is not configured for this origin." }, { status: 403, headers: noStore });
   }
 
   let body: Record<string, unknown>;
@@ -51,7 +55,7 @@ export async function POST(request: Request) {
   const now = new Date();
   const campaign = await db.collection("advertising_campaigns").findOne({
     _id: new ObjectId(campaignId),
-    status: "approved",
+    status: { $in: ["approved", "active"] },
     billingStatus: { $in: ["paid", "admin_comped"] },
     pricingApprovedAt: { $exists: true, $ne: null },
     startAt: { $lte: now },
