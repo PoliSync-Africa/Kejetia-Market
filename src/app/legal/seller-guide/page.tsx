@@ -163,6 +163,9 @@ export default function SellerGuidePage() {
             <h2>18. Policy updates and contact</h2>
             <p>Kejetia Online Mall may update this Guide to address changes in law, features, safety risks or operations. Material changes should be communicated through appropriate platform notices. Where renewed consent is required, it will be obtained as required by law. Retain the applicable version, effective date and vendor-specific contractual terms for reference.</p>
             <p>Nothing in this Guide guarantees that the Platform will detect every violation, prevent every fraud or independently certify every vendor or product.</p>
+            <p><strong>Kejetia Online Mall vendor Support:</strong> <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a><br />Website: <a href="https://kejetiaonlinemall.com">kejetiaonlinemall.com</a></p>
+            <p>Include the relevant order number, listing URL or reference and a concise description when reporting a concern. Avoid sending unnecessary sensitive personal information. For immediate danger, contact the appropriate emergency service.</p>
+            <p><strong>End of vendor Guide. Effective 28 October 2026. Version 1.0.</strong></p>
             <p><strong>Kejetia Online Mall Vendor Support:</strong> <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a><br />Website: <a href="https://kejetiaonlinemall.com">kejetiaonlinemall.com</a></p>
             <p>Include the relevant order number, listing URL or reference and a concise description when reporting a concern. Avoid sending unnecessary sensitive personal information. For immediate danger, contact the appropriate emergency service.</p>
             <p><strong>End of Vendor Guide. Effective 28 October 2026. Version 1.0.</strong></p>
