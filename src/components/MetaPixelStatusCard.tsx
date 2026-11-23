@@ -30,7 +30,7 @@ function readPixelStatus(): PixelStatus {
 const statusCopy: Record<PixelStatus, { label: string; description: string; tone: string }> = {
   checking: {
     label: "Checking",
-    description: "Reading this browser&apos;s saved advertising consent and Pixel loader state.",
+    description: "Reading this browser's saved advertising consent and Pixel loader state.",
     tone: "neutral"
   },
   "consent-required": {
@@ -116,7 +116,7 @@ export default function MetaPixelStatusCard() {
             <Link href="/" className="button button-primary"><ExternalLink size={15} /> Open public storefront</Link>
           </div>
           {status === "error" && <p style={{ display: "flex", alignItems: "center", gap: 6, color: "#a32121", fontSize: 12, margin: "12px 0 0" }}><AlertTriangle size={14} /> This check does not expose private dashboard URLs to Meta.</p>}
-          {status === "loaded" && <p style={{ display: "flex", alignItems: "center", gap: 6, color: "#146c38", fontSize: 12, margin: "12px 0 0" }}><CheckCircle2 size={14} /> Loaded state is reported by the script's onload event.</p>}
+          {status === "loaded" && <p style={{ display: "flex", alignItems: "center", gap: 6, color: "#146c38", fontSize: 12, margin: "12px 0 0" }}><CheckCircle2 size={14} /> Loaded state is reported by the script&apos;s onload event.</p>}
         </div>
       </div>
     </section>
