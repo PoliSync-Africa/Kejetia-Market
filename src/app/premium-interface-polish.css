@@ -1619,7 +1619,8 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-icon {
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-name {
   flex: 0 0 auto !important;
-  color: #26313d !important;
+  /* Keep the base service label contrast-safe; the scoped row rule below agrees. */
+  color: #C44700 !important;
   font-size: 12px !important;
   font-weight: 500 !important;
   line-height: 1.35 !important;
@@ -2349,7 +2350,7 @@ html body main.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card {
 
 /* Accessible storefront service-card contrast: orange headings, green supporting text. */
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-name {
-  color: #FF5A00 !important;
+  color: #C44700 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-detail {
   color: #216342 !important;
