@@ -83,7 +83,7 @@ test("four compact marketplace service cards include trusted business discovery 
   assert.match(home, /List products · 1-month free trial/);
   assert.match(home, /Promote products · Reviewed campaigns/);
   assert.match(home, /campaign-seller-service-name">Kejetia AI<\/span>/);
-  assert.match(home, /campaign-seller-service-action">Try Kejetia AI/);
+  assert.match(home, /campaign-seller-ai-launch"[^>]*>[\s\S]*?Try Kejetia AI/);
   assert.match(home, /Ask in Twi or find products from a picture\./);
   assert.match(home, /Search for a product using a picture/);
   assert.match(home, /campaign-seller-photo-search-action/);
