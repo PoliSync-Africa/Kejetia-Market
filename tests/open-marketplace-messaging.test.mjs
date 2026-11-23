@@ -21,6 +21,9 @@ test("message access is participant-scoped and cannot target an unavailable or s
   assert.match(route, /participantIds: user\._id/);
   assert.match(route, /status: "active"/);
   assert.match(route, /status: "approved"/);
+  assert.match(route, /vendorSubscription/);
+  assert.match(route, /periodEnd <= new Date\(\)/);
+  assert.match(route, /\["trial", "active"\]/);
   assert.match(route, /You cannot message yourself/);
   assert.match(route, /seller_conversation_product_buyer_seller/);
 });
