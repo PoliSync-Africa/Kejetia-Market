@@ -60,3 +60,14 @@ test("Super Admin dashboard includes consent-aware Meta Pixel diagnostics withou
   assert.match(statusCard, /advertising consent/);
   assert.match(statusCard, /Private admin page views and workspace URLs are excluded from Meta PageView tracking/);
 });
+
+
+test("Meta Pixel follows queue contract, retries failures, and never initializes on private routes", async () => {
+  const tracker = await source("../src/components/MetaPixelTracker.tsx");
+  assert.match(tracker, /pixel\.push = pixel/);
+  assert.match(tracker, /function isPixelEligiblePath\(pathname: string\)/);
+  assert.match(tracker, /if \(isPixelEligiblePath\(pathname\)\)/);
+  assert.match(tracker, /window\.addEventListener\("online", onRetry\)/);
+  assert.match(tracker, /pixel\.queue = pixel\.queue\.filter/);
+  assert.match(tracker, /args\[1\] === "revoke"/);
+});
