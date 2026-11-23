@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 test("homepage announcement banner uses Kejetia orange with white foreground text", async () => {
   const styles = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  assert.match(styles, /html body \.market-announcement-carousel,[\s\S]*?\.market-announcement-carousel \.market-announcement-slide a\s*\{[^}]*background-color:\s*#f97316\s*!important;[^}]*color:\s*#ffffff\s*!important;/i);
+  assert.match(styles, /html body \.market-announcement-carousel,[\s\S]*?\.market-announcement-carousel \.market-announcement-slide a\s*\{[^}]*background-color:\s*#FF5A00\s*!important;[^}]*color:\s*#ffffff\s*!important;/i);
   assert.match(styles, /html body \.market-announcement-carousel \.market-announcement-slide a:hover\s*\{[^}]*color:\s*#ffffff\s*!important;/i);
 });
 

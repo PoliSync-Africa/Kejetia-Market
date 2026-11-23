@@ -27,7 +27,7 @@ test("announcement carousel uses orange background and white hover text", async 
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const start = css.indexOf("/* Kejetia orange announcement carousel");
   const block = css.slice(start, start + 2600);
-  assert.match(block, /background:\s*#F97316/i);
+  assert.match(block, /background:\s*#FF5A00/i);
   assert.match(block, /color:\s*#ffffff/i);
   assert.match(block, /market-announcement-slide a:hover \{ color: #ffffff/i);
 });
