@@ -3537,3 +3537,27 @@ html body main.storefront-rebuild-v1 .kejetia-benefit-item small {
     padding: 10px !important;
   }
 }
+
+
+/* Accessibility correction: preserve the vivid brand orange for accents while
+   using a contrast-safe orange for small text and filled controls. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel,
+html body main.storefront-rebuild-v1 .market-announcement-static {
+  background-color: #C44700 !important;
+  color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel a,
+html body main.storefront-rebuild-v1 .market-announcement-static a,
+html body main.storefront-rebuild-v1 .storefront-rebuild-v1 .contrast-safe-orange,
+html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover {
+  color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover {
+  background-color: #8f3300 !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-card-copy > b,
+html body main.storefront-rebuild-v1 .header-support-action,
+html body main.storefront-rebuild-v1 .market-button-primary {
+  background-color: #C44700 !important;
+  color: #ffffff !important;
+}
