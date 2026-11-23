@@ -48,3 +48,15 @@ test("Meta Pixel reports load failures, supports retry, and disables automatic h
   assert.match(dashboard, /Not loaded — this browser has not granted advertising-cookie consent/);
   assert.match(dashboard, /Retry Pixel/);
 });
+
+
+test("Super Admin dashboard includes consent-aware Meta Pixel diagnostics without loading tracking from the card", async () => {
+  const dashboard = await source("../src/app/super-admin/page.tsx");
+  const statusCard = await source("../src/components/MetaPixelStatusCard.tsx");
+  assert.match(dashboard, /import MetaPixelStatusCard from "@\\/components\\/MetaPixelStatusCard"/);
+  assert.match(dashboard, /<MetaPixelStatusCard \/>/);
+  assert.match(statusCard, /kejetia-meta-pixel-status/);
+  assert.match(statusCard, /kejetia-meta-pixel-retry/);
+  assert.match(statusCard, /advertising consent/);
+  assert.match(statusCard, /Private admin page views and workspace URLs are excluded from Meta PageView tracking/);
+});
