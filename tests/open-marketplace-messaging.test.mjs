@@ -10,6 +10,7 @@ const page = read("../src/app/messages/page.tsx");
 const workspace = read("../src/app/workspace/page.tsx");
 const account = read("../src/app/account/page.tsx");
 const signup = read("../src/app/signup/page.tsx");
+const accountPurge = read("../src/app/api/cron/purge-scheduled-account-deletions/route.ts");
 
 test("buyer-seller messages require authentication and bounded, validated text", () => {
   assert.match(route, /getCurrentUser\(\)/);
@@ -36,6 +37,9 @@ test("sending a message creates an in-app notification linking to the private co
   assert.match(route, /collection\("notifications"\)\.updateOne/);
   assert.match(route, /type: "seller_message"/);
   assert.match(route, /link: "\/messages\?conversationId="/);
+  assert.match(accountPurge, /collection\("seller_messages"\)\.deleteMany/);
+  assert.match(accountPurge, /collection\("seller_conversations"\)\.deleteMany/);
+  assert.match(accountPurge, /type: "seller_message", link: \{ \$in: conversationLinks \}/);
   assert.match(route, /recipientId,/);
 });
 
