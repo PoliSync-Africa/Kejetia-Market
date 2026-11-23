@@ -18,6 +18,7 @@ test("header refinement leaves responsive styles and announcement rotation marku
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   assert.match(home, /market-announcement-carousel/);
-  assert.match(home, /const \[announcementIndex, setAnnouncementIndex\] = useState\(0\)/);\n  assert.match(home, /HEADER_ANNOUNCEMENT_GROUPS\[announcementIndex\]/);
+  assert.match(home, /const \[announcementIndex, setAnnouncementIndex\] = useState\(0\)/);
+  assert.match(home, /HEADER_ANNOUNCEMENT_GROUPS\[announcementIndex\]/);
   assert.match(css, /@media\s*\(max-width:\s*760px\)/);
 });
