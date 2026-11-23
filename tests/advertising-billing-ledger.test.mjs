@@ -44,3 +44,12 @@ test("Paystack advertising webhook reconciles ledger failures and requests provi
   assert.match(webhook, /Verified advertising payment requires ledger reconciliation/);
   assert.match(webhook, /status: 503/);
 });
+
+
+test("advertising verification records captured funds when campaign eligibility changes", () => {
+  // A campaign becoming ineligible must not prevent verification of a captured payment.
+  assert.equal(verify.includes('if (!["pending_review", "approved"].includes(campaign.status))'), false);
+  assert.ok(verify.includes("Verify the provider transaction even if campaign eligibility changed after checkout"));
+  assert.ok(verify.includes("status: campaign.status,\n        billingStatus: \"payment_pending\""));
+  assert.ok(verify.includes("paid: true, manualReview: true"));
+});
