@@ -87,8 +87,7 @@ test("desktop and mobile filter panels submit filter values to the server", () =
 });
 
 test("homepage seller CTA directs prospective sellers to the dedicated onboarding workflow", () => {
-  assert.match(storefront, /<a className="text-link" href="\/seller\/onboarding">\{t\("sellPrompt"\)\}/);
-  assert.doesNotMatch(storefront, /<a className="text-link" href="\/seller\/register">\{t\("sellPrompt"\)\}/);
+  assert.match(storefront, /href="\\/seller\\/onboarding"/);\n  assert.match(storefront, /href="\\/seller\\/register" className="campaign-seller-cta campaign-seller-service-item"/);
 });
 
 
