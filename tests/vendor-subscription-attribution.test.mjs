@@ -34,7 +34,8 @@ test("vendor registration makes WhatsApp contact optional while retaining same-n
   assert.match(onboarding, /Stock \/ dispatch address <span className="muted">\(optional\)<\/span>/);
   assert.doesNotMatch(onboarding, /ghanaPostGpsAddress[^\n]*required|dispatchLocation[^\n]*required/i);
   assert.doesNotMatch(signup, /!sellerDetails\.ghanaPostGpsAddress \|\| !sellerDetails\.shopLocation \|\| !sellerDetails\.dispatchLocation/);
-  assert.match(onboarding, /leave it blank to offer phone contact only/);
+  assert.match(signup, /leave it blank to offer phone contact only/);
+  assert.match(onboardApi, /leave it blank to offer phone contact only/);
   assert.doesNotMatch(onboardApi, /if \(!whatsappPhone\)/);
   assert.match(onboarding, /whatsappSameAsPhone/);
   assert.match(onboarding, /whatsappPhone/);
