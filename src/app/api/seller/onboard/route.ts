@@ -221,9 +221,15 @@ export async function POST(request: Request) {
     }
   }
   let verifiedShopGps: Awaited<ReturnType<typeof verifyShopGpsLocation>> | null = null;
-  if (body.shopGps !== undefined && body.shopGps !== null && body.shopGps !== "" && body.shopGps !== "null") {
+  const rawShopGps = body.shopGps;
+  const gpsIsAbsent =
+    rawShopGps === undefined ||
+    rawShopGps === null ||
+    rawShopGps === "" ||
+    (typeof rawShopGps === "string" && rawShopGps.trim().toLowerCase() === "null");
+  if (!gpsIsAbsent) {
     try {
-      verifiedShopGps = await verifyShopGpsLocation(body.shopGps);
+      verifiedShopGps = await verifyShopGpsLocation(rawShopGps);
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
       if (code === "SELLER_GPS_REQUIRED" || code === "SELLER_GPS_INVALID") {
