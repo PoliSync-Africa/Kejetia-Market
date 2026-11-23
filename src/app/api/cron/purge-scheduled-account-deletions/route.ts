@@ -177,12 +177,23 @@ export async function POST(request: Request) {
     );
     if (update.modifiedCount !== 1) continue;
 
+    const conversations = await db.collection("seller_conversations").find(
+      { participantIds: user._id },
+      { projection: { _id: 1 } }
+    ).toArray();
+    const conversationIds = conversations.map(conversation => conversation._id);
+    const conversationLinks = conversationIds.map(id => "/messages?conversationId=" + id.toString());
+
     await Promise.all([
+      db.collection("seller_messages").deleteMany({ $or: [
+        { senderId: user._id }, { recipientId: user._id }, { conversationId: { $in: conversationIds } }
+      ] }),
+      db.collection("seller_conversations").deleteMany({ participantIds: user._id }),
       db.collection("sessions").deleteMany({ userId: user._id }),
       db.collection("carts").deleteMany({ userId: user._id }),
       db.collection("account_settings").deleteMany({ userId: user._id }),
       db.collection("seller_profiles").deleteMany({ userId: user._id }),
-      db.collection("notifications").deleteMany({ recipientId: user._id }),
+      db.collection("notifications").deleteMany({ $or: [{ recipientId: user._id }, { type: "seller_message", link: { $in: conversationLinks } }] }),
       db.collection("email_verification_codes").deleteMany({ $or: [{ userId: user._id }, { email: user.email }] }),
       db.collection("password_reset_codes").deleteMany({ email: user.email }),
       db.collection("seller_payout_accounts").deleteMany({ $or: [{ userId: user._id }, { sellerId }] })
