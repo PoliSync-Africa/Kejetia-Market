@@ -227,6 +227,9 @@ export default function MetaPixelTracker() {
 
     const lowerPath = pathname.toLowerCase();
     if (/^\/seller\/registration-complete\/?$/.test(lowerPath)) {
+      // Meta derives the event source URL from the browser URL. Suppress events
+      // whenever query strings or fragments could contain sensitive user data.
+      if (window.location.search || window.location.hash) return;
       const conversionKey = "registration:" + lowerPath;
       if (lastPageEvent.current !== conversionKey) {
         getPixel()?.("track", "CompleteRegistration");
@@ -236,9 +239,11 @@ export default function MetaPixelTracker() {
     }
 
     if (!isAnalyticsPublicPath(pathname)) return;
+    // Meta derives the event source URL from the browser URL, so do not emit
+    // events on URLs whose query or fragment could contain sensitive values.
+    if (window.location.search || window.location.hash) return;
     const pageKey = "page:" + pathname;
     if (lastPageEvent.current === pageKey) return;
-
     getPixel()?.("track", "PageView");
     lastPageEvent.current = pageKey;
 
@@ -258,7 +263,12 @@ export default function MetaPixelTracker() {
     if (!advertisingConsent || !pixelReady || !isAnalyticsPublicPath(pathname)) return;
 
     const onContact = (event: MouseEvent) => {
-      if (!hasAdvertisingConsent() || !isAnalyticsPublicPath(pathname)) return;
+      if (
+        !hasAdvertisingConsent() ||
+        !isAnalyticsPublicPath(pathname) ||
+        window.location.search ||
+        window.location.hash
+      ) return;
       const target = event.target;
       if (!(target instanceof Element)) return;
       const element = target.closest("a,button,[role='button']");
