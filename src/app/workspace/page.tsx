@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import "./workspace.css";
 import Link from "next/link";
-import { ArrowRight, CircleHelp, FileText, LayoutDashboard, LockKeyhole, Megaphone, PackageCheck, Settings2, ShieldCheck, ShoppingBag, Store, Truck, UserRound, Workflow } from "lucide-react";
+import { ArrowRight, CircleHelp, FileText, LayoutDashboard, LockKeyhole, Megaphone, MessageCircle, PackageCheck, Settings2, ShieldCheck, ShoppingBag, Store, Truck, UserRound, Workflow } from "lucide-react";
 
 type Account = { firstName?: string; email?: string; role?: string; sellerStatus?: string; profilePhotoUrl?: string | null };
 type SellerApplicationStatus = "not_applied" | "pending" | "approved" | "rejected" | "suspended" | "loading";
@@ -15,7 +15,8 @@ const groups = [
   { title: "Contact support", description: "Contact the customer care team by email.", href: "mailto:support@kejetiaonlinemall.com", icon: CircleHelp }
  ]},
  { title: "Shopping & orders", subtitle: "Shopping tools remain separate from profile and account settings.", links: [
-  { title: "Saved items", description: "Return to products you saved for later.", href: "/?saved=1", icon: ShoppingBag }
+  { title: "Saved items", description: "Return to products you saved for later.", href: "/?saved=1", icon: ShoppingBag },
+  { title: "Messages", description: "Ask sellers questions and reply to buyer enquiries.", href: "/messages", icon: MessageCircle }
  ]},
  { title: "Sell with us", subtitle: "Vendor operations, guidance, and advertising have their own destinations.", links: [
   { title: "Company advertising", description: "Create and manage advertising campaigns and placements.", href: "/advertise", icon: Megaphone },
@@ -78,6 +79,7 @@ export default function WorkspacePage() {
   <section className="workspace-quick" aria-label="Quick actions">
    <Link href="/orders"><PackageCheck/><span><strong>Orders</strong><small>Purchases & tracking</small></span><ArrowRight/></Link>
    <Link href="/?saved=1"><ShoppingBag/><span><strong>Saved items</strong><small>Review products you saved</small></span><ArrowRight/></Link>
+   <Link href="/messages"><MessageCircle/><span><strong>Messages</strong><small>Buyer and seller conversations</small></span><ArrowRight/></Link>
    <Link href="/seller"><Store/><span><strong>Vendor Centre</strong><small>Shop & products</small></span><ArrowRight/></Link>
    <Link href="/advertise"><Megaphone/><span><strong>Campaign planner</strong><small>Promote your brand</small></span><ArrowRight/></Link>
   </section>
