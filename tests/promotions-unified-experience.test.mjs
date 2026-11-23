@@ -37,6 +37,7 @@ test("announcement carousel uses orange background and white hover text", async 
 test("premium brand deals use responsive replaceable slots while videos remain video players", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const premiumCss = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   const premiumPosition = home.indexOf('className="campaign-premium-deals"');
   const savingsPosition = home.indexOf('campaign-savings-banner');
   const productsPosition = home.indexOf('className="campaign-content-grid"');
@@ -51,7 +52,7 @@ test("premium brand deals use responsive replaceable slots while videos remain v
   assert.match(home, /campaign-catalogue-fallback/);
   assert.match(home, /Discover Products/);
   assert.match(home, /campaign-premium-reference-grid/);
-  assert.match(css, /campaign-premium-reference-grid \.campaign-premium-tile:nth-child\(n\+2\)\{display:none\}/, "mobile should show one premium card at a time");
+  assert.match(premiumCss, /@media \(max-width: 760px\)[\s\S]*?campaign-premium-reference-grid \.campaign-premium-tile:nth-child\(n\+2\)\s*\{\s*display: none !important;/, "mobile should show one premium card at a time");
   assert.match(home, /setPremiumPageIndex\(current => \(current \+ 1\) % premiumPageCount\), 7000\)/);
   assert.match(home, /Math\.ceil\(premiumAdCount \/ premiumCardsPerPage\)/);
   assert.match(home, /premiumAds\[slotIndex % premiumAds\.length\]/);
