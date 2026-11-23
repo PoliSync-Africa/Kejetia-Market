@@ -11,6 +11,7 @@ const SCRIPT_ID = "kejetia-meta-pixel";
 type MetaPixelStatus = "consent-required" | "loading" | "loaded" | "failed" | "revoked";
 type Pixel = ((...args: unknown[]) => void) & {
   callMethod?: (...args: unknown[]) => void;
+  push?: (...args: unknown[]) => void;
   queue?: unknown[][];
   loaded?: boolean;
   version?: string;
@@ -43,6 +44,14 @@ function getPixel(): Pixel | undefined {
   return window.fbq;
 }
 
+function isRegistrationCompletePath(pathname: string): boolean {
+  return /^\\/seller\\/registration-complete\\/?$/i.test(pathname);
+}
+
+function isPixelEligiblePath(pathname: string): boolean {
+  return isAnalyticsPublicPath(pathname) || isRegistrationCompletePath(pathname);
+}
+
 function ensurePixel(retry = false): void {
   if (typeof window === "undefined" || !hasAdvertisingConsent()) {
     reportPixelStatus("consent-required");
@@ -71,6 +80,7 @@ function ensurePixel(retry = false): void {
     else (pixel.queue ||= []).push(args);
   } as Pixel;
   pixel.queue = [];
+  pixel.push = pixel;
   pixel.loaded = false;
   pixel.version = "2.0";
   // We emit PageView manually after public-route checks. Disable Meta's automatic
@@ -115,36 +125,54 @@ export default function MetaPixelTracker() {
       const allowed = hasAdvertisingConsent();
       setAdvertisingConsent(allowed);
       if (!allowed) {
-        const pixelExists = Boolean(getPixel());
-        getPixel()?.("consent", "revoke");
+        const pixel = getPixel();
+        const pixelExists = Boolean(pixel);
+        pixel?.("consent", "revoke");
+        // Drop queued tracking events on consent withdrawal so a later retry
+        // cannot send events collected before consent was revoked.
+        if (Array.isArray(pixel?.queue)) {
+          pixel.queue = pixel.queue.filter(args =>
+            args[0] === "init" || (args[0] === "consent" && args[1] === "revoke")
+          );
+        }
         setPixelReady(false);
         lastPageEvent.current = "";
         reportPixelStatus(pixelExists ? "revoked" : "consent-required");
         return;
       }
-      ensurePixel();
+      if (isPixelEligiblePath(pathname)) {
+        ensurePixel();
+      } else {
+        setPixelReady(false);
+      }
     };
     const onPixelStatus = (event: Event) => {
       const status = (event as CustomEvent<MetaPixelStatus>).detail;
       setPixelReady(status === "loaded");
     };
     const onRetry = () => {
-      if (hasAdvertisingConsent()) ensurePixel(true);
-      else reportPixelStatus("consent-required");
+      if (!hasAdvertisingConsent()) {
+        reportPixelStatus("consent-required");
+        return;
+      }
+      if (isPixelEligiblePath(pathname)) ensurePixel(true);
+      else setPixelReady(false);
     };
 
     window.addEventListener("kejetia-cookie-preferences-updated", syncConsent);
     window.addEventListener("storage", syncConsent);
     window.addEventListener("kejetia-meta-pixel-status", onPixelStatus);
     window.addEventListener("kejetia-meta-pixel-retry", onRetry);
+    window.addEventListener("online", onRetry);
     syncConsent();
     return () => {
       window.removeEventListener("kejetia-cookie-preferences-updated", syncConsent);
       window.removeEventListener("storage", syncConsent);
       window.removeEventListener("kejetia-meta-pixel-status", onPixelStatus);
       window.removeEventListener("kejetia-meta-pixel-retry", onRetry);
+      window.removeEventListener("online", onRetry);
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (!advertisingConsent || !pixelReady || !hasAdvertisingConsent()) return;
