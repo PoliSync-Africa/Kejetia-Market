@@ -29,6 +29,7 @@ export default function VendorSubscriptionPanel() {
   const [busy, setBusy] = useState(false);
   const [plan, setPlan] = useState<"monthly" | "yearly">("monthly");
   const [error, setError] = useState("");
+  const [unresolvedReference, setUnresolvedReference] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -56,10 +57,44 @@ export default function VendorSubscriptionPanel() {
         headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan })
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok || typeof data.authorizationUrl !== "string") throw new Error(data.error || "Could not start Paystack checkout.");
+      if (!response.ok || typeof data.authorizationUrl !== "string") {
+        if (typeof data.reference === "string" && data.reference) setUnresolvedReference(data.reference);
+        throw new Error(data.error || "Could not start Paystack checkout.");
+      }
+      setUnresolvedReference("");
       window.location.assign(data.authorizationUrl);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not start Paystack checkout.");
+      setBusy(false);
+    }
+  }
+
+  async function verifyUnresolvedPayment() {
+    if (!unresolvedReference) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/seller/subscription/verify", {
+        method: "POST", credentials: "same-origin", cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reference: unresolvedReference })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (data.paid === true) {
+        setUnresolvedReference("");
+        setError(data.message || "Payment verified. Your subscription has been updated.");
+        await load();
+        return;
+      }
+      if (data.terminal === true && (data.status === "failed" || data.status === "abandoned")) {
+        setUnresolvedReference("");
+        setError("The previous checkout is confirmed " + data.status + ". You can now start a new checkout.");
+        return;
+      }
+      throw new Error(data.message || data.error || "Paystack has not confirmed a terminal outcome. Keep this checkout unresolved and try verification again later.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not verify the earlier payment.");
+    } finally {
       setBusy(false);
     }
   }
@@ -84,6 +119,12 @@ export default function VendorSubscriptionPanel() {
     </div>
     {status && status.daysRemaining > 0 && status.daysRemaining <= 7 && <p className="form-message" role="status">Renewal reminder: your {status.status === "trial" ? "free trial" : "subscription"} ends in {status.daysRemaining} day(s). Renew before expiry to keep your shop and listings visible.</p>}
     <button type="button" className="button button-primary" onClick={() => void renew()} disabled={busy || !status?.canRenew}><CreditCard size={16}/>{busy ? "Opening secure checkout…" : `Continue with ${plan === "yearly" ? "yearly plan — GH₵1,050" : "monthly plan — GH₵100"}`}</button>
+    {unresolvedReference && <div className="form-message" role="status">
+      <p>The previous checkout has no resumable payment link. Verify its provider status before attempting another charge.</p>
+      <button type="button" className="button button-primary" onClick={() => void verifyUnresolvedPayment()} disabled={busy}>
+        <ShieldCheck size={16}/>{busy ? "Verifying previous payment…" : "Verify previous payment"}
+      </button>
+    </div>}
     <button type="button" className="button button-soft" onClick={() => void load()} disabled={busy}><RefreshCw size={15}/> Refresh status</button>
   </section>;
 }

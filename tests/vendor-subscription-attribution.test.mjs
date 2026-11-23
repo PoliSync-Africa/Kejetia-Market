@@ -8,6 +8,7 @@ const signup = read("../src/app/api/auth/signup/route.ts");
 const onboardApi = read("../src/app/api/seller/onboard/route.ts");
 const approval = read("../src/app/api/super-admin/seller-applications/route.ts");
 const initialize = read("../src/app/api/seller/subscription/initialize/route.ts");
+const subscriptionPanel = read("../src/components/VendorSubscriptionPanel.tsx");
 const verify = read("../src/app/api/seller/subscription/verify/route.ts");
 const webhook = read("../src/app/api/payments/paystack/webhook/route.ts");
 const expiry = read("../src/app/api/cron/expire-vendor-subscriptions/route.ts");
@@ -101,4 +102,17 @@ test("subscription checkout treats uncertain provider starts as unresolved and s
   assert.match(verify, /new Set\(\["failed", "abandoned"\]\)/);
   assert.match(verify, /providerTerminalAt/);
   assert.match(verify, /This checkout remains unresolved/);
+  assert.match(initialize, /reference: pending\.reference/);
+  assert.match(initialize, /Select its original plan to resume it/);
+  assert.match(initialize, /if \(pendingPlan !== plan\) return NextResponse\.json\(\{ error:/);
+  const planMismatchResponses = initialize.match(/if \(pendingPlan !== plan\) return NextResponse\.json\(\{[^}]*\}/g) || [];
+  assert.equal(planMismatchResponses.length, 2, "both pending-payment checks must guard plan mismatches");
+  for (const response of planMismatchResponses) {
+    assert.doesNotMatch(response, /reference\s*:/, "a plan-mismatch response must not expose a verification reference for an active checkout");
+    assert.doesNotMatch(response, /authorizationUrl\s*:/, "a plan-mismatch response must not return a checkout URL for a different selected plan");
+  }
+  assert.match(subscriptionPanel, /unresolvedReference/);
+  assert.match(subscriptionPanel, /Verify previous payment/);
+  assert.match(subscriptionPanel, /data\.terminal === true/);
+  assert.match(subscriptionPanel, /Paystack has not confirmed a terminal outcome/);
 });
