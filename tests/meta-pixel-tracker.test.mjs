@@ -110,3 +110,21 @@ test("Meta Pixel status card preserves revoked status when advertising consent i
   assert.match(readPixelStatus, /if \(!advertisingConsent\) return current === "revoked" \? "revoked" : "consent-required"/);
   assert.match(readPixelStatus, /if \(current\) return current/);
 });
+
+test("Meta Pixel ignores stale load and error callbacks after the active request changes", async () => {
+  const tracker = await source("../src/components/MetaPixelTracker.tsx");
+  const requestGuard = tracker.indexOf("const isCurrentRequest = () =>");
+  const onloadStart = tracker.indexOf("script.onload = () =>", requestGuard);
+  const onerrorStart = tracker.indexOf("script.onerror = () =>", onloadStart);
+  assert.ok(requestGuard >= 0 && onloadStart > requestGuard && onerrorStart > onloadStart);
+  const guard = tracker.slice(requestGuard, onloadStart);
+  assert.match(guard, /document\.getElementById\(SCRIPT_ID\) === script/);
+  assert.match(guard, /window\.fbq === pixel/);
+  assert.match(guard, /window\._fbq === pixel/);
+  const onloadHandler = tracker.slice(onloadStart, onerrorStart);
+  assert.match(onloadHandler, /if \(!isCurrentRequest\(\)\) return/);
+  assert.match(onloadHandler, /if \(!hasAdvertisingConsent\(\)\)/);
+  assert.match(onloadHandler, /reportPixelStatus\("revoked"\)/);
+  const onerrorHandler = tracker.slice(onerrorStart, tracker.indexOf("reportPixelStatus(consentStillAllowed", onerrorStart));
+  assert.match(onerrorHandler, /if \(!isCurrentRequest\(\)\) return/);
+});
