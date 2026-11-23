@@ -2347,3 +2347,21 @@ html body main.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card {
   }
 }
 
+/* Accessible storefront service-card contrast: orange headings, green supporting text. */
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-name {
+  color: #b93800 !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-detail {
+  color: #216342 !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-action {
+  color: #216342 !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-icon {
+  color: #b93800 !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-item:hover .campaign-seller-service-action,
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-item:focus-visible .campaign-seller-service-action {
+  color: #164a30 !important;
+}
+
