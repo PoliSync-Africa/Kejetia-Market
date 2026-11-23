@@ -2183,12 +2183,37 @@ export default function HomePage() {
         </>
       )}
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label={t("closeMessage")} onClick={() => setNotice("")}><X size={16} /></button></div>}
-      <nav className="mobile-bottom-nav" aria-label={t("quickNavigation")}>
-        <Link href="/" aria-label="Home" aria-current="page"><Home /><span>Home</span></Link>
-        <a href="#categories" aria-label="Categories"><LayoutGrid /><span>Categories</span></a>
-        <Link href="/?saved=1" aria-label="Saved items"><Heart /><span>Saved</span></Link>
-        <button type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(value => !value); setSavedOpen(false); setHeaderFiltersOpen(false); }}><Bell /><span>Notifications</span></button>
-        <Link href="/account" aria-label="Profile and account"><UserRound /><span>Account</span></Link>
+      <nav className="mobile-bottom-nav" aria-label="Account and marketplace shortcuts">
+        <Link href="/account" aria-label="Sign in or open your account">
+          <LogIn aria-hidden="true" /><span>Sign in</span>
+        </Link>
+        <Link href="/messages" aria-label="Messages">
+          <MessageCircle aria-hidden="true" /><span>Messages</span>
+        </Link>
+        <button type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => {
+          if (!isAuthenticated) {
+            window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications");
+            return;
+          }
+          setNotificationsOpen(value => !value);
+          setSavedOpen(false);
+          setHeaderFiltersOpen(false);
+        }}>
+          <Bell aria-hidden="true" /><span>Notifications</span>
+        </button>
+        <Link href="/?saved=1" aria-label="Wishlist">
+          <Heart aria-hidden="true" /><span>Wishlist</span>
+        </Link>
+        <div className="header-filter-wrap mobile-bottom-filter-trigger">
+          <button type="button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => {
+            setHeaderFiltersOpen(open => !open);
+            setSavedOpen(false);
+            setNotificationsOpen(false);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}>
+            <SlidersHorizontal aria-hidden="true" /><span>Filter</span>
+          </button>
+        </div>
       </nav>
     </main>
   );
