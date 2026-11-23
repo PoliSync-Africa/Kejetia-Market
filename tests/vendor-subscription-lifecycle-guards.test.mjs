@@ -8,12 +8,26 @@ const verify = read("../src/app/api/seller/subscription/verify/route.ts");
 const webhook = read("../src/app/api/payments/paystack/webhook/route.ts");
 const approval = read("../src/app/api/super-admin/seller-applications/route.ts");
 
-test("expiry uses compare-and-set guards so a concurrent renewal is not overwritten", () => {
+test("expiry and renewal coordinate profile and listing changes transactionally", () => {
   assert.match(cron, /"vendorSubscription\.status": currentStatus/);
   assert.match(cron, /"vendorSubscription\.currentPeriodEndAt": endAt/);
-  assert.match(cron, /if \(result\.modifiedCount !== 1\) continue/);
+  assert.match(cron, /if \(result\.modifiedCount !== 1\) return;/,
+    "a failed compare-and-set must leave this profile uncounted and skip its side effects");
+  assert.match(cron, /await session\.withTransaction/);
+  assert.match(cron, /updateMany\([\s\S]*?status: "active"[\s\S]*?\{ session \}/);
+  assert.match(cron, /admin_audit_log[\s\S]*?\{ session \}/);
   assert.match(verify, /await session\.withTransaction/);
   assert.match(webhook, /await session\.withTransaction/);
+});
+
+test("legacy transition uses compare-and-set guards for both status and period end", () => {
+  assert.match(cron, /const observedEnd = subscription\.currentPeriodEndAt/);
+  assert.match(cron, /const observedStatus = subscription\.status/);
+  assert.match(cron, /currentPeriodEndAt": \{ \$exists: false \}/);
+  assert.match(cron, /"vendorSubscription\.currentPeriodEndAt": observedEnd/);
+  assert.match(cron, /"vendorSubscription\.status": observedStatus/);
+  assert.equal((cron.match(/legacyProfileGuard/g) || []).length, 3,
+    "one guard definition must be reused by both the skipped and applied transition writes");
 });
 
 test("reminder claim prevents concurrent duplicate sends and permits stale-claim recovery", () => {

@@ -73,6 +73,10 @@ test("vendor subscription cron expires profiles, deactivates only active listing
     await products.insertMany([
       { sellerId: expiredSeller, status: "active", name: "Synthetic active listing" },
       { sellerId: expiredSeller, status: "inactive", name: "Synthetic already inactive listing" },
+      { sellerId: transitionSeller, status: "inactive", subscriptionDeactivatedAt: anchorStart, name: "Legacy expiry-disabled listing" },
+      { sellerId: transitionSeller, status: "suspended", subscriptionDeactivatedAt: anchorStart, name: "Legacy moderated suspended listing" },
+      { sellerId: transitionSeller, status: "removed", subscriptionDeactivatedAt: anchorStart, name: "Legacy removed listing" },
+      { sellerId: transitionSeller, status: "pending_review", subscriptionDeactivatedAt: anchorStart, name: "Legacy pending review listing" },
     ]);
 
     const response = await fetch(cronUrl, {
@@ -106,6 +110,15 @@ test("vendor subscription cron expires profiles, deactivates only active listing
     assert.equal(transitioned?.vendorSubscription?.transitionPeriodApplied, true);
     assert.equal(transitioned?.vendorSubscription?.status, "active");
     assert.equal(transitioned?.vendorSubscription?.currentPeriodEndAt?.getTime(), anchorEnd.getTime());
+
+    const legacyRestored = await products.findOne({ sellerId: transitionSeller, name: "Legacy expiry-disabled listing" });
+    assert.equal(legacyRestored?.status, "active", "legacy transition should restore a still-inactive listing explicitly marked by subscription expiry");
+    assert.equal(legacyRestored?.subscriptionDeactivatedAt, undefined);
+    for (const status of ["suspended", "removed", "pending_review"]) {
+      const protectedListing = await products.findOne({ sellerId: transitionSeller, name: "Legacy " + (status === "suspended" ? "moderated suspended" : status === "pending_review" ? "pending review" : "removed") + " listing" });
+      assert.equal(protectedListing?.status, status, "legacy transition must preserve moderation-controlled listing status");
+      assert.ok(protectedListing?.subscriptionDeactivatedAt instanceof Date, "legacy transition must not clear marker on a protected listing");
+    }
 
     const anchorAfterFirstRun = await settings.findOne({ _id: "vendor_subscription_transition" });
     const secondResponse = await fetch(cronUrl, {
