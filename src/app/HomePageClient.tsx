@@ -1712,9 +1712,27 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="campaign-seller-ctas container" aria-label="Seller and advertiser opportunities">
-        <div className="campaign-seller-cta"><span className="campaign-seller-cta-icon"><Store size={28}/></span><span><strong>Sell More on Kejetia Market</strong><small>Grow your business and reach shoppers across Ghana.</small><Link href="/seller/register" className="campaign-seller-register-link">Become a seller <ArrowRight size={14}/></Link><a className="text-link" href="/seller/onboarding">{t("sellPrompt")}</a></span></div>
-        <Link href="/advertiser/signup" className="campaign-seller-cta campaign-advertiser-cta"><span className="campaign-seller-cta-icon"><Megaphone size={28}/></span><span><strong>Advertise Your Products</strong><small>Reach more shoppers with paid campaign placements.</small><b>Get started <ArrowRight size={14}/></b></span></Link>
+      <section className="campaign-seller-ctas container" aria-label="Grow your business with Kejetia Market">
+        <article className="campaign-seller-cta campaign-seller-cta--seller">
+          <span className="campaign-seller-cta-icon" aria-hidden="true"><Store size={25} strokeWidth={2.1} /></span>
+          <span className="campaign-seller-cta-content">
+            <small className="campaign-seller-cta-eyebrow">FOR SELLERS</small>
+            <strong>Open your shop on Kejetia</strong>
+            <span className="campaign-seller-cta-description">List your products, showcase your business and connect directly with buyers across Ghana.</span>
+            <span className="campaign-seller-cta-note">Start with a 1-month free trial</span>
+            <Link href="/seller/register" className="campaign-seller-cta-action">Start selling <ArrowRight size={16} aria-hidden="true" /></Link>
+          </span>
+        </article>
+        <article className="campaign-seller-cta campaign-advertiser-cta">
+          <span className="campaign-seller-cta-icon" aria-hidden="true"><Megaphone size={25} strokeWidth={2.1} /></span>
+          <span className="campaign-seller-cta-content">
+            <small className="campaign-seller-cta-eyebrow">FOR ADVERTISERS</small>
+            <strong>Put your products in the spotlight</strong>
+            <span className="campaign-seller-cta-description">Promote selected listings with reviewed campaigns that help shoppers discover your products.</span>
+            <span className="campaign-seller-cta-note">Campaigns are reviewed before launch</span>
+            <Link href="/advertiser/signup" className="campaign-seller-cta-action">Explore advertising <ArrowRight size={16} aria-hidden="true" /></Link>
+          </span>
+        </article>
       </section>
 
       {selectedProduct && (() => {
