@@ -114,7 +114,7 @@ export default function SuperAdminAnalyticsCentre() {
       ["Kejetia Market Analytics Report", period], ["From", data.range.from], ["To", data.range.to], [],
       ["Metric", "Value"], ["Consented unique visitors", data.analytics.visitors], ["Sessions", data.analytics.sessions],
       ["Page views", data.analytics.pageViews], ["Product views", data.analytics.productViews], ["Internal searches", data.analytics.searches],
-      ["Add to cart events", data.analytics.addToCart], ["Checkout starts", data.analytics.checkouts], ["Tracked purchases", data.analytics.trackedPurchases],
+      ["Legacy cart events", data.analytics.addToCart], ["Legacy checkout starts", data.analytics.checkouts], ["Tracked purchases", data.analytics.trackedPurchases],
       ["Sign ups", data.analytics.signUps], ["Paid orders", data.marketplace.paidOrders], ["Active listings", data.marketplace.activeListings],
       ["Approved sellers", data.marketplace.approvedSellers], ["Gross sales (GHS)", data.marketplace.grossSalesGhs], ["Platform fees (GHS)", data.marketplace.platformFeesGhs],
       [], ["Top page", "Views", "Unique visitors"], ...data.topPages.map(row => [row.path, row.views, row.uniqueVisitors])
