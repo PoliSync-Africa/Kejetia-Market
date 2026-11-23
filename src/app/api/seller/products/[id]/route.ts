@@ -309,7 +309,9 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   const hasProductDetails = hasName || hasDescription || hasCategory || hasPrice || hasImages ||
     hasSizes || hasColors || hasBrand || hasSku || hasCondition || hasWarranty || hasShippingInfo;
-  if (existing.status === "active" && hasProductDetails) {
+  if (hasProductDetails) {
+    // Any seller-visible content edit requires moderation, including edits to paused listings.
+    // This prevents a seller from editing while paused and later resuming unreviewed content.
     updates.status = "pending_review";
   }
 
