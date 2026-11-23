@@ -11,7 +11,7 @@ const approval = read("../src/app/api/super-admin/seller-applications/route.ts")
 test("expiry and renewal coordinate profile and listing changes transactionally", () => {
   assert.match(cron, /"vendorSubscription\\.status": currentStatus/);
   assert.match(cron, /"vendorSubscription\\.currentPeriodEndAt": endAt/);
-  assert.match(cron, /if \\(result\\.modifiedCount !== 1\\) return;/,
+  assert.match(cron, /if \(result\.modifiedCount !== 1\) return;/,
     "a failed compare-and-set must leave this profile uncounted and skip its side effects");
   assert.match(cron, /await session\\.withTransaction/);
   assert.match(cron, /updateMany\\([\\s\\S]*?status: "active"[\\s\\S]*?\\{ session \\}/);
