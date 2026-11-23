@@ -269,8 +269,8 @@ export async function POST(request: Request) {
   const whatsappSameAsPhone = body.whatsappSameAsPhone === true || body.whatsappSameAsPhone === "true";
   const submittedWhatsappPhone = textValue(body.whatsappPhone);
   const whatsappPhone = whatsappSameAsPhone ? phone : (submittedWhatsappPhone ? (normalizeGhanaMobilePhone(submittedWhatsappPhone) || "") : "");
-  if (wantsSeller && !whatsappPhone) return jsonError("Enter a valid WhatsApp number or choose to use your verified phone number for WhatsApp.");
-  if (wantsSeller && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose where you heard about Kejetia Online Mall.");
+  if (wantsSeller && !whatsappSameAsPhone && submittedWhatsappPhone && !whatsappPhone) return jsonError("Enter a valid WhatsApp number or leave it blank to offer phone contact only.");
+  if (wantsSeller && referralSource && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose a valid referral source or leave it blank.");
   if (wantsSeller && referralSource === "other" && !referralOther) return jsonError("Please specify where you heard about Kejetia Online Mall.");
   if (wantsSeller && referralSource !== "other" && referralOther) return jsonError("Only provide an explanation when you select Other.");
   const phoneVerificationChallengeId = textValue(body.phoneVerificationChallengeId);
@@ -478,8 +478,8 @@ export async function POST(request: Request) {
     if (todayUtc.getUTCMonth() < birth.getUTCMonth() || (todayUtc.getUTCMonth() === birth.getUTCMonth() && todayUtc.getUTCDate() < birth.getUTCDate())) age--;
     if (birth >= todayUtc || age < 21) return jsonError("Seller registration is available only to applicants aged 21 or older.");
     if (!phone) return jsonError("A phone number is required for seller verification.");
-    if (!sellerDetails.ghanaPostGpsAddress || !sellerDetails.shopLocation || !sellerDetails.dispatchLocation || !sellerDetails.storeName || !sellerDetails.country || !sellerDetails.townCity.trim() || !GHANA_SELLER_REGIONS.some((allowed) => normalizeSellerRegion(allowed) === normalizeSellerRegion(sellerDetails.region))) {
-      return jsonError("Complete your GhanaPostGPS address, shop address, dispatch address, town/city and shop name, and select one of Ghana’s 16 regions.");
+    if (!sellerDetails.shopLocation || !sellerDetails.storeName || !sellerDetails.country || !sellerDetails.townCity.trim() || !GHANA_SELLER_REGIONS.some((allowed) => normalizeSellerRegion(allowed) === normalizeSellerRegion(sellerDetails.region))) {
+      return jsonError("Complete your shop address, town/city and shop name, and select one of Ghana’s 16 regions. GhanaPostGPS and dispatch addresses are optional.");
     }
     if (body.shopGps !== undefined && body.shopGps !== null && body.shopGps !== "" && body.shopGps !== "null") {
       try {
