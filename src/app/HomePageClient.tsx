@@ -1680,6 +1680,18 @@ export default function HomePage() {
 
       </header>
 
+      <section className="trust-strip kejetia-benefits-strip" aria-label="Why choose Kejetia Online Mall">
+        <div className="container trust-inner">
+          <div className="kejetia-benefits-heading">
+            <small>WHY KEJETIA</small>
+            <strong>Why choose Kejetia Online Mall?</strong>
+          </div>
+          <div className="kejetia-benefit-item"><Store size={21} strokeWidth={1.9} aria-hidden="true" /><span><b>Discover Ghanaian businesses</b><small>Brands and sellers in one place</small></span></div>
+          <div className="kejetia-benefit-item"><MessageCircle size={21} strokeWidth={1.9} aria-hidden="true" /><span><b>Contact sellers directly</b><small>Ask questions and arrange your purchase</small></span></div>
+          <div className="kejetia-benefit-item"><ShieldCheck size={21} strokeWidth={1.9} aria-hidden="true" /><span><b>Clear product details</b><small>Review listing information before deciding</small></span></div>
+        </div>
+      </section>
+
       <section className="fresh-home-hero" aria-label="Featured shopping collections">
         <div className="fresh-home-pair">
           {([0, 1] as const).map((offset) => {
@@ -2089,7 +2101,7 @@ export default function HomePage() {
           </section>
         </div>;
       })()}
-      <section className="trust-strip"><div className="container trust-inner"><div><PackageCheck /><span><b>Clear product details</b><small>Know what you&apos;re buying</small></span></div><div><BadgeCheck /><span><b>Vendor transparency</b><small>Shop with more context</small></span></div><div><ShieldCheck /><span><b>Safety by design</b><small>Trust and security matter</small></span></div></div></section>
+      
 
       <footer id="help" className="footer footer-temu-style footer-premium">
   <div className="container footer-main footer-temu-main footer-premium-main">
