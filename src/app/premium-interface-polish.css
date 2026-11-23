@@ -1840,3 +1840,145 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-item:focus-visible
   }
 }
 
+/* Header utility cards with compact captions, including a clearly styled Sign In action. */
+html body main.storefront-rebuild-v1 .header-actions .messages-header-action,
+html body main.storefront-rebuild-v1 .header-actions .notification-trigger,
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head,
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 0 0 62px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  width: 62px !important;
+  min-width: 62px !important;
+  max-width: 62px !important;
+  height: 51px !important;
+  min-height: 51px !important;
+  max-height: 51px !important;
+  padding: 4px 3px 3px !important;
+  border: 1px solid #e5e8ed !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  color: #e94b08 !important;
+  box-shadow: 0 2px 7px rgba(25, 35, 45, .045) !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon,
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head > span.saved-head-icon,
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only .account-avatar-fallback {
+  display: inline-flex !important;
+  flex: 0 0 20px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 20px !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  color: #e94b08 !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon > svg,
+html body main.storefront-rebuild-v1 .header-actions .notification-trigger > svg,
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head > span.saved-head-icon > svg,
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only .account-avatar-fallback > svg {
+  display: block !important;
+  width: 18px !important;
+  height: 18px !important;
+  color: #e94b08 !important;
+  stroke: currentColor !important;
+  stroke-width: 1.8 !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only .header-profile-photo {
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon + span,
+html body main.storefront-rebuild-v1 .header-actions .notification-trigger > span,
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head > span.saved-head-icon + span,
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only > .account-profile-label {
+  display: block !important;
+  flex: 0 0 auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  color: #59636e !important;
+  background: transparent !important;
+  font-size: 9px !important;
+  font-weight: 400 !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0 !important;
+  text-align: center !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only .account-dropdown-indicator {
+  display: none !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .messages-header-action:hover,
+html body main.storefront-rebuild-v1 .header-actions .notification-trigger:hover,
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head:hover,
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only:hover {
+  border-color: #ffc39f !important;
+  background: #fff7f1 !important;
+  color: #d94105 !important;
+  box-shadow: 0 3px 9px rgba(233, 75, 8, .08) !important;
+  transform: translateY(-1px) !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .messages-head-icon i,
+html body main.storefront-rebuild-v1 .header-actions .saved-head-icon i {
+  top: -6px !important;
+  right: -7px !important;
+  min-width: 15px !important;
+  height: 15px !important;
+  border: 2px solid #ffffff !important;
+  background: #e94b08 !important;
+  color: #ffffff !important;
+  font-size: 9px !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .messages-header-action:focus-visible,
+html body main.storefront-rebuild-v1 .header-actions .notification-trigger:focus-visible,
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head:focus-visible,
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only:focus-visible {
+  outline: 2px solid rgba(244, 81, 11, .32) !important;
+  outline-offset: 2px !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-actions {
+    gap: 5px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .messages-header-action,
+  html body main.storefront-rebuild-v1 .header-actions .notification-trigger,
+  html body main.storefront-rebuild-v1 .header-actions .wishlist-head,
+  html body main.storefront-rebuild-v1 .header-actions .account-avatar-only {
+    flex-basis: 53px !important;
+    width: 53px !important;
+    min-width: 53px !important;
+    max-width: 53px !important;
+    height: 47px !important;
+    min-height: 47px !important;
+    max-height: 47px !important;
+    gap: 2px !important;
+    padding: 3px 2px !important;
+    border-radius: 9px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon + span,
+  html body main.storefront-rebuild-v1 .header-actions .notification-trigger > span,
+  html body main.storefront-rebuild-v1 .header-actions .wishlist-head > span.saved-head-icon + span,
+  html body main.storefront-rebuild-v1 .header-actions .account-avatar-only > .account-profile-label {
+    font-size: 8px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body main.storefront-rebuild-v1 .header-actions .messages-header-action,
+  html body main.storefront-rebuild-v1 .header-actions .notification-trigger,
+  html body main.storefront-rebuild-v1 .header-actions .wishlist-head,
+  html body main.storefront-rebuild-v1 .header-actions .account-avatar-only {
+    transition: none !important;
+  }
+}
+
