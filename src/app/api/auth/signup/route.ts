@@ -479,8 +479,9 @@ export async function POST(request: Request) {
     if (!sellerDetails.ghanaPostGpsAddress || !sellerDetails.shopLocation || !sellerDetails.dispatchLocation || !sellerDetails.storeName || !sellerDetails.country || !sellerDetails.townCity || !["Ashanti", "Greater Accra"].includes(sellerDetails.region)) {
       return jsonError("Complete your GhanaPostGPS address, shop address, dispatch address, town/city and shop name. Seller shops must be in Ashanti Region or Greater Accra Region.");
     }
-    try {
-      verifiedShopGps = await verifySignupShopGpsLocation(body.shopGps);
+    if (body.shopGps !== undefined && body.shopGps !== null && body.shopGps !== "" && body.shopGps !== "null") {
+      try {
+        verifiedShopGps = await verifySignupShopGpsLocation(body.shopGps);
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
       if (code === "SELLER_GPS_REQUIRED" || code === "SELLER_GPS_INVALID") {
@@ -490,10 +491,15 @@ export async function POST(request: Request) {
         return jsonError("GPS verification indicates that the shop is outside Ashanti Region and Greater Accra Region.", 403);
       }
       if (code === "SELLER_GPS_REGION_UNRESOLVED") return jsonError("We could not reliably identify the GPS region. Check your device location and try again.", 503);
-      return jsonError("The location verification service is temporarily unavailable. Your application was not submitted; please try again later.", 503);
+        return jsonError("The location verification service is temporarily unavailable. Your application was not submitted; please try again later.", 503);
+      }
     }
-    if (normalizeSellerRegion(sellerDetails.region) !== normalizeSellerRegion(verifiedShopGps.region)) {
-      return jsonError("The selected shop region does not match the GPS-verified region. Correct the region or capture GPS at the physical shop.", 403);
+    const normalizedCity = sellerDetails.townCity.trim().toLocaleLowerCase("en");
+    const normalizedRegion = normalizeSellerRegion(sellerDetails.region);
+    const cityMatchesRegion = (normalizedCity === "kumasi" && normalizedRegion === "ashanti") || (normalizedCity === "accra" && normalizedRegion === "greater accra");
+    if (!cityMatchesRegion) return jsonError("Seller shops must be in Accra (Greater Accra Region) or Kumasi (Ashanti Region). Check your town/city and region details.");
+    if (verifiedShopGps && normalizeSellerRegion(sellerDetails.region) !== normalizeSellerRegion(verifiedShopGps.region)) {
+      return jsonError("The selected shop region does not match the optional GPS reading. Correct the region or recapture GPS at the physical shop.", 403);
     }
     if (!sellerConsent) return jsonError("Consent to seller identity verification is required.");
     if (!ageEligibilityConsent) return jsonError("Only applicants aged 21 or older are eligible. Confirm your age eligibility before submitting.");
