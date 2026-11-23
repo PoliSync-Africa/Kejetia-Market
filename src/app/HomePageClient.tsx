@@ -1290,6 +1290,38 @@ export default function HomePage() {
     setWishlist((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   }
 
+  const megaMenuTileLabels = MEGA_MENU_SUBCATEGORY_LABELS[megaMenuActiveCategory] || MEGA_MENU_SUBCATEGORY_LABELS.Featured;
+  const megaMenuTiles = megaMenuTileLabels.map((label, index) => {
+    const normalizedLabel = label.toLowerCase();
+    const searchTokens = normalizedLabel
+      .replace(/[^a-z0-9]+/g, " ")
+      .split(/\s+/)
+      .filter((token) => token.length > 3 && !["with", "from", "products", "accessories", "essentials", "items", "favourites", "favorites"].includes(token));
+    const bestProduct = catalogue
+      .map((product) => {
+        const searchable = [product.name, product.category, product.brand || "", product.storeName || "", product.description || ""].join(" ").toLowerCase();
+        return { product, score: searchTokens.reduce((score, token) => score + (searchable.includes(token) ? 1 : 0), 0) };
+      })
+      .sort((left, right) => right.score - left.score)[0];
+    const neededScore = searchTokens.length > 1 ? 2 : 1;
+    const hintedImage = MEGA_MENU_IMAGE_HINTS.find((hint) => hint.keywords.some((keyword) => normalizedLabel.includes(keyword)));
+    const image = bestProduct && bestProduct.score >= neededScore && bestProduct.product.image
+      ? bestProduct.product.image
+      : hintedImage?.src || MEGA_MENU_DEFAULT_IMAGES[index % MEGA_MENU_DEFAULT_IMAGES.length];
+    return { label, image };
+  });
+
+  const applyMegaMenuSelection = (query: string, category: string) => {
+    setSearch(query);
+    setVisualMatches(null);
+    setActiveCategory(category);
+    setSearchResultsVisible(true);
+    refreshCatalogueWithFilters({}, query, category, activeBusinessType);
+    setMegaMenuOpen(false);
+    setCategoryMenuOpen(false);
+    window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+
   return (
     <main className={`storefront-rebuild-v1${searchResultsVisible ? " storefront-search-active" : ""}`}>
       <VisitorSignInPrompt sessionState={accountAuthLoading ? "checking" : isAuthenticated ? "signed-in" : "signed-out"} privilegedSessionState={superAdminSessionState} />
