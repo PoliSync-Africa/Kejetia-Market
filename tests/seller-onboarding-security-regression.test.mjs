@@ -28,7 +28,7 @@ test("seller onboarding requires both verified, unexpired, account-bound OTP cha
   assert.match(onboard, /hashSellerEmailToken\(emailVerificationToken\)/);
 });
 
-test("seller onboarding enforces minimum age and allowed city-region pairs while GPS remains optional", () => {
+test("seller onboarding allows all Ghana regions and towns while GPS remains optional", () => {
   assert.match(onboard, /if \(!ageEligibilityConsent\)/);
   assert.match(onboard, /if \(age < 21\)/);
   assert.match(signup, /age < 21/);
@@ -36,10 +36,10 @@ test("seller onboarding enforces minimum age and allowed city-region pairs while
   assert.match(onboard, /rawShopGps\.trim\(\)\.toLowerCase\(\) === "null"/);
   assert.match(onboard, /if \(!gpsIsAbsent\)/);
   assert.match(onboard, /verifiedShopGps && normalizeRegionName\(region\) !== normalizeRegionName\(verifiedShopGps\.region\)/);
-  assert.match(onboard, /normalizedTownCity === "kumasi" \|\| normalizedTownCity === "accra"/);
+  assert.match(onboard, /GHANA_SELLER_REGIONS\.some/);
   assert.match(signup, /body\.shopGps !== "null"/);
   assert.match(signup, /verifiedShopGps && normalizeSellerRegion\(sellerDetails\.region\) !== normalizeSellerRegion\(verifiedShopGps\.region\)/);
-  assert.match(signup, /normalizedCity === "kumasi".*normalizedRegion === "ashanti"/s);
+  assert.match(signup, /GHANA_SELLER_REGIONS\.some/);
   assert.match(onboardingPage, /GPS verification is optional/);
 });
 
