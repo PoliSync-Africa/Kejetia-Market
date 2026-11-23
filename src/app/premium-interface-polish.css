@@ -571,3 +571,242 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 
 .storefront-rebuild-v1 .storefront-reference-section-head button { display:inline-flex; align-items:center; gap:6px; border:0; padding:0; background:transparent; color:#f4510b; font:inherit; font-size:13px; font-weight:750; white-space:nowrap; cursor:pointer; }
 @media(max-width:760px){.storefront-rebuild-v1 .storefront-reference-section-head button{font-size:12px}}
+
+
+/* Fresh storefront hero: one paired carousel, one shared pagination row, no arrow controls. */
+.storefront-rebuild-v1 > :first-child { display: none !important; }
+.storefront-rebuild-v1 > header ~ *:not(.fresh-home-hero):not(.toast):not(.product-modal-backdrop) {
+  display: none !important;
+}
+.storefront-rebuild-v1 > header ~ .fresh-home-hero { display: block !important; }
+.storefront-rebuild-v1 .storefront-primary-nav { display: none !important; }
+.storefront-rebuild-v1 .market-announcement-carousel {
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 0 14px !important;
+  background: #f4510b !important;
+  color: #fff !important;
+  border: 0 !important;
+}
+.storefront-rebuild-v1 .market-announcement-static {
+  min-height: 32px !important;
+  height: 32px !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  letter-spacing: .01em !important;
+}
+.storefront-rebuild-v1 .header-main {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 82px !important;
+  padding: 10px clamp(16px, 3.2vw, 58px) !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: clamp(10px, 1.4vw, 24px) !important;
+  box-sizing: border-box !important;
+}
+.storefront-rebuild-v1 .workspace-menu-row { flex: 0 0 auto; }
+.storefront-rebuild-v1 .brand-logo-link { flex: 0 0 clamp(160px, 16vw, 240px) !important; width: auto !important; min-width: 0 !important; }
+.storefront-rebuild-v1 .kejetia-official-logo { width: 100% !important; height: auto !important; max-height: 62px !important; object-fit: contain !important; }
+.storefront-rebuild-v1 .search-bar {
+  flex: 1 1 420px !important;
+  width: auto !important;
+  min-width: 180px !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+.storefront-rebuild-v1 .header-filter-wrap { flex: 0 0 auto !important; }
+.storefront-rebuild-v1 .header-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: clamp(8px, 1vw, 18px) !important;
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+}
+.storefront-rebuild-v1 .header-actions .storefront-language-wrap { order: -1; }
+.storefront-rebuild-v1 .header-actions .storefront-language-button {
+  min-height: 42px !important;
+  padding: 6px 8px !important;
+  gap: 7px !important;
+  border: 0 !important;
+  background: transparent !important;
+  white-space: nowrap !important;
+}
+.storefront-rebuild-v1 .header-actions .storefront-language-button .storefront-language-short { display: none !important; }
+.storefront-rebuild-v1 .header-actions .storefront-language-button .storefront-country-flag {
+  width: 28px !important;
+  height: 19px !important;
+  flex: 0 0 28px !important;
+}
+.storefront-rebuild-v1 .header-actions .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.notification-head-icon),
+.storefront-rebuild-v1 .header-actions .header-action > span.messages-head-icon + span,
+.storefront-rebuild-v1 .header-actions .header-action > span.saved-head-icon + span {
+  font-size: 0 !important;
+}
+.storefront-rebuild-v1 .header-actions .header-action svg,
+.storefront-rebuild-v1 .header-filter-button svg { width: 19px !important; height: 19px !important; }
+.storefront-rebuild-v1 .header-actions .header-action { min-width: 38px !important; min-height: 42px !important; padding: 6px !important; justify-content: center !important; }
+.storefront-rebuild-v1 .header-actions .account-profile-label { font-size: 13px !important; }
+.storefront-rebuild-v1 .fresh-home-hero {
+  width: 100%;
+  max-width: 1900px;
+  margin: 0 auto;
+  padding: clamp(18px, 2vw, 34px) clamp(14px, 1.5vw, 28px) 26px;
+  box-sizing: border-box;
+}
+.storefront-rebuild-v1 .fresh-home-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  animation: fresh-home-pair-in .32s ease both;
+}
+.storefront-rebuild-v1 .fresh-home-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  min-height: clamp(250px, 23vw, 390px);
+  border-radius: 24px;
+  text-decoration: none !important;
+  box-shadow: 0 10px 28px rgba(30, 35, 45, .08);
+  transform: translateZ(0);
+}
+.storefront-rebuild-v1 .fresh-home-card-image {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center;
+  transition: transform .6s cubic-bezier(.2,.7,.2,1);
+}
+.storefront-rebuild-v1 .fresh-home-card:hover .fresh-home-card-image { transform: scale(1.035); }
+.storefront-rebuild-v1 .fresh-home-card-shade {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+.storefront-rebuild-v1 .fresh-home-card--warm .fresh-home-card-shade {
+  background: linear-gradient(90deg, rgba(255, 246, 235, .99) 0%, rgba(255, 243, 227, .95) 40%, rgba(255, 225, 186, .68) 62%, rgba(255, 150, 24, .08) 100%);
+}
+.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-shade {
+  background: linear-gradient(90deg, rgba(246, 72, 0, .98) 0%, rgba(248, 75, 0, .92) 42%, rgba(255, 92, 0, .62) 62%, rgba(255, 116, 0, .05) 100%);
+}
+.storefront-rebuild-v1 .fresh-home-card-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(8px, .9vw, 14px);
+  width: min(58%, 520px);
+  padding: clamp(22px, 3.2vw, 60px);
+}
+.storefront-rebuild-v1 .fresh-home-card-copy > small {
+  color: #f4510b;
+  font-size: clamp(9px, .75vw, 12px);
+  font-weight: 800;
+  letter-spacing: .12em;
+  line-height: 1.25;
+}
+.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy > small { color: #ffe5d8; }
+.storefront-rebuild-v1 .fresh-home-card-copy > strong {
+  max-width: 560px;
+  color: #15202a;
+  font-size: clamp(24px, 2.55vw, 48px);
+  font-weight: 850;
+  letter-spacing: -.055em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy > strong { color: #fff; }
+.storefront-rebuild-v1 .fresh-home-card-copy > span {
+  max-width: 390px;
+  color: #26333d;
+  font-size: clamp(12px, 1vw, 17px);
+  font-weight: 520;
+  line-height: 1.45;
+}
+.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy > span { color: #fff7f2; }
+.storefront-rebuild-v1 .fresh-home-card-copy > b {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 3px;
+  padding: 12px 19px;
+  border-radius: 999px;
+  background: #f4510b;
+  color: #fff;
+  font-size: clamp(12px, .95vw, 16px);
+  font-weight: 800;
+  box-shadow: 0 4px 0 rgba(150, 47, 0, .14);
+  transition: transform .18s ease, background .18s ease;
+}
+.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy > b {
+  background: #fff;
+  color: #f4510b;
+}
+.storefront-rebuild-v1 .fresh-home-card:hover .fresh-home-card-copy > b { transform: translateY(-1px); }
+.storefront-rebuild-v1 .fresh-home-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding-top: 18px;
+}
+.storefront-rebuild-v1 .fresh-home-pagination button {
+  width: 10px;
+  height: 10px;
+  min-width: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #d4d5d8;
+  cursor: pointer;
+  transition: width .18s ease, background .18s ease;
+}
+.storefront-rebuild-v1 .fresh-home-pagination button.is-active {
+  width: 24px;
+  background: #f4510b;
+}
+.storefront-rebuild-v1 .fresh-home-pagination button:focus-visible { outline: 3px solid #f4510b; outline-offset: 4px; }
+@keyframes fresh-home-pair-in { from { opacity: .72; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 1120px) {
+  .storefront-rebuild-v1 .header-main { gap: 10px !important; padding-inline: 14px !important; }
+  .storefront-rebuild-v1 .brand-logo-link { flex-basis: 160px !important; }
+  .storefront-rebuild-v1 .header-actions { gap: 5px !important; }
+  .storefront-rebuild-v1 .header-actions .storefront-language-full { display: none !important; }
+  .storefront-rebuild-v1 .header-actions .storefront-language-short { display: inline !important; }
+  .storefront-rebuild-v1 .fresh-home-card-copy { width: 65%; padding: 22px; }
+}
+@media (max-width: 760px) {
+  .storefront-rebuild-v1 .market-announcement-static { font-size: 10px !important; }
+  .storefront-rebuild-v1 .header-main { min-height: 70px !important; flex-wrap: wrap !important; gap: 8px !important; padding: 9px 12px !important; }
+  .storefront-rebuild-v1 .workspace-menu-row { display: none !important; }
+  .storefront-rebuild-v1 .brand-logo-link { flex: 0 0 118px !important; max-width: 118px !important; }
+  .storefront-rebuild-v1 .kejetia-official-logo { max-height: 42px !important; }
+  .storefront-rebuild-v1 .search-bar { flex: 1 1 calc(100% - 130px) !important; min-width: 0 !important; }
+  .storefront-rebuild-v1 .header-filter-wrap { display: none !important; }
+  .storefront-rebuild-v1 .header-actions { width: 100%; justify-content: space-between !important; gap: 4px !important; order: 3; }
+  .storefront-rebuild-v1 .header-actions .storefront-language-wrap { margin-right: auto; }
+  .storefront-rebuild-v1 .header-actions .header-action { min-width: 34px !important; padding: 4px !important; }
+  .storefront-rebuild-v1 .header-actions .account-profile-label { font-size: 12px !important; }
+  .storefront-rebuild-v1 .fresh-home-hero { padding: 12px 10px 18px; }
+  .storefront-rebuild-v1 .fresh-home-pair { gap: 8px; }
+  .storefront-rebuild-v1 .fresh-home-card { min-height: 250px; border-radius: 15px; }
+  .storefront-rebuild-v1 .fresh-home-card-copy { width: 83%; padding: 14px 12px; gap: 9px; }
+  .storefront-rebuild-v1 .fresh-home-card-copy > small { font-size: 8px; letter-spacing: .06em; }
+  .storefront-rebuild-v1 .fresh-home-card-copy > strong { font-size: clamp(17px, 4vw, 25px); letter-spacing: -.04em; }
+  .storefront-rebuild-v1 .fresh-home-card-copy > span { font-size: 11px; line-height: 1.35; }
+  .storefront-rebuild-v1 .fresh-home-card-copy > b { gap: 5px; padding: 9px 10px; font-size: 10px; }
+  .storefront-rebuild-v1 .fresh-home-card-copy > b svg { width: 13px; height: 13px; }
+  .storefront-rebuild-v1 .fresh-home-pagination { padding-top: 13px; gap: 7px; }
+  .storefront-rebuild-v1 .fresh-home-pagination button { width: 7px; height: 7px; min-width: 7px; }
+  .storefront-rebuild-v1 .fresh-home-pagination button.is-active { width: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .storefront-rebuild-v1 .fresh-home-pair { animation: none; }
+  .storefront-rebuild-v1 .fresh-home-card-image,
+  .storefront-rebuild-v1 .fresh-home-card-copy > b,
+  .storefront-rebuild-v1 .fresh-home-pagination button { transition: none; }
+}
