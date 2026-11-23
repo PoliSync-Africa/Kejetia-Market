@@ -48,7 +48,7 @@ The current implemented staff permission list includes `advertising:review`. Do 
 ## 4. Buyer and Seller boundaries
 
 ### Buyer
-A buyer may access their own profile, cart, orders, addresses, reviews, and other customer features permitted by the product. A buyer must not access staff tools, another customer's private information, seller administration, or platform configuration.
+A buyer may access their own profile, saved items, historical orders where available, reviews, and other customer features permitted by the product. New marketplace purchases are arranged directly with sellers; no active buyer cart checkout is provided. A buyer must not access staff tools, another customer's private information, seller administration, or platform configuration.
 
 ### Seller
 A seller may manage only their own permitted seller profile, products, inventory, orders, and related seller services. Seller privileges must require the appropriate seller status. Sellers must not modify other sellers' accounts or records, approve their own verification, or access platform-wide financial controls.
