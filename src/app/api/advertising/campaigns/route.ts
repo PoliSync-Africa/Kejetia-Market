@@ -144,5 +144,23 @@ export async function GET() {
     .find({ advertiserUserId: user._id })
      .project({ name: 1, placement: 1, objective: 1, templateId: 1, creativeUrl: 1, creativeText: 1, destinationUrl: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, pricingApprovedAt: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
     .sort({ updatedAt: -1 }).limit(50).toArray();
-  return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
+  const ids = items.map(item => item._id);
+  const eventCounts = ids.length ? await db.collection("advertising_campaign_events").aggregate([
+    { $match: { campaignId: { $in: ids } } },
+    { $group: { _id: { campaignId: "$campaignId", eventType: "$eventType" }, count: { $sum: 1 } } }
+  ]).toArray() : [];
+  const metricsByCampaign = new Map<string, { impressions: number; clicks: number }>();
+  for (const row of eventCounts) {
+    const campaignId = row._id?.campaignId?.toString?.();
+    if (!campaignId) continue;
+    const metrics = metricsByCampaign.get(campaignId) || { impressions: 0, clicks: 0 };
+    if (row._id.eventType === "impression") metrics.impressions = Number(row.count || 0);
+    if (row._id.eventType === "click") metrics.clicks = Number(row.count || 0);
+    metricsByCampaign.set(campaignId, metrics);
+  }
+  const reportedItems = items.map(item => {
+    const metrics = metricsByCampaign.get(item._id.toString()) || { impressions: 0, clicks: 0 };
+    return { ...item, performance: { ...metrics, ctr: metrics.impressions > 0 ? Math.round(metrics.clicks / metrics.impressions * 10000) / 100 : 0, metricBasis: "consented unique visitors per UTC day" } };
+  });
+  return NextResponse.json({ items: reportedItems }, { headers: { "Cache-Control": "no-store" } });
 }

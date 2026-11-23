@@ -24,10 +24,13 @@ test("campaign lifecycle is limited to explicit safe transitions with reason and
   assert.match(api, /updatedAt: campaign\.updatedAt \?\? null/);
 });
 
-test("performance reports do not fabricate unsupported event metrics", () => {
-  assert.match(api, /impressions: null, clicks: null, conversions: null/);
-  assert.match(api, /validated, deduplicated campaign event tracking is not currently established/);
-  assert.match(page, /Performance events/);
+test("performance reports use deduplicated event metrics and leave conversions unavailable", () => {
+  assert.match(api, /performance: \{ impressions: performanceImpressions, clicks: performanceClicks, conversions: null/);
+  assert.match(api, /impressions: performanceImpressions/);
+  assert.match(api, /clicks: performanceClicks/);
+  assert.match(api, /deduplicated per consented visitor, campaign, event type, and UTC day/);
+  assert.match(api, /Conversions are not instrumented/);
+  assert.match(page, /Campaign performance/);
   assert.match(page, /not estimates/);
   assert.match(page, /not a bank settlement reconciliation/);
 });
