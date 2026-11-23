@@ -167,3 +167,16 @@ test("search input has no inset border or shadow while parent keeps focus feedba
   assert.match(css, /header-main > \.search-bar:focus-within[\s\S]*?outline: 3px solid rgba\(255,90,0, \.10\) !important/);
 });
 
+test("header filter and language menus render above the carousel and close on outside tap or Escape", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(home, /if \(!target\.closest\("\.storefront-language-wrap"\)\) setLanguageMenuOpen\(false\)/);
+  assert.match(home, /function closeDropdownsOnEscape\(event: KeyboardEvent\)/);
+  assert.match(home, /document\.addEventListener\("keydown", closeDropdownsOnEscape\)/);
+  assert.match(home, /document\.removeEventListener\("keydown", closeDropdownsOnEscape\)/);
+  assert.match(css, /Keep header dropdowns above the carousel and prevent the rounded header shell from clipping menus/);
+  assert.match(css, /main\.storefront-rebuild-v1 > \.header,[\s\S]*?z-index: 10020 !important;[\s\S]*?overflow: visible !important/);
+  assert.match(css, /header \.header-filter-panel\s*\{\s*position: absolute !important;\s*z-index: 10080 !important/);
+  assert.match(css, /header \.storefront-language-menu\s*\{\s*position: absolute !important;\s*z-index: 10080 !important/);
+});
+
