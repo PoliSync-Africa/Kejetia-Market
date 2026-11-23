@@ -3561,3 +3561,32 @@ html body main.storefront-rebuild-v1 .market-button-primary {
   background-color: #C44700 !important;
   color: #ffffff !important;
 }
+
+
+/* WCAG AA storefront contrast guard. Keep vivid Kejetia orange for accents;
+   use the darker shared contrast token for small text and filled announcements. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel,
+html body main.storefront-rebuild-v1 .market-announcement-static {
+  background: var(--brand-orange-contrast, #C44700) !important;
+  background-color: var(--brand-orange-contrast, #C44700) !important;
+  color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel a,
+html body main.storefront-rebuild-v1 .market-announcement-static a {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover {
+  background-color: var(--brand-orange-hover, #A83B00) !important;
+  color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover * {
+  color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .header-support-action,
+html body main.storefront-rebuild-v1 .market-button-primary {
+  background-color: var(--brand-orange-contrast, #C44700) !important;
+  border-color: var(--brand-orange-contrast, #C44700) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
