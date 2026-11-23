@@ -3537,3 +3537,33 @@ html body main.storefront-rebuild-v1 .kejetia-benefit-item small {
     padding: 10px !important;
   }
 }
+
+
+/* Accessible mobile and announcement contrast recovery.
+   Keep the vivid brand orange for decorative accents; use deeper orange where
+   white text or small orange text needs WCAG AA contrast. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel,
+html body main.storefront-rebuild-v1 .market-announcement-track {
+  background-color: #B83F00 !important;
+  color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-promo,
+html body main.storefront-rebuild-v1 .market-announcement-promo:hover,
+html body main.storefront-rebuild-v1 .market-announcement-promo:focus-visible {
+  color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover {
+  background: #a83b00 !important;
+  border-color: #a83b00 !important;
+  color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .category-rail .category-rail-card.active {
+  background: #963700 !important;
+  border-color: #963700 !important;
+  color: #ffffff !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .campaign-premium-reference-grid .campaign-premium-tile:nth-child(n+2) {
+    display: none !important;
+  }
+}
