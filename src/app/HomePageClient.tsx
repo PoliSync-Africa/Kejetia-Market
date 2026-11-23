@@ -1712,20 +1712,41 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="campaign-seller-ctas container campaign-seller-service-row" aria-label="Marketplace business services">
+      <section className="campaign-seller-ctas container campaign-seller-service-row" aria-label="Marketplace services">
         <Link href="/seller/register" className="campaign-seller-cta campaign-seller-service-item" aria-label="Start selling on Kejetia Market">
-          <Store className="campaign-seller-service-icon" size={15} aria-hidden="true" />
-          <span className="campaign-seller-service-name">Sell on Kejetia</span>
-          <span className="campaign-seller-service-detail">List products · 1-month free trial</span>
-          <span className="campaign-seller-service-action">Start selling <ArrowRight size={13} aria-hidden="true" /></span>
+          <Store className="campaign-seller-service-icon" size={16} aria-hidden="true" />
+          <span className="campaign-seller-service-copy">
+            <span className="campaign-seller-service-name">Sell on Kejetia</span>
+            <span className="campaign-seller-service-detail">List products · 1-month free trial</span>
+          </span>
+          <span className="campaign-seller-service-action">Start <ArrowRight size={12} aria-hidden="true" /></span>
         </Link>
-        <span className="campaign-seller-service-divider" aria-hidden="true" />
         <Link href="/advertiser/signup" className="campaign-seller-cta campaign-advertiser-cta campaign-seller-service-item" aria-label="Advertise with Kejetia Market">
-          <Megaphone className="campaign-seller-service-icon" size={15} aria-hidden="true" />
-          <span className="campaign-seller-service-name">Advertise with us</span>
-          <span className="campaign-seller-service-detail">Promote products · Reviewed campaigns</span>
-          <span className="campaign-seller-service-action">Explore ads <ArrowRight size={13} aria-hidden="true" /></span>
+          <Megaphone className="campaign-seller-service-icon" size={16} aria-hidden="true" />
+          <span className="campaign-seller-service-copy">
+            <span className="campaign-seller-service-name">Advertise with us</span>
+            <span className="campaign-seller-service-detail">Promote products · Reviewed campaigns</span>
+          </span>
+          <span className="campaign-seller-service-action">Explore <ArrowRight size={12} aria-hidden="true" /></span>
         </Link>
+        <button type="button" className="campaign-seller-cta campaign-seller-service-item campaign-seller-ai-service" aria-label="Try Kejetia AI spoken assistance in Asante Twi" onClick={() => {
+          setLanguage("tw");
+          window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "tw" }));
+          setAssistantAutoSpeak(true);
+          setAssistantQuestion("Mepa wo kyɛw, boa me ma menhu nneɛma wɔ Kejetia Market.");
+          setAssistantAnswer("");
+          setAssistantAnswerLanguage("tw");
+          setAssistantAudioUrl("");
+          setAssistantOpen(true);
+          window.requestAnimationFrame(() => document.getElementById("kejetia-ai-assistant")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+        }}>
+          <Sparkles className="campaign-seller-service-icon" size={16} aria-hidden="true" />
+          <span className="campaign-seller-service-copy">
+            <span className="campaign-seller-service-name">AI speaks Asante Twi</span>
+            <span className="campaign-seller-service-detail">Ask in Twi and listen to spoken replies</span>
+          </span>
+          <span className="campaign-seller-service-action">Try AI <ArrowRight size={12} aria-hidden="true" /></span>
+        </button>
       </section>
 
       {selectedProduct && (() => {
