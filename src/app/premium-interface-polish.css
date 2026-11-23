@@ -1168,9 +1168,23 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   outline: 3px solid var(--kejetia-orange) !important;
   outline-offset: 4px !important;
 }
-.storefront-rebuild-v1 > header ~ *:not(.fresh-home-hero):not(.toast):not(.product-modal-backdrop) { display: none !important; }
-.storefront-rebuild-v1:not(.storefront-search-active) > header ~ *:not(.fresh-home-hero):not(.toast):not(.product-modal-backdrop) { display: none !important; }
-.storefront-rebuild-v1.storefront-search-active > header ~ *:not(.fresh-home-hero) { display: block; }
+/* Hide only legacy homepage sections replaced by the new storefront. Keep #products available for search/filter/hero actions and keep the footer, overlays and mobile navigation intact. */
+.storefront-rebuild-v1 > .homepage-campaign-layout,
+.storefront-rebuild-v1 > .homepage-paid-promotions,
+.storefront-rebuild-v1 > .category-rail,
+.storefront-rebuild-v1 > .campaign-seller-ctas,
+.storefront-rebuild-v1 > .trust-strip {
+  display: none !important;
+}
+.storefront-rebuild-v1:not(.storefront-search-active) > #products {
+  display: none !important;
+}
+.storefront-rebuild-v1.storefront-search-active > #products {
+  display: block !important;
+}
+.storefront-rebuild-v1:not(.storefront-search-active) > .footer {
+  display: none !important;
+}
 .storefront-rebuild-v1 .storefront-primary-nav { display: none !important; }
 @media (max-width: 1120px) {
   .storefront-rebuild-v1 .header-main { gap: 9px !important; padding-inline: 14px !important; }
