@@ -805,8 +805,8 @@ a.support-float * {
   .btn-primary, button.primary, [data-variant="primary"]):hover:not(:disabled) {
   background-color: var(--brand-orange-hover) !important;
   border-color: var(--brand-orange-hover) !important;
-  color: #171717 !important;
-  -webkit-text-fill-color: #171717 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 :is(.button-primary, .hero-buttons .button-primary, .search-bar > button[type="submit"],
   .quick-add, .product-card-add, .workspace-primary, .admin-dashboard-orange .button-primary,
