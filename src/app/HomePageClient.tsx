@@ -1425,7 +1425,7 @@ export default function HomePage() {
       </header>
 
       <section className="fresh-home-hero" aria-label="Featured shopping collections">
-        <div className="fresh-home-pair" key={homeHeroIndex}>
+        <div className="fresh-home-pair">
           {([0, 1] as const).map((offset) => {
             const slideIndex = (homeHeroIndex + offset) % HOME_HERO_SLIDES.length;
             const slide = HOME_HERO_SLIDES[slideIndex];
