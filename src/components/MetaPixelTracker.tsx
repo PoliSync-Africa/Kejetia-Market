@@ -45,7 +45,7 @@ function getPixel(): Pixel | undefined {
 }
 
 function isRegistrationCompletePath(pathname: string): boolean {
-  return /^\\/seller\\/registration-complete\\/?$/i.test(pathname);
+  return /^\/seller\/registration-complete\/?$/i.test(pathname);
 }
 
 function isPixelEligiblePath(pathname: string): boolean {
