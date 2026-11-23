@@ -279,7 +279,7 @@ const HEADER_ANNOUNCEMENT_GROUPS = [
   [
     { title: "Browse more categories", detail: "Find everyday essentials and unique finds", icon: "sparkles", href: "#products" },
     { title: "Review product details", detail: "Check listing information before you decide", icon: "shield", href: "#products" },
-    { title: "Shopping help in Asante Twi", detail: "Try spoken-language help with Kejetia AI", icon: "message", href: "#kejetia-ai-assistant" }
+    { title: "Shopping help in Asante Twi", detail: "Learn about Kejetia AI and available help options", icon: "support", href: "/help" }
   ],
   [
     { title: "One online mall, many local finds", detail: "Explore products in one place", icon: "store", href: "#products" },
@@ -1353,14 +1353,36 @@ export default function HomePage() {
 
 
       <header className="header">
-        <div className="market-announcement-carousel" role="region" aria-label="Kejetia Market announcements">
+        <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements">
           <div className="market-announcement-track" aria-live="polite" aria-atomic="true">
             <div className="market-announcement-static" key={announcementIndex}>
-              <Megaphone size={15} strokeWidth={2.2} aria-hidden="true" />
-              {announcementIndex === 0 ? <span>SPECIAL OFFERS <span aria-hidden="true">•</span> NEW ARRIVALS <span aria-hidden="true">•</span> BIG SAVINGS ON TOP BRANDS <span aria-hidden="true">•</span> SHOP TODAY!</span> :
-                announcementIndex === 1 ? <span>Discover great finds at Kejetia Online Mall</span> :
-                announcementIndex === 2 ? <span>Shop from vendors across Ghana</span> :
-                <Link href="/advertiser/signup">Promote your business on Kejetia Market <ArrowUpRight size={12}/></Link>}
+              <div className="market-announcement-promo-grid">
+                {activeAnnouncementSet.map((item, index) => <Link
+                  key={item.title}
+                  href={item.href}
+                  className="market-announcement-promo"
+                  onClick={(event) => {
+                    if (item.href !== "#products") return;
+                    event.preventDefault();
+                    setSearchResultsVisible(true);
+                    window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+                  }}
+                >
+                  <span className="market-announcement-promo-icon" aria-hidden="true">
+                    {item.icon === "store" ? <Store size={21} strokeWidth={1.9} /> :
+                      item.icon === "message" ? <MessageCircle size={21} strokeWidth={1.9} /> :
+                      item.icon === "heart" ? <Heart size={21} strokeWidth={1.9} /> :
+                      item.icon === "shield" ? <ShieldCheck size={21} strokeWidth={1.9} /> :
+                      item.icon === "support" ? <Headphones size={21} strokeWidth={1.9} /> :
+                      <Sparkles size={21} strokeWidth={1.9} />}
+                  </span>
+                  <span className="market-announcement-promo-copy">
+                    <strong>{item.title}</strong>
+                    <small>{item.detail}</small>
+                  </span>
+                  <ChevronDown className="market-announcement-promo-arrow" size={15} aria-hidden="true" />
+                </Link>)}
+              </div>
             </div>
           </div>
         </div>
