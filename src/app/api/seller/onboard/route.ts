@@ -13,12 +13,13 @@ import { createGhanaCardApplicantDetailsFingerprint } from "@/lib/seller-ghana-c
 export const dynamic = "force-dynamic";
 
 type ReverseGeocodeResult = { address?: Record<string, unknown>; display_name?: string };
+const GHANA_SELLER_REGIONS = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"] as const;
 
 function normalizeRegionName(value: string) {
   return value.trim().toLocaleLowerCase("en").replace(/\s+region$/i, "").replace(/\s+/g, " ");
 }
 
-async function verifyShopGpsLocation(value: unknown): Promise<{ latitude: number; longitude: number; accuracy: number; region: "Ashanti" | "Greater Accra"; placeName: string }> {
+async function verifyShopGpsLocation(value: unknown): Promise<{ latitude: number; longitude: number; accuracy: number; region: string; placeName: string }> {
   if (!value || typeof value !== "object") throw new Error("SELLER_GPS_REQUIRED");
   const gps = value as Record<string, unknown>;
   const latitude = gps.latitude;
@@ -55,13 +56,11 @@ async function verifyShopGpsLocation(value: unknown): Promise<{ latitude: number
   try { result = await response.json() as ReverseGeocodeResult; } catch { throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE"); }
   const address = result.address;
   if (!address || typeof address !== "object") throw new Error("SELLER_GPS_REGION_UNRESOLVED");
+  if (typeof address.country_code !== "string" || address.country_code.toLowerCase() !== "gh") throw new Error("SELLER_GPS_OUTSIDE_ALLOWED_REGION");
   const possibleRegions = [address.state, address.region]
-    .filter((item): item is string => typeof item === "string");
-  const normalized = possibleRegions.map(normalizeRegionName);
-  let region: "Ashanti" | "Greater Accra" | null = null;
-  if (normalized.includes("ashanti")) region = "Ashanti";
-  if (normalized.includes("greater accra")) region = "Greater Accra";
-  if (!region) throw new Error("SELLER_GPS_OUTSIDE_ALLOWED_REGION");
+    .filter((item): item is string => typeof item === "string").map(normalizeRegionName);
+  const region = GHANA_SELLER_REGIONS.find((allowed) => possibleRegions.includes(normalizeRegionName(allowed)));
+  if (!region) throw new Error("SELLER_GPS_REGION_UNRESOLVED");
   return {
     latitude,
     longitude,
@@ -236,7 +235,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "The optional GPS reading is invalid. Recapture it or continue without GPS." }, { status: 400, headers: { "Cache-Control": "no-store" } });
       }
       if (code === "SELLER_GPS_OUTSIDE_ALLOWED_REGION") {
-        return NextResponse.json({ error: "GPS verification indicates that the shop is outside Ashanti Region and Greater Accra Region. Vendor applications are restricted to those regions." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+        return NextResponse.json({ error: "GPS verification indicates that the shop is outside Ghana. Choose a shop location in Ghana or continue without optional GPS." }, { status: 403, headers: { "Cache-Control": "no-store" } });
       }
       if (code === "SELLER_GPS_REGION_UNRESOLVED") {
         return NextResponse.json({ error: "We could not reliably identify the GPS region. Check your device location and try again." }, { status: 503, headers: { "Cache-Control": "no-store" } });
@@ -244,20 +243,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "The location verification service is temporarily unavailable. Your application was not submitted; please try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
     }
   }
-  const normalizedRegion = region.trim().toLocaleLowerCase("en");
-  const normalizedTownCity = townCity.trim().toLocaleLowerCase("en");
-  const isAllowedSellerRegion = normalizedRegion === "ashanti" || normalizedRegion === "greater accra";
-  const isAllowedSellerCity = normalizedTownCity === "kumasi" || normalizedTownCity === "accra";
-  const cityMatchesRegion = (normalizedTownCity === "kumasi" && normalizedRegion === "ashanti") || (normalizedTownCity === "accra" && normalizedRegion === "greater accra");
-  if (!isAllowedSellerRegion || !isAllowedSellerCity || !cityMatchesRegion) {
-    return NextResponse.json({ error: "Seller shops must be in Accra (Greater Accra Region) or Kumasi (Ashanti Region). Check your town/city and region details." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  const normalizedRegion = normalizeRegionName(region);
+  const normalizedTownCity = townCity.trim();
+  const isAllowedSellerRegion = GHANA_SELLER_REGIONS.some((allowed) => normalizeRegionName(allowed) === normalizedRegion);
+  if (!normalizedTownCity || !isAllowedSellerRegion) {
+    return NextResponse.json({ error: "Enter a town or city and one of Ghana’s 16 regions for your shop location." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   if (verifiedShopGps && normalizeRegionName(region) !== normalizeRegionName(verifiedShopGps.region)) {
     return NextResponse.json({ error: "The selected shop region does not match the optional GPS reading. Correct the region or recapture GPS at the physical shop." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !shopLocation || !dispatchLocation || !storeName || !country || !townCity || !isAllowedSellerRegion || !allowedGhanaRegions.some((allowed) => allowed.toLocaleLowerCase("en") === normalizedRegion) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
-    return NextResponse.json({ error: "Complete all required identity, contact and store fields. Vendor shops must be located in Ashanti Region or Greater Accra Region." }, { status: 400 });
+    return NextResponse.json({ error: "Complete all required identity, contact and store fields. Seller shops may be located anywhere in Ghana." }, { status: 400 });
   }
   if (!allowedReferralSources.includes(referralSource)) {
     return NextResponse.json({ error: "Choose where you heard about Kejetia Online Mall." }, { status: 400, headers: { "Cache-Control": "no-store" } });
