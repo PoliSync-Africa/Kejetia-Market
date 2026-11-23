@@ -2484,3 +2484,28 @@ html body main.storefront-rebuild-v1 .header .market-announcement-carousel {
   }
 }
 
+/* Four compact marketplace service cards: spacious desktop, balanced tablet, stacked mobile. */
+html body main.storefront-rebuild-v1 .campaign-seller-ctas.campaign-seller-service-row {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  width: min(100% - 32px, 1480px) !important;
+  max-width: 1480px !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-discovery-service {
+  min-width: 0 !important;
+}
+@media (max-width: 1120px) and (min-width: 681px) {
+  html body main.storefront-rebuild-v1 .campaign-seller-ctas.campaign-seller-service-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: calc(100% - 28px) !important;
+  }
+}
+@media (max-width: 680px) {
+  html body main.storefront-rebuild-v1 .campaign-seller-ctas.campaign-seller-service-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: calc(100% - 20px) !important;
+  }
+  html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-discovery-service {
+    min-height: 52px !important;
+  }
+}
+
