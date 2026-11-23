@@ -196,28 +196,19 @@ type AssistantMessage = { role: "user" | "assistant"; text: string };
 // Keep the number of replaceable homepage promotion slots consistent across all carousels.
 const HOMEPAGE_PROMOTION_SLOT_COUNT = 20;
 
-// Paired hero slides share one indicator row and intentionally have no per-card arrows or dots.
-const HOME_HERO_PAIRS = [
-  {
-    left: { eyebrow: "SHOP SMART, SAVE MORE", title: "Shop the Best Deals Across Ghana", copy: "Thousands of products from trusted sellers, all in one place.", cta: "Shop Now", href: "#products", image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1200&h=760&q=85", theme: "warm" },
-    right: { eyebrow: "FRESH FINDS", title: "New Arrivals Just for You", copy: "Discover the latest products from sellers across Ghana.", cta: "Explore Now", href: "#products", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" }
-  },
-  {
-    left: { eyebrow: "TECH & EVERYDAY ESSENTIALS", title: "Find Your Next Favourite", copy: "Explore electronics, home essentials and more from local sellers.", cta: "Browse Finds", href: "#products", image: "/assets/product-image-placeholder.svg", theme: "warm" },
-    right: { eyebrow: "STYLE YOUR WAY", title: "Fresh Looks, Great Finds", copy: "Discover fashion and accessories for every day.", cta: "Explore Fashion", href: "#products", image: "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" }
-  },
-  {
-    left: { eyebrow: "MADE FOR YOUR HOME", title: "Make More of Your Space", copy: "Find useful pieces for every room and every budget.", cta: "Shop Home", href: "#products", image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&h=760&q=85", theme: "warm" },
-    right: { eyebrow: "GREAT FINDS DAILY", title: "Good Deals Are Here", copy: "Browse standout picks from independent Ghanaian sellers.", cta: "See Deals", href: "#products", image: "https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" }
-  },
-  {
-    left: { eyebrow: "SHOP LOCAL", title: "Discover Ghanaian Sellers", copy: "Shop products from businesses and vendors across Ghana.", cta: "Explore Marketplace", href: "#products", image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&h=760&q=85", theme: "warm" },
-    right: { eyebrow: "EVERYDAY ESSENTIALS", title: "Your Next Find Is Waiting", copy: "A simpler way to discover products you will love.", cta: "Start Exploring", href: "#products", image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" }
-  },
-  {
-    left: { eyebrow: "GREAT VALUE, EVERY DAY", title: "Make Every Cedi Count", copy: "Compare finds and discover value from trusted marketplace sellers.", cta: "Shop Value Finds", href: "#products", image: "https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=1200&h=760&q=85", theme: "warm" },
-    right: { eyebrow: "WELCOME TO KEJETIA", title: "Shopping Starts Here", copy: "Discover products, contact sellers and arrange your purchase.", cta: "Discover More", href: "#products", image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" }
-  }
+// The hero advances one card at a time: the right card becomes the next left card,
+// and the next item enters on the right. One shared indicator row controls the sequence.
+const HOME_HERO_SLIDES = [
+  { eyebrow: "SHOP SMART, SAVE MORE", title: "Shop the Best Deals Across Ghana", copy: "Thousands of products from trusted sellers, all in one place.", cta: "Shop Now", href: "#products", image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1200&h=760&q=85", theme: "warm" },
+  { eyebrow: "FRESH FINDS", title: "New Arrivals Just for You", copy: "Discover the latest products from sellers across Ghana.", cta: "Explore Now", href: "#products", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" },
+  { eyebrow: "TECH & EVERYDAY ESSENTIALS", title: "Find Your Next Favourite", copy: "Explore electronics, home essentials and more from local sellers.", cta: "Browse Finds", href: "#products", image: "/assets/product-image-placeholder.svg", theme: "warm" },
+  { eyebrow: "STYLE YOUR WAY", title: "Fresh Looks, Great Finds", copy: "Discover fashion and accessories for every day.", cta: "Explore Fashion", href: "#products", image: "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" },
+  { eyebrow: "MADE FOR YOUR HOME", title: "Make More of Your Space", copy: "Find useful pieces for every room and every budget.", cta: "Shop Home", href: "#products", image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&h=760&q=85", theme: "warm" },
+  { eyebrow: "GREAT FINDS DAILY", title: "Good Deals Are Here", copy: "Browse standout picks from independent Ghanaian sellers.", cta: "See Deals", href: "#products", image: "https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" },
+  { eyebrow: "SHOP LOCAL", title: "Discover Ghanaian Sellers", copy: "Shop products from businesses and vendors across Ghana.", cta: "Explore Marketplace", href: "#products", image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&h=760&q=85", theme: "warm" },
+  { eyebrow: "EVERYDAY ESSENTIALS", title: "Your Next Find Is Waiting", copy: "A simpler way to discover products you will love.", cta: "Start Exploring", href: "#products", image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" },
+  { eyebrow: "GREAT VALUE, EVERY DAY", title: "Make Every Cedi Count", copy: "Compare finds and discover value from trusted marketplace sellers.", cta: "Shop Value Finds", href: "#products", image: "https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=1200&h=760&q=85", theme: "warm" },
+  { eyebrow: "WELCOME TO KEJETIA", title: "Shopping Starts Here", copy: "Discover products, contact sellers and arrange your purchase.", cta: "Discover More", href: "#products", image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" }
 ] as const;
 
 export default function HomePage() {
@@ -418,7 +409,7 @@ export default function HomePage() {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motionPreference.matches) return;
     const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") setHomeHeroIndex((current) => (current + 1) % HOME_HERO_PAIRS.length);
+      if (document.visibilityState === "visible") setHomeHeroIndex((current) => (current + 1) % HOME_HERO_SLIDES.length);
     }, 6500);
     return () => window.clearInterval(timer);
   }, []);
@@ -1435,10 +1426,11 @@ export default function HomePage() {
 
       <section className="fresh-home-hero" aria-label="Featured shopping collections">
         <div className="fresh-home-pair" key={homeHeroIndex}>
-          {(["left", "right"] as const).map((side) => {
-            const slide = HOME_HERO_PAIRS[homeHeroIndex % HOME_HERO_PAIRS.length][side];
-            return <Link className={`fresh-home-card fresh-home-card--${slide.theme}`} href={slide.href} key={side} onClick={() => { setSearchResultsVisible(true); window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" })); }}>
-              <Image className="fresh-home-card-image" src={slide.image} alt="" fill sizes="(max-width: 760px) 50vw, 50vw" priority={homeHeroIndex === 0} unoptimized />
+          {([0, 1] as const).map((offset) => {
+            const slideIndex = (homeHeroIndex + offset) % HOME_HERO_SLIDES.length;
+            const slide = HOME_HERO_SLIDES[slideIndex];
+            return <Link className={`fresh-home-card fresh-home-card--${slide.theme}`} href={slide.href} key={slideIndex} onClick={() => { setSearchResultsVisible(true); window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" })); }}>
+              <Image className="fresh-home-card-image" src={slide.image} alt="" fill sizes="(max-width: 760px) 50vw, 50vw" priority={slideIndex < 2} unoptimized />
               <span className="fresh-home-card-shade" aria-hidden="true" />
               <span className="fresh-home-card-copy">
                 <small>{slide.eyebrow}</small>
@@ -1450,7 +1442,7 @@ export default function HomePage() {
           })}
         </div>
         <div className="fresh-home-pagination" role="group" aria-label="Choose featured collection">
-          {HOME_HERO_PAIRS.map((pair, index) => <button key={pair.left.title} type="button" className={index === homeHeroIndex ? "is-active" : ""} aria-label={`Show featured collection pair ${index + 1}`} aria-pressed={index === homeHeroIndex} onClick={() => setHomeHeroIndex(index)} />)}
+          {HOME_HERO_SLIDES.map((slide, index) => <button key={slide.title} type="button" className={index === homeHeroIndex ? "is-active" : ""} aria-label={`Start featured collection rotation at item ${index + 1}`} aria-pressed={index === homeHeroIndex} onClick={() => setHomeHeroIndex(index)} />)}
         </div>
       </section>
 
