@@ -7,6 +7,7 @@ import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee,
 import type { Db, Document } from "mongodb";
 import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 import { isValidStoredCampaignCreative } from "@/lib/campaign-media";
+import { recordAdvertisingPaymentLedger } from "@/lib/advertising-payment-ledger";
 
 async function postWebhook(request: Request) {
   // Bound the webhook body before buffering it for signature verification.
@@ -614,6 +615,39 @@ async function postWebhook(request: Request) {
         { upsert: true }
       );
       return NextResponse.json({ ok: true });
+    }
+
+    try {
+      await recordAdvertisingPaymentLedger(db, {
+        campaignId: campaign._id,
+        advertiserUserId: campaign.advertiserUserId,
+        provider: "paystack",
+        reference,
+        transactionId: String(campaignTransactionId),
+        amountSubunit: verifiedAmount,
+        currency: String(data.currency).toUpperCase(),
+        verifiedAt: new Date()
+      });
+    } catch {
+      await recordReconciliation(
+        db,
+        { reference, provider: "paystack" },
+        {
+          $set: {
+            campaignId: campaign._id,
+            reason: "advertising_billing_ledger_write_or_conflict",
+            status: "manual_review",
+            detectedAt: new Date(),
+            expectedAmount: campaign.payment?.amount,
+            verifiedAmount,
+            verifiedCurrency: String(data.currency).toUpperCase(),
+            transactionId: String(campaignTransactionId)
+          },
+          $setOnInsert: { reference, provider: "paystack" }
+        },
+        { upsert: true }
+      );
+      return new NextResponse("Verified advertising payment requires ledger reconciliation", { status: 503 });
     }
 
     // Webhook completion must apply the same approval and launch checks as the
