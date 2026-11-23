@@ -18,7 +18,7 @@ export async function GET() {
     (typeof value === "string" || value instanceof ObjectId) && ObjectId.isValid(value);
   if (storedItems.some((item) => !isValidProductId(item.productId))) {
     return NextResponse.json(
-      { error: "Your cart contains an invalid item. Remove it and add it again." },
+      { error: "Your saved-item list contains an invalid entry. Remove it and save the product again." },
       { status: 409, headers: { "Cache-Control": "no-store" } }
     );
   }
@@ -35,7 +35,7 @@ export async function GET() {
   let rawItems = [...uniqueItems.values()];
   if (rawItems.some((item) => !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 999)) {
     return NextResponse.json(
-      { error: "Your cart contains an invalid quantity. Remove the affected item and add it again." },
+      { error: "Your saved-item list contains an invalid quantity. Remove the affected entry and save the product again." },
       { status: 409, headers: { "Cache-Control": "no-store" } }
     );
   }
@@ -56,12 +56,12 @@ export async function GET() {
   }
   if (products.some((product) => !Number.isFinite(Number(product.price)) || Number(product.price) <= 0)) {
     return NextResponse.json(
-      { error: "A product in your cart has an invalid price. Contact the seller to correct the listing." },
+      { error: "A saved product has an invalid price. Contact the seller to correct the listing." },
       { status: 409, headers: { "Cache-Control": "no-store" } }
     );
   }
   if (products.some((product) => typeof product.currency === "string" && product.currency.trim().toUpperCase() !== "GHS")) {
-    return NextResponse.json({ error: "Kejetia Market accepts Ghanaian cedis (GHS) only. A product in your cart has an unsupported currency; contact the seller to correct its price." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Kejetia Market accepts Ghanaian cedis (GHS) only. A saved product has an unsupported currency; contact the seller to correct its price." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   }
   const now = Date.now();
 
@@ -97,7 +97,7 @@ export async function GET() {
 
   const total = items.reduce((sum, item) => sum + (item?.lineTotal || 0), 0);
   const savings = items.reduce((sum, item) => sum + (item?.savings || 0), 0);
-  return NextResponse.json({ items, total: Math.round(total * 100) / 100, savings: Math.round(savings * 100) / 100, currency: "GHS", ...(unavailableItems.length ? { warning: `${unavailableItems.length} unavailable product(s) were removed from your cart. Review your updated cart before checkout.` } : {}) }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ items, total: Math.round(total * 100) / 100, savings: Math.round(savings * 100) / 100, currency: "GHS", ...(unavailableItems.length ? { warning: `${unavailableItems.length} unavailable product(s) were removed from your saved list. Review your saved items and contact sellers directly.` } : {}) }, { headers: { "Cache-Control": "no-store" } });
 }
 
 // The open marketplace no longer creates cart items or platform checkout intents.
