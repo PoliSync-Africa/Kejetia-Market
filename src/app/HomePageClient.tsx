@@ -7,7 +7,7 @@ import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2, Crown, Megaphone, Globe,
   Clock3, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, LoaderCircle, Volume2, Send, MessageCircle,
   PackageCheck, Phone, Search, SlidersHorizontal, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
-  Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, Settings, CircleHelp, Flag, Accessibility, LogOut
+  Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, Settings, CircleHelp, Flag, Accessibility, LogOut, Home, LayoutGrid
 } from "lucide-react";
 import { categories } from "@/data/products";
 import type { Product } from "@/data/products";
@@ -1787,23 +1787,12 @@ export default function HomePage() {
 
         </>
       )}
-      <section
-        className="storefront-clean-preview"
-        aria-label="Clean storefront preview for approval"
-        style={{ minHeight: "min(68vh, 680px)", display: "grid", placeItems: "center", padding: "clamp(24px, 5vw, 64px) 20px", background: "#fffaf5" }}
-      >
-        <div style={{ width: "100%", maxWidth: 960, minHeight: 360, display: "grid", placeContent: "center", justifyItems: "center", gap: 16, padding: "clamp(24px, 5vw, 64px)", textAlign: "center", border: "1px dashed #f4b183", borderRadius: 24, background: "#ffffff" }}>
-          <span style={{ display: "inline-flex", alignItems: "center", borderRadius: 999, padding: "7px 12px", background: "#fff0e3", color: "#9a3412", fontSize: 12, fontWeight: 800, letterSpacing: ".12em" }}>PREVIEW · AWAITING APPROVAL</span>
-          <h1 style={{ maxWidth: 680, margin: 0, color: "#191919", fontSize: "clamp(28px, 4vw, 46px)", lineHeight: 1.12, fontWeight: 800 }}>A clean canvas for the new Kejetia Market storefront</h1>
-          <p style={{ maxWidth: 600, margin: 0, color: "#666666", fontSize: 16, lineHeight: 1.7 }}>Promotions, campaign banners, product sections, listings, and the storefront footer are hidden in this preview. The existing header and essential account and saved-item access remain available.</p>
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 8 }}>
-            {["Promotions hidden", "Listings hidden", "Header retained", "No production changes"].map((item) => <span key={item} style={{ border: "1px solid #e7e5e4", borderRadius: 999, padding: "8px 12px", color: "#44403c", background: "#fafaf9", fontSize: 13 }}>{item}</span>)}
-          </div>
-        </div>
-      </section>
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label={t("closeMessage")} onClick={() => setNotice("")}><X size={16} /></button></div>}
       <nav className="mobile-bottom-nav" aria-label={t("quickNavigation")}>
-        <Link href="/?saved=1" aria-label="Saved items"><span className="mobile-nav-icon-wrap"><Heart /></span><span>Saved</span></Link>
+        <Link href="/" aria-label="Home" aria-current="page"><Home /><span>Home</span></Link>
+        <a href="#categories" aria-label="Categories"><LayoutGrid /><span>Categories</span></a>
+        <Link href="/?saved=1" aria-label="Saved items"><Heart /><span>Saved</span></Link>
+        <button type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(value => !value); setSavedOpen(false); setHeaderFiltersOpen(false); }}><Bell /><span>Notifications</span></button>
         <Link href="/account" aria-label="Profile and account"><UserRound /><span>Account</span></Link>
       </nav>
     </main>
