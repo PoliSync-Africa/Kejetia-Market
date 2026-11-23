@@ -15,6 +15,8 @@ test("buyer-seller messages require authentication and bounded, validated text",
   assert.match(route, /getCurrentUser\(\)/);
   assert.match(route, /readJsonObjectLimited\(request, 8 \* 1024\)/);
   assert.match(route, /MAX_MESSAGE_LENGTH = 2000/);
+  assert.match(route, /Invalid conversationId/);
+  assert.match(route, /Invalid productId/);
   assert.match(route, /if \(!text \|\| text\.length > MAX_MESSAGE_LENGTH\)/);
   assert.match(route, /consumeAuthRateLimit\(db, "seller-message:"/);
 });
