@@ -51,5 +51,5 @@ test("product details offer in-platform messaging without reviving cart checkout
   assert.ok(signup.includes('"/messages"'));
   assert.ok(signup.includes('/messages\\?(?:productId|conversationId)='));
   assert.match(client, /fetch\("\/api\/messages"/);
-  assert.match(client, /Direct buyer–seller transactions/);
+  assert.match(client, /Kejetia does not process these purchases/);
 });
