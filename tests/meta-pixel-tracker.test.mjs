@@ -46,7 +46,7 @@ test("Meta Pixel reports load failures, supports retry, and disables automatic h
   assert.match(policy, /"\/verify-email"/);
   assert.match(dashboard, /Meta Pixel tracking/);
   assert.match(dashboard, /Not loaded — this browser has not granted advertising-cookie consent/);
-  assert.match(dashboard, /Retry Pixel/);
+  assert.match(dashboard, /Open public storefront to retry/);
 });
 
 
@@ -56,7 +56,8 @@ test("Super Admin dashboard includes consent-aware Meta Pixel diagnostics withou
   assert.ok(dashboard.includes('import MetaPixelStatusCard from "@/components/MetaPixelStatusCard";'));
   assert.match(dashboard, /<MetaPixelStatusCard \/>/);
   assert.match(statusCard, /kejetia-meta-pixel-status/);
-  assert.match(statusCard, /kejetia-meta-pixel-retry/);
+  assert.doesNotMatch(statusCard, /kejetia-meta-pixel-retry/);
+  assert.match(statusCard, /Open public storefront/);
   assert.match(statusCard, /advertising consent/);
   assert.match(statusCard, /Private admin page views and workspace URLs are excluded from Meta PageView tracking/);
 });
@@ -67,7 +68,11 @@ test("Meta Pixel follows queue contract, retries failures, and never initializes
   assert.match(tracker, /pixel\.push = pixel/);
   assert.match(tracker, /function isPixelEligiblePath\(pathname: string\)/);
   assert.match(tracker, /if \(isPixelEligiblePath\(pathname\)\)/);
-  assert.match(tracker, /window\.addEventListener\("online", onRetry\)/);
+  assert.match(tracker, /const onOnline = \(\) =>/);
+  assert.match(tracker, /window\.addEventListener\("online", onOnline\)/);
+  assert.match(tracker, /window\.__kejetiaMetaPixelStatus !== "failed"/);
+  assert.match(tracker, /existingScript\?\.dataset\.status === "loading"/);
+  assert.match(tracker, /window\.fbq\?\.loaded/);
   assert.match(tracker, /pixel\.queue = pixel\.queue\.filter/);
   assert.match(tracker, /args\[1\] === "revoke"/);
 });
