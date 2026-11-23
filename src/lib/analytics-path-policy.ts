@@ -20,6 +20,7 @@ const PRIVATE_ROUTE_PREFIXES = [
   "/mfa",
   "/auth",
   "/email-verification",
+  "/verify-email",
 ];
 
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
