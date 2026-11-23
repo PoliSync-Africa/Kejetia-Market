@@ -8,7 +8,8 @@ test("Meta Pixel uses the configured ID and waits for advertising consent", asyn
   const tracker = await source("../src/components/MetaPixelTracker.tsx");
   assert.match(tracker, /const PIXEL_ID = "1126045026692581"/);
   assert.match(tracker, /\?\.advertising === true/);
-  assert.match(tracker, /if \(!advertisingConsent \|\| !ensurePixel\(\)\) return/);
+  assert.match(tracker, /if \(typeof window === "undefined" \|\| !hasAdvertisingConsent\(\)\)/);
+  assert.match(tracker, /setPixelReady\(status === "loaded"\)/);
   assert.match(tracker, /kejetia-cookie-preferences-updated/);
   assert.match(tracker, /consent", "revoke"/);
   assert.match(tracker, /consent", "grant"/);
@@ -30,4 +31,20 @@ test("Meta Pixel tracker is mounted once from the shared root layout", async () 
   const layout = await source("../src/app/layout.tsx");
   assert.match(layout, /import MetaPixelTracker from "@\/components\/MetaPixelTracker"/);
   assert.match(layout, /<MetaPixelTracker \/>/);
+});
+
+test("Meta Pixel reports load failures, supports retry, and disables automatic history tracking", async () => {
+  const tracker = await source("../src/components/MetaPixelTracker.tsx");
+  const dashboard = await source("../src/components/SuperAdminAnalyticsCentre.tsx");
+  const policy = await source("../src/lib/analytics-path-policy.ts");
+  assert.match(tracker, /script\.onload/);
+  assert.match(tracker, /script\.onerror/);
+  assert.match(tracker, /reportPixelStatus\("failed"\)/);
+  assert.match(tracker, /kejetia-meta-pixel-retry/);
+  assert.match(tracker, /disablePushState = true/);
+  assert.match(tracker, /isAnalyticsPublicPath\(pathname\)/);
+  assert.match(policy, /"\/verify-email"/);
+  assert.match(dashboard, /Meta Pixel tracking/);
+  assert.match(dashboard, /Not loaded — this browser has not granted advertising-cookie consent/);
+  assert.match(dashboard, /Retry Pixel/);
 });
