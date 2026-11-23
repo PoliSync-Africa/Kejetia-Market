@@ -49,7 +49,8 @@ The marketplace backend is server-side. Native applications must never carry Mon
 Before publishing:
 - configure Android application ID/signing and Play Console metadata
 - configure iOS bundle ID/signing, privacy declarations and App Store metadata
-- test authentication, cart, checkout, deep links, back navigation and payment return flows on physical devices
+- test authentication, wishlist/saved items, product details, seller phone/WhatsApp contact links, deep links and back navigation on physical devices
+- verify historical order access and any legacy payment-return handling remains available only for existing transactions
 - test all tablet orientations and safe-area insets
 - verify camera/location/push permissions only when the matching feature is actually enabled
 - run accessibility and crash testing on supported OS versions

@@ -25,6 +25,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Your password could not be verified." }, { status: 403 });
   }
 
+  // Account lifecycle actions are for buyer/seller marketplace accounts only.
+  // Staff, legacy admin roles, and unknown roles must use the privileged account
+  // administration process; they must never enter the buyer/seller deletion flow.
+  if (!["buyer", "seller"].includes(user.role)) {
+    return NextResponse.json({ error: "This account type cannot be deactivated or deleted through marketplace account settings." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
+
   const now = new Date();
   if (action === "deactivate") {
     await db.collection("users").updateOne({ _id: user._id }, { $set: { deactivatedAt: now, updatedAt: now } });

@@ -53,7 +53,8 @@ test("unsafe browser requests reject cross-origin and null origins", () => {
   assert.match(middleware, /isDirectPreviewRequest\(\{/);
   assert.match(middleware, /renderExternalHostname: process\.env\.RENDER_EXTERNAL_HOSTNAME/);
   assert.doesNotMatch(middleware, /kejetia-market-pr-\d+\.onrender\.com/);
-  assert.match(middleware, /if \(!isDirectStagingRequest\)/);
+  assert.match(middleware, /request\.method\.toUpperCase\(\) === "POST" &&/);
+  assert.match(middleware, /CRON_ORIGIN_BYPASS_PATHS\.has\(pathname\) \|\| PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS\.has\(pathname\)/);
   assert.match(middleware, /forwardedProto !== "https"/);
   assert.match(middleware, /expectedOrigin = request\.nextUrl\.origin/);
   assert.match(middleware, /Cross-origin request rejected/);
@@ -159,4 +160,24 @@ test("ARD manifest is discoverable and contains required public entry fields", (
   assert.match(ard, /type: "text\/html"/);
   assert.match(ard, /url:/);
   assert.match(ard, /representativeQueries:/);
+});
+
+
+test("server-side Sentry events redact identity, request secrets, query strings, and sensitive span attributes", () => {
+  const sentry = read("../src/sentry.server.config.ts");
+  assert.match(sentry, /traceLifecycle: "static"/);
+  assert.match(sentry, /beforeSend\(event\)/);
+  assert.match(sentry, /delete event\.user/);
+  for (const field of ["cookies", "headers", "data", "query_string"]) {
+    assert.ok(sentry.includes("delete event.request." + field), "Sentry error events must omit request " + field);
+  }
+  assert.match(sentry, /event\.request\.url = event\.request\.url\.split\("\?"\)\[0\]/);
+  assert.match(sentry, /beforeSendTransaction\(event\)/);
+  assert.match(sentry, /delete event\.extra/);
+  assert.match(sentry, /delete contexts\.request/);
+  assert.match(sentry, /delete contexts\.response/);
+  assert.match(sentry, /beforeSendSpan: Sentry\.withStaticSpan/);
+  for (const key of ["url.query", "http.url", "http.target", "http.request.header.cookie", "http.request.header.authorization", "http.request.header.set-cookie"]) {
+    assert.ok(sentry.includes(JSON.stringify(key)), "Sentry span scrubber must remove " + key);
+  }
 });

@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { createHash, randomBytes } from "node:crypto";
 import { getDatabase } from "@/lib/mongodb";
-import { verifyPassword } from "@/lib/auth";
+import { getCurrentUser, verifyPassword } from "@/lib/auth";
 import { hashSuperAdminRecoveryCode, matchingSuperAdminTotpCounter } from "@/lib/super-admin-mfa";
 import { decryptSuperAdminMfaSecret, encryptSuperAdminMfaSecret, generateSuperAdminMfaSecret } from "@/lib/super-admin-mfa";
 
@@ -189,6 +189,13 @@ export async function getCurrentSuperAdmin(options: { requireRecentMfa?: boolean
   const token = store.get(SUPER_ADMIN_SESSION_COOKIE)?.value;
   if (!token) return null;
 
+  // Resolve legacy dual-cookie states conservatively: a valid standard account
+  // takes precedence, and the privileged session is revoked rather than inherited.
+  if (await getCurrentUser()) {
+    await destroySuperAdminSession();
+    return null;
+  }
+
   await ensureSuperAdminSessionIndexes();
   const db = await getDatabase();
   const now = new Date();
@@ -280,9 +287,11 @@ export async function verifySuperAdminStepUp(password: string, suppliedCode: str
     }
   }
   if (!verified) return false;
-  await db.collection("super_admin_sessions").updateOne(
+  const sessionUpdate = await db.collection("super_admin_sessions").updateOne(
     { _id: session._id, expiresAt: { $gt: now } },
     { $set: { mfaVerifiedAt: now, lastSeenAt: now } }
   );
-  return true;
+  // Do not report success unless the current session actually received the
+  // recent-MFA timestamp checked by protected pages and APIs.
+  return sessionUpdate.matchedCount === 1;
 }

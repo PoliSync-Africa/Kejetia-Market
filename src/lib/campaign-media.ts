@@ -11,7 +11,7 @@ export function validateCampaignCreativeUrl(value: string, userId: string): stri
     const base = new URL(configuredPublicUrl);
     const candidate = new URL(value);
     if (base.protocol !== "https:" || candidate.protocol !== "https:" || candidate.origin !== base.origin) return null;
-    if (candidate.search || candidate.hash || !/\.(?:webp|jpg)$/i.test(candidate.pathname)) return null;
+    if (candidate.search || candidate.hash || !/\.(?:webp|jpg|gif)$/i.test(candidate.pathname)) return null;
 
     const basePath = base.pathname.replace(/\/+$/, "");
     const expectedPrefix = `${basePath}/campaigns/${encodeURIComponent(userId)}/`;
@@ -21,4 +21,15 @@ export function validateCampaignCreativeUrl(value: string, userId: string): stri
   } catch {
     return null;
   }
+}
+
+/**
+ * Validate a creative already stored on an advertiser-owned campaign. New
+ * submissions must use R2 URLs, but pre-migration campaigns may still contain
+ * bounded image data URLs; allow those existing records to complete checkout.
+ */
+export function isValidStoredCampaignCreative(value: string, userId: string): boolean {
+  if (validateCampaignCreativeUrl(value, userId)) return true;
+  return typeof value === "string" && value.length <= 5_600_000 &&
+    /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
 }

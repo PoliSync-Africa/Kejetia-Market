@@ -26,3 +26,19 @@ test("finance overview includes partially fulfilled orders in the paid-order cou
     assert.match(statuses, new RegExp('"'+status+'"'), `paid-order query should include ${status}`);
   }
 });
+
+
+test("finance overview includes read-only seller payout status aggregates behind recent MFA", () => {
+  const page = readFileSync(
+    new URL("../src/app/admin/finance/page.tsx", import.meta.url),
+    "utf8"
+  );
+  assert.ok(route.includes('getCurrentSuperAdmin({ requireRecentMfa: true })'));
+  assert.ok(route.includes('collection("seller_payouts").aggregate'));
+  assert.ok(route.includes('_id: { $ifNull: ["$status", "unknown"] }'));
+  assert.ok(route.includes("payoutRecords: payouts.reduce"));
+  assert.ok(page.includes("Seller payout oversight"));
+  assert.ok(page.includes("Eligibility is not a transfer"));
+  assert.ok(page.includes("Paid amount recorded"));
+  assert.ok(!page.includes("Initiate payout"));
+});

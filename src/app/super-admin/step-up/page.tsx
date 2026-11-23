@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, LockKeyhole, ShieldCheck } from "lucide-react";
+import { isAllowedSuperAdminStepUpReturnPath } from "@/lib/super-admin-step-up-return";
 
 export default function SuperAdminStepUpPage() {
   const router = useRouter();
@@ -28,7 +29,13 @@ export default function SuperAdminStepUpPage() {
       setPassword("");
       setCode("");
       setMessage("Verified. Sensitive controls are unlocked for 10 minutes.");
-      router.refresh();
+      const requestedPath = new URLSearchParams(window.location.search).get("next");
+      const safePath = requestedPath && requestedPath.startsWith("/") &&
+        !requestedPath.startsWith("//") && !requestedPath.startsWith("/\\") &&
+        isAllowedSuperAdminStepUpReturnPath(requestedPath)
+        ? requestedPath
+        : "/super-admin";
+      router.replace(safePath);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to verify. Please try again.");
     } finally {

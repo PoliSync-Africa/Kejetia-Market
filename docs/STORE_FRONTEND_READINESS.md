@@ -13,7 +13,7 @@
 - The UI handles loading, empty, error, and load-more states. Changing a normal search/filter clears stale image-search results so two different search modes are not mixed.
 - Listings without rating data appear as “New listing” rather than as artificial zero-star products.
 - Removed a review form that only stored temporary component state and could not persist a review. The UI now states clearly when customer reviews are not available to display.
-- The floating cart summary now shows an item count rather than estimating a monetary total from the currently loaded product page. The cart and checkout remain responsible for authoritative totals.
+- The active storefront uses seller contact links for new marketplace purchases; saved items are managed through the wishlist rather than a purchase cart.
 
 ## Acceptance checks
 
@@ -27,14 +27,14 @@
 - [ ] Products without genuine ratings/reviews do not display a zero-star score or a fake review count.
 - [ ] Layout remains usable on mobile, tablet, and desktop.
 - [ ] Automated tests, type-check, lint, and production build pass before merge.
-- [ ] Staging smoke tests verify search, pagination, cart, checkout, payment callback, order access, and unpaid-order expiry.
+- [ ] Staging smoke tests verify search, pagination, wishlist persistence, seller contact details, historical order access, and legacy payment/order handling where applicable.
 
 ## Remaining marketplace work (separate follow-up phases)
 
 1. **Product detail pages:** Create durable, shareable product URLs with SEO metadata, full galleries, variants, stock state, delivery information, seller profile, and recommendations. The current detail view is still a modal.
 2. **Verified reviews:** Build a durable server-backed review model tied to completed/eligible orders, ownership checks, moderation, duplicate prevention, and persisted rating aggregates. Do not re-enable a review form that merely changes client state.
 3. **Remaining catalogue improvements:** Consider cursor-based pagination and database indexes for high-volume catalogues after measuring production query performance; the current offset API is bounded at 10,000 and uses server-side filtering before pagination.
-4. **Cart and checkout:** Keep guest checkout tracked in its separate draft PR until all required CI and staging checks pass. Do not claim guest checkout is live until that change is merged and deployed.
+4. **Open-marketplace buyer journey:** New buyers browse listings and contact sellers directly to arrange payment and delivery. Do not re-enable cart, buyer checkout or new platform-managed purchase orders without an explicitly approved product-direction change. Preserve historical orders and financial records.
 5. **Order confidence:** Verify order tracking, delivery status history, buyer notifications, returns/refunds, seller contact boundaries, and dispute flows against real persisted API state.
 6. **Release quality:** Run responsive visual checks, keyboard/accessibility review, slow-network/error testing, image-performance checks, and a staging order lifecycle before any production release.
 

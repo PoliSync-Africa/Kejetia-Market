@@ -33,9 +33,11 @@ test("health checks and public framework assets remain available", () => {
   assert.match(middleware, /pathname === "\/favicon\.ico"/);
 });
 
-test("only explicit POST cron routes bypass origin verification and each enforces CRON_SECRET", () => {
+test("only explicit POST cron, migration, and payment webhook routes bypass origin verification", () => {
   assert.match(middleware, /CRON_ORIGIN_BYPASS_PATHS = new Set\(\[/);
-  assert.match(middleware, /request\.method\.toUpperCase\(\) === "POST" && CRON_ORIGIN_BYPASS_PATHS\.has\(pathname\)/);
+  assert.match(middleware, /PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS = new Set\(\[/);
+  assert.match(middleware, /request\.method\.toUpperCase\(\) === "POST"/);
+  assert.match(middleware, /PAYMENT_WEBHOOK_ORIGIN_BYPASS_PATHS\.has\(pathname\)/);
   assert.doesNotMatch(middleware, /pathname\.startsWith\("\/api\/cron/);
   for (const [route, file] of cronRoutes) {
     assert.ok(middleware.includes(`"${route}"`), `origin bypass must explicitly list ${route}`);
@@ -45,6 +47,19 @@ test("only explicit POST cron routes bypass origin verification and each enforce
     assert.match(handler, /timingSafeEqual/);
     assert.match(handler, /if \(!authorized\(request\)\)/);
   }
+  for (const [route, file, verifier] of [
+    ["/api/payments/paystack/webhook", "../src/app/api/payments/paystack/webhook/route.ts", "verifyPaystackSignature"],
+    ["/api/payments/flutterwave/webhook", "../src/app/api/payments/flutterwave/webhook/route.ts", "verifyFlutterwaveSignature"],
+  ]) {
+    assert.ok(middleware.includes(`"${route}"`), `origin bypass must explicitly list ${route}`);
+    assert.match(read(file), new RegExp(verifier));
+  }
+  const migrationPath = "/api/internal/migrations/seller-store-name";
+  const migrationHandler = read("../src/app/api/internal/migrations/seller-store-name/route.ts");
+  assert.ok(middleware.includes(`"${migrationPath}"`), "migration bypass must list only the exact endpoint");
+  assert.match(migrationHandler, /CRON_SECRET/);
+  assert.match(migrationHandler, /isSellerStoreNameMigrationAuthorized/);
+  assert.match(migrationHandler, /SELLER_STORE_NAME_MIGRATION_TRIGGER_ENABLED !== "true"/);
 });
 
 test("Cloudflare Worker overwrites caller-provided verification headers and restricts origin hosts", () => {
@@ -97,4 +112,17 @@ test("public browser origins are validated against trusted Cloudflare forwarding
 test("origin validation does not broadly allow arbitrary forwarded hosts or protocols", () => {
   assert.match(middleware, /if \(\s*!forwardedHost \|\|\s*!PUBLIC_ORIGIN_HOSTS\.has\(forwardedHost\) \|\|\s*forwardedProto !== "https"\s*\)/);
   assert.doesNotMatch(middleware, /expectedOrigin = `\$\{forwardedProto\}:\/\/\$\{forwardedHost\}`/);
+});
+
+
+test("scheduled analytics reports are explicitly allowed through direct-origin middleware", () => {
+  const route = read("../src/app/api/cron/analytics-reports/route.ts");
+  const workflow = read("../.github/workflows/analytics-reports.yml");
+  assert.ok(middleware.includes('"/api/cron/analytics-reports"'));
+  assert.ok(route.includes("function authorized(request: Request)"));
+  assert.ok(route.includes("timingSafeEqual"));
+  assert.ok(route.includes("if (!authorized(request))"));
+  assert.ok(workflow.includes("PRODUCTION_SITE_URL"));
+  assert.ok(workflow.includes("/api/cron/analytics-reports"));
+  assert.ok(workflow.includes("Authorization: Bearer ${CRON_SECRET}"));
 });

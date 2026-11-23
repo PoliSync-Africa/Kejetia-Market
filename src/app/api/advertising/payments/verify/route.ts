@@ -4,6 +4,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { readJsonObjectLimited } from "@/lib/limited-json";
+import { isValidStoredCampaignCreative } from "@/lib/campaign-media";
+import { recordAdvertisingPaymentLedger } from "@/lib/advertising-payment-ledger";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +43,7 @@ export async function POST(request: Request) {
   const validDates = !Number.isNaN(startAt.getTime()) && !Number.isNaN(endAt.getTime()) && endAt > startAt && endAt > new Date();
   const validCreative = campaign.placement === "top_strip"
     ? typeof campaign.creativeText === "string" && Boolean(campaign.creativeText.trim()) && campaign.creativeText.length <= 180 && !(typeof campaign.creativeUrl === "string" && campaign.creativeUrl)
-    : typeof campaign.creativeUrl === "string" && /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) && campaign.creativeUrl.length <= 5_600_000;
+    : typeof campaign.creativeUrl === "string" && isValidStoredCampaignCreative(campaign.creativeUrl, user._id.toString());
   const eligible = campaign.status === "approved" && validApplication &&
     allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
 
@@ -116,6 +118,41 @@ export async function POST(request: Request) {
     );
     return NextResponse.json({ error: "Payment was verified, but Paystack returned an invalid transaction ID. The payment needs manual review before campaign status can be updated." }, { status: 409 });
   }
+  try {
+    await recordAdvertisingPaymentLedger(db, {
+      campaignId: campaign._id,
+      advertiserUserId: user._id,
+      provider: "paystack",
+      reference,
+      transactionId: String(transactionId),
+      amountSubunit: verifiedAmount,
+      currency: String(data.currency).toUpperCase(),
+      verifiedAt: new Date()
+    });
+  } catch {
+    await db.collection("payment_reconciliation").updateOne(
+      { reference, provider: "paystack" },
+      {
+        $set: {
+          campaignId: campaign._id,
+          reason: "advertising_billing_ledger_write_or_conflict",
+          status: "manual_review",
+          detectedAt: new Date(),
+          expectedAmount: campaign.payment.amount,
+          verifiedAmount,
+          verifiedCurrency: String(data.currency).toUpperCase(),
+          transactionId: String(transactionId)
+        },
+        $setOnInsert: { reference, provider: "paystack" }
+      },
+      { upsert: true }
+    );
+    return NextResponse.json(
+      { error: "Paystack verified this payment, but its advertising ledger could not be reconciled safely. The campaign was not updated; contact support and do not pay again." },
+      { status: 503 }
+    );
+  }
+
   const now = new Date();
   if (!eligible) {
     await db.collection("payment_reconciliation").updateOne(

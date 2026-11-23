@@ -1,14 +1,21 @@
 import { MongoClient, type Db } from "mongodb";
 
 const mfaStagingUri = process.env.MFA_STAGING_MONGODB_URI?.trim() || "";
-const usesMfaStagingDatabase = Boolean(mfaStagingUri) && process.env.SUPER_ADMIN_MFA_STAGING_MODE === "true";
-const uri = usesMfaStagingDatabase ? mfaStagingUri : process.env.MONGODB_URI;
-const dbName = usesMfaStagingDatabase ? "kejetia_mfa_staging" : process.env.MONGODB_DB || "kejetia_market";
+const mfaStagingModeEnabled = process.env.SUPER_ADMIN_MFA_STAGING_MODE === "true";
+const renderServiceId = process.env.RENDER_SERVICE_ID?.trim() || "";
+const renderGitBranch = process.env.RENDER_GIT_BRANCH?.trim() || "";
+const isExplicitNonProductionRenderBranch =
+  Boolean(renderServiceId) &&
+  Boolean(renderGitBranch) &&
+  renderGitBranch !== "main";
+const isUnidentifiedRenderBranch = Boolean(renderServiceId) && !renderGitBranch;
+const isProductionDeployment =
+  process.env.NODE_ENV === "production" && !isExplicitNonProductionRenderBranch;
 
 function assertMfaStagingUri(value: string) {
   try {
     const parsed = new URL(value);
-    const databaseName = decodeURIComponent(parsed.pathname.replace(/^\/+/, ""));
+    const databaseName = decodeURIComponent(parsed.pathname.split("/").filter(Boolean).join("/"));
     if (!["mongodb:", "mongodb+srv:"].includes(parsed.protocol) || databaseName !== "kejetia_mfa_staging") {
       throw new Error("Invalid staging database target.");
     }
@@ -17,11 +24,32 @@ function assertMfaStagingUri(value: string) {
   }
 }
 
-if (usesMfaStagingDatabase && process.env.NODE_ENV === "production") {
-  throw new Error("MFA staging database mode must never be enabled in production. Set SUPER_ADMIN_MFA_STAGING_MODE=false.");
+// Never let a Render preview silently fall back to MONGODB_URI: that variable
+// may point at production if a preview service is misconfigured. Every
+// explicitly identified non-main Render branch must opt into the dedicated
+// staging mode and provide a URI whose database path is kejetia_mfa_staging.
+if (isUnidentifiedRenderBranch && process.env.NODE_ENV === "production") {
+  throw new Error("Cannot determine the Render branch for this production-mode service. Refusing to select a database.");
 }
 
-if (usesMfaStagingDatabase) assertMfaStagingUri(mfaStagingUri);
+if (isExplicitNonProductionRenderBranch) {
+  if (!mfaStagingModeEnabled) {
+    throw new Error("Non-main Render branches must set SUPER_ADMIN_MFA_STAGING_MODE=true. Refusing to fall back to MONGODB_URI.");
+  }
+  if (!mfaStagingUri) {
+    throw new Error("Non-main Render branches must configure MFA_STAGING_MONGODB_URI. Refusing to fall back to MONGODB_URI.");
+  }
+}
+
+if (mfaStagingModeEnabled && isProductionDeployment) {
+  throw new Error("MFA staging database mode is only allowed on an explicitly identified non-main Render branch. Set SUPER_ADMIN_MFA_STAGING_MODE=false for production.");
+}
+
+if (mfaStagingModeEnabled) assertMfaStagingUri(mfaStagingUri);
+
+const usesMfaStagingDatabase = mfaStagingModeEnabled;
+const uri = usesMfaStagingDatabase ? mfaStagingUri : process.env.MONGODB_URI;
+const dbName = usesMfaStagingDatabase ? "kejetia_mfa_staging" : process.env.MONGODB_DB || "KejetiaMarket";
 
 if (!uri && process.env.NODE_ENV === "production") {
   // Defer the error until a database operation is requested, so health and

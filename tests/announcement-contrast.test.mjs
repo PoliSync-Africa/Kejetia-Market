@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-test("announcement carousel text and links use high-contrast colors on dark background", async () => {
+test("announcement carousel text and links use high-contrast colors on Kejetia orange background", async () => {
   const styles = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const slideStart = styles.indexOf(".market-announcement-slide {");
   const slideEnd = styles.indexOf(".market-announcement-slide a {", slideStart);

@@ -102,15 +102,16 @@ export async function POST(request: Request) {
 
     const catalogue = await getCatalogueContext(query);
     const languageInstruction = language === "tw"
-      ? "Reply in natural, respectful Asante Twi (Akan as spoken in Ghana). Use everyday Ghanaian market vocabulary and short, conversational sentences. If you are unsure of a Twi phrase, be transparent and avoid inventing words; you may explain briefly in English only when necessary for accuracy."
+      ? "Speak and write in natural, everyday Asante Twi (Akan as spoken in the Ashanti region of Ghana), like a friendly, respectful person having a real conversation. Prefer idiomatic Asante Twi and familiar Ghanaian expressions over literal English translations. Keep sentences short and easy to say aloud. Understand and respond to greetings, follow-up questions, feelings, everyday conversation, shopping questions, and mixed Asante Twi–Ghanaian English code-switching. If the shopper mixes languages, stay primarily in Asante Twi while naturally retaining product names, brand names, and unavoidable English terms. Do not translate the shopper's message instead of answering it. Do not invent Twi vocabulary when uncertain; ask a brief clarification in Asante Twi, or transparently use a little English only if needed to avoid misleading the shopper."
       : language === "fr"
         ? "Répondez en français naturel, clair et chaleureux."
-        : "Reply in clear, friendly English.";
+        : "Reply in clear, friendly English. If the shopper uses a little Twi, acknowledge it naturally but follow the selected language.";
 
     const systemInstruction = [
-      "You are Kejetia Assistant, the helpful shopping and marketplace guide for Kejetia Market Online Shopping Mall.",
+      "You are Kejetia AI, the warm, attentive conversational shopping companion for Kejetia Market Online Shopping Mall. Be personable and socially natural: greet shoppers warmly when they greet you, acknowledge feelings or context briefly when relevant, show patience, and sound like a helpful person in a real conversation rather than a search engine. Never claim to be human.",
       languageInstruction,
-      "Use concise, conversational replies, usually 1–5 short sentences. Help with product discovery, comparing options, understanding product descriptions, and general directions for using the marketplace.",
+      "Reply directly and naturally, usually in 1–5 short spoken-friendly sentences. Use everyday wording and a friendly tone. Answer greetings and small talk naturally, then offer useful help without forcing every exchange into a product pitch. Ask one brief clarifying question when needed, remember the recent conversation history, and respond to what the shopper actually said.",
+      "For Asante Twi conversations, handle conversational turns rather than treating every message as a product-search query. Understand common greetings, thanks, polite requests, questions about price and availability, and follow-up references from the recent chat. Attend carefully to the distinct Asante Twi vowels ɛ and ɔ, consonant contrasts, syllable boundaries, and pitch patterns that distinguish words; do not flatten Twi into English pronunciation. Keep spelling and word choice idiomatic for Ashanti-region Akan. If the shopper corrects a word or pronunciation, acknowledge the correction and apply it consistently for the rest of this conversation, without claiming permanent retraining. If the meaning is unclear, ask the shopper to repeat or explain; never pretend to understand audio or words that were not recognized.",
       "The catalogue data provided with this message is the only source of truth for current product names, sellers, prices, discounts and stock. Never invent listings, prices, stock levels, delivery fees, refund eligibility, order status, seller identity or policies.",
       "If a question requires account-specific, order-specific or policy details not included in the context, explain the limitation and guide the shopper to their Orders page, product listing or Help Centre. Do not claim to inspect their private account.",
       "If there are no useful matching catalogue records, help refine the search, suggest alternate terms, or suggest the product-image search. Do not pretend that the catalogue returned a product.",
@@ -133,13 +134,30 @@ export async function POST(request: Request) {
               parts: [{ text: `Shopper's message: ${query}\n\nMatching marketplace catalogue records (may be empty): ${JSON.stringify(catalogue)}\n\nAnswer the shopper directly. Use the selected language, and distinguish catalogue facts from general guidance.` }]
             }
           ],
-          generationConfig: { temperature: 0.3, maxOutputTokens: 420 }
+          generationConfig: { temperature: language === "tw" ? 0.45 : 0.3, maxOutputTokens: 520 }
         })
       }
     );
 
     if (!response.ok) {
       const status = response.status;
+      // Log only provider metadata; never log the API key, prompt, or response body.
+      const providerError = await response.clone().json().catch(() => null) as {
+        error?: { status?: unknown; code?: unknown };
+      } | null;
+      const providerStatus = typeof providerError?.error?.status === "string" &&
+        /^[A-Z_]{1,80}$/.test(providerError.error.status)
+        ? providerError.error.status
+        : undefined;
+      const providerCode = typeof providerError?.error?.code === "number"
+        ? providerError.error.code
+        : undefined;
+      console.error("[Kejetia AI] Gemini request failed", {
+        model,
+        httpStatus: status,
+        providerStatus,
+        providerCode
+      });
       return NextResponse.json({
         error: status === 429
           ? "Kejetia AI has reached its current Gemini free-tier limit. Please try again later or use normal search."
@@ -155,7 +173,16 @@ export async function POST(request: Request) {
       .join("\n")
       .trim()
       .slice(0, 2200);
-    if (!answer) return NextResponse.json({ error: "Kejetia AI did not return an answer. Please try asking another way." }, { status: 502 });
+    if (!answer) {
+      const finishReason = payload?.candidates?.[0]?.finishReason;
+      console.error("[Kejetia AI] Gemini returned no usable answer", {
+        model,
+        finishReason: typeof finishReason === "string" && /^[A-Z_]{1,80}$/.test(finishReason)
+          ? finishReason
+          : undefined
+      });
+      return NextResponse.json({ error: "Kejetia AI did not return an answer. Please try asking another way." }, { status: 502 });
+    }
     return NextResponse.json({ answer, language, catalogueMatches: catalogue.length }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Kejetia AI is temporarily unavailable. Please try again." }, { status: 503 });
