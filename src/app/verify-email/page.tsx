@@ -17,7 +17,7 @@ export default function VerifyEmailPage() {
         : requestedReturnTo === "/seller/register?continue=seller"
           ? "/seller/register?continue=seller"
           : requestedReturnTo === "/cart"
-            ? "/cart"
+            ? "/?saved=1"
             : requestedReturnTo === "/orders"
               ? "/orders"
               : requestedReturnTo === "/account?section=profile"

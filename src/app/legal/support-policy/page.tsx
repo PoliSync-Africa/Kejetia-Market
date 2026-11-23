@@ -9,10 +9,10 @@ export default function SupportPolicyPage() {
       <div className="app-shell legal-page">
         <Link className="back-link" href="/legal"><ArrowLeft size={16} /> Back to Legal Centre</Link>
         <header className="legal-header">
-          <span className="section-kicker"><FileText size={15} /> KEJETIA MARKET LEGAL CENTRE</span>
+          <span className="section-kicker"><FileText size={15} /> KEJETIA ONLINE MALL · LEGAL CENTRE</span>
           <h1>Legal Contracts and Customer Support Policy</h1>
           <p><strong>Version 1.0 · Effective date: 1 November 2026</strong></p>
-          <p>This policy sets standards for buyer and seller contracts, customer support, orders, payments, delivery, complaints, refunds, platform enforcement and legal escalation on Kejetia Market Online Shopping Mall.</p>
+          <p>This policy sets standards for buyer and seller contracts, customer support, orders, payments, delivery, complaints, refunds, platform enforcement and legal escalation on Kejetia Online Mall.</p>
 
         </header>
         <nav className="legal-index" aria-label="Policy contents">
@@ -39,7 +39,7 @@ export default function SupportPolicyPage() {
         <article className="legal-document">
           <section id="purpose">
             <h2>1. Purpose and scope</h2>
-            <p>This policy applies to users of Kejetia Market Online Shopping Mall, including buyers, individual sellers, registered businesses, advertisers and delivery partners, and to the website, mobile experiences, accounts, listings, checkout, order management, advertising, payment integrations and customer-support tools operated by the Platform.</p>
+            <p>This policy applies to users of Kejetia Online Mall, including buyers, individual sellers, registered businesses, advertisers and delivery partners, and to the website, mobile experiences, accounts, listings, checkout, order management, advertising, payment integrations and customer-support tools operated by the Platform.</p>
             <p>It is intended to establish clear responsibilities, consistent support practices, proportionate enforcement, secure handling of complaints and fair processes for addressing transaction disputes. It must be read with the Terms and Conditions, Privacy Policy, Returns and Refunds Policy, Seller Agreement, Advertising Terms and any service-specific agreement that applies to a transaction.</p>
           </section>
           <section id="contract">
@@ -55,7 +55,7 @@ export default function SupportPolicyPage() {
           </section>
           <section id="role">
             <h2>3. Role of the marketplace</h2>
-            <p>Kejetia Market provides digital marketplace services that help buyers discover goods and interact with sellers. Unless a listing or checkout expressly identifies the Platform as the seller, third-party sellers remain responsible for their own products, descriptions, pricing, legality, quality, authenticity, warranties and fulfillment.</p>
+            <p>Kejetia Online Mall provides digital marketplace services that help buyers discover goods and interact with sellers. Unless a listing or checkout expressly identifies the Platform as the seller, third-party sellers remain responsible for their own products, descriptions, pricing, legality, quality, authenticity, warranties and fulfillment.</p>
             <p>The Platform may provide search, listing, account verification, payment-provider integration, advertising, order records, tracking and support tools. A seller verification check does not guarantee the seller&apos;s future conduct, financial standing or product quality. The Platform remains responsible for obligations that applicable law or its own contractual promises place on it.</p>
           </section>
           <section id="support">
@@ -88,7 +88,7 @@ export default function SupportPolicyPage() {
             <h3>6.3 Fulfilment and communication</h3>
             <p>Sellers must maintain accurate stock, fulfill accepted orders within stated handling periods, provide truthful tracking updates, notify buyers of material delays, and cooperate with legitimate after-sales investigations. Sellers must not falsely mark an order as dispatched or delivered, demand undisclosed charges, harass buyers or pressure buyers to bypass Platform protections.</p>
             <h3>6.4 Fees and settlement</h3>
-            <p>The uniform marketplace commission is 5% of eligible merchandise value for a successful purchase across all sellers and product categories and is deducted from seller proceeds, not added as a separate buyer commission. Delivery charges and any other amount payable by the buyer must be shown before checkout. Any additional seller fee or paid service must be disclosed before commitment. Sellers remain responsible for their own tax obligations. Payment-provider charges, reversals, refunds and risk-based settlement holds may affect the amount and timing received by the merchant. A provider&apos;s settlement to Kejetia Market is separate from the Platform&apos;s controlled seller-payout process. Seller proceeds ordinarily become eligible after buyer delivery confirmation; where the buyer does not confirm, a 24-hour fallback may apply after the seller records delivery if required tracking evidence is available and no dispute, refund request or other lawful hold exists. A payout is complete only when the provider confirms the transfer.</p>
+            <p>Vendor access costs GH₵100 monthly or GH₵1,050 yearly through verified Paystack checkout. Newly approved vendors receive a 30-day trial from approval; existing vendors receive a one-time 30-day transition period. Seven-day advance reminders apply to trials and paid subscriptions. There is no grace period after expiry: shops and listings are hidden until renewal is verified. New orders have no per-sale platform commission; historical financial records remain unchanged. Delivery charges and any other amount payable by the buyer must be shown before checkout. Any additional seller fee or paid service must be disclosed before commitment. Sellers remain responsible for their own tax obligations. Payment-provider charges, reversals, refunds and risk-based settlement holds may affect the amount and timing received by the merchant. A provider&apos;s settlement to Kejetia Online Mall is separate from the Platform&apos;s controlled seller-payout process. Seller proceeds ordinarily become eligible after buyer delivery confirmation; where the buyer does not confirm, a 24-hour fallback may apply after the seller records delivery if required tracking evidence is available and no dispute, refund request or other lawful hold exists. A payout is complete only when the provider confirms the transfer.</p>
             <h3>6.5 Responsibility for seller conduct</h3>
             <p>To the extent permitted by law, sellers may be responsible for claims or losses arising from their own breach, unlawful conduct, product misrepresentation, intellectual-property infringement or failure to fulfill an order. This does not make a seller automatically responsible for independent misconduct by the Platform or another party.</p>
           </section>
@@ -102,10 +102,10 @@ export default function SupportPolicyPage() {
             <h3>8.1 Order information</h3>
             <p>Before payment, checkout should clearly show the seller, items, quantity, price, currency, delivery charges, applicable taxes, total payable amount, payment method and material cancellation or returns terms. The Platform should clearly explain when the purchase contract is formed and whether an automated acknowledgement is only confirmation of receipt.</p>
             <h3>8.2 Payment status</h3>
-            <p>Pending, initiated or processing payments must not be represented as successful until the relevant provider confirms the transaction. A screenshot, debit alert or customer-supplied receipt is not sufficient proof by itself. The payment method shown at checkout is processed by the relevant provider and is subject to that provider&apos;s terms, eligibility requirements, limits and availability. Kejetia Market does not promise uninterrupted payment-channel availability.</p>
+            <p>Pending, initiated or processing payments must not be represented as successful until the relevant provider confirms the transaction. A screenshot, debit alert or customer-supplied receipt is not sufficient proof by itself. The payment method shown at checkout is processed by the relevant provider and is subject to that provider&apos;s terms, eligibility requirements, limits and availability. Kejetia Online Mall does not promise uninterrupted payment-channel availability.</p>
             <h3>8.3 Failed, duplicated or unauthorized charges</h3>
             <p>Support should verify the order and transaction reference, review the provider&apos;s available status, establish whether the payment is pending, successful, failed, refunded or reversed, escalate to the provider when necessary, and explain the next step. The Platform must not promise a refund, reversal or settlement date that the provider has not confirmed. If a provider reports a reversal or dispute, the Platform may request order and fulfilment evidence and may restrict the affected seller proceeds while the matter is reviewed, where permitted by the applicable agreement and law.</p>
-            <p>Users must not send money outside the documented checkout flow in response to unofficial requests claiming to be from Kejetia Market.</p>
+            <p>Users must not send money outside the documented checkout flow in response to unofficial requests claiming to be from Kejetia Online Mall.</p>
           </section>
           <section id="delivery">
             <h2>9. Delivery and order tracking</h2>

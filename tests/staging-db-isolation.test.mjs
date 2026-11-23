@@ -29,7 +29,6 @@ const routePaths = [
   "src/app/api/advertising/payments/verify/route.ts",
   "src/app/api/orders/[id]/reconciliation/route.ts",
   "src/app/api/advertising/payments/initialize/route.ts",
-  "src/app/api/payments/paystack/initialize/route.ts"
 ];
 
 test("MongoDB helper forces the dedicated MFA staging database name", async () => {

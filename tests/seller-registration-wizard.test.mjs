@@ -71,7 +71,8 @@ test("seller onboarding uses seven form pages and a separate Kejetia confirmatio
   assert.match(wizard, /emailVerificationToken/);
   assert.match(wizard, /Verify shop location with GPS/);
   assert.match(wizard, /shopGps: JSON.stringify\(shopGps\)/);
-  assert.match(wizard, /Capture the physical shop location with GPS before continuing/);
+  assert.match(wizard, /GPS verification is optional/);
+  assert.match(wizard, /Continue without GPS/);
   assert.match(wizard, /Ashanti Region/);
   assert.match(wizard, /Greater Accra Region/);
   assert.match(wizard, /showConfirmPassword/);

@@ -51,3 +51,22 @@ export async function trackMarketplaceEvent(event: MarketplaceAnalyticsEvent) {
     });
   } catch { /* Analytics must never interrupt shopping if storage or network is unavailable. */ }
 }
+
+
+export async function trackAdvertisingEvent(campaignId: string, event: "impression" | "click") {
+  if (typeof window === "undefined" || !/^[a-f0-9]{24}$/i.test(campaignId)) return;
+  if (!consented()) return;
+  try {
+    let visitorId = localStorage.getItem(VISITOR_KEY);
+    if (!visitorId) { visitorId = makeId(); localStorage.setItem(VISITOR_KEY, visitorId); }
+    await fetch("/api/advertising/events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      credentials: "same-origin",
+      keepalive: true,
+      body: JSON.stringify({ consent: true, campaignId, event, visitorId })
+    });
+  } catch {
+    // Measurement must never interrupt browsing or navigation.
+  }
+}

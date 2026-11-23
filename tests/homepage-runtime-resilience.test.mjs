@@ -15,9 +15,11 @@ test("storefront validates catalogue fields before using string methods", () => 
 });
 
 test("storefront distinguishes loading, catalogue failure, empty approved catalogue, and filtered no-results", () => {
-  assert.match(homePage, /catalogueStatus === "loading" \? t\("loadingProducts"\)/);
-  assert.match(homePage, /catalogueStatus === "error" \?/);
-  assert.match(homePage, /catalogue.length === 0 \?/);
+  assert.match(homePage, /activeCollectionStatus === "loading" \? t\("loadingProducts"\)/);
+  assert.match(homePage, /activeCollectionStatus === "error" \?/);
+  assert.match(homePage, /activeCollectionStatus === "loading" \? <>[\s\S]*?t\("loadingProducts"\)/);
+  assert.match(homePage, /activeCollectionStatus === "error" \?/);
+  assert.match(homePage, /spotlightCollection === "featured" && catalogue.length === 0 \?/);
   assert.match(homePage, /emptyCatalogueTitle:/);
   assert.match(homePage, /emptyCatalogueDescription:/);
   assert.ok(homePage.includes('href="/seller/onboarding"'));
@@ -29,7 +31,8 @@ test("official homepage header logo bypasses the failing Next.js image optimizer
   const imageEnd = homePage.indexOf("/>", imageStart);
   assert.notEqual(imageEnd, -1);
   const image = homePage.slice(imageStart, imageEnd);
-  assert.match(image, /src="\/kejetia-market-logo-380\.webp"/);
+  assert.match(image, /src="\/public:kejetia-onlinemall-original-logo\.PNG"/);
+  assert.match(image, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.ok(image.includes("unoptimized"));
 });
 

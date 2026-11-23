@@ -25,9 +25,9 @@ The opt-in control is shown on the homepage. Push permission is requested only a
 ## Offline and security boundaries
 
 - The service worker may cache same-origin static assets, but does not intercept navigations, API requests, cross-origin requests, or non-GET requests.
-- Authenticated pages, account data, inventory, cart state, checkout, payments and orders remain server-authoritative.
+- Authenticated pages, account data, inventory, saved-item preferences and historical order/payment records remain server-authoritative.
 - Do not report a payment as successful until the server has verified it with the payment provider.
-- Offline access is intentionally limited; this implementation does not promise offline checkout or full offline shopping.
+- Offline access is intentionally limited; contacting sellers and arranging a new purchase requires connectivity to view current listing and contact details.
 - Push subscriptions are scoped to the authenticated account; users can disable a device subscription from the same control. The install prompt alone does not enable push notifications.
 
 ## Verification checklist
@@ -37,7 +37,7 @@ Before enabling this experience in production, verify on physical devices and a 
 - iPhone Safari: install instructions, Home Screen icon, standalone launch, navigation, sign-in and sign-out.
 - Android Chrome: native install prompt where supported and standalone launch.
 - Desktop browser: install prompt where supported and no prompt after installation.
-- Service worker: update lifecycle and static asset caching; confirm API, checkout and authenticated responses are never cached.
+- Service worker: update lifecycle and static asset caching; confirm API and authenticated responses, including historical order/payment pages, are never cached.
 - Run repository tests, typecheck, lint and production build.
 - Verify that all manifest icon paths return successful responses and display the correct artwork.
 
