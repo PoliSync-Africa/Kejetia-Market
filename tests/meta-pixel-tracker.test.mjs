@@ -25,8 +25,10 @@ test("Meta Pixel tracks useful public events without exposing private workspace 
   assert.match(tracker, /isAnalyticsPublicPath\(pathname\)/);
   assert.match(tracker, /registration-complete/);
   assert.match(tracker, /lastPageEvent/);
-  assert.match(tracker, /\("set", "page", pathname\)/);
-  assert.match(tracker, /Never send query strings or fragments/);
+  assert.match(tracker, /if \(window\.location\.search \|\| window\.location\.hash\) return/);
+  assert.match(tracker, /window\.location\.search/);
+  assert.match(tracker, /window\.location\.hash/);
+  assert.doesNotMatch(tracker, /\("set", "page", pathname\)/);
 });
 
 test("Meta Pixel tracker is mounted once from the shared root layout", async () => {
@@ -44,7 +46,9 @@ test("Meta Pixel reports load failures, supports retry, and disables automatic h
   assert.match(tracker, /reportPixelStatus\(consentStillAllowed \? "failed" : "revoked"\)/);
   assert.match(tracker, /kejetia-meta-pixel-retry/);
   assert.match(tracker, /disablePushState = true/);
-  assert.match(tracker, /\("set", "page", pathname\)/);
+  assert.match(tracker, /window\.location\.search/);
+  assert.match(tracker, /window\.location\.hash/);
+  assert.doesNotMatch(tracker, /\("set", "page", pathname\)/);
   assert.match(tracker, /PRIVATE_ROUTE_PREFIXES|isAnalyticsPublicPath\(pathname\)/);
   assert.match(tracker, /isAnalyticsPublicPath\(pathname\)/);
   assert.match(policy, /"\/verify-email"/);
