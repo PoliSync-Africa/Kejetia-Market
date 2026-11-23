@@ -105,6 +105,12 @@ test("subscription checkout treats uncertain provider starts as unresolved and s
   assert.match(initialize, /reference: pending\.reference/);
   assert.match(initialize, /Select its original plan to resume it/);
   assert.match(initialize, /if \(pendingPlan !== plan\) return NextResponse\.json\(\{ error:/);
+  const planMismatchResponses = initialize.match(/if \(pendingPlan !== plan\) return NextResponse\.json\(\{[^}]*\}/g) || [];
+  assert.equal(planMismatchResponses.length, 2, "both pending-payment checks must guard plan mismatches");
+  for (const response of planMismatchResponses) {
+    assert.doesNotMatch(response, /reference\s*:/, "a plan-mismatch response must not expose a verification reference for an active checkout");
+    assert.doesNotMatch(response, /authorizationUrl\s*:/, "a plan-mismatch response must not return a checkout URL for a different selected plan");
+  }
   assert.match(subscriptionPanel, /unresolvedReference/);
   assert.match(subscriptionPanel, /Verify previous payment/);
   assert.match(subscriptionPanel, /data\.terminal === true/);
