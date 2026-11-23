@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 
 type PushStatus = "loading" | "ready" | "enabled" | "unsupported" | "unconfigured" | "installfirst" | "signedout" | "error";
 
+const INSTALL_FIRST_DISMISSAL_KEY = "kejetia:push-install-first:dismissed:v1";
+
 function isStandalone() {
   return window.matchMedia("(display-mode: standalone)").matches ||
     Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
@@ -23,8 +25,16 @@ export default function PwaPushNotifications() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [publicKey, setPublicKey] = useState("");
+  const [installFirstDismissed, setInstallFirstDismissed] = useState(false);
+  const [installFirstDismissalLoaded, setInstallFirstDismissalLoaded] = useState(false);
 
   useEffect(() => {
+    try {
+      setInstallFirstDismissed(window.localStorage.getItem(INSTALL_FIRST_DISMISSAL_KEY) === "true");
+    } catch {
+      // Dismissal remains available for this render if storage is blocked.
+    }
+    setInstallFirstDismissalLoaded(true);
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
       setStatus("unsupported");
       return;
@@ -109,7 +119,30 @@ export default function PwaPushNotifications() {
 
   if (pathname !== "/" || status === "loading" || status === "unsupported") return null;
   if (status === "signedout") return <p style={{ margin: "12px 0", fontSize: 13 }}>Sign in to manage order alerts.</p>;
-  if (status === "installfirst") return <p style={{ margin: "12px 0", fontSize: 13 }}>Install Kejetia Market to your Home Screen, then open the installed app to enable order alerts.</p>;
+  if (status === "installfirst") {
+    if (!installFirstDismissalLoaded || installFirstDismissed) return null;
+    return (
+      <aside aria-label="Order alert installation tip" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, margin: "12px 0", padding: "8px 10px 8px 0", borderRadius: 8, color: "#374151", background: "#fff", fontSize: 13, lineHeight: 1.45 }}>
+        <p style={{ margin: 0, minWidth: 0 }}>Install Kejetia Market to your Home Screen, then open the installed app to enable order alerts.</p>
+        <button
+          type="button"
+          aria-label="Dismiss order-alert installation tip"
+          title="Dismiss message"
+          onClick={() => {
+            setInstallFirstDismissed(true);
+            try {
+              window.localStorage.setItem(INSTALL_FIRST_DISMISSAL_KEY, "true");
+            } catch {
+              // The notice stays dismissed for the current render if storage is blocked.
+            }
+          }}
+          style={{ flex: "0 0 28px", display: "grid", placeItems: "center", width: 28, height: 28, padding: 0, border: "1px solid #e5e7eb", borderRadius: 7, background: "#fff", color: "#6b7280", fontSize: 20, lineHeight: 1, cursor: "pointer" }}
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </aside>
+    );
+  }
   return (
     <section aria-label="Push notification settings" style={{ margin: "16px 0", padding: 16, border: "1px solid #ffd1b5", borderRadius: 14, background: "#fffaf6", color: "#242424" }}>
       <h2 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 800 }}>Order notifications</h2>
