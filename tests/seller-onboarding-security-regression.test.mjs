@@ -36,7 +36,7 @@ test("seller onboarding enforces minimum age and allowed city-region pairs while
   assert.match(onboard, /verifiedShopGps && normalizeRegionName\(region\) !== normalizeRegionName\(verifiedShopGps\.region\)/);
   assert.match(onboard, /normalizedTownCity === "kumasi" \|\| normalizedTownCity === "accra"/);
   assert.match(signup, /body\.shopGps !== "null"/);
-  assert.match(signup, /verifiedShopGps && normalizeSellerRegion\(verifiedShopGps\.region\)/);
+  assert.match(signup, /verifiedShopGps && normalizeSellerRegion\(sellerDetails\.region\) !== normalizeSellerRegion\(verifiedShopGps\.region\)/);
   assert.match(signup, /normalizedCity === "kumasi".*normalizedRegion === "ashanti"/s);
   assert.match(onboardingPage, /GPS verification is optional/);
 });
