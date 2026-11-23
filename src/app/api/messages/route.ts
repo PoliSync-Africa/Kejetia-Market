@@ -181,8 +181,14 @@ export async function POST(request: Request) {
   const body = parsed.value as Record<string, unknown>;
   const text = typeof body.text === "string" ? body.text.trim() : "";
   if (!text || text.length > MAX_MESSAGE_LENGTH) return NextResponse.json({ error: "Write a message between 1 and 2,000 characters." }, { status: 400, headers: { "Cache-Control": "no-store" } });
-  const conversationId = typeof body.conversationId === "string" && ObjectId.isValid(body.conversationId) ? new ObjectId(body.conversationId) : null;
-  const productId = typeof body.productId === "string" && ObjectId.isValid(body.productId) ? new ObjectId(body.productId) : null;
+  if (body.conversationId !== undefined && (typeof body.conversationId !== "string" || !ObjectId.isValid(body.conversationId))) {
+    return NextResponse.json({ error: "Invalid conversationId." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (body.productId !== undefined && (typeof body.productId !== "string" || !ObjectId.isValid(body.productId))) {
+    return NextResponse.json({ error: "Invalid productId." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const conversationId = typeof body.conversationId === "string" ? new ObjectId(body.conversationId) : null;
+  const productId = typeof body.productId === "string" ? new ObjectId(body.productId) : null;
   if (!conversationId && !productId) return NextResponse.json({ error: "A valid conversationId or productId is required." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   if (conversationId && productId) return NextResponse.json({ error: "Choose a conversation or a product, not both." }, { status: 400, headers: { "Cache-Control": "no-store" } });
 
