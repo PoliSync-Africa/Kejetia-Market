@@ -4,7 +4,12 @@ import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import Link from "next/link";
 import { trackAdvertisingEvent } from "@/lib/analytics-client";
 
-function analyticsConsentGiven() {\n  try { return JSON.parse(window.localStorage.getItem("kejetia-cookie-preferences") || "null")?.analytics === true; }\n  catch { return false; }\n}\n\ntype Props = Omit<ComponentProps<typeof Link>, "href" | "children" | "className" | "onClick"> & {
+function analyticsConsentGiven() {
+  try { return JSON.parse(window.localStorage.getItem("kejetia-cookie-preferences") || "null")?.analytics === true; }
+  catch { return false; }
+}
+
+type Props = Omit<ComponentProps<typeof Link>, "href" | "children" | "className" | "onClick"> & {
   href: string;
   campaignId: string;
   className?: string;
