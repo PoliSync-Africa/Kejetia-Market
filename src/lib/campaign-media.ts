@@ -22,3 +22,14 @@ export function validateCampaignCreativeUrl(value: string, userId: string): stri
     return null;
   }
 }
+
+/**
+ * Validate a creative already stored on an advertiser-owned campaign. New
+ * submissions must use R2 URLs, but pre-migration campaigns may still contain
+ * bounded image data URLs; allow those existing records to complete checkout.
+ */
+export function isValidStoredCampaignCreative(value: string, userId: string): boolean {
+  if (validateCampaignCreativeUrl(value, userId)) return true;
+  return typeof value === "string" && value.length <= 5_600_000 &&
+    /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+}
