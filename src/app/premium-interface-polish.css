@@ -3537,3 +3537,40 @@ html body main.storefront-rebuild-v1 .kejetia-benefit-item small {
     padding: 10px !important;
   }
 }
+
+
+/* Accessible mobile and announcement contrast recovery.
+   Retain Kejetia orange branding while meeting readable contrast for text and
+   interactive category states on light surfaces. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel,
+html body main.storefront-rebuild-v1 .market-announcement-track {
+  background-color: #A83B00 !important;
+  color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-promo,
+html body main.storefront-rebuild-v1 .market-announcement-promo:hover,
+html body main.storefront-rebuild-v1 .market-announcement-promo:focus-visible,
+html body main.storefront-rebuild-v1 .market-announcement-promo-icon,
+html body main.storefront-rebuild-v1 .market-announcement-promo-arrow,
+html body main.storefront-rebuild-v1 .market-announcement-promo-copy,
+html body main.storefront-rebuild-v1 .market-announcement-promo-copy small {
+  color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover {
+  background: #a83b00 !important;
+  border-color: #a83b00 !important;
+  color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .category-rail .category-rail-card.active {
+  background: #963700 !important;
+  border-color: #963700 !important;
+  color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-name {
+  color: #C44700 !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .campaign-premium-reference-grid .campaign-premium-tile:nth-child(n+2) {
+    display: none !important;
+  }
+}
