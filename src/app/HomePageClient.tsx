@@ -1763,6 +1763,21 @@ export default function HomePage() {
           </span>
           <span className="campaign-seller-service-action">Try Kejetia AI <ArrowRight size={12} aria-hidden="true" /></span>
         </button>
+        <button type="button" className="campaign-seller-cta campaign-seller-service-item campaign-seller-discovery-service" aria-label="Discover trusted brands and business partners on Kejetia Online Mall" onClick={() => {
+          setSpotlightCollection("featured");
+          resetFilters();
+          setSearchResultsVisible(true);
+          setHeaderFiltersOpen(false);
+          setLanguageMenuOpen(false);
+          window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+        }}>
+          <Building2 className="campaign-seller-service-icon" size={16} aria-hidden="true" />
+          <span className="campaign-seller-service-copy">
+            <span className="campaign-seller-service-name">Find trusted business partners</span>
+            <span className="campaign-seller-service-detail">Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall.</span>
+          </span>
+          <span className="campaign-seller-service-action">Explore <ArrowRight size={12} aria-hidden="true" /></span>
+        </button>
       </section>
 
       {selectedProduct && (() => {
