@@ -825,3 +825,63 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   .storefront-rebuild-v1 .fresh-home-card-copy > b,
   .storefront-rebuild-v1 .fresh-home-pagination button { transition: none; }
 }
+
+
+/* Flat, accessible storefront chrome: solid fills only, with strong orange/white contrast. */
+.storefront-rebuild-v1 .header-main,
+.storefront-rebuild-v1 .search-bar,
+.storefront-rebuild-v1 .header-filter-button,
+.storefront-rebuild-v1 .header-actions .header-action,
+.storefront-rebuild-v1 .header-actions .storefront-language-button {
+  background-image: none !important;
+}
+.storefront-rebuild-v1 .search-bar {
+  border: 2px solid #ff5a00 !important;
+  border-radius: 12px !important;
+  background-color: #ffffff !important;
+  overflow: hidden;
+}
+.storefront-rebuild-v1 .search-bar button,
+.storefront-rebuild-v1 .search-submit-button {
+  background: #ff5a00 !important;
+  color: #ffffff !important;
+  border-color: #ff5a00 !important;
+  box-shadow: none !important;
+}
+.storefront-rebuild-v1 .header-filter-button {
+  border: 1.5px solid #ff5a00 !important;
+  background-color: #ffffff !important;
+  color: #171717 !important;
+  box-shadow: none !important;
+}
+.storefront-rebuild-v1 .header-actions .header-action {
+  color: #171717 !important;
+  background-color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.storefront-rebuild-v1 .header-actions .header-action:hover,
+.storefront-rebuild-v1 .header-filter-button:hover {
+  background-color: #fff0e8 !important;
+}
+.storefront-rebuild-v1 .fresh-home-card,
+.storefront-rebuild-v1 .fresh-home-card--warm,
+.storefront-rebuild-v1 .fresh-home-card--orange {
+  background: #ff5a00 !important;
+  background-image: none !important;
+  border: 1px solid #e64d00;
+  box-shadow: 0 8px 22px rgba(80, 32, 0, .12);
+}
+.storefront-rebuild-v1 .fresh-home-card-copy { box-sizing: border-box; }
+.storefront-rebuild-v1 .fresh-home-card-copy > b {
+  background: #ffffff !important;
+  color: #d94700 !important;
+  border: 2px solid #ffffff;
+  box-shadow: none !important;
+}
+.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy > b {
+  background: #ffffff !important;
+  color: #d94700 !important;
+}
+.storefront-rebuild-v1 .fresh-home-pagination button { background: #d5d5d5; }
+.storefront-rebuild-v1 .fresh-home-pagination button.is-active { background: #ff5a00; }
