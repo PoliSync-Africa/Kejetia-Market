@@ -220,9 +220,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Choose a supported mobile-money network and enter a valid Ghana mobile number." }, { status: 400, headers: { "Cache-Control": "no-store" } });
     }
   }
-  let verifiedShopGps: Awaited<ReturnType<typeof verifyShopGpsLocation>>;
-  try {
-    verifiedShopGps = await verifyShopGpsLocation(body.shopGps);
+  let verifiedShopGps: Awaited<ReturnType<typeof verifyShopGpsLocation>> | null = null;
+  if (body.shopGps !== undefined && body.shopGps !== null) {
+    try {
+      verifiedShopGps = await verifyShopGpsLocation(body.shopGps);
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
     if (code === "SELLER_GPS_REQUIRED" || code === "SELLER_GPS_INVALID") {
@@ -234,12 +235,19 @@ export async function POST(request: Request) {
     if (code === "SELLER_GPS_REGION_UNRESOLVED") {
       return NextResponse.json({ error: "We could not reliably identify the GPS region. Check your device location and try again." }, { status: 503, headers: { "Cache-Control": "no-store" } });
     }
-    return NextResponse.json({ error: "The location verification service is temporarily unavailable. Your application was not submitted; please try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json({ error: "The location verification service is temporarily unavailable. Your application was not submitted; please try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    }
   }
   const normalizedRegion = region.trim().toLocaleLowerCase("en");
+  const normalizedTownCity = townCity.trim().toLocaleLowerCase("en");
   const isAllowedSellerRegion = normalizedRegion === "ashanti" || normalizedRegion === "greater accra";
-  if (!isAllowedSellerRegion || normalizeRegionName(region) !== normalizeRegionName(verifiedShopGps.region)) {
-    return NextResponse.json({ error: "The selected shop region does not match the GPS-verified region. Correct the region or capture GPS at the physical shop." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  const isAllowedSellerCity = normalizedTownCity === "kumasi" || normalizedTownCity === "accra";
+  const cityMatchesRegion = (normalizedTownCity === "kumasi" && normalizedRegion === "ashanti") || (normalizedTownCity === "accra" && normalizedRegion === "greater accra");
+  if (!isAllowedSellerRegion || !isAllowedSellerCity || !cityMatchesRegion) {
+    return NextResponse.json({ error: "Seller shops must be in Accra (Greater Accra Region) or Kumasi (Ashanti Region). Check your town/city and region details." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (verifiedShopGps && normalizeRegionName(region) !== normalizeRegionName(verifiedShopGps.region)) {
+    return NextResponse.json({ error: "The selected shop region does not match the optional GPS reading. Correct the region or recapture GPS at the physical shop." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !ghanaPostGpsAddress || !shopLocation || !dispatchLocation || !storeName || !country || !townCity || !isAllowedSellerRegion || !allowedGhanaRegions.some((allowed) => allowed.toLocaleLowerCase("en") === normalizedRegion) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
@@ -433,7 +441,7 @@ export async function POST(request: Request) {
             phone,
             ghanaPostGpsAddress,
             townCity,
-            shopGps: { latitude: verifiedShopGps.latitude, longitude: verifiedShopGps.longitude, accuracy: verifiedShopGps.accuracy, placeName: verifiedShopGps.placeName, verifiedRegion: verifiedShopGps.region, verifiedAt: submittedAt },
+            ...(verifiedShopGps ? { shopGps: { latitude: verifiedShopGps.latitude, longitude: verifiedShopGps.longitude, accuracy: verifiedShopGps.accuracy, placeName: verifiedShopGps.placeName, verifiedRegion: verifiedShopGps.region, verifiedAt: submittedAt } } : {}),
             shopLocation,
             dispatchLocation,
             businessCertificateNumber,
