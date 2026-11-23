@@ -1758,10 +1758,10 @@ export default function HomePage() {
         }}>
           <Volume2 className="campaign-seller-service-icon" size={16} aria-hidden="true" />
           <span className="campaign-seller-service-copy">
-            <span className="campaign-seller-service-name">AI speaks Asante Twi</span>
+            <span className="campaign-seller-service-name">Kejetia AI</span>
             <span className="campaign-seller-service-detail">Ask in Twi and listen to spoken replies</span>
           </span>
-          <span className="campaign-seller-service-action">Try AI <ArrowRight size={12} aria-hidden="true" /></span>
+          <span className="campaign-seller-service-action">Try Kejetia AI <ArrowRight size={12} aria-hidden="true" /></span>
         </button>
       </section>
 
