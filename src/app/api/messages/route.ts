@@ -106,7 +106,7 @@ export async function GET(request: Request) {
     return NextResponse.json({
       conversation: { id: conversation._id.toString(), productId: conversation.productId.toString(), productName: conversation.productName, buyerId: conversation.buyerId.toString(), sellerId: conversation.sellerId.toString() },
       messages: threadMessages.map(message => ({ id: message._id.toString(), senderId: message.senderId.toString(), text: message.text, createdAt: message.createdAt })),
-      items: []
+      items: [], currentUserId: user._id.toString()
     }, { headers: { "Cache-Control": "no-store" } });
   }
 
@@ -115,7 +115,7 @@ export async function GET(request: Request) {
     if (!product) return NextResponse.json({ error: "This active listing is unavailable for messaging." }, { status: 404, headers: { "Cache-Control": "no-store" } });
     if (product.sellerId.equals(user._id)) return NextResponse.json({ error: "You cannot message yourself about your own listing." }, { status: 400, headers: { "Cache-Control": "no-store" } });
     const conversation = await conversations.findOne({ productId: product.id, buyerId: user._id, sellerId: product.sellerId });
-    if (!conversation) return NextResponse.json({ conversation: null, messages: [], product: { id: product.id.toString(), name: product.name }, items: [] }, { headers: { "Cache-Control": "no-store" } });
+    if (!conversation) return NextResponse.json({ conversation: null, messages: [], product: { id: product.id.toString(), name: product.name }, items: [], currentUserId: user._id.toString() }, { headers: { "Cache-Control": "no-store" } });
     const threadMessages = await messages.find({ conversationId: conversation._id })
       .sort({ createdAt: 1, _id: 1 }).limit(MESSAGE_PAGE_SIZE).toArray();
     await messages.updateMany(
@@ -126,7 +126,7 @@ export async function GET(request: Request) {
       conversation: { id: conversation._id.toString(), productId: conversation.productId.toString(), productName: conversation.productName, buyerId: conversation.buyerId.toString(), sellerId: conversation.sellerId.toString() },
       messages: threadMessages.map(message => ({ id: message._id.toString(), senderId: message.senderId.toString(), text: message.text, createdAt: message.createdAt })),
       product: { id: product.id.toString(), name: product.name },
-      items: []
+      items: [], currentUserId: user._id.toString()
     }, { headers: { "Cache-Control": "no-store" } });
   }
 
@@ -150,7 +150,7 @@ export async function GET(request: Request) {
       unreadCount
     };
   }));
-  return NextResponse.json({ items, conversation: null, messages: [] }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ items, conversation: null, messages: [], currentUserId: user._id.toString() }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
@@ -239,6 +239,6 @@ export async function POST(request: Request) {
   return NextResponse.json({
     ok: true,
     conversation: { id: conversation._id.toString(), productId: conversation.productId.toString(), productName: conversation.productName, buyerId: conversation.buyerId.toString(), sellerId: conversation.sellerId.toString() },
-    message: { id: messageId, senderId: user._id.toString(), text, createdAt: now }
+    message: { id: messageId, senderId: user._id.toString(), text, createdAt: now }, currentUserId: user._id.toString()
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
