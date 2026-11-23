@@ -39,11 +39,11 @@ export async function POST(request: Request) {
   }, { sort: { createdAt: -1 } });
   if (pending) {
     const pendingPlan = pending.plan === "yearly" ? "yearly" : "monthly";
-    if (pendingPlan !== plan) return NextResponse.json({ error: "A checkout for the other subscription plan is already pending. Complete or reconcile it before choosing a different plan." }, { status: 409, headers: NO_STORE });
+    if (pendingPlan !== plan) return NextResponse.json({ error: "A checkout for the other subscription plan is already pending. Verify or reconcile it before choosing a different plan.", reference: pending.reference }, { status: 409, headers: NO_STORE });
     if (typeof pending.checkoutUrl === "string" && /^https:\/\/checkout\.paystack\.com\//.test(pending.checkoutUrl)) {
       return NextResponse.json({ reference: pending.reference, authorizationUrl: pending.checkoutUrl, resumed: true }, { headers: NO_STORE });
     }
-    return NextResponse.json({ error: "An earlier subscription payment is still unresolved. Complete its checkout or contact support for reconciliation before starting another payment." }, { status: 409, headers: NO_STORE });
+    return NextResponse.json({ error: "An earlier subscription payment is still unresolved. Verify this payment below before starting another checkout.", reference: pending.reference }, { status: 409, headers: NO_STORE });
   }
   // Serialize the check-and-create sequence per seller. The unique _id
   // makes simultaneous requests contend on one lock document; the lease lets a
@@ -74,11 +74,11 @@ export async function POST(request: Request) {
   if (pendingAfterLock) {
     await locks.deleteOne({ _id: user._id, leaseUntil: lockUntil });
     const pendingPlan = pendingAfterLock.plan === "yearly" ? "yearly" : "monthly";
-    if (pendingPlan !== plan) return NextResponse.json({ error: "A checkout for the other subscription plan is already pending. Complete or reconcile it before choosing a different plan." }, { status: 409, headers: NO_STORE });
+    if (pendingPlan !== plan) return NextResponse.json({ error: "A checkout for the other subscription plan is already pending. Verify or reconcile it before choosing a different plan.", reference: pendingAfterLock.reference }, { status: 409, headers: NO_STORE });
     if (typeof pendingAfterLock.checkoutUrl === "string" && /^https:\/\/checkout\.paystack\.com\//.test(pendingAfterLock.checkoutUrl)) {
       return NextResponse.json({ reference: pendingAfterLock.reference, authorizationUrl: pendingAfterLock.checkoutUrl, resumed: true }, { headers: NO_STORE });
     }
-    return NextResponse.json({ error: "An earlier subscription payment is still unresolved. Complete its checkout or contact support for reconciliation before starting another payment." }, { status: 409, headers: NO_STORE });
+    return NextResponse.json({ error: "An earlier subscription payment is still unresolved. Verify this payment below before starting another checkout.", reference: pendingAfterLock.reference }, { status: 409, headers: NO_STORE });
   }
 
   const reference = makeReference("vendor-sub", user._id);
