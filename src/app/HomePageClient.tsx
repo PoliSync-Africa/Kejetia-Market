@@ -222,6 +222,7 @@ const HOME_HERO_PAIRS = [
 
 export default function HomePage() {
   const [search, setSearch] = useState("");
+  const [searchResultsVisible, setSearchResultsVisible] = useState(false);
   const [visualMatches, setVisualMatches] = useState<MarketplaceProduct[] | null>(null);
   const [visualSearchLoading, setVisualSearchLoading] = useState(false);
   const [voiceListening, setVoiceListening] = useState(false);
@@ -1037,6 +1038,7 @@ export default function HomePage() {
 
   async function runVisualSearch(file?: File) {
     if (!file) return;
+    setSearchResultsVisible(true);
     if (!file.type.startsWith("image/") || file.size > 15 * 1024 * 1024) {
       setNotice("Choose an image file up to 15 MB.");
       return;
@@ -1225,7 +1227,7 @@ export default function HomePage() {
   }
 
   return (
-    <main className="storefront-rebuild-v1">
+    <main className={`storefront-rebuild-v1${searchResultsVisible ? " storefront-search-active" : ""}`}>
       <VisitorSignInPrompt sessionState={accountAuthLoading ? "checking" : isAuthenticated ? "signed-in" : "signed-out"} privilegedSessionState={superAdminSessionState} />
 
 
@@ -1276,9 +1278,9 @@ export default function HomePage() {
               priority
             />
           </Link>
-          <form className="search-bar" onSubmit={(event) => { event.preventDefault(); if (search.trim()) void trackMarketplaceEvent("search"); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); refreshCatalogueWithFilters(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
-            <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
-            {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType);}}><X size={16} /></button>}
+          <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setSearchResultsVisible(true); if (search.trim()) void trackMarketplaceEvent("search"); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); refreshCatalogueWithFilters(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); } }}>
+            <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); setSearchResultsVisible(false); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
+            {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);setSearchResultsVisible(false);refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType);}}><X size={16} /></button>}
             <button type="button" className="search-tool-button" aria-label={voiceListening ? "Finish voice search" : "Start voice search"} title={voiceListening ? "Finish voice search" : `Voice search (${language === "tw" ? "Asante Twi" : language === "fr" ? "French" : "English"})`} disabled={voiceTranscribing} onClick={() => void startOrStopVoiceSearch()}>{voiceTranscribing ? <LoaderCircle size={18} className="search-spin" /> : <Mic size={18} fill={voiceListening ? "currentColor" : "none"} />}</button>
             <button type="button" className="search-tool-button" aria-label="Search by product image" title="Search by product image" disabled={visualSearchLoading} onClick={() => imageSearchInputRef.current?.click()}>{visualSearchLoading ? <LoaderCircle size={18} className="search-spin" /> : <ImagePlus size={18} />}</button>
             <input ref={imageSearchInputRef} className="visually-hidden" type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) void runVisualSearch(file); }} aria-label="Upload a product photo to search" />
@@ -1298,7 +1300,7 @@ export default function HomePage() {
               <label htmlFor="header-filter-stock">{t("availability")}<select id="header-filter-stock" value={stockStatus} onChange={event => setStockStatus(event.target.value)}><option value="">{t("allAvailability")}</option><option value="in-stock">{t("inStock")}</option><option value="sold-out">{t("soldOut")}</option></select></label>
               <label className="filter-deals-toggle"><input type="checkbox" checked={dealsOnly} onChange={event => setDealsOnly(event.target.checked)} /> {t("discountedOnly")}</label>
               <label htmlFor="header-sort-products">{t("sortProducts")}<select id="header-sort-products" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">{t("featured")}</option><option value="rating">{t("topRated")}</option><option value="price-low">{t("priceLow")}</option><option value="price-high">{t("priceHigh")}</option></select></label>
-              <button type="button" className="button button-primary" onClick={() => { if (refreshCatalogueWithFilters()) { setHeaderFiltersOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }}>{t("applyFilters")}</button>
+              <button type="button" className="button button-primary" onClick={() => { if (refreshCatalogueWithFilters()) { setSearchResultsVisible(true); setHeaderFiltersOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }}>{t("applyFilters")}</button>
               <button type="button" className="header-filter-reset" onClick={resetFilters}>{t("clearFilters")}</button>
             </div>}
           </div>
