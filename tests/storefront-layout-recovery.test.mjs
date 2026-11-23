@@ -212,3 +212,25 @@ test("homepage keeps Featured Products close below the hero carousel", async () 
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?main\.storefront-rebuild-v1 #products\.product-section\.section\.container\s*\{\s*margin-top: 6px !important;\s*padding-top: 0 !important/);
 });
 
+test("header categories control opens a photo-led mega-menu with category sidebar and dimmed backdrop", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(home, /className="kejetia-category-mega-trigger"/);
+  assert.match(home, /aria-controls="kejetia-category-mega-menu"/);
+  assert.match(home, /className="kejetia-category-backdrop"/);
+  assert.match(home, /className="kejetia-category-mega-menu"[^>]*role="dialog"/);
+  assert.match(home, /MEGA_MENU_SUBCATEGORY_LABELS/);
+  assert.match(home, /MEGA_MENU_IMAGE_HINTS/);
+  assert.match(home, /className="kejetia-category-sidebar"/);
+  assert.match(home, /className="kejetia-category-tile-grid"/);
+  assert.match(home, /className="kejetia-category-tile"/);
+  assert.match(home, /<MarketplaceImage src={tile.image}/);
+  assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) setMegaMenuOpen\(false\)/);
+  assert.match(home, /setMegaMenuOpen\(false\);[\s\S]*?setMobileMenu\(false\)/);
+  assert.match(css, /Kejetia visual category mega-menu — photo-led category browsing with a dimmed backdrop/);
+  assert.match(css, /\.kejetia-category-backdrop\s*\{[\s\S]*?background: rgba\(17, 24, 39, \.58\) !important/);
+  assert.match(css, /\.kejetia-category-mega-menu\s*\{[\s\S]*?grid-template-columns: 276px minmax\(0, 1fr\) !important/);
+  assert.match(css, /\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(5, minmax\(0, 1fr\)\) !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
+});
+
