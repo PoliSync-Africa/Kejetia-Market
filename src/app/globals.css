@@ -8249,16 +8249,16 @@ html body .category-rail .category-rail-card {
 }
 
 html body .category-rail .category-rail-card:hover {
-  background: #FF5A00 !important;
-  background-color: #FF5A00 !important;
-  border-color: #FF5A00 !important;
+  background: #a83b00 !important;
+  background-color: #a83b00 !important;
+  border-color: #a83b00 !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
 
 html body .category-rail .category-rail-card.active {
-  background: #FF5A00 !important;
-  background-color: #FF5A00 !important;
+  background: #963700 !important;
+  background-color: #963700 !important;
   border-color: #ffffff !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
