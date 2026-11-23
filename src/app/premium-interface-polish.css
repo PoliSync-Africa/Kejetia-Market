@@ -2365,3 +2365,55 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
   color: #164a30 !important;
 }
 
+/* Stronger orange search-tool accents and a longer desktop search field. */
+@media (min-width: 761px) {
+  html body main.storefront-rebuild-v1 .header-main > .search-bar {
+    flex: 3 1 620px !important;
+    width: auto !important;
+    min-width: 340px !important;
+    max-width: none !important;
+  }
+}
+html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button {
+  border-color: #ffd0b7 !important;
+  background: #fff7f2 !important;
+  color: #e94b08 !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button svg {
+  color: #e94b08 !important;
+  stroke: #e94b08 !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button:hover,
+html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button:focus-visible {
+  border-color: #f4510b !important;
+  background: #ffeadf !important;
+  color: #c83c00 !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button:hover svg,
+html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button:focus-visible svg {
+  color: #c83c00 !important;
+  stroke: #c83c00 !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .search-bar .search-submit-icon {
+  background: #f4510b !important;
+  color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .search-bar .search-submit-icon svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+@media (max-width: 1100px) and (min-width: 761px) {
+  html body main.storefront-rebuild-v1 .header-main > .search-bar {
+    flex: 2 1 420px !important;
+    min-width: 250px !important;
+  }
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-main > .search-bar {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+}
+
