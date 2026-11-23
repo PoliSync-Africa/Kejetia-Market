@@ -61,6 +61,10 @@ test("AI analyst invocations are audited without storing raw analytics evidence"
   assert.match(route, /analystMode: "rule_based"/);
   assert.match(route, /targetType: "analytics_analysis"/);
   assert.doesNotMatch(route, /evidence: result\.evidence|prompt: JSON\.stringify\(result\.evidence\)/);
+  assert.doesNotMatch(route, /Cart-to-checkout signal is missing|No tracked purchases after checkout starts/);
+  assert.match(route, /legacyCartAdds/);
+  assert.match(route, /legacyCheckoutStarts/);
+  assert.match(route, /not active conversion-funnel signals for the open marketplace/);
 });
 
 test("scheduled analytics reports require the shared cron bearer secret", async () => {
