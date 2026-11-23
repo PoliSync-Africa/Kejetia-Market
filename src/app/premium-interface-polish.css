@@ -2577,3 +2577,28 @@ html body main.storefront-rebuild-v1 .campaign-seller-ai-actions .campaign-selle
   }
 }
 
+/* Tighten the transition from the hero carousel to Featured Products. */
+html body main.storefront-rebuild-v1 .fresh-home-hero {
+  padding-bottom: 8px !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-pagination {
+  padding-top: 12px !important;
+  margin-bottom: 0 !important;
+}
+html body main.storefront-rebuild-v1 #products.product-section.section.container {
+  margin-top: 8px !important;
+  padding-top: 0 !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .fresh-home-hero {
+    padding-bottom: 6px !important;
+  }
+  html body main.storefront-rebuild-v1 .fresh-home-pagination {
+    padding-top: 9px !important;
+  }
+  html body main.storefront-rebuild-v1 #products.product-section.section.container {
+    margin-top: 6px !important;
+    padding-top: 0 !important;
+  }
+}
+
