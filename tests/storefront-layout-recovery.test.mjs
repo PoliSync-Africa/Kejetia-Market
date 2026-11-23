@@ -21,9 +21,9 @@ test("rebuilt storefront scopes the new visual system without removing announcem
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   assert.match(home, /<main className=\{`storefront-rebuild-v1\$\{searchResultsVisible \? " storefront-search-active" : ""\}`\}>/);
   assert.match(home, /market-announcement-carousel/);
-  assert.match(home, /announcementIndex === 0/);
-  assert.match(home, /announcementIndex === 1/);
-  assert.match(home, /announcementIndex === 2/);
+  assert.match(home, /const HEADER_ANNOUNCEMENT_GROUPS = \[/);
+  assert.match(home, /const activeAnnouncementSet = HEADER_ANNOUNCEMENT_GROUPS\[announcementIndex % HEADER_ANNOUNCEMENT_GROUPS\.length\]/);
+  assert.match(home, /setAnnouncementIndex\(current => \(current \+ 1\) % 4\)/);
   assert.match(home, /setAnnouncementIndex/);
   assert.match(home, /campaign-premium-reference-grid/);
   assert.match(home, /campaign-brand-spotlight/);
@@ -161,10 +161,10 @@ test("global and premium styles use the exact sampled Kejetia orange for strong 
   const premiumCss = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(globalCss, /--brand-orange:#FF5A00/);
   assert.match(globalCss, /--brand-orange-rgb:255,90,0/);
-  assert.match(globalCss, /--brand-orange-contrast:#FF5A00/);
+  assert.match(globalCss, /--brand-orange-contrast:#B83F00/);
   assert.match(premiumCss, /--km-premium-orange: #FF5A00/);
   assert.match(premiumCss, /Accessible storefront service-card contrast: orange headings, green supporting text/);
-  assert.match(premiumCss, /campaign-seller-service-name\s*\{\s*color: #FF5A00 !important/);
+  assert.match(premiumCss, /campaign-seller-service-name\s*\{\s*color: #B83F00 !important/);
   assert.match(premiumCss, /search-tool-button\s*\{[\s\S]*?color: #FF5A00 !important/);
 });
 
@@ -182,7 +182,7 @@ test("header filter and language menus render above the carousel and close on ou
   assert.match(home, /function closeDropdownsOnEscape\(event: KeyboardEvent\)/);
   assert.match(home, /document\.addEventListener\("keydown", closeDropdownsOnEscape\)/);
   assert.match(home, /document\.removeEventListener\("keydown", closeDropdownsOnEscape\)/);
-  assert.match(css, /Keep header dropdowns above the carousel and prevent the rounded header shell from clipping menus/);
+  assert.match(css, /Keep header dropdowns above the carousel and prevent the rounded header shell\s+from clipping menus/);
   assert.match(css, /main\.storefront-rebuild-v1 > \.header,[\s\S]*?z-index: 10020 !important;[\s\S]*?overflow: visible !important/);
   assert.match(css, /header \.header-filter-panel\s*\{\s*position: absolute !important;\s*z-index: 10080 !important/);
   assert.match(css, /header \.storefront-language-menu\s*\{\s*position: absolute !important;\s*z-index: 10080 !important/);
