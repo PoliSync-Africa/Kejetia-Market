@@ -70,7 +70,7 @@ test("header utility icons use consistent professional controls with accessible 
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?header-actions \.messages-header-action[\s\S]*?width: 36px !important/);
 });
 
-test("seller and advertiser links stay compact in a low-profile service row", async () => {
+test("three compact marketplace service cards fit desktop and mobile and launch Asante Twi AI", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(home, /campaign-seller-ctas container campaign-seller-service-row/);
@@ -78,10 +78,16 @@ test("seller and advertiser links stay compact in a low-profile service row", as
   assert.match(home, /href="\/advertiser\/signup" className="campaign-seller-cta campaign-advertiser-cta campaign-seller-service-item"/);
   assert.match(home, /List products · 1-month free trial/);
   assert.match(home, /Promote products · Reviewed campaigns/);
-  assert.match(css, /Option C refined: compact marketplace service row/);
-  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-item[\s\S]*?min-height: 34px !important/);
-  assert.match(css, /campaign-seller-service-name[\s\S]*?font-size: 12px !important;[\s\S]*?font-weight: 500 !important/);
-  assert.match(css, /campaign-seller-service-divider/);
-  assert.match(css, /@media \(max-width: 650px\)[\s\S]*?campaign-seller-service-row[\s\S]*?flex-direction: column !important/);
+  assert.match(home, /AI speaks Asante Twi/);
+  assert.match(home, /Ask in Twi and listen to spoken replies/);
+  assert.match(home, /setLanguage\("tw"\)/);
+  assert.match(home, /setAssistantAutoSpeak\(true\)/);
+  assert.match(home, /setAssistantOpen\(true\)/);
+  assert.match(home, /setAssistantQuestion\("Mepa wo kyɛw, boa me ma menhu nneɛma wɔ Kejetia Market\."\)/);
+  assert.match(css, /Three compact service cards: seller tools, advertising and spoken Asante Twi AI/);
+  assert.match(css, /campaign-seller-service-row\s*\{[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(css, /campaign-seller-service-name\s*\{[\s\S]*?font-size: 12px !important;[\s\S]*?font-weight: 500 !important/);
+  assert.match(css, /campaign-seller-service-detail\s*\{[\s\S]*?font-size: 10\.5px !important;[\s\S]*?font-weight: 400 !important/);
+  assert.match(css, /@media \(max-width: 680px\)[\s\S]*?campaign-seller-service-row\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) !important/);
 });
 
