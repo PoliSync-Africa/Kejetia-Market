@@ -2417,3 +2417,17 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar .search-submit-i
   }
 }
 
+/* Remove the nested input focus border so the search field reads as one clean pill.
+   The parent search bar retains the accessible focus ring. */
+html body main.storefront-rebuild-v1 .header-main > .search-bar > input:not([type="file"]),
+html body main.storefront-rebuild-v1 .header-main > .search-bar > input:not([type="file"]):focus,
+html body main.storefront-rebuild-v1 .header-main > .search-bar > input:not([type="file"]):focus-visible {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+
