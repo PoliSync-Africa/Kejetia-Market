@@ -84,7 +84,10 @@ test("four compact marketplace service cards include trusted business discovery 
   assert.match(home, /Promote products · Reviewed campaigns/);
   assert.match(home, /campaign-seller-service-name">Kejetia AI<\/span>/);
   assert.match(home, /campaign-seller-service-action">Try Kejetia AI/);
-  assert.match(home, /Ask in Twi and listen to spoken replies/);
+  assert.match(home, /Ask in Twi or find products from a picture\./);
+  assert.match(home, /Search for a product using a picture/);
+  assert.match(home, /campaign-seller-photo-search-action/);
+  assert.match(home, /imageSearchInputRef\.current\?\.click\(\)/);
   assert.match(home, /Find trusted business partners/);
   assert.match(home, /Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall\./);
   assert.match(home, /campaign-seller-discovery-service/);
@@ -183,5 +186,20 @@ test("header filter and language menus render above the carousel and close on ou
   assert.match(css, /main\.storefront-rebuild-v1 > \.header,[\s\S]*?z-index: 10020 !important;[\s\S]*?overflow: visible !important/);
   assert.match(css, /header \.header-filter-panel\s*\{\s*position: absolute !important;\s*z-index: 10080 !important/);
   assert.match(css, /header \.storefront-language-menu\s*\{\s*position: absolute !important;\s*z-index: 10080 !important/);
+});
+
+test("Kejetia AI card offers image-based product search without adding a fifth service card", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const rowStart = home.indexOf('className="campaign-seller-ctas container campaign-seller-service-row"');
+  const rowEnd = home.indexOf("</section>", rowStart);
+  const row = home.slice(rowStart, rowEnd);
+  assert.equal((row.match(/className="campaign-seller-cta campaign-seller-service-item/g) || []).length, 3);
+  assert.match(row, /campaign-seller-ai-service/);
+  assert.match(row, /Search by photo/);
+  assert.match(row, /onClick=\{\(\) => imageSearchInputRef\.current\?\.click\(\)\}/);
+  assert.match(css, /offer visual product search within Kejetia AI/);
+  assert.match(css, /campaign-seller-ai-actions\s*\{[\s\S]*?display: flex !important/);
+  assert.match(css, /campaign-seller-service-row\s*\{[\s\S]*?grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
 });
 
