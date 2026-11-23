@@ -1465,6 +1465,33 @@ export default function HomePage() {
             </>}
           </section>
 
+          <section id="categories" className="storefront-reference-categories container" aria-labelledby="storefront-reference-categories-title">
+            <div className="storefront-reference-section-head">
+              <h2 id="storefront-reference-categories-title">Shop by Category</h2>
+              <a href="#products">View all categories <ArrowUpRight size={17} aria-hidden="true" /></a>
+            </div>
+            <div className="storefront-reference-category-grid">
+              {categories.slice(0, 7).map((category) => {
+                const CategoryIcon = iconMap[category.icon] || ShoppingBag;
+                return <button type="button" className="storefront-reference-category-tile" key={category.name} onClick={() => {
+                  setActiveCategory(category.name);
+                  refreshCatalogueWithFilters({}, search, category.name, activeBusinessType);
+                  document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}>
+                  <span className="storefront-reference-category-icon"><CategoryIcon size={27} strokeWidth={1.8} aria-hidden="true" /></span>
+                  <strong>{categoryName(category.name)}</strong>
+                </button>;
+              })}
+              <button type="button" className="storefront-reference-category-tile storefront-reference-category-more" onClick={() => {
+                setCategoryMenuOpen(true);
+                document.querySelector(".all-categories-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}>
+                <span className="storefront-reference-category-icon"><LayoutGrid size={27} strokeWidth={1.8} aria-hidden="true" /></span>
+                <strong>More categories</strong>
+              </button>
+            </div>
+          </section>
+
         </section>;
       })()}
 
