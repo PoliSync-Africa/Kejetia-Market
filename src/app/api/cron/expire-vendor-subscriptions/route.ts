@@ -43,7 +43,20 @@ async function expireSubscriptions(request: Request) {
       if (approvedAt && approvedAt >= transition.startedAt) continue;
 
       const subscription = profile.vendorSubscription || {};
-      const existingEnd = subscription.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
+      const observedEnd = subscription.currentPeriodEndAt;
+      const observedStatus = subscription.status;
+      const legacyProfileGuard = {
+        _id: profile._id,
+        status: "approved",
+        "vendorSubscription.transitionPeriodApplied": { $ne: true },
+        ...(observedEnd === undefined
+          ? { "vendorSubscription.currentPeriodEndAt": { $exists: false } }
+          : { "vendorSubscription.currentPeriodEndAt": observedEnd }),
+        ...(observedStatus === undefined
+          ? { "vendorSubscription.status": { $exists: false } }
+          : { "vendorSubscription.status": observedStatus })
+      };
+      const existingEnd = observedEnd instanceof Date ? observedEnd : null;
       const decision = decideLegacyVendorTransition({
         now,
         transitionEndsAt: transition.endsAt,
@@ -52,7 +65,7 @@ async function expireSubscriptions(request: Request) {
       });
       if (decision.kind === "skip") {
         await db.collection("seller_profiles").updateOne(
-          { _id: profile._id, status: "approved", "vendorSubscription.transitionPeriodApplied": { $ne: true } },
+          legacyProfileGuard,
           { $set: {
             "vendorSubscription.transitionPeriodApplied": true,
             "vendorSubscription.transitionSkippedReason": decision.reason,
@@ -65,12 +78,7 @@ async function expireSubscriptions(request: Request) {
       const nextStatus = decision.status;
       const nextEnd = decision.endAt;
       const result = await db.collection("seller_profiles").updateOne(
-        {
-          _id: profile._id,
-          status: "approved",
-          "vendorSubscription.transitionPeriodApplied": { $ne: true },
-          ...(existingEnd ? { "vendorSubscription.currentPeriodEndAt": existingEnd } : {})
-        },
+        legacyProfileGuard,
         { $set: {
           "vendorSubscription.status": nextStatus,
           "vendorSubscription.transitionPeriod": !hasLongerExistingPeriod,
