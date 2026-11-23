@@ -37,7 +37,9 @@ test("sending a message creates an in-app notification linking to the private co
 
 test("product details offer in-platform messaging without reviving cart checkout", () => {
   assert.match(homepage, /\/messages\?productId=/);
-  assert.match(homepage, /Message seller/);
+  assert.match(homepage, /"messageSeller":"Message seller"/);
+  assert.match(homepage, /"messageSeller":"Kɔma adetɔnfoɔ nkra"/);
+  assert.match(homepage, /"messageSeller":"Envoyer un message"/);
   assert.doesNotMatch(homepage, /async function addToCart|void addToCart\(|\/api\/cart|cartCount/);
   assert.match(page, /MessagesClient/);
   assert.match(workspace, /href: "\/messages"/);
