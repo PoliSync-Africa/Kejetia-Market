@@ -62,10 +62,11 @@ test("the Super Admin dashboard links to the delivery tracking workspace without
   assert.match(panel, /does not invent or rewrite courier updates/);
 });
 
-test("seller onboarding accepts only GPS-verified Ashanti or Greater Accra locations", () => {
+test("seller onboarding supports all Ghana regions and validates optional GPS country", () => {
   assert.match(onboard, /verifyShopGpsLocation\(body\.shopGps\)/);
   assert.match(onboard, /normalizeRegionName\(region\)/);
-  assert.match(onboard, /Ashanti Region or Greater Accra Region/);
+  assert.match(onboard, /GHANA_SELLER_REGIONS/);
+  assert.match(onboard, /country_code/);
   assert.match(onboard, /shopGps/);
   assert.doesNotMatch(onboard, /supportedRegionByCity/);
 });

@@ -1020,13 +1020,27 @@ export default function SellerRegistrationPage() {
               <label className="field-label">Shop region <strong>Required</strong>
                 <select value={form.region} onChange={(event) => update("region", event.target.value)} autoComplete="address-level1" required>
                   <option value="">Choose your shop region</option>
+                  <option value="Ahafo">Ahafo Region</option>
                   <option value="Ashanti">Ashanti Region</option>
+                  <option value="Bono">Bono Region</option>
+                  <option value="Bono East">Bono East Region</option>
+                  <option value="Central">Central Region</option>
+                  <option value="Eastern">Eastern Region</option>
                   <option value="Greater Accra">Greater Accra Region</option>
+                  <option value="North East">North East Region</option>
+                  <option value="Northern">Northern Region</option>
+                  <option value="Oti">Oti Region</option>
+                  <option value="Savannah">Savannah Region</option>
+                  <option value="Upper East">Upper East Region</option>
+                  <option value="Upper West">Upper West Region</option>
+                  <option value="Volta">Volta Region</option>
+                  <option value="Western">Western Region</option>
+                  <option value="Western North">Western North Region</option>
                 </select>
-                <small className="muted">Region is matched to your selected city: Accra is Greater Accra; Kumasi is Ashanti.</small>
+                <small className="muted">Choose the region where your shop is physically located. Sellers may register from anywhere in Ghana.</small>
               </label>
               <label className="field-label">Town / city <strong>Required</strong>
-                <select value={form.townCity} onChange={(event) => { const city = event.target.value; update("townCity", city); update("region", city === "Accra" ? "Greater Accra" : city === "Kumasi" ? "Ashanti" : ""); }} autoComplete="address-level2" required><option value="">Choose your shop city</option><option value="Accra">Accra</option><option value="Kumasi">Kumasi</option></select>
+                <input value={form.townCity} onChange={(event) => update("townCity", event.target.value)} autoComplete="address-level2" maxLength={100} required placeholder="Enter your town or city in Ghana" />
               </label>
               <label className="field-label">Shop area / street address
                 <input value={form.shopLocation} onChange={(event) => update("shopLocation", event.target.value)} autoComplete="street-address" maxLength={200} required placeholder="Market, street, shop number or landmark" />
@@ -1036,7 +1050,7 @@ export default function SellerRegistrationPage() {
               </label>
             </div>
             <label className="field-label">Stock / dispatch address
-              <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} required placeholder="Dispatch address in Ashanti or Greater Accra" />
+              <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} required placeholder="Dispatch address anywhere in Ghana" />
               <small className="muted">Use an address within your selected shop city.</small>
             </label>
             <section className="form-stack" aria-label="Vendor contact options">
@@ -1206,7 +1220,7 @@ export default function SellerRegistrationPage() {
           {draftRestored && <p className="seller-draft-note" role="status">Saved shop details were restored for this browser tab. Passwords, contact details, payout details, registration numbers, identity numbers, OTPs and uploaded files are never saved in the draft.</p>}
         </form>
       </section>
-      <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-footnote-copy">Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a physical shop in Ashanti Region or Greater Accra Region. GPS verification is optional; the declared shop city and region must be Accra/Greater Accra or Kumasi/Ashanti. Product publishing is available after seller approval.</span></p>
+      <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-footnote-copy">Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a physical shop anywhere in Ghana. Choose the correct region and enter your town or city. GPS verification is optional; when provided, it must verify a location in Ghana. Product publishing is available after seller approval.</span></p>
       <div className="seller-registration-links"><Link href="/account">Already have an account? Sign in</Link><Link href="/seller-guide">Vendor guide</Link><Link href="/seller-policies">Vendor policies</Link></div>
     </div>
   </main>;
