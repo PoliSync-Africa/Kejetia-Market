@@ -5,6 +5,9 @@ import { createOrderNotification } from "@/lib/order-notifications";
 import { holdSellerPayoutsForManualReview } from "@/lib/seller-payout-accounting";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 import type { Db, Document } from "mongodb";
+import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
+import { isValidStoredCampaignCreative } from "@/lib/campaign-media";
+import { recordAdvertisingPaymentLedger } from "@/lib/advertising-payment-ledger";
 
 async function postWebhook(request: Request) {
   // Bound the webhook body before buffering it for signature verification.
@@ -50,12 +53,145 @@ async function postWebhook(request: Request) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 
-  let payload: { event?: string; data?: { reference?: string; id?: number } };
+  let payload: {
+    event?: string;
+    data?: {
+      reference?: string;
+      id?: number;
+      refund_reference?: string | null;
+      transaction_reference?: string;
+      status?: string;
+      amount?: string | number;
+      currency?: string;
+    };
+  };
   try {
     payload = JSON.parse(rawBody) as typeof payload;
   } catch {
     return new NextResponse("Bad Request", { status: 400 });
   }
+
+  const refundEvents: Record<string, string> = {
+    "refund.pending": "pending",
+    "refund.processing": "processing",
+    "refund.needs-attention": "needs-attention",
+    "refund.processed": "processed",
+    "refund.failed": "failed"
+  };
+  const incomingRefundStatus = payload.event ? refundEvents[payload.event] : undefined;
+  if (incomingRefundStatus) {
+    const refundReference = String(payload.data?.refund_reference || payload.data?.reference || "").trim();
+    const transactionReference = String(payload.data?.transaction_reference || "").trim();
+    const eventAmount = Number(payload.data?.amount);
+    if (!refundReference && !transactionReference) return new NextResponse("Refund reference missing", { status: 400 });
+    const client = await getMongoClient();
+    const db = await getDatabase();
+    const refunds = db.collection("payment_refunds");
+    const session = client.startSession();
+    try {
+      let found = false;
+      let ambiguous = false;
+      let mismatch = false;
+      await session.withTransaction(async () => {
+        found = false;
+        ambiguous = false;
+        mismatch = false;
+        let refund = refundReference ? await refunds.findOne({ reference: refundReference }, { session }) : null;
+        // Some Paystack refund events omit refund_reference. Fall back only when
+        // transaction reference + amount identifies exactly one active local refund.
+        if (!refund && transactionReference && Number.isSafeInteger(eventAmount) && eventAmount > 0) {
+          const candidates = await refunds.find({
+            providerTransactionReference: transactionReference,
+            amountSubunit: eventAmount,
+            status: { $in: ["initiating", "pending", "processing", "needs-attention", "reconciliation_required"] }
+          }, { session, projection: { _id: 1, reference: 1, status: 1, orderId: 1, amountSubunit: 1 } }).limit(2).toArray();
+          if (candidates.length > 1) { ambiguous = true; return; }
+          refund = candidates[0] || null;
+        }
+        if (!refund) return;
+        // A signed webhook is not sufficient on its own: bind the event's
+        // amount and currency to the exact local refund before changing money state.
+        const refundAmount = Number(refund.amountSubunit);
+        const refundCurrency = String(refund.currency || "GHS").toUpperCase();
+        const eventCurrency = String(payload.data?.currency || "").toUpperCase();
+        if (!Number.isSafeInteger(eventAmount) || eventAmount <= 0 ||
+            eventAmount !== refundAmount || !eventCurrency || eventCurrency !== refundCurrency) {
+          mismatch = true;
+          return;
+        }
+        found = true;
+        const previousStatus = String(refund.status || "");
+        if (previousStatus === incomingRefundStatus) return;
+        if (previousStatus === "failed" || previousStatus === "processed") return;
+        const now = new Date();
+        const changed = await refunds.updateOne(
+          { _id: refund._id, status: previousStatus },
+          { $set: { status: incomingRefundStatus, providerStatus: incomingRefundStatus, webhookUpdatedAt: now, updatedAt: now } },
+          { session }
+        );
+        if (changed.modifiedCount !== 1) return;
+
+        const orderId = refund.orderId instanceof ObjectId ? refund.orderId : ObjectId.isValid(String(refund.orderId)) ? new ObjectId(String(refund.orderId)) : null;
+        if (!orderId) throw new Error("Refund record has invalid orderId");
+        const amountSubunit = Number(refund.amountSubunit);
+        if (!Number.isSafeInteger(amountSubunit) || amountSubunit <= 0) throw new Error("Refund record has invalid amount");
+
+        if (incomingRefundStatus === "failed" && previousStatus !== "failed") {
+          await db.collection("orders").updateOne(
+            { _id: orderId },
+            { $inc: { "refunds.committedSubunit": -amountSubunit }, $set: { "refunds.updatedAt": now, updatedAt: now } },
+            { session }
+          );
+        }
+        if (incomingRefundStatus === "processed" && previousStatus !== "processed") {
+          const order = await db.collection("orders").findOne({ _id: orderId }, { session, projection: { total: 1, "refunds.totalRefundedSubunit": 1, "refunds.committedSubunit": 1 } });
+          if (!order) throw new Error("Refund order missing");
+          const totalRefundedSubunit = Number(order.refunds?.totalRefundedSubunit || 0) + amountSubunit;
+          const totalSubunit = amountToSubunit(Number(order.total));
+          await db.collection("orders").updateOne(
+            { _id: orderId },
+            { $set: {
+              "refunds.totalRefundedSubunit": totalRefundedSubunit,
+              "refunds.updatedAt": now,
+              ...(Number.isSafeInteger(totalSubunit) && totalRefundedSubunit >= totalSubunit
+                ? { status: "refunded", "payment.status": "refunded" }
+                : {}),
+              updatedAt: now
+            } },
+            { session }
+          );
+        }
+        await db.collection("admin_audit_log").insertOne({
+          actorId: "paystack-webhook",
+          actorType: "provider",
+          action: "payment_refund_status_updated",
+          targetType: "payment_refund",
+          targetId: refund._id,
+          orderId,
+          refundReference: String(refund.reference || refundReference),
+          previousStatus,
+          status: incomingRefundStatus,
+          providerEvent: payload.event,
+          createdAt: now,
+          financialTransferInitiated: false
+        }, { session });
+      });
+      if (ambiguous) return new NextResponse("Refund event matches multiple local requests; manual reconciliation is required", { status: 503 });
+      if (mismatch) return new NextResponse("Refund amount or currency does not match the local record", { status: 409 });
+      if (!found) {
+        // A provider webhook may arrive before the local request response was
+        // persisted. Keep it retryable so the record can be reconciled safely.
+        return new NextResponse("Refund record not found yet", { status: 503 });
+      }
+      return NextResponse.json({ ok: true });
+    } catch (error) {
+      console.error("Paystack refund webhook could not be applied:", error);
+      return new NextResponse("Refund status could not be saved", { status: 503 });
+    } finally {
+      await session.endSession();
+    }
+  }
+
   const reference = payload.data?.reference;
   if (payload.event !== "charge.success" || !reference) return NextResponse.json({ ok: true });
 
@@ -70,7 +206,7 @@ async function postWebhook(request: Request) {
     id?: number | string;
   } } | null;
   try {
-    verifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+    verifyResponse = await fetch(getPaystackApiUrl(`/transaction/verify/${encodeURIComponent(reference)}`), {
       headers: { Authorization: `Bearer ${secret}` },
       cache: "no-store",
       signal: AbortSignal.timeout(10000)
@@ -277,6 +413,85 @@ async function postWebhook(request: Request) {
     );
     return NextResponse.json({ ok: true });
   }
+  if (reference.startsWith("vendor-sub-")) {
+    const payments = db.collection("vendor_subscription_payments");
+    const payment = await payments.findOne({ reference, provider: "paystack" });
+    if (!payment) {
+      await recordReconciliation(db, { reference, provider: "paystack" }, {
+        $setOnInsert: { reference, provider: "paystack", reason: "vendor_subscription_webhook_without_local_payment", status: "manual_review", detectedAt: new Date() }
+      }, { upsert: true });
+      return NextResponse.json({ ok: true, manualReview: true });
+    }
+    const subscriptionPlan = payment.plan === "yearly" ? "yearly" : "monthly";
+    const expectedSubscriptionAmount = subscriptionPlan === "yearly" ? 105000 : 10000;
+    if (Number(data.amount) !== expectedSubscriptionAmount || String(data.currency || "").toUpperCase() !== "GHS" ||
+        Number(payment.amountSubunit) !== expectedSubscriptionAmount || String(payment.currency || "").toUpperCase() !== "GHS") {
+      await payments.updateOne({ _id: payment._id, status: { $ne: "paid" } }, {
+        $set: { status: "manual_review", mismatchDetectedAt: new Date(), verifiedAmountSubunit: data.amount ?? null, verifiedCurrency: data.currency ?? null, updatedAt: new Date() }
+      });
+      await recordReconciliation(db, { reference, provider: "paystack" }, {
+        $setOnInsert: { reference, provider: "paystack", reason: "vendor_subscription_amount_currency_mismatch", status: "manual_review", detectedAt: new Date() }
+      }, { upsert: true });
+      return NextResponse.json({ ok: true, manualReview: true });
+    }
+    if (payment.status === "paid") return NextResponse.json({ ok: true });
+    const session = client.startSession();
+    try {
+      await session.withTransaction(async () => {
+        const current = await payments.findOne({ _id: payment._id }, { session });
+        if (!current || current.status === "paid") return;
+        if (!["pending", "initializing", "initialization_unknown"].includes(String(current.status))) throw new Error("VENDOR_SUBSCRIPTION_PAYMENT_NOT_PAYABLE");
+        const profile = await db.collection("seller_profiles").findOne({ userId: payment.userId, status: "approved" }, { session, projection: { vendorSubscription: 1 } });
+        if (!profile) throw new Error("APPROVED_VENDOR_PROFILE_NOT_FOUND");
+        const now = new Date();
+        const rawExistingEnd = profile.vendorSubscription?.currentPeriodEndAt;
+        const parsedExistingEnd = rawExistingEnd instanceof Date ? rawExistingEnd : typeof rawExistingEnd === "string" ? new Date(rawExistingEnd) : null;
+        const existingEnd = parsedExistingEnd && Number.isFinite(parsedExistingEnd.getTime()) ? parsedExistingEnd : now;
+        const periodStartAt = existingEnd > now ? existingEnd : now;
+        const periodDays = subscriptionPlan === "yearly" ? 365 : 30;
+        const periodEndAt = new Date(periodStartAt.getTime() + periodDays * 24 * 60 * 60 * 1000);
+        const paymentUpdate = await payments.updateOne({ _id: payment._id, status: current.status }, {
+          $set: { status: "paid", paidAt: now, providerTransactionId: String(data.id || ""), verifiedAmountSubunit: expectedSubscriptionAmount, verifiedCurrency: "GHS", updatedAt: now }
+        }, { session });
+        if (paymentUpdate.modifiedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_PAYMENT_CONFLICT");
+        const profileUpdate = await db.collection("seller_profiles").updateOne({ userId: payment.userId, status: "approved" }, {
+          $set: {
+            "vendorSubscription.status": "active",
+            "vendorSubscription.currency": "GHS",
+            "vendorSubscription.monthlyPriceGhs": 100,
+            "vendorSubscription.yearlyPriceGhs": 1050,
+            "vendorSubscription.plan": subscriptionPlan,
+            "vendorSubscription.lastPaidPlan": subscriptionPlan,
+            "vendorSubscription.lastPaymentReference": reference,
+            "vendorSubscription.lastPaidPeriodStartAt": periodStartAt,
+            "vendorSubscription.currentPeriodEndAt": periodEndAt,
+            "vendorSubscription.updatedAt": now
+          },
+          $unset: { "vendorSubscription.transitionPeriod": "", "vendorSubscription.transitionStartedAt": "", "vendorSubscription.transitionIssuedBy": "" }
+        }, { session });
+        if (profileUpdate.matchedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_UPDATE_CONFLICT");
+        // Keep webhook and callback renewal behavior consistent. Restore only
+        // listings explicitly marked as deactivated by subscription expiry.
+        await db.collection("products").updateMany(
+          { sellerId: String(payment.userId), status: "inactive", subscriptionDeactivatedAt: { $exists: true } },
+          { $set: { status: "active", updatedAt: now }, $unset: { subscriptionDeactivatedAt: "" } },
+          { session }
+        );
+        await db.collection("admin_audit_log").insertOne({
+          action: "vendor_subscription_payment_verified", actorId: payment.userId, actorRole: "system_webhook",
+          targetType: "vendor_subscription", targetId: payment.userId, reference, amountGhs: expectedSubscriptionAmount / 100, plan: subscriptionPlan,
+          currency: "GHS", periodStartAt, periodEndAt, createdAt: now
+        }, { session });
+      });
+    } catch (error) {
+      console.error("Vendor subscription webhook could not be applied:", error);
+      return new NextResponse("Vendor subscription payment requires retry or manual reconciliation", { status: 503 });
+    } finally {
+      await session.endSession();
+    }
+    return NextResponse.json({ ok: true });
+  }
+
   const order = await db.collection("orders").findOne({ "payment.reference": reference, "payment.provider": "paystack" });
   if (order) {
     if (!["pending_payment", "paid"].includes(String(order.status))) {
@@ -402,6 +617,39 @@ async function postWebhook(request: Request) {
       return NextResponse.json({ ok: true });
     }
 
+    try {
+      await recordAdvertisingPaymentLedger(db, {
+        campaignId: campaign._id,
+        advertiserUserId: campaign.advertiserUserId,
+        provider: "paystack",
+        reference,
+        transactionId: String(campaignTransactionId),
+        amountSubunit: verifiedAmount,
+        currency: String(data.currency).toUpperCase(),
+        verifiedAt: new Date()
+      });
+    } catch {
+      await recordReconciliation(
+        db,
+        { reference, provider: "paystack" },
+        {
+          $set: {
+            campaignId: campaign._id,
+            reason: "advertising_billing_ledger_write_or_conflict",
+            status: "manual_review",
+            detectedAt: new Date(),
+            expectedAmount: campaign.payment?.amount,
+            verifiedAmount,
+            verifiedCurrency: String(data.currency).toUpperCase(),
+            transactionId: String(campaignTransactionId)
+          },
+          $setOnInsert: { reference, provider: "paystack" }
+        },
+        { upsert: true }
+      );
+      return new NextResponse("Verified advertising payment requires ledger reconciliation", { status: 503 });
+    }
+
     // Webhook completion must apply the same approval and launch checks as the
     // browser verification path, even if the advertiser closes the checkout tab.
     const application = await db.collection("advertiser_applications").findOne({
@@ -416,7 +664,7 @@ async function postWebhook(request: Request) {
     const validDates = !Number.isNaN(startAt.getTime()) && !Number.isNaN(endAt.getTime()) && endAt > startAt && endAt > new Date();
     const validCreative = campaign.placement === "top_strip"
       ? typeof campaign.creativeText === "string" && Boolean(campaign.creativeText.trim()) && campaign.creativeText.length <= 180 && !(typeof campaign.creativeUrl === "string" && campaign.creativeUrl)
-      : typeof campaign.creativeUrl === "string" && /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) && campaign.creativeUrl.length <= 5_600_000;
+      : typeof campaign.creativeUrl === "string" && isValidStoredCampaignCreative(campaign.creativeUrl, String(campaign.advertiserUserId));
     const eligible = campaign.status === "approved" && applicationApproved &&
       allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
     const now = new Date();
@@ -442,7 +690,7 @@ async function postWebhook(request: Request) {
         _id: campaign._id,
         "payment.reference": reference,
         "payment.provider": "paystack",
-        billingStatus: { $ne: "paid" },
+        billingStatus: "payment_pending",
         // Do not activate a campaign if its review state changed after checks.
         status: eligible ? "approved" : campaign.status
       },

@@ -3,7 +3,7 @@ import { ArrowLeft, Building2, FileText, ShieldCheck } from "lucide-react";
 
 const policies = [
   { id: "terms", title: "1. Company Advertising Terms and Conditions", paragraphs: [
-    "These terms govern advertising services offered by Kejetia Market Online Shopping Mall (the Platform) to a company, organisation, sole trader or authorised representative (Advertiser). By creating an advertiser profile, submitting a campaign or paying for advertising, the Advertiser agrees to these terms and the policies linked on this page.",
+    "These terms govern advertising services offered by Kejetia Online Mall (the Platform) to a company, organisation, sole trader or authorised representative (Advertiser). By creating an advertiser profile, submitting a campaign or paying for advertising, the Advertiser agrees to these terms and the policies linked on this page.",
     "The Advertiser must provide accurate identity, company, billing, contact and campaign information and must be authorised to act for the named business. The Platform may request verification before approving or continuing campaigns. Creating an advertiser profile does not automatically approve a campaign or grant seller permissions.",
     "Campaigns are subject to placement availability, creative review, payment confirmation, applicable law and Platform rules. A payment receipt alone does not guarantee publication. The Platform may reject, pause, restrict or remove a campaign that is unlawful, misleading, unsafe, infringing, unpaid, or inconsistent with the agreed placement. Material decisions should be communicated where reasonably practicable.",
     "The Advertiser is responsible for the legality, substantiation, permissions and accuracy of all claims, products, prices, promotions, testimonials, images, video, music, trademarks and destination URLs it submits. The Advertiser must not advertise counterfeit goods, unlawful services, deceptive financial offers, prohibited products, discriminatory content or content that infringes another person's rights.",
@@ -58,10 +58,10 @@ export default function AdvertiserLegalPage() {
   return <main className="app-page"><div className="app-shell legal-page">
     <Link className="back-link" href="/advertiser/signup"><ArrowLeft size={16}/> Back to company signup</Link>
     <header className="legal-header">
-      <span className="section-kicker"><Building2 size={15}/> KEJETIA MARKET ONLINE SHOPPING MALL · ADVERTISER LEGAL</span>
+      <span className="section-kicker"><Building2 size={15}/> KEJETIA ONLINE MALL · ADVERTISER LEGAL</span>
       <h1>Company advertising policies and agreements</h1>
       <p><strong>Policy version: 1 November 2026.</strong> Review each document relevant to your company before creating an advertiser profile. These policies govern advertising access and are separate from buyer and seller marketplace terms.</p>
-      <p><ShieldCheck size={16} style={{display:"inline",verticalAlign:"text-bottom"}}/> These are operational policy documents, not legal advice. Before live commercial use, have a Ghana-qualified lawyer review them for applicable advertising, consumer, privacy, electronic transactions, tax and payment rules.</p>
+      <p><ShieldCheck size={16} style={{display:"inline",verticalAlign:"text-bottom"}}/> Published advertiser terms and platform policies of KEJETIA ONLINE MALL. Effective 1 November 2026. Advertisers must comply with these terms, applicable law, and any campaign-specific conditions presented before payment or publication.</p>
     </header>
     <nav className="legal-index" aria-label="Advertiser policies"><h2>Documents</h2><ol>{policies.map(policy=><li key={policy.id}><a href={`#${policy.id}`}>{policy.title}</a></li>)}</ol></nav>
     <article className="legal-document">{policies.map(policy=><section id={policy.id} key={policy.id}><h2>{policy.title}</h2>{policy.paragraphs.map((paragraph,index)=><p key={index}>{paragraph}</p>)}</section>)}</article>

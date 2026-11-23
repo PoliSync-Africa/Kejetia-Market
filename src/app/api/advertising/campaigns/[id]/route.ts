@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { Document, Filter } from "mongodb";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
@@ -52,6 +53,7 @@ export async function PATCH(request: Request) {
   const objective = valueText(body.objective, 80);
   const creativeUrl = typeof body.creativeUrl === "string" ? body.creativeUrl.trim() : "";
   const creativeText = valueText(body.creativeText, 180);
+  const templateId = valueText(body.templateId, 40);
   const rawDestinationUrl = valueText(body.destinationUrl, 1000);
   let destinationUrl = "";
   if (rawDestinationUrl) {
@@ -75,6 +77,15 @@ export async function PATCH(request: Request) {
   if (budget !== null && (!Number.isFinite(budget) || budget < 0)) return NextResponse.json({ error: "Budget must be a valid non-negative amount." }, { status: 400 });
 
   const db = await getDatabase();
+  if (placement !== "top_strip") {
+    const settings = await db.collection("platform_settings").findOne(({ _id: "advertising_template_settings" } as unknown as Filter<Document>));
+    const availableTemplates = Array.isArray(settings?.templates) ? settings.templates : [
+      { id: "hero-sale", enabled: true }, { id: "brand-spotlight", enabled: true }, { id: "seasonal-event", enabled: true }
+    ];
+    if (!templateId || !availableTemplates.some((item: { id?: string; enabled?: boolean }) => item.id === templateId && item.enabled !== false)) {
+      return NextResponse.json({ error: "Choose a currently enabled promotional template and accept its final preview before saving." }, { status: 400 });
+    }
+  }
   const campaigns = db.collection("advertising_campaigns");
   const campaign = await campaigns.findOne({ _id: new ObjectId(id), advertiserUserId: user._id });
   if (!campaign) return NextResponse.json({ error: "Campaign not found for this account." }, { status: 404 });
@@ -121,7 +132,7 @@ export async function PATCH(request: Request) {
     },
     {
       $set: {
-        name, placement, objective, creativeUrl: storedCreativeUrl, creativeText, destinationUrl, startAt, endAt,
+        name, placement, objective, templateId: placement === "top_strip" ? null : templateId, creativeUrl: storedCreativeUrl, creativeText, destinationUrl, startAt, endAt,
         budget: budget === null ? null : Math.round(budget * 100) / 100,
         status: "pending_review",
         updatedAt: now

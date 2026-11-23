@@ -126,6 +126,25 @@ export async function POST(request: Request) {
   }
   const file = form.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "Image file is required." }, { status: 400 });
+  // Preserve small animated GIF campaign creatives rather than flattening them.
+  const gifSignature = file.type === "image/gif";
+  if (gifSignature) {
+    if (purpose !== "campaign") return NextResponse.json({ error: "Animated GIFs are supported for campaign creatives only." }, { status: 415 });
+    if (file.size <= 0 || file.size > 3 * 1024 * 1024) return NextResponse.json({ error: "Animated campaign GIFs must be 3 MB or smaller." }, { status: 413 });
+    const gifBuffer = Buffer.from(await file.arrayBuffer());
+    const signature = gifBuffer.subarray(0, 6).toString("ascii");
+    if (gifBuffer.length < 13 || (signature !== "GIF87a" && signature !== "GIF89a")) return NextResponse.json({ error: "This file is not a valid GIF image." }, { status: 415 });
+    const key = `campaigns/${user._id.toString()}/${new Date().toISOString().slice(0, 10)}/${randomUUID()}.gif`;
+    const client = new S3Client({ region: "auto", endpoint, credentials: { accessKeyId, secretAccessKey } });
+    try {
+      await client.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: gifBuffer, ContentType: "image/gif", CacheControl: "public, max-age=31536000, immutable", Metadata: { uploadedBy: user._id.toString(), originalName: file.name.slice(0, 120), sourceFormat: "gif" } }));
+      const base = publicUrl.replace(/\/+$/, "");
+      return NextResponse.json({ url: `${base}/${key.split("/").map(encodeURIComponent).join("/")}`, key, format: "gif" }, { status: 201 });
+    } catch {
+      return NextResponse.json({ error: "Animated GIF upload failed. Check the R2 credentials and bucket permissions." }, { status: 502 });
+    } finally { client.destroy(); }
+  }
+
   if (file.size <= 0 || file.size > MAX_IMAGE_UPLOAD_BYTES) {
     return NextResponse.json({ error: "Each source image must be 15 MB or smaller before automatic conversion." }, { status: 413 });
   }

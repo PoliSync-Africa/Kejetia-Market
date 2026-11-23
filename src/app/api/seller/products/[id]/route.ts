@@ -3,6 +3,7 @@ import { readJsonObjectLimited } from "@/lib/limited-json";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
+import { resolveActiveFeaturedPromotionKey, isProductPromotionAllowedByCalendar } from "@/lib/featured-promotion-calendar";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ type RouteContext = { params: Promise<{ id: string }> };
 const allowedPromotions = [
   "flash_sale", "limited_time_discount", "percentage_off_sale", "akwasidae",
   "bronya_akyedɛ", "otekokooso", "opemsuo", "black_friday", "lucky_day_sales",
-  "akwaaba_promo", "new_arrivals"
+  "akwaaba_promo", "christmas", "eid", "ramadan", "new_arrivals"
 ];
 const discountPromotions = ["flash_sale", "limited_time_discount", "percentage_off_sale"];
 const maxPromotionDuration = 14 * 24 * 60 * 60 * 1000;
@@ -180,6 +181,8 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 
   const db = await getDatabase();
+  const calendarSettings = await db.collection<{ _id: string; schedule?: unknown; updatedAt?: Date; updatedBy?: unknown; defaultLowStockThreshold?: number }>("platform_settings").findOne({ _id: "featured_promotion_calendar" }, { projection: { schedule: 1 } });
+  const activeSeasonalKey = resolveActiveFeaturedPromotionKey(calendarSettings?.schedule);
   const products = db.collection("products");
   // Always scope the write by the authenticated seller, not just the supplied product ID.
   const existing = await products.findOne({ _id: new ObjectId(id), sellerId: user._id.toString() });
@@ -188,6 +191,15 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
   if (existing.status === "archived") {
     return NextResponse.json({ error: "Archived products cannot be edited. Create a new listing if you need to relist this item." }, { status: 409 });
+  }
+  // Sellers may only manage listings that are already active or paused.
+  // This also blocks inactive listings disabled by subscription expiry: editing
+  // their details must not route them through review and restore marketplace visibility.
+  const sellerManageableStatuses = ["active", "paused"];
+  if (!sellerManageableStatuses.includes(String(existing.status))) {
+    return NextResponse.json({
+      error: "Listings that are inactive, awaiting review, or blocked by moderation can only be restored by an authorised administrator or the applicable subscription renewal."
+    }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   if (hasName) {
@@ -239,6 +251,9 @@ export async function PATCH(request: Request, context: RouteContext) {
         return NextResponse.json({ error: "Choose a valid promotion type." }, { status: 400 });
       }
       const type = promotionObject.type;
+      if (!isProductPromotionAllowedByCalendar(type, activeSeasonalKey)) {
+        return NextResponse.json({ error: "This seasonal promotion is not currently approved in the Super Admin promotion calendar. Choose the scheduled seasonal promotion or wait for its approved window." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+      }
       const isDiscount = discountPromotions.includes(type);
       const listPrice = Math.round(Number(updates.price ?? existing.price) * 100) / 100;
       const discountPercent = Number(body.discountPercent ?? 0);
@@ -291,6 +306,16 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "No supported inventory or promotion changes were supplied." }, { status: 400 });
   }
 
+  const hasProductDetails = hasName || hasDescription || hasCategory || hasPrice || hasImages ||
+    hasSizes || hasColors || hasBrand || hasSku || hasCondition || hasWarranty || hasShippingInfo;
+  // Record the listing's intended visibility before moderation so approval does not
+  // accidentally publish a listing that the seller had paused.
+  if (hasProductDetails) {
+    const reviewReturnStatus = existing.status === "paused" ? "paused" : "active";
+    updates.reviewReturnStatus = reviewReturnStatus;
+    updates.status = "pending_review";
+  }
+
   const clearPromotion = updates.__clearPromotion === true;
   delete updates.__clearPromotion;
   const updateDocument: { $set: Record<string, unknown>; $unset?: Record<string, ""> } = { $set: updates };
@@ -299,23 +324,21 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 
   const updateResult = await products.updateOne(
-    { _id: new ObjectId(id), sellerId: user._id.toString(), status: { $ne: "archived" } },
+    { _id: new ObjectId(id), sellerId: user._id.toString(), status: existing.status },
     updateDocument,
   );
   if (updateResult.matchedCount !== 1) {
     return NextResponse.json({ error: "This product changed while you were editing it. Refresh your inventory and try again." }, { status: 409 });
   }
 
-  const hasProductDetails = hasName || hasDescription || hasCategory || hasPrice || hasImages ||
-    hasSizes || hasColors || hasBrand || hasSku || hasCondition || hasWarranty || hasShippingInfo;
-  const message = endPromotion
-    ? "Promotion ended successfully."
-    : hasPromotion
-      ? "Product promotion updated successfully."
-      : hasStatus
-        ? (body.status === "paused" ? "Product paused and hidden from the marketplace." : "Product reactivated and visible on the marketplace.")
-        : hasProductDetails
-          ? "Product details updated successfully."
+  const message = hasProductDetails
+    ? "Product details saved and submitted for approval. The listing remains hidden until an authorised moderator approves it."
+    : endPromotion
+      ? "Promotion ended successfully."
+      : hasPromotion
+        ? "Product promotion updated successfully."
+        : hasStatus
+          ? (body.status === "paused" ? "Product paused and hidden from the marketplace." : "Product reactivated and visible on the marketplace.")
           : "Inventory updated successfully.";
   return NextResponse.json({ message }, { headers: { "Cache-Control": "no-store" } });
 }

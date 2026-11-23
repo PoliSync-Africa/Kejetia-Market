@@ -1,0 +1,99 @@
+name: Controlled seller shop-name production migration
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kejetia-seller-store-name-production-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: contains(github.event.head_commit.message, '[run-seller-store-name-migration]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Require configured production endpoint and cron credential
+        env:
+          SITE_URL: ${{ secrets.PRODUCTION_SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${SITE_URL:-}" || -z "${CRON_SECRET:-}" ]]; then
+            echo "PRODUCTION_SITE_URL and CRON_SECRET repository secrets are required." >&2
+            exit 1
+          fi
+          echo "Production endpoint and cron credential are configured."
+
+      - name: Wait for production route and run the guarded migration once
+        env:
+          SITE_URL: ${{ secrets.PRODUCTION_SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          body_file="$(mktemp)"
+          trap 'rm -f "$body_file"' EXIT
+          ready=false
+          # Generate a throwaway token for the readiness probe instead of
+          # storing a credential-shaped literal in the workflow source.
+          probe_token="readiness-probe-${RANDOM}-${RANDOM}"
+          probe_header="Authorization: Bearer ${probe_token}"
+
+          # A 401 proves the new, enabled route is live without starting a migration.
+          for attempt in $(seq 1 60); do
+            code="$(curl --silent --show-error --max-time 8 \
+              --output "$body_file" --write-out "%{http_code}" \
+              --request POST "${SITE_URL%/}/api/internal/migrations/seller-store-name" \
+              --header "$probe_header" \
+              --header "Content-Type: application/json" \
+              --data '{}')" || code="000"
+
+            if [[ "$code" == "401" ]]; then
+              ready=true
+              break
+            fi
+
+            if [[ "$code" == "403" || "$code" == "404" || "$code" == "503" || "$code" == "000" ]]; then
+              if grep -q "Production database configuration is not valid" "$body_file"; then
+                cat "$body_file" >&2
+                exit 1
+              fi
+              echo "Production route is not ready yet (HTTP $code); retry $attempt/60."
+              sleep 5
+              continue
+            fi
+
+            echo "Unexpected readiness-probe status HTTP $code:" >&2
+            cat "$body_file" >&2
+            exit 1
+          done
+
+          if [[ "$ready" != "true" ]]; then
+            echo "Production migration endpoint did not become ready within the retry window." >&2
+            exit 1
+          fi
+
+          # Only one authenticated migration request is sent. Give it a long
+          # timeout so a slow MongoDB connection cannot cause concurrent retries.
+          code="$(curl --silent --show-error --max-time 180 \
+            --output "$body_file" --write-out "%{http_code}" \
+            --request POST "${SITE_URL%/}/api/internal/migrations/seller-store-name" \
+            --header "Authorization: Bearer ${CRON_SECRET}" \
+            --header "Content-Type: application/json" \
+            --data '{}')" || code="000"
+
+          cat "$body_file"
+          if [[ "$code" == "200" ]] && grep -Eq '"status"[[:space:]]*:[[:space:]]*"complete"' "$body_file"; then
+            echo "Controlled production seller shop-name migration completed."
+            exit 0
+          fi
+
+          echo "Migration trigger failed with HTTP $code." >&2
+          exit 1

@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
     return NextResponse.json({ error: "Invalid pagination." }, { status: 400 });
   }
-  if (!["all", "active", "suspended"].includes(status)) return NextResponse.json({ error: "Invalid product status filter." }, { status: 400 });
+  if (!["all", "active", "suspended", "pending_review", "removed"].includes(status)) return NextResponse.json({ error: "Invalid product status filter." }, { status: 400 });
   const filter: Record<string, unknown> = {};
   if (status !== "all") filter.status = status;
   if (q) {
@@ -68,8 +68,8 @@ export async function PATCH(request: Request) {
   const id = typeof parsed.value.id === "string" ? parsed.value.id : "";
   const status = typeof parsed.value.status === "string" ? parsed.value.status : "";
   const reason = typeof parsed.value.reason === "string" ? parsed.value.reason.trim().slice(0, 300) : "";
-  if (!ObjectId.isValid(id) || !["active", "suspended"].includes(status) || reason.length < 8) {
-    return NextResponse.json({ error: "A valid product ID, active/suspended status and a reason of at least 8 characters are required." }, { status: 400 });
+  if (!ObjectId.isValid(id) || !["active", "suspended", "removed"].includes(status) || reason.length < 8) {
+    return NextResponse.json({ error: "A valid product ID, an eligible moderation status and a reason of at least 8 characters are required." }, { status: 400 });
   }
   const client = await getMongoClient();
   const db = await getDatabase();
@@ -79,15 +79,45 @@ export async function PATCH(request: Request) {
   let outcome: "updated" | "not_found" | "conflict" = "conflict";
   try {
     await session.withTransaction(async () => {
-      const current = await db.collection("products").findOne({ _id: targetId }, { session, projection: { status: 1 } });
+      const current = await db.collection("products").findOne(
+        { _id: targetId },
+        { session, projection: { status: 1, reviewReturnStatus: 1 } }
+      );
       if (!current) { outcome = "not_found"; return; }
-      if (current.status !== "active" && current.status !== "suspended") { outcome = "conflict"; return; }
-      if (current.status === status) { outcome = "conflict"; return; }
-      const update = await db.collection("products").updateOne({ _id: targetId, status: current.status }, { $set: { status, updatedAt: now, moderationUpdatedAt: now, moderationUpdatedBy: admin._id, moderationReason: reason } }, { session });
+      const allowedTransitions: Record<string, string[]> = {
+        pending_review: ["active", "suspended", "removed"],
+        active: ["suspended"],
+        suspended: ["active", "removed"],
+        removed: []
+      };
+      if (!allowedTransitions[current.status]?.includes(status)) { outcome = "conflict"; return; }
+      // An edited paused listing must remain paused when its new details are approved.
+      // New listings and active listings default to active when approved.
+      const nextStatus = current.status === "pending_review" && status === "active"
+        ? (current.reviewReturnStatus === "paused" ? "paused" : "active")
+        : status;
+      const set: Record<string, unknown> = {
+        status: nextStatus,
+        updatedAt: now,
+        moderationUpdatedAt: now,
+        moderationUpdatedBy: admin._id,
+        moderationReason: reason
+      };
+      const update = await db.collection("products").updateOne(
+        { _id: targetId, status: current.status },
+        {
+          $set: set,
+          ...(current.status === "pending_review" && status === "active"
+            ? { $unset: { reviewReturnStatus: "" } }
+            : {})
+        },
+        { session }
+      );
       if (update.modifiedCount !== 1) { outcome = "conflict"; return; }
       await db.collection("admin_audit_log").insertOne({
-        actorId: admin._id, actorType: "super_admin", action: status === "suspended" ? "product_suspended" : "product_restored",
-        targetType: "product", targetId, reason, previousStatus: current.status, nextStatus: status, createdAt: now
+        actorId: admin._id, actorType: "super_admin",
+        action: current.status === "pending_review" && status === "active" ? "product_listing_approved" : status === "removed" ? "product_listing_rejected" : status === "suspended" ? "product_suspended" : "product_restored",
+        targetType: "product", targetId, reason, previousStatus: current.status, nextStatus, createdAt: now
       }, { session });
       outcome = "updated";
     });

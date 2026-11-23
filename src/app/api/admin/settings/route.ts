@@ -20,7 +20,6 @@ export async function GET() {
   const defaultLowStockThreshold = typeof configuredThreshold === "number" && Number.isSafeInteger(configuredThreshold) && configuredThreshold >= 0 && configuredThreshold <= 100000 ? configuredThreshold : 20;
   return NextResponse.json({
     settings: {
-      platformFeePercent: 5,
       currency: "GHS",
       defaultLowStockThreshold,
       sellerListingRequiresApproval: true,
@@ -29,7 +28,7 @@ export async function GET() {
       editableSettings: ["defaultLowStockThreshold"]
     },
     operationalCounts: { activeProducts, pendingSellerApplications },
-    notice: "The default low-stock threshold is configurable here. Platform fee, tax and seller-approval policy remain read-only because changing them requires coordinated updates across checkout, payment and seller workflows."
+    notice: "The default low-stock threshold is configurable here. Vendor subscription prices are GH₵100 monthly and GH₵1,050 yearly; payment verification, trial eligibility and expiry enforcement are handled by the subscription workflow."
   }, { headers: { "Cache-Control": "no-store" } });
 }
 

@@ -9,26 +9,42 @@ const workspaceMenu = read("../src/components/GlobalWorkspaceMenu.tsx");
 const visitorPrompt = read("../src/components/VisitorSignInPrompt.tsx");
 const homepage = read("../src/app/HomePageClient.tsx");
 const marketplaceImage = read("../src/components/MarketplaceImage.tsx");
+const globalStyles = read("../src/app/globals.css");
 
 test("storefront does not eagerly render internal workspace UI", () => {
   assert.match(layout, /RouteAwareWorkspaceUi/);
   assert.doesNotMatch(layout, /import GlobalWorkspaceMenu from/);
   assert.doesNotMatch(layout, /import VisitorSignInPrompt from/);
   assert.match(routeAwareUi, /dynamic\(\(\) => import\("\.\/GlobalWorkspaceMenu"\)\)/);
-  assert.match(routeAwareUi, /dynamic\(\(\) => import\("\.\/VisitorSignInPrompt"\)\)/);
-  assert.match(routeAwareUi, /if \(pathname === "\/"\) return null/);
+  assert.match(homepage, /import VisitorSignInPrompt from "@\/components\/VisitorSignInPrompt"/);
+  assert.match(homepage, /<VisitorSignInPrompt sessionState=/);
+  assert.match(routeAwareUi, /return pathname !== "\/" \?/);
+  assert.doesNotMatch(routeAwareUi, /VisitorSignInPrompt/);
+  assert.match(workspaceMenu, /if \(pathname === "\/"\) return null/);
 });
 
-test("global account UI avoids duplicate homepage session checks", () => {
-  assert.match(workspaceMenu, /if \(pathname === "\/"\) return/);
-  assert.match(visitorPrompt, /if \(pathname === "\/"\) return/);
+test("global account UI resolves shared session and only renders floating sign-in on the guest homepage", () => {
+  assert.ok(routeAwareUi.includes('if (pathname === "/")'));
+  assert.match(routeAwareUi, /fetch\("\/api\/auth\/me"/);
+  assert.match(routeAwareUi, /fetch\("\/api\/super-admin\/auth\/me"/);
+  assert.match(routeAwareUi, /Promise\.all\(/);
+  assert.doesNotMatch(routeAwareUi, /VisitorSignInPrompt/);
+  assert.doesNotMatch(workspaceMenu, /fetch\(["']\/api\/auth\/me/);
+  assert.doesNotMatch(visitorPrompt, /fetch\(["']\/api\/auth\/me/);
+  assert.match(workspaceMenu, /accessMode: AccessMode; staffPermissions: string\[\]/);
+  assert.match(visitorPrompt, /sessionState: SessionState/);
 });
 
 test("category rail animation respects visibility and reduced motion", () => {
   assert.match(homepage, /prefers-reduced-motion: reduce/);
   assert.match(homepage, /new IntersectionObserver/);
   assert.match(homepage, /document\.visibilityState !== "visible"/);
-  assert.match(homepage, /}, 50\)/);
+  assert.match(homepage, /scrollLeft \+= 0\.6/);
+  assert.match(globalStyles, /\.category-rail-track\{[^}]*scroll-snap-type:none/);
+  assert.doesNotMatch(globalStyles, /\.category-rail-track\{[^}]*scroll-snap-type:x mandatory/);
+  assert.match(globalStyles, /\.category-rail-card,[\s\S]*?color: #ffffff !important/);
+  assert.match(globalStyles, /\.button-primary,[\s\S]*?color: #ffffff !important/);
+  assert.match(homepage, /\}, 100\)/);
 });
 
 test("promotion carousel does not auto-rotate off-screen or for reduced motion", () => {
@@ -47,8 +63,21 @@ test("remote product images bypass the app server's Next.js image optimizer", ()
   assert.match(marketplaceImage, /sizes=\{sizes\}/);
 });
 
-test("homepage remote images are resized by the source CDN", () => {
-  assert.match(homepage, /<picture><source media="\(max-width: 768px\)" sizes="90vw" srcSet="https:\/\/images\.unsplash\.com\/photo-1441986300917-64674bd600d8\?auto=format&fit=crop&w=320&h=220&q=45 320w,[\s\S]*?640w"[\s\S]*?<Image src="https:\/\/images\.unsplash\.com\/photo-1441986300917-64674bd600d8\?auto=format&fit=crop&w=640&h=390&q=50"[^>]*priority fetchPriority="high" unoptimized \/><\/picture>/);
-  assert.match(homepage, /<picture><source sizes="\(max-width: 768px\) 90vw, 360px" srcSet="https:\/\/images\.unsplash\.com\/photo-1542838132-92c53300491e\?auto=format&fit=crop&w=240&h=180&q=38 240w,[\s\S]*?480w"[\s\S]*?<Image src="https:\/\/images\.unsplash\.com\/photo-1542838132-92c53300491e\?auto=format&fit=crop&w=360&h=270&q=40"[^>]*loading="lazy" unoptimized \/><\/picture>/);
-  assert.match(homepage, /photo-1523275335684-37898b6baf30\?auto=format&fit=crop&w=640&h=640&q=55"[^>]*unoptimized/);
+test("homepage remote images are sized for their rendered dimensions", () => {
+  assert.ok(homepage.includes("photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=675&q=80"));
+  assert.ok(homepage.includes("photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&h=675&q=80"));
+  assert.match(homepage, /sizes="\(max-width: 760px\) 100vw, 50vw"[^>]*unoptimized/, "premium hero images should use responsive sizing");
+  const promotionImages = [...homepage.matchAll(/<Image\b[^>]*>/g)]
+    .map(([element]) => element)
+    .filter((element) => element.includes("ad.creativeUrl") || element.includes("photo-1483985988355") || element.includes("photo-1496181133206"));
+  assert.equal(promotionImages.length, 2, "homepage should have two promotion Image elements checked for priority");
+  for (const image of promotionImages) {
+    assert.match(image, /sizes\s*=\s*"\(max-width: 760px\) 100vw, 50vw"/, "promotion images should declare responsive rendered sizes");
+    assert.match(image, /\bunoptimized\b/, "promotion images should bypass the app image optimizer");
+    assert.match(image, /priority\s*=\s*\{\s*slot\s*===\s*0\s*\}/, "promotion image priority should depend on the first slot");
+    assert.match(image, /fetchPriority\s*=\s*\{\s*slot\s*===\s*0\s*\?\s*"high"\s*:\s*"auto"\s*\}/, "fetch priority should be high only for the first slot");
+  }
+  assert.ok(!homepage.includes("photo-1523275335684-37898b6baf30"), "removed demo watch artwork must not return to the homepage");
+  assert.ok(homepage.includes("/assets/product-image-placeholder.svg"), "empty promotion slots should use the Kejetia placeholder");
+  assert.ok(!homepage.includes("Minimal watch product"), "removed demo watch listing must not return to the homepage");
 });

@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { readJsonObjectLimited } from "@/lib/limited-json";
+import { isValidStoredCampaignCreative } from "@/lib/campaign-media";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,7 @@ export async function POST(request: Request) {
   const application = await db.collection("advertiser_applications").findOne({ _id: campaign.advertiserApplicationId, userId: user._id, status: "approved" });
   if (!application) return NextResponse.json({ error: "Your company application must be approved before campaign payment can be accepted." }, { status: 409 });
   if (campaign.billingStatus === "paid") return NextResponse.json({ error: "This campaign has already been paid." }, { status: 409 });
+  if (campaign.billingStatus === "admin_comped") return NextResponse.json({ error: "This campaign has an audited Super Admin fee waiver; no payment is due." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   const startAt = new Date(campaign.startAt);
   const endAt = new Date(campaign.endAt);
   if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime()) || endAt <= startAt || endAt <= new Date()) {
@@ -47,8 +49,8 @@ export async function POST(request: Request) {
     if (typeof campaign.creativeText !== "string" || !campaign.creativeText.trim() || campaign.creativeText.length > 180 || (typeof campaign.creativeUrl === "string" && campaign.creativeUrl)) {
       return NextResponse.json({ error: "The top-carousel text must be present and no longer than 180 characters before payment." }, { status: 409 });
     }
-  } else if (typeof campaign.creativeUrl !== "string" || !/^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(campaign.creativeUrl) || campaign.creativeUrl.length > 5_600_000) {
-    return NextResponse.json({ error: "Upload a valid JPG, PNG, WebP, GIF or AVIF campaign image of 4 MB or less before payment." }, { status: 409 });
+  } else if (typeof campaign.creativeUrl !== "string" || !isValidStoredCampaignCreative(campaign.creativeUrl, user._id.toString())) {
+    return NextResponse.json({ error: "Upload a valid campaign image through Kejetia Market before payment. The image must be stored in your account's approved R2 campaign folder." }, { status: 409 });
   }
   if (campaign.payment?.reference) {
     const existingReference = campaign.payment.reference;
@@ -150,7 +152,7 @@ export async function POST(request: Request) {
 
   const reference = `KMADPS_${campaign._id.toString()}_${Date.now()}`;
   const claim = await campaigns.updateOne(
-    { _id: campaign._id, advertiserUserId: user._id, status: "approved", billingStatus: { $ne: "paid" }, $or: [{ "payment.reference": { $exists: false } }, { "payment.reference": null }, { "payment.reference": "" }] },
+    { _id: campaign._id, advertiserUserId: user._id, status: "approved", billingStatus: { $nin: ["paid", "admin_comped", "payment_pending"] }, $or: [{ "payment.reference": { $exists: false } }, { "payment.reference": null }, { "payment.reference": "" }] },
     { $set: { "payment.provider": provider, "payment.reference": reference, "payment.amount": amount, "payment.currency": "GHS", "payment.initializedAt": new Date(), billingStatus: "payment_pending", updatedAt: new Date() } }
   );
   if (claim.modifiedCount !== 1) return NextResponse.json({ error: "Payment is already in progress or this campaign is no longer eligible for payment." }, { status: 409 });

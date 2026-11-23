@@ -1,4 +1,5 @@
 "use client";
+import { formatGhanaMobileInput } from "@/lib/ghana-mobile";
 
 import AdminWorkspaceBrand from "@/components/AdminWorkspaceBrand";
 
@@ -108,7 +109,7 @@ export default function StaffManagementPage() {
       <div className="card-heading"><UserPlus /><div><h2>Create staff account</h2><p>Use a unique account and a strong initial password of at least 12 characters.</p></div></div>
       <form className="form-stack" onSubmit={createStaff}>
         <div className="form-grid"><label>First name<input required maxLength={60} value={form.firstName} onChange={e => setForm({...form, firstName:e.target.value})} /></label><label>Surname<input required maxLength={60} value={form.surname} onChange={e => setForm({...form, surname:e.target.value})} /></label></div>
-        <div className="form-grid"><label>Email<input type="email" value={form.email} onChange={e => setForm({...form, email:e.target.value})} /></label><label>Phone<input type="tel" value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} /></label></div>
+        <div className="form-grid"><label>Email<input type="email" value={form.email} onChange={e => setForm({...form, email:e.target.value})} /></label><label>Phone<input type="tel" value={form.phone} onChange={e => setForm({...form, phone:formatGhanaMobileInput(e.target.value)})} pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" /></label></div>
         <label>Initial password<input required type="password" minLength={12} maxLength={128} autoComplete="new-password" value={form.password} onChange={e => setForm({...form, password:e.target.value})} /></label>
         <label>Reason for creating this staff account (at least 10 characters)<textarea required minLength={10} maxLength={300} value={createReason} onChange={e => setCreateReason(e.target.value)} /></label>
         <fieldset className="form-stack"><legend>Permissions</legend>{permissions.map(permission => <label key={permission} className="legal-consent"><input type="checkbox" checked={selected.includes(permission)} onChange={e => setSelected(current => e.target.checked ? [...current, permission] : current.filter(item => item !== permission))} /><span>{permissionLabels[permission] || permission}</span></label>)}</fieldset>

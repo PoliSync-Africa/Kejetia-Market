@@ -1,64 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, LogIn } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 type SessionState = "checking" | "signed-in" | "signed-out";
+type PrivilegedSessionState = "checking" | "signed-in" | "signed-out" | "unknown";
 
-export default function VisitorSignInPrompt() {
+export default function VisitorSignInPrompt(props: { sessionState: SessionState; privilegedSessionState: PrivilegedSessionState }) {
   const pathname = usePathname();
-  const [sessionState, setSessionState] = useState<SessionState>("checking");
+  const { sessionState, privilegedSessionState } = props;
 
-  const refreshSession = useCallback(async () => {
-    try {
-      const response = await fetch("/api/auth/me", {
-        cache: "no-store",
-        credentials: "same-origin",
-      });
-      const data = await response.json().catch(() => ({}));
-      setSessionState(response.ok && data?.authenticated === true ? "signed-in" : "signed-out");
-    } catch {
-      // Do not show a sign-in prompt while authentication status is unknown.
-      setSessionState("checking");
-    }
-  }, []);
-
-  useEffect(() => {
-    // The homepage already resolves account state in HomePageClient. Do not
-    // issue a duplicate /api/auth/me request for its global sign-in prompt.
-    if (pathname === "/") return;
-    let active = true;
-    const check = async () => {
-      try {
-        const response = await fetch("/api/auth/me", {
-          cache: "no-store",
-          credentials: "same-origin",
-        });
-        const data = await response.json().catch(() => ({}));
-        if (active) setSessionState(response.ok && data?.authenticated === true ? "signed-in" : "signed-out");
-      } catch {
-        if (active) setSessionState("checking");
-      }
-    };
-
-    void check();
-    const onFocus = () => void refreshSession();
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") void refreshSession();
-    };
-    window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      active = false;
-      window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [pathname, refreshSession]);
-
+  // Never show the floating visitor CTA while a user is on an authentication
+  // screen or inside a privileged workspace, including during route transitions.
   const excludedRoute =
     pathname === "/account" ||
+    pathname.startsWith("/account/") ||
+    pathname === "/signup" ||
+    pathname.startsWith("/signup/") ||
+    pathname === "/signin" ||
+    pathname.startsWith("/signin/") ||
+    pathname === "/sign-in" ||
+    pathname.startsWith("/sign-in/") ||
+    pathname === "/login" ||
+    pathname.startsWith("/login/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
     pathname.startsWith("/super-admin") ||
     pathname.startsWith("/api/") ||
     pathname.startsWith("/checkout") ||
@@ -66,7 +33,7 @@ export default function VisitorSignInPrompt() {
     pathname.startsWith("/forgot-password") ||
     pathname.startsWith("/reset-password");
 
-  if (sessionState !== "signed-out" || excludedRoute) return null;
+  if (sessionState !== "signed-out" || privilegedSessionState !== "signed-out" || excludedRoute) return null;
 
   return (
     <aside className="visitor-signin-prompt" aria-label="Sign in to Kejetia Market">

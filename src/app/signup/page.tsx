@@ -1,8 +1,11 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import "../seller-registration-responsive.css";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Circle, Eye, EyeOff, ShieldCheck, ShoppingBag } from "lucide-react";
+import { trackMarketplaceEvent } from "@/lib/analytics-client";
+import { formatGhanaMobileInput, normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
+import { ArrowLeft, CheckCircle2, Circle, Eye, EyeOff, ShieldCheck, Store, ChevronRight } from "lucide-react";
 
 const LEGAL_VERSION = "2026-10-27";
 
@@ -23,9 +26,24 @@ export default function BuyerSignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
+  const [signInHref, setSignInHref] = useState("/account");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedReturnToRaw = params.get("returnTo") || "";
+    const requestedReturnTo = requestedReturnToRaw === "/cart" ? "/?saved=1" : requestedReturnToRaw;
+    const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo) || String(requestedReturnTo).match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnTo : null;
+    const reason = params.get("authReason") || "";
+    const safeReason = ["cart", "checkout", "orders", "notifications", "saved", "profile"].includes(reason) ? reason : null;
+    const continuation = new URLSearchParams();
+    if (safeReturnTo) continuation.set("returnTo", safeReturnTo);
+    if (safeReturnTo && safeReason) continuation.set("authReason", safeReason);
+    setSignInHref(`/account${continuation.size ? `?${continuation.toString()}` : ""}`);
+  }, []);
 
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
-  const validPhone = /^0[25][0-9]{8}$/.test(form.phone.replace(/\D/g, ""));
+  const hasPhone = form.phone.trim().length > 0;
+  const validPhone = !hasPhone || normalizeGhanaMobilePhone(form.phone) !== null;
   const maxBirthDate = useMemo(() => new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10), []);
   const passwordRules = [
     { label: "8–128 characters", met: form.password.length >= 8 && form.password.length <= 128 },
@@ -42,7 +60,7 @@ export default function BuyerSignupPage() {
     setMessage("");
   }
   function updatePhone(value: string) {
-    setForm(current => ({ ...current, phone: value.replace(/\D/g, "").slice(0, 10) }));
+    setForm(current => ({ ...current, phone: formatGhanaMobileInput(value) }));
     setPhoneChallengeId(""); setPhoneToken(""); setPhoneCode(""); setPhoneVerified(false);
     setMessage("");
   }
@@ -54,8 +72,8 @@ export default function BuyerSignupPage() {
       const phoneEndpoint = "/api/seller/phone-verification/request";
       const response = await fetch(kind === "email" ? emailEndpoint : phoneEndpoint, {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store",
-        body: JSON.stringify(kind === "email" ? { email: form.email.trim() } : {
-          email: form.email.trim(), phone: form.phone.trim(), emailVerificationChallengeId: emailChallengeId, emailVerificationToken: emailToken,
+        body: JSON.stringify(kind === "email" ? { email: form.email.trim(), firstName: form.firstName.trim() } : {
+          email: form.email.trim(), firstName: form.firstName.trim(), phone: form.phone.trim(), emailVerificationChallengeId: emailChallengeId, emailVerificationToken: emailToken,
         }),
       });
       const data = await response.json().catch(() => ({}));
@@ -101,8 +119,8 @@ export default function BuyerSignupPage() {
       if (!emailVerified || !emailChallengeId || !emailToken) {
         setError(true); setMessage("Verify your email address before continuing."); return;
       }
-      if (!validPhone) {
-        setError(true); setMessage("Enter a valid 10-digit Ghana mobile number."); return;
+      if (hasPhone && !validPhone) {
+        setError(true); setMessage("Enter a phone number in +233241234567 format, or leave it blank and verify it later."); return;
       }
       setStep(1); return;
     }
@@ -120,13 +138,10 @@ export default function BuyerSignupPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setMessage(""); setError(false);
     if (!emailVerified || !emailChallengeId || !emailToken) {
-      setError(true); setMessage("Verify your email address before creating your buyer account."); return;
+      setError(true); setMessage("Verify your email address before creating your account."); return;
     }
-    if (!validPhone) {
-      setError(true); setMessage("Enter a valid 10-digit Ghana mobile number, for example 0241234567."); return;
-    }
-    if ((phoneChallengeId || phoneToken) && (!phoneVerified || !phoneChallengeId || !phoneToken)) {
-      setError(true); setMessage("Finish mobile verification or restart the form without submitting an incomplete code."); return;
+    if (hasPhone && !validPhone) {
+      setError(true); setMessage("Enter a phone number in +233241234567 format, or leave it blank and verify it later."); return;
     }
     if (form.password !== form.confirmPassword) {
       setError(true); setMessage("Your passwords do not match."); return;
@@ -141,33 +156,44 @@ export default function BuyerSignupPage() {
         body: JSON.stringify({
           firstName: form.firstName.trim(), surname: form.surname.trim(), email: form.email.trim(), phone: form.phone.trim(),
           emailVerificationChallengeId: emailChallengeId, emailVerificationToken: emailToken,
-          ...(phoneVerified && phoneChallengeId && phoneToken ? { phoneVerificationChallengeId: phoneChallengeId, phoneVerificationToken: phoneToken } : {}),
+          phoneVerificationChallengeId: phoneChallengeId, phoneVerificationToken: phoneToken,
           password: form.password, dateOfBirth: form.dateOfBirth, accountType: "buyer",
           legalConsent: form.legalConsent, legalVersion: LEGAL_VERSION,
         }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "We couldn't create your account. Please review the form and try again.");
-      const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
-      const safeReturnTo = ["/cart", "/?saved=1", "/?notifications=1"].includes(requestedReturnTo || "") ? requestedReturnTo : null;
+      void trackMarketplaceEvent("sign_up");
+      const redirectParams = new URLSearchParams(window.location.search);
+      const requestedReturnTo = redirectParams.get("returnTo");
+      const normalizedReturnTo = requestedReturnTo === "/cart" ? "/?saved=1" : requestedReturnTo;
+      const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(normalizedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? normalizedReturnTo : null;
       window.location.assign(safeReturnTo || "/");
     } catch (e) {
       setError(true); setMessage(e instanceof Error ? e.message : "We couldn't reach the account service. Check your connection and try again.");
     } finally { setBusy(false); }
   }
 
-  return <main className="app-page account-auth-wallpaper buyer-signup-page">
+  return <main className="app-page account-auth-wallpaper seller-registration-wallpaper buyer-signup-page">
     <div className="app-shell" style={{ maxWidth: 760, paddingTop: 28, paddingBottom: 48 }}>
       <Link className="back-link" href="/"><ArrowLeft size={16}/> Back to shopping</Link>
       <section className="account-card" style={{ width: "100%", maxWidth: 620, margin: "20px auto 0", padding: "clamp(22px, 4vw, 36px)" }}>
-        <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><span style={{ display: "grid", placeItems: "center", width: 52, height: 52, borderRadius: 16, color: "#E05700", background: "#fff1e8" }}><ShoppingBag size={26}/></span></div>
-        <p className="section-kicker" style={{ textAlign: "center", color: "#E05700" }}>BUYER ACCOUNT</p>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, marginBottom: 18 }}>
+          <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 58, height: 58, borderRadius: 18, background: "linear-gradient(145deg, #ff8a24 0%, #ed5b00 100%)", boxShadow: "0 8px 20px rgba(237,91,0,.22)" }}>
+            <svg width="34" height="34" viewBox="0 0 40 40" fill="none" focusable="false">
+              <path d="M7 16.5 10.2 8h19.6l3.2 8.5" stroke="white" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M6 16.5h28v15H6z" fill="white" fillOpacity=".16" stroke="white" strokeWidth="2.2" strokeLinejoin="round"/>
+              <path d="M14 31.5V21h12v10.5M6 16.5c0 2.2 1.6 3.8 3.7 3.8s3.7-1.6 3.7-3.8c0 2.2 1.6 3.8 3.7 3.8s3.7-1.6 3.7-3.8c0 2.2 1.6 3.8 3.7 3.8s3.7-1.6 3.7-3.8c0 2.2 1.6 3.8 3.8 3.8s3.7-1.6 3.7-3.8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </span>
+          <span style={{ color: "var(--text-color, #202124)", fontSize: 15, fontWeight: 800, letterSpacing: "-.25px" }}>KEJETIA <span style={{ color: "var(--brand-orange-contrast)" }}>ONLINE MALL</span></span>
+        </div>
         <h1 style={{ textAlign: "center", marginBottom: 8 }}>Create your Kejetia account</h1>
         <p className="muted" style={{ textAlign: "center", margin: "0 auto 24px", maxWidth: 480 }}>Create a personal account to shop, save favourites, track orders and manage deliveries.</p>
         <div aria-label="Signup progress" style={{ marginBottom: 24 }}>
           <p className="muted" style={{ textAlign: "center", fontWeight: 600 }}>Step {step + 1} of 3</p>
           <ol style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, padding: 0, margin: 0, listStyle: "none" }}>
-            {["Personal details", "Account security", "Terms & consent"].map((label, index) => <li key={label} aria-current={step === index ? "step" : undefined} style={{ minWidth: 0, textAlign: "center", padding: "10px 5px", borderRadius: 10, border: step === index ? "2px solid #E05700" : "1px solid rgba(224,87,0,.22)", background: step === index ? "#fff1e8" : "rgba(255,255,255,.68)", color: "#242424", fontSize: 12, fontWeight: step === index ? 600 : 400, overflowWrap: "anywhere" }}>{index + 1}. {label}</li>)}
+            {["Personal details", "Account security", "Terms & consent"].map((label, index) => <li key={label} aria-current={step === index ? "step" : undefined} style={{ minWidth: 0, textAlign: "center", padding: "10px 5px", borderRadius: 10, border: step === index ? "2px solid var(--brand-orange-contrast)" : "1px solid var(--brand-orange-tint-border)", background: step === index ? "var(--brand-orange-tint)" : "rgba(255,255,255,.68)", color: "#242424", fontSize: 12, fontWeight: step === index ? 600 : 400, overflowWrap: "anywhere" }}>{index + 1}. {label}</li>)}
           </ol>
         </div>
         <form className="form-stack" onSubmit={event => step < 2 ? continueStep(event) : submit(event)}>
@@ -184,10 +210,10 @@ export default function BuyerSignupPage() {
               {emailChallengeId && !emailVerified && <div className="verification-code-row"><input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={emailCode} onChange={e => setEmailCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || emailCode.length !== 6} onClick={() => void verifyCode("email")}>Verify email</button></div>}
             </div>
           </section>
-          <label>Ghana mobile number<input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel-national" inputMode="numeric" pattern="0[25][0-9]{8}" minLength={10} maxLength={10} placeholder="024 123 4567" readOnly={phoneVerified} required /></label>
+          <label>Ghana mobile number (optional)<input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233241234567 (optional)" readOnly={phoneVerified} /><small className="muted">Phone verification is optional; you can skip it now and verify later in account settings.</small></label>
           {form.phone && <section className="contact-verification-panel" aria-label="Optional mobile verification">
             <div className="contact-verification-item">
-              <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile (optional)"}</strong><small className="muted">Mobile OTP is optional for buyer accounts.</small>
+              <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile (optional)"}</strong><small className="muted">You can verify this number now or skip and do it later in account settings.</small>
               {!phoneVerified && <button type="button" className={`button ${validPhone && emailVerified ? "button-primary" : "button-soft"}`} disabled={otpBusy || !validPhone || !emailVerified} onClick={() => void requestCode("phone")}>{otpBusy ? "Please wait…" : phoneChallengeId ? "Resend mobile code" : "Send mobile code"}</button>}
               {phoneChallengeId && !phoneVerified && <div className="verification-code-row"><input aria-label="Mobile verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={phoneCode} onChange={e => setPhoneCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || phoneCode.length !== 6} onClick={() => void verifyCode("phone")}>Verify mobile</button></div>}
             </div>
@@ -204,16 +230,16 @@ export default function BuyerSignupPage() {
             <h2 id="buyer-legal-heading">Terms and privacy</h2>
             <p>Review the policies that apply to your personal shopping account.</p>
             <ul className="legal-document-links"><li><Link href="/legal#terms">Terms and Conditions</Link></li><li><Link href="/legal#buyer-agreement">Buyer Agreement</Link></li><li><Link href="/legal#privacy">Privacy Policy</Link></li><li><Link href="/legal#refunds">Refunds and Returns</Link></li></ul>
-            <label className="legal-consent"><input type="checkbox" checked={form.legalConsent} onChange={e => setForm(current => ({ ...current, legalConsent: e.target.checked }))} required /><span>I agree to the Terms and Conditions and applicable policies.</span></label>
+            <p className="muted">Your consent selection is shown beside the Google sign-up option above.</p>
           </section>}
           {step > 0 && <button type="button" className="button button-soft full" disabled={busy} onClick={() => { setStep(current => current - 1); setMessage(""); setError(false); }}>Back</button>}
-          <button className="button button-primary full" type="submit" disabled={busy || (step === 2 && (!form.legalConsent || !emailVerified))}>{busy ? "Creating your account…" : step === 0 ? "Continue to account security" : step === 1 ? "Continue to terms" : "Create buyer account"}</button>
+          <button className="button button-primary full" type="submit" disabled={busy || (step === 2 && (!form.legalConsent || !emailVerified))}>{busy ? "Creating your account…" : step === 0 ? "Continue to account security" : step === 1 ? "Continue to terms" : "Create account"}</button>
           {message && <div className={`form-message ${error ? "form-error" : ""}`} role={error ? "alert" : "status"}>{message}</div>}
-          <p className="muted" style={{ textAlign: "center", margin: 0 }}>Already have an account? <Link href="/account" style={{ color: "#E05700", fontWeight: 600 }}>Sign in</Link></p>
+          <p className="muted" style={{ textAlign: "center", margin: 0 }}>Already have an account? <Link href={signInHref} style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}>Sign in</Link></p>
         </form>
       </section>
-      <p className="muted" style={{ textAlign: "center", marginTop: 22 }}>Want to sell on Kejetia? <Link href="/seller/onboarding" style={{ color: "#E05700", fontWeight: 600 }}>Register as a seller</Link></p>
-      <p style={{ textAlign: "center", color: "var(--muted-color, #6b7280)", fontSize: 13 }}><ShieldCheck size={14} style={{ display: "inline", verticalAlign: "middle", marginRight: 5 }}/> Your personal details are handled securely. Seller approval is a separate process.</p>
+      <section className="buyer-signup-promo" aria-label="Vendor registration"><p className="buyer-signup-promo-title">Want to sell on Kejetia?</p><Link className="vendor-registration-cta" href="/seller/onboarding"><Store size={21} strokeWidth={2.4} /><span>Register as a vendor</span><ChevronRight size={19} strokeWidth={2.5} /></Link></section>
+      <p className="registration-footer"><ShieldCheck size={19} aria-hidden="true" /><span>Your personal details are handled securely. Vendor approval is a separate process.</span></p>
     </div>
   </main>;
 }

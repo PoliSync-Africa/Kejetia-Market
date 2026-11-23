@@ -1,0 +1,84 @@
+import type { MetadataRoute } from "next";
+import { ObjectId } from "mongodb";
+import { getDatabase } from "../lib/mongodb";
+import { getPublicSiteUrl } from "../lib/site-url";
+
+const publicRoutes = [
+  { path: "/", changeFrequency: "daily", priority: 1 },
+  { path: "/advertise", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/advertiser-legal", changeFrequency: "monthly", priority: 0.3 },
+  { path: "/cookies", changeFrequency: "yearly", priority: 0.2 },
+  { path: "/help", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/legal", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/legal/returns", changeFrequency: "monthly", priority: 0.4 },
+  { path: "/legal/seller-guide", changeFrequency: "monthly", priority: 0.4 },
+  { path: "/legal/support-policy", changeFrequency: "monthly", priority: 0.3 },
+  { path: "/policies", changeFrequency: "monthly", priority: 0.4 },
+  { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/returns", changeFrequency: "monthly", priority: 0.4 },
+  { path: "/seller-guide", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/seller-policies", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
+] satisfies Array<{
+  path: string;
+  changeFrequency: NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
+  priority: number;
+}>;
+
+const PUBLIC_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+async function getPublicProductSlugs(): Promise<Array<{ slug: string; updatedAt?: Date }>> {
+  if (!process.env.MONGODB_URI) return [];
+
+  try {
+    const db = await getDatabase();
+    const profiles = await db.collection("seller_profiles").find(
+      { businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] } },
+      { projection: { userId: 1 } },
+    ).toArray();
+    const sellerIds = [...new Set(profiles.map((profile) => String(profile.userId || "")).filter((id) => /^[a-f0-9]{24}$/i.test(id)))];
+    if (!sellerIds.length) return [];
+
+    const objectIds = sellerIds.map((id) => new ObjectId(id));
+    const approvedSellers = await db.collection("users").find(
+      { _id: { $in: objectIds }, role: "seller", sellerStatus: "approved" },
+      { projection: { _id: 1 } },
+    ).toArray();
+    const approvedIds = approvedSellers.map((seller) => String(seller._id));
+    if (!approvedIds.length) return [];
+
+    // Support legacy product records that store sellerId as either a string or MongoDB ObjectId.
+    const approvedSellerIds = approvedSellers.flatMap((seller) => [String(seller._id), seller._id]);
+    const products = await db.collection("products").find(
+      { status: "active", sellerId: { $in: approvedSellerIds }, slug: { $type: "string", $ne: "" } },
+      { projection: { slug: 1, updatedAt: 1 } },
+    ).toArray();
+
+    return products
+      .filter((product) => typeof product.slug === "string" && PUBLIC_SLUG_PATTERN.test(product.slug))
+      .map((product) => ({
+        slug: product.slug as string,
+        ...(product.updatedAt instanceof Date ? { updatedAt: product.updatedAt } : {}),
+      }));
+  } catch {
+    // Preserve the static public sitemap if the catalogue database is temporarily unavailable.
+    return [];
+  }
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const siteUrl = getPublicSiteUrl();
+  const staticEntries: MetadataRoute.Sitemap = publicRoutes.map(({ path, changeFrequency, priority }) => ({
+    url: new URL(path, siteUrl).toString(),
+    changeFrequency,
+    priority,
+  }));
+  const products = await getPublicProductSlugs();
+  const productEntries: MetadataRoute.Sitemap = products.map(({ slug, updatedAt }) => ({
+    url: new URL(`/product/${encodeURIComponent(slug)}`, siteUrl).toString(),
+    changeFrequency: "weekly",
+    priority: 0.6,
+    ...(updatedAt ? { lastModified: updatedAt } : {}),
+  }));
+  return [...staticEntries, ...productEntries];
+}
