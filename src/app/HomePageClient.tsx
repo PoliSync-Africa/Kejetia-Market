@@ -316,6 +316,7 @@ export default function HomePage() {
       if (!target.closest(".header-filter-wrap, .mobile-filter-panel")) setHeaderFiltersOpen(false);
       if (!target.closest(".storefront-language-wrap")) setLanguageMenuOpen(false);
       if (!target.closest(".all-categories-wrap, #all-categories-menu")) setCategoryMenuOpen(false);
+      if (!target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) setMegaMenuOpen(false);
       if (!target.closest(".workspace-menu-row, .workspace-menu-panel")) setMobileMenu(false);
     }
 
@@ -327,6 +328,7 @@ export default function HomePage() {
       setHeaderFiltersOpen(false);
       setLanguageMenuOpen(false);
       setCategoryMenuOpen(false);
+      setMegaMenuOpen(false);
       setMobileMenu(false);
     }
 
@@ -458,6 +460,8 @@ export default function HomePage() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const categoryMenuRef = useRef<HTMLDivElement | null>(null);
+  const [megaMenuOpen, setMegaMenuOpen] = useState(false);
+  const [megaMenuActiveCategory, setMegaMenuActiveCategory] = useState("Featured");
   const [headerFiltersOpen, setHeaderFiltersOpen] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
   useEffect(() => { try { const saved = window.localStorage.getItem("kejetia-language"); if (saved === "en" || saved === "tw" || saved === "fr") setLanguage(saved); } catch {} }, []);
