@@ -667,6 +667,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   animation: fresh-home-pair-in .32s ease both;
 }
 .storefront-rebuild-v1 .fresh-home-card {
+  background: #ff5a00;
   position: relative;
   display: flex;
   align-items: center;
@@ -680,7 +681,11 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   transform: translateZ(0);
 }
 .storefront-rebuild-v1 .fresh-home-card-image {
-  z-index: -2;
+  z-index: -1;
+  left: auto !important;
+  right: 0 !important;
+  width: 48% !important;
+  height: 100% !important;
   object-fit: cover;
   object-position: center;
   transition: transform .6s cubic-bezier(.2,.7,.2,1);
@@ -690,15 +695,20 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   position: absolute;
   z-index: -1;
   inset: 0;
+  background: #ff5a00;
   pointer-events: none;
 }
-.storefront-rebuild-v1 .fresh-home-card--warm .fresh-home-card-shade {
-  background: linear-gradient(90deg, rgba(255, 246, 235, .99) 0%, rgba(255, 243, 227, .95) 40%, rgba(255, 225, 186, .68) 62%, rgba(255, 150, 24, .08) 100%);
+.storefront-rebuild-v1 .fresh-home-card--warm,
+.storefront-rebuild-v1 .fresh-home-card--orange {
+  background: #ff5a00;
 }
+.storefront-rebuild-v1 .fresh-home-card--warm .fresh-home-card-shade,
 .storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-shade {
-  background: linear-gradient(90deg, rgba(246, 72, 0, .98) 0%, rgba(248, 75, 0, .92) 42%, rgba(255, 92, 0, .62) 62%, rgba(255, 116, 0, .05) 100%);
+  background: #ff5a00;
 }
 .storefront-rebuild-v1 .fresh-home-card-copy {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -707,16 +717,16 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   padding: clamp(22px, 3.2vw, 60px);
 }
 .storefront-rebuild-v1 .fresh-home-card-copy > small {
-  color: #f4510b;
+  color: #ffffff;
   font-size: clamp(9px, .75vw, 12px);
   font-weight: 800;
   letter-spacing: .12em;
   line-height: 1.25;
 }
-.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy > small { color: #ffe5d8; }
+.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy > small { color: #ffffff; }
 .storefront-rebuild-v1 .fresh-home-card-copy > strong {
   max-width: 560px;
-  color: #15202a;
+  color: #ffffff;
   font-size: clamp(24px, 2.55vw, 48px);
   font-weight: 850;
   letter-spacing: -.055em;
@@ -726,12 +736,12 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 .storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy > strong { color: #fff; }
 .storefront-rebuild-v1 .fresh-home-card-copy > span {
   max-width: 390px;
-  color: #26333d;
+  color: #ffffff;
   font-size: clamp(12px, 1vw, 17px);
   font-weight: 520;
   line-height: 1.45;
 }
-.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy > span { color: #fff7f2; }
+.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy > span { color: #ffffff; }
 .storefront-rebuild-v1 .fresh-home-card-copy > b {
   display: inline-flex;
   align-items: center;
@@ -798,6 +808,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   .storefront-rebuild-v1 .fresh-home-hero { padding: 12px 10px 18px; }
   .storefront-rebuild-v1 .fresh-home-pair { gap: 8px; }
   .storefront-rebuild-v1 .fresh-home-card { min-height: 250px; border-radius: 15px; }
+  .storefront-rebuild-v1 .fresh-home-card-image { width: 42% !important; opacity: .96; }
   .storefront-rebuild-v1 .fresh-home-card-copy { width: 83%; padding: 14px 12px; gap: 9px; }
   .storefront-rebuild-v1 .fresh-home-card-copy > small { font-size: 8px; letter-spacing: .06em; }
   .storefront-rebuild-v1 .fresh-home-card-copy > strong { font-size: clamp(17px, 4vw, 25px); letter-spacing: -.04em; }
