@@ -52,3 +52,21 @@ test("empty sponsored, video, brand and seasonal placements are not rendered wit
   assert.match(home, /const campaign = activeAdCampaigns\.find\(c => c\.placement === "festival_takeover" && c\.creativeUrl\)!\s*;/);
   assert.match(home, /const campaign = activeAdCampaigns\.find\(c => c\.placement === "festival_takeover" && c\.creativeUrl\)!;\s*if \(!campaign\) return null;/);
 });
+
+test("header utility icons use consistent professional controls with accessible focus states", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  for (const selector of [
+    "messages-header-action",
+    "notification-trigger",
+    "wishlist-head",
+    "account-avatar-only",
+  ]) {
+    assert.ok(home.includes(selector), "expected header action: " + selector);
+    assert.ok(css.includes("header-actions ." + selector), "missing styling for header action: " + selector);
+  }
+  assert.match(css, /Consistent header utility controls: messages, alerts, saved items and account/);
+  assert.match(css, /:focus-visible[\s\S]*?outline: 3px solid rgba\(244, 81, 11, \.28\)/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?header-actions \.messages-header-action[\s\S]*?width: 36px !important/);
+});
+
