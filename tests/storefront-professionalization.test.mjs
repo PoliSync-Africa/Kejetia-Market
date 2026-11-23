@@ -88,8 +88,8 @@ test("desktop and mobile filter panels submit filter values to the server", () =
 
 test("homepage seller CTA reaches the dedicated onboarding workflow through its registration route", () => {
   const sellerRegisterRoute = read("../src/app/seller/register/page.tsx");
-  assert.match(storefront, /href="\\/seller\\/register" className="campaign-seller-cta campaign-seller-service-item"/);
-  assert.match(sellerRegisterRoute, /redirect\\("\\/seller\\/onboarding"\\)/);
+  assert.match(storefront, /href="\/seller\/register" className="campaign-seller-cta campaign-seller-service-item"/);
+  assert.match(sellerRegisterRoute, /redirect\("\/seller\/onboarding"\)/);
 });
 
 
