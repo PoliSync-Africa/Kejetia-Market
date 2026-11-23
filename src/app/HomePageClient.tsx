@@ -1740,7 +1740,7 @@ export default function HomePage() {
           setAssistantOpen(true);
           window.requestAnimationFrame(() => document.getElementById("kejetia-ai-assistant")?.scrollIntoView({ behavior: "smooth", block: "start" }));
         }}>
-          <Sparkles className="campaign-seller-service-icon" size={16} aria-hidden="true" />
+          <Volume2 className="campaign-seller-service-icon" size={16} aria-hidden="true" />
           <span className="campaign-seller-service-copy">
             <span className="campaign-seller-service-name">AI speaks Asante Twi</span>
             <span className="campaign-seller-service-detail">Ask in Twi and listen to spoken replies</span>
