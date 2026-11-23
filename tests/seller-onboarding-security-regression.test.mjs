@@ -6,6 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const onboard = read("../src/app/api/seller/onboard/route.ts");
 const signup = read("../src/app/api/auth/signup/route.ts");
 const products = read("../src/app/api/seller/products/route.ts");
+const onboardingPage = read("../src/app/seller/onboarding/page.tsx");
 
 test("seller onboarding requires both verified, unexpired, account-bound OTP challenges", () => {
   const emailLookup = onboard.indexOf('collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({');
