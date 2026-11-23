@@ -3606,7 +3606,11 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
   html body .mobile-bottom-nav > a,
   html body .mobile-bottom-nav > button,
   html body .mobile-bottom-nav > .mobile-bottom-filter-trigger,
-  html body .mobile-bottom-nav > .mobile-bottom-notification-trigger {
+  html body .mobile-bottom-nav > .mobile-bottom-notification-trigger,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > a,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > button,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > .mobile-bottom-filter-trigger,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > .mobile-bottom-notification-trigger {
     flex: 1 1 20% !important;
     width: 20% !important;
     min-width: 0 !important;
@@ -3629,7 +3633,8 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
     cursor: pointer !important;
   }
 
-  html body .mobile-bottom-nav > .mobile-bottom-notification-trigger > button {
+  html body .mobile-bottom-nav > .mobile-bottom-notification-trigger > button,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > .mobile-bottom-notification-trigger > button {
     width: 100% !important;
     height: 100% !important;
     min-height: 0 !important;
@@ -3647,7 +3652,8 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
     cursor: pointer !important;
   }
 
-  html body .mobile-bottom-nav > .mobile-bottom-filter-trigger > button {
+  html body .mobile-bottom-nav > .mobile-bottom-filter-trigger > button,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > .mobile-bottom-filter-trigger > button {
     width: 100% !important;
     height: 100% !important;
     min-height: 0 !important;
@@ -3664,12 +3670,21 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
     font: 600 10px/1.15 system-ui, sans-serif !important;
     cursor: pointer !important;
   }
-  html body .mobile-bottom-nav svg {
+  html body .mobile-bottom-nav svg,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav svg {
     display: block !important;
     width: 23px !important;
     height: 23px !important;
     flex: 0 0 23px !important;
+    color: #e94f00 !important;
+    stroke: #e94f00 !important;
     stroke-width: 1.9 !important;
+  }
+  html body .mobile-bottom-nav > a > span,
+  html body .mobile-bottom-nav > button > span,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > a > span,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > button > span {
+    color: #e94f00 !important;
   }
   html body .mobile-bottom-nav > a:focus-visible,
   html body .mobile-bottom-nav > button:focus-visible,
@@ -3678,7 +3693,5 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
     outline: 2px solid #26313d !important;
     outline-offset: -3px !important;
   }
-  body:has(.mobile-bottom-nav) {
-    padding-bottom: calc(94px + env(safe-area-inset-bottom)) !important;
-  }
+  /* The storefront already reserves space below its content; keep this fixed bar out of the document flow. */
 }
