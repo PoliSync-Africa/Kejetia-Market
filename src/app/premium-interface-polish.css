@@ -1254,3 +1254,36 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   .storefront-rebuild-v1 .fresh-home-card-copy > b,
   .storefront-rebuild-v1 .fresh-home-pagination button { transition: none !important; }
 }
+
+/* Rolling hero transition: the former right card slides into the left slot,
+   while the next collection enters from the right. Keep corner curves subtle. */
+.storefront-rebuild-v1 .fresh-home-pair {
+  animation: none !important;
+}
+.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card:first-child {
+  animation: fresh-home-card-shift-left .58s cubic-bezier(.22,.72,.2,1) both !important;
+}
+.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card:nth-child(2) {
+  animation: fresh-home-card-enter-right .48s cubic-bezier(.22,.72,.2,1) both !important;
+}
+.storefront-rebuild-v1 .fresh-home-card {
+  border-radius: 12px 12px 9px 9px !important;
+}
+@keyframes fresh-home-card-shift-left {
+  from { opacity: .82; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes fresh-home-card-enter-right {
+  from { opacity: .45; transform: translateX(22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (max-width: 760px) {
+  .storefront-rebuild-v1 .fresh-home-card { border-radius: 10px 10px 8px 8px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card:first-child,
+  .storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card:nth-child(2) {
+    animation: none !important;
+  }
+}
+
