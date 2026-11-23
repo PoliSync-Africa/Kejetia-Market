@@ -43,7 +43,12 @@ export async function POST(request: Request) {
   const campaignId = typeof body.campaignId === "string" ? body.campaignId : "";
   const eventType = body.event;
   const visitorId = typeof body.visitorId === "string" && /^[a-zA-Z0-9_-]{16,80}$/.test(body.visitorId) ? body.visitorId : "";
-  if (!ObjectId.isValid(campaignId) || !["impression", "click"].includes(String(eventType)) || !visitorId) {
+  if (
+    !ObjectId.isValid(campaignId) ||
+    typeof eventType !== "string" ||
+    !["impression", "click"].includes(eventType) ||
+    !visitorId
+  ) {
     return NextResponse.json({ error: "Provide a valid campaign, event type, and anonymous visitor key." }, { status: 400, headers: noStore });
   }
 
@@ -66,7 +71,7 @@ export async function POST(request: Request) {
   // One consented, anonymous unique event per visitor, campaign, event type, and UTC day.
   // The deterministic document ID provides atomic deduplication without storing IPs or raw visitor identifiers.
   const day = now.toISOString().slice(0, 10);
-  const eventId = hashIdentifier([campaignId, String(eventType), visitorKey, day].join(":"));
+  const eventId = hashIdentifier([campaign._id.toString(), eventType, visitorKey, day].join(":"));
   const record = {
     _id: eventId,
     campaignId: campaign._id,
@@ -77,7 +82,7 @@ export async function POST(request: Request) {
     createdAt: now
   };
   try {
-    const result = await db.collection<{ _id: string; campaignId: ObjectId; eventType: unknown; visitorKey: string; day: string; placement: string; createdAt: Date }>("advertising_campaign_events").updateOne(
+    const result = await db.collection<{ _id: string; campaignId: ObjectId; eventType: string; visitorKey: string; day: string; placement: string; createdAt: Date }>("advertising_campaign_events").updateOne(
       { _id: eventId },
       { $setOnInsert: record },
       { upsert: true }
