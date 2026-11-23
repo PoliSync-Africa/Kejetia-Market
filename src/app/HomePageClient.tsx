@@ -203,7 +203,7 @@ const HOME_HERO_PAIRS = [
     right: { eyebrow: "FRESH FINDS", title: "New Arrivals Just for You", copy: "Discover the latest products from sellers across Ghana.", cta: "Explore Now", href: "#products", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" }
   },
   {
-    left: { eyebrow: "TECH & EVERYDAY ESSENTIALS", title: "Find Your Next Favourite", copy: "Explore electronics, home essentials and more from local sellers.", cta: "Browse Finds", href: "#products", image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1200&h=760&q=85", theme: "warm" },
+    left: { eyebrow: "TECH & EVERYDAY ESSENTIALS", title: "Find Your Next Favourite", copy: "Explore electronics, home essentials and more from local sellers.", cta: "Browse Finds", href: "#products", image: "/assets/product-image-placeholder.svg", theme: "warm" },
     right: { eyebrow: "STYLE YOUR WAY", title: "Fresh Looks, Great Finds", copy: "Discover fashion and accessories for every day.", cta: "Explore Fashion", href: "#products", image: "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" }
   },
   {
