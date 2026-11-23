@@ -454,3 +454,117 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   }
   .storefront-rebuild-v1 { padding-bottom: 76px !important; }
 }
+
+
+/* Keep the featured offer first; secondary promotions follow the shopping entry points. */
+.storefront-rebuild-v1 .homepage-campaign-layout {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+}
+.storefront-rebuild-v1 .homepage-campaign-layout > .campaign-savings-banner { order: 1 !important; }
+.storefront-rebuild-v1 .homepage-campaign-layout > .storefront-reference-categories { order: 2 !important; }
+.storefront-rebuild-v1 .homepage-campaign-layout > .campaign-deal-tiles { order: 3 !important; }
+.storefront-rebuild-v1 .homepage-campaign-layout > .campaign-premium-deals { order: 4 !important; }
+.storefront-rebuild-v1 .homepage-campaign-layout > .campaign-announcement-strip { order: 5 !important; }
+.storefront-rebuild-v1 .storefront-reference-categories {
+  width: min(100% - 36px, 1600px) !important;
+  margin: 0 auto !important;
+  padding: 22px 18px 24px !important;
+  border-radius: 20px !important;
+  background: #fff !important;
+}
+.storefront-rebuild-v1 .storefront-reference-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.storefront-rebuild-v1 .storefront-reference-section-head h2 {
+  margin: 0 !important;
+  font-size: clamp(21px, 2.3vw, 29px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.04em !important;
+}
+.storefront-rebuild-v1 .storefront-reference-section-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #f4510b !important;
+  font-weight: 750;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.storefront-rebuild-v1 .storefront-reference-category-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 12px;
+}
+.storefront-rebuild-v1 .storefront-reference-category-tile {
+  display: flex;
+  min-width: 0;
+  min-height: 136px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 12px 7px;
+  border: 1px solid #ece9e5;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fff, #fdfcfb);
+  color: #24272a;
+  box-shadow: 0 3px 10px rgba(17,24,39,.045);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.storefront-rebuild-v1 .storefront-reference-category-tile:hover {
+  transform: translateY(-2px);
+  border-color: #ffb36f;
+  box-shadow: 0 7px 20px rgba(244,81,11,.09);
+}
+.storefront-rebuild-v1 .storefront-reference-category-icon {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border-radius: 14px;
+  background: #fff1e7;
+  color: #f4510b;
+}
+.storefront-rebuild-v1 .storefront-reference-category-tile strong {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.storefront-rebuild-v1 .storefront-reference-category-more .storefront-reference-category-icon {
+  background: #fff;
+  border: 1px solid #ffb36f;
+}
+@media (max-width: 760px) {
+  .storefront-rebuild-v1 .homepage-campaign-layout { gap: 16px !important; }
+  .storefront-rebuild-v1 .storefront-reference-categories {
+    width: 100% !important;
+    padding: 20px 16px 18px !important;
+    border-radius: 18px !important;
+  }
+  .storefront-rebuild-v1 .storefront-reference-section-head { margin-bottom: 14px; }
+  .storefront-rebuild-v1 .storefront-reference-section-head h2 { font-size: 22px !important; }
+  .storefront-rebuild-v1 .storefront-reference-section-head a { font-size: 12px; }
+  .storefront-rebuild-v1 .storefront-reference-category-grid {
+    display: flex;
+    overflow-x: auto;
+    gap: 10px;
+    padding: 2px 1px 10px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .storefront-rebuild-v1 .storefront-reference-category-grid::-webkit-scrollbar { display: none; }
+  .storefront-rebuild-v1 .storefront-reference-category-tile {
+    flex: 0 0 112px;
+    min-height: 124px;
+    scroll-snap-align: start;
+  }
+  .storefront-rebuild-v1 .storefront-reference-category-icon { width: 48px; height: 48px; }
+}
