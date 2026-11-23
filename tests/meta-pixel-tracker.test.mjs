@@ -99,3 +99,14 @@ test("Meta Pixel failure after consent withdrawal keeps the revoked status", asy
   assert.match(onerrorHandler, /script\.dataset\.status = consentStillAllowed \? "failed" : "revoked"/);
   assert.match(onerrorHandler, /reportPixelStatus\(consentStillAllowed \? "failed" : "revoked"\)/);
 });
+
+test("Meta Pixel status card preserves revoked status when advertising consent is off", async () => {
+  const statusCard = await source("../src/components/MetaPixelStatusCard.tsx");
+  const readStart = statusCard.indexOf("function readPixelStatus()");
+  const readEnd = statusCard.indexOf("\n}\n\nconst statusCopy", readStart);
+  assert.ok(readStart >= 0 && readEnd > readStart, "readPixelStatus should exist");
+  const readPixelStatus = statusCard.slice(readStart, readEnd);
+  assert.match(readPixelStatus, /const current = .*__kejetiaMetaPixelStatus/);
+  assert.match(readPixelStatus, /if \(!advertisingConsent\) return current === "revoked" \? "revoked" : "consent-required"/);
+  assert.match(readPixelStatus, /if \(current\) return current/);
+});
