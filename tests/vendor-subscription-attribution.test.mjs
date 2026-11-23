@@ -18,19 +18,27 @@ const attributionApi = read("../src/app/api/super-admin/attribution/route.ts");
 const attributionPage = read("../src/app/super-admin/attribution/page.tsx");
 const migration = read("../scripts/grant-existing-vendor-trials.mjs");
 
-test("vendor registration requires attribution and an explanation for Other", () => {
-  assert.match(onboarding, /Where did you hear about Kejetia Online Mall\? <strong>Required<\/strong>/);
+test("vendor registration makes referral attribution optional but requires an explanation when Other is selected", () => {
+  assert.match(onboarding, /Where did you hear about Kejetia Online Mall\? <span className="muted">\(optional\)<\/span>/);
+  assert.doesNotMatch(onboarding, /if \(!form\.referralSource\)/);
+  assert.match(signup, /if \(wantsSeller && referralSource && !REFERRAL_SOURCES\.includes/);
+  assert.match(onboardApi, /if \(referralSource && !allowedReferralSources\.includes/);
   assert.match(onboarding, /form\.referralSource === "other"/);
-  assert.match(signup, /Choose where you heard about Kejetia Online Mall/);
   assert.match(signup, /Please specify where you heard about Kejetia Online Mall/);
-  assert.match(onboardApi, /Choose where you heard about Kejetia Online Mall/);
+  assert.match(onboardApi, /Please specify where you heard about Kejetia Online Mall/);
 });
 
-test("vendor registration supports separate WhatsApp number and same-number option", () => {
+test("vendor registration makes WhatsApp contact optional while retaining same-number support", () => {
+  assert.match(onboarding, /WhatsApp number <span className="muted">\(optional\)<\/span>/);
+  assert.match(onboarding, /leave it blank to offer phone contact only/);
+  assert.doesNotMatch(onboardApi, /if \(!whatsappPhone\)/);
   assert.match(onboarding, /whatsappSameAsPhone/);
   assert.match(onboarding, /whatsappPhone/);
   assert.match(signup, /whatsappPhone/);
   assert.match(onboardApi, /whatsappPhone/);
+  assert.match(onboardApi, /if \(!whatsappSameAsPhone && submittedWhatsappPhone && !whatsappPhone\)/);
+  assert.match(onboardApi, /!shopLocation \|\| !storeName/);
+  assert.doesNotMatch(onboardApi, /!ghanaPostGpsAddress \|\| !shopLocation \|\| !dispatchLocation/);
   assert.match(productDetail, /https|vendorContact/);
   assert.match(read("../src/app/HomePageClient.tsx"), /https:\/\/wa\.me\//);
   assert.match(read("../src/app/HomePageClient.tsx"), /tel:/);
