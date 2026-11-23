@@ -30,7 +30,7 @@ test("performance reports use deduplicated event metrics and leave conversions u
   assert.match(api, /clicks: performanceClicks/);
   assert.match(api, /deduplicated per consented visitor, campaign, event type, and UTC day/);
   assert.match(api, /Conversions are not instrumented/);
-  assert.match(page, /Performance events/);
+  assert.match(page, /Campaign performance/);
   assert.match(page, /not estimates/);
   assert.match(page, /not a bank settlement reconciliation/);
 });
