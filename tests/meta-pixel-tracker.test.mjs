@@ -8,7 +8,8 @@ test("Meta Pixel uses the configured ID and waits for advertising consent", asyn
   const tracker = await source("../src/components/MetaPixelTracker.tsx");
   assert.match(tracker, /const PIXEL_ID = "1126045026692581"/);
   assert.match(tracker, /\?\.advertising === true/);
-  assert.match(tracker, /if \(!advertisingConsent \|\| !ensurePixel\(\)\) return/);
+  assert.match(tracker, /if \(typeof window === "undefined" \|\| !hasAdvertisingConsent\(\)\)/);
+  assert.match(tracker, /setPixelReady\(status === "loaded"\)/);
   assert.match(tracker, /kejetia-cookie-preferences-updated/);
   assert.match(tracker, /consent", "revoke"/);
   assert.match(tracker, /consent", "grant"/);
