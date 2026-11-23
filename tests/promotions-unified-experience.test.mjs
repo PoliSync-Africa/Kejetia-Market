@@ -24,12 +24,13 @@ test("campaign creative feed accepts GIFs and Text Carousel can render them", as
 });
 
 test("announcement carousel uses orange background and white hover text", async () => {
-  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  const start = css.indexOf("/* Kejetia orange announcement carousel");
-  const block = css.slice(start, start + 2600);
-  assert.match(block, /background:\s*#F97316/i);
-  assert.match(block, /color:\s*#ffffff/i);
-  assert.match(block, /market-announcement-slide a:hover \{ color: #ffffff/i);
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const start = css.indexOf("Accessible mobile and announcement contrast recovery");
+  const block = css.slice(start);
+  assert.notEqual(start, -1, "accessible announcement overrides should exist");
+  assert.match(block, /market-announcement-carousel,[\s\S]*?background-color: #B83F00 !important/);
+  assert.match(block, /market-announcement-promo:hover/);
+  assert.match(block, /color: #ffffff !important/);
 });
 
 
@@ -44,7 +45,9 @@ test("premium brand deals use responsive replaceable slots while videos remain v
   assert.doesNotMatch(home, /campaign-feature-grid/);
   assert.match(home, /campaign-premium-slot/);
   assert.match(home, /product-image-placeholder\.svg/);
-  assert.doesNotMatch(home, /images\.unsplash\.com\/photo-(?:1600185365483|1584917865442|1505740420928|1511707171634|1523275335684)/);
+  const premiumSection = home.slice(premiumPosition, savingsPosition);
+  assert.doesNotMatch(premiumSection, /images\.unsplash\.com\/photo-(?:1600185365483|1584917865442|1505740420928|1511707171634|1523275335684)/,
+    "premium promotional slots must not reuse category-menu placeholder photos");
   assert.match(home, /campaign-catalogue-fallback/);
   assert.match(home, /Discover Products/);
   assert.match(home, /campaign-premium-reference-grid/);
