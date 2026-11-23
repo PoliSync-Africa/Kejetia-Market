@@ -114,10 +114,6 @@ export async function GET(request: Request) {
       { conversationId: conversation._id, recipientId: user._id, readAt: { $exists: false } },
       { $set: { readAt: new Date() } }
     );
-    await db.collection("notifications").updateMany(
-      { recipientId: user._id, type: "seller_message", link: "/messages?conversationId=" + conversation._id.toString(), read: { $ne: true } },
-      { $set: { read: true, readAt: new Date() } }
-    );
     return NextResponse.json({
       conversation: { id: conversation._id.toString(), productId: conversation.productId.toString(), productName: conversation.productName, buyerId: conversation.buyerId.toString(), sellerId: conversation.sellerId.toString() },
       messages: threadMessages.map(message => ({ id: message._id.toString(), senderId: message.senderId.toString(), text: message.text, createdAt: message.createdAt })),
@@ -136,10 +132,6 @@ export async function GET(request: Request) {
     await messages.updateMany(
       { conversationId: conversation._id, recipientId: user._id, readAt: { $exists: false } },
       { $set: { readAt: new Date() } }
-    );
-    await db.collection("notifications").updateMany(
-      { recipientId: user._id, type: "seller_message", link: "/messages?conversationId=" + conversation._id.toString(), read: { $ne: true } },
-      { $set: { read: true, readAt: new Date() } }
     );
     return NextResponse.json({
       conversation: { id: conversation._id.toString(), productId: conversation.productId.toString(), productName: conversation.productName, buyerId: conversation.buyerId.toString(), sellerId: conversation.sellerId.toString() },
@@ -250,19 +242,6 @@ export async function POST(request: Request) {
     $set: { updatedAt: now, lastMessageAt: now, lastMessagePreview: text.slice(0, 160) }
   });
   const messageId = result.insertedId.toString();
-  const notificationKey = "seller-message:" + messageId;
-  await db.collection("notifications").updateOne({ key: notificationKey }, {
-    $setOnInsert: {
-      key: notificationKey,
-      recipientId,
-      type: "seller_message",
-      title: "New message about a product",
-      message: text.slice(0, 160),
-      link: "/messages?conversationId=" + conversation._id.toString(),
-      createdAt: now,
-      read: false
-    }
-  }, { upsert: true });
   return NextResponse.json({
     ok: true,
     conversation: { id: conversation._id.toString(), productId: conversation.productId.toString(), productName: conversation.productName, buyerId: conversation.buyerId.toString(), sellerId: conversation.sellerId.toString() },
