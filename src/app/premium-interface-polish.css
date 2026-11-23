@@ -3,8 +3,8 @@
  * Visual-only overrides: preserve application flows, component behavior and brand orange.
  */
 :root {
-  --km-premium-orange: #f4510b;
-  --km-premium-orange-hover: #d94305;
+  --km-premium-orange: #FF5A00;
+  --km-premium-orange-hover: #FF5A00;
   --km-premium-ink: #171b24;
   --km-premium-muted: #59636e;
   --km-premium-line: #e1e5eb;
@@ -27,7 +27,7 @@ body {
 }
 button, input, select, textarea { font: inherit; }
 ::selection { color: #fff; background: var(--km-premium-orange); }
-:focus-visible { outline: 3px solid rgba(244,81,11,.52); outline-offset: 3px; }
+:focus-visible { outline: 3px solid rgba(255,90,0, .52); outline-offset: 3px; }
 h1, h2, h3, h4, h5, h6 {
   color: #17191c;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -73,13 +73,13 @@ label, .field-label, .form-label { color: #272b31; }
   background: #f9fafb !important;
   box-shadow: inset 0 1px 1px rgba(17,24,39,.025) !important;
 }
-.search-bar:focus-within { border-color: var(--km-premium-orange) !important; box-shadow: 0 0 0 4px rgba(244,81,11,.12) !important; }
+.search-bar:focus-within { border-color: var(--km-premium-orange) !important; box-shadow: 0 0 0 4px rgba(255,90,0, .12) !important; }
 .search-bar input { background: transparent; }
 .header-action { color: #252a30; border-radius: 10px; }
-.header-action:hover { color: #a83d00; background: #fff2e8; }
+.header-action:hover { color: #FF5A00; background: #fff2e8; }
 .category-nav { color: #333b44; border-top-color: #eef0f2 !important; }
 .category-nav a, .category-nav button { transition: color .16s ease; }
-.category-nav a:hover, .category-nav button:hover { color: #b74400 !important; }
+.category-nav a:hover, .category-nav button:hover { color: #FF5A00 !important; }
 .hero.container {
   border-color: #f5ddc9 !important;
   box-shadow: 0 18px 48px rgba(91, 48, 15, .075) !important;
@@ -90,8 +90,8 @@ label, .field-label, .form-label { color: #272b31; }
 .section-head { align-items: end; }
 .section-head h2 { font-weight: 800 !important; letter-spacing: -.045em !important; }
 .section-head p { color: #59616b !important; }
-.section-kicker, .eyebrow { color: #a83d00 !important; }
-.section-link, .text-link { color: #a83d00 !important; font-weight: 750 !important; }
+.section-kicker, .eyebrow { color: #FF5A00 !important; }
+.section-link, .text-link { color: #FF5A00 !important; font-weight: 750 !important; }
 .category-tile {
   color: #20252b !important;
   border: 1px solid #e8e9ec !important;
@@ -101,7 +101,7 @@ label, .field-label, .form-label { color: #272b31; }
 }
 .category-tile:hover, .category-tile.selected {
   border-color: #ffb37e !important;
-  box-shadow: 0 10px 24px rgba(170,72,0,.10) !important;
+  box-shadow: 0 10px 24px rgba(255,90,0, .10) !important;
 }
 .product-grid { align-items: stretch; gap: clamp(12px, 1.5vw, 20px) !important; }
 .product-card {
@@ -248,7 +248,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   font-weight: 800 !important;
 }
 .storefront-rebuild-v1 .campaign-spotlight-carousel .campaign-savings-copy strong {
-  color: #ff4b24 !important;
+  color: #FF5A00 !important;
   font-size: clamp(28px, 4.1vw, 48px) !important;
   line-height: 1.04 !important;
   letter-spacing: -.045em !important;
@@ -265,7 +265,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   min-height: 48px !important;
   padding: 0 23px !important;
   border-radius: 14px !important;
-  background: #ff790f !important;
+  background: #FF5A00 !important;
   color: #fff !important;
   font-size: 14px !important;
   font-weight: 800 !important;
@@ -292,7 +292,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 }
 .storefront-rebuild-v1 .campaign-spotlight-controls .campaign-carousel-controls button:last-child {
   width: 34px !important;
-  background: #ff790f !important;
+  background: #FF5A00 !important;
 }
 .storefront-rebuild-v1 .category-grid {
   grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
@@ -313,14 +313,14 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 .storefront-rebuild-v1 .category-tile:hover,
 .storefront-rebuild-v1 .category-tile.selected {
   border-color: #ffb36f !important;
-  box-shadow: 0 7px 20px rgba(244,81,11,.09) !important;
+  box-shadow: 0 7px 20px rgba(255,90,0, .09) !important;
 }
 .storefront-rebuild-v1 .category-icon {
   width: 56px !important;
   height: 56px !important;
   border-radius: 14px !important;
   background: #fff4ec !important;
-  color: #f4510b !important;
+  color: #FF5A00 !important;
 }
 .storefront-rebuild-v1 .product-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -341,7 +341,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   padding: 8px !important;
 }
 .storefront-rebuild-v1 .product-info { padding: 15px !important; }
-.storefront-rebuild-v1 .product-price b { color: #f4510b !important; }
+.storefront-rebuild-v1 .product-price b { color: #FF5A00 !important; }
 .storefront-rebuild-v1 .mobile-bottom-nav {
   display: none !important;
 }
@@ -445,7 +445,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   }
   .storefront-rebuild-v1 .mobile-bottom-nav > a:first-child,
   .storefront-rebuild-v1 .mobile-bottom-nav > a:first-child svg {
-    color: #f4510b !important;
+    color: #FF5A00 !important;
   }
   .storefront-rebuild-v1 .mobile-bottom-nav svg {
     width: 23px !important;
@@ -491,7 +491,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #f4510b !important;
+  color: #FF5A00 !important;
   font-weight: 750;
   font-size: 13px;
   white-space: nowrap;
@@ -522,7 +522,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 .storefront-rebuild-v1 .storefront-reference-category-tile:hover {
   transform: translateY(-2px);
   border-color: #ffb36f;
-  box-shadow: 0 7px 20px rgba(244,81,11,.09);
+  box-shadow: 0 7px 20px rgba(255,90,0, .09);
 }
 .storefront-rebuild-v1 .storefront-reference-category-icon {
   display: grid;
@@ -531,7 +531,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   place-items: center;
   border-radius: 14px;
   background: #fff1e7;
-  color: #f4510b;
+  color: #FF5A00;
 }
 .storefront-rebuild-v1 .storefront-reference-category-tile strong {
   font-size: 12px;
@@ -569,7 +569,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   .storefront-rebuild-v1 .storefront-reference-category-icon { width: 48px; height: 48px; }
 }
 
-.storefront-rebuild-v1 .storefront-reference-section-head button { display:inline-flex; align-items:center; gap:6px; border:0; padding:0; background:transparent; color:#f4510b; font:inherit; font-size:13px; font-weight:750; white-space:nowrap; cursor:pointer; }
+.storefront-rebuild-v1 .storefront-reference-section-head button { display:inline-flex; align-items:center; gap:6px; border:0; padding:0; background:transparent; color:#FF5A00; font:inherit; font-size:13px; font-weight:750; white-space:nowrap; cursor:pointer; }
 @media(max-width:760px){.storefront-rebuild-v1 .storefront-reference-section-head button{font-size:12px}}
 
 
@@ -588,7 +588,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   min-height: 32px !important;
   height: 32px !important;
   padding: 0 14px !important;
-  background: #f4510b !important;
+  background: #FF5A00 !important;
   color: #fff !important;
   border: 0 !important;
 }
@@ -667,7 +667,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   animation: fresh-home-pair-in .32s ease both;
 }
 .storefront-rebuild-v1 .fresh-home-card {
-  background: #ff5a00;
+  background: #FF5A00;
   position: relative;
   display: flex;
   align-items: center;
@@ -695,16 +695,16 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   position: absolute;
   z-index: 0;
   inset: 0 48% 0 0;
-  background: #ff5a00;
+  background: #FF5A00;
   pointer-events: none;
 }
 .storefront-rebuild-v1 .fresh-home-card--warm,
 .storefront-rebuild-v1 .fresh-home-card--orange {
-  background: #ff5a00;
+  background: #FF5A00;
 }
 .storefront-rebuild-v1 .fresh-home-card--warm .fresh-home-card-shade,
 .storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-shade {
-  background: #ff5a00;
+  background: #FF5A00;
 }
 .storefront-rebuild-v1 .fresh-home-card-copy {
   position: relative;
@@ -749,16 +749,16 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   margin-top: 3px;
   padding: 12px 19px;
   border-radius: 999px;
-  background: #f4510b;
+  background: #FF5A00;
   color: #fff;
   font-size: clamp(12px, .95vw, 16px);
   font-weight: 800;
-  box-shadow: 0 4px 0 rgba(150, 47, 0, .14);
+  box-shadow: 0 4px 0 rgba(255,90,0, .14);
   transition: transform .18s ease, background .18s ease;
 }
 .storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy > b {
   background: #fff;
-  color: #f4510b;
+  color: #FF5A00;
 }
 .storefront-rebuild-v1 .fresh-home-card:hover .fresh-home-card-copy > b { transform: translateY(-1px); }
 .storefront-rebuild-v1 .fresh-home-pagination {
@@ -781,9 +781,9 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 }
 .storefront-rebuild-v1 .fresh-home-pagination button.is-active {
   width: 24px;
-  background: #f4510b;
+  background: #FF5A00;
 }
-.storefront-rebuild-v1 .fresh-home-pagination button:focus-visible { outline: 3px solid #f4510b; outline-offset: 4px; }
+.storefront-rebuild-v1 .fresh-home-pagination button:focus-visible { outline: 3px solid #FF5A00; outline-offset: 4px; }
 @keyframes fresh-home-pair-in { from { opacity: .72; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 1120px) {
   .storefront-rebuild-v1 .header-main { gap: 10px !important; padding-inline: 14px !important; }
@@ -829,8 +829,8 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 
 /* Reference-led storefront polish: crisp white chrome, vivid Kejetia orange, readable hero copy. */
 .storefront-rebuild-v1 {
-  --kejetia-orange: #ff5a00;
-  --kejetia-orange-dark: #d94700;
+  --kejetia-orange: #FF5A00;
+  --kejetia-orange-dark: #FF5A00;
   --kejetia-ink: #17212b;
   --kejetia-soft: #fff2e8;
   background: #fff !important;
@@ -1327,11 +1327,11 @@ html body main.storefront-rebuild-v1 .campaign-seller-cta-icon {
   height: 52px !important;
   margin-top: 2px !important;
   border-radius: 14px !important;
-  background: #f4510b !important;
+  background: #FF5A00 !important;
   color: #ffffff !important;
 }
 html body main.storefront-rebuild-v1 .campaign-advertiser-cta .campaign-seller-cta-icon {
-  background: #f4510b !important;
+  background: #FF5A00 !important;
   color: #ffffff !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-cta-content {
@@ -1346,7 +1346,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-cta-content {
 html body main.storefront-rebuild-v1 .campaign-seller-cta-eyebrow {
   display: inline-block !important;
   margin: 0 !important;
-  color: #c94308 !important;
+  color: #FF5A00 !important;
   font-size: 11px !important;
   font-weight: 850 !important;
   letter-spacing: .12em !important;
@@ -1380,7 +1380,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-cta-note {
   border: 1px solid #ffdfcc !important;
   border-radius: 999px !important;
   background: #fff2e8 !important;
-  color: #a93808 !important;
+  color: #FF5A00 !important;
   font-size: 11px !important;
   font-weight: 750 !important;
   line-height: 1.2 !important;
@@ -1393,9 +1393,9 @@ html body main.storefront-rebuild-v1 .campaign-seller-cta-action {
   min-height: 42px !important;
   margin-top: auto !important;
   padding: 0 17px !important;
-  border: 1px solid #f4510b !important;
+  border: 1px solid #FF5A00 !important;
   border-radius: 999px !important;
-  background: #f4510b !important;
+  background: #FF5A00 !important;
   color: #ffffff !important;
   font-size: 13px !important;
   font-weight: 800 !important;
@@ -1404,8 +1404,8 @@ html body main.storefront-rebuild-v1 .campaign-seller-cta-action {
   transition: background .18s ease, border-color .18s ease !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-cta-action:hover {
-  border-color: #d84104 !important;
-  background: #d84104 !important;
+  border-color: #FF5A00 !important;
+  background: #FF5A00 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-cta-action:focus-visible {
   outline: 3px solid #f9a477 !important;
@@ -1471,7 +1471,7 @@ html body main.storefront-rebuild-v1 .header-actions .account-avatar-only {
   border: 1px solid #e6e8ec !important;
   border-radius: 12px !important;
   background: #ffffff !important;
-  color: #e94b08 !important;
+  color: #FF5A00 !important;
   box-shadow: 0 2px 8px rgba(25, 35, 45, .055) !important;
   text-decoration: none !important;
   transition: background .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease !important;
@@ -1482,8 +1482,8 @@ html body main.storefront-rebuild-v1 .header-actions .wishlist-head:hover,
 html body main.storefront-rebuild-v1 .header-actions .account-avatar-only:hover {
   border-color: #ffc39f !important;
   background: #fff4ec !important;
-  color: #d94105 !important;
-  box-shadow: 0 4px 12px rgba(233, 75, 8, .10) !important;
+  color: #FF5A00 !important;
+  box-shadow: 0 4px 12px rgba(255,90,0, .10) !important;
   transform: translateY(-1px);
 }
 html body main.storefront-rebuild-v1 .header-actions .messages-head-icon,
@@ -1521,7 +1521,7 @@ html body main.storefront-rebuild-v1 .header-actions .saved-head-icon i {
   min-width: 17px !important;
   height: 17px !important;
   border: 2px solid #ffffff !important;
-  background: #e94b08 !important;
+  background: #FF5A00 !important;
   color: #ffffff !important;
   box-shadow: 0 1px 3px rgba(25, 35, 45, .14) !important;
 }
@@ -1529,7 +1529,7 @@ html body main.storefront-rebuild-v1 .header-actions .messages-header-action:foc
 html body main.storefront-rebuild-v1 .header-actions .notification-trigger:focus-visible,
 html body main.storefront-rebuild-v1 .header-actions .wishlist-head:focus-visible,
 html body main.storefront-rebuild-v1 .header-actions .account-avatar-only:focus-visible {
-  outline: 3px solid rgba(244, 81, 11, .28) !important;
+  outline: 3px solid rgba(255,90,0, .28) !important;
   outline-offset: 2px !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .messages-header-action:active,
@@ -1614,7 +1614,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-icon {
   flex: 0 0 15px !important;
   width: 15px !important;
   height: 15px !important;
-  color: #e94b08 !important;
+  color: #FF5A00 !important;
   stroke-width: 1.7 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-name {
@@ -1637,7 +1637,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-action {
   flex: 0 0 auto !important;
   align-items: center !important;
   gap: 3px !important;
-  color: #cf4308 !important;
+  color: #FF5A00 !important;
   font-size: 11px !important;
   font-weight: 500 !important;
   line-height: 1.35 !important;
@@ -1651,7 +1651,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-divider {
   background: #e6e8ec !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-item:focus-visible {
-  outline: 2px solid rgba(244, 81, 11, .32) !important;
+  outline: 2px solid rgba(255,90,0, .32) !important;
   outline-offset: 1px !important;
 }
 @media (max-width: 900px) {
@@ -1759,7 +1759,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
   flex: 0 0 16px !important;
   width: 16px !important;
   height: 16px !important;
-  color: #e94b08 !important;
+  color: #FF5A00 !important;
   stroke-width: 1.65 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-copy {
@@ -1792,7 +1792,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-action {
   flex: 0 0 auto !important;
   align-items: center !important;
   gap: 2px !important;
-  color: #cf4308 !important;
+  color: #FF5A00 !important;
   font-size: 10.5px !important;
   font-weight: 500 !important;
   line-height: 1.3 !important;
@@ -1802,7 +1802,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-divider {
   display: none !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-item:focus-visible {
-  outline: 2px solid rgba(244, 81, 11, .32) !important;
+  outline: 2px solid rgba(255,90,0, .32) !important;
   outline-offset: 2px !important;
 }
 @media (max-width: 900px) {
@@ -1862,7 +1862,7 @@ html body main.storefront-rebuild-v1 .header-actions .account-avatar-only {
   border: 1px solid #e5e8ed !important;
   border-radius: 10px !important;
   background: #ffffff !important;
-  color: #e94b08 !important;
+  color: #FF5A00 !important;
   box-shadow: 0 2px 7px rgba(25, 35, 45, .045) !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon,
@@ -1876,7 +1876,7 @@ html body main.storefront-rebuild-v1 .header-actions .account-avatar-only .accou
   min-width: 20px !important;
   height: 20px !important;
   min-height: 20px !important;
-  color: #e94b08 !important;
+  color: #FF5A00 !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon > svg,
 html body main.storefront-rebuild-v1 .header-actions .notification-trigger > svg,
@@ -1885,7 +1885,7 @@ html body main.storefront-rebuild-v1 .header-actions .account-avatar-only .accou
   display: block !important;
   width: 18px !important;
   height: 18px !important;
-  color: #e94b08 !important;
+  color: #FF5A00 !important;
   stroke: currentColor !important;
   stroke-width: 1.8 !important;
 }
@@ -1925,8 +1925,8 @@ html body main.storefront-rebuild-v1 .header-actions .wishlist-head:hover,
 html body main.storefront-rebuild-v1 .header-actions .account-avatar-only:hover {
   border-color: #ffc39f !important;
   background: #fff7f1 !important;
-  color: #d94105 !important;
-  box-shadow: 0 3px 9px rgba(233, 75, 8, .08) !important;
+  color: #FF5A00 !important;
+  box-shadow: 0 3px 9px rgba(255,90,0, .08) !important;
   transform: translateY(-1px) !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .messages-head-icon i,
@@ -1936,7 +1936,7 @@ html body main.storefront-rebuild-v1 .header-actions .saved-head-icon i {
   min-width: 15px !important;
   height: 15px !important;
   border: 2px solid #ffffff !important;
-  background: #e94b08 !important;
+  background: #FF5A00 !important;
   color: #ffffff !important;
   font-size: 9px !important;
 }
@@ -1944,7 +1944,7 @@ html body main.storefront-rebuild-v1 .header-actions .messages-header-action:foc
 html body main.storefront-rebuild-v1 .header-actions .notification-trigger:focus-visible,
 html body main.storefront-rebuild-v1 .header-actions .wishlist-head:focus-visible,
 html body main.storefront-rebuild-v1 .header-actions .account-avatar-only:focus-visible {
-  outline: 2px solid rgba(244, 81, 11, .32) !important;
+  outline: 2px solid rgba(255,90,0, .32) !important;
   outline-offset: 2px !important;
 }
 @media (max-width: 760px) {
@@ -1992,7 +1992,7 @@ html body main.storefront-rebuild-v1 .header-actions .wishlist-head > .wishlist-
   margin: 0 !important;
   padding: 0 !important;
   overflow: visible !important;
-  color: #e94b08 !important;
+  color: #FF5A00 !important;
   background: transparent !important;
   font-size: 8px !important;
   font-weight: 400 !important;
@@ -2035,13 +2035,13 @@ html body main.storefront-rebuild-v1 .header-actions .wishlist-head {
   min-width: 78px !important;
   max-width: 78px !important;
   border-color: #ffd4c1 !important;
-  color: #f4510b !important;
+  color: #FF5A00 !important;
   background: #fff7f2 !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .wishlist-head .saved-head-icon,
 html body main.storefront-rebuild-v1 .header-actions .wishlist-head .saved-head-icon svg {
-  color: #f4510b !important;
-  stroke: #f4510b !important;
+  color: #FF5A00 !important;
+  stroke: #FF5A00 !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .wishlist-head .wishlist-action-label {
   display: block !important;
@@ -2051,7 +2051,7 @@ html body main.storefront-rebuild-v1 .header-actions .wishlist-head .wishlist-ac
   margin: 0 !important;
   padding: 0 !important;
   overflow: hidden !important;
-  color: #e94b08 !important;
+  color: #FF5A00 !important;
   background: transparent !important;
   font-size: 8px !important;
   font-weight: 500 !important;
@@ -2064,7 +2064,7 @@ html body main.storefront-rebuild-v1 .header-actions .wishlist-head .wishlist-ac
 html body main.storefront-rebuild-v1 .header-actions .wishlist-head:hover {
   border-color: #ffb58f !important;
   background: #fff0e7 !important;
-  color: #d94105 !important;
+  color: #FF5A00 !important;
 }
 @media (max-width: 760px) {
   html body main.storefront-rebuild-v1 > .header,
@@ -2110,7 +2110,7 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar {
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar:focus-within {
   border-color: #f6a477 !important;
-  outline: 3px solid rgba(244, 81, 11, .10) !important;
+  outline: 3px solid rgba(255,90,0, .10) !important;
   outline-offset: 1px !important;
   box-shadow: 0 3px 12px rgba(23, 33, 43, .055) !important;
 }
@@ -2154,7 +2154,7 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-but
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button:focus-visible {
   border-color: #ffc6a7 !important;
   background: #fff4ec !important;
-  color: #e94b08 !important;
+  color: #FF5A00 !important;
   outline: none !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-ask-button {
@@ -2168,7 +2168,7 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar .search-ask-butt
   gap: 0 !important;
   border-radius: 50% !important;
   background: #fff7f2 !important;
-  color: #e94b08 !important;
+  color: #FF5A00 !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-ask-button .search-ask-label {
   display: none !important;
@@ -2191,7 +2191,7 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar .search-submit-i
   place-items: center !important;
   border: 0 !important;
   border-radius: 50% !important;
-  background: #f4510b !important;
+  background: #FF5A00 !important;
   color: #ffffff !important;
   box-shadow: none !important;
 }
@@ -2200,7 +2200,7 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar .search-submit-i
   height: 18px !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-submit-icon:hover {
-  background: #d94105 !important;
+  background: #FF5A00 !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap {
   flex: 0 0 auto !important;
@@ -2229,7 +2229,7 @@ html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .heade
 html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .header-filter-button svg {
   width: 17px !important;
   height: 17px !important;
-  color: #e94b08 !important;
+  color: #FF5A00 !important;
   stroke-width: 1.8 !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .header-filter-button:hover {
@@ -2238,7 +2238,7 @@ html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .heade
   box-shadow: 0 3px 10px rgba(23, 33, 43, .055) !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .header-filter-button:focus-visible {
-  outline: 3px solid rgba(244, 81, 11, .14) !important;
+  outline: 3px solid rgba(255,90,0, .14) !important;
   outline-offset: 2px !important;
 }
 @media (max-width: 1100px) and (min-width: 761px) {
@@ -2349,7 +2349,7 @@ html body main.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card {
 
 /* Accessible storefront service-card contrast: orange headings, green supporting text. */
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-name {
-  color: #b93800 !important;
+  color: #FF5A00 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-detail {
   color: #216342 !important;
@@ -2358,7 +2358,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
   color: #216342 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-icon {
-  color: #b93800 !important;
+  color: #FF5A00 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-item:hover .campaign-seller-service-action,
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-item:focus-visible .campaign-seller-service-action {
@@ -2377,25 +2377,25 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button {
   border-color: #ffd0b7 !important;
   background: #fff7f2 !important;
-  color: #e94b08 !important;
+  color: #FF5A00 !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button svg {
-  color: #e94b08 !important;
-  stroke: #e94b08 !important;
+  color: #FF5A00 !important;
+  stroke: #FF5A00 !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button:hover,
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button:focus-visible {
-  border-color: #f4510b !important;
+  border-color: #FF5A00 !important;
   background: #ffeadf !important;
-  color: #c83c00 !important;
+  color: #FF5A00 !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button:hover svg,
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button:focus-visible svg {
-  color: #c83c00 !important;
-  stroke: #c83c00 !important;
+  color: #FF5A00 !important;
+  stroke: #FF5A00 !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-submit-icon {
-  background: #f4510b !important;
+  background: #FF5A00 !important;
   color: #ffffff !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-submit-icon svg {
