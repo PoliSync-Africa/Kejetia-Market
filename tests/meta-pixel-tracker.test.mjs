@@ -76,3 +76,15 @@ test("Meta Pixel follows queue contract, retries failures, and never initializes
   assert.match(tracker, /pixel\.queue = pixel\.queue\.filter/);
   assert.match(tracker, /args\[1\] === "revoke"/);
 });
+
+test("Meta Pixel does not overwrite consent withdrawal when the script finishes loading late", async () => {
+  const tracker = await source("../src/components/MetaPixelTracker.tsx");
+  const onloadStart = tracker.indexOf("script.onload");
+  const onerrorStart = tracker.indexOf("script.onerror", onloadStart);
+  assert.ok(onloadStart >= 0 && onerrorStart > onloadStart, "script handlers should exist in order");
+  const onloadHandler = tracker.slice(onloadStart, onerrorStart);
+  assert.match(onloadHandler, /if \(!hasAdvertisingConsent\(\)\)/);
+  assert.match(onloadHandler, /pixel\("consent", "revoke"\)/);
+  assert.match(onloadHandler, /reportPixelStatus\("revoked"\)/);
+  assert.match(onloadHandler, /reportPixelStatus\("loaded"\)/);
+});
