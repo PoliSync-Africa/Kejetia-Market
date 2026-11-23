@@ -80,3 +80,19 @@ test("lockfile preserves the ESLint-compatible root minimatch while scoping patc
     "glob minimatch must include the pattern-amplification fix",
   );
 });
+
+test("TypeScript is declared only as a development dependency and lockfile root matches the manifest", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const lockRoot = lock.packages[""];
+
+  assert.equal(manifest.dependencies?.typescript, undefined,
+    "TypeScript should not be duplicated as a production dependency");
+  assert.ok(manifest.devDependencies?.typescript,
+    "TypeScript should remain a development dependency for type-checking");
+  assert.equal(lockRoot.dependencies?.typescript, undefined,
+    "lockfile root should not retain TypeScript as a production dependency");
+  assert.equal(lockRoot.devDependencies?.typescript, manifest.devDependencies.typescript,
+    "lockfile root TypeScript development range should match package.json");
+  assert.equal(lock.packages["node_modules/typescript"]?.dev, true,
+    "the resolved TypeScript package should remain development-only");
+});
