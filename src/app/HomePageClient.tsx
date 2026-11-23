@@ -264,6 +264,30 @@ const MEGA_MENU_DEFAULT_IMAGES = [
   "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=240&h=240&q=80"
 ];
 
+
+const HEADER_ANNOUNCEMENT_GROUPS = [
+  [
+    { title: "Discover Ghanaian businesses", detail: "Find products from sellers across Ghana", icon: "store", href: "#products" },
+    { title: "Contact sellers directly", detail: "Ask questions and arrange your purchase", icon: "message", href: "#products" },
+    { title: "Fresh finds and featured deals", detail: "Explore new listings on Kejetia", icon: "sparkles", href: "#products" }
+  ],
+  [
+    { title: "Explore local brands", detail: "Discover shops and business listings", icon: "store", href: "#products" },
+    { title: "Save your favourites", detail: "Keep products together in your Wishlist", icon: "heart", href: "/?saved=1" },
+    { title: "Need a hand?", detail: "Visit the Kejetia Help Centre", icon: "support", href: "/help" }
+  ],
+  [
+    { title: "Browse more categories", detail: "Find everyday essentials and unique finds", icon: "sparkles", href: "#products" },
+    { title: "Review product details", detail: "Check listing information before you decide", icon: "shield", href: "#products" },
+    { title: "Shopping help in Asante Twi", detail: "Try spoken-language help with Kejetia AI", icon: "message", href: "#kejetia-ai-assistant" }
+  ],
+  [
+    { title: "One online mall, many local finds", detail: "Explore products in one place", icon: "store", href: "#products" },
+    { title: "A more direct way to shop", detail: "Connect with sellers about your needs", icon: "message", href: "#products" },
+    { title: "Support when you need it", detail: "Get help with using Kejetia Online Mall", icon: "support", href: "/help" }
+  ]
+] as const;
+
 export default function HomePage() {
   const [search, setSearch] = useState("");
   const [searchResultsVisible, setSearchResultsVisible] = useState(false);
