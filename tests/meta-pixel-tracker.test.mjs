@@ -85,6 +85,7 @@ test("Meta Pixel does not overwrite consent withdrawal when the script finishes 
   const onloadHandler = tracker.slice(onloadStart, onerrorStart);
   assert.match(onloadHandler, /if \(!hasAdvertisingConsent\(\)\)/);
   assert.match(onloadHandler, /pixel\("consent", "revoke"\)/);
+  assert.match(onloadHandler, /pixel\("consent", "grant"\)/);
   assert.match(onloadHandler, /reportPixelStatus\("revoked"\)/);
   assert.match(onloadHandler, /reportPixelStatus\("loaded"\)/);
 });
