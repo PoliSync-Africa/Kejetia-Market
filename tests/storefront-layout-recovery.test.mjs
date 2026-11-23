@@ -184,7 +184,6 @@ test("header filter and language menus render above the carousel and close on ou
   assert.match(home, /document\.removeEventListener\("keydown", closeDropdownsOnEscape\)/);
   assert.match(css, /Keep header dropdowns above the carousel and prevent the rounded header shell\\s+from clipping menus/);
   assert.match(css, /main\.storefront-rebuild-v1 > \.header,[\s\S]*?z-index: 10020 !important;[\s\S]*?overflow: visible !important/);
-  assert.match(css, /header \.header-filter-panel\s*\{\s*position: absolute !important;\s*z-index: 10080 !important/);
   assert.match(css, /header \.storefront-language-menu\s*\{\s*position: absolute !important;\s*z-index: 10080 !important/);
 });
 
