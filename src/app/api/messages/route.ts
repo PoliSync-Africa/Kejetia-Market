@@ -42,6 +42,10 @@ async function ensureIndexes(db: Db) {
         { productId: 1, buyerId: 1, sellerId: 1 },
         { unique: true, name: "seller_conversation_product_buyer_seller" }
       ),
+      db.collection<Conversation>("seller_conversations").createIndex(
+        { participantIds: 1, updatedAt: -1 },
+        { name: "seller_conversation_participants_updated" }
+      ),
       db.collection<SellerMessage>("seller_messages").createIndex(
         { conversationId: 1, createdAt: 1, _id: 1 },
         { name: "seller_messages_conversation_created" }
