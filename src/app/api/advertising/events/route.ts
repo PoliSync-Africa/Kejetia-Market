@@ -77,7 +77,7 @@ export async function POST(request: Request) {
     createdAt: now
   };
   try {
-    const result = await db.collection("advertising_campaign_events").updateOne(
+    const result = await db.collection<{ _id: string; campaignId: ObjectId; eventType: unknown; visitorKey: string; day: string; placement: string; createdAt: Date }>("advertising_campaign_events").updateOne(
       { _id: eventId },
       { $setOnInsert: record },
       { upsert: true }
