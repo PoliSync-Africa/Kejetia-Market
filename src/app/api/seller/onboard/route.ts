@@ -224,17 +224,17 @@ export async function POST(request: Request) {
   if (body.shopGps !== undefined && body.shopGps !== null) {
     try {
       verifiedShopGps = await verifyShopGpsLocation(body.shopGps);
-  } catch (error) {
-    const code = error instanceof Error ? error.message : "";
-    if (code === "SELLER_GPS_REQUIRED" || code === "SELLER_GPS_INVALID") {
-      return NextResponse.json({ error: "Capture a fresh, accurate GPS location at your physical shop before submitting. GPS accuracy must be within 1,000 metres." }, { status: 400, headers: { "Cache-Control": "no-store" } });
-    }
-    if (code === "SELLER_GPS_OUTSIDE_ALLOWED_REGION") {
-      return NextResponse.json({ error: "GPS verification indicates that the shop is outside Ashanti Region and Greater Accra Region. Vendor applications are restricted to those regions." }, { status: 403, headers: { "Cache-Control": "no-store" } });
-    }
-    if (code === "SELLER_GPS_REGION_UNRESOLVED") {
-      return NextResponse.json({ error: "We could not reliably identify the GPS region. Check your device location and try again." }, { status: 503, headers: { "Cache-Control": "no-store" } });
-    }
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      if (code === "SELLER_GPS_REQUIRED" || code === "SELLER_GPS_INVALID") {
+        return NextResponse.json({ error: "The optional GPS reading is invalid. Recapture it or continue without GPS." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+      }
+      if (code === "SELLER_GPS_OUTSIDE_ALLOWED_REGION") {
+        return NextResponse.json({ error: "GPS verification indicates that the shop is outside Ashanti Region and Greater Accra Region. Vendor applications are restricted to those regions." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+      }
+      if (code === "SELLER_GPS_REGION_UNRESOLVED") {
+        return NextResponse.json({ error: "We could not reliably identify the GPS region. Check your device location and try again." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+      }
       return NextResponse.json({ error: "The location verification service is temporarily unavailable. Your application was not submitted; please try again later." }, { status: 503, headers: { "Cache-Control": "no-store" } });
     }
   }
