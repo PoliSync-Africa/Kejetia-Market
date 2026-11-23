@@ -6,6 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const onboard = read("../src/app/api/seller/onboard/route.ts");
 const signup = read("../src/app/api/auth/signup/route.ts");
 const products = read("../src/app/api/seller/products/route.ts");
+const onboardingPage = read("../src/app/seller/onboarding/page.tsx");
 
 test("seller onboarding requires both verified, unexpired, account-bound OTP challenges", () => {
   const emailLookup = onboard.indexOf('collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({');
@@ -27,15 +28,19 @@ test("seller onboarding requires both verified, unexpired, account-bound OTP cha
   assert.match(onboard, /hashSellerEmailToken\(emailVerificationToken\)/);
 });
 
-test("seller onboarding enforces minimum age, age consent, and GPS-verified Ashanti/Greater Accra regions server-side", () => {
+test("seller onboarding enforces minimum age and allowed city-region pairs while GPS remains optional", () => {
   assert.match(onboard, /if \(!ageEligibilityConsent\)/);
   assert.match(onboard, /if \(age < 21\)/);
   assert.match(signup, /age < 21/);
-  assert.match(onboard, /verifyShopGpsLocation\(body\.shopGps\)/);
-  assert.match(onboard, /normalizeRegionName\(verifiedShopGps\.region\)/);
-  assert.match(onboard, /Ashanti Region and Greater Accra Region/);
-  assert.match(signup, /verifySignupShopGpsLocation\(body\.shopGps\)/);
-  assert.match(signup, /normalizeSellerRegion\(verifiedShopGps\.region\)/);
+  assert.match(onboard, /const gpsIsAbsent =/);
+  assert.match(onboard, /rawShopGps\.trim\(\)\.toLowerCase\(\) === "null"/);
+  assert.match(onboard, /if \(!gpsIsAbsent\)/);
+  assert.match(onboard, /verifiedShopGps && normalizeRegionName\(region\) !== normalizeRegionName\(verifiedShopGps\.region\)/);
+  assert.match(onboard, /normalizedTownCity === "kumasi" \|\| normalizedTownCity === "accra"/);
+  assert.match(signup, /body\.shopGps !== "null"/);
+  assert.match(signup, /verifiedShopGps && normalizeSellerRegion\(sellerDetails\.region\) !== normalizeSellerRegion\(verifiedShopGps\.region\)/);
+  assert.match(signup, /normalizedCity === "kumasi".*normalizedRegion === "ashanti"/s);
+  assert.match(onboardingPage, /GPS verification is optional/);
 });
 
 test("seller onboarding consumes both OTP challenges atomically with the application transaction", () => {

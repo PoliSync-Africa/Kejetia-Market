@@ -16,11 +16,11 @@ The wizard shows one page at a time. The progress indicator reaches 80% on the f
 1. **Page 1 — Personal Data:** legal first name, surname and date of birth. Seller applicants must be at least **21 years old**.
 2. **Page 2 — Email Address & Phone Number:** enter a unique email address and Ghana mobile number. Verify each with a one-time code on this page before proceeding. Email and phone fields lock after their respective verification. Landline numbers are not accepted.
 3. **Page 3 — Password:** create and confirm a password of 8–128 characters with uppercase and lowercase letters, a number and a special character. The create and confirm password fields have separate show/hide controls. An existing signed-in buyer keeps their current account password.
-4. **Page 4 — Shop:** choose Individual or Company; provide the shop name, applicable business details, shop address, GhanaPostGPS digital address and dispatch address. Shop city is restricted to **Accra** or **Kumasi**, with region mapped automatically. The business certificate number is optional; the registered company name and applicable company documents are handled separately.
+4. **Page 4 — Shop:** choose Individual or Company; provide the shop name, applicable business details, shop address, GhanaPostGPS digital address and dispatch address. Shop city is restricted to **Accra** or **Kumasi**, with the matching region mapped from the selected city. The business certificate number is optional; the registered company name and applicable company documents are handled separately.
 5. **Page 5 — Biodata & Documents:** provide Ghana Card number and front/back images, a passport-size photo, applicable company registration documents, age-eligibility confirmation, identity-processing consent and agreement to applicable Kejetia policies.
 6. **Page 6 — Confirmation:** a separate completion page says the shop has been successfully created, identifies the shop name, gives an **average review time of five business days**, and explains that product publishing remains unavailable until seller approval.
 
-Seller registration remains Ghana-only. Both the interface and server restrict supported shop locations to Accra (Greater Accra Region) or Kumasi (Ashanti Region). The server does not trust a modified browser's city, region, age or consent values.
+Seller registration remains Ghana-only. Both the interface and server restrict declared shop locations to Accra (Greater Accra Region) or Kumasi (Ashanti Region); the server validates the city-region pair and does not trust a modified browser's city, region, age or consent values. Live GPS capture and reverse-geocoding are optional additional checks: applicants can submit using their declared address details if they do not grant location permission or the GPS service is unavailable. When GPS is supplied, its region must still match the declared region.
 
 ## OTP and duplicate-account protections
 
@@ -60,7 +60,7 @@ Do not commit credentials. Before production rollout, test each delivery service
 - [ ] CI type-check, lint, production build, secret scan and isolated MongoDB integration tests pass on the final commit.
 - [ ] Verify email OTP and SMS OTP delivery, expiry, wrong-code limits and resend throttling.
 - [ ] Test duplicate email/phone rejection and confirm verified values cannot be changed or reused.
-- [ ] Test the age boundary (under 21 and 21+), Accra/Kumasi-only rule, optional certificate number and applicable Company document validation.
+- [ ] Test the age boundary (under 21 and 21+), Accra/Kumasi-only city-region pairing with GPS both omitted and supplied, optional certificate number and applicable Company document validation.
 - [ ] Test both new seller signup and a signed-in buyer applying without creating a duplicate account.
 - [ ] Confirm KYC files stay private and product APIs reject pending sellers.
 - [ ] Verify the deployed flow against this document after each registration UI or API change.
