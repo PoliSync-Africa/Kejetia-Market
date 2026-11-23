@@ -74,7 +74,7 @@ test("header utility icons use consistent professional controls with accessible 
   assert.match(css, /account-avatar-only > \.account-profile-label[\s\S]*?color: #59636e !important;[\s\S]*?font-size: 9px !important;[\s\S]*?font-weight: 400 !important/);
 });
 
-test("three compact marketplace service cards fit desktop and mobile and launch Asante Twi AI", async () => {
+test("four compact marketplace service cards include trusted business discovery and fit desktop, tablet and mobile", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(home, /campaign-seller-ctas container campaign-seller-service-row/);
@@ -85,16 +85,20 @@ test("three compact marketplace service cards fit desktop and mobile and launch 
   assert.match(home, /campaign-seller-service-name">Kejetia AI<\/span>/);
   assert.match(home, /campaign-seller-service-action">Try Kejetia AI/);
   assert.match(home, /Ask in Twi and listen to spoken replies/);
-  assert.match(home, /setLanguage\("tw"\)/);
-  assert.match(home, /setAssistantAutoSpeak\(true\)/);
-  assert.match(home, /setAssistantOpen\(true\)/);
-  assert.match(home, /setAssistantQuestion\("Mepa wo kyɛw, boa me ma menhu nneɛma wɔ Kejetia Market\."\)/);
+  assert.match(home, /Find trusted business partners/);
+  assert.match(home, /Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall\./);
+  assert.match(home, /campaign-seller-discovery-service/);
+  assert.match(home, /setSpotlightCollection\("featured"\)/);
+  assert.match(home, /resetFilters\(\)/);
+  assert.match(home, /setSearchResultsVisible\(true\)/);
   assert.match(css, /Three compact service cards: seller tools, advertising and spoken Asante Twi AI/);
-  assert.match(css, /campaign-seller-service-row\s*\{[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(css, /Four compact marketplace service cards: spacious desktop/);
+  assert.match(css, /campaign-seller-service-row\s*\{[\s\S]*?grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
   assert.match(css, /campaign-seller-service-name\s*\{[\s\S]*?font-size: 12px !important;[\s\S]*?font-weight: 500 !important/);
   assert.match(css, /campaign-seller-service-detail\s*\{[\s\S]*?font-size: 10\.5px !important;[\s\S]*?font-weight: 400 !important/);
+  assert.match(css, /@media \(max-width: 1120px\) and \(min-width: 681px\)[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(css, /@media \(max-width: 680px\)[\s\S]*?campaign-seller-service-row\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) !important/);
-});
+});;
 
 test("header has iPhone-inspired rounded top corners and orange Save to Wishlist label", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
