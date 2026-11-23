@@ -209,7 +209,60 @@ const HOME_HERO_SLIDES = [
   { eyebrow: "EVERYDAY ESSENTIALS", title: "Your Next Find Is Waiting", copy: "A simpler way to discover products you will love.", cta: "Start Exploring", href: "#products", image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" },
   { eyebrow: "GREAT VALUE, EVERY DAY", title: "Make Every Cedi Count", copy: "Compare finds and discover value from trusted marketplace sellers.", cta: "Shop Value Finds", href: "#products", image: "https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=1200&h=760&q=85", theme: "warm" },
   { eyebrow: "WELCOME TO KEJETIA", title: "Shopping Starts Here", copy: "Discover products, contact sellers and arrange your purchase.", cta: "Discover More", href: "#products", image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" }
+
 ] as const;
+
+const MEGA_MENU_SUBCATEGORY_LABELS: Record<string, string[]> = {
+  Featured: [
+    "Women's Jewelry", "Home Decor Products", "Seasonal Decor", "Women's Dresses", "Cases, Holsters & Sleeves",
+    "Women's Coats & Jackets", "Women's Sweaters", "Men's Activewear", "Women's T-Shirts", "Headphones & Earbuds",
+    "Men's Jackets & Coats", "Women's Two-Piece Sets", "Baby Sets", "Kitchen Utensils & Supplies", "Sports & Outdoor Accessories"
+  ],
+  "Phones & tablets": ["Smartphones", "Tablets", "Phone Accessories", "Chargers & Cables", "Cases & Covers", "Earbuds & Headphones", "Smartwatches", "Power Banks", "Screen Protectors", "Mobile Accessories"],
+  Fashion: ["Women's Clothing", "Men's Clothing", "Dresses & Jumpsuits", "Shoes & Sneakers", "Bags & Handbags", "Jewelry & Accessories", "Coats & Jackets", "Sweaters & Knitwear", "Activewear", "Kids' Fashion"],
+  "Home & living": ["Home Decor Products", "Furniture", "Seasonal Decor", "Kitchen Utensils & Supplies", "Bedding & Bath", "Lighting", "Storage & Organization", "Rugs & Curtains", "Cleaning Essentials", "Outdoor Living"],
+  Computing: ["Laptops", "Desktop Computers", "Monitors", "Keyboards & Mice", "Printers & Scanners", "Storage Devices", "Networking", "Computer Accessories", "Cables & Adapters", "Office Essentials"],
+  Beauty: ["Skincare", "Makeup", "Hair Care", "Fragrances", "Bath & Body", "Beauty Tools", "Nail Care", "Men's Grooming", "Natural Beauty", "Personal Care"],
+  Groceries: ["Fresh Produce", "Pantry Staples", "Snacks & Sweets", "Drinks & Beverages", "Cooking Ingredients", "Breakfast Foods", "Household Essentials", "Health Foods", "Frozen Foods", "Local Food Favourites"],
+  Appliances: ["Kitchen Appliances", "Refrigerators", "Blenders & Mixers", "Fans & Cooling", "Laundry Appliances", "Vacuum Cleaners", "Microwaves", "Small Appliances", "Water Dispensers", "Appliance Accessories"],
+  "Sports & outdoors": ["Sportswear", "Running Shoes", "Fitness Equipment", "Team Sports", "Camping & Hiking", "Cycling", "Outdoor Accessories", "Sports Bags", "Water Bottles", "Recovery & Wellness"],
+  "Baby & kids": ["Baby Sets", "Baby Care", "Toys & Games", "Kids' Clothing", "Strollers & Carriers", "Feeding Essentials", "Nursery Furniture", "Learning Toys", "School Essentials", "Kids' Shoes"],
+  Automotive: ["Car Accessories", "Car Electronics", "Interior Accessories", "Exterior Accessories", "Motorcycle Accessories", "Tools & Equipment", "Car Care", "Vehicle Lighting", "Safety & Security", "Travel Accessories"],
+  "Books & stationery": ["Books", "Notebooks & Journals", "Pens & Pencils", "Office Paper", "Art Supplies", "School Bags", "Planners & Diaries", "Learning Materials", "Craft Supplies", "Office Essentials"],
+  "Health & wellness": ["Vitamins & Supplements", "First Aid", "Personal Wellness", "Fitness & Recovery", "Medical Supplies", "Health Monitors", "Oral Care", "Eye Care", "Sleep & Relaxation", "Mobility Aids"],
+  "Pet supplies": ["Pet Food", "Beds & Bedding", "Collars & Leads", "Toys & Treats", "Grooming", "Feeding Accessories", "Pet Carriers", "Aquarium Supplies", "Health & Hygiene", "Training Accessories"],
+  "Office supplies": ["Desk Accessories", "Office Chairs", "Storage & Filing", "Printers & Scanners", "Paper & Notebooks", "Pens & Markers", "Meeting Supplies", "Computer Accessories", "Office Furniture", "Business Essentials"],
+  "Jewelry & watches": ["Women's Jewelry", "Watches", "Necklaces & Pendants", "Rings", "Bracelets", "Earrings", "Men's Accessories", "Jewelry Boxes", "Fashion Accessories", "Gift Sets"],
+  Furniture: ["Living Room Furniture", "Bedroom Furniture", "Dining Furniture", "Office Furniture", "Sofas & Chairs", "Tables & Desks", "Storage Furniture", "Shelving", "Outdoor Furniture", "Mattresses"],
+  "Garden & outdoors": ["Garden Tools", "Plants & Planters", "Outdoor Furniture", "Grills & Barbecue", "Lawn Care", "Watering & Irrigation", "Outdoor Lighting", "Camping Gear", "Patio Decor", "Pots & Garden Decor"],
+  "Food & drinks": ["Fresh Produce", "Local Foods", "Snacks & Sweets", "Drinks & Beverages", "Pantry Staples", "Cooking Essentials", "Bakery", "Breakfast & Cereal", "Organic & Health Foods", "Food Gift Sets"]
+};
+
+const MEGA_MENU_IMAGE_HINTS: Array<{ keywords: string[]; src: string }> = [
+  { keywords: ["phone", "smartphone", "tablet", "case", "charger", "power bank", "screen protector", "mobile", "smartwatch"], src: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["headphone", "earbud", "keyboard", "monitor", "laptop", "desktop", "printer", "computer", "network", "cable", "storage device"], src: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["jewelry", "necklace", "ring", "bracelet", "earring", "watch"], src: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["home", "decor", "sofa", "furniture", "bedding", "rug", "curtain", "lighting", "garden", "patio", "plants", "kitchen", "utensil", "grill"], src: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["dress", "clothing", "women", "men", "jacket", "sweater", "shirt", "fashion", "coat", "activewear", "shoes", "sneaker", "bag", "handbag", "two-piece"], src: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["beauty", "skincare", "makeup", "hair", "fragrance", "perfume", "bath", "nail", "grooming", "personal care"], src: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["grocery", "produce", "pantry", "snack", "drink", "food", "cooking", "bakery", "cereal"], src: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["baby", "kids", "toy", "nursery", "stroller", "feeding"], src: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["sports", "running", "fitness", "team sports", "cycling", "camping", "outdoor", "recovery"], src: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["automotive", "car", "vehicle", "motorcycle", "travel accessories"], src: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["book", "notebook", "stationery", "pen", "paper", "school", "learning", "office", "desk", "chair", "filing", "meeting"], src: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["health", "wellness", "first aid", "medical", "vitamin", "supplement", "oral care", "sleep"], src: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["pet", "aquarium", "collars", "leads", "treats", "grooming"], src: "https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["appliance", "refrigerator", "blender", "fan", "laundry", "vacuum", "microwave", "dispenser"], src: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["featured", "top picks", "best sellers", "seasonal"], src: "https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=240&h=240&q=80" }
+];
+
+const MEGA_MENU_DEFAULT_IMAGES = [
+  "https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=240&h=240&q=80",
+  "https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=240&h=240&q=80",
+  "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=240&h=240&q=80",
+  "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=240&h=240&q=80",
+  "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=240&h=240&q=80"
+];
 
 export default function HomePage() {
   const [search, setSearch] = useState("");
