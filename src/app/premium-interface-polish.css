@@ -2431,3 +2431,56 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar > input:not([typ
   appearance: none !important;
 }
 
+/* Keep header dropdowns above the carousel and prevent the rounded header shell
+   from clipping menus. Round only the announcement strip, not the whole header. */
+html body main.storefront-rebuild-v1 > .header,
+html body main.storefront-rebuild-v1 .header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 10020 !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main {
+  position: relative !important;
+  z-index: 10021 !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .header .header-filter-wrap {
+  position: relative !important;
+  z-index: 10040 !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .header .header-filter-panel {
+  position: absolute !important;
+  z-index: 10080 !important;
+}
+html body main.storefront-rebuild-v1 .header .header-actions {
+  position: relative !important;
+  z-index: 10030 !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .header .storefront-language-wrap {
+  position: relative !important;
+  z-index: 10050 !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .header .storefront-language-menu {
+  position: absolute !important;
+  z-index: 10080 !important;
+}
+html body main.storefront-rebuild-v1 .header .market-announcement-carousel {
+  border-top-left-radius: 24px !important;
+  border-top-right-radius: 24px !important;
+  overflow: hidden !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header,
+  html body main.storefront-rebuild-v1 > .header {
+    z-index: 10020 !important;
+    overflow: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .header .header-main {
+    overflow: visible !important;
+  }
+}
+
