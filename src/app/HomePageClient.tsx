@@ -2190,17 +2190,19 @@ export default function HomePage() {
         <Link href="/messages" aria-label="Messages">
           <MessageCircle aria-hidden="true" /><span>Messages</span>
         </Link>
-        <button type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => {
-          if (!isAuthenticated) {
-            window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications");
-            return;
-          }
-          setNotificationsOpen(value => !value);
-          setSavedOpen(false);
-          setHeaderFiltersOpen(false);
-        }}>
-          <Bell aria-hidden="true" /><span>Notifications</span>
-        </button>
+        <div className="notification-wrap mobile-bottom-notification-trigger">
+          <button type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => {
+            if (!isAuthenticated) {
+              window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications");
+              return;
+            }
+            setNotificationsOpen(value => !value);
+            setSavedOpen(false);
+            setHeaderFiltersOpen(false);
+          }}>
+            <Bell aria-hidden="true" /><span>Notifications</span>
+          </button>
+        </div>
         <Link href="/?saved=1" aria-label="Wishlist">
           <Heart aria-hidden="true" /><span>Wishlist</span>
         </Link>
