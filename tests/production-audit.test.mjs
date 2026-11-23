@@ -90,14 +90,16 @@ test("Paystack webhooks authenticate signatures and payment marking is state gua
   assert.ok(payments.includes("calculateOrderPayableTotal"));
 });
 
-test("new buyer order creation is disabled while historical order reads and cart stock checks remain", () => {
+test("new buyer order creation and legacy cart writes are disabled while historical reads remain", () => {
   assert.ok(orders.includes("export async function GET("));
   assert.ok(orders.includes("status: 410"));
   assert.ok(!orders.includes("session.withTransaction"));
   assert.ok(!orders.includes('collection("orders").insertOne'));
   assert.ok(!orders.includes('collection("products").updateOne'));
   assert.match(cart, /Authentication required/);
-  assert.match(cart, /Not enough stock available/);
+  assert.match(cart, /export async function POST\(\)/);
+  assert.match(cart, /status: 410/);
+  assert.doesNotMatch(cart, /Not enough stock available/);
 });
 test("delivery tracking is seller-scoped and requires verified payment", () => {
   assert.match(tracking, /user\.role !== "seller"/);
