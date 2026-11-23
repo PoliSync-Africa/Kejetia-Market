@@ -111,7 +111,7 @@ test("header has iPhone-inspired rounded top corners and orange Save to Wishlist
   assert.match(css, /iPhone-inspired rounded upper silhouette and orange Wishlist action/);
   assert.match(css, /border-top-left-radius: 25px !important/);
   assert.match(css, /border-top-right-radius: 25px !important/);
-  assert.match(css, /wishlist-head \.wishlist-action-label[\s\S]*?color: #FF5A00 !important;[\s\S]*?font-size: 8px !important/);
+  assert.match(css, /wishlist-head \.wishlist-action-label[\s\S]*?color: #C44700 !important;[\s\S]*?font-size: 8px !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?border-top-left-radius: 21px !important/);
 });
 
@@ -137,7 +137,7 @@ test("promotional carousel cards use square corners on desktop and mobile", asyn
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.fresh-home-pair > \.fresh-home-card[\s\S]*?border-radius: 0 !important/);
 });
 
-test("service cards use high-contrast orange headings and green supporting text", async () => {
+test("service cards use WCAG AA contrast-safe orange headings and green supporting text", async () => {
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(css, /Accessible storefront service-card contrast: orange headings, green supporting text/);
   assert.match(css, /campaign-seller-service-row \.campaign-seller-service-name\s*\{\s*color: #FF5A00 !important/);
