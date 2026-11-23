@@ -3605,7 +3605,8 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
   }
   html body .mobile-bottom-nav > a,
   html body .mobile-bottom-nav > button,
-  html body .mobile-bottom-nav > .mobile-bottom-filter-trigger {
+  html body .mobile-bottom-nav > .mobile-bottom-filter-trigger,
+  html body .mobile-bottom-nav > .mobile-bottom-notification-trigger {
     flex: 1 1 20% !important;
     width: 20% !important;
     min-width: 0 !important;
@@ -3627,6 +3628,25 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
     white-space: nowrap !important;
     cursor: pointer !important;
   }
+
+  html body .mobile-bottom-nav > .mobile-bottom-notification-trigger > button {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 0 1px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    border: 0 !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    color: #e94f00 !important;
+    font: 600 10px/1.15 system-ui, sans-serif !important;
+    cursor: pointer !important;
+  }
+
   html body .mobile-bottom-nav > .mobile-bottom-filter-trigger > button {
     width: 100% !important;
     height: 100% !important;
@@ -3653,7 +3673,8 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
   }
   html body .mobile-bottom-nav > a:focus-visible,
   html body .mobile-bottom-nav > button:focus-visible,
-  html body .mobile-bottom-nav > .mobile-bottom-filter-trigger > button:focus-visible {
+  html body .mobile-bottom-nav > .mobile-bottom-filter-trigger > button:focus-visible,
+  html body .mobile-bottom-nav > .mobile-bottom-notification-trigger > button:focus-visible {
     outline: 2px solid #26313d !important;
     outline-offset: -3px !important;
   }
