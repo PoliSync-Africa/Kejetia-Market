@@ -24,7 +24,7 @@ type Conversation = {
 };
 
 type SellerMessage = {
-  _id: ObjectId;
+  _id?: ObjectId;
   conversationId: ObjectId;
   productId: ObjectId;
   senderId: ObjectId;
