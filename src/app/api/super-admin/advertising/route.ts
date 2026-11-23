@@ -43,7 +43,12 @@ export async function GET(request: Request) {
   ]);
 
   const paidBudgetGhs = paidCampaigns.reduce((sum, item) => sum + (typeof item.budget === "number" && Number.isFinite(item.budget) ? item.budget : 0), 0);
+  const performanceCounts = await db.collection("advertising_campaign_events").aggregate([{ $group: { _id: "$eventType", count: { $sum: 1 } } }]).toArray();
+  const performanceByType = asEventCounts(performanceCounts);
+  const performanceImpressions = performanceByType.impression || 0;
+  const performanceClicks = performanceByType.click || 0;
   const asCounts = (rows: Array<{ _id?: unknown; count?: number }>) => Object.fromEntries(rows.map(row => [String(row._id || "unknown"), Number(row.count || 0)]));
+  function asEventCounts(rows: Array<{ _id?: unknown; count?: number }>) { return Object.fromEntries(rows.map(row => [String(row._id || "unknown"), Number(row.count || 0)])) as Record<string, number>; }
   return NextResponse.json({
     campaigns,
     investigations,
@@ -56,7 +61,7 @@ export async function GET(request: Request) {
       paidBudgetGhs: Math.round(paidBudgetGhs * 100) / 100,
       paidCampaignsOtherCurrencyCount: otherCurrencyPaidCount,
       businessAccounts: { total: businessAccountTotal, statusCounts: asCounts(businessAccountStatusCounts) },
-      performance: { impressions: null, clicks: null, conversions: null, note: "Not available: validated, deduplicated campaign event tracking is not currently established." }
+      performance: { impressions: performanceImpressions, clicks: performanceClicks, conversions: null, ctr: performanceImpressions > 0 ? Math.round(performanceClicks / performanceImpressions * 10000) / 100 : 0, metricBasis: "consented unique visitors per UTC day", note: "Impressions and clicks are deduplicated per consented visitor, campaign, event type, and UTC day. Conversions are not instrumented." }
     }
   }, { headers: { "Cache-Control": "no-store" } });
 }
