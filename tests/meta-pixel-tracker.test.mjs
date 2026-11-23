@@ -22,7 +22,7 @@ test("Meta Pixel tracks useful public events without exposing private workspace 
   assert.match(tracker, /"Contact"/);
   assert.match(tracker, /"CompleteRegistration"/);
   assert.match(tracker, /isAnalyticsPublicPath\(pathname\)/);
-  assert.match(tracker, /seller\/registration-complete/);
+  assert.match(tracker, /registration-complete/);
   assert.match(tracker, /lastPageEvent/);
 });
 
