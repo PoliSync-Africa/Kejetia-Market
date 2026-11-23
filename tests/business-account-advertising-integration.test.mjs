@@ -16,6 +16,7 @@ const advertisePage = await read("../src/app/advertise/page.tsx");
 const campaignPaymentInitialize = await read("../src/app/api/advertising/payments/initialize/route.ts");
 const campaignPaymentVerify = await read("../src/app/api/advertising/payments/verify/route.ts");
 const campaignMedia = await read("../src/lib/campaign-media.ts");
+const paystackWebhook = await read("../src/app/api/payments/paystack/webhook/route.ts");
 
 test("Business Account registration requires an existing signed-in account", () => {
   assert.match(applicationsApi, /if \(!user\).*Sign in to your existing Customer or Vendor Account/s);
@@ -80,8 +81,8 @@ test("Admin review queue treats either ownership field as linked and disables ac
 
 
 test("Campaign checkout and payment verification accept only the account-owned R2 creative URL", () => {
-  assert.match(campaignPaymentInitialize, /validateCampaignCreativeUrl\(campaign\.creativeUrl, user\._id\.toString\(\)\)/);
-  assert.match(campaignPaymentVerify, /validateCampaignCreativeUrl\(campaign\.creativeUrl, user\._id\.toString\(\)\)/);
+  assert.match(campaignPaymentInitialize, /isValidStoredCampaignCreative\\(campaign\\.creativeUrl, user\\._id\\.toString\\(\\)\\)/);
+  assert.match(campaignPaymentVerify, /isValidStoredCampaignCreative\\(campaign\\.creativeUrl, user\\._id\\.toString\\(\\)\\)/);
   assert.match(campaignMedia, /candidate\.origin !== base\.origin/);
   assert.match(campaignMedia, /campaigns\/\$\{encodeURIComponent\(userId\)\}\//);
   assert.match(campaignMedia, /candidate\.protocol !== "https:"/);
@@ -89,4 +90,7 @@ test("Campaign checkout and payment verification accept only the account-owned R
   assert.match(campaignPaymentInitialize, /pricingApprovedAt/);
   assert.match(campaignPaymentVerify, /verifiedAmount !== expectedAmount/);
   assert.match(campaignPaymentVerify, /manual_review/);
+  assert.match(campaignMedia, /export function isValidStoredCampaignCreative/);
+  assert.match(campaignMedia, /data:image/);
+  assert.match(paystackWebhook, /isValidStoredCampaignCreative\\(campaign\\.creativeUrl, String\\(campaign\\.advertiserUserId\\)\\)/);
 });
