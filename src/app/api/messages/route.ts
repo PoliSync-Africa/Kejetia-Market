@@ -234,7 +234,7 @@ export async function POST(request: Request) {
       type: "seller_message",
       title: "New message about a product",
       message: text.slice(0, 160),
-      href: "/messages?conversationId=" + conversation._id.toString(),
+      link: "/messages?conversationId=" + conversation._id.toString(),
       createdAt: now,
       read: false
     }
