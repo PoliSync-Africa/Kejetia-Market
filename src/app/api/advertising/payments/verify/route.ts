@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { readJsonObjectLimited } from "@/lib/limited-json";
-import { validateCampaignCreativeUrl } from "@/lib/campaign-media";
+import { isValidStoredCampaignCreative } from "@/lib/campaign-media";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   const validDates = !Number.isNaN(startAt.getTime()) && !Number.isNaN(endAt.getTime()) && endAt > startAt && endAt > new Date();
   const validCreative = campaign.placement === "top_strip"
     ? typeof campaign.creativeText === "string" && Boolean(campaign.creativeText.trim()) && campaign.creativeText.length <= 180 && !(typeof campaign.creativeUrl === "string" && campaign.creativeUrl)
-    : typeof campaign.creativeUrl === "string" && Boolean(validateCampaignCreativeUrl(campaign.creativeUrl, user._id.toString()));
+    : typeof campaign.creativeUrl === "string" && isValidStoredCampaignCreative(campaign.creativeUrl, user._id.toString());
   const eligible = campaign.status === "approved" && validApplication &&
     allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
 
