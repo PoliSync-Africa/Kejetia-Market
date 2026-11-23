@@ -122,7 +122,7 @@ export default function MessagesClient() {
           <aside className="account-card" style={{ padding: 14 }}>
             <h2 style={{ margin: "4px 8px 12px", fontSize: 18 }}>Your conversations</h2>
             {loading && !items.length ? <p className="muted" style={{ padding: 8 }}>Loading conversations…</p> : null}
-            {!loading && !items.length ? {conversationId ? <p className="muted" style={{ padding: 8 }}>You are viewing one conversation. <Link href="/messages">Return to all conversations</Link>.</p> : <p className="muted" style={{ padding: 8 }}>No conversations yet. Open a product listing and choose Message seller to start one.</p>} : null}
+            {!loading && !items.length ? (conversationId ? <p className="muted" style={{ padding: 8 }}>You are viewing one conversation. <Link href="/messages">Return to all conversations</Link>.</p> : <p className="muted" style={{ padding: 8 }}>No conversations yet. Open a product listing and choose Message seller to start one.</p>) : null}
             {items.map(item => (
               <button key={item.id} type="button" onClick={() => void openConversation(item.id)} style={{ display: "block", width: "100%", textAlign: "left", padding: 12, margin: "6px 0", borderRadius: 12, border: conversationId === item.id ? "1px solid #ff6a00" : "1px solid #e7e7e7", background: conversationId === item.id ? "#fff5ed" : "#fff", color: "#171717", cursor: "pointer" }}>
                 <strong style={{ display: "block" }}>{item.productName}</strong>
