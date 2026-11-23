@@ -1,134 +1,162 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 
 const SUPPORT_NUMBER = "233540992581";
 const POSITION_KEY = "kejetia-support-button-position";
-const BUTTON_WIDTH = 78;
-const BUTTON_HEIGHT = 86;
 const EDGE_GAP = 10;
+const VIEWPORT_GAP = 12;
 
-type SavedPosition = { side: "left" | "right"; top: number };
-type DragState = { pointerId: number; startX: number; startY: number; left: number; top: number; moved: boolean };
+type Position = { x: number; y: number };
+type SupportStyle = CSSProperties & Record<"--support-left" | "--support-top" | "--support-right" | "--support-bottom", string>;
+type DragState = {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  offsetX: number;
+  offsetY: number;
+  moved: boolean;
+};
+
+function clampPosition(position: Position, width: number, height: number, buttonWidth: number, buttonHeight: number): Position {
+  const maxX = Math.max(VIEWPORT_GAP, width - buttonWidth - VIEWPORT_GAP);
+  // Reserve the mobile bottom-navigation region even for restored or dragged positions.
+  const bottomClearance = width <= 760 ? 120 : VIEWPORT_GAP;
+  const maxY = Math.max(VIEWPORT_GAP, height - buttonHeight - bottomClearance);
+  return {
+    x: Math.max(VIEWPORT_GAP, Math.min(position.x, maxX)),
+    y: Math.max(VIEWPORT_GAP, Math.min(position.y, maxY))
+  };
+}
 
 export default function SupportButton() {
-  const [position, setPosition] = useState<SavedPosition | null>(null);
-  const drag = useRef<DragState | null>(null);
-  const suppressClick = useRef(false);
-  const anchorRef = useRef<HTMLAnchorElement>(null);
+  const [position, setPosition] = useState<Position | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const buttonRef = useRef<HTMLAnchorElement>(null);
+  const dragRef = useRef<DragState | null>(null);
+  const suppressClickRef = useRef(false);
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(POSITION_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as SavedPosition;
-        if ((parsed.side === "left" || parsed.side === "right") && Number.isFinite(parsed.top)) {
-          setPosition({
-            side: parsed.side,
-            top: Math.max(EDGE_GAP, Math.min(parsed.top, window.innerHeight - BUTTON_HEIGHT - EDGE_GAP)),
-          });
-        }
+      if (!saved) return;
+      const parsed: unknown = JSON.parse(saved);
+      if (parsed && typeof parsed === "object" && "x" in parsed && "y" in parsed &&
+          typeof parsed.x === "number" && Number.isFinite(parsed.x) &&
+          typeof parsed.y === "number" && Number.isFinite(parsed.y)) {
+        const element = buttonRef.current;
+        const rect = element?.getBoundingClientRect();
+        setPosition(clampPosition(
+          { x: parsed.x, y: parsed.y },
+          window.innerWidth,
+          window.innerHeight,
+          rect?.width ?? 72,
+          rect?.height ?? 78
+        ));
       }
     } catch {
-      // Storage can be disabled; the support button still works at its default position.
+      // Ignore unavailable storage or an invalid saved position.
     }
   }, []);
 
   useEffect(() => {
+    if (!position) return;
     const keepOnScreen = () => {
-      setPosition((current) => {
-        if (!current) return current;
-        const next = { ...current, top: Math.max(EDGE_GAP, Math.min(current.top, window.innerHeight - BUTTON_HEIGHT - EDGE_GAP)) };
-        try {
-          window.localStorage.setItem(POSITION_KEY, JSON.stringify(next));
-        } catch {
-          // Ignore storage restrictions and keep the in-memory position.
-        }
-        return next;
-      });
+      const rect = buttonRef.current?.getBoundingClientRect();
+      setPosition((current) => current ? clampPosition(
+        current, window.innerWidth, window.innerHeight, rect?.width ?? 72, rect?.height ?? 78
+      ) : current);
     };
     window.addEventListener("resize", keepOnScreen);
     return () => window.removeEventListener("resize", keepOnScreen);
-  }, []);
+  }, [position]);
 
-  const startDrag = (event: React.PointerEvent<HTMLAnchorElement>) => {
-    if (event.button !== 0 && event.pointerType === "mouse") return;
+  const handlePointerDown = (event: ReactPointerEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0) return;
     const rect = event.currentTarget.getBoundingClientRect();
-    drag.current = {
+    dragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      left: rect.left,
-      top: rect.top,
-      moved: false,
+      offsetX: event.clientX - rect.left,
+      offsetY: event.clientY - rect.top,
+      moved: false
     };
-    suppressClick.current = false;
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const moveDrag = (event: React.PointerEvent<HTMLAnchorElement>) => {
-    const current = drag.current;
-    if (!current || current.pointerId !== event.pointerId) return;
-    const deltaX = event.clientX - current.startX;
-    const deltaY = event.clientY - current.startY;
-    if (Math.abs(deltaX) > 5 || Math.abs(deltaY) > 5) current.moved = true;
-    if (!current.moved) return;
-
-    const maxLeft = Math.max(EDGE_GAP, window.innerWidth - BUTTON_WIDTH - EDGE_GAP);
-    const maxTop = Math.max(EDGE_GAP, window.innerHeight - BUTTON_HEIGHT - EDGE_GAP);
-    const left = Math.max(EDGE_GAP, Math.min(current.left + deltaX, maxLeft));
-    const top = Math.max(EDGE_GAP, Math.min(current.top + deltaY, maxTop));
-    setPosition({ side: left + BUTTON_WIDTH / 2 < window.innerWidth / 2 ? "left" : "right", top });
-    event.preventDefault();
-  };
-
-  const endDrag = (event: React.PointerEvent<HTMLAnchorElement>) => {
-    const current = drag.current;
-    if (!current || current.pointerId !== event.pointerId) return;
-    drag.current = null;
-    if (!current.moved) return;
-    suppressClick.current = true;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const next: SavedPosition = {
-      side: rect.left + rect.width / 2 < window.innerWidth / 2 ? "left" : "right",
-      top: Math.max(EDGE_GAP, Math.min(rect.top, window.innerHeight - rect.height - EDGE_GAP)),
-    };
-    setPosition(next);
-    try {
-      window.localStorage.setItem(POSITION_KEY, JSON.stringify(next));
-    } catch {
-      // The control remains draggable for this page view if storage is unavailable.
+  const handlePointerMove = (event: ReactPointerEvent<HTMLAnchorElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (Math.abs(event.clientX - drag.startX) > 5 || Math.abs(event.clientY - drag.startY) > 5) {
+      drag.moved = true;
+      setIsDragging(true);
     }
+    if (!drag.moved) return;
+    const element = buttonRef.current;
+    const rect = element?.getBoundingClientRect();
+    setPosition(clampPosition(
+      { x: event.clientX - drag.offsetX, y: event.clientY - drag.offsetY },
+      window.innerWidth,
+      window.innerHeight,
+      rect?.width ?? 72,
+      rect?.height ?? 78
+    ));
   };
 
-  const style = position
-    ? ({
-        "--support-top": `${position.top}px`,
-        "--support-left": position.side === "left" ? `${EDGE_GAP}px` : "auto",
-        "--support-right": position.side === "right" ? `${EDGE_GAP}px` : "auto",
-        "--support-bottom": "auto",
-      } as React.CSSProperties)
-    : undefined;
+  const finishDrag = (event: ReactPointerEvent<HTMLAnchorElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (drag.moved) {
+      suppressClickRef.current = true;
+      const rect = buttonRef.current?.getBoundingClientRect();
+      const width = rect?.width ?? 72;
+      const height = rect?.height ?? 78;
+      const current = position ?? { x: rect?.left ?? window.innerWidth - width - EDGE_GAP, y: rect?.top ?? window.innerHeight - height - 90 };
+      const clamped = clampPosition(current, window.innerWidth, window.innerHeight, width, height);
+      const snapped = {
+        x: clamped.x + width / 2 < window.innerWidth / 2 ? EDGE_GAP : window.innerWidth - width - EDGE_GAP,
+        y: clamped.y
+      };
+      setPosition(snapped);
+      try {
+        window.localStorage.setItem(POSITION_KEY, JSON.stringify(snapped));
+      } catch {
+        // The control remains draggable for this session if storage is unavailable.
+      }
+    }
+    dragRef.current = null;
+    setIsDragging(false);
+  };
+
+  const positionStyle: SupportStyle | undefined = position ? {
+    "--support-left": `${position.x}px`,
+    "--support-top": `${position.y}px`,
+    "--support-right": "auto",
+    "--support-bottom": "auto"
+  } : undefined;
 
   return (
     <a
-      ref={anchorRef}
-      className={`support-float${drag.current?.moved ? " is-dragging" : ""}`}
-      style={style}
+      ref={buttonRef}
+      className={`support-float${isDragging ? " is-dragging" : ""}`}
+      style={positionStyle}
       href={`https://wa.me/${SUPPORT_NUMBER}?text=${encodeURIComponent("Hello Kejetia Market Support, I need assistance.")}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Contact Kejetia Market support on WhatsApp. Drag to reposition."
-      title="Drag to move this WhatsApp support button"
-      onPointerDown={startDrag}
-      onPointerMove={moveDrag}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
+      title="Drag to reposition · Contact support on WhatsApp"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={finishDrag}
+      onPointerCancel={finishDrag}
       onClick={(event) => {
-        if (suppressClick.current) {
+        if (suppressClickRef.current) {
           event.preventDefault();
-          suppressClick.current = false;
+          suppressClickRef.current = false;
+          return;
         }
+        if (isDragging) event.preventDefault();
       }}
     >
       <span className="support-float-icon" aria-hidden="true">

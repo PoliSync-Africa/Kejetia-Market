@@ -5,16 +5,9 @@ import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { amountToSubunit } from "@/lib/payments";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
+import { verifyPaystackRefundResponse } from "@/lib/paystack-refund-response.mjs";
 
 export const dynamic = "force-dynamic";
-
-type RefundStatus = "initiating" | "pending" | "processing" | "needs-attention" | "processed" | "failed" | "reconciliation_required";
-
-function safeStatus(value: unknown): RefundStatus {
-  const status = String(value || "").toLowerCase();
-  if (["pending", "processing", "needs-attention", "processed", "failed"].includes(status)) return status as RefundStatus;
-  return "reconciliation_required";
-}
 
 function responseRecord(record: Record<string, unknown>) {
   return {
@@ -202,14 +195,100 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Paystack's response could not be confirmed. The refund is held for reconciliation; do not submit a new request.", refund: responseRecord({ ...refund, status: "reconciliation_required" }) }, { status: 202, headers: { "Cache-Control": "no-store" } });
   }
 
-  if (providerResponse.ok && payload?.status && payload.data) {
-    const providerStatus = safeStatus(payload.data.status);
+  const verifiedProviderRefund = providerResponse.ok
+    ? verifyPaystackRefundResponse(payload, {
+        reference: providerReference,
+        amountSubunit,
+        currency: String(refund.currency || "GHS").toUpperCase(),
+        transactionReference: String(refund.providerTransactionReference || "")
+      })
+    : null;
+
+  if (verifiedProviderRefund) {
+    // If Paystack confirms the refund is already complete (including its
+    // immediate "done" response), apply the terminal state and accounting in
+    // one transaction. A failed local transaction leaves the reservation held
+    // for reconciliation and never triggers a second provider refund request.
+    if (verifiedProviderRefund.status === "processed") {
+      const completionSession = client.startSession();
+      try {
+        await completionSession.withTransaction(async () => {
+          const current = await refunds.findOne({ _id: refundObjectId, status: "initiating" }, { session: completionSession });
+          if (!current) throw new Error("Refund reservation changed before immediate completion accounting");
+          const changed = await refunds.updateOne(
+            { _id: refundObjectId, status: "initiating" },
+            { $set: {
+              status: "processed",
+              providerStatus: "processed",
+              providerRefundId: verifiedProviderRefund.id,
+              providerResponseMessage: verifiedProviderRefund.message,
+              providerAcceptedAt: new Date(),
+              reconciledAt: new Date(),
+              updatedAt: new Date()
+            } },
+            { session: completionSession }
+          );
+          if (changed.modifiedCount !== 1) throw new Error("Refund terminal state changed concurrently");
+          const order = await db.collection("orders").findOne(
+            { _id: orderObjectId },
+            { session: completionSession, projection: { total: 1, "refunds.totalRefundedSubunit": 1 } }
+          );
+          if (!order) throw new Error("Refund order missing during immediate completion accounting");
+          const totalRefundedSubunit = Number(order.refunds?.totalRefundedSubunit || 0) + amountSubunit;
+          const totalSubunit = amountToSubunit(Number(order.total));
+          const orderUpdate = await db.collection("orders").updateOne(
+            { _id: orderObjectId, "refunds.committedSubunit": { $gte: amountSubunit } },
+            { $set: {
+              "refunds.totalRefundedSubunit": totalRefundedSubunit,
+              "refunds.updatedAt": new Date(),
+              ...(Number.isSafeInteger(totalSubunit) && totalRefundedSubunit >= totalSubunit
+                ? { status: "refunded", "payment.status": "refunded" }
+                : {}),
+              updatedAt: new Date()
+            } },
+            { session: completionSession }
+          );
+          if (orderUpdate.modifiedCount !== 1) throw new Error("Refund reservation was missing during completion accounting");
+          await db.collection("admin_audit_log").insertOne({
+            actorId: admin._id, actorType: "super_admin", action: "payment_refund_reconciled",
+            targetType: "payment_refund", targetId: refundObjectId, orderId: orderObjectId,
+            refundReference: providerReference, previousStatus: "initiating", status: "processed",
+            providerRefundId: verifiedProviderRefund.id, amountSubunit, currency: refund.currency,
+            createdAt: new Date(), providerRequestSent: true, immediateProviderCompletion: true
+          }, { session: completionSession });
+        });
+        const completed = await refunds.findOne({ _id: refundObjectId });
+        return NextResponse.json({
+          refund: responseRecord(completed || { ...refund, status: "processed", providerStatus: "processed" }),
+          message: "Paystack confirmed the refund as processed; the refund total was recorded atomically."
+        }, { status: 200, headers: { "Cache-Control": "no-store" } });
+      } catch (error) {
+        console.error("Immediate Paystack refund accounting requires reconciliation:", error);
+        await refunds.updateOne(
+          { _id: refundObjectId, status: "initiating" },
+          { $set: {
+            status: "reconciliation_required",
+            providerStatus: "processed",
+            providerRefundId: verifiedProviderRefund.id,
+            providerResponseMessage: verifiedProviderRefund.message,
+            lastError: "immediate_processed_accounting_requires_reconciliation",
+            updatedAt: new Date()
+          } }
+        );
+        return NextResponse.json({
+          error: "Paystack processed the refund, but local accounting needs reconciliation. Do not submit another refund request.",
+          refund: responseRecord({ ...refund, status: "reconciliation_required", providerStatus: "processed" })
+        }, { status: 202, headers: { "Cache-Control": "no-store" } });
+      } finally {
+        await completionSession.endSession();
+      }
+    }
     await refunds.updateOne({ _id: refundObjectId, status: "initiating" }, {
       $set: {
-        status: providerStatus === "reconciliation_required" ? "pending" : providerStatus,
-        providerStatus: payload.data.status || "pending",
-        providerRefundId: payload.data.id == null ? null : String(payload.data.id),
-        providerResponseMessage: String(payload.message || "Refund queued by Paystack").slice(0, 300),
+        status: "pending",
+        providerStatus: verifiedProviderRefund.status,
+        providerRefundId: verifiedProviderRefund.id,
+        providerResponseMessage: verifiedProviderRefund.message,
         providerAcceptedAt: new Date(),
         updatedAt: new Date()
       }
@@ -217,13 +296,39 @@ export async function POST(request: Request) {
     await db.collection("admin_audit_log").insertOne({
       actorId: admin._id, actorType: "super_admin", action: "payment_refund_provider_accepted",
       targetType: "payment_refund", targetId: refundObjectId, orderId: orderObjectId,
-      refundReference: providerReference, providerStatus: payload.data.status || "pending",
+      refundReference: providerReference, providerStatus: verifiedProviderRefund.status,
       createdAt: new Date(), providerRequestSent: true
     });
     const saved = await refunds.findOne({ _id: refundObjectId });
     return NextResponse.json({
       refund: responseRecord(saved || { ...refund, status: "pending" }),
       message: "Paystack accepted the refund request. It is not complete until Paystack reports the processed status."
+    }, { status: 202, headers: { "Cache-Control": "no-store" } });
+  }
+
+  // A 2xx response can still be ambiguous if the body is malformed, incomplete,
+  // or describes a different refund. Never release the reservation in this case:
+  // reconcile by the unique refund reference before attempting any further action.
+  if (providerResponse.ok) {
+    const now = new Date();
+    await refunds.updateOne({ _id: refundObjectId, status: "initiating" }, {
+      $set: {
+        status: "reconciliation_required",
+        updatedAt: now,
+        providerResponseMessage: String(payload?.message || "Paystack returned an incomplete or unverifiable refund response").slice(0, 300),
+        lastError: "provider_response_incomplete_or_unverifiable"
+      }
+    });
+    await db.collection("admin_audit_log").insertOne({
+      actorId: admin._id, actorType: "super_admin", action: "payment_refund_provider_uncertain",
+      targetType: "payment_refund", targetId: refundObjectId, orderId: orderObjectId,
+      refundReference: providerReference, providerHttpStatus: providerResponse.status,
+      createdAt: now, providerRequestSent: true
+    });
+    const latestRefund = await refunds.findOne({ _id: refundObjectId });
+    return NextResponse.json({
+      error: "Paystack returned an incomplete or unverifiable response. Reconcile this refund before taking further action; do not submit another refund request.",
+      refund: responseRecord(latestRefund || { ...refund, status: "reconciliation_required" })
     }, { status: 202, headers: { "Cache-Control": "no-store" } });
   }
 

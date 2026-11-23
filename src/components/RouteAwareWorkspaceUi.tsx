@@ -5,29 +5,30 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 // Keep internal-workspace UI out of the storefront's initial client bundle.
-// The homepage already provides its own account and navigation controls.
 const GlobalWorkspaceMenu = dynamic(() => import("./GlobalWorkspaceMenu"));
-const VisitorSignInPrompt = dynamic(() => import("./VisitorSignInPrompt"));
 
-type SessionState = "checking" | "signed-in" | "signed-out";
 type AccessMode = "checking" | "general" | "super-admin" | "staff";
 
 export default function RouteAwareWorkspaceUi() {
   const pathname = usePathname();
-  const [sessionState, setSessionState] = useState<SessionState>("checking");
   const [accessMode, setAccessMode] = useState<AccessMode>("checking");
   const [staffPermissions, setStaffPermissions] = useState<string[]>([]);
+  const [language, setLanguage] = useState<"en" | "tw" | "fr" | undefined>(undefined);
 
   useEffect(() => {
-    if (pathname === "/") return;
     let active = true;
     let activeRequest: Promise<void> | null = null;
     let lastRefreshAt = 0;
 
+    // The homepage owns its visitor sign-in prompt and does not need global session checks.
+    if (pathname === "/") {
+      setAccessMode("general");
+      setStaffPermissions([]);
+      return;
+    }
+
     async function resolveSharedSession() {
       try {
-        // Both global controls share this single standard-session lookup. Only
-        // the privileged session is checked separately for workspace routing.
         const [privilegedResponse, standardResponse] = await Promise.all([
           fetch("/api/super-admin/auth/me", { cache: "no-store", credentials: "same-origin" }),
           fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" }),
@@ -40,7 +41,6 @@ export default function RouteAwareWorkspaceUi() {
           : {};
 
         if (!active) return;
-        setSessionState(standardResponse.ok && standardData?.authenticated === true ? "signed-in" : "signed-out");
 
         if (privilegedData?.authenticated === true) {
           setAccessMode("super-admin");
@@ -50,36 +50,28 @@ export default function RouteAwareWorkspaceUi() {
         const account = standardData?.user;
         if (account?.role === "staff") {
           setStaffPermissions(Array.isArray(account.staffPermissions) ? account.staffPermissions : []);
+          setLanguage(account.settings?.language === "en" || account.settings?.language === "tw" || account.settings?.language === "fr" ? account.settings.language : undefined);
           setAccessMode("staff");
           return;
         }
-        if (pathname.startsWith("/super-admin")) {
-          setAccessMode("super-admin");
-          setStaffPermissions([]);
-          return;
-        }
-        if (pathname.startsWith("/admin")) {
-          setAccessMode("staff");
-          setStaffPermissions([]);
-          return;
-        }
+
+        // A URL is never evidence of authentication. Only a verified privileged
+        // session response may activate Super Admin UI.
         setAccessMode("general");
         setStaffPermissions([]);
+        setLanguage(standardData?.authenticated === true && (standardData.user?.settings?.language === "en" || standardData.user?.settings?.language === "tw" || standardData.user?.settings?.language === "fr") ? standardData.user.settings.language : undefined);
       } catch {
         if (!active) return;
-        setSessionState("checking");
         setStaffPermissions([]);
-        if (pathname.startsWith("/super-admin")) setAccessMode("super-admin");
-        else if (pathname.startsWith("/admin")) setAccessMode("staff");
-        else setAccessMode("general");
+        setLanguage(undefined);
+        // Fail closed: network errors never grant privileged visual access.
+        setAccessMode("general");
       }
     }
 
     function refreshSharedSession() {
       const now = Date.now();
       if (activeRequest) return;
-      // Focus and visibilitychange often fire together; a brief debounce avoids
-      // issuing the same pair of session requests twice for one tab activation.
       if (now - lastRefreshAt < 500) return;
       lastRefreshAt = now;
       activeRequest = resolveSharedSession().finally(() => {
@@ -103,11 +95,7 @@ export default function RouteAwareWorkspaceUi() {
     };
   }, [pathname]);
 
-  if (pathname === "/") return null;
-  return (
-    <>
-      <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} />
-      <VisitorSignInPrompt sessionState={sessionState} />
-    </>
-  );
+  return pathname !== "/" ? (
+    <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} initialLanguage={language} />
+  ) : null;
 }

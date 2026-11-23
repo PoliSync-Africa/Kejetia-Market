@@ -77,7 +77,13 @@ test("catalogue filters effective prices before pagination and respects seller p
       businessType: seller.businessType,
       storeName: seller.storeName,
       publishStoreName: seller.publishStoreName,
-      status: seller.status
+      status: seller.status,
+      ...(seller.status === "approved" ? {
+        vendorSubscription: {
+          status: "active",
+          currentPeriodEndAt: new Date(now + 30 * 24 * 60 * 60 * 1000)
+        }
+      } : {})
     })));
     const acmeUnknownStock = makeProduct({
       _id: productIds.unknownStock,

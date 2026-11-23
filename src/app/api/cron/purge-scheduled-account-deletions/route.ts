@@ -48,7 +48,11 @@ export async function POST(request: Request) {
   if (!authorized(request)) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   const db = await getDatabase();
   const now = new Date();
+  // Only ordinary marketplace accounts may enter the anonymization pipeline.
+  // Privileged and legacy administrator roles are excluded at selection time,
+  // not merely reset after personal data has been deleted.
   const candidates = await db.collection("users").find({
+    role: { $in: ["buyer", "seller"] },
     deletionRequestedAt: { $type: "date" },
     scheduledDeletionAt: { $lte: now },
     disabledAt: true
@@ -151,7 +155,7 @@ export async function POST(request: Request) {
 
     const anonymizedEmail = `deleted+${sellerId}@account.invalid`;
     const update = await db.collection("users").updateOne(
-      { _id: user._id, deletionRequestedAt: { $type: "date" }, scheduledDeletionAt: { $lte: now }, disabledAt: true },
+      { _id: user._id, role: { $in: ["buyer", "seller"] }, deletionRequestedAt: { $type: "date" }, scheduledDeletionAt: { $lte: now }, disabledAt: true },
       {
         $set: {
           firstName: "Deleted",

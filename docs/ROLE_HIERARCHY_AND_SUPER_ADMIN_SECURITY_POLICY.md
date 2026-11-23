@@ -113,6 +113,16 @@ The normal user role values are `buyer`, `seller`, and `staff`; the application 
 
 The Super Admin MFA implementation uses a six-digit TOTP authenticator code (30-second time step with a one-step clock-drift allowance) and ten single-use recovery codes. TOTP secrets are encrypted at rest using AES-256-GCM. Recovery codes are stored only as SHA-256 hashes. A short-lived, HTTP-only setup cookie is scoped to the MFA API path; it does not authorize access to the Super Admin dashboard. A full Super Admin session is created only after successful MFA enrollment or successful verification at sign-in. Existing Super Admin sessions are not accepted unless the account has MFA enabled.
 
+### Standard account authenticator MFA
+
+Standard marketplace accounts (buyer, seller, and staff) can enable authenticator-based MFA from Workspace menu → Account authenticator MFA. Enrollment requires the current account password, a six-digit TOTP confirmation, and saving ten single-use recovery codes. Password sign-in and linked Google sign-in must stop after the first factor and issue only a five-minute, HTTP-only MFA challenge until the second factor is verified.
+
+Standard-account TOTP secrets are encrypted with AES-256-GCM using a dedicated ACCOUNT_MFA_ENCRYPTION_KEY (base64-encoded 32-byte random value), with account-ID-bound authenticated data. Do not reuse SUPER_ADMIN_MFA_ENCRYPTION_KEY. Recovery codes are stored only as SHA-256 hashes and removed atomically on use. TOTP counters are monotonic to block replay; login challenges expire, permit at most five failed code submissions, and are rate-limited by account/challenge and trusted IP. Enabling or disabling MFA signs out existing sessions. getCurrentUser rejects sessions issued without MFA verification after the account has enrolled.
+
+Before enabling this for production users, configure ACCOUNT_MFA_ENCRYPTION_KEY as a Render secret on the production service and any intended preview/staging service. Generate a distinct key in a trusted terminal with `openssl rand -base64 32`; store it only in the service's secret environment configuration, never in source control, logs, browser code, or chat. Keep a protected backup. Losing the key prevents enrolled users from verifying their authenticator. Key rotation requires a controlled decrypt-and-re-encrypt migration and must not be done by replacing the variable alone.
+
+Do not merge/deploy this feature until CI is green and the production or isolated staging environment has the dedicated key configured. After deployment, verify enrollment, TOTP sign-in, recovery-code single-use, disablement, session invalidation, and Google MFA with a real authenticator app against a non-production account first.
+
 ### Required server configuration
 
 Set `SUPER_ADMIN_MFA_ENCRYPTION_KEY` in the production server environment before deploying this MFA implementation. It must be a base64-encoded 32-byte random key. Generate a value in a trusted terminal with:

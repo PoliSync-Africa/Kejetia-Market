@@ -1,4 +1,4 @@
-# Kejetia Market seller registration and verification
+# Kejetia Online Mall seller registration and verification
 
 **Account access:** `/seller/register`  
 **Seller registration:** `/seller/onboarding`  
@@ -16,11 +16,11 @@ The wizard shows one page at a time. The progress indicator reaches 80% on the f
 1. **Page 1 — Personal Data:** legal first name, surname and date of birth. Seller applicants must be at least **21 years old**.
 2. **Page 2 — Email Address & Phone Number:** enter a unique email address and Ghana mobile number. Verify each with a one-time code on this page before proceeding. Email and phone fields lock after their respective verification. Landline numbers are not accepted.
 3. **Page 3 — Password:** create and confirm a password of 8–128 characters with uppercase and lowercase letters, a number and a special character. The create and confirm password fields have separate show/hide controls. An existing signed-in buyer keeps their current account password.
-4. **Page 4 — Shop:** choose Individual or Company; provide the shop name, applicable business details, shop address, GhanaPostGPS digital address and dispatch address. Shop city is restricted to **Accra** or **Kumasi**, with region mapped automatically. The business certificate number is optional; the registered company name and applicable company documents are handled separately.
+4. **Page 4 — Shop:** choose Individual or Company; provide the shop name, applicable business details, shop address, GhanaPostGPS digital address and dispatch address. Sellers may enter any town or city in Ghana and select any of Ghana’s 16 regions. The business certificate number is optional; the registered company name and applicable company documents are handled separately.
 5. **Page 5 — Biodata & Documents:** provide Ghana Card number and front/back images, a passport-size photo, applicable company registration documents, age-eligibility confirmation, identity-processing consent and agreement to applicable Kejetia policies.
 6. **Page 6 — Confirmation:** a separate completion page says the shop has been successfully created, identifies the shop name, gives an **average review time of five business days**, and explains that product publishing remains unavailable until seller approval.
 
-Seller registration remains Ghana-only. Both the interface and server restrict supported shop locations to Accra (Greater Accra Region) or Kumasi (Ashanti Region). The server does not trust a modified browser's city, region, age or consent values.
+Seller registration remains Ghana-only, but shops may be located anywhere in Ghana across all 16 regions. The server validates the submitted region and does not trust a modified browser's age, consent or other protected values. Live GPS capture and reverse-geocoding are optional additional checks: applicants can submit using their declared address details if they do not grant location permission or the GPS service is unavailable. When GPS is supplied, it must resolve to Ghana and its region must match the declared region.
 
 ## OTP and duplicate-account protections
 
@@ -40,7 +40,7 @@ Seller registration remains Ghana-only. Both the interface and server restrict s
 
 ## Confirmation email
 
-After a seller profile is successfully submitted, Kejetia Market sends a professionally branded confirmation email, when the email provider is available. It confirms the shop has been created, gives the five-business-day average review time, explains that approval is required before product listings can be published, and uses Kejetia Market branding and Seller Centre links—not Jumia branding or domains.
+After a vendor profile is successfully submitted, Kejetia Online Mall sends a professionally branded confirmation email, when the email provider is available. It confirms the shop has been created, explains the pending-review status, explains that approval is required before product listings can be published, and uses Kejetia Online Mall branding and Vendor Centre links—not Jumia branding or domains.
 
 ## Draft recovery and privacy
 
@@ -60,7 +60,7 @@ Do not commit credentials. Before production rollout, test each delivery service
 - [ ] CI type-check, lint, production build, secret scan and isolated MongoDB integration tests pass on the final commit.
 - [ ] Verify email OTP and SMS OTP delivery, expiry, wrong-code limits and resend throttling.
 - [ ] Test duplicate email/phone rejection and confirm verified values cannot be changed or reused.
-- [ ] Test the age boundary (under 21 and 21+), Accra/Kumasi-only rule, optional certificate number and applicable Company document validation.
+- [ ] Test the age boundary (under 21 and 21+), all 16 Ghana regions and town/city acceptance with GPS both omitted and supplied, optional business certificate number, and applicable Company document validation.
 - [ ] Test both new seller signup and a signed-in buyer applying without creating a duplicate account.
 - [ ] Confirm KYC files stay private and product APIs reject pending sellers.
 - [ ] Verify the deployed flow against this document after each registration UI or API change.

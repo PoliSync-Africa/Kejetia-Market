@@ -32,6 +32,38 @@ test("production always targets the official Paystack API even when mock environ
   });
 });
 
+test("production E2E uses the mock only with the synthetic key and disposable loopback database", () => {
+  withEnvironment({
+    NODE_ENV: "production",
+    KEJETIA_TEST_PAYSTACK_MOCK_ENABLED: "true",
+    KEJETIA_TEST_PAYSTACK_MOCK_URL: "http://127.0.0.1:43117",
+    PAYSTACK_SECRET_KEY: "kejetia-e2e-not-a-real-secret",
+    MONGODB_DB: "kejetia_shopping_journey_test",
+    MONGODB_URI: "mongodb://127.0.0.1:27017/?replicaSet=rs0",
+  }, () => {
+    assert.equal(
+      getPaystackApiUrl("/transaction/initialize"),
+      "http://127.0.0.1:43117/transaction/initialize",
+    );
+  });
+});
+
+test("production mock mode stays disabled without the exact synthetic key and isolated database", () => {
+  withEnvironment({
+    NODE_ENV: "production",
+    KEJETIA_TEST_PAYSTACK_MOCK_ENABLED: "true",
+    KEJETIA_TEST_PAYSTACK_MOCK_URL: "http://127.0.0.1:43117",
+    PAYSTACK_SECRET_KEY: "some-other-key",
+    MONGODB_DB: "kejetia_shopping_journey_test",
+    MONGODB_URI: "mongodb://127.0.0.1:27017/?replicaSet=rs0",
+  }, () => {
+    assert.equal(
+      getPaystackApiUrl("/transaction/initialize"),
+      "https://api.paystack.co/transaction/initialize",
+    );
+  });
+});
+
 test("explicit non-production mock mode accepts a loopback test service", () => {
   withEnvironment({
     NODE_ENV: "development",

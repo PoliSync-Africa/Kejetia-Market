@@ -26,9 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -67,16 +67,6 @@ jobs:
           path: npm-audit-report.json
           if-no-files-found: warn
           retention-days: 14
-      - name: Fail if high or critical vulnerabilities remain
+      - name: Fail if high or critical vulnerabilities remain after withdrawn-advisory review
         if: steps.audit.outcome == 'success'
-        shell: bash
-        run: |
-          node <<'NODE'
-          const fs = require('node:fs');
-          const report = JSON.parse(fs.readFileSync('npm-audit-report.json', 'utf8'));
-          const counts = report.metadata?.vulnerabilities ?? {};
-          if ((counts.high ?? 0) > 0 || (counts.critical ?? 0) > 0) {
-            console.log('High/critical vulnerabilities need triage; see the uploaded report.');
-            process.exitCode = 1;
-          }
-          NODE
+        run: node scripts/check-npm-audit-report.mjs npm-audit-report.json

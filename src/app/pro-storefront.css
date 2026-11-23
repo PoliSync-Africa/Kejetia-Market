@@ -594,10 +594,10 @@ a.support-float * {
   }
 }
 
-/* Dedicated buyer signup wizard: preserve the shared authentication wallpaper at 50% overlay opacity. */
+/* Buyer signup: keep the authentication wallpaper vivid and unobstructed. */
 .app-page.account-auth-wallpaper.buyer-signup-page {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)),
+    linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06)),
     url("/auth-wallpaper.png") !important;
   background-position: center center !important;
   background-size: cover !important;
@@ -852,3 +852,14 @@ a.support-float * {
   border-color: var(--brand-orange) !important;
 }
 :where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--brand-orange-contrast) !important; }
+
+
+/* Normal account signup: show the wallpaper clearly and use a fully opaque form card.
+   Seller/vendor registration styling remains intentionally unchanged. */
+.app-page.account-auth-wallpaper:not(.seller-registration-wallpaper) .account-card {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+}

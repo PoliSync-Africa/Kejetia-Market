@@ -1,9 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
  
 import { hashSellerEmailToken, type SellerEmailVerificationChallenge } from "@/lib/seller-email-verification";
-import { sendSellerRegistrationConfirmationEmail } from "@/lib/seller-confirmation-email";
+import { sendVendorRegistrationConfirmationEmail } from "@/lib/seller-confirmation-email";
+import { sendAccountWelcomeEmail } from "@/lib/account-welcome-email";
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { ObjectId } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
 import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
@@ -13,6 +15,10 @@ import { getTrustedClientIp } from "@/lib/trusted-client-ip";
 import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
 import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/seller-payout-security";
 import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
+import { verifySignedGooglePayload } from "@/lib/google-oauth";
+import { assertSellerStoreNameIndex, isSellerStoreNameDuplicateError, isSellerStoreNameTaken, normalizeStoreName } from "@/lib/seller-store-name";
+import { verifyGhanaCardNameAndDob } from "@/lib/seller-ghana-card-ai";
+import { createGhanaCardApplicantDetailsFingerprint } from "@/lib/seller-ghana-card-normalization";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -21,7 +27,19 @@ const LEGAL_VERSION = "2026-10-27";
 const SELLER_LEGAL_VERSION = "2026-11-07";
 const BUSINESS_TYPES = ["retail", "wholesale", "suppliers", "manufacturers"] as const;
 const OWNERSHIP_TYPES = ["individual", "company"] as const;
-const REFERRAL_SOURCES = ["facebook", "tiktok", "instagram", "google", "friend", "whatsapp", "advertisement", "other"] as const;
+const REFERRAL_SOURCES = ["facebook", "tiktok", "instagram", "google", "friend", "whatsapp", "advertisement", "radio", "television", "influencer", "event", "other"] as const;
+const GOOGLE_SIGNUP_COOKIE = "kejetia_google_signup_pending";
+
+function clearGoogleSignupCookie(response: NextResponse) {
+  response.cookies.set(GOOGLE_SIGNUP_COOKIE, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/api",
+    maxAge: 0
+  });
+  return response;
+}
 
 const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
 
@@ -49,6 +67,51 @@ function jsonError(message: string, status = 400) {
 
 function textValue(value: FormDataEntryValue | null | unknown) {
   return typeof value === "string" ? value.trim() : "";
+}
+
+const GHANA_SELLER_REGIONS = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"] as const;
+type SignupGpsVerification = { latitude: number; longitude: number; accuracy: number; region: string; placeName: string };
+
+function normalizeSellerRegion(value: string) {
+  return value.trim().toLocaleLowerCase("en").replace(/\s+region$/i, "").replace(/\s+/g, " ");
+}
+
+async function verifySignupShopGpsLocation(value: unknown): Promise<SignupGpsVerification> {
+  let gpsValue = value;
+  if (typeof gpsValue === "string") {
+    try { gpsValue = JSON.parse(gpsValue); } catch { throw new Error("SELLER_GPS_INVALID"); }
+  }
+  if (!gpsValue || typeof gpsValue !== "object") throw new Error("SELLER_GPS_REQUIRED");
+  const gps = gpsValue as Record<string, unknown>;
+  const { latitude, longitude, accuracy } = gps;
+  const capturedAt = typeof gps.capturedAt === "string" ? new Date(gps.capturedAt) : null;
+  if (typeof latitude !== "number" || typeof longitude !== "number" || typeof accuracy !== "number" ||
+      !Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy) ||
+      latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180 ||
+      accuracy <= 0 || accuracy > 1000 || !capturedAt || Number.isNaN(capturedAt.getTime()) ||
+      Math.abs(Date.now() - capturedAt.getTime()) > 10 * 60 * 1000) {
+    throw new Error("SELLER_GPS_INVALID");
+  }
+  let response: Response;
+  try {
+    response = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=10&lat=" +
+      encodeURIComponent(String(latitude)) + "&lon=" + encodeURIComponent(String(longitude)), {
+      headers: { "User-Agent": "KejetiaMarketSellerLocationVerification/1.0 (seller onboarding)" },
+      signal: AbortSignal.timeout(8000),
+      cache: "no-store",
+    });
+  } catch { throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE"); }
+  if (!response.ok) throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE");
+  let result: { address?: Record<string, unknown>; display_name?: string };
+  try { result = await response.json() as { address?: Record<string, unknown>; display_name?: string }; }
+  catch { throw new Error("SELLER_GPS_LOOKUP_UNAVAILABLE"); }
+  const address = result.address;
+  if (!address) throw new Error("SELLER_GPS_REGION_UNRESOLVED");
+  if (typeof address.country_code !== "string" || address.country_code.toLowerCase() !== "gh") throw new Error("SELLER_GPS_OUTSIDE_ALLOWED_REGION");
+  const normalizedRegions = [address.state, address.region].filter((item): item is string => typeof item === "string").map(normalizeSellerRegion);
+  const region = GHANA_SELLER_REGIONS.find((allowed) => normalizedRegions.includes(normalizeSellerRegion(allowed)));
+  if (!region) throw new Error("SELLER_GPS_REGION_UNRESOLVED");
+  return { latitude, longitude, accuracy, region, placeName: typeof result.display_name === "string" ? result.display_name.slice(0, 300) : "" };
 }
 
 const MAX_SIGNUP_JSON_BYTES = 16 * 1024;
@@ -126,6 +189,21 @@ async function uploadSellerDocument(client: S3Client, bucket: string, userId: Ob
 export async function POST(request: Request) {
   if (!process.env.MONGODB_URI) return jsonError("Account service is not configured.", 503);
 
+  // Apply the trusted-IP budget before reading or parsing a potentially large multipart body.
+  const db = await getDatabase();
+  await ensureEphemeralCodeIndexes(db);
+  const trustedIp = getTrustedClientIp(request);
+  if (process.env.NODE_ENV === "production" && !trustedIp) {
+    return NextResponse.json(
+      { error: "Registration is temporarily unavailable. Please try again shortly." },
+      { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } }
+    );
+  }
+  const ipKey = trustedIp ? createHash("sha256").update(`signup-ip:${trustedIp}`).digest("hex") : "";
+  if (ipKey && !(await consumeSignupAttempt(db, ipKey, 15, new Date()))) {
+    return jsonError("Too many account creation attempts. Please wait one hour before trying again.", 429);
+  }
+
   const isMultipart = request.headers.get("content-type")?.toLowerCase().includes("multipart/form-data") === true;
   let body: Record<string, unknown> | null = null;
   let form: FormData | null = null;
@@ -178,16 +256,23 @@ export async function POST(request: Request) {
   if (wantsSeller && submittedCountry !== "Ghana") return jsonError("Seller registration is currently available in Ghana only.", 400);
   const email = cleanEmail(body.email);
   const submittedPhone = textValue(body.phone);
-  const phoneDigits = submittedPhone.replace(/\D/g, "");
-  if (!/^0[25]\d{8}$/.test(phoneDigits) || !/^0[25]\d{8}$/.test(submittedPhone.replace(/[\s().-]/g, ""))) {
-    return jsonError("Enter a Ghana mobile number using exactly 10 digits, for example 0241234567.");
+  const phone = submittedPhone ? (normalizeGhanaMobilePhone(submittedPhone) || "") : "";
+  if ((wantsSeller || submittedPhone) && !phone) {
+    return jsonError("Enter a valid Ghana mobile number in the exact format +233xxxxxxxxx.");
   }
-  const phone = normalizeGhanaMobilePhone(phoneDigits) || "";
   const password = typeof body.password === "string" ? body.password : "";
   const businessType = textValue(body.businessType).toLowerCase();
   const ownershipType = textValue(body.ownershipType).toLowerCase();
   const companyName = textValue(body.companyName).slice(0, 150);
   const referralSource = textValue(body.referralSource).toLowerCase();
+  const referralOther = textValue(body.referralOther).slice(0, 160);
+  const whatsappSameAsPhone = body.whatsappSameAsPhone === true || body.whatsappSameAsPhone === "true";
+  const submittedWhatsappPhone = textValue(body.whatsappPhone);
+  const whatsappPhone = whatsappSameAsPhone ? phone : (submittedWhatsappPhone ? (normalizeGhanaMobilePhone(submittedWhatsappPhone) || "") : "");
+  if (wantsSeller && !whatsappPhone) return jsonError("Enter a valid WhatsApp number or choose to use your verified phone number for WhatsApp.");
+  if (wantsSeller && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose where you heard about Kejetia Online Mall.");
+  if (wantsSeller && referralSource === "other" && !referralOther) return jsonError("Please specify where you heard about Kejetia Online Mall.");
+  if (wantsSeller && referralSource !== "other" && referralOther) return jsonError("Only provide an explanation when you select Other.");
   const phoneVerificationChallengeId = textValue(body.phoneVerificationChallengeId);
   const phoneVerificationToken = textValue(body.phoneVerificationToken);
   const emailVerificationChallengeId = textValue(body.emailVerificationChallengeId);
@@ -221,13 +306,13 @@ export async function POST(request: Request) {
   if (age < (wantsSeller ? 21 : 18)) {
     return jsonError(
       wantsSeller
-        ? "Seller registration is available only to applicants aged 21 or older."
-        : "A parent or legal guardian must complete the required consent process before a person under 18 can create an account. Please contact Kejetia Market support for guidance.",
+        ? "Vendor registration is available only to applicants aged 21 or older."
+        : "A parent or legal guardian must complete the required consent process before a person under 18 can create an account. Please contact Kejetia Online Mall support for guidance.",
       403
     );
   }
-  if (!email || !phone) return jsonError("Both an email address and a Ghana mobile number are required.");
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Enter a valid email address.");
+  if (!email) return jsonError("An email address is required to create an account.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Enter a valid email address.");
   if (phone && !/^\+?[0-9]{7,15}$/.test(phone)) return jsonError("Enter a valid phone number, including the country code when needed.");
   if (wantsSeller && (!email || !phone)) return jsonError("Seller accounts require an email address and a verified Ghana mobile number.");
   if (password.length < 8 || password.length > 128) return jsonError("Password must be 8–128 characters.");
@@ -240,6 +325,9 @@ export async function POST(request: Request) {
     companyName,
     dispatchLocation: textValue(body.dispatchLocation).slice(0, 200),
     referralSource: REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number]) ? referralSource : "",
+    referralOther: referralSource === "other" ? referralOther : "",
+    whatsappPhone,
+    whatsappSameAsPhone,
     ghanaPostGpsAddress: textValue(body.ghanaPostGpsAddress).toUpperCase().slice(0, 30),
     shopLocation: textValue(body.shopLocation).slice(0, 200),
     townCity: textValue(body.townCity).slice(0, 100),
@@ -257,6 +345,106 @@ export async function POST(request: Request) {
     passportPhoto: sellerFiles.passportPhoto
   };
 
+  const signupIdentifier = email || phone;
+  const identifierKey = createHash("sha256").update(`signup-identifier:${signupIdentifier}`).digest("hex");
+  const identifierAllowed = await consumeSignupAttempt(db, identifierKey, 3, now);
+  if (!identifierAllowed) {
+    return jsonError("Too many account creation attempts. Please wait one hour before trying again.", 429);
+  }
+
+  const normalizedStoreName = wantsSeller ? normalizeStoreName(sellerDetails.storeName) : "";
+  if (wantsSeller) {
+    try {
+      await assertSellerStoreNameIndex(db);
+      if (await isSellerStoreNameTaken(db, sellerDetails.storeName)) {
+        return jsonError("This shop name is already taken. Please choose another name.", 409);
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message === "SELLER_STORE_NAME_INDEX_NOT_READY") {
+        return jsonError("Shop-name integrity setup is not complete yet. Seller registration is temporarily unavailable; please try again later.", 503);
+      }
+      return jsonError("Shop-name uniqueness could not be verified. Please try again later.", 503);
+    }
+  }
+  const emailPattern = email ? new RegExp("^" + email.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&") + "$", "i") : null;
+  const phoneVariants = phone
+    ? [...new Set([phone, phone.replace(/^\+/, ""), "0" + phone.slice(4), phone.slice(4)])]
+    : [];
+  const duplicate = await db.collection("users").findOne({
+    $or: [...(emailPattern ? [{ email: { $regex: emailPattern } }] : []), ...(phoneVariants.length ? [{ phone: { $in: phoneVariants } }] : [])]
+  });
+  if (duplicate) return jsonError("An account already exists with those details. Sign in instead of creating a duplicate account.", 409);
+
+  // A Google signup may attach the verified provider subject only through this
+  // short-lived signed cookie. Never accept a provider subject from request data.
+  let googleSubject: string | null = null;
+  const googleSignupToken = (await cookies()).get(GOOGLE_SIGNUP_COOKIE)?.value;
+  if (googleSignupToken) {
+    const authSecret = process.env.AUTH_SECRET;
+    const pending = authSecret && authSecret.length >= 32
+      ? verifySignedGooglePayload<{ sub?: string; email?: string; expiresAt?: number }>(googleSignupToken, authSecret)
+      : null;
+    if (!pending || typeof pending.sub !== "string" || !pending.sub || pending.email !== email ||
+        !Number.isFinite(pending.expiresAt) || Number(pending.expiresAt) <= Date.now()) {
+      return jsonError("Your Google sign-up session is invalid or expired. Start Google sign-up again.", 400);
+    }
+    const alreadyLinked = await db.collection("users").findOne({ googleSubject: pending.sub });
+    if (alreadyLinked) {
+      return jsonError("This Google account is already linked to an account. Sign in with Google instead.", 409);
+    }
+    googleSubject = pending.sub;
+  }
+
+  let phoneVerificationRecord: SellerPhoneVerificationChallenge | null = null;
+  let emailVerificationRecord: SellerEmailVerificationChallenge | null = null;
+  let emailVerificationTokenHash = "";
+  {
+    // Google has already verified the email claim. The signed, short-lived
+    // pending cookie is the proof; never trust a client-supplied Google subject.
+    if (!googleSubject) {
+      if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before creating your account.");
+      try { emailVerificationTokenHash = hashSellerEmailToken(emailVerificationToken); }
+      catch { return jsonError("Email verification is not configured securely. Please contact support.", 503); }
+      emailVerificationRecord = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({
+        _id: emailVerificationChallengeId,
+        email,
+        userId: { $exists: false },
+        verifiedAt: { $type: "date" },
+        verificationTokenHash: emailVerificationTokenHash,
+        expiresAt: { $gt: now }
+      });
+      if (!emailVerificationRecord) return jsonError("Your email verification has expired or does not match this email address. Verify your email again.", 400);
+    }
+
+    // Phone OTP is mandatory for sellers, but optional for buyer accounts.
+    // If a buyer elects to verify their phone, validate the proof before saving it
+    // as verified. An unverified optional number is never marked phoneVerifiedAt.
+    if (wantsSeller && (!phoneVerificationChallengeId || !phoneVerificationToken)) {
+      return jsonError("Verify your Ghana mobile number before submitting your seller registration.");
+    }
+    if (phoneVerificationChallengeId && phoneVerificationToken) {
+      if (!phone) return jsonError("Enter your Ghana mobile number before verifying it.");
+      let tokenHash: string;
+      try {
+        tokenHash = hashSellerPhoneToken(phoneVerificationToken);
+      } catch {
+        return jsonError("Mobile verification is not configured securely. Please contact support.", 503);
+      }
+      phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
+        _id: phoneVerificationChallengeId,
+        phone,
+        email,
+        userId: { $exists: false },
+        verifiedAt: { $type: "date" },
+        verificationTokenHash: tokenHash,
+        expiresAt: { $gt: now }
+      });
+      if (!phoneVerificationRecord) return jsonError("Your mobile verification has expired or does not match this email and number. Verify your phone again.", 400);
+    }
+  }
+
+  let verifiedShopGps: SignupGpsVerification | null = null;
+  let ghanaCardAiVerification: { nameMatch: true; dateOfBirthMatch: true; provider: "gemini"; model: string; verifiedAt: Date } | null = null;
   if (wantsSeller) {
     if (!["later", "bank", "mobile_money"].includes(payoutMethod)) return jsonError("Choose a valid seller payout method.");
     if (payoutMethod !== "later") {
@@ -290,14 +478,57 @@ export async function POST(request: Request) {
     if (todayUtc.getUTCMonth() < birth.getUTCMonth() || (todayUtc.getUTCMonth() === birth.getUTCMonth() && todayUtc.getUTCDate() < birth.getUTCDate())) age--;
     if (birth >= todayUtc || age < 21) return jsonError("Seller registration is available only to applicants aged 21 or older.");
     if (!phone) return jsonError("A phone number is required for seller verification.");
-    const supportedRegionByCity: Record<string, string> = { Accra: "Greater Accra", Kumasi: "Ashanti" };
-    if (!sellerDetails.ghanaPostGpsAddress || !sellerDetails.shopLocation || !sellerDetails.dispatchLocation || !sellerDetails.storeName || !sellerDetails.country || !Object.prototype.hasOwnProperty.call(supportedRegionByCity, sellerDetails.townCity) || sellerDetails.region !== supportedRegionByCity[sellerDetails.townCity]) {
-      return jsonError("Complete your GhanaPostGPS address, shop address, dispatch address and shop name. Seller locations are currently limited to Accra or Kumasi.");
+    if (!sellerDetails.ghanaPostGpsAddress || !sellerDetails.shopLocation || !sellerDetails.dispatchLocation || !sellerDetails.storeName || !sellerDetails.country || !sellerDetails.townCity.trim() || !GHANA_SELLER_REGIONS.some((allowed) => normalizeSellerRegion(allowed) === normalizeSellerRegion(sellerDetails.region))) {
+      return jsonError("Complete your GhanaPostGPS address, shop address, dispatch address, town/city and shop name, and select one of Ghana’s 16 regions.");
+    }
+    if (body.shopGps !== undefined && body.shopGps !== null && body.shopGps !== "" && body.shopGps !== "null") {
+      try {
+        verifiedShopGps = await verifySignupShopGpsLocation(body.shopGps);
+      } catch (error) {
+        const code = error instanceof Error ? error.message : "";
+        if (code === "SELLER_GPS_REQUIRED" || code === "SELLER_GPS_INVALID") {
+          return jsonError("The optional GPS reading is invalid. Recapture it or continue without GPS.");
+        }
+        if (code === "SELLER_GPS_OUTSIDE_ALLOWED_REGION") {
+          return jsonError("GPS verification indicates that the shop is outside Ghana. Choose a shop location in Ghana or continue without optional GPS.", 403);
+        }
+        if (code === "SELLER_GPS_REGION_UNRESOLVED") return jsonError("We could not reliably identify the GPS region. Check your device location and try again.", 503);
+        return jsonError("The location verification service is temporarily unavailable. Your application was not submitted; please try again later.", 503);
+      }
+    }
+    const normalizedRegion = normalizeSellerRegion(sellerDetails.region);
+    if (!sellerDetails.townCity.trim() || !GHANA_SELLER_REGIONS.some((allowed) => normalizeSellerRegion(allowed) === normalizedRegion)) {
+      return jsonError("Enter a town or city and one of Ghana’s 16 regions for your shop location.");
+    }
+    if (verifiedShopGps && normalizeSellerRegion(sellerDetails.region) !== normalizeSellerRegion(verifiedShopGps.region)) {
+      return jsonError("The selected shop region does not match the optional GPS reading. Correct the region or recapture GPS at the physical shop.", 403);
     }
     if (!sellerConsent) return jsonError("Consent to seller identity verification is required.");
     if (!ageEligibilityConsent) return jsonError("Only applicants aged 21 or older are eligible. Confirm your age eligibility before submitting.");
     if (!(identityFiles.ghanaCardFront instanceof File) || !(identityFiles.ghanaCardBack instanceof File) || !(identityFiles.passportPhoto instanceof File)) {
       return jsonError("Upload the front and back of your Ghana Card and a passport-size photo to complete seller registration.");
+    }
+    try {
+      const identityMatch = await verifyGhanaCardNameAndDob(identityFiles.ghanaCardFront, firstName, surname, dateOfBirth);
+      if (!identityMatch.nameMatch) {
+        return jsonError("The name read from your Ghana Card does not match your registration name. Check and correct your first name and surname to match the card, then resubmit. If your name is genuinely recorded differently, contact Kejetia Online Mall Support for help.", 422);
+      }
+      if (!identityMatch.dateOfBirthMatch) {
+        return jsonError("The date of birth read from your Ghana Card does not match the date you entered. Correct your date of birth to match the card, then resubmit. If you believe the card was read incorrectly, upload a clearer image or contact Kejetia Online Mall Support.", 422);
+      }
+      ghanaCardAiVerification = { nameMatch: true, dateOfBirthMatch: true, provider: "gemini", model: identityMatch.model, verifiedAt: new Date() };
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      if (code === "GHANA_CARD_AI_NOT_CONFIGURED") {
+        return jsonError("AI Ghana Card verification is not configured. Seller registration is temporarily unavailable; please contact support.", 503);
+      }
+      if (code === "GHANA_CARD_AI_UNREADABLE" || code === "GHANA_CARD_IMAGE_INVALID") {
+        return jsonError("We couldn't read your Ghana Card clearly, so your application has not been submitted. Please re-upload a sharp, well-lit photo of the entire front of the card with no glare or cropped edges. If the error continues, check that your name and date of birth are entered exactly as printed, then contact Kejetia Online Mall Support for help.", 422);
+      }
+      if (code === "GHANA_CARD_AI_QUOTA") {
+        return jsonError("Ghana Card checking is temporarily busy. Your application has not been submitted. Please try uploading the card again later; if this keeps happening, contact Kejetia Online Mall Support.", 503);
+      }
+      return jsonError("We couldn't complete Ghana Card checking because of a temporary service error. Your application has not been submitted. Please try again; if it happens again, contact Kejetia Online Mall Support and tell them 'Ghana Card verification error' so they can help you correct it.", 503);
     }
     if (!form) return jsonError("Seller registration must include the required identity documents.");
     if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before submitting your seller registration.");
@@ -307,75 +538,6 @@ export async function POST(request: Request) {
       return jsonError("Company accounts must upload a business registration document.");
     }
   }
-  const db = await getDatabase();
-  await ensureEphemeralCodeIndexes(db);
-  const signupIdentifier = email || phone;
-  const identifierKey = createHash("sha256").update(`signup-identifier:${signupIdentifier}`).digest("hex");
-  // Match sign-in: only trust Cloudflare's edge-provided visitor IP, never
-  // caller-controlled X-Forwarded-For / X-Real-IP headers. In production,
-  // fail closed if the request did not arrive with a valid Cloudflare address.
-  const trustedIp = getTrustedClientIp(request);
-  if (process.env.NODE_ENV === "production" && !trustedIp) {
-    return NextResponse.json(
-      { error: "Registration is temporarily unavailable. Please try again shortly." },
-      { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } }
-    );
-  }
-  const ipKey = trustedIp ? createHash("sha256").update(`signup-ip:${trustedIp}`).digest("hex") : "";
-  const identifierAllowed = await consumeSignupAttempt(db, identifierKey, 3, now);
-  const ipAllowed = ipKey ? await consumeSignupAttempt(db, ipKey, 15, now) : true;
-  if (!identifierAllowed || !ipAllowed) {
-    return jsonError("Too many account creation attempts. Please wait one hour before trying again.", 429);
-  }
-
-  const emailPattern = email ? new RegExp("^" + email.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&") + "$", "i") : null;
-  const phoneVariants = phone
-    ? [...new Set([phone, phone.replace(/^\+/, ""), "0" + phone.slice(4), phone.slice(4)])]
-    : [];
-  const duplicate = await db.collection("users").findOne({
-    $or: [...(emailPattern ? [{ email: { $regex: emailPattern } }] : []), ...(phoneVariants.length ? [{ phone: { $in: phoneVariants } }] : [])]
-  });
-  if (duplicate) return jsonError("An account already exists with those details. Sign in instead of creating a duplicate account.", 409);
-
-  let phoneVerificationRecord: SellerPhoneVerificationChallenge | null = null;
-  let emailVerificationRecord: SellerEmailVerificationChallenge | null = null;
-  let emailVerificationTokenHash = "";
-  {
-    if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before creating your account.");
-    try { emailVerificationTokenHash = hashSellerEmailToken(emailVerificationToken); }
-    catch { return jsonError("Email verification is not configured securely. Please contact support.", 503); }
-    emailVerificationRecord = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({
-      _id: emailVerificationChallengeId,
-      email,
-      userId: { $exists: false },
-      verifiedAt: { $type: "date" },
-      verificationTokenHash: emailVerificationTokenHash,
-      expiresAt: { $gt: now }
-    });
-    if (!emailVerificationRecord) return jsonError("Your email verification has expired or does not match this email address. Verify your email again.", 400);
-
-    // Every new account must verify its Ghana mobile number separately from email.
-    if (!phoneVerificationChallengeId || !phoneVerificationToken) {
-      return jsonError("Verify your Ghana mobile number before creating your account.");
-    }
-    let tokenHash: string;
-    try {
-      tokenHash = hashSellerPhoneToken(phoneVerificationToken);
-    } catch {
-      return jsonError("Mobile verification is not configured securely. Please contact support.", 503);
-    }
-    phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
-      _id: phoneVerificationChallengeId,
-      phone,
-      email,
-      userId: { $exists: false },
-      verifiedAt: { $type: "date" },
-      verificationTokenHash: tokenHash,
-      expiresAt: { $gt: now }
-    });
-    if (!phoneVerificationRecord) return jsonError("Your mobile verification has expired or does not match this email and number. Verify your phone again.", 400);
-  }
-
   const userId = new ObjectId();
   const passwordHash = await hashPassword(password);
   const uploadedKeys: string[] = [];
@@ -409,12 +571,14 @@ export async function POST(request: Request) {
       }
     }
 
-    await db.collection("users").insertOne({
+    try {
+      await db.collection("users").insertOne({
       _id: userId,
       firstName,
       surname,
       ...(email ? { email } : {}),
       ...(phone ? { phone } : {}),
+      ...(googleSubject ? { googleSubject } : {}),
       passwordHash,
       role: wantsSeller ? "seller" : "buyer",
       sellerStatus: wantsSeller ? "pending" : "not_seller",
@@ -427,7 +591,22 @@ export async function POST(request: Request) {
       legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: wantsSeller ? "seller" : "buyer", ...(wantsSeller ? { ageEligibilityMinimum: 21, ageEligibilityConfirmed: true } : {}) },
       createdAt: now,
       updatedAt: now
-    });
+      });
+    } catch (error) {
+      // The preflight duplicate check improves the user message, while these
+      // unique indexes are the final authority when concurrent signups race.
+      const duplicateKey = Boolean(
+        error && typeof error === "object" &&
+        "code" in error && (error as { code?: unknown }).code === 11000
+      );
+      if (duplicateKey) {
+        return clearGoogleSignupCookie(jsonError(
+          "An account already exists with that email address or phone number. Sign in instead of creating a duplicate account.",
+          409
+        ));
+      }
+      throw error;
+    }
 
     if (wantsSeller) {
       await db.collection("seller_profiles").insertOne({
@@ -439,8 +618,17 @@ export async function POST(request: Request) {
         phone,
         phoneVerifiedAt: now,
         ...sellerDetails,
+        ...(verifiedShopGps ? { shopGps: { latitude: verifiedShopGps.latitude, longitude: verifiedShopGps.longitude, accuracy: verifiedShopGps.accuracy, placeName: verifiedShopGps.placeName, verifiedRegion: verifiedShopGps.region, verifiedAt: now } } : {}),
+        ...(normalizedStoreName ? { storeNameNormalized: normalizedStoreName } : {}),
         businessType,
         ...identityDocumentKeys,
+        ...(ghanaCardAiVerification ? {
+          ghanaCardAiVerification: {
+            ...ghanaCardAiVerification,
+            cardFrontKey: identityDocumentKeys.ghanaCardFrontKey,
+            applicantDetailsFingerprint: createGhanaCardApplicantDetailsFingerprint(userId.toString(), firstName, surname, dateOfBirth),
+          }
+        } : {}),
         businessDocumentKeys,
         consentGivenAt: now,
         ageEligibilityConfirmedAt: now,
@@ -502,37 +690,48 @@ export async function POST(request: Request) {
         });
         if (consumedPhoneChallenge.deletedCount !== 1) throw new Error("Mobile verification expired. Request a new code and submit again.");
       }
-      const consumedEmailChallenge = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").deleteOne({
-        _id: emailVerificationChallengeId,
-        email,
-        userId: { $exists: false },
-        verifiedAt: { $type: "date" },
-        verificationTokenHash: emailVerificationTokenHash,
-        expiresAt: { $gt: new Date() }
-      });
-      if (consumedEmailChallenge.deletedCount !== 1) throw new Error("Email verification expired. Request a new code and submit again.");
+      if (!googleSubject) {
+        const consumedEmailChallenge = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").deleteOne({
+          _id: emailVerificationChallengeId,
+          email,
+          userId: { $exists: false },
+          verifiedAt: { $type: "date" },
+          verificationTokenHash: emailVerificationTokenHash,
+          expiresAt: { $gt: new Date() }
+        });
+        if (consumedEmailChallenge.deletedCount !== 1) throw new Error("Email verification expired. Request a new code and submit again.");
+      }
     }
 
     if (wantsSeller && email) {
       try {
-        await sendSellerRegistrationConfirmationEmail(email, sellerDetails.storeName || (firstName + " " + surname));
+        await sendVendorRegistrationConfirmationEmail(email, firstName, sellerDetails.storeName || (firstName + " " + surname));
       } catch {
         // Keep the successful registration if the notification provider is temporarily unavailable.
         console.error("Seller confirmation email delivery failed.");
       }
       await createSession(userId);
-      return NextResponse.json({
+      return clearGoogleSignupCookie(NextResponse.json({
         user: { _id: userId.toString(), firstName, surname, email, phone: phone || null, role: "seller", sellerStatus: "pending", businessType },
         message: "Your shop profile has been created and submitted for seller review."
-      }, { status: 201, headers: { "Cache-Control": "no-store" } });
+      }, { status: 201, headers: { "Cache-Control": "no-store" } }));
     }
 
     await createSession(userId);
-    return NextResponse.json({
+    if (email && !wantsSeller) {
+      try {
+        await sendAccountWelcomeEmail(email, firstName, "customer", "Your account is ready. You can sign in and start shopping.");
+      } catch {
+        console.error("Customer welcome email delivery failed.");
+      }
+    }
+    return clearGoogleSignupCookie(NextResponse.json({
       user: { _id: userId.toString(), firstName, surname, email, phone, role: wantsSeller ? "seller" : "buyer", sellerStatus: wantsSeller ? "pending" : "not_seller", businessType: wantsSeller ? businessType : null },
       message: wantsSeller ? "Seller account created. Your complete application is securely submitted and awaiting review." : "Account created."
-    }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    }, { status: 201, headers: { "Cache-Control": "no-store" } }));
   } catch (error) {
+    const shopNameConflict = isSellerStoreNameDuplicateError(error);
+    const duplicateKey = Boolean(error && typeof error === "object" && "code" in error && (error as { code?: unknown }).code === 11000);
     await db.collection("seller_profiles").deleteOne({ userId });
     await db.collection("seller_payout_accounts").deleteOne({ userId }).catch(() => undefined);
     await db.collection("seller_payout_account_events").deleteMany({ userId, action: "seller_payout_account_saved_during_registration" }).catch(() => undefined);
@@ -542,6 +741,8 @@ export async function POST(request: Request) {
       const bucket = process.env.R2_PRIVATE_BUCKET_NAME!;
       await Promise.all(uploadedKeys.map((Key) => storageClient!.send(new DeleteObjectCommand({ Bucket: bucket, Key })).catch(() => undefined)));
     }
+    if (shopNameConflict) return clearGoogleSignupCookie(jsonError("This shop name is already taken. Please choose another name.", 409));
+    if (duplicateKey) return clearGoogleSignupCookie(jsonError("This registration conflicts with an existing record. Check your details and try again, or contact support.", 409));
     return jsonError(error instanceof Error ? error.message : "Unable to complete registration. Please try again.", 500);
   } finally {
     storageClient?.destroy();

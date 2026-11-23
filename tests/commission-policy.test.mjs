@@ -12,32 +12,32 @@ const checkout = read("../src/app/checkout/page.tsx");
 const readme = read("../README.md");
 const pricing = read("../docs/KEJETIA_MARKET_PRICING.md");
 const legal = read("../src/app/legal/page.tsx");
+const terms = read("../src/app/terms/page.tsx");
+const supportPolicy = read("../src/app/legal/support-policy/page.tsx");
+const sellerPolicies = read("../src/app/seller-policies/page.tsx");
+const sellerGuide = read("../src/app/legal/seller-guide/page.tsx");
 const payoutTests = read("../tests/seller-payout-accounting.test.mjs");
 
-test("new orders use the approved 5% commission as the central default", () => {
-  assert.match(payments, /DEFAULT_PLATFORM_FEE_BPS = 500/);
-  assert.match(orders, /platformFeeBps: DEFAULT_PLATFORM_FEE_BPS/);
-  assert.match(orders, /calculateOrderPlatformFee/);
-  assert.match(adminSettings, /platformFeePercent: DEFAULT_PLATFORM_FEE_BPS \/ 100/);
-  assert.match(financeOverview, /commissionBps: DEFAULT_PLATFORM_FEE_BPS/);
-  assert.match(financeOverview, /commissionRatePercent: DEFAULT_PLATFORM_FEE_BPS \/ 100/);
-  assert.match(financePage, /data\.commissionBps \/ 100/);
-  assert.match(checkout, /The 5% platform commission is deducted from seller proceeds/);
-  
-});
-
-test("seller-facing and public policy copy consistently states 5% on new orders", () => {
-  assert.match(readme, /5% of eligible seller merchandise proceeds/);
-  assert.match(pricing, /5% \(500 basis points\)/);
-  assert.match(legal, /commission is 5% of eligible merchandise value on new successful orders/);
-  assert.match(readme, /standard marketplace commission is \*\*5%/);
-  assert.match(pricing, /5% \(500 basis points\)/);
-  assert.match(legal, /commission is 5% of eligible merchandise value on new successful orders/);
-});
-
-test("saved line/order rates still take precedence so existing orders are not repriced", () => {
-  assert.match(payments, /const savedFallback = fallbackFeeBps == null \? DEFAULT_PLATFORM_FEE_BPS : Number\(fallbackFeeBps\)/);
+test("open marketplace disables new orders while preserving historical commission handling", () => {
+  assert.match(payments, /DEFAULT_PLATFORM_FEE_BPS = 0/);
+  assert.match(orders, /status:\s*410/);
+  assert.doesNotMatch(orders, /platformFeeBps: DEFAULT_PLATFORM_FEE_BPS|calculateOrderPlatformFee/);
+  assert.doesNotMatch(adminSettings, /platformFeePercent/);
+  assert.doesNotMatch(financeOverview, /commissionBps|commissionRatePercent/);
+  assert.match(financePage, /subscription-based/);
+  assert.match(checkout, /no longer creates buyer orders or collects payment/);
   assert.match(payments, /const savedOrderFeeBps = order\.platformFeeBps == null \? Number\.NaN : Number\(order\.platformFeeBps\)/);
   assert.match(payments, /Number\.isSafeInteger\(savedRate\)/);
   assert.match(payoutTests, /preserves legacy order-level commission snapshots/);
+});
+test("subscription pricing and renewal policy are consistent across customer-facing documents", () => {
+  for (const document of [readme, pricing, legal, terms, supportPolicy, sellerPolicies, sellerGuide]) {
+    assert.ok(document.includes("GH₵100"), "monthly price must be disclosed");
+    assert.ok(document.includes("GH₵1,050"), "yearly price must be disclosed");
+    assert.ok(/30-day trial|30-day trial beginning|30-day trial from approval/.test(document), "trial policy must be disclosed");
+    assert.ok(/no grace period|no grace period after expiry/i.test(document), "zero-day grace must be disclosed");
+    assert.ok(/seven-day|Seven-day|seven day/i.test(document), "advance reminder must be disclosed");
+  }
+  assert.match(readme, /No per-sale platform commission/);
+  assert.doesNotMatch(checkout, /5% platform commission/);
 });

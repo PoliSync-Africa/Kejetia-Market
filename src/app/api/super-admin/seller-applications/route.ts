@@ -160,7 +160,7 @@ export async function POST(request: Request) {
   const decision = body.decision;
   const reason = typeof body.reason === "string" ? body.reason.trim() : "";
   if (!ObjectId.isValid(applicationId)) {
-    return NextResponse.json({ error: "A valid seller application ID is required." }, { status: 400, headers: NO_STORE });
+    return NextResponse.json({ error: "A valid vendor application ID is required." }, { status: 400, headers: NO_STORE });
   }
   if (decision !== "approve" && decision !== "reject") {
     return NextResponse.json({ error: "Decision must be approve or reject." }, { status: 400, headers: NO_STORE });
@@ -189,7 +189,7 @@ export async function POST(request: Request) {
       outcome = "conflict";
       const profile = await db.collection("seller_profiles").findOne(
         { _id: profileId, status: "pending" },
-        { session, projection: { userId: 1, businessType: 1, businessDocumentKeys: 1, ownershipType: 1, phoneVerifiedAt: 1, storeName: 1, dateOfBirth: 1 } }
+        { session, projection: { userId: 1, businessType: 1, businessDocumentKeys: 1, ownershipType: 1, phoneVerifiedAt: 1, storeName: 1, dateOfBirth: 1, vendorSubscription: 1 } }
       );
       if (!profile) {
         outcome = "not_found";
@@ -241,10 +241,26 @@ export async function POST(request: Request) {
           );
       if (userUpdate.modifiedCount !== 1) throw new Error("SELLER_REVIEW_CONFLICT");
 
+      const existingPeriodEnd = profile.vendorSubscription?.currentPeriodEndAt
+        ? new Date(profile.vendorSubscription.currentPeriodEndAt)
+        : null;
+      const hasCurrentPaidSubscription = ["active", "paid"].includes(String(profile.vendorSubscription?.status || "")) &&
+        Boolean(existingPeriodEnd && Number.isFinite(existingPeriodEnd.getTime()) && existingPeriodEnd > reviewedAt);
+      const trialEndAt = new Date(reviewedAt.getTime() + 30 * 24 * 60 * 60 * 1000);
       const profileUpdate = await db.collection("seller_profiles").updateOne(
         { _id: profileId, status: "pending" },
         {
           $set: {
+            ...(decision === "approve" && !hasCurrentPaidSubscription ? {
+              "vendorSubscription.status": "trial",
+              "vendorSubscription.trialStartedAt": reviewedAt,
+              "vendorSubscription.trialEndsAt": trialEndAt,
+              "vendorSubscription.currentPeriodEndAt": trialEndAt,
+              "vendorSubscription.currency": "GHS",
+              "vendorSubscription.monthlyPriceGhs": 100,
+              "vendorSubscription.yearlyPriceGhs": 1050,
+              "vendorSubscription.updatedAt": reviewedAt,
+            } : {}),
             status: nextStatus,
             businessCertificateVerified: decision === "approve" && Array.isArray(profile.businessDocumentKeys) && profile.businessDocumentKeys.length > 0,
             reviewedAt,
@@ -275,23 +291,23 @@ export async function POST(request: Request) {
 
     const committedOutcome = getOutcome();
     if (committedOutcome === "not_found") {
-      return NextResponse.json({ error: "This seller application is no longer pending or could not be found." }, { status: 404, headers: NO_STORE });
+      return NextResponse.json({ error: "This vendor application is no longer pending or could not be found." }, { status: 404, headers: NO_STORE });
     }
     if (committedOutcome === "phone_not_verified") {
-      return NextResponse.json({ error: "Mobile verification is required before approving this seller. Ask the applicant to verify the application phone number, then refresh the review list." }, { status: 409, headers: NO_STORE });
+      return NextResponse.json({ error: "Mobile verification is required before approving this vendor. Ask the applicant to verify the application phone number, then refresh the review list." }, { status: 409, headers: NO_STORE });
     }
     if (committedOutcome === "email_not_verified") {
-      return NextResponse.json({ error: "Email verification is required before approving this seller. Ask the applicant to verify the application email, then refresh the review list." }, { status: 409, headers: NO_STORE });
+      return NextResponse.json({ error: "Email verification is required before approving this vendor. Ask the applicant to verify the application email, then refresh the review list." }, { status: 409, headers: NO_STORE });
     }
     if (committedOutcome === "age_not_eligible") {
-      return NextResponse.json({ error: "Seller approval is limited to applicants aged 21 or older. Verify the recorded date of birth or reject the application if the applicant is under 21." }, { status: 409, headers: NO_STORE });
+      return NextResponse.json({ error: "Vendor approval is limited to applicants aged 21 or older. Verify the recorded date of birth or reject the application if the applicant is under 21." }, { status: 409, headers: NO_STORE });
     }
     if (committedOutcome === "company_document_missing") {
-      return NextResponse.json({ error: "A Company seller must provide a business registration document before approval." }, { status: 409, headers: NO_STORE });
+      return NextResponse.json({ error: "Company vendors must provide a business registration document before approval." }, { status: 409, headers: NO_STORE });
     }
     if (committedOutcome !== "saved") {
       return NextResponse.json({
-        error: "The application could not be reviewed because the linked account is not in pending seller status. Refresh the list and check the account state."
+        error: "The application could not be reviewed because the linked account is not in pending vendor status. Refresh the list and check the account state."
       }, { status: 409, headers: NO_STORE });
     }
 
@@ -299,14 +315,14 @@ export async function POST(request: Request) {
       const safeName = notificationName.replace(/[&<>"]/g, "");
       const approved = decision === "approve";
       const messageText = approved
-        ? "Your Kejetia Market seller application has been approved. You can sign in and open Seller Centre to start preparing your product listings."
-        : "Your Kejetia Market seller application was not approved. Sign in to review the application status and contact support if you need clarification.";
+        ? "Your vendor account at Kejetia Online Mall has been approved. You can sign in and open Vendor Centre to prepare your product listings."
+        : "Your vendor application at Kejetia Online Mall was not approved. Sign in to review the status and contact support if you need clarification.";
       try {
         await sendBrevoEmail({
           to: notificationEmail,
-          subject: approved ? "Kejetia Market seller application approved" : "Kejetia Market seller application update",
-          textContent: "Hello " + notificationName + ",\n\n" + messageText + "\n\nKejetia Market Online Shopping Mall",
-          htmlContent: "<p>Hello " + safeName + ",</p><p>" + messageText + "</p><p>Kejetia Market Online Shopping Mall</p>"
+          subject: approved ? "Kejetia Online Mall vendor application approved" : "Kejetia Online Mall vendor application update",
+          textContent: "Hello " + notificationName + ",\n\n" + messageText + "\n\nKejetia Online Mall",
+          htmlContent: "<p>Hello " + safeName + ",</p><p>" + messageText + "</p><p>Kejetia Online Mall</p>"
         });
       } catch {
         // A notification delivery problem must not roll back a committed review decision.
@@ -319,15 +335,15 @@ export async function POST(request: Request) {
       applicationId,
       status: nextStatus,
       message: decision === "approve"
-        ? "Seller application approved. Seller access is now enabled."
-        : "Seller application rejected. The account remains a buyer and may submit a new application."
+        ? "Vendor application approved. Vendor access is now enabled."
+        : "Vendor application not approved. The account remains a customer and may submit a new application."
     }, { headers: NO_STORE });
   } catch (error) {
     if (error instanceof Error && error.message === "SELLER_REVIEW_CONFLICT") {
       return NextResponse.json({ error: "The application changed during review. Refresh the list and try again." }, { status: 409, headers: NO_STORE });
     }
     console.error("Seller application review failed:", error instanceof Error ? error.message : "unknown error");
-    return NextResponse.json({ error: "Could not safely save the seller decision and audit record." }, { status: 500, headers: NO_STORE });
+    return NextResponse.json({ error: "Could not safely save the vendor decision and audit record." }, { status: 500, headers: NO_STORE });
   } finally {
     await session.endSession();
   }

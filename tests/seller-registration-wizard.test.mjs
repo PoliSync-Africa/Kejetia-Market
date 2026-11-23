@@ -9,6 +9,13 @@ const registrationStyles = read("../src/app/pro-storefront.css");
 const advertiserSignupPage = read("../src/app/advertiser/signup/page.tsx");
 const authPage = read("../src/app/seller/register/page.tsx");
 const accountPage = read("../src/app/account/page.tsx");
+const signupPage = read("../src/app/signup/page.tsx");
+const advertiserSignup = read("../src/app/advertiser/signup/page.tsx");
+const forgotPasswordPage = read("../src/app/forgot-password/page.tsx");
+const resetPasswordPage = read("../src/app/reset-password/page.tsx");
+const mfaPage = read("../src/app/account/mfa/page.tsx");
+const superAdminLoginPage = read("../src/app/super-admin/login/page.tsx");
+
 const signup = read("../src/app/api/auth/signup/route.ts");
 const onboard = read("../src/app/api/seller/onboard/route.ts");
 const phoneRequest = read("../src/app/api/seller/phone-verification/request/route.ts");
@@ -22,6 +29,21 @@ const confirmationEmail = read("../src/lib/seller-confirmation-email.ts");
 const reviewApi = read("../src/app/api/super-admin/seller-applications/route.ts");
 const reviewUi = read("../src/components/SellerApplicationReview.tsx");
 const verifyEmail = read("../src/app/verify-email/page.tsx");
+
+test("registration pages do not render a standalone authentication logo", () => {
+  for (const [name, source] of [
+    ["account sign-in", accountPage],
+    ["buyer sign-up", signupPage],
+    ["seller onboarding", wizard],
+    ["advertiser sign-up", advertiserSignup],
+    ["password recovery", forgotPasswordPage],
+    ["password reset", resetPasswordPage],
+    ["multi-factor authentication", mfaPage],
+    ["Super Admin sign-in", superAdminLoginPage],
+  ]) {
+    assert.doesNotMatch(source, /className="kejetia-auth-brand"/, `${name} must not render a standalone logo`);
+  }
+});
 
 test("seller registration does not repeat the global header logo", () => {
   assert.doesNotMatch(wizard, /className="seller-brand-lockup"/);
@@ -47,7 +69,12 @@ test("seller onboarding uses seven form pages and a separate Kejetia confirmatio
   assert.match(wizard, /requestEmailCode/);
   assert.match(wizard, /verifyEmailCode/);
   assert.match(wizard, /emailVerificationToken/);
-  assert.match(wizard, /Choose Accra or Kumasi/);
+  assert.match(wizard, /Verify shop location with GPS/);
+  assert.match(wizard, /shopGps: JSON.stringify\(shopGps\)/);
+  assert.match(wizard, /GPS verification is optional/);
+  assert.match(wizard, /Continue without GPS/);
+  assert.match(wizard, /Ashanti Region/);
+  assert.match(wizard, /Greater Accra Region/);
   assert.match(wizard, /showConfirmPassword/);
   assert.match(wizard, /ageEligibilityConsent/);
   assert.match(wizard, /seller\/registration-complete/);
@@ -88,8 +115,10 @@ test("seller entry uses the shared Kejetia account page and keeps seller onboard
   assert.match(wizard, /fetch\("\/api\/seller\/onboard"/);
 });
 test("seller signup enforces Ghana phone OTP and the documented password policy server-side", () => {
-  assert.match(signup, /normalizeGhanaMobilePhone\(phoneDigits\)/);
-  assert.match(signup, /exactly 10 digits, for example 0241234567/);
+  assert.match(signup, /normalizeGhanaMobilePhone\(submittedPhone\)/);
+  assert.match(signup, /exact format \+233xxxxxxxxx/);
+  assert.match(wizard, /maxLength=\{13\}/);
+  assert.match(wizard, /placeholder="\+233xxxxxxxxx"/);
   assert.match(signup, /phoneVerificationChallengeId/);
   assert.match(signup, /phoneVerificationToken/);
   assert.match(signup, /emailVerificationChallengeId/);
@@ -99,10 +128,10 @@ test("seller signup enforces Ghana phone OTP and the documented password policy 
   assert.match(signup, /seller_email_verification_challenges/);
   assert.match(signup, /verificationTokenHash: tokenHash/);
   assert.match(signup, /age < 21/);
-  assert.match(signup, /supportedRegionByCity/);
+  assert.match(signup, /verifySignupShopGpsLocation/);
   assert.match(signup, /ageEligibilityConsent/);
   assert.match(onboard, /age < 21/);
-  assert.match(onboard, /supportedRegionByCity/);
+  assert.match(onboard, /verifyShopGpsLocation/);
   assert.match(onboard, /SELLER_EMAIL_VERIFICATION_CONFLICT/);
 });
 
@@ -132,9 +161,9 @@ test("email OTP is rate-limited, expires, uses hashed single-use tokens and chec
 test("seller confirmation page and email confirm creation and five-business-day review", () => {
   assert.match(confirmationPage, /Your shop has been successfully created/);
   assert.match(confirmationPage, /5 business days/);
-  assert.match(confirmationEmail, /Your shop has been successfully created/);
-  assert.match(confirmationEmail, /5 business days/);
-  assert.match(confirmationEmail, /registered as a seller with Kejetia Market/);
+  assert.match(confirmationEmail, /Your vendor account has been created successfully/);
+  assert.match(confirmationEmail, /Account status: Pending review/);
+  assert.match(confirmationEmail, /never share your password or OTP with anyone/);
   assert.match(wizard, /seller\/registration-complete/);
 });
 
@@ -142,17 +171,18 @@ test("mobile OTP is rate-limited, expires, uses hashed codes and fails closed wi
   assert.match(phoneRequest, /isSellerPhoneVerificationConfigured\(\)/);
   assert.match(phoneRequest, /consumeAuthRateLimit/);
   assert.match(phoneRequest, /expiresAt: new Date\(now\.getTime\(\) \+ 10 \* 60_000\)/);
-  assert.match(phoneRequest, /sendSellerPhoneVerificationSms\(phone, code\)/);
+  assert.match(phoneRequest, /sendSellerPhoneVerificationSms\(phone, code,/);
   assert.doesNotMatch(phoneRequest, /code:\s*code[\s,}]/);
   assert.match(phoneVerify, /attempts: \{ \$lt: 5 \}/);
   assert.match(phoneVerify, /verificationTokenHash: tokenHash/);
   assert.match(phoneVerify, /verificationToken: token/);
   assert.match(phoneHelper, /createHmac\("sha256"/);
-  assert.match(phoneHelper, /\^\[25\]\\d\{8\}\$/);
+  assert.match(phoneHelper, /export \{ normalizeGhanaMobilePhone \} from "@\/lib\/ghana-mobile";/);
+  assert.match(phoneRequest, /normalizeGhanaMobilePhone\(body\.phone\)/);
   assert.match(wizard, /function formatGhanaMobileInput/);
-  assert.match(wizard, /placeholder="024 123 4567"/);
-  assert.match(wizard, /pattern="0\[25\]\[0-9\]\{8\}"/);
-  assert.match(wizard, /Landline numbers are not accepted\. Verify this number after verifying your email\./);
+  assert.match(wizard, /placeholder="\+233xxxxxxxxx"/);
+  assert.match(wizard, /pattern="\[\+\]233\[0-9\]\{9\}"/);
+  assert.match(wizard, /Enter exactly 13 characters: \+233 followed by nine digits/);
   assert.match(phoneHelper, /ARKESEL_API_KEY/);
   assert.match(phoneHelper, /ARKESEL_SENDER_ID/);
 });
