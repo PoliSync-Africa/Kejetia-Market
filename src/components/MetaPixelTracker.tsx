@@ -113,6 +113,9 @@ function ensurePixel(retry = false): void {
       reportPixelStatus("revoked");
       return;
     }
+    // Apply the latest consent decision after load in case the user withdrew and
+    // then re-enabled consent while the request was still in flight.
+    pixel("consent", "grant");
     reportPixelStatus("loaded");
   };
   script.onerror = () => {
