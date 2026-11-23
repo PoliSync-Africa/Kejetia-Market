@@ -3,6 +3,7 @@ import { ObjectId, type Db } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
+import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 
 export const dynamic = "force-dynamic";
 const MAX_MESSAGE_LENGTH = 2000;
@@ -168,6 +169,8 @@ export async function POST(request: Request) {
   if (conversationId && productId) return NextResponse.json({ error: "Choose a conversation or a product, not both." }, { status: 400, headers: { "Cache-Control": "no-store" } });
 
   const db = await getDatabase();
+  const allowedToSend = await consumeAuthRateLimit(db, "seller-message:" + user._id.toString(), 30, 15 * 60 * 1000);
+  if (!allowedToSend) return NextResponse.json({ error: "You have sent too many messages. Please wait 15 minutes before trying again." }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "900" } });
   await ensureIndexes(db);
   const conversations = db.collection<Conversation>("seller_conversations");
   const messages = db.collection<SellerMessage>("seller_messages");
