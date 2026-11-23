@@ -30,8 +30,8 @@ A buyer browses the marketplace, purchases products, pays for orders, and receiv
 
 ### Interface experience
 - Storefront with product search, categories, filters, sorting, product details, and media-supported promotional placements.
-- Persistent cart, quantity controls, cart counter, wishlist, and checkout.
-- Checkout fields for first name, surname, phone number, region, and manually entered town/address as applicable.
+- Product catalogue, search, filters, product details, saved items, and direct seller contact. No active buyer cart or platform checkout for new marketplace purchases.
+- Product details must clearly explain that buyers and sellers independently arrange payment and delivery.
 - Order history, payment status, shipment tracking, delivery notifications, returns, complaints, and support.
 - Own profile, saved addresses, preferences, reviews, and account security settings.
 
@@ -45,7 +45,7 @@ A buyer browses the marketplace, purchases products, pays for orders, and receiv
 - Seller functionality remains unavailable until Super Admin approval. An existing buyer may still start seller onboarding later through the Seller Centre; that separate upgrade path must validate the DOB already stored on their account.
 
 ### Access boundaries
-- Buyers can access and update only their own profile, cart, addresses, eligible orders, and reviews.
+- Buyers can access and update only their own profile, saved items, eligible historical orders, and reviews.
 - Buyers cannot modify listings or inventory, access other customers' private information, approve their own refunds, alter fees, or access company, advertiser, staff, or platform administration records.
 - Becoming a seller requires a separate onboarding and approval process.
 
@@ -68,7 +68,7 @@ A seller is an individual or business approved to list products and fulfil order
 - Order processing and dispatch workflows with clear status history.
 - Shipment tracking updates and delivery information.
 - Customer communication, disputes, returns, and support.
-- Sales reports, commission/fee statements, payout history, verification status, and account settings.
+- Subscription status, promotion billing, relevant historical financial records, verification status, and account settings. Historical commission and payout records remain available for audit.
 
 ### Access boundaries
 - Sellers can manage only their own permitted store, listings, stock, and assigned orders.
