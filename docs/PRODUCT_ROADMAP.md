@@ -24,7 +24,7 @@
 - [ ] Email/SMS notifications and order history
 
 ## Phase 4 — Payments and fulfilment
-- [ ] Provider-backed checkout for Paystack and/or Flutterwave
+- [x] Verified Paystack payments for seller subscriptions and paid promotions; no new buyer checkout or order creation for direct marketplace sales
 - [ ] Signed webhook verification, idempotency keys and reconciliation
 - [ ] Cancellations, refunds and dispute lifecycle
 - [ ] Shipping zones, fee calculation, tracking and courier adapters
