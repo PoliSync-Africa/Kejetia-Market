@@ -2332,3 +2332,18 @@ html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .heade
   }
 }
 
+/* Keep the promotional carousel cards square-cornered; header rounding is separate. */
+html body main.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card,
+html body main.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card .fresh-home-card-image {
+  border-radius: 0 !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card {
+  clip-path: none !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card,
+  html body main.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card .fresh-home-card-image {
+    border-radius: 0 !important;
+  }
+}
+
