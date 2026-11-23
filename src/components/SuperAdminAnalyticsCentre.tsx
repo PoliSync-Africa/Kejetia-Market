@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { Activity, BarChart3, CalendarDays, Download, Eye, FileText, RefreshCw, Search, Sparkles, Users } from "lucide-react";
 
 type AnalyticsData = {
@@ -149,12 +150,12 @@ export default function SuperAdminAnalyticsCentre() {
           <p role="status" aria-live="polite" style={{ margin: 0, color: pixelStatus === "failed" ? "#9d2e1b" : pixelStatus === "loaded" ? "#146c38" : "#5c514a", fontSize: 13, lineHeight: 1.6, fontWeight: 650 }}>
             {pixelStatus === "loaded" && "Loaded — advertising consent is enabled and the Meta Pixel script loaded successfully in this browser."}
             {pixelStatus === "loading" && "Loading — waiting for the Meta Pixel script to finish loading."}
-            {pixelStatus === "failed" && "Load failed — the browser, network, extension, or Content Security Policy may be blocking Meta Pixel. Retry after checking consent and connectivity."}
+            {pixelStatus === "failed" && "Load failed — the browser, network, extension, or Content Security Policy may be blocking Meta Pixel. Open the public storefront to retry after checking consent and connectivity."}
             {pixelStatus === "revoked" && "Consent withdrawn — Meta Pixel tracking is disabled in this browser."}
             {pixelStatus === "consent-required" && "Not loaded — this browser has not granted advertising-cookie consent. Meta Pixel stays disabled until advertising consent is enabled."}
           </p>
         </div>
-        {pixelStatus === "failed" && <button type="button" style={buttonStyle} onClick={() => window.dispatchEvent(new Event("kejetia-meta-pixel-retry"))}><RefreshCw size={15}/> Retry Pixel</button>}
+        {pixelStatus === "failed" && <Link href="/" style={buttonStyle}>Open public storefront to retry</Link>}
       </div>
     </section>
     {data && <>
