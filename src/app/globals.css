@@ -27,6 +27,7 @@ button{color:inherit}
 .clear-search,.icon-button{background:transparent;border:0;display:grid;place-items:center;cursor:pointer;color:#697068}
 .header-actions{margin-left:auto;display:flex;align-items:center;gap:22px}
 .header-action{position:relative;display:flex;align-items:center;gap:7px;border:0;background:none;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap}
+.messages-header-action{text-decoration:none;color:inherit}.messages-head-icon{position:relative;display:inline-flex;align-items:center;justify-content:center}.messages-head-icon>svg{width:19px;height:19px;stroke-width:1.7}.messages-head-icon i{font-style:normal;position:absolute;right:-8px;top:-8px;background:var(--orange);color:#fff;min-width:17px;height:17px;border-radius:50%;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px;border:2px solid var(--paper)}
 .header-action>svg,.bag-icon>svg{width:19px;height:19px;stroke-width:1.7}
 .bag-icon{position:relative}.header-action i{font-style:normal;position:absolute;right:-8px;top:-8px;background:var(--orange);color:white;min-width:17px;height:17px;border-radius:50%;font-size:10px;display:grid;place-items:center;padding:0 4px}
 .category-nav{height:48px;display:flex;align-items:center;gap:31px;font-size:12px;font-weight:600;color:#626b61}

@@ -68,8 +68,8 @@ export default function AccountPage() {
     const requestedReturnToForSignup = params.get("returnTo");
     const requestedReasonParam = params.get("authReason") || "";
     const requestedReasonForSignup = allowedAuthReasons.includes(requestedReasonParam) ? requestedReasonParam : null;
-    const allowedReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"];
-    const safeReturnToForSignup = allowedReturnTo.includes(requestedReturnToForSignup || "") || String(requestedReturnToForSignup || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnToForSignup : null;
+    const allowedReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"];
+    const safeReturnToForSignup = allowedReturnTo.includes(requestedReturnToForSignup || "") || String(requestedReturnToForSignup || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnToForSignup || "") ? requestedReturnToForSignup : null;
     setSignupContinuation(safeReturnToForSignup ? `/signup?returnTo=${encodeURIComponent(safeReturnToForSignup)}${requestedReasonForSignup ? `&authReason=${encodeURIComponent(requestedReasonForSignup)}` : ""}` : "/signup");
     if (params.get("google") === "mfa-required") {
       window.location.replace("/account/mfa");
@@ -295,13 +295,13 @@ export default function AccountPage() {
       const data = await response.json().catch(() => ({}));
       if (mode === "signin" && data.mfaRequired === true) {
         const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
-      const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnTo : null;
+      const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"].includes(requestedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) || String(requestedReturnTo || "").match(/^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i) ? requestedReturnTo : null;
         window.location.assign(safeReturnTo ? "/account/mfa?returnTo=" + encodeURIComponent(safeReturnTo) : "/account/mfa");
         return;
       }
       if (data.requiresEmailVerification === true) {
         const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
-      const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnTo : null;
+      const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"].includes(requestedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) || String(requestedReturnTo || "").match(/^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i) ? requestedReturnTo : null;
         window.location.assign(`/verify-email?email=${encodeURIComponent(data.email || form.email || form.identifier)}${safeReturnTo ? `&returnTo=${encodeURIComponent(safeReturnTo)}` : ""}`);
         return;
       }
@@ -333,7 +333,7 @@ export default function AccountPage() {
       }
       const redirectParams = new URLSearchParams(window.location.search);
       const requestedReturnTo = redirectParams.get("returnTo");
-      const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile"].includes(requestedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) ? requestedReturnTo : null;
+      const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"].includes(requestedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) || String(requestedReturnTo || "").match(/^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i) ? requestedReturnTo : null;
       if (safeReturnTo) {
         window.location.assign(safeReturnTo);
         return;

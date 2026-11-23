@@ -13,12 +13,17 @@ test("product detail directs buyers to the seller instead of adding to cart", ()
   assert.notEqual(modalEnd, -1, "product detail modal should have a clear boundary");
   const modal = homepage.slice(modalStart, modalEnd);
 
-  assert.match(modal, /Contact seller to arrange purchase/);
-  assert.match(modal, /Call seller/);
-  assert.match(modal, /WhatsApp seller/);
+  // The storefront uses translation keys for these labels, so assert the
+  // semantic contact controls rather than hard-coded English copy.
+  assert.match(modal, /t\("contactSellerHeading"\)/);
+  assert.match(modal, /t\("callSeller"\)/);
+  assert.match(modal, /t\("whatsappSeller"\)/);
+  assert.match(modal, /t\("messageSeller"\)/);
   assert.match(modal, /href=\{"tel:" \+ \(vendorContact\?\.phone \?\? ""\)\}/,
     "seller phone links should remain null-safe");
   assert.match(modal, /https:\/\/wa\.me\//);
+  assert.match(modal, /href=\{"\/messages\?productId=" \+ encodeURIComponent\(detail\.id\)\}/,
+    "buyers should be able to message the seller about the selected listing");
   assert.doesNotMatch(modal, /addToCart\(detail\.id\)/,
     "product detail must not initiate a cart/checkout action");
   assert.match(modal, /Seller contact details are not available for this listing yet\./,
