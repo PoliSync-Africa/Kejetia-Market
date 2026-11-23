@@ -30,7 +30,7 @@ function readPixelStatus(): PixelStatus {
 const statusCopy: Record<PixelStatus, { label: string; description: string; tone: string }> = {
   checking: {
     label: "Checking",
-    description: "Reading this browser's saved advertising consent and Pixel loader state.",
+    description: "Reading this browser&apos;s saved advertising consent and Pixel loader state.",
     tone: "neutral"
   },
   "consent-required": {
