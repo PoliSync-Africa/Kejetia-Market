@@ -1,9 +1,10 @@
 import { escapeHtml, sendBrevoEmail } from "@/lib/brevo-email";
+import { getEmailBaseUrl } from "@/lib/email-safety";
 
 export async function sendSellerRegistrationConfirmationEmail(to: string, shopName: string) {
   const displayName = shopName.trim() || "your shop";
   const safeShopName = escapeHtml(displayName);
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://kejetiaonlinemall.com").replace(/\/+$/, "");
+  const siteUrl = getEmailBaseUrl("site");
   const safeSiteUrl = escapeHtml(siteUrl);
   const year = new Date().getFullYear();
   const textContent = [

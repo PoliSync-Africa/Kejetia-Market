@@ -1,5 +1,6 @@
 import { ObjectId, type Db } from "mongodb";
 import { escapeHtml, sendBrevoEmail } from "@/lib/brevo-email";
+import { getEmailBaseUrl, PreviewEmailDeliverySuppressedError } from "@/lib/email-safety";
 
 export type OrderNotificationInput = {
   recipientId: unknown;
@@ -70,7 +71,7 @@ async function sendPendingOrderEmail(db: Db, key: string) {
     return false;
   }
 
-  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://kejetiaonlinemall.com").replace(/\/$/, "");
+  const baseUrl = getEmailBaseUrl("app");
   try {
     await sendBrevoEmail({
       to: email,
@@ -83,7 +84,15 @@ async function sendPendingOrderEmail(db: Db, key: string) {
       { $set: { status: "sent", sentAt: new Date() }, $unset: { leaseUntil: "", lastErrorAt: "" } }
     );
     return true;
-  } catch {
+  } catch (error) {
+    if (error instanceof PreviewEmailDeliverySuppressedError) {
+      await outbox.updateOne(
+        { _id: key, status: "sending" },
+        { $set: { status: "skipped", skippedAt: new Date() }, $unset: { leaseUntil: "", lastErrorAt: "" } }
+      );
+      return false;
+    }
+
     const attempts = Number(claim.attempts || 1);
     const exhausted = attempts >= MAX_EMAIL_ATTEMPTS;
     await outbox.updateOne(
