@@ -94,7 +94,6 @@ test("subscription checkout treats uncertain provider starts as unresolved and s
   assert.match(initialize, /Recheck while holding the lock/);
   assert.match(initialize, /leaseUntil/);
   assert.match(initialize, /error\.code === 11000/);
-  assert.match(initialize, /status: \{ \$in: \["initializing", "initialization_unknown"\] \}/);
   assert.match(initialize, /status: \{ \$in: \["initializing", "initialization_unknown", "pending"\] \}/);
   assert.doesNotMatch(initialize, /status: "pending", createdAt: \{ \$gt: new Date\(now\.getTime\(\) - 15 \* 60 \* 1000\) \}/,
     "a pending provider checkout must not be treated as abandoned solely because it is older than 15 minutes");
