@@ -261,12 +261,28 @@ export default function HomePage() {
       if (!target.closest(".saved-wrap, .mobile-saved-panel")) setSavedOpen(false);
       if (!target.closest(".account-switcher-wrap")) setAccountSwitcherOpen(false);
       if (!target.closest(".header-filter-wrap, .mobile-filter-panel")) setHeaderFiltersOpen(false);
+      if (!target.closest(".storefront-language-wrap")) setLanguageMenuOpen(false);
       if (!target.closest(".all-categories-wrap, #all-categories-menu")) setCategoryMenuOpen(false);
       if (!target.closest(".workspace-menu-row, .workspace-menu-panel")) setMobileMenu(false);
     }
 
+    function closeDropdownsOnEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setNotificationsOpen(false);
+      setSavedOpen(false);
+      setAccountSwitcherOpen(false);
+      setHeaderFiltersOpen(false);
+      setLanguageMenuOpen(false);
+      setCategoryMenuOpen(false);
+      setMobileMenu(false);
+    }
+
     document.addEventListener("pointerdown", closeDropdownsOutside);
-    return () => document.removeEventListener("pointerdown", closeDropdownsOutside);
+    document.addEventListener("keydown", closeDropdownsOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeDropdownsOutside);
+      document.removeEventListener("keydown", closeDropdownsOnEscape);
+    };
   }, []);
   useEffect(() => {
     let active = true;
