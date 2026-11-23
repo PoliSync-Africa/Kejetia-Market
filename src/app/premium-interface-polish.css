@@ -2010,3 +2010,82 @@ html body main.storefront-rebuild-v1 .header-actions .wishlist-head > .wishlist-
   }
 }
 
+/* iPhone-inspired rounded upper silhouette and orange Wishlist action. */
+html body main.storefront-rebuild-v1 > .header,
+html body main.storefront-rebuild-v1 .header {
+  width: calc(100% - 12px) !important;
+  margin: 6px auto 0 !important;
+  overflow: hidden !important;
+  border: 1px solid #e7e9ed !important;
+  border-top-left-radius: 25px !important;
+  border-top-right-radius: 25px !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  background: #ffffff !important;
+  box-shadow: 0 4px 18px rgba(17, 24, 39, .055) !important;
+}
+html body main.storefront-rebuild-v1 .header .market-announcement-carousel {
+  border-top-left-radius: 24px !important;
+  border-top-right-radius: 24px !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head {
+  flex: 0 0 78px !important;
+  width: 78px !important;
+  min-width: 78px !important;
+  max-width: 78px !important;
+  border-color: #ffd4c1 !important;
+  color: #f4510b !important;
+  background: #fff7f2 !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head .saved-head-icon,
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head .saved-head-icon svg {
+  color: #f4510b !important;
+  stroke: #f4510b !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head .wishlist-action-label {
+  display: block !important;
+  flex: 0 0 auto !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  color: #e94b08 !important;
+  background: transparent !important;
+  font-size: 8px !important;
+  font-weight: 500 !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0 !important;
+  text-align: center !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head:hover {
+  border-color: #ffb58f !important;
+  background: #fff0e7 !important;
+  color: #d94105 !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 > .header,
+  html body main.storefront-rebuild-v1 .header {
+    width: calc(100% - 8px) !important;
+    margin-top: 4px !important;
+    border-top-left-radius: 21px !important;
+    border-top-right-radius: 21px !important;
+  }
+  html body main.storefront-rebuild-v1 .header .market-announcement-carousel {
+    border-top-left-radius: 20px !important;
+    border-top-right-radius: 20px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .wishlist-head {
+    flex-basis: 60px !important;
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .wishlist-head .wishlist-action-label {
+    font-size: 7.5px !important;
+  }
+}
+
