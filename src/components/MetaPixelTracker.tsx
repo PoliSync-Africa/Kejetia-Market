@@ -155,22 +155,43 @@ export default function MetaPixelTracker() {
         reportPixelStatus("consent-required");
         return;
       }
-      if (isPixelEligiblePath(pathname)) ensurePixel(true);
-      else setPixelReady(false);
+      if (!isPixelEligiblePath(pathname)) {
+        setPixelReady(false);
+        return;
+      }
+
+      const existingScript = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
+      if (window.fbq?.loaded) {
+        window.fbq("consent", "grant");
+        reportPixelStatus("loaded");
+        return;
+      }
+      // Do not replace a script request that is already in flight. A retry is only
+      // useful after a real failure, and replacing a working queue can lose events.
+      if (existingScript?.dataset.status === "loading") {
+        reportPixelStatus("loading");
+        return;
+      }
+      ensurePixel(true);
+    };
+    const onOnline = () => {
+      // Network reconnects should only retry a failed load, never reset a working Pixel.
+      if (window.__kejetiaMetaPixelStatus !== "failed") return;
+      onRetry();
     };
 
     window.addEventListener("kejetia-cookie-preferences-updated", syncConsent);
     window.addEventListener("storage", syncConsent);
     window.addEventListener("kejetia-meta-pixel-status", onPixelStatus);
     window.addEventListener("kejetia-meta-pixel-retry", onRetry);
-    window.addEventListener("online", onRetry);
+    window.addEventListener("online", onOnline);
     syncConsent();
     return () => {
       window.removeEventListener("kejetia-cookie-preferences-updated", syncConsent);
       window.removeEventListener("storage", syncConsent);
       window.removeEventListener("kejetia-meta-pixel-status", onPixelStatus);
       window.removeEventListener("kejetia-meta-pixel-retry", onRetry);
-      window.removeEventListener("online", onRetry);
+      window.removeEventListener("online", onOnline);
     };
   }, [pathname]);
 
