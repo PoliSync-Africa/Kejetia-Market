@@ -227,6 +227,7 @@ export default function HomePage() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<Array<{ _id: string; title?: string; message?: string; body?: string; type?: string; read?: boolean; createdAt?: string | Date; link?: string }>>([]);
   const [notificationsUnreadCount, setNotificationsUnreadCount] = useState(0);
+  const [messagesUnreadCount, setMessagesUnreadCount] = useState(0);
   const [notificationsNextCursor, setNotificationsNextCursor] = useState<string | null>(null);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [notificationsError, setNotificationsError] = useState("");
@@ -794,6 +795,35 @@ export default function HomePage() {
     try { window.localStorage.setItem("kejetia-market-saved-products", JSON.stringify(wishlist)); } catch { /* Saved items remain in this session. */ }
   }, [wishlist, wishlistReady]);
   useEffect(() => {
+    if (!isAuthenticated) {
+      setMessagesUnreadCount(0);
+      return;
+    }
+    let active = true;
+    const refreshMessagesUnreadCount = async () => {
+      try {
+        const response = await fetch("/api/messages", { cache: "no-store", credentials: "same-origin" });
+        if (!response.ok) return;
+        const data = await response.json();
+        const unreadCount = Array.isArray(data.items)
+          ? data.items.reduce((total: number, item: { unreadCount?: number }) => total + Math.max(0, Number(item.unreadCount) || 0), 0)
+          : 0;
+        if (active) setMessagesUnreadCount(unreadCount);
+      } catch {
+        // Keep the header usable if the inbox count cannot be refreshed.
+      }
+    };
+    void refreshMessagesUnreadCount();
+    window.addEventListener("focus", refreshMessagesUnreadCount);
+    const refreshInterval = window.setInterval(refreshMessagesUnreadCount, 60000);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshMessagesUnreadCount);
+      window.clearInterval(refreshInterval);
+    };
+  }, [isAuthenticated]);
+
+  useEffect(() => {
     if (!notificationsOpen || !isAuthenticated) return;
     let cancelled = false;
     setNotificationsLoading(true);
@@ -1239,6 +1269,15 @@ export default function HomePage() {
             </div>}
           </div>
           <div className="header-actions">
+            <Link
+              href={isAuthenticated ? "/messages" : "/account?returnTo=%2Fmessages"}
+              className="header-action messages-header-action"
+              aria-label={messagesUnreadCount > 0 ? `Messages, ${messagesUnreadCount} unread` : "Messages"}
+              title="Messages"
+            >
+              <span className="messages-head-icon"><MessageCircle /><i>{messagesUnreadCount > 99 ? "99+" : messagesUnreadCount}</i></span>
+              <span>Messages</span>
+            </Link>
             <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label={t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>{t("notifications")}</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label={t("notifications")}><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}</div>}</div>
             <div className="saved-wrap">
               <button type="button" className="header-action wishlist-head" aria-label={`Wishlist${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } setSavedOpen(value => !value); setNotificationsOpen(false); setHeaderFiltersOpen(false); }}>
