@@ -3575,3 +3575,89 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
     display: none !important;
   }
 }
+
+
+/* Mobile bottom shortcuts: compact, consistent, and wired to real marketplace destinations. */
+@media (max-width: 760px) {
+  html body .mobile-bottom-nav,
+  html body .storefront-rebuild-v1 .mobile-bottom-nav {
+    display: flex !important;
+    position: fixed !important;
+    z-index: 100 !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    height: 72px !important;
+    min-height: 72px !important;
+    max-height: 72px !important;
+    box-sizing: border-box !important;
+    padding: 6px 4px !important;
+    gap: 0 !important;
+    justify-content: space-around !important;
+    align-items: stretch !important;
+    overflow: visible !important;
+    background: rgba(255, 255, 255, 0.98) !important;
+    border: 1px solid #ff5a00 !important;
+    border-radius: 24px !important;
+    box-shadow: 0 8px 28px rgba(35, 28, 20, 0.13) !important;
+    backdrop-filter: blur(16px) !important;
+  }
+  html body .mobile-bottom-nav > a,
+  html body .mobile-bottom-nav > button,
+  html body .mobile-bottom-nav > .mobile-bottom-filter-trigger {
+    flex: 1 1 20% !important;
+    width: 20% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 5px 1px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    border: 0 !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    color: #e94f00 !important;
+    text-decoration: none !important;
+    font: 600 10px/1.15 system-ui, sans-serif !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+  }
+  html body .mobile-bottom-nav > .mobile-bottom-filter-trigger > button {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 0 1px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    border: 0 !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    color: #e94f00 !important;
+    font: 600 10px/1.15 system-ui, sans-serif !important;
+    cursor: pointer !important;
+  }
+  html body .mobile-bottom-nav svg {
+    display: block !important;
+    width: 23px !important;
+    height: 23px !important;
+    flex: 0 0 23px !important;
+    stroke-width: 1.9 !important;
+  }
+  html body .mobile-bottom-nav > a:focus-visible,
+  html body .mobile-bottom-nav > button:focus-visible,
+  html body .mobile-bottom-nav > .mobile-bottom-filter-trigger > button:focus-visible {
+    outline: 2px solid #26313d !important;
+    outline-offset: -3px !important;
+  }
+  body:has(.mobile-bottom-nav) {
+    padding-bottom: calc(94px + env(safe-area-inset-bottom)) !important;
+  }
+}
