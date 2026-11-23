@@ -1,15 +1,14 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import Link from "next/link";
 import { trackAdvertisingEvent } from "@/lib/analytics-client";
 
-type Props = {
+type Props = Omit<ComponentProps<typeof Link>, "href" | "children" | "className" | "onClick"> & {
   href: string;
   campaignId: string;
   className?: string;
   children: ReactNode;
-  [key: string]: unknown;
 };
 
 /** Link for paid campaign placements; impressions require at least 50% visibility. */
@@ -34,7 +33,7 @@ export default function AdvertisingTrackedLink({ href, campaignId, className, ch
   }, [campaignId]);
 
   return <Link
-    {...rest as React.ComponentProps<typeof Link>}
+    {...rest}
     ref={element}
     href={href}
     className={className}
