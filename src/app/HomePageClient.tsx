@@ -29,31 +29,31 @@ type Language = "en" | "tw" | "fr";
 
 const translations: Record<Language, Record<string, string>> = {
   en: {
-    searchPlaceholder:"Search products, brands and more...", search:"Search", account:"Account", saved:"Saved", bag:"Cart", language:"Language",
+    searchPlaceholder:"Search products, brands and more...", search:"Search", account:"Account", saved:"Saved", bag:"Saved", language:"Language",
     shopByCategory:"Shop by category", todaysFinds:"Today's finds", deals:"Deals & offers", localSellers:"Local vendors", newArrivals:"New arrivals", advertise:"Advertise",
     heroEyebrow:"YOUR MARKETPLACE, REIMAGINED", heroLine1:"Good finds.", heroLine2:"Great prices.", heroLine3:"Right here.",
     heroDescription:"Discover everyday essentials, new favourites and local brands — all in one place.", explore:"Explore the marketplace", sellPrompt:"Have something to sell?",
-    shopConfidence:"Shop with confidence", convenientCheckout:"Convenient checkout",
+    shopConfidence:"Shop with confidence", convenientCheckout:"Contact sellers directly",
     categoryEyebrow:"FIND YOUR NEXT FAVOURITE", shopCategory:"Shop by category", categoryDescription:"A little bit of everything, all in one market.", browseAll:"Browse all products",
     productEyebrow:"CURATED FOR YOU", productHeading:"Worth a closer look", productDescription:"Discover interesting finds from marketplace vendors.", items:"items", sortBy:"Sort by", featured:"Featured", topRated:"Top rated", priceLow:"Price: low to high", priceHigh:"Price: high to low",
     loadingProducts:"Loading products…", loadingProductsDescription:"Please wait while we load active listings from approved vendors.", catalogueUnavailable:"Products are temporarily unavailable", catalogueUnavailableDescription:"We couldn’t load the marketplace catalogue. Please try again.", retry:"Try again", emptyCatalogueTitle:"No products listed yet", emptyCatalogueDescription:"There are no active listings from approved vendors right now. Please check back soon, or start selling on Kejetia Online Mall.", startSelling:"Start selling", noMatches:"No matches just yet", tryAnother:"Try another search or explore all categories.", showAll:"Show all products"
   },
   tw: {
-    searchPlaceholder:"Hwe nneɛma, brand ne afoforo...", search:"Hwe", account:"Akontaabu", saved:"Nneɛma a wɔakora so", bag:"Kɛntɛn", language:"Kasa",
+    searchPlaceholder:"Hwe nneɛma, brand ne afoforo...", search:"Hwe", account:"Akontaabu", saved:"Nneɛma a wɔakora so", bag:"Nneɛma a wɔakora so", language:"Kasa",
     shopByCategory:"Tɔ nneɛma sɛnea wɔakuw wɔn", todaysFinds:"Nneɛma a ɛwɔ hɔ nnɛ", deals:"Mfaso ne nneɛma a ne bo ate", localSellers:"Mpɔtam hɔ adetɔnfo", newArrivals:"Nneɛma foforo", advertise:"Bɔ dawuru", startSelling:"Fi ase tɔn",
     heroEyebrow:"WO GUADIBEA, WƆASIESIE NO FOFORO", heroLine1:"Nneɛma pa.", heroLine2:"Boɔ pa.", heroLine3:"Ɛha ara.",
     heroDescription:"Hwe nneɛma a wode di da biara, nneɛma foforo ne mpɔtam hɔ brand wɔ beae baako.", explore:"Hwe guadibea no", sellPrompt:"Wowɔ biribi a wobɛtɔn?",
-    shopConfidence:"Tɔ nneɛma wɔ ahotoso mu", convenientCheckout:"Tua ka wɔ ɔkwan a ɛyɛ mmerɛw so",
+    shopConfidence:"Tɔ nneɛma wɔ ahotoso mu", convenientCheckout:"Wo ne adetɔnfo kasa tẽẽ",
     categoryEyebrow:"HWE BIRIBI FOFORO A WOPƐ", shopCategory:"Tɔ nneɛma sɛnea wɔakuw wɔn", categoryDescription:"Nneɛma ahorow pii wɔ guadibea baako.", browseAll:"Hwe nneɛma nyinaa",
     productEyebrow:"WƆAPAW AMA WO", productHeading:"Hwe yiye", productDescription:"Hwe nneɛma a adetɔnfo wɔ wɔ guadibea yi so.", items:"nneɛma", sortBy:"Fa nhyehyɛe yi so", featured:"Wɔapaw", topRated:"Nneɛma a wɔkamfo kyerɛ", priceLow:"Boɔ: ketewa kɔ kɛse", priceHigh:"Boɔ: kɛse kɔ ketewa",
     loadingProducts:"Yɛreyi nneɛma a wɔtɔn no…", loadingProductsDescription:"Twɛn kakra bere a yɛrehwehwɛ nneɛma a adetɔnfo a wɔapene wɔn so tɔn.", catalogueUnavailable:"Nneɛma a wɔtɔn no nni hɔ seesei", catalogueUnavailableDescription:"Yentumi anyi nneɛma a wɔtɔn wɔ gua yi so. Sɔ bio.", retry:"Sɔ bio", emptyCatalogueTitle:"Wɔntɔn nneɛma biara ɛha seesei", emptyCatalogueDescription:"Seesei, nneɛma a adetɔnfo a wɔapene wɔn so tɔn no nni hɔ. San bɛhwɛ akyiri yi anaa fi ase tɔn wɔ Kejetia Online Mall.", noMatches:"Yɛnhuu nea wohwehwɛ no", tryAnother:"Sesa wo nhwehwɛmu anaa hwe akuw no nyinaa.", showAll:"Kyerɛ nneɛma nyinaa"
   },
   fr: {
-    searchPlaceholder:"Rechercher des produits, marques et plus...", search:"Rechercher", account:"Compte", saved:"Favoris", bag:"Panier", language:"Langue",
+    searchPlaceholder:"Rechercher des produits, marques et plus...", search:"Rechercher", account:"Compte", saved:"Favoris", bag:"Favoris", language:"Langue",
     shopByCategory:"Acheter par catégorie", todaysFinds:"Les trouvailles du jour", deals:"Offres et promotions", localSellers:"Commerçants locaux", newArrivals:"Nouveautés", advertise:"Publicité", startSelling:"Commencer à vendre",
     heroEyebrow:"VOTRE MARCHÉ, RÉINVENTÉ", heroLine1:"De belles trouvailles.", heroLine2:"De bons prix.", heroLine3:"Juste ici.",
     heroDescription:"Découvrez des essentiels du quotidien, de nouveaux coups de cœur et des marques locales au même endroit.", explore:"Explorer la marketplace", sellPrompt:"Quelque chose à vendre ?",
-    shopConfidence:"Achetez en confiance", convenientCheckout:"Paiement pratique",
+    shopConfidence:"Achetez en confiance", convenientCheckout:"Contacter directement le vendeur",
     categoryEyebrow:"TROUVEZ VOTRE PROCHAIN COUP DE CŒUR", shopCategory:"Acheter par catégorie", categoryDescription:"Un peu de tout, dans un seul marché.", browseAll:"Voir tous les produits",
     productEyebrow:"SÉLECTIONNÉ POUR VOUS", productHeading:"À découvrir de plus près", productDescription:"Découvrez les trouvailles des vendeurs de la marketplace.", items:"articles", sortBy:"Trier par", featured:"À la une", topRated:"Les mieux notés", priceLow:"Prix : croissant", priceHigh:"Prix : décroissant",
     loadingProducts:"Chargement des produits…", loadingProductsDescription:"Veuillez patienter pendant le chargement des annonces actives des vendeurs approuvés.", catalogueUnavailable:"Produits temporairement indisponibles", catalogueUnavailableDescription:"Nous ne pouvons pas charger le catalogue pour le moment. Veuillez réessayer.", retry:"Réessayer", emptyCatalogueTitle:"Aucun produit publié pour le moment", emptyCatalogueDescription:"Il n’y a actuellement aucune annonce active de vendeurs approuvés. Revenez bientôt ou commencez à vendre sur Kejetia Online Mall.", noMatches:"Aucun résultat pour le moment", tryAnother:"Essayez une autre recherche ou explorez toutes les catégories.", showAll:"Afficher tous les produits"
