@@ -949,6 +949,33 @@ export default function HomePage() {
   }, [isAuthenticated]);
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      setNotificationsUnreadCount(0);
+      return;
+    }
+    let active = true;
+    const refreshNotificationsUnreadCount = async () => {
+      try {
+        const response = await fetch("/api/notifications", { cache: "no-store", credentials: "same-origin" });
+        if (!response.ok) return;
+        const data = await response.json();
+        const unreadCount = Number(data?.unreadCount);
+        if (active && Number.isFinite(unreadCount)) setNotificationsUnreadCount(Math.max(0, unreadCount));
+      } catch {
+        // Keep the navigation usable if unread counts cannot be refreshed.
+      }
+    };
+    void refreshNotificationsUnreadCount();
+    window.addEventListener("focus", refreshNotificationsUnreadCount);
+    const refreshInterval = window.setInterval(refreshNotificationsUnreadCount, 60000);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshNotificationsUnreadCount);
+      window.clearInterval(refreshInterval);
+    };
+  }, [isAuthenticated]);
+
+  useEffect(() => {
     if (!notificationsOpen || !isAuthenticated) return;
     let cancelled = false;
     setNotificationsLoading(true);
