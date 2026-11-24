@@ -61,7 +61,7 @@ export default function AccountPage() {
       saved: "Sign in to view and manage your saved items. You can create an account if you do not have one yet.",
       profile: "Sign in to access your profile and account settings. New customers can create an account here."
     };
-    const allowedAuthReasons = ["cart", "checkout", "orders", "notifications", "saved", "profile"];
+    const allowedAuthReasons = ["cart", "checkout", "orders", "notifications", "saved", "profile", "messages"];
     const authReasonParam = params.get("authReason") || "";
     const authReason = allowedAuthReasons.includes(authReasonParam) ? authReasonParam : "";
     setRedirectNotice(noticeByReason[authReason] || "");

@@ -928,9 +928,11 @@ export default function HomePage() {
         const response = await fetch("/api/messages", { cache: "no-store", credentials: "same-origin" });
         if (!response.ok) return;
         const data = await response.json();
-        const unreadCount = Array.isArray(data.items)
-          ? data.items.reduce((total: number, item: { unreadCount?: number }) => total + Math.max(0, Number(item.unreadCount) || 0), 0)
-          : 0;
+        const unreadCount = Number.isFinite(Number(data.unreadCount))
+          ? Math.max(0, Number(data.unreadCount))
+          : Array.isArray(data.items)
+            ? data.items.reduce((total: number, item: { unreadCount?: number }) => total + Math.max(0, Number(item.unreadCount) || 0), 0)
+            : 0;
         if (active) setMessagesUnreadCount(unreadCount);
       } catch {
         // Keep the header usable if the inbox count cannot be refreshed.
@@ -942,6 +944,33 @@ export default function HomePage() {
     return () => {
       active = false;
       window.removeEventListener("focus", refreshMessagesUnreadCount);
+      window.clearInterval(refreshInterval);
+    };
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setNotificationsUnreadCount(0);
+      return;
+    }
+    let active = true;
+    const refreshNotificationsUnreadCount = async () => {
+      try {
+        const response = await fetch("/api/notifications", { cache: "no-store", credentials: "same-origin" });
+        if (!response.ok) return;
+        const data = await response.json();
+        const unreadCount = Number(data?.unreadCount);
+        if (active && Number.isFinite(unreadCount)) setNotificationsUnreadCount(Math.max(0, unreadCount));
+      } catch {
+        // Keep the navigation usable if unread counts cannot be refreshed.
+      }
+    };
+    void refreshNotificationsUnreadCount();
+    window.addEventListener("focus", refreshNotificationsUnreadCount);
+    const refreshInterval = window.setInterval(refreshNotificationsUnreadCount, 60000);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshNotificationsUnreadCount);
       window.clearInterval(refreshInterval);
     };
   }, [isAuthenticated]);
@@ -2184,11 +2213,19 @@ export default function HomePage() {
       )}
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label={t("closeMessage")} onClick={() => setNotice("")}><X size={16} /></button></div>}
       <nav className="mobile-bottom-nav" aria-label="Account and marketplace shortcuts">
-        <Link href="/account" aria-label="Sign in or open your account">
-          <LogIn aria-hidden="true" /><span>Sign in</span>
+        <Link
+          href={accountAuthLoading ? "/account" : isAuthenticated ? "/account?section=profile" : "/account"}
+          aria-label={isAuthenticated ? "Profile" : "Sign in"}
+          title={isAuthenticated ? (fullName || "Profile") : "Sign in"}
+        >
+          {isAuthenticated && profilePhotoUrl
+            ? <Image className="mobile-bottom-profile-photo" src={profilePhotoUrl} alt="" width={26} height={26} unoptimized />
+            : <UserRound aria-hidden="true" />}
+          <span>{isAuthenticated ? "Profile" : "Sign in"}</span>
         </Link>
-        <Link href="/messages" aria-label="Messages">
-          <MessageCircle aria-hidden="true" /><span>Messages</span>
+        <Link href={accountAuthLoading || isAuthenticated ? "/messages" : "/account?returnTo=%2Fmessages&authReason=messages"} aria-label={messagesUnreadCount > 0 ? `Messages, ${messagesUnreadCount} unread` : "Messages"}>
+          <span className="mobile-bottom-nav-icon-wrap"><MessageCircle aria-hidden="true" />{messagesUnreadCount > 0 && <i className="mobile-bottom-unread-badge">{messagesUnreadCount > 99 ? "99+" : messagesUnreadCount}</i>}</span>
+          <span>Messages</span>
         </Link>
         <div className="notification-wrap mobile-bottom-notification-trigger">
           <button type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => {
@@ -2200,7 +2237,7 @@ export default function HomePage() {
             setSavedOpen(false);
             setHeaderFiltersOpen(false);
           }}>
-            <Bell aria-hidden="true" /><span>Notifications</span>
+            <span className="mobile-bottom-nav-icon-wrap"><Bell aria-hidden="true" />{notificationsUnreadCount > 0 && <i className="mobile-bottom-unread-badge">{notificationsUnreadCount > 99 ? "99+" : notificationsUnreadCount}</i>}</span><span>Notifications</span>
           </button>
         </div>
         <Link href="/?saved=1" aria-label="Wishlist">

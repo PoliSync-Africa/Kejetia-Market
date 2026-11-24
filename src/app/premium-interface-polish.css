@@ -3671,6 +3671,57 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
     flex: 0 0 23px !important;
     stroke-width: 1.9 !important;
   }
+
+  /* Keep all five mobile shortcut labels visible and align badges with their icons. */
+  html body .mobile-bottom-nav > a > span,
+  html body .mobile-bottom-nav > .mobile-bottom-notification-trigger > button > span,
+  html body .mobile-bottom-nav > .mobile-bottom-filter-trigger > button > span {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #e94f00 !important;
+    font: 600 10px/1.15 system-ui, sans-serif !important;
+    white-space: nowrap !important;
+  }
+  html body .mobile-bottom-nav .mobile-bottom-nav-icon-wrap {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 26px !important;
+    height: 26px !important;
+    flex: 0 0 26px !important;
+  }
+  html body .mobile-bottom-nav .mobile-bottom-unread-badge {
+    position: absolute !important;
+    top: -5px !important;
+    right: -8px !important;
+    min-width: 16px !important;
+    height: 16px !important;
+    padding: 0 4px !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1.5px solid #fff !important;
+    border-radius: 999px !important;
+    background: #d92d20 !important;
+    color: #fff !important;
+    font: 700 9px/1 system-ui, sans-serif !important;
+    font-style: normal !important;
+    font-variant-numeric: tabular-nums !important;
+    z-index: 2 !important;
+  }
+  html body .mobile-bottom-nav .mobile-bottom-profile-photo {
+    display: block !important;
+    width: 26px !important;
+    height: 26px !important;
+    flex: 0 0 26px !important;
+    object-fit: cover !important;
+    border-radius: 50% !important;
+    border: 1.5px solid #e94f00 !important;
+  }
+
   html body .mobile-bottom-nav > a:focus-visible,
   html body .mobile-bottom-nav > button:focus-visible,
   html body .mobile-bottom-nav > .mobile-bottom-filter-trigger > button:focus-visible,
