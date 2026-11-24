@@ -535,6 +535,17 @@ test("dropdown dismissal clears stale pins and the category trigger remains abov
   assert.ok(backdropRule.includes("z-index: 10042 !important"));
 });
 
+test("category menu selections clear the category pin before closing", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const allProductsStart = home.indexOf('onClick={() => { setActiveCategory("All");');
+  const categoryItemsStart = home.indexOf("{categories.map(category => <button");
+  const categoryItemsEnd = home.indexOf("</div>}", categoryItemsStart);
+  const allProductsHandler = home.slice(allProductsStart, home.indexOf("}>{t(\"allProducts\")}", allProductsStart));
+  const categoryItems = home.slice(categoryItemsStart, categoryItemsEnd);
+  assert.match(allProductsHandler, /setCategoryMenuOpen\(false\); pinnedDropdownsRef\.current\.delete\("categories"\);/);
+  assert.match(categoryItems, /setCategoryMenuOpen\(false\); pinnedDropdownsRef\.current\.delete\("categories"\);/);
+});
+
 test("dropdown pointer leave uses a short grace period and preserves pinned menus", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   assert.match(home, /function closeDropdownsAfterPointerLeaves\(event: PointerEvent\)[\s\S]*?if \(pinnedDropdownsRef\.current\.has\(active\.key\)\) return;[\s\S]*?hoverCloseTimer = setTimeout\([\s\S]*?\}, 180\)/);
