@@ -3859,6 +3859,8 @@ html body main.storefront-rebuild-v1 .kejetia-category-mega-wrap {
   border-right: 1px solid rgba(255,255,255,.2) !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-mega-trigger {
+  position: relative !important;
+  z-index: 10042 !important;
   min-height: 34px !important;
   height: 34px !important;
   padding: 0 13px !important;
@@ -4203,7 +4205,7 @@ html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-a
 /* Kejetia visual category mega-menu — photo-led category browsing with a dimmed backdrop. */
 html body main.storefront-rebuild-v1 .kejetia-category-backdrop {
   position: fixed !important;
-  inset: 0 !important;
+  inset: var(--kejetia-category-backdrop-top, 114px) 0 0 !important;
   z-index: 10039 !important;
   background: rgba(17, 24, 39, .58) !important;
 }
@@ -5800,4 +5802,26 @@ html body main.storefront-rebuild-v1 .kejetia-support-dropdown a[role="menuitem"
     min-width: 58px !important;
     padding-inline: 3px !important;
   }
+}
+
+
+/* Dropdown interaction fix: keep the category trigger clickable above the page backdrop. */
+html body main.storefront-rebuild-v1 .kejetia-category-backdrop {
+  z-index: 10039 !important;
+  pointer-events: auto !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-wrap {
+  position: relative !important;
+  z-index: 10041 !important;
+  overflow: visible !important;
+  isolation: isolate !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-trigger {
+  position: relative !important;
+  z-index: 10042 !important;
+  pointer-events: auto !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
+  z-index: 10040 !important;
+  pointer-events: auto !important;
 }
