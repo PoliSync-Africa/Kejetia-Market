@@ -523,7 +523,10 @@ export default function HomePage() {
         setAccountRole(String(user?.role || "").toLowerCase());
         setSellerStatus(String(user?.sellerStatus || "").toLowerCase());
         setHasCompanyAccount(Boolean(user?.advertiserAccount));
-        if (!user) setAccountSwitcherOpen(false);
+        if (!user) {
+          setAccountSwitcherOpen(false);
+          pinnedDropdownsRef.current.delete("accountMenu");
+        }
       } catch {
         if (active && currentRequest === requestId) {
           setIsAuthenticated(false);
@@ -533,6 +536,7 @@ export default function HomePage() {
           setSellerStatus("");
           setHasCompanyAccount(false);
           setAccountSwitcherOpen(false);
+          pinnedDropdownsRef.current.delete("accountMenu");
         }
       } finally {
         if (active && currentRequest === requestId) setAccountAuthLoading(false);
@@ -1861,6 +1865,7 @@ export default function HomePage() {
                 <button type="button" className="all-categories-trigger" aria-expanded={categoryMenuOpen} aria-controls="all-categories-menu" onClick={() => toggleDropdownByUser("categories", categoryMenuOpen, setCategoryMenuOpen)} onKeyDown={(event) => {
                   if (event.key === "ArrowDown" && !categoryMenuOpen) {
                     event.preventDefault();
+                    pinnedDropdownsRef.current.add("categories");
                     setCategoryMenuOpen(true);
                     window.requestAnimationFrame(() => categoryMenuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus());
                   } else if (event.key === "Escape" && categoryMenuOpen) {
@@ -1902,10 +1907,8 @@ export default function HomePage() {
               aria-expanded={megaMenuOpen}
               aria-controls="kejetia-category-mega-menu"
               onClick={() => {
-                setMegaMenuOpen((open) => {
-                  if (!open) setMegaMenuActiveCategory("Featured");
-                  return !open;
-                });
+                if (!megaMenuOpen) setMegaMenuActiveCategory("Featured");
+                toggleDropdownByUser("megaCategories", megaMenuOpen, setMegaMenuOpen);
                 setHeaderFiltersOpen(false);
                 pinnedDropdownsRef.current.delete("filters");
                 setLanguageMenuOpen(false);
