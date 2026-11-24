@@ -499,7 +499,6 @@ export default function HomePage() {
     window.addEventListener("kejetia:language-change", onLanguageChange);
     return () => window.removeEventListener("kejetia:language-change", onLanguageChange);
   }, [language]);
-  const [announcementIndex, setAnnouncementIndex] = useState(0);
   const [homeHeroIndex, setHomeHeroIndex] = useState(0);
 
   useEffect(() => {
@@ -511,10 +510,6 @@ export default function HomePage() {
     return () => window.clearInterval(timer);
   }, []);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
-  useEffect(() => {
-    const timer = window.setInterval(() => setAnnouncementIndex(current => (current + 1) % 4), 4500);
-    return () => window.clearInterval(timer);
-  }, []);
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
   const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae" | "lucky-day-sales" | "bronya-akyedee" | "otekokooso" | "opemsuo" | "flash-sale" | "limited-time" | "percentage-off">("featured");
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
@@ -1314,7 +1309,6 @@ export default function HomePage() {
     setWishlist((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   }
 
-  const activeAnnouncementSet = HEADER_ANNOUNCEMENT_GROUPS[announcementIndex % HEADER_ANNOUNCEMENT_GROUPS.length];
   const megaMenuTileLabels = MEGA_MENU_SUBCATEGORY_LABELS[megaMenuActiveCategory] || MEGA_MENU_SUBCATEGORY_LABELS.Featured;
   const megaMenuTiles = megaMenuTileLabels.map((label, index) => {
     const normalizedLabel = label.toLowerCase();
@@ -1353,12 +1347,12 @@ export default function HomePage() {
 
 
       <header className="header">
-        <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements">
-          <div className="market-announcement-track" aria-live="polite" aria-atomic="true">
-            <div className="market-announcement-static" key={announcementIndex}>
-              <div className="market-announcement-promo-grid">
-                {activeAnnouncementSet.map((item, index) => <Link
-                  key={item.title}
+        <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
+          <div className="market-announcement-lane market-announcement-lane-primary" aria-label="Marketplace announcements">
+            <div className="market-announcement-track">
+              <div className="market-announcement-marquee-track">
+                {HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
+                  key={`primary-${index}-${item.title}`}
                   href={item.href}
                   className="market-announcement-promo"
                   onClick={(event) => {
@@ -1369,19 +1363,103 @@ export default function HomePage() {
                   }}
                 >
                   <span className="market-announcement-promo-icon" aria-hidden="true">
-                    {item.icon === "store" ? <Store size={21} strokeWidth={1.9} /> :
-                      item.icon === "message" ? <MessageCircle size={21} strokeWidth={1.9} /> :
-                      item.icon === "heart" ? <Heart size={21} strokeWidth={1.9} /> :
-                      item.icon === "shield" ? <ShieldCheck size={21} strokeWidth={1.9} /> :
-                      item.icon === "support" ? <Headphones size={21} strokeWidth={1.9} /> :
-                      <Sparkles size={21} strokeWidth={1.9} />}
+                    {item.icon === "store" ? <Store size={14} strokeWidth={2} /> :
+                      item.icon === "message" ? <MessageCircle size={14} strokeWidth={2} /> :
+                      item.icon === "heart" ? <Heart size={14} strokeWidth={2} /> :
+                      item.icon === "shield" ? <ShieldCheck size={14} strokeWidth={2} /> :
+                      item.icon === "support" ? <Headphones size={14} strokeWidth={2} /> :
+                      <Sparkles size={14} strokeWidth={2} />}
                   </span>
                   <span className="market-announcement-promo-copy">
                     <strong>{item.title}</strong>
                     <small>{item.detail}</small>
                   </span>
-                  <ChevronDown className="market-announcement-promo-arrow" size={15} aria-hidden="true" />
+                  <span className="market-announcement-promo-arrow" aria-hidden="true">›</span>
                 </Link>)}
+                {HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
+                  key={`primary-duplicate-${index}-${item.title}`}
+                  href={item.href}
+                  className="market-announcement-promo market-announcement-promo-clone"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onClick={(event) => {
+                    event.preventDefault();
+                  }}
+                >
+                  <span className="market-announcement-promo-icon" aria-hidden="true">
+                    {item.icon === "store" ? <Store size={14} strokeWidth={2} /> :
+                      item.icon === "message" ? <MessageCircle size={14} strokeWidth={2} /> :
+                      item.icon === "heart" ? <Heart size={14} strokeWidth={2} /> :
+                      item.icon === "shield" ? <ShieldCheck size={14} strokeWidth={2} /> :
+                      item.icon === "support" ? <Headphones size={14} strokeWidth={2} /> :
+                      <Sparkles size={14} strokeWidth={2} />}
+                  </span>
+                  <span className="market-announcement-promo-copy">
+                    <strong>{item.title}</strong>
+                    <small>{item.detail}</small>
+                  </span>
+                  <span className="market-announcement-promo-arrow" aria-hidden="true">›</span>
+                </Link>)}
+              </div>
+            </div>
+          </div>
+          <div className="market-announcement-lane market-announcement-lane-services" aria-label="Marketplace services">
+            <div className="market-announcement-service-viewport">
+              <div className="market-announcement-service-track">
+                <div className="market-announcement-service-item">
+                  <Store size={14} strokeWidth={2} aria-hidden="true" />
+                  <strong>Sell on Kejetia</strong>
+                  <span className="market-announcement-service-detail">List products · 1-month free trial</span>
+                  <Link href="/seller/register" className="market-announcement-service-action">Start <ArrowRight size={11} aria-hidden="true" /></Link>
+                </div>
+                <div className="market-announcement-service-item">
+                  <Megaphone size={14} strokeWidth={2} aria-hidden="true" />
+                  <strong>Advertise with us</strong>
+                  <span className="market-announcement-service-detail">Promote products · Reviewed campaigns</span>
+                  <Link href="/advertiser/signup" className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></Link>
+                </div>
+                <div className="market-announcement-service-item">
+                  <Volume2 size={14} strokeWidth={2} aria-hidden="true" />
+                  <strong>Kejetia AI</strong>
+                  <span className="market-announcement-service-detail">Ask in Twi or find products from a picture</span>
+                  <button type="button" className="market-announcement-service-action" onClick={() => {
+                    setLanguage("tw");
+                    window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "tw" }));
+                    setAssistantAutoSpeak(true);
+                    setAssistantQuestion("Mepa wo kyɛw, boa me ma menhu nneɛma wɔ Kejetia Market.");
+                    setAssistantAnswer("");
+                    setAssistantAnswerLanguage("tw");
+                    setAssistantAudioUrl("");
+                    setAssistantOpen(true);
+                    window.requestAnimationFrame(() => document.getElementById("kejetia-ai-assistant")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+                  }}>Try AI <ArrowRight size={11} aria-hidden="true" /></button>
+                  <button type="button" className="market-announcement-service-action" onClick={() => imageSearchInputRef.current?.click()}><ImagePlus size={11} aria-hidden="true" /> Photo search</button>
+                </div>
+                <div className="market-announcement-service-item">
+                  <Building2 size={14} strokeWidth={2} aria-hidden="true" />
+                  <strong>Trusted business partners</strong>
+                  <span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers and retailers</span>
+                  <button type="button" className="market-announcement-service-action" onClick={() => {
+                    setSpotlightCollection("featured");
+                    resetFilters();
+                    setSearchResultsVisible(true);
+                    setHeaderFiltersOpen(false);
+                    setLanguageMenuOpen(false);
+                    window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+                  }}>Explore <ArrowRight size={11} aria-hidden="true" /></button>
+                </div>
+                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
+                  <Store size={14} strokeWidth={2} aria-hidden="true" /><strong>Sell on Kejetia</strong><span className="market-announcement-service-detail">List products · 1-month free trial</span><span className="market-announcement-service-action">Start <ArrowRight size={11} aria-hidden="true" /></span>
+                </div>
+                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
+                  <Megaphone size={14} strokeWidth={2} aria-hidden="true" /><strong>Advertise with us</strong><span className="market-announcement-service-detail">Promote products · Reviewed campaigns</span><span className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></span>
+                </div>
+                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
+                  <Volume2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Kejetia AI</strong><span className="market-announcement-service-detail">Ask in Twi or find products from a picture</span><span className="market-announcement-service-action">Try AI · Photo search</span>
+                </div>
+                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
+                  <Building2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Trusted business partners</strong><span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers and retailers</span><span className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></span>
+                </div>
               </div>
             </div>
           </div>
@@ -1979,60 +2057,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="campaign-seller-ctas container campaign-seller-service-row" aria-label="Marketplace services">
-        <Link href="/seller/register" className="campaign-seller-cta campaign-seller-service-item" aria-label="Start selling on Kejetia Market">
-          <Store className="campaign-seller-service-icon" size={16} aria-hidden="true" />
-          <span className="campaign-seller-service-copy">
-            <span className="campaign-seller-service-name">Sell on Kejetia</span>
-            <span className="campaign-seller-service-detail">List products · 1-month free trial</span>
-          </span>
-          <span className="campaign-seller-service-action">Start <ArrowRight size={12} aria-hidden="true" /></span>
-        </Link>
-        <Link href="/advertiser/signup" className="campaign-seller-cta campaign-advertiser-cta campaign-seller-service-item" aria-label="Advertise with Kejetia Market">
-          <Megaphone className="campaign-seller-service-icon" size={16} aria-hidden="true" />
-          <span className="campaign-seller-service-copy">
-            <span className="campaign-seller-service-name">Advertise with us</span>
-            <span className="campaign-seller-service-detail">Promote products · Reviewed campaigns</span>
-          </span>
-          <span className="campaign-seller-service-action">Explore <ArrowRight size={12} aria-hidden="true" /></span>
-        </Link>
-        <div className="campaign-seller-cta campaign-seller-service-item campaign-seller-ai-service" role="group" aria-label="Kejetia AI and visual product search">
-          <Volume2 className="campaign-seller-service-icon" size={16} aria-hidden="true" />
-          <span className="campaign-seller-service-copy">
-            <span className="campaign-seller-service-name">Kejetia AI</span>
-            <span className="campaign-seller-service-detail">Ask in Twi or find products from a picture.</span>
-            <span className="campaign-seller-ai-actions">
-              <button type="button" className="campaign-seller-service-action campaign-seller-ai-launch" aria-label="Try Kejetia AI in Asante Twi" onClick={() => {
-                setLanguage("tw");
-                window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "tw" }));
-                setAssistantAutoSpeak(true);
-                setAssistantQuestion("Mepa wo kyɛw, boa me ma menhu nneɛma wɔ Kejetia Market.");
-                setAssistantAnswer("");
-                setAssistantAnswerLanguage("tw");
-                setAssistantAudioUrl("");
-                setAssistantOpen(true);
-                window.requestAnimationFrame(() => document.getElementById("kejetia-ai-assistant")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-              }}>Try Kejetia AI <ArrowRight size={12} aria-hidden="true" /></button>
-              <button type="button" className="campaign-seller-service-action campaign-seller-photo-search-action" aria-label="Search for a product using a picture" title="Search for a product using a picture" onClick={() => imageSearchInputRef.current?.click()}><ImagePlus size={12} aria-hidden="true" /> Search by photo</button>
-            </span>
-          </span>
-        </div>
-        <button type="button" className="campaign-seller-cta campaign-seller-service-item campaign-seller-discovery-service" aria-label="Discover trusted brands and business partners on Kejetia Online Mall" onClick={() => {
-          setSpotlightCollection("featured");
-          resetFilters();
-          setSearchResultsVisible(true);
-          setHeaderFiltersOpen(false);
-          setLanguageMenuOpen(false);
-          window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-        }}>
-          <Building2 className="campaign-seller-service-icon" size={16} aria-hidden="true" />
-          <span className="campaign-seller-service-copy">
-            <span className="campaign-seller-service-name">Find trusted business partners</span>
-            <span className="campaign-seller-service-detail">Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall.</span>
-          </span>
-          <span className="campaign-seller-service-action">Explore <ArrowRight size={12} aria-hidden="true" /></span>
-        </button>
-      </section>
+
 
       {selectedProduct && (() => {
         const detail = selectedProduct!;
