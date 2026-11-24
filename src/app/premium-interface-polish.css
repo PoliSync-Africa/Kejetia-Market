@@ -5511,3 +5511,155 @@ html body main.storefront-rebuild-v1 .kejetia-support-dropdown a[role="menuitem"
 html body main.storefront-rebuild-v1 .kejetia-support-dropdown a[role="menuitem"]:hover {
   background: #fff7ed !important;
 }
+
+
+/* Final header fit correction: reclaim outer whitespace and keep every utility action visible. */
+@media (min-width: 1281px) {
+  html body main.storefront-rebuild-v1 .header-main {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding-inline: clamp(10px, 1vw, 18px) !important;
+    gap: clamp(8px, .7vw, 13px) !important;
+    box-sizing: border-box !important;
+  }
+  html body main.storefront-rebuild-v1 .workspace-menu-toggle {
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 38px !important;
+    padding: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .brand-logo-link {
+    flex: 0 1 158px !important;
+    width: 158px !important;
+    min-width: 130px !important;
+    max-width: 158px !important;
+    margin: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-official-logo {
+    max-height: 42px !important;
+  }
+  html body main.storefront-rebuild-v1 .search-bar {
+    flex: 1 1 380px !important;
+    width: auto !important;
+    min-width: 250px !important;
+    max-width: 470px !important;
+    margin: 0 !important;
+    min-height: 42px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-filter-wrap {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .header-filter-button {
+    min-width: 92px !important;
+    min-height: 42px !important;
+    padding-inline: 13px !important;
+    gap: 7px !important;
+    font-size: 13px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions {
+    display: flex !important;
+    flex: 0 1 610px !important;
+    width: 610px !important;
+    min-width: 0 !important;
+    max-width: 610px !important;
+    grid-template-columns: none !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: clamp(4px, .4vw, 8px) !important;
+    margin: 0 0 0 auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions > * {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .storefront-language-wrap {
+    flex: 0 1 122px !important;
+    min-width: 92px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .storefront-language-button {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 5px 4px !important;
+    gap: 5px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .header-action,
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action {
+    flex: 0 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 42px !important;
+    padding: 3px 4px !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .header-action svg,
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action svg,
+  html body main.storefront-rebuild-v1 .header-actions .messages-head-icon svg,
+  html body main.storefront-rebuild-v1 .header-actions .saved-head-icon svg {
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    flex-basis: 18px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon,
+  html body main.storefront-rebuild-v1 .header-actions .wishlist-head > .saved-head-icon,
+  html body main.storefront-rebuild-v1 .header-actions .account-avatar-only > .account-avatar-fallback {
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    flex-basis: 20px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon + span,
+  html body main.storefront-rebuild-v1 .header-actions .notification-trigger > span,
+  html body main.storefront-rebuild-v1 .header-actions .wishlist-head > .wishlist-action-label,
+  html body main.storefront-rebuild-v1 .header-actions .account-avatar-only > .account-profile-label,
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action > span {
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1280px) {
+  html body main.storefront-rebuild-v1 .header-main {
+    padding-inline: 10px !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+  }
+  html body main.storefront-rebuild-v1 .brand-logo-link {
+    flex: 0 1 138px !important;
+    min-width: 112px !important;
+    max-width: 138px !important;
+  }
+  html body main.storefront-rebuild-v1 .search-bar {
+    flex: 1 1 260px !important;
+    min-width: 220px !important;
+    max-width: none !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    gap: 6px !important;
+  }
+}
