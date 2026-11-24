@@ -917,8 +917,9 @@ export default function HomePage() {
     } catch { /* Panels remain available from the header. */ }
   }, [isAuthenticated, accountAuthLoading]);
 
-  // Remove the deep-link flag only after the Wishlist has actually been opened
-  // and then dismissed; the initial closed state is not a dismissal.
+  // A deep-linked Wishlist may open from ?saved=1, but once dismissed that flag
+  // is removed while preserving unrelated query parameters and the URL hash.
+  // The flag is removed only after the Wishlist has actually been opened and dismissed.
   useEffect(() => {
     if (accountAuthLoading || typeof window === "undefined") return;
     if (savedOpen) {
