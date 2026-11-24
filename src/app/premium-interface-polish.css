@@ -4430,10 +4430,10 @@ html body main.storefront-rebuild-v1 .market-announcement-lane-services {
 }
 
 
-/* Categories mega menu overlay recovery: keep the benefits row scrollable without clipping the menu. */
+/* Categories mega menu overlay recovery: keep the strip below the header and elevate only the open menu. */
 html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip {
   position: relative !important;
-  z-index: 10030 !important;
+  z-index: auto !important;
   overflow: visible !important;
   overflow-x: visible !important;
   overflow-y: visible !important;
@@ -4443,9 +4443,13 @@ html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip .trus
 }
 html body main.storefront-rebuild-v1 .kejetia-category-mega-wrap {
   position: relative !important;
-  z-index: 10041 !important;
+  z-index: auto !important;
   overflow: visible !important;
   isolation: auto !important;
+}
+/* The wrapper only rises while its Categories trigger reports an open state. */
+html body main.storefront-rebuild-v1 .kejetia-category-mega-wrap:has(> .kejetia-category-mega-trigger[aria-expanded="true"]) {
+  z-index: 10041 !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
   z-index: 10042 !important;
