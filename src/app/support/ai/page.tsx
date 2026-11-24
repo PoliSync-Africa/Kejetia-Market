@@ -12,7 +12,7 @@ const SUPPORT_EMAIL = "support@kejetiaonlinemall.com";
 export default function KejetiaAiSupportPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([{
     role: "assistant",
-    text: "Hi! I’m Kejetia AI. Ask me about shopping, finding products, using Kejetia Market, or solving a problem. If something needs a human support team, I’ll guide you to WhatsApp or email."
+    text: "Hello! I’m Bernice, the AI Bot from Kejetia Online Mall. It’s a pleasure to help you. You can ask me about shopping, finding products, using the mall, or solving a problem. If an issue needs human support, I’ll patiently guide you to our team on WhatsApp or email."
   }]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
