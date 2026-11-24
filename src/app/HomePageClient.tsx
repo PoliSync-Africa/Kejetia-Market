@@ -1437,7 +1437,7 @@ export default function HomePage() {
                 </div>
                 <div className="market-announcement-service-item">
                   <Building2 size={14} strokeWidth={2} aria-hidden="true" />
-                  <strong>Trusted business partners</strong>
+                  <strong>Find trusted business partners</strong>
                   <span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers and retailers</span>
                   <button type="button" className="market-announcement-service-action" onClick={() => {
                     setSpotlightCollection("featured");
@@ -1458,7 +1458,7 @@ export default function HomePage() {
                   <Volume2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Kejetia AI</strong><span className="market-announcement-service-detail">Ask in Twi or find products from a picture</span><span className="market-announcement-service-action">Try AI · Photo search</span>
                 </div>
                 <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
-                  <Building2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Trusted business partners</strong><span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers and retailers</span><span className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></span>
+                  <Building2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Find trusted business partners</strong><span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers and retailers</span><span className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></span>
                 </div>
               </div>
             </div>
