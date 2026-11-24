@@ -12,7 +12,7 @@ const SUPPORT_EMAIL = "support@kejetiaonlinemall.com";
 export default function KejetiaAiSupportPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([{
     role: "assistant",
-    text: "Hello! I’m Bernice, the AI Bot from Kejetia Online Mall. It’s a pleasure to help you. You can ask me about shopping, finding products, using the mall, or solving a problem. If an issue needs human support, I’ll patiently guide you to our team on WhatsApp or email."
+    text: "Hi there! 👋\n\nPlease, I’m Bernice, your friendly Kejetia AI assistant at Kejetia Online Mall. 😊 It’s lovely to have you here!\n\nHow can I help you today? 💛"
   }]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -79,8 +79,14 @@ export default function KejetiaAiSupportPage() {
             </select>
           </div>
           <div aria-live="polite" style={{ padding: 18, minHeight: 270, maxHeight: 480, overflowY: "auto", display: "flex", flexDirection: "column", gap: 12 }}>
+            <style>{`@keyframes kejetiaTypingBounce { 0%, 60%, 100% { transform: translateY(0); opacity: .55; } 30% { transform: translateY(-6px); opacity: 1; } } @media (prefers-reduced-motion: reduce) { .kejetia-typing-dot { animation: none !important; } }`}</style>
             {messages.map((message, index) => <div key={index} style={{ alignSelf: message.role === "user" ? "flex-end" : "flex-start", maxWidth: "88%", padding: "11px 13px", borderRadius: message.role === "user" ? "12px 12px 3px 12px" : "12px 12px 12px 3px", background: message.role === "user" ? "#fff0e6" : "#f3f4f6", color: "#292929", fontSize: 14, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{message.text}</div>)}
-            {busy && <div role="status" style={{ color: "#777", fontSize: 13 }}>Kejetia AI is thinking…</div>}
+            {busy && <div role="status" aria-label="Bernice is typing" style={{ display: "inline-flex", alignItems: "center", gap: 9, alignSelf: "flex-start", width: "fit-content", padding: "11px 13px", borderRadius: "12px 12px 12px 3px", background: "#f3f4f6", color: "#555", fontSize: 13 }}>
+              <span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                {[0, 1, 2].map(dot => <span key={dot} style={{ width: 7, height: 7, borderRadius: "50%", background: "#f97316", display: "inline-block", animation: "kejetiaTypingBounce 900ms ease-in-out infinite", animationDelay: `${dot * 150}ms` }} />)}
+              </span>
+              <span>Bernice is typing…</span>
+            </div>}
             <div ref={bottomRef} />
           </div>
           {messages.length === 1 && <div style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "0 18px 16px" }}>
