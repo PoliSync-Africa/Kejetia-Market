@@ -5268,3 +5268,81 @@ html body main.storefront-rebuild-v1 .header-actions .account-header-action.acco
     font-size: 8px !important;
   }
 }
+
+
+/* Mobile-only WhatsApp-style bottom action dock; desktop header layout stays unchanged. */
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-actions {
+    position: fixed !important;
+    inset-inline: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    z-index: 1200 !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 7px 5px calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+    gap: 2px !important;
+    background: rgba(255, 255, 255, .98) !important;
+    border-top: 1px solid #e7e9ed !important;
+    box-shadow: 0 -4px 18px rgba(20, 25, 35, .09) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    overflow: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .header-action,
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action {
+    min-height: 44px !important;
+    height: auto !important;
+    padding: 2px 1px !important;
+    gap: 3px !important;
+    align-self: center !important;
+    justify-self: stretch !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .header-action svg,
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action svg {
+    width: 19px !important;
+    height: 19px !important;
+    min-width: 19px !important;
+    flex-basis: 19px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon,
+  html body main.storefront-rebuild-v1 .header-actions .wishlist-head > .saved-head-icon,
+  html body main.storefront-rebuild-v1 .header-actions .account-avatar-only > .account-avatar-fallback {
+    width: 21px !important;
+    height: 21px !important;
+    min-width: 21px !important;
+    flex-basis: 21px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon + span,
+  html body main.storefront-rebuild-v1 .header-actions .notification-trigger > span,
+  html body main.storefront-rebuild-v1 .header-actions .wishlist-head > .wishlist-action-label,
+  html body main.storefront-rebuild-v1 .header-actions .account-avatar-only > .account-profile-label,
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action > span {
+    font-size: clamp(8px, 2.5vw, 10px) !important;
+    line-height: 1.1 !important;
+  }
+  html body main.storefront-rebuild-v1 {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  html body main.storefront-rebuild-v1 .header .header-actions {
+    order: initial !important;
+  }
+}
+@media (max-width: 360px) {
+  html body main.storefront-rebuild-v1 .header-actions {
+    padding-inline: 2px !important;
+    gap: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon + span,
+  html body main.storefront-rebuild-v1 .header-actions .notification-trigger > span,
+  html body main.storefront-rebuild-v1 .header-actions .wishlist-head > .wishlist-action-label,
+  html body main.storefront-rebuild-v1 .header-actions .account-avatar-only > .account-profile-label,
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action > span {
+    font-size: 8px !important;
+  }
+}
