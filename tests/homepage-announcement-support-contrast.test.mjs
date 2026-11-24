@@ -11,7 +11,14 @@ test("announcement strip is flat approved Kejetia orange without dark borders, s
   assert.match(finalStrip, /\.market-announcement-lane-primary,[\s\S]*?background: #FF5A00 !important;[\s\S]*?border-radius: 0 !important;[\s\S]*?box-shadow: none !important/);
   assert.match(finalStrip, /market-announcement-carousel::before[\s\S]*?content: none !important;[\s\S]*?display: none !important/);
   assert.match(styles, /market-announcement-lane-primary \.market-announcement-promo-copy small\s*\{[\s\S]*?color: rgba\(255,255,255,\.94\) !important;/);
-  assert.match(styles, /market-announcement-service-detail\s*\{[\s\S]*?color: #171b24 !important;/);
+  const premiumLaneStart = styles.lastIndexOf("Premium second announcement lane: black surface, white copy, subtle white dividers.");
+  assert.notEqual(premiumLaneStart, -1, "premium black service-lane override should exist");
+  const premiumLane = styles.slice(premiumLaneStart);
+  assert.match(premiumLane, /market-announcement-lane-services,[\s\S]*?background: #111111 !important;[\s\S]*?color: #FFFFFF !important/);
+  assert.match(premiumLane, /market-announcement-service-item strong,[\s\S]*?color: #FFFFFF !important/);
+  assert.match(premiumLane, /market-announcement-service-detail[\s\S]*?border-left-color: rgba\(255,255,255,\.24\) !important/);
+  assert.match(premiumLane, /market-announcement-service-action[\s\S]*?color: #FFFFFF !important/);
+  assert.match(premiumLane, /market-announcement-service-item > svg[\s\S]*?color: #FF5A00 !important/);
 });
 
 test("floating WhatsApp support label stays hidden until requested and remains contrast-safe", async () => {
