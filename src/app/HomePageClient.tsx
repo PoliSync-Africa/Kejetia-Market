@@ -380,6 +380,13 @@ export default function HomePage() {
       clearHoverCloseTimer();
       const related = event.relatedTarget;
       if (related instanceof Element && related.closest(active.selector)) return;
+
+      // Keep pinned menus open, but close any competing unpinned menu first.
+      hoverMenus.forEach((menu) => {
+        if (menu.key !== active.key && !pinnedDropdownsRef.current.has(menu.key)) {
+          menu.setOpen(false);
+        }
+      });
       if (pinnedDropdownsRef.current.has(active.key)) return;
       hoverMenus.forEach((menu) => {
         if (!pinnedDropdownsRef.current.has(menu.key)) menu.setOpen(menu.key === active.key);
