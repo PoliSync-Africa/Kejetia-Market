@@ -4331,3 +4331,15 @@ html body main.storefront-rebuild-v1 .market-announcement-service-clone {
     transform: none !important;
   }
 }
+
+
+/* In reduced-motion mode, allow keyboard and touch users to scroll the service messages manually. */
+@media (prefers-reduced-motion: reduce) {
+  html body main.storefront-rebuild-v1 .market-announcement-service-viewport {
+    overflow-y: auto !important;
+    scrollbar-width: thin !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-track {
+    height: 208px !important;
+  }
+}
