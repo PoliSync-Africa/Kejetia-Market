@@ -354,21 +354,40 @@ export default function HomePage() {
       if (!target.closest(".workspace-menu-row, .workspace-menu-panel")) setMobileMenu(false);
     }
 
-    // Match the Support menu's discoverable behaviour: desktop pointer hover
-    // opens the relevant menu, while click/tap handlers remain available for touch.
-    // Keep menus open while the pointer is inside either the trigger or its panel.
+    // Open menus when the mouse enters a trigger or panel, rather than on every
+    // pointer movement. This preserves intentional click-to-close and avoids
+    // closing menus while the pointer crosses small trigger/panel gaps.
     function openDropdownOnHover(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
       const target = event.target;
       if (!(target instanceof Element)) return;
-      const workspace = target.closest(".workspace-menu-row, .workspace-menu-panel");
-      const filters = target.closest(".header-filter-wrap, .mobile-filter-panel");
-      const categories = target.closest(".all-categories-wrap, #all-categories-menu");
-      const megaCategories = target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop");
-      const languageMenu = target.closest(".storefront-language-wrap");
-      const accountMenu = target.closest(".account-switcher-wrap");
-      const wishlistMenu = target.closest(".saved-wrap, .mobile-saved-panel");
-      const supportMenu = target.closest(".header-support-menu-wrap");
+
+      const selectors = {
+        workspace: ".workspace-menu-row, .workspace-menu-panel",
+        filters: ".header-filter-wrap, .mobile-filter-panel",
+        categories: ".all-categories-wrap, #all-categories-menu",
+        megaCategories: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop",
+        languageMenu: ".storefront-language-wrap",
+        accountMenu: ".account-switcher-wrap",
+        wishlistMenu: ".saved-wrap, .mobile-saved-panel",
+        supportMenu: ".header-support-menu-wrap",
+      };
+      const related = event.relatedTarget;
+      // Ignore movement between descendants or between a trigger and its panel.
+      // In particular, do not undo a click-to-close just because the mouse moves
+      // slightly while it is still over the same dropdown.
+      if (related instanceof Element && Object.values(selectors).some((selector) => related.closest(selector))) return;
+
+      const workspace = target.closest(selectors.workspace);
+      const filters = target.closest(selectors.filters);
+      const categories = target.closest(selectors.categories);
+      const megaCategories = target.closest(selectors.megaCategories);
+      const languageMenu = target.closest(selectors.languageMenu);
+      const accountMenu = target.closest(selectors.accountMenu);
+      const wishlistMenu = target.closest(selectors.wishlistMenu);
+      const supportMenu = target.closest(selectors.supportMenu);
+      if (!(workspace || filters || categories || megaCategories || languageMenu || accountMenu || wishlistMenu || supportMenu)) return;
+
       setMobileMenu(Boolean(workspace));
       setHeaderFiltersOpen(Boolean(filters));
       setCategoryMenuOpen(Boolean(categories));
@@ -394,11 +413,11 @@ export default function HomePage() {
     }
 
     document.addEventListener("pointerdown", closeDropdownsOutside);
-    document.addEventListener("pointermove", openDropdownOnHover, { passive: true });
+    document.addEventListener("pointerover", openDropdownOnHover)
     document.addEventListener("keydown", closeDropdownsOnEscape);
     return () => {
       document.removeEventListener("pointerdown", closeDropdownsOutside);
-      document.removeEventListener("pointermove", openDropdownOnHover);
+      document.removeEventListener("pointerover", openDropdownOnHover);
       document.removeEventListener("keydown", closeDropdownsOnEscape);
     };
   }, []);
