@@ -3926,6 +3926,9 @@ html body main.storefront-rebuild-v1 .kejetia-benefit-item > svg {
   html body main.storefront-rebuild-v1 .header-actions .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-profile-label):not(.account-dropdown-indicator) {
     display: none !important;
   }
+  html body main.storefront-rebuild-v1 .header-actions .account-avatar-only.account-avatar-signed-out > .account-profile-label {
+    display: none !important;
+  }
   html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip .trust-inner {
     grid-template-columns: auto minmax(170px, 1fr) repeat(2, minmax(0, 1fr)) !important;
   }
