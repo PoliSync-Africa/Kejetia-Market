@@ -442,7 +442,7 @@ export default function HomePage() {
         setAccountRole(String(user?.role || "").toLowerCase());
         setSellerStatus(String(user?.sellerStatus || "").toLowerCase());
         setHasCompanyAccount(Boolean(user?.advertiserAccount));
-        if (!user) setAccountSwitcherOpen(false);
+        if (!user) setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
       } catch {
         if (active && currentRequest === requestId) {
           setIsAuthenticated(false);
@@ -451,7 +451,7 @@ export default function HomePage() {
           setAccountRole("");
           setSellerStatus("");
           setHasCompanyAccount(false);
-          setAccountSwitcherOpen(false);
+          setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
         }
       } finally {
         if (active && currentRequest === requestId) setAccountAuthLoading(false);
@@ -1671,7 +1671,7 @@ export default function HomePage() {
             </Link>
             <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label={t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>{t("notifications")}</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label={t("notifications")}><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}</div>}</div>
             <div className="saved-wrap">
-              <button type="button" className="header-action wishlist-head" aria-label={`Wishlist${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } toggleDropdownByUser("wishlistMenu", savedOpen, setSavedOpen); setNotificationsOpen(false); setHeaderFiltersOpen(false); }}>
+              <button type="button" className="header-action wishlist-head" aria-label={`Wishlist${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } toggleDropdownByUser("wishlistMenu", savedOpen, setSavedOpen); setNotificationsOpen(false); setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters"); }}>
                 <span className="saved-head-icon"><Heart fill={wishlist.length ? "currentColor" : "none"}/>{wishlist.length > 0 && <i>{wishlist.length > 99 ? "99+" : wishlist.length}</i>}</span><span className="wishlist-action-label">Wishlist</span>
               </button>
               {savedOpen && <div className="saved-panel" role="dialog" aria-label={t("savedItems")}>
@@ -1719,11 +1719,11 @@ export default function HomePage() {
             <button type="button" className="header-action header-support-action" aria-label="Open support menu" title="Support and help centre" aria-haspopup="menu" aria-expanded={supportMenuOpen} onClick={() => {
               toggleDropdownByUser("supportMenu", supportMenuOpen, setSupportMenuOpen);
               setNotificationsOpen(false);
-              setSavedOpen(false);
-              setAccountSwitcherOpen(false);
-              setHeaderFiltersOpen(false);
-              setLanguageMenuOpen(false);
-              setMegaMenuOpen(false);
+              setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");
+              setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
+              setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
+              setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");
+              setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
             }}>
               <Headphones size={18} strokeWidth={2} aria-hidden="true" />
               <span>Support</span>
@@ -1820,7 +1820,7 @@ export default function HomePage() {
               onClick={() => {
                 if (pinnedDropdownsRef.current.has("megaCategories") && megaMenuOpen) {
                   pinnedDropdownsRef.current.delete("megaCategories");
-                  setMegaMenuOpen(false);
+                  setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
                 } else {
                   pinnedDropdownsRef.current.add("megaCategories");
                   if (!megaMenuOpen) setMegaMenuActiveCategory("Featured");
@@ -2397,7 +2397,7 @@ export default function HomePage() {
             }
             setSavedOpen(true);
             setNotificationsOpen(false);
-            setHeaderFiltersOpen(false);
+            setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
             window.history.replaceState(window.history.state, "", "/?saved=1");
           }}
         >
@@ -2405,7 +2405,7 @@ export default function HomePage() {
         </Link>
         <div className="header-filter-wrap mobile-bottom-filter-trigger">
           <button type="button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => {
-            if (pinnedDropdownsRef.current.has("filters") && headerFiltersOpen) { pinnedDropdownsRef.current.delete("filters"); setHeaderFiltersOpen(false); }
+            if (pinnedDropdownsRef.current.has("filters") && headerFiltersOpen) { pinnedDropdownsRef.current.delete("filters"); setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters"); }
             else { pinnedDropdownsRef.current.add("filters"); setHeaderFiltersOpen(true); }
             setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");
             setNotificationsOpen(false);
