@@ -269,6 +269,7 @@ test("account avatar only shows a dropdown chevron when signed in and greets aut
   assert.match(home, /account-avatar-only \$\{isAuthenticated \? "account-avatar-authenticated" : "account-avatar-signed-out"\}/);
   assert.match(home, /isAuthenticated \? `Hi, \$\{\(fullName \|\| ""\)\.trim\(\)\.split\(\/\\s\+\/\)\[0\] \|\| "there"\}` : "Sign In"/);
   assert.match(home, /account-dropdown-indicator/);
-  assert.match(css, /account-avatar-only\.account-avatar-signed-out \.account-dropdown-indicator[\s\S]*?display: none !important/);
-  assert.match(css, /account-avatar-only\.account-avatar-authenticated \.account-dropdown-indicator[\s\S]*?display: inline-flex !important/);
+  assert.match(css, /account-avatar-only\.account-avatar-signed-out > \.account-dropdown-indicator[\s\S]*?display: none !important/);
+  assert.match(css, /account-avatar-only\.account-avatar-authenticated > \.account-dropdown-indicator[\s\S]*?display: inline-flex !important/);
+  assert.match(css, /account-avatar-authenticated \{[\s\S]*?min-width: 96px !important/);
 });
