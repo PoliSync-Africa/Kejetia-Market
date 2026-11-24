@@ -485,6 +485,7 @@ export default function HomePage() {
       if (pinnedDropdownsRef.current.has(activeKey)) return;
       const activeSetter = menuSetters.find((menu) => menu.key === activeKey);
       activeSetter?.setOpen(true);
+    }
 
     function closeDropdownsAfterPointerLeaves(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
