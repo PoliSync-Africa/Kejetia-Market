@@ -4508,3 +4508,14 @@ html body main.storefront-rebuild-v1 > header.header .market-announcement-servic
     min-height: 25.25px !important;
   }
 }
+
+
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .market-announcement-service-track {
+    animation-name: kejetia-service-ticker-down-mobile !important;
+  }
+}
+@keyframes kejetia-service-ticker-down-mobile {
+  from { transform: translateY(-101px); }
+  to { transform: translateY(0); }
+}
