@@ -335,6 +335,21 @@ export default function HomePage() {
   const savedWasOpenRef = useRef(false);
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
   const [supportMenuOpen, setSupportMenuOpen] = useState(false);
+  const pinnedDropdownsRef = useRef<Set<string>>(new Set());
+
+  function closeDropdownByUser(key: string, setOpen: (open: boolean) => void) {
+    pinnedDropdownsRef.current.delete(key);
+    setOpen(false);
+  }
+
+  function toggleDropdownByUser(key: string, isOpen: boolean, setOpen: (open: boolean) => void) {
+    if (isOpen) {
+      closeDropdownByUser(key, setOpen);
+      return;
+    }
+    pinnedDropdownsRef.current.add(key);
+    setOpen(true);
+  }
 
   useEffect(() => {
     let hoverCloseTimer: ReturnType<typeof setTimeout> | null = null;
@@ -1624,7 +1639,7 @@ export default function HomePage() {
         </div>
         <div className={mobileMenu ? "container header-main workspace-menu-is-open" : "container header-main"}>
           <div className="workspace-menu-row">
-            <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
+            <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} onClick={() => toggleDropdownByUser("workspace", mobileMenu, setMobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
             {mobileMenu && <div className="workspace-menu-panel" role="dialog" aria-label="Dashboard and workspace menu">
               <div className="workspace-menu-heading"><span className="section-kicker">KEJETIA WORKSPACE</span><button type="button" className="icon-button" aria-label="Close menu" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><X size={18}/></button></div>
               <Link href="/" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><ShoppingBag size={17}/> Home</Link>
@@ -1668,7 +1683,7 @@ export default function HomePage() {
 
           </form>
           <div className="header-filter-wrap">
-            <button type="button" className="header-filter-button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => setHeaderFiltersOpen(open => !open)}><SlidersHorizontal size={17}/><span>Filter</span></button>
+            <button type="button" className="header-filter-button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => toggleDropdownByUser("filters", headerFiltersOpen, setHeaderFiltersOpen)}><SlidersHorizontal size={17}/><span>Filter</span></button>
             {headerFiltersOpen && <div className="header-filter-panel" role="dialog" aria-label="Product filters">
               <div className="header-filter-panel-heading"><strong>{t("filterProducts")}</strong><button type="button" aria-label="Close product filters" onClick={() => closeDropdownByUser("filters", setHeaderFiltersOpen)}><X size={16}/></button></div>
               <label htmlFor="header-filter-category">{t("category")}<select id="header-filter-category" value={activeCategory} onChange={event => { const value = event.target.value; setActiveCategory(value); refreshCatalogueWithFilters({}, search, value, activeBusinessType); }}><option value="All">{t("allCategoriesOption")}</option>{categories.map(category => <option key={category.name} value={category.name}>{categoryName(category.name)}</option>)}</select></label>
@@ -1685,7 +1700,7 @@ export default function HomePage() {
           </div>
           <div className="header-actions">
               <div className="storefront-language-wrap">
-                <button type="button" className="storefront-language-button" aria-label={t("chooseLanguage") + " · Ghana"} title={t("chooseLanguage")} aria-haspopup="menu" aria-expanded={languageMenuOpen} onClick={() => setLanguageMenuOpen(open => !open)}>
+                <button type="button" className="storefront-language-button" aria-label={t("chooseLanguage") + " · Ghana"} title={t("chooseLanguage")} aria-haspopup="menu" aria-expanded={languageMenuOpen} onClick={() => toggleDropdownByUser("languageMenu", languageMenuOpen, setLanguageMenuOpen)}>
                   <span className="storefront-country-flag" role="img" aria-label="Ghana flag" title="Ghana"><span className="storefront-country-flag-star" aria-hidden="true">★</span></span>
                   <Globe size={16} aria-hidden="true" />
                   <span className="storefront-language-full">{language === "tw" ? "Asante Twi" : language === "fr" ? "Français" : "English"}</span>
@@ -1709,7 +1724,7 @@ export default function HomePage() {
             </Link>
             <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label={t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>{t("notifications")}</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label={t("notifications")}><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}</div>}</div>
             <div className="saved-wrap">
-              <button type="button" className="header-action wishlist-head" aria-label={`Wishlist${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } setSavedOpen(value => !value); setNotificationsOpen(false); setHeaderFiltersOpen(false); }}>
+              <button type="button" className="header-action wishlist-head" aria-label={`Wishlist${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } toggleDropdownByUser("wishlistMenu", savedOpen, setSavedOpen); setNotificationsOpen(false); setHeaderFiltersOpen(false); }}>
                 <span className="saved-head-icon"><Heart fill={wishlist.length ? "currentColor" : "none"}/>{wishlist.length > 0 && <i>{wishlist.length > 99 ? "99+" : wishlist.length}</i>}</span><span className="wishlist-action-label">Wishlist</span>
               </button>
               {savedOpen && <div className="saved-panel" role="dialog" aria-label={t("savedItems")}>
@@ -1719,7 +1734,7 @@ export default function HomePage() {
               </div>}
             </div>
             <div className="account-switcher-wrap">
-              <button type="button" className={`header-action account-header-action account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}`} aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"); return; } setAccountSwitcherOpen(open => !open); setNotificationsOpen(false); }}>
+              <button type="button" className={`header-action account-header-action account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}`} aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"); return; } toggleDropdownByUser("accountMenu", accountSwitcherOpen, setAccountSwitcherOpen); setNotificationsOpen(false); }}>
                 {isAuthenticated && profilePhotoUrl ? <Image className="header-profile-photo" src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
                 <span className="account-dropdown-indicator" aria-hidden="true"><ChevronDown size={13} strokeWidth={2.5} /></span><span className="account-profile-label">{isAuthenticated ? `Hi, ${(fullName || "").trim().split(/\s+/)[0] || "there"}` : "Sign In"}</span>
               </button>
@@ -1813,7 +1828,7 @@ export default function HomePage() {
                   (event.key === "Home" ? items[0] : items[items.length - 1])?.focus();
                 }
               }}>
-                <button type="button" className="all-categories-trigger" aria-expanded={categoryMenuOpen} aria-controls="all-categories-menu" onClick={() => setCategoryMenuOpen(open => !open)} onKeyDown={(event) => {
+                <button type="button" className="all-categories-trigger" aria-expanded={categoryMenuOpen} aria-controls="all-categories-menu" onClick={() => toggleDropdownByUser("categories", categoryMenuOpen, setCategoryMenuOpen)} onKeyDown={(event) => {
                   if (event.key === "ArrowDown" && !categoryMenuOpen) {
                     event.preventDefault();
                     setCategoryMenuOpen(true);
