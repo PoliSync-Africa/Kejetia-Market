@@ -1690,9 +1690,7 @@ export default function HomePage() {
                     <a role="menuitem" href="mailto:support@kejetiaonlinemall.com" style={{ ...style, minHeight: "42px" }} onClick={() => { setSupportMenuOpen(false); setSupportChatOptionsOpen(false); }}><Headphones size={17} /><span style={{ fontSize: "13px" }}>Email support</span></a>
                   </div>}
                 </div>;
-                return item.external
-                  ? <a key={item.label} role="menuitem" href={item.href} target="_blank" rel="noreferrer" style={style} onClick={() => setSupportMenuOpen(false)}><span style={{ display: "inline-flex", color: "#3d454d", flex: "0 0 auto" }}>{item.icon}</span><span style={{ display: "flex", flexDirection: "column", gap: "3px", textAlign: "left" }}><strong style={{ fontSize: "14px", lineHeight: 1.25 }}>{item.label}</strong><small style={{ fontSize: "11px", lineHeight: 1.3, color: "#6b7280" }}>{item.detail}</small></span></a>
-                  : <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => setSupportMenuOpen(false)}><span style={{ display: "inline-flex", color: "#3d454d", flex: "0 0 auto" }}>{item.icon}</span><span style={{ display: "flex", flexDirection: "column", gap: "3px", textAlign: "left" }}><strong style={{ fontSize: "14px", lineHeight: 1.25 }}>{item.label}</strong><small style={{ fontSize: "11px", lineHeight: 1.3, color: "#6b7280" }}>{item.detail}</small></span></Link>;
+                return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => setSupportMenuOpen(false)}><span style={{ display: "inline-flex", color: "#3d454d", flex: "0 0 auto" }}>{item.icon}</span><span style={{ display: "flex", flexDirection: "column", gap: "3px", textAlign: "left" }}><strong style={{ fontSize: "14px", lineHeight: 1.25 }}>{item.label}</strong><small style={{ fontSize: "11px", lineHeight: 1.3, color: "#6b7280" }}>{item.detail}</small></span></Link>;
               })}
             </div>}
           </div>
