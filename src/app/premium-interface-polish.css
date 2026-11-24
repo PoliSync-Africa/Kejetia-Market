@@ -4388,3 +4388,42 @@ html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-p
   border-radius: 0 !important;
   box-shadow: none !important;
 }
+
+ 
+/* Premium second announcement lane: black surface, white copy, subtle white dividers. */
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-services,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-service-viewport,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-service-track,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-service-item {
+  background: #111111 !important;
+  background-color: #111111 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-services {
+  border-top: 1px solid rgba(255,255,255,.22) !important;
+  border-bottom: 0 !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-service-item strong,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-service-detail,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-service-action {
+  color: #FFFFFF !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-service-detail {
+  border-left-color: rgba(255,255,255,.24) !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-service-action {
+  border-left-color: rgba(255,255,255,.24) !important;
+  background: transparent !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-service-item > svg {
+  color: #FF5A00 !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-service-item button:hover,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-service-item a:hover {
+  color: #FFFFFF !important;
+  text-decoration: underline !important;
+  text-decoration-color: #FF5A00 !important;
+}
