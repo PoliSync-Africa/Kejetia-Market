@@ -387,12 +387,6 @@ export default function HomePage() {
         wishlistMenu: ".saved-wrap, .mobile-saved-panel",
         supportMenu: ".header-support-menu-wrap",
       };
-      const related = event.relatedTarget;
-      // Ignore movement between descendants or between a trigger and its panel.
-      // In particular, do not undo a click-to-close just because the mouse moves
-      // slightly while it is still over the same dropdown.
-      if (related instanceof Element && Object.values(selectors).some((selector) => related.closest(selector))) return;
-
       const workspace = target.closest(selectors.workspace);
       const filters = target.closest(selectors.filters);
       const categories = target.closest(selectors.categories);
@@ -402,6 +396,18 @@ export default function HomePage() {
       const wishlistMenu = target.closest(selectors.wishlistMenu);
       const supportMenu = target.closest(selectors.supportMenu);
       if (!(workspace || filters || categories || megaCategories || languageMenu || accountMenu || wishlistMenu || supportMenu)) return;
+
+      const activeSelector = workspace ? selectors.workspace
+        : filters ? selectors.filters
+        : categories ? selectors.categories
+        : megaCategories ? selectors.megaCategories
+        : languageMenu ? selectors.languageMenu
+        : accountMenu ? selectors.accountMenu
+        : wishlistMenu ? selectors.wishlistMenu
+        : selectors.supportMenu;
+      const related = event.relatedTarget;
+      // Do not undo a click-to-close on descendant movement within the same menu.
+      if (related instanceof Element && related.closest(activeSelector)) return;
 
       setMobileMenu(Boolean(workspace));
       setHeaderFiltersOpen(Boolean(filters));
