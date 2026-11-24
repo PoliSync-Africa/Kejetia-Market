@@ -42,13 +42,14 @@ test("premium campaign implementation remains preserved while the temporary home
   const productsPosition = home.indexOf('className="campaign-content-grid"');
   assert.ok(premiumPosition >= 0 && savingsPosition > premiumPosition && productsPosition > savingsPosition, "premium deals, savings banner, and products should follow the reference order");
   assert.match(home, /<header className="header">[\s\S]*?<section className="fresh-home-hero" aria-label="Featured shopping collections">/, "the header and featured-collection carousel must remain visible in the temporary shell");
-  assert.match(home, /\{false\s*&&\s*\(\s*<>\s*<h1 className="visually-hidden">Kejetia Market — Shop Smart, Save More<\/h1>/, "campaign, listing and footer content must remain outside the rendered temporary homepage shell");
+  assert.match(home, /\{false\s*&&\s*\(\s*<>\s*<h1 className="visually-hidden">Kejetia Market — Shop Smart, Save More<\/h1>/, "legacy campaign and listing content must remain hidden in the temporary homepage shell");
   assert.match(home, /<nav className="mobile-bottom-nav"/, "mobile account navigation must remain available after the hidden homepage content");
   const shellGuardStart = home.indexOf("{false && (\n        <>");
   const shellGuardEnd = home.indexOf("\n      )}", shellGuardStart);
-  const footerPosition = home.indexOf("<footer");
+  const footerPosition = home.indexOf('<footer id="help"');
   const mobileNavigationPosition = home.indexOf('<nav className="mobile-bottom-nav"');
-  assert.ok(shellGuardStart >= 0 && footerPosition > shellGuardStart && footerPosition < shellGuardEnd, "the footer must stay inside the non-rendered homepage content");
+  assert.ok(shellGuardStart >= 0 && shellGuardEnd > shellGuardStart, "legacy homepage content must remain inside the non-rendered shell guard");
+  assert.ok(footerPosition > shellGuardEnd, "the approved homepage footer must remain outside the non-rendered legacy shell guard");
   assert.ok(mobileNavigationPosition > shellGuardEnd, "mobile account navigation must remain outside the hidden homepage content");
   assert.doesNotMatch(home, /campaign-feature-grid/);
   assert.match(home, /campaign-premium-slot/);

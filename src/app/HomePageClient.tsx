@@ -385,8 +385,9 @@ export default function HomePage() {
       const target = event.target;
       if (!(target instanceof Element)) return;
 
-      // Keep the dropdown the user is interacting with open, but dismiss every
-      // other open dropdown when they tap/click elsewhere on the page.
+      // Preserve the menu being used. Close only menus outside the pointer
+      // target and clear only those menus' pins, so an in-panel click cannot
+      // leave stale pin state or unpin a menu the user is still interacting with.
       if (!target.closest(".notification-wrap, .mobile-notification-panel")) setNotificationsOpen(false);
       if (!target.closest(".saved-wrap, .mobile-saved-panel")) {
         setSavedOpen(false);
@@ -1955,6 +1956,7 @@ export default function HomePage() {
                 {categoryMenuOpen && <div className="all-categories-menu" id="all-categories-menu" role="menu" aria-label="Shop all categories">
                   <button type="button" role="menuitem" onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{t("allProducts")} <ArrowRight size={14}/></button>
                   {categories.map(category => <button type="button" role="menuitem" key={category.name} onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); setCategoryMenuOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryName(category.name)} <ArrowRight size={14}/></button>)}
+                  {categories.map(category => <button type="button" role="menuitem" key={category.name} onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryName(category.name)} <ArrowRight size={14}/></button>)}
                 </div>}
               </div>
               <Link className="storefront-nav-link is-current" href="/" aria-current="page">{t("home")}</Link>
@@ -2004,6 +2006,9 @@ export default function HomePage() {
                 pinnedDropdownsRef.current.delete("languageMenu");
                 setCategoryMenuOpen(false);
                 pinnedDropdownsRef.current.delete("categories");
+                closeDropdownByUser("filters", setHeaderFiltersOpen);
+                closeDropdownByUser("languageMenu", setLanguageMenuOpen);
+                closeDropdownByUser("categories", setCategoryMenuOpen);
               }}
             >
               <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
@@ -2453,6 +2458,9 @@ export default function HomePage() {
       })()}
       
 
+      </>
+      )}
+
       <footer id="help" className="footer footer-premium kejetia-approved-footer">
   <div className="container kejetia-footer-main">
     <section className="kejetia-footer-brand" aria-label="Kejetia Online Mall">
@@ -2501,12 +2509,9 @@ export default function HomePage() {
     <section className="kejetia-footer-newsletter" aria-labelledby="kejetia-footer-newsletter-title">
       <h2 id="kejetia-footer-newsletter-title">Stay in the loop</h2>
       <p>Get marketplace news, new features and promotional updates.</p>
-      <form action="mailto:info@kejetiaonlinemall.com" method="get" encType="text/plain" className="kejetia-newsletter-form">
-        <label className="sr-only" htmlFor="kejetia-footer-newsletter-email">Email address</label>
-        <input id="kejetia-footer-newsletter-email" type="email" name="email" placeholder="Your email address" autoComplete="email" required />
-        <button type="submit">Subscribe</button>
-      </form>
-      <small>By subscribing, you agree to receive email updates. You can opt out at any time.</small>
+      <p className="kejetia-newsletter-contact">To ask about marketplace updates, email us and include “Newsletter” in the subject.</p>
+      <a className="kejetia-newsletter-email-link" href="mailto:info@kejetiaonlinemall.com?subject=Newsletter%20updates">Email us about updates</a>
+      <small>We’ll confirm subscription options by email. No subscription is created by clicking this link.</small>
     </section>
   </div>
   <div className="container kejetia-footer-bottom">
@@ -2514,9 +2519,6 @@ export default function HomePage() {
     <nav aria-label="Legal links"><Link href="/policies">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/cookies">Cookie preferences</Link></nav>
   </div>
 </footer>
-
-        </>
-      )}
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label={t("closeMessage")} onClick={() => setNotice("")}><X size={16} /></button></div>}
       <nav className="mobile-bottom-nav" aria-label="Account and marketplace shortcuts">
         <Link
