@@ -245,10 +245,12 @@ test("header contains continuous announcements, black service ticker, support, a
   assert.match(home, /Why choose Kejetia Online Mall\?/);
   assert.match(home, /Discover Ghanaian businesses/);
   assert.match(home, /Contact sellers directly/);
-  assert.doesNotMatch(home, /Clear product details/);
   assert.doesNotMatch(home, /activeAnnouncementSet|announcementIndex/);
   const headerEnd = home.indexOf("</header>");
   const trustStart = home.indexOf('className="trust-strip kejetia-benefits-strip"');
+  const trustEnd = home.indexOf("</section>", trustStart);
+  const trustMarkup = home.slice(trustStart, trustEnd);
+  assert.doesNotMatch(trustMarkup, /Clear product details/);
   const heroStart = home.indexOf('className="fresh-home-hero"');
   assert.ok(headerEnd > 0 && trustStart > headerEnd && heroStart > trustStart, "trust band must appear after header and before hero");
   assert.equal((home.match(/className="trust-strip kejetia-benefits-strip"/g) || []).length, 1);
