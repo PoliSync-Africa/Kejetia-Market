@@ -676,3 +676,37 @@
 @media (prefers-reduced-motion: reduce) {
   .footer-premium .footer-help-band-actions a { transition: none; }
 }
+
+
+/* Approved compact marketplace footer: brand-colour logos directly on black, no capsules. */
+.kejetia-approved-footer{background:#080808!important;color:#fff!important;border-top:3px solid var(--brand-orange)!important}
+.kejetia-approved-footer *{box-sizing:border-box}
+.kejetia-footer-main{display:grid;grid-template-columns:minmax(190px,1.25fr) repeat(3,minmax(130px,1fr));gap:28px 32px;padding-top:36px;padding-bottom:30px;align-items:start}
+.kejetia-footer-brand,.kejetia-footer-column,.kejetia-footer-newsletter{min-width:0}
+.kejetia-footer-brand>p,.kejetia-footer-newsletter>p,.kejetia-footer-payment-copy{font-size:12px;line-height:1.65;color:#c7c7c7;margin:12px 0}
+.kejetia-footer-column,.kejetia-footer-newsletter{display:flex;flex-direction:column;align-items:flex-start;gap:11px}
+.kejetia-footer-column h2,.kejetia-footer-newsletter h2,.kejetia-footer-social h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:750;color:#fff;margin:0 0 3px}
+.kejetia-footer-column>a,.kejetia-footer-bottom a{font-size:12px;line-height:1.55;color:#c7c7c7;text-decoration:none}
+.kejetia-footer-column>a:hover,.kejetia-footer-bottom a:hover{color:var(--brand-orange)}
+.kejetia-footer-social{margin-top:24px}
+.kejetia-footer-social-icons{display:flex;align-items:center;gap:14px;margin-top:12px}
+.kejetia-footer-social-icons>a,.kejetia-footer-social-icons>span{display:inline-flex;align-items:center;justify-content:center;width:auto;height:auto;padding:0;border:0;border-radius:0;background:transparent;line-height:0;transition:opacity .16s ease}
+.kejetia-footer-social-icons>a:hover{opacity:.72}
+.kejetia-footer-social-icons img{display:block;width:20px;height:20px;object-fit:contain}
+.kejetia-footer-social-icons span[aria-label="X"] img{width:18px;height:18px}
+.kejetia-footer-payments{display:flex;flex-wrap:wrap;align-items:center;gap:10px 13px;margin:3px 0 8px;min-height:28px}
+.kejetia-footer-payments>img{display:block;width:auto;max-width:42px;height:22px;object-fit:contain}
+.kejetia-footer-payments>span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:10px;line-height:1;font-weight:750}
+.kejetia-footer-payments>span small{font-size:9px;font-weight:650}
+.kejetia-payment-mtn{color:#ffcc00}.kejetia-payment-telecel{color:#ed1c24}.kejetia-payment-at{color:#ed1c24}
+.kejetia-footer-newsletter{grid-column:2/-1;border-top:1px solid #303030;padding-top:20px}
+.kejetia-newsletter-form{display:flex;width:100%;max-width:460px;gap:8px;margin:2px 0 0}
+.kejetia-newsletter-form input{min-width:0;flex:1;height:38px;padding:0 11px;border:1px solid #494949;border-radius:3px;background:#181818;color:#fff;font-size:12px}
+.kejetia-newsletter-form input::placeholder{color:#bcbcbc}
+.kejetia-newsletter-form button{height:38px;padding:0 15px;border:0;border-radius:3px;background:var(--brand-orange);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.kejetia-footer-newsletter>small{font-size:10px;line-height:1.5;color:#aaa}
+.kejetia-footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #303030;padding-top:16px;padding-bottom:16px;font-size:11px;color:#aaa}
+.kejetia-footer-bottom nav{display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:1000px){.kejetia-footer-main{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 22px}.kejetia-footer-brand{grid-column:1/-1}.kejetia-footer-newsletter{grid-column:1/-1}}
+@media(max-width:640px){.kejetia-footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px;padding-top:28px;padding-bottom:24px}.kejetia-footer-brand,.kejetia-footer-newsletter{grid-column:1/-1}.kejetia-footer-social-icons{gap:16px}.kejetia-footer-bottom{align-items:flex-start;flex-direction:column;padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media(max-width:360px){.kejetia-footer-main{column-gap:12px}.kejetia-footer-column>a{font-size:11px}.kejetia-newsletter-form{gap:6px}.kejetia-newsletter-form button{padding:0 10px}}
