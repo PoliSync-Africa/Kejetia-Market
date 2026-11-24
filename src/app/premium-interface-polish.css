@@ -4332,3 +4332,48 @@ html body main.storefront-rebuild-v1 .header-actions .header-support-action > sp
     display: inline-flex !important;
   }
 }
+
+
+/* Accessible static fallback: reduced-motion users must be able to reach every service action. */
+@media (prefers-reduced-motion: reduce) {
+  html body main.storefront-rebuild-v1 .market-announcement-lane-services {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-viewport {
+    height: auto !important;
+    max-height: none !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-track {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    max-height: none !important;
+    animation: none !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-item {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    min-height: 28px !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-clone {
+    display: none !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-action {
+    position: relative !important;
+    pointer-events: auto !important;
+  }
+}
+
+/* Keep the second lane's contrast explicit in the same rule as its black surface. */
+html body main.storefront-rebuild-v1 .market-announcement-lane-services {
+  background: #111111 !important;
+  color: #FFFFFF !important;
+}
