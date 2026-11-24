@@ -337,6 +337,17 @@ export default function HomePage() {
   const [supportMenuOpen, setSupportMenuOpen] = useState(false);
 
   useEffect(() => {
+    let hoverCloseTimer: ReturnType<typeof setTimeout> | null = null;
+    const hoverMenuSelectors = [
+      ".workspace-menu-row, .workspace-menu-panel",
+      ".header-filter-wrap, .mobile-filter-panel",
+      ".all-categories-wrap, #all-categories-menu",
+      ".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop",
+      ".storefront-language-wrap",
+      ".account-switcher-wrap",
+      ".saved-wrap, .mobile-saved-panel",
+      ".header-support-menu-wrap",
+    ];
     function closeDropdownsOutside(event: PointerEvent) {
       const target = event.target;
       if (!(target instanceof Element)) return;
@@ -354,6 +365,81 @@ export default function HomePage() {
       if (!target.closest(".workspace-menu-row, .workspace-menu-panel")) setMobileMenu(false);
     }
 
+    // Open menus when the mouse enters a trigger or panel, rather than on every
+    // pointer movement. This preserves intentional click-to-close and avoids
+    // closing menus while the pointer crosses small trigger/panel gaps.
+    function openDropdownOnHover(event: PointerEvent) {
+      if (event.pointerType !== "mouse") return;
+      if (hoverCloseTimer) {
+        clearTimeout(hoverCloseTimer);
+        hoverCloseTimer = null;
+      }
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const selectors = {
+        workspace: ".workspace-menu-row, .workspace-menu-panel",
+        filters: ".header-filter-wrap, .mobile-filter-panel",
+        categories: ".all-categories-wrap, #all-categories-menu",
+        megaCategories: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop",
+        languageMenu: ".storefront-language-wrap",
+        accountMenu: ".account-switcher-wrap",
+        wishlistMenu: ".saved-wrap, .mobile-saved-panel",
+        supportMenu: ".header-support-menu-wrap",
+      };
+      const workspace = target.closest(selectors.workspace);
+      const filters = target.closest(selectors.filters);
+      const categories = target.closest(selectors.categories);
+      const megaCategories = target.closest(selectors.megaCategories);
+      const languageMenu = target.closest(selectors.languageMenu);
+      const accountMenu = target.closest(selectors.accountMenu);
+      const wishlistMenu = target.closest(selectors.wishlistMenu);
+      const supportMenu = target.closest(selectors.supportMenu);
+      if (!(workspace || filters || categories || megaCategories || languageMenu || accountMenu || wishlistMenu || supportMenu)) return;
+
+      const activeSelector = workspace ? selectors.workspace
+        : filters ? selectors.filters
+        : categories ? selectors.categories
+        : megaCategories ? selectors.megaCategories
+        : languageMenu ? selectors.languageMenu
+        : accountMenu ? selectors.accountMenu
+        : wishlistMenu ? selectors.wishlistMenu
+        : selectors.supportMenu;
+      const related = event.relatedTarget;
+      // Do not undo a click-to-close on descendant movement within the same menu.
+      if (related instanceof Element && related.closest(activeSelector)) return;
+
+      setMobileMenu(Boolean(workspace));
+      setHeaderFiltersOpen(Boolean(filters));
+      setCategoryMenuOpen(Boolean(categories));
+      setMegaMenuOpen(Boolean(megaCategories));
+      setLanguageMenuOpen(Boolean(languageMenu));
+      setAccountSwitcherOpen(Boolean(accountMenu));
+      setSavedOpen(Boolean(wishlistMenu));
+      setSupportMenuOpen(Boolean(supportMenu));
+    }
+
+    function closeDropdownsAfterPointerLeaves(event: PointerEvent) {
+      if (event.pointerType !== "mouse") return;
+      const target = event.target;
+      if (!(target instanceof Element) || !hoverMenuSelectors.some((selector) => target.closest(selector))) return;
+      const related = event.relatedTarget;
+      // A short grace period lets the pointer cross the visual gap to a dropdown panel.
+      if (related instanceof Element && hoverMenuSelectors.some((selector) => related.closest(selector))) return;
+      if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
+      hoverCloseTimer = setTimeout(() => {
+        setHeaderFiltersOpen(false);
+        setCategoryMenuOpen(false);
+        setMegaMenuOpen(false);
+        setLanguageMenuOpen(false);
+        setAccountSwitcherOpen(false);
+        setSavedOpen(false);
+        setSupportMenuOpen(false);
+        setMobileMenu(false);
+        hoverCloseTimer = null;
+      }, 180);
+    }
+
     function closeDropdownsOnEscape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       setNotificationsOpen(false);
@@ -369,10 +455,15 @@ export default function HomePage() {
     }
 
     document.addEventListener("pointerdown", closeDropdownsOutside);
+    document.addEventListener("pointerover", openDropdownOnHover);
+    document.addEventListener("pointerout", closeDropdownsAfterPointerLeaves);
     document.addEventListener("keydown", closeDropdownsOnEscape);
     return () => {
       document.removeEventListener("pointerdown", closeDropdownsOutside);
+      document.removeEventListener("pointerover", openDropdownOnHover);
+      document.removeEventListener("pointerout", closeDropdownsAfterPointerLeaves);
       document.removeEventListener("keydown", closeDropdownsOnEscape);
+      if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
     };
   }, []);
   useEffect(() => {
@@ -1655,7 +1746,7 @@ export default function HomePage() {
                 </>}
               </div>}
             </div>
-            <div className="header-support-menu-wrap" style={{ position: "relative", flex: "0 0 auto" }} onMouseEnter={() => setSupportMenuOpen(true)} onMouseLeave={() => { setSupportMenuOpen(false);  }}>
+            <div className="header-support-menu-wrap" style={{ position: "relative", flex: "0 0 auto" }} onMouseEnter={() => setSupportMenuOpen(true)}>
             <button type="button" className="header-action header-support-action" aria-label="Open support menu" title="Support and help centre" aria-haspopup="menu" aria-expanded={supportMenuOpen} onClick={() => {
               setSupportMenuOpen(true);
               setNotificationsOpen(false);
@@ -1676,6 +1767,7 @@ export default function HomePage() {
                 { label: "Kejetia AI Chat Bot", detail: "Ask questions and get guided help", href: "/support/ai", icon: <MessageCircle size={16} /> },
                 { label: "Chat on WhatsApp", detail: "Get help through WhatsApp", href: "https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support", external: true, icon: <MessageCircle size={16} /> },
                 { label: "Email support", detail: "Email our customer care team", href: "mailto:support@kejetiaonlinemall.com", external: true, icon: <Headphones size={16} /> },
+                { label: "Kejetia AI Chat Bot", detail: "Ask Kejetia AI for help", href: "/support/ai", icon: <Sparkles size={16} /> },
                 { label: "Safety centre", detail: "Shop safely and avoid scams", href: "/legal/support-policy", icon: <ShieldCheck size={16} /> },
                 { label: "Purchase guidance", detail: "Purchases, returns and disputes", href: "/legal/support-policy", icon: <PackageCheck size={16} /> },
                 { label: "Privacy policy", detail: "How we handle your information", href: "/privacy", icon: <ShieldCheck size={16} /> },

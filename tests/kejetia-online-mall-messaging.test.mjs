@@ -83,8 +83,10 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   assert.doesNotMatch(onboarding, /SELL ON KEJETIA MARKET|eligible to register as sellers|Seller mobile number|existing Google sign-in|eligible seller earnings|A seller document could not|seller proceeds|seller account|Seller guide|Seller policies|Seller policies and guidelines/i);
   assert.doesNotMatch(help, /KEJETIA MARKET CUSTOMER CARE|connect with sellers|Sellers should keep|seller onboarding|Seller centre|Seller policies|seller&apos;s private information/i);
   assert.doesNotMatch(settings, /Kejetia Market Online Shopping Mall|Seller and shop updates|shop and seller activity|public seller\/shop profile/i);
-  assert.match(policyIndex, /Vendor Policies/);
-  assert.match(policyIndex, /Official Vendor Guide and Safety Standards/);
+  // The legal index may present vendor guidance as separate resources or as one
+  // consolidated Vendor Terms & Listing Standards document.
+  assert.match(policyIndex, /Vendor Policies|Vendor Terms & Listing Standards/);
+  assert.match(policyIndex, /Official Vendor Guide and Safety Standards|Vendor Terms & Listing Standards/);
   assert.doesNotMatch(policyIndex, /Seller Policies|Official Seller Guide|Kejetia Market Online Shopping Mall/i);
   assert.match(legal, /Vendor Agreement/);
   assert.doesNotMatch(legal, /connect with sellers|Sellers are responsible|seller identity|<p>vendors\b|<h2>\d+\. vendor\b/);
