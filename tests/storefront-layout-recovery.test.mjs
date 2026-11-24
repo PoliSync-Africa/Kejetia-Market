@@ -273,7 +273,7 @@ test("header contains continuous announcements, black service ticker, support, a
 test("header message, support, notifications, wishlist and account actions use transparent icon-label layouts", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(home, /className="messages-header-action"/);
+  assert.match(home, /className="[^"]*\\bmessages-header-action\\b[^"]*"/);
   assert.match(home, /className="notification-trigger"/);
   assert.match(home, /className="wishlist-action-label">Save to Wishlist/);
   assert.match(home, /className="header-action account-header-action account-avatar-only"/);
