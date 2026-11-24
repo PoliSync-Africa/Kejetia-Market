@@ -490,6 +490,8 @@ test("dropdown pointer leave uses a short grace period unless the menu is pinned
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   assert.match(home, /function closeDropdownsAfterPointerLeaves\(event: PointerEvent\)[\s\S]*?if \(!active \|\| pinnedDropdownsRef\.current\.has\(active\.key\)\) return;[\s\S]*?hoverCloseTimer = setTimeout\(\(\) => \{[\s\S]*?if \(!pinnedDropdownsRef\.current\.has\(active\.key\)\) active\.setOpen\(false\);[\s\S]*?\}, 180\)/);
   assert.match(home, /function openDropdownOnHover\(event: PointerEvent\)[\s\S]*?if \(!\(workspace \|\| filters \|\| categories \|\| megaCategories \|\| languageMenu \|\| accountMenu \|\| wishlistMenu \|\| supportMenu\)\) return;[\s\S]*?if \(hoverCloseTimer\)[\s\S]*?clearTimeout\(hoverCloseTimer\)/);
+});
+
 test("hover dismissal waits briefly and ordinary pointerovers do not cancel the timer", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const start = home.indexOf("function openDropdownOnHover(event: PointerEvent)");
