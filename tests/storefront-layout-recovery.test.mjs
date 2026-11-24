@@ -252,12 +252,12 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
 
   assert.match(home, /key: "megaCategories", selector: "\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu"/);
-  assert.match(home, /pinnedDropdownsRef\.current\.add\("megaCategories"\)/);
+  assert.match(home, /pinnedDropdownsRef\.current\.add\(key\);\s*setOpen\(true\);/);
   assert.match(home, /if \(!megaMenuOpen\) setMegaMenuActiveCategory\("Featured"\);\s*toggleDropdownByUser\("megaCategories", megaMenuOpen, setMegaMenuOpen\);/);
   assert.match(home, /function toggleDropdownByUser\(key: string, isOpen: boolean, setOpen: \(open: boolean\) => void\)/);
   assert.match(home, /function closeDropdownByUser\(key: string, setOpen: \(open: boolean\) => void\)/);
   assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
-  assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-backdrop\s*\{[\s\S]*?inset: 114px 0 0 !important/);
+  assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-backdrop\s*\{[\s\S]*?inset: var\(--kejetia-category-backdrop-top, 114px\) 0 0 !important/);
   assert.match(css, /Final fix: keep the Categories panel visible above the benefits strip and all page content/);
   assert.match(css, /\.trust-strip\.kejetia-benefits-strip,[\s\S]*?overflow: visible !important/);
   assert.match(css, /\.kejetia-category-mega-wrap\s*\{[\s\S]*?z-index: 10041 !important;[\s\S]*?overflow: visible !important/);
