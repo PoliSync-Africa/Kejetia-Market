@@ -4267,8 +4267,13 @@ html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip {
   overflow: visible !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-mega-wrap {
+  position: relative !important;
   z-index: 10041 !important;
   overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-trigger {
+  position: relative !important;
+  z-index: 10042 !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
   z-index: 10040 !important;

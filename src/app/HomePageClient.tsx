@@ -337,60 +337,145 @@ export default function HomePage() {
   const [supportMenuOpen, setSupportMenuOpen] = useState(false);
   const pinnedDropdownsRef = useRef<Set<string>>(new Set());
 
+  function closeDropdownByUser(key: string, setOpen: (open: boolean) => void) {
+    pinnedDropdownsRef.current.delete(key);
+    setOpen(false);
+  }
+
+  function toggleDropdownByUser(key: string, isOpen: boolean, setOpen: (open: boolean) => void) {
+    if (isOpen) {
+      closeDropdownByUser(key, setOpen);
+      return;
+    }
+    pinnedDropdownsRef.current.add(key);
+    setOpen(true);
+  }
+
   useEffect(() => {
-    const hoverMenus = [
-      { key: "workspace", selector: ".workspace-menu-row, .workspace-menu-panel", setOpen: setMobileMenu },
-      { key: "filters", selector: ".header-filter-wrap, .mobile-filter-panel", setOpen: setHeaderFiltersOpen },
-      { key: "categories", selector: ".all-categories-wrap, #all-categories-menu", setOpen: setCategoryMenuOpen },
-      { key: "megaCategories", selector: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop", setOpen: setMegaMenuOpen },
-      { key: "languageMenu", selector: ".storefront-language-wrap", setOpen: setLanguageMenuOpen },
-      { key: "accountMenu", selector: ".account-switcher-wrap", setOpen: setAccountSwitcherOpen },
-      { key: "wishlistMenu", selector: ".saved-wrap, .mobile-saved-panel", setOpen: setSavedOpen },
-      { key: "supportMenu", selector: ".header-support-menu-wrap", setOpen: setSupportMenuOpen },
+    let hoverCloseTimer: ReturnType<typeof setTimeout> | null = null;
+    const hoverMenuSelectors = [
+      ".workspace-menu-row, .workspace-menu-panel",
+      ".header-filter-wrap, .mobile-filter-panel",
+      ".all-categories-wrap, #all-categories-menu",
+      ".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop",
+      ".storefront-language-wrap",
+      ".account-switcher-wrap",
+      ".saved-wrap, .mobile-saved-panel",
+      ".header-support-menu-wrap",
     ];
-    function menuFor(target: Element) { return hoverMenus.find((menu) => target.closest(menu.selector)); }
     function closeDropdownsOutside(event: PointerEvent) {
+      pinnedDropdownsRef.current.clear();
       const target = event.target;
       if (!(target instanceof Element)) return;
+
+      // Keep the dropdown the user is interacting with open, but dismiss every
+      // other open dropdown when they tap/click elsewhere on the page.
       if (!target.closest(".notification-wrap, .mobile-notification-panel")) setNotificationsOpen(false);
-      if (!target.closest(".saved-wrap, .mobile-saved-panel")) { setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu"); }
-      if (!target.closest(".account-switcher-wrap")) { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }
-      if (!target.closest(".header-support-menu-wrap")) { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }
-      if (!target.closest(".header-filter-wrap, .mobile-filter-panel")) { setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters"); }
-      if (!target.closest(".storefront-language-wrap")) { setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu"); }
-      if (!target.closest(".all-categories-wrap, #all-categories-menu")) { setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); }
-      if (!target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) { setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories"); }
-      if (!target.closest(".workspace-menu-row, .workspace-menu-panel")) { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }
+      if (!target.closest(".saved-wrap, .mobile-saved-panel")) setSavedOpen(false);
+      if (!target.closest(".account-switcher-wrap")) setAccountSwitcherOpen(false);
+      if (!target.closest(".header-support-menu-wrap")) { setSupportMenuOpen(false);  }
+      if (!target.closest(".header-filter-wrap, .mobile-filter-panel")) setHeaderFiltersOpen(false);
+      if (!target.closest(".storefront-language-wrap")) setLanguageMenuOpen(false);
+      if (!target.closest(".all-categories-wrap, #all-categories-menu")) setCategoryMenuOpen(false);
+      if (!target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) setMegaMenuOpen(false);
+      if (!target.closest(".workspace-menu-row, .workspace-menu-panel")) setMobileMenu(false);
     }
+
+    // Open menus when the mouse enters a trigger or panel, rather than on every
+    // pointer movement. This preserves intentional click-to-close and avoids
+    // closing menus while the pointer crosses small trigger/panel gaps.
     function openDropdownOnHover(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
+      if (hoverCloseTimer) {
+        clearTimeout(hoverCloseTimer);
+        hoverCloseTimer = null;
+      }
       const target = event.target;
       if (!(target instanceof Element)) return;
-      const active = menuFor(target);
-      if (!active) return;
+
+      const selectors = {
+        workspace: ".workspace-menu-row, .workspace-menu-panel",
+        filters: ".header-filter-wrap, .mobile-filter-panel",
+        categories: ".all-categories-wrap, #all-categories-menu",
+        megaCategories: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu",
+        languageMenu: ".storefront-language-wrap",
+        accountMenu: ".account-switcher-wrap",
+        wishlistMenu: ".saved-wrap, .mobile-saved-panel",
+        supportMenu: ".header-support-menu-wrap",
+      };
+      const workspace = target.closest(selectors.workspace);
+      const filters = target.closest(selectors.filters);
+      const categories = target.closest(selectors.categories);
+      const megaCategories = target.closest(selectors.megaCategories);
+      const languageMenu = target.closest(selectors.languageMenu);
+      const accountMenu = target.closest(selectors.accountMenu);
+      const wishlistMenu = target.closest(selectors.wishlistMenu);
+      const supportMenu = target.closest(selectors.supportMenu);
+      if (!(workspace || filters || categories || megaCategories || languageMenu || accountMenu || wishlistMenu || supportMenu)) return;
+
+      const activeSelector = workspace ? selectors.workspace
+        : filters ? selectors.filters
+        : categories ? selectors.categories
+        : megaCategories ? selectors.megaCategories
+        : languageMenu ? selectors.languageMenu
+        : accountMenu ? selectors.accountMenu
+        : wishlistMenu ? selectors.wishlistMenu
+        : selectors.supportMenu;
       const related = event.relatedTarget;
-      if (related instanceof Element && related.closest(active.selector)) return;
-      if (pinnedDropdownsRef.current.has(active.key)) return;
-      hoverMenus.forEach((menu) => {
-        if (!pinnedDropdownsRef.current.has(menu.key)) menu.setOpen(menu.key === active.key);
-      });
+      // Do not undo a click-to-close on descendant movement within the same menu.
+      if (related instanceof Element && related.closest(activeSelector)) return;
+
+      setMobileMenu(Boolean(workspace));
+      setHeaderFiltersOpen(Boolean(filters));
+      setCategoryMenuOpen(Boolean(categories));
+      setMegaMenuOpen(Boolean(megaCategories));
+      setLanguageMenuOpen(Boolean(languageMenu));
+      setAccountSwitcherOpen(Boolean(accountMenu));
+      setSavedOpen(Boolean(wishlistMenu));
+      setSupportMenuOpen(Boolean(supportMenu));
     }
+
     function closeDropdownsAfterPointerLeaves(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
       const target = event.target;
       if (!(target instanceof Element)) return;
-      const active = menuFor(target);
-      if (!active) return;
       const related = event.relatedTarget;
-      if (related instanceof Element && related.closest(active.selector)) return;
-      if (pinnedDropdownsRef.current.has(active.key)) return;
-      active.setOpen(false);
+      // Moving directly into another menu or its panel is not a leave.
+      if (related instanceof Element && hoverMenuSelectors.some((selector) => related.closest(selector))) return;
+      const active = [
+        { key: "workspace", selector: ".workspace-menu-row, .workspace-menu-panel", setOpen: setMobileMenu },
+        { key: "filters", selector: ".header-filter-wrap, .mobile-filter-panel", setOpen: setHeaderFiltersOpen },
+        { key: "categories", selector: ".all-categories-wrap, #all-categories-menu", setOpen: setCategoryMenuOpen },
+        { key: "megaCategories", selector: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu", setOpen: setMegaMenuOpen },
+        { key: "languageMenu", selector: ".storefront-language-wrap", setOpen: setLanguageMenuOpen },
+        { key: "accountMenu", selector: ".account-switcher-wrap", setOpen: setAccountSwitcherOpen },
+        { key: "wishlistMenu", selector: ".saved-wrap, .mobile-saved-panel", setOpen: setSavedOpen },
+        { key: "supportMenu", selector: ".header-support-menu-wrap", setOpen: setSupportMenuOpen },
+      ].find((menu) => target.closest(menu.selector));
+      if (!active || pinnedDropdownsRef.current.has(active.key)) return;
+      if (hoverCloseTimer) {
+        clearTimeout(hoverCloseTimer);
+        hoverCloseTimer = null;
+      }
+      // Hover menus dismiss immediately; only user-pinned menus remain open.
+      if (!pinnedDropdownsRef.current.has(active.key)) active.setOpen(false);
     }
+
     function closeDropdownsOnEscape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
-      hoverMenus.forEach((menu) => { menu.setOpen(false); pinnedDropdownsRef.current.delete(menu.key); });
+      pinnedDropdownsRef.current.clear();
       setNotificationsOpen(false);
+      setSavedOpen(false);
+      setAccountSwitcherOpen(false);
+      setSupportMenuOpen(false);
+      
+      setHeaderFiltersOpen(false);
+      setLanguageMenuOpen(false);
+      setCategoryMenuOpen(false);
+      setMegaMenuOpen(false);
+      setMobileMenu(false);
     }
+
     document.addEventListener("pointerdown", closeDropdownsOutside);
     document.addEventListener("pointerover", openDropdownOnHover);
     document.addEventListener("pointerout", closeDropdownsAfterPointerLeaves);
@@ -400,6 +485,7 @@ export default function HomePage() {
       document.removeEventListener("pointerover", openDropdownOnHover);
       document.removeEventListener("pointerout", closeDropdownsAfterPointerLeaves);
       document.removeEventListener("keydown", closeDropdownsOnEscape);
+      if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
     };
   }, []);
   useEffect(() => {
@@ -549,14 +635,6 @@ export default function HomePage() {
     return () => window.clearInterval(timer);
   }, []);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
-  const toggleDropdownByUser = useCallback((key: string, isOpen: boolean, setOpen: (open: boolean) => void) => {
-    const pinned = pinnedDropdownsRef.current;
-    if (pinned.has(key) && isOpen) { pinned.delete(key); setOpen(false); return; }
-    pinned.add(key); setOpen(true);
-  }, []);
-  const closeDropdownByUser = useCallback((key: string, setOpen: (open: boolean) => void) => {
-    pinnedDropdownsRef.current.delete(key); setOpen(false);
-  }, []);
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
   const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae" | "lucky-day-sales" | "bronya-akyedee" | "otekokooso" | "opemsuo" | "flash-sale" | "limited-time" | "percentage-off">("featured");
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
@@ -1566,22 +1644,22 @@ export default function HomePage() {
             <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} onClick={() => toggleDropdownByUser("workspace", mobileMenu, setMobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
             {mobileMenu && <div className="workspace-menu-panel" role="dialog" aria-label="Dashboard and workspace menu">
               <div className="workspace-menu-heading"><span className="section-kicker">KEJETIA WORKSPACE</span><button type="button" className="icon-button" aria-label="Close menu" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><X size={18}/></button></div>
-              <Link href="/" onClick={() => setMobileMenu(false)}><ShoppingBag size={17}/> Home</Link>
-              <Link href="/?saved=1" onClick={() => setMobileMenu(false)}><Heart size={17}/> {t("savedItems")}</Link>
+              <Link href="/" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><ShoppingBag size={17}/> Home</Link>
+              <Link href="/?saved=1" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Heart size={17}/> {t("savedItems")}</Link>
               <div className="workspace-menu-section-label">Explore marketplace</div>
-              <a href="#products" onClick={() => setMobileMenu(false)}><Search size={17}/> {t("todaysFinds")}</a>
-              <a href="#deals" onClick={() => setMobileMenu(false)}><Sparkles size={17}/> {t("deals")}</a>
-              <a href="#products" onClick={() => setMobileMenu(false)}><Store size={17}/> {t("localSellers")}</a>
-              <a href="#products" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> {t("newArrivals")}</a>
-              <Link href="/workspace" onClick={() => setMobileMenu(false)}><ShoppingBag size={17}/> Workspace overview</Link>
-              <Link href="/settings" onClick={() => setMobileMenu(false)}><ShieldCheck size={17}/> Settings & security</Link>
-              <Link href="/orders" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Track my orders</Link>
-              {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" onClick={() => setMobileMenu(false)}><Store size={17}/> Vendor workspace</Link>}
-              <Link href="/advertiser/signup" onClick={() => setMobileMenu(false)}><Sparkles size={17}/> Advertise with us</Link>
-              <Link href="/privacy" onClick={() => setMobileMenu(false)}><ShieldCheck size={17}/> Privacy policy</Link>
-              <Link href="/terms" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Terms & conditions</Link>
+              <a href="#products" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Search size={17}/> {t("todaysFinds")}</a>
+              <a href="#deals" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Sparkles size={17}/> {t("deals")}</a>
+              <a href="#products" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Store size={17}/> {t("localSellers")}</a>
+              <a href="#products" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><PackageCheck size={17}/> {t("newArrivals")}</a>
+              <Link href="/workspace" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><ShoppingBag size={17}/> Workspace overview</Link>
+              <Link href="/settings" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><ShieldCheck size={17}/> Settings & security</Link>
+              <Link href="/orders" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><PackageCheck size={17}/> Track my orders</Link>
+              {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Store size={17}/> Vendor workspace</Link>}
+              <Link href="/advertiser/signup" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Sparkles size={17}/> Advertise with us</Link>
+              <Link href="/privacy" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><ShieldCheck size={17}/> Privacy policy</Link>
+              <Link href="/terms" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><PackageCheck size={17}/> Terms & conditions</Link>
               
-              <Link href="/help" onClick={() => setMobileMenu(false)}><Headphones size={17}/> Help centre & support</Link>
+              <Link href="/help" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Headphones size={17}/> Help centre & support</Link>
             </div>}
           </div>
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Online Mall home">
@@ -1653,8 +1731,8 @@ export default function HomePage() {
               </button>
               {savedOpen && <div className="saved-panel" role="dialog" aria-label={t("savedItems")}>
                 <div className="saved-panel-heading"><strong>{t("savedItems")} ({wishlist.length})</strong><button type="button" aria-label={t("savedItems")} onClick={() => closeDropdownByUser("wishlistMenu", setSavedOpen)}><X size={16}/></button></div>
-                {wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>{t("noSaved")}</strong><p>{t("tapHeart")}</p><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("exploreProducts")}</button></div> : <div className="saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setActivePhoto(0);setSelectedSize("");setSelectedColor("");setSavedOpen(false);}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(productPricing(product).price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={15}/></button></div>;})}</div>}
-                {wishlist.length > 0 && <div className="saved-panel-footer"><button type="button" onClick={() => {setSavedOpen(false);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("continueShopping")} <ArrowRight size={14}/></button></div>}
+                {wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>{t("noSaved")}</strong><p>{t("tapHeart")}</p><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("exploreProducts")}</button></div> : <div className="saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setActivePhoto(0);setSelectedSize("");setSelectedColor("");closeDropdownByUser("wishlistMenu", setSavedOpen);}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(productPricing(product).price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={15}/></button></div>;})}</div>}
+                {wishlist.length > 0 && <div className="saved-panel-footer"><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("continueShopping")} <ArrowRight size={14}/></button></div>}
               </div>}
             </div>
             <div className="account-switcher-wrap">
@@ -1666,35 +1744,35 @@ export default function HomePage() {
                 {!isAuthenticated ? <>
                   <div className="account-switcher-current"><span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span><span><strong>{t("welcome")}</strong><small>{t("signInToAccess")}</small></span></div>
                   <div className="account-switcher-divider" />
-                  <Link href="/account" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><LogIn size={17}/><span className="account-switcher-option-copy"><strong>Sign in</strong><small>Access your account and orders</small></span></Link>
-                  <Link href="/signup" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><UserRound size={17}/><span className="account-switcher-option-copy"><strong>{t("createAccount")}</strong><small>{t("joinMarketplace")}</small></span></Link>
+                  <Link href="/account" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><LogIn size={17}/><span className="account-switcher-option-copy"><strong>Sign in</strong><small>Access your account and orders</small></span></Link>
+                  <Link href="/signup" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><UserRound size={17}/><span className="account-switcher-option-copy"><strong>{t("createAccount")}</strong><small>{t("joinMarketplace")}</small></span></Link>
                 </> : <>
                 <div className="account-switcher-current">{profilePhotoUrl ? <Image src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span>}<span><strong>{fullName || "Your account"}</strong><small>Kejetia Online Mall</small></span></div>
                 <div className="account-switcher-section-label">{t("switchAccount")}</div>
-                <Link href="/" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><ShoppingBag size={17}/><span className="account-switcher-option-copy"><strong>{t("buyerAccount")}</strong><small>{t("manageOrders")}</small></span></Link>
-                {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Store size={17}/><span className="account-switcher-option-copy"><strong>{t("vendorAccount")}</strong><small>{sellerStatus === "approved" ? t("openWorkspace") : sellerStatus ? `${t("vendorStatus")}: ${sellerStatus}` : t("openWorkspace")}</small></span></Link>}
-                <Link href={hasCompanyAccount ? "/advertise" : "/advertiser/signup"} role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Building2 size={17}/><span className="account-switcher-option-copy"><strong>{t("businessAccount")}</strong><small>{hasCompanyAccount ? t("openBusinessWorkspace") : t("createBusiness")}</small></span></Link>
+                <Link href="/" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><ShoppingBag size={17}/><span className="account-switcher-option-copy"><strong>{t("buyerAccount")}</strong><small>{t("manageOrders")}</small></span></Link>
+                {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Store size={17}/><span className="account-switcher-option-copy"><strong>{t("vendorAccount")}</strong><small>{sellerStatus === "approved" ? t("openWorkspace") : sellerStatus ? `${t("vendorStatus")}: ${sellerStatus}` : t("openWorkspace")}</small></span></Link>}
+                <Link href={hasCompanyAccount ? "/advertise" : "/advertiser/signup"} role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Building2 size={17}/><span className="account-switcher-option-copy"><strong>{t("businessAccount")}</strong><small>{hasCompanyAccount ? t("openBusinessWorkspace") : t("createBusiness")}</small></span></Link>
                 <div className="account-switcher-divider" />
-                <Link href="/settings" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Settings size={17}/> {t("settingsPrivacy")}</Link>
-                <Link href="/help" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><CircleHelp size={17}/> {t("helpSupport")}</Link>
-                <Link href="/help" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Flag size={17}/> {t("reportProblem")}</Link>
-                <Link href="/settings/display-accessibility" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Accessibility size={17}/> {t("accessibility")}</Link>
+                <Link href="/settings" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Settings size={17}/> {t("settingsPrivacy")}</Link>
+                <Link href="/help" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><CircleHelp size={17}/> {t("helpSupport")}</Link>
+                <Link href="/help" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Flag size={17}/> {t("reportProblem")}</Link>
+                <Link href="/settings/display-accessibility" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Accessibility size={17}/> {t("accessibility")}</Link>
                 <button type="button" role="menuitem" onClick={async () => { try { await fetch("/api/auth/signout", { method: "POST" }); } finally { window.location.assign("/account"); } }}><LogOut size={17}/> {t("logOut")}</button>
                 <div className="account-switcher-divider" />
                 <nav className="account-menu-footer-links" aria-label="Legal and information links">
-                  <Link href="/privacy" onClick={() => setAccountSwitcherOpen(false)}>{t("privacy")}</Link>
-                  <Link href="/terms" onClick={() => setAccountSwitcherOpen(false)}>{t("terms")}</Link>
-                  <Link href="/advertiser/signup" onClick={() => setAccountSwitcherOpen(false)}>{t("advertising")}</Link>
-                  <Link href="/advertiser-legal" onClick={() => setAccountSwitcherOpen(false)}>{t("adChoices")}</Link>
-                  <Link href="/cookies" onClick={() => setAccountSwitcherOpen(false)}>{t("cookies")}</Link>
-                  <Link href="/help" onClick={() => setAccountSwitcherOpen(false)}>{t("more")}</Link>
+                  <Link href="/privacy" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("privacy")}</Link>
+                  <Link href="/terms" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("terms")}</Link>
+                  <Link href="/advertiser/signup" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("advertising")}</Link>
+                  <Link href="/advertiser-legal" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("adChoices")}</Link>
+                  <Link href="/cookies" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("cookies")}</Link>
+                  <Link href="/help" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("more")}</Link>
                 </nav>
                 </>}
               </div>}
             </div>
-            <div className="header-support-menu-wrap" style={{ position: "relative", flex: "0 0 auto" }}>
+            <div className="header-support-menu-wrap" style={{ position: "relative", flex: "0 0 auto" }} onMouseEnter={() => setSupportMenuOpen(true)}>
             <button type="button" className="header-action header-support-action" aria-label="Open support menu" title="Support and help centre" aria-haspopup="menu" aria-expanded={supportMenuOpen} onClick={() => {
-              toggleDropdownByUser("supportMenu", supportMenuOpen, setSupportMenuOpen);
+              setSupportMenuOpen(true);
               setNotificationsOpen(false);
               setSavedOpen(false);
               setAccountSwitcherOpen(false);
@@ -1721,8 +1799,8 @@ export default function HomePage() {
               ].map((item) => {
                 const style = { display: "flex", alignItems: "center", gap: "9px", width: "100%", minHeight: "38px", padding: "6px 8px", borderRadius: "5px", color: "#30343a", textDecoration: "none" as const, fontWeight: 400 };
                 const copy = <span style={{ display: "flex", flexDirection: "column", gap: "2px", textAlign: "left", minWidth: 0 }}><span style={{ fontSize: "12px", fontWeight: 400, lineHeight: 1.25 }}>{item.label}</span><small style={{ fontSize: "10px", fontWeight: 400, lineHeight: 1.25, color: "#737b85" }}>{item.detail}</small></span>;
-                if ("external" in item && item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => setSupportMenuOpen(false)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
-                return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => setSupportMenuOpen(false)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
+                if ("external" in item && item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => closeDropdownByUser("supportMenu", setSupportMenuOpen)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
+                return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => closeDropdownByUser("supportMenu", setSupportMenuOpen)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
               })}
             </div>}
           </div>
@@ -1767,8 +1845,8 @@ export default function HomePage() {
                   <ChevronDown size={15} aria-hidden="true" />
                 </button>
                 {categoryMenuOpen && <div className="all-categories-menu" id="all-categories-menu" role="menu" aria-label="Shop all categories">
-                  <button type="button" role="menuitem" onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); closeDropdownByUser("categories", setCategoryMenuOpen); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{t("allProducts")} <ArrowRight size={14}/></button>
-                  {categories.map(category => <button type="button" role="menuitem" key={category.name} onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); closeDropdownByUser("categories", setCategoryMenuOpen); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryName(category.name)} <ArrowRight size={14}/></button>)}
+                  <button type="button" role="menuitem" onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); setCategoryMenuOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{t("allProducts")} <ArrowRight size={14}/></button>
+                  {categories.map(category => <button type="button" role="menuitem" key={category.name} onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); setCategoryMenuOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryName(category.name)} <ArrowRight size={14}/></button>)}
                 </div>}
               </div>
               <Link className="storefront-nav-link is-current" href="/" aria-current="page">{t("home")}</Link>
@@ -1795,14 +1873,10 @@ export default function HomePage() {
               aria-expanded={megaMenuOpen}
               aria-controls="kejetia-category-mega-menu"
               onClick={() => {
-                if (pinnedDropdownsRef.current.has("megaCategories") && megaMenuOpen) {
-                  pinnedDropdownsRef.current.delete("megaCategories");
-                  setMegaMenuOpen(false);
-                } else {
-                  pinnedDropdownsRef.current.add("megaCategories");
-                  if (!megaMenuOpen) setMegaMenuActiveCategory("Featured");
-                  setMegaMenuOpen(true);
-                }
+                setMegaMenuOpen((open) => {
+                  if (!open) setMegaMenuActiveCategory("Featured");
+                  return !open;
+                });
                 setHeaderFiltersOpen(false);
                 setLanguageMenuOpen(false);
                 setCategoryMenuOpen(false);
