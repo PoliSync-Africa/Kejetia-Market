@@ -369,7 +369,6 @@ test("service ticker uses a relative loop offset rather than a mobile-specific h
   assert.match(keyframes, /to\s*\{\s*transform:\s*translateY\(0\)/);
   assert.doesNotMatch(keyframes, /translateY\(-104px\)|translateY\(-100px\)/);
 });
-});
 
 
 test("header utility actions retain visible names, transparent styling, and unread badges on desktop and mobile", async () => {
