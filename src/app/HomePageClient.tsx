@@ -922,6 +922,8 @@ export default function HomePage() {
   // Keep the URL in sync with user-driven panel dismissal, after auth has resolved.
   // Remove the deep-link flag only after the Wishlist has actually been opened
   // and then dismissed; the initial closed state is not a dismissal.
+  // is removed while preserving unrelated query parameters and the URL hash.
+  // The flag is removed only after the Wishlist has actually been opened and dismissed.
   useEffect(() => {
     if (accountAuthLoading || typeof window === "undefined") return;
     if (savedOpen) {
