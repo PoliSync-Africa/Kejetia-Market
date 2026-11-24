@@ -323,3 +323,8 @@ test("mobile bottom navigation keeps all shortcut items evenly spaced inside the
   assert.match(css, /main\.storefront-rebuild-v1 \.mobile-bottom-nav > \.mobile-bottom-notification-trigger > button \{[\s\S]*?width: 100% !important/);
   assert.match(css, /main\.storefront-rebuild-v1 \.mobile-bottom-nav > \.mobile-bottom-filter-trigger > button \{[\s\S]*?width: 100% !important/);
 });
+
+test("tablet header visibility rule preserves the authenticated account greeting and chevron", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.ok(css.includes(".header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-profile-label):not(.account-dropdown-indicator)"));
+});
