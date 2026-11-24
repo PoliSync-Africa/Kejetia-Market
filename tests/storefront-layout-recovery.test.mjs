@@ -388,6 +388,8 @@ test("tablet header utility actions can wrap without horizontal overflow", async
   assert.ok(responsive.includes(".account-avatar-only > .account-profile-label"));
   assert.ok(responsive.includes("white-space: normal !important;"));
   assert.ok(responsive.includes("overflow-wrap: anywhere !important"));
+});
+
 test("tablet header preserves the authenticated account label and chevron while hiding the signed-out label", async () => {
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.ok(css.includes(".header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-profile-label):not(.account-dropdown-indicator)"));
