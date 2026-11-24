@@ -229,7 +229,7 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(css, /\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(5, minmax\(0, 1fr\)\) !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
 
-  assert.match(home, /setMegaMenuOpen\(\(open\) => \{/);
+  assert.match(home, /toggleDropdownByUser\("megaCategories", megaMenuOpen, setMegaMenuOpen\)/);
   assert.match(css, /Final fix: keep the Categories panel visible above the benefits strip and all page content/);
   assert.match(css, /\.trust-strip\.kejetia-benefits-strip,[\s\S]*?overflow: visible !important/);
   assert.match(css, /\.kejetia-category-mega-wrap\s*\{[\s\S]*?z-index: 10041 !important;[\s\S]*?overflow: visible !important/);
@@ -459,4 +459,26 @@ test("support menu keeps the message-support destination when links use data-dri
     /return <Link key=\{item\.label\} role="menuitem" href=\{item\.href\}/,
     "internal support menu destinations should be passed to Next.js Link"
   );
+});
+
+
+test("dropdown hover close preserves a short grace period and pinned menus", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /hoverCloseTimer = setTimeout\(\(\) => \{/);
+  assert.match(home, /\}, 180\);/);
+  assert.match(home, /if \(pinnedDropdownsRef\.current\.has\(active\.key\)\) return;/);
+  assert.match(home, /if \(!pinnedDropdownsRef\.current\.has\(menu\.key\)\) menu\.setOpen\(false\)/);
+});
+
+test("explicit dropdown close callbacks clear their pin and mega-menu hover excludes the page backdrop", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /const closeDropdownByUser = useCallback\(\(key: string, setOpen: \(open: boolean\) => void\) => \{[\s\S]*?pinnedDropdownsRef\.current\.delete\(key\);[\s\S]*?setOpen\(false\)/);
+  assert.match(home, /key: "megaCategories", selector: "\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu"/);
+});
+
+test("category backdrop leaves the trigger clickable and begins beneath the header", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const block = css.slice(css.lastIndexOf("Kejetia visual category mega-menu — photo-led category browsing with a dimmed backdrop."));
+  assert.match(block, /\.kejetia-category-backdrop\s*\{[\s\S]*?inset: var\(--kejetia-category-backdrop-top, 114px\) 0 0 !important/);
+  assert.match(block, /\.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
 });

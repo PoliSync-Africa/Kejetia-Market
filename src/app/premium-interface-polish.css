@@ -4203,9 +4203,10 @@ html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-a
 /* Kejetia visual category mega-menu — photo-led category browsing with a dimmed backdrop. */
 html body main.storefront-rebuild-v1 .kejetia-category-backdrop {
   position: fixed !important;
-  inset: 0 !important;
+  inset: var(--kejetia-category-backdrop-top, 114px) 0 0 !important;
   z-index: 10039 !important;
   background: rgba(17, 24, 39, .58) !important;
+  pointer-events: auto !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-mega-wrap {
   position: relative !important;
