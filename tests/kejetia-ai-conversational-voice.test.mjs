@@ -24,7 +24,9 @@ test("Kejetia AI offers a dedicated voice conversation path", () => {
 });
 
 test("Kejetia AI prompt encourages warm, natural, context-aware conversation", () => {
-  assert.match(assistant, /warm, attentive conversational shopping companion/i);
+  assert.match(assistant, /Your name is Bernice, the AI Bot from Kejetia Online Mall/i);
+  assert.match(assistant, /polite, respectful, patient and warm support assistant/i);
+  assert.match(assistant, /Never retaliate, shame, argue with, or lecture the user/i);
   assert.match(assistant, /Answer greetings and small talk naturally/i);
   assert.match(assistant, /remember the recent conversation history/i);
 });
