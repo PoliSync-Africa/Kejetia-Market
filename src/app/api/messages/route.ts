@@ -161,7 +161,8 @@ export async function GET(request: Request) {
       unreadCount
     };
   }));
-  return NextResponse.json({ items, conversation: null, messages: [], currentUserId: user._id.toString() }, { headers: { "Cache-Control": "no-store" } });
+  const unreadCount = await messages.countDocuments({ recipientId: user._id, readAt: { $exists: false } });
+  return NextResponse.json({ items, unreadCount, conversation: null, messages: [], currentUserId: user._id.toString() }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
