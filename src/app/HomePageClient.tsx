@@ -1405,18 +1405,24 @@ export default function HomePage() {
           </div>
           <div className="market-announcement-lane market-announcement-lane-services" aria-label="Marketplace services">
             <div className="market-announcement-service-viewport">
-              <div className="market-announcement-service-track">
-                <div className="market-announcement-service-item">
+              <div className="market-announcement-service-track"><div className="market-announcement-service-item">
                   <Store size={14} strokeWidth={2} aria-hidden="true" />
                   <strong>Sell on Kejetia</strong>
                   <span className="market-announcement-service-detail">List products · 1-month free trial</span>
                   <Link href="/seller/register" className="market-announcement-service-action">Start <ArrowRight size={11} aria-hidden="true" /></Link>
                 </div>
                 <div className="market-announcement-service-item">
-                  <Megaphone size={14} strokeWidth={2} aria-hidden="true" />
-                  <strong>Advertise with us</strong>
-                  <span className="market-announcement-service-detail">Promote products · Reviewed campaigns</span>
-                  <Link href="/advertiser/signup" className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></Link>
+                  <Building2 size={14} strokeWidth={2} aria-hidden="true" />
+                  <strong>Find trusted business partners</strong>
+                  <span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall.</span>
+                  <button type="button" className="market-announcement-service-action" onClick={() => {
+                    setSpotlightCollection("featured");
+                    resetFilters();
+                    setSearchResultsVisible(true);
+                    setHeaderFiltersOpen(false);
+                    setLanguageMenuOpen(false);
+                    window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+                  }}>Explore <ArrowRight size={11} aria-hidden="true" /></button>
                 </div>
                 <div className="market-announcement-service-item">
                   <Volume2 size={14} strokeWidth={2} aria-hidden="true" />
@@ -1436,32 +1442,24 @@ export default function HomePage() {
                   <button type="button" className="market-announcement-service-action" onClick={() => imageSearchInputRef.current?.click()}><ImagePlus size={11} aria-hidden="true" /> Search by photo</button>
                 </div>
                 <div className="market-announcement-service-item">
-                  <Building2 size={14} strokeWidth={2} aria-hidden="true" />
-                  <strong>Find trusted business partners</strong>
-                  <span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall.</span>
-                  <button type="button" className="market-announcement-service-action" onClick={() => {
-                    setSpotlightCollection("featured");
-                    resetFilters();
-                    setSearchResultsVisible(true);
-                    setHeaderFiltersOpen(false);
-                    setLanguageMenuOpen(false);
-                    window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-                  }}>Explore <ArrowRight size={11} aria-hidden="true" /></button>
+                  <Megaphone size={14} strokeWidth={2} aria-hidden="true" />
+                  <strong>Advertise with us</strong>
+                  <span className="market-announcement-service-detail">Promote products · Reviewed campaigns</span>
+                  <Link href="/advertiser/signup" className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></Link>
                 </div>
                 <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
                   <Store size={14} strokeWidth={2} aria-hidden="true" /><strong>Sell on Kejetia</strong><span className="market-announcement-service-detail">List products · 1-month free trial</span><span className="market-announcement-service-action">Start <ArrowRight size={11} aria-hidden="true" /></span>
                 </div>
                 <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
-                  <Megaphone size={14} strokeWidth={2} aria-hidden="true" /><strong>Advertise with us</strong><span className="market-announcement-service-detail">Promote products · Reviewed campaigns</span><span className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></span>
+                  <Building2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Find trusted business partners</strong><span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall.</span><span className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></span>
                 </div>
                 <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
                   <Volume2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Kejetia AI</strong><span className="market-announcement-service-detail">Ask in Twi or find products from a picture.</span><span className="market-announcement-service-action">Try Kejetia AI · Search by photo</span>
                 </div>
                 <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
-                  <Building2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Find trusted business partners</strong><span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall.</span><span className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></span>
+                  <Megaphone size={14} strokeWidth={2} aria-hidden="true" /><strong>Advertise with us</strong><span className="market-announcement-service-detail">Promote products · Reviewed campaigns</span><span className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></span>
                 </div>
-              </div>
-            </div>
+                          </div>
           </div>
         </div>
         <div className={mobileMenu ? "container header-main workspace-menu-is-open" : "container header-main"}>
