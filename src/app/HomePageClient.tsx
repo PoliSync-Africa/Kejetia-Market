@@ -404,14 +404,10 @@ export default function HomePage() {
     // closing menus while the pointer crosses small trigger/panel gaps.
     function openDropdownOnHover(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
-      if (hoverCloseTimer) {
-        clearTimeout(hoverCloseTimer);
-        hoverCloseTimer = null;
-      }
       const target = event.target;
       if (!(target instanceof Element)) return;
       const active = menuFor(target);
-      // A pointerover on ordinary page content must not cancel pending dismissal.
+      // Ordinary page content must not cancel a pending dropdown dismissal.
       if (!active) return;
       clearHoverCloseTimer();
       const related = event.relatedTarget;
