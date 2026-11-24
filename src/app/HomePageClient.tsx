@@ -424,48 +424,28 @@ export default function HomePage() {
       const target = event.target;
       if (!(target instanceof Element) || !hoverMenuSelectors.some((selector) => target.closest(selector))) return;
       const related = event.relatedTarget;
-      // Give the cursor time to cross layout gaps into an offset dropdown panel.
+      // Allow the cursor to cross the small visual gap between a trigger and its panel.
       if (related instanceof Element && hoverMenuSelectors.some((selector) => related.closest(selector))) return;
       if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
       hoverCloseTimer = setTimeout(() => {
         hoverCloseTimer = null;
-        setHeaderFiltersOpen(false);
-        setCategoryMenuOpen(false);
-        setMegaMenuOpen(false);
-        setLanguageMenuOpen(false);
-        setAccountSwitcherOpen(false);
-        setSavedOpen(false);
-        setSupportMenuOpen(false);
-        setMobileMenu(false);
-        // A click-pinned dropdown should remain open despite leaving its hover region.
-        for (const key of pinnedDropdownsRef.current) {
-          const pinnedSelector = {
-            workspace: ".workspace-menu-row, .workspace-menu-panel",
-            filters: ".header-filter-wrap, .mobile-filter-panel",
-            categories: ".all-categories-wrap, #all-categories-menu",
-            megaCategories: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu",
-            languageMenu: ".storefront-language-wrap",
-            accountMenu: ".account-switcher-wrap",
-            wishlistMenu: ".saved-wrap, .mobile-saved-panel",
-            supportMenu: ".header-support-menu-wrap",
-          }[key];
-          if (pinnedSelector) {
-            const pinned = document.querySelector(pinnedSelector);
-            if (pinned) {
-              const setter = {
-                workspace: setMobileMenu,
-                filters: setHeaderFiltersOpen,
-                categories: setCategoryMenuOpen,
-                megaCategories: setMegaMenuOpen,
-                languageMenu: setLanguageMenuOpen,
-                accountMenu: setAccountSwitcherOpen,
-                wishlistMenu: setSavedOpen,
-                supportMenu: setSupportMenuOpen,
-              }[key];
-              setter?.(true);
-            }
-          }
-        }
+        const activeMenu = hoverMenuSelectors.find((selector) => target.closest(selector));
+        if (!activeMenu) return;
+        // Leave dismissal is limited to unpinned hover menus; a click-pinned menu is intentional.
+        const pinned = pinnedDropdownsRef.current;
+        const menus = [
+          { key: "workspace", selector: ".workspace-menu-row, .workspace-menu-panel", setOpen: setMobileMenu },
+          { key: "filters", selector: ".header-filter-wrap, .mobile-filter-panel", setOpen: setHeaderFiltersOpen },
+          { key: "categories", selector: ".all-categories-wrap, #all-categories-menu", setOpen: setCategoryMenuOpen },
+          { key: "megaCategories", selector: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu", setOpen: setMegaMenuOpen },
+          { key: "languageMenu", selector: ".storefront-language-wrap", setOpen: setLanguageMenuOpen },
+          { key: "accountMenu", selector: ".account-switcher-wrap", setOpen: setAccountSwitcherOpen },
+          { key: "wishlistMenu", selector: ".saved-wrap, .mobile-saved-panel", setOpen: setSavedOpen },
+          { key: "supportMenu", selector: ".header-support-menu-wrap", setOpen: setSupportMenuOpen },
+        ];
+        const active = menus.find((menu) => target.closest(menu.selector));
+        if (!active || pinned.has(active.key)) return;
+        active.setOpen(false);
       }, 180);
     }
 
