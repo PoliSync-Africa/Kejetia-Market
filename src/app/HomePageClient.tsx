@@ -918,6 +918,10 @@ export default function HomePage() {
   }, [isAuthenticated, accountAuthLoading]);
 
   // A deep-linked Wishlist may open from ?saved=1, but once dismissed that flag
+  // must be removed so auth/session refreshes cannot reopen a closed panel.
+  // Keep the URL in sync with user-driven panel dismissal, after auth has resolved.
+  // Remove the deep-link flag only after the Wishlist has actually been opened
+  // and then dismissed; the initial closed state is not a dismissal.
   // is removed while preserving unrelated query parameters and the URL hash.
   // The flag is removed only after the Wishlist has actually been opened and dismissed.
   useEffect(() => {
