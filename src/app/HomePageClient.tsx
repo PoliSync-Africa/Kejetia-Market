@@ -1498,7 +1498,9 @@ export default function HomePage() {
 
   return (
     <main className={`storefront-rebuild-v1${searchResultsVisible ? " storefront-search-active" : ""}`}>
+      {false && (
       <VisitorSignInPrompt sessionState={accountAuthLoading ? "checking" : isAuthenticated ? "signed-in" : "signed-out"} privilegedSessionState={superAdminSessionState} />
+      )}
 
 
       <header className="header">
@@ -1839,6 +1841,7 @@ export default function HomePage() {
 
       </header>
 
+      {false && (
       <section className="trust-strip kejetia-benefits-strip" aria-label="Why choose Kejetia Online Mall">
         <div className="container trust-inner">
           <div className="kejetia-category-mega-wrap">
@@ -1943,6 +1946,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      )}
+
       <section className="fresh-home-hero" aria-label="Featured shopping collections">
         <div className="fresh-home-pair">
           {([0, 1] as const).map((offset) => {
@@ -1965,7 +1970,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {true && (
+      {false && (
         <>
       <h1 className="visually-hidden">Kejetia Market — Shop Smart, Save More</h1>
 
