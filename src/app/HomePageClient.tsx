@@ -915,6 +915,16 @@ export default function HomePage() {
       if (wantsNotifications && isAuthenticated) setNotificationsOpen(true);
     } catch { /* Panels remain available from the header. */ }
   }, [isAuthenticated, accountAuthLoading]);
+
+  // Keep the URL in sync with user-driven panel dismissal so focus/session
+  // refreshes cannot reopen a panel the user has explicitly closed.
+  useEffect(() => {
+    if (savedOpen || typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("saved") !== "1") return;
+    url.searchParams.delete("saved");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, [savedOpen]);
   useEffect(() => {
     if (!wishlistReady) return;
     try { window.localStorage.setItem("kejetia-market-saved-products", JSON.stringify(wishlist)); } catch { /* Saved items remain in this session. */ }
