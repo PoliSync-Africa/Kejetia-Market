@@ -228,6 +228,13 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(css, /\.kejetia-category-mega-menu\s*\{[\s\S]*?grid-template-columns: 276px minmax\(0, 1fr\) !important/);
   assert.match(css, /\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(5, minmax\(0, 1fr\)\) !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
+
+  assert.match(home, /setMegaMenuOpen\(\(open\) => \{/);
+  assert.match(css, /Final fix: keep the Categories panel visible above the benefits strip and all page content/);
+  assert.match(css, /\.trust-strip\.kejetia-benefits-strip,[\s\S]*?overflow: visible !important/);
+  assert.match(css, /\.kejetia-category-mega-wrap\s*\{[\s\S]*?z-index: 10041 !important;[\s\S]*?overflow: visible !important/);
+  assert.match(css, /\.kejetia-category-mega-menu\s*\{[\s\S]*?z-index: 10040 !important;[\s\S]*?pointer-events: auto !important/);
+  assert.match(css, /Square off every announcement surface[\s\S]*?border-top-left-radius: 0 !important;[\s\S]*?border-top-right-radius: 0 !important/);
 });
 
 test("header contains continuous announcements, black service ticker, support, and grey Why Kejetia band", async () => {
