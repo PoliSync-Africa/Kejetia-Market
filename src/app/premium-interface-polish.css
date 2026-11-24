@@ -4751,3 +4751,27 @@ html body main.storefront-rebuild-v1 .header-actions .header-support-action:hove
     display: inline-flex !important;
   }
 }
+
+
+/* Keep the human account glyph separate from its visible Sign In / Account label. */
+html body main.storefront-rebuild-v1 .header-actions .header-action.account-header-action > .account-avatar-fallback {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  padding: 0 !important;
+  font-size: inherit !important;
+  line-height: normal !important;
+  overflow: visible !important;
+  color: #FF5A00 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .header-action.account-header-action > .account-dropdown-indicator {
+  display: none !important;
+}
