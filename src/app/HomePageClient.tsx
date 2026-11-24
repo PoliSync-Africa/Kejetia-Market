@@ -1840,6 +1840,7 @@ export default function HomePage() {
         return <section className="homepage-campaign-layout" aria-label="Sponsored campaigns">
 
           <section className="campaign-premium-deals" aria-label={t("premiumDeals")}>
+            <span className="visually-hidden" aria-live="polite" aria-atomic="true">{`Premium deals page ${safePremiumPageIndex + 1} of ${premiumPageCount}`}</span>
             <div className="campaign-section-heading campaign-premium-heading"><div className="campaign-premium-title-group"><h2><Crown size={22} fill="currentColor" strokeWidth={2.4}/> {t("premiumDeals")} <span>{t("sponsored")}</span></h2><p className="campaign-premium-subtitle">{t("premiumSubtitle")}</p></div><Link className="campaign-advertise-brand-cta" href="/advertise"><Megaphone size={19} strokeWidth={2.1}/> {t("advertiseBrand")} <ArrowRight size={18} strokeWidth={2.4}/></Link></div>
             <div className="campaign-premium-grid campaign-premium-reference-grid" aria-label="Premium brand promotion slots">
               {Array.from({ length: premiumAds.length > 0 ? Math.min(premiumCardsPerPage, premiumAds.length) : premiumCardsPerPage }, (_, slot) => slot).map(slot => {
