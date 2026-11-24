@@ -174,7 +174,7 @@ test("search input has no inset border or shadow while parent keeps focus feedba
 test("header filter and language menus render above the carousel and close on outside tap or Escape", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(home, /key: "languageMenu", selector: "\\.storefront-language-wrap", setOpen: setLanguageMenuOpen/);
+  assert.match(home, /key: "languageMenu", selector: "\.storefront-language-wrap", setOpen: setLanguageMenuOpen/);
   assert.match(home, /if \(!target\.closest\("\.storefront-language-wrap"\)\) \{ setLanguageMenuOpen\(false\); pinnedDropdownsRef\.current\.delete\("languageMenu"\); \}/);
   assert.match(home, /function closeDropdownsOnEscape\(event: KeyboardEvent\)/);
   assert.match(home, /document\.addEventListener\("keydown", closeDropdownsOnEscape\)/);
@@ -222,7 +222,7 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(home, /className="kejetia-category-tile-grid"/);
   assert.match(home, /className="kejetia-category-tile"/);
   assert.match(home, /<MarketplaceImage src={tile.image}/);
-  assert.match(home, /key: "megaCategories", selector: "\\.kejetia-category-mega-wrap, \\.kejetia-category-mega-menu, \\.kejetia-category-backdrop", setOpen: setMegaMenuOpen/);
+  assert.match(home, /key: "megaCategories", selector: "\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop", setOpen: setMegaMenuOpen/);
   assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) \{ setMegaMenuOpen\(false\); pinnedDropdownsRef\.current\.delete\("megaCategories"\); \}/);
   assert.match(home, /setMegaMenuOpen\(false\);[\s\S]*?setMobileMenu\(false\)/);
   assert.match(css, /Kejetia visual category mega-menu — photo-led category browsing with a dimmed backdrop/);
