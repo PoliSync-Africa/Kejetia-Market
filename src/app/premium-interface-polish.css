@@ -4775,3 +4775,115 @@ html body main.storefront-rebuild-v1 .header-actions .header-action.account-head
 html body main.storefront-rebuild-v1 .header-actions .header-action.account-header-action > .account-dropdown-indicator {
   display: none !important;
 }
+
+
+/* Header utility labels: consistently stack each orange icon above a readable text label. */
+html body main.storefront-rebuild-v1 .header-actions .header-action,
+html body main.storefront-rebuild-v1 .header-actions .header-support-action {
+  position: relative !important;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  min-width: 58px !important;
+  min-height: 44px !important;
+  padding: 3px 5px !important;
+  line-height: 1.15 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .header-action > svg,
+html body main.storefront-rebuild-v1 .header-actions .header-support-action > svg {
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 19px !important;
+  height: 19px !important;
+  color: #ff5a00 !important;
+  stroke: currentColor !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .header-action > span:not(.messages-head-icon):not(.saved-head-icon),
+html body main.storefront-rebuild-v1 .header-actions .header-support-action > span {
+  display: block !important;
+  flex: 0 0 auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  color: #242933 !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .messages-head-icon,
+html body main.storefront-rebuild-v1 .header-actions .saved-head-icon {
+  display: inline-flex !important;
+  position: relative !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 20px !important;
+  height: 20px !important;
+  flex: 0 0 20px !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .messages-head-icon > svg,
+html body main.storefront-rebuild-v1 .header-actions .saved-head-icon > svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only .header-profile-photo,
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only > .account-avatar-fallback {
+  display: inline-flex !important;
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
+  min-height: 22px !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only.account-avatar-signed-out .account-dropdown-indicator {
+  display: none !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only.account-avatar-authenticated .account-dropdown-indicator {
+  position: absolute !important;
+  top: 1px !important;
+  right: 9px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 12px !important;
+  height: 12px !important;
+  color: #59636e !important;
+  background: #ffffff !important;
+  border-radius: 50% !important;
+  pointer-events: none !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only.account-avatar-authenticated .account-dropdown-indicator > svg {
+  width: 11px !important;
+  height: 11px !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only .account-profile-label {
+  font-size: 9px !important;
+  font-weight: 600 !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-actions .header-action,
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action {
+    min-width: 48px !important;
+    min-height: 42px !important;
+    padding: 2px 2px !important;
+    gap: 2px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .header-action > span:not(.messages-head-icon):not(.saved-head-icon),
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action > span {
+    font-size: 9px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .header-action > svg,
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action > svg,
+  html body main.storefront-rebuild-v1 .header-actions .messages-head-icon > svg,
+  html body main.storefront-rebuild-v1 .header-actions .saved-head-icon > svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+}
