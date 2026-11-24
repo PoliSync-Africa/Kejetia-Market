@@ -4428,3 +4428,53 @@ html body main.storefront-rebuild-v1 .market-announcement-lane-services {
     overflow: visible !important;
   }
 }
+
+
+/* Categories mega menu overlay recovery: keep the strip below the header and elevate only the open menu. */
+html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip {
+  position: relative !important;
+  z-index: auto !important;
+  overflow: visible !important;
+  overflow-x: visible !important;
+  overflow-y: visible !important;
+}
+html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip .trust-inner {
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-wrap {
+  position: relative !important;
+  z-index: auto !important;
+  overflow: visible !important;
+  isolation: auto !important;
+}
+/* The wrapper only rises while its Categories trigger reports an open state. */
+html body main.storefront-rebuild-v1 .kejetia-category-mega-wrap:has(> .kejetia-category-mega-trigger[aria-expanded="true"]) {
+  z-index: 10041 !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
+  z-index: 10042 !important;
+}
+@media (max-width: 760px) {
+  /* Horizontal overflow can clip overlays; the menu itself is viewport-fixed on mobile. */
+  html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip {
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+  }
+  html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip .trust-inner {
+    width: max-content !important;
+    min-width: 100% !important;
+    overflow: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
+    position: fixed !important;
+    z-index: 10042 !important;
+    top: max(92px, calc(env(safe-area-inset-top) + 84px)) !important;
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: calc(100dvh - max(108px, calc(env(safe-area-inset-top) + 100px))) !important;
+    overflow: auto !important;
+  }
+}
