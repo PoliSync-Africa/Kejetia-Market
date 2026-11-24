@@ -335,7 +335,6 @@ export default function HomePage() {
   const savedWasOpenRef = useRef(false);
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
   const [supportMenuOpen, setSupportMenuOpen] = useState(false);
-  const [supportChatOptionsOpen, setSupportChatOptionsOpen] = useState(false);
 
   useEffect(() => {
     function closeDropdownsOutside(event: PointerEvent) {
@@ -347,7 +346,7 @@ export default function HomePage() {
       if (!target.closest(".notification-wrap, .mobile-notification-panel")) setNotificationsOpen(false);
       if (!target.closest(".saved-wrap, .mobile-saved-panel")) setSavedOpen(false);
       if (!target.closest(".account-switcher-wrap")) setAccountSwitcherOpen(false);
-      if (!target.closest(".header-support-menu-wrap")) { setSupportMenuOpen(false); setSupportChatOptionsOpen(false); }
+      if (!target.closest(".header-support-menu-wrap")) { setSupportMenuOpen(false);  }
       if (!target.closest(".header-filter-wrap, .mobile-filter-panel")) setHeaderFiltersOpen(false);
       if (!target.closest(".storefront-language-wrap")) setLanguageMenuOpen(false);
       if (!target.closest(".all-categories-wrap, #all-categories-menu")) setCategoryMenuOpen(false);
@@ -361,7 +360,7 @@ export default function HomePage() {
       setSavedOpen(false);
       setAccountSwitcherOpen(false);
       setSupportMenuOpen(false);
-      setSupportChatOptionsOpen(false);
+      
       setHeaderFiltersOpen(false);
       setLanguageMenuOpen(false);
       setCategoryMenuOpen(false);
@@ -1656,7 +1655,7 @@ export default function HomePage() {
                 </>}
               </div>}
             </div>
-            <div className="header-support-menu-wrap" style={{ position: "relative", flex: "0 0 auto" }} onMouseEnter={() => setSupportMenuOpen(true)} onMouseLeave={() => { setSupportMenuOpen(false); setSupportChatOptionsOpen(false); }}>
+            <div className="header-support-menu-wrap" style={{ position: "relative", flex: "0 0 auto" }} onMouseEnter={() => setSupportMenuOpen(true)} onMouseLeave={() => { setSupportMenuOpen(false);  }}>
             <button type="button" className="header-action header-support-action" aria-label="Open support menu" title="Support and help centre" aria-haspopup="menu" aria-expanded={supportMenuOpen} onClick={() => {
               setSupportMenuOpen(true);
               setNotificationsOpen(false);
@@ -1669,27 +1668,24 @@ export default function HomePage() {
               <Headphones size={18} strokeWidth={2} aria-hidden="true" />
               <span>Support</span>
             </button>
-            {supportMenuOpen && <div role="menu" aria-label="Kejetia customer support" className="kejetia-support-dropdown" style={{ position: "absolute", zIndex: 1200, top: "calc(100% + 12px)", right: 0, width: "min(340px, calc(100vw - 24px))", padding: "8px", border: "1px solid #e5e7eb", borderRadius: "8px", background: "#fff", color: "#202124", boxShadow: "0 14px 36px rgba(0,0,0,.2)" }}>
+            {supportMenuOpen && <div role="menu" aria-label="Kejetia customer support" className="kejetia-support-dropdown" style={{ position: "absolute", zIndex: 1200, top: "calc(100% + 8px)", right: 0, width: "min(292px, calc(100vw - 24px))", padding: "0 6px 6px", border: "1px solid #e5e7eb", borderRadius: "7px", background: "#fff", color: "#252525", boxShadow: "0 10px 28px rgba(0,0,0,.16)", overflow: "hidden" }}>
+              <div style={{ margin: "0 -6px 5px", padding: "8px 11px", background: "#f97316", color: "#fff", fontSize: "12px", fontWeight: 500, lineHeight: 1.3 }}>Customer support</div>
               {[
-                { label: "Support centre", detail: "Get help with your account or shopping", href: "/help", icon: <Headphones size={19} /> },
-                { label: "Safety centre", detail: "Shop safely and avoid scams", href: "/legal/support-policy", icon: <ShieldCheck size={19} /> },
-                { label: "Kejetia AI Chat Bot", detail: "Get help from Kejetia AI or contact our team", href: "#support-chat-options", icon: <MessageCircle size={19} />, submenu: true },
-                { label: "Purchase guidance", detail: "Understand marketplace purchases and disputes", href: "/legal/support-policy", icon: <PackageCheck size={19} /> },
-                { label: "Privacy policy", detail: "How we handle your information", href: "/privacy", icon: <ShieldCheck size={19} /> },
-                { label: "Terms of use", detail: "Read Kejetia marketplace terms", href: "/terms", icon: <CircleHelp size={19} /> }
+                { label: "Support centre", detail: "Account and shopping help", href: "/help", icon: <Headphones size={15} /> },
+                { label: "Safety centre", detail: "Shop safely and avoid scams", href: "/legal/support-policy", icon: <ShieldCheck size={15} /> },
+                { label: "Kejetia AI Chat Bot", detail: "Get help from Kejetia AI", href: "/messages", icon: <MessageCircle size={15} /> },
+                { label: "In-app messages", detail: "Message our support team", href: "/messages", icon: <MessageCircle size={15} /> },
+                { label: "Chat on WhatsApp", detail: "Contact us on WhatsApp", href: "https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support", external: true, icon: <MessageCircle size={15} /> },
+                { label: "Email support", detail: "support@kejetiaonlinemall.com", href: "mailto:support@kejetiaonlinemall.com", external: true, icon: <Headphones size={15} /> },
+                { label: "Purchase guidance", detail: "Purchases and disputes", href: "/legal/support-policy", icon: <PackageCheck size={15} /> },
+                { label: "Privacy policy", detail: "How we handle your information", href: "/privacy", icon: <ShieldCheck size={15} /> },
+                { label: "Terms of use", detail: "Marketplace terms", href: "/terms", icon: <CircleHelp size={15} /> }
               ].map((item) => {
-                const style = { display: "flex", alignItems: "center", gap: "12px", width: "100%", minHeight: "54px", padding: "9px 10px", borderRadius: "6px", color: "#252525", textDecoration: "none" as const };
-                if (item.submenu) return <div key={item.label}>
-                  <button type="button" role="menuitem" aria-expanded={supportChatOptionsOpen} aria-controls="support-chat-options" onClick={() => setSupportChatOptionsOpen((open) => !open)} style={{ ...style, background: "transparent", border: 0, textAlign: "left", cursor: "pointer" }}>
-                    <span style={{ display: "inline-flex", color: "#3d454d", flex: "0 0 auto" }}>{item.icon}</span><span style={{ display: "flex", flexDirection: "column", gap: "3px", textAlign: "left", flex: 1 }}><strong style={{ fontSize: "14px", lineHeight: 1.25 }}>{item.label}</strong><small style={{ fontSize: "11px", lineHeight: 1.3, color: "#6b7280" }}>{item.detail}</small></span><ChevronDown size={15} aria-hidden="true" />
-                  </button>
-                  {supportChatOptionsOpen && <div id="support-chat-options" style={{ margin: "0 0 6px 28px", paddingLeft: "8px", borderLeft: "2px solid #f97316" }}>
-                    <Link role="menuitem" href="/messages" style={{ ...style, minHeight: "42px" }} onClick={() => { setSupportMenuOpen(false); setSupportChatOptionsOpen(false); }}><MessageCircle size={17} /><span style={{ fontSize: "13px" }}>In-app messages</span></Link>
-                    <a role="menuitem" href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noreferrer" style={{ ...style, minHeight: "42px" }} onClick={() => { setSupportMenuOpen(false); setSupportChatOptionsOpen(false); }}><MessageCircle size={17} /><span style={{ fontSize: "13px" }}>Chat on WhatsApp</span></a>
-                    <a role="menuitem" href="mailto:support@kejetiaonlinemall.com" style={{ ...style, minHeight: "42px" }} onClick={() => { setSupportMenuOpen(false); setSupportChatOptionsOpen(false); }}><Headphones size={17} /><span style={{ fontSize: "13px" }}>Email support</span></a>
-                  </div>}
-                </div>;
-                return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => setSupportMenuOpen(false)}><span style={{ display: "inline-flex", color: "#3d454d", flex: "0 0 auto" }}>{item.icon}</span><span style={{ display: "flex", flexDirection: "column", gap: "3px", textAlign: "left" }}><strong style={{ fontSize: "14px", lineHeight: 1.25 }}>{item.label}</strong><small style={{ fontSize: "11px", lineHeight: 1.3, color: "#6b7280" }}>{item.detail}</small></span></Link>;
+                const style = { display: "flex", alignItems: "center", gap: "8px", width: "100%", minHeight: "36px", padding: "5px 7px", border: "1px solid #f0f0f0", borderRadius: "5px", background: "#fff", color: "#303030", textDecoration: "none" as const, marginTop: "4px", boxSizing: "border-box" as const };
+                const content = <><span style={{ display: "inline-flex", color: "#ea580c", flex: "0 0 auto" }}>{item.icon}</span><span style={{ display: "flex", flexDirection: "column", gap: "1px", textAlign: "left", minWidth: 0 }}><span style={{ fontSize: "12px", fontWeight: 400, lineHeight: 1.25 }}>{item.label}</span><small style={{ fontSize: "10px", fontWeight: 400, lineHeight: 1.25, color: "#737373" }}>{item.detail}</small></span></>;
+                return item.external
+                  ? <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => setSupportMenuOpen(false)}>{content}</a>
+                  : <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => setSupportMenuOpen(false)}>{content}</Link>;
               })}
             </div>}
           </div>
