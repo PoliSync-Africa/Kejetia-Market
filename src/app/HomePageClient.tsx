@@ -916,15 +916,15 @@ export default function HomePage() {
     } catch { /* Panels remain available from the header. */ }
   }, [isAuthenticated, accountAuthLoading]);
 
-  // Keep the URL in sync with user-driven panel dismissal so focus/session
-  // refreshes cannot reopen a panel the user has explicitly closed.
+  // A deep-linked Wishlist may open from ?saved=1, but once dismissed that flag
+  // must be removed so auth/session refreshes cannot reopen a closed panel.
   useEffect(() => {
-    if (savedOpen || typeof window === "undefined") return;
+    if (accountAuthLoading || savedOpen || typeof window === "undefined") return;
     const url = new URL(window.location.href);
     if (url.searchParams.get("saved") !== "1") return;
     url.searchParams.delete("saved");
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
-  }, [savedOpen]);
+  }, [accountAuthLoading, savedOpen]);
   useEffect(() => {
     if (!wishlistReady) return;
     try { window.localStorage.setItem("kejetia-market-saved-products", JSON.stringify(wishlist)); } catch { /* Saved items remain in this session. */ }
