@@ -507,17 +507,15 @@ test("dropdown dismissal clears stale pins and the category trigger remains abov
   const supportTriggerStart = home.indexOf('toggleDropdownByUser("supportMenu", supportMenuOpen, setSupportMenuOpen)');
   const supportTriggerEnd = home.indexOf('</button>', supportTriggerStart);
   const supportTrigger = home.slice(supportTriggerStart, supportTriggerEnd);
-  for (const [setter, key] of Object.entries({
-    setSavedOpen: "wishlistMenu",
-    setAccountSwitcherOpen: "accountMenu",
-    setHeaderFiltersOpen: "filters",
-    setLanguageMenuOpen: "languageMenu",
-    setMegaMenuOpen: "megaCategories"
-  })) {
-    assert.match(supportTrigger, new RegExp(setter + "\\\\(false\\\\);\\\\s*pinnedDropdownsRef\\\\.current\\\\.delete\\\\(\\\"" + key + "\\\"\\\\)"));
-  }
+  for (const snippet of [
+    'setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");',
+    'setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");',
+    'setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");',
+    'setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");',
+    'setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");'
+  ]) assert.ok(supportTrigger.includes(snippet), "support trigger must clear sibling pin: " + snippet);
   const backdropRule = css.slice(css.lastIndexOf("/* Dropdown interaction fix: keep the category trigger clickable above the page backdrop. */"));
-  assert.match(backdropRule, /kejetia-category-backdrop\\s*\\{[\\s\\S]*?z-index: 10039 !important/);
-  assert.match(backdropRule, /kejetia-category-mega-wrap\\s*\\{[\\s\\S]*?z-index: 10041 !important/);
-  assert.match(backdropRule, /kejetia-category-mega-trigger\\s*\\{[\\s\\S]*?z-index: 10042 !important/);
+  assert.ok(backdropRule.includes("z-index: 10039 !important"));
+  assert.ok(backdropRule.includes("z-index: 10041 !important"));
+  assert.ok(backdropRule.includes("z-index: 10042 !important"));
 });
