@@ -15,7 +15,7 @@ export default function PoliciesPage() {
       <header className="policies-hero">
         <p className="policies-eyebrow">LEGAL CENTRE · EFFECTIVE 1 NOVEMBER 2026</p>
         <h1>Legal &amp; Policies</h1>
-        <p>Four concise documents cover the main rules for using Kejetia Market Online Shopping Mall. Each is designed to be read in about one page, with orange section headings and links to relevant controls.</p>
+        <p>Four concise documents cover the main rules for using Kejetia Online Mall. Each is designed to be read in about one page, with orange section headings and links to relevant controls.</p>
         <p>These summaries do not waive mandatory legal rights. Where a transaction-specific agreement or applicable law requires additional terms, those requirements continue to apply.</p>
       </header>
       <div className="policies-groups" style={{ gridTemplateColumns: "1fr", gap: 10 }}>
