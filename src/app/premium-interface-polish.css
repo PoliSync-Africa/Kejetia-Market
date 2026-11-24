@@ -3606,7 +3606,11 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
   html body .mobile-bottom-nav > a,
   html body .mobile-bottom-nav > button,
   html body .mobile-bottom-nav > .mobile-bottom-filter-trigger,
-  html body .mobile-bottom-nav > .mobile-bottom-notification-trigger {
+  html body .mobile-bottom-nav > .mobile-bottom-notification-trigger,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > a,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > button,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > .mobile-bottom-filter-trigger,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > .mobile-bottom-notification-trigger {
     flex: 1 1 20% !important;
     width: 20% !important;
     min-width: 0 !important;
@@ -3629,7 +3633,8 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
     cursor: pointer !important;
   }
 
-  html body .mobile-bottom-nav > .mobile-bottom-notification-trigger > button {
+  html body .mobile-bottom-nav > .mobile-bottom-notification-trigger > button,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > .mobile-bottom-notification-trigger > button {
     width: 100% !important;
     height: 100% !important;
     min-height: 0 !important;
@@ -3647,7 +3652,8 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
     cursor: pointer !important;
   }
 
-  html body .mobile-bottom-nav > .mobile-bottom-filter-trigger > button {
+  html body .mobile-bottom-nav > .mobile-bottom-filter-trigger > button,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > .mobile-bottom-filter-trigger > button {
     width: 100% !important;
     height: 100% !important;
     min-height: 0 !important;
