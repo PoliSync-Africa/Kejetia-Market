@@ -1683,21 +1683,7 @@ export default function HomePage() {
                 const copy = <span style={{ display: "flex", flexDirection: "column", gap: "2px", textAlign: "left", minWidth: 0 }}><span style={{ fontSize: "12px", fontWeight: 400, lineHeight: 1.25 }}>{item.label}</span><small style={{ fontSize: "10px", fontWeight: 400, lineHeight: 1.25, color: "#737b85" }}>{item.detail}</small></span>;
                 if (item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => setSupportMenuOpen(false)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
                 return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => setSupportMenuOpen(false)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
-                { label: "Support centre", detail: "Account and shopping help", href: "/help", icon: <Headphones size={15} /> },
-                { label: "Safety centre", detail: "Shop safely and avoid scams", href: "/legal/support-policy", icon: <ShieldCheck size={15} /> },
-                { label: "Kejetia AI Chat Bot", detail: "Ask questions and get guided help", href: "/support/ai", icon: <MessageCircle size={15} /> },
-                { label: "Chat on WhatsApp", detail: "Contact us on WhatsApp", href: "https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support", external: true, icon: <MessageCircle size={15} /> },
-                { label: "Email support", detail: "support@kejetiaonlinemall.com", href: "mailto:support@kejetiaonlinemall.com", external: true, icon: <Headphones size={15} /> },
-                { label: "Purchase guidance", detail: "Purchases and disputes", href: "/legal/support-policy", icon: <PackageCheck size={15} /> },
-                { label: "Privacy policy", detail: "How we handle your information", href: "/privacy", icon: <ShieldCheck size={15} /> },
-                { label: "Terms of use", detail: "Marketplace terms", href: "/terms", icon: <CircleHelp size={15} /> }
-              ].map((item) => {
-                const style = { display: "flex", alignItems: "center", gap: "8px", width: "100%", minHeight: "36px", padding: "5px 7px", border: "1px solid #f0f0f0", borderRadius: "5px", background: "#fff", color: "#303030", textDecoration: "none" as const, marginTop: "4px", boxSizing: "border-box" as const };
-                const content = <><span style={{ display: "inline-flex", color: "#ea580c", flex: "0 0 auto" }}>{item.icon}</span><span style={{ display: "flex", flexDirection: "column", gap: "1px", textAlign: "left", minWidth: 0 }}><span style={{ fontSize: "12px", fontWeight: 400, lineHeight: 1.25 }}>{item.label}</span><small style={{ fontSize: "10px", fontWeight: 400, lineHeight: 1.25, color: "#737373" }}>{item.detail}</small></span></>;
-                return item.external
-                  ? <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => setSupportMenuOpen(false)}>{content}</a>
-                  : <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => setSupportMenuOpen(false)}>{content}</Link>;
-              })}
+                
             </div>}
           </div>
           </div>
