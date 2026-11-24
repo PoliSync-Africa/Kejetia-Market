@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 
 test("rebuilt storefront uses a scoped responsive layout system", async () => {
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
@@ -208,6 +209,19 @@ test("homepage keeps Featured Products close below the hero carousel", async () 
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?main\.storefront-rebuild-v1 #products\.product-section\.section\.container\s*\{\s*margin-top: 6px !important;\s*padding-top: 0 !important/);
 });
 
+test("hovering a pinned dropdown closes competing unpinned menus before preserving the pinned menu", async () => {
+  const home = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const handlerStart = home.indexOf("function openDropdownOnHover(event: PointerEvent)");
+  const handlerEnd = home.indexOf("function closeDropdownsOutside", handlerStart);
+  const handler = home.slice(handlerStart, handlerEnd);
+  const activeGuard = handler.indexOf("if (!active) return;");
+  const timerClear = handler.indexOf("clearHoverCloseTimer();");
+  const competingClose = handler.indexOf("menu.key !== active.key && !pinnedDropdownsRef.current.has(menu.key)");
+  const pinnedReturn = handler.indexOf("if (pinnedDropdownsRef.current.has(active.key)) return;");
+  assert.ok(activeGuard >= 0 && timerClear > activeGuard, "ignore ordinary page pointerovers before clearing the close timer");
+  assert.ok(competingClose > activeGuard && competingClose < pinnedReturn, "close competing unpinned menus before returning for a pinned menu");
+});
+
 test("header categories control opens a photo-led mega-menu with category sidebar and dimmed backdrop", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
@@ -222,6 +236,9 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(home, /className="kejetia-category-tile"/);
   assert.match(home, /<MarketplaceImage src={tile.image}/);
   assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu"\)\) \{ setMegaMenuOpen\(false\); pinnedDropdownsRef\.current\.delete\("megaCategories"\); \}/);
+  assert.match(home, /key: "megaCategories", selector: "\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu", setOpen: setMegaMenuOpen/);
+  assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) setMegaMenuOpen\(false\);/);
+  assert.match(home, /function closeDropdownsOutside\(event: PointerEvent\)\s*\{\s*pinnedDropdownsRef\.current\.clear\(\);/);
   assert.match(home, /setMegaMenuOpen\(false\);[\s\S]*?setMobileMenu\(false\)/);
   assert.match(css, /Kejetia visual category mega-menu — photo-led category browsing with a dimmed backdrop/);
   assert.match(css, /\.kejetia-category-backdrop\s*\{[\s\S]*?background: rgba\(17, 24, 39, \.58\) !important/);
@@ -232,6 +249,13 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(home, /toggleDropdownByUser\("megaCategories", megaMenuOpen, setMegaMenuOpen\)/);
   assert.match(home, /closeDropdownByUser\("megaCategories", setMegaMenuOpen\)/);
   assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?position: relative !important;[\s\S]*?z-index: 10042 !important/);
+  assert.match(home, /key: "megaCategories", selector: "\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu"/);
+  assert.match(home, /pinnedDropdownsRef\.current\.add\("megaCategories"\)/);
+  assert.match(home, /if \(!megaMenuOpen\) setMegaMenuActiveCategory\("Featured"\);\s*setMegaMenuOpen\(true\);/);
+  assert.match(home, /pinnedDropdownsRef\.current\.delete\("megaCategories"\);\s*setMegaMenuOpen\(false\);/);
+  assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
+  assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-backdrop\s*\{[\s\S]*?inset: 114px 0 0 !important/);
+  assert.match(home, /setMegaMenuOpen\(\(open\) => \{/);
   assert.match(css, /Final fix: keep the Categories panel visible above the benefits strip and all page content/);
   assert.match(css, /\.trust-strip\.kejetia-benefits-strip,[\s\S]*?overflow: visible !important/);
   assert.match(css, /\.kejetia-category-mega-wrap\s*\{[\s\S]*?z-index: 10041 !important;[\s\S]*?overflow: visible !important/);
@@ -503,4 +527,82 @@ test("in-panel actions clear the matching dropdown pin when they dismiss the pan
   assert.ok(home.includes('className="header-support-action"'), "support menu trigger should be present");
   assert.ok(home.includes('closeDropdownByUser("wishlistMenu", setSavedOpen)'), "close actions should clear the saved-menu pin");
   assert.ok(home.includes('toggleDropdownByUser("filters", headerFiltersOpen, setHeaderFiltersOpen)'), "filter trigger should use the pin-aware toggle");
+test("hover dismissal waits briefly and ordinary pointerovers do not cancel the timer", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const start = home.indexOf("function openDropdownOnHover(event: PointerEvent)");
+  const end = home.indexOf("function closeDropdownsAfterPointerLeaves", start);
+  const handler = home.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(home, /hoverCloseTimer = setTimeout\(\(\) => \{/);
+  assert.match(home, /\}, 180\);/);
+  assert.match(handler, /if \(!active\) return;[\s\S]*?clearHoverCloseTimer\(\)/);
+});
+
+test("hovering a pinned menu closes competing unpinned menus", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const start = home.indexOf("function openDropdownOnHover(event: PointerEvent)");
+  const end = home.indexOf("function closeDropdownsAfterPointerLeaves", start);
+  const handler = home.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(handler, /menu\.key !== active\.key && !pinnedDropdownsRef\.current\.has\(menu\.key\)/);
+  assert.match(handler, /menu\.setOpen\(false\)[\s\S]*?if \(pinnedDropdownsRef\.current\.has\(active\.key\)\) return/);
+});
+
+test("in-panel dismissals clear the matching dropdown pin", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.ok(home.includes('saved-panel-footer'));
+  assert.ok(home.includes('onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}'));
+  assert.ok(home.includes('onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}'));
+  assert.ok(home.includes('onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}'));
+  assert.ok(home.includes('pinnedDropdownsRef.current.delete("wishlistMenu")'));
+  assert.ok(home.includes('pinnedDropdownsRef.current.delete("filters")'));
+});
+
+
+test("dropdown dismissal clears stale pins and the category trigger remains above its backdrop", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const supportTriggerStart = home.indexOf('className="header-action header-support-action"');
+  const supportTriggerEnd = home.indexOf('</button>', supportTriggerStart);
+  const supportTrigger = home.slice(supportTriggerStart, supportTriggerEnd);
+  for (const snippet of [
+    'setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");',
+    'setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");',
+    'setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");',
+    'setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");',
+    'setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");'
+  ]) assert.ok(supportTrigger.includes(snippet), "support trigger must clear sibling pin: " + snippet);
+  const backdropRule = css.slice(css.lastIndexOf("/* Dropdown interaction fix: keep the category trigger clickable above the page backdrop. */"));
+  assert.ok(backdropRule.includes("z-index: 10039 !important"));
+  assert.ok(backdropRule.includes("z-index: 10041 !important"));
+  assert.ok(backdropRule.includes("z-index: 10042 !important"));
+});
+
+test("category menu selections clear the category pin before closing", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.ok(
+    home.includes('onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}'),
+    "All products selection must close and unpin the category menu"
+  );
+  assert.ok(
+    home.includes('onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}'),
+    "individual category selection must close and unpin the category menu"
+  );
+});
+
+test("dropdown pointer leave uses a short grace period and preserves pinned menus", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /function closeDropdownsAfterPointerLeaves\(event: PointerEvent\)[\s\S]*?if \(pinnedDropdownsRef\.current\.has\(active\.key\)\) return;[\s\S]*?hoverCloseTimer = setTimeout\([\s\S]*?\}, 180\)/);
+  const start = home.indexOf("function openDropdownOnHover(event: PointerEvent)");
+  const end = home.indexOf("function closeDropdownsAfterPointerLeaves", start);
+  const handler = home.slice(start, end);
+  assert.ok(handler.indexOf("if (!active) return;") < handler.indexOf("clearHoverCloseTimer()"));
+});
+ 
+test("menu click-close paths clear their pin and category trigger sits above backdrop", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(home, /onClick=\{\(\) => closeDropdownByUser\("supportMenu", setSupportMenuOpen\)\}/);
+  assert.match(home, /onClick=\{\(\) => closeDropdownByUser\("accountMenu", setAccountSwitcherOpen\)\}/);
+  assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
 });
