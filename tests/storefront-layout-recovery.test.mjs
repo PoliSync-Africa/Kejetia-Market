@@ -259,31 +259,3 @@ test("header contains continuous announcements, a black-text service ticker, sup
   assert.match(css, /Approved compact header and grey category benefits bar|neutral grey|background: #62666b !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?trust-strip\.kejetia-benefits-strip/);
 });
-, async () => {
-  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(home, /const HEADER_ANNOUNCEMENT_GROUPS = \[/);
-  assert.match(home, /activeAnnouncementSet\.map\(\(item, index\)/);
-  assert.match(home, /Discover Ghanaian businesses/);
-  assert.match(home, /Contact sellers directly/);
-  assert.match(home, /Fresh finds and featured deals/);
-  assert.match(home, /href="\/help" className="header-action header-support-action"/);
-  assert.match(home, /Support and help centre/);
-  assert.match(home, /className="trust-strip kejetia-benefits-strip"/);
-  assert.match(home, /Why choose Kejetia Online Mall\?/);
-  assert.match(home, /Discover Ghanaian businesses/);
-  assert.match(home, /Contact sellers directly/);
-  assert.match(home, /Clear product details/);
-  const headerEnd = home.indexOf("</header>");
-  const trustStart = home.indexOf('className="trust-strip kejetia-benefits-strip"');
-  const heroStart = home.indexOf('className="fresh-home-hero"');
-  assert.ok(headerEnd > 0 && trustStart > headerEnd && heroStart > trustStart, "trust band must appear after header and before hero");
-  assert.equal((home.match(/className="trust-strip kejetia-benefits-strip"/g) || []).length, 1);
-  assert.match(css, /Upgraded Kejetia announcement carousel: three rotating service highlights/);
-  assert.match(css, /market-announcement-promo-grid\s*\{[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
-  assert.match(css, /header-actions \.header-support-action\s*\{[\s\S]*?background: #fff6f0 !important/);
-  assert.match(css, /Green confidence band sits immediately below the header/);
-  assert.match(css, /trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?background: #087b20 !important/);
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?trust-strip\.kejetia-benefits-strip[\s\S]*?grid-template-columns: minmax\(0, 1fr\) !important/);
-});
-
