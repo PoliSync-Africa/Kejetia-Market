@@ -5470,3 +5470,27 @@ html body main.storefront-rebuild-v1 .header-actions .account-header-action.acco
     font-size: 8px !important;
   }
 }
+
+
+/* Support menu visibility: keep it above neighbouring header controls and open upward from the fixed mobile action dock. */
+html body main.storefront-rebuild-v1 .header-support-menu-wrap:has(.kejetia-support-dropdown) {
+  position: relative !important;
+  z-index: 1305 !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-support-dropdown {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 1306 !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-support-menu-wrap:has(.kejetia-support-dropdown) .kejetia-support-dropdown {
+    top: auto !important;
+    bottom: calc(100% + 10px) !important;
+    right: 0 !important;
+    max-height: min(70vh, 520px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+}
