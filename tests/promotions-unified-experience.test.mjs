@@ -229,7 +229,7 @@ test("approved homepage paid-promotion layout keeps content ordered and seller C
   for (const [language, label] of [["en", "PREMIUM PROMOTION"], ["tw", "DAWURUBƆ TITIRIW"], ["fr", "PROMOTION PREMIUM"]]) assert.ok(home.includes(`"premiumPromotion":"${label}"`), `premium promotion label should be translated for ${language}`);
   assert.match(home, /campaign-brand-spotlight/);
   assert.match(home, /SEASONAL CAMPAIGN · SPONSORED/);
-  assert.match(home, /campaign-advertiser-cta/);
+  assert.match(home, /campaign-advertise-brand-cta/);
   assert.match(css, /\.campaign-deal-tiles\.container\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
   assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.campaign-premium-reference-grid \.campaign-premium-tile:nth-child\(n\+2\)\{display:none\}/);
 });
