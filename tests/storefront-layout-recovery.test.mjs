@@ -274,7 +274,7 @@ test("header message, support, notifications, wishlist and account actions use t
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.ok(home.includes('className="header-action messages-header-action"'));
-  assert.match(home, /className="notification-trigger"/);
+  assert.ok(home.includes('className="header-action notification-trigger"'));
   assert.match(home, /className="wishlist-action-label">Wishlist/);
   assert.ok(home.includes('account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}'));
   assert.match(home, /className="header-action header-support-action"/);
