@@ -268,3 +268,21 @@ test("header contains continuous announcements, black service ticker, support, a
   assert.match(css, /Approved compact header and grey category benefits bar|neutral grey|background: #62666b !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?trust-strip\.kejetia-benefits-strip/);
 });
+
+
+test("header message, support, notifications, wishlist and account actions use transparent icon-label layouts", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(home, /className="messages-header-action"/);
+  assert.match(home, /className="notification-trigger"/);
+  assert.match(home, /className="wishlist-action-label">Save to Wishlist/);
+  assert.match(home, /className="header-action account-header-action account-avatar-only"/);
+  assert.match(home, /className="header-action header-support-action"/);
+  const start = css.lastIndexOf("Final header action refinement: remove capsule buttons and give every icon a readable label.");
+  assert.notEqual(start, -1, "final transparent header-action layout should exist");
+  const refinement = css.slice(start);
+  assert.match(refinement, /\.header-action,[\s\S]*?background: transparent !important;[\s\S]*?border-radius: 0 !important;[\s\S]*?box-shadow: none !important/);
+  assert.match(refinement, /\.wishlist-action-label[\s\S]*?display: block !important;[\s\S]*?white-space: nowrap !important/);
+  assert.match(refinement, /\.header-support-action > span[\s\S]*?display: block !important/);
+  assert.match(refinement, /@media \(max-width: 760px\)[\s\S]*?header-support-action[\s\S]*?display: inline-flex !important/);
+});
