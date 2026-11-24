@@ -361,3 +361,11 @@ test("service ticker uses a relative loop offset rather than a mobile-specific h
   assert.match(keyframes, /to\s*\{\s*transform:\s*translateY\(0\)/);
   assert.doesNotMatch(keyframes, /translateY\(-104px\)|translateY\(-100px\)/);
 });
+
+test("tablet header preserves the authenticated account label and chevron while hiding the signed-out label", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.ok(css.includes(".header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-profile-label):not(.account-dropdown-indicator)"));
+  assert.match(css, /account-avatar-signed-out > \.account-profile-label\s*\{[\s\S]*?display: none !important/);
+  assert.match(css, /account-avatar-authenticated > \.account-profile-label\s*\{[\s\S]*?display: inline-block !important/);
+  assert.match(css, /account-avatar-authenticated > \.account-dropdown-indicator\s*\{[\s\S]*?display: inline-flex !important/);
+});
