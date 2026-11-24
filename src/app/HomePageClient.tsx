@@ -354,6 +354,23 @@ export default function HomePage() {
       if (!target.closest(".workspace-menu-row, .workspace-menu-panel")) setMobileMenu(false);
     }
 
+    // Match the Support menu's discoverable behaviour: desktop pointer hover
+    // opens the relevant menu, while click/tap handlers remain available for touch.
+    // Keep menus open while the pointer is inside either the trigger or its panel.
+    function openDropdownOnHover(event: PointerEvent) {
+      if (event.pointerType !== "mouse") return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest(".workspace-menu-row, .workspace-menu-panel")) setMobileMenu(true);
+      if (target.closest(".header-filter-wrap, .mobile-filter-panel")) setHeaderFiltersOpen(true);
+      if (target.closest(".all-categories-wrap, #all-categories-menu")) setCategoryMenuOpen(true);
+      if (target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) setMegaMenuOpen(true);
+      if (target.closest(".storefront-language-wrap")) setLanguageMenuOpen(true);
+      if (target.closest(".account-switcher-wrap")) setAccountSwitcherOpen(true);
+      if (target.closest(".saved-wrap, .mobile-saved-panel")) setSavedOpen(true);
+      if (target.closest(".header-support-menu-wrap")) setSupportMenuOpen(true);
+    }
+
     function closeDropdownsOnEscape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       setNotificationsOpen(false);
@@ -369,9 +386,11 @@ export default function HomePage() {
     }
 
     document.addEventListener("pointerdown", closeDropdownsOutside);
+    document.addEventListener("pointermove", openDropdownOnHover, { passive: true });
     document.addEventListener("keydown", closeDropdownsOnEscape);
     return () => {
       document.removeEventListener("pointerdown", closeDropdownsOutside);
+      document.removeEventListener("pointermove", openDropdownOnHover);
       document.removeEventListener("keydown", closeDropdownsOnEscape);
     };
   }, []);
