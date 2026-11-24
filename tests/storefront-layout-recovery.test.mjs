@@ -174,7 +174,7 @@ test("search input has no inset border or shadow while parent keeps focus feedba
 test("header filter and language menus render above the carousel and close on outside tap or Escape", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) setMegaMenuOpen\(false\)/);
+  assert.match(home, /if \(!target\.closest\("\.storefront-language-wrap"\)\) setLanguageMenuOpen\(false\)/);
   assert.match(home, /function closeDropdownsOnEscape\(event: KeyboardEvent\)/);
   assert.match(home, /document\.addEventListener\("keydown", closeDropdownsOnEscape\)/);
   assert.match(home, /document\.removeEventListener\("keydown", closeDropdownsOnEscape\)/);
@@ -462,9 +462,10 @@ test("support menu keeps the message-support destination when links use data-dri
 });
 
 
-test("dropdown pointer leave keeps a 180ms grace period for panel gaps", async () => {
+test("dropdown pointer leave dismisses immediately unless the menu is pinned", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /function closeDropdownsAfterPointerLeaves\(event: PointerEvent\)[\s\S]*?hoverCloseTimer = setTimeout\(\(\) => \{[\s\S]*?\}, 180\)/);
+  assert.match(home, /function closeDropdownsAfterPointerLeaves\(event: PointerEvent\)[\s\S]*?if \(!pinnedDropdownsRef\.current\.has\(active\.key\)\) active\.setOpen\(false\)/);
+  assert.doesNotMatch(home, /hoverCloseTimer = setTimeout\([\s\S]*?\}, 180\)/);
   assert.match(home, /function openDropdownOnHover\(event: PointerEvent\)[\s\S]*?if \(hoverCloseTimer\)[\s\S]*?clearTimeout\(hoverCloseTimer\)/);
 });
 
