@@ -371,11 +371,11 @@ test("tablet header preserves the authenticated account label and chevron while 
 });
 
 
-test("wishlist URL cleanup waits for the deep-link resolver and preserves unrelated URL state", async () => {
+test("wishlist URL cleanup only happens after the panel has been opened and dismissed", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.ok(home.includes("const [savedDeepLinkResolved, setSavedDeepLinkResolved] = useState(false)"));
-  assert.ok(home.includes('if (!savedDeepLinkResolved || !savedWasOpenRef.current || typeof window === "undefined") return;'));
+  assert.ok(home.includes("const savedWasOpenRef = useRef(false)"));
+  assert.ok(home.includes("if (!savedWasOpenRef.current || typeof window === \"undefined\") return;"));
   assert.ok(home.includes('url.searchParams.delete("saved")'));
   assert.ok(home.includes('window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash)'));
-  assert.ok(home.includes("}, [savedOpen, savedDeepLinkResolved]);"));
+  assert.ok(home.includes("}, [savedOpen]);"));
 });
