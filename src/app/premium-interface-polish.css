@@ -4138,7 +4138,8 @@ html body main.storefront-rebuild-v1 .market-announcement-carousel {
   box-shadow: none !important;
   filter: none !important;
 }
-html body main.storefront-rebuild-v1 .market-announcement-lane-primary {
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-track {
   background: #FF5A00 !important;
   border: 0 !important;
   border-radius: 0 !important;
