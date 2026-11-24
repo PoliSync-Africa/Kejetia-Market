@@ -187,3 +187,14 @@ test("MFA recovery and footer branding use Kejetia Online Mall", () => {
   assert.match(footerLogo, /aria-label="Kejetia Online Mall"/);
   assert.doesNotMatch(footerLogo, /aria-label="Kejetia Market/);
 });
+
+
+test("advertiser consent links resolve to legal sections and use current Kejetia branding", () => {
+  const advertiserLegal = read("../src/app/advertiser-legal/page.tsx");
+  const advertiserSignup = read("../src/app/advertiser/signup/page.tsx");
+  for (const anchor of ["terms", "privacy", "agreement", "advertising", "refunds", "security", "delivery", "cookies", "complaints"]) {
+    assert.match(advertiserSignup, new RegExp(`/advertiser-legal#${anchor}\\b`));
+    assert.match(advertiserLegal, new RegExp(`id=["']${anchor}["']`));
+  }
+  assert.doesNotMatch(advertiserLegal, /Kejetia Market Online Shopping Mall/);
+});
