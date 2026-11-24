@@ -404,5 +404,5 @@ test("closing the wishlist removes only the saved query parameter to prevent foc
   assert.ok(home.includes("A deep-linked Wishlist may open from ?saved=1, but once dismissed that flag"));
   assert.ok(home.includes('url.searchParams.delete("saved")'));
   assert.ok(home.includes('window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash)'));
-  assert.ok(home.includes('}, [savedOpen]);'));
+  assert.ok(home.includes('}, [accountAuthLoading, savedOpen]);'));
 });
