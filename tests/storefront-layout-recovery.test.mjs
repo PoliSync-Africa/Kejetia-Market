@@ -299,13 +299,13 @@ test("header utility labels remain visible and concise across desktop and mobile
   assert.ok(css.includes("Header utility labels: consistently stack each orange icon above a readable text label"));
   assert.ok(css.includes("flex-direction: column !important"));
   assert.ok(css.includes("@media (max-width: 760px)"));
-  assert.ok(css.includes("account-avatar-only.account-avatar-signed-out .account-dropdown-indicator"));
-  assert.ok(css.includes("account-avatar-only.account-avatar-authenticated .account-dropdown-indicator"));
+  assert.ok(css.includes("account-avatar-only.account-avatar-signed-out > .account-dropdown-indicator"));
+  assert.ok(css.includes("account-avatar-only.account-avatar-authenticated > .account-dropdown-indicator"));
 });
 
 test("mobile wishlist opens saved items for signed-in users and redirects guests to sign-in", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /href="\/?saved=1"[\s\S]*?onClick=\{\(event\) => \{[\s\S]*?event\.preventDefault\(\)/);
+  assert.match(home, /href="\/\?saved=1"[\s\S]*?onClick=\{\(event\) => \{[\s\S]*?event\.preventDefault\(\)/);
   assert.match(home, /if \(!isAuthenticated\) \{[\s\S]*?window\.location\.assign\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
   assert.match(home, /setSavedOpen\(true\);[\s\S]*?setNotificationsOpen\(false\);[\s\S]*?setHeaderFiltersOpen\(false\)/);
   assert.match(home, /window\.history\.replaceState\(window\.history\.state, "", "\/?saved=1"\)/);
