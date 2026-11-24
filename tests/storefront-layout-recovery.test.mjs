@@ -212,7 +212,7 @@ test("homepage keeps Featured Products close below the hero carousel", async () 
 test("hovering a pinned dropdown closes competing unpinned menus before preserving the pinned menu", async () => {
   const home = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const handlerStart = home.indexOf("function openDropdownOnHover(event: PointerEvent)");
-  const handlerEnd = home.indexOf("function closeDropdownsOutside", handlerStart);
+  const handlerEnd = home.indexOf("function closeDropdownsAfterPointerLeaves", handlerStart);
   const handler = home.slice(handlerStart, handlerEnd);
   const activeGuard = handler.indexOf("if (!active) return;");
   const timerClear = handler.indexOf("clearHoverCloseTimer();");
@@ -236,8 +236,14 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(home, /className="kejetia-category-tile"/);
   assert.match(home, /<MarketplaceImage src={tile.image}/);
   assert.match(home, /key: "megaCategories", selector: "\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu", setOpen: setMegaMenuOpen/);
-  assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) setMegaMenuOpen\(false\);/);
-  assert.match(home, /function closeDropdownsOutside\(event: PointerEvent\)\s*\{\s*pinnedDropdownsRef\.current\.clear\(\);/);
+  assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) \{\s*setMegaMenuOpen\(false\);\s*pinnedDropdownsRef\.current\.delete\("megaCategories"\);/);
+  const outsideStart = home.indexOf("function closeDropdownsOutside(event: PointerEvent)");
+  const outsideEnd = home.indexOf("function openDropdownOnHover", outsideStart);
+  const outsideHandler = home.slice(outsideStart, outsideEnd);
+  assert.ok(outsideStart >= 0 && outsideEnd > outsideStart);
+  assert.match(outsideHandler, /setSavedOpen\(false\);\s*pinnedDropdownsRef\.current\.delete\("wishlistMenu"\)/);
+  assert.match(outsideHandler, /setMegaMenuOpen\(false\);\s*pinnedDropdownsRef\.current\.delete\("megaCategories"\)/);
+  assert.doesNotMatch(outsideHandler, /pinnedDropdownsRef\.current\.clear\(\)/);
   assert.match(home, /setMegaMenuOpen\(false\);[\s\S]*?setMobileMenu\(false\)/);
   assert.match(css, /Kejetia visual category mega-menu — photo-led category browsing with a dimmed backdrop/);
   assert.match(css, /\.kejetia-category-backdrop\s*\{[\s\S]*?background: rgba\(17, 24, 39, \.58\) !important/);
@@ -247,11 +253,11 @@ test("header categories control opens a photo-led mega-menu with category sideba
 
   assert.match(home, /key: "megaCategories", selector: "\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu"/);
   assert.match(home, /pinnedDropdownsRef\.current\.add\("megaCategories"\)/);
-  assert.match(home, /if \(!megaMenuOpen\) setMegaMenuActiveCategory\("Featured"\);\s*setMegaMenuOpen\(true\);/);
-  assert.match(home, /pinnedDropdownsRef\.current\.delete\("megaCategories"\);\s*setMegaMenuOpen\(false\);/);
+  assert.match(home, /if \(!megaMenuOpen\) setMegaMenuActiveCategory\("Featured"\);\s*toggleDropdownByUser\("megaCategories", megaMenuOpen, setMegaMenuOpen\);/);
+  assert.match(home, /function toggleDropdownByUser\(key: string, isOpen: boolean, setOpen: \(open: boolean\) => void\)/);
+  assert.match(home, /function closeDropdownByUser\(key: string, setOpen: \(open: boolean\) => void\)/);
   assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
   assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-backdrop\s*\{[\s\S]*?inset: 114px 0 0 !important/);
-  assert.match(home, /setMegaMenuOpen\(\(open\) => \{/);
   assert.match(css, /Final fix: keep the Categories panel visible above the benefits strip and all page content/);
   assert.match(css, /\.trust-strip\.kejetia-benefits-strip,[\s\S]*?overflow: visible !important/);
   assert.match(css, /\.kejetia-category-mega-wrap\s*\{[\s\S]*?z-index: 10041 !important;[\s\S]*?overflow: visible !important/);
