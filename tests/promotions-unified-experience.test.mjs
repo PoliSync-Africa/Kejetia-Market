@@ -44,6 +44,12 @@ test("premium campaign implementation remains preserved while the temporary home
   assert.match(home, /<header className="header">[\s\S]*?<section className="fresh-home-hero" aria-label="Featured shopping collections">/, "the header and featured-collection carousel must remain visible in the temporary shell");
   assert.match(home, /\{false\s*&&\s*\(\s*<>\s*<h1 className="visually-hidden">Kejetia Market — Shop Smart, Save More<\/h1>/, "campaign, listing and footer content must remain outside the rendered temporary homepage shell");
   assert.match(home, /<nav className="mobile-bottom-nav"/, "mobile account navigation must remain available after the hidden homepage content");
+  const shellGuardStart = home.indexOf("{false && (\n        <>");
+  const shellGuardEnd = home.indexOf("\n      )}", shellGuardStart);
+  const footerPosition = home.indexOf("<footer");
+  const mobileNavigationPosition = home.indexOf('<nav className="mobile-bottom-nav"');
+  assert.ok(shellGuardStart >= 0 && footerPosition > shellGuardStart && footerPosition < shellGuardEnd, "the footer must stay inside the non-rendered homepage content");
+  assert.ok(mobileNavigationPosition > shellGuardEnd, "mobile account navigation must remain outside the hidden homepage content");
   assert.doesNotMatch(home, /campaign-feature-grid/);
   assert.match(home, /campaign-premium-slot/);
   assert.match(home, /product-image-placeholder\.svg/);
