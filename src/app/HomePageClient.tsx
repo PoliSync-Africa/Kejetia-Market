@@ -430,62 +430,27 @@ export default function HomePage() {
       if (event.pointerType !== "mouse") return;
       const target = event.target;
       if (!(target instanceof Element)) return;
-
-      const selectors = {
-        workspace: ".workspace-menu-row, .workspace-menu-panel",
-        filters: ".header-filter-wrap, .mobile-filter-panel",
-        categories: ".all-categories-wrap, #all-categories-menu",
-        megaCategories: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu",
-        languageMenu: ".storefront-language-wrap",
-        accountMenu: ".account-switcher-wrap",
-        wishlistMenu: ".saved-wrap, .mobile-saved-panel",
-        supportMenu: ".header-support-menu-wrap",
-      };
-      const workspace = target.closest(selectors.workspace);
-      const filters = target.closest(selectors.filters);
-      const categories = target.closest(selectors.categories);
-      const megaCategories = target.closest(selectors.megaCategories);
-      const languageMenu = target.closest(selectors.languageMenu);
-      const accountMenu = target.closest(selectors.accountMenu);
-      const wishlistMenu = target.closest(selectors.wishlistMenu);
-      const supportMenu = target.closest(selectors.supportMenu);
-      if (!(workspace || filters || categories || megaCategories || languageMenu || accountMenu || wishlistMenu || supportMenu)) return;
-
-      const activeKey = workspace ? "workspace"
-        : filters ? "filters"
-        : categories ? "categories"
-        : megaCategories ? "megaCategories"
-        : languageMenu ? "languageMenu"
-        : accountMenu ? "accountMenu"
-        : wishlistMenu ? "wishlistMenu"
-        : "supportMenu";
-      const activeSelector = selectors[activeKey];
+      const active = menuFor(target);
+      // Page content must not cancel a pending dropdown dismissal.
+      if (!active) return;
+      clearHoverCloseTimer();
       const related = event.relatedTarget;
-      // A valid menu hover cancels pending dismissal; unrelated page pointerovers do not.
-      if (hoverCloseTimer) {
-        clearTimeout(hoverCloseTimer);
-        hoverCloseTimer = null;
-      }
-      // Do not undo a click-to-close on descendant movement within the same menu.
-      if (related instanceof Element && related.closest(activeSelector)) return;
+      // Moving within the same menu should not toggle it or undo click-to-close.
+      if (related instanceof Element && related.closest(active.selector)) return;
 
-      const menuSetters = [
-        { key: "workspace", setOpen: setMobileMenu },
-        { key: "filters", setOpen: setHeaderFiltersOpen },
-        { key: "categories", setOpen: setCategoryMenuOpen },
-        { key: "megaCategories", setOpen: setMegaMenuOpen },
-        { key: "languageMenu", setOpen: setLanguageMenuOpen },
-        { key: "accountMenu", setOpen: setAccountSwitcherOpen },
-        { key: "wishlistMenu", setOpen: setSavedOpen },
-        { key: "supportMenu", setOpen: setSupportMenuOpen },
-      ];
-      // Hovering one menu closes competing unpinned menus, never a user-pinned menu.
-      menuSetters.forEach((menu) => {
-        if (menu.key !== activeKey && !pinnedDropdownsRef.current.has(menu.key)) menu.setOpen(false);
+      // A hover transition switches to the newly entered menu, while pinned
+      // menus remain under explicit user control.
+      hoverMenus.forEach((menu) => {
+        if (menu.key !== active.key && !pinnedDropdownsRef.current.has(menu.key)) {
+          menu.setOpen(false);
+        }
       });
-      if (pinnedDropdownsRef.current.has(activeKey)) return;
-      const activeSetter = menuSetters.find((menu) => menu.key === activeKey);
-      activeSetter?.setOpen(true);
+      if (pinnedDropdownsRef.current.has(active.key)) return;
+      hoverMenus.forEach((menu) => {
+        if (!pinnedDropdownsRef.current.has(menu.key)) {
+          menu.setOpen(menu.key === active.key);
+        }
+      });
     }
 
     function closeDropdownsAfterPointerLeaves(event: PointerEvent) {
@@ -504,7 +469,6 @@ export default function HomePage() {
            hoverMenus.some((menu) => menu.key !== active.key && pointerDestination.closest(menu.selector)))) {
         return;
       }
-      // Bridge small trigger-to-panel gaps without making the menu feel sticky.
 
       clearHoverCloseTimer();
       hoverCloseTimer = setTimeout(() => {
