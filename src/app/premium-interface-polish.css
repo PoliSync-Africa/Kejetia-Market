@@ -3994,3 +3994,34 @@ html body main.storefront-rebuild-v1 .kejetia-benefit-item > svg {
     min-width: 170px !important;
   }
 }
+
+
+/* Account control: no dropdown affordance for signed-out visitors; show it only for authenticated profiles. */
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only.account-avatar-signed-out .account-dropdown-indicator {
+  display: none !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only.account-avatar-authenticated .account-dropdown-indicator {
+  position: absolute !important;
+  top: 4px !important;
+  right: 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 12px !important;
+  height: 12px !important;
+  color: #59636e !important;
+  background: #ffffff !important;
+  border-radius: 50% !important;
+  pointer-events: none !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only.account-avatar-authenticated .account-dropdown-indicator > svg {
+  display: block !important;
+  width: 11px !important;
+  height: 11px !important;
+  stroke: currentColor !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only.account-avatar-authenticated > .account-profile-label {
+  color: #59636e !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+}
