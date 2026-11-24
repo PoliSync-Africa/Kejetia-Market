@@ -488,6 +488,8 @@ test("dropdown hover dismissal preserves the grace period and ignores ordinary p
   assert.match(hoverHandler, /if \(!\(workspace \|\| filters \|\| categories \|\| megaCategories \|\| languageMenu \|\| accountMenu \|\| wishlistMenu \|\| supportMenu\)\) return;[\s\S]*?if \(hoverCloseTimer\)/);
   assert.match(leaveHandler, /hoverCloseTimer = setTimeout\(\(\) => \{[\s\S]*?\}, 180\);/);
   assert.match(home, /function closeDropdownsOnEscape[\s\S]*?clearTimeout\(hoverCloseTimer\)/);
+  assert.match(home, /menu.key !== activeKey && !pinnedDropdownsRef\\.current\\.has\\(menu.key\\)/);
+  assert.match(home, /if \\(pinnedDropdownsRef\\.current\\.has\\(activeKey\\)\\) return/);
 });
 
 test("category mega-menu backdrop is excluded from hover bridge and stays below the trigger", async () => {
