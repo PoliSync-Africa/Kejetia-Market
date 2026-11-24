@@ -14,12 +14,14 @@ test("announcement header is a full-width orange marquee over a premium black se
   assert.match(finalRules, /market-announcement-service-item strong,[\s\S]*?color: #FFFFFF !important/);
   assert.match(finalRules, /market-announcement-lane-primary \.market-announcement-promo-copy\s*\{[\s\S]*?flex-flow: row nowrap !important/);
   assert.match(finalRules, /market-announcement-service-item\s*\{[\s\S]*?display: grid !important;[\s\S]*?grid-template-columns: 16px max-content minmax\(0, 1fr\) max-content/);
+  assert.match(finalRules, /market-announcement-service-item\s*\{[\s\S]*?height: 40px !important;[\s\S]*?overflow: hidden !important/);
   assert.match(finalRules, /market-announcement-service-detail\s*\{[\s\S]*?text-overflow: ellipsis !important/);
   assert.match(finalRules, /@media \(max-width: 760px\)/);
   assert.match(finalRules, /@media \(prefers-reduced-motion: reduce\)/);
   const reducedMotion = finalRules.slice(finalRules.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
   assert.match(reducedMotion, /market-announcement-carousel\s*\{[\s\S]*?height: auto !important;[\s\S]*?overflow: visible !important/);
   assert.match(reducedMotion, /market-announcement-service-viewport\s*\{[\s\S]*?height: auto !important;[\s\S]*?overflow: visible !important/);
-  assert.match(reducedMotion, /market-announcement-service-track\s*\{[\s\S]*?animation: none !important; transform: none !important/);
-  assert.match(reducedMotion, /market-announcement-service-item\s*\{[\s\S]*?max-height: none !important; overflow: visible !important/);
+  assert.match(reducedMotion, /market-announcement-service-track\s*\{[\s\S]*?animation: none !important;[\s\S]*?transform: none !important;[\s\S]*?overflow: visible !important/);
+  assert.match(reducedMotion, /market-announcement-service-item\s*\{[\s\S]*?max-height: none !important;[\s\S]*?overflow: visible !important/);
+  assert.match(reducedMotion, /market-announcement-service-item\s*\{[\s\S]*?grid-template-columns: 16px max-content minmax\(0, 1fr\) max-content max-content/);
 });
