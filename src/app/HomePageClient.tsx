@@ -357,7 +357,7 @@ export default function HomePage() {
       ".workspace-menu-row, .workspace-menu-panel",
       ".header-filter-wrap, .mobile-filter-panel",
       ".all-categories-wrap, #all-categories-menu",
-      ".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop",
+      ".kejetia-category-mega-wrap, .kejetia-category-mega-menu",
       ".storefront-language-wrap",
       ".account-switcher-wrap",
       ".saved-wrap, .mobile-saved-panel",
@@ -386,10 +386,6 @@ export default function HomePage() {
     // closing menus while the pointer crosses small trigger/panel gaps.
     function openDropdownOnHover(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
-      if (hoverCloseTimer) {
-        clearTimeout(hoverCloseTimer);
-        hoverCloseTimer = null;
-      }
       const target = event.target;
       if (!(target instanceof Element)) return;
 
@@ -412,6 +408,10 @@ export default function HomePage() {
       const wishlistMenu = target.closest(selectors.wishlistMenu);
       const supportMenu = target.closest(selectors.supportMenu);
       if (!(workspace || filters || categories || megaCategories || languageMenu || accountMenu || wishlistMenu || supportMenu)) return;
+      if (hoverCloseTimer) {
+        clearTimeout(hoverCloseTimer);
+        hoverCloseTimer = null;
+      }
 
       const activeSelector = workspace ? selectors.workspace
         : filters ? selectors.filters
@@ -457,12 +457,19 @@ export default function HomePage() {
         clearTimeout(hoverCloseTimer);
         hoverCloseTimer = null;
       }
-      // Hover menus dismiss immediately; only user-pinned menus remain open.
-      if (!pinnedDropdownsRef.current.has(active.key)) active.setOpen(false);
+      // Bridge small trigger-to-panel gaps without making the menu feel sticky.
+      hoverCloseTimer = setTimeout(() => {
+        hoverCloseTimer = null;
+        if (!pinnedDropdownsRef.current.has(active.key)) active.setOpen(false);
+      }, 180);
     }
 
     function closeDropdownsOnEscape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
+      if (hoverCloseTimer) {
+        clearTimeout(hoverCloseTimer);
+        hoverCloseTimer = null;
+      }
       pinnedDropdownsRef.current.clear();
       setNotificationsOpen(false);
       setSavedOpen(false);
