@@ -5119,3 +5119,131 @@ html body main.storefront-rebuild-v1 .market-announcement-service-action svg {
     white-space: normal !important;
   }
 }
+
+
+/* Compact storefront header — isolated narrow-header branch. */
+html body main.storefront-rebuild-v1 > .header {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel {
+  height: 72px !important;
+  min-height: 72px !important;
+  max-height: 72px !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 .market-announcement-lane-services {
+  flex: 0 0 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-track,
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-marquee-track,
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-promo,
+html body main.storefront-rebuild-v1 .market-announcement-service-viewport,
+html body main.storefront-rebuild-v1 .market-announcement-service-item {
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-promo {
+  padding-inline: clamp(12px, 1.5vw, 22px) !important;
+}
+html body main.storefront-rebuild-v1 .header-main {
+  min-height: 76px !important;
+  padding-block: 8px !important;
+  gap: clamp(10px, 1.2vw, 20px) !important;
+  box-sizing: border-box !important;
+}
+html body main.storefront-rebuild-v1 .workspace-menu-toggle {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+}
+html body main.storefront-rebuild-v1 .brand-logo-link {
+  flex: 0 1 190px !important;
+  max-width: 190px !important;
+  min-width: 125px !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-official-logo {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: 48px !important;
+  object-fit: contain !important;
+}
+html body main.storefront-rebuild-v1 .search-bar,
+html body main.storefront-rebuild-v1 .header-filter-button {
+  min-height: 44px !important;
+}
+html body main.storefront-rebuild-v1 .header-actions {
+  gap: clamp(8px, 1vw, 16px) !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .messages-header-action,
+html body main.storefront-rebuild-v1 .header-actions .notification-trigger,
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head,
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only,
+html body main.storefront-rebuild-v1 .header-actions .header-support-action {
+  min-height: 40px !important;
+}
+html body main.storefront-rebuild-v1 .category-nav {
+  min-height: 48px !important;
+  padding-block: 0 !important;
+}
+@media (max-width: 1100px) {
+  html body main.storefront-rebuild-v1 .header-main {
+    gap: 10px !important;
+  }
+  html body main.storefront-rebuild-v1 .brand-logo-link {
+    flex-basis: 145px !important;
+    max-width: 145px !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-official-logo {
+    max-height: 40px !important;
+  }
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .market-announcement-carousel {
+    height: 68px !important;
+    min-height: 68px !important;
+    max-height: 68px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-lane-primary,
+  html body main.storefront-rebuild-v1 .market-announcement-lane-services,
+  html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-track,
+  html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-marquee-track,
+  html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-promo,
+  html body main.storefront-rebuild-v1 .market-announcement-service-viewport,
+  html body main.storefront-rebuild-v1 .market-announcement-service-item {
+    flex-basis: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main {
+    min-height: 64px !important;
+    padding-block: 6px !important;
+    gap: 7px !important;
+  }
+  html body main.storefront-rebuild-v1 .brand-logo-link {
+    flex-basis: 112px !important;
+    min-width: 100px !important;
+    max-width: 125px !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-official-logo {
+    max-height: 34px !important;
+  }
+  html body main.storefront-rebuild-v1 .workspace-menu-toggle {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+  }
+  html body main.storefront-rebuild-v1 .search-bar,
+  html body main.storefront-rebuild-v1 .header-filter-button {
+    min-height: 38px !important;
+  }
+  html body main.storefront-rebuild-v1 .category-nav {
+    min-height: 42px !important;
+  }
+}
