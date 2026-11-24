@@ -376,3 +376,14 @@ test("header utility actions retain visible names, transparent styling, and unre
   assert.match(finalLayer, /header-support-action > span[\s\S]*?display:\s*inline !important/);
   assert.match(finalLayer, /@media \(max-width: 760px\)[\s\S]*?account-avatar-only > \.account-profile-label[\s\S]*?visibility:\s*visible !important/);
 });
+
+
+test("tablet header utility actions can wrap without horizontal overflow", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const responsiveStart = css.lastIndexOf("/* Mid-width layouts must not let full utility labels push header controls off-screen. */");
+  assert.notEqual(responsiveStart, -1);
+  const responsive = css.slice(responsiveStart);
+  assert.match(responsive, /@media \\(min-width: 761px\\) and \\(max-width: 1100px\\)/);
+  assert.match(responsive, /\.header-actions \\{[\\s\\S]*?flex-wrap: wrap !important/);
+  assert.match(responsive, /\.account-avatar-only > \\.account-profile-label[\\s\\S]*?white-space: normal !important;[\\s\\S]*?overflow-wrap: anywhere !important/);
+});
