@@ -4430,8 +4430,8 @@ html body main.storefront-rebuild-v1 .header-actions {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
-  flex-wrap: nowrap !important;
-  gap: clamp(8px, 1.1vw, 16px) !important;
+  flex-wrap: wrap !important;
+  gap: clamp(6px, 0.8vw, 12px) !important;
   min-width: 0 !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .messages-header-action,
@@ -4445,7 +4445,7 @@ html body main.storefront-rebuild-v1 .header-actions .header-support-action {
   flex: 0 1 auto !important;
   gap: 7px !important;
   width: auto !important;
-  min-width: max-content !important;
+  min-width: 0 !important;
   min-height: 40px !important;
   height: auto !important;
   padding: 6px 4px !important;
@@ -4528,6 +4528,12 @@ html body main.storefront-rebuild-v1 .header-actions .account-header-action.acco
   background: transparent !important;
   color: #252a30 !important;
 }
+html body main.storefront-rebuild-v1 .header-actions .account-header-action.account-avatar-only:hover,
+html body main.storefront-rebuild-v1 .header-actions .account-header-action.account-avatar-only:hover > .account-profile-label,
+html body main.storefront-rebuild-v1 .header-actions .account-header-action.account-avatar-only:hover .account-avatar-fallback,
+html body main.storefront-rebuild-v1 .header-actions .account-header-action.account-avatar-only:hover .account-dropdown-indicator {
+  color: #ff5a00 !important;
+}
 html body main.storefront-rebuild-v1 .header-actions .account-avatar-only .header-profile-photo,
 html body main.storefront-rebuild-v1 .header-actions .account-avatar-only .account-avatar-fallback {
   width: 22px !important;
@@ -4596,5 +4602,27 @@ html body main.storefront-rebuild-v1 .header-actions .header-support-action {
   }
   html body main.storefront-rebuild-v1 .header-actions .account-avatar-only .account-dropdown-indicator {
     display: inline-flex !important;
+  }
+}
+
+/* Explicitly size final utility labels above the legacy 9px header-action span rule. */
+html body main.storefront-rebuild-v1 .header-actions .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-avatar-fallback),
+html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon + span,
+html body main.storefront-rebuild-v1 .header-actions .notification-trigger > span,
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head > .wishlist-action-label,
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only > .account-profile-label,
+html body main.storefront-rebuild-v1 .header-actions .header-support-action > span {
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  line-height: 1.2 !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-actions .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-avatar-fallback),
+  html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon + span,
+  html body main.storefront-rebuild-v1 .header-actions .notification-trigger > span,
+  html body main.storefront-rebuild-v1 .header-actions .wishlist-head > .wishlist-action-label,
+  html body main.storefront-rebuild-v1 .header-actions .account-avatar-only > .account-profile-label,
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action > span {
+    font-size: 11px !important;
   }
 }
