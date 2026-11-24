@@ -917,27 +917,22 @@ export default function HomePage() {
     } catch { /* Panels remain available from the header. */ }
   }, [isAuthenticated, accountAuthLoading]);
 
-  // Only remove the deep-link flag after the Wishlist has actually been opened
-  // and subsequently dismissed; the initial closed state is not a dismissal.
+  // Remove the deep-link flag only after the Wishlist has actually been opened
+  // and then dismissed; the initial closed state is not a dismissal.
   useEffect(() => {
+    if (accountAuthLoading || typeof window === "undefined") return;
     if (savedOpen) {
       savedWasOpenRef.current = true;
       return;
     }
-    if (!savedWasOpenRef.current || typeof window === "undefined") return;
-  // A deep-linked Wishlist may open from ?saved=1, but once dismissed that flag
-  // must be removed so auth/session refreshes cannot reopen a closed panel.
-  useEffect(() => {
-    if (accountAuthLoading || savedOpen || typeof window === "undefined") return;
+    if (!savedWasOpenRef.current) return;
+
     const url = new URL(window.location.href);
-    if (url.searchParams.get("saved") !== "1") {
-      savedWasOpenRef.current = false;
-      return;
+    if (url.searchParams.get("saved") === "1") {
+      url.searchParams.delete("saved");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
     }
-    url.searchParams.delete("saved");
-    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
     savedWasOpenRef.current = false;
-  }, [savedOpen]);
   }, [accountAuthLoading, savedOpen]);
   useEffect(() => {
     if (!wishlistReady) return;
