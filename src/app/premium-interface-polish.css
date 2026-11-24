@@ -4519,3 +4519,45 @@ html body main.storefront-rebuild-v1 > header.header .market-announcement-servic
   from { transform: translateY(-101px); }
   to { transform: translateY(0); }
 }
+
+
+/* Final fix: keep the Categories panel visible above the benefits strip and all page content. */
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip,
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .trust-inner {
+  position: relative !important;
+  overflow: visible !important;
+  isolation: auto !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-wrap {
+  position: relative !important;
+  z-index: 10041 !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-trigger {
+  position: relative !important;
+  z-index: 10042 !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-backdrop {
+  z-index: 10030 !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
+  position: absolute !important;
+  z-index: 10040 !important;
+  overflow: auto !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+/* Square off every announcement surface, including inherited responsive styles. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel,
+html body main.storefront-rebuild-v1 .market-announcement-lane,
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 .market-announcement-lane-services,
+html body main.storefront-rebuild-v1 .market-announcement-track,
+html body main.storefront-rebuild-v1 .market-announcement-marquee-track,
+html body main.storefront-rebuild-v1 .market-announcement-static {
+  border-radius: 0 !important;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  box-shadow: none !important;
+}
