@@ -84,7 +84,7 @@ export default function SellerRegistrationCompletePage() {
             <span className="seller-review-step"><ShieldCheck size={15} /> Vendor access after approval</span>
           </div>
           <div style={{ padding: "18px 20px", margin: "22px 0", background: "#fff1e8", border: "1px solid rgba(255,90,0, 0.24)", borderRadius: 12, textAlign: "left" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 9, fontWeight: 800, color: "var(--brand-orange-contrast)" }}><Clock3 size={18} /> Estimated review time: 5 business days</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 9, fontWeight: 800, color: "#963700" }}><Clock3 size={18} /> Estimated review time: 5 business days</div>
             <p style={{ margin: "10px 0 0", color: "#202a24", lineHeight: 1.6 }}>Our team will review your vendor details and identity documents. Your application remains pending until a reviewer makes a decision. You can publish products only after your vendor account is approved.</p>
           </div>
           <p className="muted">A confirmation email will be sent to your verified email address. Check your inbox and spam folder for updates.</p>
