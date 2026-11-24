@@ -1582,22 +1582,22 @@ export default function HomePage() {
             <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} onClick={() => toggleDropdownByUser("workspace", mobileMenu, setMobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
             {mobileMenu && <div className="workspace-menu-panel" role="dialog" aria-label="Dashboard and workspace menu">
               <div className="workspace-menu-heading"><span className="section-kicker">KEJETIA WORKSPACE</span><button type="button" className="icon-button" aria-label="Close menu" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><X size={18}/></button></div>
-              <Link href="/" onClick={() => setMobileMenu(false)}><ShoppingBag size={17}/> Home</Link>
-              <Link href="/?saved=1" onClick={() => setMobileMenu(false)}><Heart size={17}/> {t("savedItems")}</Link>
+              <Link href="/" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><ShoppingBag size={17}/> Home</Link>
+              <Link href="/?saved=1" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Heart size={17}/> {t("savedItems")}</Link>
               <div className="workspace-menu-section-label">Explore marketplace</div>
-              <a href="#products" onClick={() => setMobileMenu(false)}><Search size={17}/> {t("todaysFinds")}</a>
-              <a href="#deals" onClick={() => setMobileMenu(false)}><Sparkles size={17}/> {t("deals")}</a>
-              <a href="#products" onClick={() => setMobileMenu(false)}><Store size={17}/> {t("localSellers")}</a>
-              <a href="#products" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> {t("newArrivals")}</a>
-              <Link href="/workspace" onClick={() => setMobileMenu(false)}><ShoppingBag size={17}/> Workspace overview</Link>
-              <Link href="/settings" onClick={() => setMobileMenu(false)}><ShieldCheck size={17}/> Settings & security</Link>
-              <Link href="/orders" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Track my orders</Link>
-              {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" onClick={() => setMobileMenu(false)}><Store size={17}/> Vendor workspace</Link>}
-              <Link href="/advertiser/signup" onClick={() => setMobileMenu(false)}><Sparkles size={17}/> Advertise with us</Link>
-              <Link href="/privacy" onClick={() => setMobileMenu(false)}><ShieldCheck size={17}/> Privacy policy</Link>
-              <Link href="/terms" onClick={() => setMobileMenu(false)}><PackageCheck size={17}/> Terms & conditions</Link>
+              <a href="#products" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Search size={17}/> {t("todaysFinds")}</a>
+              <a href="#deals" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Sparkles size={17}/> {t("deals")}</a>
+              <a href="#products" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Store size={17}/> {t("localSellers")}</a>
+              <a href="#products" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><PackageCheck size={17}/> {t("newArrivals")}</a>
+              <Link href="/workspace" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><ShoppingBag size={17}/> Workspace overview</Link>
+              <Link href="/settings" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><ShieldCheck size={17}/> Settings & security</Link>
+              <Link href="/orders" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><PackageCheck size={17}/> Track my orders</Link>
+              {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Store size={17}/> Vendor workspace</Link>}
+              <Link href="/advertiser/signup" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Sparkles size={17}/> Advertise with us</Link>
+              <Link href="/privacy" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><ShieldCheck size={17}/> Privacy policy</Link>
+              <Link href="/terms" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><PackageCheck size={17}/> Terms & conditions</Link>
               
-              <Link href="/help" onClick={() => setMobileMenu(false)}><Headphones size={17}/> Help centre & support</Link>
+              <Link href="/help" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Headphones size={17}/> Help centre & support</Link>
             </div>}
           </div>
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Online Mall home">
@@ -1682,28 +1682,28 @@ export default function HomePage() {
                 {!isAuthenticated ? <>
                   <div className="account-switcher-current"><span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span><span><strong>{t("welcome")}</strong><small>{t("signInToAccess")}</small></span></div>
                   <div className="account-switcher-divider" />
-                  <Link href="/account" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><LogIn size={17}/><span className="account-switcher-option-copy"><strong>Sign in</strong><small>Access your account and orders</small></span></Link>
-                  <Link href="/signup" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><UserRound size={17}/><span className="account-switcher-option-copy"><strong>{t("createAccount")}</strong><small>{t("joinMarketplace")}</small></span></Link>
+                  <Link href="/account" role="menuitem" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}><LogIn size={17}/><span className="account-switcher-option-copy"><strong>Sign in</strong><small>Access your account and orders</small></span></Link>
+                  <Link href="/signup" role="menuitem" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}><UserRound size={17}/><span className="account-switcher-option-copy"><strong>{t("createAccount")}</strong><small>{t("joinMarketplace")}</small></span></Link>
                 </> : <>
                 <div className="account-switcher-current">{profilePhotoUrl ? <Image src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span>}<span><strong>{fullName || "Your account"}</strong><small>Kejetia Online Mall</small></span></div>
                 <div className="account-switcher-section-label">{t("switchAccount")}</div>
-                <Link href="/" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><ShoppingBag size={17}/><span className="account-switcher-option-copy"><strong>{t("buyerAccount")}</strong><small>{t("manageOrders")}</small></span></Link>
-                {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Store size={17}/><span className="account-switcher-option-copy"><strong>{t("vendorAccount")}</strong><small>{sellerStatus === "approved" ? t("openWorkspace") : sellerStatus ? `${t("vendorStatus")}: ${sellerStatus}` : t("openWorkspace")}</small></span></Link>}
-                <Link href={hasCompanyAccount ? "/advertise" : "/advertiser/signup"} role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Building2 size={17}/><span className="account-switcher-option-copy"><strong>{t("businessAccount")}</strong><small>{hasCompanyAccount ? t("openBusinessWorkspace") : t("createBusiness")}</small></span></Link>
+                <Link href="/" role="menuitem" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}><ShoppingBag size={17}/><span className="account-switcher-option-copy"><strong>{t("buyerAccount")}</strong><small>{t("manageOrders")}</small></span></Link>
+                {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" role="menuitem" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}><Store size={17}/><span className="account-switcher-option-copy"><strong>{t("vendorAccount")}</strong><small>{sellerStatus === "approved" ? t("openWorkspace") : sellerStatus ? `${t("vendorStatus")}: ${sellerStatus}` : t("openWorkspace")}</small></span></Link>}
+                <Link href={hasCompanyAccount ? "/advertise" : "/advertiser/signup"} role="menuitem" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}><Building2 size={17}/><span className="account-switcher-option-copy"><strong>{t("businessAccount")}</strong><small>{hasCompanyAccount ? t("openBusinessWorkspace") : t("createBusiness")}</small></span></Link>
                 <div className="account-switcher-divider" />
-                <Link href="/settings" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Settings size={17}/> {t("settingsPrivacy")}</Link>
-                <Link href="/help" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><CircleHelp size={17}/> {t("helpSupport")}</Link>
-                <Link href="/help" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Flag size={17}/> {t("reportProblem")}</Link>
-                <Link href="/settings/display-accessibility" role="menuitem" onClick={() => setAccountSwitcherOpen(false)}><Accessibility size={17}/> {t("accessibility")}</Link>
+                <Link href="/settings" role="menuitem" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}><Settings size={17}/> {t("settingsPrivacy")}</Link>
+                <Link href="/help" role="menuitem" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}><CircleHelp size={17}/> {t("helpSupport")}</Link>
+                <Link href="/help" role="menuitem" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}><Flag size={17}/> {t("reportProblem")}</Link>
+                <Link href="/settings/display-accessibility" role="menuitem" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}><Accessibility size={17}/> {t("accessibility")}</Link>
                 <button type="button" role="menuitem" onClick={async () => { try { await fetch("/api/auth/signout", { method: "POST" }); } finally { window.location.assign("/account"); } }}><LogOut size={17}/> {t("logOut")}</button>
                 <div className="account-switcher-divider" />
                 <nav className="account-menu-footer-links" aria-label="Legal and information links">
-                  <Link href="/privacy" onClick={() => setAccountSwitcherOpen(false)}>{t("privacy")}</Link>
-                  <Link href="/terms" onClick={() => setAccountSwitcherOpen(false)}>{t("terms")}</Link>
-                  <Link href="/advertiser/signup" onClick={() => setAccountSwitcherOpen(false)}>{t("advertising")}</Link>
-                  <Link href="/advertiser-legal" onClick={() => setAccountSwitcherOpen(false)}>{t("adChoices")}</Link>
-                  <Link href="/cookies" onClick={() => setAccountSwitcherOpen(false)}>{t("cookies")}</Link>
-                  <Link href="/help" onClick={() => setAccountSwitcherOpen(false)}>{t("more")}</Link>
+                  <Link href="/privacy" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}>{t("privacy")}</Link>
+                  <Link href="/terms" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}>{t("terms")}</Link>
+                  <Link href="/advertiser/signup" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}>{t("advertising")}</Link>
+                  <Link href="/advertiser-legal" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}>{t("adChoices")}</Link>
+                  <Link href="/cookies" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}>{t("cookies")}</Link>
+                  <Link href="/help" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}>{t("more")}</Link>
                 </nav>
                 </>}
               </div>}
@@ -1737,8 +1737,8 @@ export default function HomePage() {
               ].map((item) => {
                 const style = { display: "flex", alignItems: "center", gap: "9px", width: "100%", minHeight: "38px", padding: "6px 8px", borderRadius: "5px", color: "#30343a", textDecoration: "none" as const, fontWeight: 400 };
                 const copy = <span style={{ display: "flex", flexDirection: "column", gap: "2px", textAlign: "left", minWidth: 0 }}><span style={{ fontSize: "12px", fontWeight: 400, lineHeight: 1.25 }}>{item.label}</span><small style={{ fontSize: "10px", fontWeight: 400, lineHeight: 1.25, color: "#737b85" }}>{item.detail}</small></span>;
-                if ("external" in item && item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => setSupportMenuOpen(false)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
-                return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => setSupportMenuOpen(false)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
+                if ("external" in item && item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
+                return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
               })}
             </div>}
           </div>

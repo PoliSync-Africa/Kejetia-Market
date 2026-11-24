@@ -480,8 +480,12 @@ test("hover dismissal waits briefly and ordinary pointerovers do not cancel the 
   assert.match(handler, /if \(!active\) return;[\s\S]*?clearHoverCloseTimer\(\)/);
 });
 
-test("in-panel saved and filter dismissals clear their pinned menu state", async () => {
+test("in-panel dismissals clear the matching dropdown pin", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /saved-panel-footer[\s\S]*?pinnedDropdownsRef\.current\.delete\("wishlistMenu"\)/);
-  assert.match(home, /pinnedDropdownsRef\.current\.delete\("filters"\)/);
+  assert.ok(home.includes('saved-panel-footer'));
+  assert.ok(home.includes('onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}'));
+  assert.ok(home.includes('onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}'));
+  assert.ok(home.includes('onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}'));
+  assert.ok(home.includes('pinnedDropdownsRef.current.delete("wishlistMenu")'));
+  assert.ok(home.includes('pinnedDropdownsRef.current.delete("filters")'));
 });
