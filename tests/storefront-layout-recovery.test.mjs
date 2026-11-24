@@ -87,7 +87,7 @@ test("marketplace service messages are integrated into the slim two-lane announc
   assert.match(home, /Photo search/);
   assert.match(home, /imageSearchInputRef\.current\?\.click\(\)/);
   assert.match(home, /Find trusted business partners/);
-  assert.match(home, /Discover brands, manufacturers, suppliers and retailers/);
+  assert.match(home, /Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall\\./);
   assert.match(home, /href="\/seller\/register"/);
   assert.match(home, /href="\/advertiser\/signup"/);
   assert.doesNotMatch(home, /campaign-seller-ctas container campaign-seller-service-row/);
@@ -159,7 +159,7 @@ test("global and premium styles use the exact sampled Kejetia orange for strong 
   assert.match(globalCss, /--brand-orange-rgb:255,90,0/);
   assert.match(globalCss, /--brand-orange-contrast:#C44700/);
   assert.match(premiumCss, /--km-premium-orange: #FF5A00/);
-  assert.match(premiumCss, /lower orange announcement lane/);
+  assert.match(premiumCss, /Two-line compact announcement marquee/);
   assert.match(premiumCss, /market-announcement-service-item strong[\s\S]*?color: #171b24 !important/);
   assert.match(premiumCss, /search-tool-button\s*\{[\s\S]*?color: #FF5A00 !important/);
 });
@@ -192,7 +192,7 @@ test("Kejetia AI launch and photo search remain available in the downward servic
   const ticker = home.slice(start, end);
   assert.ok(start >= 0 && end > start, "service ticker must exist inside the header");
   assert.match(ticker, /Try AI/);
-  assert.match(ticker, /Photo search/);
+  assert.match(ticker, /Search by photo/);
   assert.match(ticker, /setAssistantAutoSpeak\(true\)/);
   assert.match(ticker, /imageSearchInputRef\.current\?\.click\(\)/);
   assert.match(css, /kejetia-service-ticker-down/);
