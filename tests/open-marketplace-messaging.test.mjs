@@ -34,7 +34,8 @@ test("message access is participant-scoped and cannot target an unavailable or s
 });
 
 test("conversation loads preserve inbox items and fetch the latest messages in chronological order", () => {
-  assert.match(route, /const items = await loadInboxItems\(db, conversations, messages, user\._id\)/);
+  assert.match(route, /const threadMessages = await loadThread\\(messages, conversation\\._id, user\\._id\\);[\\s\\S]*?const items = await loadInboxItems\\(db, conversations, messages, user\\._id\\)/);
+  assert.match(route, /if \\(!conversation\\) \\{[\\s\\S]*?const items = await loadInboxItems\\(db, conversations, messages, user\\._id\\)/);
   assert.match(route, /\.sort\(\{ createdAt: -1, _id: -1 \}\)[\s\S]*?\.limit\(MESSAGE_PAGE_SIZE\)/);
   assert.match(route, /const threadMessages = newestFirst\.reverse\(\)/);
   assert.match(route, /items,\s*unreadCount,\s*currentUserId/);
