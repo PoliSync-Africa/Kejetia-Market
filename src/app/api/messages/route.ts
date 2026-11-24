@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ObjectId, type Db } from "mongodb";
+import { ObjectId, type Db, type Collection } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
@@ -99,8 +99,16 @@ function toPublicConversation(conversation: Conversation) {
   };
 }
 
-async function loadInboxItems(db: Db, conversations: ReturnType<Db["collection"]>, messages: ReturnType<Db["collection"]>, userId: ObjectId) {
-  const rows = await conversations.find({ participantIds: userId }).sort({ updatedAt: -1, _id: -1 }).limit(INBOX_PAGE_SIZE).toArray() as Conversation[];
+async function loadInboxItems(
+  db: Db,
+  conversations: Collection<Conversation>,
+  messages: Collection<SellerMessage>,
+  userId: ObjectId
+) {
+  const rows = await conversations.find({ participantIds: userId })
+    .sort({ updatedAt: -1, _id: -1 })
+    .limit(INBOX_PAGE_SIZE)
+    .toArray();
   return Promise.all(rows.map(async conversation => {
     const otherId = conversation.buyerId.equals(userId) ? conversation.sellerId : conversation.buyerId;
     const [other, unreadCount] = await Promise.all([
@@ -122,12 +130,12 @@ async function loadInboxItems(db: Db, conversations: ReturnType<Db["collection"]
   }));
 }
 
-async function loadThread(messages: ReturnType<Db["collection"]>, conversationId: ObjectId, userId: ObjectId) {
+async function loadThread(messages: Collection<SellerMessage>, conversationId: ObjectId, userId: ObjectId) {
   // Read only the newest page, then restore chronological display order.
   const newestFirst = await messages.find({ conversationId })
     .sort({ createdAt: -1, _id: -1 })
     .limit(MESSAGE_PAGE_SIZE)
-    .toArray() as SellerMessage[];
+    .toArray();
   const threadMessages = newestFirst.reverse();
 
   // Mark only messages actually returned to this participant as read.
