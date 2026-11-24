@@ -100,11 +100,11 @@ test("marketplace service messages are integrated into the slim two-lane announc
   assert.match(css, /market-announcement-service-action[\s\S]*?border-left: 1px solid #d5d8dd !important/);
 });
 
-test("header has iPhone-inspired rounded top corners and orange Save to Wishlist label", async () => {
+test("header has iPhone-inspired rounded top corners and orange Wishlist label", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(home, /aria-label={\x60Wishlist\$\{wishlist\.length \? \x60, \$\{wishlist\.length\} saved\x60 : ""\}\x60}/);
-  assert.match(home, /<span className="wishlist-action-label">Save to Wishlist<\/span>/);
+  assert.match(home, /<span className="wishlist-action-label">Wishlist<\/span>/);
   assert.match(css, /iPhone-inspired rounded upper silhouette and orange Wishlist action/);
   assert.match(css, /border-top-left-radius: 25px !important/);
   assert.match(css, /border-top-right-radius: 25px !important/);
@@ -273,7 +273,7 @@ test("header contains continuous announcements, black service ticker, support, a
 test("header message, support, notifications, wishlist and account actions use transparent icon-label layouts", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(home, /className="[^"]*\\bmessages-header-action\\b[^"]*"/);
+  assert.ok(home.includes('className="header-action messages-header-action"'));
   assert.match(home, /className="notification-trigger"/);
   assert.match(home, /className="wishlist-action-label">Wishlist/);
   assert.ok(home.includes('account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}'));
