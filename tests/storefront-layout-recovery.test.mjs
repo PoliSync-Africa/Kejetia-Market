@@ -253,7 +253,7 @@ test("header contains continuous announcements, black service ticker, support, a
   assert.match(home, /Support centre/);
   assert.match(home, /Safety centre/);
   assert.match(home, /Kejetia AI Chat Bot/);
-  assert.match(home, /href="\\/support\\/ai"/);
+  assert.ok(home.includes('href: "/support/ai"'));
   assert.doesNotMatch(home, /In-app messages/);
   assert.match(home, /Chat on WhatsApp/);
   assert.match(home, /wa\.me\/233540992581/);
