@@ -476,3 +476,26 @@ test("menu click-close paths clear their pin and category trigger sits above bac
   assert.match(home, /onClick=\{\(\) => closeDropdownByUser\("accountMenu", setAccountSwitcherOpen\)\}/);
   assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
 });
+
+
+test("dropdown hover dismissal preserves the grace period and ignores ordinary page pointerovers", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const hoverStart = home.indexOf("function openDropdownOnHover(event: PointerEvent)");
+  const leaveStart = home.indexOf("function closeDropdownsAfterPointerLeaves", hoverStart);
+  const leaveEnd = home.indexOf("function closeDropdownsOnEscape", leaveStart);
+  const hoverHandler = home.slice(hoverStart, leaveStart);
+  const leaveHandler = home.slice(leaveStart, leaveEnd);
+  assert.ok(hoverStart >= 0 && leaveStart > hoverStart && leaveEnd > leaveStart);
+  assert.match(hoverHandler, /if \(!\(workspace \|\| filters \|\| categories \|\| megaCategories \|\| languageMenu \|\| accountMenu \|\| wishlistMenu \|\| supportMenu\)\) return;[\s\S]*?if \(hoverCloseTimer\)/);
+  assert.match(leaveHandler, /hoverCloseTimer = setTimeout\(\(\) => \{[\s\S]*?\}, 180\);/);
+  assert.match(home, /function closeDropdownsOnEscape[\s\S]*?clearTimeout\(hoverCloseTimer\)/);
+});
+
+test("category mega-menu backdrop is excluded from hover bridge and stays below the trigger", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(home, /\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu",\s*setOpen/);
+  assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) setMegaMenuOpen\(false\)/);
+  assert.match(css, /\.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
+  assert.match(css, /\.kejetia-category-backdrop\s*\{[\s\S]*?inset: var\(--kejetia-category-backdrop-top, 114px\) 0 0 !important/);
+});
