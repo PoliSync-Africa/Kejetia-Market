@@ -369,3 +369,12 @@ test("tablet header preserves the authenticated account label and chevron while 
   assert.match(css, /account-avatar-authenticated > \.account-profile-label\s*\{[\s\S]*?display: inline-block !important/);
   assert.match(css, /account-avatar-authenticated > \.account-dropdown-indicator\s*\{[\s\S]*?display: inline-flex !important/);
 });
+
+
+test("closing the wishlist removes only the saved query parameter to prevent focus refresh reopening it", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /Keep the URL in sync with user-driven panel dismissal[\\s\\S]*?if \\(savedOpen \\|\\| typeof window === "undefined"\\) return/);
+  assert.match(home, /url\\.searchParams\\.delete\\("saved"\\)/);
+  assert.match(home, /window\\.history\\.replaceState\\(window\\.history\\.state, "", url\\.pathname \\+ url\\.search \\+ url\\.hash\\)/);
+  assert.match(home, /\\}, \\[savedOpen\\]\\);/);
+});
