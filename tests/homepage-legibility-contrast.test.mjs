@@ -41,3 +41,17 @@ test("homepage supporting copy has readable contrast on the paper and white surf
   assert.ok(contrastRatio("#596057", "#fbf8f2") >= 4.5);
   assert.ok(contrastRatio("#555b52", "#ffffff") >= 4.5);
 });
+
+
+test("seller registration review-time notice meets WCAG AA contrast", async () => {
+  const page = await readFile(new URL("../src/app/seller/registration-complete/page.tsx", import.meta.url), "utf8");
+  const foreground = "#963700";
+  const background = "#fff1e8";
+
+  assert.match(page, /background:\s*"#fff1e8"/i);
+  assert.match(page, /fontWeight:\s*800,\s*color:\s*"#963700"/i);
+  assert.ok(
+    contrastRatio(foreground, background) >= 4.5,
+    "Estimated review time text must meet WCAG AA contrast against its card background",
+  );
+});
