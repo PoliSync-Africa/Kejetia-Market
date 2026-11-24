@@ -361,3 +361,18 @@ test("service ticker uses a relative loop offset rather than a mobile-specific h
   assert.match(keyframes, /to\s*\{\s*transform:\s*translateY\(0\)/);
   assert.doesNotMatch(keyframes, /translateY\(-104px\)|translateY\(-100px\)/);
 });
+
+
+test("header utility actions retain visible names, transparent styling, and unread badges on desktop and mobile", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const finalLayer = css.slice(css.lastIndexOf("Final responsive header utility correction"));
+  for (const selector of [
+    ".messages-header-action", ".notification-trigger", ".wishlist-head",
+    ".account-avatar-only", ".header-support-action"
+  ]) assert.ok(finalLayer.includes(selector), `missing responsive utility selector: ${selector}`);
+  assert.match(finalLayer, /background:\s*transparent !important/);
+  assert.match(finalLayer, /messages-head-icon i[\s\S]*?background:\s*#ff5a00 !important/);
+  assert.match(finalLayer, /wishlist-head > \.wishlist-action-label[\s\S]*?visibility:\s*visible !important/);
+  assert.match(finalLayer, /header-support-action > span[\s\S]*?display:\s*inline !important/);
+  assert.match(finalLayer, /@media \(max-width: 760px\)[\s\S]*?account-avatar-only > \.account-profile-label[\s\S]*?visibility:\s*visible !important/);
+});
