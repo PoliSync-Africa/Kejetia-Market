@@ -2,11 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-test("homepage announcement banner uses accessible Kejetia orange with white foreground text", async () => {
+test("announcement strip is flat approved Kejetia orange without dark borders, shadows, or rounded edges", async () => {
   const styles = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(styles, /Accessible mobile and announcement contrast recovery/);
-  assert.match(styles, /\.market-announcement-carousel,[\s\S]*?background-color: #A83B00 !important;[\s\S]*?color: #ffffff !important;/i);
-  assert.match(styles, /\.market-announcement-promo-copy small\s*\{\s*color: #ffffff !important;/i);
+  const start = styles.lastIndexOf("Final edge-to-edge announcement strip override: approved orange only, no dark edge or curve.");
+  assert.notEqual(start, -1, "final edge-to-edge announcement override should exist");
+  const finalStrip = styles.slice(start);
+  assert.match(finalStrip, /\.market-announcement-carousel\s*\{[\s\S]*?background: #FF5A00 !important;[\s\S]*?border: 0 !important;[\s\S]*?border-radius: 0 !important;[\s\S]*?box-shadow: none !important/);
+  assert.match(finalStrip, /\.market-announcement-lane-primary,[\s\S]*?background: #FF5A00 !important;[\s\S]*?border-radius: 0 !important;[\s\S]*?box-shadow: none !important/);
+  assert.match(finalStrip, /market-announcement-carousel::before[\s\S]*?content: none !important;[\s\S]*?display: none !important/);
+  assert.match(styles, /market-announcement-lane-primary \.market-announcement-promo-copy small\s*\{[\s\S]*?color: rgba\(255,255,255,\.94\) !important;/);
+  assert.match(styles, /market-announcement-service-detail\s*\{[\s\S]*?color: #171b24 !important;/);
 });
 
 test("floating WhatsApp support label stays hidden until requested and remains contrast-safe", async () => {
