@@ -464,8 +464,8 @@ test("support menu keeps the message-support destination when links use data-dri
 
 test("dropdown pointer leave uses a short grace period unless the menu is pinned", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /function closeDropdownsAfterPointerLeaves\\(event: PointerEvent\\)[\\s\\S]*?if \\(!active \\|\\| pinnedDropdownsRef\\.current\\.has\\(active\\.key\\)\\) return;[\\s\\S]*?hoverCloseTimer = setTimeout\\(\\(\\) => \\{[\\s\\S]*?if \\(!pinnedDropdownsRef\\.current\\.has\\(active\\.key\\)\\) active\\.setOpen\\(false\\);[\\s\\S]*?\\}, 180\\)/);
-  assert.match(home, /function openDropdownOnHover\\(event: PointerEvent\\)[\\s\\S]*?if \\(!\\(workspace \\|\\| filters \\|\\| categories \\|\\| megaCategories \\|\\| languageMenu \\|\\| accountMenu \\|\\| wishlistMenu \\|\\| supportMenu\\)\\) return;[\\s\\S]*?if \\(hoverCloseTimer\\)[\\s\\S]*?clearTimeout\\(hoverCloseTimer\\)/);
+  assert.match(home, /function closeDropdownsAfterPointerLeaves\(event: PointerEvent\)[\s\S]*?if \(!active \|\| pinnedDropdownsRef\.current\.has\(active\.key\)\) return;[\s\S]*?hoverCloseTimer = setTimeout\(\(\) => \{[\s\S]*?if \(!pinnedDropdownsRef\.current\.has\(active\.key\)\) active\.setOpen\(false\);[\s\S]*?\}, 180\)/);
+  assert.match(home, /function openDropdownOnHover\(event: PointerEvent\)[\s\S]*?if \(!\(workspace \|\| filters \|\| categories \|\| megaCategories \|\| languageMenu \|\| accountMenu \|\| wishlistMenu \|\| supportMenu\)\) return;[\s\S]*?if \(hoverCloseTimer\)[\s\S]*?clearTimeout\(hoverCloseTimer\)/);
 });
 
 test("menu click-close paths clear their pin and category trigger sits above backdrop", async () => {
@@ -488,8 +488,8 @@ test("dropdown hover dismissal preserves the grace period and ignores ordinary p
   assert.match(hoverHandler, /if \(!\(workspace \|\| filters \|\| categories \|\| megaCategories \|\| languageMenu \|\| accountMenu \|\| wishlistMenu \|\| supportMenu\)\) return;[\s\S]*?if \(hoverCloseTimer\)/);
   assert.match(leaveHandler, /hoverCloseTimer = setTimeout\(\(\) => \{[\s\S]*?\}, 180\);/);
   assert.match(home, /function closeDropdownsOnEscape[\s\S]*?clearTimeout\(hoverCloseTimer\)/);
-  assert.match(home, /menu.key !== activeKey && !pinnedDropdownsRef\\.current\\.has\\(menu.key\\)/);
-  assert.match(home, /if \\(pinnedDropdownsRef\\.current\\.has\\(activeKey\\)\\) return/);
+  assert.match(home, /menu.key !== activeKey && !pinnedDropdownsRef\.current\.has\(menu.key\)/);
+  assert.match(home, /if \(pinnedDropdownsRef\.current\.has\(activeKey\)\) return/);
 });
 
 test("category mega-menu backdrop is excluded from hover bridge and stays below the trigger", async () => {
