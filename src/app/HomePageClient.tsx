@@ -332,6 +332,7 @@ export default function HomePage() {
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [notificationsError, setNotificationsError] = useState("");
   const [savedOpen, setSavedOpen] = useState(false);
+  const savedWasOpenRef = useRef(false);
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
 
   useEffect(() => {
@@ -916,35 +917,23 @@ export default function HomePage() {
     } catch { /* Panels remain available from the header. */ }
   }, [isAuthenticated, accountAuthLoading]);
 
-  // Keep URL cleanup disabled until the initial deep-link/auth resolver has run.
-  // This prevents the initial false state from erasing ?saved=1 before it opens.
-  const [savedDeepLinkResolved, setSavedDeepLinkResolved] = useState(false);
-  const savedWasOpenRef = useRef(false);
-  useEffect(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const wantsSaved = params.get("saved") === "1";
-      if (accountAuthLoading) return;
-      // Let the resolver above handle redirects/opening before enabling cleanup.
-      if (wantsSaved && isAuthenticated && !savedOpen) return;
-      setSavedDeepLinkResolved(true);
-    } catch {
-      setSavedDeepLinkResolved(true);
-    }
-  }, [isAuthenticated, accountAuthLoading, savedOpen]);
-
+  // Only remove the deep-link flag after the Wishlist has actually been opened
+  // and subsequently dismissed; the initial closed state is not a dismissal.
   useEffect(() => {
     if (savedOpen) {
       savedWasOpenRef.current = true;
       return;
     }
-    if (!savedDeepLinkResolved || !savedWasOpenRef.current || typeof window === "undefined") return;
+    if (!savedWasOpenRef.current || typeof window === "undefined") return;
     const url = new URL(window.location.href);
-    if (url.searchParams.get("saved") !== "1") return;
+    if (url.searchParams.get("saved") !== "1") {
+      savedWasOpenRef.current = false;
+      return;
+    }
     url.searchParams.delete("saved");
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
     savedWasOpenRef.current = false;
-  }, [savedOpen, savedDeepLinkResolved]);
+  }, [savedOpen]);
   useEffect(() => {
     if (!wishlistReady) return;
     try { window.localStorage.setItem("kejetia-market-saved-products", JSON.stringify(wishlist)); } catch { /* Saved items remain in this session. */ }
