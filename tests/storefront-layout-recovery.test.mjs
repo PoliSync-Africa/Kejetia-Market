@@ -316,3 +316,10 @@ test("account chevron is hidden when signed out and visible when authenticated a
   assert.match(css, /account-avatar-only\.account-avatar-signed-out > \.account-dropdown-indicator\s*\{[\s\S]*?display: none !important;[\s\S]*?visibility: hidden !important/);
   assert.match(css, /account-avatar-only\.account-avatar-authenticated > \.account-dropdown-indicator\s*\{[\s\S]*?display: inline-flex !important;[\s\S]*?visibility: visible !important/);
 });
+
+test("mobile bottom navigation keeps all shortcut items evenly spaced inside the storefront", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(css, /main\.storefront-rebuild-v1 \.mobile-bottom-nav > a,[\s\S]*?main\.storefront-rebuild-v1 \.mobile-bottom-nav > \.mobile-bottom-notification-trigger \{[\s\S]*?flex: 1 1 20% !important/);
+  assert.match(css, /main\.storefront-rebuild-v1 \.mobile-bottom-nav > \.mobile-bottom-notification-trigger > button \{[\s\S]*?width: 100% !important/);
+  assert.match(css, /main\.storefront-rebuild-v1 \.mobile-bottom-nav > \.mobile-bottom-filter-trigger > button \{[\s\S]*?width: 100% !important/);
+});
