@@ -4034,3 +4034,354 @@ html body main.storefront-rebuild-v1 .kejetia-benefit-item > svg {
     max-width: calc(100% - 28px) !important;
   }
 }
+
+
+/* Two-line compact announcement marquee: continuous primary lane and service ticker. */
+@keyframes kejetia-announcement-marquee-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes kejetia-service-ticker-down {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+html body main.storefront-rebuild-v1 .market-announcement-marquee-track {
+  display: flex !important;
+  width: max-content !important;
+  min-width: 200% !important;
+  animation: kejetia-announcement-marquee-left 96s linear infinite;
+  will-change: transform;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-track {
+  display: flex !important;
+  flex-direction: column !important;
+  animation: kejetia-service-ticker-down 24s linear infinite;
+  will-change: transform;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-item strong {
+  color: #171b24 !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-detail {
+  color: #171b24 !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-action {
+  color: #171b24 !important;
+  border-left: 1px solid #d5d8dd !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-item {
+  border-right: 1px solid rgba(255,255,255,.38) !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-item > svg {
+  color: #FF5A00 !important;
+}
+
+/* Accessible mobile and announcement contrast recovery. */
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-promo-copy small {
+  color: rgba(255,255,255,.94) !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .header-support-action {
+  background: #fff6f0 !important;
+  color: #FF5A00 !important;
+}
+
+/* Premium second announcement lane: black surface, white copy, subtle white dividers. */
+html body main.storefront-rebuild-v1 .market-announcement-lane-services {
+  background: #111111 !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-item strong,
+html body main.storefront-rebuild-v1 .market-announcement-service-detail,
+html body main.storefront-rebuild-v1 .market-announcement-service-action {
+  color: #FFFFFF !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-detail {
+  border-left-color: rgba(255,255,255,.24) !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-action {
+  border-left: 1px solid rgba(255,255,255,.38) !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-item > svg {
+  color: #FF5A00 !important;
+}
+
+/* Final announcement sizing and square top edge: +5% height, no curves. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel,
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 .market-announcement-lane-services {
+  border-radius: 0 !important;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel {
+  height: 56.7px !important;
+  max-height: 56.7px !important;
+  overflow: hidden !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .market-announcement-carousel {
+    height: 52.5px !important;
+    max-height: 52.5px !important;
+  }
+}
+
+/* Final edge-to-edge announcement strip override: approved orange only, no dark edge or curve. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  background: #FF5A00 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-track {
+  background: #FF5A00 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel::before,
+html body main.storefront-rebuild-v1 .market-announcement-carousel::after {
+  content: none !important;
+  display: none !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-promo-copy small {
+  color: rgba(255,255,255,.94) !important;
+}
+
+/* Kejetia visual category mega-menu — photo-led category browsing with a dimmed backdrop. */
+html body main.storefront-rebuild-v1 .kejetia-category-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10039 !important;
+  background: rgba(17, 24, 39, .58) !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-wrap {
+  position: relative !important;
+  z-index: 10041 !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
+  position: absolute !important;
+  top: calc(100% + 4px) !important;
+  left: 0 !important;
+  z-index: 10040 !important;
+  display: grid !important;
+  grid-template-columns: 276px minmax(0, 1fr) !important;
+  width: min(980px, calc(100vw - 24px)) !important;
+  max-height: min(72vh, 680px) !important;
+  overflow: auto !important;
+  pointer-events: auto !important;
+  background: #ffffff !important;
+  color: #171b24 !important;
+  border: 1px solid #e5e7eb !important;
+  box-shadow: 0 18px 48px rgba(17,24,39,.2) !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-sidebar {
+  min-width: 0 !important;
+  overflow-y: auto !important;
+  border-right: 1px solid #e5e7eb !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-tile-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  padding: 16px !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-tile {
+  min-width: 0 !important;
+  color: #171b24 !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip {
+  position: relative !important;
+  overflow: visible !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
+    position: fixed !important;
+    top: 92px !important;
+    left: 8px !important;
+    width: calc(100vw - 16px) !important;
+    max-height: calc(100dvh - 108px) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-category-tile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Final fix: keep the Categories panel visible above the benefits strip and all page content. */
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip,
+html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip {
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-wrap {
+  z-index: 10041 !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
+  z-index: 10040 !important;
+  pointer-events: auto !important;
+}
+
+/* Square off every announcement surface, including nested ticker lanes. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel,
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 .market-announcement-lane-services,
+html body main.storefront-rebuild-v1 .market-announcement-track,
+html body main.storefront-rebuild-v1 .market-announcement-static {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+
+/* Header utility labels: consistently stack each orange icon above a readable text label. */
+html body main.storefront-rebuild-v1 .header-actions .header-action {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  min-width: 48px !important;
+  padding: 3px 5px !important;
+  color: #FF5A00 !important;
+  white-space: nowrap !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-avatar-fallback) {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  font-size: 9px !important;
+  font-weight: 500 !important;
+  line-height: 1.1 !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only.account-avatar-signed-out .account-dropdown-indicator,
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only.account-avatar-authenticated .account-dropdown-indicator {
+  display: inline-flex !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .header-support-action {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .header-support-action > span {
+  display: block !important;
+  font-size: 9px !important;
+  font-weight: 500 !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .header-action,
+html body main.storefront-rebuild-v1 .header-actions .messages-header-action,
+html body main.storefront-rebuild-v1 .header-actions .notification-trigger,
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head,
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action {
+    display: inline-flex !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body main.storefront-rebuild-v1 .market-announcement-marquee-track,
+  html body main.storefront-rebuild-v1 .market-announcement-service-track {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* Final header action refinement: remove capsule buttons and give every icon a readable label. */
+html body main.storefront-rebuild-v1 .header-actions .header-action,
+html body main.storefront-rebuild-v1 .header-actions .messages-header-action,
+html body main.storefront-rebuild-v1 .header-actions .notification-trigger,
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head,
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #FF5A00 !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .wishlist-action-label {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  white-space: nowrap !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .header-support-action > span {
+  display: block !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action {
+    display: inline-flex !important;
+  }
+}
+
+
+/* Accessible static fallback: reduced-motion users must be able to reach every service action. */
+@media (prefers-reduced-motion: reduce) {
+  html body main.storefront-rebuild-v1 .market-announcement-lane-services {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-viewport {
+    height: auto !important;
+    max-height: none !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-track {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    max-height: none !important;
+    animation: none !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-item {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    min-height: 28px !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-clone {
+    display: none !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-action {
+    position: relative !important;
+    pointer-events: auto !important;
+  }
+}
+
+/* Keep the second lane's contrast explicit in the same rule as its black surface. */
+html body main.storefront-rebuild-v1 .market-announcement-lane-services {
+  background: #111111 !important;
+  color: #FFFFFF !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body main.storefront-rebuild-v1 .market-announcement-carousel {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}

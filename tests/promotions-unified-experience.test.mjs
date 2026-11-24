@@ -69,7 +69,7 @@ test("premium brand deals use responsive replaceable slots while videos remain v
   assert.match(home, /\["lucky-day-sales", "Lucky Day Sales"\]/);
   assert.match(home, /\["bronya-akyedee", "Bronya Akyedeɛ"\]/);
   assert.match(home, /featured-product-badge/);
-  assert.match(home, /aria-live="polite"/);
+  assert.match(premiumSection, /aria-live="polite" aria-atomic="true"/, "premium carousel exposes a concise polite live status for page changes");
   assert.match(home, /campaign-premium-tile/);
   assert.match(css, /\.campaign-premium-reference-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:(?:10|12|14)px/, "premium ads should use two desktop columns with consistent spacing");
   assert.doesNotMatch(home, /Showing \\{premiumAds.length/, "premium ad count status should not be shown");
@@ -204,7 +204,7 @@ test("image promotion carousels reserve twenty replaceable slots and use branded
 });
 
 
-test("approved homepage paid-promotion layout keeps premium hero, deal tiles, products, category rail, and secondary ads in order", async () => {
+test("approved homepage paid-promotion layout keeps content ordered and seller CTA in the header ticker", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const premium = home.indexOf('className="campaign-premium-deals"');
@@ -213,12 +213,15 @@ test("approved homepage paid-promotion layout keeps premium hero, deal tiles, pr
   const products = home.indexOf('id="products"');
   const paidZone = home.indexOf('className="homepage-paid-promotions');
   const category = home.indexOf('className="category-rail"');
-  const sellerCtas = home.indexOf('className="campaign-seller-ctas');
+  const sellerRegisterCta = home.indexOf('href="/seller/register" className="market-announcement-service-action"');
+  const headerEnd = home.indexOf("</header>");
   assert.ok(premium >= 0 && dealTiles > premium && campaignBanner > dealTiles && products > campaignBanner, "premium cards, deal tiles, sponsored campaign banner, and featured products should appear in order");
-  assert.ok(paidZone > products && category > paidZone && sellerCtas > category, "additional paid placements, category navigation, and seller CTAs should follow featured products");
+  assert.ok(paidZone > products && category > paidZone, "additional paid placements and category navigation should follow featured products");
+  assert.ok(sellerRegisterCta >= 0 && sellerRegisterCta < headerEnd && home.includes('className="market-announcement-service-track"'), "seller CTA should remain available in the compact header service ticker");
   assert.equal((home.match(/className="category-rail"/g) || []).length, 1, "category rail must not be duplicated");
   const categoryStart = home.indexOf('className="category-rail"');
-  const categoryEnd = home.indexOf('className="campaign-seller-ctas', categoryStart);
+  const categoryEnd = home.indexOf("</section>", categoryStart);
+  assert.ok(categoryEnd > categoryStart, "category rail section must have a closing boundary");
   const categoryMarkup = home.slice(categoryStart, categoryEnd);
   assert.doesNotMatch(categoryMarkup, /category-rail-title|All products/, "the category row should not repeat the heading or All Products chip");
   for (const tile of ["campaign-deal-flash", "campaign-deal-black-friday", "campaign-deal-christmas", "campaign-deal-top", "campaign-deal-best", "campaign-deal-verified"]) assert.ok(home.includes(tile), `missing promotion tile: ${tile}`);
@@ -226,7 +229,7 @@ test("approved homepage paid-promotion layout keeps premium hero, deal tiles, pr
   for (const [language, label] of [["en", "PREMIUM PROMOTION"], ["tw", "DAWURUBƆ TITIRIW"], ["fr", "PROMOTION PREMIUM"]]) assert.ok(home.includes(`"premiumPromotion":"${label}"`), `premium promotion label should be translated for ${language}`);
   assert.match(home, /campaign-brand-spotlight/);
   assert.match(home, /SEASONAL CAMPAIGN · SPONSORED/);
-  assert.match(home, /campaign-advertiser-cta/);
+  assert.match(home, /campaign-advertise-brand-cta/);
   assert.match(css, /\.campaign-deal-tiles\.container\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
   assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.campaign-premium-reference-grid \.campaign-premium-tile:nth-child\(n\+2\)\{display:none\}/);
 });
