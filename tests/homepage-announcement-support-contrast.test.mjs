@@ -39,7 +39,7 @@ test("reduced-motion users can access all service actions without an animated cl
   assert.notEqual(reducedMotionStart, -1, "accessible reduced-motion fallback should exist");
   const reducedMotion = styles.slice(reducedMotionStart);
   assert.match(reducedMotion, /@media \(prefers-reduced-motion: reduce\)/);
-  assert.match(reducedMotion, /market-announcement-carousel\\s*\\{[\\s\\S]*?height: auto !important;[\\s\\S]*?overflow: visible !important/);
+  assert.match(reducedMotion, /market-announcement-carousel\s*\{[\s\S]*?height: auto !important;[\s\S]*?overflow: visible !important/);
   assert.match(reducedMotion, /market-announcement-service-viewport\s*\{[\s\S]*?overflow-x: auto !important/);
   assert.match(reducedMotion, /market-announcement-service-track\s*\{[\s\S]*?animation: none !important;[\s\S]*?transform: none !important/);
   assert.match(reducedMotion, /market-announcement-service-clone\s*\{[\s\S]*?display: none !important/);
