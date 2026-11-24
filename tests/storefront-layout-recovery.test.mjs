@@ -235,6 +235,7 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(home, /className="kejetia-category-tile-grid"/);
   assert.match(home, /className="kejetia-category-tile"/);
   assert.match(home, /<MarketplaceImage src={tile.image}/);
+  assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) \{\s*setMegaMenuOpen\(false\);\s*pinnedDropdownsRef\.current\.delete\("megaCategories"\);\s*\}/);
   assert.match(home, /key: "megaCategories", selector: "\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu", setOpen: setMegaMenuOpen/);
   assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) \{\s*setMegaMenuOpen\(false\);\s*pinnedDropdownsRef\.current\.delete\("megaCategories"\);/);
   const outsideStart = home.indexOf("function closeDropdownsOutside(event: PointerEvent)");
@@ -251,6 +252,7 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(css, /\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(5, minmax\(0, 1fr\)\) !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
 
+  assert.match(home, /if \(!megaMenuOpen\) setMegaMenuActiveCategory\("Featured"\);\s*toggleDropdownByUser\("megaCategories", megaMenuOpen, setMegaMenuOpen\);/);
   assert.match(home, /key: "megaCategories", selector: "\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu"/);
   assert.match(home, /pinnedDropdownsRef\.current\.add\(key\);\s*setOpen\(true\);/);
   assert.match(home, /if \(!megaMenuOpen\) setMegaMenuActiveCategory\("Featured"\);\s*toggleDropdownByUser\("megaCategories", megaMenuOpen, setMegaMenuOpen\);/);
@@ -490,6 +492,12 @@ test("support menu keeps the message-support destination when links use data-dri
 });
 
 
+test("dropdown pointer leave uses a short grace period unless the menu is pinned", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /function closeDropdownsAfterPointerLeaves\(event: PointerEvent\)[\s\S]*?if \(!active\) return;[\s\S]*?if \(pinnedDropdownsRef\.current\.has\(active\.key\)\) return;[\s\S]*?hoverCloseTimer = setTimeout\(\(\) => \{[\s\S]*?if \(!pinnedDropdownsRef\.current\.has\(active\.key\)\) active\.setOpen\(false\);[\s\S]*?\}, 180\)/);
+  assert.match(home, /function openDropdownOnHover\(event: PointerEvent\)[\s\S]*?const active = menuFor\(target\);[\s\S]*?if \(!active\) return;[\s\S]*?clearHoverCloseTimer\(\)/);
+});
+
 test("hover dismissal waits briefly and ordinary pointerovers do not cancel the timer", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const start = home.indexOf("function openDropdownOnHover(event: PointerEvent)");
@@ -568,4 +576,47 @@ test("menu click-close paths clear their pin and category trigger sits above bac
   assert.match(home, /onClick=\{\(\) => closeDropdownByUser\("supportMenu", setSupportMenuOpen\)\}/);
   assert.match(home, /onClick=\{\(\) => closeDropdownByUser\("accountMenu", setAccountSwitcherOpen\)\}/);
   assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
+});
+
+
+test("dropdown hover dismissal preserves the grace period and ignores ordinary page pointerovers", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const hoverStart = home.indexOf("function openDropdownOnHover(event: PointerEvent)");
+  const leaveStart = home.indexOf("function closeDropdownsAfterPointerLeaves", hoverStart);
+  const leaveEnd = home.indexOf("function closeDropdownsOnEscape", leaveStart);
+  const hoverHandler = home.slice(hoverStart, leaveStart);
+  const leaveHandler = home.slice(leaveStart, leaveEnd);
+  assert.ok(hoverStart >= 0 && leaveStart > hoverStart && leaveEnd > leaveStart);
+  assert.match(hoverHandler, /const active = menuFor\(target\);[\s\S]*?if \(!active\) return;[\s\S]*?clearHoverCloseTimer\(\)/);
+  assert.match(leaveHandler, /hoverCloseTimer = setTimeout\(\(\) => \{[\s\S]*?\}, 180\);/);
+  assert.match(home, /function closeDropdownsOnEscape[\s\S]*?clearTimeout\(hoverCloseTimer\)/);
+  assert.match(home, /menu\.key !== active\.key && !pinnedDropdownsRef\.current\.has\(menu\.key\)/);
+  assert.match(home, /if \(pinnedDropdownsRef\.current\.has\(active\.key\)\) return/);
+});
+
+test("category mega-menu backdrop is excluded from hover bridge and stays below the trigger", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const hoverSelectorsStart = home.indexOf("const hoverMenuSelectors = [");
+  const hoverSelectorsEnd = home.indexOf("];", hoverSelectorsStart);
+  const hoverSelectors = home.slice(hoverSelectorsStart, hoverSelectorsEnd);
+  assert.ok(hoverSelectorsStart >= 0 && hoverSelectorsEnd > hoverSelectorsStart);
+  assert.ok(hoverSelectors.includes('".kejetia-category-mega-wrap, .kejetia-category-mega-menu"'));
+  assert.ok(!hoverSelectors.includes(".kejetia-category-backdrop"));
+  assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) \{[\s\S]*?setMegaMenuOpen\(false\);[\s\S]*?pinnedDropdownsRef\.current\.delete\("megaCategories"\);[\s\S]*?\}/);
+  assert.match(css, /\.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
+  assert.match(css, /\.kejetia-category-backdrop\s*\{[\s\S]*?inset: var\(--kejetia-category-backdrop-top, 114px\) 0 0 !important/);
+});
+
+
+test("outside clicks clear only the dismissed menu pin and preserve the menu being used", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const start = home.indexOf("function closeDropdownsOutside(event: PointerEvent)");
+  const end = home.indexOf("function openDropdownOnHover", start);
+  const handler = home.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.doesNotMatch(handler, /pinnedDropdownsRef\.current\.clear\(\)/);
+  for (const key of ["wishlistMenu", "accountMenu", "supportMenu", "filters", "languageMenu", "categories", "megaCategories", "workspace"]) {
+    assert.ok(handler.includes('pinnedDropdownsRef.current.delete("' + key + '")'), "outside dismissal must clear " + key);
+  }
 });

@@ -375,7 +375,7 @@ export default function HomePage() {
       ".workspace-menu-row, .workspace-menu-panel",
       ".header-filter-wrap, .mobile-filter-panel",
       ".all-categories-wrap, #all-categories-menu",
-      ".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop",
+      ".kejetia-category-mega-wrap, .kejetia-category-mega-menu",
       ".storefront-language-wrap",
       ".account-switcher-wrap",
       ".saved-wrap, .mobile-saved-panel",
@@ -479,6 +479,10 @@ export default function HomePage() {
 
     function closeDropdownsOnEscape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
+      if (hoverCloseTimer) {
+        clearTimeout(hoverCloseTimer);
+        hoverCloseTimer = null;
+      }
       clearHoverCloseTimer();
       hoverMenus.forEach((menu) => { menu.setOpen(false); pinnedDropdownsRef.current.delete(menu.key); });
       pinnedDropdownsRef.current.clear();
@@ -524,6 +528,10 @@ export default function HomePage() {
         setAccountRole(String(user?.role || "").toLowerCase());
         setSellerStatus(String(user?.sellerStatus || "").toLowerCase());
         setHasCompanyAccount(Boolean(user?.advertiserAccount));
+        if (!user) {
+          setAccountSwitcherOpen(false);
+          pinnedDropdownsRef.current.delete("accountMenu");
+        }
         if (!user) setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
       } catch {
         if (active && currentRequest === requestId) {
@@ -533,6 +541,8 @@ export default function HomePage() {
           setAccountRole("");
           setSellerStatus("");
           setHasCompanyAccount(false);
+          setAccountSwitcherOpen(false);
+          pinnedDropdownsRef.current.delete("accountMenu");
           setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
         }
       } finally {
@@ -1532,6 +1542,10 @@ export default function HomePage() {
     setActiveCategory(category);
     setSearchResultsVisible(true);
     refreshCatalogueWithFilters({}, query, category, activeBusinessType);
+    setMegaMenuOpen(false);
+    pinnedDropdownsRef.current.delete("megaCategories");
+    setCategoryMenuOpen(false);
+    pinnedDropdownsRef.current.delete("categories");
     setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
     setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
     window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -1614,6 +1628,10 @@ export default function HomePage() {
                     setSpotlightCollection("featured");
                     resetFilters();
                     setSearchResultsVisible(true);
+                    setHeaderFiltersOpen(false);
+                    pinnedDropdownsRef.current.delete("filters");
+                    setLanguageMenuOpen(false);
+                    pinnedDropdownsRef.current.delete("languageMenu");
                     setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
                     setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");
                     window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -1810,8 +1828,18 @@ export default function HomePage() {
             </div>
             <div className="header-support-menu-wrap" style={{ position: "relative", flex: "0 0 auto" }} onMouseEnter={() => setSupportMenuOpen(true)}>
             <button type="button" className="header-action header-support-action" aria-label="Open support menu" title="Support and help centre" aria-haspopup="menu" aria-expanded={supportMenuOpen} onClick={() => {
-              setSupportMenuOpen(true);
+              toggleDropdownByUser("supportMenu", supportMenuOpen, setSupportMenuOpen);
               setNotificationsOpen(false);
+              setSavedOpen(false);
+              pinnedDropdownsRef.current.delete("wishlistMenu");
+              setAccountSwitcherOpen(false);
+              pinnedDropdownsRef.current.delete("accountMenu");
+              setHeaderFiltersOpen(false);
+              pinnedDropdownsRef.current.delete("filters");
+              setLanguageMenuOpen(false);
+              pinnedDropdownsRef.current.delete("languageMenu");
+              setMegaMenuOpen(false);
+              pinnedDropdownsRef.current.delete("megaCategories");
               setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");
               setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
               setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
@@ -1853,6 +1881,8 @@ export default function HomePage() {
                 const items = Array.from(categoryMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
                 if (event.key === "Escape") {
                   event.preventDefault();
+                  setCategoryMenuOpen(false);
+                  pinnedDropdownsRef.current.delete("categories");
                   setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
                   categoryMenuRef.current?.querySelector<HTMLButtonElement>(".all-categories-trigger")?.focus();
                   return;
@@ -1873,10 +1903,13 @@ export default function HomePage() {
                 <button type="button" className="all-categories-trigger" aria-expanded={categoryMenuOpen} aria-controls="all-categories-menu" onClick={() => toggleDropdownByUser("categories", categoryMenuOpen, setCategoryMenuOpen)} onKeyDown={(event) => {
                   if (event.key === "ArrowDown" && !categoryMenuOpen) {
                     event.preventDefault();
+                    pinnedDropdownsRef.current.add("categories");
                     setCategoryMenuOpen(true);
                     window.requestAnimationFrame(() => categoryMenuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus());
                   } else if (event.key === "Escape" && categoryMenuOpen) {
                     event.preventDefault();
+                    setCategoryMenuOpen(false);
+                    pinnedDropdownsRef.current.delete("categories");
                     setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
                   }
                 }}>
@@ -1915,6 +1948,27 @@ export default function HomePage() {
               onClick={() => {
                 if (!megaMenuOpen) setMegaMenuActiveCategory("Featured");
                 toggleDropdownByUser("megaCategories", megaMenuOpen, setMegaMenuOpen);
+                if (pinnedDropdownsRef.current.has("megaCategories") && megaMenuOpen) {
+                  pinnedDropdownsRef.current.delete("megaCategories");
+                  setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
+                } else {
+                  pinnedDropdownsRef.current.add("megaCategories");
+                  if (!megaMenuOpen) setMegaMenuActiveCategory("Featured");
+                  setMegaMenuOpen(true);
+                }
+                setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
+                setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");
+                setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
+                setMegaMenuOpen((open) => {
+                  if (!open) setMegaMenuActiveCategory("Featured");
+                  return !open;
+                });
+                setHeaderFiltersOpen(false);
+                pinnedDropdownsRef.current.delete("filters");
+                setLanguageMenuOpen(false);
+                pinnedDropdownsRef.current.delete("languageMenu");
+                setCategoryMenuOpen(false);
+                pinnedDropdownsRef.current.delete("categories");
                 closeDropdownByUser("filters", setHeaderFiltersOpen);
                 closeDropdownByUser("languageMenu", setLanguageMenuOpen);
                 closeDropdownByUser("categories", setCategoryMenuOpen);
@@ -2451,6 +2505,10 @@ export default function HomePage() {
               return;
             }
             setNotificationsOpen(value => !value);
+            setSavedOpen(false);
+            pinnedDropdownsRef.current.delete("wishlistMenu");
+            setHeaderFiltersOpen(false);
+            pinnedDropdownsRef.current.delete("filters");
             setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");
             setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
           }}>
@@ -2466,8 +2524,11 @@ export default function HomePage() {
               window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved");
               return;
             }
+            pinnedDropdownsRef.current.add("wishlistMenu");
             setSavedOpen(true);
             setNotificationsOpen(false);
+            setHeaderFiltersOpen(false);
+            pinnedDropdownsRef.current.delete("filters");
             setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
             window.history.replaceState(window.history.state, "", "/?saved=1");
           }}
@@ -2476,6 +2537,9 @@ export default function HomePage() {
         </Link>
         <div className="header-filter-wrap mobile-bottom-filter-trigger">
           <button type="button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => {
+            toggleDropdownByUser("filters", headerFiltersOpen, setHeaderFiltersOpen);
+            setSavedOpen(false);
+            pinnedDropdownsRef.current.delete("wishlistMenu");
             if (pinnedDropdownsRef.current.has("filters") && headerFiltersOpen) { pinnedDropdownsRef.current.delete("filters"); setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters"); }
             else { pinnedDropdownsRef.current.add("filters"); setHeaderFiltersOpen(true); }
             setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");
