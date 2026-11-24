@@ -174,7 +174,7 @@ test("search input has no inset border or shadow while parent keeps focus feedba
 test("header filter and language menus render above the carousel and close on outside tap or Escape", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(home, /if \(!target\.closest\("\.storefront-language-wrap"\)\) setLanguageMenuOpen\(false\)/);
+  assert.match(home, /if \(!target\.closest\("\.storefront-language-wrap"\)\) \{ setLanguageMenuOpen\(false\); pinnedDropdownsRef\.current\.delete\("languageMenu"\); \}/);
   assert.match(home, /function closeDropdownsOnEscape\(event: KeyboardEvent\)/);
   assert.match(home, /document\.addEventListener\("keydown", closeDropdownsOnEscape\)/);
   assert.match(home, /document\.removeEventListener\("keydown", closeDropdownsOnEscape\)/);
@@ -221,7 +221,7 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(home, /className="kejetia-category-tile-grid"/);
   assert.match(home, /className="kejetia-category-tile"/);
   assert.match(home, /<MarketplaceImage src={tile.image}/);
-  assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) setMegaMenuOpen\(false\)/);
+  assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu"\)\) \{ setMegaMenuOpen\(false\); pinnedDropdownsRef\.current\.delete\("megaCategories"\); \}/);
   assert.match(home, /setMegaMenuOpen\(false\);[\s\S]*?setMobileMenu\(false\)/);
   assert.match(css, /Kejetia visual category mega-menu — photo-led category browsing with a dimmed backdrop/);
   assert.match(css, /\.kejetia-category-backdrop\s*\{[\s\S]*?background: rgba\(17, 24, 39, \.58\) !important/);
@@ -484,6 +484,7 @@ test("category backdrop leaves the trigger clickable and begins beneath the head
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   const block = css.slice(css.lastIndexOf("Kejetia visual category mega-menu — photo-led category browsing with a dimmed backdrop."));
   assert.match(block, /\.kejetia-category-backdrop\s*\{[\s\S]*?inset: var\(--kejetia-category-backdrop-top, 114px\) 0 0 !important/);
+  assert.match(block, /\.kejetia-category-mega-trigger\s*\{[\s\S]*?position: relative !important/);
   assert.match(block, /\.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
 });
 
