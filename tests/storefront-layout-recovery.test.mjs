@@ -302,3 +302,9 @@ test("header utility labels remain visible and concise across desktop and mobile
   assert.ok(css.includes("account-avatar-only.account-avatar-signed-out .account-dropdown-indicator"));
   assert.ok(css.includes("account-avatar-only.account-avatar-authenticated .account-dropdown-indicator"));
 });
+
+
+test("tablet header visibility rule preserves the authenticated account greeting and chevron", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.ok(css.includes(".header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-profile-label):not(.account-dropdown-indicator)"));
+});
