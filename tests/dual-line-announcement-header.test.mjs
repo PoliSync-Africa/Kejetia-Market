@@ -12,6 +12,9 @@ test("announcement header is a full-width orange marquee over a premium black se
   assert.match(finalRules, /market-announcement-service-track\s*\{[\s\S]*?animation: kejetia-service-ticker-down 28s linear infinite/);
   assert.match(finalRules, /market-announcement-service-item > svg[\s\S]*?color: #FF5A00 !important/);
   assert.match(finalRules, /market-announcement-service-item strong,[\s\S]*?color: #FFFFFF !important/);
+  assert.match(finalRules, /market-announcement-lane-primary \.market-announcement-promo-copy\s*\{[\s\S]*?flex-flow: row nowrap !important/);
+  assert.match(finalRules, /market-announcement-service-item\s*\{[\s\S]*?display: grid !important;[\s\S]*?grid-template-columns: 16px max-content minmax\(0, 1fr\) max-content/);
+  assert.match(finalRules, /market-announcement-service-detail\s*\{[\s\S]*?text-overflow: ellipsis !important/);
   assert.match(finalRules, /@media \(max-width: 760px\)/);
   assert.match(finalRules, /@media \(prefers-reduced-motion: reduce\)/);
   const reducedMotion = finalRules.slice(finalRules.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
