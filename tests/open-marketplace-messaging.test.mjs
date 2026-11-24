@@ -18,7 +18,7 @@ test("buyer-seller messages require authentication and bounded, validated text",
   assert.match(route, /MAX_MESSAGE_LENGTH = 2000/);
   assert.match(route, /Invalid conversationId/);
   assert.match(route, /Invalid productId/);
-  assert.match(route, /if \(!conversation\) \{[\s\S]*?const items = await loadInboxItems\(db, conversations, messages, user\._id\)/);
+  assert.match(route, /if \(!text \|\| text\.length > MAX_MESSAGE_LENGTH\)/);
   assert.match(route, /consumeAuthRateLimit\(db, "seller-message:"/);
 });
 
@@ -35,7 +35,7 @@ test("message access is participant-scoped and cannot target an unavailable or s
 
 test("conversation loads preserve inbox items and fetch the latest messages in chronological order", () => {
   assert.match(route, /const threadMessages = await loadThread\(messages, conversation\._id, user\._id\);[\s\S]*?const items = await loadInboxItems\(db, conversations, messages, user\._id\)/);
-  assert.match(route, /if \\(!conversation\\) \\{[\\s\\S]*?const items = await loadInboxItems\\(db, conversations, messages, user\\._id\\)/);
+  assert.match(route, /if \(!conversation\) \{[\s\S]*?const items = await loadInboxItems\(db, conversations, messages, user\._id\)/);
   assert.match(route, /\.sort\(\{ createdAt: -1, _id: -1 \}\)[\s\S]*?\.limit\(MESSAGE_PAGE_SIZE\)/);
   assert.match(route, /const threadMessages = newestFirst\.reverse\(\)/);
   assert.match(route, /items,\s*unreadCount,\s*currentUserId/);
