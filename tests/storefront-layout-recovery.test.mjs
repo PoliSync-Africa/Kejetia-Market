@@ -222,7 +222,7 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(home, /className="kejetia-category-tile-grid"/);
   assert.match(home, /className="kejetia-category-tile"/);
   assert.match(home, /<MarketplaceImage src={tile.image}/);
-  assert.match(home, /key: "megaCategories", selector: "\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop", setOpen: setMegaMenuOpen/);
+  assert.match(home, /key: "megaCategories", selector: "\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu", setOpen: setMegaMenuOpen/);
   assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) \{ setMegaMenuOpen\(false\); pinnedDropdownsRef\.current\.delete\("megaCategories"\); \}/);
   assert.match(home, /setMegaMenuOpen\(false\);[\s\S]*?setMobileMenu\(false\)/);
   assert.match(css, /Kejetia visual category mega-menu — photo-led category browsing with a dimmed backdrop/);
