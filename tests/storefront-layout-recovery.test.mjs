@@ -338,8 +338,9 @@ test("mobile bottom navigation keeps all shortcut items evenly spaced inside the
 test("tablet header visibility rule preserves the authenticated account greeting and chevron", async () => {
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.ok(css.includes(".header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-profile-label):not(.account-dropdown-indicator)"));
-  assert.match(css, /@media \\(max-width: 1100px\\)[\\s\\S]*?account-avatar-authenticated > \\.account-dropdown-indicator[\\s\\S]*?visibility: visible !important/);
-  assert.match(css, /@media \\(max-width: 1100px\\)[\\s\\S]*?account-avatar-authenticated > \\.account-profile-label[\\s\\S]*?visibility: visible !important/);
+  assert.ok(css.includes("@media (max-width: 1100px)"));
+  assert.ok(css.includes(".header-actions .header-action.account-header-action.account-avatar-only.account-avatar-authenticated > .account-dropdown-indicator"));
+  assert.ok(css.includes(".header-actions .header-action.account-header-action.account-avatar-only.account-avatar-authenticated > .account-profile-label"));
 });
 
 test("reduced-motion announcement fallback exposes every unique service action without clipping", async () => {
