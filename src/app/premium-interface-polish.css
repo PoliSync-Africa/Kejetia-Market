@@ -4298,3 +4298,36 @@ html body main.storefront-rebuild-v1 .header-actions .account-avatar-only {
     transform: none !important;
   }
 }
+
+
+/* Final header action refinement: remove capsule buttons and give every icon a readable label. */
+html body main.storefront-rebuild-v1 .header-actions .header-action,
+html body main.storefront-rebuild-v1 .header-actions .messages-header-action,
+html body main.storefront-rebuild-v1 .header-actions .notification-trigger,
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head,
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #FF5A00 !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .wishlist-action-label {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  white-space: nowrap !important;
+}
+html body main.storefront-rebuild-v1 .header-actions .header-support-action > span {
+  display: block !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action {
+    display: inline-flex !important;
+  }
+}
