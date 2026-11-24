@@ -505,3 +505,16 @@ test("category mega-menu backdrop is excluded from hover bridge and stays below 
   assert.match(css, /\.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
   assert.match(css, /\.kejetia-category-backdrop\s*\{[\s\S]*?inset: var\(--kejetia-category-backdrop-top, 114px\) 0 0 !important/);
 });
+
+
+test("outside clicks clear only the dismissed menu pin and preserve the menu being used", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const start = home.indexOf("function closeDropdownsOutside(event: PointerEvent)");
+  const end = home.indexOf("function openDropdownOnHover", start);
+  const handler = home.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.doesNotMatch(handler, /pinnedDropdownsRef\.current\.clear\(\)/);
+  for (const key of ["wishlistMenu", "accountMenu", "supportMenu", "filters", "languageMenu", "categories", "megaCategories", "workspace"]) {
+    assert.ok(handler.includes('pinnedDropdownsRef.current.delete("' + key + '")'), "outside dismissal must clear " + key);
+  }
+});
