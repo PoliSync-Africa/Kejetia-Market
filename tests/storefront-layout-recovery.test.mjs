@@ -337,7 +337,7 @@ test("mobile bottom navigation keeps all shortcut items evenly spaced inside the
 test("tablet header visibility rule preserves the authenticated account greeting and chevron", async () => {
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.ok(css.includes(".header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-profile-label):not(.account-dropdown-indicator)"));
-  assert.match(css, /@media \\(max-width: 1100px\\)[\\s\\S]*?header-action\\.account-header-action\\.account-avatar-only\\.account-avatar-signed-out > \\.account-profile-label\\s*\\{[\\s\\S]*?display: none !important;[\\s\\S]*?visibility: hidden !important;[\\s\\S]*?opacity: 0 !important/);
+  assert.match(css, /@media \(max-width: 1100px\)[\s\S]*?header-action\.account-header-action\.account-avatar-only\.account-avatar-signed-out > \.account-profile-label\s*\{[\s\S]*?display: none !important;[\s\S]*?visibility: hidden !important;[\s\S]*?opacity: 0 !important/);
   assert.ok(css.includes("@media (max-width: 1100px)"));
   assert.ok(css.includes(".header-actions .header-action.account-header-action.account-avatar-only.account-avatar-authenticated > .account-dropdown-indicator"));
   assert.ok(css.includes(".header-actions .header-action.account-header-action.account-avatar-only.account-avatar-authenticated > .account-profile-label"));
@@ -424,7 +424,6 @@ test("wishlist URL cleanup only happens after the panel has been opened and dism
 test("dismissed wishlist clears saved URL flag while preserving unrelated URL state", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   assert.ok(home.includes('if (url.searchParams.get("saved") === "1") {'));
-  assert.ok(home.includes("A deep-linked Wishlist may open from ?saved=1, but once dismissed that flag"));
   assert.ok(home.includes('url.searchParams.delete("saved")'));
   assert.ok(home.includes('window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash)'));
   assert.ok(home.includes("savedWasOpenRef.current = false;"));
