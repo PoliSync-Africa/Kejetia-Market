@@ -170,12 +170,13 @@ export async function GET(request: Request) {
   await ensureIndexes(db);
   const conversations = db.collection<Conversation>("seller_conversations");
   const messages = db.collection<SellerMessage>("seller_messages");
-  const items = await loadInboxItems(db, conversations, messages, user._id);
 
   if (conversationIdText) {
     const conversation = await conversations.findOne({ _id: new ObjectId(conversationIdText), participantIds: user._id });
     if (!conversation) return NextResponse.json({ error: "Conversation not found." }, { status: 404, headers: { "Cache-Control": "no-store" } });
     const threadMessages = await loadThread(messages, conversation._id, user._id);
+    // Refresh inbox counts after marking displayed messages as read.
+    const items = await loadInboxItems(db, conversations, messages, user._id);
     const unreadCount = await messages.countDocuments({ recipientId: user._id, readAt: { $exists: false } });
     return NextResponse.json({
       conversation: toPublicConversation(conversation),
@@ -191,8 +192,13 @@ export async function GET(request: Request) {
     if (!product) return NextResponse.json({ error: "This active listing is unavailable for messaging." }, { status: 404, headers: { "Cache-Control": "no-store" } });
     if (product.sellerId.equals(user._id)) return NextResponse.json({ error: "You cannot message yourself about your own listing." }, { status: 400, headers: { "Cache-Control": "no-store" } });
     const conversation = await conversations.findOne({ productId: product.id, buyerId: user._id, sellerId: product.sellerId });
-    if (!conversation) return NextResponse.json({ conversation: null, messages: [], product: { id: product.id.toString(), name: product.name }, items, currentUserId: user._id.toString() }, { headers: { "Cache-Control": "no-store" } });
+    if (!conversation) {
+      const items = await loadInboxItems(db, conversations, messages, user._id);
+      return NextResponse.json({ conversation: null, messages: [], product: { id: product.id.toString(), name: product.name }, items, currentUserId: user._id.toString() }, { headers: { "Cache-Control": "no-store" } });
+    }
     const threadMessages = await loadThread(messages, conversation._id, user._id);
+    // Refresh inbox counts after marking displayed messages as read.
+    const items = await loadInboxItems(db, conversations, messages, user._id);
     const unreadCount = await messages.countDocuments({ recipientId: user._id, readAt: { $exists: false } });
     return NextResponse.json({
       conversation: toPublicConversation(conversation),
@@ -204,6 +210,7 @@ export async function GET(request: Request) {
     }, { headers: { "Cache-Control": "no-store" } });
   }
 
+  const items = await loadInboxItems(db, conversations, messages, user._id);
   const unreadCount = await messages.countDocuments({ recipientId: user._id, readAt: { $exists: false } });
   return NextResponse.json({ items, unreadCount, conversation: null, messages: [], currentUserId: user._id.toString() }, { headers: { "Cache-Control": "no-store" } });
 }
