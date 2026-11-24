@@ -364,21 +364,44 @@ export default function HomePage() {
       ".header-support-menu-wrap",
     ];
     function closeDropdownsOutside(event: PointerEvent) {
-      pinnedDropdownsRef.current.clear();
       const target = event.target;
       if (!(target instanceof Element)) return;
 
       // Keep the dropdown the user is interacting with open, but dismiss every
       // other open dropdown when they tap/click elsewhere on the page.
       if (!target.closest(".notification-wrap, .mobile-notification-panel")) setNotificationsOpen(false);
-      if (!target.closest(".saved-wrap, .mobile-saved-panel")) setSavedOpen(false);
-      if (!target.closest(".account-switcher-wrap")) setAccountSwitcherOpen(false);
-      if (!target.closest(".header-support-menu-wrap")) { setSupportMenuOpen(false);  }
-      if (!target.closest(".header-filter-wrap, .mobile-filter-panel")) setHeaderFiltersOpen(false);
-      if (!target.closest(".storefront-language-wrap")) setLanguageMenuOpen(false);
-      if (!target.closest(".all-categories-wrap, #all-categories-menu")) setCategoryMenuOpen(false);
-      if (!target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) setMegaMenuOpen(false);
-      if (!target.closest(".workspace-menu-row, .workspace-menu-panel")) setMobileMenu(false);
+      if (!target.closest(".saved-wrap, .mobile-saved-panel")) {
+        setSavedOpen(false);
+        pinnedDropdownsRef.current.delete("wishlistMenu");
+      }
+      if (!target.closest(".account-switcher-wrap")) {
+        setAccountSwitcherOpen(false);
+        pinnedDropdownsRef.current.delete("accountMenu");
+      }
+      if (!target.closest(".header-support-menu-wrap")) {
+        setSupportMenuOpen(false);
+        pinnedDropdownsRef.current.delete("supportMenu");
+      }
+      if (!target.closest(".header-filter-wrap, .mobile-filter-panel")) {
+        setHeaderFiltersOpen(false);
+        pinnedDropdownsRef.current.delete("filters");
+      }
+      if (!target.closest(".storefront-language-wrap")) {
+        setLanguageMenuOpen(false);
+        pinnedDropdownsRef.current.delete("languageMenu");
+      }
+      if (!target.closest(".all-categories-wrap, #all-categories-menu")) {
+        setCategoryMenuOpen(false);
+        pinnedDropdownsRef.current.delete("categories");
+      }
+      if (!target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) {
+        setMegaMenuOpen(false);
+        pinnedDropdownsRef.current.delete("megaCategories");
+      }
+      if (!target.closest(".workspace-menu-row, .workspace-menu-panel")) {
+        setMobileMenu(false);
+        pinnedDropdownsRef.current.delete("workspace");
+      }
     }
 
     // Open menus when the mouse enters a trigger or panel, rather than on every
