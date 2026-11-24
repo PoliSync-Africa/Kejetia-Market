@@ -498,8 +498,8 @@ test("ordinary page pointerovers do not cancel the pending hover-close timer", a
 
 test("in-panel actions clear the matching dropdown pin when they dismiss the panel", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /setSelectedColor\("");closeDropdownByUser\("wishlistMenu", setSavedOpen\)/);
-  assert.match(home, /saved-panel-footer[\s\S]*?closeDropdownByUser\("wishlistMenu", setSavedOpen\)/);
-  assert.match(home, /className="header-support-action"[\s\S]*?closeDropdownByUser\("wishlistMenu", setSavedOpen\)/);
-  assert.match(home, /toggleDropdownByUser\("filters", headerFiltersOpen, setHeaderFiltersOpen\)/);
+  assert.match(home, /wishlist\\.length === 0[\\s\\S]*?closeDropdownByUser\\("wishlistMenu", setSavedOpen\\)/);
+  assert.match(home, /saved-panel-footer[\\s\\S]*?closeDropdownByUser\\("wishlistMenu", setSavedOpen\\)/);
+  assert.match(home, /className="header-support-action"[\\s\\S]*?closeDropdownByUser\\("wishlistMenu", setSavedOpen\\)/);
+  assert.match(home, /toggleDropdownByUser\\("filters", headerFiltersOpen, setHeaderFiltersOpen\\)/);
 });
