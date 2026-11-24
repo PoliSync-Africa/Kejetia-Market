@@ -286,3 +286,19 @@ test("header message, support, notifications, wishlist and account actions use t
   assert.match(refinement, /\.header-support-action > span[\s\S]*?display: block !important/);
   assert.match(refinement, /@media \(max-width: 760px\)[\s\S]*?header-support-action[\s\S]*?display: inline-flex !important/);
 });
+
+
+test("header utility labels remain visible and concise across desktop and mobile", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(home, /<span>Messages<\\/span>/);
+  assert.match(home, /<span>Support<\\/span>/);
+  assert.match(home, /<span>\\{t\\("notifications"\\)\\}<\\/span>/);
+  assert.match(home, /className="wishlist-action-label">Wishlist/);
+  assert.match(home, /isAuthenticated \\? `Hi, \\${\\(fullName \\|\\| ""\\)\\.trim\\(\\)\\.split\\(\\/\\\\s\\+\\/\\)\\[0\\] \\|\\| "there"}` : "Sign In"/);
+  assert.match(css, /Header utility labels: consistently stack each orange icon above a readable text label/);
+  assert.match(css, /header-actions \\.header-action,[\\s\\S]*?flex-direction: column !important/);
+  assert.match(css, /@media \\(max-width: 760px\\)[\\s\\S]*?header-actions \\.header-action/);
+  assert.match(css, /account-avatar-only\\.account-avatar-signed-out \\.account-dropdown-indicator[\\s\\S]*?display: none !important/);
+  assert.match(css, /account-avatar-only\\.account-avatar-authenticated \\.account-dropdown-indicator[\\s\\S]*?display: inline-flex !important/);
+});
