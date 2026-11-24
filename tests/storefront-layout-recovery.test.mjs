@@ -408,10 +408,26 @@ test("tablet header preserves the authenticated account label and chevron while 
 });
 
 
-test("closing the wishlist removes only the saved query parameter to prevent focus refresh reopening it", async () => {
+test("wishlist URL cleanup only happens after the panel has been opened and dismissed", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.ok(home.includes("const savedWasOpenRef = useRef(false)"));
+  assert.ok(home.includes('if (accountAuthLoading || typeof window === "undefined") return;'));
+  assert.ok(home.includes("if (savedOpen) {"));
+  assert.ok(home.includes("savedWasOpenRef.current = true;"));
+  assert.ok(home.includes("if (!savedWasOpenRef.current) return;"));
+  assert.ok(home.includes('if (url.searchParams.get("saved") === "1") {'));
+  assert.ok(home.includes('url.searchParams.delete("saved")'));
+  assert.ok(home.includes('window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash)'));
+  assert.ok(home.includes("savedWasOpenRef.current = false;"));
+  assert.ok(home.includes("}, [accountAuthLoading, savedOpen]);"));
+});
+
+test("dismissed wishlist clears saved URL flag while preserving unrelated URL state", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.ok(home.includes('if (url.searchParams.get("saved") === "1") {'));
   assert.ok(home.includes("A deep-linked Wishlist may open from ?saved=1, but once dismissed that flag"));
   assert.ok(home.includes('url.searchParams.delete("saved")'));
   assert.ok(home.includes('window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash)'));
-  assert.ok(home.includes('}, [accountAuthLoading, savedOpen]);'));
+  assert.ok(home.includes("savedWasOpenRef.current = false;"));
+  assert.ok(home.includes("}, [accountAuthLoading, savedOpen]);"));
 });
