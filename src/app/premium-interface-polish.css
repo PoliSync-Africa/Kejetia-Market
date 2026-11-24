@@ -4427,3 +4427,84 @@ html body main.storefront-rebuild-v1 > header.header .market-announcement-servic
   text-decoration: underline !important;
   text-decoration-color: #FF5A00 !important;
 }
+
+
+/* Final announcement sizing and square top edge: +5% height, no curves. */
+html body main.storefront-rebuild-v1,
+html body main.storefront-rebuild-v1 > header.header,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-services,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-track,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-marquee-track {
+  border-radius: 0 !important;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel {
+  min-height: 56.7px !important;
+  height: 56.7px !important;
+  max-height: 56.7px !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-primary .market-announcement-track,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-primary .market-announcement-marquee-track,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-primary .market-announcement-promo {
+  flex-basis: 28.35px !important;
+  height: 28.35px !important;
+  min-height: 28.35px !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-services {
+  flex-basis: 28.35px !important;
+  height: 28.35px !important;
+  min-height: 28.35px !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-service-viewport {
+  height: 27.35px !important;
+  min-height: 27.35px !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-service-track {
+  height: 218.4px !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-service-item {
+  flex-basis: 27.3px !important;
+  height: 27.3px !important;
+  min-height: 27.3px !important;
+}
+@keyframes kejetia-service-ticker-down {
+  from { transform: translateY(-109.2px); }
+  to { transform: translateY(0); }
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel {
+    min-height: 52.5px !important;
+    height: 52.5px !important;
+    max-height: 52.5px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-lane-primary,
+  html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-track,
+  html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-marquee-track,
+  html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-promo {
+    flex-basis: 26.25px !important;
+    height: 26.25px !important;
+    min-height: 26.25px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-lane-services {
+    flex-basis: 26.25px !important;
+    height: 26.25px !important;
+    min-height: 26.25px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-viewport {
+    height: 25.25px !important;
+    min-height: 25.25px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-track {
+    height: 202px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-item {
+    flex-basis: 25.25px !important;
+    height: 25.25px !important;
+    min-height: 25.25px !important;
+  }
+}
