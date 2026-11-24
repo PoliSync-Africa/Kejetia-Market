@@ -4633,7 +4633,7 @@ html body main.storefront-rebuild-v1 .header-actions .header-support-action > sp
 }
 
 /* Mid-width layouts must not let full utility labels push header controls off-screen. */
-@media (min-width: 761px) and (max-width: 1100px) {
+@media (min-width: 761px) and (max-width: 1280px) {
   html body main.storefront-rebuild-v1 .header-actions {
     flex-wrap: wrap !important;
     min-width: 0 !important;
