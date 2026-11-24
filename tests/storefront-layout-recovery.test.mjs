@@ -270,6 +270,17 @@ test("header contains continuous announcements, black service ticker, support, a
 });
 
 
+test("account avatar only shows a dropdown chevron when signed in and greets authenticated users by first name", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(home, /account-avatar-only \$\{isAuthenticated \? "account-avatar-authenticated" : "account-avatar-signed-out"\}/);
+  assert.match(home, /isAuthenticated \? `Hi, \$\{\(fullName \|\| ""\)\.trim\(\)\.split\(\/\\s\+\/\)\[0\] \|\| "there"\}` : "Sign In"/);
+  assert.match(home, /account-dropdown-indicator/);
+  assert.match(css, /account-avatar-only\.account-avatar-signed-out > \.account-dropdown-indicator[\s\S]*?display: none !important/);
+  assert.match(css, /account-avatar-only\.account-avatar-authenticated > \.account-dropdown-indicator[\s\S]*?display: inline-flex !important/);
+  assert.match(css, /account-avatar-authenticated \{[\s\S]*?min-width: 96px !important/);
+});
+
 test("header message, support, notifications, wishlist and account actions use transparent icon-label layouts", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
