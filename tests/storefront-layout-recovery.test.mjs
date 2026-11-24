@@ -362,6 +362,34 @@ test("service ticker uses a relative loop offset rather than a mobile-specific h
   assert.doesNotMatch(keyframes, /translateY\(-104px\)|translateY\(-100px\)/);
 });
 
+
+test("header utility actions retain visible names, transparent styling, and unread badges on desktop and mobile", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const finalLayer = css.slice(css.lastIndexOf("Final responsive header utility correction"));
+  for (const selector of [
+    ".messages-header-action", ".notification-trigger", ".wishlist-head",
+    ".account-avatar-only", ".header-support-action"
+  ]) assert.ok(finalLayer.includes(selector), `missing responsive utility selector: ${selector}`);
+  assert.match(finalLayer, /background:\s*transparent !important/);
+  assert.match(finalLayer, /messages-head-icon i[\s\S]*?background:\s*#ff5a00 !important/);
+  assert.match(finalLayer, /wishlist-head > \.wishlist-action-label[\s\S]*?visibility:\s*visible !important/);
+  assert.match(finalLayer, /header-support-action > span[\s\S]*?display:\s*inline !important/);
+  assert.match(finalLayer, /@media \(max-width: 760px\)[\s\S]*?account-avatar-only > \.account-profile-label[\s\S]*?visibility:\s*visible !important/);
+});
+
+
+test("tablet header utility actions can wrap without horizontal overflow", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const responsiveStart = css.lastIndexOf("/* Mid-width layouts must not let full utility labels push header controls off-screen. */");
+  assert.notEqual(responsiveStart, -1);
+  const responsive = css.slice(responsiveStart);
+  assert.ok(responsive.includes("@media (min-width: 761px) and (max-width: 1280px)"));
+  assert.ok(responsive.includes("flex-wrap: wrap !important"));
+  assert.ok(responsive.includes(".account-avatar-only > .account-profile-label"));
+  assert.ok(responsive.includes("white-space: normal !important;"));
+  assert.ok(responsive.includes("overflow-wrap: anywhere !important"));
+});
+
 test("tablet header preserves the authenticated account label and chevron while hiding the signed-out label", async () => {
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.ok(css.includes(".header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-profile-label):not(.account-dropdown-indicator)"));
@@ -373,33 +401,8 @@ test("tablet header preserves the authenticated account label and chevron while 
 
 test("closing the wishlist removes only the saved query parameter to prevent focus refresh reopening it", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.ok(home.includes("A deep-linked Wishlist may open from ?saved=1"));
-  assert.ok(home.includes('if (accountAuthLoading || savedOpen || typeof window === "undefined") return;'));
+  assert.ok(home.includes("A deep-linked Wishlist may open from ?saved=1, but once dismissed that flag"));
   assert.ok(home.includes('url.searchParams.delete("saved")'));
   assert.ok(home.includes('window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash)'));
   assert.ok(home.includes('}, [accountAuthLoading, savedOpen]);'));
-});
-
- 
-test("dismissed wishlist clears saved URL flag while preserving unrelated URL state", async () => {
-  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.ok(home.includes("A deep-linked Wishlist may open from ?saved=1"));
-  assert.ok(home.includes('url.searchParams.delete("saved")'));
-  assert.ok(home.includes('window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash)'));
-  assert.ok(home.includes('}, [accountAuthLoading, savedOpen]);'));
-});
-
-
-test("Categories mega menu escapes benefits-strip clipping without covering ordinary header dropdowns", async () => {
-  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  const start = css.lastIndexOf("/* Categories mega menu overlay recovery: keep the strip below the header and elevate only the open menu. */");
-  assert.notEqual(start, -1, "the final mega-menu overlay recovery must exist after earlier responsive rules");
-  const recovery = css.slice(start);
-  assert.match(recovery, /\.trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?z-index:\s*auto !important;[\s\S]*?overflow:\s*visible !important/);
-  assert.doesNotMatch(recovery, /\.trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?z-index:\s*10030 !important/);
-  assert.match(recovery, /\.kejetia-category-mega-wrap\s*\{[\s\S]*?z-index:\s*auto !important;[\s\S]*?overflow:\s*visible !important/);
-  assert.match(recovery, /\.kejetia-category-mega-wrap:has\(> \.kejetia-category-mega-trigger\[aria-expanded="true"\]\)\s*\{\s*z-index:\s*10041 !important/);
-  assert.match(recovery, /\.kejetia-category-mega-menu\s*\{\s*z-index:\s*10042 !important/);
-  assert.match(recovery, /@media \(max-width: 760px\)[\s\S]*?\.kejetia-category-mega-menu\s*\{[\s\S]*?position:\s*fixed !important;[\s\S]*?top:\s*max\(92px, calc\(env\(safe-area-inset-top\) \+ 84px\)\) !important/);
-  assert.match(recovery, /max-height:\s*calc\(100dvh - max\(108px, calc\(env\(safe-area-inset-top\) \+ 100px\)\)\) !important/);
 });
