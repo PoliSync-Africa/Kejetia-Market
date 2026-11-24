@@ -383,7 +383,7 @@ test("tablet header utility actions can wrap without horizontal overflow", async
   const responsiveStart = css.lastIndexOf("/* Mid-width layouts must not let full utility labels push header controls off-screen. */");
   assert.notEqual(responsiveStart, -1);
   const responsive = css.slice(responsiveStart);
-  assert.ok(responsive.includes("@media (min-width: 761px) and (max-width: 1100px)"));
+  assert.ok(responsive.includes("@media (min-width: 761px) and (max-width: 1280px)"));
   assert.ok(responsive.includes("flex-wrap: wrap !important"));
   assert.ok(responsive.includes(".account-avatar-only > .account-profile-label"));
   assert.ok(responsive.includes("white-space: normal !important;"));
