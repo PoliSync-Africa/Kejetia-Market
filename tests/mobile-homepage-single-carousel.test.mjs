@@ -34,6 +34,8 @@ test("small orange text and announcement elements use contrast-safe colors", asy
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(globals, /--brand-orange-contrast:#C44700/);
   assert.match(css, /Accessible mobile and announcement contrast recovery/);
-  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-name\s*\{[^}]*color: #C44700 !important;/);
-  assert.match(css, /market-announcement-promo-copy small\s*\{\s*color: #ffffff !important;/);
+  assert.match(css, /market-announcement-lane-primary \.market-announcement-promo-copy small\s*\{[\s\S]*?color: rgba\(255,255,255,\.94\) !important;/);
+  assert.match(css, /market-announcement-service-detail\s*\{[\s\S]*?color: #171b24 !important;/);
+  assert.match(css, /market-announcement-service-action\s*\{[\s\S]*?color: #171b24 !important;/);
+
 });
