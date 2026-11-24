@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 
 test("rebuilt storefront uses a scoped responsive layout system", async () => {
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
@@ -235,8 +236,8 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(home, /className="kejetia-category-tile"/);
   assert.match(home, /<MarketplaceImage src={tile.image}/);
   assert.match(home, /key: "megaCategories", selector: "\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu", setOpen: setMegaMenuOpen/);
-  assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) \{ setMegaMenuOpen\(false\); pinnedDropdownsRef\.current\.delete\("megaCategories"\); \}/);
-  assert.ok(home.includes('if (!target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) setMegaMenuOpen(false);'));
+  assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) setMegaMenuOpen\(false\);/);
+  assert.match(home, /function closeDropdownsOutside\(event: PointerEvent\)\s*\{\s*pinnedDropdownsRef\.current\.clear\(\);/);
   assert.match(home, /setMegaMenuOpen\(false\);[\s\S]*?setMobileMenu\(false\)/);
   assert.match(css, /Kejetia visual category mega-menu — photo-led category browsing with a dimmed backdrop/);
   assert.match(css, /\.kejetia-category-backdrop\s*\{[\s\S]*?background: rgba\(17, 24, 39, \.58\) !important/);
@@ -518,7 +519,7 @@ test("in-panel dismissals clear the matching dropdown pin", async () => {
 test("dropdown dismissal clears stale pins and the category trigger remains above its backdrop", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  const supportTriggerStart = home.indexOf('toggleDropdownByUser("supportMenu", supportMenuOpen, setSupportMenuOpen)');
+  const supportTriggerStart = home.indexOf('className="header-action header-support-action"');
   const supportTriggerEnd = home.indexOf('</button>', supportTriggerStart);
   const supportTrigger = home.slice(supportTriggerStart, supportTriggerEnd);
   for (const snippet of [
