@@ -5575,7 +5575,7 @@ html body main.storefront-rebuild-v1 .kejetia-support-dropdown a[role="menuitem"
     align-items: center !important;
     justify-content: space-between !important;
     gap: clamp(4px, .4vw, 8px) !important;
-    margin: 0 0 0 auto !important;
+    margin: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
   }
