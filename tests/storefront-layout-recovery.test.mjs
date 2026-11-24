@@ -445,3 +445,18 @@ test("dismissed wishlist clears saved URL flag while preserving unrelated URL st
   assert.ok(home.includes("savedWasOpenRef.current = false;"));
   assert.ok(home.includes("}, [accountAuthLoading, savedOpen]);"));
 });
+
+
+test("support menu keeps the message-support destination when links use data-driven props", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(
+    home,
+    /\{\s*label:\s*"Message support",\s*detail:\s*"Message our support team",\s*href:\s*"\/messages"/,
+    "the support menu message item should retain the /messages destination"
+  );
+  assert.match(
+    home,
+    /return <Link key=\{item\.label\} role="menuitem" href=\{item\.href\}/,
+    "internal support menu destinations should be passed to Next.js Link"
+  );
+});
