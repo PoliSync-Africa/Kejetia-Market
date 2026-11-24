@@ -2380,8 +2380,8 @@ export default function HomePage() {
               return;
             }
             setNotificationsOpen(value => !value);
-            setSavedOpen(false);
-            setHeaderFiltersOpen(false);
+            closeDropdownByUser("wishlistMenu", setSavedOpen);
+            closeDropdownByUser("filters", setHeaderFiltersOpen);
           }}>
             <span className="mobile-bottom-nav-icon-wrap"><Bell aria-hidden="true" />{notificationsUnreadCount > 0 && <i className="mobile-bottom-unread-badge">{notificationsUnreadCount > 99 ? "99+" : notificationsUnreadCount}</i>}</span><span>Notifications</span>
           </button>
@@ -2405,8 +2405,8 @@ export default function HomePage() {
         </Link>
         <div className="header-filter-wrap mobile-bottom-filter-trigger">
           <button type="button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => {
-            setHeaderFiltersOpen(open => !open);
-            setSavedOpen(false);
+            toggleDropdownByUser("filters", headerFiltersOpen, setHeaderFiltersOpen);
+            closeDropdownByUser("wishlistMenu", setSavedOpen);
             setNotificationsOpen(false);
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}>

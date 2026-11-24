@@ -229,11 +229,9 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(css, /\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(5, minmax\(0, 1fr\)\) !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
 
-  // The trigger's user toggle is implemented inline so pin/unpin behavior stays
-  // explicit, while the stylesheet scopes the stacking rule under the storefront.
-  assert.match(home, /pinnedDropdownsRef\.current\.delete\("megaCategories"\);[\s\S]*?setMegaMenuOpen\(false\)/);
-  assert.match(home, /pinnedDropdownsRef\.current\.add\("megaCategories"\);[\s\S]*?setMegaMenuOpen\(true\)/);
-  assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
+  assert.match(home, /toggleDropdownByUser\("megaCategories", megaMenuOpen, setMegaMenuOpen\)/);
+  assert.match(home, /closeDropdownByUser\("megaCategories", setMegaMenuOpen\)/);
+  assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?position: relative !important;[\s\S]*?z-index: 10042 !important/);
   assert.match(css, /Final fix: keep the Categories panel visible above the benefits strip and all page content/);
   assert.match(css, /\.trust-strip\.kejetia-benefits-strip,[\s\S]*?overflow: visible !important/);
   assert.match(css, /\.kejetia-category-mega-wrap\s*\{[\s\S]*?z-index: 10041 !important;[\s\S]*?overflow: visible !important/);
@@ -503,4 +501,5 @@ test("in-panel actions clear the matching dropdown pin when they dismiss the pan
   assert.match(home, /setSelectedColor\("");closeDropdownByUser\("wishlistMenu", setSavedOpen\)/);
   assert.match(home, /saved-panel-footer[\s\S]*?closeDropdownByUser\("wishlistMenu", setSavedOpen\)/);
   assert.match(home, /className="header-support-action"[\s\S]*?closeDropdownByUser\("wishlistMenu", setSavedOpen\)/);
+  assert.match(home, /toggleDropdownByUser\("filters", headerFiltersOpen, setHeaderFiltersOpen\)/);
 });
