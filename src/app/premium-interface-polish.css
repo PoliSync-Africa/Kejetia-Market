@@ -4626,3 +4626,29 @@ html body main.storefront-rebuild-v1 .header-actions .header-support-action > sp
     font-size: 11px !important;
   }
 }
+
+/* Mid-width layouts must not let full utility labels push header controls off-screen. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  html body main.storefront-rebuild-v1 .header-actions {
+    flex-wrap: wrap !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .messages-header-action,
+  html body main.storefront-rebuild-v1 .header-actions .notification-trigger,
+  html body main.storefront-rebuild-v1 .header-actions .wishlist-head,
+  html body main.storefront-rebuild-v1 .header-actions .account-avatar-only,
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+  }
+  html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon + span,
+  html body main.storefront-rebuild-v1 .header-actions .notification-trigger > span,
+  html body main.storefront-rebuild-v1 .header-actions .wishlist-head > .wishlist-action-label,
+  html body main.storefront-rebuild-v1 .header-actions .account-avatar-only > .account-profile-label,
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action > span {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+}
