@@ -382,21 +382,45 @@ export default function HomePage() {
       ".header-support-menu-wrap",
     ];
     function closeDropdownsOutside(event: PointerEvent) {
-      pinnedDropdownsRef.current.clear();
       const target = event.target;
       if (!(target instanceof Element)) return;
 
-      // Keep the dropdown the user is interacting with open, but dismiss every
-      // other open dropdown when they tap/click elsewhere on the page.
+      // Preserve the menu being used. Close only menus outside the pointer
+      // target and clear only those menus' pins, so an in-panel click cannot
+      // leave stale pin state or unpin a menu the user is still interacting with.
       if (!target.closest(".notification-wrap, .mobile-notification-panel")) setNotificationsOpen(false);
-      if (!target.closest(".saved-wrap, .mobile-saved-panel")) setSavedOpen(false);
-      if (!target.closest(".account-switcher-wrap")) setAccountSwitcherOpen(false);
-      if (!target.closest(".header-support-menu-wrap")) { setSupportMenuOpen(false);  }
-      if (!target.closest(".header-filter-wrap, .mobile-filter-panel")) setHeaderFiltersOpen(false);
-      if (!target.closest(".storefront-language-wrap")) setLanguageMenuOpen(false);
-      if (!target.closest(".all-categories-wrap, #all-categories-menu")) setCategoryMenuOpen(false);
-      if (!target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) setMegaMenuOpen(false);
-      if (!target.closest(".workspace-menu-row, .workspace-menu-panel")) setMobileMenu(false);
+      if (!target.closest(".saved-wrap, .mobile-saved-panel")) {
+        setSavedOpen(false);
+        pinnedDropdownsRef.current.delete("wishlistMenu");
+      }
+      if (!target.closest(".account-switcher-wrap")) {
+        setAccountSwitcherOpen(false);
+        pinnedDropdownsRef.current.delete("accountMenu");
+      }
+      if (!target.closest(".header-support-menu-wrap")) {
+        setSupportMenuOpen(false);
+        pinnedDropdownsRef.current.delete("supportMenu");
+      }
+      if (!target.closest(".header-filter-wrap, .mobile-filter-panel")) {
+        setHeaderFiltersOpen(false);
+        pinnedDropdownsRef.current.delete("filters");
+      }
+      if (!target.closest(".storefront-language-wrap")) {
+        setLanguageMenuOpen(false);
+        pinnedDropdownsRef.current.delete("languageMenu");
+      }
+      if (!target.closest(".all-categories-wrap, #all-categories-menu")) {
+        setCategoryMenuOpen(false);
+        pinnedDropdownsRef.current.delete("categories");
+      }
+      if (!target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) {
+        setMegaMenuOpen(false);
+        pinnedDropdownsRef.current.delete("megaCategories");
+      }
+      if (!target.closest(".workspace-menu-row, .workspace-menu-panel")) {
+        setMobileMenu(false);
+        pinnedDropdownsRef.current.delete("workspace");
+      }
     }
 
     // Open menus when the mouse enters a trigger or panel, rather than on every
@@ -1889,24 +1913,11 @@ export default function HomePage() {
               aria-expanded={megaMenuOpen}
               aria-controls="kejetia-category-mega-menu"
               onClick={() => {
-                if (pinnedDropdownsRef.current.has("megaCategories") && megaMenuOpen) {
-                  pinnedDropdownsRef.current.delete("megaCategories");
-                  setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
-                } else {
-                  pinnedDropdownsRef.current.add("megaCategories");
-                  if (!megaMenuOpen) setMegaMenuActiveCategory("Featured");
-                  setMegaMenuOpen(true);
-                }
-                setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
-                setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");
-                setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
-                setMegaMenuOpen((open) => {
-                  if (!open) setMegaMenuActiveCategory("Featured");
-                  return !open;
-                });
-                setHeaderFiltersOpen(false);
-                setLanguageMenuOpen(false);
-                setCategoryMenuOpen(false);
+                if (!megaMenuOpen) setMegaMenuActiveCategory("Featured");
+                toggleDropdownByUser("megaCategories", megaMenuOpen, setMegaMenuOpen);
+                closeDropdownByUser("filters", setHeaderFiltersOpen);
+                closeDropdownByUser("languageMenu", setLanguageMenuOpen);
+                closeDropdownByUser("categories", setCategoryMenuOpen);
               }}
             >
               <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
