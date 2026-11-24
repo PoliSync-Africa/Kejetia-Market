@@ -5825,3 +5825,143 @@ html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
   z-index: 10040 !important;
   pointer-events: auto !important;
 }
+
+
+/* Final header clipping fix: keep both announcement lanes readable at every animation frame.
+   Use a stable four-column desktop layout instead of translating content outside the viewport. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: 80px !important;
+  min-height: 80px !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary {
+  flex: 0 0 34px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-marquee-track {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 34px !important;
+  animation: none !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-promo {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  padding-inline: clamp(6px, 1vw, 16px) !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  border-right: 1px solid rgba(255,255,255,.2) !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-promo:nth-child(n+5) {
+  display: none !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-lane-services {
+  flex: 0 0 46px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-viewport {
+  width: 100% !important;
+  height: 46px !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-track {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 46px !important;
+  animation: none !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-item {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  max-width: 25% !important;
+  max-height: none !important;
+  padding: 0 clamp(6px, 1vw, 16px) !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-item:nth-child(n+5) {
+  display: none !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-item > strong,
+html body main.storefront-rebuild-v1 .market-announcement-service-item > .market-announcement-service-action {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-detail {
+  display: none !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-item > svg {
+  flex: 0 0 auto !important;
+}
+@media (max-width: 1000px) {
+  html body main.storefront-rebuild-v1 .market-announcement-marquee-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-promo:nth-child(n+3) {
+    display: none !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-item {
+    max-width: 50% !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-item:nth-child(n+3) {
+    display: none !important;
+  }
+}
+@media (max-width: 600px) {
+  html body main.storefront-rebuild-v1 .market-announcement-carousel {
+    height: 72px !important;
+    min-height: 72px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-lane-primary {
+    flex-basis: 32px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-marquee-track {
+    height: 32px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-promo {
+    font-size: 10px !important;
+    padding-inline: 5px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-lane-services,
+  html body main.storefront-rebuild-v1 .market-announcement-service-viewport,
+  html body main.storefront-rebuild-v1 .market-announcement-service-track {
+    height: 40px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-item {
+    gap: 5px !important;
+    padding-inline: 5px !important;
+    font-size: 10px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-service-item > .market-announcement-service-action:not(:last-child) {
+    display: none !important;
+  }
+}
