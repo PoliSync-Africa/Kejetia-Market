@@ -4343,3 +4343,48 @@ html body main.storefront-rebuild-v1 .market-announcement-service-clone {
     height: 208px !important;
   }
 }
+
+
+/* Final edge-to-edge announcement strip override: approved orange only, no dark edge or curve. */
+html body main.storefront-rebuild-v1 > header.header {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel {
+  background: #FF5A00 !important;
+  background-color: #FF5A00 !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  clip-path: none !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel::before,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel::after,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-primary::before,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-primary::after {
+  content: none !important;
+  display: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-primary .market-announcement-track,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-primary .market-announcement-marquee-track {
+  background: #FF5A00 !important;
+  background-color: #FF5A00 !important;
+  background-image: none !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+html body main.storefront-rebuild-v1 > header.header .market-announcement-lane-primary .market-announcement-promo {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
