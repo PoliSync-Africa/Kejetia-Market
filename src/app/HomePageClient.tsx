@@ -424,17 +424,11 @@ export default function HomePage() {
       const target = event.target;
       if (!(target instanceof Element) || !hoverMenuSelectors.some((selector) => target.closest(selector))) return;
       const related = event.relatedTarget;
-      // Let the pointer cross a small gap into a dropdown panel before closing it.
+      // Give the cursor time to cross layout gaps into an offset dropdown panel.
       if (related instanceof Element && hoverMenuSelectors.some((selector) => related.closest(selector))) return;
       if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
       hoverCloseTimer = setTimeout(() => {
         hoverCloseTimer = null;
-        // Pins represent intentional clicks and must survive hover dismissal.
-        const activeSelector = related instanceof Element
-          ? hoverMenuSelectors.find((selector) => related.closest(selector))
-          : null;
-        if (activeSelector) return;
-        if (pinnedDropdownsRef.current.size > 0) return;
         setHeaderFiltersOpen(false);
         setCategoryMenuOpen(false);
         setMegaMenuOpen(false);
@@ -443,6 +437,35 @@ export default function HomePage() {
         setSavedOpen(false);
         setSupportMenuOpen(false);
         setMobileMenu(false);
+        // A click-pinned dropdown should remain open despite leaving its hover region.
+        for (const key of pinnedDropdownsRef.current) {
+          const pinnedSelector = {
+            workspace: ".workspace-menu-row, .workspace-menu-panel",
+            filters: ".header-filter-wrap, .mobile-filter-panel",
+            categories: ".all-categories-wrap, #all-categories-menu",
+            megaCategories: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu",
+            languageMenu: ".storefront-language-wrap",
+            accountMenu: ".account-switcher-wrap",
+            wishlistMenu: ".saved-wrap, .mobile-saved-panel",
+            supportMenu: ".header-support-menu-wrap",
+          }[key];
+          if (pinnedSelector) {
+            const pinned = document.querySelector(pinnedSelector);
+            if (pinned) {
+              const setter = {
+                workspace: setMobileMenu,
+                filters: setHeaderFiltersOpen,
+                categories: setCategoryMenuOpen,
+                megaCategories: setMegaMenuOpen,
+                languageMenu: setLanguageMenuOpen,
+                accountMenu: setAccountSwitcherOpen,
+                wishlistMenu: setSavedOpen,
+                supportMenu: setSupportMenuOpen,
+              }[key];
+              setter?.(true);
+            }
+          }
+        }
       }, 180);
     }
 
