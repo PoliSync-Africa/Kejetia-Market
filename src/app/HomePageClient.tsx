@@ -918,6 +918,7 @@ export default function HomePage() {
 
   // A deep-linked Wishlist may open from ?saved=1, but once dismissed that flag
   // must be removed so auth/session refreshes cannot reopen a closed panel.
+  // Keep the URL in sync with user-driven panel dismissal, after auth has resolved.
   useEffect(() => {
     if (accountAuthLoading || savedOpen || typeof window === "undefined") return;
     const url = new URL(window.location.href);
