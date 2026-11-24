@@ -916,15 +916,35 @@ export default function HomePage() {
     } catch { /* Panels remain available from the header. */ }
   }, [isAuthenticated, accountAuthLoading]);
 
-  // When the user dismisses Wishlist, remove its deep-link flag so auth refreshes
-  // on focus/pageshow cannot reopen a panel that was explicitly closed.
+  // Keep URL cleanup disabled until the initial deep-link/auth resolver has run.
+  // This prevents the initial false state from erasing ?saved=1 before it opens.
+  const [savedDeepLinkResolved, setSavedDeepLinkResolved] = useState(false);
+  const savedWasOpenRef = useRef(false);
   useEffect(() => {
-    if (savedOpen || typeof window === "undefined") return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const wantsSaved = params.get("saved") === "1";
+      if (accountAuthLoading) return;
+      // Let the resolver above handle redirects/opening before enabling cleanup.
+      if (wantsSaved && isAuthenticated && !savedOpen) return;
+      setSavedDeepLinkResolved(true);
+    } catch {
+      setSavedDeepLinkResolved(true);
+    }
+  }, [isAuthenticated, accountAuthLoading, savedOpen]);
+
+  useEffect(() => {
+    if (savedOpen) {
+      savedWasOpenRef.current = true;
+      return;
+    }
+    if (!savedDeepLinkResolved || !savedWasOpenRef.current || typeof window === "undefined") return;
     const url = new URL(window.location.href);
     if (url.searchParams.get("saved") !== "1") return;
     url.searchParams.delete("saved");
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
-  }, [savedOpen]);
+    savedWasOpenRef.current = false;
+  }, [savedOpen, savedDeepLinkResolved]);
   useEffect(() => {
     if (!wishlistReady) return;
     try { window.localStorage.setItem("kejetia-market-saved-products", JSON.stringify(wishlist)); } catch { /* Saved items remain in this session. */ }
