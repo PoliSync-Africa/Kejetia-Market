@@ -2356,81 +2356,66 @@ export default function HomePage() {
       })()}
       
 
-      <footer id="help" className="footer footer-temu-style footer-premium">
-  <div className="container footer-main footer-temu-main footer-premium-main">
-    <div className="footer-brand footer-temu-brand footer-premium-brand">
+      <footer id="help" className="footer footer-premium kejetia-approved-footer">
+  <div className="container kejetia-footer-main">
+    <section className="kejetia-footer-brand" aria-label="Kejetia Online Mall">
       <div className="footer-brand-name" role="img" aria-label="Kejetia Online Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">ONLINE</span><span className="footer-brand-tagline">MALL</span></div>
-      <p>Discover quality finds from Ghanaian businesses, with clear order information and support when you need it.</p>
-      <div className="footer-region"><span aria-hidden="true">●</span> Proudly serving shoppers across Ghana</div>
-    </div>
-    <section className="footer-column footer-premium-column" aria-labelledby="footer-customer-title">
-      <h2 id="footer-customer-title">{t("customerCare")}</h2>
-      <Link href="/help">{t("helpCentre")}</Link>
-      <Link href="/legal/support-policy">{t("customerSupport")}</Link>
-      <Link href="/orders">{t("trackOrder")}</Link>
-      <Link href="/returns">{t("returnsRefunds")}</Link>
-    </section>
-    <section className="footer-column footer-premium-column footer-premium-contact" aria-labelledby="footer-contact-title">
-      <h2 id="footer-contact-title">{t("getInTouch")}</h2>
-      <a href="mailto:info@kejetiaonlinemall.com"><span className="footer-contact-label">{t("enquiries")}</span><span className="footer-contact-email">info@kejetiaonlinemall.com</span></a>
-      <a href="mailto:dispute@kejetiaonlinemall.com"><span className="footer-contact-label">{t("disputes")}</span><span className="footer-contact-email">dispute@kejetiaonlinemall.com</span></a>
-      <a href="mailto:support@kejetiaonlinemall.com"><span className="footer-contact-label">{t("support")}</span><span className="footer-contact-email">support@kejetiaonlinemall.com</span></a>
-    </section>
-    <section className="footer-column footer-premium-column" aria-labelledby="footer-business-title">
-      <h2 id="footer-business-title">{t("forBusiness")}</h2>
-      <Link href="/advertiser/signup">Advertise with us</Link>
-      <Link href="/seller/register">Become a vendor on Kejetia Online Mall</Link>
-      <Link href="/seller-guide">{t("vendorGuide")}</Link>
-      <Link href="/seller-policies">{t("vendorPolicies")}</Link>
-    </section>
-    <section className="footer-column footer-premium-column" aria-labelledby="footer-legal-title">
-      <h2 id="footer-legal-title">{t("legal")}</h2>
-      <Link href="/policies">Terms &amp; conditions</Link>
-      <Link href="/privacy">{t("privacyPolicy")}</Link>
-      <Link href="/cookies">{t("cookiePreferences")}</Link>
-      <Link href="/policies">{t("allPolicies")}</Link>
-    </section>
-    <section className="footer-help-band" aria-labelledby="footer-help-band-title">
-      <div className="footer-help-band-copy">
-        <span className="footer-help-eyebrow">HERE WHEN YOU NEED US</span>
-        <h2 id="footer-help-band-title">Need a hand with your order?</h2>
-        <p>Find answers, track a delivery, or contact our support team.</p>
-      </div>
-      <div className="footer-help-band-actions">
-        <Link href="/help" className="footer-help-primary">Visit Help Centre <ArrowRight size={15} /></Link>
-        <Link href="/orders" className="footer-help-secondary">Track an order</Link>
-        <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noopener noreferrer" className="footer-help-secondary">Chat on WhatsApp</a>
+      <p>Discover quality finds from Ghanaian businesses and connect directly with vendors.</p>
+      <div className="kejetia-footer-social">
+        <h2>{t("socialMedia")}</h2>
+        <div className="kejetia-footer-social-icons" role="group" aria-label={t("socialMedia")}>
+          <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support" title="WhatsApp"><img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="" width="20" height="20" loading="lazy" /></a>
+          <span role="img" aria-label="Facebook" title="Facebook"><img src="https://cdn.simpleicons.org/facebook/1877F2" alt="" width="20" height="20" loading="lazy" /></span>
+          <span role="img" aria-label="X" title="X"><img src="https://cdn.simpleicons.org/x/FFFFFF" alt="" width="18" height="18" loading="lazy" /></span>
+          <span role="img" aria-label="TikTok" title="TikTok"><img src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="" width="20" height="20" loading="lazy" /></span>
+          <span role="img" aria-label="Instagram" title="Instagram"><img src="https://cdn.simpleicons.org/instagram/E4405F" alt="" width="20" height="20" loading="lazy" /></span>
+          <span role="img" aria-label="LinkedIn" title="LinkedIn"><img src="https://cdn.simpleicons.org/linkedin/0A66C2" alt="" width="20" height="20" loading="lazy" /></span>
+        </div>
       </div>
     </section>
-    <div className="footer-social-row" role="group" aria-label={t("socialMedia")}>
-      <span className="footer-social-icon footer-social-facebook" role="img" aria-label="Facebook" title="Facebook">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.5 20v-7h2.35l.35-2.73H13.5V8.53c0-.79.22-1.33 1.36-1.33h1.45V4.76c-.25-.03-1.12-.11-2.13-.11-2.1 0-3.54 1.28-3.54 3.64v1.98H8.27V13h2.37v7h2.86Z" fill="#fff"/></svg>
-      </span>
-      <span className="footer-social-icon footer-social-x" role="img" aria-label="X" title="X">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.78 7.75L23.2 22h-6.25l-4.9-7.35L5.62 22H2.5l7.25-8.28L1.8 2h6.4l4.43 6.75L18.9 2Zm-1.1 18h1.73L7.27 3.9H5.41L17.8 20Z" fill="#fff"/></svg>
-      </span>
-      <span className="footer-social-icon footer-social-tiktok" role="img" aria-label="TikTok" title="TikTok">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.7 2h-3.6v13.2a3.1 3.1 0 1 1-2.7-3.07V8.5a6.8 6.8 0 1 0 6.3 6.77V8.55a8.2 8.2 0 0 0 4.8 1.55V6.5A4.8 4.8 0 0 1 16.7 2Z" fill="#25F4EE" transform="translate(-1 0)"/><path d="M17.3 2h-3.6v13.2a3.1 3.1 0 1 1-2.7-3.07V8.5a6.8 6.8 0 1 0 6.3 6.77V8.55a8.2 8.2 0 0 0 4.8 1.55V6.5A4.8 4.8 0 0 1 17.3 2Z" fill="#FE2C55" transform="translate(-1 0)"/><path d="M16.9 2h-3.6v13.2a3.1 3.1 0 1 1-2.7-3.07V8.5a6.8 6.8 0 1 0 6.3 6.77V8.55a8.2 8.2 0 0 0 4.8 1.55V6.5A4.8 4.8 0 0 1 16.9 2Z" fill="#fff" transform="translate(-1 0)"/></svg>
-      </span>
-      <span className="footer-social-icon footer-social-instagram" role="img" aria-label="Instagram" title="Instagram">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="kejetia-instagram-gradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stopColor="#FFDC80"/><stop offset="48%" stopColor="#F77737"/><stop offset="75%" stopColor="#C13584"/><stop offset="100%" stopColor="#5851DB"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="url(#kejetia-instagram-gradient)" strokeWidth="2.4"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="url(#kejetia-instagram-gradient)" strokeWidth="2.2"/><circle cx="17.8" cy="6.4" r="1.3" fill="#F77737"/></svg>
-      </span>
-      <a
-        className="footer-social-icon footer-social-whatsapp"
-        href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat with Kejetia Online Mall Support on WhatsApp"
-        title={t("whatsappSupport")}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path fill="#25D366" d="M12.04 2A9.92 9.92 0 0 0 3.5 17l-1.2 4.4 4.5-1.18A10 10 0 1 0 12.04 2Zm0 18.1a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-2.67.7.71-2.6-.2-.32A8.1 8.1 0 1 1 12.04 20.1Z"/>
-          <path fill="#25D366" d="M16.47 13.8c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.1-.1.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.4h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.31.98 2.47c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.1.15 1.51.09.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"/>
-        </svg>
-      </a>
-    </div>
+    <section className="kejetia-footer-column" aria-labelledby="kejetia-footer-customer">
+      <h2 id="kejetia-footer-customer">Customer support</h2>
+      <Link href="/help">Help centre</Link>
+      <Link href="/legal/support-policy">Customer support</Link>
+      <Link href="/orders">Track an order</Link>
+      <Link href="/returns">Returns &amp; refunds</Link>
+      <Link href="mailto:support@kejetiaonlinemall.com">Contact us</Link>
+    </section>
+    <section className="kejetia-footer-column" aria-labelledby="kejetia-footer-vendors">
+      <h2 id="kejetia-footer-vendors">Vendor resources</h2>
+      <Link href="/seller/register">Become a vendor</Link>
+      <Link href="/seller-guide">Vendor guide</Link>
+      <Link href="/seller-policies">Vendor policies</Link>
+      <Link href="/advertiser/signup">Promotion services</Link>
+      <Link href="/seller">Vendor workspace</Link>
+    </section>
+    <section className="kejetia-footer-column" aria-labelledby="kejetia-footer-payment">
+      <h2 id="kejetia-footer-payment">Payment information</h2>
+      <p className="kejetia-footer-payment-copy">For platform subscriptions and paid promotions</p>
+      <div className="kejetia-footer-payments" aria-label="Payment brands">
+        <span className="kejetia-payment-mtn"><b>MTN</b><small>MoMo</small></span>
+        <span className="kejetia-payment-telecel"><b>Telecel</b><small>Cash</small></span>
+        <span className="kejetia-payment-at"><b>AT</b><small>Money</small></span>
+        <img src="https://cdn.simpleicons.org/visa/1A1F71" alt="Visa" width="38" height="24" loading="lazy" />
+        <img src="https://cdn.simpleicons.org/mastercard/EB001B" alt="Mastercard" width="30" height="24" loading="lazy" />
+      </div>
+      <Link href="/policies">Payment and platform policies</Link>
+    </section>
+    <section className="kejetia-footer-newsletter" aria-labelledby="kejetia-footer-newsletter-title">
+      <h2 id="kejetia-footer-newsletter-title">Stay in the loop</h2>
+      <p>Get marketplace news, new features and promotional updates.</p>
+      <form action="mailto:info@kejetiaonlinemall.com" method="get" encType="text/plain" className="kejetia-newsletter-form">
+        <label className="sr-only" htmlFor="kejetia-footer-newsletter-email">Email address</label>
+        <input id="kejetia-footer-newsletter-email" type="email" name="email" placeholder="Your email address" autoComplete="email" required />
+        <button type="submit">Subscribe</button>
+      </form>
+      <small>By subscribing, you agree to receive email updates. You can opt out at any time.</small>
+    </section>
   </div>
-  <div className="container footer-bottom footer-temu-bottom footer-premium-bottom"><span>© {new Date().getFullYear()} Kejetia Online Mall. {t("allRightsReserved")}</span><Link href="/policies">{t("legalPolicies")}</Link></div>
+  <div className="container kejetia-footer-bottom">
+    <span>© {new Date().getFullYear()} Kejetia Online Mall. {t("allRightsReserved")}</span>
+    <nav aria-label="Legal links"><Link href="/policies">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/cookies">Cookie preferences</Link></nav>
+  </div>
 </footer>
 
         </>
