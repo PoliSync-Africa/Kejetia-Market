@@ -239,8 +239,8 @@ const MEGA_MENU_SUBCATEGORY_LABELS: Record<string, string[]> = {
 };
 
 const MEGA_MENU_IMAGE_HINTS: Array<{ keywords: string[]; src: string }> = [
-  { keywords: ["phone", "smartphone", "tablet", "case", "charger", "power bank", "screen protector", "mobile", "smartwatch"], src: "https:///assets/product-image-placeholder.svg-5f897ff02aa9?auto=format&fit=crop&w=240&h=240&q=80" },
-  { keywords: ["headphone", "earbud", "keyboard", "monitor", "laptop", "desktop", "printer", "computer", "network", "cable", "storage device"], src: "https:///assets/product-image-placeholder.svg-5e560c06d30e?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["phone", "smartphone", "tablet", "case", "charger", "power bank", "screen protector", "mobile", "smartwatch"], src: "/assets/product-image-placeholder.svg" },
+  { keywords: ["headphone", "earbud", "keyboard", "monitor", "laptop", "desktop", "printer", "computer", "network", "cable", "storage device"], src: "/assets/product-image-placeholder.svg" },
   { keywords: ["jewelry", "necklace", "ring", "bracelet", "earring", "watch"], src: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=240&h=240&q=80" },
   { keywords: ["home", "decor", "sofa", "furniture", "bedding", "rug", "curtain", "lighting", "garden", "patio", "plants", "kitchen", "utensil", "grill"], src: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=240&h=240&q=80" },
   { keywords: ["dress", "clothing", "women", "men", "jacket", "sweater", "shirt", "fashion", "coat", "activewear", "shoes", "sneaker", "bag", "handbag", "two-piece"], src: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=240&h=240&q=80" },
@@ -265,7 +265,14 @@ const MEGA_MENU_DEFAULT_IMAGES = [
 ];
 
 
-const HEADER_ANNOUNCEMENT_GROUPS = [
+type HeaderAnnouncement = {
+  readonly title: string;
+  readonly detail: string;
+  readonly icon: "store" | "message" | "sparkles" | "heart" | "support" | "shield";
+  readonly href: string;
+};
+
+const HEADER_ANNOUNCEMENT_GROUPS: readonly (readonly HeaderAnnouncement[])[] = [
   [
     { title: "Discover Ghanaian businesses", detail: "Find products from sellers across Ghana", icon: "store", href: "#products" },
     { title: "Contact sellers directly", detail: "Ask questions and arrange your purchase", icon: "message", href: "#products" },
@@ -286,7 +293,7 @@ const HEADER_ANNOUNCEMENT_GROUPS = [
     { title: "A more direct way to shop", detail: "Connect with sellers about your needs", icon: "message", href: "#products" },
     { title: "Support when you need it", detail: "Get help with using Kejetia Online Mall", icon: "support", href: "/help" }
   ]
-] as const;
+];
 
 export default function HomePage() {
   const [search, setSearch] = useState("");
@@ -499,7 +506,6 @@ export default function HomePage() {
     window.addEventListener("kejetia:language-change", onLanguageChange);
     return () => window.removeEventListener("kejetia:language-change", onLanguageChange);
   }, [language]);
-  const [announcementIndex, setAnnouncementIndex] = useState(0);
   const [homeHeroIndex, setHomeHeroIndex] = useState(0);
 
   useEffect(() => {
@@ -511,10 +517,6 @@ export default function HomePage() {
     return () => window.clearInterval(timer);
   }, []);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
-  useEffect(() => {
-    const timer = window.setInterval(() => setAnnouncementIndex(current => (current + 1) % 4), 4500);
-    return () => window.clearInterval(timer);
-  }, []);
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
   const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae" | "lucky-day-sales" | "bronya-akyedee" | "otekokooso" | "opemsuo" | "flash-sale" | "limited-time" | "percentage-off">("featured");
   const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
@@ -928,9 +930,11 @@ export default function HomePage() {
         const response = await fetch("/api/messages", { cache: "no-store", credentials: "same-origin" });
         if (!response.ok) return;
         const data = await response.json();
-        const unreadCount = Array.isArray(data.items)
-          ? data.items.reduce((total: number, item: { unreadCount?: number }) => total + Math.max(0, Number(item.unreadCount) || 0), 0)
-          : 0;
+        const unreadCount = Number.isFinite(Number(data.unreadCount))
+          ? Math.max(0, Number(data.unreadCount))
+          : Array.isArray(data.items)
+            ? data.items.reduce((total: number, item: { unreadCount?: number }) => total + Math.max(0, Number(item.unreadCount) || 0), 0)
+            : 0;
         if (active) setMessagesUnreadCount(unreadCount);
       } catch {
         // Keep the header usable if the inbox count cannot be refreshed.
@@ -942,6 +946,33 @@ export default function HomePage() {
     return () => {
       active = false;
       window.removeEventListener("focus", refreshMessagesUnreadCount);
+      window.clearInterval(refreshInterval);
+    };
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setNotificationsUnreadCount(0);
+      return;
+    }
+    let active = true;
+    const refreshNotificationsUnreadCount = async () => {
+      try {
+        const response = await fetch("/api/notifications", { cache: "no-store", credentials: "same-origin" });
+        if (!response.ok) return;
+        const data = await response.json();
+        const unreadCount = Number(data?.unreadCount);
+        if (active && Number.isFinite(unreadCount)) setNotificationsUnreadCount(Math.max(0, unreadCount));
+      } catch {
+        // Keep the navigation usable if unread counts cannot be refreshed.
+      }
+    };
+    void refreshNotificationsUnreadCount();
+    window.addEventListener("focus", refreshNotificationsUnreadCount);
+    const refreshInterval = window.setInterval(refreshNotificationsUnreadCount, 60000);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshNotificationsUnreadCount);
       window.clearInterval(refreshInterval);
     };
   }, [isAuthenticated]);
@@ -1314,7 +1345,6 @@ export default function HomePage() {
     setWishlist((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   }
 
-  const activeAnnouncementSet = HEADER_ANNOUNCEMENT_GROUPS[announcementIndex % HEADER_ANNOUNCEMENT_GROUPS.length];
   const megaMenuTileLabels = MEGA_MENU_SUBCATEGORY_LABELS[megaMenuActiveCategory] || MEGA_MENU_SUBCATEGORY_LABELS.Featured;
   const megaMenuTiles = megaMenuTileLabels.map((label, index) => {
     const normalizedLabel = label.toLowerCase();
@@ -1353,12 +1383,12 @@ export default function HomePage() {
 
 
       <header className="header">
-        <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements">
-          <div className="market-announcement-track" aria-live="polite" aria-atomic="true">
-            <div className="market-announcement-static" key={announcementIndex}>
-              <div className="market-announcement-promo-grid">
-                {activeAnnouncementSet.map((item, index) => <Link
-                  key={item.title}
+        <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
+          <div className="market-announcement-lane market-announcement-lane-primary" aria-label="Marketplace announcements">
+            <div className="market-announcement-track">
+              <div className="market-announcement-marquee-track">
+                {HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
+                  key={`primary-${index}-${item.title}`}
                   href={item.href}
                   className="market-announcement-promo"
                   onClick={(event) => {
@@ -1369,19 +1399,99 @@ export default function HomePage() {
                   }}
                 >
                   <span className="market-announcement-promo-icon" aria-hidden="true">
-                    {item.icon === "store" ? <Store size={21} strokeWidth={1.9} /> :
-                      item.icon === "message" ? <MessageCircle size={21} strokeWidth={1.9} /> :
-                      item.icon === "heart" ? <Heart size={21} strokeWidth={1.9} /> :
-                      item.icon === "shield" ? <ShieldCheck size={21} strokeWidth={1.9} /> :
-                      item.icon === "support" ? <Headphones size={21} strokeWidth={1.9} /> :
-                      <Sparkles size={21} strokeWidth={1.9} />}
+                    {item.icon === "store" ? <Store size={14} strokeWidth={2} /> :
+                      item.icon === "message" ? <MessageCircle size={14} strokeWidth={2} /> :
+                      item.icon === "heart" ? <Heart size={14} strokeWidth={2} /> :
+                      item.icon === "shield" ? <ShieldCheck size={14} strokeWidth={2} /> :
+                      item.icon === "support" ? <Headphones size={14} strokeWidth={2} /> :
+                      <Sparkles size={14} strokeWidth={2} />}
                   </span>
                   <span className="market-announcement-promo-copy">
-                    <strong>{item.title}</strong>
-                    <small>{item.detail}</small>
+                    <strong>{item.title}</strong><small>{item.detail}</small>
                   </span>
-                  <ChevronDown className="market-announcement-promo-arrow" size={15} aria-hidden="true" />
+                  <span className="market-announcement-promo-arrow" aria-hidden="true">›</span>
                 </Link>)}
+                {HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
+                  key={`primary-duplicate-${index}-${item.title}`}
+                  href={item.href}
+                  className="market-announcement-promo market-announcement-promo-clone"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onClick={(event) => event.preventDefault()}
+                >
+                  <span className="market-announcement-promo-icon" aria-hidden="true">
+                    {item.icon === "store" ? <Store size={14} strokeWidth={2} /> :
+                      item.icon === "message" ? <MessageCircle size={14} strokeWidth={2} /> :
+                      item.icon === "heart" ? <Heart size={14} strokeWidth={2} /> :
+                      item.icon === "shield" ? <ShieldCheck size={14} strokeWidth={2} /> :
+                      item.icon === "support" ? <Headphones size={14} strokeWidth={2} /> :
+                      <Sparkles size={14} strokeWidth={2} />}
+                  </span>
+                  <span className="market-announcement-promo-copy">
+                    <strong>{item.title}</strong><small>{item.detail}</small>
+                  </span>
+                  <span className="market-announcement-promo-arrow" aria-hidden="true">›</span>
+                </Link>)}
+              </div>
+            </div>
+          </div>
+          <div className="market-announcement-lane market-announcement-lane-services" aria-label="Marketplace services">
+            <div className="market-announcement-service-viewport">
+              <div className="market-announcement-service-track">
+                <div className="market-announcement-service-item">
+                  <Store size={14} strokeWidth={2} aria-hidden="true" />
+                  <strong>Sell on Kejetia</strong>
+                  <span className="market-announcement-service-detail">List products · 1-month free trial</span>
+                  <Link href="/seller/register" className="market-announcement-service-action">Start <ArrowRight size={11} aria-hidden="true" /></Link>
+                </div>
+                <div className="market-announcement-service-item">
+                  <Building2 size={14} strokeWidth={2} aria-hidden="true" />
+                  <strong>Find trusted business partners</strong>
+                  <span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall.</span>
+                  <button type="button" className="market-announcement-service-action" onClick={() => {
+                    setSpotlightCollection("featured");
+                    resetFilters();
+                    setSearchResultsVisible(true);
+                    setHeaderFiltersOpen(false);
+                    setLanguageMenuOpen(false);
+                    window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+                  }}>Explore <ArrowRight size={11} aria-hidden="true" /></button>
+                </div>
+                <div className="market-announcement-service-item">
+                  <Volume2 size={14} strokeWidth={2} aria-hidden="true" />
+                  <strong>Kejetia AI</strong>
+                  <span className="market-announcement-service-detail">Ask in Twi or find products from a picture.</span>
+                  <button type="button" className="market-announcement-service-action" onClick={() => {
+                    setLanguage("tw");
+                    window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "tw" }));
+                    setAssistantAutoSpeak(true);
+                    setAssistantQuestion("Mepa wo kyɛw, boa me ma menhu nneɛma wɔ Kejetia Market.");
+                    setAssistantAnswer("");
+                    setAssistantAnswerLanguage("tw");
+                    setAssistantAudioUrl("");
+                    setAssistantOpen(true);
+                    window.requestAnimationFrame(() => document.getElementById("kejetia-ai-assistant")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+                  }}>Try Kejetia AI <ArrowRight size={11} aria-hidden="true" /></button>
+                  <button type="button" className="market-announcement-service-action" onClick={() => imageSearchInputRef.current?.click()}><ImagePlus size={11} aria-hidden="true" /> Search by photo</button>
+                </div>
+                <div className="market-announcement-service-item">
+                  <Megaphone size={14} strokeWidth={2} aria-hidden="true" />
+                  <strong>Advertise with us</strong>
+                  <span className="market-announcement-service-detail">Promote products · Reviewed campaigns</span>
+                  <Link href="/advertiser/signup" className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></Link>
+                </div>
+                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
+                  <Store size={14} strokeWidth={2} aria-hidden="true" /><strong>Sell on Kejetia</strong><span className="market-announcement-service-detail">List products · 1-month free trial</span><span className="market-announcement-service-action">Start <ArrowRight size={11} aria-hidden="true" /></span>
+                </div>
+                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
+                  <Building2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Find trusted business partners</strong><span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall.</span><span className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></span>
+                </div>
+                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
+                  <Volume2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Kejetia AI</strong><span className="market-announcement-service-detail">Ask in Twi or find products from a picture.</span><span className="market-announcement-service-action">Try Kejetia AI · Search by photo</span>
+                </div>
+                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
+                  <Megaphone size={14} strokeWidth={2} aria-hidden="true" /><strong>Advertise with us</strong><span className="market-announcement-service-detail">Promote products · Reviewed campaigns</span><span className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></span>
+                </div>
               </div>
             </div>
           </div>
@@ -1421,99 +1531,6 @@ export default function HomePage() {
               priority
             />
           </Link>
-          <div className="kejetia-category-mega-wrap">
-            <button
-              type="button"
-              className="kejetia-category-mega-trigger"
-              aria-expanded={megaMenuOpen}
-              aria-controls="kejetia-category-mega-menu"
-              onClick={() => {
-                setMegaMenuOpen((open) => {
-                  if (!open) setMegaMenuActiveCategory("Featured");
-                  return !open;
-                });
-                setHeaderFiltersOpen(false);
-                setLanguageMenuOpen(false);
-                setCategoryMenuOpen(false);
-              }}
-            >
-              <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
-              <span>Categories</span>
-              <ChevronDown size={14} aria-hidden="true" />
-            </button>
-            {megaMenuOpen && <>
-              <button
-                type="button"
-                className="kejetia-category-backdrop"
-                aria-label="Close category menu"
-                tabIndex={-1}
-                onClick={() => setMegaMenuOpen(false)}
-              />
-              <section className="kejetia-category-mega-menu" id="kejetia-category-mega-menu" role="dialog" aria-modal="true" aria-labelledby="kejetia-category-mega-title">
-                <aside className="kejetia-category-sidebar">
-                  <div className="kejetia-category-sidebar-heading">
-                    <div>
-                      <small>EXPLORE KEJETIA</small>
-                      <strong id="kejetia-category-mega-title">Shop by category</strong>
-                    </div>
-                    <button type="button" className="kejetia-category-close" aria-label="Close categories" onClick={() => setMegaMenuOpen(false)}><X size={16} /></button>
-                  </div>
-                  <button
-                    type="button"
-                    className={megaMenuActiveCategory === "Featured" ? "kejetia-category-option is-active" : "kejetia-category-option"}
-                    aria-pressed={megaMenuActiveCategory === "Featured"}
-                    onMouseEnter={() => setMegaMenuActiveCategory("Featured")}
-                    onFocus={() => setMegaMenuActiveCategory("Featured")}
-                    onClick={() => setMegaMenuActiveCategory("Featured")}
-                  >
-                    <span className="kejetia-category-option-label"><Sparkles size={16} aria-hidden="true" /> Featured</span>
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </button>
-                  {categories.map((category) => {
-                    const CategoryIcon = iconMap[category.icon] || ShoppingBag;
-                    const isActive = megaMenuActiveCategory === category.name;
-                    return <button
-                      key={category.name}
-                      type="button"
-                      className={isActive ? "kejetia-category-option is-active" : "kejetia-category-option"}
-                      aria-pressed={isActive}
-                      onMouseEnter={() => setMegaMenuActiveCategory(category.name)}
-                      onFocus={() => setMegaMenuActiveCategory(category.name)}
-                      onClick={() => setMegaMenuActiveCategory(category.name)}
-                    >
-                      <span className="kejetia-category-option-label"><CategoryIcon size={16} aria-hidden="true" /> {categoryName(category.name)}</span>
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </button>;
-                  })}
-                </aside>
-                <div className="kejetia-category-mega-content">
-                  <div className="kejetia-category-mega-heading">
-                    <div>
-                      <small>DISCOVER SOMETHING NEW</small>
-                      <h2>{megaMenuActiveCategory === "Featured" ? "Popular categories and finds" : categoryName(megaMenuActiveCategory)}</h2>
-                      <p>Explore popular picks from sellers across Ghana.</p>
-                    </div>
-                    <button type="button" className="kejetia-category-view-all" onClick={() => applyMegaMenuSelection("", megaMenuActiveCategory === "Featured" ? "All" : megaMenuActiveCategory)}>
-                      View all <ArrowRight size={14} aria-hidden="true" />
-                    </button>
-                  </div>
-                  <div className="kejetia-category-tile-grid">
-                    {megaMenuTiles.map((tile, index) => <button
-                      key={tile.label}
-                      type="button"
-                      className="kejetia-category-tile"
-                      onClick={() => applyMegaMenuSelection(tile.label, megaMenuActiveCategory === "Featured" ? "All" : megaMenuActiveCategory)}
-                    >
-                      <span className="kejetia-category-tile-image">
-                        <MarketplaceImage src={tile.image} alt="" width={96} height={96} sizes="96px" loading={index > 4 ? "lazy" : "eager"} />
-                      </span>
-                      <span className="kejetia-category-tile-label">{tile.label}</span>
-                    </button>)}
-                  </div>
-                </div>
-              </section>
-            </>}
-          </div>
           <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setSearchResultsVisible(true); if (search.trim()) void trackMarketplaceEvent("search"); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); refreshCatalogueWithFilters(); window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })); } }}>
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); setSearchResultsVisible(false); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
             {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);setSearchResultsVisible(false);refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType);}}><X size={16} /></button>}
@@ -1567,7 +1584,7 @@ export default function HomePage() {
             <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label={t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>{t("notifications")}</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label={t("notifications")}><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}</div>}</div>
             <div className="saved-wrap">
               <button type="button" className="header-action wishlist-head" aria-label={`Wishlist${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } setSavedOpen(value => !value); setNotificationsOpen(false); setHeaderFiltersOpen(false); }}>
-                <span className="saved-head-icon"><Heart fill={wishlist.length ? "currentColor" : "none"}/>{wishlist.length > 0 && <i>{wishlist.length > 99 ? "99+" : wishlist.length}</i>}</span><span className="wishlist-action-label">Save to Wishlist</span>
+                <span className="saved-head-icon"><Heart fill={wishlist.length ? "currentColor" : "none"}/>{wishlist.length > 0 && <i>{wishlist.length > 99 ? "99+" : wishlist.length}</i>}</span><span className="wishlist-action-label">Wishlist</span>
               </button>
               {savedOpen && <div className="saved-panel" role="dialog" aria-label={t("savedItems")}>
                 <div className="saved-panel-heading"><strong>{t("savedItems")} ({wishlist.length})</strong><button type="button" aria-label={t("savedItems")} onClick={() => setSavedOpen(false)}><X size={16}/></button></div>
@@ -1576,9 +1593,9 @@ export default function HomePage() {
               </div>}
             </div>
             <div className="account-switcher-wrap">
-              <button type="button" className="header-action account-header-action account-avatar-only" aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"); return; } setAccountSwitcherOpen(open => !open); setNotificationsOpen(false); }}>
+              <button type="button" className={`header-action account-header-action account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}`} aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"); return; } setAccountSwitcherOpen(open => !open); setNotificationsOpen(false); }}>
                 {isAuthenticated && profilePhotoUrl ? <Image className="header-profile-photo" src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
-                <span className="account-dropdown-indicator" aria-hidden="true"><ChevronDown size={13} strokeWidth={2.5} /></span><span className="account-profile-label">{isAuthenticated ? "Account" : "Sign In"}</span>
+                <span className="account-dropdown-indicator" aria-hidden="true"><ChevronDown size={13} strokeWidth={2.5} /></span><span className="account-profile-label">{isAuthenticated ? `Hi, ${(fullName || "").trim().split(/\s+/)[0] || "there"}` : "Sign In"}</span>
               </button>
               {accountSwitcherOpen && <div className="account-switcher-menu account-menu-expanded" role="menu" aria-label="Account menu">
                 {!isAuthenticated ? <>
@@ -1682,13 +1699,105 @@ export default function HomePage() {
 
       <section className="trust-strip kejetia-benefits-strip" aria-label="Why choose Kejetia Online Mall">
         <div className="container trust-inner">
+          <div className="kejetia-category-mega-wrap">
+            <button
+              type="button"
+              className="kejetia-category-mega-trigger"
+              aria-expanded={megaMenuOpen}
+              aria-controls="kejetia-category-mega-menu"
+              onClick={() => {
+                setMegaMenuOpen((open) => {
+                  if (!open) setMegaMenuActiveCategory("Featured");
+                  return !open;
+                });
+                setHeaderFiltersOpen(false);
+                setLanguageMenuOpen(false);
+                setCategoryMenuOpen(false);
+              }}
+            >
+              <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
+              <span>Categories</span>
+              <ChevronDown size={14} aria-hidden="true" />
+            </button>
+            {megaMenuOpen && <>
+              <button
+                type="button"
+                className="kejetia-category-backdrop"
+                aria-label="Close category menu"
+                tabIndex={-1}
+                onClick={() => setMegaMenuOpen(false)}
+              />
+              <section className="kejetia-category-mega-menu" id="kejetia-category-mega-menu" role="dialog" aria-modal="true" aria-labelledby="kejetia-category-mega-title">
+                <aside className="kejetia-category-sidebar">
+                  <div className="kejetia-category-sidebar-heading">
+                    <div>
+                      <small>EXPLORE KEJETIA</small>
+                      <strong id="kejetia-category-mega-title">Shop by category</strong>
+                    </div>
+                    <button type="button" className="kejetia-category-close" aria-label="Close categories" onClick={() => setMegaMenuOpen(false)}><X size={16} /></button>
+                  </div>
+                  <button
+                    type="button"
+                    className={megaMenuActiveCategory === "Featured" ? "kejetia-category-option is-active" : "kejetia-category-option"}
+                    aria-pressed={megaMenuActiveCategory === "Featured"}
+                    onMouseEnter={() => setMegaMenuActiveCategory("Featured")}
+                    onFocus={() => setMegaMenuActiveCategory("Featured")}
+                    onClick={() => setMegaMenuActiveCategory("Featured")}
+                  >
+                    <span className="kejetia-category-option-label"><Sparkles size={16} aria-hidden="true" /> Featured</span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </button>
+                  {categories.map((category) => {
+                    const CategoryIcon = iconMap[category.icon] || ShoppingBag;
+                    const isActive = megaMenuActiveCategory === category.name;
+                    return <button
+                      key={category.name}
+                      type="button"
+                      className={isActive ? "kejetia-category-option is-active" : "kejetia-category-option"}
+                      aria-pressed={isActive}
+                      onMouseEnter={() => setMegaMenuActiveCategory(category.name)}
+                      onFocus={() => setMegaMenuActiveCategory(category.name)}
+                      onClick={() => setMegaMenuActiveCategory(category.name)}
+                    >
+                      <span className="kejetia-category-option-label"><CategoryIcon size={16} aria-hidden="true" /> {categoryName(category.name)}</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </button>;
+                  })}
+                </aside>
+                <div className="kejetia-category-mega-content">
+                  <div className="kejetia-category-mega-heading">
+                    <div>
+                      <small>DISCOVER SOMETHING NEW</small>
+                      <h2>{megaMenuActiveCategory === "Featured" ? "Popular categories and finds" : categoryName(megaMenuActiveCategory)}</h2>
+                      <p>Explore popular picks from sellers across Ghana.</p>
+                    </div>
+                    <button type="button" className="kejetia-category-view-all" onClick={() => applyMegaMenuSelection("", megaMenuActiveCategory === "Featured" ? "All" : megaMenuActiveCategory)}>
+                      View all <ArrowRight size={14} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div className="kejetia-category-tile-grid">
+                    {megaMenuTiles.map((tile, index) => <button
+                      key={tile.label}
+                      type="button"
+                      className="kejetia-category-tile"
+                      onClick={() => applyMegaMenuSelection(tile.label, megaMenuActiveCategory === "Featured" ? "All" : megaMenuActiveCategory)}
+                    >
+                      <span className="kejetia-category-tile-image">
+                        <MarketplaceImage src={tile.image} alt="" width={96} height={96} sizes="96px" loading={index > 4 ? "lazy" : "eager"} />
+                      </span>
+                      <span className="kejetia-category-tile-label">{tile.label}</span>
+                    </button>)}
+                  </div>
+                </div>
+              </section>
+            </>}
+          </div>
           <div className="kejetia-benefits-heading">
             <small>WHY KEJETIA</small>
             <strong>Why choose Kejetia Online Mall?</strong>
           </div>
           <div className="kejetia-benefit-item"><Store size={21} strokeWidth={1.9} aria-hidden="true" /><span><b>Discover Ghanaian businesses</b><small>Brands and sellers in one place</small></span></div>
           <div className="kejetia-benefit-item"><MessageCircle size={21} strokeWidth={1.9} aria-hidden="true" /><span><b>Contact sellers directly</b><small>Ask questions and arrange your purchase</small></span></div>
-          <div className="kejetia-benefit-item"><ShieldCheck size={21} strokeWidth={1.9} aria-hidden="true" /><span><b>Clear product details</b><small>Review listing information before deciding</small></span></div>
         </div>
       </section>
 
@@ -1731,6 +1840,7 @@ export default function HomePage() {
         return <section className="homepage-campaign-layout" aria-label="Sponsored campaigns">
 
           <section className="campaign-premium-deals" aria-label={t("premiumDeals")}>
+            <span className="visually-hidden" aria-live="polite" aria-atomic="true">{`Premium deals page ${safePremiumPageIndex + 1} of ${premiumPageCount}`}</span>
             <div className="campaign-section-heading campaign-premium-heading"><div className="campaign-premium-title-group"><h2><Crown size={22} fill="currentColor" strokeWidth={2.4}/> {t("premiumDeals")} <span>{t("sponsored")}</span></h2><p className="campaign-premium-subtitle">{t("premiumSubtitle")}</p></div><Link className="campaign-advertise-brand-cta" href="/advertise"><Megaphone size={19} strokeWidth={2.1}/> {t("advertiseBrand")} <ArrowRight size={18} strokeWidth={2.4}/></Link></div>
             <div className="campaign-premium-grid campaign-premium-reference-grid" aria-label="Premium brand promotion slots">
               {Array.from({ length: premiumAds.length > 0 ? Math.min(premiumCardsPerPage, premiumAds.length) : premiumCardsPerPage }, (_, slot) => slot).map(slot => {
@@ -1980,60 +2090,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="campaign-seller-ctas container campaign-seller-service-row" aria-label="Marketplace services">
-        <Link href="/seller/register" className="campaign-seller-cta campaign-seller-service-item" aria-label="Start selling on Kejetia Market">
-          <Store className="campaign-seller-service-icon" size={16} aria-hidden="true" />
-          <span className="campaign-seller-service-copy">
-            <span className="campaign-seller-service-name">Sell on Kejetia</span>
-            <span className="campaign-seller-service-detail">List products · 1-month free trial</span>
-          </span>
-          <span className="campaign-seller-service-action">Start <ArrowRight size={12} aria-hidden="true" /></span>
-        </Link>
-        <Link href="/advertiser/signup" className="campaign-seller-cta campaign-advertiser-cta campaign-seller-service-item" aria-label="Advertise with Kejetia Market">
-          <Megaphone className="campaign-seller-service-icon" size={16} aria-hidden="true" />
-          <span className="campaign-seller-service-copy">
-            <span className="campaign-seller-service-name">Advertise with us</span>
-            <span className="campaign-seller-service-detail">Promote products · Reviewed campaigns</span>
-          </span>
-          <span className="campaign-seller-service-action">Explore <ArrowRight size={12} aria-hidden="true" /></span>
-        </Link>
-        <div className="campaign-seller-cta campaign-seller-service-item campaign-seller-ai-service" role="group" aria-label="Kejetia AI and visual product search">
-          <Volume2 className="campaign-seller-service-icon" size={16} aria-hidden="true" />
-          <span className="campaign-seller-service-copy">
-            <span className="campaign-seller-service-name">Kejetia AI</span>
-            <span className="campaign-seller-service-detail">Ask in Twi or find products from a picture.</span>
-            <span className="campaign-seller-ai-actions">
-              <button type="button" className="campaign-seller-service-action campaign-seller-ai-launch" aria-label="Try Kejetia AI in Asante Twi" onClick={() => {
-                setLanguage("tw");
-                window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "tw" }));
-                setAssistantAutoSpeak(true);
-                setAssistantQuestion("Mepa wo kyɛw, boa me ma menhu nneɛma wɔ Kejetia Market.");
-                setAssistantAnswer("");
-                setAssistantAnswerLanguage("tw");
-                setAssistantAudioUrl("");
-                setAssistantOpen(true);
-                window.requestAnimationFrame(() => document.getElementById("kejetia-ai-assistant")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-              }}>Try Kejetia AI <ArrowRight size={12} aria-hidden="true" /></button>
-              <button type="button" className="campaign-seller-service-action campaign-seller-photo-search-action" aria-label="Search for a product using a picture" title="Search for a product using a picture" onClick={() => imageSearchInputRef.current?.click()}><ImagePlus size={12} aria-hidden="true" /> Search by photo</button>
-            </span>
-          </span>
-        </div>
-        <button type="button" className="campaign-seller-cta campaign-seller-service-item campaign-seller-discovery-service" aria-label="Discover trusted brands and business partners on Kejetia Online Mall" onClick={() => {
-          setSpotlightCollection("featured");
-          resetFilters();
-          setSearchResultsVisible(true);
-          setHeaderFiltersOpen(false);
-          setLanguageMenuOpen(false);
-          window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-        }}>
-          <Building2 className="campaign-seller-service-icon" size={16} aria-hidden="true" />
-          <span className="campaign-seller-service-copy">
-            <span className="campaign-seller-service-name">Find trusted business partners</span>
-            <span className="campaign-seller-service-detail">Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall.</span>
-          </span>
-          <span className="campaign-seller-service-action">Explore <ArrowRight size={12} aria-hidden="true" /></span>
-        </button>
-      </section>
+
 
       {selectedProduct && (() => {
         const detail = selectedProduct!;
@@ -2184,11 +2241,19 @@ export default function HomePage() {
       )}
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label={t("closeMessage")} onClick={() => setNotice("")}><X size={16} /></button></div>}
       <nav className="mobile-bottom-nav" aria-label="Account and marketplace shortcuts">
-        <Link href="/account" aria-label="Sign in or open your account">
-          <LogIn aria-hidden="true" /><span>Sign in</span>
+        <Link
+          href={accountAuthLoading ? "/account" : isAuthenticated ? "/account?section=profile" : "/account"}
+          aria-label={isAuthenticated ? "Profile" : "Sign in"}
+          title={isAuthenticated ? (fullName || "Profile") : "Sign in"}
+        >
+          {isAuthenticated && profilePhotoUrl
+            ? <Image className="mobile-bottom-profile-photo" src={profilePhotoUrl} alt="" width={26} height={26} unoptimized />
+            : <UserRound aria-hidden="true" />}
+          <span>{isAuthenticated ? "Profile" : "Sign in"}</span>
         </Link>
-        <Link href="/messages" aria-label="Messages">
-          <MessageCircle aria-hidden="true" /><span>Messages</span>
+        <Link href={accountAuthLoading || isAuthenticated ? "/messages" : "/account?returnTo=%2Fmessages&authReason=messages"} aria-label={messagesUnreadCount > 0 ? `Messages, ${messagesUnreadCount} unread` : "Messages"}>
+          <span className="mobile-bottom-nav-icon-wrap"><MessageCircle aria-hidden="true" />{messagesUnreadCount > 0 && <i className="mobile-bottom-unread-badge">{messagesUnreadCount > 99 ? "99+" : messagesUnreadCount}</i>}</span>
+          <span>Messages</span>
         </Link>
         <div className="notification-wrap mobile-bottom-notification-trigger">
           <button type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => {
@@ -2200,7 +2265,7 @@ export default function HomePage() {
             setSavedOpen(false);
             setHeaderFiltersOpen(false);
           }}>
-            <Bell aria-hidden="true" /><span>Notifications</span>
+            <span className="mobile-bottom-nav-icon-wrap"><Bell aria-hidden="true" />{notificationsUnreadCount > 0 && <i className="mobile-bottom-unread-badge">{notificationsUnreadCount > 99 ? "99+" : notificationsUnreadCount}</i>}</span><span>Notifications</span>
           </button>
         </div>
         <Link

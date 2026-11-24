@@ -21,10 +21,10 @@ test("rebuilt storefront scopes the new visual system without removing announcem
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   assert.match(home, /<main className=\{`storefront-rebuild-v1\$\{searchResultsVisible \? " storefront-search-active" : ""\}`\}>/);
   assert.match(home, /market-announcement-carousel/);
-  assert.match(home, /const HEADER_ANNOUNCEMENT_GROUPS = \[/);
-  assert.match(home, /const activeAnnouncementSet = HEADER_ANNOUNCEMENT_GROUPS\[announcementIndex % HEADER_ANNOUNCEMENT_GROUPS\.length\]/);
-  assert.match(home, /setAnnouncementIndex\(current => \(current \+ 1\) % 4\)/);
-  assert.match(home, /setAnnouncementIndex/);
+  assert.match(home, /const HEADER_ANNOUNCEMENT_GROUPS: readonly \(readonly HeaderAnnouncement\[\]\)\[\] = \[/);
+  assert.match(home, /market-announcement-marquee-track/);
+  assert.match(home, /market-announcement-service-track/);
+  assert.doesNotMatch(home, /announcementIndex|activeAnnouncementSet/);
   assert.match(home, /campaign-premium-reference-grid/);
   assert.match(home, /campaign-brand-spotlight/);
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
@@ -74,40 +74,37 @@ test("header utility icons use consistent professional controls with accessible 
   assert.match(css, /account-avatar-only > \.account-profile-label[\s\S]*?color: #59636e !important;[\s\S]*?font-size: 9px !important;[\s\S]*?font-weight: 400 !important/);
 });
 
-test("four compact marketplace service cards include trusted business discovery and fit desktop, tablet and mobile", async () => {
+test("marketplace service messages are integrated into the slim two-lane announcement ticker", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(home, /campaign-seller-ctas container campaign-seller-service-row/);
-  assert.match(home, /href="\/seller\/register" className="campaign-seller-cta campaign-seller-service-item"/);
-  assert.match(home, /href="\/advertiser\/signup" className="campaign-seller-cta campaign-advertiser-cta campaign-seller-service-item"/);
+  assert.match(home, /market-announcement-service-track/);
+  assert.match(home, /Sell on Kejetia/);
   assert.match(home, /List products · 1-month free trial/);
+  assert.match(home, /Advertise with us/);
   assert.match(home, /Promote products · Reviewed campaigns/);
-  assert.match(home, /campaign-seller-service-name">Kejetia AI<\/span>/);
-  assert.match(home, /campaign-seller-ai-launch"[^>]*>[\s\S]*?Try Kejetia AI/);
-  assert.match(home, /Ask in Twi or find products from a picture\./);
-  assert.match(home, /Search for a product using a picture/);
-  assert.match(home, /campaign-seller-photo-search-action/);
+  assert.match(home, /Kejetia AI/);
+  assert.match(home, /Try Kejetia AI/);
+  assert.match(home, /Search by photo/);
   assert.match(home, /imageSearchInputRef\.current\?\.click\(\)/);
   assert.match(home, /Find trusted business partners/);
   assert.match(home, /Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall\./);
-  assert.match(home, /campaign-seller-discovery-service/);
-  assert.match(home, /setSpotlightCollection\("featured"\)/);
-  assert.match(home, /resetFilters\(\)/);
-  assert.match(home, /setSearchResultsVisible\(true\)/);
-  assert.match(css, /Three compact service cards: seller tools, advertising and spoken Asante Twi AI/);
-  assert.match(css, /Four compact marketplace service cards: spacious desktop/);
-  assert.match(css, /campaign-seller-service-row\s*\{[\s\S]*?grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
-  assert.match(css, /campaign-seller-service-name\s*\{[\s\S]*?font-size: 12px !important;[\s\S]*?font-weight: 500 !important/);
-  assert.match(css, /campaign-seller-service-detail\s*\{[\s\S]*?font-size: 10\.5px !important;[\s\S]*?font-weight: 400 !important/);
-  assert.match(css, /@media \(max-width: 1120px\) and \(min-width: 681px\)[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
-  assert.match(css, /@media \(max-width: 680px\)[\s\S]*?campaign-seller-service-row\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) !important/);
-});;
+  assert.match(home, /href="\/seller\/register"/);
+  assert.match(home, /href="\/advertiser\/signup"/);
+  assert.doesNotMatch(home, /campaign-seller-ctas container campaign-seller-service-row/);
+  assert.match(css, /@keyframes kejetia-announcement-marquee-left/);
+  assert.match(css, /animation: kejetia-announcement-marquee-left 96s linear infinite/);
+  assert.match(css, /@keyframes kejetia-service-ticker-down/);
+  assert.match(css, /animation: kejetia-service-ticker-down 24s linear infinite/);
+  assert.match(css, /market-announcement-service-detail[\s\S]*?color: #171b24 !important/);
+  assert.match(css, /border-right: 1px solid rgba\(255,255,255,\.38\) !important/);
+  assert.match(css, /market-announcement-service-action[\s\S]*?border-left: 1px solid #d5d8dd !important/);
+});
 
-test("header has iPhone-inspired rounded top corners and orange Save to Wishlist label", async () => {
+test("header has iPhone-inspired rounded top corners and orange Wishlist label", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(home, /aria-label={\x60Wishlist\$\{wishlist\.length \? \x60, \$\{wishlist\.length\} saved\x60 : ""\}\x60}/);
-  assert.match(home, /<span className="wishlist-action-label">Save to Wishlist<\/span>/);
+  assert.match(home, /<span className="wishlist-action-label">Wishlist<\/span>/);
   assert.match(css, /iPhone-inspired rounded upper silhouette and orange Wishlist action/);
   assert.match(css, /border-top-left-radius: 25px !important/);
   assert.match(css, /border-top-right-radius: 25px !important/);
@@ -137,13 +134,12 @@ test("promotional carousel cards use square corners on desktop and mobile", asyn
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.fresh-home-pair > \.fresh-home-card[\s\S]*?border-radius: 0 !important/);
 });
 
-test("service cards use WCAG AA contrast-safe orange headings and green supporting text", async () => {
+test("lower announcement service ticker uses black text with restrained orange icons", async () => {
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(css, /Accessible storefront service-card contrast: orange headings, green supporting text/);
-  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-name\s*\{\s*color: #C44700 !important/);
-  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-detail\s*\{\s*color: #216342 !important/);
-  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-action\s*\{\s*color: #216342 !important/);
-  assert.match(css, /campaign-seller-service-row \.campaign-seller-service-icon\s*\{\s*color: #FF5A00 !important/);
+  assert.match(css, /market-announcement-service-item strong[\s\S]*?color: #171b24 !important/);
+  assert.match(css, /market-announcement-service-detail[\s\S]*?color: #171b24 !important/);
+  assert.match(css, /market-announcement-service-action[\s\S]*?color: #171b24 !important/);
+  assert.match(css, /market-announcement-service-item > svg[\s\S]*?color: #FF5A00 !important/);
 });
 
 test("search tools use Kejetia orange and desktop search gets more horizontal space", async () => {
@@ -163,8 +159,8 @@ test("global and premium styles use the exact sampled Kejetia orange for strong 
   assert.match(globalCss, /--brand-orange-rgb:255,90,0/);
   assert.match(globalCss, /--brand-orange-contrast:#C44700/);
   assert.match(premiumCss, /--km-premium-orange: #FF5A00/);
-  assert.match(premiumCss, /Accessible storefront service-card contrast: orange headings, green supporting text/);
-  assert.match(premiumCss, /campaign-seller-service-row \.campaign-seller-service-name\s*\{\s*color: #C44700 !important/);
+  assert.match(premiumCss, /Two-line compact announcement marquee/);
+  assert.match(premiumCss, /market-announcement-service-item strong[\s\S]*?color: #171b24 !important/);
   assert.match(premiumCss, /search-tool-button\s*\{[\s\S]*?color: #FF5A00 !important/);
 });
 
@@ -188,19 +184,19 @@ test("header filter and language menus render above the carousel and close on ou
   assert.match(css, /header \.storefront-language-menu\s*\{\s*position: absolute !important;\s*z-index: 10080 !important/);
 });
 
-test("Kejetia AI card offers image-based product search without adding a fifth service card", async () => {
+test("Kejetia AI launch and photo search remain available in the downward service ticker", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  const rowStart = home.indexOf('className="campaign-seller-ctas container campaign-seller-service-row"');
-  const rowEnd = home.indexOf("</section>", rowStart);
-  const row = home.slice(rowStart, rowEnd);
-  assert.equal((row.match(/campaign-seller-service-item/g) || []).length, 4);
-  assert.match(row, /campaign-seller-ai-service/);
-  assert.match(row, /Search by photo/);
-  assert.match(row, /onClick=\{\(\) => imageSearchInputRef\.current\?\.click\(\)\}/);
-  assert.match(css, /offer visual product search within Kejetia AI/);
-  assert.match(css, /campaign-seller-ai-actions\s*\{[\s\S]*?display: flex !important/);
-  assert.match(css, /campaign-seller-service-row\s*\{[\s\S]*?grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
+  const start = home.indexOf('className="market-announcement-service-track"');
+  const end = home.indexOf("</div>\n              </div>\n            </div>", start);
+  const ticker = home.slice(start, end);
+  assert.ok(start >= 0 && end > start, "service ticker must exist inside the header");
+  assert.match(ticker, /Try Kejetia AI/);
+  assert.match(ticker, /Search by photo/);
+  assert.match(ticker, /setAssistantAutoSpeak\(true\)/);
+  assert.match(ticker, /imageSearchInputRef\.current\?\.click\(\)/);
+  assert.match(css, /kejetia-service-ticker-down/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
 });
 
 test("homepage keeps Featured Products close below the hero carousel", async () => {
@@ -232,13 +228,21 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(css, /\.kejetia-category-mega-menu\s*\{[\s\S]*?grid-template-columns: 276px minmax\(0, 1fr\) !important/);
   assert.match(css, /\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(5, minmax\(0, 1fr\)\) !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
+
+  assert.match(home, /setMegaMenuOpen\(\(open\) => \{/);
+  assert.match(css, /Final fix: keep the Categories panel visible above the benefits strip and all page content/);
+  assert.match(css, /\.trust-strip\.kejetia-benefits-strip,[\s\S]*?overflow: visible !important/);
+  assert.match(css, /\.kejetia-category-mega-wrap\s*\{[\s\S]*?z-index: 10041 !important;[\s\S]*?overflow: visible !important/);
+  assert.match(css, /\.kejetia-category-mega-menu\s*\{[\s\S]*?z-index: 10040 !important;[\s\S]*?pointer-events: auto !important/);
+  assert.match(css, /Square off every announcement surface[\s\S]*?border-top-left-radius: 0 !important;[\s\S]*?border-top-right-radius: 0 !important/);
 });
 
-test("header includes rotating marketplace announcements, Support, and a visible Why Kejetia trust band", async () => {
+test("header contains continuous announcements, black service ticker, support, and grey Why Kejetia band", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(home, /const HEADER_ANNOUNCEMENT_GROUPS = \[/);
-  assert.match(home, /activeAnnouncementSet\.map\(\(item, index\)/);
+  assert.match(home, /const HEADER_ANNOUNCEMENT_GROUPS: readonly \(readonly HeaderAnnouncement\[\]\)\[\] = \[/);
+  assert.match(home, /market-announcement-marquee-track/);
+  assert.match(home, /market-announcement-service-track/);
   assert.match(home, /Discover Ghanaian businesses/);
   assert.match(home, /Contact sellers directly/);
   assert.match(home, /Fresh finds and featured deals/);
@@ -248,17 +252,53 @@ test("header includes rotating marketplace announcements, Support, and a visible
   assert.match(home, /Why choose Kejetia Online Mall\?/);
   assert.match(home, /Discover Ghanaian businesses/);
   assert.match(home, /Contact sellers directly/);
-  assert.match(home, /Clear product details/);
+  assert.doesNotMatch(home, /activeAnnouncementSet|announcementIndex/);
   const headerEnd = home.indexOf("</header>");
   const trustStart = home.indexOf('className="trust-strip kejetia-benefits-strip"');
+  const trustEnd = home.indexOf("</section>", trustStart);
+  const trustMarkup = home.slice(trustStart, trustEnd);
+  assert.doesNotMatch(trustMarkup, /Clear product details/);
   const heroStart = home.indexOf('className="fresh-home-hero"');
   assert.ok(headerEnd > 0 && trustStart > headerEnd && heroStart > trustStart, "trust band must appear after header and before hero");
   assert.equal((home.match(/className="trust-strip kejetia-benefits-strip"/g) || []).length, 1);
-  assert.match(css, /Upgraded Kejetia announcement carousel: three rotating service highlights/);
-  assert.match(css, /market-announcement-promo-grid\s*\{[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(css, /animation: kejetia-announcement-marquee-left 96s linear infinite/);
+  assert.match(css, /animation: kejetia-service-ticker-down 24s linear infinite/);
+  assert.match(css, /market-announcement-service-item strong[\s\S]*?color: #171b24 !important/);
   assert.match(css, /header-actions \.header-support-action\s*\{[\s\S]*?background: #fff6f0 !important/);
-  assert.match(css, /Green confidence band sits immediately below the header/);
-  assert.match(css, /trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?background: #087b20 !important/);
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?trust-strip\.kejetia-benefits-strip[\s\S]*?grid-template-columns: minmax\(0, 1fr\) !important/);
+  assert.match(css, /Approved compact header and grey category benefits bar|neutral grey|background: #62666b !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?trust-strip\.kejetia-benefits-strip/);
 });
 
+
+test("header message, support, notifications, wishlist and account actions use transparent icon-label layouts", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.ok(home.includes('className="header-action messages-header-action"'));
+  assert.ok(home.includes('className="header-action notification-trigger"'));
+  assert.match(home, /className="wishlist-action-label">Wishlist/);
+  assert.ok(home.includes('account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}'));
+  assert.match(home, /className="header-action header-support-action"/);
+  const start = css.lastIndexOf("Final header action refinement: remove capsule buttons and give every icon a readable label.");
+  assert.notEqual(start, -1, "final transparent header-action layout should exist");
+  const refinement = css.slice(start);
+  assert.match(refinement, /\.header-action,[\s\S]*?background: transparent !important;[\s\S]*?border-radius: 0 !important;[\s\S]*?box-shadow: none !important/);
+  assert.match(refinement, /\.wishlist-action-label[\s\S]*?display: block !important;[\s\S]*?white-space: nowrap !important/);
+  assert.match(refinement, /\.header-support-action > span[\s\S]*?display: block !important/);
+  assert.match(refinement, /@media \(max-width: 760px\)[\s\S]*?header-support-action[\s\S]*?display: inline-flex !important/);
+});
+
+
+test("header utility labels remain visible and concise across desktop and mobile", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.ok(home.includes("<span>Messages</span>"));
+  assert.ok(home.includes("<span>Support</span>"));
+  assert.ok(home.includes('<span>{t("notifications")}</span>'));
+  assert.ok(home.includes('className="wishlist-action-label">Wishlist'));
+  assert.ok(home.includes('Hi, \${(fullName || "").trim().split(/\\s+/)[0] || "there"}'));
+  assert.ok(css.includes("Header utility labels: consistently stack each orange icon above a readable text label"));
+  assert.ok(css.includes("flex-direction: column !important"));
+  assert.ok(css.includes("@media (max-width: 760px)"));
+  assert.ok(css.includes("account-avatar-only.account-avatar-signed-out .account-dropdown-indicator"));
+  assert.ok(css.includes("account-avatar-only.account-avatar-authenticated .account-dropdown-indicator"));
+});
