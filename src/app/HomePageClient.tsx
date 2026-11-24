@@ -2214,7 +2214,7 @@ export default function HomePage() {
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label={t("closeMessage")} onClick={() => setNotice("")}><X size={16} /></button></div>}
       <nav className="mobile-bottom-nav" aria-label="Account and marketplace shortcuts">
         <Link
-          href={isAuthenticated ? "/account?section=profile" : "/account"}
+          href={accountAuthLoading ? "/account" : isAuthenticated ? "/account?section=profile" : "/account"}
           aria-label={isAuthenticated ? "Profile" : "Sign in"}
           title={isAuthenticated ? (fullName || "Profile") : "Sign in"}
         >
@@ -2223,7 +2223,7 @@ export default function HomePage() {
             : <UserRound aria-hidden="true" />}
           <span>{isAuthenticated ? "Profile" : "Sign in"}</span>
         </Link>
-        <Link href={isAuthenticated ? "/messages" : "/account?returnTo=%2Fmessages&authReason=messages"} aria-label={messagesUnreadCount > 0 ? `Messages, ${messagesUnreadCount} unread` : "Messages"}>
+        <Link href={accountAuthLoading || isAuthenticated ? "/messages" : "/account?returnTo=%2Fmessages&authReason=messages"} aria-label={messagesUnreadCount > 0 ? `Messages, ${messagesUnreadCount} unread` : "Messages"}>
           <span className="mobile-bottom-nav-icon-wrap"><MessageCircle aria-hidden="true" />{messagesUnreadCount > 0 && <i className="mobile-bottom-unread-badge">{messagesUnreadCount > 99 ? "99+" : messagesUnreadCount}</i>}</span>
           <span>Messages</span>
         </Link>
