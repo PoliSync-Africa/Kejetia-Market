@@ -298,7 +298,6 @@ test("header message, support, notifications, wishlist and account actions use t
   assert.match(refinement, /@media \(max-width: 760px\)[\s\S]*?header-support-action[\s\S]*?display: inline-flex !important/);
 });
 
-
 test("header utility labels remain visible and concise across desktop and mobile", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
@@ -338,6 +337,7 @@ test("mobile bottom navigation keeps all shortcut items evenly spaced inside the
 test("tablet header visibility rule preserves the authenticated account greeting and chevron", async () => {
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.ok(css.includes(".header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-profile-label):not(.account-dropdown-indicator)"));
+  assert.match(css, /@media \\(max-width: 1100px\\)[\\s\\S]*?account-avatar-only\\.account-avatar-signed-out > \\.account-profile-label\\s*\\{[\\s\\S]*?display: none !important/);
   assert.ok(css.includes("@media (max-width: 1100px)"));
   assert.ok(css.includes(".header-actions .header-action.account-header-action.account-avatar-only.account-avatar-authenticated > .account-dropdown-indicator"));
   assert.ok(css.includes(".header-actions .header-action.account-header-action.account-avatar-only.account-avatar-authenticated > .account-profile-label"));
