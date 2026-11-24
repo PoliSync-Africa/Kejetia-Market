@@ -270,6 +270,17 @@ test("header contains continuous announcements, black service ticker, support, a
 });
 
 
+test("account avatar only shows a dropdown chevron when signed in and greets authenticated users by first name", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(home, /account-avatar-only \$\{isAuthenticated \? "account-avatar-authenticated" : "account-avatar-signed-out"\}/);
+  assert.match(home, /isAuthenticated \? `Hi, \$\{\(fullName \|\| ""\)\.trim\(\)\.split\(\/\\s\+\/\)\[0\] \|\| "there"\}` : "Sign In"/);
+  assert.match(home, /account-dropdown-indicator/);
+  assert.match(css, /account-avatar-only\.account-avatar-signed-out > \.account-dropdown-indicator[\s\S]*?display: none !important/);
+  assert.match(css, /account-avatar-only\.account-avatar-authenticated > \.account-dropdown-indicator[\s\S]*?display: inline-flex !important/);
+  assert.match(css, /account-avatar-authenticated \{[\s\S]*?min-width: 96px !important/);
+});
+
 test("header message, support, notifications, wishlist and account actions use transparent icon-label layouts", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
@@ -327,4 +338,29 @@ test("mobile bottom navigation keeps all shortcut items evenly spaced inside the
 test("tablet header visibility rule preserves the authenticated account greeting and chevron", async () => {
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.ok(css.includes(".header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-profile-label):not(.account-dropdown-indicator)"));
+test("reduced-motion announcement fallback exposes every unique service action without clipping", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const fallbackStart = css.lastIndexOf("/* Accessible static fallback: reduced-motion users must be able to reach every service action. */");
+  assert.notEqual(fallbackStart, -1, "reduced-motion fallback must be defined after ticker sizing rules");
+  const fallback = css.slice(fallbackStart);
+  assert.match(fallback, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(fallback, /\.market-announcement-service-track\s*\{[\s\S]*?animation: none !important;[\s\S]*?transform: none !important/);
+  assert.match(fallback, /\.market-announcement-service-item\s*\{[\s\S]*?height: auto !important;[\s\S]*?overflow: visible !important/);
+  assert.match(fallback, /\.market-announcement-service-clone\s*\{\s*display: none !important/);
+  assert.match(fallback, /\.market-announcement-carousel\s*\{[\s\S]*?height: auto !important;[\s\S]*?overflow: visible !important/);
+  assert.match(home, /market-announcement-service-item/);
+  for (const action of ["Sell on Kejetia", "Find trusted business partners", "Kejetia AI", "Advertise with us"]) {
+    assert.ok(home.includes(action), "service ticker must retain the unique action: " + action);
+  }
+});
+
+test("service ticker uses a relative loop offset rather than a mobile-specific hard-coded pixel offset", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const start = css.indexOf("@keyframes kejetia-service-ticker-down");
+  const end = css.indexOf("}", css.indexOf("}", start) + 1) + 1;
+  const keyframes = css.slice(start, end);
+  assert.match(keyframes, /from\s*\{\s*transform:\s*translateY\(-50%\)/);
+  assert.match(keyframes, /to\s*\{\s*transform:\s*translateY\(0\)/);
+  assert.doesNotMatch(keyframes, /translateY\(-104px\)|translateY\(-100px\)/);
 });
