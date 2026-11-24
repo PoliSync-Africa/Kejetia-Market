@@ -59,7 +59,8 @@ export default function AccountPage() {
       orders: "Sign in to track your orders and view delivery updates. New here? You can create an account.",
       notifications: "Sign in to continue to your notifications. If you are new to Kejetia Online Mall, create an account to get started.",
       saved: "Sign in to view and manage your saved items. You can create an account if you do not have one yet.",
-      profile: "Sign in to access your profile and account settings. New customers can create an account here."
+      profile: "Sign in to access your profile and account settings. New customers can create an account here.",
+      messages: "Sign in to read your messages and contact sellers. New here? You can create an account."
     };
     const allowedAuthReasons = ["cart", "checkout", "orders", "notifications", "saved", "profile", "messages"];
     const authReasonParam = params.get("authReason") || "";
