@@ -299,6 +299,27 @@ test("header utility labels remain visible and concise across desktop and mobile
   assert.ok(css.includes("Header utility labels: consistently stack each orange icon above a readable text label"));
   assert.ok(css.includes("flex-direction: column !important"));
   assert.ok(css.includes("@media (max-width: 760px)"));
-  assert.ok(css.includes("account-avatar-only.account-avatar-signed-out .account-dropdown-indicator"));
-  assert.ok(css.includes("account-avatar-only.account-avatar-authenticated .account-dropdown-indicator"));
+  assert.ok(css.includes("account-avatar-only.account-avatar-signed-out > .account-dropdown-indicator"));
+  assert.ok(css.includes("account-avatar-only.account-avatar-authenticated > .account-dropdown-indicator"));
+});
+
+test("mobile wishlist opens saved items for signed-in users and redirects guests to sign-in", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /href="\/\?saved=1"[\s\S]*?onClick=\{\(event\) => \{[\s\S]*?event\.preventDefault\(\)/);
+  assert.match(home, /if \(!isAuthenticated\) \{[\s\S]*?window\.location\.assign\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
+  assert.match(home, /setSavedOpen\(true\);[\s\S]*?setNotificationsOpen\(false\);[\s\S]*?setHeaderFiltersOpen\(false\)/);
+  assert.ok(home.includes('window.history.replaceState(window.history.state, "", "/?saved=1")'));
+});
+
+test("account chevron is hidden when signed out and visible when authenticated at every viewport", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(css, /account-avatar-only\.account-avatar-signed-out > \.account-dropdown-indicator\s*\{[\s\S]*?display: none !important;[\s\S]*?visibility: hidden !important/);
+  assert.match(css, /account-avatar-only\.account-avatar-authenticated > \.account-dropdown-indicator\s*\{[\s\S]*?display: inline-flex !important;[\s\S]*?visibility: visible !important/);
+});
+
+test("mobile bottom navigation keeps all shortcut items evenly spaced inside the storefront", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(css, /main\.storefront-rebuild-v1 \.mobile-bottom-nav > a,[\s\S]*?main\.storefront-rebuild-v1 \.mobile-bottom-nav > \.mobile-bottom-notification-trigger \{[\s\S]*?flex: 1 1 20% !important/);
+  assert.match(css, /main\.storefront-rebuild-v1 \.mobile-bottom-nav > \.mobile-bottom-notification-trigger > button \{[\s\S]*?width: 100% !important/);
+  assert.match(css, /main\.storefront-rebuild-v1 \.mobile-bottom-nav > \.mobile-bottom-filter-trigger > button \{[\s\S]*?width: 100% !important/);
 });
