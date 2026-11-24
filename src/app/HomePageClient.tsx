@@ -239,8 +239,8 @@ const MEGA_MENU_SUBCATEGORY_LABELS: Record<string, string[]> = {
 };
 
 const MEGA_MENU_IMAGE_HINTS: Array<{ keywords: string[]; src: string }> = [
-  { keywords: ["phone", "smartphone", "tablet", "case", "charger", "power bank", "screen protector", "mobile", "smartwatch"], src: "https:///assets/product-image-placeholder.svg-5f897ff02aa9?auto=format&fit=crop&w=240&h=240&q=80" },
-  { keywords: ["headphone", "earbud", "keyboard", "monitor", "laptop", "desktop", "printer", "computer", "network", "cable", "storage device"], src: "https:///assets/product-image-placeholder.svg-5e560c06d30e?auto=format&fit=crop&w=240&h=240&q=80" },
+  { keywords: ["phone", "smartphone", "tablet", "case", "charger", "power bank", "screen protector", "mobile", "smartwatch"], src: "/assets/product-image-placeholder.svg" },
+  { keywords: ["headphone", "earbud", "keyboard", "monitor", "laptop", "desktop", "printer", "computer", "network", "cable", "storage device"], src: "/assets/product-image-placeholder.svg" },
   { keywords: ["jewelry", "necklace", "ring", "bracelet", "earring", "watch"], src: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=240&h=240&q=80" },
   { keywords: ["home", "decor", "sofa", "furniture", "bedding", "rug", "curtain", "lighting", "garden", "patio", "plants", "kitchen", "utensil", "grill"], src: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=240&h=240&q=80" },
   { keywords: ["dress", "clothing", "women", "men", "jacket", "sweater", "shirt", "fashion", "coat", "activewear", "shoes", "sneaker", "bag", "handbag", "two-piece"], src: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=240&h=240&q=80" },
