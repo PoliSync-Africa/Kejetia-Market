@@ -83,7 +83,7 @@ export default function KejetiaAiSupportPage() {
             {messages.map((message, index) => <div key={index} style={{ alignSelf: message.role === "user" ? "flex-end" : "flex-start", maxWidth: "88%", padding: "11px 13px", borderRadius: message.role === "user" ? "12px 12px 3px 12px" : "12px 12px 12px 3px", background: message.role === "user" ? "#fff0e6" : "#f3f4f6", color: "#292929", fontSize: 14, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{message.text}</div>)}
             {busy && <div role="status" aria-label="Bernice is typing" style={{ display: "inline-flex", alignItems: "center", gap: 9, alignSelf: "flex-start", width: "fit-content", padding: "11px 13px", borderRadius: "12px 12px 12px 3px", background: "#f3f4f6", color: "#555", fontSize: 13 }}>
               <span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                {[0, 1, 2].map(dot => <span key={dot} style={{ width: 7, height: 7, borderRadius: "50%", background: "#f97316", display: "inline-block", animation: "kejetiaTypingBounce 900ms ease-in-out infinite", animationDelay: `${dot * 150}ms` }} />)}
+                {[0, 1, 2].map(dot => <span key={dot} className="kejetia-typing-dot" style={{ width: 7, height: 7, borderRadius: "50%", background: "#f97316", display: "inline-block", animationDelay: `${dot * 150}ms` }} />)}
               </span>
               <span>Bernice is typing…</span>
             </div>}
