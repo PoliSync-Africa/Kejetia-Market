@@ -174,7 +174,7 @@ test("search input has no inset border or shadow while parent keeps focus feedba
 test("header filter and language menus render above the carousel and close on outside tap or Escape", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(home, /if \(!target\.closest\("\.storefront-language-wrap"\)\) setLanguageMenuOpen\(false\)/);
+  assert.match(home, /if \(!target\.closest\("\.storefront-language-wrap"\)\) \{\s*setLanguageMenuOpen\(false\);\s*pinnedDropdownsRef\.current\.delete\("languageMenu"\);\s*\}/);
   assert.match(home, /function closeDropdownsOnEscape\(event: KeyboardEvent\)/);
   assert.match(home, /document\.addEventListener\("keydown", closeDropdownsOnEscape\)/);
   assert.match(home, /document\.removeEventListener\("keydown", closeDropdownsOnEscape\)/);
@@ -229,7 +229,7 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(css, /\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(5, minmax\(0, 1fr\)\) !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
 
-  assert.match(home, /setMegaMenuOpen\(\(open\) => \{/);
+  assert.match(home, /if \(!megaMenuOpen\) setMegaMenuActiveCategory\("Featured"\);\s*toggleDropdownByUser\("megaCategories", megaMenuOpen, setMegaMenuOpen\);/);
   assert.match(css, /Final fix: keep the Categories panel visible above the benefits strip and all page content/);
   assert.match(css, /\.trust-strip\.kejetia-benefits-strip,[\s\S]*?overflow: visible !important/);
   assert.match(css, /\.kejetia-category-mega-wrap\s*\{[\s\S]*?z-index: 10041 !important;[\s\S]*?overflow: visible !important/);
