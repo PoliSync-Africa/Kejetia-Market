@@ -265,7 +265,14 @@ const MEGA_MENU_DEFAULT_IMAGES = [
 ];
 
 
-const HEADER_ANNOUNCEMENT_GROUPS = [
+type HeaderAnnouncement = {
+  readonly title: string;
+  readonly detail: string;
+  readonly icon: "store" | "message" | "sparkles" | "heart" | "support" | "shield";
+  readonly href: string;
+};
+
+const HEADER_ANNOUNCEMENT_GROUPS: readonly (readonly HeaderAnnouncement[])[] = [
   [
     { title: "Discover Ghanaian businesses", detail: "Find products from sellers across Ghana", icon: "store", href: "#products" },
     { title: "Contact sellers directly", detail: "Ask questions and arrange your purchase", icon: "message", href: "#products" },
@@ -286,7 +293,7 @@ const HEADER_ANNOUNCEMENT_GROUPS = [
     { title: "A more direct way to shop", detail: "Connect with sellers about your needs", icon: "message", href: "#products" },
     { title: "Support when you need it", detail: "Get help with using Kejetia Online Mall", icon: "support", href: "/help" }
   ]
-] as const;
+];
 
 export default function HomePage() {
   const [search, setSearch] = useState("");
