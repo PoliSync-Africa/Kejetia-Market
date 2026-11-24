@@ -79,7 +79,7 @@ export default function KejetiaAiSupportPage() {
             </select>
           </div>
           <div aria-live="polite" style={{ padding: 18, minHeight: 270, maxHeight: 480, overflowY: "auto", display: "flex", flexDirection: "column", gap: 12 }}>
-            <style>{`@keyframes kejetiaTypingBounce { 0%, 60%, 100% { transform: translateY(0); opacity: .55; } 30% { transform: translateY(-6px); opacity: 1; } } @media (prefers-reduced-motion: reduce) { .kejetia-typing-dot { animation: none !important; } }`}</style>
+            <style>{`@keyframes kejetiaTypingBounce { 0%, 60%, 100% { transform: translateY(0); opacity: .55; } 30% { transform: translateY(-6px); opacity: 1; } } .kejetia-typing-dot { animation: kejetiaTypingBounce 900ms ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .kejetia-typing-dot { animation: none !important; } }`}</style>
             {messages.map((message, index) => <div key={index} style={{ alignSelf: message.role === "user" ? "flex-end" : "flex-start", maxWidth: "88%", padding: "11px 13px", borderRadius: message.role === "user" ? "12px 12px 3px 12px" : "12px 12px 12px 3px", background: message.role === "user" ? "#fff0e6" : "#f3f4f6", color: "#292929", fontSize: 14, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{message.text}</div>)}
             {busy && <div role="status" aria-label="Bernice is typing" style={{ display: "inline-flex", alignItems: "center", gap: 9, alignSelf: "flex-start", width: "fit-content", padding: "11px 13px", borderRadius: "12px 12px 12px 3px", background: "#f3f4f6", color: "#555", fontSize: 13 }}>
               <span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
