@@ -328,3 +328,122 @@ main :is(.success-message, .alert-success) {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Header fit hotfix: this stylesheet loads after premium-interface-polish.css.
+   Use higher-specificity selectors so the compact desktop layout wins in production. */
+@media (min-width: 1281px) {
+  html body .storefront-rebuild-v1 .header .header-main.container {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 68px !important;
+    padding: 7px 12px !important;
+    box-sizing: border-box !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main.container > .workspace-menu-row {
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    margin: 0 !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main.container > .brand-logo-link {
+    flex: 0 0 150px !important;
+    width: 150px !important;
+    min-width: 150px !important;
+    max-width: 150px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main.container > .brand-logo-link .kejetia-official-logo {
+    width: 100% !important;
+    max-width: 150px !important;
+    max-height: 44px !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main.container > .search-bar {
+    flex: 1 1 340px !important;
+    width: auto !important;
+    min-width: 250px !important;
+    max-width: 420px !important;
+    margin: 0 !important;
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap {
+    flex: 0 0 96px !important;
+    width: 96px !important;
+    min-width: 96px !important;
+    margin: 0 !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap .header-filter-button {
+    width: 96px !important;
+    min-width: 96px !important;
+    min-height: 42px !important;
+    padding: 0 9px !important;
+    font-size: 12px !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions {
+    display: flex !important;
+    flex: 1 1 600px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 650px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 4px !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    overflow: visible !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions > * {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions > .storefront-language-wrap {
+    flex: 0 1 112px !important;
+    width: 112px !important;
+    min-width: 88px !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .storefront-language-button {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 4px 2px !important;
+    gap: 4px !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .header-action,
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .header-support-action {
+    min-width: 0 !important;
+    width: auto !important;
+    min-height: 42px !important;
+    padding: 2px 3px !important;
+    gap: 2px !important;
+    white-space: nowrap !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .header-action > span,
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .header-support-action > span,
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .account-profile-label {
+    font-size: 10px !important;
+    line-height: 1.05 !important;
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions svg {
+    width: 18px !important;
+    height: 18px !important;
+    flex: 0 0 18px !important;
+  }
+}
