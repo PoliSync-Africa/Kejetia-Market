@@ -308,7 +308,7 @@ test("mobile wishlist opens saved items for signed-in users and redirects guests
   assert.match(home, /href="\/\?saved=1"[\s\S]*?onClick=\{\(event\) => \{[\s\S]*?event\.preventDefault\(\)/);
   assert.match(home, /if \(!isAuthenticated\) \{[\s\S]*?window\.location\.assign\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
   assert.match(home, /setSavedOpen\(true\);[\s\S]*?setNotificationsOpen\(false\);[\s\S]*?setHeaderFiltersOpen\(false\)/);
-  assert.match(home, /window\.history\.replaceState\(window\.history\.state, "", "\/?saved=1"\)/);
+  assert.ok(home.includes('window.history.replaceState(window.history.state, "", "/?saved=1")'));
 });
 
 test("account chevron is hidden when signed out and visible when authenticated at every viewport", async () => {
