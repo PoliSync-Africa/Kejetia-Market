@@ -94,6 +94,15 @@ test("header seller CTA reaches the dedicated onboarding workflow through its re
 
 
 test("homepage footer uses the approved compact marketplace layout and responsive brand marks", () => {
+  const footerStart = storefront.indexOf('<footer id="help"');
+  const footerEnd = storefront.indexOf("</footer>", footerStart);
+  const disabledGuardStart = storefront.lastIndexOf("{false && (", footerStart);
+  const disabledGuardEnd = storefront.indexOf("</>\n      )}", disabledGuardStart);
+  assert.ok(footerStart >= 0 && footerEnd > footerStart, "homepage footer markup must exist");
+  assert.ok(disabledGuardStart < 0 || disabledGuardEnd < footerStart, "homepage footer must not be inside the disabled legacy storefront guard");
+  assert.doesNotMatch(storefront.slice(footerStart, footerEnd), /action="mailto:[^"]+"[^>]*method="get"/, "newsletter must not use a mailto GET form");
+  assert.match(storefront.slice(footerStart, footerEnd), /kejetia-newsletter-email-link/);
+  assert.doesNotMatch(storefront.slice(footerStart, footerEnd), /className="sr-only"/);
   assert.match(storefront, /className="footer footer-premium kejetia-approved-footer"/);
   assert.match(storefront, /aria-labelledby="kejetia-footer-customer"/);
   assert.match(storefront, /aria-labelledby="kejetia-footer-vendors"/);

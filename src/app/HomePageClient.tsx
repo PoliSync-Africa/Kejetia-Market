@@ -2367,6 +2367,9 @@ export default function HomePage() {
       })()}
       
 
+      </>
+      )}
+
       <footer id="help" className="footer footer-premium kejetia-approved-footer">
   <div className="container kejetia-footer-main">
     <section className="kejetia-footer-brand" aria-label="Kejetia Online Mall">
@@ -2415,12 +2418,9 @@ export default function HomePage() {
     <section className="kejetia-footer-newsletter" aria-labelledby="kejetia-footer-newsletter-title">
       <h2 id="kejetia-footer-newsletter-title">Stay in the loop</h2>
       <p>Get marketplace news, new features and promotional updates.</p>
-      <form action="mailto:info@kejetiaonlinemall.com" method="get" encType="text/plain" className="kejetia-newsletter-form">
-        <label className="sr-only" htmlFor="kejetia-footer-newsletter-email">Email address</label>
-        <input id="kejetia-footer-newsletter-email" type="email" name="email" placeholder="Your email address" autoComplete="email" required />
-        <button type="submit">Subscribe</button>
-      </form>
-      <small>By subscribing, you agree to receive email updates. You can opt out at any time.</small>
+      <p className="kejetia-newsletter-contact">To ask about marketplace updates, email us and include “Newsletter” in the subject.</p>
+      <a className="kejetia-newsletter-email-link" href="mailto:info@kejetiaonlinemall.com?subject=Newsletter%20updates">Email us about updates</a>
+      <small>We’ll confirm subscription options by email. No subscription is created by clicking this link.</small>
     </section>
   </div>
   <div className="container kejetia-footer-bottom">
@@ -2428,9 +2428,6 @@ export default function HomePage() {
     <nav aria-label="Legal links"><Link href="/policies">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/cookies">Cookie preferences</Link></nav>
   </div>
 </footer>
-
-        </>
-      )}
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label={t("closeMessage")} onClick={() => setNotice("")}><X size={16} /></button></div>}
       <nav className="mobile-bottom-nav" aria-label="Account and marketplace shortcuts">
         <Link
