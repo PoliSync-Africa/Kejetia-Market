@@ -335,6 +335,7 @@ export default function HomePage() {
   const savedWasOpenRef = useRef(false);
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
   const [supportMenuOpen, setSupportMenuOpen] = useState(false);
+  const [supportChatOptionsOpen, setSupportChatOptionsOpen] = useState(false);
 
   useEffect(() => {
     function closeDropdownsOutside(event: PointerEvent) {
@@ -346,7 +347,7 @@ export default function HomePage() {
       if (!target.closest(".notification-wrap, .mobile-notification-panel")) setNotificationsOpen(false);
       if (!target.closest(".saved-wrap, .mobile-saved-panel")) setSavedOpen(false);
       if (!target.closest(".account-switcher-wrap")) setAccountSwitcherOpen(false);
-      if (!target.closest(".header-support-menu-wrap")) setSupportMenuOpen(false);
+      if (!target.closest(".header-support-menu-wrap")) { setSupportMenuOpen(false); setSupportChatOptionsOpen(false); }
       if (!target.closest(".header-filter-wrap, .mobile-filter-panel")) setHeaderFiltersOpen(false);
       if (!target.closest(".storefront-language-wrap")) setLanguageMenuOpen(false);
       if (!target.closest(".all-categories-wrap, #all-categories-menu")) setCategoryMenuOpen(false);
@@ -360,6 +361,7 @@ export default function HomePage() {
       setSavedOpen(false);
       setAccountSwitcherOpen(false);
       setSupportMenuOpen(false);
+      setSupportChatOptionsOpen(false);
       setHeaderFiltersOpen(false);
       setLanguageMenuOpen(false);
       setCategoryMenuOpen(false);
@@ -1672,14 +1674,22 @@ export default function HomePage() {
               {[
                 { label: "Support centre", detail: "Get help with your account or shopping", href: "/help", icon: <Headphones size={19} /> },
                 { label: "Safety centre", detail: "Shop safely and avoid scams", href: "/legal/support-policy", icon: <ShieldCheck size={19} /> },
-                { label: "In-app messages", detail: "Message through your Kejetia account", href: "/messages", icon: <MessageCircle size={19} /> },
-                { label: "Chat on WhatsApp", detail: "Chat with Kejetia support on WhatsApp", href: "https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support", icon: <MessageCircle size={19} />, external: true },
-                { label: "Email support", detail: "support@kejetiaonlinemall.com", href: "mailto:support@kejetiaonlinemall.com", icon: <Headphones size={19} />, external: true },
+                { label: "Chat with Kejetia", detail: "Choose how to contact our team", href: "#support-chat-options", icon: <MessageCircle size={19} />, submenu: true },
                 { label: "Purchase guidance", detail: "Understand marketplace purchases and disputes", href: "/legal/support-policy", icon: <PackageCheck size={19} /> },
                 { label: "Privacy policy", detail: "How we handle your information", href: "/privacy", icon: <ShieldCheck size={19} /> },
                 { label: "Terms of use", detail: "Read Kejetia marketplace terms", href: "/terms", icon: <CircleHelp size={19} /> }
               ].map((item) => {
                 const style = { display: "flex", alignItems: "center", gap: "12px", width: "100%", minHeight: "54px", padding: "9px 10px", borderRadius: "6px", color: "#252525", textDecoration: "none" as const };
+                if (item.submenu) return <div key={item.label}>
+                  <button type="button" role="menuitem" aria-expanded={supportChatOptionsOpen} aria-controls="support-chat-options" onClick={() => setSupportChatOptionsOpen((open) => !open)} style={{ ...style, background: "transparent", border: 0, textAlign: "left", cursor: "pointer" }}>
+                    <span style={{ display: "inline-flex", color: "#3d454d", flex: "0 0 auto" }}>{item.icon}</span><span style={{ display: "flex", flexDirection: "column", gap: "3px", textAlign: "left", flex: 1 }}><strong style={{ fontSize: "14px", lineHeight: 1.25 }}>{item.label}</strong><small style={{ fontSize: "11px", lineHeight: 1.3, color: "#6b7280" }}>{item.detail}</small></span><ChevronDown size={15} aria-hidden="true" />
+                  </button>
+                  {supportChatOptionsOpen && <div id="support-chat-options" style={{ margin: "0 0 6px 28px", paddingLeft: "8px", borderLeft: "2px solid #f97316" }}>
+                    <Link role="menuitem" href="/messages" style={{ ...style, minHeight: "42px" }} onClick={() => { setSupportMenuOpen(false); setSupportChatOptionsOpen(false); }}><MessageCircle size={17} /><span style={{ fontSize: "13px" }}>In-app messages</span></Link>
+                    <a role="menuitem" href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noreferrer" style={{ ...style, minHeight: "42px" }} onClick={() => { setSupportMenuOpen(false); setSupportChatOptionsOpen(false); }}><MessageCircle size={17} /><span style={{ fontSize: "13px" }}>Chat on WhatsApp</span></a>
+                    <a role="menuitem" href="mailto:support@kejetiaonlinemall.com" style={{ ...style, minHeight: "42px" }} onClick={() => { setSupportMenuOpen(false); setSupportChatOptionsOpen(false); }}><Headphones size={17} /><span style={{ fontSize: "13px" }}>Email support</span></a>
+                  </div>}
+                </div>;
                 return item.external
                   ? <a key={item.label} role="menuitem" href={item.href} target="_blank" rel="noreferrer" style={style} onClick={() => setSupportMenuOpen(false)}><span style={{ display: "inline-flex", color: "#3d454d", flex: "0 0 auto" }}>{item.icon}</span><span style={{ display: "flex", flexDirection: "column", gap: "3px", textAlign: "left" }}><strong style={{ fontSize: "14px", lineHeight: 1.25 }}>{item.label}</strong><small style={{ fontSize: "11px", lineHeight: 1.3, color: "#6b7280" }}>{item.detail}</small></span></a>
                   : <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => setSupportMenuOpen(false)}><span style={{ display: "inline-flex", color: "#3d454d", flex: "0 0 auto" }}>{item.icon}</span><span style={{ display: "flex", flexDirection: "column", gap: "3px", textAlign: "left" }}><strong style={{ fontSize: "14px", lineHeight: 1.25 }}>{item.label}</strong><small style={{ fontSize: "11px", lineHeight: 1.3, color: "#6b7280" }}>{item.detail}</small></span></Link>;
