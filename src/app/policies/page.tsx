@@ -4,7 +4,7 @@ import { ArrowLeft, FileText, ShieldCheck, Store, Megaphone } from "lucide-react
 const documents = [
   { number: "01", title: "Terms of Use & Marketplace Rules", description: "Accounts, buyer–vendor contact, subscriptions, returns, disputes and platform conduct.", href: "/terms", icon: FileText },
   { number: "02", title: "Privacy & Cookie Policy", description: "Personal information, sharing, retention, security and browser-storage choices.", href: "/privacy", icon: ShieldCheck },
-  { number: "03", title: "Vendor Terms & Listing Standards", description: "Vendor eligibility, subscriptions, listing approval, direct sales and buyer data.", href: "/seller-policies", icon: Store },
+  { number: "03", title: "Vendor Policies", description: "Vendor eligibility, subscriptions, listing approval, direct sales and buyer data.", href: "/seller-policies", icon: Store },
   { number: "04", title: "Business Advertising & Promotions Terms", description: "Campaign approval, content rules, billing, refunds and advertiser responsibilities.", href: "/advertiser-legal", icon: Megaphone },
 ];
 
@@ -29,6 +29,7 @@ export default function PoliciesPage() {
           </Link>;
         })}
       </div>
+      <p style={{ fontSize: 12, marginTop: 12 }}><Link href="/legal/seller-guide" style={{ color: "#f05a00", textDecoration: "underline", fontWeight: 600 }}>Official Vendor Guide and Safety Standards</Link></p>
       <p style={{ fontSize: 11, color: "#626b75", marginTop: 14 }}>Cookie controls remain available separately: <Link href="/cookies" style={{ color: "#f05a00", textDecoration: "underline" }}>manage cookie preferences</Link>. For assistance, visit the <Link href="/help" style={{ color: "#f05a00", textDecoration: "underline" }}>Help Centre</Link> or email <a href="mailto:support@kejetiaonlinemall.com" style={{ color: "#f05a00", textDecoration: "underline" }}>support@kejetiaonlinemall.com</a>.</p>
     </main>
   );
