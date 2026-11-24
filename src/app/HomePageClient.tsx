@@ -1683,7 +1683,7 @@ export default function HomePage() {
                 const copy = <span style={{ display: "flex", flexDirection: "column", gap: "2px", textAlign: "left", minWidth: 0 }}><span style={{ fontSize: "12px", fontWeight: 400, lineHeight: 1.25 }}>{item.label}</span><small style={{ fontSize: "10px", fontWeight: 400, lineHeight: 1.25, color: "#737b85" }}>{item.detail}</small></span>;
                 if (item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => setSupportMenuOpen(false)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
                 return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => setSupportMenuOpen(false)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
-                
+              })}
             </div>}
           </div>
           </div>
