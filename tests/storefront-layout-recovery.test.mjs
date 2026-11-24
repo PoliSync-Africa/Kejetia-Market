@@ -462,11 +462,10 @@ test("support menu keeps the message-support destination when links use data-dri
 });
 
 
-test("dropdown pointer leave dismisses immediately unless the menu is pinned", async () => {
+test("dropdown pointer leave uses a short grace period unless the menu is pinned", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /function closeDropdownsAfterPointerLeaves\(event: PointerEvent\)[\s\S]*?if \(!pinnedDropdownsRef\.current\.has\(active\.key\)\) active\.setOpen\(false\)/);
-  assert.doesNotMatch(home, /hoverCloseTimer = setTimeout\([\s\S]*?\}, 180\)/);
-  assert.match(home, /function openDropdownOnHover\(event: PointerEvent\)[\s\S]*?if \(hoverCloseTimer\)[\s\S]*?clearTimeout\(hoverCloseTimer\)/);
+  assert.match(home, /function closeDropdownsAfterPointerLeaves\\(event: PointerEvent\\)[\\s\\S]*?if \\(!active \\|\\| pinnedDropdownsRef\\.current\\.has\\(active\\.key\\)\\) return;[\\s\\S]*?hoverCloseTimer = setTimeout\\(\\(\\) => \\{[\\s\\S]*?if \\(!pinnedDropdownsRef\\.current\\.has\\(active\\.key\\)\\) active\\.setOpen\\(false\\);[\\s\\S]*?\\}, 180\\)/);
+  assert.match(home, /function openDropdownOnHover\\(event: PointerEvent\\)[\\s\\S]*?if \\(!\\(workspace \\|\\| filters \\|\\| categories \\|\\| megaCategories \\|\\| languageMenu \\|\\| accountMenu \\|\\| wishlistMenu \\|\\| supportMenu\\)\\) return;[\\s\\S]*?if \\(hoverCloseTimer\\)[\\s\\S]*?clearTimeout\\(hoverCloseTimer\\)/);
 });
 
 test("menu click-close paths clear their pin and category trigger sits above backdrop", async () => {
@@ -494,7 +493,12 @@ test("dropdown hover dismissal preserves the grace period and ignores ordinary p
 test("category mega-menu backdrop is excluded from hover bridge and stays below the trigger", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(home, /\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu",\s*setOpen/);
+  const hoverSelectorsStart = home.indexOf("const hoverMenuSelectors = [");
+  const hoverSelectorsEnd = home.indexOf("];", hoverSelectorsStart);
+  const hoverSelectors = home.slice(hoverSelectorsStart, hoverSelectorsEnd);
+  assert.ok(hoverSelectorsStart >= 0 && hoverSelectorsEnd > hoverSelectorsStart);
+  assert.ok(hoverSelectors.includes('".kejetia-category-mega-wrap, .kejetia-category-mega-menu"'));
+  assert.ok(!hoverSelectors.includes(".kejetia-category-backdrop"));
   assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) setMegaMenuOpen\(false\)/);
   assert.match(css, /\.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
   assert.match(css, /\.kejetia-category-backdrop\s*\{[\s\S]*?inset: var\(--kejetia-category-backdrop-top, 114px\) 0 0 !important/);
