@@ -337,6 +337,17 @@ export default function HomePage() {
   const [supportMenuOpen, setSupportMenuOpen] = useState(false);
 
   useEffect(() => {
+    let hoverCloseTimer: ReturnType<typeof setTimeout> | null = null;
+    const hoverMenuSelectors = [
+      ".workspace-menu-row, .workspace-menu-panel",
+      ".header-filter-wrap, .mobile-filter-panel",
+      ".all-categories-wrap, #all-categories-menu",
+      ".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop",
+      ".storefront-language-wrap",
+      ".account-switcher-wrap",
+      ".saved-wrap, .mobile-saved-panel",
+      ".header-support-menu-wrap",
+    ];
     function closeDropdownsOutside(event: PointerEvent) {
       const target = event.target;
       if (!(target instanceof Element)) return;
@@ -359,6 +370,10 @@ export default function HomePage() {
     // closing menus while the pointer crosses small trigger/panel gaps.
     function openDropdownOnHover(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
+      if (hoverCloseTimer) {
+        clearTimeout(hoverCloseTimer);
+        hoverCloseTimer = null;
+      }
       const target = event.target;
       if (!(target instanceof Element)) return;
 
@@ -398,6 +413,27 @@ export default function HomePage() {
       setSupportMenuOpen(Boolean(supportMenu));
     }
 
+    function closeDropdownsAfterPointerLeaves(event: PointerEvent) {
+      if (event.pointerType !== "mouse") return;
+      const target = event.target;
+      if (!(target instanceof Element) || !hoverMenuSelectors.some((selector) => target.closest(selector))) return;
+      const related = event.relatedTarget;
+      // A short grace period lets the pointer cross the visual gap to a dropdown panel.
+      if (related instanceof Element && hoverMenuSelectors.some((selector) => related.closest(selector))) return;
+      if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
+      hoverCloseTimer = setTimeout(() => {
+        setHeaderFiltersOpen(false);
+        setCategoryMenuOpen(false);
+        setMegaMenuOpen(false);
+        setLanguageMenuOpen(false);
+        setAccountSwitcherOpen(false);
+        setSavedOpen(false);
+        setSupportMenuOpen(false);
+        setMobileMenu(false);
+        hoverCloseTimer = null;
+      }, 180);
+    }
+
     function closeDropdownsOnEscape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       setNotificationsOpen(false);
@@ -413,12 +449,15 @@ export default function HomePage() {
     }
 
     document.addEventListener("pointerdown", closeDropdownsOutside);
-    document.addEventListener("pointerover", openDropdownOnHover)
+    document.addEventListener("pointerover", openDropdownOnHover);
+    document.addEventListener("pointerout", closeDropdownsAfterPointerLeaves);
     document.addEventListener("keydown", closeDropdownsOnEscape);
     return () => {
       document.removeEventListener("pointerdown", closeDropdownsOutside);
       document.removeEventListener("pointerover", openDropdownOnHover);
+      document.removeEventListener("pointerout", closeDropdownsAfterPointerLeaves);
       document.removeEventListener("keydown", closeDropdownsOnEscape);
+      if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
     };
   }, []);
   useEffect(() => {
