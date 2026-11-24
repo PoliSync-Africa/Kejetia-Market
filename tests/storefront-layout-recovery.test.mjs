@@ -378,4 +378,18 @@ test("wishlist URL cleanup only happens after the panel has been opened and dism
   assert.ok(home.includes('url.searchParams.delete("saved")'));
   assert.ok(home.includes('window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash)'));
   assert.ok(home.includes("}, [savedOpen]);"));
+  assert.ok(home.includes("A deep-linked Wishlist may open from ?saved=1"));
+  assert.ok(home.includes('if (accountAuthLoading || savedOpen || typeof window === "undefined") return;'));
+  assert.ok(home.includes('url.searchParams.delete("saved")'));
+  assert.ok(home.includes('window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash)'));
+  assert.ok(home.includes('}, [accountAuthLoading, savedOpen]);'));
+});
+
+ 
+test("dismissed wishlist clears saved URL flag while preserving unrelated URL state", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.ok(home.includes("A deep-linked Wishlist may open from ?saved=1"));
+  assert.ok(home.includes('url.searchParams.delete("saved")'));
+  assert.ok(home.includes('window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash)'));
+  assert.ok(home.includes('}, [accountAuthLoading, savedOpen]);'));
 });

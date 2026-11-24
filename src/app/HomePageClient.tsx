@@ -925,6 +925,10 @@ export default function HomePage() {
       return;
     }
     if (!savedWasOpenRef.current || typeof window === "undefined") return;
+  // A deep-linked Wishlist may open from ?saved=1, but once dismissed that flag
+  // must be removed so auth/session refreshes cannot reopen a closed panel.
+  useEffect(() => {
+    if (accountAuthLoading || savedOpen || typeof window === "undefined") return;
     const url = new URL(window.location.href);
     if (url.searchParams.get("saved") !== "1") {
       savedWasOpenRef.current = false;
@@ -934,6 +938,7 @@ export default function HomePage() {
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
     savedWasOpenRef.current = false;
   }, [savedOpen]);
+  }, [accountAuthLoading, savedOpen]);
   useEffect(() => {
     if (!wishlistReady) return;
     try { window.localStorage.setItem("kejetia-market-saved-products", JSON.stringify(wishlist)); } catch { /* Saved items remain in this session. */ }
