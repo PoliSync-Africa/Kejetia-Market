@@ -31,3 +31,16 @@ test("floating WhatsApp support label stays hidden until requested and remains c
   const styles = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   assert.match(styles, /html body a\.support-float \.support-float-label\s*\{[^}]*background:\s*#103d30\s*!important;[^}]*color:\s*#ffffff\s*!important;[^}]*opacity:\s*0\s*!important;[^}]*visibility:\s*hidden\s*!important;/i);
 });
+
+
+test("reduced-motion users can access all service actions without an animated clipped ticker", async () => {
+  const styles = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const reducedMotionStart = styles.lastIndexOf("Accessible static fallback: reduced-motion users must be able to reach every service action.");
+  assert.notEqual(reducedMotionStart, -1, "accessible reduced-motion fallback should exist");
+  const reducedMotion = styles.slice(reducedMotionStart);
+  assert.match(reducedMotion, /@media \\(prefers-reduced-motion: reduce\\)/);
+  assert.match(reducedMotion, /market-announcement-service-viewport\\s*\\{[\\s\\S]*?overflow-x: auto !important/);
+  assert.match(reducedMotion, /market-announcement-service-track\\s*\\{[\\s\\S]*?animation: none !important;[\\s\\S]*?transform: none !important/);
+  assert.match(reducedMotion, /market-announcement-service-clone\\s*\\{[\\s\\S]*?display: none !important/);
+  assert.match(reducedMotion, /market-announcement-service-action\\s*\\{[\\s\\S]*?pointer-events: auto !important/);
+});
