@@ -1701,7 +1701,7 @@ export default function HomePage() {
                 </>}
               </div>}
             </div>
-            <div className="header-support-menu-wrap" style={{ position: "relative", flex: "0 0 auto" }} onMouseEnter={() => setSupportMenuOpen(true)} onMouseLeave={() => { setSupportMenuOpen(false);  }}>
+            <div className="header-support-menu-wrap" style={{ position: "relative", flex: "0 0 auto" }} onMouseEnter={() => setSupportMenuOpen(true)}>
             <button type="button" className="header-action header-support-action" aria-label="Open support menu" title="Support and help centre" aria-haspopup="menu" aria-expanded={supportMenuOpen} onClick={() => {
               setSupportMenuOpen(true);
               setNotificationsOpen(false);
