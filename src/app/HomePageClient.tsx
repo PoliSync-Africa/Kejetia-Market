@@ -485,28 +485,6 @@ export default function HomePage() {
       if (pinnedDropdownsRef.current.has(activeKey)) return;
       const activeSetter = menuSetters.find((menu) => menu.key === activeKey);
       activeSetter?.setOpen(true);
-      const active = menuFor(target);
-      // Page content must not cancel a pending dropdown dismissal.
-      if (!active) return;
-      clearHoverCloseTimer();
-      const related = event.relatedTarget;
-      // Moving within the same menu should not toggle it or undo click-to-close.
-      if (related instanceof Element && related.closest(active.selector)) return;
-
-      // A hover transition switches to the newly entered menu, while pinned
-      // menus remain under explicit user control.
-      hoverMenus.forEach((menu) => {
-        if (menu.key !== active.key && !pinnedDropdownsRef.current.has(menu.key)) {
-          menu.setOpen(false);
-        }
-      });
-      if (pinnedDropdownsRef.current.has(active.key)) return;
-      hoverMenus.forEach((menu) => {
-        if (!pinnedDropdownsRef.current.has(menu.key)) {
-          menu.setOpen(menu.key === active.key);
-        }
-      });
-    }
 
     function closeDropdownsAfterPointerLeaves(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
