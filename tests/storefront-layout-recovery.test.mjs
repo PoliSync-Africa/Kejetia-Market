@@ -208,6 +208,19 @@ test("homepage keeps Featured Products close below the hero carousel", async () 
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?main\.storefront-rebuild-v1 #products\.product-section\.section\.container\s*\{\s*margin-top: 6px !important;\s*padding-top: 0 !important/);
 });
 
+test("hovering a pinned dropdown closes competing unpinned menus before preserving the pinned menu", async () => {
+  const home = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const handlerStart = home.indexOf("function openDropdownOnHover(event: PointerEvent)");
+  const handlerEnd = home.indexOf("function closeDropdownsOutside", handlerStart);
+  const handler = home.slice(handlerStart, handlerEnd);
+  const activeGuard = handler.indexOf("if (!active) return;");
+  const timerClear = handler.indexOf("clearHoverCloseTimer();");
+  const competingClose = handler.indexOf("menu.key !== active.key && !pinnedDropdownsRef.current.has(menu.key)");
+  const pinnedReturn = handler.indexOf("if (pinnedDropdownsRef.current.has(active.key)) return;");
+  assert.ok(activeGuard >= 0 && timerClear > activeGuard, "ignore ordinary page pointerovers before clearing the close timer");
+  assert.ok(competingClose > activeGuard && competingClose < pinnedReturn, "close competing unpinned menus before returning for a pinned menu");
+});
+
 test("header categories control opens a photo-led mega-menu with category sidebar and dimmed backdrop", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
@@ -236,7 +249,7 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(home, /if \(!megaMenuOpen\) setMegaMenuActiveCategory\("Featured"\);\s*setMegaMenuOpen\(true\);/);
   assert.match(home, /pinnedDropdownsRef\.current\.delete\("megaCategories"\);\s*setMegaMenuOpen\(false\);/);
   assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
-  assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-backdrop\s*\{[\s\S]*?inset: var\(--kejetia-category-backdrop-top, 114px\) 0 0 !important/);
+  assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-backdrop\s*\{[\s\S]*?inset: 114px 0 0 !important/);
   assert.match(home, /setMegaMenuOpen\(\(open\) => \{/);
   assert.match(css, /Final fix: keep the Categories panel visible above the benefits strip and all page content/);
   assert.match(css, /\.trust-strip\.kejetia-benefits-strip,[\s\S]*?overflow: visible !important/);
