@@ -460,3 +460,18 @@ test("support menu keeps the message-support destination when links use data-dri
     "internal support menu destinations should be passed to Next.js Link"
   );
 });
+
+
+test("dropdown pointer leave keeps a 180ms grace period for panel gaps", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /function closeDropdownsAfterPointerLeaves\(event: PointerEvent\)[\s\S]*?hoverCloseTimer = setTimeout\(\(\) => \{[\s\S]*?\}, 180\)/);
+  assert.match(home, /function openDropdownOnHover\(event: PointerEvent\)[\s\S]*?if \(hoverCloseTimer\)[\s\S]*?clearTimeout\(hoverCloseTimer\)/);
+});
+
+test("menu click-close paths clear their pin and category trigger sits above backdrop", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(home, /onClick=\{\(\) => closeDropdownByUser\("supportMenu", setSupportMenuOpen\)\}/);
+  assert.match(home, /onClick=\{\(\) => closeDropdownByUser\("accountMenu", setAccountSwitcherOpen\)\}/);
+  assert.match(css, /\.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
+});
