@@ -4657,3 +4657,30 @@ html body main.storefront-rebuild-v1 .header-actions .header-support-action > sp
     overflow-wrap: anywhere !important;
   }
 }
+
+
+/* Final cascade guard: ensure utility labels outrank the retained legacy 9px rule. */
+html body main.storefront-rebuild-v1 .header-actions .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-profile-label):not(.account-dropdown-indicator),
+html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon + span,
+html body main.storefront-rebuild-v1 .header-actions .notification-trigger > span,
+html body main.storefront-rebuild-v1 .header-actions .wishlist-head > .wishlist-action-label,
+html body main.storefront-rebuild-v1 .header-actions .account-avatar-only > .account-profile-label,
+html body main.storefront-rebuild-v1 .header-actions .header-support-action > span {
+  font-size: 12px !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-actions .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-profile-label):not(.account-dropdown-indicator),
+  html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon + span,
+  html body main.storefront-rebuild-v1 .header-actions .notification-trigger > span,
+  html body main.storefront-rebuild-v1 .header-actions .wishlist-head > .wishlist-action-label,
+  html body main.storefront-rebuild-v1 .header-actions .account-avatar-only > .account-profile-label,
+  html body main.storefront-rebuild-v1 .header-actions .header-support-action > span {
+    font-size: 11px !important;
+  }
+}
+html body main.storefront-rebuild-v1 .header-actions .account-header-action.account-avatar-only:hover,
+html body main.storefront-rebuild-v1 .header-actions .account-header-action.account-avatar-only:hover > .account-profile-label,
+html body main.storefront-rebuild-v1 .header-actions .account-header-action.account-avatar-only:hover .account-avatar-fallback,
+html body main.storefront-rebuild-v1 .header-actions .account-header-action.account-avatar-only:hover .account-dropdown-indicator {
+  color: #ff5a00 !important;
+}
