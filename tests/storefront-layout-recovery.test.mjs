@@ -480,6 +480,16 @@ test("hover dismissal waits briefly and ordinary pointerovers do not cancel the 
   assert.match(handler, /if \(!active\) return;[\s\S]*?clearHoverCloseTimer\(\)/);
 });
 
+test("hovering a pinned menu closes competing unpinned menus", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const start = home.indexOf("function openDropdownOnHover(event: PointerEvent)");
+  const end = home.indexOf("function closeDropdownsAfterPointerLeaves", start);
+  const handler = home.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(handler, /menu\.key !== active\.key && !pinnedDropdownsRef\.current\.has\(menu\.key\)/);
+  assert.match(handler, /menu\.setOpen\(false\)[\s\S]*?if \(pinnedDropdownsRef\.current\.has\(active\.key\)\) return/);
+});
+
 test("in-panel dismissals clear the matching dropdown pin", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   assert.ok(home.includes('saved-panel-footer'));
