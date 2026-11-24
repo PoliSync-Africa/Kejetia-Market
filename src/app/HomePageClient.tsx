@@ -1433,7 +1433,7 @@ export default function HomePage() {
                     setAssistantOpen(true);
                     window.requestAnimationFrame(() => document.getElementById("kejetia-ai-assistant")?.scrollIntoView({ behavior: "smooth", block: "start" }));
                   }}>Try Kejetia AI <ArrowRight size={11} aria-hidden="true" /></button>
-                  <button type="button" className="market-announcement-service-action" onClick={() => imageSearchInputRef.current?.click()}><ImagePlus size={11} aria-hidden="true" /> Photo search</button>
+                  <button type="button" className="market-announcement-service-action" onClick={() => imageSearchInputRef.current?.click()}><ImagePlus size={11} aria-hidden="true" /> Search by photo</button>
                 </div>
                 <div className="market-announcement-service-item">
                   <Building2 size={14} strokeWidth={2} aria-hidden="true" />
