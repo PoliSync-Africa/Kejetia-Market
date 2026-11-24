@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ObjectId, type Db } from "mongodb";
+import { ObjectId, type Db, type Collection } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
@@ -89,6 +89,72 @@ async function getActiveProduct(db: Db, productId: ObjectId) {
   return { id: product._id as ObjectId, name: String(product.name || "Marketplace product"), sellerId };
 }
 
+function toPublicConversation(conversation: Conversation) {
+  return {
+    id: conversation._id.toString(),
+    productId: conversation.productId.toString(),
+    productName: conversation.productName,
+    buyerId: conversation.buyerId.toString(),
+    sellerId: conversation.sellerId.toString()
+  };
+}
+
+async function loadInboxItems(
+  db: Db,
+  conversations: Collection<Conversation>,
+  messages: Collection<SellerMessage>,
+  userId: ObjectId
+) {
+  const rows = await conversations.find({ participantIds: userId })
+    .sort({ updatedAt: -1, _id: -1 })
+    .limit(INBOX_PAGE_SIZE)
+    .toArray();
+  return Promise.all(rows.map(async conversation => {
+    const otherId = conversation.buyerId.equals(userId) ? conversation.sellerId : conversation.buyerId;
+    const [other, unreadCount] = await Promise.all([
+      db.collection("users").findOne({ _id: otherId }, { projection: { firstName: 1, surname: 1, storeName: 1, role: 1 } }),
+      messages.countDocuments({ conversationId: conversation._id, recipientId: userId, readAt: { $exists: false } })
+    ]);
+    const displayName = conversation.buyerId.equals(userId)
+      ? String((await db.collection("seller_profiles").findOne({ $or: [{ userId: otherId.toString() }, { userId: otherId }] }, { projection: { storeName: 1 } }))?.storeName || other?.firstName || "Seller")
+      : [other?.firstName, other?.surname].filter(Boolean).join(" ") || "Buyer";
+    return {
+      id: conversation._id.toString(),
+      productId: conversation.productId.toString(),
+      productName: conversation.productName,
+      otherPartyName: displayName,
+      lastMessagePreview: conversation.lastMessagePreview,
+      updatedAt: conversation.updatedAt,
+      unreadCount
+    };
+  }));
+}
+
+async function loadThread(messages: Collection<SellerMessage>, conversationId: ObjectId, userId: ObjectId) {
+  // Read only the newest page, then restore chronological display order.
+  const newestFirst = await messages.find({ conversationId })
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(MESSAGE_PAGE_SIZE)
+    .toArray();
+  const threadMessages = newestFirst.reverse();
+
+  // Mark only messages actually returned to this participant as read.
+  const displayedMessageIds = threadMessages
+    .filter(message => message.recipientId.equals(userId) && !message.readAt && message._id)
+    .map(message => message._id!);
+  if (displayedMessageIds.length) {
+    await messages.updateMany(
+      { _id: { $in: displayedMessageIds }, recipientId: userId, readAt: { $exists: false } },
+      { $set: { readAt: new Date() } }
+    );
+  }
+  return threadMessages.map(message => ({
+    id: message._id!.toString(),
+    senderId: message.senderId.toString(),
+    text: message.text,
+    createdAt: message.createdAt
+  }));
+}
 
 export async function GET(request: Request) {
   const user = await getCurrentUser();
@@ -108,16 +174,16 @@ export async function GET(request: Request) {
   if (conversationIdText) {
     const conversation = await conversations.findOne({ _id: new ObjectId(conversationIdText), participantIds: user._id });
     if (!conversation) return NextResponse.json({ error: "Conversation not found." }, { status: 404, headers: { "Cache-Control": "no-store" } });
-    const threadMessages = await messages.find({ conversationId: conversation._id })
-      .sort({ createdAt: 1, _id: 1 }).limit(MESSAGE_PAGE_SIZE).toArray();
-    await messages.updateMany(
-      { conversationId: conversation._id, recipientId: user._id, readAt: { $exists: false } },
-      { $set: { readAt: new Date() } }
-    );
+    const threadMessages = await loadThread(messages, conversation._id, user._id);
+    // Refresh inbox counts after marking displayed messages as read.
+    const items = await loadInboxItems(db, conversations, messages, user._id);
+    const unreadCount = await messages.countDocuments({ recipientId: user._id, readAt: { $exists: false } });
     return NextResponse.json({
-      conversation: { id: conversation._id.toString(), productId: conversation.productId.toString(), productName: conversation.productName, buyerId: conversation.buyerId.toString(), sellerId: conversation.sellerId.toString() },
-      messages: threadMessages.map(message => ({ id: message._id.toString(), senderId: message.senderId.toString(), text: message.text, createdAt: message.createdAt })),
-      items: [], currentUserId: user._id.toString()
+      conversation: toPublicConversation(conversation),
+      messages: threadMessages,
+      items,
+      unreadCount,
+      currentUserId: user._id.toString()
     }, { headers: { "Cache-Control": "no-store" } });
   }
 
@@ -126,41 +192,25 @@ export async function GET(request: Request) {
     if (!product) return NextResponse.json({ error: "This active listing is unavailable for messaging." }, { status: 404, headers: { "Cache-Control": "no-store" } });
     if (product.sellerId.equals(user._id)) return NextResponse.json({ error: "You cannot message yourself about your own listing." }, { status: 400, headers: { "Cache-Control": "no-store" } });
     const conversation = await conversations.findOne({ productId: product.id, buyerId: user._id, sellerId: product.sellerId });
-    if (!conversation) return NextResponse.json({ conversation: null, messages: [], product: { id: product.id.toString(), name: product.name }, items: [], currentUserId: user._id.toString() }, { headers: { "Cache-Control": "no-store" } });
-    const threadMessages = await messages.find({ conversationId: conversation._id })
-      .sort({ createdAt: 1, _id: 1 }).limit(MESSAGE_PAGE_SIZE).toArray();
-    await messages.updateMany(
-      { conversationId: conversation._id, recipientId: user._id, readAt: { $exists: false } },
-      { $set: { readAt: new Date() } }
-    );
+    if (!conversation) {
+      const items = await loadInboxItems(db, conversations, messages, user._id);
+      return NextResponse.json({ conversation: null, messages: [], product: { id: product.id.toString(), name: product.name }, items, currentUserId: user._id.toString() }, { headers: { "Cache-Control": "no-store" } });
+    }
+    const threadMessages = await loadThread(messages, conversation._id, user._id);
+    // Refresh inbox counts after marking displayed messages as read.
+    const items = await loadInboxItems(db, conversations, messages, user._id);
+    const unreadCount = await messages.countDocuments({ recipientId: user._id, readAt: { $exists: false } });
     return NextResponse.json({
-      conversation: { id: conversation._id.toString(), productId: conversation.productId.toString(), productName: conversation.productName, buyerId: conversation.buyerId.toString(), sellerId: conversation.sellerId.toString() },
-      messages: threadMessages.map(message => ({ id: message._id.toString(), senderId: message.senderId.toString(), text: message.text, createdAt: message.createdAt })),
+      conversation: toPublicConversation(conversation),
+      messages: threadMessages,
       product: { id: product.id.toString(), name: product.name },
-      items: [], currentUserId: user._id.toString()
+      items,
+      unreadCount,
+      currentUserId: user._id.toString()
     }, { headers: { "Cache-Control": "no-store" } });
   }
 
-  const rows = await conversations.find({ participantIds: user._id }).sort({ updatedAt: -1, _id: -1 }).limit(INBOX_PAGE_SIZE).toArray();
-  const items = await Promise.all(rows.map(async conversation => {
-    const otherId = conversation.buyerId.equals(user._id) ? conversation.sellerId : conversation.buyerId;
-    const [other, unreadCount] = await Promise.all([
-      db.collection("users").findOne({ _id: otherId }, { projection: { firstName: 1, surname: 1, storeName: 1, role: 1 } }),
-      messages.countDocuments({ conversationId: conversation._id, recipientId: user._id, readAt: { $exists: false } })
-    ]);
-    const displayName = conversation.buyerId.equals(user._id)
-      ? String((await db.collection("seller_profiles").findOne({ $or: [{ userId: otherId.toString() }, { userId: otherId }] }, { projection: { storeName: 1 } }))?.storeName || other?.firstName || "Seller")
-      : [other?.firstName, other?.surname].filter(Boolean).join(" ") || "Buyer";
-    return {
-      id: conversation._id.toString(),
-      productId: conversation.productId.toString(),
-      productName: conversation.productName,
-      otherPartyName: displayName,
-      lastMessagePreview: conversation.lastMessagePreview,
-      updatedAt: conversation.updatedAt,
-      unreadCount
-    };
-  }));
+  const items = await loadInboxItems(db, conversations, messages, user._id);
   const unreadCount = await messages.countDocuments({ recipientId: user._id, readAt: { $exists: false } });
   return NextResponse.json({ items, unreadCount, conversation: null, messages: [], currentUserId: user._id.toString() }, { headers: { "Cache-Control": "no-store" } });
 }
@@ -245,7 +295,7 @@ export async function POST(request: Request) {
   const messageId = result.insertedId.toString();
   return NextResponse.json({
     ok: true,
-    conversation: { id: conversation._id.toString(), productId: conversation.productId.toString(), productName: conversation.productName, buyerId: conversation.buyerId.toString(), sellerId: conversation.sellerId.toString() },
+    conversation: toPublicConversation(conversation),
     message: { id: messageId, senderId: user._id.toString(), text, createdAt: now }, currentUserId: user._id.toString()
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }

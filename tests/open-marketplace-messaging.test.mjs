@@ -33,6 +33,17 @@ test("message access is participant-scoped and cannot target an unavailable or s
   assert.match(route, /seller_conversation_product_buyer_seller/);
 });
 
+test("conversation loads preserve inbox items and fetch the latest messages in chronological order", () => {
+  assert.match(route, /const threadMessages = await loadThread\(messages, conversation\._id, user\._id\);[\s\S]*?const items = await loadInboxItems\(db, conversations, messages, user\._id\)/);
+  assert.match(route, /if \(!conversation\) \{[\s\S]*?const items = await loadInboxItems\(db, conversations, messages, user\._id\)/);
+  assert.match(route, /\.sort\(\{ createdAt: -1, _id: -1 \}\)[\s\S]*?\.limit\(MESSAGE_PAGE_SIZE\)/);
+  assert.match(route, /const threadMessages = newestFirst\.reverse\(\)/);
+  assert.match(route, /items,\s*unreadCount,\s*currentUserId/);
+  assert.match(route, /displayedMessageIds/);
+  assert.match(route, /_id: \{ \$in: displayedMessageIds \}/);
+  assert.doesNotMatch(route, /sort\(\{ createdAt: 1, _id: 1 \}\)\.limit\(MESSAGE_PAGE_SIZE\)/);
+});
+
 test("messages stay in the inbox and do not create notification-center records", () => {
   assert.doesNotMatch(route, /collection\("notifications"\)\.updateOne/);
   assert.doesNotMatch(route, /type: "seller_message"/);
