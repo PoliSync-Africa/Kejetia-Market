@@ -338,17 +338,25 @@ export default function HomePage() {
   const pinnedDropdownsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
+    let hoverCloseTimer: ReturnType<typeof setTimeout> | null = null;
     const hoverMenus = [
       { key: "workspace", selector: ".workspace-menu-row, .workspace-menu-panel", setOpen: setMobileMenu },
       { key: "filters", selector: ".header-filter-wrap, .mobile-filter-panel", setOpen: setHeaderFiltersOpen },
       { key: "categories", selector: ".all-categories-wrap, #all-categories-menu", setOpen: setCategoryMenuOpen },
-      { key: "megaCategories", selector: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop", setOpen: setMegaMenuOpen },
+      // The backdrop is a page overlay, not part of the trigger-to-panel hover bridge.
+      { key: "megaCategories", selector: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu", setOpen: setMegaMenuOpen },
       { key: "languageMenu", selector: ".storefront-language-wrap", setOpen: setLanguageMenuOpen },
       { key: "accountMenu", selector: ".account-switcher-wrap", setOpen: setAccountSwitcherOpen },
       { key: "wishlistMenu", selector: ".saved-wrap, .mobile-saved-panel", setOpen: setSavedOpen },
       { key: "supportMenu", selector: ".header-support-menu-wrap", setOpen: setSupportMenuOpen },
     ];
     function menuFor(target: Element) { return hoverMenus.find((menu) => target.closest(menu.selector)); }
+    function clearHoverCloseTimer() {
+      if (hoverCloseTimer) {
+        clearTimeout(hoverCloseTimer);
+        hoverCloseTimer = null;
+      }
+    }
     function closeDropdownsOutside(event: PointerEvent) {
       const target = event.target;
       if (!(target instanceof Element)) return;
@@ -367,7 +375,9 @@ export default function HomePage() {
       const target = event.target;
       if (!(target instanceof Element)) return;
       const active = menuFor(target);
+      // A pointerover on ordinary page content must not cancel pending dismissal.
       if (!active) return;
+      clearHoverCloseTimer();
       const related = event.relatedTarget;
       if (related instanceof Element && related.closest(active.selector)) return;
       if (pinnedDropdownsRef.current.has(active.key)) return;
@@ -384,10 +394,15 @@ export default function HomePage() {
       const related = event.relatedTarget;
       if (related instanceof Element && related.closest(active.selector)) return;
       if (pinnedDropdownsRef.current.has(active.key)) return;
-      active.setOpen(false);
+      clearHoverCloseTimer();
+      hoverCloseTimer = setTimeout(() => {
+        hoverCloseTimer = null;
+        if (!pinnedDropdownsRef.current.has(active.key)) active.setOpen(false);
+      }, 180);
     }
     function closeDropdownsOnEscape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
+      clearHoverCloseTimer();
       hoverMenus.forEach((menu) => { menu.setOpen(false); pinnedDropdownsRef.current.delete(menu.key); });
       setNotificationsOpen(false);
     }
@@ -400,6 +415,7 @@ export default function HomePage() {
       document.removeEventListener("pointerover", openDropdownOnHover);
       document.removeEventListener("pointerout", closeDropdownsAfterPointerLeaves);
       document.removeEventListener("keydown", closeDropdownsOnEscape);
+      clearHoverCloseTimer();
     };
   }, []);
   useEffect(() => {
@@ -1435,8 +1451,8 @@ export default function HomePage() {
     setActiveCategory(category);
     setSearchResultsVisible(true);
     refreshCatalogueWithFilters({}, query, category, activeBusinessType);
-    setMegaMenuOpen(false);
-    setCategoryMenuOpen(false);
+    setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
+    setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
     window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
@@ -1517,8 +1533,8 @@ export default function HomePage() {
                     setSpotlightCollection("featured");
                     resetFilters();
                     setSearchResultsVisible(true);
-                    setHeaderFiltersOpen(false);
-                    setLanguageMenuOpen(false);
+                    setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
+                    setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");
                     window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
                   }}>Explore <ArrowRight size={11} aria-hidden="true" /></button>
                 </div>
@@ -1653,8 +1669,8 @@ export default function HomePage() {
               </button>
               {savedOpen && <div className="saved-panel" role="dialog" aria-label={t("savedItems")}>
                 <div className="saved-panel-heading"><strong>{t("savedItems")} ({wishlist.length})</strong><button type="button" aria-label={t("savedItems")} onClick={() => closeDropdownByUser("wishlistMenu", setSavedOpen)}><X size={16}/></button></div>
-                {wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>{t("noSaved")}</strong><p>{t("tapHeart")}</p><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("exploreProducts")}</button></div> : <div className="saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setActivePhoto(0);setSelectedSize("");setSelectedColor("");setSavedOpen(false);}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(productPricing(product).price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={15}/></button></div>;})}</div>}
-                {wishlist.length > 0 && <div className="saved-panel-footer"><button type="button" onClick={() => {setSavedOpen(false);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("continueShopping")} <ArrowRight size={14}/></button></div>}
+                {wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>{t("noSaved")}</strong><p>{t("tapHeart")}</p><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("exploreProducts")}</button></div> : <div className="saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setActivePhoto(0);setSelectedSize("");setSelectedColor("");setSavedOpen(false);pinnedDropdownsRef.current.delete("wishlistMenu");}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(productPricing(product).price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={15}/></button></div>;})}</div>}
+                {wishlist.length > 0 && <div className="saved-panel-footer"><button type="button" onClick={() => {setSavedOpen(false);pinnedDropdownsRef.current.delete("wishlistMenu");document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("continueShopping")} <ArrowRight size={14}/></button></div>}
               </div>}
             </div>
             <div className="account-switcher-wrap">
@@ -1735,7 +1751,7 @@ export default function HomePage() {
                 const items = Array.from(categoryMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
                 if (event.key === "Escape") {
                   event.preventDefault();
-                  setCategoryMenuOpen(false);
+                  setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
                   categoryMenuRef.current?.querySelector<HTMLButtonElement>(".all-categories-trigger")?.focus();
                   return;
                 }
@@ -1759,7 +1775,7 @@ export default function HomePage() {
                     window.requestAnimationFrame(() => categoryMenuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus());
                   } else if (event.key === "Escape" && categoryMenuOpen) {
                     event.preventDefault();
-                    setCategoryMenuOpen(false);
+                    setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
                   }
                 }}>
                   <Menu size={19} strokeWidth={2.4} aria-hidden="true" />
@@ -1803,9 +1819,9 @@ export default function HomePage() {
                   if (!megaMenuOpen) setMegaMenuActiveCategory("Featured");
                   setMegaMenuOpen(true);
                 }
-                setHeaderFiltersOpen(false);
-                setLanguageMenuOpen(false);
-                setCategoryMenuOpen(false);
+                setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
+                setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");
+                setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
               }}
             >
               <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
@@ -2357,8 +2373,8 @@ export default function HomePage() {
               return;
             }
             setNotificationsOpen(value => !value);
-            setSavedOpen(false);
-            setHeaderFiltersOpen(false);
+            setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");
+            setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
           }}>
             <span className="mobile-bottom-nav-icon-wrap"><Bell aria-hidden="true" />{notificationsUnreadCount > 0 && <i className="mobile-bottom-unread-badge">{notificationsUnreadCount > 99 ? "99+" : notificationsUnreadCount}</i>}</span><span>Notifications</span>
           </button>
@@ -2382,8 +2398,9 @@ export default function HomePage() {
         </Link>
         <div className="header-filter-wrap mobile-bottom-filter-trigger">
           <button type="button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => {
-            setHeaderFiltersOpen(open => !open);
-            setSavedOpen(false);
+            if (pinnedDropdownsRef.current.has("filters") && headerFiltersOpen) { pinnedDropdownsRef.current.delete("filters"); setHeaderFiltersOpen(false); }
+            else { pinnedDropdownsRef.current.add("filters"); setHeaderFiltersOpen(true); }
+            setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");
             setNotificationsOpen(false);
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}>

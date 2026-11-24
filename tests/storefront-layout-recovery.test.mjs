@@ -231,9 +231,12 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(css, /\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(5, minmax\(0, 1fr\)\) !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
 
+  assert.match(home, /key: "megaCategories", selector: "\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu"/);
   assert.match(home, /pinnedDropdownsRef\.current\.add\("megaCategories"\)/);
   assert.match(home, /if \(!megaMenuOpen\) setMegaMenuActiveCategory\("Featured"\);\s*setMegaMenuOpen\(true\);/);
   assert.match(home, /pinnedDropdownsRef\.current\.delete\("megaCategories"\);\s*setMegaMenuOpen\(false\);/);
+  assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
+  assert.match(css, /\.kejetia-category-backdrop\s*\{[\s\S]*?inset: var\(--kejetia-category-backdrop-top, 114px\) 0 0 !important/);
   assert.match(css, /Final fix: keep the Categories panel visible above the benefits strip and all page content/);
   assert.match(css, /\.trust-strip\.kejetia-benefits-strip,[\s\S]*?overflow: visible !important/);
   assert.match(css, /\.kejetia-category-mega-wrap\s*\{[\s\S]*?z-index: 10041 !important;[\s\S]*?overflow: visible !important/);
@@ -463,4 +466,22 @@ test("support menu keeps the message-support destination when links use data-dri
     /return <Link key=\{item\.label\} role="menuitem" href=\{item\.href\}/,
     "internal support menu destinations should be passed to Next.js Link"
   );
+});
+
+
+test("hover dismissal waits briefly and ordinary pointerovers do not cancel the timer", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const start = home.indexOf("function openDropdownOnHover(event: PointerEvent)");
+  const end = home.indexOf("function closeDropdownsAfterPointerLeaves", start);
+  const handler = home.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(home, /hoverCloseTimer = setTimeout\(\(\) => \{/);
+  assert.match(home, /\}, 180\);/);
+  assert.match(handler, /if \(!active\) return;[\s\S]*?clearHoverCloseTimer\(\)/);
+});
+
+test("in-panel saved and filter dismissals clear their pinned menu state", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /saved-panel-footer[\s\S]*?pinnedDropdownsRef\.current\.delete\("wishlistMenu"\)/);
+  assert.match(home, /pinnedDropdownsRef\.current\.delete\("filters"\)/);
 });
