@@ -436,12 +436,12 @@ export default function HomePage() {
       const active = menuFor(target);
       if (!active || pinnedDropdownsRef.current.has(active.key)) return;
 
-      const related = event.relatedTarget;
+      const pointerDestination = event.relatedTarget;
       // Pointer movement inside the same menu is not a leave. Entering another
       // menu is handled by its pointerover event, which closes this one.
-      if (related instanceof Element &&
-          (related.closest(active.selector) ||
-           hoverMenus.some((menu) => menu.key !== active.key && related.closest(menu.selector)))) {
+      if (pointerDestination instanceof Element &&
+          (pointerDestination.closest(active.selector) ||
+           hoverMenus.some((menu) => menu.key !== active.key && pointerDestination.closest(menu.selector)))) {
         return;
       }
 
