@@ -1701,6 +1701,7 @@ export default function HomePage() {
                 { label: "Support centre", detail: "Account and shopping help", href: "/help", icon: <Headphones size={16} /> },
                 { label: "Chat on WhatsApp", detail: "Get help through WhatsApp", href: "https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support", external: true, icon: <MessageCircle size={16} /> },
                 { label: "Email support", detail: "Email our customer care team", href: "mailto:support@kejetiaonlinemall.com", external: true, icon: <Headphones size={16} /> },
+                { label: "Kejetia AI Chat Bot", detail: "Ask Kejetia AI for help", href: "/support/ai", icon: <Sparkles size={16} /> },
                 { label: "Safety centre", detail: "Shop safely and avoid scams", href: "/legal/support-policy", icon: <ShieldCheck size={16} /> },
                 { label: "Purchase guidance", detail: "Purchases, returns and disputes", href: "/legal/support-policy", icon: <PackageCheck size={16} /> },
                 { label: "Privacy policy", detail: "How we handle your information", href: "/privacy", icon: <ShieldCheck size={16} /> },
