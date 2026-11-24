@@ -353,6 +353,24 @@ export default function HomePage() {
 
   useEffect(() => {
     let hoverCloseTimer: ReturnType<typeof setTimeout> | null = null;
+    const hoverMenus = [
+      { key: "workspace", selector: ".workspace-menu-row, .workspace-menu-panel", setOpen: setMobileMenu },
+      { key: "filters", selector: ".header-filter-wrap, .mobile-filter-panel", setOpen: setHeaderFiltersOpen },
+      { key: "categories", selector: ".all-categories-wrap, #all-categories-menu", setOpen: setCategoryMenuOpen },
+      // The backdrop is a page overlay, not part of the trigger-to-panel hover bridge.
+      { key: "megaCategories", selector: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu", setOpen: setMegaMenuOpen },
+      { key: "languageMenu", selector: ".storefront-language-wrap", setOpen: setLanguageMenuOpen },
+      { key: "accountMenu", selector: ".account-switcher-wrap", setOpen: setAccountSwitcherOpen },
+      { key: "wishlistMenu", selector: ".saved-wrap, .mobile-saved-panel", setOpen: setSavedOpen },
+      { key: "supportMenu", selector: ".header-support-menu-wrap", setOpen: setSupportMenuOpen },
+    ];
+    function menuFor(target: Element) { return hoverMenus.find((menu) => target.closest(menu.selector)); }
+    function clearHoverCloseTimer() {
+      if (hoverCloseTimer) {
+        clearTimeout(hoverCloseTimer);
+        hoverCloseTimer = null;
+      }
+    }
     const hoverMenuSelectors = [
       ".workspace-menu-row, .workspace-menu-panel",
       ".header-filter-wrap, .mobile-filter-panel",
@@ -386,83 +404,59 @@ export default function HomePage() {
     // closing menus while the pointer crosses small trigger/panel gaps.
     function openDropdownOnHover(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
-      if (hoverCloseTimer) {
-        clearTimeout(hoverCloseTimer);
-        hoverCloseTimer = null;
-      }
       const target = event.target;
       if (!(target instanceof Element)) return;
-
-      const selectors = {
-        workspace: ".workspace-menu-row, .workspace-menu-panel",
-        filters: ".header-filter-wrap, .mobile-filter-panel",
-        categories: ".all-categories-wrap, #all-categories-menu",
-        megaCategories: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu",
-        languageMenu: ".storefront-language-wrap",
-        accountMenu: ".account-switcher-wrap",
-        wishlistMenu: ".saved-wrap, .mobile-saved-panel",
-        supportMenu: ".header-support-menu-wrap",
-      };
-      const workspace = target.closest(selectors.workspace);
-      const filters = target.closest(selectors.filters);
-      const categories = target.closest(selectors.categories);
-      const megaCategories = target.closest(selectors.megaCategories);
-      const languageMenu = target.closest(selectors.languageMenu);
-      const accountMenu = target.closest(selectors.accountMenu);
-      const wishlistMenu = target.closest(selectors.wishlistMenu);
-      const supportMenu = target.closest(selectors.supportMenu);
-      if (!(workspace || filters || categories || megaCategories || languageMenu || accountMenu || wishlistMenu || supportMenu)) return;
-
-      const activeSelector = workspace ? selectors.workspace
-        : filters ? selectors.filters
-        : categories ? selectors.categories
-        : megaCategories ? selectors.megaCategories
-        : languageMenu ? selectors.languageMenu
-        : accountMenu ? selectors.accountMenu
-        : wishlistMenu ? selectors.wishlistMenu
-        : selectors.supportMenu;
+      const active = menuFor(target);
+      // Page content must not cancel a pending dropdown dismissal.
+      if (!active) return;
+      clearHoverCloseTimer();
       const related = event.relatedTarget;
-      // Do not undo a click-to-close on descendant movement within the same menu.
-      if (related instanceof Element && related.closest(activeSelector)) return;
+      // Moving within the same menu should not toggle it or undo click-to-close.
+      if (related instanceof Element && related.closest(active.selector)) return;
 
-      setMobileMenu(Boolean(workspace));
-      setHeaderFiltersOpen(Boolean(filters));
-      setCategoryMenuOpen(Boolean(categories));
-      setMegaMenuOpen(Boolean(megaCategories));
-      setLanguageMenuOpen(Boolean(languageMenu));
-      setAccountSwitcherOpen(Boolean(accountMenu));
-      setSavedOpen(Boolean(wishlistMenu));
-      setSupportMenuOpen(Boolean(supportMenu));
+      // A hover transition switches to the newly entered menu, while pinned
+      // menus remain under explicit user control.
+      hoverMenus.forEach((menu) => {
+        if (menu.key !== active.key && !pinnedDropdownsRef.current.has(menu.key)) {
+          menu.setOpen(false);
+        }
+      });
+      if (pinnedDropdownsRef.current.has(active.key)) return;
+      hoverMenus.forEach((menu) => {
+        if (!pinnedDropdownsRef.current.has(menu.key)) {
+          menu.setOpen(menu.key === active.key);
+        }
+      });
     }
 
     function closeDropdownsAfterPointerLeaves(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
       const target = event.target;
       if (!(target instanceof Element)) return;
-      const related = event.relatedTarget;
-      // Moving directly into another menu or its panel is not a leave.
-      if (related instanceof Element && hoverMenuSelectors.some((selector) => related.closest(selector))) return;
-      const active = [
-        { key: "workspace", selector: ".workspace-menu-row, .workspace-menu-panel", setOpen: setMobileMenu },
-        { key: "filters", selector: ".header-filter-wrap, .mobile-filter-panel", setOpen: setHeaderFiltersOpen },
-        { key: "categories", selector: ".all-categories-wrap, #all-categories-menu", setOpen: setCategoryMenuOpen },
-        { key: "megaCategories", selector: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu", setOpen: setMegaMenuOpen },
-        { key: "languageMenu", selector: ".storefront-language-wrap", setOpen: setLanguageMenuOpen },
-        { key: "accountMenu", selector: ".account-switcher-wrap", setOpen: setAccountSwitcherOpen },
-        { key: "wishlistMenu", selector: ".saved-wrap, .mobile-saved-panel", setOpen: setSavedOpen },
-        { key: "supportMenu", selector: ".header-support-menu-wrap", setOpen: setSupportMenuOpen },
-      ].find((menu) => target.closest(menu.selector));
-      if (!active || pinnedDropdownsRef.current.has(active.key)) return;
-      if (hoverCloseTimer) {
-        clearTimeout(hoverCloseTimer);
-        hoverCloseTimer = null;
+      const active = menuFor(target);
+      if (!active) return;
+      if (pinnedDropdownsRef.current.has(active.key)) return;
+
+      const pointerDestination = event.relatedTarget;
+      // Pointer movement inside the same menu is not a leave. Entering another
+      // menu is handled by its pointerover event, which closes this one.
+      if (pointerDestination instanceof Element &&
+          (pointerDestination.closest(active.selector) ||
+           hoverMenus.some((menu) => menu.key !== active.key && pointerDestination.closest(menu.selector)))) {
+        return;
       }
-      // Hover menus dismiss immediately; only user-pinned menus remain open.
-      if (!pinnedDropdownsRef.current.has(active.key)) active.setOpen(false);
+
+      clearHoverCloseTimer();
+      hoverCloseTimer = setTimeout(() => {
+        hoverCloseTimer = null;
+        if (!pinnedDropdownsRef.current.has(active.key)) active.setOpen(false);
+      }, 180);
     }
 
     function closeDropdownsOnEscape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
+      clearHoverCloseTimer();
+      hoverMenus.forEach((menu) => { menu.setOpen(false); pinnedDropdownsRef.current.delete(menu.key); });
       pinnedDropdownsRef.current.clear();
       setNotificationsOpen(false);
       setSavedOpen(false);
@@ -485,6 +479,7 @@ export default function HomePage() {
       document.removeEventListener("pointerover", openDropdownOnHover);
       document.removeEventListener("pointerout", closeDropdownsAfterPointerLeaves);
       document.removeEventListener("keydown", closeDropdownsOnEscape);
+      clearHoverCloseTimer();
       if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
     };
   }, []);
@@ -505,7 +500,7 @@ export default function HomePage() {
         setAccountRole(String(user?.role || "").toLowerCase());
         setSellerStatus(String(user?.sellerStatus || "").toLowerCase());
         setHasCompanyAccount(Boolean(user?.advertiserAccount));
-        if (!user) setAccountSwitcherOpen(false);
+        if (!user) setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
       } catch {
         if (active && currentRequest === requestId) {
           setIsAuthenticated(false);
@@ -514,7 +509,7 @@ export default function HomePage() {
           setAccountRole("");
           setSellerStatus("");
           setHasCompanyAccount(false);
-          setAccountSwitcherOpen(false);
+          setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
         }
       } finally {
         if (active && currentRequest === requestId) setAccountAuthLoading(false);
@@ -1513,8 +1508,8 @@ export default function HomePage() {
     setActiveCategory(category);
     setSearchResultsVisible(true);
     refreshCatalogueWithFilters({}, query, category, activeBusinessType);
-    setMegaMenuOpen(false);
-    setCategoryMenuOpen(false);
+    setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
+    setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
     window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
@@ -1595,8 +1590,8 @@ export default function HomePage() {
                     setSpotlightCollection("featured");
                     resetFilters();
                     setSearchResultsVisible(true);
-                    setHeaderFiltersOpen(false);
-                    setLanguageMenuOpen(false);
+                    setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
+                    setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");
                     window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
                   }}>Explore <ArrowRight size={11} aria-hidden="true" /></button>
                 </div>
@@ -1644,6 +1639,22 @@ export default function HomePage() {
             <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} onClick={() => toggleDropdownByUser("workspace", mobileMenu, setMobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
             {mobileMenu && <div className="workspace-menu-panel" role="dialog" aria-label="Dashboard and workspace menu">
               <div className="workspace-menu-heading"><span className="section-kicker">KEJETIA WORKSPACE</span><button type="button" className="icon-button" aria-label="Close menu" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><X size={18}/></button></div>
+              <Link href="/" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><ShoppingBag size={17}/> Home</Link>
+              <Link href="/?saved=1" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Heart size={17}/> {t("savedItems")}</Link>
+              <div className="workspace-menu-section-label">Explore marketplace</div>
+              <a href="#products" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Search size={17}/> {t("todaysFinds")}</a>
+              <a href="#deals" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Sparkles size={17}/> {t("deals")}</a>
+              <a href="#products" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Store size={17}/> {t("localSellers")}</a>
+              <a href="#products" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><PackageCheck size={17}/> {t("newArrivals")}</a>
+              <Link href="/workspace" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><ShoppingBag size={17}/> Workspace overview</Link>
+              <Link href="/settings" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><ShieldCheck size={17}/> Settings & security</Link>
+              <Link href="/orders" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><PackageCheck size={17}/> Track my orders</Link>
+              {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Store size={17}/> Vendor workspace</Link>}
+              <Link href="/advertiser/signup" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Sparkles size={17}/> Advertise with us</Link>
+              <Link href="/privacy" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><ShieldCheck size={17}/> Privacy policy</Link>
+              <Link href="/terms" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><PackageCheck size={17}/> Terms & conditions</Link>
+              
+              <Link href="/help" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Headphones size={17}/> Help centre & support</Link>
               <Link href="/" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><ShoppingBag size={17}/> Home</Link>
               <Link href="/?saved=1" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Heart size={17}/> {t("savedItems")}</Link>
               <div className="workspace-menu-section-label">Explore marketplace</div>
@@ -1726,11 +1737,13 @@ export default function HomePage() {
             </Link>
             <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label={t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>{t("notifications")}</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label={t("notifications")}><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}</div>}</div>
             <div className="saved-wrap">
-              <button type="button" className="header-action wishlist-head" aria-label={`Wishlist${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } toggleDropdownByUser("wishlistMenu", savedOpen, setSavedOpen); setNotificationsOpen(false); setHeaderFiltersOpen(false); }}>
+              <button type="button" className="header-action wishlist-head" aria-label={`Wishlist${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } toggleDropdownByUser("wishlistMenu", savedOpen, setSavedOpen); setNotificationsOpen(false); setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters"); }}>
                 <span className="saved-head-icon"><Heart fill={wishlist.length ? "currentColor" : "none"}/>{wishlist.length > 0 && <i>{wishlist.length > 99 ? "99+" : wishlist.length}</i>}</span><span className="wishlist-action-label">Wishlist</span>
               </button>
               {savedOpen && <div className="saved-panel" role="dialog" aria-label={t("savedItems")}>
                 <div className="saved-panel-heading"><strong>{t("savedItems")} ({wishlist.length})</strong><button type="button" aria-label={t("savedItems")} onClick={() => closeDropdownByUser("wishlistMenu", setSavedOpen)}><X size={16}/></button></div>
+                {wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>{t("noSaved")}</strong><p>{t("tapHeart")}</p><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("exploreProducts")}</button></div> : <div className="saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setActivePhoto(0);setSelectedSize("");setSelectedColor("");setSavedOpen(false);pinnedDropdownsRef.current.delete("wishlistMenu");}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(productPricing(product).price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={15}/></button></div>;})}</div>}
+                {wishlist.length > 0 && <div className="saved-panel-footer"><button type="button" onClick={() => {setSavedOpen(false);pinnedDropdownsRef.current.delete("wishlistMenu");document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("continueShopping")} <ArrowRight size={14}/></button></div>}
                 {wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>{t("noSaved")}</strong><p>{t("tapHeart")}</p><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("exploreProducts")}</button></div> : <div className="saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setActivePhoto(0);setSelectedSize("");setSelectedColor("");closeDropdownByUser("wishlistMenu", setSavedOpen);}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(productPricing(product).price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={15}/></button></div>;})}</div>}
                 {wishlist.length > 0 && <div className="saved-panel-footer"><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("continueShopping")} <ArrowRight size={14}/></button></div>}
               </div>}
@@ -1741,12 +1754,13 @@ export default function HomePage() {
                 <span className="account-dropdown-indicator" aria-hidden="true"><ChevronDown size={13} strokeWidth={2.5} /></span><span className="account-profile-label">{isAuthenticated ? `Hi, ${(fullName || "").trim().split(/\s+/)[0] || "there"}` : "Sign In"}</span>
               </button>
               {accountSwitcherOpen && <div className="account-switcher-menu account-menu-expanded" role="menu" aria-label="Account menu">
-                {!isAuthenticated ? <>
+                {!isAuthenticated && <>
                   <div className="account-switcher-current"><span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span><span><strong>{t("welcome")}</strong><small>{t("signInToAccess")}</small></span></div>
                   <div className="account-switcher-divider" />
-                  <Link href="/account" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><LogIn size={17}/><span className="account-switcher-option-copy"><strong>Sign in</strong><small>Access your account and orders</small></span></Link>
-                  <Link href="/signup" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><UserRound size={17}/><span className="account-switcher-option-copy"><strong>{t("createAccount")}</strong><small>{t("joinMarketplace")}</small></span></Link>
-                </> : <>
+                  <Link href="/account" role="menuitem" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}><LogIn size={17}/><span className="account-switcher-option-copy"><strong>Sign in</strong><small>Access your account and orders</small></span></Link>
+                  <Link href="/signup" role="menuitem" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}><UserRound size={17}/><span className="account-switcher-option-copy"><strong>{t("createAccount")}</strong><small>{t("joinMarketplace")}</small></span></Link>
+                </>}
+                {isAuthenticated && <>
                 <div className="account-switcher-current">{profilePhotoUrl ? <Image src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span>}<span><strong>{fullName || "Your account"}</strong><small>Kejetia Online Mall</small></span></div>
                 <div className="account-switcher-section-label">{t("switchAccount")}</div>
                 <Link href="/" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><ShoppingBag size={17}/><span className="account-switcher-option-copy"><strong>{t("buyerAccount")}</strong><small>{t("manageOrders")}</small></span></Link>
@@ -1774,11 +1788,11 @@ export default function HomePage() {
             <button type="button" className="header-action header-support-action" aria-label="Open support menu" title="Support and help centre" aria-haspopup="menu" aria-expanded={supportMenuOpen} onClick={() => {
               setSupportMenuOpen(true);
               setNotificationsOpen(false);
-              setSavedOpen(false);
-              setAccountSwitcherOpen(false);
-              setHeaderFiltersOpen(false);
-              setLanguageMenuOpen(false);
-              setMegaMenuOpen(false);
+              setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");
+              setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
+              setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
+              setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");
+              setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
             }}>
               <Headphones size={18} strokeWidth={2} aria-hidden="true" />
               <span>Support</span>
@@ -1799,6 +1813,8 @@ export default function HomePage() {
               ].map((item) => {
                 const style = { display: "flex", alignItems: "center", gap: "9px", width: "100%", minHeight: "38px", padding: "6px 8px", borderRadius: "5px", color: "#30343a", textDecoration: "none" as const, fontWeight: 400 };
                 const copy = <span style={{ display: "flex", flexDirection: "column", gap: "2px", textAlign: "left", minWidth: 0 }}><span style={{ fontSize: "12px", fontWeight: 400, lineHeight: 1.25 }}>{item.label}</span><small style={{ fontSize: "10px", fontWeight: 400, lineHeight: 1.25, color: "#737b85" }}>{item.detail}</small></span>;
+                if ("external" in item && item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
+                return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
                 if ("external" in item && item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => closeDropdownByUser("supportMenu", setSupportMenuOpen)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
                 return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => closeDropdownByUser("supportMenu", setSupportMenuOpen)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
               })}
@@ -1813,7 +1829,7 @@ export default function HomePage() {
                 const items = Array.from(categoryMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
                 if (event.key === "Escape") {
                   event.preventDefault();
-                  setCategoryMenuOpen(false);
+                  setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
                   categoryMenuRef.current?.querySelector<HTMLButtonElement>(".all-categories-trigger")?.focus();
                   return;
                 }
@@ -1837,7 +1853,7 @@ export default function HomePage() {
                     window.requestAnimationFrame(() => categoryMenuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus());
                   } else if (event.key === "Escape" && categoryMenuOpen) {
                     event.preventDefault();
-                    setCategoryMenuOpen(false);
+                    setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
                   }
                 }}>
                   <Menu size={19} strokeWidth={2.4} aria-hidden="true" />
@@ -1845,8 +1861,8 @@ export default function HomePage() {
                   <ChevronDown size={15} aria-hidden="true" />
                 </button>
                 {categoryMenuOpen && <div className="all-categories-menu" id="all-categories-menu" role="menu" aria-label="Shop all categories">
-                  <button type="button" role="menuitem" onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); setCategoryMenuOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{t("allProducts")} <ArrowRight size={14}/></button>
-                  {categories.map(category => <button type="button" role="menuitem" key={category.name} onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); setCategoryMenuOpen(false); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryName(category.name)} <ArrowRight size={14}/></button>)}
+                  <button type="button" role="menuitem" onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{t("allProducts")} <ArrowRight size={14}/></button>
+                  {categories.map(category => <button type="button" role="menuitem" key={category.name} onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryName(category.name)} <ArrowRight size={14}/></button>)}
                 </div>}
               </div>
               <Link className="storefront-nav-link is-current" href="/" aria-current="page">{t("home")}</Link>
@@ -1873,6 +1889,17 @@ export default function HomePage() {
               aria-expanded={megaMenuOpen}
               aria-controls="kejetia-category-mega-menu"
               onClick={() => {
+                if (pinnedDropdownsRef.current.has("megaCategories") && megaMenuOpen) {
+                  pinnedDropdownsRef.current.delete("megaCategories");
+                  setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
+                } else {
+                  pinnedDropdownsRef.current.add("megaCategories");
+                  if (!megaMenuOpen) setMegaMenuActiveCategory("Featured");
+                  setMegaMenuOpen(true);
+                }
+                setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
+                setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");
+                setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
                 setMegaMenuOpen((open) => {
                   if (!open) setMegaMenuActiveCategory("Featured");
                   return !open;
@@ -2329,81 +2356,66 @@ export default function HomePage() {
       })()}
       
 
-      <footer id="help" className="footer footer-temu-style footer-premium">
-  <div className="container footer-main footer-temu-main footer-premium-main">
-    <div className="footer-brand footer-temu-brand footer-premium-brand">
+      <footer id="help" className="footer footer-premium kejetia-approved-footer">
+  <div className="container kejetia-footer-main">
+    <section className="kejetia-footer-brand" aria-label="Kejetia Online Mall">
       <div className="footer-brand-name" role="img" aria-label="Kejetia Online Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">ONLINE</span><span className="footer-brand-tagline">MALL</span></div>
-      <p>Discover quality finds from Ghanaian businesses, with clear order information and support when you need it.</p>
-      <div className="footer-region"><span aria-hidden="true">●</span> Proudly serving shoppers across Ghana</div>
-    </div>
-    <section className="footer-column footer-premium-column" aria-labelledby="footer-customer-title">
-      <h2 id="footer-customer-title">{t("customerCare")}</h2>
-      <Link href="/help">{t("helpCentre")}</Link>
-      <Link href="/legal/support-policy">{t("customerSupport")}</Link>
-      <Link href="/orders">{t("trackOrder")}</Link>
-      <Link href="/returns">{t("returnsRefunds")}</Link>
-    </section>
-    <section className="footer-column footer-premium-column footer-premium-contact" aria-labelledby="footer-contact-title">
-      <h2 id="footer-contact-title">{t("getInTouch")}</h2>
-      <a href="mailto:info@kejetiaonlinemall.com"><span className="footer-contact-label">{t("enquiries")}</span><span className="footer-contact-email">info@kejetiaonlinemall.com</span></a>
-      <a href="mailto:dispute@kejetiaonlinemall.com"><span className="footer-contact-label">{t("disputes")}</span><span className="footer-contact-email">dispute@kejetiaonlinemall.com</span></a>
-      <a href="mailto:support@kejetiaonlinemall.com"><span className="footer-contact-label">{t("support")}</span><span className="footer-contact-email">support@kejetiaonlinemall.com</span></a>
-    </section>
-    <section className="footer-column footer-premium-column" aria-labelledby="footer-business-title">
-      <h2 id="footer-business-title">{t("forBusiness")}</h2>
-      <Link href="/advertiser/signup">Advertise with us</Link>
-      <Link href="/seller/register">Become a vendor on Kejetia Online Mall</Link>
-      <Link href="/seller-guide">{t("vendorGuide")}</Link>
-      <Link href="/seller-policies">{t("vendorPolicies")}</Link>
-    </section>
-    <section className="footer-column footer-premium-column" aria-labelledby="footer-legal-title">
-      <h2 id="footer-legal-title">{t("legal")}</h2>
-      <Link href="/policies">Terms &amp; conditions</Link>
-      <Link href="/privacy">{t("privacyPolicy")}</Link>
-      <Link href="/cookies">{t("cookiePreferences")}</Link>
-      <Link href="/policies">{t("allPolicies")}</Link>
-    </section>
-    <section className="footer-help-band" aria-labelledby="footer-help-band-title">
-      <div className="footer-help-band-copy">
-        <span className="footer-help-eyebrow">HERE WHEN YOU NEED US</span>
-        <h2 id="footer-help-band-title">Need a hand with your order?</h2>
-        <p>Find answers, track a delivery, or contact our support team.</p>
-      </div>
-      <div className="footer-help-band-actions">
-        <Link href="/help" className="footer-help-primary">Visit Help Centre <ArrowRight size={15} /></Link>
-        <Link href="/orders" className="footer-help-secondary">Track an order</Link>
-        <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noopener noreferrer" className="footer-help-secondary">Chat on WhatsApp</a>
+      <p>Discover quality finds from Ghanaian businesses and connect directly with vendors.</p>
+      <div className="kejetia-footer-social">
+        <h2>{t("socialMedia")}</h2>
+        <div className="kejetia-footer-social-icons" role="group" aria-label={t("socialMedia")}>
+          <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support" title="WhatsApp"><img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="" width="20" height="20" loading="lazy" /></a>
+          <span role="img" aria-label="Facebook" title="Facebook"><img src="https://cdn.simpleicons.org/facebook/1877F2" alt="" width="20" height="20" loading="lazy" /></span>
+          <span role="img" aria-label="X" title="X"><img src="https://cdn.simpleicons.org/x/FFFFFF" alt="" width="18" height="18" loading="lazy" /></span>
+          <span role="img" aria-label="TikTok" title="TikTok"><img src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="" width="20" height="20" loading="lazy" /></span>
+          <span role="img" aria-label="Instagram" title="Instagram"><img src="https://cdn.simpleicons.org/instagram/E4405F" alt="" width="20" height="20" loading="lazy" /></span>
+          <span role="img" aria-label="LinkedIn" title="LinkedIn"><img src="https://cdn.simpleicons.org/linkedin/0A66C2" alt="" width="20" height="20" loading="lazy" /></span>
+        </div>
       </div>
     </section>
-    <div className="footer-social-row" role="group" aria-label={t("socialMedia")}>
-      <span className="footer-social-icon footer-social-facebook" role="img" aria-label="Facebook" title="Facebook">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.5 20v-7h2.35l.35-2.73H13.5V8.53c0-.79.22-1.33 1.36-1.33h1.45V4.76c-.25-.03-1.12-.11-2.13-.11-2.1 0-3.54 1.28-3.54 3.64v1.98H8.27V13h2.37v7h2.86Z" fill="#fff"/></svg>
-      </span>
-      <span className="footer-social-icon footer-social-x" role="img" aria-label="X" title="X">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.78 7.75L23.2 22h-6.25l-4.9-7.35L5.62 22H2.5l7.25-8.28L1.8 2h6.4l4.43 6.75L18.9 2Zm-1.1 18h1.73L7.27 3.9H5.41L17.8 20Z" fill="#fff"/></svg>
-      </span>
-      <span className="footer-social-icon footer-social-tiktok" role="img" aria-label="TikTok" title="TikTok">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.7 2h-3.6v13.2a3.1 3.1 0 1 1-2.7-3.07V8.5a6.8 6.8 0 1 0 6.3 6.77V8.55a8.2 8.2 0 0 0 4.8 1.55V6.5A4.8 4.8 0 0 1 16.7 2Z" fill="#25F4EE" transform="translate(-1 0)"/><path d="M17.3 2h-3.6v13.2a3.1 3.1 0 1 1-2.7-3.07V8.5a6.8 6.8 0 1 0 6.3 6.77V8.55a8.2 8.2 0 0 0 4.8 1.55V6.5A4.8 4.8 0 0 1 17.3 2Z" fill="#FE2C55" transform="translate(-1 0)"/><path d="M16.9 2h-3.6v13.2a3.1 3.1 0 1 1-2.7-3.07V8.5a6.8 6.8 0 1 0 6.3 6.77V8.55a8.2 8.2 0 0 0 4.8 1.55V6.5A4.8 4.8 0 0 1 16.9 2Z" fill="#fff" transform="translate(-1 0)"/></svg>
-      </span>
-      <span className="footer-social-icon footer-social-instagram" role="img" aria-label="Instagram" title="Instagram">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="kejetia-instagram-gradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stopColor="#FFDC80"/><stop offset="48%" stopColor="#F77737"/><stop offset="75%" stopColor="#C13584"/><stop offset="100%" stopColor="#5851DB"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="url(#kejetia-instagram-gradient)" strokeWidth="2.4"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="url(#kejetia-instagram-gradient)" strokeWidth="2.2"/><circle cx="17.8" cy="6.4" r="1.3" fill="#F77737"/></svg>
-      </span>
-      <a
-        className="footer-social-icon footer-social-whatsapp"
-        href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat with Kejetia Online Mall Support on WhatsApp"
-        title={t("whatsappSupport")}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path fill="#25D366" d="M12.04 2A9.92 9.92 0 0 0 3.5 17l-1.2 4.4 4.5-1.18A10 10 0 1 0 12.04 2Zm0 18.1a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-2.67.7.71-2.6-.2-.32A8.1 8.1 0 1 1 12.04 20.1Z"/>
-          <path fill="#25D366" d="M16.47 13.8c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.1-.1.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.4h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.31.98 2.47c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.1.15 1.51.09.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"/>
-        </svg>
-      </a>
-    </div>
+    <section className="kejetia-footer-column" aria-labelledby="kejetia-footer-customer">
+      <h2 id="kejetia-footer-customer">Customer support</h2>
+      <Link href="/help">Help centre</Link>
+      <Link href="/legal/support-policy">Customer support</Link>
+      <Link href="/orders">Track an order</Link>
+      <Link href="/returns">Returns &amp; refunds</Link>
+      <Link href="mailto:support@kejetiaonlinemall.com">Contact us</Link>
+    </section>
+    <section className="kejetia-footer-column" aria-labelledby="kejetia-footer-vendors">
+      <h2 id="kejetia-footer-vendors">Vendor resources</h2>
+      <Link href="/seller/register">Become a vendor</Link>
+      <Link href="/seller-guide">Vendor guide</Link>
+      <Link href="/seller-policies">Vendor policies</Link>
+      <Link href="/advertiser/signup">Promotion services</Link>
+      <Link href="/seller">Vendor workspace</Link>
+    </section>
+    <section className="kejetia-footer-column" aria-labelledby="kejetia-footer-payment">
+      <h2 id="kejetia-footer-payment">Payment information</h2>
+      <p className="kejetia-footer-payment-copy">For platform subscriptions and paid promotions</p>
+      <div className="kejetia-footer-payments" aria-label="Payment brands">
+        <span className="kejetia-payment-mtn"><b>MTN</b><small>MoMo</small></span>
+        <span className="kejetia-payment-telecel"><b>Telecel</b><small>Cash</small></span>
+        <span className="kejetia-payment-at"><b>AT</b><small>Money</small></span>
+        <img src="https://cdn.simpleicons.org/visa/1A1F71" alt="Visa" width="38" height="24" loading="lazy" />
+        <img src="https://cdn.simpleicons.org/mastercard/EB001B" alt="Mastercard" width="30" height="24" loading="lazy" />
+      </div>
+      <Link href="/policies">Payment and platform policies</Link>
+    </section>
+    <section className="kejetia-footer-newsletter" aria-labelledby="kejetia-footer-newsletter-title">
+      <h2 id="kejetia-footer-newsletter-title">Stay in the loop</h2>
+      <p>Get marketplace news, new features and promotional updates.</p>
+      <form action="mailto:info@kejetiaonlinemall.com" method="get" encType="text/plain" className="kejetia-newsletter-form">
+        <label className="sr-only" htmlFor="kejetia-footer-newsletter-email">Email address</label>
+        <input id="kejetia-footer-newsletter-email" type="email" name="email" placeholder="Your email address" autoComplete="email" required />
+        <button type="submit">Subscribe</button>
+      </form>
+      <small>By subscribing, you agree to receive email updates. You can opt out at any time.</small>
+    </section>
   </div>
-  <div className="container footer-bottom footer-temu-bottom footer-premium-bottom"><span>© {new Date().getFullYear()} Kejetia Online Mall. {t("allRightsReserved")}</span><Link href="/policies">{t("legalPolicies")}</Link></div>
+  <div className="container kejetia-footer-bottom">
+    <span>© {new Date().getFullYear()} Kejetia Online Mall. {t("allRightsReserved")}</span>
+    <nav aria-label="Legal links"><Link href="/policies">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/cookies">Cookie preferences</Link></nav>
+  </div>
 </footer>
 
         </>
@@ -2431,8 +2443,8 @@ export default function HomePage() {
               return;
             }
             setNotificationsOpen(value => !value);
-            setSavedOpen(false);
-            setHeaderFiltersOpen(false);
+            setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");
+            setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
           }}>
             <span className="mobile-bottom-nav-icon-wrap"><Bell aria-hidden="true" />{notificationsUnreadCount > 0 && <i className="mobile-bottom-unread-badge">{notificationsUnreadCount > 99 ? "99+" : notificationsUnreadCount}</i>}</span><span>Notifications</span>
           </button>
@@ -2448,7 +2460,7 @@ export default function HomePage() {
             }
             setSavedOpen(true);
             setNotificationsOpen(false);
-            setHeaderFiltersOpen(false);
+            setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
             window.history.replaceState(window.history.state, "", "/?saved=1");
           }}
         >
@@ -2456,8 +2468,9 @@ export default function HomePage() {
         </Link>
         <div className="header-filter-wrap mobile-bottom-filter-trigger">
           <button type="button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => {
-            setHeaderFiltersOpen(open => !open);
-            setSavedOpen(false);
+            if (pinnedDropdownsRef.current.has("filters") && headerFiltersOpen) { pinnedDropdownsRef.current.delete("filters"); setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters"); }
+            else { pinnedDropdownsRef.current.add("filters"); setHeaderFiltersOpen(true); }
+            setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");
             setNotificationsOpen(false);
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}>
