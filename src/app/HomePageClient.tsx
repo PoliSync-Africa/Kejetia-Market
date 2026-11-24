@@ -916,8 +916,8 @@ export default function HomePage() {
     } catch { /* Panels remain available from the header. */ }
   }, [isAuthenticated, accountAuthLoading]);
 
-  // Keep the URL in sync with user-driven panel dismissal so focus/session
-  // refreshes cannot reopen a panel the user has explicitly closed.
+  // When the user dismisses Wishlist, remove its deep-link flag so auth refreshes
+  // on focus/pageshow cannot reopen a panel that was explicitly closed.
   useEffect(() => {
     if (savedOpen || typeof window === "undefined") return;
     const url = new URL(window.location.href);
