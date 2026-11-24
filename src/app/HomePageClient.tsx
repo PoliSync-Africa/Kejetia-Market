@@ -361,14 +361,22 @@ export default function HomePage() {
       if (event.pointerType !== "mouse") return;
       const target = event.target;
       if (!(target instanceof Element)) return;
-      if (target.closest(".workspace-menu-row, .workspace-menu-panel")) setMobileMenu(true);
-      if (target.closest(".header-filter-wrap, .mobile-filter-panel")) setHeaderFiltersOpen(true);
-      if (target.closest(".all-categories-wrap, #all-categories-menu")) setCategoryMenuOpen(true);
-      if (target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) setMegaMenuOpen(true);
-      if (target.closest(".storefront-language-wrap")) setLanguageMenuOpen(true);
-      if (target.closest(".account-switcher-wrap")) setAccountSwitcherOpen(true);
-      if (target.closest(".saved-wrap, .mobile-saved-panel")) setSavedOpen(true);
-      if (target.closest(".header-support-menu-wrap")) setSupportMenuOpen(true);
+      const workspace = target.closest(".workspace-menu-row, .workspace-menu-panel");
+      const filters = target.closest(".header-filter-wrap, .mobile-filter-panel");
+      const categories = target.closest(".all-categories-wrap, #all-categories-menu");
+      const megaCategories = target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop");
+      const languageMenu = target.closest(".storefront-language-wrap");
+      const accountMenu = target.closest(".account-switcher-wrap");
+      const wishlistMenu = target.closest(".saved-wrap, .mobile-saved-panel");
+      const supportMenu = target.closest(".header-support-menu-wrap");
+      setMobileMenu(Boolean(workspace));
+      setHeaderFiltersOpen(Boolean(filters));
+      setCategoryMenuOpen(Boolean(categories));
+      setMegaMenuOpen(Boolean(megaCategories));
+      setLanguageMenuOpen(Boolean(languageMenu));
+      setAccountSwitcherOpen(Boolean(accountMenu));
+      setSavedOpen(Boolean(wishlistMenu));
+      setSupportMenuOpen(Boolean(supportMenu));
     }
 
     function closeDropdownsOnEscape(event: KeyboardEvent) {
