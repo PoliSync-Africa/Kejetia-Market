@@ -437,11 +437,12 @@ export default function HomePage() {
         { key: "supportMenu", selector: ".header-support-menu-wrap", setOpen: setSupportMenuOpen },
       ].find((menu) => target.closest(menu.selector));
       if (!active || pinnedDropdownsRef.current.has(active.key)) return;
-      if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
-      hoverCloseTimer = setTimeout(() => {
+      if (hoverCloseTimer) {
+        clearTimeout(hoverCloseTimer);
         hoverCloseTimer = null;
-        if (!pinnedDropdownsRef.current.has(active.key)) active.setOpen(false);
-      }, 180);
+      }
+      // Hover menus dismiss immediately; only user-pinned menus remain open.
+      if (!pinnedDropdownsRef.current.has(active.key)) active.setOpen(false);
     }
 
     function closeDropdownsOnEscape(event: KeyboardEvent) {
