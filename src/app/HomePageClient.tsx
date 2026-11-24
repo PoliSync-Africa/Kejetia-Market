@@ -1656,9 +1656,9 @@ export default function HomePage() {
                 </>}
               </div>}
             </div>
-            <div className="header-support-menu-wrap" style={{ position: "relative", flex: "0 0 auto" }}>
+            <div className="header-support-menu-wrap" style={{ position: "relative", flex: "0 0 auto" }} onMouseEnter={() => setSupportMenuOpen(true)} onMouseLeave={() => { setSupportMenuOpen(false); setSupportChatOptionsOpen(false); }}>
             <button type="button" className="header-action header-support-action" aria-label="Open support menu" title="Support and help centre" aria-haspopup="menu" aria-expanded={supportMenuOpen} onClick={() => {
-              setSupportMenuOpen((open) => !open);
+              setSupportMenuOpen(true);
               setNotificationsOpen(false);
               setSavedOpen(false);
               setAccountSwitcherOpen(false);
@@ -1668,7 +1668,6 @@ export default function HomePage() {
             }}>
               <Headphones size={18} strokeWidth={2} aria-hidden="true" />
               <span>Support</span>
-              <ChevronDown size={13} aria-hidden="true" />
             </button>
             {supportMenuOpen && <div role="menu" aria-label="Kejetia customer support" className="kejetia-support-dropdown" style={{ position: "absolute", zIndex: 1200, top: "calc(100% + 12px)", right: 0, width: "min(340px, calc(100vw - 24px))", padding: "8px", border: "1px solid #e5e7eb", borderRadius: "8px", background: "#fff", color: "#202124", boxShadow: "0 14px 36px rgba(0,0,0,.2)" }}>
               {[
