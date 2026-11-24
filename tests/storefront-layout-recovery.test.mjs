@@ -532,13 +532,17 @@ test("dropdown dismissal clears stale pins and the category trigger remains abov
   assert.ok(backdropRule.includes("z-index: 10039 !important"));
   assert.ok(backdropRule.includes("z-index: 10041 !important"));
   assert.ok(backdropRule.includes("z-index: 10042 !important"));
-test("dropdown pointer leave dismisses immediately unless the menu is pinned", async () => {
-  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /function closeDropdownsAfterPointerLeaves\(event: PointerEvent\)[\s\S]*?if \(!pinnedDropdownsRef\.current\.has\(active\.key\)\) active\.setOpen\(false\)/);
-  assert.doesNotMatch(home, /hoverCloseTimer = setTimeout\([\s\S]*?\}, 180\)/);
-  assert.match(home, /function openDropdownOnHover\(event: PointerEvent\)[\s\S]*?if \(hoverCloseTimer\)[\s\S]*?clearTimeout\(hoverCloseTimer\)/);
 });
 
+test("dropdown pointer leave uses a short grace period and preserves pinned menus", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /function closeDropdownsAfterPointerLeaves\(event: PointerEvent\)[\s\S]*?if \(pinnedDropdownsRef\.current\.has\(active\.key\)\) return;[\s\S]*?hoverCloseTimer = setTimeout\([\s\S]*?\}, 180\)/);
+  const start = home.indexOf("function openDropdownOnHover(event: PointerEvent)");
+  const end = home.indexOf("function closeDropdownsAfterPointerLeaves", start);
+  const handler = home.slice(start, end);
+  assert.ok(handler.indexOf("if (!active) return;") < handler.indexOf("clearHoverCloseTimer()"));
+});
+ 
 test("menu click-close paths clear their pin and category trigger sits above backdrop", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
