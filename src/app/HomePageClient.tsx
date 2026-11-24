@@ -434,7 +434,8 @@ export default function HomePage() {
       const target = event.target;
       if (!(target instanceof Element)) return;
       const active = menuFor(target);
-      if (!active || pinnedDropdownsRef.current.has(active.key)) return;
+      if (!active) return;
+      if (pinnedDropdownsRef.current.has(active.key)) return;
 
       const pointerDestination = event.relatedTarget;
       // Pointer movement inside the same menu is not a leave. Entering another
