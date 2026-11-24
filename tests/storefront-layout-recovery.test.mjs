@@ -537,13 +537,14 @@ test("dropdown dismissal clears stale pins and the category trigger remains abov
 
 test("category menu selections clear the category pin before closing", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  const allProductsStart = home.indexOf('onClick={() => { setActiveCategory("All");');
-  const categoryItemsStart = home.indexOf("{categories.map(category => <button");
-  const categoryItemsEnd = home.indexOf("</div>}", categoryItemsStart);
-  const allProductsHandler = home.slice(allProductsStart, home.indexOf("}>{t(\"allProducts\")}", allProductsStart));
-  const categoryItems = home.slice(categoryItemsStart, categoryItemsEnd);
-  assert.match(allProductsHandler, /setCategoryMenuOpen\(false\); pinnedDropdownsRef\.current\.delete\("categories"\);/);
-  assert.match(categoryItems, /setCategoryMenuOpen\(false\); pinnedDropdownsRef\.current\.delete\("categories"\);/);
+  assert.ok(
+    home.includes('onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{t("allProducts")}</button>'),
+    "All products selection must close and unpin the category menu"
+  );
+  assert.ok(
+    home.includes('{categories.map(category => <button type="button" role="menuitem" key={category.name} onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryName(category.name)} <ArrowRight size={14}/></button>)}'),
+    "individual category selection must close and unpin the category menu"
+  );
 });
 
 test("dropdown pointer leave uses a short grace period and preserves pinned menus", async () => {
