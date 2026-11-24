@@ -422,30 +422,25 @@ export default function HomePage() {
     function closeDropdownsAfterPointerLeaves(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
       const target = event.target;
-      if (!(target instanceof Element) || !hoverMenuSelectors.some((selector) => target.closest(selector))) return;
+      if (!(target instanceof Element)) return;
       const related = event.relatedTarget;
-      // Allow the cursor to cross the small visual gap between a trigger and its panel.
+      // Moving directly into another menu or its panel is not a leave.
       if (related instanceof Element && hoverMenuSelectors.some((selector) => related.closest(selector))) return;
+      const active = [
+        { key: "workspace", selector: ".workspace-menu-row, .workspace-menu-panel", setOpen: setMobileMenu },
+        { key: "filters", selector: ".header-filter-wrap, .mobile-filter-panel", setOpen: setHeaderFiltersOpen },
+        { key: "categories", selector: ".all-categories-wrap, #all-categories-menu", setOpen: setCategoryMenuOpen },
+        { key: "megaCategories", selector: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu", setOpen: setMegaMenuOpen },
+        { key: "languageMenu", selector: ".storefront-language-wrap", setOpen: setLanguageMenuOpen },
+        { key: "accountMenu", selector: ".account-switcher-wrap", setOpen: setAccountSwitcherOpen },
+        { key: "wishlistMenu", selector: ".saved-wrap, .mobile-saved-panel", setOpen: setSavedOpen },
+        { key: "supportMenu", selector: ".header-support-menu-wrap", setOpen: setSupportMenuOpen },
+      ].find((menu) => target.closest(menu.selector));
+      if (!active || pinnedDropdownsRef.current.has(active.key)) return;
       if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
       hoverCloseTimer = setTimeout(() => {
         hoverCloseTimer = null;
-        const activeMenu = hoverMenuSelectors.find((selector) => target.closest(selector));
-        if (!activeMenu) return;
-        // Leave dismissal is limited to unpinned hover menus; a click-pinned menu is intentional.
-        const pinned = pinnedDropdownsRef.current;
-        const menus = [
-          { key: "workspace", selector: ".workspace-menu-row, .workspace-menu-panel", setOpen: setMobileMenu },
-          { key: "filters", selector: ".header-filter-wrap, .mobile-filter-panel", setOpen: setHeaderFiltersOpen },
-          { key: "categories", selector: ".all-categories-wrap, #all-categories-menu", setOpen: setCategoryMenuOpen },
-          { key: "megaCategories", selector: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu", setOpen: setMegaMenuOpen },
-          { key: "languageMenu", selector: ".storefront-language-wrap", setOpen: setLanguageMenuOpen },
-          { key: "accountMenu", selector: ".account-switcher-wrap", setOpen: setAccountSwitcherOpen },
-          { key: "wishlistMenu", selector: ".saved-wrap, .mobile-saved-panel", setOpen: setSavedOpen },
-          { key: "supportMenu", selector: ".header-support-menu-wrap", setOpen: setSupportMenuOpen },
-        ];
-        const active = menus.find((menu) => target.closest(menu.selector));
-        if (!active || pinned.has(active.key)) return;
-        active.setOpen(false);
+        if (!pinnedDropdownsRef.current.has(active.key)) active.setOpen(false);
       }, 180);
     }
 
