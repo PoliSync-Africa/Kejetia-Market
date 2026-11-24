@@ -236,7 +236,7 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(home, /if \(!megaMenuOpen\) setMegaMenuActiveCategory\("Featured"\);\s*setMegaMenuOpen\(true\);/);
   assert.match(home, /pinnedDropdownsRef\.current\.delete\("megaCategories"\);\s*setMegaMenuOpen\(false\);/);
   assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
-  assert.match(css, /\.kejetia-category-backdrop\s*\{[\s\S]*?inset: var\(--kejetia-category-backdrop-top, 114px\) 0 0 !important/);
+  assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-backdrop\s*\{[\s\S]*?inset: var\(--kejetia-category-backdrop-top, 114px\) 0 0 !important/);
   assert.match(css, /Final fix: keep the Categories panel visible above the benefits strip and all page content/);
   assert.match(css, /\.trust-strip\.kejetia-benefits-strip,[\s\S]*?overflow: visible !important/);
   assert.match(css, /\.kejetia-category-mega-wrap\s*\{[\s\S]*?z-index: 10041 !important;[\s\S]*?overflow: visible !important/);
