@@ -86,9 +86,9 @@ test("desktop and mobile filter panels submit filter values to the server", () =
   assert.match(storefront, /setSearch\(store\); refreshCatalogueWithFilters\(\{\}, store\)/);
 });
 
-test("homepage seller CTA reaches the dedicated onboarding workflow through its registration route", () => {
+test("header seller CTA reaches the dedicated onboarding workflow through its registration route", () => {
   const sellerRegisterRoute = read("../src/app/seller/register/page.tsx");
-  assert.match(storefront, /href="\/seller\/register" className="campaign-seller-cta campaign-seller-service-item"/);
+  assert.match(storefront, /className="market-announcement-service-track"[\s\S]*?href="\/seller\/register" className="market-announcement-service-action">Start/);
   assert.match(sellerRegisterRoute, /redirect\("\/seller\/onboarding"\)/);
 });
 
