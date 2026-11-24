@@ -229,8 +229,11 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(css, /\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(5, minmax\(0, 1fr\)\) !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
 
-  assert.match(home, /toggleDropdownByUser\("megaCategories", megaMenuOpen, setMegaMenuOpen\)/);
-  assert.match(css, /\.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
+  // The trigger's user toggle is implemented inline so pin/unpin behavior stays
+  // explicit, while the stylesheet scopes the stacking rule under the storefront.
+  assert.match(home, /pinnedDropdownsRef\.current\.delete\("megaCategories"\);[\s\S]*?setMegaMenuOpen\(false\)/);
+  assert.match(home, /pinnedDropdownsRef\.current\.add\("megaCategories"\);[\s\S]*?setMegaMenuOpen\(true\)/);
+  assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
   assert.match(css, /Final fix: keep the Categories panel visible above the benefits strip and all page content/);
   assert.match(css, /\.trust-strip\.kejetia-benefits-strip,[\s\S]*?overflow: visible !important/);
   assert.match(css, /\.kejetia-category-mega-wrap\s*\{[\s\S]*?z-index: 10041 !important;[\s\S]*?overflow: visible !important/);
@@ -482,4 +485,21 @@ test("category backdrop leaves the trigger clickable and begins beneath the head
   const block = css.slice(css.lastIndexOf("Kejetia visual category mega-menu — photo-led category browsing with a dimmed backdrop."));
   assert.match(block, /\.kejetia-category-backdrop\s*\{[\s\S]*?inset: var\(--kejetia-category-backdrop-top, 114px\) 0 0 !important/);
   assert.match(block, /\.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
+});
+
+
+test("ordinary page pointerovers do not cancel the pending hover-close timer", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const start = home.indexOf("function openDropdownOnHover(event: PointerEvent)");
+  const end = home.indexOf("function closeDropdownsAfterPointerLeaves", start);
+  const handler = home.slice(start, end);
+  assert.ok(start >= 0 && end > start, "hover handler must exist");
+  assert.match(handler, /const active = menuFor\(target\);[\s\S]*?if \(!active\) return;[\s\S]*?clearHoverCloseTimer\(\)/);
+});
+
+test("in-panel actions clear the matching dropdown pin when they dismiss the panel", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /setSelectedColor\("");closeDropdownByUser\("wishlistMenu", setSavedOpen\)/);
+  assert.match(home, /saved-panel-footer[\s\S]*?closeDropdownByUser\("wishlistMenu", setSavedOpen\)/);
+  assert.match(home, /className="header-support-action"[\s\S]*?closeDropdownByUser\("wishlistMenu", setSavedOpen\)/);
 });
