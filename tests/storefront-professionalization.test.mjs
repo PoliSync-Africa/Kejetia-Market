@@ -93,13 +93,26 @@ test("header seller CTA reaches the dedicated onboarding workflow through its re
 });
 
 
-test("homepage footer includes accessible order-support shortcuts and responsive layout rules", () => {
-  assert.match(storefront, /className="footer-help-band" aria-labelledby="footer-help-band-title"/);
-  assert.match(storefront, /Need a hand with your order\?/);
-  assert.match(storefront, /<Link href="\/help" className="footer-help-primary">Visit Help Centre/);
-  assert.match(storefront, /<Link href="\/orders" className="footer-help-secondary">Track an order/);
-  assert.match(storefront, /href="https:\/\/wa\.me\/233540992581\?text=Hello%20Kejetia%20Market%20Support"/);
-  assert.match(footerStyles, /\.footer-premium \.footer-help-band/);
-  assert.match(footerStyles, /@media \(max-width: 1100px\)[\s\S]*?\.footer-premium \.footer-premium-main/);
-  assert.match(footerStyles, /@media \(max-width: 390px\)[\s\S]*?\.footer-premium \.footer-help-band-actions/);
+test("homepage footer uses the approved compact marketplace layout and responsive brand marks", () => {
+  assert.match(storefront, /className="footer footer-premium kejetia-approved-footer"/);
+  assert.match(storefront, /aria-labelledby="kejetia-footer-customer"/);
+  assert.match(storefront, /aria-labelledby="kejetia-footer-vendors"/);
+  assert.match(storefront, /aria-labelledby="kejetia-footer-payment"/);
+  assert.match(storefront, /aria-labelledby="kejetia-footer-newsletter-title"/);
+  assert.match(storefront, /cdn\.simpleicons\.org\/whatsapp\/25D366/);
+  assert.match(storefront, /cdn\.simpleicons\.org\/facebook\/1877F2/);
+  assert.match(storefront, /cdn\.simpleicons\.org\/x\/FFFFFF/);
+  assert.match(storefront, /cdn\.simpleicons\.org\/tiktok\/FFFFFF/);
+  assert.match(storefront, /cdn\.simpleicons\.org\/instagram\/E4405F/);
+  assert.match(storefront, /cdn\.simpleicons\.org\/linkedin\/0A66C2/);
+  assert.match(storefront, /kejetia-payment-mtn/);
+  assert.match(storefront, /kejetia-payment-telecel/);
+  assert.match(storefront, /kejetia-payment-at/);
+  assert.match(storefront, /alt="Visa"/);
+  assert.match(storefront, /alt="Mastercard"/);
+  assert.doesNotMatch(storefront.slice(storefront.indexOf('<footer id="help"'), storefront.indexOf('</footer>', storefront.indexOf('<footer id="help"'))), /Paystack/);
+  assert.match(footerStyles, /\.kejetia-approved-footer/);
+  assert.match(footerStyles, /\.kejetia-footer-social-icons/);
+  assert.match(footerStyles, /\.kejetia-footer-payments/);
+  assert.match(footerStyles, /@media\(max-width:640px\)[\s\S]*?\.kejetia-footer-main/);
 });
