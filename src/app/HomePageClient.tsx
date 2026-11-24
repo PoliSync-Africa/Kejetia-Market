@@ -364,6 +364,7 @@ export default function HomePage() {
       ".header-support-menu-wrap",
     ];
     function closeDropdownsOutside(event: PointerEvent) {
+      pinnedDropdownsRef.current.clear();
       const target = event.target;
       if (!(target instanceof Element)) return;
 
@@ -462,6 +463,7 @@ export default function HomePage() {
 
     function closeDropdownsOnEscape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
+      pinnedDropdownsRef.current.clear();
       setNotificationsOpen(false);
       setSavedOpen(false);
       setAccountSwitcherOpen(false);
