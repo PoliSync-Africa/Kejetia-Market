@@ -23,6 +23,8 @@ test("vendor registration makes referral attribution optional but requires an ex
   assert.doesNotMatch(onboarding, /if \(!form\.referralSource\)/);
   assert.match(signup, /if \(wantsSeller && referralSource && !REFERRAL_SOURCES\.includes/);
   assert.match(onboardApi, /if \(referralSource && !allowedReferralSources\.includes/);
+  assert.match(onboarding, /onChange=\{\(event\) => update\("referralSource", event\.target\.value as ReferralSource \| ""\)\}/);
+  assert.match(onboarding, /referralOther: form\.referralSource === "other" \? form\.referralOther\.trim\(\) : ""/);
   assert.match(onboarding, /form\.referralSource === "other"/);
   assert.match(signup, /Please specify where you heard about Kejetia Online Mall/);
   assert.match(onboardApi, /Please specify where you heard about Kejetia Online Mall/);

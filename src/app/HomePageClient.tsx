@@ -332,6 +332,7 @@ export default function HomePage() {
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [notificationsError, setNotificationsError] = useState("");
   const [savedOpen, setSavedOpen] = useState(false);
+  const savedWasOpenRef = useRef(false);
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
 
   useEffect(() => {
@@ -915,6 +916,25 @@ export default function HomePage() {
       if (wantsNotifications && isAuthenticated) setNotificationsOpen(true);
     } catch { /* Panels remain available from the header. */ }
   }, [isAuthenticated, accountAuthLoading]);
+
+  // A deep-linked Wishlist may open from ?saved=1, but once dismissed that flag
+  // is removed while preserving unrelated query parameters and the URL hash.
+  // The flag is removed only after the Wishlist has actually been opened and dismissed.
+  useEffect(() => {
+    if (accountAuthLoading || typeof window === "undefined") return;
+    if (savedOpen) {
+      savedWasOpenRef.current = true;
+      return;
+    }
+    if (!savedWasOpenRef.current) return;
+
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("saved") === "1") {
+      url.searchParams.delete("saved");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    }
+    savedWasOpenRef.current = false;
+  }, [accountAuthLoading, savedOpen]);
   useEffect(() => {
     if (!wishlistReady) return;
     try { window.localStorage.setItem("kejetia-market-saved-products", JSON.stringify(wishlist)); } catch { /* Saved items remain in this session. */ }
@@ -2268,7 +2288,21 @@ export default function HomePage() {
             <span className="mobile-bottom-nav-icon-wrap"><Bell aria-hidden="true" />{notificationsUnreadCount > 0 && <i className="mobile-bottom-unread-badge">{notificationsUnreadCount > 99 ? "99+" : notificationsUnreadCount}</i>}</span><span>Notifications</span>
           </button>
         </div>
-        <Link href="/?saved=1" aria-label="Wishlist">
+        <Link
+          href="/?saved=1"
+          aria-label="Wishlist"
+          onClick={(event) => {
+            event.preventDefault();
+            if (!isAuthenticated) {
+              window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved");
+              return;
+            }
+            setSavedOpen(true);
+            setNotificationsOpen(false);
+            setHeaderFiltersOpen(false);
+            window.history.replaceState(window.history.state, "", "/?saved=1");
+          }}
+        >
           <Heart aria-hidden="true" /><span>Wishlist</span>
         </Link>
         <div className="header-filter-wrap mobile-bottom-filter-trigger">
