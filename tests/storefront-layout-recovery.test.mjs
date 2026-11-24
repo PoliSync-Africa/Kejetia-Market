@@ -83,11 +83,11 @@ test("marketplace service messages are integrated into the slim two-lane announc
   assert.match(home, /Advertise with us/);
   assert.match(home, /Promote products · Reviewed campaigns/);
   assert.match(home, /Kejetia AI/);
-  assert.match(home, /Try AI/);
-  assert.match(home, /Photo search/);
+  assert.match(home, /Try Kejetia AI/);
+  assert.match(home, /Search by photo/);
   assert.match(home, /imageSearchInputRef\.current\?\.click\(\)/);
   assert.match(home, /Find trusted business partners/);
-  assert.match(home, /Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall\\./);
+  assert.match(home, /Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall\./);
   assert.match(home, /href="\/seller\/register"/);
   assert.match(home, /href="\/advertiser\/signup"/);
   assert.doesNotMatch(home, /campaign-seller-ctas container campaign-seller-service-row/);
@@ -191,7 +191,7 @@ test("Kejetia AI launch and photo search remain available in the downward servic
   const end = home.indexOf("</div>\n          </div>\n        </div>", start);
   const ticker = home.slice(start, end);
   assert.ok(start >= 0 && end > start, "service ticker must exist inside the header");
-  assert.match(ticker, /Try AI/);
+  assert.match(ticker, /Try Kejetia AI/);
   assert.match(ticker, /Search by photo/);
   assert.match(ticker, /setAssistantAutoSpeak\(true\)/);
   assert.match(ticker, /imageSearchInputRef\.current\?\.click\(\)/);
