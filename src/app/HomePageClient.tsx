@@ -1820,13 +1820,11 @@ export default function HomePage() {
               aria-expanded={megaMenuOpen}
               aria-controls="kejetia-category-mega-menu"
               onClick={() => {
-                setMegaMenuOpen((open) => {
-                  if (!open) setMegaMenuActiveCategory("Featured");
-                  return !open;
-                });
-                setHeaderFiltersOpen(false);
-                setLanguageMenuOpen(false);
-                setCategoryMenuOpen(false);
+                toggleDropdownByUser("megaCategories", megaMenuOpen, setMegaMenuOpen);
+                if (!megaMenuOpen) setMegaMenuActiveCategory("Featured");
+                closeDropdownByUser("filters", setHeaderFiltersOpen);
+                closeDropdownByUser("languageMenu", setLanguageMenuOpen);
+                closeDropdownByUser("categories", setCategoryMenuOpen);
               }}
             >
               <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
