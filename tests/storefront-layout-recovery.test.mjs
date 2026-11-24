@@ -371,13 +371,15 @@ test("tablet header preserves the authenticated account label and chevron while 
 });
 
 
-test("Categories mega menu escapes benefits-strip clipping and stacks above the sticky header", async () => {
+test("Categories mega menu escapes benefits-strip clipping without covering ordinary header dropdowns", async () => {
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  const start = css.lastIndexOf("/* Categories mega menu overlay recovery: keep the benefits row scrollable without clipping the menu. */");
+  const start = css.lastIndexOf("/* Categories mega menu overlay recovery: keep the strip below the header and elevate only the open menu. */");
   assert.notEqual(start, -1, "the final mega-menu overlay recovery must exist after earlier responsive rules");
   const recovery = css.slice(start);
-  assert.match(recovery, /\.trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?z-index:\s*10030 !important;[\s\S]*?overflow:\s*visible !important/);
-  assert.match(recovery, /\.kejetia-category-mega-wrap\s*\{[\s\S]*?z-index:\s*10041 !important;[\s\S]*?overflow:\s*visible !important/);
+  assert.match(recovery, /\.trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?z-index:\s*auto !important;[\s\S]*?overflow:\s*visible !important/);
+  assert.doesNotMatch(recovery, /\.trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?z-index:\s*10030 !important/);
+  assert.match(recovery, /\.kejetia-category-mega-wrap\s*\{[\s\S]*?z-index:\s*auto !important;[\s\S]*?overflow:\s*visible !important/);
+  assert.match(recovery, /\.kejetia-category-mega-wrap:has\(> \.kejetia-category-mega-trigger\[aria-expanded="true"\]\)\s*\{\s*z-index:\s*10041 !important/);
   assert.match(recovery, /\.kejetia-category-mega-menu\s*\{\s*z-index:\s*10042 !important/);
   assert.match(recovery, /@media \(max-width: 760px\)[\s\S]*?\.kejetia-category-mega-menu\s*\{[\s\S]*?position:\s*fixed !important;[\s\S]*?top:\s*max\(92px, calc\(env\(safe-area-inset-top\) \+ 84px\)\) !important/);
   assert.match(recovery, /max-height:\s*calc\(100dvh - max\(108px, calc\(env\(safe-area-inset-top\) \+ 100px\)\)\) !important/);
