@@ -21,7 +21,7 @@ test("rebuilt storefront scopes the new visual system without removing announcem
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   assert.match(home, /<main className=\{`storefront-rebuild-v1\$\{searchResultsVisible \? " storefront-search-active" : ""\}`\}>/);
   assert.match(home, /market-announcement-carousel/);
-  assert.match(home, /const HEADER_ANNOUNCEMENT_GROUPS = \[/);
+  assert.match(home, /const HEADER_ANNOUNCEMENT_GROUPS: readonly \(readonly HeaderAnnouncement\[\]\)\[\] = \[/);
   assert.match(home, /market-announcement-marquee-track/);
   assert.match(home, /market-announcement-service-track/);
   assert.doesNotMatch(home, /announcementIndex|activeAnnouncementSet/);
@@ -233,7 +233,7 @@ test("header categories control opens a photo-led mega-menu with category sideba
 test("header contains continuous announcements, black service ticker, support, and grey Why Kejetia band", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(home, /const HEADER_ANNOUNCEMENT_GROUPS = \[/);
+  assert.match(home, /const HEADER_ANNOUNCEMENT_GROUPS: readonly \(readonly HeaderAnnouncement\[\]\)\[\] = \[/);
   assert.match(home, /market-announcement-marquee-track/);
   assert.match(home, /market-announcement-service-track/);
   assert.match(home, /Discover Ghanaian businesses/);
