@@ -56,15 +56,14 @@ For help, visit the Help Centre or contact **support@kejetiaonlinemall.com**. Do
 
 ## Public policies
 
-- [Terms and Conditions](/terms)
-- [Privacy Policy](/privacy)
-- [Cookie Policy and Preferences](/cookies)
-- [Returns, Refunds, Cancellations and Disputes Policy](/legal/returns)
-- [Seller Policies](/seller-policies)
-- [Seller Guide](/seller-guide)
-- [Company Advertiser Terms and Policies](/advertiser-legal)
-- [Customer Support Policy](/legal/support-policy)
-- [Help Centre](/help)
+The Legal Centre consolidates public policy documents into four concise pages:
+
+- [Terms of Use & Marketplace Rules](/terms)
+- [Privacy & Cookie Policy](/privacy)
+- [Vendor Terms & Listing Standards](/seller-policies)
+- [Business Advertising & Promotions Terms](/advertiser-legal)
+
+[Cookie Preferences](/cookies) remains available as a separate control page, and the [Help Centre](/help) provides support guidance. Legacy policy routes remain available for compatibility where referenced by existing workflows.
 
 **Policy reference date: 1 November 2026.** The published policies are intended to be read together and remain subject to applicable law. Payment-provider rules may change; the terms presented by the relevant provider also apply to the payment service it supplies.
 
