@@ -310,6 +310,6 @@ test("header utility labels remain visible and concise across desktop and mobile
   assert.ok(css.includes("Header utility labels: consistently stack each orange icon above a readable text label"));
   assert.ok(css.includes("flex-direction: column !important"));
   assert.ok(css.includes("@media (max-width: 760px)"));
-  assert.ok(css.includes("account-avatar-only.account-avatar-signed-out .account-dropdown-indicator"));
-  assert.ok(css.includes("account-avatar-only.account-avatar-authenticated .account-dropdown-indicator"));
+  assert.ok(css.includes("account-avatar-only.account-avatar-signed-out > .account-dropdown-indicator"));
+  assert.ok(css.includes("account-avatar-only.account-avatar-authenticated > .account-dropdown-indicator"));
 });
