@@ -408,31 +408,42 @@ export default function HomePage() {
       const wishlistMenu = target.closest(selectors.wishlistMenu);
       const supportMenu = target.closest(selectors.supportMenu);
       if (!(workspace || filters || categories || megaCategories || languageMenu || accountMenu || wishlistMenu || supportMenu)) return;
+
+      const activeKey = workspace ? "workspace"
+        : filters ? "filters"
+        : categories ? "categories"
+        : megaCategories ? "megaCategories"
+        : languageMenu ? "languageMenu"
+        : accountMenu ? "accountMenu"
+        : wishlistMenu ? "wishlistMenu"
+        : "supportMenu";
+      const activeSelector = selectors[activeKey];
+      const related = event.relatedTarget;
+      // A valid menu hover cancels pending dismissal; unrelated page pointerovers do not.
       if (hoverCloseTimer) {
         clearTimeout(hoverCloseTimer);
         hoverCloseTimer = null;
       }
-
-      const activeSelector = workspace ? selectors.workspace
-        : filters ? selectors.filters
-        : categories ? selectors.categories
-        : megaCategories ? selectors.megaCategories
-        : languageMenu ? selectors.languageMenu
-        : accountMenu ? selectors.accountMenu
-        : wishlistMenu ? selectors.wishlistMenu
-        : selectors.supportMenu;
-      const related = event.relatedTarget;
       // Do not undo a click-to-close on descendant movement within the same menu.
       if (related instanceof Element && related.closest(activeSelector)) return;
 
-      setMobileMenu(Boolean(workspace));
-      setHeaderFiltersOpen(Boolean(filters));
-      setCategoryMenuOpen(Boolean(categories));
-      setMegaMenuOpen(Boolean(megaCategories));
-      setLanguageMenuOpen(Boolean(languageMenu));
-      setAccountSwitcherOpen(Boolean(accountMenu));
-      setSavedOpen(Boolean(wishlistMenu));
-      setSupportMenuOpen(Boolean(supportMenu));
+      const menuSetters = [
+        { key: "workspace", setOpen: setMobileMenu },
+        { key: "filters", setOpen: setHeaderFiltersOpen },
+        { key: "categories", setOpen: setCategoryMenuOpen },
+        { key: "megaCategories", setOpen: setMegaMenuOpen },
+        { key: "languageMenu", setOpen: setLanguageMenuOpen },
+        { key: "accountMenu", setOpen: setAccountSwitcherOpen },
+        { key: "wishlistMenu", setOpen: setSavedOpen },
+        { key: "supportMenu", setOpen: setSupportMenuOpen },
+      ];
+      // Hovering one menu closes competing unpinned menus, never a user-pinned menu.
+      menuSetters.forEach((menu) => {
+        if (menu.key !== activeKey && !pinnedDropdownsRef.current.has(menu.key)) menu.setOpen(false);
+      });
+      if (pinnedDropdownsRef.current.has(activeKey)) return;
+      const activeSetter = menuSetters.find((menu) => menu.key === activeKey);
+      activeSetter?.setOpen(true);
     }
 
     function closeDropdownsAfterPointerLeaves(event: PointerEvent) {
