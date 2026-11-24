@@ -4428,3 +4428,49 @@ html body main.storefront-rebuild-v1 .market-announcement-lane-services {
     overflow: visible !important;
   }
 }
+
+
+/* Categories mega menu overlay recovery: keep the benefits row scrollable without clipping the menu. */
+html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip {
+  position: relative !important;
+  z-index: 10030 !important;
+  overflow: visible !important;
+  overflow-x: visible !important;
+  overflow-y: visible !important;
+}
+html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip .trust-inner {
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-wrap {
+  position: relative !important;
+  z-index: 10041 !important;
+  overflow: visible !important;
+  isolation: auto !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
+  z-index: 10042 !important;
+}
+@media (max-width: 760px) {
+  /* Horizontal overflow creates a clipping container; use a visible strip because the menu is viewport-fixed. */
+  html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip {
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+  }
+  html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip .trust-inner {
+    width: max-content !important;
+    min-width: 100% !important;
+    overflow: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
+    position: fixed !important;
+    z-index: 10042 !important;
+    top: max(92px, calc(env(safe-area-inset-top) + 84px)) !important;
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: calc(100dvh - max(108px, calc(env(safe-area-inset-top) + 100px))) !important;
+    overflow: auto !important;
+  }
+}
