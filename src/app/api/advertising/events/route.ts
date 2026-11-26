@@ -84,7 +84,7 @@ export async function POST(request: Request) {
   const now = new Date();
   const campaign = await db.collection("advertising_campaigns").findOne({
     _id: new ObjectId(campaignId),
-    status: { $in: ["approved", "active"] },
+    status: { $in: ["approved", "active", "scheduled"] },
     billingStatus: { $in: ["paid", "admin_comped"] },
     pricingApprovedAt: { $exists: true, $ne: null },
     startAt: { $lte: now },
