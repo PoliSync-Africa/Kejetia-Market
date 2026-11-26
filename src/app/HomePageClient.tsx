@@ -1553,6 +1553,53 @@ export default function HomePage() {
 
   return (
     <main className={`storefront-rebuild-v1${searchResultsVisible ? " storefront-search-active" : ""}`}>
+      {(() => {
+        const liveTopStripAds = activeAdCampaigns.filter(c => c.placement === "top_strip" && c.creativeText.trim());
+        const liveSpotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
+        const livePremiumAds = activeAdCampaigns.filter(c => ["festival_takeover", "brand_store"].includes(c.placement) && c.creativeUrl);
+        const liveHomeAdCount = liveTopStripAds.length + liveSpotlightAds.length + livePremiumAds.length;
+        const safeAdDestination = (url: string) => {
+          try {
+            const parsed = new URL(url);
+            return ["https:", "http:"].includes(parsed.protocol) ? parsed.toString() : "/advertise";
+          } catch { return "/advertise"; }
+        };
+        if (liveHomeAdCount === 0) return null;
+        return <section className="homepage-campaign-layout" aria-label="Sponsored campaigns">
+          {liveTopStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcements">
+            <span className="campaign-announcement-tag">Sponsored</span>
+            <div className="campaign-announcement-track">
+              {liveTopStripAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id}>{ad.creativeText}</AdvertisingTrackedLink>)}
+            </div>
+          </div>}
+          {liveSpotlightAds.length > 0 && <section className="campaign-premium-deals" aria-label="Sponsored homepage campaigns">
+            <div className="campaign-section-heading campaign-premium-heading">
+              <div className="campaign-premium-title-group"><h2><Megaphone size={22} /> Sponsored campaigns</h2><p className="campaign-premium-subtitle">Approved promotions from Kejetia advertisers.</p></div>
+              <Link className="campaign-advertise-brand-cta" href="/advertise"><Megaphone size={19} /> Advertise your brand <ArrowRight size={18} /></Link>
+            </div>
+            <div className="campaign-premium-grid campaign-premium-reference-grid" aria-label="Sponsored homepage placements">
+              {liveSpotlightAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id} className="campaign-premium-tile">
+                <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
+                <span className="campaign-image-shade" />
+                <span className="campaign-premium-copy"><small>Sponsored</small><strong>{ad.name}</strong>{ad.creativeText ? <span>{ad.creativeText}</span> : null}<span className="campaign-premium-discover">Learn more <ArrowRight size={14} /></span></span>
+                <span className="campaign-ad-tag">Ad</span>
+              </AdvertisingTrackedLink>)}
+            </div>
+          </section>}
+          {livePremiumAds.length > 0 && <section className="campaign-premium-deals" aria-label="Sponsored brand features">
+            <div className="campaign-section-heading campaign-premium-heading"><div className="campaign-premium-title-group"><h2><Crown size={22} /> Featured brands <span>Sponsored</span></h2></div></div>
+            <div className="campaign-premium-grid campaign-premium-reference-grid" aria-label="Sponsored brand placements">
+              {livePremiumAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id} className="campaign-premium-tile">
+                <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
+                <span className="campaign-image-shade" />
+                <span className="campaign-premium-copy"><small><Crown size={13} /> Sponsored brand</small><strong>{ad.name}</strong>{ad.creativeText ? <span>{ad.creativeText}</span> : null}<span className="campaign-premium-discover">Discover more <ArrowRight size={14} /></span></span>
+                <span className="campaign-ad-tag">Ad</span>
+              </AdvertisingTrackedLink>)}
+            </div>
+          </section>}
+        </section>;
+      })()}
+
       {false && (
       <VisitorSignInPrompt sessionState={accountAuthLoading ? "checking" : isAuthenticated ? "signed-in" : "signed-out"} privilegedSessionState={superAdminSessionState} />
       )}
