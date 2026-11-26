@@ -15,9 +15,15 @@ test("homepage brand loads the official horizontal logo directly without the Nex
   assert.match(image, /width=\{380\}/);
   assert.match(image, /height=\{127\}/);
   await readFile(new URL("../public/kejetia-market-original-logo.JPG", import.meta.url));
+  const sharedHeader = await readFile(new URL("../src/components/KejetiaBrandHeader.tsx", import.meta.url), "utf8");
+  const profileLayout = await readFile(new URL("../src/app/profile/[id]/layout.tsx", import.meta.url), "utf8");
+  const footerLogo = await readFile(new URL("../public/kejetia-footer-logo.svg", import.meta.url), "utf8");
+  assert.ok(sharedHeader.includes('src="/kejetia-market-logo-380.webp"'));
+  assert.ok(profileLayout.includes('`${siteUrl}/og-image.png`'));
+  assert.ok(footerLogo.includes('href="/kejetia-market-logo-760.webp"'));
 });
 
-test("brand WebP is generated from the original PNG during dev and production builds", async () => {
+test("brand WebP is generated from retained source artwork during dev and production builds", async () => {
   const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   const generator = await readFile(new URL("../scripts/prepare-brand-assets.mjs", import.meta.url), "utf8");
   assert.match(pkg.scripts.predev, /prepare-brand-assets\.mjs/);
