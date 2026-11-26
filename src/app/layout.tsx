@@ -26,7 +26,7 @@ import { getPublicSiteUrl } from "@/lib/site-url";
 export const dynamic = "force-dynamic";
 
 // Brand files in /public are trimmed, centred and resized copies of the exact
-// original artwork in /public/kejetia-market-original-logo.PNG. The original
+// retained source artwork in /public/kejetia-market-original-logo.JPG. The original
 // file is never edited, recoloured or redrawn.
 const siteUrl = getPublicSiteUrl();
 const shareImage = "/og-image.png";
