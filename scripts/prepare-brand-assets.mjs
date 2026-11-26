@@ -15,7 +15,7 @@ await sharp(source)
   .webp({ quality: 82, effort: 5 })
   .toFile(output);
 
-process.stdout.write("Generated public/kejetia-logo-square-112.webp (112x112)\\n");
+process.stdout.write("Generated public/kejetia-logo-square-112.webp (112x112)\n");
 
 // Generate responsive horizontal logo variants from the approved original artwork.
 // Prefer the original upload name when present, but fall back to the canonical original
@@ -35,7 +35,7 @@ if (!horizontalSource) {
 
 const horizontalOutputs = [240, 380, 480, 760, 1140].map((width) => ({
   width,
-  output: fileURLToPath(new URL(`../public/kejetia-market-logo-${width}.webp`, import.meta.url)),
+  output: fileURLToPath(new URL(\`../public/kejetia-market-logo-\${width}.webp\`, import.meta.url)),
 }));
 
 for (const variant of horizontalOutputs) {
@@ -48,5 +48,5 @@ for (const variant of horizontalOutputs) {
 }
 
 process.stdout.write(
-  "Generated responsive horizontal Kejetia Online Mall WebP logos (240px, 380px, 480px, 760px and 1140px wide)\\n",
+  "Generated responsive horizontal Kejetia Online Mall WebP logos (240px, 380px, 480px, 760px and 1140px wide)\n",
 );
