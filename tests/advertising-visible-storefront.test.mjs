@@ -13,7 +13,7 @@ test("approved paid campaigns render in the visible storefront before the hidden
   assert.ok(liveSection >= 0 && hiddenShell > liveSection, "live sponsored placements must render outside the hidden legacy storefront shell");
   assert.match(home, /className="kejetia-live-ad-campaigns"/, "live ad container must avoid legacy homepage-campaign-layout hide selectors");
   assert.match(premiumCss, /\.storefront-rebuild-v1 > \.kejetia-live-ad-campaigns\s*\{[\s\S]*?display: flex !important/, "live ad container must have an explicit visible layout rule");
-  assert.match(home, /liveTopStripAds = activeAdCampaigns\.filter\(c => c\.placement === "top_strip" && c\.creativeText\.trim\(\)\)/);
+  assert.match(home, /liveTopStripAds = activeAdCampaigns\\.filter\\(c => c\\.placement === "top_strip"/, "top-strip placements should include text campaigns and GIF creatives");
   assert.match(home, /liveSpotlightAds = activeAdCampaigns\.filter\(c => c\.placement === "homepage_spotlight" && c\.creativeUrl\)/);
   assert.match(home, /livePremiumAds = activeAdCampaigns\.filter\(c => \["festival_takeover", "brand_store"\]\.includes\(c\.placement\) && c\.creativeUrl\)/);
   assert.match(home, /liveSponsoredProductAds = activeAdCampaigns\.filter\(c => \["sponsored_product", "category_feature"\]\.includes\(c\.placement\) && c\.creativeUrl\)/);
