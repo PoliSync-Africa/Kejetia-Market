@@ -37,7 +37,13 @@ function redirectResult(result: "connected" | "error") {
 export async function GET(request: Request) {
   const store = await cookies();
   const expectedState = store.get(STATE_COOKIE)?.value || "";
-  store.delete(STATE_COOKIE);
+  store.set(STATE_COOKIE, "", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/api/integrations/linkedin",
+    maxAge: 0
+  });
 
   const url = new URL(request.url);
   const returnedState = url.searchParams.get("state") || "";
