@@ -303,6 +303,7 @@ test("header contains continuous announcements, black service ticker, support, a
   const trustEnd = home.indexOf("</section>", trustStart);
   const trustMarkup = home.slice(trustStart, trustEnd);
   assert.doesNotMatch(trustMarkup, /Clear product details/);
+  assert.doesNotMatch(home, /\{false\s*&&\s*\(\s*<section className="trust-strip kejetia-benefits-strip"/, "the grey category benefits strip must remain rendered");
   const heroStart = home.indexOf('className="fresh-home-hero"');
   assert.ok(headerEnd > 0 && trustStart > headerEnd && heroStart > trustStart, "trust band must appear after header and before hero");
   assert.equal((home.match(/className="trust-strip kejetia-benefits-strip"/g) || []).length, 1);
