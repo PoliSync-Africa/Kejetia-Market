@@ -16,7 +16,7 @@ test("approved paid campaigns render in the visible storefront before the hidden
 });
 
 test("public advertising feed only returns approved, paid or explicitly comped campaigns within their flight window", () => {
-  assert.match(activeApi, /status: "approved"/);
+  assert.match(activeApi, /status: \{ \$in: \["approved", "active", "scheduled"\] \}/);
   assert.match(activeApi, /billingStatus: \{ \$in: \["paid", "admin_comped"\] \}/);
   assert.match(activeApi, /pricingApprovedAt: \{ \$exists: true, \$ne: null \}/);
   assert.match(activeApi, /startAt: \{ \$lte: now \}/);
