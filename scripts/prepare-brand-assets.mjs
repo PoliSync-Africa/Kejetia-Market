@@ -35,7 +35,7 @@ if (!horizontalSource) {
 
 const horizontalOutputs = [240, 380, 480, 760, 1140].map((width) => ({
   width,
-  output: fileURLToPath(new URL(\`../public/kejetia-market-logo-\${width}.webp\`, import.meta.url)),
+  output: fileURLToPath(new URL("../public/kejetia-market-logo-" + width + ".webp", import.meta.url)),
 }));
 
 for (const variant of horizontalOutputs) {
