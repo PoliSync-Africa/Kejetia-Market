@@ -1557,7 +1557,10 @@ export default function HomePage() {
         const liveTopStripAds = activeAdCampaigns.filter(c => c.placement === "top_strip" && c.creativeText.trim());
         const liveSpotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
         const livePremiumAds = activeAdCampaigns.filter(c => ["festival_takeover", "brand_store"].includes(c.placement) && c.creativeUrl);
-        const liveHomeAdCount = liveTopStripAds.length + liveSpotlightAds.length + livePremiumAds.length;
+        const liveSponsoredProductAds = activeAdCampaigns.filter(c => ["sponsored_product", "category_feature"].includes(c.placement) && c.creativeUrl);
+        const liveCouponAds = activeAdCampaigns.filter(c => c.placement === "deals_coupon" && (c.creativeText.trim() || c.creativeUrl));
+        const liveVideoAds = activeAdCampaigns.filter(c => c.placement === "dedicated_video" && /\.(mp4|webm)(?:[?#]|$)/i.test(c.creativeUrl));
+        const liveHomeAdCount = liveTopStripAds.length + liveSpotlightAds.length + livePremiumAds.length + liveSponsoredProductAds.length + liveCouponAds.length + liveVideoAds.length;
         const safeAdDestination = (url: string) => {
           try {
             const parsed = new URL(url);
@@ -1597,6 +1600,32 @@ export default function HomePage() {
               </AdvertisingTrackedLink>)}
             </div>
           </section>}
+          {liveSponsoredProductAds.length > 0 && <section className="campaign-premium-deals" aria-label="Sponsored products and category features">
+            <div className="campaign-section-heading campaign-premium-heading"><div className="campaign-premium-title-group"><h2><Megaphone size={22} /> Promoted products <span>Sponsored</span></h2></div></div>
+            <div className="campaign-premium-grid campaign-premium-reference-grid">
+              {liveSponsoredProductAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id} className="campaign-premium-tile">
+                <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
+                <span className="campaign-image-shade" />
+                <span className="campaign-premium-copy"><small>{ad.placement === "category_feature" ? "Featured category" : "Sponsored product"}</small><strong>{ad.name}</strong>{ad.creativeText ? <span>{ad.creativeText}</span> : null}<span className="campaign-premium-discover">Discover more <ArrowRight size={14} /></span></span>
+                <span className="campaign-ad-tag">Ad</span>
+              </AdvertisingTrackedLink>)}
+            </div>
+          </section>}
+          {liveCouponAds.length > 0 && <section className="campaign-deal-tiles container" aria-label="Sponsored deals and coupons">
+            {liveCouponAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id} className="campaign-deal-tile campaign-deal-flash">
+              <span className="campaign-deal-icon">%</span><strong>{ad.name}</strong><small>{ad.creativeText || "Sponsored offer"}</small><span className="campaign-deal-cta">View offer <ArrowRight size={14} /></span><span className="campaign-ad-tag">Ad</span>
+            </AdvertisingTrackedLink>)}
+          </section>}
+          {liveVideoAds.length > 0 && <section className="campaign-video-section" aria-label="Sponsored video campaigns">
+            <div className="campaign-section-heading"><h2><span className="campaign-video-icon">▶</span> Sponsored videos <span>Ad</span></h2></div>
+            <div className="campaign-video-layout">
+              {liveVideoAds.map(ad => <div className="campaign-video-feature" key={ad.id}>
+                <video src={ad.creativeUrl} className="campaign-video-player" muted playsInline controls preload="metadata" aria-label={ad.name} onLoadedMetadata={event => { if (Number.isFinite(event.currentTarget.duration) && event.currentTarget.duration > 15) event.currentTarget.currentTime = 15; }} onTimeUpdate={event => { if (event.currentTarget.currentTime >= 15) event.currentTarget.pause(); }} />
+                <div className="campaign-video-feature-meta"><div><strong>{ad.name}</strong><span className="campaign-ad-tag">Sponsored</span></div><AdvertisingTrackedLink href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id} className="campaign-video-visit">Visit advertiser <ArrowRight size={14} /></AdvertisingTrackedLink></div>
+              </div>)}
+            </div>
+          </section>}
+
         </section>;
       })()}
 
