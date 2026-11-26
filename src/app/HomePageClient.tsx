@@ -1936,7 +1936,6 @@ export default function HomePage() {
 
       </header>
 
-      {false && (
       <section className="trust-strip kejetia-benefits-strip" aria-label="Why choose Kejetia Online Mall">
         <div className="container trust-inner">
           <div className="kejetia-category-mega-wrap">
@@ -2059,8 +2058,6 @@ export default function HomePage() {
           <div className="kejetia-benefit-item"><MessageCircle size={21} strokeWidth={1.9} aria-hidden="true" /><span><b>Contact sellers directly</b><small>Ask questions and arrange your purchase</small></span></div>
         </div>
       </section>
-
-      )}
 
       <section className="fresh-home-hero" aria-label="Featured shopping collections">
         <div className="fresh-home-pair">
