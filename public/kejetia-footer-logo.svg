@@ -8,5 +8,5 @@
         -0.2126 -0.7152 -0.0722 0 1"/>
     </filter>
   </defs>
-  <image href="/kejetia-market-original-logo.PNG" x="0" y="0" width="2048" height="1024" preserveAspectRatio="xMidYMid meet" filter="url(#remove-white)"/>
+  <image href="/kejetia-market-logo-760.webp" x="0" y="0" width="2048" height="1024" preserveAspectRatio="xMidYMid meet" filter="url(#remove-white)"/>
 </svg>

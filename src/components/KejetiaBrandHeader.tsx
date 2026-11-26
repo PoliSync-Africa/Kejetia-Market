@@ -20,7 +20,7 @@ export default function KejetiaBrandHeader() {
         >
           <Image
             className="kejetia-official-logo"
-            src="/public:kejetia-onlinemall-original-logo.PNG"
+            src="/kejetia-market-logo-380.webp"
             alt="KEJETIA MARKET ONLINE SHOPPING MALL"
             width={380}
             height={127}

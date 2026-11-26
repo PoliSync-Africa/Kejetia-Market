@@ -1,8 +1,13 @@
+import { existsSync } from "node:fs";
 import sharp from "sharp";
 import { fileURLToPath } from "node:url";
 
 const source = fileURLToPath(new URL("../public/kejetia-logo-square-512.png", import.meta.url));
 const output = fileURLToPath(new URL("../public/kejetia-logo-square-112.webp", import.meta.url));
+
+if (!existsSync(source)) {
+  throw new Error("Required square brand source is missing: public/kejetia-logo-square-512.png");
+}
 
 // Preserve the source artwork and generate an appropriately sized storefront mark.
 await sharp(source)
@@ -13,10 +18,21 @@ await sharp(source)
 process.stdout.write("Generated public/kejetia-logo-square-112.webp (112x112)\n");
 
 // Generate responsive horizontal logo variants from the approved original artwork.
-// The source filename contains a colon; it is a literal filename in public/.
-const horizontalSource = fileURLToPath(
-  new URL("../public/public:kejetia-onlinemall-original-logo.PNG", import.meta.url),
-);
+// Prefer the original upload name when present, but fall back to the canonical original
+// logo retained in the repository. This keeps clean builds working if the legacy file
+// with a colon in its name has been removed.
+const horizontalCandidates = [
+  "../public/public:kejetia-onlinemall-original-logo.PNG",
+  "../public/kejetia-market-original-logo.JPG",
+].map((path) => fileURLToPath(new URL(path, import.meta.url)));
+const horizontalSource = horizontalCandidates.find((path) => existsSync(path));
+
+if (!horizontalSource) {
+  throw new Error(
+    "No horizontal brand source found. Expected public/public:kejetia-onlinemall-original-logo.PNG or public/kejetia-market-original-logo.JPG.",
+  );
+}
+
 const horizontalOutputs = [240, 380, 480, 760, 1140].map((width) => ({
   width,
   output: fileURLToPath(new URL(`../public/kejetia-market-logo-${width}.webp`, import.meta.url)),
