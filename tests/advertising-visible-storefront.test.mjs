@@ -4,12 +4,14 @@ import { readFile } from "node:fs/promises";
 
 const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
 const activeApi = await readFile(new URL("../src/app/api/advertising/active/route.ts", import.meta.url), "utf8");
+const premiumCss = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
 
 test("approved paid campaigns render in the visible storefront before the hidden legacy shell", () => {
   const liveSection = home.indexOf('aria-label="Sponsored campaigns"');
   const hiddenShell = home.indexOf("{false && (");
   assert.ok(liveSection >= 0 && hiddenShell > liveSection, "live sponsored placements must render outside the hidden legacy storefront shell");
   assert.match(home, /className="kejetia-live-ad-campaigns"/, "live ad container must avoid legacy homepage-campaign-layout hide selectors");
+  assert.match(premiumCss, /\.storefront-rebuild-v1 > \.kejetia-live-ad-campaigns\s*\{[\s\S]*?display: flex !important/, "live ad container must have an explicit visible layout rule");
   assert.match(home, /liveTopStripAds = activeAdCampaigns\.filter\(c => c\.placement === "top_strip" && c\.creativeText\.trim\(\)\)/);
   assert.match(home, /liveSpotlightAds = activeAdCampaigns\.filter\(c => c\.placement === "homepage_spotlight" && c\.creativeUrl\)/);
   assert.match(home, /livePremiumAds = activeAdCampaigns\.filter\(c => \["festival_takeover", "brand_store"\]\.includes\(c\.placement\) && c\.creativeUrl\)/);
