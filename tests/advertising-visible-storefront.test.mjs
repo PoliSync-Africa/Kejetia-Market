@@ -16,6 +16,13 @@ test("approved paid campaigns render in the visible storefront before the hidden
   assert.match(home, /liveTopStripAds = activeAdCampaigns\.filter\(c => c\.placement === "top_strip" && c\.creativeText\.trim\(\)\)/);
   assert.match(home, /liveSpotlightAds = activeAdCampaigns\.filter\(c => c\.placement === "homepage_spotlight" && c\.creativeUrl\)/);
   assert.match(home, /livePremiumAds = activeAdCampaigns\.filter\(c => \["festival_takeover", "brand_store"\]\.includes\(c\.placement\) && c\.creativeUrl\)/);
+  assert.match(home, /liveSponsoredProductAds = activeAdCampaigns\.filter\(c => \["sponsored_product", "category_feature"\]\.includes\(c\.placement\) && c\.creativeUrl\)/);
+  assert.match(home, /liveCouponAds = activeAdCampaigns\.filter\(c => c\.placement === "deals_coupon"/);
+  assert.match(home, /liveVideoAds = activeAdCampaigns\.filter\(c => c\.placement === "dedicated_video"/);
+  assert.match(home, /liveTopStripAds\.map\(ad => <AdvertisingTrackedLink[\s\S]*?Image src=\{ad\.creativeUrl\}/, "top-strip campaigns should support approved GIF creatives as well as text");
+  assert.match(home, /Sponsored products and category features/);
+  assert.match(home, /Sponsored deals and coupons/);
+  assert.match(home, /Sponsored video campaigns/);
   assert.match(home, /AdvertisingTrackedLink key=\{ad\.id\} href=\{safeAdDestination\(ad\.destinationUrl\)\} campaignId=\{ad\.id\}/);
 });
 
