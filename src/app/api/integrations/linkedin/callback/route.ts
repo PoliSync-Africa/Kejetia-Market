@@ -103,7 +103,7 @@ export async function GET(request: Request) {
           tokenExpiresAt: expiresAt,
           grantedScopes: typeof data.scope === "string" ? data.scope.split(/\s+/).filter(Boolean) : [],
           connectedAt,
-          connectedBy: String(admin.id ?? admin._id ?? "super-admin"),
+          connectedBy: String(admin._id),
           updatedAt: connectedAt
         },
         $setOnInsert: { createdAt: connectedAt }
