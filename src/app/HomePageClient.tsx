@@ -1554,7 +1554,7 @@ export default function HomePage() {
   return (
     <main className={`storefront-rebuild-v1${searchResultsVisible ? " storefront-search-active" : ""}`}>
       {(() => {
-        const liveTopStripAds = activeAdCampaigns.filter(c => c.placement === "top_strip" && (c.creativeText.trim() || /\\.gif(?:[?#]|$)/i.test(c.creativeUrl)));
+        const liveTopStripAds = activeAdCampaigns.filter(c => c.placement === "top_strip" && (c.creativeText.trim() || /\.gif(?:[?#]|$)/i.test(c.creativeUrl)));
         const liveSpotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
         const livePremiumAds = activeAdCampaigns.filter(c => ["festival_takeover", "brand_store"].includes(c.placement) && c.creativeUrl);
         const liveSponsoredProductAds = activeAdCampaigns.filter(c => ["sponsored_product", "category_feature"].includes(c.placement) && c.creativeUrl);
@@ -1572,7 +1572,7 @@ export default function HomePage() {
           {liveTopStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcements">
             <span className="campaign-announcement-tag">Sponsored</span>
             <div className="campaign-announcement-track">
-              {liveTopStripAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id}>{ad.creativeText}{/\\.gif(?:[?#]|$)/i.test(ad.creativeUrl) && <Image src={ad.creativeUrl} alt={ad.name} width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }} />}</AdvertisingTrackedLink>)}
+              {liveTopStripAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id}>{ad.creativeText}{/\.gif(?:[?#]|$)/i.test(ad.creativeUrl) && <Image src={ad.creativeUrl} alt={ad.name} width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }} />}</AdvertisingTrackedLink>)}
             </div>
           </div>}
           {liveSpotlightAds.length > 0 && <section className="campaign-premium-deals" aria-label="Sponsored homepage campaigns">
