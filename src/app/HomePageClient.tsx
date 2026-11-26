@@ -1565,7 +1565,7 @@ export default function HomePage() {
           } catch { return "/advertise"; }
         };
         if (liveHomeAdCount === 0) return null;
-        return <section className="homepage-campaign-layout" aria-label="Sponsored campaigns">
+        return <section className="kejetia-live-ad-campaigns" aria-label="Sponsored campaigns">
           {liveTopStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcements">
             <span className="campaign-announcement-tag">Sponsored</span>
             <div className="campaign-announcement-track">
