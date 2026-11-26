@@ -1,0 +1,24 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+const activeApi = await readFile(new URL("../src/app/api/advertising/active/route.ts", import.meta.url), "utf8");
+
+test("approved paid campaigns render in the visible storefront before the hidden legacy shell", () => {
+  const liveSection = home.indexOf('aria-label="Sponsored campaigns"');
+  const hiddenShell = home.indexOf("{false && (");
+  assert.ok(liveSection >= 0 && hiddenShell > liveSection, "live sponsored placements must render outside the hidden legacy storefront shell");
+  assert.match(home, /liveTopStripAds = activeAdCampaigns\.filter\(c => c\.placement === "top_strip" && c\.creativeText\.trim\(\)\)/);
+  assert.match(home, /liveSpotlightAds = activeAdCampaigns\.filter\(c => c\.placement === "homepage_spotlight" && c\.creativeUrl\)/);
+  assert.match(home, /livePremiumAds = activeAdCampaigns\.filter\(c => \["festival_takeover", "brand_store"\]\.includes\(c\.placement\) && c\.creativeUrl\)/);
+  assert.match(home, /AdvertisingTrackedLink key=\{ad\.id\} href=\{safeAdDestination\(ad\.destinationUrl\)\} campaignId=\{ad\.id\}/);
+});
+
+test("public advertising feed only returns approved, paid or explicitly comped campaigns within their flight window", () => {
+  assert.match(activeApi, /status: "approved"/);
+  assert.match(activeApi, /billingStatus: \{ \$in: \["paid", "admin_comped"\] \}/);
+  assert.match(activeApi, /pricingApprovedAt: \{ \$exists: true, \$ne: null \}/);
+  assert.match(activeApi, /startAt: \{ \$lte: now \}/);
+  assert.match(activeApi, /endAt: \{ \$gt: now \}/);
+});
