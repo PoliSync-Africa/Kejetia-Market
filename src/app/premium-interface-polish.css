@@ -5965,3 +5965,17 @@ html body main.storefront-rebuild-v1 .market-announcement-service-item > svg {
     display: none !important;
   }
 }
+
+
+/* Live business advertising placements use a dedicated class so legacy storefront
+   visibility guards for the retired homepage campaign shell cannot hide paid ads. */
+.storefront-rebuild-v1 > .kejetia-live-ad-campaigns {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+@media (max-width: 760px) {
+  .storefront-rebuild-v1 > .kejetia-live-ad-campaigns { gap: 16px !important; }
+}
