@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
 const activeApi = await readFile(new URL("../src/app/api/advertising/active/route.ts", import.meta.url), "utf8");
+const eventsApi = await readFile(new URL("../src/app/api/advertising/events/route.ts", import.meta.url), "utf8");
 const premiumCss = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
 
 test("approved paid campaigns render in the visible storefront before the hidden legacy shell", () => {
