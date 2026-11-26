@@ -43,7 +43,7 @@ export async function GET() {
     const db = await getDatabase();
     const items = await db.collection("advertising_campaigns")
       .find({
-        status: "approved",
+        status: { $in: ["approved", "active", "scheduled"] },
         billingStatus: { $in: ["paid", "admin_comped"] },
         pricingApprovedAt: { $exists: true, $ne: null },
         startAt: { $lte: now },
