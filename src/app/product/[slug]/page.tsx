@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getPublicSiteUrl } from "@/lib/site-url";
 import { toPublicProduct } from "@/lib/public-product";
 import { getEligiblePublicProduct } from "@/lib/public-product-page";
+import ProductContactActions from "@/components/ProductContactActions";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -29,6 +30,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const firstImage = imageList.find((value): value is string => typeof value === "string" && /^https?:\/\//i.test(value))
     || (typeof publicProduct.image === "string" && /^https?:\/\//i.test(publicProduct.image) ? publicProduct.image : null);
   const price = typeof publicProduct.price === "number" && Number.isFinite(publicProduct.price) ? publicProduct.price : null;
+  const productUrl = new URL(`/product/${encodeURIComponent(String(publicProduct.slug))}`, getPublicSiteUrl()).toString();
+  const priceLabel = price !== null
+    ? `GH₵ ${price.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    : null;
 
   return (
     <main className="container" style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 20px 64px" }}>
@@ -46,6 +51,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           {price !== null && <p style={{ fontSize: "1.8rem", fontWeight: 800, margin: "20px 0" }}>GH₵ {price.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>}
           <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.7 }}>{description}</p>
           <p style={{ marginTop: 20, color: "#444" }}>{typeof publicProduct.stock === "number" && publicProduct.stock > 0 ? "In stock" : "Availability confirmed by seller"}</p>
+          <ProductContactActions
+            productId={String(publicProduct._id)}
+            productName={title}
+            priceLabel={priceLabel}
+            productUrl={productUrl}
+          />
           <Link href="/#products" style={{ display: "inline-block", marginTop: 16, background: "#FF5A00", color: "#fff", padding: "12px 20px", borderRadius: 8, fontWeight: 700, textDecoration: "none" }}>Continue shopping</Link>
         </section>
       </article>
