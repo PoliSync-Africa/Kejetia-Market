@@ -769,6 +769,21 @@ export default function HomePage() {
   const conversationStarterPauseRef = useRef(false);
   const conversationStarterDragRef = useRef<{ x: number; left: number; moved: boolean }>({ x: 0, left: 0, moved: false });
   const conversationStarterSuppressClickRef = useRef(false);
+  useEffect(() => {
+    const rail = conversationStarterRailRef.current;
+    if (!rail) return;
+    const timer = window.setInterval(() => {
+      if (conversationStarterPauseRef.current || document.hidden) return;
+      const maxScroll = rail.scrollWidth - rail.clientWidth;
+      if (maxScroll <= 0) return;
+      if (rail.scrollLeft >= maxScroll - 1) {
+        rail.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        rail.scrollLeft += 1;
+      }
+    }, 40);
+    return () => window.clearInterval(timer);
+  }, [selectedProduct?.id, language]);
   const refreshCatalogue = (params: string) => {
     setVisualMatches(null);
     setCatalogueParams(params);
