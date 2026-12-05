@@ -773,7 +773,7 @@ export default function HomePage() {
     const rail = conversationStarterRailRef.current;
     if (!rail) return;
     const timer = window.setInterval(() => {
-      if (conversationStarterPauseRef.current || document.hidden) return;
+      if (conversationStarterPauseRef.current || document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const maxScroll = rail.scrollWidth - rail.clientWidth;
       if (maxScroll <= 0) return;
       if (rail.scrollLeft >= maxScroll - 1) {
