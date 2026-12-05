@@ -43,3 +43,20 @@ test("direct seller contact comes only from an eligible public seller listing", 
   assert.match(productDetailRoute, /\(whatsappSameAsPhone \? phone : ""\)/);
   assert.match(productDetailRoute, /"Cache-Control":\s*"no-store"/);
 });
+
+
+test("seller contact includes a multilingual interactive conversation starter rail", () => {
+  assert.match(homepage, /conversationStarters = language === "tw"/, "suggestions should support Asante Twi");
+  assert.match(homepage, /language === "fr"/, "suggestions should support French");
+  assert.match(homepage, /conversation-starters-rail/, "suggestions should render in a horizontal rail");
+  assert.match(homepage, /onTouchStart/, "touch interaction should pause automatic movement");
+  assert.match(homepage, /onMouseDown/, "mouse dragging should be supported");
+  assert.match(homepage, /prefers-reduced-motion: reduce/, "automatic movement should respect reduced-motion preferences");
+  assert.match(homepage, /&suggestion=/, "selected questions should be passed to the message composer");
+});
+
+test("suggested seller question pre-fills the message composer", () => {
+  const messagesClient = read("../src/components/MessagesClient.tsx");
+  assert.match(messagesClient, /params\.get\("suggestion"\)/);
+  assert.match(messagesClient, /setDraft\(suggestion\.slice\(0, 2000\)\)/);
+});
