@@ -2114,8 +2114,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {false && (
-        <>
       <h1 className="visually-hidden">Kejetia Market — Shop Smart, Save More</h1>
 
       {(() => {
@@ -2504,8 +2502,6 @@ export default function HomePage() {
       })()}
       
 
-      </>
-      )}
 
       <footer id="help" className="footer footer-premium kejetia-approved-footer">
   <div className="container kejetia-footer-main">
