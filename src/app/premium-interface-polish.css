@@ -6183,3 +6183,29 @@ html body main.storefront-rebuild-v1 .market-announcement-service-item {
     min-height: 38px !important;
   }
 }
+
+
+/* Homepage recovery: the product catalogue must be visible on initial page load,
+   not only after the search-active state is toggled by interaction. */
+html body main.storefront-rebuild-v1:not(.storefront-search-active) > #products.product-section {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Straight-edged storefront header: remove pill/rounded corners from the
+   header shell and its navigation controls while preserving their functions. */
+html body main.storefront-rebuild-v1 > header,
+html body main.storefront-rebuild-v1 .header,
+html body main.storefront-rebuild-v1 .header-main,
+html body main.storefront-rebuild-v1 .header-main.container,
+html body main.storefront-rebuild-v1 .header-main .brand-logo-link,
+html body main.storefront-rebuild-v1 .header-main .search-bar,
+html body main.storefront-rebuild-v1 .header-main .header-filter-button,
+html body main.storefront-rebuild-v1 .header-main .header-actions .header-action,
+html body main.storefront-rebuild-v1 .header-main .header-actions .header-support-action,
+html body main.storefront-rebuild-v1 .header-main .storefront-language-button,
+html body main.storefront-rebuild-v1 .header-main .workspace-menu-row,
+html body main.storefront-rebuild-v1 .header-main .workspace-menu-toggle {
+  border-radius: 0 !important;
+}
