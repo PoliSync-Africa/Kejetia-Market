@@ -18,7 +18,9 @@ test("announcement header is a full-width orange marquee over a premium black se
   assert.match(finalRules, /market-announcement-service-detail\s*\{[\s\S]*?text-overflow: ellipsis !important/);
   assert.match(finalRules, /@media \(max-width: 760px\)/);
   assert.match(finalRules, /@media \(prefers-reduced-motion: reduce\)/);
-  const reducedMotion = finalRules.slice(finalRules.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
+  // Product-card CSS may append additional reduced-motion blocks after these header rules.
+  // Search from the first reduced-motion section so the announcement-specific rules remain covered.
+  const reducedMotion = finalRules.slice(finalRules.indexOf("@media (prefers-reduced-motion: reduce)"));
   assert.match(reducedMotion, /market-announcement-carousel\s*\{[\s\S]*?height: auto !important;[\s\S]*?overflow: visible !important/);
   assert.match(reducedMotion, /market-announcement-service-viewport\s*\{[\s\S]*?height: auto !important;[\s\S]*?overflow: visible !important/);
   assert.match(reducedMotion, /market-announcement-service-track\s*\{[\s\S]*?animation: none !important;[\s\S]*?transform: none !important;[\s\S]*?overflow: visible !important/);
