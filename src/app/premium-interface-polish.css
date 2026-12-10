@@ -6395,3 +6395,71 @@ html body main.storefront-rebuild-v1 > #products.product-section .product-grid {
   cursor: pointer;
 }
 .storefront-rebuild-v1 #products button.seller-store-label:hover strong { color: #c44700; text-decoration: underline; }
+
+
+/* Product card contact actions: keep WhatsApp, Call and Details in one
+   independent, non-wrapping row at every breakpoint. Match the premium green
+   action treatment and keep each button within its own grid track. */
+html body main.storefront-rebuild-v1 #products .product-card-actions {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch;
+  gap: 6px !important;
+  width: 100%;
+  min-width: 0;
+  margin-top: auto;
+}
+html body main.storefront-rebuild-v1 #products .product-card-actions > button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  min-width: 0;
+  width: 100%;
+  min-height: 38px;
+  gap: 4px;
+  padding: 7px 5px;
+  border: 1px solid #168a48 !important;
+  border-radius: 7px !important;
+  background: #168a48 !important;
+  color: #fff !important;
+  font-size: clamp(8px, .72vw, 10px);
+  font-weight: 750;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-overflow: clip;
+  overflow: hidden;
+}
+html body main.storefront-rebuild-v1 #products .product-card-actions > button:hover,
+html body main.storefront-rebuild-v1 #products .product-card-actions > button:focus-visible {
+  background: #116c38 !important;
+  border-color: #116c38 !important;
+  color: #fff !important;
+}
+html body main.storefront-rebuild-v1 #products .product-card-actions > button svg {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+}
+html body main.storefront-rebuild-v1 #products .product-card-actions > button.is-demo:disabled {
+  background: #e5e7eb !important;
+  border-color: #d1d5db !important;
+  color: #4b5563 !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 #products .product-card-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+  html body main.storefront-rebuild-v1 #products .product-card-actions > button {
+    min-height: 34px;
+    gap: 2px;
+    padding: 5px 2px;
+    font-size: 8px;
+  }
+  html body main.storefront-rebuild-v1 #products .product-card-actions > button svg {
+    width: 10px;
+    height: 10px;
+  }
+}
