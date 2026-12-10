@@ -47,7 +47,7 @@ export const metadata: Metadata = {
       { url: "/kejetia-logo-square-512.png", sizes: "512x512", type: "image/png" },
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/x-icon" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { url: "/icon-512.png", sizes: "512x512", type: "image/png" }
     ],
@@ -75,7 +75,14 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Kejetia Online Mall",
     description: "Discover products from independent vendors, local stores and trusted brands.",
-    images: [shareImage]
+    images: [
+      {
+        url: shareImage,
+        width: 1200,
+        height: 630,
+        alt: "Kejetia Online Mall official logo"
+      }
+    ]
   }
 };
 
