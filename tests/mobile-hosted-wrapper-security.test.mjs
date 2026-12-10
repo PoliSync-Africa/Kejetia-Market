@@ -23,6 +23,12 @@ test("Android hosted wrapper restricts in-app navigation to exact HTTPS Kejetia 
   assert.match(android, /onGeolocationPermissionsShowPrompt/);
   assert.match(android, /REQUEST_LOCATION_PERMISSION/);
   assert.match(android, /onShowFileChooser/);
+  assert.match(android, /if \(!isKejetiaHost\(pageUri\)\)/, "file picker must only be opened for an allowlisted page origin");
+  assert.match(android, /pendingFileChooserOrigin = pageUri\.getScheme\(\)/);
+  assert.match(android, /isSameAllowedOrigin\(pendingFileChooserOrigin, currentUri\)/, "picker results must not be returned after an origin change");
+  assert.match(android, /isAllowedUploadUri\(candidate\)/, "each selected URI must be validated");
+  assert.match(android, /!"content"\.equalsIgnoreCase\(uri\.getScheme\(\)\)/);
+  assert.match(android, /normalizedType\.startsWith\("image\/"\) \|\| normalizedType\.startsWith\("video\/"\)/);
   assert.match(android, /types.add\("image\/\*"\)/);
   assert.doesNotMatch(android, /addJavascriptInterface\s*\(/);
 });
