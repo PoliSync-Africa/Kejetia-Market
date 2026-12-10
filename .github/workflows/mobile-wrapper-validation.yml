@@ -6,6 +6,7 @@ on:
     paths:
       - "mobile/**"
       - "tests/mobile-hosted-wrapper-security.test.mjs"
+      - ".github/workflows/mobile-wrapper-validation.yml"
   workflow_dispatch:
 
 permissions:
@@ -39,6 +40,13 @@ jobs:
           gradle-version: "8.11.1"
       - name: Assemble debug APK
         run: gradle -p mobile/android assembleDebug
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kejetia-android-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
 
   ios-build:
     name: iOS simulator build
@@ -52,4 +60,14 @@ jobs:
         run: xcodegen generate --spec project.yml
       - name: Build iOS simulator target
         working-directory: mobile/ios
-        run: xcodebuild -project KejetiaMobile.xcodeproj -scheme KejetiaMobile -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+        run: xcodebuild -project KejetiaMobile.xcodeproj -scheme KejetiaMobile -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
+      - name: Package iOS simulator app
+        working-directory: mobile/ios
+        run: ditto -c -k --sequesterRsrc --keepParent build/DerivedData/Build/Products/Debug-iphonesimulator/KejetiaMobile.app kejetia-ios-simulator-app.zip
+      - name: Upload iOS simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: kejetia-ios-simulator-app
+          path: mobile/ios/kejetia-ios-simulator-app.zip
+          if-no-files-found: error
+          retention-days: 7
