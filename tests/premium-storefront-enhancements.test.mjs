@@ -8,7 +8,7 @@ test("homepage keeps one existing carousel and adds five campaigns for 15 total 
   assert.ok(match, "existing homepage carousel data should remain in place");
   assert.equal((match[1].match(/eyebrow:/g) || []).length, 15);
   assert.match(match[1], /title: "Everything You Need, in One Mall"/);
-  assert.match(match[1], /title: "Take Your Shop Online"/);
+  assert.match(match[1], /title: "Grow Your Business Online"/);
   assert.match(match[1], /title: "Discover Your Next Favourite"/);
   assert.match(match[1], /title: "Find More\. Compare More\."/);
   assert.match(match[1], /title: "Your Shop Deserves to Be Seen"/);
