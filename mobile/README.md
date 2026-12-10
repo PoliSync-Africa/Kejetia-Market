@@ -1,6 +1,6 @@
 # Kejetia hosted mobile shells (draft)
 
-These native shells load the hosted Kejetia Online Mall website over HTTPS while leaving Next.js rendering, API routes, database access, and authentication on the existing server. They are intentionally separate from the web app build and from PR #917.
+These native shells load the hosted Kejetia Online Mall website over HTTPS while leaving Next.js rendering, API routes, database access, and authentication on the existing server. They are intentionally separate from the web app build and from PR #917. The root `capacitor.config.ts` and `@capacitor/*` dependencies are legacy scaffolding and are not used to build these shells; do not run `npx cap add` or `npx cap sync` for this architecture.
 
 ## Current scope
 
