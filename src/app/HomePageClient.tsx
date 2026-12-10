@@ -1642,7 +1642,7 @@ export default function HomePage() {
   return (
     <main className={`storefront-rebuild-v1${searchResultsVisible ? " storefront-search-active" : ""}`}>
       {false && (
-      <VisitorSignInPrompt sessionState={accountAuthLoading ? "checking" : isAuthenticated ? "signed-in" : "signed-out"} privilegedSessionState={superAdminSessionState} />
+        <VisitorSignInPrompt sessionState={accountAuthLoading ? "checking" : isAuthenticated ? "signed-in" : "signed-out"} privilegedSessionState={superAdminSessionState} />
       )}
 
 
@@ -2581,7 +2581,8 @@ export default function HomePage() {
       
 
 
-      <footer id="help" className="footer footer-premium kejetia-approved-footer">
+      
+<footer id="help" className="footer footer-premium kejetia-approved-footer">
   <div className="container kejetia-footer-main">
     <section className="kejetia-footer-brand" aria-label="Kejetia Online Mall">
       <div className="footer-brand-name" role="img" aria-label="Kejetia Online Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">ONLINE</span><span className="footer-brand-tagline">MALL</span></div>
@@ -2629,9 +2630,9 @@ export default function HomePage() {
     <section className="kejetia-footer-newsletter" aria-labelledby="kejetia-footer-newsletter-title">
       <h2 id="kejetia-footer-newsletter-title">Stay in the loop</h2>
       <p>Get marketplace news, new features and promotional updates.</p>
-      <p className="kejetia-newsletter-contact">To ask about marketplace updates, email us and include “Newsletter” in the subject.</p>
-      <a className="kejetia-newsletter-email-link" href="mailto:info@kejetiaonlinemall.com?subject=Newsletter%20updates">Email us about updates</a>
-      <small>We’ll confirm subscription options by email. No subscription is created by clicking this link.</small>
+      <p className="kejetia-newsletter-contact">Newsletter sign-up is not available yet. Contact support for marketplace updates.</p>
+      <a className="kejetia-newsletter-email-link" href="mailto:support@kejetiaonlinemall.com?subject=Newsletter%20updates">Contact support about updates</a>
+      <small>No subscription is created by clicking this link.</small>
     </section>
   </div>
   <div className="container kejetia-footer-bottom">
@@ -2639,6 +2640,8 @@ export default function HomePage() {
     <nav aria-label="Legal links"><Link href="/policies">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/cookies">Cookie preferences</Link></nav>
   </div>
 </footer>
+
+
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label={t("closeMessage")} onClick={() => setNotice("")}><X size={16} /></button></div>}
       <nav className="mobile-bottom-nav" aria-label="Account and marketplace shortcuts">
         <Link
