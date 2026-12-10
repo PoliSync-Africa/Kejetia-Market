@@ -13704,3 +13704,53 @@ html body main.storefront-rebuild-v1 .campaign-deal-tile,
 html body main.storefront-rebuild-v1 .campaign-seller-cta {
   overflow: hidden;
 }
+
+
+/* Sponsored campaign banner: accessible contrast and solid colours. */
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) {
+  background: #fff7ed !important;
+  background-image: none !important;
+  border: 1px solid #fdba74 !important;
+  box-shadow: none !important;
+  color: #111827 !important;
+}
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-copy,
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-copy strong,
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-copy > span {
+  color: #111827 !important;
+  text-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-copy small.campaign-paid-label {
+  color: #9a3412 !important;
+}
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-cta {
+  background: #ffcf00 !important;
+  background-image: none !important;
+  color: #171717 !important;
+  border: 1px solid #171717 !important;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .22) !important;
+}
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-cta:hover,
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-cta:focus-visible {
+  background: #f5c400 !important;
+  background-image: none !important;
+  color: #111827 !important;
+}
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-placeholder {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) {
+    align-items: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 14px !important;
+    padding: 18px !important;
+  }
+  html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-copy {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-cta {
+    align-self: flex-start !important;
+  }
+}
