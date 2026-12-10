@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDownUp, ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, MessageCircle, Search, SlidersHorizontal, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowDownUp, ArrowRight, BadgeCheck, ChevronRight, MessageCircle, Search, SlidersHorizontal, X } from "lucide-react";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import styles from "./ProductsStorefront.module.css";
 
@@ -115,6 +116,7 @@ export default function ProductsStorefront() {
 
   return (
     <main className={styles.page}>
+      <header className={styles.siteNav}><Link href="/" className={styles.brand}><MarketplaceImage src="/kejetia-market-logo-380.webp" alt="Kejetia Online Mall" width={44} height={44} priority /><span>Kejetia <strong>Online Mall</strong><small>DISCOVER MORE. SHOP WITH CONFIDENCE.</small></span></Link><nav aria-label="Storefront navigation"><Link href="/">Home</Link><a href="#product-catalogue" aria-current="page">Products</a><Link href="/seller/onboarding">Become a vendor</Link></nav><Link href="/account" className={styles.navAction}>My account <ArrowRight size={15}/></Link></header>
       <section className={styles.hero}>
         <div className={styles.heroCopy}>
           <span className={styles.eyebrow}>KEJETIA ONLINE MALL · GHANA</span>
@@ -124,7 +126,7 @@ export default function ProductsStorefront() {
           <div className={styles.trustLine}><span><BadgeCheck size={16} /> Approved vendors</span><span><MessageCircle size={16} /> Direct seller contact</span></div>
         </div>
         <div className={styles.heroArt} aria-label="Marketplace shopping inspiration">
-          <div className={styles.heroImageMain}><MarketplaceImage src="https://images.unsplash.com/photo-149 shopping" alt="Shopping finds" width={560} height={440} priority /></div>
+          <div className={styles.heroImageMain}><MarketplaceImage src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=900&q=80" alt="Shopping finds" width={560} height={440} priority /></div>
           <div className={styles.heroNote}><span>GOOD FINDS.</span><strong>Great prices.</strong><small>All in one market.</small></div>
           <div className={styles.heroImageSmall}><MarketplaceImage src="https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=500&q=80" alt="Gift and shopping products" width={220} height={170} /></div>
         </div>
