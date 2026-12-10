@@ -96,6 +96,8 @@ public final class MainActivity extends Activity {
 
     private boolean isKejetiaHost(Uri uri) {
         if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())) return false;
+        int port = uri.getPort();
+        if (port != -1 && port != 443) return false;
         String host = uri.getHost();
         return host != null && (PRIMARY_HOST.equalsIgnoreCase(host) || WWW_HOST.equalsIgnoreCase(host));
     }
