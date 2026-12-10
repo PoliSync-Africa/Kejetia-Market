@@ -2335,7 +2335,7 @@ export default function HomePage() {
               <div className="rating rating-unrated">{product.reviews > 0 && product.rating > 0 ? <><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></> : <span>{t("newListing")}</span>}</div>
               <div className="product-price"><b>{ghanaCedis(productPricing(product).price)}</b>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</div>
               <div className="product-seller-details">
-                <span className="seller-store-label"><Store size={13} /> Store: <strong>{product.storeName?.trim() || "Store details not provided"}</strong></span>
+                {product.storeName?.trim() ? <button type="button" className="seller-store-label seller-store-search" onClick={(event) => { event.stopPropagation(); const store = product.storeName?.trim(); if (store) { setSearch(store); refreshCatalogueWithFilters({}, store); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }} aria-label={`Find products from ${product.storeName}`}><Store size={13} /> Store: <strong>{product.storeName}</strong></button> : <span className="seller-store-label"><Store size={13} /> Store: <strong>Store details not provided</strong></span>}
                 <span className="seller-name">Vendor: <strong>{product.seller || "Marketplace vendor"}</strong>{product.sellerBusinessVerified && <BadgeCheck size={13} aria-label={t("verifiedBusiness")} />}</span>
               </div>
               <p className="product-description-preview">{product.description?.trim() || "The vendor has not added a description yet. Contact the vendor to confirm product details and availability."}</p>
