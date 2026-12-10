@@ -28,7 +28,7 @@ Official references:
 
 ## Proposed implementation sequence
 
-1. **Keep the native shell separate from PR #917.** Do not modify or merge the seller conversation carousel PR as part of mobile work.
+1. **Keep the native shell separate from the seller conversation carousel change.** PR #917 was merged independently; do not couple that UI feature to the mobile implementation.
 2. **Choose the production wrapper implementation.** Prefer a minimal, maintained native Android WebView / iOS WKWebView shell (or a vetted plugin that explicitly supports production remote content) over Capacitor's live-reload-only `server.url` setting. Keep the web app hosted on the existing HTTPS origin.
 3. **Use strict origin allowlisting.**
    - Permit only the exact production Kejetia HTTPS origin inside the app WebView.
@@ -74,4 +74,9 @@ Official references:
 
 ## Scope
 
-This decision record is documentation only. It does not change `capacitor.config.ts`, create native projects, configure production URLs, deploy the website, submit an app, or merge PR #917. The next code change should implement the selected native wrapper in a separate, reviewable branch after its platform implementation and payment-policy approach are confirmed.
+This decision record is documentation only. It does not change `capacitor.config.ts`, create native projects, configure production URLs, deploy the website, or submit an app. It remains separate from the already-merged seller conversation carousel change. The next code change should implement the selected native wrapper in a separate, reviewable branch after its platform implementation and payment-policy approach are confirmed.
+
+
+## CI freshness gate
+
+Before merging this document or any dependent mobile change, confirm the required checks ran against the current merge commit, including the latest `main` base. If `main` advances after a pull request's checks start, trigger a fresh validation run before treating older failures or passes as current. Do not bypass a genuine test or dependency-audit failure.
