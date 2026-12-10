@@ -2152,7 +2152,7 @@ export default function HomePage() {
           {([0, 1] as const).map((offset) => {
             const slideIndex = (homeHeroIndex + offset) % HOME_HERO_SLIDES.length;
             const slide = HOME_HERO_SLIDES[slideIndex];
-            return <Link className={`fresh-home-card fresh-home-card--${slide.theme}`} href={slide.href} key={slideIndex} onClick={() => { setSearchResultsVisible(true); window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" })); }}>
+            return <Link className={`fresh-home-card fresh-home-card--${slide.theme}`} href={slide.href} key={slideIndex} onClick={(event) => { if (slide.href !== "#products") return; event.preventDefault(); setSearchResultsVisible(true); window.requestAnimationFrame(() => window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }))); }}>
               <Image className="fresh-home-card-image" src={slide.image} alt="" fill sizes="(max-width: 760px) 50vw, 50vw" priority={slideIndex < 2} unoptimized />
               <span className="fresh-home-card-shade" aria-hidden="true" />
               <span className="fresh-home-card-copy">
