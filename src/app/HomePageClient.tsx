@@ -2359,7 +2359,7 @@ export default function HomePage() {
               <div className="product-card-actions" aria-label="Seller contact and listing actions">
                 <button type="button" className="product-whatsapp-button" onClick={(event) => { event.stopPropagation(); void contactSellerOnWhatsApp(product); }}><MessageCircle size={13} /> WhatsApp</button>
                 <button type="button" className="product-call-button" onClick={(event) => { event.stopPropagation(); void callSeller(product); }}><Phone size={13} /> Call</button>
-                <button type="button" className="product-details-button" onClick={(event) => { event.stopPropagation(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}>Details <ArrowRight size={13} /></button>
+                <button type="button" className="product-details-button" onClick={(event) => { event.stopPropagation(); window.location.assign("/messages?productId=" + encodeURIComponent(product.id)); }}><MessageCircle size={13} /> Message</button>
               </div>
             </div>
           </article>;
