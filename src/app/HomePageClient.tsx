@@ -767,6 +767,7 @@ export default function HomePage() {
       : ["Is this item still available?","Can I see more photos?","Is the price negotiable?","Where can we meet?","Do you offer delivery?","What condition is it in?","Can you offer a better price?"];
   const conversationStarterRailRef = useRef<HTMLDivElement | null>(null);
   const conversationStarterPauseRef = useRef(false);
+  const conversationStarterDirectionRef = useRef<1 | -1>(1);
   const conversationStarterDragRef = useRef<{ x: number; left: number; moved: boolean }>({ x: 0, left: 0, moved: false });
   const conversationStarterSuppressClickRef = useRef(false);
   useEffect(() => {
@@ -776,12 +777,10 @@ export default function HomePage() {
       if (conversationStarterPauseRef.current || document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const maxScroll = rail.scrollWidth - rail.clientWidth;
       if (maxScroll <= 0) return;
-      if (rail.scrollLeft >= maxScroll - 1) {
-        rail.scrollTo({ left: 0, behavior: "smooth" });
-      } else {
-        rail.scrollLeft += 1;
-      }
-    }, 40);
+      if (rail.scrollLeft >= maxScroll - 1) conversationStarterDirectionRef.current = -1;
+      else if (rail.scrollLeft <= 1) conversationStarterDirectionRef.current = 1;
+      rail.scrollLeft = Math.max(0, Math.min(maxScroll, rail.scrollLeft + conversationStarterDirectionRef.current * 0.75));
+    }, 30);
     return () => window.clearInterval(timer);
   }, [selectedProduct?.id, language]);
   const refreshCatalogue = (params: string) => {
@@ -2416,13 +2415,18 @@ export default function HomePage() {
                       role="region"
                       aria-label={language === "tw" ? "Nsɛm a wobɛtumi abisa adetɔnfoɔ" : language === "fr" ? "Questions à poser au vendeur" : "Suggested questions for the seller"}
                       onMouseEnter={() => { conversationStarterPauseRef.current = true; }}
-                      onMouseLeave={() => { conversationStarterPauseRef.current = false; conversationStarterDragRef.current.moved = false; }}
+                      onMouseLeave={() => { conversationStarterPauseRef.current = false; }}
+                      onFocusCapture={() => { conversationStarterPauseRef.current = true; }}
+                      onBlurCapture={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) conversationStarterPauseRef.current = false;
+                      }}
                       onTouchStart={() => { conversationStarterPauseRef.current = true; }}
                       onTouchEnd={() => { conversationStarterPauseRef.current = false; }}
                       onMouseDown={(event) => {
                         if (event.button !== 0) return;
                         const rail = conversationStarterRailRef.current;
                         if (!rail) return;
+                        conversationStarterSuppressClickRef.current = false;
                         conversationStarterDragRef.current = { x: event.clientX, left: rail.scrollLeft, moved: false };
                         conversationStarterPauseRef.current = true;
                       }}
