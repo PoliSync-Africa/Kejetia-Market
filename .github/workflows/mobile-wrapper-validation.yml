@@ -63,7 +63,7 @@ jobs:
         run: xcodebuild -project KejetiaMobile.xcodeproj -scheme KejetiaMobile -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
       - name: Package iOS simulator app
         working-directory: mobile/ios
-        run: ditto -c -k --sequesterRsrc --keepParent build/DerivedData/Build/Products/Debug-iphonesimulator/KejetiaMobile.app kejetia-ios-simulator-app.zip
+        run: ditto -c -k --sequesterRsrc --keepParent build/DerivedData/Build/Products/Debug-iphonesimulator/Kejetia Online Mall.app kejetia-ios-simulator-app.zip
       - name: Upload iOS simulator app
         uses: actions/upload-artifact@v4
         with:
