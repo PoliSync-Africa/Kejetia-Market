@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 test("homepage product cards expose description, store/vendor identity and WhatsApp action", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   assert.match(home, /className="product-description-preview"/);
-  assert.match(home, /Store: <strong>\{product\.storeName\?\.trim\(\) \|\| "Store details not provided"\}/);
+  assert.match(home, /className="seller-store-label seller-store-search"/);
   assert.match(home, /Vendor: <strong>\{product\.seller \|\| "Marketplace vendor"\}/);
   assert.match(home, /className="product-whatsapp-button"/);
   assert.match(home, /async function contactSellerOnWhatsApp\(product: MarketplaceProduct\)/);
